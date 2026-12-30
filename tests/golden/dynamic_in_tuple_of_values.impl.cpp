@@ -45,12 +45,9 @@ SNK_SMALL std::pair<bool, bool> H::one()
     SNK_DEF("one", 19, std::pair<bool, bool>);  SNK_ROOTS(this);
 
     // L20: return self.a in (self.b,), self.a not in (self.b, 2)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {this->a, py::box(std::tuple<Any>{this->b})}));  SNK_CHECK_GC(20);
-    bool tmp_2 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
-            {this->a, py::box(std::pair<Any, Any>{this->b, py::box(Int(2))})}));  SNK_CHECK_GC(20);
+    bool tmp_1 = py::dyn::is_in(this->a, py::box(std::tuple<Any>{this->b}));  SNK_CHECK_GC(20);
+    bool tmp_2 = py::dyn::is_not_in(this->a,
+            py::box(std::pair<Any, Any>{this->b, py::box(Int(2))}));  SNK_CHECK_GC(20);
     return {tmp_1, tmp_2};
 }
 

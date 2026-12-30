@@ -191,8 +191,7 @@ Any lambda_closure_3::operator()()
 
     // L49: e in a
     Any tmp_1 = py::box(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_1, py::box(a)}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(49);
+    bool tmp_2 = py::dyn::is_in(tmp_1, py::box(a));  SNK_DROP(tmp_1); SNK_CHECK_GC(49);
     return py::box(tmp_2);
 }
 
@@ -245,8 +244,7 @@ Any lambda_closure_7::operator()()
     if (tmp_1) {
         Any tmp_2 = py::box(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
         Any tmp_3 = py::dyn::iterator_of(py::box(a));  SNK_KEEP(tmp_3); SNK_CHECK_GC(55);
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, tmp_3}));
-                SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(55);
+        bool tmp_4 = py::dyn::is_in(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_CHECK(55);
         boolop = py::box(tmp_4);  SNK_KEEP(boolop); SNK_GC();
     }
     return boolop;

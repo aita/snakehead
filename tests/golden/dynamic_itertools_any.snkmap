@@ -294,12 +294,12 @@ f 140 146 4 <lambda>
 g 199
 200 4 print(list(takewhile(str.isalpha, "ab1c")), list(dropwhile(str.isalpha, "ab1c")), list(filterfalse(None, [0, 1, "", "a"])), list(filterfalse(lambda x: x % 2, range(5))))
 209 5 print(list(compress("abcd", [1, 0, "x", None])), list(islice(count(0.5, 0.25), 3)), list(islice(count(3), 2)), list(zip(count(), "ab")), next(count(1)))
-242 8 print(list(pairwise(f("abc"))), list(batched(f([1, "b", 2.5]), 2)), list(islice(cycle(f([1, None])), 3)), len(list(permutations(f("abc")))), list(product(f([1]), f("a"))), [list(t) for t in tee(f([1, "z"]))])
-l 256 260
-l 261 262
-l 279 283
-l 284 285
-l 298 302
-l 303 304
-f 150 324 1 <module>
-328 3 from itertools import takewhile, dropwhile, filterfalse, compress, islice, count, pairwise, batched, cycle, permutations, product, tee
+241 8 print(list(pairwise(f("abc"))), list(batched(f([1, "b", 2.5]), 2)), list(islice(cycle(f([1, None])), 3)), len(list(permutations(f("abc")))), list(product(f([1]), f("a"))), [list(t) for t in tee(f([1, "z"]))])
+l 255 259
+l 260 261
+l 278 282
+l 283 284
+l 297 301
+l 302 303
+f 150 323 1 <module>
+327 3 from itertools import takewhile, dropwhile, filterfalse, compress, islice, count, pairwise, batched, cycle, permutations, product, tee

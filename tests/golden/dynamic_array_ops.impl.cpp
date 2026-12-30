@@ -265,15 +265,14 @@ void t(str label, Any f)
 {
     SNK_DEF("t", 23, void);
 
-    Any r = py::dyn::unbound();  SNK_ROOTS(label, f, r, (Any) tmp_1, (str) tmp_2, (str) print_arg2);
+    Any r = py::dyn::unbound();  SNK_ROOTS(label, f, r, (Any) tmp_1, (str) print_arg2);
     SNK_TRY {
         // L25: r = f()
         Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-        r = tmp_1;  SNK_KEEP(r);
+        r = tmp_1;  SNK_KEEP(r); SNK_DROP(tmp_1);
         // L26: print(label, "=>", repr(r))
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {r}));
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
-        py::print(label, "=>", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(26);
+        str tmp_2 = py::dyn::as_str(py::dyn::repr_text(r));  SNK_CHECK(26);
+        py::print(label, "=>", tmp_2);  SNK_CHECK_GC(26);
     } SNK_EXCEPT(BaseException, e) {
         // L28: print(label, "!!", type(e).__name__, e)
         str print_arg2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg2); SNK_GC();
@@ -336,23 +335,23 @@ std::tuple<Any, bool, Any, Any> bx()
     // L206: b += A("b", [1])
     Any A_1 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1))})});  SNK_KEEP(A_1); SNK_CHECK_GC(206);
-    b = py::dyn::iadd(b, A_1);  SNK_KEEP(b); SNK_CHECK(206);
+    b = py::dyn::iadd(b, A_1);  SNK_KEEP(b); SNK_DROP(A_1); SNK_CHECK(206);
     // L207: b.extend(A("h", [2]))
     Any tmp_1 = py::dyn::method_there(site_extend_1, b);  SNK_KEEP(tmp_1); SNK_CHECK(207);
     Any A_2 = dynamic_array_ops::A(py::box(str("h")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(2))})});  SNK_KEEP(A_2); SNK_CHECK_GC(207);
-    py::dyn::callmethod(site_extend_2, tmp_1, {A_2});  SNK_CHECK(207);
+    py::dyn::callmethod(site_extend_2, tmp_1, {A_2});  SNK_DROP(A_2, tmp_1); SNK_CHECK(207);
     // L208: b[0:1] = A("b", [7, 7])
     Any A_3 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(7)), py::box(Int(7))})});
             SNK_KEEP(A_3); SNK_CHECK_GC(208);
-    py::dyn::setslice(b, py::box(Int(0)), py::box(Int(1)), Any(), A_3);  SNK_CHECK_GC(208);
+    py::dyn::setslice(b, py::box(Int(0)), py::box(Int(1)), Any(), A_3);
+            SNK_DROP(A_3); SNK_CHECK_GC(208);
     // L209: return b, A("b", [7, 7]) in b, b.find(A("b", [1])), b.replace(A("b", [7]), b"Q")
     Any A_4 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(7)), py::box(Int(7))})});
             SNK_KEEP(A_4); SNK_CHECK_GC(209);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {A_4, b}));
-            SNK_DROP(A_1, A_2, A_3, A_4, tmp_1); SNK_CHECK_GC(209);
+    bool tmp_2 = py::dyn::is_in(A_4, b);  SNK_DROP(A_4); SNK_CHECK(209);
     Any tmp_3 = py::dyn::method_there(site_find_1, b);  SNK_KEEP(tmp_3); SNK_CHECK(209);
     Any A_5 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1))})});  SNK_KEEP(A_5); SNK_CHECK_GC(209);
@@ -649,9 +648,7 @@ Any lambda_closure_12::operator()()
             "name 'o' is not defined"), 73);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 73);  SNK_GC(); SNK_GC();
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {dynamic_array_ops::o, dynamic_array_ops::a}));  SNK_CHECK_GC(73);
+    bool tmp_1 = py::dyn::is_in(dynamic_array_ops::o, dynamic_array_ops::a);  SNK_CHECK(73);
     return py::box(tmp_1);
 }
 
@@ -859,13 +856,12 @@ Any lambda_closure_27::operator()()
 
 Any lambda_closure_28::operator()()
 {
-    SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 100, Any);
 
     // L100: str(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 100);  SNK_GC();
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {dynamic_array_ops::a}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(dynamic_array_ops::a));  SNK_CHECK(100);
     return py::box(tmp_1);
 }
 
@@ -876,8 +872,8 @@ Any lambda_closure_29::operator()()
     // L101: f"{a}"
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 101);  SNK_GC();
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {dynamic_array_ops::a}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(dynamic_array_ops::a));
+            SNK_KEEP(tmp_1); SNK_CHECK(101);
     return py::box(py::format(tmp_1));
 }
 
@@ -900,12 +896,12 @@ Any lambda_closure_31::operator()()
     // L103: "%s %r" % (a, a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 103);  SNK_GC();
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {dynamic_array_ops::a}));
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(dynamic_array_ops::a));
             SNK_KEEP(tmp_1); SNK_CHECK(103);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
-            "name 'a' is not defined"), 103);  SNK_GC(); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {dynamic_array_ops::a}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(103);
+            "name 'a' is not defined"), 103);  SNK_GC();
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(dynamic_array_ops::a));
+            SNK_KEEP(tmp_2); SNK_CHECK(103);
     return py::box(py::format(tmp_1, " ", tmp_2));
 }
 
@@ -1443,18 +1439,17 @@ Any lambda_closure_68::operator()()
     Any tmp_1 = py::dyn::method_there(site_index_1, dynamic_array_ops::a);
             SNK_KEEP(tmp_1); SNK_CHECK(261);
     Any tmp_2 = py::dyn::callmethod(site_index_2, tmp_1, {py::box(py::make<E>())});
-            SNK_KEEP(tmp_2); SNK_CHECK(261);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(261);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 261);  SNK_GC(); SNK_GC();
     Any tmp_3 = py::dyn::method_there(site_count_1, dynamic_array_ops::a);
             SNK_KEEP(tmp_3); SNK_CHECK(261);
     Any tmp_4 = py::dyn::callmethod(site_count_2, tmp_3, {py::box(py::make<E>())});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(261);
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(261);
     Any tmp_5 = py::box(py::make<E>());  SNK_KEEP(tmp_5); SNK_CHECK(261);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 261);  SNK_GC(); SNK_GC();
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_5, dynamic_array_ops::a}));
-            SNK_DROP(tmp_1, tmp_3, tmp_5); SNK_CHECK_GC(261);
+    bool tmp_6 = py::dyn::is_in(tmp_5, dynamic_array_ops::a);  SNK_DROP(tmp_5); SNK_CHECK(261);
     return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_4, py::box(tmp_6)});
 }
 
@@ -1525,13 +1520,13 @@ Any lambda_closure_70::operator()()
                 {dynamic_array_ops::a, py::box(str("bytearray"))}));  SNK_CHECK_GC(270);
         or_1 = tmp_12;
     }
+            SNK_DROP(tmp_1, tmp_3, tmp_5, tmp_6, tmp_7);
     Any tmp_13 = py::box(or_1);  SNK_KEEP(tmp_13);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 271);  SNK_GC(); SNK_GC();
     Any tmp_14 = py::dyn::type_of(dynamic_array_ops::a);  SNK_KEEP(tmp_14); SNK_CHECK(271);
-    str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_14}));
-            SNK_KEEP(tmp_15); SNK_DROP(tmp_1, tmp_14, tmp_3, tmp_5, tmp_6, tmp_7);
-            SNK_CHECK_GC(271);
+    str tmp_15 = py::dyn::as_str(py::dyn::repr_text(tmp_14));
+            SNK_KEEP(tmp_15); SNK_DROP(tmp_14); SNK_CHECK(271);
     Any tmp_16 = py::box(
             py::line_arg(tmp_15));  SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_GC();
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_2,
@@ -1635,7 +1630,7 @@ void snk_h_top()
                     } else {
                         value_1 = py::box(str(""));  SNK_KEEP(value_1);
                     }
-                    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {value_1}));
+                    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(value_1));
                             SNK_KEEP(tmp_2); SNK_CHECK(39);
                     str label = py::format(c_1, " ", tmp_1, " ", tmp_2);  SNK_KEEP(label);
                     fn<Any()> g_1 = dynamic_array_ops::g;  SNK_KEEP(g_1);
@@ -1681,8 +1676,7 @@ void snk_h_top()
             dynamic_array_ops::snk_h_set_kk = true;
             // L43: t(f"get {kk}", lambda: a[k])
             Any kk_1 = dynamic_array_ops::kk;  SNK_KEEP(kk_1);
-            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {kk_1}));
-                    SNK_KEEP(tmp_4); SNK_CHECK(43);
+            str tmp_4 = py::dyn::as_str(py::dyn::plain_text(kk_1));  SNK_KEEP(tmp_4); SNK_CHECK(43);
             str label_1 = py::format("get ", tmp_4);  SNK_KEEP(label_1);
             Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
                     []() -> const py::dyn::FuncInfo* {
@@ -1692,8 +1686,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_1, tmp_5);  SNK_CHECK(43);
             // L44: t(f"set {kk}", lambda: A("i", [1, 2, 3, 4]).__setitem__(k, 1))
             Any kk_2 = dynamic_array_ops::kk;  SNK_KEEP(kk_2);
-            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {kk_2}));
-                    SNK_KEEP(tmp_6); SNK_CHECK(44);
+            str tmp_6 = py::dyn::as_str(py::dyn::plain_text(kk_2));  SNK_KEEP(tmp_6); SNK_CHECK(44);
             str label_2 = py::format("set ", tmp_6);  SNK_KEEP(label_2);
             Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
                     []() -> const py::dyn::FuncInfo* {
@@ -1708,8 +1701,7 @@ void snk_h_top()
 
             // L51: t(f"del {kk}", d)
             Any kk_3 = dynamic_array_ops::kk;  SNK_KEEP(kk_3);
-            str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {kk_3}));
-                    SNK_KEEP(tmp_8); SNK_CHECK(51);
+            str tmp_8 = py::dyn::as_str(py::dyn::plain_text(kk_3));  SNK_KEEP(tmp_8); SNK_CHECK(51);
             str label_3 = py::format("del ", tmp_8);  SNK_KEEP(label_3);
             fn<Any()> d_1 = dynamic_array_ops::d;  SNK_KEEP(d_1);
             Any tmp_9 = py::dyn::function(fn<Any()>(d_1),
@@ -1798,7 +1790,7 @@ void snk_h_top()
             dynamic_array_ops::snk_h_set_n = true;
             // L54: t(f"+ {n}", lambda: a + o)
             Any n_1 = dynamic_array_ops::n;  SNK_KEEP(n_1);
-            str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_1}));
+            str tmp_18 = py::dyn::as_str(py::dyn::plain_text(n_1));
                     SNK_KEEP(tmp_18); SNK_CHECK(54);
             str label_4 = py::format("+ ", tmp_18);  SNK_KEEP(label_4);
             Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
@@ -1809,7 +1801,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_4, tmp_19);  SNK_CHECK(54);
             // L55: t(f"r+ {n}", lambda: o + a)
             Any n_2 = dynamic_array_ops::n;  SNK_KEEP(n_2);
-            str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_2}));
+            str tmp_20 = py::dyn::as_str(py::dyn::plain_text(n_2));
                     SNK_KEEP(tmp_20); SNK_CHECK(55);
             str label_5 = py::format("r+ ", tmp_20);  SNK_KEEP(label_5);
             Any tmp_21 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
@@ -1820,7 +1812,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_5, tmp_21);  SNK_CHECK(55);
             // L56: t(f"* {n}", lambda: a * o)
             Any n_3 = dynamic_array_ops::n;  SNK_KEEP(n_3);
-            str tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_3}));
+            str tmp_22 = py::dyn::as_str(py::dyn::plain_text(n_3));
                     SNK_KEEP(tmp_22); SNK_CHECK(56);
             str label_6 = py::format("* ", tmp_22);  SNK_KEEP(label_6);
             Any tmp_23 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
@@ -1831,7 +1823,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_6, tmp_23);  SNK_CHECK(56);
             // L57: t(f"r* {n}", lambda: o * a)
             Any n_4 = dynamic_array_ops::n;  SNK_KEEP(n_4);
-            str tmp_24 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_4}));
+            str tmp_24 = py::dyn::as_str(py::dyn::plain_text(n_4));
                     SNK_KEEP(tmp_24); SNK_CHECK(57);
             str label_7 = py::format("r* ", tmp_24);  SNK_KEEP(label_7);
             Any tmp_25 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
@@ -1851,7 +1843,7 @@ void snk_h_top()
 
             // L69: t(f"+= {n}", ia)
             Any n_5 = dynamic_array_ops::n;  SNK_KEEP(n_5);
-            str tmp_26 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_5}));
+            str tmp_26 = py::dyn::as_str(py::dyn::plain_text(n_5));
                     SNK_KEEP(tmp_26); SNK_CHECK(69);
             str label_8 = py::format("+= ", tmp_26);  SNK_KEEP(label_8);
             fn<Any()> ia_1 = dynamic_array_ops::ia;  SNK_KEEP(ia_1);
@@ -1863,7 +1855,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_8, tmp_27);  SNK_CHECK(69);
             // L70: t(f"*= {n}", im)
             Any n_6 = dynamic_array_ops::n;  SNK_KEEP(n_6);
-            str tmp_28 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_6}));
+            str tmp_28 = py::dyn::as_str(py::dyn::plain_text(n_6));
                     SNK_KEEP(tmp_28); SNK_CHECK(70);
             str label_9 = py::format("*= ", tmp_28);  SNK_KEEP(label_9);
             fn<Any()> im_1 = dynamic_array_ops::im;  SNK_KEEP(im_1);
@@ -1875,7 +1867,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_9, tmp_29);  SNK_CHECK(70);
             // L71: t(f"== {n}", lambda: a == o)
             Any n_7 = dynamic_array_ops::n;  SNK_KEEP(n_7);
-            str tmp_30 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_7}));
+            str tmp_30 = py::dyn::as_str(py::dyn::plain_text(n_7));
                     SNK_KEEP(tmp_30); SNK_CHECK(71);
             str label_10 = py::format("== ", tmp_30);  SNK_KEEP(label_10);
             Any tmp_31 = py::dyn::function(fn<Any()>(lambda_closure_10{}),
@@ -1886,7 +1878,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_10, tmp_31);  SNK_CHECK(71);
             // L72: t(f"< {n}", lambda: a < o)
             Any n_8 = dynamic_array_ops::n;  SNK_KEEP(n_8);
-            str tmp_32 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_8}));
+            str tmp_32 = py::dyn::as_str(py::dyn::plain_text(n_8));
                     SNK_KEEP(tmp_32); SNK_CHECK(72);
             str label_11 = py::format("< ", tmp_32);  SNK_KEEP(label_11);
             Any tmp_33 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
@@ -1897,7 +1889,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_11, tmp_33);  SNK_CHECK(72);
             // L73: t(f"in {n}", lambda: o in a)
             Any n_9 = dynamic_array_ops::n;  SNK_KEEP(n_9);
-            str tmp_34 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_9}));
+            str tmp_34 = py::dyn::as_str(py::dyn::plain_text(n_9));
                     SNK_KEEP(tmp_34); SNK_CHECK(73);
             str label_12 = py::format("in ", tmp_34);  SNK_KEEP(label_12);
             Any tmp_35 = py::dyn::function(fn<Any()>(lambda_closure_12{}),
@@ -1908,7 +1900,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_12, tmp_35);  SNK_CHECK(73);
             // L74: t(f"extend {n}", lambda: [b := A("i", [1, 2]), b.extend(o)])
             Any n_10 = dynamic_array_ops::n;  SNK_KEEP(n_10);
-            str tmp_36 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_10}));
+            str tmp_36 = py::dyn::as_str(py::dyn::plain_text(n_10));
                     SNK_KEEP(tmp_36); SNK_CHECK(74);
             str label_13 = py::format("extend ", tmp_36);  SNK_KEEP(label_13);
             Any tmp_37 = py::dyn::function(fn<Any()>(lambda_closure_13{}),
@@ -1919,7 +1911,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_13, tmp_37);  SNK_CHECK(74);
             // L75: t(f"fromlist {n}", lambda: [b := A("i", [1, 2]), b.fromlist(o)])
             Any n_11 = dynamic_array_ops::n;  SNK_KEEP(n_11);
-            str tmp_38 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_11}));
+            str tmp_38 = py::dyn::as_str(py::dyn::plain_text(n_11));
                     SNK_KEEP(tmp_38); SNK_CHECK(75);
             str label_14 = py::format("fromlist ", tmp_38);  SNK_KEEP(label_14);
             Any tmp_39 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
@@ -1930,7 +1922,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_14, tmp_39);  SNK_CHECK(75);
             // L76: t(f"frombytes {n}", lambda: [b := A("i", [1, 2]), b.frombytes(o)])
             Any n_12 = dynamic_array_ops::n;  SNK_KEEP(n_12);
-            str tmp_40 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_12}));
+            str tmp_40 = py::dyn::as_str(py::dyn::plain_text(n_12));
                     SNK_KEEP(tmp_40); SNK_CHECK(76);
             str label_15 = py::format("frombytes ", tmp_40);  SNK_KEEP(label_15);
             Any tmp_41 = py::dyn::function(fn<Any()>(lambda_closure_15{}),
@@ -1950,7 +1942,7 @@ void snk_h_top()
 
             // L88: t(f"[:]= {n}", ss)
             Any n_13 = dynamic_array_ops::n;  SNK_KEEP(n_13);
-            str tmp_42 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_13}));
+            str tmp_42 = py::dyn::as_str(py::dyn::plain_text(n_13));
                     SNK_KEEP(tmp_42); SNK_CHECK(88);
             str label_16 = py::format("[:]= ", tmp_42);  SNK_KEEP(label_16);
             fn<Any()> ss_1 = dynamic_array_ops::ss;  SNK_KEEP(ss_1);
@@ -1962,7 +1954,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_16, tmp_43);  SNK_CHECK(88);
             // L89: t(f"[::2]= {n}", s2)
             Any n_14 = dynamic_array_ops::n;  SNK_KEEP(n_14);
-            str tmp_44 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_14}));
+            str tmp_44 = py::dyn::as_str(py::dyn::plain_text(n_14));
                     SNK_KEEP(tmp_44); SNK_CHECK(89);
             str label_17 = py::format("[::2]= ", tmp_44);  SNK_KEEP(label_17);
             fn<Any()> s2_1 = dynamic_array_ops::s2;  SNK_KEEP(s2_1);
@@ -1974,7 +1966,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_17, tmp_45);  SNK_CHECK(89);
             // L90: t(f"new i {n}", lambda: A("i", o))
             Any n_15 = dynamic_array_ops::n;  SNK_KEEP(n_15);
-            str tmp_46 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_15}));
+            str tmp_46 = py::dyn::as_str(py::dyn::plain_text(n_15));
                     SNK_KEEP(tmp_46); SNK_CHECK(90);
             str label_18 = py::format("new i ", tmp_46);  SNK_KEEP(label_18);
             Any tmp_47 = py::dyn::function(fn<Any()>(lambda_closure_18{}),
@@ -1985,7 +1977,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_18, tmp_47);  SNK_CHECK(90);
             // L91: t(f"new d {n}", lambda: A("d", o))
             Any n_16 = dynamic_array_ops::n;  SNK_KEEP(n_16);
-            str tmp_48 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_16}));
+            str tmp_48 = py::dyn::as_str(py::dyn::plain_text(n_16));
                     SNK_KEEP(tmp_48); SNK_CHECK(91);
             str label_19 = py::format("new d ", tmp_48);  SNK_KEEP(label_19);
             Any tmp_49 = py::dyn::function(fn<Any()>(lambda_closure_19{}),
@@ -1996,7 +1988,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_19, tmp_49);  SNK_CHECK(91);
             // L92: t(f"new code {n}", lambda: A(o))
             Any n_17 = dynamic_array_ops::n;  SNK_KEEP(n_17);
-            str tmp_50 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_17}));
+            str tmp_50 = py::dyn::as_str(py::dyn::plain_text(n_17));
                     SNK_KEEP(tmp_50); SNK_CHECK(92);
             str label_20 = py::format("new code ", tmp_50);  SNK_KEEP(label_20);
             Any tmp_51 = py::dyn::function(fn<Any()>(lambda_closure_20{}),
@@ -2007,7 +1999,7 @@ void snk_h_top()
             dynamic_array_ops::t(label_20, tmp_51);  SNK_CHECK(92);
             // L93: t(f"-{n}", lambda: a - o)
             Any n_18 = dynamic_array_ops::n;  SNK_KEEP(n_18);
-            str tmp_52 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n_18}));
+            str tmp_52 = py::dyn::as_str(py::dyn::plain_text(n_18));
                     SNK_KEEP(tmp_52); SNK_CHECK(93);
             str label_21 = py::format("-", tmp_52);  SNK_KEEP(label_21);
             Any tmp_53 = py::dyn::function(fn<Any()>(lambda_closure_21{}),
@@ -2168,10 +2160,10 @@ void snk_h_top()
 
             // L151: t(f"{m}{args}", g)
             Any m_1 = dynamic_array_ops::m;  SNK_KEEP(m_1);
-            str tmp_66 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {m_1}));
+            str tmp_66 = py::dyn::as_str(py::dyn::plain_text(m_1));
                     SNK_KEEP(tmp_66); SNK_CHECK(151);
             Any args_1 = dynamic_array_ops::args;  SNK_KEEP(args_1);
-            str tmp_67 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {args_1}));
+            str tmp_67 = py::dyn::as_str(py::dyn::plain_text(args_1));
                     SNK_KEEP(tmp_67); SNK_CHECK(151);
             str label_22 = py::format(tmp_66, tmp_67);  SNK_KEEP(label_22);
             fn<Any()> g_2 = dynamic_array_ops::g;  SNK_KEEP(g_2);

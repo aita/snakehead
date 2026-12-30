@@ -61,13 +61,13 @@ f 285 360 79 annotated
 412 69 q = Q(3)
 414 70 q.add("s")
 416 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-427 72 s = f(1, 2)
-429 73 s[0] = (0, 0)
-431 74 s.append(None)
-434 75 for x in s:
-439 76 print(x)
-445 85 print(annotated(2))
-f 364 447 1 <module>
-451 0 
-g 494
-g 498
+425 72 s = f(1, 2)
+427 73 s[0] = (0, 0)
+429 74 s.append(None)
+432 75 for x in s:
+437 76 print(x)
+443 85 print(annotated(2))
+f 364 445 1 <module>
+449 0 
+g 492
+g 496

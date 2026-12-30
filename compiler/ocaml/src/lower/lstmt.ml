@@ -23,12 +23,6 @@ open Lexpr
 open Genregions
 
 let raises_call (x : expr) = Semantic.Effects.call_raises x <> []
-(* A name, a constant, or a sum of them: no matter when it is evaluated *)
-let rec still (x : expr) = match x.e with
-  | Local _ | Int _ | None_ | Const _ -> true
-  | Arith ((Syntax.Ast.Add | Syntax.Ast.Sub), a, b) -> x.ty = TInt && still a && still b
-  | Neg a -> x.ty = TInt && still a
-  | _ -> false
 (* An expression whose value is not read, as statements: a name or a field says nothing, and what is no call is
    cast to void (no -Wunused-value in the user's build). *)
 let unread (c : C.expr) =
@@ -591,6 +585,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let step = match step with [ k ] -> k | _ -> { x with e = Int 1L; ty = TInt } in
     let args = [ l; lo; hi; from; a; z; step ] in
     lstmt_ fx sx { s with s = ExprStmt { x with e = Call (Builtin { b with info = { i with bcall = CMethod "set_part" } }, args, List.init 7 Fun.id) } }
+  | ExprStmt ({ e = Call (Builtin ({ info = { bcall = CMethod "set_slice"; _ } as i; _ } as b), [ ({ ty = TList t; _ } as l); lo; hi; from ], _); _ } as x)
+    when equal_ty from.ty (TList t) && List.for_all still [ l; lo; hi ] && joined_parts from <> None ->
+    (* xs[a:b] = ys[c:d] + zs[e:f]: without the lists between *)
+    let args = l :: lo :: hi :: snd (Option.get (joined_parts from)) in
+    lstmt_ fx sx { s with s = ExprStmt { x with e = Call (Builtin { b with info = { i with bcall = CMethod "set_parts" } }, args, List.init (List.length args) Fun.id) } }
   | ExprStmt x -> (
     match x.e with
     (* (a read alone does nothing, but where it raises UnboundLocalError) *)

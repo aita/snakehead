@@ -42,8 +42,7 @@ str K::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L17: return f"K{self.x}"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->x}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     return py::format("K", tmp_1);
 }
 

@@ -132,14 +132,12 @@ Any inner_closure_2::operator()(tuple_of<Any> _dyn_args)
 
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(_dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (str) tmp_3,
-                    (list<str>) tmp_4);
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (str) tmp_3, (list<str>) tmp_4);
+    Any args = py::box(_dyn_args);  SNK_GC();
     // L27: return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
     Any tmp_1 = py::dyn::getattr(site_qualname_1, fn);  SNK_KEEP(tmp_1); SNK_CHECK(27);
     Any tmp_2 = py::dyn::getattr(site_name_1, fn);  SNK_KEEP(tmp_2); SNK_CHECK(27);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {fn}));
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, args); SNK_CHECK_GC(27);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(fn));  SNK_KEEP(tmp_3); SNK_CHECK(27);
     list<str> tmp_4 = tmp_3.split(" at ");  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(27);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, py::box(tmp_4.unchecked(0))});
 }

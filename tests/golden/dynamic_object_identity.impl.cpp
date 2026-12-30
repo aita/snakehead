@@ -64,14 +64,11 @@ void f()
     //          [b, a].index(a),
     //          [a, b, a].count(a),
     //      )
-    bool held11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {a, py::box(list<Any>{b})}));
-            SNK_CHECK_GC(11);
-    bool held12 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {a, py::box(list<Any>{b, a})}));
-            SNK_CHECK_GC(12);
+    bool held11 = py::dyn::is_in(a, py::box(list<Any>{b}));  SNK_CHECK_GC(11);
+    bool held12 = py::dyn::is_in(a, py::box(list<Any>{b, a}));  SNK_CHECK_GC(12);
     bool held13 = py::dyn::eq(py::box(list<Any>{a}), py::box(list<Any>{b}));  SNK_CHECK_GC(13);
     bool held14 = py::dyn::eq(py::box(list<Any>{a}), py::box(list<Any>{a}));  SNK_CHECK_GC(14);
-    bool held15 = py::dyn::eq(py::box(std::pair<Any, Any>{a, py::box(Int(1))}),
+    bool held15 = py::dyn::eq_pair(a, py::box(Int(1)),
             py::box(std::pair<Any, Any>{b, py::box(Int(1))}));  SNK_CHECK_GC(15);
     Any held16 = py::dyn::callmethod(site_index_1, py::box(list<Any>{b, a}), {a});
             SNK_KEEP(held16); SNK_CHECK_GC(16);
@@ -96,8 +93,7 @@ void f()
     Any held21 = py::dyn::getitem(tmp_13, a);  SNK_KEEP(held21); SNK_CHECK(21);
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of", {b, py::box(Int(1))});
             SNK_KEEP(tmp_14); SNK_CHECK_GC(22);
-    bool held22 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {a, tmp_14}));
-            SNK_CHECK_GC(22);
+    bool held22 = py::dyn::is_in(a, tmp_14);  SNK_CHECK(22);
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "set_of", {a, b, a});
             SNK_KEEP(tmp_15); SNK_CHECK_GC(23);
     Int held23 = py::dyn::len(tmp_15);  SNK_KEEP(held23); SNK_CHECK(23);
@@ -105,8 +101,7 @@ void f()
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "set_of", {b});  SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
     bool held24 = py::dyn::eq(tmp_16, tmp_17);  SNK_CHECK(24);
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of", {b});  SNK_KEEP(tmp_18); SNK_CHECK_GC(25);
-    bool held25 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {a, tmp_18}));
-            SNK_CHECK_GC(25);
+    bool held25 = py::dyn::is_in(a, tmp_18);  SNK_CHECK(25);
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict_of", {a, py::box(Int(1))});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(26);
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict_of", {b, py::box(Int(1))});

@@ -486,12 +486,10 @@ list<Any> g(Any q)
     //          str(q),
     //      ]
     Any tmp_1 = py::dyn::add(py::box(Int(1)), q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {q}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(70);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(q));  SNK_KEEP(tmp_2); SNK_CHECK(70);
     Any tmp_3 = py::box(
             py::line_arg(tmp_2));  SNK_KEEP(tmp_3); SNK_GC();
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {q}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(71);
+    str tmp_4 = py::dyn::as_str(py::dyn::plain_text(q));  SNK_KEEP(tmp_4); SNK_CHECK(71);
     Any tmp_5 = py::box(py::format(
             py::line_arg(tmp_4)));  SNK_KEEP(tmp_5); SNK_GC();
     str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "x", {q}));
@@ -525,10 +523,9 @@ list<Any> g(Any q)
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "reversed", {q});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(78);
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "list", {tmp_19});
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(78);
+            SNK_KEEP(tmp_20); SNK_DROP(tmp_12, tmp_19, tmp_2, tmp_4, tmp_6); SNK_CHECK_GC(78);
     Any tmp_21 = py::box(list<Any>{q});  SNK_KEEP(tmp_21); SNK_GC();
-    str tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {q}));
-            SNK_KEEP(tmp_22); SNK_DROP(tmp_12, tmp_19, tmp_2, tmp_4, tmp_6); SNK_CHECK_GC(80);
+    str tmp_22 = py::dyn::as_str(py::dyn::str_text(q));  SNK_KEEP(tmp_22); SNK_CHECK(80);
     Any tmp_23 = py::box(
             py::line_arg(tmp_22));  SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_GC();
     list<Any> r{

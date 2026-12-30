@@ -182,8 +182,7 @@ Any walrus(Any xs)
         y = py::dyn::add(x, py::box(Int(1)));  SNK_KEEP(y); SNK_CHECK(14);
         bool tmp_1 = py::dyn::gt(y, py::box(Int(3)));  SNK_CHECK(14);
         if (tmp_1) {
-            z = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {y}));
-                    SNK_KEEP(z); SNK_CHECK(15);
+            z = py::dyn::as_str(py::dyn::str_text(y));  SNK_KEEP(z); SNK_CHECK(15);
             is_set_z = true;
         }
     }

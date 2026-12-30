@@ -392,6 +392,7 @@ public:
 
     inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline BytesObject* object() const { return o_; }
+    BytesObject* object_or_empty() const;   // (of an empty one, which may have no object: one of no bytes, never written to)
     // a handle on an object (null: the empty bytes, as bytes() holds)
     inline static bytes of_object(BytesObject* o)
     {
@@ -417,6 +418,7 @@ struct ByteText {
         for (std::size_t i = 0; i < N; i++)
             text[i] = s[i];
     }
+    inline constexpr explicit ByteText(char c) requires (N == 2) : text{c, '\0'} {}
 };
 // A literal's object in static storage, laid out as new_bytes_object lays one out: outside every
 // heap, so that the collector ignores it, as it does the one-character strs (str.cpp).
@@ -428,6 +430,7 @@ struct BytesConstant {
 template <ByteText Text>
 inline constinit const BytesConstant<sizeof(Text.text)> bytes_constant{{&BytesObject::gc_type, sizeof(Text.text) - 1}, Text};
 }  // namespace detail
+inline BytesObject* bytes::object_or_empty() const { return o_ != nullptr ? o_ : const_cast<BytesObject*>(&detail::bytes_constant<"">.o); }
 
 // b"...": the literal's one object, made when the program is compiled.
 template <detail::ByteText Text>

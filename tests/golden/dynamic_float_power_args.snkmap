@@ -80,12 +80,12 @@ file dynamic_float_power_args.impl.cpp dynamic_float_power_args.py
 44 9 print(x**y)
 l 43 48
 52 11 print(type(e).__name__, len(e.args), e.args[0] == errno.ERANGE, e.args[0], type(e.args[1]).__name__, str(e) == str(e.args), repr(e) == "OverflowError" + repr(e.args))
-l 49 79
-f 29 80 7 power
-83 4 import errno
-89 14 power(2.0, 0.5)
-91 15 power(2.0, 1e9)
-93 16 power(-10.0, 999.0)
-95 17 power(1e200, 2)
-f 84 97 1 <module>
-101 4 import errno
+l 49 77
+f 29 78 7 power
+81 4 import errno
+87 14 power(2.0, 0.5)
+89 15 power(2.0, 1e9)
+91 16 power(-10.0, 999.0)
+93 17 power(1e200, 2)
+f 82 95 1 <module>
+99 4 import errno

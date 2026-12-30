@@ -681,7 +681,7 @@ void f()
             static constexpr py::dyn::FuncInfo info{"add", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_24); SNK_CHECK_GC(73);
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "zip", {h, h});  SNK_KEEP(tmp_25); SNK_CHECK_GC(73);
+    Any tmp_25 = py::dyn::zip_of(h, h);  SNK_KEEP(tmp_25); SNK_CHECK(73);
     ::snk::_dyn_itertools::starmap* starmap_1 =
             py::make<::snk::_dyn_itertools::starmap>(tmp_24, tmp_25);  SNK_KEEP(starmap_1);
     SNK_TRY {
@@ -775,8 +775,7 @@ void f()
     Any _dyn_x_88_4;  SNK_KEEP(_dyn_x_88_4);
     // L88: for x in zip(h, [1, 2]):
     //          pass
-    Any tmp_36 = py::dyn::run(py::dyn::Op(49), "zip",
-            {h, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+    Any tmp_36 = py::dyn::zip_of(h, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_36); SNK_CHECK_GC(88);
     py::dyn::Loop loop_3 = py::dyn::loop(tmp_36);  SNK_KEEP(loop_3); SNK_CHECK_GC(88);
     while (loop_3.next(_dyn_x_88_4)) {  SNK_KEEP(_dyn_x_88_4); SNK_GC_POLL(88);
@@ -921,8 +920,7 @@ void f()
             SNK_KEEP(h); SNK_GC();
     // L112: show("in", h, 2 in h)
     Any name_24 = py::box(str("in"));  SNK_KEEP(name_24); SNK_GC();
-    bool tmp_48 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(2)), h}));
-            SNK_CHECK_GC(112);
+    bool tmp_48 = py::dyn::is_in(py::box(Int(2)), h);  SNK_CHECK_GC(112);
     Any got_4 = py::box(tmp_48);  SNK_KEEP(got_4); SNK_GC();
     dynamic_itertools_of_generators::show(name_24, h, got_4);  SNK_CHECK(112);
     h = py::dyn::from_generator(py::make<dynamic_itertools_of_generators::gen>(py::box(Int(6))));

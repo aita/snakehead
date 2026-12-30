@@ -38,9 +38,12 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: dynamic code with typeshed's types on the public signatures; what is
-// laid out told by the type and not by its __repr__; no regular expressions.
+// laid out told by the type and not by its __repr__; no regular expressions; the format() of an
+// item called directly where no class overrides it.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -55,24 +58,40 @@ namespace snk::pprint {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::Optional, py::str;
 
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] =
+        "write\000_snk_parts\000getvalue\000obj\000_depth\000_indent_per_level\000_width\000_stream\000_readable\000_recursive\000_compact\000_sort_dicts\000_underscore_numbers\000_snk_plain\000pprint\000pformat\000isrecursive\000isreadable\000_format\000_pprint_dict\000_pprint_list\000_pprint_tuple\000_pprint_set\000_pprint_str\000_format_dict_items\000_format_items\000_repr\000format\000_snk_item\000_safe_repr\000_snk_unchanged\000_snk_safe_repr\000";
 Any _words(Any line);
-Any _safe_tuple(Any t);
+Any _snk_sorted_items(Any object);
 Any _recursion(Any object);
 
-// L45: class _Output:
+// L46: class _Output:
 // The standard output, as a stream
 struct Output_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L48: def write(self, text):
+    // L49: def write(self, text):
     SNK_SMALL void write(Any text);
 
     void trace_fields(py::Tracer& t) const;
 };
+// _Output's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::Member Output_Zumembers_[] =
+        {{0, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Output_Zuby_name_[] = {0};
+inline constexpr py::TypeTable Output_Zutable_{reflect_pool_, Output_Zumembers_, Output_Zuby_name_,
+        1, nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
-// L52: class _Text:
+// L53: class _Text:
 // io.StringIO, as far as pformat() writes into one
 struct Text_ : Object {
     static const py::GcType gc_type;
@@ -80,19 +99,36 @@ struct Text_ : Object {
     Any _snk_parts{};
     Any dyn_attrs_{};
 
-    // L55: def __init__(self):
+    // L56: def __init__(self):
     SNK_SMALL void init_();
 
-    // L58: def write(self, text):
+    // L59: def write(self, text):
     SNK_SMALL void write(Any text);
 
-    // L61: def getvalue(self):
+    // L62: def getvalue(self):
     SNK_SMALL Any getvalue();
 
     void trace_fields(py::Tracer& t) const;
 };
+// _Text's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType Text_Zutypes_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Text_Zumembers_[] =
+        {{6, py::MemberKind::Field, 1038, &Text_Zutypes_[0],
+        static_cast<std::uint32_t>(offsetof(Text_, _snk_parts) - py::object_offset_of<Text_>), 0, 0,
+        0, 0, nullptr}, {0, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {17, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Text_Zuby_name_[] = {0, 2, 1};
+inline constexpr py::TypeTable Text_Zutable_{reflect_pool_, Text_Zumembers_, Text_Zuby_name_, 3,
+        nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
-// L105: class _safe_key:
+// L106: class _safe_key:
 // Helper function for key functions when sorting unorderable objects.
 //
 // The wrapped-object will fallback to a Py2.x style comparison for
@@ -105,20 +141,38 @@ struct _safe_key : Object {
     Any obj{};
     Any dyn_attrs_{};
 
-    // L115: def __init__(self, obj):
+    // L116: def __init__(self, obj):
     SNK_SMALL void init_(Any obj);
 
-    // L118: def __lt__(self, other):
+    // L119: def __lt__(self, other):
     bool snk_u_ZuZult_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
+// _safe_key's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType _safe_key_types_[] =
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member _safe_key_members_[] =
+        {{26, py::MemberKind::Field, 1038, &_safe_key_types_[0],
+        static_cast<std::uint32_t>(offsetof(_safe_key, obj) - py::object_offset_of<_safe_key>), 0,
+        0, 0, 0, nullptr}};
+inline constexpr std::uint16_t _safe_key_by_name_[] = {0};
+inline constexpr py::MemberRef _safe_key_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable _safe_key_table_{reflect_pool_, _safe_key_members_,
+        _safe_key_by_name_, 1, nullptr, nullptr, nullptr, 0, _safe_key_vars_, 1, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 }  // namespace snk::pprint
 
 export namespace snk::pprint {
 
-// L145: class PrettyPrinter:
+// L162: class PrettyPrinter:
 struct PrettyPrinter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -131,9 +185,10 @@ struct PrettyPrinter : Object {
     Any _compact{};
     Any _sort_dicts{};
     Any _underscore_numbers{};
+    bool _snk_plain{};
     Any dyn_attrs_{};
 
-    // L146: def __init__(self, indent: Any = 1, width: Any = 80, depth: int | None = None, stream:
+    // L163: def __init__(self, indent: Any = 1, width: Any = 80, depth: int | None = None, stream:
     //         Any = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers:
     //         bool = False) -> None:
     // Handle pretty printing operations onto a stream using a set of
@@ -164,76 +219,164 @@ struct PrettyPrinter : Object {
             Optional<Int> depth = Optional<Int>{py::nothing}, Any stream = Any(),
             bool compact = false, bool sort_dicts = true, bool underscore_numbers = false);
 
-    // L192: def pprint(self, object: Any) -> None:
-    SNK_SMALL void pprint(Any object);
+    // L210: def pprint(self, object: Any) -> None:
+    void pprint(Any object);
 
-    // L196: def pformat(self, object: Any) -> str:
+    // L215: def pformat(self, object: Any) -> str:
     str pformat(Any object);
 
-    // L201: def isrecursive(self, object: Any) -> bool:
+    // L221: def isrecursive(self, object: Any) -> bool:
     SNK_SMALL bool isrecursive(Any object);
 
-    // L204: def isreadable(self, object: Any) -> bool:
+    // L224: def isreadable(self, object: Any) -> bool:
     bool isreadable(Any object);
 
-    // L208: def _format(self, object, stream, indent, allowance, context, level):
+    // L228: def _format(self, object, stream, indent, allowance, context, level):
     void _format(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L229: def _pprint_dict(self, object, stream, indent, allowance, context, level):
+    // L249: def _pprint_dict(self, object, stream, indent, allowance, context, level):
     void _pprint_dict(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L244: def _pprint_list(self, object, stream, indent, allowance, context, level):
+    // L264: def _pprint_list(self, object, stream, indent, allowance, context, level):
     void _pprint_list(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L250: def _pprint_tuple(self, object, stream, indent, allowance, context, level):
+    // L270: def _pprint_tuple(self, object, stream, indent, allowance, context, level):
     void _pprint_tuple(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L257: def _pprint_set(self, object, stream, indent, allowance, context, level):
+    // L277: def _pprint_set(self, object, stream, indent, allowance, context, level):
     void _pprint_set(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L274: def _pprint_str(self, object, stream, indent, allowance, context, level):
+    // L294: def _pprint_str(self, object, stream, indent, allowance, context, level):
     void _pprint_str(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L319: def _format_dict_items(self, items, stream, indent, allowance, context, level):
+    // L339: def _format_dict_items(self, items, stream, indent, allowance, context, level):
     void _format_dict_items(Any items, Any stream, Any indent, Any allowance, Any context,
             Any level);
 
-    // L336: def _format_items(self, items, stream, indent, allowance, context, level):
+    // L356: def _format_items(self, items, stream, indent, allowance, context, level):
     void _format_items(Any items, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L377: def _repr(self, object, context, level):
+    // L397: def _repr(self, object, context, level):
     Any _repr(Any object, Any context, Any level);
 
-    // L386: def format(self, object: Any, context: Any, maxlevels: Any, level: Any) -> Any:
+    // L406: def format(self, object: Any, context: Any, maxlevels: Any, level: Any) -> Any:
     // Format object for a specific context, returning a string
     // and flags indicating whether the representation is 'readable'
     // and whether the object represents a recursive construct.
     Any format(Any object, Any context, Any maxlevels, Any level);
 
-    // L393: def _safe_repr(self, object, context, maxlevels, level):
+    // L413: def _snk_item(self, object: Any, context: Any, maxlevels: Any, level: Any) ->
+    //         tuple[Any, Any, Any]:
+    std::tuple<Any, Any, Any> _snk_item(Any object, Any context, Any maxlevels, Any level);
+
+    // L423: def _safe_repr(self, object, context, maxlevels, level):
     Any _safe_repr(Any object, Any context, Any maxlevels, Any level);
+
+    // L427: def _snk_unchanged(self) -> bool:
+    // Whether format() is the one here: of no class below this one, and of no value set on the
+    //         object
+    SNK_SMALL bool _snk_unchanged();
+
+    // L431: def _snk_safe_repr(self, object: Any, context: Any, maxlevels: Any, level: Any) ->
+    //         tuple[Any, Any, Any]:
+    std::tuple<Any, Any, Any> _snk_safe_repr(Any object, Any context, Any maxlevels, Any level);
 
     void trace_fields(py::Tracer& t) const;
 };
+// PrettyPrinter's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType PrettyPrinter_types_[] =
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Bool, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member PrettyPrinter_members_[] =
+        {{30, py::MemberKind::Field, 1038, &PrettyPrinter_types_[0],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _depth) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {37, py::MemberKind::Field, 1038, &PrettyPrinter_types_[1],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _indent_per_level) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {55, py::MemberKind::Field, 1038, &PrettyPrinter_types_[2],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _width) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {62, py::MemberKind::Field, 1038, &PrettyPrinter_types_[3],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _stream) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {70, py::MemberKind::Field, 1038, &PrettyPrinter_types_[4],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _readable) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {80, py::MemberKind::Field, 1038, &PrettyPrinter_types_[5],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _recursive) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {91, py::MemberKind::Field, 1038, &PrettyPrinter_types_[6],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _compact) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {100, py::MemberKind::Field, 1038, &PrettyPrinter_types_[7],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _sort_dicts) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {112, py::MemberKind::Field, 1038, &PrettyPrinter_types_[8],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _underscore_numbers) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {132, py::MemberKind::Field, 1038, &PrettyPrinter_types_[9],
+        static_cast<std::uint32_t>(offsetof(PrettyPrinter, _snk_plain) -
+        py::object_offset_of<PrettyPrinter>), 0, 0, 0, 0, nullptr},
+        {143, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {150, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {158, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {170, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {181, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {189, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {202, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {215, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {229, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {241, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {253, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {272, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {286, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {292, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {299, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {309, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {320, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {335, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t PrettyPrinter_by_name_[] =
+        {6, 0, 14, 20, 21, 1, 15, 16, 18, 19, 17, 4, 5, 22, 25, 24, 9, 27, 26, 7, 3, 8, 2, 23, 13,
+        12, 11, 10};
+inline constexpr py::MemberRef PrettyPrinter_vars_[] =
+        {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}};
+inline constexpr py::TypeTable PrettyPrinter_table_{reflect_pool_, PrettyPrinter_members_,
+        PrettyPrinter_by_name_, 28, nullptr, nullptr, nullptr, 0, PrettyPrinter_vars_, 9, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
 
-// L65: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int |
+// L66: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int |
 //         None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool
 //         = False) -> None:
 SNK_SMALL void pprint(Any object, Any stream = Any(), Int indent = 1, Int width = 80,
         Optional<Int> depth = Optional<Int>{py::nothing}, bool compact = false,
         bool sort_dicts = true, bool underscore_numbers = false);
 
-// L75: def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
+// L76: def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
 //         compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> str:
 // Format a Python object into a pretty-printed representation.
 SNK_SMALL str pformat(Any object, Int indent = 1, Int width = 80,
         Optional<Int> depth = Optional<Int>{py::nothing}, bool compact = false,
         bool sort_dicts = true, bool underscore_numbers = false);
 
-// L83: def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None
+// L84: def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None
 //         = None, *, compact: bool = False, sort_dicts: bool = False, underscore_numbers: bool =
 //         False) -> None:
 // Pretty-print a Python object
@@ -241,15 +384,15 @@ void pp(Any object, Any stream = Any(), Int indent = 1, Int width = 80,
         Optional<Int> depth = Optional<Int>{py::nothing}, bool compact = false,
         bool sort_dicts = false, bool underscore_numbers = false);
 
-// L90: def saferepr(object: Any) -> str:
+// L91: def saferepr(object: Any) -> str:
 // Version of repr() which can handle recursive data structures.
 str saferepr(Any object);
 
-// L95: def isreadable(object: Any) -> bool:
+// L96: def isreadable(object: Any) -> bool:
 // Determine if saferepr(object) is readable by eval().
 bool isreadable(Any object);
 
-// L100: def isrecursive(object: Any) -> bool:
+// L101: def isrecursive(object: Any) -> bool:
 // Determine if object requires a recursive representation.
 bool isrecursive(Any object);
 
@@ -257,14 +400,17 @@ bool isrecursive(Any object);
 
 namespace snk::pprint {
 
-// L126: def _words(line):
+// L127: def _words(line):
 Any _words(Any line);
 
-// L140: def _safe_tuple(t):
+// L141: def _safe_tuple(t):
 // Helper function for comparing 2-tuples
 Any _safe_tuple(Any t);
 
-// L469: def _recursion(object):
+// L146: def _snk_sorted_items(object: Any) -> Any:
+Any _snk_sorted_items(Any object);
+
+// L505: def _recursion(object):
 SNK_SMALL Any _recursion(Any object);
 
 }  // namespace snk::pprint

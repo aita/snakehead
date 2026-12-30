@@ -12,53 +12,53 @@ file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
 77 19 self.step = args[2] if len(args) == 3 else None
 89 21 def __repr__(self):
 95 22 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
-105 24 def __eq__(self, other):
-112 25 if not isinstance(other, slice):
-114 26 return NotImplemented
-119 27 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
-134 29 def __hash__(self):
-140 30 return hash((self.start, self.stop, self.step))
-148 32 def indices(self, length, /):
-152 34 if length < 0:
-164 35 raise ValueError("length should not be negative")
-168 36 step = 1 if self.step is None else _index(self.step)
-178 37 if step == 0:
-181 38 raise ValueError("slice step cannot be zero")
-184 39 lower = -1 if step < 0 else 0
-187 40 upper = length - 1 if step < 0 else length
-197 41 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-203 42 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-208 43 return start, stop, step
-212 45 def _snk_get(self, of, /):
-217 46 return of[self.start:self.stop:self.step]
-222 48 def _snk_set(self, of, values, /):
-226 49 of[self.start:self.stop:self.step] = values
-230 51 def _snk_del(self, of, /):
-234 52 del of[self.start:self.stop:self.step]
-242 55 def _index(x):
-247 56 if isinstance(x, int):
-248 57 return x
-252 58 if hasattr(x, "__index__"):
-257 59 return x.__index__()
-262 60 raise TypeError("slice indices must be integers or None or have an __index__ method")
-268 63 def _bound(x, length, lower, upper, default):
-272 64 if x is None:
-274 65 return default
-277 66 at = _index(x)
-280 67 if at < 0:
-283 68 return max(at + length, lower)
-289 69 return min(at, upper)
-298 0 
-301 10 __slots__ = ("start", "stop", "step")
-309 0 
-g 357
+102 24 def __eq__(self, other):
+109 25 if not isinstance(other, slice):
+111 26 return NotImplemented
+116 27 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+131 29 def __hash__(self):
+137 30 return hash((self.start, self.stop, self.step))
+145 32 def indices(self, length, /):
+149 34 if length < 0:
+161 35 raise ValueError("length should not be negative")
+165 36 step = 1 if self.step is None else _index(self.step)
+175 37 if step == 0:
+178 38 raise ValueError("slice step cannot be zero")
+181 39 lower = -1 if step < 0 else 0
+184 40 upper = length - 1 if step < 0 else length
+194 41 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+200 42 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+205 43 return start, stop, step
+209 45 def _snk_get(self, of, /):
+214 46 return of[self.start:self.stop:self.step]
+219 48 def _snk_set(self, of, values, /):
+223 49 of[self.start:self.stop:self.step] = values
+227 51 def _snk_del(self, of, /):
+231 52 del of[self.start:self.stop:self.step]
+239 55 def _index(x):
+244 56 if isinstance(x, int):
+245 57 return x
+249 58 if hasattr(x, "__index__"):
+254 59 return x.__index__()
+259 60 raise TypeError("slice indices must be integers or None or have an __index__ method")
+265 63 def _bound(x, length, lower, upper, default):
+269 64 if x is None:
+271 65 return default
+274 66 at = _index(x)
+277 67 if at < 0:
+280 68 return max(at + length, lower)
+286 69 return min(at, upper)
+295 0 
+298 10 __slots__ = ("start", "stop", "step")
+306 0 
+g 354
+g 358
 g 361
 g 364
 g 367
 g 370
 g 373
 g 376
-g 379
 file traceback.cppm ../../stdlib/traceback.py
 96 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
@@ -150,184 +150,184 @@ f 210 217 49 __init__
 230 56 self.log.append(what)
 233 57 if not isinstance(key, tuple):
 236 58 return "row " + str(key)
-241 59 a, b = key
-245 60 return a * 100 + b
-f 221 248 53 __getitem__
-251 62 def __setitem__(self, key, v):
-255 63 self.log.append("set")
-264 64 if isinstance(key, tuple) and key[0] == 9:
-273 65 raise KeyError(key)
-281 66 elif isinstance(key, tuple):
-284 67 self.cells[key[0]] = v
-292 68 elif key == 7:
-295 69 raise ValueError("seven")
-297 71 self.cells[key] = v
-f 252 301 62 __setitem__
-304 81 def __getitem__(self, i):
-310 82 if isinstance(i, tuple):
-314 83 return sum(i)
-321 84 if i > 3:
-324 85 raise IndexError(i)
-327 86 return i * i
-f 305 330 81 __getitem__
-333 92 def __getitem__(self, i):
-339 93 if isinstance(i, tuple):
-343 94 return len(i)
-347 95 return i
-f 334 349 92 __getitem__
-352 101 def __init__(self):
-356 102 self.held = {}
-f 353 357 101 __init__
-360 104 def __getitem__(self, i):
-364 106 return i[0]
-f 361 365 104 __getitem__
-368 104 def __getitem__(self, i):
-370 107 return -i
-374 109 def __setitem__(self, i, v):
-378 111 self.held[i[0]] = v
-f 375 379 109 __setitem__
-382 109 def __setitem__(self, i, v):
-386 113 self.held[-i] = v
-f 383 387 109 __setitem__
-390 119 def __init__(self):
-392 120 self.width = 1
-396 122 def fill(self):
-400 123 self.data = "text"
-f 397 402 122 fill
-405 125 def read(self):
-410 126 return self.data
-f 406 412 125 read
-415 132 def say(x, what):
-417 133 said.append(what)
-418 134 return x
-422 137 def swap(m, i, j):
-428 138 m[i], m[j] = m[j], m[i]
-f 423 434 137 swap
-437 141 def order(m):
-445 142 m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
-461 143 m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
-467 144 say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
-f 438 474 141 order
-477 147 def total(m, w, h):
-481 148 t = 0.0
-489 149 for y in range(h):
-504 150 for x in range(w):
-518 151 t = t * 0.5 + m[x, y]
-542 152 return t
-f 478 543 147 total
-546 155 def rows(m, h):
-550 156 return [[c * 2 for c in m[y]] for y in range(h)]
-f 547 581 155 rows
-584 159 def change(m):
-591 160 m[1][0] += 3
-598 161 m[1, 1] += 4
-605 162 m[0][1:] = [6.0, 7.0]
-613 163 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
-621 164 return x + a + b
-f 585 622 159 change
-625 167 def either(u, flag):
-629 168 k = (1, 2) if flag else 5
-631 169 return u[k]
-f 626 633 167 either
-636 172 def maybe(e, there):
-641 173 r = e if there else None
-642 174 try:
-644 175 return r[1]
-l 643 648
-650 177 return str(ex)
-l 649 652
-653 174 try:
-f 637 654 172 maybe
-657 180 def fails(f, *args):
-665 181 try:
-667 182 f(*args)
-l 666 673
-676 184 print(type(e).__name__, e, [t.name for t in traceback.extract_tb(e.__traceback__)][1:])
-l 674 689
-f 658 690 180 fails
-693 187 def bad_get(m):
-698 188 return m[5]
-f 694 701 187 bad_get
-704 191 def bad_set(e):
-708 192 e[9, 1] = 2
-f 705 710 191 bad_set
-713 195 def bad_seven(e):
-717 196 e[7] = 2
-f 714 718 195 bad_seven
-721 5 import traceback
-743 129 said = []
-746 199 r = Rows(3, 2)
-749 200 f = Flat(3, 2)
-751 201 for y in range(2):
-756 202 for x in range(3):
-762 203 r[x, y] = x + y * 10.0
-776 204 f[x, y] = x - y * 10.0
-793 205 swap(r, 0, 1)
-795 206 order(r)
-798 207 print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(), r.size())
-813 208 print(said)
-815 209 top = r[0]
-819 210 r[0], r[1] = r[1], top
-827 211 print(r.data, len(f.data))
-841 212 for e in (Early(), Below()):
-849 213 e[1] = "a"
-853 214 e[2, 3] = "b"
-858 215 print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
-878 216 fails(bad_set, e)
-g 884
-885 216 fails(bad_set, e)
-889 217 fails(bad_seven, e)
-g 895
-896 217 fails(bad_seven, e)
-906 218 fails(bad_get, r)
-g 912
-913 218 fails(bad_get, r)
-916 219 g = Gone()
-918 220 print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
-936 221 print(either(Unsure(), True), either(Unsure(), False))
-942 222 n = Named()
-944 223 n[1] = "x"
-945 224 n[2, 0] = "y"
-947 225 print(n[3], n[4, 5], n.held, type(n).__name__)
-952 226 late = Late()
-954 227 fails(late.read)
-957 228 late.fill()
-959 229 print(late.read(), late.width)
-f 722 965 1 <module>
-969 5 import traceback
-g 1101
-1102 5 import traceback
-g 1105
-1106 5 import traceback
-g 1108
-1109 5 import traceback
-g 1111
-1112 5 import traceback
-g 1129
-1130 5 import traceback
-g 1133
-1134 5 import traceback
-g 1136
-1137 5 import traceback
-g 1164
-1165 5 import traceback
-g 1167
-1168 5 import traceback
-g 1170
-1171 5 import traceback
-g 1191
-1192 5 import traceback
-g 1205
-1206 5 import traceback
-g 1228
-1229 5 import traceback
-g 1231
-1232 5 import traceback
-g 1238
-1239 5 import traceback
-g 1255
-1256 5 import traceback
-g 1258
-1259 5 import traceback
-g 1261
-1262 5 import traceback
+239 59 a, b = key
+243 60 return a * 100 + b
+f 221 246 53 __getitem__
+249 62 def __setitem__(self, key, v):
+253 63 self.log.append("set")
+262 64 if isinstance(key, tuple) and key[0] == 9:
+271 65 raise KeyError(key)
+279 66 elif isinstance(key, tuple):
+282 67 self.cells[key[0]] = v
+290 68 elif key == 7:
+293 69 raise ValueError("seven")
+295 71 self.cells[key] = v
+f 250 299 62 __setitem__
+302 81 def __getitem__(self, i):
+308 82 if isinstance(i, tuple):
+312 83 return sum(i)
+319 84 if i > 3:
+322 85 raise IndexError(i)
+325 86 return i * i
+f 303 328 81 __getitem__
+331 92 def __getitem__(self, i):
+337 93 if isinstance(i, tuple):
+341 94 return len(i)
+345 95 return i
+f 332 347 92 __getitem__
+350 101 def __init__(self):
+354 102 self.held = {}
+f 351 355 101 __init__
+358 104 def __getitem__(self, i):
+362 106 return i[0]
+f 359 363 104 __getitem__
+366 104 def __getitem__(self, i):
+368 107 return -i
+372 109 def __setitem__(self, i, v):
+376 111 self.held[i[0]] = v
+f 373 377 109 __setitem__
+380 109 def __setitem__(self, i, v):
+384 113 self.held[-i] = v
+f 381 385 109 __setitem__
+388 119 def __init__(self):
+390 120 self.width = 1
+394 122 def fill(self):
+398 123 self.data = "text"
+f 395 400 122 fill
+403 125 def read(self):
+408 126 return self.data
+f 404 410 125 read
+413 132 def say(x, what):
+415 133 said.append(what)
+416 134 return x
+420 137 def swap(m, i, j):
+426 138 m[i], m[j] = m[j], m[i]
+f 421 432 137 swap
+435 141 def order(m):
+443 142 m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
+459 143 m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
+465 144 say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
+f 436 472 141 order
+475 147 def total(m, w, h):
+479 148 t = 0.0
+487 149 for y in range(h):
+502 150 for x in range(w):
+516 151 t = t * 0.5 + m[x, y]
+540 152 return t
+f 476 541 147 total
+544 155 def rows(m, h):
+548 156 return [[c * 2 for c in m[y]] for y in range(h)]
+f 545 579 155 rows
+582 159 def change(m):
+589 160 m[1][0] += 3
+596 161 m[1, 1] += 4
+603 162 m[0][1:] = [6.0, 7.0]
+611 163 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
+619 164 return x + a + b
+f 583 620 159 change
+623 167 def either(u, flag):
+627 168 k = (1, 2) if flag else 5
+629 169 return u[k]
+f 624 631 167 either
+634 172 def maybe(e, there):
+639 173 r = e if there else None
+640 174 try:
+642 175 return r[1]
+l 641 646
+648 177 return str(ex)
+l 647 650
+651 174 try:
+f 635 652 172 maybe
+655 180 def fails(f, *args):
+663 181 try:
+665 182 f(*args)
+l 664 671
+674 184 print(type(e).__name__, e, [t.name for t in traceback.extract_tb(e.__traceback__)][1:])
+l 672 687
+f 656 688 180 fails
+691 187 def bad_get(m):
+696 188 return m[5]
+f 692 699 187 bad_get
+702 191 def bad_set(e):
+706 192 e[9, 1] = 2
+f 703 708 191 bad_set
+711 195 def bad_seven(e):
+715 196 e[7] = 2
+f 712 716 195 bad_seven
+719 5 import traceback
+741 129 said = []
+744 199 r = Rows(3, 2)
+747 200 f = Flat(3, 2)
+749 201 for y in range(2):
+754 202 for x in range(3):
+760 203 r[x, y] = x + y * 10.0
+774 204 f[x, y] = x - y * 10.0
+791 205 swap(r, 0, 1)
+793 206 order(r)
+796 207 print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(), r.size())
+811 208 print(said)
+813 209 top = r[0]
+817 210 r[0], r[1] = r[1], top
+825 211 print(r.data, len(f.data))
+839 212 for e in (Early(), Below()):
+847 213 e[1] = "a"
+851 214 e[2, 3] = "b"
+856 215 print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
+876 216 fails(bad_set, e)
+g 882
+883 216 fails(bad_set, e)
+887 217 fails(bad_seven, e)
+g 893
+894 217 fails(bad_seven, e)
+904 218 fails(bad_get, r)
+g 910
+911 218 fails(bad_get, r)
+914 219 g = Gone()
+916 220 print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
+934 221 print(either(Unsure(), True), either(Unsure(), False))
+940 222 n = Named()
+942 223 n[1] = "x"
+943 224 n[2, 0] = "y"
+945 225 print(n[3], n[4, 5], n.held, type(n).__name__)
+950 226 late = Late()
+952 227 fails(late.read)
+955 228 late.fill()
+957 229 print(late.read(), late.width)
+f 720 963 1 <module>
+967 5 import traceback
+g 1099
+1100 5 import traceback
+g 1103
+1104 5 import traceback
+g 1106
+1107 5 import traceback
+g 1109
+1110 5 import traceback
+g 1127
+1128 5 import traceback
+g 1131
+1132 5 import traceback
+g 1134
+1135 5 import traceback
+g 1162
+1163 5 import traceback
+g 1165
+1166 5 import traceback
+g 1168
+1169 5 import traceback
+g 1189
+1190 5 import traceback
+g 1203
+1204 5 import traceback
+g 1226
+1227 5 import traceback
+g 1229
+1230 5 import traceback
+g 1236
+1237 5 import traceback
+g 1253
+1254 5 import traceback
+g 1256
+1257 5 import traceback
+g 1259
+1260 5 import traceback

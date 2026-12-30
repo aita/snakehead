@@ -1829,6 +1829,20 @@ and stmts ctx (b : A.stmt list) =
         under_ ctx (object_of e)
       | _ -> ctx) ctx b)
 
+(* What a statement beside a class gives the variable that Dynamic has made of an attribute of the body (Dynamic.class_attrs and, for a
+   method under a decorator in an Enum, Dynamic.enums): the class and its objects have it as the attribute *)
+and class_attribute u (t : A.expr) v =
+  match t.desc with
+  | A.Name n -> (match Syntax.Made.parts n with
+      | Some (kind, [ c; attr ]) when kind = Syntax.Made.class_attr ->
+        let s = s () in
+        for i = 0 to s.ncls - 1 do
+          let k = s.classes.(i) in
+          if k.cdef.cname = c && k.cu.cname = u.cname then add (Cattr (i, attr)) v
+        done
+      | _ -> ())
+  | _ -> ()
+
 and stmt ctx (st : A.stmt) =
   let ev = eval ctx in
   let u = (fn_of ctx.f).u in
@@ -1838,17 +1852,7 @@ and stmt ctx (st : A.stmt) =
     | A.Expr x -> ignore (ev x)
     | A.Assign (ts, x) ->
       let v = ev x in
-      (* (what Dynamic.enums has put beside an Enum's class, as a method under a decorator: its objects have it all the same) *)
-      List.iter (fun (t : A.expr) -> match t.desc with
-          | A.Name n -> (match Syntax.Made.parts n with
-              | Some (kind, [ c; attr ]) when kind = Syntax.Made.class_attr ->
-                let s = s () in
-                for i = 0 to s.ncls - 1 do
-                  let k = s.classes.(i) in
-                  if k.enum && k.cdef.cname = c && k.cu.cname = u.cname then add (Cattr (i, attr)) v
-                done
-              | _ -> ())
-          | _ -> ()) ts;
+      List.iter (fun t -> class_attribute u t v) ts;
       (match ctx.in_cls with
        | Some c when (cls_of c).enum && List.for_all (fun (t : A.expr) -> match t.desc with A.Name n -> not (special n) && n <> "_ignore_" | _ -> false) ts
                      && (match v with Of s -> not (S.exists (function Fn _ | Bound _ | Bound_cls _ | Cls _ -> true | _ -> false) s) | Top -> true) ->
@@ -1861,6 +1865,7 @@ and stmt ctx (st : A.stmt) =
     | A.AnnAssign (t, ann, x, _) ->
       Option.iter (fun x ->
           let v = ev x in
+          class_attribute u t (if annotation u (Some ann) = Unknown then Top else v);
           let a = annotation u (Some ann) in
           if a = Unknown then leave v;
           assign ctx t (under a v)) x

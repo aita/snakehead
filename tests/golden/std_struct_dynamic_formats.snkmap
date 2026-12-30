@@ -400,9 +400,9 @@ l 221 228
 230 20 print(repr(f), type(e).__name__, e)
 l 229 235
 237 22 print(repr(f), "TypeError")
-l 236 240
-f 132 245 13 main
-248 4 import struct
-254 25 main()
-f 249 255 1 <module>
-259 4 import struct
+l 236 239
+f 132 244 13 main
+247 4 import struct
+253 25 main()
+f 248 254 1 <module>
+258 4 import struct

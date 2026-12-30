@@ -568,8 +568,7 @@ bytes _packed(Any spec)
     }
     // L184: if "id" not in spec:
     //           raise ValueError('Filter specifier must have an "id" entry')
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {py::box(str("id")), spec}));
-            SNK_CHECK(184);
+    bool tmp_2 = py::dyn::is_not_in(py::box(str("id")), spec);  SNK_CHECK(184);
     if (tmp_2) {
         // L185: raise ValueError('Filter specifier must have an "id" entry')
         SNK_RAISE(py::exception_with<ValueError>(
@@ -619,8 +618,7 @@ bytes _packed(Any spec)
         //               values[i] = value
         //           else:
         //               given |= _WRONG
-        bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, spec}));
-                SNK_CHECK(192);
+        bool tmp_5 = py::dyn::is_in(name, spec);  SNK_CHECK(192);
         if (tmp_5) {
             known = py::dyn::iadd(known, py::box(Int(1)));  SNK_KEEP(known); SNK_CHECK(193);
             // L194: given |= 1 << i

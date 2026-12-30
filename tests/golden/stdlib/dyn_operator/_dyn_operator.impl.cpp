@@ -79,7 +79,7 @@ str itemgetter::repr_()
     Any i;  SNK_ROOTS_IN(py::ctx(), this, comp, i, (py::dyn::Loop) loop_1);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_items);  SNK_KEEP(loop_1); SNK_CHECK(308);
     while (loop_1.next(i)) {  SNK_KEEP(i);
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {i}));  SNK_CHECK(308);
+        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(i));  SNK_CHECK(308);
         comp.append(tmp_1);
     }
             SNK_KEEP(i); SNK_CHECK(308);
@@ -155,7 +155,7 @@ str attrgetter::repr_()
     Any a;  SNK_ROOTS_IN(py::ctx(), this, comp, a, (py::dyn::Loop) loop_1);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(338);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {a}));  SNK_CHECK(338);
+        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_CHECK(338);
         comp.append(tmp_1);
     }
             SNK_KEEP(a); SNK_CHECK(338);
@@ -212,7 +212,7 @@ str methodcaller::repr_()
                     (Any) item362_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
     // L360: args = [repr(self._snk_name)]
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_snk_name}));
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->_snk_name));
             SNK_KEEP(tmp_1); SNK_CHECK(360);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
     // L361: args.extend([repr(a) for a in self._snk_args])
@@ -221,8 +221,7 @@ str methodcaller::repr_()
     Any a;  SNK_KEEP(a);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_args);  SNK_KEEP(loop_1); SNK_CHECK(361);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {a}));
-                SNK_KEEP(tmp_3); SNK_CHECK(361);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_KEEP(tmp_3); SNK_CHECK(361);
         comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(361);
     }
             SNK_KEEP(a); SNK_CHECK(361);
@@ -237,10 +236,8 @@ str methodcaller::repr_()
     while (loop_2.next(item362_38)) {  SNK_KEEP(item362_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item362_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(362);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
-                SNK_KEEP(tmp_6); SNK_CHECK(362);
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                SNK_KEEP(tmp_7); SNK_CHECK(362);
+        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_6); SNK_CHECK(362);
+        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK(362);
         comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
                 SNK_DROP(tmp_6, tmp_7); SNK_CHECK(362);
     }
@@ -466,11 +463,10 @@ SNK_SMALL Any abs(Any a)
 // Same as b in a (note reversed operands).
 SNK_SMALL Any contains(Any a, Any b)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), a, b);
+    SNK_LIB_FRAME(Any);
 
     // L177: return b in a
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {b, a}));
-            SNK_DROP(a, b); SNK_CHECK(177);
+    bool tmp_1 = py::dyn::is_in(b, a);  SNK_CHECK(177);
     return py::box(tmp_1);
 }
 

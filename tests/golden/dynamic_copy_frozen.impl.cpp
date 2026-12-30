@@ -61,8 +61,7 @@ SNK_SMALL str P::repr_()
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::int_text(this->x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
     str tmp_3 = str(repr_text(this->ys));  SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->any}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(9);
+    str tmp_4 = py::dyn::as_str(py::dyn::repr_text(this->any));  SNK_KEEP(tmp_4); SNK_CHECK(9);
     str value_1 = py::format(tmp_1, "(x=", tmp_2, ", ys=", tmp_3, ", any=", tmp_4, ", z=",
             py::repr(this->z), ")");
             SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(9);

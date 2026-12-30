@@ -56,16 +56,13 @@ void TOMLDecodeError::init_(str msg, str doc, Int pos)
         coord_repr = py::box(str("end of document"));  SNK_KEEP(coord_repr);
     } else {
         // L85: coord_repr = f"line {lineno}, column {colno}"
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {lineno}));
-                SNK_KEEP(tmp_3); SNK_CHECK(85);
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {colno}));
-                SNK_KEEP(tmp_4); SNK_CHECK(85);
+        str tmp_3 = py::dyn::as_str(py::dyn::plain_text(lineno));  SNK_KEEP(tmp_3); SNK_CHECK(85);
+        str tmp_4 = py::dyn::as_str(py::dyn::plain_text(colno));  SNK_KEEP(tmp_4); SNK_CHECK(85);
         coord_repr = py::box(py::format("line ", tmp_3, ", column ", tmp_4));
                 SNK_KEEP(coord_repr); SNK_DROP(tmp_3, tmp_4);
     }
     // L86: errmsg = f"{msg} (at {coord_repr})"
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {coord_repr}));
-            SNK_KEEP(tmp_5); SNK_CHECK(86);
+    str tmp_5 = py::dyn::as_str(py::dyn::plain_text(coord_repr));  SNK_KEEP(tmp_5); SNK_CHECK(86);
     errmsg = py::box(py::format(msg, " (at ", tmp_5, ")"));  SNK_KEEP(errmsg); SNK_DROP(tmp_5);
     py::set_exception_args(this, errmsg);
 
@@ -125,23 +122,21 @@ void Flags::unset_all(Any key)
     static constinit const py::dyn::Site site_pop_2{"pop"};
     Any cont = py::dyn::unbound();
     Any k = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, cont, k, (Any) _dyn_k_202_8, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, key, cont, k, (Any) _dyn_k_202_8, (py::dyn::Loop) loop_1,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     cont = py::box(this->_flags);  SNK_KEEP(cont);
     Any _dyn_k_202_8;  SNK_KEEP(_dyn_k_202_8);
     // L202: for k in key[:-1]:
     //           if k not in cont:
     //               return
     //           cont = cont[k]["nested"]
-    Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
-            SNK_KEEP(tmp_1); SNK_CHECK(202);
+    Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());  SNK_CHECK(202);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(202);
     while (loop_1.next(_dyn_k_202_8)) {  SNK_KEEP(_dyn_k_202_8);
         k = _dyn_k_202_8;  SNK_KEEP(k);
         // L203: if k not in cont:
         //           return
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
-                SNK_CHECK(203);
+        bool tmp_2 = py::dyn::is_not_in(k, cont);  SNK_CHECK(203);
         if (tmp_2) {
             return;
         }
@@ -150,7 +145,7 @@ void Flags::unset_all(Any key)
         cont = py::dyn::getitem(tmp_3, py::box(str("nested")));
                 SNK_KEEP(cont); SNK_DROP(tmp_3); SNK_CHECK(205);
     }
-            SNK_KEEP(_dyn_k_202_8); SNK_DROP(loop_1, tmp_1); SNK_CHECK(202);
+            SNK_KEEP(_dyn_k_202_8); SNK_DROP(loop_1); SNK_CHECK(202);
     // L206: cont.pop(key[-1], None)
     Any tmp_4 = py::dyn::method_there(site_pop_1, cont);  SNK_KEEP(tmp_4); SNK_CHECK(206);
     Any tmp_5 = py::dyn::getitem(key, py::box(Int(-1)));  SNK_KEEP(tmp_5); SNK_CHECK(206);
@@ -190,8 +185,7 @@ void Flags::set(Any key, Any flag, Any recursive)
         k = _dyn_k_211_8;  SNK_KEEP(k);
         // L212: if k not in cont:
         //           cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
-                SNK_CHECK(212);
+        bool tmp_3 = py::dyn::is_not_in(k, cont);  SNK_CHECK(212);
         if (tmp_3) {
             // L213: cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
             Any snk_u = py::box(str("flags"));  SNK_KEEP(snk_u);
@@ -214,8 +208,7 @@ void Flags::set(Any key, Any flag, Any recursive)
             SNK_KEEP(_dyn_k_211_8); SNK_CHECK(211);
     // L215: if key_stem not in cont:
     //           cont[key_stem] = {"flags": set(), "recursive_flags": set(), "nested": {}}
-    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key_stem, cont}));
-            SNK_CHECK(215);
+    bool tmp_9 = py::dyn::is_not_in(key_stem, cont);  SNK_CHECK(215);
     if (tmp_9) {
         // L216: cont[key_stem] = {"flags": set(), "recursive_flags": set(), "nested": {}}
         Any snk_u_3 = py::box(str("flags"));  SNK_KEEP(snk_u_3);
@@ -249,8 +242,7 @@ Any Flags::is_(Any key, Any flag)
     Any inner_cont = py::dyn::unbound();
     Any key_stem = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, flag, cont, k, inner_cont, key_stem,
-                    (Any) _dyn_k_223_8, (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_4,
-                    (Any) tmp_7, (Any) tmp_9);
+                    (Any) _dyn_k_223_8, (py::dyn::Loop) loop_1);
     // L220: if not key:
     //           return False  # document root has no flags
     bool tmp_1 = py::dyn::truth(key);  SNK_CHECK(220);
@@ -266,56 +258,46 @@ Any Flags::is_(Any key, Any flag)
     //           if flag in inner_cont["recursive_flags"]:
     //               return True
     //           cont = inner_cont["nested"]
-    Any tmp_2 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
-            SNK_KEEP(tmp_2); SNK_CHECK(223);
+    Any tmp_2 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());  SNK_CHECK(223);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(223);
     while (loop_1.next(_dyn_k_223_8)) {  SNK_KEEP(_dyn_k_223_8);
         k = _dyn_k_223_8;  SNK_KEEP(k);
         // L224: if k not in cont:
         //           return False
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
-                SNK_CHECK(224);
+        bool tmp_3 = py::dyn::is_not_in(k, cont);  SNK_CHECK(224);
         if (tmp_3) {
             return py::box(false);
         }
         inner_cont = py::dyn::getitem(cont, k);  SNK_KEEP(inner_cont); SNK_CHECK(226);
         // L227: if flag in inner_cont["recursive_flags"]:
         //           return True
-        Any tmp_4 = py::dyn::getitem(inner_cont, py::box(str("recursive_flags")));
-                SNK_KEEP(tmp_4); SNK_CHECK(227);
-        bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_4}));
-                SNK_DROP(tmp_4); SNK_CHECK(227);
+        Any tmp_4 = py::dyn::getitem(inner_cont, py::box(str("recursive_flags")));  SNK_CHECK(227);
+        bool tmp_5 = py::dyn::is_in(flag, tmp_4);  SNK_CHECK(227);
         if (tmp_5) {
             return py::box(true);
         }
         cont = py::dyn::getitem(inner_cont, py::box(str("nested")));
                 SNK_KEEP(cont); SNK_CHECK(229);
     }
-            SNK_KEEP(_dyn_k_223_8); SNK_CHECK(223);
+            SNK_KEEP(_dyn_k_223_8); SNK_DROP(loop_1); SNK_CHECK(223);
     key_stem = py::dyn::getitem(key, py::box(Int(-1)));  SNK_KEEP(key_stem); SNK_CHECK(230);
     // L231: if key_stem in cont:
     //           cont = cont[key_stem]
     //           return flag in cont["flags"] or flag in cont["recursive_flags"]
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, cont}));
-            SNK_CHECK(231);
+    bool tmp_6 = py::dyn::is_in(key_stem, cont);  SNK_CHECK(231);
     if (tmp_6) {
         cont = py::dyn::getitem(cont, key_stem);  SNK_KEEP(cont); SNK_CHECK(232);
         // L233: return flag in cont["flags"] or flag in cont["recursive_flags"]
-        Any tmp_7 = py::dyn::getitem(cont, py::box(str("flags")));  SNK_KEEP(tmp_7); SNK_CHECK(233);
-        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_7}));
-                SNK_CHECK(233);
+        Any tmp_7 = py::dyn::getitem(cont, py::box(str("flags")));  SNK_CHECK(233);
+        bool tmp_8 = py::dyn::is_in(flag, tmp_7);  SNK_CHECK(233);
         bool or_1 = tmp_8;
         if (!or_1) {
-            Any tmp_9 = py::dyn::getitem(cont, py::box(str("recursive_flags")));
-                    SNK_KEEP(tmp_9); SNK_CHECK(233);
-            bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_9}));
-                    SNK_DROP(tmp_9); SNK_CHECK(233);
+            Any tmp_9 = py::dyn::getitem(cont, py::box(str("recursive_flags")));  SNK_CHECK(233);
+            bool tmp_10 = py::dyn::is_in(flag, tmp_9);  SNK_CHECK(233);
             or_1 = tmp_10;
         }
-                SNK_DROP(tmp_7);
         return py::box(or_1);
     }
-            SNK_DROP(loop_1, tmp_2);
     return py::box(false);
 }
 
@@ -350,8 +332,7 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
         k = _dyn_k_249_8;  SNK_KEEP(k);
         // L250: if k not in cont:
         //           cont[k] = {}
-        bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
-                SNK_CHECK(250);
+        bool tmp_1 = py::dyn::is_not_in(k, cont);  SNK_CHECK(250);
         if (tmp_1) {
             // L251: cont[k] = {}
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(251);
@@ -409,8 +390,7 @@ void NestedDict::append_nest_to_list(Any key)
     //           list_.append({})
     //       else:
     //           cont[last_key] = [{}]
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {last_key, cont}));
-            SNK_CHECK(262);
+    bool tmp_2 = py::dyn::is_in(last_key, cont);  SNK_CHECK(262);
     if (tmp_2) {
         list_ = py::dyn::getitem(cont, last_key);  SNK_KEEP(list_); SNK_CHECK(263);
         if (!py::any_is_list(list_)) {
@@ -642,9 +622,7 @@ py::dict<str, Any> loads(str s, Any parse_float)
         //           pos = skip_chars(src, pos, TOML_WS)
         //       elif char != "#":
         //           raise TOMLDecodeError("Invalid statement", src, pos)
-        bool tmp_3 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-                {char_, _parser::KEY_INITIAL_CHARS}));  SNK_CHECK(145);
+        bool tmp_3 = py::dyn::is_in(char_, _parser::KEY_INITIAL_CHARS);  SNK_CHECK(145);
         if (tmp_3) {
             pos = _parser::key_value_rule(src, pos, out_, header, parse_float);
                     SNK_KEEP(pos); SNK_CHECK(146);
@@ -766,15 +744,14 @@ py::dict<str, Any> loads(str s, Any parse_float)
 // L277: def skip_chars(src, pos, chars):
 Any skip_chars(Any src, Any pos, Any chars)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos, chars, (Any) tmp_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos, chars);
 
     SNK_TRY {
         // L279: while src[pos] in chars:
         //           pos += 1
         while (true) {
-            Any tmp_1 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_1); SNK_CHECK(279);
-            bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_1, chars}));
-                    SNK_DROP(tmp_1); SNK_CHECK(279);
+            Any tmp_1 = py::dyn::getitem(src, pos);  SNK_CHECK(279);
+            bool tmp_2 = py::dyn::is_in(tmp_1, chars);  SNK_CHECK(279);
             if (!tmp_2)
                 break;
             // L280: pos += 1
@@ -795,24 +772,23 @@ Any skip_until(Any src, Any pos, Any expect, Any error_on, Any error_on_eof)
     static constinit const py::dyn::Site site_isdisjoint_1{"isdisjoint"};
     static constinit const py::dyn::Site site_isdisjoint_2{"isdisjoint"};
     Any new_pos = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, expect, error_on, error_on_eof, new_pos, (Int) tmp_2,
-                    (str) msg, (str) tmp_5, (Int) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_11, (Any) tmp_13, (str) msg_1, (str) tmp_15, (Int) tmp_16);
+            SNK_ROOTS_IN(py::ctx(), src, pos, expect, error_on, error_on_eof, new_pos, (str) msg,
+                    (str) tmp_5, (Int) tmp_6, (Any) tmp_7, (Any) tmp_13, (str) msg_1, (str) tmp_15,
+                    (Int) tmp_16);
     SNK_TRY {
         // L295: new_pos = src.index(expect, pos)
         Any tmp_1 = py::dyn::callmethod(site_index_1, src, {expect, pos});  SNK_CHECK(295);
         new_pos = tmp_1;  SNK_KEEP(new_pos);
     } SNK_EXCEPT(ValueError) {
         // L297: new_pos = len(src)
-        Int tmp_2 = py::dyn::len(src);  SNK_KEEP(tmp_2); SNK_CHECK(297);
+        Int tmp_2 = py::dyn::len(src);  SNK_CHECK(297);
         new_pos = py::box(tmp_2);  SNK_KEEP(new_pos);
         // L298: if error_on_eof:
         //           raise TOMLDecodeError(f"Expected {expect!r}", src, new_pos) from None
         bool tmp_3 = py::dyn::truth(error_on_eof);  SNK_CHECK(298);
         if (tmp_3) {
             // L299: raise TOMLDecodeError(f"Expected {expect!r}", src, new_pos) from None
-            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {expect}));
-                    SNK_CHECK(299);
+            str tmp_4 = py::dyn::as_str(py::dyn::repr_text(expect));  SNK_CHECK(299);
             str msg = py::format("Expected ", tmp_4);  SNK_KEEP(msg);
             str tmp_5 = py::dyn::to_str(src);  SNK_KEEP(tmp_5); SNK_CHECK(299);
             Int tmp_6 = py::dyn::to_int(new_pos);  SNK_KEEP(tmp_6); SNK_CHECK(299);
@@ -829,25 +805,23 @@ Any skip_until(Any src, Any pos, Any expect, Any error_on, Any error_on_eof)
     //           raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
     Any tmp_7 = py::dyn::method_there(site_isdisjoint_1, error_on);
             SNK_KEEP(tmp_7); SNK_CHECK(301);
-    Any tmp_8 = py::dyn::getslice(src, pos, new_pos, Any());  SNK_KEEP(tmp_8); SNK_CHECK(301);
+    Any tmp_8 = py::dyn::getslice(src, pos, new_pos, Any());  SNK_CHECK(301);
     Any tmp_9 = py::dyn::callmethod(site_isdisjoint_2, tmp_7, {tmp_8});
-            SNK_KEEP(tmp_9); SNK_CHECK(301);
+            SNK_DROP(tmp_7); SNK_CHECK(301);
     bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(301);
     if (!tmp_10) {
         // L302: while src[pos] not in error_on:
         //           pos += 1
         while (true) {
-            Any tmp_11 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_11); SNK_CHECK(302);
-            bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_11, error_on}));
-                    SNK_DROP(tmp_11); SNK_CHECK(302);
+            Any tmp_11 = py::dyn::getitem(src, pos);  SNK_CHECK(302);
+            bool tmp_12 = py::dyn::is_not_in(tmp_11, error_on);  SNK_CHECK(302);
             if (!tmp_12)
                 break;
             pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(303);
         }
         // L304: raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
         Any tmp_13 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_13); SNK_CHECK(304);
-        str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_13}));
-                SNK_DROP(tmp_13); SNK_CHECK(304);
+        str tmp_14 = py::dyn::as_str(py::dyn::repr_text(tmp_13));  SNK_DROP(tmp_13); SNK_CHECK(304);
         str msg_1 = py::format("Found invalid character ", tmp_14);  SNK_KEEP(msg_1);
         str tmp_15 = py::dyn::to_str(src);  SNK_KEEP(tmp_15); SNK_CHECK(304);
         Int tmp_16 = py::dyn::to_int(pos);  SNK_KEEP(tmp_16); SNK_CHECK(304);
@@ -968,7 +942,7 @@ Any create_dict_rule(Any src, Any pos, Any out_)
     }
     if (or_1) {
         // L335: raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(335);
+        str tmp_9 = py::dyn::as_str(py::dyn::plain_text(key));  SNK_CHECK(335);
         str msg = py::format("Cannot declare ", tmp_9, " twice");  SNK_KEEP(msg);
         str tmp_10 = py::dyn::to_str(src);  SNK_KEEP(tmp_10); SNK_CHECK(335);
         Int tmp_11 = py::dyn::to_int(pos);  SNK_KEEP(tmp_11); SNK_CHECK(335);
@@ -1069,7 +1043,7 @@ Any create_list_rule(Any src, Any pos, Any out_)
     bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(354);
     if (tmp_4) {
         // L355: raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(355);
+        str tmp_5 = py::dyn::as_str(py::dyn::plain_text(key));  SNK_CHECK(355);
         str msg = py::format("Cannot mutate immutable namespace ", tmp_5);  SNK_KEEP(msg);
         str tmp_6 = py::dyn::to_str(src);  SNK_KEEP(tmp_6); SNK_CHECK(355);
         Int tmp_7 = py::dyn::to_int(pos);  SNK_KEEP(tmp_7); SNK_CHECK(355);
@@ -1248,8 +1222,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
         bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(382);
         if (tmp_9) {
             // L383: raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {cont_key}));
-                    SNK_CHECK(383);
+            str tmp_10 = py::dyn::as_str(py::dyn::plain_text(cont_key));  SNK_CHECK(383);
             str msg = py::format("Cannot redefine namespace ", tmp_10);  SNK_KEEP(msg);
             str tmp_11 = py::dyn::to_str(src);  SNK_KEEP(tmp_11); SNK_CHECK(383);
             Int tmp_12 = py::dyn::to_int(pos);  SNK_KEEP(tmp_12); SNK_CHECK(383);
@@ -1295,7 +1268,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
         // L389: raise TOMLDecodeError(
         //           f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
         //       )
-        str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {abs_key_parent}));
+        str tmp_19 = py::dyn::as_str(py::dyn::plain_text(abs_key_parent));
                 SNK_KEEP(tmp_19); SNK_CHECK(390);
         str msg_1 = py::format("Cannot mutate immutable namespace ",
                 py::line_arg(tmp_19));  SNK_KEEP(msg_1); SNK_DROP(tmp_19);
@@ -1325,8 +1298,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     } SNK_END_TRY
     // L397: if key_stem in nest:
     //           raise TOMLDecodeError("Cannot overwrite a value", src, pos)
-    bool tmp_26 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, nest}));
-            SNK_CHECK(397);
+    bool tmp_26 = py::dyn::is_in(key_stem, nest);  SNK_CHECK(397);
     if (tmp_26) {
         // L398: raise TOMLDecodeError("Cannot overwrite a value", src, pos)
         str tmp_27 = py::dyn::to_str(src);  SNK_KEEP(tmp_27); SNK_CHECK(398);
@@ -1496,10 +1468,8 @@ Any parse_key_part(Any src, Any pos)
     //           start_pos = pos
     //           pos = skip_chars(src, pos, BARE_KEY_CHARS)
     //           return pos, src[start_pos:pos]
-    bool tmp_3 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {std::visit([](const auto& v) { return py::box(v); }, char_),
-            _parser::BARE_KEY_CHARS}));  SNK_CHECK(449);
+    bool tmp_3 = py::dyn::is_in(std::visit([](const auto& v) { return py::box(v); }, char_),
+            _parser::BARE_KEY_CHARS);  SNK_CHECK(449);
     if (tmp_3) {
         start_pos = pos;  SNK_KEEP(start_pos);
         pos = _parser::skip_chars(src, pos, _parser::BARE_KEY_CHARS);
@@ -1695,7 +1665,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
         bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(500);
         if (tmp_9) {
             // L501: raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(501);
+            str tmp_10 = py::dyn::as_str(py::dyn::plain_text(key));  SNK_CHECK(501);
             str msg = py::format("Cannot mutate immutable namespace ", tmp_10);  SNK_KEEP(msg);
             str tmp_11 = py::dyn::to_str(src);  SNK_KEEP(tmp_11); SNK_CHECK(501);
             Int tmp_12 = py::dyn::to_int(pos);  SNK_KEEP(tmp_12); SNK_CHECK(501);
@@ -1720,12 +1690,10 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
         } SNK_END_TRY
         // L506: if key_stem in nest:
         //           raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-        bool tmp_16 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, nest}));
-                SNK_CHECK(506);
+        bool tmp_16 = py::dyn::is_in(key_stem, nest);  SNK_CHECK(506);
         if (tmp_16) {
             // L507: raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-            str tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {key_stem}));
-                    SNK_CHECK(507);
+            str tmp_17 = py::dyn::as_str(py::dyn::repr_text(key_stem));  SNK_CHECK(507);
             str msg_1 = py::format("Duplicate inline table key ", tmp_17);  SNK_KEEP(msg_1);
             str tmp_18 = py::dyn::to_str(src);  SNK_KEEP(tmp_18); SNK_CHECK(507);
             Int tmp_19 = py::dyn::to_int(pos);  SNK_KEEP(tmp_19); SNK_CHECK(507);
@@ -1800,8 +1768,7 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     Any escape_id = py::dyn::unbound();
     Any char_ = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, multiline, result, escape_id, char_, (Any) tmp_1,
-                    (Any) tmp_3, (str) tmp_8, (Int) tmp_9, (str) item_1, (str) tmp_13,
-                    (Int) tmp_14);
+                    (str) tmp_8, (Int) tmp_9, (str) item_1, (str) tmp_13, (Int) tmp_14);
     // L524: escape_id = src[pos : pos + 2]
     Any tmp_1 = py::dyn::add(pos, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK(524);
     escape_id = py::dyn::getslice(src, pos, tmp_1, Any());  SNK_KEEP(escape_id); SNK_CHECK(524);
@@ -1823,10 +1790,8 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     bool tmp_2 = py::dyn::truth(multiline);  SNK_CHECK(526);
     if (tmp_2) {
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_ofc",
-                {py::box(str("\\ ")), py::box(str("\\\t")), py::box(str("\\\n"))});
-                SNK_KEEP(tmp_3); SNK_CHECK(526);
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {escape_id, tmp_3}));
-                SNK_DROP(tmp_3); SNK_CHECK(526);
+                {py::box(str("\\ ")), py::box(str("\\\t")), py::box(str("\\\n"))});  SNK_CHECK(526);
+        bool tmp_4 = py::dyn::is_in(escape_id, tmp_3);  SNK_CHECK(526);
         if (tmp_4) {
             // L529: if escape_id != "\\\n":
             //           pos = skip_chars(src, pos, TOML_WS)
@@ -1959,8 +1924,7 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
     }
     pos = py::dyn::iadd(pos, hex_len);  SNK_KEEP(pos); SNK_CHECK(558);
     // L559: hex_int = int(str(hex_str), 16)
-    str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {hex_str}));
-            SNK_KEEP(tmp_8); SNK_CHECK(559);
+    str tmp_8 = py::dyn::as_str(py::dyn::str_text(hex_str));  SNK_KEEP(tmp_8); SNK_CHECK(559);
     Int tmp_9 = py::parse_int_base(tmp_8, 16);  SNK_KEEP(tmp_9); SNK_CHECK(559);
     hex_int = py::box(tmp_9);  SNK_KEEP(hex_int);
     // L560: if not is_unicode_scalar_value(hex_int):
@@ -2208,12 +2172,10 @@ Any parse_basic_str(Any src, Any pos, Any multiline)
         }
         // L634: if char in error_on:
         //           raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
-        bool tmp_18 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {char_, error_on}));
-                SNK_CHECK(634);
+        bool tmp_18 = py::dyn::is_in(char_, error_on);  SNK_CHECK(634);
         if (tmp_18) {
             // L635: raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
-            str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {char_}));
-                    SNK_CHECK(635);
+            str tmp_19 = py::dyn::as_str(py::dyn::repr_text(char_));  SNK_CHECK(635);
             str msg = py::format("Illegal character ", tmp_19);  SNK_KEEP(msg);
             str tmp_20 = py::dyn::to_str(src);  SNK_KEEP(tmp_20); SNK_CHECK(635);
             Int tmp_21 = py::dyn::to_int(pos);  SNK_KEEP(tmp_21); SNK_CHECK(635);
@@ -2409,8 +2371,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
     //           return pos + 3, parse_float(first_three)
     Any tmp_26 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(str("inf")), py::box(str("nan"))});  SNK_KEEP(tmp_26); SNK_CHECK_GC(698);
-    bool tmp_27 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {first_three, tmp_26}));
-            SNK_CHECK_GC(698);
+    bool tmp_27 = py::dyn::is_in(first_three, tmp_26);  SNK_CHECK(698);
     if (tmp_27) {
         // L699: return pos + 3, parse_float(first_three)
         Any tmp_28 = py::dyn::add(pos, py::box(Int(3)));  SNK_KEEP(tmp_28); SNK_CHECK_GC(699);
@@ -2425,10 +2386,10 @@ Any parse_value(Any src, Any pos, Any parse_float)
     //           return pos + 4, parse_float(first_four)
     Any tmp_31 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(str("-inf")), py::box(str("+inf")), py::box(str("-nan")),
-            py::box(str("+nan"))});  SNK_KEEP(tmp_31); SNK_CHECK_GC(701);
-    bool tmp_32 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {first_four, tmp_31}));
-            SNK_DROP(char_, tmp_13, tmp_18, tmp_22, tmp_25, tmp_26, tmp_30, tmp_31);
+            py::box(str("+nan"))});
+            SNK_KEEP(tmp_31); SNK_DROP(char_, tmp_13, tmp_18, tmp_22, tmp_25, tmp_26, tmp_30);
             SNK_CHECK_GC(701);
+    bool tmp_32 = py::dyn::is_in(first_four, tmp_31);  SNK_DROP(tmp_31); SNK_CHECK(701);
     if (tmp_32) {
         // L702: return pos + 4, parse_float(first_four)
         Any tmp_33 = py::dyn::add(pos, py::box(Int(4)));  SNK_KEEP(tmp_33); SNK_CHECK_GC(702);

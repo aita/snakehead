@@ -21,10 +21,10 @@ f 43 47 26 rows
 86 18 ys = [nan, "x"]
 89 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
 96 20 print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) == hash(p))
-119 21 print(b.pos is None, xs[1] is not None)
-124 22 xs[0] += (3,)
-130 23 print(xs, p)
-134 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
-f 57 184 1 <module>
-188 0 
-g 230
+116 21 print(b.pos is None, xs[1] is not None)
+121 22 xs[0] += (3,)
+127 23 print(xs, p)
+131 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
+f 57 181 1 <module>
+185 0 
+g 227

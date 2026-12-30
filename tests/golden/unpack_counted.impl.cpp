@@ -507,8 +507,7 @@ void main()
     }
     Int a = unpacked72_4.unchecked(0);  SNK_KEEP(a);
     Int b = unpacked72_4.unchecked(1);  SNK_KEEP(b);
-    list<Int> unpacked73_4 = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()) +
-            xs.slice(0, 1);  SNK_KEEP(unpacked73_4); SNK_GC();
+    list<Int> unpacked73_4 = xs.join_parts(1, nullptr, xs, 0, 1);  SNK_KEEP(unpacked73_4); SNK_GC();
     if (py::len(unpacked73_4) < 2) {
         // L73: xs[0], xs[1] = xs[1:] + xs[:1]
         SNK_RAISE(py::exception_with<ValueError>(

@@ -8,22 +8,22 @@ f 32 37 6 boom
 50 9 try:
 51 10 if k == 0: print(f'{m} {boom()}')
 61 11 elif k == 1: print(f'{m!r}{m!s}{boom()}')
-74 12 elif k == 2: print(f'{[m]} {boom()}')
-91 13 else: print(str(m) + str(boom()))
-l 51 100
-101 15 print(k, type(e).__name__)
-l 101 102
-f 41 105 7 g
-108 19 def f(x, s="a red ball"):
-113 20 print(x in "a red ball", x not in s, x in str(s))
-f 109 120 19 f
-123 5 n = 10 ** 5000
-194 16 g(n); g(1.5)
-198 21 f("red")
-199 22 f("")
-200 23 try: f(3)
-l 201 202
-204 24 except TypeError as e: print(e)
-l 203 206
-f 124 207 1 <module>
-211 5 n = 10 ** 5000
+73 12 elif k == 2: print(f'{[m]} {boom()}')
+87 13 else: print(str(m) + str(boom()))
+l 51 95
+96 15 print(k, type(e).__name__)
+l 96 97
+f 41 100 7 g
+103 19 def f(x, s="a red ball"):
+108 20 print(x in "a red ball", x not in s, x in str(s))
+f 104 115 19 f
+118 5 n = 10 ** 5000
+189 16 g(n); g(1.5)
+193 21 f("red")
+194 22 f("")
+195 23 try: f(3)
+l 196 197
+199 24 except TypeError as e: print(e)
+l 198 201
+f 119 202 1 <module>
+206 5 n = 10 ** 5000

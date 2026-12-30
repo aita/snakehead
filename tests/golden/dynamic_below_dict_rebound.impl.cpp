@@ -312,13 +312,11 @@ Any matched(Any x)
         and_1 = tmp_2 >= 2;
     }
     if (and_1) {
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), x}));
-                SNK_CHECK_GC(30);
+        bool tmp_3 = py::dyn::is_in(py::box(str("a")), x);  SNK_CHECK_GC(30);
         and_1 = tmp_3;
     }
     if (and_1) {
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("b")), x}));
-                SNK_CHECK_GC(30);
+        bool tmp_4 = py::dyn::is_in(py::box(str("b")), x);  SNK_CHECK_GC(30);
         and_1 = tmp_4;
     }
     if (and_1) {
@@ -340,8 +338,7 @@ Any matched(Any x)
             and_2 = tmp_6 >= 1;
         }
         if (and_2) {
-            bool tmp_7 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), x}));  SNK_CHECK_GC(31);
+            bool tmp_7 = py::dyn::is_in(py::box(str("a")), x);  SNK_CHECK_GC(31);
             and_2 = tmp_7;
         }
         if (and_2) {

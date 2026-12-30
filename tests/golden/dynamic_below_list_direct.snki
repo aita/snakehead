@@ -27,7 +27,7 @@ def named(q: Items, name: str) -> None: may raise TypeError, AttributeError, Val
 class Own(_dyn_bases.ListObject): heap
   field append: Any
   field n: Any
-  def __init__(n: int) -> None: may raise UnicodeEncodeError, RecursionError; may allocate; escapes n
+  def __init__(n: int) -> None: may raise AttributeError, UnicodeEncodeError, RecursionError; may allocate; escapes n
 class Later(_dyn_bases.ListObject): heap
 def others() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError; may allocate

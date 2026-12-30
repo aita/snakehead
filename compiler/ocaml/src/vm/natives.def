@@ -374,6 +374,8 @@ percent_spec = snakehead::percent_spec
 pickle.blank = snakehead::pickle::blank
 pickle.classes = snakehead::pickle::classes
 pickle.facts = snakehead::pickle::facts
+pickle.plain_dumps = snakehead::pickle::plain_dumps
+pickle.plain_loads = snakehead::pickle::plain_loads
 pow_mod
 put_aside = snakehead::put_aside
 put_back = snakehead::put_back
@@ -385,6 +387,7 @@ range_count
 range_last
 re.after
 re.before
+re.byte_or_none
 re.bytes_start
 re.code_at
 re.find_byte
@@ -394,7 +397,11 @@ re.has_at
 re.in_category
 re.index_of_offset
 re.iscased
+re.json_name
 re.json_plain_end
+re.json_put
+re.json_quote
+re.json_text
 re.load
 re.lower
 re.lower_char
@@ -410,6 +417,7 @@ re.str_start
 re.text_of_bytes
 re.text_of_str
 re.upper_char
+re.xml_plain
 reflect.fields
 reflect.get
 reflect.get_dict

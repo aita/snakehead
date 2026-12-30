@@ -72,51 +72,51 @@ f 272 298 78 failed
 391 90 print(d, total(d))
 393 92 s = {33, 1, 9, 17, 65}
 397 93 print(order(s), list(s), order(s) == str(s))
-413 94 s.discard(9)
-414 95 s.discard(1)
-415 96 s.add(41)
-417 97 print(order(s), list(s), order(s) == str(s), order(set()))
-435 98 t = set("snakehead") | {"zz", "y"}
-441 99 print(order_strs(t) == str(t))
-450 101 e = {"a": 1, "x": 0, "b": 2}
-453 102 same = e
-454 103 keys = e.keys()
-455 104 del e["x"]
-456 105 steps = iter(e)
-457 106 first = next(steps)
-459 107 fill(e, 2)
-466 108 print(e, same is e, same, list(keys), len(e), "k1" in e, e["k0"], first)
-478 109 try:
-479 110 next(steps)
-l 479 480
-482 112 print(x)
-l 481 484
-486 113 drop(e, "a")
-493 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
-g 500
-501 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
-524 115 grow(s, 3)
-530 116 print(sorted(s), len(s), 14 in s)
-535 118 g = {"a": 1}
-536 119 print(given_back(g) is g, given_back(g))
-538 121 h = {"a": 1, "b": 2, "c": 3, "d": 4}
-539 122 del h["a"]
-540 123 out = []
-541 124 for k in h:
-545 125 out.append((k, given_back(h)[k]))
-550 124 for k in h:
-552 126 print(out, [k for k in reversed(h)])
-561 127 u = {1, 2, 3}
-563 128 v = {"n": 1}
-566 129 n = Names(v, u)
-581 130 n.add("m", 40)
-586 131 print(u, v, n.names is v, n.tags is u, n.total())
-598 132 walk = iter(u)
-600 133 print(next(walk) in n.tags, sorted(walk)[-1])
-f 302 618 85 main
-g 639
-640 133 print(next(walk) in n.tags, sorted(walk)[-1])
-g 647
-648 133 print(next(walk) in n.tags, sorted(walk)[-1])
-g 651
-652 133 print(next(walk) in n.tags, sorted(walk)[-1])
+412 94 s.discard(9)
+413 95 s.discard(1)
+414 96 s.add(41)
+416 97 print(order(s), list(s), order(s) == str(s), order(set()))
+433 98 t = set("snakehead") | {"zz", "y"}
+439 99 print(order_strs(t) == str(t))
+447 101 e = {"a": 1, "x": 0, "b": 2}
+450 102 same = e
+451 103 keys = e.keys()
+452 104 del e["x"]
+453 105 steps = iter(e)
+454 106 first = next(steps)
+456 107 fill(e, 2)
+463 108 print(e, same is e, same, list(keys), len(e), "k1" in e, e["k0"], first)
+474 109 try:
+475 110 next(steps)
+l 475 476
+478 112 print(x)
+l 477 480
+482 113 drop(e, "a")
+489 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
+g 496
+497 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
+520 115 grow(s, 3)
+526 116 print(sorted(s), len(s), 14 in s)
+530 118 g = {"a": 1}
+531 119 print(given_back(g) is g, given_back(g))
+533 121 h = {"a": 1, "b": 2, "c": 3, "d": 4}
+534 122 del h["a"]
+535 123 out = []
+536 124 for k in h:
+540 125 out.append((k, given_back(h)[k]))
+545 124 for k in h:
+547 126 print(out, [k for k in reversed(h)])
+556 127 u = {1, 2, 3}
+558 128 v = {"n": 1}
+561 129 n = Names(v, u)
+576 130 n.add("m", 40)
+581 131 print(u, v, n.names is v, n.tags is u, n.total())
+593 132 walk = iter(u)
+595 133 print(next(walk) in n.tags, sorted(walk)[-1])
+f 302 612 85 main
+g 633
+634 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 641
+642 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 645
+646 133 print(next(walk) in n.tags, sorted(walk)[-1])

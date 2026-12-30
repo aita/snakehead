@@ -170,8 +170,7 @@ void reads(Any o)
     Any held25_8 = py::dyn::add(py::box(list<Any>{py::box(Int(9))}), xs);
             SNK_KEEP(held25_8); SNK_CHECK_GC(25);
     Any held25_9 = py::dyn::mul(xs, py::box(Int(2)));  SNK_KEEP(held25_9); SNK_CHECK_GC(25);
-    bool held25_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(3)), xs}));
-            SNK_CHECK_GC(25);
+    bool held25_10 = py::dyn::is_in(py::box(Int(3)), xs);  SNK_CHECK_GC(25);
     Any held25_11 = py::dyn::callmethod(site_index_1, xs, {py::box(Int(1))});
             SNK_KEEP(held25_11); SNK_CHECK_GC(25);
     Any held25_12 = py::dyn::callmethod(site_count_1, xs, {py::box(Int(2))});
@@ -198,12 +197,9 @@ void reads(Any o)
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {xs, py::box(str("list"))}));
             SNK_CHECK_GC(26);
     bool snk_u = py::any_is_list(xs);  SNK_GC();
-    str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {xs}));
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(26);
-    str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {xs}));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(26);
-    str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {xs}));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(26);
+    str tmp_12 = py::dyn::as_str(py::dyn::str_text(xs));  SNK_KEEP(tmp_12); SNK_CHECK(26);
+    str tmp_13 = py::dyn::as_str(py::dyn::repr_text(xs));  SNK_KEEP(tmp_13); SNK_CHECK(26);
+    str tmp_14 = py::dyn::as_str(py::dyn::plain_text(xs));  SNK_KEEP(tmp_14); SNK_CHECK(26);
     str snk_u_1 = py::format(tmp_14);  SNK_KEEP(snk_u_1); SNK_GC();
     py::print(tmp_2, tmp_4, tmp_8, tmp_10, tmp_11, snk_u, tmp_12, tmp_13, snk_u_1);
             SNK_CHECK_GC(26);

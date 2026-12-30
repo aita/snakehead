@@ -92,8 +92,7 @@ SNK_SMALL str Vec::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L14: return f"Vec({self.xs})"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->xs}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     return py::format("Vec(", tmp_1, ")");
 }
 

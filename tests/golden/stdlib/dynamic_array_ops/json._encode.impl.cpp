@@ -12,7 +12,7 @@
 // py_encode_basestring_ascii).
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
-// this repository). Changes: a class writing into one list instead of closures that yield; the
+// this repository). Changes: a class writing into one buffer instead of closures that yield; the
 // strings' escapes by hand instead of by regular expressions.
 module;
 
@@ -30,11 +30,11 @@ namespace snk::json::_encode {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::Optional, py::TypeError,
-        py::ValueError, py::dict, py::list, py::none, py::str;
+        py::ValueError, py::bytearray, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
-// L95: def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None,
-//         item_separator: str, key_separator: str) -> None:
+// L113: def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str |
+//         None, item_separator: str, key_separator: str) -> None:
 void PlainEncoder::init_(bool ensure_ascii, bool allow_nan, bool sort_keys, Optional<str> indent,
         str item_separator, str key_separator)
 {
@@ -44,10 +44,10 @@ void PlainEncoder::init_(bool ensure_ascii, bool allow_nan, bool sort_keys, Opti
     this->indent = py::stored<Optional<str>>(this, indent);
     this->item_separator = py::stored<str>(this, item_separator);
     this->key_separator = py::stored<str>(this, key_separator);  SNK_ROOTS_IN(py::ctx(), this);
-    this->out_ = py::stored<list<str>>(this, list<str>());
+    this->out_ = py::stored<bytearray>(this, bytearray());
 }
 
-// L104: def encode(self, o: Any) -> str | None:
+// L122: def encode(self, o: Any) -> str | None:
 // o's JSON text, or None where json.encoder has to make it.
 Optional<str> PlainEncoder::encode(Any o)
 {
@@ -55,120 +55,120 @@ Optional<str> PlainEncoder::encode(Any o)
 
     Optional<str> result = {};
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, o, result);
-    this->out_ = py::stored<list<str>>(this, list<str>());
+    this->out_ = py::stored<bytearray>(this, bytearray());
     SNK_TRY {
-        value(o, 0);  SNK_CHECK(108);
+        value(o, 0);  SNK_CHECK(126);
     } SNK_EXCEPT(Other_) {
         result = Optional<str>{py::nothing};  SNK_KEEP(result);
         returning = true;
     } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
-    return Optional<str>{py::some, str("").join(this->out_)};
+    return Optional<str>{py::some, py::re::json_text(this->out_)};
 }
 
-// L113: def string(self, s: str) -> None:
-void PlainEncoder::string(str s)
-{
-    SNK_LIB_FRAME(void);
-
-    list<str> out_ = this->out_;  SNK_ROOTS_IN(py::ctx(), this, s, out_, (str) value_1);
-    if (this->ensure_ascii ? _encode::_plain_ascii(s) : _encode::_plain(s)) {
-        out_.append("\"");
-        out_.append(s);
-        out_.append("\"");
-    } else {
-        // L120: out.append(encode_basestring_ascii(s) if self.ensure_ascii else
-        //         encode_basestring(s))
-        str value_1;  SNK_KEEP(value_1);
-        if (this->ensure_ascii) {
-            str encode_basestring_ascii_1 = _encode::encode_basestring_ascii(s);  SNK_CHECK(120);
-            value_1 = encode_basestring_ascii_1;  SNK_KEEP(value_1);
-        } else {
-            str encode_basestring_1 = _encode::encode_basestring(s);  SNK_CHECK(120);
-            value_1 = encode_basestring_1;  SNK_KEEP(value_1);
-        }
-        out_.append(value_1);
-    }
-}
-
-// L122: def value(self, o: Any, level: int) -> None:
+// L131: def value(self, o: Any, level: int) -> None:
 void PlainEncoder::value(Any o, Int level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    list<str> out_ = this->out_;
-            SNK_ROOTS(this, o, level, out_, (str) tmp_1, (Int) tmp_3, (str) tmp_4,
-                    (list<Any>) tmp_12, (dict<str, Any>) items, (dict<str, Any>) tmp_13);
+    bytearray out_ = this->out_;
+            SNK_ROOTS(this, o, level, out_, (str) tmp_1, (Int) tmp_3, (str) tmp_4, (str) value_1,
+                    (str) value_2, (str) value_3, (list<Any>) tmp_18, (dict<str, Any>) items,
+                    (dict<str, Any>) tmp_19);
     if (py::any_is_str(o)) {
-        // L125: self.string(o)
-        str tmp_1 = py::unbox_str(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(125);
-        string(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(125);
+        // L134: _quote(out, o, self.ensure_ascii)
+        str tmp_1 = py::unbox_str(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
+        py::re::json_quote(out_, tmp_1, this->ensure_ascii);  SNK_DROP(tmp_1); SNK_GC();
     } else {
         if (o.is_none()) {
-            out_.append("null");
+            py::re::json_put(out_, "null");  SNK_GC();
         } else {
             if (py::any_is_bool(o)) {
-                // L129: out.append("true" if o else "false")
-                bool tmp_2 = py::unbox_bool(o, nullptr);  SNK_CHECK_GC(129);
-                out_.append(tmp_2 ? str("true") : str("false"));  SNK_GC();
+                // L138: _put(out, "true" if o else "false")
+                bool tmp_2 = py::unbox_bool(o, nullptr);  SNK_CHECK_GC(138);
+                py::re::json_put(out_, tmp_2 ? str("true") : str("false"));  SNK_GC();
             } else {
                 if (py::any_is_int(o)) {
-                    // L131: out.append(str(o))
-                    Int tmp_3 = py::unbox_int(o, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(131);
-                    str tmp_4 = py::to_str(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(131);
-                    out_.append(tmp_4);  SNK_DROP(tmp_4);
+                    // L140: _put(out, str(o))
+                    Int tmp_3 = py::unbox_int(o, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(140);
+                    str tmp_4 = py::to_str(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(140);
+                    py::re::json_put(out_, tmp_4);  SNK_DROP(tmp_4); SNK_GC();
                 } else {
                     if (py::any_is_float(o)) {
-                        // L133: if not self.allow_nan and (o != o or o == float("inf") or o ==
+                        // L142: if not self.allow_nan and (o != o or o == float("inf") or o ==
                         //         float("-inf")):
                         //           raise _Other   # json.encoder's notes name where it is
                         if (!this->allow_nan) {
-                            double tmp_5 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(133);
-                            double tmp_6 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(133);
+                            double tmp_5 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(142);
+                            double tmp_6 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(142);
                             bool or_1 = tmp_5 != tmp_6;
                             if (!or_1) {
-                                double tmp_7 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(133);
-                                double tmp_8 = py::parse_float("inf");  SNK_CHECK_GC(133);
+                                double tmp_7 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(142);
+                                double tmp_8 = py::parse_float("inf");  SNK_CHECK_GC(142);
                                 or_1 = tmp_7 == tmp_8;
                             }
                             if (!or_1) {
-                                double tmp_9 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(133);
-                                double tmp_10 = py::parse_float("-inf");  SNK_CHECK_GC(133);
+                                double tmp_9 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(142);
+                                double tmp_10 = py::parse_float("-inf");  SNK_CHECK_GC(142);
                                 or_1 = tmp_9 == tmp_10;
                             }
                             if (or_1) {
-                                // L134: raise _Other   # json.encoder's notes name where it is
-                                SNK_RAISE(py::make<Other_>(), 134);
+                                // L143: raise _Other   # json.encoder's notes name where it is
+                                SNK_RAISE(py::make<Other_>(), 143);
                             }
                         }
-                        // L135: out.append(float_text(o, True))
-                        double tmp_11 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(135);
-                        str float_text_1 = _encode::float_text(tmp_11, true);  SNK_CHECK(135);
-                        out_.append(float_text_1);
+                        // L145: _put(out, "NaN" if o != o else "Infinity" if o == float("inf") else
+                        //         "-Infinity" if o == float("-inf") else repr(o))
+                        double tmp_11 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                        double tmp_12 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                        str value_1;  SNK_KEEP(value_1);
+                        if (tmp_11 != tmp_12) {
+                            value_1 = "NaN";  SNK_KEEP(value_1);
+                        } else {
+                            double tmp_13 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                            double tmp_14 = py::parse_float("inf");  SNK_CHECK_GC(145);
+                            str value_2;  SNK_KEEP(value_2);
+                            if (tmp_13 == tmp_14) {
+                                value_2 = "Infinity";  SNK_KEEP(value_2);
+                            } else {
+                                double tmp_15 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                                double tmp_16 = py::parse_float("-inf");  SNK_CHECK_GC(145);
+                                str value_3;  SNK_KEEP(value_3);
+                                if (tmp_15 == tmp_16) {
+                                    value_3 = "-Infinity";  SNK_KEEP(value_3);
+                                } else {
+                                    double tmp_17 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                                    value_3 = py::to_str(tmp_17);  SNK_KEEP(value_3); SNK_GC();
+                                }
+                                value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+                            }
+                            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                        }
+                        py::re::json_put(out_, value_1);  SNK_DROP(value_1); SNK_GC();
                     } else {
                         if (py::any_is_list(o)) {
-                            // L137: self.array(o, level)
-                            list<Any> tmp_12 = py::unbox_list(o, nullptr);
-                                    SNK_KEEP(tmp_12); SNK_CHECK_GC(137);
-                            array(tmp_12, level);  SNK_DROP(tmp_12); SNK_CHECK(137);
+                            // L147: self.array(o, level)
+                            list<Any> tmp_18 = py::unbox_list(o, nullptr);
+                                    SNK_KEEP(tmp_18); SNK_CHECK_GC(147);
+                            array(tmp_18, level);  SNK_DROP(tmp_18); SNK_CHECK(147);
                         } else {
                             if (py::any_is_dict(o)) {
                                 dict<str, Any> items = py::unset<dict<str, Any>>();
                                         SNK_KEEP(items);
                                 SNK_TRY {
-                                    // L140: items: dict[str, Any] = o
-                                    dict<str, Any> tmp_13 = py::unbox_dict(o, nullptr);
-                                            SNK_KEEP(tmp_13); SNK_CHECK_GC(140);
-                                    items = tmp_13;  SNK_KEEP(items); SNK_DROP(tmp_13);
+                                    // L150: items: dict[str, Any] = o
+                                    dict<str, Any> tmp_19 = py::unbox_dict(o, nullptr);
+                                            SNK_KEEP(tmp_19); SNK_CHECK_GC(150);
+                                    items = tmp_19;  SNK_KEEP(items); SNK_DROP(tmp_19);
                                 } SNK_EXCEPT(TypeError) {
-                                    // L142: raise _Other from None
-                                    SNK_RAISE(py::with_cause(py::make<Other_>(), nullptr), 142);
+                                    // L152: raise _Other from None
+                                    SNK_RAISE(py::with_cause(py::make<Other_>(), nullptr), 152);
                                 } SNK_END_TRY
-                                object(items, level);  SNK_DROP(items); SNK_CHECK_GC(143);
+                                object(items, level);  SNK_DROP(items); SNK_CHECK_GC(153);
                             } else {
-                                // L145: raise _Other
-                                SNK_RAISE(py::make<Other_>(), 145);
+                                // L155: raise _Other
+                                SNK_RAISE(py::make<Other_>(), 155);
                             }
                                     SNK_GC();
                         }
@@ -185,127 +185,147 @@ void PlainEncoder::value(Any o, Int level)
             SNK_DROP(level, o, out_); SNK_GC();
 }
 
-// L147: def array(self, items: list[Any], level: int) -> None:
+// L157: def array(self, items: list[Any], level: int) -> None:
 void PlainEncoder::array(list<Any> items, Int level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
     std::uint64_t separator_room = 0;
-    list<str> out_ = this->out_;
+    bytearray out_ = this->out_;
+            SNK_ROOTS(this, items, level, out_, (str) separator, (Optional<str>) indent,
+                    (str) value_1, (str) newline, (Any) o, (str) value_2);
     if (py::len(items) == 0) {
-        out_.append("[]");
+        py::re::json_put(out_, "[]");  SNK_GC();
         return;
     }
     if (level >= _encode::DEPTH_) {
-        // L153: raise _Other
-        SNK_RAISE(py::make<Other_>(), 153);
+        // L163: raise _Other
+        SNK_RAISE(py::make<Other_>(), 163);
     }
-    out_.append("[");
+    py::re::json_put(out_, "[");  SNK_GC();
     separator_room = 0;
-    str separator = this->item_separator;
-    Optional<str> indent = this->indent;
-            SNK_ROOTS(this, items, level, out_, separator, indent, (str) value_1, (str) newline,
-                    (Any) o, (str) value_2);
+    str separator = this->item_separator;  SNK_KEEP(separator);
+    Optional<str> indent = this->indent;  SNK_KEEP(indent);
     if (indent != none) {
-        // L158: newline = "\n" + indent * (level + 1)
-        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(158);
+        // L168: newline = "\n" + indent * (level + 1)
+        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(168);
         str newline = "\n" + value_1;  SNK_KEEP(newline); SNK_DROP(value_1); SNK_GC();
         separator = py::own::append(separator, separator_room, newline);
                 SNK_KEEP(separator); SNK_GC();
-        out_.append(newline);  SNK_DROP(newline);
+        py::re::json_put(out_, newline);  SNK_DROP(newline); SNK_GC();
     }
     bool first = true;
-    for (Any o : items) {  SNK_KEEP(o); SNK_GC_POLL(162);
+    for (Any o : items) {  SNK_KEEP(o); SNK_GC_POLL(172);
         if (first) {
             first = false;
         } else {
-            out_.append(py::own::share(separator, separator_room));
+            py::re::json_put(out_, py::own::share(separator, separator_room));
         }
-        value(o, level + 1);  SNK_CHECK(167);
+        value(o, level + 1);  SNK_CHECK(177);
     }
             SNK_DROP(items, separator);
     if (indent != none) {
-        // L169: out.append("\n" + indent * level)
-        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(169);
-        out_.append("\n" + value_2);  SNK_DROP(value_2); SNK_GC();
+        // L179: _put(out, "\n" + indent * level)
+        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(179);
+        py::re::json_put(out_, "\n" + value_2);  SNK_DROP(value_2); SNK_GC();
     }
-    out_.append("]");
+            SNK_DROP(indent, level);
+    py::re::json_put(out_, "]");  SNK_DROP(out_); SNK_GC();
 }
 
-// L172: def object(self, items: dict[str, Any], level: int) -> None:
+// L182: def object(self, items: dict[str, Any], level: int) -> None:
 void PlainEncoder::object(dict<str, Any> items, Int level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
     std::uint64_t separator_room = 0;
-    list<str> out_ = this->out_;
+    bytearray out_ = this->out_;
+            SNK_ROOTS(this, items, level, out_, (str) separator, (Optional<str>) indent,
+                    (str) value_1, (str) newline, (dict<str, Any>) comp,
+                    (py::shadow::ErasedWide) held, (str) k_2, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (str) value_2);
     if (py::len(items) == 0) {
-        out_.append("{}");
+        py::re::json_put(out_, "{}");  SNK_GC();
         return;
     }
     if (level >= _encode::DEPTH_) {
-        // L178: raise _Other
-        SNK_RAISE(py::make<Other_>(), 178);
+        // L188: raise _Other
+        SNK_RAISE(py::make<Other_>(), 188);
     }
-    out_.append("{");
+    py::re::json_put(out_, "{");  SNK_GC();
     separator_room = 0;
-    str separator = this->item_separator;
-    Optional<str> indent = this->indent;
-            SNK_ROOTS(this, items, level, out_, separator, indent, (str) value_1, (str) newline,
-                    (dict<str, Any>) comp, (py::shadow::ErasedWide) held, (str) k_2,
-                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-                    (str) value_2);
+    str separator = this->item_separator;  SNK_KEEP(separator);
+    Optional<str> indent = this->indent;  SNK_KEEP(indent);
     if (indent != none) {
-        // L183: newline = "\n" + indent * (level + 1)
-        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(183);
+        // L193: newline = "\n" + indent * (level + 1)
+        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(193);
         str newline = "\n" + value_1;  SNK_KEEP(newline); SNK_DROP(value_1); SNK_GC();
         separator = py::own::append(separator, separator_room, newline);
                 SNK_KEEP(separator); SNK_GC();
-        out_.append(newline);  SNK_DROP(newline);
+        py::re::json_put(out_, newline);  SNK_DROP(newline); SNK_GC();
     }
     bool first = true;
     if (this->sort_keys) {
         dict<str, Any> comp;  SNK_KEEP(comp);
         {
             auto&& held = py::sorted(items.keys_view().list(), false);  SNK_KEEP(held); SNK_GC();
-            for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(188);
-                // L188: {k: items[k] for k in sorted(items)}
+            for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(198);
+                // L198: {k: items[k] for k in sorted(items)}
                 Any item_1{};
-                SNK_REQUIRE(items.item(k_2, item_1), 188);
+                SNK_REQUIRE(items.item(k_2, item_1), 198);
                 comp.set(k_2, item_1);
             }
         }
         items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     }
-    // L189: for k, v in items.items():
+    // L199: for k, v in items.items():
     {
         auto&& held_2 = items.items();  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
-            auto& [k, v] = held_3;  SNK_POLL(189);
+            auto& [k, v] = held_3;  SNK_POLL(199);
             if (first) {
                 first = false;
             } else {
-                out_.append(py::own::share(separator, separator_room));
+                py::re::json_put(out_, py::own::share(separator, separator_room));
             }
-            string(k);  SNK_CHECK(194);
-            out_.append(this->key_separator);
-            value(v, level + 1);  SNK_CHECK(196);
+            py::re::json_quote(out_, k, this->ensure_ascii);
+            py::re::json_put(out_, this->key_separator);
+            value(v, level + 1);  SNK_CHECK(206);
         }
     }
-            SNK_DROP(separator); SNK_CHECK(189);
+            SNK_DROP(separator); SNK_CHECK(199);
     if (indent != none) {
-        // L198: out.append("\n" + indent * level)
-        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(198);
-        out_.append("\n" + value_2);  SNK_DROP(value_2); SNK_GC();
+        // L208: _put(out, "\n" + indent * level)
+        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(208);
+        py::re::json_put(out_, "\n" + value_2);  SNK_DROP(value_2); SNK_GC();
     }
-    out_.append("}");
+            SNK_DROP(indent, level);
+    py::re::json_put(out_, "}");  SNK_DROP(out_); SNK_GC();
 }
 
 }  // namespace snk::json::_encode
 
 namespace snk::json::_encode {
 
-// L27: def _escape(c: int) -> str:
+// L28: def _put(out: bytearray, s: str, /) -> None:
+SNK_SMALL void _put(bytearray out_, str s)
+{
+    py::re::json_put(out_, s);
+}
+
+// L33: def _quote(out: bytearray, s: str, ascii: bool, /) -> None:
+SNK_SMALL void _quote(bytearray out_, str s, bool ascii)
+{
+    py::re::json_quote(out_, s, ascii);
+}
+
+// L38: def _text(out: bytearray, /) -> str:
+SNK_SMALL str _text(bytearray out_)
+{
+    return py::re::json_text(out_);
+}
+
+// L45: def _escape(c: int) -> str:
 str _escape(Int c)
 {
     SNK_LIB_FRAME(str);
@@ -331,25 +351,25 @@ str _escape(Int c)
     if (c == 8) {
         return "\\b";
     }
-    // L42: return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
+    // L60: return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
     str item_1{};
     SNK_REQUIRE(
             _encode::HEX_.item(static_cast<std::int64_t>(
-            py::own::low_bits(py::rshift(c, Int(12))) & 15ULL), item_1), 42);
+            py::own::low_bits(py::rshift(c, Int(12))) & 15ULL), item_1), 60);
     str item_2{};
     SNK_REQUIRE(
             _encode::HEX_.item(static_cast<std::int64_t>(
-            py::own::low_bits(py::rshift(c, Int(8))) & 15ULL), item_2), 42);
+            py::own::low_bits(py::rshift(c, Int(8))) & 15ULL), item_2), 60);
     str item_3{};
     SNK_REQUIRE(
             _encode::HEX_.item(static_cast<std::int64_t>(
-            py::own::low_bits(py::rshift(c, Int(4))) & 15ULL), item_3), 42);
+            py::own::low_bits(py::rshift(c, Int(4))) & 15ULL), item_3), 60);
     str item_4{};
-    SNK_REQUIRE(_encode::HEX_.item(static_cast<std::int64_t>(c.low_bits() & 15ULL), item_4), 42);
+    SNK_REQUIRE(_encode::HEX_.item(static_cast<std::int64_t>(c.low_bits() & 15ULL), item_4), 60);
     return py::format("\\u", item_1, item_2, item_3, item_4);
 }
 
-// L45: def _plain(s: str) -> bool:
+// L63: def _plain(s: str) -> bool:
 // Whether no character of s needs an escape (False may be wrong: a character that is not
 // printable and needs none).
 SNK_SMALL bool _plain(str s)
@@ -357,7 +377,7 @@ SNK_SMALL bool _plain(str s)
     return s.isprintable_() && !s.contains("\"") && !s.contains("\\");
 }
 
-// L51: def _plain_ascii(s: str) -> bool:
+// L69: def _plain_ascii(s: str) -> bool:
 SNK_SMALL bool _plain_ascii(str s)
 {
     return s.isascii_() && _encode::_plain(s);
@@ -367,7 +387,7 @@ SNK_SMALL bool _plain_ascii(str s)
 
 namespace snk::json::_encode {
 
-// L55: def encode_basestring(s: str) -> str:
+// L73: def encode_basestring(s: str) -> str:
 // Return a JSON representation of a Python string
 str encode_basestring(str s)
 {
@@ -378,7 +398,7 @@ str encode_basestring(str s)
     if (_encode::_plain(s)) {
         return py::format("\"", s, "\"");
     }
-    // L59: return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch
+    // L77: return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch
     //         for ch in s]) + '"'
     list<str> comp;  SNK_KEEP(comp);
     {
@@ -386,8 +406,8 @@ str encode_basestring(str s)
         for (str ch : held) {  SNK_KEEP(ch);
             str value_1;  SNK_KEEP(value_1);
             if (ch < " " || ch == "\"" || ch == "\\") {
-                Int tmp_1 = py::ord(ch);  SNK_CHECK(59);
-                str _escape_1 = _encode::_escape(tmp_1);  SNK_CHECK(59);
+                Int tmp_1 = py::ord(ch);  SNK_CHECK(77);
+                str _escape_1 = _encode::_escape(tmp_1);  SNK_CHECK(77);
                 value_1 = _escape_1;  SNK_KEEP(value_1);
             } else {
                 value_1 = ch;  SNK_KEEP(value_1);
@@ -398,7 +418,7 @@ str encode_basestring(str s)
     return py::format("\"", str("").join(comp), "\"");
 }
 
-// L62: def encode_basestring_ascii(s: str) -> str:
+// L80: def encode_basestring_ascii(s: str) -> str:
 // Return an ASCII-only JSON representation of a Python string
 str encode_basestring_ascii(str s)
 {
@@ -412,23 +432,23 @@ str encode_basestring_ascii(str s)
     {
         auto&& held = s.chars();  SNK_KEEP(held);
         for (str ch : held) {  SNK_KEEP(ch);
-            // L68: n = ord(ch)
-            Int tmp_1 = py::ord(ch);  SNK_CHECK(68);
+            // L86: n = ord(ch)
+            Int tmp_1 = py::ord(ch);  SNK_CHECK(86);
             std::int64_t n = tmp_1.value();
             if (n < 32 || n == 34 || n == 92 || 126 < n && n < 65536) {
-                // L70: out.append(_escape(n))
-                str _escape_1 = _encode::_escape(py::small(n));  SNK_CHECK(70);
+                // L88: out.append(_escape(n))
+                str _escape_1 = _encode::_escape(py::small(n));  SNK_CHECK(88);
                 out_.append(_escape_1);
             } else if (n < 127) {
                 out_.append(ch);
             } else {
                 n -= 65536;
-                // L75: out.append(_escape(0xD800 | n >> 10))
+                // L93: out.append(_escape(0xD800 | n >> 10))
                 str _escape_2 = _encode::_escape(py::small(55296 | py::rshift64(n, 10)));
-                        SNK_CHECK(75);
+                        SNK_CHECK(93);
                 out_.append(_escape_2);
-                // L76: out.append(_escape(0xDC00 | n & 0x3FF))
-                str _escape_3 = _encode::_escape(py::small(56320 | (n & 1023)));  SNK_CHECK(76);
+                // L94: out.append(_escape(0xDC00 | n & 0x3FF))
+                str _escape_3 = _encode::_escape(py::small(56320 | (n & 1023)));  SNK_CHECK(94);
                 out_.append(_escape_3);
             }
         }
@@ -436,7 +456,7 @@ str encode_basestring_ascii(str s)
     return py::format("\"", str("").join(out_), "\"");
 }
 
-// L80: def float_text(o: float, allow_nan: bool) -> str:
+// L98: def float_text(o: float, allow_nan: bool) -> str:
 str float_text(double o, bool allow_nan)
 {
     SNK_LIB_FRAME(str);
@@ -445,21 +465,21 @@ str float_text(double o, bool allow_nan)
     if (o != o) {
         text = "NaN";  SNK_KEEP(text);
     } else {
-        // L83: elif o == float("inf"):
-        //          text = "Infinity"
-        //      elif o == float("-inf"):
-        //          text = "-Infinity"
-        //      else:
-        //          return repr(o)
-        double tmp_1 = py::parse_float("inf");  SNK_CHECK(83);
+        // L101: elif o == float("inf"):
+        //           text = "Infinity"
+        //       elif o == float("-inf"):
+        //           text = "-Infinity"
+        //       else:
+        //           return repr(o)
+        double tmp_1 = py::parse_float("inf");  SNK_CHECK(101);
         if (o == tmp_1) {
             text = "Infinity";  SNK_KEEP(text);
         } else {
-            // L85: elif o == float("-inf"):
-            //          text = "-Infinity"
-            //      else:
-            //          return repr(o)
-            double tmp_2 = py::parse_float("-inf");  SNK_CHECK(85);
+            // L103: elif o == float("-inf"):
+            //           text = "-Infinity"
+            //       else:
+            //           return repr(o)
+            double tmp_2 = py::parse_float("-inf");  SNK_CHECK(103);
             if (o == tmp_2) {
                 text = "-Infinity";  SNK_KEEP(text);
             } else {
@@ -468,9 +488,9 @@ str float_text(double o, bool allow_nan)
         }
     }
     if (!allow_nan) {
-        // L90: raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
+        // L108: raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("Out of range float values are not JSON compliant: ", o))), 90);
+                py::box(py::format("Out of range float values are not JSON compliant: ", o))), 108);
     }
     return text;
 }
@@ -563,27 +583,20 @@ static const py::dyn::Field snk_dyn_PlainEncoder_fields_[] = {
         [](Object* o) -> Any { return py::box(static_cast<PlainEncoder*>(o)->key_separator); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
         static_cast<PlainEncoder*>(o)->key_separator = py::stored<str>(o, x); }, true},
-    {"out",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<PlainEncoder*>(o)->out_,
-        "list[str]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        if (py::raised()) return; static_cast<PlainEncoder*>(o)->out_ = py::stored<list<str>>(o, x);
-        }, false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<PlainEncoder*>(o)->out_, set, fill);
+    {"out", [](Object* o) -> Any { return py::box(static_cast<PlainEncoder*>(o)->out_); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
+        if (py::raised()) return; static_cast<PlainEncoder*>(o)->out_ = py::stored<bytearray>(o, x);
         }},
 };
 static const py::dyn::Param snk_dyn_PlainEncoder_params0_[] =
         {{"ensure_ascii", 0, false}, {"allow_nan", 0, false}, {"sort_keys", 0, false},
         {"indent", 0, false}, {"item_separator", 0, false}, {"key_separator", 0, false}};
 static const py::dyn::Param snk_dyn_PlainEncoder_params1_[] = {{"o", 0, false}};
-static const py::dyn::Param snk_dyn_PlainEncoder_params2_[] = {{"s", 0, false}};
-static const py::dyn::Param snk_dyn_PlainEncoder_params3_[] =
+static const py::dyn::Param snk_dyn_PlainEncoder_params2_[] =
         {{"o", 0, false}, {"level", 0, false}};
-static const py::dyn::Param snk_dyn_PlainEncoder_params4_[] =
+static const py::dyn::Param snk_dyn_PlainEncoder_params3_[] =
         {{"items", 0, false}, {"level", 0, false}};
-static const py::dyn::Param snk_dyn_PlainEncoder_params5_[] =
+static const py::dyn::Param snk_dyn_PlainEncoder_params4_[] =
         {{"items", 0, false}, {"level", 0, false}};
 static const py::dyn::Method snk_dyn_PlainEncoder_methods_[] = {
     {"__init__", snk_dyn_PlainEncoder_params0_, 6,
@@ -597,20 +610,16 @@ static const py::dyn::Method snk_dyn_PlainEncoder_methods_[] = {
     {"encode", snk_dyn_PlainEncoder_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::boxed(static_cast<PlainEncoder*>(o)->encode(a[0])); }},
-    {"string", snk_dyn_PlainEncoder_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<PlainEncoder*>(o)->string(a0_); return Any(); }},
-    {"value", snk_dyn_PlainEncoder_params3_, 2,
+    {"value", snk_dyn_PlainEncoder_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         static_cast<PlainEncoder*>(o)->value(a[0], a1_); return Any(); }},
-    {"array", snk_dyn_PlainEncoder_params4_, 2,
+    {"array", snk_dyn_PlainEncoder_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_list(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any(); static_cast<PlainEncoder*>(o)->array(a0_, a1_);
         return Any(); }},
-    {"object", snk_dyn_PlainEncoder_params5_, 2,
+    {"object", snk_dyn_PlainEncoder_params4_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any(); static_cast<PlainEncoder*>(o)->object(a0_, a1_);
@@ -620,7 +629,7 @@ static const py::dyn::Param snk_dyn_PlainEncoder_init_[] =
         {{"ensure_ascii", 0, false}, {"allow_nan", 0, false}, {"sort_keys", 0, false},
         {"indent", 0, false}, {"item_separator", 0, false}, {"key_separator", 0, false}};
 static const py::dyn::ClassTable snk_dyn_PlainEncoder_{&PlainEncoder::descriptor,
-        snk_dyn_PlainEncoder_fields_, 7, snk_dyn_PlainEncoder_methods_, 6, nullptr, 0, nullptr,
+        snk_dyn_PlainEncoder_fields_, 7, snk_dyn_PlainEncoder_methods_, 5, nullptr, 0, nullptr,
         snk_dyn_PlainEncoder_init_, 6,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bool(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);

@@ -127,7 +127,6 @@ void snk_h_top()
                     (Any) tmp_6, (::snk::io::StringIO*) stringio_2,
                     (::snk::io::TextIOBase*) _now_sys_stderr_1,
                     (::snk::io::TextIOBase*) _now_sys_stderr_2, (Any) tmp_7, (str) tmp_8,
-                    (::snk::io::TextIOWrapper*) _own_sys_stderr_1, (str) tmp_9,
                     (Any) _dyn_with_mgr_37_5, (Any) _dyn_with_got_37_5, (Any) tmp_10, (Any) tmp_11,
                     (::snk::io::StringIO*) tmp_13);
     // L4: old = sys.stdout
@@ -179,40 +178,37 @@ void snk_h_top()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
+            SNK_KEEP(tmp_5);
+            SNK_DROP(_now_sys_stdout_1, _now_sys_stdout_2, capture_1, stringio_1, tmp_1, tmp_2);
+            SNK_DROP(tmp_3); SNK_CHECK_GC(19);
     str capture_2 = dynamic_stdout_assigned::capture(tmp_5, tuple_of<Any>());
-            SNK_KEEP(capture_2); SNK_CHECK_GC(19);
-    Any tmp_6 = py::box(capture_2);  SNK_KEEP(tmp_6); SNK_GC();
-    py::print(py::box(list<Any>{tmp_4, tmp_6}));  SNK_CHECK_GC(19);
+            SNK_KEEP(capture_2); SNK_DROP(tmp_5); SNK_CHECK_GC(19);
+    Any tmp_6 = py::box(capture_2);  SNK_KEEP(tmp_6); SNK_DROP(capture_2); SNK_GC();
+    py::print(py::box(list<Any>{tmp_4, tmp_6}));  SNK_DROP(tmp_4, tmp_6); SNK_CHECK_GC(19);
     // L23: sys.stderr = io.StringIO()
     ::snk::io::StringIO* stringio_2 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
             Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_2); SNK_CHECK_GC(23);
-    ::snk::io::_set_sys_stderr(stringio_2);  SNK_CHECK(23);
+    ::snk::io::_set_sys_stderr(stringio_2);  SNK_DROP(stringio_2); SNK_CHECK(23);
     py::print_stderr("e");  SNK_GC();
     // L24: sys.stderr.write("f")
     ::snk::io::TextIOBase* _now_sys_stderr_1 = ::snk::io::_now_sys_stderr();
             SNK_KEEP(_now_sys_stderr_1); SNK_CHECK(24);
-    _now_sys_stderr_1->write("f");  SNK_CHECK(24);
+    _now_sys_stderr_1->write("f");  SNK_DROP(_now_sys_stderr_1); SNK_CHECK(24);
     // L25: t = sys.stderr.getvalue(); sys.stderr = sys.__stderr__
     ::snk::io::TextIOBase* _now_sys_stderr_2 = ::snk::io::_now_sys_stderr();
             SNK_KEEP(_now_sys_stderr_2); SNK_CHECK(25);
     Any tmp_7 = py::dyn::is_exactly_plainly<::snk::io::StringIO>(py::box(_now_sys_stderr_2))
             ? py::box(static_cast<::snk::io::StringIO*>(_now_sys_stderr_2)->getvalue())
             : py::dyn::callmethod(site_getvalue_2, py::box(_now_sys_stderr_2), {});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(25);
-    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(25);
-    dynamic_stdout_assigned::t = py::stored_global<Any>(py::box(tmp_8));  SNK_GC();
-    ::snk::io::TextIOWrapper* _own_sys_stderr_1 = ::snk::io::_own_sys_stderr();
-            SNK_KEEP(_own_sys_stderr_1); SNK_CHECK(25);
+            SNK_KEEP(tmp_7); SNK_DROP(_now_sys_stderr_2); SNK_CHECK_GC(25);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(25);
+    dynamic_stdout_assigned::t = py::stored_global<Any>(py::box(tmp_8));  SNK_DROP(tmp_8); SNK_GC();
+    ::snk::io::TextIOWrapper* _own_sys_stderr_1 = ::snk::io::_own_sys_stderr();  SNK_CHECK(25);
     ::snk::io::_set_sys_stderr(_own_sys_stderr_1);  SNK_CHECK(25);
     // L26: print(repr(t)); print("back", file=sys.stderr)
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {dynamic_stdout_assigned::t}));
-            SNK_KEEP(tmp_9);
-            SNK_DROP(_now_sys_stderr_1, _now_sys_stderr_2, _now_sys_stdout_1, _now_sys_stdout_2);
-            SNK_DROP(_own_sys_stderr_1, capture_1, capture_2, stringio_1, stringio_2, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(26);
-    py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(26);
+    str tmp_9 = py::dyn::as_str(py::dyn::repr_text(dynamic_stdout_assigned::t));  SNK_CHECK(26);
+    py::print(tmp_9);  SNK_CHECK_GC(26);
     py::print_stderr("back");  SNK_GC();
     // L27: sys.stdout = sys.stderr; print("to err"); sys.stdout = sys.__stdout__; print("out")
     ::snk::io::TextIOBase* _now_sys_stderr_3 = ::snk::io::_now_sys_stderr();  SNK_CHECK(27);

@@ -3,12 +3,15 @@
 // the codecs (UTF-8, ASCII, Latin-1) with CPython's errors, repr() and hash().
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #endif
 
@@ -71,8 +74,20 @@ BytesObject* new_zero_bytes(std::size_t n)
     return o;
 }
 
+// The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has (and
+// not const, as there: C code may be given one's bytes and write to them).
+using OneByte = detail::BytesConstant<2>;
+template <std::size_t... I>
+constexpr std::array<OneByte, 256> one_byte_objects(std::index_sequence<I...>)
+{
+    return {{OneByte{{&BytesObject::gc_type, 1}, detail::ByteText<2>(static_cast<char>(I))}...}};
+}
+constinit std::array<OneByte, 256> one_bytes = one_byte_objects(std::make_index_sequence<256>());
+
 BytesObject* new_bytes_object(std::string_view raw)
 {
+    if (raw.size() == 1)
+        return &one_bytes[static_cast<unsigned char>(raw[0])].o;
     BytesObject* o = new_zero_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
@@ -929,6 +944,16 @@ std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_re
 std::int64_t detail::hash_binary(const bytes& b)
 {
     const std::string_view v = b.view();
+    if (v.size() == 1) {   // (each byte's kept, once asked for: 0 is no hash of one)
+        static constinit std::atomic<std::int64_t> kept[256] = {};
+        std::atomic<std::int64_t>& h = kept[static_cast<unsigned char>(v[0])];
+        std::int64_t known = h.load(std::memory_order_relaxed);
+        if (known == 0) [[unlikely]] {
+            known = snk_hash_bytes(v.data(), 1);
+            h.store(known, std::memory_order_relaxed);
+        }
+        return known;
+    }
     return snk_hash_bytes(v.data(), v.size());
 }
 

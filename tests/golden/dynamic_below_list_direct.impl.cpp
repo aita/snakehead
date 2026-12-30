@@ -126,7 +126,7 @@ void Own::init_(Int n)
 {
     SNK_DEF("__init__", 145, void);  SNK_ROOTS(this, n, (Any) tmp_1);
 
-    _snk_start();  SNK_GC();
+    _snk_start();  SNK_CHECK_GC(145);
     // L146: self.append = lambda x: print("own", x)
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_8{}),
             []() -> const py::dyn::FuncInfo* {

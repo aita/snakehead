@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -1713,8 +1714,59 @@ str part_of(const str& s, std::int64_t a, std::int64_t b)
     const std::string_view t = s.view();
     if (a == 0 && b == static_cast<std::int64_t>(t.size()))
         return s;
-    return str(t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
+    return snakehead::part_of(s, t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
 }
+
+// (of the VM's list[str] too, whose items are the objects)
+template <class T>
+str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names, std::int64_t largest)
+{
+    const auto held = [&](std::int64_t i) {
+        if constexpr (std::is_same_v<T, str>)
+            return names[Int(i)];
+        else
+            return str::of_object(static_cast<StrObject*>(names[Int(i)]));
+    };
+    const auto item = [](const str& x) -> T {
+        if constexpr (std::is_same_v<T, str>)
+            return x;
+        else
+            return x.object();
+    };
+    const std::string_view text = s.view().substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a));
+    const auto start = static_cast<std::int64_t>(snk_hash_key_bytes(text.data(), text.size()) >> 8);
+    for (;;) {
+        // (as large as it may be, the table is looked through further, and a name that finds no place there is not kept: names
+        // chosen to have one place each cost no more than so many looks)
+        const std::int64_t n = names.size().value(), most = (std::min)(n, std::int64_t{n < largest ? 8 : 64});
+        for (std::int64_t k = 0; k < most; k++) {
+            const std::int64_t at = (start + k) & (n - 1);
+            const str before = held(at);
+            if (before.view() == text)
+                return before;
+            if (before.view().empty()) {
+                const str made = text.size() == s.view().size() ? s : snakehead::part_of(s, text);   // (a name put at its place again: itself)
+                names.set(Int(at), item(made));
+                return made;
+            }
+        }
+        if (n >= largest)
+            return snakehead::part_of(s, text);
+        // no room near its place: twice the places, each name put at its own again
+        std::vector<str> all;
+        for (std::int64_t k = 0; k < n; k++) {
+            all.push_back(held(k));
+            names.set(Int(k), item(str("")));
+        }
+        for (std::int64_t k = 0; k < n; k++)
+            names.append(item(str("")));
+        for (const str& name : all)
+            if (!name.view().empty())
+                (void)name_in(name, 0, static_cast<std::int64_t>(name.view().size()), names, largest);
+    }
+}
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names) { return name_in(s, a, b, names, static_cast<std::int64_t>(s.view().size() / 2)); }
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names) { return name_in(s, a, b, names, static_cast<std::int64_t>(s.view().size() / 2)); }
 
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
 {
@@ -1724,7 +1776,7 @@ std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
     std::size_t i = static_cast<std::size_t>(at);
     const auto ends = [&](unsigned char c) { return c == '"' || c == '\\' || (controls && c < 0x20); };
     // eight bytes at a time: the high bit of a byte of `found` is set where it may be one that ends the run (a byte
-    // above the first that does may be marked wrongly, by the borrow; the bytes are then asked one by one)
+    // above the first that does may be marked wrongly, by the borrow)
     constexpr std::uint64_t ones = 0x0101010101010101, highs = 0x8080808080808080;
     const std::uint64_t below = controls ? ones * 0x20 : 0;
     for (; i + 8 <= n; i += 8) {
@@ -1732,14 +1784,85 @@ std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
         std::memcpy(&w, p + i, 8);
         const std::uint64_t quote = w ^ (ones * '"'), slash = w ^ (ones * '\\');
         const std::uint64_t found = ((quote - ones) & ~quote) | ((slash - ones) & ~slash) | ((w - below) & ~w);
-        if ((found & highs) != 0)
+        if ((found & highs) != 0) {
+            if constexpr (std::endian::native == std::endian::little)   // (the first marked is one that ends it)
+                return static_cast<std::int64_t>(i + static_cast<std::size_t>(std::countr_zero(found & highs)) / 8);
             break;
+        }
     }
     for (; i < n; i++)
         if (ends(static_cast<unsigned char>(p[i])))
             break;
     return static_cast<std::int64_t>(i);
 }
+
+bool xml_plain(const str& s, bool attribute)
+{
+    // a bit for each byte below 64 that needs an escape
+    constexpr std::uint64_t text = 1ull << '&' | 1ull << '<' | 1ull << '>', more = text | 1ull << '"' | 1ull << '\t' | 1ull << '\n' | 1ull << '\r';
+    const std::uint64_t set = attribute ? more : text;
+    for (const char c : s.view())
+        if (const auto b = static_cast<unsigned char>(c); b < 64 && (set >> b & 1) != 0)
+            return false;
+    return true;
+}
+static ByteView bytes_of(std::string_view t) { return {reinterpret_cast<const unsigned char*>(t.data()), t.size()}; }
+void json_put(const bytearray& out, const str& s) { out.extend(bytes_of(s.view())); }
+void json_quote(const bytearray& out, const str& s, bool ascii)
+{
+    const std::string_view t = s.view();
+    const bool narrow = s.size().value() == static_cast<std::int64_t>(t.size());
+    if (static_cast<std::size_t>(json_plain_end(s, 0, true)) == t.size() && (!ascii || (narrow && t.find('\x7f') == std::string_view::npos))) {
+        char room[128];
+        if (t.size() + 2 <= sizeof room) {
+            room[0] = '"';
+            std::memcpy(room + 1, t.data(), t.size());
+            room[t.size() + 1] = '"';
+            return out.extend(bytes_of(std::string_view(room, t.size() + 2)));
+        }
+        out.extend(bytes_of("\""));
+        out.extend(bytes_of(t));
+        return out.extend(bytes_of("\""));
+    }
+    constexpr const char* hex = "0123456789abcdef";
+    std::string text = "\"";
+    const auto escape = [&](std::uint32_t c) {
+        text += "\\u";
+        for (int k = 12; k >= 0; k -= 4)
+            text += hex[c >> k & 15];
+    };
+    for (std::size_t i = 0; i < t.size();) {
+        const auto b = static_cast<unsigned char>(t[i]);
+        if (b < 0x80) {
+            i++;
+            const char* const at = std::strchr("\"\"\\\\\nn\rr\tt\ff\bb", b);   // (each before the letter of its escape)
+            if (b == '"' || b == '\\' || (b < 0x20 && b != 0 && at != nullptr))
+                (text += '\\') += at[1];
+            else if (b < 0x20 || (ascii && b == 0x7f))
+                escape(b);
+            else
+                text += static_cast<char>(b);
+            continue;
+        }
+        const std::size_t n = b < 0xE0 ? 2 : b < 0xF0 ? 3 : 4;
+        if (!ascii) {
+            text.append(t, i, n);
+        } else {
+            std::uint32_t c = b & (0xFFu >> (n + 1));
+            for (std::size_t k = 1; k < n; k++)
+                c = c << 6 | (static_cast<unsigned char>(t[i + k]) & 0x3F);
+            if (c >= 0x10000) {
+                escape(0xD800 | (c - 0x10000) >> 10);
+                c = 0xDC00 | ((c - 0x10000) & 0x3FF);
+            }
+            escape(c);
+        }
+        i += n;
+    }
+    text += '"';
+    out.extend(bytes_of(text));
+}
+str json_text(const bytearray& out) { return str(out.view()); }
 
 }  // namespace re
 

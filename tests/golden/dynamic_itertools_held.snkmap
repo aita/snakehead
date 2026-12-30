@@ -312,16 +312,16 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 1091 120 self.same = False
 1096 122 def in_group(self):
 1102 123 return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
-1123 0 
-1130 12 _missing = object()
-1136 0 
-g 1407
-g 1411
-g 1414
-g 1417
-g 1445
-g 1448
-g 1451
+1122 0 
+1129 12 _missing = object()
+1135 0 
+g 1406
+g 1410
+g 1413
+g 1416
+g 1444
+g 1447
+g 1450
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
@@ -461,56 +461,56 @@ g 727
 760 87 show("merge", h, x)
 763 88 h = gen()
 768 89 for x in zip(h, [1, 2]):
-777 91 show("zip", h, x)
-780 92 h = gen()
-785 93 for x in map(str, h):
-792 94 break
-796 95 show("map", h, x)
-799 96 h = gen()
-804 97 for x in filter(None, h):
-809 98 break
-813 99 show("filter", h, x)
-816 100 h = gen()
-818 101 for x in enumerate(h):
-827 102 break
-831 103 show("enumerate", h, x)
-834 104 h = gen()
-839 105 for x in (y + 1 for y in h):
-847 106 break
-851 107 show("genexp", h, x)
-854 108 h = gen()
-857 109 show("any", h, any(x == 2 for x in h))
-l 861 872
-l 873 879
-882 110 h = gen()
-885 111 show("all", h, all(x < 2 for x in h))
-l 889 900
-l 901 907
-910 112 h = gen()
-913 113 show("in", h, 2 in h)
-918 114 h = gen()
-920 115 try:
-922 116 functools.reduce(lambda a, b: a // (2 - b), h)
-g 927
-928 116 functools.reduce(lambda a, b: a // (2 - b), h)
-l 921 931
-932 118 show("reduce", h, None)
-l 932 933
-934 119 h = gen()
-936 120 try:
-938 121 a, b = h
-l 937 942
-943 123 show("unpack", h, None)
-l 943 944
-945 124 h = endless()
-948 125 show("endless", h, list(itertools.islice(h, 3)))
-958 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
-g 963
-964 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
-f 355 987 25 f
-990 3 import functools
-995 4 import heapq
-996 5 import itertools
-998 129 f()
-f 991 999 1 <module>
-1003 3 import functools
+776 91 show("zip", h, x)
+779 92 h = gen()
+784 93 for x in map(str, h):
+791 94 break
+795 95 show("map", h, x)
+798 96 h = gen()
+803 97 for x in filter(None, h):
+808 98 break
+812 99 show("filter", h, x)
+815 100 h = gen()
+817 101 for x in enumerate(h):
+826 102 break
+830 103 show("enumerate", h, x)
+833 104 h = gen()
+838 105 for x in (y + 1 for y in h):
+846 106 break
+850 107 show("genexp", h, x)
+853 108 h = gen()
+856 109 show("any", h, any(x == 2 for x in h))
+l 860 871
+l 872 878
+881 110 h = gen()
+884 111 show("all", h, all(x < 2 for x in h))
+l 888 899
+l 900 906
+909 112 h = gen()
+912 113 show("in", h, 2 in h)
+916 114 h = gen()
+918 115 try:
+920 116 functools.reduce(lambda a, b: a // (2 - b), h)
+g 925
+926 116 functools.reduce(lambda a, b: a // (2 - b), h)
+l 919 929
+930 118 show("reduce", h, None)
+l 930 931
+932 119 h = gen()
+934 120 try:
+936 121 a, b = h
+l 935 940
+941 123 show("unpack", h, None)
+l 941 942
+943 124 h = endless()
+946 125 show("endless", h, list(itertools.islice(h, 3)))
+956 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+g 961
+962 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+f 355 985 25 f
+988 3 import functools
+993 4 import heapq
+994 5 import itertools
+996 129 f()
+f 989 997 1 <module>
+1001 3 import functools

@@ -11,6 +11,32 @@ open Temps
 
 (* -- integers --------------------------------------------------------------------- *)
 
+(* A name, a constant, or a sum of them: no matter when it is evaluated *)
+let rec still (x : expr) = match x.e with
+  | Local _ | Int _ | None_ | Const _ -> true
+  | Arith ((Syntax.Ast.Add | Syntax.Ast.Sub), a, b) -> x.ty = TInt && still a && still b
+  | Neg a -> x.ty = TInt && still a
+  | _ -> false
+(* A sum of lists, one of them a slice, with every operand still: what each part takes (the list, its bounds), and
+   the call that made one of the slices *)
+let joined_parts (x : expr) =
+  let made = ref None in
+  let none (at : expr) = { at with e = None_; ty = TNone } in
+  let rec go (e : expr) rest = match e.e with
+    | Arith (Syntax.Ast.Add, a, b) when equal_ty a.ty x.ty && equal_ty b.ty x.ty -> go a (go b rest)
+    | Call (Builtin ({ info = { bcall = CMethod "slice"; _ }; _ } as b), [ from; lo; hi ], _)
+      when equal_ty from.ty x.ty && List.for_all still [ from; lo; hi ] ->
+      made := Some b;
+      from :: lo :: (if hi.e = Int (Syntax.Int_mode.max_value ()) then none hi else hi) :: rest
+    | Local _ | Const _ -> e :: none e :: none e :: rest
+    | _ -> raise Not_found in
+  match (x.ty, x.e) with
+  | TList _, Arith (Syntax.Ast.Add, _, _) -> (
+    match go x [] with
+    | args -> Option.map (fun b -> (b, args)) !made
+    | exception Not_found -> None)
+  | _ -> None
+
 (* Literal-only and constant int arithmetic (the lowering folds the first and
    prints the second with std::int64_t). *)
 let rec mentions_const (x : expr) =
@@ -490,6 +516,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | ("lshift" | "rshift"), _, _ -> (f op xs, TAny)
   | ("pow" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
     (f "arith" (number () :: xs), TAny)
+  | "eq", _, [ C.Call (C.Id "snakehead::box", [ C.Braced (Some ("std::pair<snakehead::Any, snakehead::Any>" | "std::pair<Any, Any>"), [ a; b ]) ]); c ] -> (f "eq_pair" [ a; b; c ], TBool)
   | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _, _ -> (f op xs, TBool)
   | "len", _, _ -> (f "len" xs, TInt)
   | "neg", _, _ -> (f "neg" xs, TAny)
@@ -510,6 +537,10 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "callmethod", _, o :: args when not (String.contains rest '/') -> 
     let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
     (Known_classes.call ~of_ o rest (List.combine args (List.tl typed)) c, t)
+  | "contains", _, [ _; _ ] -> (f "is_in" xs, TBool)
+  | "notcontains", _, [ _; _ ] -> (f "is_not_in" xs, TBool)
+  | ("str" | "repr"), "", [ _ ] -> (f (op ^ "_text") xs, TAny)
+  | "format", "", [ _ ] -> (f "plain_text" xs, TAny)
   | "is", _, [ _; _ ] -> (f "is_same" xs, TBool)
   | "isnot", _, [ _; _ ] -> (f "is_not_same" xs, TBool)
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
@@ -529,6 +560,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "hasattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit copying && not (List.mem (List.assoc lit copying) [ "__getstate__"; "__reduce__"; "__reduce_ex__" ]) && site (List.assoc lit copying) <> None ->
     (C.Call (C.Id "snakehead::box", [ f "hasattr_of" [ C.Id (Option.get (site (List.assoc lit copying))); o ] ]), TAny)
   | "builtin", "id", [ _ ] -> (f "id_of" xs, TAny)
+  | "builtin", "zip", [ _; _ ] -> (f "zip_of" xs, TAny)
   | "builtin", "typeobj", [ C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit known_types ->
     (C.Call (C.Id "snakehead::box", [ C.Id ("&" ^ List.assoc lit known_types) ]), TAny)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
@@ -1729,6 +1761,10 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let cb = proven_operand op b cb in
     let k = match e.ty with TFixed k -> k | _ -> assert false in
     (pre, fixed_arith k op ca cb, KNone)
+  | Arith (Syntax.Ast.Add, _, _) when joined_parts e <> None ->
+    (* xs[a:b] + ys: one list, without one for each part *)
+    let b, args = Option.get (joined_parts e) in
+    lexpr_k fx sx { e with e = Call (Builtin { b with info = { b.info with bcall = CMethod "join_parts" } }, args, List.init (List.length args) Fun.id) }
   | Arith (Syntax.Ast.Add, a, b) when (match e.ty with TTuple _ -> true | _ -> false) ->
     (* t + u of two fixed tuples: their items joined (snakehead::tuple_concat) *)
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in

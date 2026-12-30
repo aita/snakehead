@@ -95,9 +95,7 @@ void snk_h_top()
     //         hash(p))
     Any held20 = dynamic_tuple_boxes::pick(1, dynamic_tuple_boxes::p, "z");
             SNK_KEEP(held20); SNK_CHECK(20);
-    bool held20_2 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {dynamic_tuple_boxes::p, dynamic_tuple_boxes::xs}));
-            SNK_CHECK_GC(20);
+    bool held20_2 = py::dyn::is_in(dynamic_tuple_boxes::p, dynamic_tuple_boxes::xs);  SNK_CHECK(20);
     Any held20_3 = py::dyn::callmethod(site_index_1, dynamic_tuple_boxes::xs,
             {dynamic_tuple_boxes::p});  SNK_KEEP(held20_3); SNK_CHECK(20);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {dynamic_tuple_boxes::p, py::box(Int(1))});
@@ -105,9 +103,8 @@ void snk_h_top()
     Any tmp_4 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
     Any held20_4 = py::dyn::getitem(tmp_3, tmp_4);  SNK_KEEP(held20_4); SNK_CHECK(20);
-    bool held20_5 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "",
-            {py::box(dynamic_tuple_boxes::nan), dynamic_tuple_boxes::ys}));  SNK_CHECK_GC(20);
+    bool held20_5 = py::dyn::is_in(py::box(dynamic_tuple_boxes::nan), dynamic_tuple_boxes::ys);
+            SNK_CHECK_GC(20);
     Any tmp_5 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(20);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(20);

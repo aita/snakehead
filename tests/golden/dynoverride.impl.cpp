@@ -101,10 +101,10 @@ SNK_SMALL str A::name(::snk::bases::Item* x)
 // L16: def name(self, x):
 Any A::snk_h_own_4_name_A(Any x)
 {
-    SNK_DEF("name", 16, Any);  SNK_ROOTS(this, x, (str) tmp_1);
+    SNK_DEF("name", 16, Any);  SNK_ROOTS(x, (str) tmp_1);
 
     // L17: return "A" + str(x)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(17);
     return py::box("A" + tmp_1);
 }

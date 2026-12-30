@@ -10,6 +10,15 @@ NAMES: dict[str, str] = {
     "_snakehead_log.Capture": "_keep",
     "_snakehead_log.Logger": "_bind _name _values",
     "_snakehead_log.Record": "_holding _with_values",
+    "_snakehead_xml.XMLScanner": (
+        "_add _attlist _bind _cdata_text _char_of _check_references _close _close_declaration _comment _content "
+        "_declaration _declared _decoded _document_type _end _end_tag _entity _entity_text _error _expanded "
+        "_external_id _find_codec _gap _group _grow _instruction _keyword _leave _letter _literal _moved _name_at "
+        "_other _outside _place _put_value _reference _reference_end _space _start _stray _take _unbind _valid _value "
+        "_value_end _at _attributes _begun _bound _cdata _codec _codec_error _column _data _declaring _doctype "
+        "_encoding _entities _external _failed _fed _final _held _line _literal_at _made _names _open _outer _pos "
+        "_queue _queued _raw _root _sources _start_attrs _subset"
+    ),
     "argparse._ActionsContainer": "_get_args _get_kwargs",
     "argparse._ArgumentGroup": "_get_args _get_kwargs",
     "argparse._ChoicesPseudoAction": "_get_args _get_kwargs",

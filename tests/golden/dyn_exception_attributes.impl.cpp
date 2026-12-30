@@ -30,8 +30,7 @@ SNK_SMALL void WithInit::init_(Any code)
     SNK_DEF("__init__", 11, void);  SNK_ROOTS(this, code, (str) tmp_1);
 
     // L12: super().__init__(f"code {code}")
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {code}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(code));  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     py::set_exception_args(this, py::box(py::format("code ", tmp_1)));  SNK_DROP(tmp_1); SNK_GC();
     this->code = py::stored<Any>(this, code);
 }
@@ -561,9 +560,9 @@ void of_own_init()
             // L163: print(type(e).__name__, str(e), repr(e), e.args, vars(e))
             str held163 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {e}));
                     SNK_KEEP(held163); SNK_CHECK(163);
-            str held163_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
+            str held163_2 = py::dyn::as_str(py::dyn::str_text(e));
                     SNK_KEEP(held163_2); SNK_CHECK(163);
-            str held163_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
+            str held163_3 = py::dyn::as_str(py::dyn::repr_text(e));
                     SNK_KEEP(held163_3); SNK_CHECK(163);
             Any held163_4 = py::dyn::getattr(site_args_1, e);  SNK_KEEP(held163_4); SNK_CHECK(163);
             Any held163_5 = ::snk::_dyn_vars::object_dict(e);  SNK_KEEP(held163_5); SNK_CHECK(163);

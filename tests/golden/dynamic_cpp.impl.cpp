@@ -47,8 +47,7 @@ SNK_SMALL str describe(Any v)
     }
             SNK_GC();
     // L16: return "value " + str(v)
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {v}));
-            SNK_KEEP(tmp_2); SNK_DROP(v); SNK_CHECK_GC(16);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(v));  SNK_KEEP(tmp_2); SNK_DROP(v); SNK_CHECK(16);
     return "value " + tmp_2;
 }
 
@@ -81,8 +80,7 @@ Any words(str text)
             //          counts[w] = counts[w] + 1
             //      else:
             //          counts[w] = 1
-            bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(w), counts}));
-                    SNK_CHECK(30);
+            bool tmp_1 = py::dyn::is_in(py::box(w), counts);  SNK_CHECK(30);
             if (tmp_1) {
                 // L31: counts[w] = counts[w] + 1
                 Any tmp_2 = py::dyn::getitem(counts, py::box(w));  SNK_KEEP(tmp_2); SNK_CHECK(31);
@@ -153,8 +151,7 @@ void main()
     Any held43_4 = py::dyn::getitem(s, py::box(Int(-1)));  SNK_KEEP(held43_4); SNK_CHECK_GC(43);
     Any held43_5 = py::dyn::callmethod(site_upper_1, s, {});  SNK_KEEP(held43_5); SNK_CHECK(43);
     str tmp_1 = py::format_int(x, ">4");  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {s}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(s));  SNK_KEEP(tmp_2); SNK_CHECK(43);
     str held43_6 = py::format(tmp_1, "|", tmp_2, "|", py::fixed(2.5, 3), "|", x);
             SNK_KEEP(held43_6); SNK_GC();
     py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5, held43_6);  SNK_CHECK_GC(43);
@@ -197,10 +194,8 @@ void main()
     //         describe(s), describe(x))
     bool tmp_8 = py::dyn::truth(v);  SNK_CHECK(51);
     Int snk_u_1 = tmp_8 ? Int(1) : Int(2);  SNK_KEEP(snk_u_1);
-    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), s}));
-            SNK_CHECK_GC(51);
-    bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {py::box(str("z")), s}));
-            SNK_CHECK_GC(51);
+    bool tmp_9 = py::dyn::is_in(py::box(str("a")), s);  SNK_CHECK_GC(51);
+    bool tmp_10 = py::dyn::is_not_in(py::box(str("z")), s);  SNK_CHECK_GC(51);
     str describe_1 = dynamic_cpp::describe(v);  SNK_KEEP(describe_1); SNK_CHECK(51);
     str describe_2 = dynamic_cpp::describe(s);  SNK_KEEP(describe_2); SNK_CHECK(51);
     str describe_3 = dynamic_cpp::describe(py::box(Int(x)));
@@ -269,8 +264,7 @@ void main()
     Any held74 = d;  SNK_KEEP(held74);
     Int held74_2 = py::dyn::len(d);  SNK_KEEP(held74_2); SNK_CHECK(74);
     Any held74_3 = py::dyn::getitem(d, py::box(str("the")));  SNK_KEEP(held74_3); SNK_CHECK_GC(74);
-    bool held74_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("cat")), d}));
-            SNK_CHECK_GC(74);
+    bool held74_4 = py::dyn::is_in(py::box(str("cat")), d);  SNK_CHECK_GC(74);
     Any held74_5 = py::dyn::callmethod(site_get_1, d, {py::box(str("dog"))});
             SNK_KEEP(held74_5); SNK_CHECK_GC(74);
     Any held74_6 = py::dyn::callmethod(site_get_2, d, {py::box(str("dog")), py::box(Int(0))});

@@ -39,8 +39,7 @@ SNK_SMALL Any _no_list(Any what, Any x)
 
     // L13: return TypeError(f"{what} must be list, not {'None' if x is None else
     //         type(x).__name__}")
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {what}));
-            SNK_KEEP(tmp_1); SNK_CHECK(13);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_1); SNK_CHECK(13);
     str value_1;  SNK_KEEP(value_1);
     if (x.is_none()) {
         value_1 = "None";  SNK_KEEP(value_1);
@@ -549,8 +548,7 @@ Any nsmallest(Any n, Any iterable, Any key)
         Any item150_32;  SNK_KEEP(item150_32);
         // L150: [(elem, i) for i, elem in zip(range(n), it)]
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "range", {n});  SNK_KEEP(tmp_7); SNK_CHECK(150);
-        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "zip", {tmp_7, it});
-                SNK_KEEP(tmp_8); SNK_CHECK(150);
+        Any tmp_8 = py::dyn::zip_of(tmp_7, it);  SNK_KEEP(tmp_8); SNK_CHECK(150);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_8);  SNK_KEEP(loop_1); SNK_CHECK(150);
         while (loop_1.next(item150_32)) {  SNK_KEEP(item150_32);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item150_32, 2));  SNK_KEEP(held);
@@ -628,8 +626,7 @@ Any nsmallest(Any n, Any iterable, Any key)
     Any item167_39;  SNK_KEEP(item167_39);
     // L167: [(key(elem), i, elem) for i, elem in zip(range(n), it)]
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "range", {n});  SNK_KEEP(tmp_13); SNK_CHECK(167);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "zip", {tmp_13, it});
-            SNK_KEEP(tmp_14); SNK_CHECK(167);
+    Any tmp_14 = py::dyn::zip_of(tmp_13, it);  SNK_KEEP(tmp_14); SNK_CHECK(167);
     py::dyn::Loop loop_4 = py::dyn::loop(tmp_14);  SNK_KEEP(loop_4); SNK_CHECK(167);
     while (loop_4.next(item167_39)) {  SNK_KEEP(item167_39);
         auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item167_39, 2));  SNK_KEEP(held_3);
@@ -790,8 +787,7 @@ Any nlargest(Any n, Any iterable, Any key)
         Any tmp_7 = py::dyn::neg(n);  SNK_KEEP(tmp_7); SNK_CHECK(209);
         Any tmp_8 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, tmp_7, py::box(Int(-1))});
                 SNK_KEEP(tmp_8); SNK_CHECK(209);
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "zip", {tmp_8, it});
-                SNK_KEEP(tmp_9); SNK_CHECK(209);
+        Any tmp_9 = py::dyn::zip_of(tmp_8, it);  SNK_KEEP(tmp_9); SNK_CHECK(209);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(209);
         while (loop_1.next(item209_32)) {  SNK_KEEP(item209_32);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item209_32, 2));  SNK_KEEP(held);
@@ -871,8 +867,7 @@ Any nlargest(Any n, Any iterable, Any key)
     Any tmp_14 = py::dyn::neg(n);  SNK_KEEP(tmp_14); SNK_CHECK(226);
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "range", {snk_u_1, tmp_14, py::box(Int(-1))});
             SNK_KEEP(tmp_15); SNK_CHECK(226);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "zip", {tmp_15, it});
-            SNK_KEEP(tmp_16); SNK_CHECK(226);
+    Any tmp_16 = py::dyn::zip_of(tmp_15, it);  SNK_KEEP(tmp_16); SNK_CHECK(226);
     py::dyn::Loop loop_4 = py::dyn::loop(tmp_16);  SNK_KEEP(loop_4); SNK_CHECK(226);
     while (loop_4.next(item226_39)) {  SNK_KEEP(item226_39);
         auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item226_39, 2));  SNK_KEEP(held_3);

@@ -10,13 +10,13 @@ f 24 31 5 rd
 46 10 raise ValueError("v")
 l 45 47
 48 12 print(repr(s), repr(rd()))
-l 51 59
-l 60 62
-l 48 63
-64 13 try:
-66 14 print(rd())
-l 65 68
-70 16 print(x)
-l 69 72
-f 35 73 1 <module>
-77 0 
+l 51 58
+l 59 61
+l 48 62
+63 13 try:
+65 14 print(rd())
+l 64 67
+69 16 print(x)
+l 68 71
+f 35 72 1 <module>
+76 0 

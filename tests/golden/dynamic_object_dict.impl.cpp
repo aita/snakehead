@@ -65,28 +65,23 @@ str Bag::repr_()
     // L18: return "Bag(" + ", ".join(f"{k}={v!r}" for k, v in self.__dict__.items()) + ")"
     list<str> comp;
     bool part_running = false;
-            SNK_ROOTS(this, comp, (Any) item18_67, (Any) tmp_1, (Any) object_dict_1, (Any) tmp_2,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (str) tmp_3,
-                    (str) tmp_4);
+            SNK_ROOTS(this, comp, (Any) item18_67, (Any) tmp_1, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held, (str) tmp_3, (str) tmp_4);
     SNK_TRY {
         Any item18_67;  SNK_KEEP(item18_67);
         Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-        Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);
-                SNK_KEEP(object_dict_1); SNK_CHECK(18);
-        Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});
-                SNK_KEEP(tmp_2); SNK_CHECK(18);
+        Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(18);
+        Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(18);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(18);
         while (loop_1.next(item18_67)) {  SNK_KEEP(item18_67); SNK_GC_POLL(18);
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item18_67, 2));  SNK_KEEP(held);
             auto& [k, v] = held;  SNK_CHECK(18);
-            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
-                    SNK_KEEP(tmp_3); SNK_CHECK(18);
-            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                    SNK_KEEP(tmp_4); SNK_CHECK(18);
+            str tmp_3 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_3); SNK_CHECK(18);
+            str tmp_4 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_4); SNK_CHECK(18);
             comp.append(py::format(tmp_3, "=", tmp_4));  SNK_DROP(tmp_3, tmp_4);
         }
-                SNK_DROP(loop_1, object_dict_1, item18_67, tmp_1, tmp_2); SNK_CHECK_GC(18);
+                SNK_DROP(loop_1, item18_67); SNK_CHECK_GC(18);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS(); SNK_GC();
@@ -237,8 +232,7 @@ void snk_h_top()
     Int held12_3 = py::dyn::len(d_3);  SNK_KEEP(held12_3); SNK_CHECK(12);
     Any snk_u_2 = py::box(str("w"));  SNK_KEEP(snk_u_2); SNK_GC();
     Any d_4 = dynamic_object_dict::d;  SNK_KEEP(d_4);
-    bool held12_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u_2, d_4}));
-            SNK_CHECK_GC(12);
+    bool held12_4 = py::dyn::is_in(snk_u_2, d_4);  SNK_CHECK(12);
     Any d_5 = dynamic_object_dict::d;  SNK_KEEP(d_5);
     Any held12_5 = py::dyn::run(py::dyn::Op(49), "sorted", {d_5});
             SNK_KEEP(held12_5); SNK_CHECK_GC(12);

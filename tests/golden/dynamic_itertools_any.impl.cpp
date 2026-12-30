@@ -228,8 +228,7 @@ void snk_h_top()
     Any snk_u = py::dyn::from_generator(
             py::make<::snk::_dyn_itertools::count>(py::box(Int(0)), py::box(Int(1))));
             SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "zip", {snk_u, py::box(str("ab"))});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(5);
+    Any tmp_7 = py::dyn::zip_of(snk_u, py::box(str("ab")));  SNK_KEEP(tmp_7); SNK_CHECK_GC(5);
     Any held5_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
             SNK_KEEP(held5_4); SNK_CHECK_GC(5);
     Any held5_5 =

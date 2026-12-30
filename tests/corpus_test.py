@@ -140,6 +140,15 @@ PROGRAMS = [
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
     # (not in tests/cases: its golden C++ would be that of pickle once more)
     ("pickle_classes", "tests/corpus/pickle_classes.py", "tests/corpus/pickle_classes.py", []),
+    # (programs over large modules of the standard library, whose C++ is no golden file)
+    ("dynamic_module_value", "tests/corpus/dynamic_module_value.py", "tests/corpus/dynamic_module_value.py", []),
+    ("dynamic_submodule_value", "tests/corpus/dynamic_submodule_value.py", "tests/corpus/dynamic_submodule_value.py", []),
+    ("dynamic_pickle_pickler", "tests/corpus/dynamic_pickle_pickler.py", "tests/corpus/dynamic_pickle_pickler.py", []),
+    ("std_pickle_dump", "tests/corpus/std_pickle_dump.py", "tests/corpus/std_pickle_dump.py", []),
+    ("dynamic_xml_etree", "tests/corpus/dynamic_xml_etree.py", "tests/corpus/dynamic_xml_etree.py", []),
+    ("dynamic_xml_etree_parse", "tests/corpus/dynamic_xml_etree_parse.py", "tests/corpus/dynamic_xml_etree_parse.py", []),
+    ("dynamic_xml_etree_module", "tests/corpus/dynamic_xml_etree_module.py", "tests/corpus/dynamic_xml_etree_module.py", []),
+    ("std_xml_etree", "tests/corpus/std_xml_etree.py", "tests/corpus/std_xml_etree.py", []),
     ("private_names_of_std", "tests/corpus/private_names_of_std.py", "tests/corpus/private_names_of_std.py", []),
     ("own_mark_text", "tests/corpus/own_mark_text.py", "tests/corpus/own_mark_text.py", []),
     ("own_private_names", "tests/corpus/own_private_names.py", "tests/corpus/own_private_names.py", []),

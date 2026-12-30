@@ -622,19 +622,14 @@ void run(Any b)
             SNK_KEEP(held152_2); SNK_CHECK_GC(152);
     py::print_in_turn(held152, held152_2);  SNK_CHECK_GC(152);
     // L153: print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
-    str tmp_42 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {b}));
-            SNK_KEEP(tmp_42); SNK_CHECK_GC(153);
-    str tmp_43 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {b}));
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(153);
-    str tmp_44 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {b}));
-            SNK_KEEP(tmp_44); SNK_CHECK_GC(153);
+    str tmp_42 = py::dyn::as_str(py::dyn::plain_text(b));  SNK_KEEP(tmp_42); SNK_CHECK(153);
+    str tmp_43 = py::dyn::as_str(py::dyn::repr_text(b));  SNK_KEEP(tmp_43); SNK_CHECK(153);
+    str tmp_44 = py::dyn::as_str(py::dyn::str_text(b));  SNK_KEEP(tmp_44); SNK_CHECK(153);
     str held153 = py::format(tmp_42, " ", tmp_43, " ", tmp_44);  SNK_KEEP(held153); SNK_GC();
     Any held153_2 = py::dyn::mod(py::box(str("%s")), b);  SNK_KEEP(held153_2); SNK_CHECK_GC(153);
-    str tmp_45 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {b}));
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(153);
+    str tmp_45 = py::dyn::as_str(py::dyn::plain_text(b));  SNK_KEEP(tmp_45); SNK_CHECK(153);
     str held153_3 = py::format(tmp_45);  SNK_KEEP(held153_3); SNK_GC();
-    str held153_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {b}));
-            SNK_KEEP(held153_4); SNK_CHECK_GC(153);
+    str held153_4 = py::dyn::as_str(py::dyn::str_text(b));  SNK_KEEP(held153_4); SNK_CHECK(153);
     py::print_in_turn(held153, held153_2, held153_3, held153_4);  SNK_CHECK_GC(153);
     // L154: print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
     Any snk_u_4 = py::box(Int(1));  SNK_KEEP(snk_u_4); SNK_GC();
@@ -649,8 +644,7 @@ void run(Any b)
     Any tmp_48 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(std::pair<Any, Any>{b, py::box(Int(1))}), py::box(Int(2))});
             SNK_KEEP(tmp_48); SNK_CHECK_GC(154);
-    bool held154_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u_5, tmp_48}));
-            SNK_CHECK_GC(154);
+    bool held154_3 = py::dyn::is_in(snk_u_5, tmp_48);  SNK_CHECK(154);
     py::print_in_turn(held154, held154_2, held154_3);  SNK_CHECK_GC(154);
     // L155: print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")),
     //         sum(b), b or 1, not b)
@@ -671,7 +665,7 @@ void run(Any b)
             SNK_KEEP(tmp_51); SNK_CHECK_GC(155);
     Any held155_2 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_51});
             SNK_KEEP(held155_2); SNK_CHECK_GC(155);
-    Any tmp_52 = py::dyn::run(py::dyn::Op(49), "zip", {b, py::box(py::bytes_literal<"xyz">())});
+    Any tmp_52 = py::dyn::zip_of(b, py::box(py::bytes_literal<"xyz">()));
             SNK_KEEP(tmp_52); SNK_CHECK_GC(155);
     Any held155_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_52});
             SNK_KEEP(held155_3); SNK_CHECK_GC(155);

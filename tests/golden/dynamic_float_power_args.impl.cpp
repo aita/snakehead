@@ -37,8 +37,8 @@ void power(double x, std::variant<double, Int> y)
     static constinit const py::dyn::Site site_args_6{"args"};
             SNK_ROOTS(y, (Any) tmp_1, (str) held11, (Any) tmp_2, (Int) held11_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) held11_4, (Any) tmp_6, (Any) tmp_7,
-                    (str) held11_5, (str) tmp_8, (Any) tmp_9, (str) tmp_10, (str) tmp_11,
-                    (Any) tmp_12, (str) tmp_13);
+                    (str) held11_5, (str) tmp_8, (Any) tmp_9, (str) tmp_11, (Any) tmp_12,
+                    (str) tmp_13);
     SNK_TRY {
         // L9: print(x**y)
         Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(x),
@@ -61,18 +61,16 @@ void power(double x, std::variant<double, Int> y)
         Any tmp_6 = py::dyn::getattr(site_args_4, py::box(e));  SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
         Any tmp_7 = py::dyn::getitem(tmp_6, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(11);
         str held11_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_7}));
-                SNK_KEEP(held11_5); SNK_CHECK_GC(11);
+                SNK_KEEP(held11_5); SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+                SNK_CHECK_GC(11);
         str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(11);
         Any tmp_9 = py::dyn::getattr(site_args_5, py::box(e));  SNK_KEEP(tmp_9); SNK_CHECK_GC(11);
-        str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
-                SNK_KEEP(tmp_10); SNK_CHECK_GC(11);
-        bool held11_6 = tmp_8 == tmp_10;
+        str tmp_10 = py::dyn::as_str(py::dyn::str_text(tmp_9));  SNK_DROP(tmp_9); SNK_CHECK(11);
+        bool held11_6 = tmp_8 == tmp_10;  SNK_DROP(tmp_8);
         str tmp_11 = py::exception_repr(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(11);
         Any tmp_12 = py::dyn::getattr(site_args_6, py::box(e));  SNK_KEEP(tmp_12); SNK_CHECK_GC(11);
-        str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_12}));
-                SNK_KEEP(tmp_13);
-                SNK_DROP(tmp_10, tmp_12, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-                SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(11);
+        str tmp_13 = py::dyn::as_str(py::dyn::repr_text(tmp_12));
+                SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK(11);
         bool held11_7 = tmp_11 == "OverflowError" + tmp_13;  SNK_DROP(tmp_11, tmp_13); SNK_GC();
         py::print_in_turn(held11, held11_2, held11_3, held11_4, held11_5, held11_6, held11_7);
                 SNK_DROP(held11, held11_4, held11_5); SNK_CHECK_GC(11);

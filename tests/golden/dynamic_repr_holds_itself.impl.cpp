@@ -46,7 +46,7 @@ SNK_SMALL str InList::repr_()
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Int) tmp_1, (str) tmp_2, (str) value_1);
     // L12: return f"L{self.n}({self.items!r})"
     Int tmp_1 = py::int_text(this->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(this->items)}));
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(py::box(this->items)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     str value_1 = py::format("L", tmp_1, "(", tmp_2, ")");
             SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK_GC(12);
@@ -105,10 +105,8 @@ SNK_SMALL str InSet::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L29: return "S(%r, %r)" % (self.all, self.kept)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->all}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->kept}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->all));  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->kept));  SNK_KEEP(tmp_2); SNK_CHECK(29);
     return py::format("S(", tmp_1, ", ", tmp_2, ")");
 }
 
@@ -159,7 +157,7 @@ SNK_SMALL str InTuple::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L45: return f"T({self.args})"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->args}));
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->args));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     return py::format("T(", tmp_1, ")");
 }

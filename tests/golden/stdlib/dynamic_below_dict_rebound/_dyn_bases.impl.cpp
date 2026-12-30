@@ -77,10 +77,10 @@ SNK_SMALL void DictObject::_snk_start()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L24: self._snk_d = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(24);
+    // L24: self._snk_d = self._snk_own()
+    Any _snk_own_1 = _snk_own();  SNK_CHECK(24);
     py::set_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
-            &::snk::_dyn_collections::DictBase::fields_set_, 0) = py::stored<Any>(this, tmp_1);
+            &::snk::_dyn_collections::DictBase::fields_set_, 0) = py::stored<Any>(this, _snk_own_1);
 }
 
 // L26: def _snk_raw(self):
@@ -106,9 +106,9 @@ SNK_SMALL str DictObject::repr_()
     SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
             "_snk_d"), 31);  SNK_ROOTS_IN(py::ctx(), this);
     str tmp_1 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
-            {py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
-            &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d")}));  SNK_CHECK(31);
+            py::dyn::as_str(py::dyn::repr_text(
+            py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
+            &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d")));  SNK_CHECK(31);
     return tmp_1;
 }
 

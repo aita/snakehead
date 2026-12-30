@@ -38,8 +38,7 @@ SNK_SMALL Any _no_list(Any what, Any x)
 
     // L13: return TypeError(f"{what} must be list, not {'None' if x is None else
     //         type(x).__name__}")
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {what}));
-            SNK_KEEP(tmp_1); SNK_CHECK(13);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_1); SNK_CHECK(13);
     str value_1;  SNK_KEEP(value_1);
     if (x.is_none()) {
         value_1 = "None";  SNK_KEEP(value_1);

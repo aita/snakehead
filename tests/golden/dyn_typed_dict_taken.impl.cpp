@@ -406,8 +406,7 @@ void main()
             [](const Any& x) -> Int { return py::dyn::to_int(x); }); }(s);
             SNK_KEEP(tmp_7); SNK_CHECK_GC(93);
     str order_1 = dyn_typed_dict_taken::order(tmp_7);  SNK_KEEP(order_1); SNK_CHECK(93);
-    str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {s}));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(93);
+    str tmp_8 = py::dyn::as_str(py::dyn::str_text(s));  SNK_KEEP(tmp_8); SNK_CHECK(93);
     bool held93_3 = order_1 == tmp_8;
     py::print_in_turn(held93, held93_2, held93_3);  SNK_CHECK_GC(93);
     py::dyn::callmethod(site_discard_1, s, {py::box(Int(9))});  SNK_CHECK_GC(94);
@@ -426,8 +425,7 @@ void main()
             [](const Any& x) -> Int { return py::dyn::to_int(x); }); }(s);
             SNK_KEEP(tmp_10); SNK_CHECK_GC(97);
     str order_2 = dyn_typed_dict_taken::order(tmp_10);  SNK_KEEP(order_2); SNK_CHECK(97);
-    str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {s}));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(97);
+    str tmp_11 = py::dyn::as_str(py::dyn::str_text(s));  SNK_KEEP(tmp_11); SNK_CHECK(97);
     bool held97_3 = order_2 == tmp_11;
     str held97_4 = dyn_typed_dict_taken::order(set<Int>());  SNK_KEEP(held97_4); SNK_CHECK_GC(97);
     py::print_in_turn(held97, held97_2, held97_3, held97_4);  SNK_CHECK_GC(97);
@@ -444,8 +442,7 @@ void main()
             SNK_KEEP(tmp_14); SNK_CHECK_GC(99);
     str order_strs_1 = dyn_typed_dict_taken::order_strs(tmp_14);
             SNK_KEEP(order_strs_1); SNK_CHECK(99);
-    str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {t}));
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(99);
+    str tmp_15 = py::dyn::as_str(py::dyn::str_text(t));  SNK_KEEP(tmp_15); SNK_CHECK(99);
     py::print(order_strs_1 == tmp_15);  SNK_GC();
     e = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("x")), py::box(Int(0)),
@@ -469,8 +466,7 @@ void main()
     Any held108_4 = py::dyn::run(py::dyn::Op(49), "list", {keys});
             SNK_KEEP(held108_4); SNK_CHECK_GC(108);
     Int held108_5 = py::dyn::len(e);  SNK_KEEP(held108_5); SNK_CHECK(108);
-    bool held108_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("k1")), e}));
-            SNK_CHECK_GC(108);
+    bool held108_6 = py::dyn::is_in(py::box(str("k1")), e);  SNK_CHECK_GC(108);
     Any held108_7 = py::dyn::getitem(e, py::box(str("k0")));
             SNK_KEEP(held108_7); SNK_CHECK_GC(108);
     py::print_in_turn(held108, held108_2, held108_3, held108_4, held108_5, held108_6, held108_7,
@@ -529,8 +525,7 @@ void main()
     // L116: print(sorted(s), len(s), 14 in s)
     Any tmp_23 = py::dyn::run(py::dyn::Op(49), "sorted", {s});  SNK_KEEP(tmp_23); SNK_CHECK_GC(116);
     Int tmp_24 = py::dyn::len(s);  SNK_KEEP(tmp_24); SNK_CHECK(116);
-    bool tmp_25 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(14)), s}));
-            SNK_CHECK_GC(116);
+    bool tmp_25 = py::dyn::is_in(py::box(Int(14)), s);  SNK_CHECK_GC(116);
     py::print(tmp_23, tmp_24, tmp_25);  SNK_CHECK_GC(116);
     dict<str, Int> g = dict<str, Int>{{"a", 1}};  SNK_KEEP(g);
     py::print(py::same_object(dyn_typed_dict_taken::given_back(g), g),
@@ -600,8 +595,7 @@ void main()
     Any tmp_28 = py::dyn::run(py::dyn::Op(42), "", {walk});  SNK_KEEP(tmp_28); SNK_CHECK_GC(133);
     Any tmp_29 = py::dyn::is_exactly<Names>(n) ? py::dyn::as_a<Names>(n)->tags
             : py::dyn::getattr(site_tags_2, n);  SNK_KEEP(tmp_29); SNK_CHECK(133);
-    bool held133 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_28, tmp_29}));
-            SNK_CHECK_GC(133);
+    bool held133 = py::dyn::is_in(tmp_28, tmp_29);  SNK_CHECK(133);
     Any tmp_30 = py::dyn::run(py::dyn::Op(49), "sorted", {walk});
             SNK_KEEP(tmp_30); SNK_DROP(corner_1, d, e, first, g, generator_1, keys, n);
             SNK_DROP(order_1, order_2, order_strs_1, out_, s, same, comp, from129);

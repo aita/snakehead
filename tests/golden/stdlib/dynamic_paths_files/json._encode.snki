@@ -1,6 +1,9 @@
 snakehead-interface 1
 module json._encode (../../stdlib/json/_encode.py)
 imports 
+def _put(out: bytearray, s: str) -> None: may allocate
+def _quote(out: bytearray, s: str, ascii: bool) -> None: may allocate
+def _text(out: bytearray) -> str: may allocate
 class _Other(Exception): heap
 def _escape(c: int) -> str: may raise IndexError; may allocate
 def _plain(s: str) -> bool: noalloc
@@ -15,12 +18,11 @@ class PlainEncoder: heap
   field indent: str | None
   field item_separator: str
   field key_separator: str
-  field out: list[str]
+  field out: bytearray
   def __init__(ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None, item_separator: str, key_separator: str) -> None: may allocate; escapes ensure_ascii, allow_nan, sort_keys, indent, item_separator, key_separator
-  def encode(o: Any) -> str | None: may raise TypeError, AttributeError, IndexError, ValueError, MemoryError, OverflowError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate; escapes o
-  def string(s: str) -> None: may raise TypeError, IndexError; may allocate; escapes s
-  def value(o: Any, level: int) -> None: may raise TypeError, AttributeError, IndexError, ValueError, json._encode._Other, MemoryError, OverflowError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate; escapes o
-  def array(items: list[Any], level: int) -> None: may raise json._encode._Other, MemoryError, OverflowError, TypeError, AttributeError, IndexError, ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate
-  def object(items: dict[str, Any], level: int) -> None: may raise json._encode._Other, MemoryError, OverflowError, KeyError, KeyboardInterrupt, RuntimeError, TypeError, IndexError, AttributeError, ValueError, RecursionError; may allocate
+  def encode(o: Any) -> str | None: may raise TypeError, AttributeError, ValueError, MemoryError, OverflowError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate
+  def value(o: Any, level: int) -> None: may raise TypeError, AttributeError, ValueError, json._encode._Other, MemoryError, OverflowError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate
+  def array(items: list[Any], level: int) -> None: may raise json._encode._Other, MemoryError, OverflowError, TypeError, AttributeError, ValueError, RecursionError, KeyboardInterrupt, KeyError, RuntimeError; may allocate
+  def object(items: dict[str, Any], level: int) -> None: may raise json._encode._Other, MemoryError, OverflowError, KeyError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, RecursionError; may allocate
 def $init() -> None: noalloc
-cpp-interface 92014436e4116c32ee04f19049108bcb
+cpp-interface 33e311a4c72e20fe5a0dc0b37a76cd7c

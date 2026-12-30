@@ -9,6 +9,7 @@
 //
 // Functions:
 //
+// dump(object, file)
 // dumps(object) -> string
 // loads(bytes) -> object
 //
@@ -19,8 +20,9 @@
 //
 // Snakehead: the values of the built-in types and objects of the program's own classes that define
 //         nothing
-// of the pickle protocol (dataclasses and named tuples too); no file, no Pickler or Unpickler, no
-// PickleBuffer. The bytes are those of CPython's C pickler. dumps() keeps a stack of its own, so
+// of the pickle protocol (dataclasses and named tuples too); a Pickler without the hooks of a class
+// below it (persistent_id() and the like), no load() and no Unpickler, no PickleBuffer. The bytes
+//         are those of CPython's C pickler. dumps() keeps a stack of its own, so
 // that no depth of nesting is a RecursionError. loads() finds what the program has, and does not
 // import a module (docs/design/pickle.md).
 //
@@ -52,7 +54,7 @@ using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::bytearray, 
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "cls\000namedtuple\000value\000frozen\000why\000date\000fields\000needed\000properties\000held\000kind\000obj\000items\000at\000end\000size\000one\000many\000note\000proto\000bin\000fix_imports\000framing\000buf\000chunks\000memo\000kept\000todo\000names\000dump\000commit_frame\000write_large_bytes\000memoize\000write_get\000save\000save_long\000save_str\000save_bytes\000save_bytearray\000save_tuple\000save_object\000save_type\000save_reduce\000save_nested\000write_name\000save_global\000start_items\000one_by_one\000whole\000actions\000data\000pos\000encoding\000errors\000stack\000metastack\000open\000loose\000clean\000typed\000copied\000again\000load\000make\000check_values\000finish\000put\000plan\000refer\000drop\000count\000check_whole\000check_key\000check_added\000read\000read_bytes\000read_number\000read_size\000read_line\000underflow\000pop\000top\000pop_mark\000make_tuple\000other\000load_proto\000load_frame\000load_none\000load_true\000load_false\000load_int\000load_long\000load_long1\000load_long4\000load_float\000load_binfloat\000push_string\000load_string\000load_binstring\000load_short_binstring\000load_unicode\000load_binunicode\000load_binunicode8\000load_short_binbytes\000load_binbytes\000load_binbytes8\000load_bytearray8\000load_next_buffer\000load_readonly_buffer\000load_tuple\000load_empty_tuple\000load_tuple1\000load_tuple2\000load_tuple3\000load_empty_list\000load_list\000load_append\000load_appends\000add_items\000load_empty_dict\000load_dict\000load_setitem\000load_setitems\000set_items\000load_empty_set\000load_additems\000load_frozenset\000load_pop\000load_pop_mark\000load_dup\000load_get\000load_put\000load_binput\000load_long_binput\000find_class\000load_global\000load_stack_global\000load_reduce\000call\000reconstruct\000load_newobj\000load_newobj_ex\000make_object\000load_inst\000load_obj\000load_build\000extension\000load_ext1\000load_ext2\000load_ext4\000load_persid\000load_binpersid\000";
+        "cls\000namedtuple\000value\000frozen\000why\000date\000fields\000needed\000properties\000held\000kind\000obj\000items\000at\000end\000size\000one\000many\000note\000proto\000bin\000fix_imports\000framing\000buf\000chunks\000memo\000kept\000todo\000names\000dump\000commit_frame\000write_large_bytes\000memoize\000write_get\000save\000save_long\000save_str\000save_bytes\000save_bytearray\000save_tuple\000save_object\000save_type\000save_reduce\000save_nested\000write_name\000save_global\000start_items\000one_by_one\000whole\000actions\000data\000pos\000encoding\000errors\000stack\000metastack\000open\000loose\000clean\000typed\000copied\000again\000load\000make\000check_values\000finish\000put\000plan\000refer\000drop\000count\000check_whole\000check_key\000check_added\000read\000read_bytes\000read_number\000read_size\000read_line\000underflow\000pop\000top\000pop_mark\000make_tuple\000other\000load_proto\000load_frame\000load_none\000load_true\000load_false\000load_int\000load_long\000load_long1\000load_long4\000load_float\000load_binfloat\000push_string\000load_string\000load_binstring\000load_short_binstring\000load_unicode\000load_binunicode\000load_binunicode8\000load_short_binbytes\000load_binbytes\000load_binbytes8\000load_bytearray8\000load_next_buffer\000load_readonly_buffer\000load_tuple\000load_empty_tuple\000load_tuple1\000load_tuple2\000load_tuple3\000load_empty_list\000load_list\000load_append\000load_appends\000add_items\000load_empty_dict\000load_dict\000load_setitem\000load_setitems\000set_items\000load_empty_set\000load_additems\000load_frozenset\000load_pop\000load_pop_mark\000load_dup\000load_get\000load_put\000load_binput\000load_long_binput\000find_class\000load_global\000load_stack_global\000load_reduce\000call\000reconstruct\000load_newobj\000load_newobj_ex\000make_object\000load_inst\000load_obj\000load_build\000extension\000load_ext1\000load_ext2\000load_ext4\000load_persid\000load_binpersid\000_snk_writer\000_snk_file\000clear_memo\000";
 Any _parsed(Any text, Any i);
 Any _form(Any held, Any kind);
 Any _method_of(Any cls, Any name);
@@ -73,12 +75,13 @@ void _reconstructor(Any cls, Any base, Any state_);
 void _only_ints(Any items);
 Any _held(Any x);
 Any _call(Any func, Any args);
+Any _protocol(Any protocol);
 
 }  // namespace snk::pickle
 
 export namespace snk::pickle {
 
-// L57: class PickleError(Exception):
+// L58: class PickleError(Exception):
 // A common base class for the other pickling exceptions.
 struct PickleError : Exception {
     static const py::GcType gc_type;
@@ -98,7 +101,7 @@ inline constexpr py::TypeTable PickleError_table_{reflect_pool_, nullptr, nullpt
 #pragma GCC diagnostic pop
 #endif
 
-// L62: class PicklingError(PickleError):
+// L63: class PicklingError(PickleError):
 // This exception is raised when an unpicklable object is passed to the
 // dump() method.
 struct PicklingError : PickleError {
@@ -118,7 +121,7 @@ inline constexpr py::TypeTable PicklingError_table_{reflect_pool_, nullptr, null
 #pragma GCC diagnostic pop
 #endif
 
-// L70: class UnpicklingError(PickleError):
+// L71: class UnpicklingError(PickleError):
 // This exception is raised when there is a problem unpickling an object,
 // such as a security violation.
 //
@@ -146,7 +149,7 @@ inline constexpr py::TypeTable UnpicklingError_table_{reflect_pool_, nullptr, nu
 
 namespace snk::pickle {
 
-// L125: class _Class:
+// L126: class _Class:
 // What pickle knows of a class of the program's
 struct Class_ : Object {
     static const py::GcType gc_type;
@@ -214,7 +217,7 @@ inline constexpr py::TypeTable Class_Zutable_{reflect_pool_, Class_Zumembers_, C
 #pragma GCC diagnostic pop
 #endif
 
-// L231: class _Step:
+// L232: class _Step:
 // A value of which a part is still to be written.
 struct Step_ : Object {
     static const py::GcType gc_type;
@@ -276,7 +279,7 @@ inline constexpr py::TypeTable Step_Zutable_{reflect_pool_, Step_Zumembers_, Ste
 #pragma GCC diagnostic pop
 #endif
 
-// L256: class _Writer:
+// L257: class _Writer:
 // What pickle.Pickler does for one value.
 struct Writer_ : Object {
     static const py::GcType gc_type;
@@ -411,7 +414,7 @@ inline constexpr py::TypeTable Writer_Zutable_{reflect_pool_, Writer_Zumembers_,
 #pragma GCC diagnostic pop
 #endif
 
-// L788: class _Reader:
+// L792: class _Reader:
 // What pickle.Unpickler does for one stream.
 struct Reader_ : Object {
     static const py::GcType gc_type;
@@ -781,12 +784,78 @@ inline constexpr py::TypeTable Reader_Zutable_{reflect_pool_, Reader_Zumembers_,
 
 export namespace snk::pickle {
 
+// L1858: class Pickler:
+// This takes a binary file for writing a pickle data stream.
+//
+// The optional *protocol* argument tells the pickler to use the given
+// protocol; supported protocols are 0, 1, 2, 3, 4 and 5.  The default
+// protocol is 5.
+//
+// The *file* argument must have a write() method that accepts a single
+// bytes argument. It can thus be a file object opened for binary
+// writing, an io.BytesIO instance, or any other custom object that meets
+// this interface.
+struct Pickler : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_writer{};
+    Any _snk_file{};
+    Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+    py::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
+
+    // L1871: def __init__(self, file: Any, protocol: int | None = None, fix_imports: bool = True)
+    //         -> None:
+    void init_(Any file, Optional<Int> protocol = Optional<Int>{py::nothing},
+            bool fix_imports = true);
+
+    // L1880: def clear_memo(self) -> None:
+    // Clears the pickler's "memo".
+    //
+    // The memo is the data structure that remembers which objects the
+    // pickler has already seen, so that shared or recursive objects are
+    // pickled by reference and not by value.  This method is useful when
+    // re-using picklers.
+    SNK_SMALL void clear_memo();
+
+    // L1891: def dump(self, obj: Any) -> None:
+    // Write a pickled representation of the given object to the open file.
+    SNK_SMALL void dump(Any obj);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// Pickler's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType Pickler_types_[] =
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Pickler_members_[] =
+        {{1495, py::MemberKind::Field, 1166, &Pickler_types_[0],
+        static_cast<std::uint32_t>(offsetof(Pickler, _snk_writer) - py::object_offset_of<Pickler>),
+        0, 0, 0, 0, nullptr,
+        static_cast<std::uint32_t>(offsetof(Pickler, fields_set_) - py::object_offset_of<Pickler>),
+        0, 0}, {1507, py::MemberKind::Field, 1166, &Pickler_types_[1],
+        static_cast<std::uint32_t>(offsetof(Pickler, _snk_file) - py::object_offset_of<Pickler>), 0,
+        0, 0, 0, nullptr,
+        static_cast<std::uint32_t>(offsetof(Pickler, fields_set_) - py::object_offset_of<Pickler>),
+        1, 1}, {1517, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {170, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Pickler_by_name_[] = {1, 0, 2, 3};
+inline constexpr py::TypeTable Pickler_table_{reflect_pool_, Pickler_members_, Pickler_by_name_, 4,
+        nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
+        static_cast<std::int32_t>(offsetof(Pickler, fields_order_) -
+        py::object_offset_of<Pickler>)};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
 inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
 inline Any format_version{};
 inline Any compatible_formats{};
-inline Any HIGHEST_PROTOCOL{};
-inline Any DEFAULT_PROTOCOL{};
 inline Any FRAME_SIZE_MIN_{};
 inline Any FRAME_SIZE_TARGET_{};
 inline Any BATCHSIZE_{};
@@ -831,106 +900,106 @@ inline Any _types{};
 inline bool snk_h_set_Zutypes{};
 inline Any _other_builtins{};
 inline bool snk_h_set_Zuother_builtins{};
+inline Int HIGHEST_PROTOCOL{};
+inline Int DEFAULT_PROTOCOL{};
 
 }  // namespace snk::pickle
 
 namespace snk::pickle {
 
-// L165: def _parsed(text, i):
+// L166: def _parsed(text, i):
 Any _parsed(Any text, Any i);
 
-// L187: def _form(held, kind):
+// L188: def _form(held, kind):
 Any _form(Any held, Any kind);
 
-// L201: def _method_of(cls, name):
+// L202: def _method_of(cls, name):
 // Whether the class has a method or a class of the name, which an object's own value would hide
 Any _method_of(Any cls, Any name);
 
-// L209: def _class_of(cls):
+// L210: def _class_of(cls):
 Any _class_of(Any cls);
 
-// L222: def _find(module, name):
+// L223: def _find(module, name):
 Any _find(Any module_, Any name);
 
-// L727: def _raw_unicode_escape(s):
+// L731: def _raw_unicode_escape(s):
 Any _raw_unicode_escape(Any s);
 
-// L746: def _digits(line):
+// L750: def _digits(line):
 Any _digits(Any line);
 
-// L758: def _type_name(x):
+// L762: def _type_name(x):
 // The name of x's type, as CPython has it
 SNK_SMALL Any _type_name(Any x);
 
-// L763: def _no_attribute(x, name):
+// L767: def _no_attribute(x, name):
 Any _no_attribute(Any x, Any name);
 
-// L769: def _not_decoded(line, start, end, why):
+// L773: def _not_decoded(line, start, end, why):
 Any _not_decoded(Any line, Any start, Any end, Any why);
 
-// L775: def _place(name):
+// L779: def _place(name):
 SNK_SMALL Any _place(Any name);
 
-// L779: def _shared(value, name):
+// L783: def _shared(value, name):
 Any _shared(Any value, Any name);
 
-// L784: def _truncated():
+// L788: def _truncated():
 SNK_SMALL Any _truncated();
 
-// L1647: def _raw_unicode_unescape(line):
+// L1651: def _raw_unicode_unescape(line):
 Any _raw_unicode_unescape(Any line);
 
-// L1685: def _escape_decode(s):
+// L1689: def _escape_decode(s):
 Any _escape_decode(Any s);
 
-// L1728: def _codecs_encode(s, encoding="utf-8", errors="strict"):
+// L1732: def _codecs_encode(s, encoding="utf-8", errors="strict"):
 Any _codecs_encode(Any s, Any encoding = py::box(str("utf-8")),
         Any errors = py::box(str("strict")));
 
-// L1736: def _getattr(cls, name):
+// L1740: def _getattr(cls, name):
 Any _getattr(Any cls, Any name);
 
-// L1745: def _reconstructor(cls, base, state):
+// L1749: def _reconstructor(cls, base, state):
 // copyreg's, by which protocols 0 and 1 make an object: _Reader.reconstruct does it. For a program
 //         that a stream gives
 // the function itself
 void _reconstructor(Any cls, Any base, Any state_);
 
-// L1778: def _only_ints(items):
+// L1782: def _only_ints(items):
 void _only_ints(Any items);
 
-// L1785: def _held(x):
+// L1789: def _held(x):
 // Whether the items of x are in memory already
 Any _held(Any x);
 
-// L1790: def _call(func, args):
+// L1794: def _call(func, args):
 Any _call(Any func, Any args);
+
+// L1849: def _protocol(protocol):
+Any _protocol(Any protocol);
 
 }  // namespace snk::pickle
 
 export namespace snk::pickle {
 
-// L1845: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
+// L1896: def dump(obj: Any, file: Any, protocol: int | None = None, *, fix_imports: bool = True) ->
+//         None:
+// Write a pickled representation of obj to the open file object file.
+//
+// This is equivalent to ``Pickler(file, protocol).dump(obj)``, but may
+// be more efficient.
+SNK_SMALL void dump(Any obj, Any file, Optional<Int> protocol = Optional<Int>{py::nothing},
+        bool fix_imports = true);
+
+// L1905: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
 bytes dumps(Any obj, Optional<Int> protocol = Optional<Int>{py::nothing}, bool fix_imports = true);
 
-// L1869: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
+// L1929: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
 //         "ASCII", errors: str = "strict") -> Any:
-// Read and return an object from the given pickle data.
-//
-// The protocol version of the pickle is detected automatically, so no
-// protocol argument is needed.  Bytes past the pickled object's
-// representation are ignored.
-//
-// Optional keyword arguments are *fix_imports*, *encoding* and *errors*,
-// which are used to control compatibility support for pickle stream
-// generated by Python 2.  If *fix_imports* is True, pickle will try to
-// map the old Python 2 names to the new names used in Python 3.  The
-// *encoding* and *errors* tell pickle how to decode 8-bit string
-// instances pickled by Python 2; these default to 'ASCII' and 'strict',
-// respectively.  The *encoding* can be 'bytes' to read these 8-bit
-// string instances as bytes objects.
-SNK_SMALL Any loads(std::variant<bytearray, bytes> data, bool fix_imports = true,
-        str encoding = "ASCII", str errors = "strict");
+Any loads(std::variant<bytearray, bytes> data, bool fix_imports = true, str encoding = "ASCII",
+        str errors = "strict");
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -938,8 +1007,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_ZuZuall_Zu);
     py::trace(tracer, format_version);
     py::trace(tracer, compatible_formats);
-    py::trace(tracer, HIGHEST_PROTOCOL);
-    py::trace(tracer, DEFAULT_PROTOCOL);
     py::trace(tracer, FRAME_SIZE_MIN_);
     py::trace(tracer, FRAME_SIZE_TARGET_);
     py::trace(tracer, BATCHSIZE_);
@@ -978,6 +1045,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, _holders);
     py::trace(tracer, _types);
     py::trace(tracer, _other_builtins);
+    py::trace(tracer, HIGHEST_PROTOCOL);
+    py::trace(tracer, DEFAULT_PROTOCOL);
 }
 
 // ../../stdlib/pickle.py's top, which the initialisation runs.

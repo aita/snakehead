@@ -82,10 +82,10 @@ def py_scanstring(s, end, strict=True):
         raise ValueError("end is out of bounds")
     scanner = Scanner(s, bool(strict))
     try:
-        text = scanner.string(scanner.byte_at(end))
+        text = scanner.string_from(end)
     except ScanError as e:
         raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
-    return text, scanner.place(scanner.end)
+    return text, scanner.stop()
 
 
 scanstring = py_scanstring
@@ -364,13 +364,9 @@ class JSONDecoder:
         if self._snk_plain:
             scanner = Scanner(s, self.strict)
             try:
-                obj = scanner.value(scanner.space(0))
+                return scanner.document()
             except ScanError as e:
                 raise JSONDecodeError(e.msg or "Expecting value", s, scanner.place(e.pos)) from None
-            stop = scanner.space(scanner.end)
-            if stop != scanner.size:
-                raise JSONDecodeError("Extra data", s, scanner.place(stop))
-            return obj
         obj, end = self.raw_decode(s, idx=_space(s, 0))
         end = _space(s, end)
         if end != len(s):
@@ -378,18 +374,22 @@ class JSONDecoder:
         return obj
 
     def scan_once(self, s, idx):
+        if not -sys.maxsize - 1 <= idx <= sys.maxsize:
+            raise OverflowError("Python int too large to convert to C ssize_t")
         if not self._snk_plain:
             return _scan_once(self, s, idx)
         if idx < 0:
             raise ValueError("idx cannot be negative")
+        if idx >= len(s):
+            raise StopIteration(idx)
         scanner = Scanner(s, self.strict)
         try:
-            obj = scanner.value(scanner.byte_at(idx))
+            obj = scanner.value_from(idx)
         except ScanError as e:
             if not e.msg:
                 raise StopIteration(scanner.place(e.pos)) from None
             raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
-        return obj, scanner.place(scanner.end)
+        return obj, scanner.stop()
 
     def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
         """Decode a JSON document from ``s`` (a ``str`` beginning with

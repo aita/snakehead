@@ -2746,11 +2746,24 @@ inline bool is_same(const Any& a, const Any& b)
 Any type_of_other(Any a);
 inline Any type_of(Any a)
 {
-    if (const Kind k = a.kind(); k == Kind::Int || k == Kind::Float)
-        return box(k == Kind::Int ? &int_type : &float_type);
+    // (what most values are; one of another form of list, dict or tuple too goes on)
+    const Descriptor* const t = a.type();
+    if (t == &int_type || t == &float_type || t == &bool_type || t == &StrObject::descriptor || t == &tuple_type)
+        return Any::of_type(t);
+    if (t == &ListObject<Any>::descriptor)
+        return Any::of_type(&list_type);
     return type_of_other(a);
 }
 Any id_of(Any a);
+// (a, b) == c, and zip(a, b)
+bool eq_pair(Any a, Any b, Any c);
+Any zip_of(Any a, Any b);
+// x in c, x not in c, str(a), repr(a) and format(a)
+bool is_in(Any x, Any c);
+bool is_not_in(Any x, Any c);
+Any str_text(Any a);
+Any repr_text(Any a);
+Any plain_text(Any a);
 // getattr(o, name, d) and hasattr(o, name) of a name that only a class or the object's own attributes give
 // (__deepcopy__): what a class lacks is known at the place
 Any getattr_or(const Site& s, Any o, Any d);

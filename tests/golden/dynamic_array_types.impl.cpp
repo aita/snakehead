@@ -28,7 +28,7 @@ using py::Any, py::Int, py::Object, py::bytes, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_array_types.py";
 
 // L15: def __init__(self, n):
-void Row::init_(Int n)
+SNK_SMALL void Row::init_(Int n)
 {
     SNK_DEF("__init__", 15, void);
     SNK_ROOTS(this, n, (py::array<double>) tmp_1, (py::array<double>) value_1);
@@ -92,13 +92,7 @@ double Row::total()
                     "marks").item(i_big_1, item_1), 28);
             double value_1{};
             SNK_REQUIRE(py::to_float(item_1, value_1), 28);
-            double tmp_1 = py::unbox_float(dynamic_array_types::snk_u_Zudyncls_RowZd_PART, nullptr);
-                    SNK_CHECK(28);
-            Int tmp_2 = py::unbox_int(dynamic_array_types::snk_u_Zudyncls_RowZd_HALF, nullptr);
-                    SNK_CHECK(28);
-            double value_2{};
-            SNK_REQUIRE(py::to_float(tmp_2, value_2), 28);
-            t += value_1 * tmp_1 + value_2;
+            t += value_1 * 0.25 + 2.0;
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(27);
@@ -109,15 +103,9 @@ double Row::total()
                 Int item_2{};
                 SNK_REQUIRE(py::get_field(this, &Row::marks, &Row::fields_set_, 0, "marks").item(i,
                         item_2), 28);
-                double value_3{};
-                SNK_REQUIRE(py::to_float(item_2, value_3), 28);
-                double tmp_3 = py::unbox_float(dynamic_array_types::snk_u_Zudyncls_RowZd_PART,
-                        nullptr);  SNK_CHECK(28);
-                Int tmp_4 = py::unbox_int(dynamic_array_types::snk_u_Zudyncls_RowZd_HALF, nullptr);
-                        SNK_CHECK(28);
-                double value_4{};
-                SNK_REQUIRE(py::to_float(tmp_4, value_4), 28);
-                t += value_3 * tmp_3 + value_4;
+                double value_2{};
+                SNK_REQUIRE(py::to_float(item_2, value_2), 28);
+                t += value_2 * 0.25 + 2.0;
             }
         }
     }
@@ -212,7 +200,7 @@ Any through(Any xs)
     }
             SNK_KEEP(x_2); SNK_CHECK_GC(46);
     Any tmp_6 = py::box(comp);  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "zip", {xs, xs});  SNK_KEEP(tmp_7); SNK_CHECK_GC(46);
+    Any tmp_7 = py::dyn::zip_of(xs, xs);  SNK_KEEP(tmp_7); SNK_CHECK(46);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_7});
             SNK_KEEP(tmp_8);
             SNK_DROP(loop_1, loop_2, out_, comp, items45_4, unpacked45_4, x_2, tmp_7); SNK_DROP(x);

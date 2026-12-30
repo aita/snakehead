@@ -13,60 +13,60 @@ file dynamic_below_namedtuple.cppm dynamic_below_namedtuple.py
 file dynamic_below_namedtuple.impl.cpp dynamic_below_namedtuple.py
 34 5 Base_0 = namedtuple("Base_0", "x y")
 f 35 48 5 _make
-f 52 63 5 __repr__
-66 7 def norm(self): return self.x + self.y
-f 67 73 7 norm
-83 11 class B_1(NamedTuple):
-f 84 99 11 _make
-102 15 def norm(self): return self.x + self.y
-f 103 107 15 norm
-117 22 def __str__(self): return f"{self.kind}:{self.value}"
-f 118 128 22 __str__
-131 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-f 132 145 20 _make
-f 149 160 20 __repr__
-170 32 def r2(self): return self.x ** 2 + self.y ** 2
-f 171 181 32 r2
-184 33 def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
-f 185 200 33 __add__
-203 35 def at(cls, s):
-208 36 x, y = map(int, s.split(","))
-223 37 return Point_3(x, y)
-f 204 224 35 at
-227 28 class Point_3(namedtuple("PointBase", "x y")):
-f 228 241 28 _make
-f 245 256 28 __repr__
-265 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-f 266 279 38 _make
-f 283 292 38 __repr__
-295 41 def __repr__(self): return "Q_3" + super().__repr__()
-f 296 303 41 __repr__
-306 0 
-346 5 Base_0 = namedtuple("Base_0", "x y")
-349 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
-372 11 class B_1(NamedTuple):
-375 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
-388 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-391 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-412 30 origin = "o"
-414 28 class Point_3(namedtuple("PointBase", "x y")):
-417 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-422 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
-456 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
-f 307 477 1 <module>
-481 0 
-g 612
-g 615
-g 641
-g 665
-g 692
-g 714
-g 717
-g 720
+f 52 61 5 __repr__
+64 7 def norm(self): return self.x + self.y
+f 65 71 7 norm
+81 11 class B_1(NamedTuple):
+f 82 97 11 _make
+100 15 def norm(self): return self.x + self.y
+f 101 105 15 norm
+115 22 def __str__(self): return f"{self.kind}:{self.value}"
+f 116 125 22 __str__
+128 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+f 129 142 20 _make
+f 146 155 20 __repr__
+165 32 def r2(self): return self.x ** 2 + self.y ** 2
+f 166 176 32 r2
+179 33 def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
+f 180 195 33 __add__
+198 35 def at(cls, s):
+203 36 x, y = map(int, s.split(","))
+218 37 return Point_3(x, y)
+f 199 219 35 at
+222 28 class Point_3(namedtuple("PointBase", "x y")):
+f 223 236 28 _make
+f 240 249 28 __repr__
+258 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+f 259 272 38 _make
+f 276 284 38 __repr__
+287 41 def __repr__(self): return "Q_3" + super().__repr__()
+f 288 295 41 __repr__
+298 0 
+338 5 Base_0 = namedtuple("Base_0", "x y")
+341 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
+364 11 class B_1(NamedTuple):
+367 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
+380 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+383 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
+403 30 origin = "o"
+405 28 class Point_3(namedtuple("PointBase", "x y")):
+408 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+413 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
+447 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
+f 299 468 1 <module>
+472 0 
+g 603
+g 606
+g 632
+g 656
+g 683
+g 705
+g 708
+g 711
+g 745
+g 748
+g 751
 g 754
-g 757
-g 760
-g 763
-g 799
-g 802
-g 826
+g 790
+g 793
+g 817

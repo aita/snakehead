@@ -185,8 +185,8 @@ void chain(Any n)
     Any i = py::dyn::unbound();
     Any s = py::dyn::unbound();
             SNK_ROOTS(n, prev, first, last, i, s, (std::tuple<Any, Any, Any>) values_1,
-                    (Int) _dyn_i_36_4_from_1, (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_36_4_to_1,
-                    (py::RangeLoop<true>) _dyn_i_36_4_range_1, (Int) _dyn_i_36_4_big_1, (Any) tmp_3,
+                    (Int) _dyn_i_36_4_from_1, (Any) tmp_1, (Int) _dyn_i_36_4_to_1,
+                    (py::RangeLoop<true>) _dyn_i_36_4_range_1, (Int) _dyn_i_36_4_big_1,
                     (Any) value_1, (str) tmp_5, (str) tmp_6, (Any) held46, (Any) held46_2,
                     (Any) held46_3, (Any) held46_4, (Any) boolop, (Any) tmp_9, (str) tmp_10);
     // L35: prev, first, last = None, None, None
@@ -194,7 +194,7 @@ void chain(Any n)
             SNK_KEEP(values_1); SNK_GC();
     prev = std::get<0>(values_1);  SNK_KEEP(prev); SNK_GC();
     first = std::get<1>(values_1);  SNK_KEEP(first); SNK_GC();
-    last = std::get<2>(values_1);  SNK_KEEP(last); SNK_GC();
+    last = std::get<2>(values_1);  SNK_KEEP(last); SNK_DROP(values_1); SNK_GC();
     // L36: for i in range(n):
     //          s = Round(str(i)) if i % 2 else Shape(str(i))
     //          if prev is not None:
@@ -204,8 +204,8 @@ void chain(Any n)
     //          last = s
     //          prev = s
     Int _dyn_i_36_4_from_1 = Int(0);  SNK_KEEP(_dyn_i_36_4_from_1);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(36);
+    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(36);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(36);
     Int _dyn_i_36_4_to_1 = tmp_2;  SNK_KEEP(_dyn_i_36_4_to_1);
     std::int64_t _dyn_i_36_4_a_1 = 0;
     std::int64_t _dyn_i_36_4_b_1 = 0;
@@ -222,23 +222,20 @@ void chain(Any n)
                     SNK_GC_POLL(36);
             i = py::box(_dyn_i_36_4_big_1);  SNK_KEEP(i);
             // L37: s = Round(str(i)) if i % 2 else Shape(str(i))
-            Any tmp_3 = py::dyn::mod(i, py::box(Int(2)));  SNK_KEEP(tmp_3); SNK_CHECK(37);
+            Any tmp_3 = py::dyn::mod(i, py::box(Int(2)));  SNK_CHECK(37);
             bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(37);
             Any value_1;  SNK_KEEP(value_1);
             if (tmp_4) {
-                str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                        SNK_KEEP(tmp_5); SNK_CHECK(37);
+                str tmp_5 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_5); SNK_CHECK(37);
                 Round* round_1 = py::init(py::make<Round>(), py::box(tmp_5));
                         SNK_DROP(tmp_5); SNK_CHECK(37);
                 value_1 = py::box(round_1);  SNK_KEEP(value_1);
             } else {
-                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                        SNK_KEEP(tmp_6); SNK_CHECK(37);
+                str tmp_6 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_6); SNK_CHECK(37);
                 Shape* shape_1 = py::init(py::make<Shape>(), py::box(tmp_6));
                         SNK_DROP(tmp_6); SNK_CHECK(37);
                 value_1 = py::box(shape_1);  SNK_KEEP(value_1);
             }
-                    SNK_DROP(tmp_3);
             s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
             if (!prev.is_none()) {
                 static_cast<void>(py::dyn::is_a<Shape>(prev)
@@ -257,7 +254,7 @@ void chain(Any n)
         }
                 SNK_GC();
     }
-            SNK_DROP(i, n, prev, s, tmp_1, values_1);
+            SNK_DROP(i, prev, s);
     if (!first.is_none()) {
         static_cast<void>(py::dyn::is_a_plainly<Shape>(first) ? py::dyn::as_a<Shape>(first)->grow()
                 : py::dyn::callmethod(site_grow_1, first, {}));  SNK_CHECK(45);

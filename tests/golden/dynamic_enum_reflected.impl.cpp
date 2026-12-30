@@ -187,14 +187,13 @@ void snk_h_top()
                     SNK_KEEP(tmp_5); SNK_CHECK(29);
             Any tmp_6 = py::dyn::is_exactly<Own>(tmp_5) ? py::dyn::as_a<Own>(tmp_5)->x
                     : py::dyn::getattr(site_x_1, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(29);
-            str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_6}));
-                    SNK_KEEP(tmp_7); SNK_CHECK(29);
+            str tmp_7 = py::dyn::as_str(py::dyn::repr_text(tmp_6));  SNK_KEEP(tmp_7); SNK_CHECK(29);
             Any e_2 = dynamic_enum_reflected::e;  SNK_KEEP(e_2);
             Any tmp_8 = py::dyn::mul(e_2, py::box(py::init(py::make<Own>(), py::box(Int(1)))));
                     SNK_KEEP(tmp_8); SNK_CHECK(29);
             Any tmp_9 = py::dyn::is_exactly<Own>(tmp_8) ? py::dyn::as_a<Own>(tmp_8)->x
                     : py::dyn::getattr(site_x_2, tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(29);
-            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_9}));
+            str tmp_10 = py::dyn::as_str(py::dyn::repr_text(tmp_9));
                     SNK_KEEP(tmp_10); SNK_CHECK(29);
             Any e_3 = dynamic_enum_reflected::e;  SNK_KEEP(e_3);
             Any add_1 = ::snk::_dyn_operator::add(e_3,
@@ -202,7 +201,7 @@ void snk_h_top()
                     SNK_KEEP(add_1); SNK_CHECK(29);
             Any tmp_11 = py::dyn::is_exactly<Own>(add_1) ? py::dyn::as_a<Own>(add_1)->x
                     : py::dyn::getattr(site_x_3, add_1);  SNK_KEEP(tmp_11); SNK_CHECK(29);
-            str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_11}));
+            str tmp_12 = py::dyn::as_str(py::dyn::repr_text(tmp_11));
                     SNK_KEEP(tmp_12); SNK_CHECK(29);
             py::print(tmp_7, tmp_10, tmp_12);  SNK_CHECK(29);
             // L30: print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
@@ -213,17 +212,19 @@ void snk_h_top()
                      static constexpr py::dyn::Param ps[] = {{"a", 1, false}, {"b", 1, false}};
                     static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info; }(),
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1]); });  SNK_KEEP(tmp_13); SNK_CHECK(30);
+                     return f(a[0], a[1]); });
+                    SNK_KEEP(tmp_13); SNK_DROP(add_1, e_1, e_2, e_3, tmp_10, tmp_11, tmp_12, tmp_5);
+                    SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(30);
             Any e_4 = dynamic_enum_reflected::e;  SNK_KEEP(e_4);
             Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_13,
                     py::box(list<Any>{e_4, py::box(py::init(py::make<Own>(), py::box(Int(1))))}),
-                    py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_CHECK(30);
+                    py::dyn::omitted_value());
+                    SNK_KEEP(reduce_1); SNK_DROP(e_4, tmp_13); SNK_CHECK(30);
             Any tmp_14 = py::dyn::is_exactly<Own>(reduce_1) ? py::dyn::as_a<Own>(reduce_1)->x
-                    : py::dyn::getattr(site_x_4, reduce_1);  SNK_KEEP(tmp_14); SNK_CHECK(30);
-            str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_14}));
-                    SNK_DROP(add_1, e_1, e_2, e_3, e_4, reduce_1, tmp_10, tmp_11);
-                    SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
-                    SNK_CHECK(30);
+                    : py::dyn::getattr(site_x_4, reduce_1);
+                    SNK_KEEP(tmp_14); SNK_DROP(reduce_1); SNK_CHECK(30);
+            str tmp_15 = py::dyn::as_str(py::dyn::repr_text(tmp_14));
+                    SNK_DROP(tmp_14); SNK_CHECK(30);
             py::print(tmp_15);  SNK_CHECK(30);
         }
     }

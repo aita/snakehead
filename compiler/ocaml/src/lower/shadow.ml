@@ -53,7 +53,8 @@ let scalar t =
   let t = if String.length t > 6 && String.sub t 0 6 = "const " then String.sub t 6 (String.length t - 6) else t in
   (* an int: a big one refers to its Big on the heap (a local proven 64-bit is a std::int64_t) *)
   (t = "snakehead::Int" && not !Syntax.Int_mode.bigint) ||
-  List.mem t [ "double"; "float"; "bool"; "int"; "char"; "std::size_t"; "std::int8_t"; "std::int16_t";
+  (* (a quick copy's place in an array, read again after each safe point) *)
+  List.mem t [ "double"; "double*"; "snakehead::QuickInts"; "float"; "bool"; "int"; "char"; "std::size_t"; "std::int8_t"; "std::int16_t";
                "std::int32_t"; "std::int64_t"; "std::uint8_t"; "std::uint16_t"; "std::uint32_t"; "std::uint64_t";
                "const snakehead::Descriptor*"; "snakehead::Traceback*"; "const bool";
                "const double"; "static bool" ]
@@ -200,7 +201,7 @@ let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
       "structs::read_uint"; "structs::read_int"; "structs::read_bool"; "structs::read_float"; "structs::write_int";
       "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "abs64"; "counted"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
       "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
-      "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items"; "quick_inside"; "quick_room";
+      "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items"; "quick_row"; "quick_ints"; "quick_int_item"; "quick_inside"; "quick_room";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod";
       "init"; "Int"; "Int::from_u64"; "add64"; "sub64"; "mul64"; "Wide"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
@@ -224,7 +225,7 @@ let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
       "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod"; "ipow"; "delegate" ]
 (* The runtime's other functions that write a local given by name, wherever it stands among the arguments *)
 let writes_args = Hashtbl.create 16
-let () = List.iter (fun f -> Hashtbl.replace writes_args ("snakehead::" ^ f) ()) [ "range_bounds"; "replace"; "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items" ]
+let () = List.iter (fun f -> Hashtbl.replace writes_args ("snakehead::" ^ f) ()) [ "range_bounds"; "replace"; "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items"; "quick_row"; "quick_ints" ]
 let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set"; "put" ]
 
 (* the name without its last template arguments: "snakehead::fixed_add<T>" *)
@@ -247,7 +248,7 @@ let is_dyn_operation f =
   || starts dyn_prefix f
   && List.mem (String.sub f (String.length dyn_prefix) (String.length f - String.length dyn_prefix))
     [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "bit_or"; "bit_xor"; "lshift"; "rshift"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
-      "len"; "neg"; "absolute"; "type_of"; "id_of"; "getattr_or"; "hasattr_of"; "whole_of"; "number_of"; "getitem"; "setitem"; "getslice"; "setslice"; "getattr"; "method_held"; "method_there"; "setattr"; "callmethod"; "call"; "index_value"; "exact_int"; "exact_str"; "str_to_find"; "unpacked"; "lesser"; "greater"; "run" ]
+      "len"; "neg"; "absolute"; "is_in"; "eq_pair"; "zip_of"; "is_not_in"; "str_text"; "repr_text"; "plain_text"; "type_of"; "id_of"; "getattr_or"; "hasattr_of"; "whole_of"; "number_of"; "getitem"; "setitem"; "getslice"; "setslice"; "getattr"; "method_held"; "method_there"; "setattr"; "callmethod"; "call"; "index_value"; "exact_int"; "exact_str"; "str_to_find"; "unpacked"; "lesser"; "greater"; "run" ]
 
 (* list<T>::filled(n, x): what it allocates is said by its operand's mark (mark_bulk), as for xs * n *)
 let filled = "::filled"

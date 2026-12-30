@@ -94,8 +94,7 @@ Any g_closure_0::operator()(Any x)
         }
         bool and_2 = or_2;
         if (and_2) {
-            bool tmp_5 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {py::box(str("k")), x}));  SNK_CHECK_GC(12);
+            bool tmp_5 = py::dyn::is_in(py::box(str("k")), x);  SNK_CHECK_GC(12);
             and_2 = tmp_5;
         }
         if (and_2) {

@@ -88,13 +88,13 @@ SNK_SMALL Any Square::area()
 SNK_SMALL Any Square::describe(Any prefix)
 {
     SNK_DEF("describe", 33, Any);
-    SNK_ROOTS(this, prefix, (Any) describe_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_ROOTS(this, (Any) describe_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
 
     // L34: return super().describe(prefix) + " of " + str(self.side)
     Any describe_1 = Shape::describe(prefix);  SNK_KEEP(describe_1); SNK_CHECK_GC(34);
-    Any tmp_1 = py::dyn::add(describe_1, py::box(str(" of ")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->side}));
-            SNK_KEEP(tmp_2); SNK_DROP(describe_1, prefix); SNK_CHECK_GC(34);
+    Any tmp_1 = py::dyn::add(describe_1, py::box(str(" of ")));
+            SNK_KEEP(tmp_1); SNK_DROP(describe_1); SNK_CHECK_GC(34);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(this->side));  SNK_KEEP(tmp_2); SNK_CHECK(34);
     Any tmp_3 = py::dyn::add(tmp_1, py::box(tmp_2));
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(34);
     return tmp_3;

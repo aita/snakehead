@@ -227,17 +227,15 @@ Any Early::snk_u_ZuZugetitem_Zu(Any key)
             SNK_ROOTS(this, key, (str) what, (str) tmp_3, (py::shadow::ErasedWide) held,
                     (Any) tmp_4);
     str what = tmp_1 ? str("pair") : str("one");  SNK_KEEP(what); SNK_GC();
-    this->log.append(what);
+    this->log.append(what);  SNK_DROP(what);
     // L57: if not isinstance(key, tuple):
     //          return "row " + str(key)
     bool tmp_2 = py::dyn::is_tuple_value(key);  SNK_CHECK(57);
     if (!tmp_2) {
         // L58: return "row " + str(key)
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {key}));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
+        str tmp_3 = py::dyn::as_str(py::dyn::str_text(key));  SNK_KEEP(tmp_3); SNK_CHECK(58);
         return py::box("row " + tmp_3);
     }
-            SNK_DROP(what);
     auto held = py::dyn::as_pair(py::dyn::unpacked(key, 2));
             SNK_KEEP(held); SNK_DROP(key); SNK_GC();
     auto& [a, b] = held;  SNK_CHECK(59);
@@ -926,10 +924,10 @@ void snk_h_top()
             SNK_KEEP(held220_4); SNK_CHECK_GC(220);
     Any snk_u_1 = py::box(Int(4));  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {py::box(dynamic_index_apart::g)});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(220);
-    bool held220_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u_1, tmp_7}));
+            SNK_KEEP(tmp_7);
             SNK_DROP(_getitem_1, _getitem_2, flat_1, rows_1, held207_2, held207_3, held207_5);
-            SNK_DROP(held207, snk_u, snk_u_1, tmp_6, tmp_7); SNK_CHECK_GC(220);
+            SNK_DROP(held207, snk_u, tmp_6); SNK_CHECK_GC(220);
+    bool held220_5 = py::dyn::is_in(snk_u_1, tmp_7);  SNK_DROP(snk_u_1, tmp_7); SNK_CHECK(220);
     py::print_in_turn(held220, held220_2, held220_3, held220_4, held220_5);
             SNK_DROP(held220_4, held220); SNK_CHECK_GC(220);
     // L221: print(either(Unsure(), True), either(Unsure(), False))

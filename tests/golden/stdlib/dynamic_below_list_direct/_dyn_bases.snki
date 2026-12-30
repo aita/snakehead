@@ -8,7 +8,7 @@ class ListObject: heap
   field _snk_l: list[Any]
   def __init__(iterable: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
   def _snk_own() -> list[Any]: may raise AttributeError; may allocate
-  def _snk_start() -> None: may allocate
+  def _snk_start() -> None: may raise AttributeError; may allocate
   def __repr__() -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def __copy__() -> None: may raise TypeError; noalloc
   def __len__() -> int: virtual; may raise AttributeError; noalloc; overridden in dynamic_below_list_direct.Loud

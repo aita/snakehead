@@ -53,10 +53,10 @@ g 274
 275 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
 g 290
 291 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-300 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-g 306
-307 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-314 44 print(list(k), list(k), list(k))
-f 163 325 32 main
-328 47 main()
-f 329 333 1 <module>
+299 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+g 305
+306 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+313 44 print(list(k), list(k), list(k))
+f 163 324 32 main
+327 47 main()
+f 328 332 1 <module>

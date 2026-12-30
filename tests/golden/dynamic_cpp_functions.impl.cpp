@@ -554,8 +554,7 @@ void generators()
     Any snk_u = py::box(str("abc"));  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::dyn::from_iterator(py::make<dynamic_cpp_functions::counter>(0));
             SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "zip", {snk_u, snk_u_1});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
+    Any tmp_3 = py::dyn::zip_of(snk_u, snk_u_1);  SNK_KEEP(tmp_3); SNK_CHECK(77);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});  SNK_KEEP(tmp_4); SNK_CHECK_GC(77);
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -599,10 +598,8 @@ void generators()
     py::print(tmp_5, tmp_6, dynamic_cpp_functions::union_text_(tmp_7));  SNK_CHECK_GC(86);
     ev = py::dyn::from_iterator(py::make<dynamic_cpp_functions::evens>(9));  SNK_KEEP(ev); SNK_GC();
     // L88: print(2 in ev, 3 in ev, next(ev, "none"))
-    bool held88 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(2)), ev}));
-            SNK_CHECK_GC(88);
-    bool held88_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(3)), ev}));
-            SNK_CHECK_GC(88);
+    bool held88 = py::dyn::is_in(py::box(Int(2)), ev);  SNK_CHECK_GC(88);
+    bool held88_2 = py::dyn::is_in(py::box(Int(3)), ev);  SNK_CHECK_GC(88);
     Any held88_3 = py::dyn::run(py::dyn::Op(42), "", {ev, py::box(str("none"))});
             SNK_KEEP(held88_3); SNK_DROP(c, ev, evens_1, evens_2, g, generator_1, it, comp);
             SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4, tmp_7); SNK_CHECK_GC(88);

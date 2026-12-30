@@ -92,12 +92,9 @@ SNK_SMALL str slice::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L22: return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->start}));
-            SNK_KEEP(tmp_1); SNK_CHECK(22);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->stop}));
-            SNK_KEEP(tmp_2); SNK_CHECK(22);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->step}));
-            SNK_KEEP(tmp_3); SNK_CHECK(22);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->start));  SNK_KEEP(tmp_1); SNK_CHECK(22);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->stop));  SNK_KEEP(tmp_2); SNK_CHECK(22);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->step));  SNK_KEEP(tmp_3); SNK_CHECK(22);
     return py::format("slice(", tmp_1, ", ", tmp_2, ", ", tmp_3, ")");
 }
 

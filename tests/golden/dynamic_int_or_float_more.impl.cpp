@@ -282,8 +282,7 @@ void work(Any out_, Any i)
     SNK_DEF("work", 75, void);
     SNK_ROOTS(out_, i, (py::stack<Node>) node_obj, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
             (Any) tmp_3, (list<Any>) kept, (Any) part_index, (Int) value_1, (Any) tmp_5,
-            (Int) part_index_result, (Any) item_1, (Node*) node, (Any) snk_u_1, (Any) tmp_7,
-            (Any) snk_u_2, (Any) tmp_9, (str) tmp_10);
+            (Any) item_1, (Node*) node, (Any) snk_u_1, (str) tmp_10);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     // L76: kept = [2 ** (70 + i), i + 0.5, i]
@@ -304,27 +303,27 @@ void work(Any out_, Any i)
         Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(77);
         value_1 = tmp_6;  SNK_KEEP(value_1);
     }
-            SNK_GC();
-    Int part_index_result = value_1;  SNK_KEEP(part_index_result);
+            SNK_DROP(part_index, snk_u, tmp_1, tmp_2, tmp_3); SNK_GC();
+    Int part_index_result = value_1;
     Any item_1{};
     SNK_REQUIRE(kept.item(part_index_result, item_1), 77);  SNK_KEEP(item_1);
-    Node* node = py::init(node_obj.make(), item_1, nullptr);  SNK_KEEP(node); SNK_GC();
+    Node* node = py::init(node_obj.make(), item_1, nullptr);
+            SNK_KEEP(node); SNK_DROP(item_1); SNK_GC();
     for (std::int64_t k = 0; k < 300; k++) {  SNK_GC();
         // L79: node.value = node.value + kept[k % 2 if i % 2 else 2]
         Any snk_u_1 = py::load(node->value);  SNK_KEEP(snk_u_1);
-        Any tmp_7 = py::dyn::mod(i, py::box(Int(2)));  SNK_KEEP(tmp_7); SNK_CHECK(79);
+        Any tmp_7 = py::dyn::mod(i, py::box(Int(2)));  SNK_CHECK(79);
         bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(79);
         Any snk_u_2 = kept.unchecked((tmp_8 ? py::small(py::mod64(k, 2)) : Int(2)).value());
-                SNK_KEEP(snk_u_2);
-        Any tmp_9 = py::dyn::add(snk_u_1, snk_u_2);  SNK_KEEP(tmp_9); SNK_CHECK(79);
+        Any tmp_9 = py::dyn::add(snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK(79);
         py::store(node, node->value, py::stored<Any>(node, tmp_9));
         // L80: out[i] = [str(node.value)] * 3
-        str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::load(node->value)}));
-                SNK_KEEP(tmp_10); SNK_DROP(snk_u_1, snk_u_2, tmp_7, tmp_9); SNK_CHECK(80);
+        str tmp_10 = py::dyn::as_str(py::dyn::str_text(py::load(node->value)));
+                SNK_KEEP(tmp_10); SNK_CHECK(80);
         Any tmp_11 = py::dyn::box_copy(list<str>{tmp_10} * 3);  SNK_DROP(tmp_10); SNK_CHECK(80);
         py::dyn::setitem(out_, i, tmp_11);  SNK_CHECK(80);
     }
-            SNK_DROP(item_1, kept, part_index, snk_u, tmp_1, tmp_2, tmp_3);
+            SNK_DROP(kept);
     py::dyn::setitem(out_, i, py::load(node->value));  SNK_CHECK(81);
 }
 
@@ -502,16 +501,14 @@ void main()
             SNK_KEEP(held98_2); SNK_CHECK(98);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("i")), py::box(2.5), py::box(str("f"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(98);
-    Any held98_3 = py::dyn::getitem(tmp_4, py::box(std::get<1>(t) * 5.0));
-            SNK_KEEP(held98_3); SNK_CHECK_GC(98);
-    bool held98_4 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "",
-            {py::box(Int(1)), py::box(list<Any>{py::box(1.0), py::box(Int(2))})}));
+            SNK_KEEP(tmp_4);
             SNK_DROP(d, first_over_1, first_over_2, first_over_3, item_1, item_2, comp, comp_2);
             SNK_DROP(comp_3, elt, elt_2, held85, held85_2, held85_3, held88, held88_2);
-            SNK_DROP(held88_3, held89, held89_2, held89_3, steps_1, steps_2, t, tmp_4);
-            SNK_CHECK_GC(98);
+            SNK_DROP(held88_3, held89, held89_2, held89_3, steps_1, steps_2); SNK_CHECK_GC(98);
+    Any held98_3 = py::dyn::getitem(tmp_4, py::box(std::get<1>(t) * 5.0));
+            SNK_KEEP(held98_3); SNK_DROP(t, tmp_4); SNK_CHECK_GC(98);
+    bool held98_4 = py::dyn::is_in(py::box(Int(1)),
+            py::box(list<Any>{py::box(1.0), py::box(Int(2))}));  SNK_CHECK_GC(98);
     bool held98_5 = py::dyn::eq(py::box(list<Any>{py::box(Int(1)), py::box(2.0)}),
             py::box(list<Any>{py::box(1.0), py::box(Int(2))}));  SNK_CHECK_GC(98);
     py::print_with(" ", " ", held98, dynamic_int_or_float_more::union_text_(held98_2));

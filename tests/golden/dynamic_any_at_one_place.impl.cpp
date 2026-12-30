@@ -369,29 +369,27 @@ bytearray Buf::add1(Any v)
 // L68: def has(self, v):
 SNK_SMALL std::tuple<bool, bool, bool> Buf::has(Any v)
 {
-    SNK_DEF("has", 68, std::tuple<bool, bool, bool>);  SNK_ROOTS(this, v, (str) tmp_2);
+    SNK_DEF("has", 68, std::tuple<bool, bool, bool>);  SNK_ROOTS(this, v);
 
     // L69: return (v in self.xs, v in self.t, v in self.raw)
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, this->xs}));
-            SNK_CHECK_GC(69);
-    str tmp_2 = py::dyn::str_to_find(v);  SNK_KEEP(tmp_2); SNK_CHECK(69);
+    bool tmp_1 = py::dyn::is_in(v, this->xs);  SNK_CHECK_GC(69);
+    str tmp_2 = py::dyn::str_to_find(v);  SNK_CHECK(69);
     bool tmp_3 = this->t.contains(tmp_2);  SNK_GC();
-    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, py::box(this->raw)}));
-            SNK_DROP(tmp_2, v); SNK_CHECK_GC(69);
+    bool tmp_4 = py::dyn::is_in(v, py::box(this->raw));  SNK_DROP(v); SNK_CHECK_GC(69);
     return {tmp_1, tmp_3, tmp_4};
 }
 
 // L16: def show(f):
 void show(fn<Any()> f)
 {
-    SNK_DEF("show", 16, void);  SNK_ROOTS(f, (Any) result_1, (str) tmp_1, (str) print_arg0);
+    SNK_DEF("show", 16, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
 
     SNK_TRY {
         // L18: print(repr(f()))
         Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(18);
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {result_1}));
-                SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(18);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(18);
+        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(result_1));
+                SNK_DROP(result_1); SNK_CHECK(18);
+        py::print(tmp_1);  SNK_CHECK_GC(18);
     } SNK_EXCEPT(Exception, e) {
         // L20: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();

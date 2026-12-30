@@ -91,10 +91,12 @@ list<Any> ListObject::_snk_own()
 // L105: def _snk_start(self):
 void ListObject::_snk_start()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
+    // L106: self._snk_l = self._snk_own()
+    list<Any> _snk_own_1 = _snk_own();  SNK_CHECK(106);
     py::set_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0) =
-            py::stored<list<Any>>(this, list<Any>());
+            py::stored<list<Any>>(this, _snk_own_1);
 }
 
 // L108: def __repr__(self):
@@ -107,10 +109,9 @@ str ListObject::repr_()
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 109);
             SNK_ROOTS_IN(py::ctx(), this);
     str tmp_1 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
-            {
+            py::dyn::as_str(py::dyn::repr_text(
             py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
-            "_snk_l"))}));  SNK_CHECK(109);
+            "_snk_l"))));  SNK_CHECK(109);
     return tmp_1;
 }
 
@@ -173,11 +174,9 @@ bool ListObject::snk_u_ZuZucontains_Zu(Any value)
     // L124: return value in self._snk_l
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 124);
             SNK_ROOTS_IN(py::ctx(), this, value);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {value,
+    bool tmp_1 = py::dyn::is_in(value,
             py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
-            "_snk_l"))}));  SNK_CHECK(124);
+            "_snk_l")));  SNK_CHECK(124);
     return tmp_1;
 }
 

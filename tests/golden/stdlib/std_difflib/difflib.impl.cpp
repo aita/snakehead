@@ -488,7 +488,7 @@ bool unified_diff::body_1(str& out)
                         : "");
                 todate = py::box(py::len(tofiledate) != 0 ? py::format("\t", tofiledate) : "");
                 // L1185: yield '--- {}{}{}'.format(fromfile, fromdate, lineterm)
-                tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {fromdate}));
+                tmp_2 = py::dyn::as_str(py::dyn::plain_text(fromdate));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -502,7 +502,7 @@ bool unified_diff::body_1(str& out)
                     return false;
                 }
                 // L1186: yield '+++ {}{}{}'.format(tofile, todate, lineterm)
-                tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {todate}));
+                tmp_3 = py::dyn::as_str(py::dyn::plain_text(todate));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -566,12 +566,12 @@ bool unified_diff::body_1(str& out)
             }
             file2_range = _format_range_unified_2;
             // L1191: yield '@@ -{} +{} @@{}'.format(file1_range, file2_range, lineterm)
-            tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file1_range}));
+            tmp_10 = py::dyn::as_str(py::dyn::plain_text(file1_range));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file2_range}));
+            tmp_11 = py::dyn::as_str(py::dyn::plain_text(file2_range));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -684,7 +684,7 @@ bool unified_diff::body_2(str& out)
                 tstate_2 = 0;
                 return false;
             }
-            tmp_19 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tag, tmp_18}));
+            tmp_19 = py::dyn::is_in(tag, tmp_18);
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
@@ -721,7 +721,7 @@ bool unified_diff::body_2(str& out)
                 tstate_2 = 0;
                 return false;
             }
-            tmp_25 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tag, tmp_24}));
+            tmp_25 = py::dyn::is_in(tag, tmp_24);
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
@@ -976,7 +976,7 @@ bool context_diff::body_1(str& out)
                         : "");
                 todate = py::box(py::len(tofiledate) != 0 ? py::format("\t", tofiledate) : "");
                 // L1274: yield '*** {}{}{}'.format(fromfile, fromdate, lineterm)
-                tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {fromdate}));
+                tmp_3 = py::dyn::as_str(py::dyn::plain_text(fromdate));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -990,7 +990,7 @@ bool context_diff::body_1(str& out)
                     return false;
                 }
                 // L1275: yield '--- {}{}{}'.format(tofile, todate, lineterm)
-                tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {todate}));
+                tmp_4 = py::dyn::as_str(py::dyn::plain_text(todate));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -1047,7 +1047,7 @@ bool context_diff::body_1(str& out)
             }
             file1_range = _format_range_context_1;
             // L1281: yield '*** {} ****{}'.format(file1_range, lineterm)
-            tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file1_range}));
+            tmp_9 = py::dyn::as_str(py::dyn::plain_text(file1_range));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -1097,8 +1097,7 @@ bool context_diff::body_1(str& out)
                                 {py::box(str("replace")), py::box(str("delete"))});
                         if (py::raised())
                             return;
-                        bool tmp_11 = py::dyn::as_bool(
-                                py::dyn::run(py::dyn::Op(19), "", {snk_h_v_tag_1283_11, tmp_10}));
+                        bool tmp_11 = py::dyn::is_in(snk_h_v_tag_1283_11, tmp_10);
                         if (py::raised())
                             return;
                         if (tmp_11) {
@@ -1162,7 +1161,7 @@ bool context_diff::body_1(str& out)
             }
             file2_range = _format_range_context_2;
             // L1290: yield '--- {} ----{}'.format(file2_range, lineterm)
-            tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {file2_range}));
+            tmp_21 = py::dyn::as_str(py::dyn::plain_text(file2_range));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -1212,8 +1211,7 @@ bool context_diff::body_1(str& out)
                                 {py::box(str("replace")), py::box(str("insert"))});
                         if (py::raised())
                             return;
-                        bool tmp_23 = py::dyn::as_bool(
-                                py::dyn::run(py::dyn::Op(19), "", {snk_h_v_tag_1292_11, tmp_22}));
+                        bool tmp_23 = py::dyn::is_in(snk_h_v_tag_1292_11, tmp_22);
                         if (py::raised())
                             return;
                         if (tmp_23) {
@@ -1589,8 +1587,7 @@ Any decode_closure_0::operator()(Any s)
         //               (type(s).__name__, s))
         str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {s}));
                 SNK_KEEP(tmp_3); SNK_CHECK(1336);
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {s}));
-                SNK_KEEP(tmp_4); SNK_CHECK(1336);
+        str tmp_4 = py::dyn::as_str(py::dyn::repr_text(s));  SNK_KEEP(tmp_4); SNK_CHECK(1336);
         msg = py::box(py::format("all arguments must be bytes, not ",
                 py::line_arg(tmp_3), " (", tmp_4, ")"));  SNK_KEEP(msg); SNK_DROP(tmp_3, tmp_4);
         // L1337: raise TypeError(msg)
@@ -1765,9 +1762,9 @@ bool Differ_Zudump::snk_h_step(Any& out)
         for (; _dyn_i_917_8_range_1.next(_dyn_i_917_8); ) {
             i = py::box(_dyn_i_917_8);
             // L918: yield '%s %s' % (tag, x[i])
-            tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tag}));  SNK_LEAVE_PASS();
+            tmp_1 = py::dyn::as_str(py::dyn::str_text(tag));  SNK_LEAVE_PASS();
             tmp_2 = py::dyn::getitem(x, i);  SNK_LEAVE_PASS();
-            tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_2}));  SNK_LEAVE_PASS();
+            tmp_3 = py::dyn::as_str(py::dyn::str_text(tmp_2));  SNK_LEAVE_PASS();
             out = py::box(py::format(tmp_1, " ", tmp_3));  SNK_KEEP(out);
             state = 1;
             return true;
@@ -2046,7 +2043,7 @@ bool Differ_Zuqformat::snk_h_step(Any& out)
         tmp_4 = py::dyn::truth(atags);  SNK_LEAVE_PASS();
         if (tmp_4) {
             // L1059: yield f"? {atags}\n"
-            tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {atags}));  SNK_LEAVE_PASS();
+            tmp_5 = py::dyn::as_str(py::dyn::plain_text(atags));  SNK_LEAVE_PASS();
             out = py::box(py::format("? ", tmp_5, "\n"));  SNK_KEEP(out);
             state = 2;
             return true;
@@ -2066,7 +2063,7 @@ bool Differ_Zuqformat::snk_h_step(Any& out)
         tmp_7 = py::dyn::truth(btags);  SNK_LEAVE_PASS();
         if (tmp_7) {
             // L1063: yield f"? {btags}\n"
-            tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {btags}));  SNK_LEAVE_PASS();
+            tmp_8 = py::dyn::as_str(py::dyn::plain_text(btags));  SNK_LEAVE_PASS();
             out = py::box(py::format("? ", tmp_8, "\n"));  SNK_KEEP(out);
             state = 4;
             return true;
@@ -2412,8 +2409,7 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                                     btags = tmp_49;
                                 } else {
                                     // L1014: raise ValueError('unknown tag %r' % (tag,))
-                                    tmp_50 = py::dyn::as_str(
-                                            py::dyn::run(py::dyn::Op(30), "", {tag}));
+                                    tmp_50 = py::dyn::as_str(py::dyn::repr_text(tag));
                                             SNK_LEAVE_PASS();
                                     py::raise(py::exception_with<ValueError>(
                                             py::box(py::format("unknown tag ", tmp_50))));
@@ -2585,7 +2581,7 @@ bool Differ_compare::body_1(str& out)
                             g = py::dyn::from_generator(_dump_3);
                         } else {
                             // L911: raise ValueError('unknown tag %r' % (tag,))
-                            tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tag}));
+                            tmp_7 = py::dyn::as_str(py::dyn::repr_text(tag));
                             if (py::raised()) {
                                 tstate_1 = 0;
                                 return false;
@@ -3949,7 +3945,7 @@ bool restore::body_1(str& out)
                 tstate_1 = 0;
                 return false;
             }
-            tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_5, prefixes}));
+            tmp_6 = py::dyn::is_in(tmp_5, prefixes);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -6240,48 +6236,45 @@ Any HtmlDiff::_format_line(Any side, Any flag, Any linenum, Any text)
     static constinit const py::dyn::Site site_replace_4{"replace"};
     static constinit const py::dyn::Site site_rstrip_1{"rstrip"};
     Any id = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, side, flag, linenum, text, id, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (str) tmp_4, (str) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (str) tmp_9, (str) tmp_10, (str) tmp_11);
+            SNK_ROOTS_IN(py::ctx(), this, side, linenum, text, id, (Any) tmp_3, (str) tmp_4,
+                    (str) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_9, (str) tmp_10, (str) tmp_11);
     SNK_TRY {
         // L1930: linenum = '%d' % linenum
-        Any tmp_1 = py::dyn::mod(py::box(str("%d")), linenum);  SNK_KEEP(tmp_1); SNK_CHECK(1930);
+        Any tmp_1 = py::dyn::mod(py::box(str("%d")), linenum);  SNK_CHECK(1930);
         linenum = tmp_1;  SNK_KEEP(linenum);
         // L1931: id = ' id="%s%s"' % (self._prefix[side],linenum)
-        Any tmp_2 = py::dyn::getattr(site_prefix_1, py::box(this));
-                SNK_KEEP(tmp_2); SNK_CHECK(1931);
+        Any tmp_2 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_CHECK(1931);
         Any tmp_3 = py::dyn::getitem(tmp_2, side);  SNK_KEEP(tmp_3); SNK_CHECK(1931);
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_3}));
-                SNK_KEEP(tmp_4); SNK_CHECK(1931);
-        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {linenum}));
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(1931);
+        str tmp_4 = py::dyn::as_str(py::dyn::str_text(tmp_3));
+                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(1931);
+        str tmp_5 = py::dyn::as_str(py::dyn::str_text(linenum));  SNK_KEEP(tmp_5); SNK_CHECK(1931);
         id = py::box(py::format(" id=\"", tmp_4, tmp_5, "\""));
                 SNK_KEEP(id); SNK_DROP(tmp_4, tmp_5);
     } SNK_EXCEPT(TypeError) {
         id = py::box(str(""));  SNK_KEEP(id);
-    } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(side); SNK_PASS();
     // L1936: text=text.replace("&","&amp;").replace(">","&gt;").replace("<","&lt;")
     Any tmp_6 = py::dyn::callmethod(site_replace_1, text,
             {py::box(str("&")), py::box(str("&amp;"))});  SNK_KEEP(tmp_6); SNK_CHECK(1936);
     Any tmp_7 = py::dyn::callmethod(site_replace_2, tmp_6,
-            {py::box(str(">")), py::box(str("&gt;"))});  SNK_KEEP(tmp_7); SNK_CHECK(1936);
+            {py::box(str(">")), py::box(str("&gt;"))});
+            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(1936);
     text = py::dyn::callmethod(site_replace_3, tmp_7, {py::box(str("<")), py::box(str("&lt;"))});
-            SNK_KEEP(text); SNK_CHECK(1936);
+            SNK_KEEP(text); SNK_DROP(tmp_7); SNK_CHECK(1936);
 
     // L1939: text = text.replace(' ','&nbsp;').rstrip()
     Any tmp_8 = py::dyn::callmethod(site_replace_4, text,
-            {py::box(str(" ")), py::box(str("&nbsp;"))});  SNK_KEEP(tmp_8); SNK_CHECK(1939);
+            {py::box(str(" ")), py::box(str("&nbsp;"))});  SNK_CHECK(1939);
     text = py::dyn::callmethod(site_rstrip_1, tmp_8, {});  SNK_KEEP(text); SNK_CHECK(1939);
     // L1941: return '<td class="diff_header"%s>%s</td><td nowrap="nowrap">%s</td>' \ (end of line)
     //               % (id,linenum,text)
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {id}));
-            SNK_KEEP(tmp_9); SNK_CHECK(1942);
+    str tmp_9 = py::dyn::as_str(py::dyn::str_text(id));
+            SNK_KEEP(tmp_9); SNK_DROP(id); SNK_CHECK(1942);
 
-    str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {linenum}));
-            SNK_KEEP(tmp_10); SNK_CHECK(1942);
-    str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {text}));
-            SNK_KEEP(tmp_11); SNK_DROP(flag, id, linenum, side, text, tmp_6, tmp_7, tmp_8);
-            SNK_CHECK(1942);
+    str tmp_10 = py::dyn::as_str(py::dyn::str_text(linenum));
+            SNK_KEEP(tmp_10); SNK_DROP(linenum); SNK_CHECK(1942);
+    str tmp_11 = py::dyn::as_str(py::dyn::str_text(text));
+            SNK_KEEP(tmp_11); SNK_DROP(text); SNK_CHECK(1942);
     return py::box(py::format("<td class=\"diff_header\"",
             py::line_arg(tmp_9), ">", tmp_10, "</td><td nowrap=\"nowrap\">", tmp_11, "</td>"));
 }
@@ -6659,12 +6652,12 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
         //            '<th colspan="2" class="diff_header">%s</th>' % todesc)
         Any tmp_12 = py::dyn::mod(py::box(str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
                 py::box(fromdesc));  SNK_KEEP(tmp_12); SNK_CHECK(2062);
-        str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_12}));
-                SNK_KEEP(tmp_13); SNK_CHECK(2062);
+        str tmp_13 = py::dyn::as_str(py::dyn::str_text(tmp_12));
+                SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK(2062);
         Any tmp_14 = py::dyn::mod(py::box(str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
                 py::box(todesc));  SNK_KEEP(tmp_14); SNK_CHECK(2064);
-        str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_14}));
-                SNK_KEEP(tmp_15); SNK_DROP(tmp_12, tmp_14); SNK_CHECK(2064);
+        str tmp_15 = py::dyn::as_str(py::dyn::str_text(tmp_14));
+                SNK_KEEP(tmp_15); SNK_DROP(tmp_14); SNK_CHECK(2064);
         header_row = py::box(py::format("<thead><tr>", "<th class=\"diff_next\"><br /></th>",
                 py::line_arg(tmp_13), "<th class=\"diff_next\"><br /></th>",
                 py::line_arg(tmp_15), "</tr></thead>"));
@@ -6914,8 +6907,7 @@ Any _keep_original_ws(Any s, Any tag_s)
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
     SNK_TRY {
         Any item760_12;  SNK_KEEP(item760_12);
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "zip", {s, tag_s});
-                SNK_KEEP(tmp_1); SNK_CHECK(760);
+        Any tmp_1 = py::dyn::zip_of(s, tag_s);  SNK_KEEP(tmp_1); SNK_CHECK(760);
         py::dyn::Loop loop_1 = py::dyn::loop(
                 py::line_arg(tmp_1));  SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK(760);
         while (loop_1.next(item760_12)) {  SNK_KEEP(item760_12);
@@ -7005,13 +6997,13 @@ Any _format_range_unified(Any start, Any stop)
             SNK_ROOTS_IN(py::ctx(), start, stop, beginning, length, (str) tmp_2, (str) tmp_4,
                     (str) tmp_5);
     beginning = py::dyn::add(start, py::box(Int(1)));  SNK_KEEP(beginning); SNK_CHECK(1129);
-    length = py::dyn::sub(stop, start);  SNK_KEEP(length); SNK_CHECK(1130);
+    length = py::dyn::sub(stop, start);  SNK_KEEP(length); SNK_DROP(start, stop); SNK_CHECK(1130);
     // L1131: if length == 1:
     //            return '{}'.format(beginning)
     bool tmp_1 = py::dyn::eq(length, py::box(Int(1)));  SNK_CHECK(1131);
     if (tmp_1) {
         // L1132: return '{}'.format(beginning)
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {beginning}));
+        str tmp_2 = py::dyn::as_str(py::dyn::plain_text(beginning));
                 SNK_KEEP(tmp_2); SNK_CHECK(1132);
         return py::box(py::format(tmp_2));
     }
@@ -7023,10 +7015,10 @@ Any _format_range_unified(Any start, Any stop)
                 SNK_KEEP(beginning); SNK_CHECK(1134);
     }
     // L1135: return '{},{}'.format(beginning, length)
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {beginning}));
-            SNK_KEEP(tmp_4); SNK_CHECK(1135);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {length}));
-            SNK_KEEP(tmp_5); SNK_DROP(beginning, length, start, stop); SNK_CHECK(1135);
+    str tmp_4 = py::dyn::as_str(py::dyn::plain_text(beginning));
+            SNK_KEEP(tmp_4); SNK_DROP(beginning); SNK_CHECK(1135);
+    str tmp_5 = py::dyn::as_str(py::dyn::plain_text(length));
+            SNK_KEEP(tmp_5); SNK_DROP(length); SNK_CHECK(1135);
     return py::box(py::format(tmp_4, ",", tmp_5));
 }
 
@@ -7040,7 +7032,7 @@ Any _format_range_context(Any start, Any stop)
             SNK_ROOTS_IN(py::ctx(), start, stop, beginning, length, (str) tmp_3, (Any) tmp_4,
                     (Any) arg1, (str) tmp_5);
     beginning = py::dyn::add(start, py::box(Int(1)));  SNK_KEEP(beginning); SNK_CHECK(1213);
-    length = py::dyn::sub(stop, start);  SNK_KEEP(length); SNK_CHECK(1214);
+    length = py::dyn::sub(stop, start);  SNK_KEEP(length); SNK_DROP(start, stop); SNK_CHECK(1214);
     // L1215: if not length:
     //            beginning -= 1        # empty ranges begin at line just before the range
     bool tmp_1 = py::dyn::truth(length);  SNK_CHECK(1215);
@@ -7053,17 +7045,18 @@ Any _format_range_context(Any start, Any stop)
     bool tmp_2 = py::dyn::le(length, py::box(Int(1)));  SNK_CHECK(1217);
     if (tmp_2) {
         // L1218: return '{}'.format(beginning)
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {beginning}));
+        str tmp_3 = py::dyn::as_str(py::dyn::plain_text(beginning));
                 SNK_KEEP(tmp_3); SNK_CHECK(1218);
         return py::box(py::format(tmp_3));
     }
     // L1219: return '{},{}'.format(beginning, beginning + length - 1)
-    Any tmp_4 = py::dyn::add(beginning, length);  SNK_KEEP(tmp_4); SNK_CHECK(1219);
-    Any arg1 = py::dyn::sub(tmp_4, py::box(Int(1)));  SNK_KEEP(arg1); SNK_CHECK(1219);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {beginning}));
-            SNK_KEEP(tmp_5); SNK_CHECK(1219);
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {arg1}));
-            SNK_DROP(beginning, length, arg1, start, stop, tmp_4); SNK_CHECK(1219);
+    Any tmp_4 = py::dyn::add(beginning, length);
+            SNK_KEEP(tmp_4); SNK_DROP(length); SNK_CHECK(1219);
+    Any arg1 = py::dyn::sub(tmp_4, py::box(Int(1)));
+            SNK_KEEP(arg1); SNK_DROP(tmp_4); SNK_CHECK(1219);
+    str tmp_5 = py::dyn::as_str(py::dyn::plain_text(beginning));
+            SNK_KEEP(tmp_5); SNK_DROP(beginning); SNK_CHECK(1219);
+    str tmp_6 = py::dyn::as_str(py::dyn::plain_text(arg1));  SNK_DROP(arg1); SNK_CHECK(1219);
     str formatted = py::format(tmp_5, ",", tmp_6);  SNK_DROP(tmp_5);
     return py::box(formatted);
 }
@@ -7096,7 +7089,7 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
             str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_3}));
                     SNK_KEEP(tmp_4); SNK_CHECK(1307);
             Any tmp_5 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK(1307);
-            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_5}));
+            str tmp_6 = py::dyn::as_str(py::dyn::repr_text(tmp_5));
                     SNK_KEEP(tmp_6); SNK_CHECK(1307);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("lines to compare must be str, not ",
@@ -7117,7 +7110,7 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
             str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_9}));
                     SNK_KEEP(tmp_10); SNK_CHECK(1310);
             Any tmp_11 = py::dyn::getitem(b, py::box(Int(0)));  SNK_KEEP(tmp_11); SNK_CHECK(1310);
-            str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_11}));
+            str tmp_12 = py::dyn::as_str(py::dyn::repr_text(tmp_11));
                     SNK_KEEP(tmp_12); SNK_CHECK(1310);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("lines to compare must be str, not ",
@@ -7125,6 +7118,7 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
         }
                 SNK_DROP(tmp_8);
     }
+            SNK_DROP(_dyn_args);
     if (py::any_is_str(a)) {
         // L1312: raise TypeError('input must be a sequence of strings, not %s' %
         //                        type(a).__name__)
@@ -7146,16 +7140,17 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
                 py::line_arg(tmp_17));  SNK_DROP(snk_u_1, tmp_17); SNK_CHECK(1316);
         SNK_RAISE(py::exception_with<TypeError>(tmp_18), 1315);
     }
+            SNK_DROP(a, b);
     Any _dyn_arg_1317_4;  SNK_KEEP(_dyn_arg_1317_4);
     // L1317: for arg in args:
     //            if not isinstance(arg, str):
     //                raise TypeError('all arguments must be str, not: %r' % (arg,))
-    py::dyn::Loop loop_1 = py::dyn::loop(args);  SNK_KEEP(loop_1); SNK_CHECK(1317);
+    py::dyn::Loop loop_1 = py::dyn::loop(args);  SNK_KEEP(loop_1); SNK_DROP(args); SNK_CHECK(1317);
     while (loop_1.next(_dyn_arg_1317_4)) {  SNK_KEEP(_dyn_arg_1317_4);
         arg = _dyn_arg_1317_4;  SNK_KEEP(arg);
         if (!py::any_is_str(arg)) {
             // L1319: raise TypeError('all arguments must be str, not: %r' % (arg,))
-            str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {arg}));
+            str tmp_19 = py::dyn::as_str(py::dyn::repr_text(arg));
                     SNK_KEEP(tmp_19); SNK_CHECK(1319);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("all arguments must be str, not: ", tmp_19))), 1319);
@@ -7410,7 +7405,7 @@ Any _charrefs(Any text, Any charset)
             limit = py::box(Int(256));  SNK_KEEP(limit);
         } else {
             // L1723: raise LookupError(f"unknown encoding: {charset}")
-            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {charset}));
+            str tmp_10 = py::dyn::as_str(py::dyn::plain_text(charset));
                     SNK_KEEP(tmp_10); SNK_CHECK(1723);
             SNK_RAISE(py::exception_with<LookupError>(
                     py::box(py::format("unknown encoding: ", tmp_10))), 1723);
@@ -7429,7 +7424,7 @@ Any _charrefs(Any text, Any charset)
         } else {
             Any tmp_13 = py::dyn::run(py::dyn::Op(49), "ord", {c});
                     SNK_KEEP(tmp_13); SNK_CHECK(1724);
-            str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_13}));
+            str tmp_14 = py::dyn::as_str(py::dyn::plain_text(tmp_13));
                     SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK(1724);
             value_1 = py::box(py::format("&#", tmp_14, ";"));  SNK_KEEP(value_1); SNK_DROP(tmp_14);
         }

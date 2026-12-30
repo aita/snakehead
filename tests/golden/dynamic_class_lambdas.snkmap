@@ -131,208 +131,209 @@ f 394 461 20 f
 473 67 del q[3]
 488 69 1 + q,
 489 70 repr(q),
-491 68 r = [
-492 70 repr(q),
-493 71 f"{q}",
-495 68 r = [
-496 71 f"{q}",
-497 72 f"{q:x}",
-499 68 r = [
-500 72 f"{q:x}",
+490 68 r = [
+491 70 repr(q),
+492 71 f"{q}",
+493 68 r = [
+494 71 f"{q}",
+495 72 f"{q:x}",
+497 68 r = [
+498 72 f"{q:x}",
+499 73 int(q),
+500 68 r = [
 501 73 int(q),
-502 68 r = [
-503 73 int(q),
+502 74 float(q),
+503 68 r = [
 504 74 float(q),
-505 68 r = [
-506 74 float(q),
-507 75 [5, 6, 7][q],
-521 68 r = [
-522 75 [5, 6, 7][q],
-523 76 -q,
-524 77 abs(q),
-525 78 list(reversed(q)),
+505 75 [5, 6, 7][q],
+519 68 r = [
+520 75 [5, 6, 7][q],
+521 76 -q,
+522 77 abs(q),
+523 78 list(reversed(q)),
+527 68 r = [
+528 80 str(q),
 529 68 r = [
 530 80 str(q),
-532 68 r = [
-533 80 str(q),
-534 68 r = [
-535 69 1 + q,
-536 76 -q,
-537 77 abs(q),
-538 78 list(reversed(q)),
-541 82 q += 1
-542 83 r.append(q)
-543 84 return r
-f 465 544 65 g
-547 103 def other(self, a):
-549 104 return "other", a
-553 125 def k(o):
-561 126 return o.x(3), hasattr(o, "x"), callable(o.x)
-f 554 569 125 k
-571 7 __eq__ = lambda self, o: True
-f 572 576 7 <lambda>
-578 8 __len__ = lambda self: 3
-f 579 583 8 <lambda>
-585 9 __str__ = lambda self: "L!"
-f 586 590 9 <lambda>
-592 10 __add__ = lambda self, o: ("add", o)
-f 593 597 10 <lambda>
-599 11 __getitem__ = lambda self, i: i * 2
-f 600 606 11 <lambda>
-608 12 __contains__ = lambda self, x: x == 5
-f 609 615 12 <lambda>
-617 13 __call__ = lambda self, x: x + 1
-f 618 624 13 <lambda>
-626 14 __bool__ = lambda self: False
-f 627 631 14 <lambda>
-633 15 __lt__ = lambda self, o: True
-f 634 638 15 <lambda>
-640 16 __iter__ = lambda self: iter([1, 2])
-f 641 648 16 <lambda>
-650 17 __hash__ = lambda self: 7
-f 651 655 17 <lambda>
-657 50 __radd__ = lambda self, o: "ql"
-f 658 662 50 <lambda>
-664 51 __repr__ = lambda self: "Q!"
-f 665 669 51 <lambda>
-671 52 __format__ = lambda self, spec: "F" + spec
-f 672 679 52 <lambda>
-681 53 __iadd__ = lambda self, o: "i"
-f 682 686 53 <lambda>
-688 54 __setitem__ = lambda self, k, v: print("set", k, v)
-f 689 696 54 <lambda>
-698 55 __delitem__ = lambda self, k: print("del", k)
-f 699 706 55 <lambda>
-708 56 __int__ = lambda self: 9
-f 709 713 56 <lambda>
-715 57 __float__ = lambda self: 1.5
-f 716 720 57 <lambda>
-722 58 __index__ = lambda self: 2
-f 723 727 58 <lambda>
-729 59 __neg__ = lambda self: "neg"
-f 730 734 59 <lambda>
-736 60 __abs__ = lambda self: "abs"
-f 737 741 60 <lambda>
-743 61 __enter__ = lambda self: "in"
-f 744 748 61 <lambda>
-750 62 __reversed__ = lambda self: iter("rev")
-f 751 757 62 <lambda>
-759 100 x = lambda self, q: q * 2
-f 760 766 100 <lambda>
-768 109 y = lambda self: "Ty"
-f 769 773 109 <lambda>
-776 0 
-896 7 __eq__ = lambda self, o: True
-g 900
-901 7 __eq__ = lambda self, o: True
-907 8 __len__ = lambda self: 3
-g 911
-912 8 __len__ = lambda self: 3
-918 9 __str__ = lambda self: "L!"
-g 922
-923 9 __str__ = lambda self: "L!"
-929 10 __add__ = lambda self, o: ("add", o)
-g 933
-934 10 __add__ = lambda self, o: ("add", o)
-940 11 __getitem__ = lambda self, i: i * 2
-g 944
-945 11 __getitem__ = lambda self, i: i * 2
-951 12 __contains__ = lambda self, x: x == 5
-g 955
-956 12 __contains__ = lambda self, x: x == 5
-962 13 __call__ = lambda self, x: x + 1
-g 966
-967 13 __call__ = lambda self, x: x + 1
-973 14 __bool__ = lambda self: False
-g 977
-978 14 __bool__ = lambda self: False
-984 15 __lt__ = lambda self, o: True
-g 988
-989 15 __lt__ = lambda self, o: True
-995 16 __iter__ = lambda self: iter([1, 2])
-g 999
-1000 16 __iter__ = lambda self: iter([1, 2])
-1006 17 __hash__ = lambda self: 7
-g 1010
-1011 17 __hash__ = lambda self: 7
-1017 37 for o in [L()]:
-1026 38 print(f(o))
-1032 50 __radd__ = lambda self, o: "ql"
-g 1036
-1037 50 __radd__ = lambda self, o: "ql"
-1043 51 __repr__ = lambda self: "Q!"
-g 1047
-1048 51 __repr__ = lambda self: "Q!"
-1054 52 __format__ = lambda self, spec: "F" + spec
-g 1058
-1059 52 __format__ = lambda self, spec: "F" + spec
-1065 53 __iadd__ = lambda self, o: "i"
-g 1069
-1070 53 __iadd__ = lambda self, o: "i"
-1076 54 __setitem__ = lambda self, k, v: print("set", k, v)
-g 1081
-1082 54 __setitem__ = lambda self, k, v: print("set", k, v)
-1088 55 __delitem__ = lambda self, k: print("del", k)
-g 1092
-1093 55 __delitem__ = lambda self, k: print("del", k)
-1099 56 __int__ = lambda self: 9
-g 1103
-1104 56 __int__ = lambda self: 9
-1110 57 __float__ = lambda self: 1.5
-g 1114
-1115 57 __float__ = lambda self: 1.5
-1121 58 __index__ = lambda self: 2
-g 1125
-1126 58 __index__ = lambda self: 2
-1132 59 __neg__ = lambda self: "neg"
-g 1136
-1137 59 __neg__ = lambda self: "neg"
-1143 60 __abs__ = lambda self: "abs"
-g 1147
-1148 60 __abs__ = lambda self: "abs"
-1154 61 __enter__ = lambda self: "in"
-g 1158
-1159 61 __enter__ = lambda self: "in"
-1165 62 __reversed__ = lambda self: iter("rev")
-g 1169
-1170 62 __reversed__ = lambda self: iter("rev")
-1176 87 for q in [Q()]:
-1185 88 print(g(q))
-1192 100 x = lambda self, q: q * 2
-g 1196
-1197 100 x = lambda self, q: q * 2
-1200 108 x = other
-g 1207
-1208 108 x = other
-1213 109 y = lambda self: "Ty"
-g 1217
-1218 109 y = lambda self: "Ty"
-1226 118 x = None
-1229 121 for s in [S(), P(), T(), U()]:
-1239 122 print(s.x(1), s.y())
-1250 129 print(k(S()), k(T()))
-1257 130 try:
-1258 131 k(V())
-l 1258 1259
-1261 133 print(e)
-l 1260 1263
-f 777 1264 1 <module>
-1268 0 
+531 68 r = [
+532 69 1 + q,
+533 76 -q,
+534 77 abs(q),
+535 78 list(reversed(q)),
+538 82 q += 1
+539 83 r.append(q)
+540 84 return r
+f 465 541 65 g
+544 103 def other(self, a):
+546 104 return "other", a
+550 125 def k(o):
+558 126 return o.x(3), hasattr(o, "x"), callable(o.x)
+f 551 566 125 k
+568 7 __eq__ = lambda self, o: True
+f 569 573 7 <lambda>
+575 8 __len__ = lambda self: 3
+f 576 580 8 <lambda>
+582 9 __str__ = lambda self: "L!"
+f 583 587 9 <lambda>
+589 10 __add__ = lambda self, o: ("add", o)
+f 590 594 10 <lambda>
+596 11 __getitem__ = lambda self, i: i * 2
+f 597 603 11 <lambda>
+605 12 __contains__ = lambda self, x: x == 5
+f 606 612 12 <lambda>
+614 13 __call__ = lambda self, x: x + 1
+f 615 621 13 <lambda>
+623 14 __bool__ = lambda self: False
+f 624 628 14 <lambda>
+630 15 __lt__ = lambda self, o: True
+f 631 635 15 <lambda>
+637 16 __iter__ = lambda self: iter([1, 2])
+f 638 645 16 <lambda>
+647 17 __hash__ = lambda self: 7
+f 648 652 17 <lambda>
+654 50 __radd__ = lambda self, o: "ql"
+f 655 659 50 <lambda>
+661 51 __repr__ = lambda self: "Q!"
+f 662 666 51 <lambda>
+668 52 __format__ = lambda self, spec: "F" + spec
+f 669 676 52 <lambda>
+678 53 __iadd__ = lambda self, o: "i"
+f 679 683 53 <lambda>
+685 54 __setitem__ = lambda self, k, v: print("set", k, v)
+f 686 693 54 <lambda>
+695 55 __delitem__ = lambda self, k: print("del", k)
+f 696 703 55 <lambda>
+705 56 __int__ = lambda self: 9
+f 706 710 56 <lambda>
+712 57 __float__ = lambda self: 1.5
+f 713 717 57 <lambda>
+719 58 __index__ = lambda self: 2
+f 720 724 58 <lambda>
+726 59 __neg__ = lambda self: "neg"
+f 727 731 59 <lambda>
+733 60 __abs__ = lambda self: "abs"
+f 734 738 60 <lambda>
+740 61 __enter__ = lambda self: "in"
+f 741 745 61 <lambda>
+747 62 __reversed__ = lambda self: iter("rev")
+f 748 754 62 <lambda>
+756 100 x = lambda self, q: q * 2
+f 757 763 100 <lambda>
+765 109 y = lambda self: "Ty"
+f 766 770 109 <lambda>
+773 0 
+893 7 __eq__ = lambda self, o: True
+g 897
+898 7 __eq__ = lambda self, o: True
+904 8 __len__ = lambda self: 3
+g 908
+909 8 __len__ = lambda self: 3
+915 9 __str__ = lambda self: "L!"
+g 919
+920 9 __str__ = lambda self: "L!"
+926 10 __add__ = lambda self, o: ("add", o)
+g 930
+931 10 __add__ = lambda self, o: ("add", o)
+937 11 __getitem__ = lambda self, i: i * 2
+g 941
+942 11 __getitem__ = lambda self, i: i * 2
+948 12 __contains__ = lambda self, x: x == 5
+g 952
+953 12 __contains__ = lambda self, x: x == 5
+959 13 __call__ = lambda self, x: x + 1
+g 963
+964 13 __call__ = lambda self, x: x + 1
+970 14 __bool__ = lambda self: False
+g 974
+975 14 __bool__ = lambda self: False
+981 15 __lt__ = lambda self, o: True
+g 985
+986 15 __lt__ = lambda self, o: True
+992 16 __iter__ = lambda self: iter([1, 2])
+g 996
+997 16 __iter__ = lambda self: iter([1, 2])
+1003 17 __hash__ = lambda self: 7
+g 1007
+1008 17 __hash__ = lambda self: 7
+1014 37 for o in [L()]:
+1023 38 print(f(o))
+1029 50 __radd__ = lambda self, o: "ql"
+g 1033
+1034 50 __radd__ = lambda self, o: "ql"
+1040 51 __repr__ = lambda self: "Q!"
+g 1044
+1045 51 __repr__ = lambda self: "Q!"
+1051 52 __format__ = lambda self, spec: "F" + spec
+g 1055
+1056 52 __format__ = lambda self, spec: "F" + spec
+1062 53 __iadd__ = lambda self, o: "i"
+g 1066
+1067 53 __iadd__ = lambda self, o: "i"
+1073 54 __setitem__ = lambda self, k, v: print("set", k, v)
+g 1078
+1079 54 __setitem__ = lambda self, k, v: print("set", k, v)
+1085 55 __delitem__ = lambda self, k: print("del", k)
+g 1089
+1090 55 __delitem__ = lambda self, k: print("del", k)
+1096 56 __int__ = lambda self: 9
+g 1100
+1101 56 __int__ = lambda self: 9
+1107 57 __float__ = lambda self: 1.5
+g 1111
+1112 57 __float__ = lambda self: 1.5
+1118 58 __index__ = lambda self: 2
+g 1122
+1123 58 __index__ = lambda self: 2
+1129 59 __neg__ = lambda self: "neg"
+g 1133
+1134 59 __neg__ = lambda self: "neg"
+1140 60 __abs__ = lambda self: "abs"
+g 1144
+1145 60 __abs__ = lambda self: "abs"
+1151 61 __enter__ = lambda self: "in"
+g 1155
+1156 61 __enter__ = lambda self: "in"
+1162 62 __reversed__ = lambda self: iter("rev")
+g 1166
+1167 62 __reversed__ = lambda self: iter("rev")
+1173 87 for q in [Q()]:
+1182 88 print(g(q))
+1189 100 x = lambda self, q: q * 2
+g 1193
+1194 100 x = lambda self, q: q * 2
+1197 108 x = other
+g 1204
+1205 108 x = other
+1210 109 y = lambda self: "Ty"
+g 1214
+1215 109 y = lambda self: "Ty"
+1223 118 x = None
+1226 121 for s in [S(), P(), T(), U()]:
+1236 122 print(s.x(1), s.y())
+1247 129 print(k(S()), k(T()))
+1254 130 try:
+1255 131 k(V())
+l 1255 1256
+1258 133 print(e)
+l 1257 1260
+f 774 1261 1 <module>
+1265 0 
+g 1429
 g 1432
 g 1435
 g 1438
 g 1441
 g 1444
 g 1447
-g 1450
+g 1451
 g 1454
 g 1457
 g 1460
-g 1463
-g 1609
+g 1606
+g 1623
 g 1626
 g 1629
-g 1632
+g 1633
 g 1636
 g 1639
 g 1642
@@ -342,7 +343,6 @@ g 1651
 g 1654
 g 1657
 g 1660
-g 1663
+g 1832
 g 1835
-g 1838
-g 1881
+g 1878

@@ -153,9 +153,8 @@ Any tests(Any v)
             SNK_KEEP(tmp_12); SNK_CHECK_GC(23);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(23);
-    bool tmp_14 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {tmp_11, py::box(std::pair<Any, Any>{tmp_12, tmp_13})}));  SNK_CHECK_GC(23);
+    bool tmp_14 = py::dyn::is_in(tmp_11, py::box(std::pair<Any, Any>{tmp_12, tmp_13}));
+            SNK_CHECK_GC(23);
     if (tmp_14) {
         // L24: out.append(f(v))
         Any tmp_15 = py::dyn::method_there(site_append_7, out_);  SNK_KEEP(tmp_15); SNK_CHECK(24);

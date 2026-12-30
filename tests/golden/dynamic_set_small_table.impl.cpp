@@ -140,8 +140,7 @@ void main()
     dynamic_set_small_table::ACT.append(cut);  SNK_CHECK(38);
     // L39: show(K(3) in s, s)
     Any tmp_8 = py::box(py::init(py::make<K>(), 3));  SNK_KEEP(tmp_8); SNK_CHECK_GC(39);
-    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_8, s->value}));
-            SNK_CHECK_GC(39);
+    bool tmp_9 = py::dyn::is_in(tmp_8, s->value);  SNK_CHECK(39);
     Any a = py::box(tmp_9);  SNK_KEEP(a); SNK_GC();
     dynamic_set_small_table::show(a, s->value);  SNK_CHECK(39);
     dynamic_set_small_table::ACT.append(cut);  SNK_CHECK(40);

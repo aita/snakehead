@@ -59,8 +59,8 @@ SNK_SMALL str MyOs2::str_()
             SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2);
     // L59: return "own " + str(self.args)
     Any tmp_1 = py::dyn::getattr(site_args_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(59);
     return "own " + tmp_2;
 }
 

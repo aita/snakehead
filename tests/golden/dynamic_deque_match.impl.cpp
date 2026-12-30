@@ -125,9 +125,7 @@ Any m(Any x)
                 }
                 bool and_4 = or_4;
                 if (and_4) {
-                    bool tmp_17 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(19), "", {py::box(str("k")), x}));
-                            SNK_CHECK_GC(9);
+                    bool tmp_17 = py::dyn::is_in(py::box(str("k")), x);  SNK_CHECK_GC(9);
                     and_4 = tmp_17;
                 }
                 if (and_4) {

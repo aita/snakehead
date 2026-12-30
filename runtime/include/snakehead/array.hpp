@@ -510,6 +510,7 @@ public:
         n = static_cast<std::int64_t>(o_->items.size() >> 3);
         return true;
     }
+    inline const ArrayObject* quick_object() const { return o_; }
 #endif
 
 private:
@@ -599,6 +600,36 @@ SNAKEHEAD_INLINE Int len(const array<T>& a) { return a.size(); }
 // For the quick copy of a loop (compiler/ocaml/src/lower/quick.ml): the items of an array('d') and how many there are, good until
 // the next safe point; false for an array('f')
 SNAKEHEAD_INLINE bool quick_items(const array<double>& a, double*& items, std::int64_t& n) { return a.quick(items, n); }
+// The same of the array at an index of a list; false where the list has none there, or the index counts from its end
+SNAKEHEAD_INLINE bool quick_row(const list<array<double>>& rows, std::int64_t i, double*& items, std::int64_t& n)
+{
+    const std::optional<array<double>> a = rows.at_now(i);
+    return a && a->quick(items, n);
+}
+// An array of ints; false for one of unsigned longs, whose items may be past 63 bits
+struct QuickInts {
+    const ArrayObject* of = nullptr;
+    const std::uint8_t* items = nullptr;
+    std::int64_t size = 0;
+    char code = 0;
+};
+SNAKEHEAD_INLINE bool quick_ints(const array<Int>& a, QuickInts& out)
+{
+    const ArrayObject* const o = a.quick_object();
+    if (o->code == 'Q' || o->code == 'L') [[unlikely]]
+        return false;
+    out = {o, o->items.begin(), o->count(), o->code};
+    return true;
+}
+SNAKEHEAD_INLINE std::int64_t quick_int_item(const QuickInts& a, std::int64_t i)
+{
+    if (a.code == 'i') [[likely]] {
+        std::int32_t v;
+        std::memcpy(&v, a.items + i * 4, 4);
+        return v;
+    }
+    return static_cast<std::int64_t>(detail::array_load(a.of, i));
+}
 #endif
 template <class T>
 inline str repr(const array<T>& a) { return str(detail::array_text(a.object())); }

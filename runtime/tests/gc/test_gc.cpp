@@ -74,7 +74,7 @@ struct Big : Object {
     static const Type info;
     Ref<Node> child;
     std::uint64_t magic = MAGIC;
-    unsigned char bytes[1000] = {};
+    unsigned char bytes[2000] = {};
 };
 
 void trace_big(Object *o, Tracer &t) noexcept

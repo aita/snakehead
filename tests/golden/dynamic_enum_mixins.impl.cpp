@@ -53,8 +53,7 @@ SNK_SMALL str S::format_(str spec)
     // L5: class S(str, Enum):
     //         OK = "ok"; BAD = "bad"
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(5);
     Any snk_u = py::box(tmp_2);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "format", {snk_u, py::box(spec)});
             SNK_KEEP(tmp_3); SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK_GC(5);
@@ -90,8 +89,7 @@ SNK_SMALL str N::format_(str spec)
     // L7: class N(int, enum.Enum):
     //         ONE = 1; TWO = 2
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(7);
     Any snk_u = py::box(tmp_2);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "format", {snk_u, py::box(spec)});
             SNK_KEEP(tmp_3); SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK_GC(7);
@@ -244,19 +242,18 @@ void snk_h_top()
     Any _dyncls_S_OK_1 = dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK;  SNK_KEEP(_dyncls_S_OK_1);
     Any held9 = _dyncls_S_OK_1;  SNK_KEEP(held9);
     Any _dyncls_S_OK_2 = dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK;  SNK_KEEP(_dyncls_S_OK_2);
-    str held9_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {_dyncls_S_OK_2}));
-            SNK_KEEP(held9_2); SNK_CHECK_GC(9);
+    str held9_2 = py::dyn::as_str(py::dyn::repr_text(_dyncls_S_OK_2));
+            SNK_KEEP(held9_2); SNK_CHECK(9);
     Any _dyncls_S_OK_3 = dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK;  SNK_KEEP(_dyncls_S_OK_3);
     bool held9_3 = py::dyn::eq(_dyncls_S_OK_3, py::box(str("ok")));  SNK_CHECK_GC(9);
     Any tmp_7 = py::dyn::call(py::box(&S::descriptor), {py::box(str("bad"))});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(9);
     Any held9_4 = py::dyn::getattr(site_name_1, tmp_7);  SNK_KEEP(held9_4); SNK_CHECK(9);
     Any _dyncls_S_OK_4 = dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK;  SNK_KEEP(_dyncls_S_OK_4);
-    str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {_dyncls_S_OK_4}));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(9);
+    str tmp_8 = py::dyn::as_str(py::dyn::plain_text(_dyncls_S_OK_4));
+            SNK_KEEP(tmp_8); SNK_CHECK(9);
     Any _dyncls_S_OK_5 = dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK;  SNK_KEEP(_dyncls_S_OK_5);
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {_dyncls_S_OK_5}));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(9);
+    str tmp_9 = py::dyn::as_str(py::dyn::repr_text(_dyncls_S_OK_5));  SNK_KEEP(tmp_9); SNK_CHECK(9);
     Any _dyncls_S_OK_6 = dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK;  SNK_KEEP(_dyncls_S_OK_6);
     str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), ">8", {_dyncls_S_OK_6}));
             SNK_KEEP(tmp_10); SNK_CHECK_GC(9);
@@ -304,8 +301,8 @@ void snk_h_top()
     Any _dyncls_N_TWO_3 = dynamic_enum_mixins::snk_u_Zudyncls_NZd_TWO;  SNK_KEEP(_dyncls_N_TWO_3);
     bool held10_5 = py::dyn::lt(_dyncls_N_ONE_3, _dyncls_N_TWO_3);  SNK_CHECK(10);
     Any _dyncls_N_TWO_4 = dynamic_enum_mixins::snk_u_Zudyncls_NZd_TWO;  SNK_KEEP(_dyncls_N_TWO_4);
-    str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {_dyncls_N_TWO_4}));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(10);
+    str tmp_14 = py::dyn::as_str(py::dyn::plain_text(_dyncls_N_TWO_4));
+            SNK_KEEP(tmp_14); SNK_CHECK(10);
     str held10_6 = py::format(tmp_14);  SNK_KEEP(held10_6); SNK_GC();
     list<Int> tmp_15 = list<Int>{10, 20, 30};  SNK_KEEP(tmp_15);
     Any _dyncls_N_ONE_4 = dynamic_enum_mixins::snk_u_Zudyncls_NZd_ONE;  SNK_KEEP(_dyncls_N_ONE_4);
@@ -340,8 +337,8 @@ void snk_h_top()
     Any _dyncls_N_ONE_8 = dynamic_enum_mixins::snk_u_Zudyncls_NZd_ONE;  SNK_KEEP(_dyncls_N_ONE_8);
     bool held10_11 = py::dyn::is_same(tmp_19, _dyncls_N_ONE_8);  SNK_CHECK_GC(10);
     Any _dyncls_N_TWO_6 = dynamic_enum_mixins::snk_u_Zudyncls_NZd_TWO;  SNK_KEEP(_dyncls_N_TWO_6);
-    str held10_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_dyncls_N_TWO_6}));
-            SNK_KEEP(held10_12); SNK_CHECK_GC(10);
+    str held10_12 = py::dyn::as_str(py::dyn::str_text(_dyncls_N_TWO_6));
+            SNK_KEEP(held10_12); SNK_CHECK(10);
     Any _dyncls_N_TWO_7 = dynamic_enum_mixins::snk_u_Zudyncls_NZd_TWO;  SNK_KEEP(_dyncls_N_TWO_7);
     Int held10_13 = py::dyn::whole_of(_dyncls_N_TWO_7);  SNK_KEEP(held10_13); SNK_CHECK(10);
     py::print_in_turn(held10, held10_2, held10_3, held10_4, held10_5, held10_6, held10_7, held10_8,
@@ -406,31 +403,32 @@ void snk_h_top()
     Color* parse_1 = py::class_object<Color>()->parse("blue");  SNK_KEEP(parse_1); SNK_CHECK_GC(21);
     str held21_2 = parse_1->hex();  SNK_KEEP(held21_2); SNK_CHECK(21);
     Any held21_3 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Color::descriptor)});
-            SNK_KEEP(held21_3); SNK_CHECK_GC(21);
+            SNK_KEEP(held21_3);
+            SNK_DROP(_add_1, _add_2, _add_3, _add_4, _add_5, _add_6, _add_7, _dyncls_Color_RED_1);
+            SNK_DROP(_dyncls_Color_members_1, _dyncls_Color_members_2, _dyncls_Color_members_3);
+            SNK_DROP(_dyncls_N_ONE_1, _dyncls_N_ONE_2, _dyncls_N_ONE_3, _dyncls_N_ONE_4);
+            SNK_DROP(_dyncls_N_ONE_7, _dyncls_N_ONE_8, _dyncls_N_TWO_1, _dyncls_N_TWO_2);
+            SNK_DROP(_dyncls_N_TWO_3, _dyncls_N_TWO_4, _dyncls_N_TWO_5, _dyncls_N_TWO_6);
+            SNK_DROP(_dyncls_N_TWO_7, _dyncls_N_members_1, _dyncls_N_members_2, _dyncls_S_BAD_1);
+            SNK_DROP(_dyncls_S_OK_1, _dyncls_S_OK_10, _dyncls_S_OK_11, _dyncls_S_OK_12);
+            SNK_DROP(_dyncls_S_OK_2, _dyncls_S_OK_3, _dyncls_S_OK_4, _dyncls_S_OK_5);
+            SNK_DROP(_dyncls_S_OK_6, _dyncls_S_OK_7, _dyncls_S_OK_8, _dyncls_S_OK_9);
+            SNK_DROP(_dyncls_S_members_1, _dyncls_S_members_2, color_1, color_2, color_3, n_1, n_2);
+            SNK_DROP(parse_1, s_1, s_2, self_1, self_2, self_3, self_4, self_5);
+            SNK_DROP(self_6, self_7, held10_9, held10_2, held10_12, held10_3, held10_4, held10_6);
+            SNK_DROP(held10, held10_8, held9_8, held9_2, held9_10, held9_11, held9_12, held9_4);
+            SNK_DROP(held9_5, held9, held9_6, held9_7, snk_u, snk_u_1, snk_u_2, snk_u_3);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_19);
+            SNK_DROP(tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(21);
     Any tmp_24 = py::dyn::call(py::box(&Color::descriptor), {py::box(Int(2))});
             SNK_KEEP(tmp_24); SNK_CHECK_GC(21);
-    Any held21_4 = py::dyn::getattr(site_name_2, tmp_24);  SNK_KEEP(held21_4); SNK_CHECK(21);
+    Any held21_4 = py::dyn::getattr(site_name_2, tmp_24);
+            SNK_KEEP(held21_4); SNK_DROP(tmp_24); SNK_CHECK(21);
     Any _dyncls_Color_RED_2 = dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_RED;
             SNK_KEEP(_dyncls_Color_RED_2);
-    bool held21_5 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {_dyncls_Color_RED_2, py::box(&Color::descriptor)}));
-            SNK_DROP(_add_1, _add_2, _add_3, _add_4, _add_5, _add_6, _add_7, _dyncls_Color_RED_1);
-            SNK_DROP(_dyncls_Color_RED_2, _dyncls_Color_members_1, _dyncls_Color_members_2);
-            SNK_DROP(_dyncls_Color_members_3, _dyncls_N_ONE_1, _dyncls_N_ONE_2, _dyncls_N_ONE_3);
-            SNK_DROP(_dyncls_N_ONE_4, _dyncls_N_ONE_7, _dyncls_N_ONE_8, _dyncls_N_TWO_1);
-            SNK_DROP(_dyncls_N_TWO_2, _dyncls_N_TWO_3, _dyncls_N_TWO_4, _dyncls_N_TWO_5);
-            SNK_DROP(_dyncls_N_TWO_6, _dyncls_N_TWO_7, _dyncls_N_members_1, _dyncls_N_members_2);
-            SNK_DROP(_dyncls_S_BAD_1, _dyncls_S_OK_1, _dyncls_S_OK_10, _dyncls_S_OK_11);
-            SNK_DROP(_dyncls_S_OK_12, _dyncls_S_OK_2, _dyncls_S_OK_3, _dyncls_S_OK_4);
-            SNK_DROP(_dyncls_S_OK_5, _dyncls_S_OK_6, _dyncls_S_OK_7, _dyncls_S_OK_8);
-            SNK_DROP(_dyncls_S_OK_9, _dyncls_S_members_1, _dyncls_S_members_2, color_1, color_2);
-            SNK_DROP(color_3, n_1, n_2, parse_1, s_1, s_2, self_1, self_2);
-            SNK_DROP(self_3, self_4, self_5, self_6, self_7, held10_9, held10_2, held10_12);
-            SNK_DROP(held10_3, held10_4, held10_6, held10, held10_8, held9_8, held9_2, held9_10);
-            SNK_DROP(held9_11, held9_12, held9_4, held9_5, held9, held9_6, held9_7, snk_u);
-            SNK_DROP(snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
-            SNK_DROP(tmp_14, tmp_15, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23);
-            SNK_DROP(tmp_24, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(21);
+    bool held21_5 = py::dyn::is_in(_dyncls_Color_RED_2, py::box(&Color::descriptor));
+            SNK_DROP(_dyncls_Color_RED_2); SNK_CHECK_GC(21);
     Int held21_6 = py::dyn::len(py::box(&Color::descriptor));  SNK_KEEP(held21_6); SNK_CHECK_GC(21);
     py::print_in_turn(held21, held21_2, held21_3, held21_4, held21_5, held21_6);
             SNK_DROP(held21_2, held21_3, held21_4, held21); SNK_CHECK_GC(21);

@@ -121,10 +121,10 @@ Any order(Any fmt)
     }
             SNK_GC();
     // L25: return fmt[0] in b"<>"
-    Any tmp_2 = py::dyn::getitem(fmt, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-    bool tmp_3 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {tmp_2, py::box(py::bytes_literal<"<>">())}));  SNK_DROP(fmt, tmp_2); SNK_CHECK_GC(25);
+    Any tmp_2 = py::dyn::getitem(fmt, py::box(Int(0)));
+            SNK_KEEP(tmp_2); SNK_DROP(fmt); SNK_CHECK_GC(25);
+    bool tmp_3 = py::dyn::is_in(tmp_2, py::box(py::bytes_literal<"<>">()));
+            SNK_DROP(tmp_2); SNK_CHECK_GC(25);
     return py::box(tmp_3);
 }
 

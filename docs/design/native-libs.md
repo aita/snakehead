@@ -143,7 +143,8 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    (0, 0) say.
 5. **`decimal`**: stays in Python (`stdlib/decimal.py`); libmpdec, which is much faster, is not taken for now.
 6. **`xml.parsers.expat`, `xml.etree`**: Expat calls handlers, which are Python: the binding gathers the events of a
-   piece of input in C's memory and Python goes through them after the call.
+   piece of input in C's memory and Python goes through them after the call. `xml.etree` came first, without Expat: its scanner is Python with types
+   (`stdlib/_snakehead_xml.py`), so that it needs no library on any system. Expat would come with `xml.parsers.expat`, or for speed: parsing takes 2.5 to 4 times CPython's time.
 
 `ssl` (OpenSSL) waits for sockets. It would take the system's OpenSSL alone (its build is no list of C files, and
 its security updates must be the system's), and the system's certificates.

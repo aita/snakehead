@@ -159,8 +159,26 @@ std::int64_t offset_of_index(const str& s, std::int64_t index);
 std::int64_t index_of_offset(const str& s, std::int64_t offset);
 // the str of the bytes [a, b) of s
 str part_of(const str& s, std::int64_t a, std::int64_t b);
+// the byte of s at `at`, or 0 past its end
+SNAKEHEAD_INLINE std::int64_t byte_or_none(const str& s, std::int64_t at)
+{
+    const std::string_view t = s.view();
+    return static_cast<std::uint64_t>(at) < t.size() ? static_cast<unsigned char>(t[static_cast<std::size_t>(at)]) : 0;
+}
+// The str of those bytes that `names` holds; else a new one, put there. (`names`: a hash table of a power of 2 places, ""
+// where one is free, which grows to as many places as s has bytes)
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names);
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names);   // (the VM's list[str])
 // The first byte of s from `at` on that ends a run of a JSON string's plain characters: a quote, a backslash or, with
 // `controls`, a control character; the size of s where there is none
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls);
+
+// Whether s holds none of & < > (and with `attribute`, none of " \t \n \r)
+bool xml_plain(const str& s, bool attribute);
+// What a JSON document's text is written into: a str at its end; a str in quotes with its escapes (with `ascii`, of
+// each character that is not ASCII too); and the text as a str
+void json_put(const bytearray& out, const str& s);
+void json_quote(const bytearray& out, const str& s, bool ascii);
+str json_text(const bytearray& out);
 
 }  // namespace snakehead::re

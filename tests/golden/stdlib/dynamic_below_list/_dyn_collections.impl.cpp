@@ -108,9 +108,8 @@ SNK_SMALL bool DictBase::snk_u_ZuZucontains_Zu(Any key)
     // L35: return key in self._snk_d
     SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 35);
             SNK_ROOTS_IN(py::ctx(), this, key);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {key, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d")}));
+    bool tmp_1 = py::dyn::is_in(key,
+            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"));
             SNK_CHECK(35);
     return tmp_1;
 }
@@ -123,9 +122,8 @@ SNK_SMALL Any DictBase::snk_u_ZuZugetitem_Zu(Any key)
     // L38: return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
     SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 38);
             SNK_ROOTS_IN(py::ctx(), this, key, (Any) value_1, (Any) tmp_3);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {key, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d")}));
+    bool tmp_1 = py::dyn::is_in(key,
+            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"));
             SNK_CHECK(38);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
@@ -375,7 +373,7 @@ void DictBase::_snk_merge(Any d, Any what, Any args, Any kwds)
 
     Any other = py::dyn::unbound();
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, d, what, args, kwds, other, key, (Int) tmp_1, (str) tmp_2,
+            SNK_ROOTS_IN(py::ctx(), d, what, args, kwds, other, key, (Int) tmp_1, (str) tmp_2,
                     (str) value_1, (Any) _dyn_other_89_8, (py::dyn::Loop) loop_1,
                     (Any) _dyn_key_91_8, (py::dyn::Loop) loop_2);
     // L87: if len(args) > 1:
@@ -383,8 +381,7 @@ void DictBase::_snk_merge(Any d, Any what, Any args, Any kwds)
     Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(87);
     if (tmp_1 > 1) {
         // L88: raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {what}));
-                SNK_KEEP(tmp_2); SNK_CHECK(88);
+        str tmp_2 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_2); SNK_CHECK(88);
         Int tmp_3 = py::dyn::len(args);  SNK_CHECK(88);
         str value_1 = py::format(tmp_2, " expected at most 1 argument, got ", tmp_3);
                 SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK(88);

@@ -2361,15 +2361,7 @@ void on_buffer(Word w, F f)
     else
         f(ba(w));
 }
-inline Word wbytes(const bytes& b)
-{
-    BytesObject* o = b.object();
-    if (o == nullptr) {   // (the C++ value's empty bytes: an object of no bytes)
-        o = bytes(std::string_view("\0", 1)).object();
-        o->size = 0;
-    }
-    return wp(o);
-}
+inline Word wbytes(const bytes& b) { return wp(b.object_or_empty()); }
 inline Word wbytes(const bytearray& b) { return wp(b.object()); }
 inline bytes as_bytes(Word w) { return bytes::of_object(static_cast<BytesObject*>(w.p)); }
 // a text of the module re (snakehead/re.hpp), a str's or a bytes' object
@@ -2908,6 +2900,12 @@ constexpr NativeEntry native_table[] = {
     {"re.poll", NV(x) snakehead::re::poll(); *r = wp(nullptr); NE},
     {"re.str_size", NV(x) *r = wi(snakehead::re::str_size(as_str(a[0]))); NE},
     {"re.part_of", NV(x) *r = of_str(snakehead::re::part_of(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value())); NE},
+    {"re.byte_or_none", NV(x) *r = wi(snakehead::re::byte_or_none(as_str(a[0]), iv(a[1]).value())); NE},
+    {"re.json_name", NV(x) *r = of_str(snakehead::re::json_name(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value(), list<Object*>::of_object(static_cast<ListObject<Object*>*>(a[3].p)))); NE},
+    {"re.json_put", NV(x) snakehead::re::json_put(ba(a[0]), as_str(a[1])); *r = wp(nullptr); NE},
+    {"re.json_quote", NV(x) snakehead::re::json_quote(ba(a[0]), as_str(a[1]), a[2].i != 0); *r = wp(nullptr); NE},
+    {"re.json_text", NV(x) *r = of_str(snakehead::re::json_text(ba(a[0]))); NE},
+    {"re.xml_plain", NV(x) *r = wi(snakehead::re::xml_plain(as_str(a[0]), a[1].i != 0) ? 1 : 0); NE},
     {"re.json_plain_end", NV(x) *r = wi(snakehead::re::json_plain_end(as_str(a[0]), iv(a[1]).value(), a[2].i != 0)); NE},
     {"re.iscased", NV(x) *r = wi(snakehead::re::iscased(iv(a[0])) ? 1 : 0); NE},
     {"time.perf_counter", NV(x) *r = wf(snakehead::time::perf_counter()); NE},
@@ -2944,6 +2942,8 @@ constexpr NativeEntry native_table[] = {
     {"pickle.classes", NV(x) *r = pickle_classes(); NE},
     {"pickle.blank", NV(x) *r = pickle_blank(a[0]); NE},
     {"pickle.facts", NV(x) *r = pickle_facts(a[0]); NE},
+    {"pickle.plain_dumps", NV(x) *r = wp(nullptr); NE},   // (stdlib/pickle.py does it)
+    {"pickle.plain_loads", NV(x) *r = wp(nullptr); NE},
 #if SNAKEHEAD_VM_LOADING
     {"import.module", NV(x) *r = import_module(as_str(a[0]).text(), false); NE},
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},

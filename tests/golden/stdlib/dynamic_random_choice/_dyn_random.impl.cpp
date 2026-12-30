@@ -75,9 +75,8 @@ Any sample(Any population, Any k)
                     (Int) tmp_6, (Any) overload_arg0, (Int) ceil_1, (Int) ipow_1,
                     (Int) _dyn_i_39_8_from_1, (Int) _dyn_i_39_8_to_1,
                     (py::RangeLoop<true>) _dyn_i_39_8_range_1, (Int) _dyn_i_39_8_big_1,
-                    (Any) tmp_18, (Int) _dyn_i_45_8_from_1, (Any) tmp_21, (Int) tmp_22,
-                    (Int) _dyn_i_45_8_to_1, (py::RangeLoop<true>) _dyn_i_45_8_range_1,
-                    (Int) _dyn_i_45_8_big_1, (Int) tmp_23, (Int) randrange_2);
+                    (Any) tmp_18, (Int) _dyn_i_45_8_from_1, (Int) _dyn_i_45_8_to_1,
+                    (py::RangeLoop<true>) _dyn_i_45_8_range_1, (Int) _dyn_i_45_8_big_1);
     // L26: if isinstance(population, (dict, set, frozenset)) or not hasattr(population,
     //         "__getitem__"):
     //          raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
@@ -230,8 +229,8 @@ Any sample(Any population, Any k)
         //          selected.add(j)
         //          result[i] = population[j]
         Int _dyn_i_45_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_45_8_from_1);
-        Any tmp_21 = py::box(py::dyn::index_value(k));  SNK_KEEP(tmp_21); SNK_CHECK(45);
-        Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(45);
+        Any tmp_21 = py::box(py::dyn::index_value(k));  SNK_CHECK(45);
+        Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_CHECK(45);
         Int _dyn_i_45_8_to_1 = tmp_22;  SNK_KEEP(_dyn_i_45_8_to_1);
         std::int64_t _dyn_i_45_8_a_1 = 0;
         std::int64_t _dyn_i_45_8_b_1 = 0;
@@ -247,15 +246,14 @@ Any sample(Any population, Any k)
                         SNK_KEEP(_dyn_i_45_8_big_1); SNK_KEEP_MOVED(_dyn_i_45_8_range_1);
                 i = py::box(_dyn_i_45_8_big_1);  SNK_KEEP(i);
                 // L46: j = random.randrange(n)
-                Int tmp_23 = py::dyn::to_int(n);  SNK_KEEP(tmp_23); SNK_CHECK(46);
+                Int tmp_23 = py::dyn::to_int(n);  SNK_CHECK(46);
                 Int randrange_2 = ::snk::random::randrange(tmp_23, Optional<Int>{py::nothing}, 1);
-                        SNK_KEEP(randrange_2); SNK_CHECK(46);
+                        SNK_CHECK(46);
                 j = py::box(randrange_2);  SNK_KEEP(j);
                 // L47: while j in selected:
                 //          j = random.randrange(n)
                 while (true) {
-                    bool tmp_24 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(19), "", {j, selected}));  SNK_CHECK(47);
+                    bool tmp_24 = py::dyn::is_in(j, selected);  SNK_CHECK(47);
                     if (!tmp_24)
                         break;
                     // L48: j = random.randrange(n)

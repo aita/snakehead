@@ -38,14 +38,14 @@ using py::Any, py::Exception, py::Int, py::Object, py::bytes, py::dict, py::list
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "msg\000pos\000text\000data\000strict\000ascii\000size\000keys\000end\000place\000byte_at\000slice\000space\000value\000digits\000number\000string\000plain\000escaped\000escape\000hex4\000array\000object\000";
+        "msg\000pos\000text\000data\000strict\000ascii\000size\000names\000end\000document\000value_from\000string_from\000stop\000place\000byte_at\000slice\000space\000value\000digits\000number\000string\000key\000plain\000escaped\000escape\000hex4\000array\000object\000";
 Int _hex_digit(Int c);
 
 }  // namespace snk::json::_scan
 
 export namespace snk::json::_scan {
 
-// L42: class ScanError(Exception):
+// L52: class ScanError(Exception):
 // The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
 // value starts at pos (CPython's StopIteration, whose message its caller gives).
 struct ScanError : Exception {
@@ -54,8 +54,8 @@ struct ScanError : Exception {
     str msg{};
     Int pos{};
 
-    // L46: def __init__(self, msg: str, pos: int) -> None:
-    SNK_SMALL void init_(str msg, Int pos);
+    // L56: def __init__(self, msg: str, pos: i64) -> None:
+    SNK_SMALL void init_(str msg, std::int64_t pos);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,7 +81,7 @@ inline constexpr py::TypeTable ScanError_table_{reflect_pool_, ScanError_members
 #pragma GCC diagnostic pop
 #endif
 
-// L62: class Scanner:
+// L72: class Scanner:
 struct Scanner : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -89,39 +89,49 @@ struct Scanner : Object {
     bytes data{};
     bool strict{};
     bool ascii{};
-    Int size{};
-    dict<str, str> keys{};
-    Int end{};
+    std::int64_t size{};
+    list<str> names{};
+    std::int64_t end{};
 
     void init_(str text, bool strict);
 
+    Any document();
+
+    SNK_SMALL Any value_from(Int place);
+
+    SNK_SMALL str string_from(Int place);
+
+    SNK_SMALL Int stop();
+
     Int place(Int pos);
 
-    Int byte_at(Int place);
+    std::int64_t byte_at(Int place);
 
-    SNK_SMALL str slice(Int start, Int stop);
+    SNK_SMALL str slice(std::int64_t start, std::int64_t stop);
 
-    Int space(Int pos);
+    std::int64_t space(std::int64_t pos);
 
-    Any value(Int pos, str missing = "");
+    Any value(std::int64_t pos, str missing = "");
 
-    Int digits(Int pos);
+    std::int64_t digits(std::int64_t pos);
 
-    Any number(Int start, str missing);
+    Any number(std::int64_t start, str missing);
 
-    str string(Int pos);
+    str string(std::int64_t pos);
 
-    Int plain(Int pos, Int begin);
+    str key(std::int64_t pos);
 
-    str escaped(Int start, Int stop);
+    std::int64_t plain(std::int64_t pos, std::int64_t begin);
 
-    str escape(Int pos, Int begin);
+    str escaped(std::int64_t start, std::int64_t stop);
 
-    Int hex4(Int pos);
+    str escape(std::int64_t pos, std::int64_t begin);
 
-    list<Any> array(Int pos);
+    Int hex4(std::int64_t pos);
 
-    dict<str, Any> object(Int pos);
+    list<Any> array(std::int64_t pos);
+
+    dict<str, Any> object(std::int64_t pos);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -135,9 +145,9 @@ inline constexpr py::FieldType Scanner_types_[] =
         {py::Kind::Any, 0, false, 4, nullptr, nullptr},
         {py::Kind::Bool, 0, false, 0, nullptr, nullptr},
         {py::Kind::Bool, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Dict, 0, false, 4, py::reflect::container_descriptor<dict<str, str>>(), nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+        {py::Kind::Fixed, 3, false, 0, nullptr, nullptr},
+        {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<str>>(), nullptr},
+        {py::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Scanner_members_[] =
         {{8, py::MemberKind::Field, 1038, &Scanner_types_[0],
         static_cast<std::uint32_t>(offsetof(Scanner, text) - py::object_offset_of<Scanner>), 0, 0,
@@ -150,28 +160,34 @@ inline constexpr py::Member Scanner_members_[] =
         0, 0, nullptr}, {31, py::MemberKind::Field, 1038, &Scanner_types_[4],
         static_cast<std::uint32_t>(offsetof(Scanner, size) - py::object_offset_of<Scanner>), 0, 0,
         0, 0, nullptr}, {36, py::MemberKind::Field, 1038, &Scanner_types_[5],
-        static_cast<std::uint32_t>(offsetof(Scanner, keys) - py::object_offset_of<Scanner>), 0, 0,
-        0, 0, nullptr}, {41, py::MemberKind::Field, 1038, &Scanner_types_[6],
+        static_cast<std::uint32_t>(offsetof(Scanner, names) - py::object_offset_of<Scanner>), 0, 0,
+        0, 0, nullptr}, {42, py::MemberKind::Field, 1038, &Scanner_types_[6],
         static_cast<std::uint32_t>(offsetof(Scanner, end) - py::object_offset_of<Scanner>), 0, 0, 0,
-        0, nullptr}, {45, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {51, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {59, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {65, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {71, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {77, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {84, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {91, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {98, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {104, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {112, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {119, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {124, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {130, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        0, nullptr}, {46, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {55, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {66, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {78, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {83, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {89, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {97, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {103, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {109, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {115, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {122, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {129, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {136, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {140, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {146, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {154, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {161, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {166, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {172, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Scanner_by_name_[] =
-        {19, 3, 8, 1, 12, 6, 17, 16, 18, 5, 13, 20, 7, 15, 4, 9, 10, 2, 14, 0, 11};
+        {24, 3, 12, 1, 16, 7, 6, 22, 21, 23, 19, 5, 17, 25, 11, 20, 4, 13, 14, 10, 2, 18, 9, 0, 15,
+        8};
 inline constexpr py::MemberRef Scanner_vars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}};
-inline constexpr py::TypeTable Scanner_table_{reflect_pool_, Scanner_members_, Scanner_by_name_, 21,
+inline constexpr py::TypeTable Scanner_table_{reflect_pool_, Scanner_members_, Scanner_by_name_, 26,
         nullptr, nullptr, nullptr, 0, Scanner_vars_, 7, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
@@ -189,7 +205,13 @@ SNK_SMALL str _part_of(str s, std::int64_t a, std::int64_t b);
 // L39: def _plain_end(s: str, at: i64, controls: bool, /) -> i64:
 SNK_SMALL std::int64_t _plain_end(str s, std::int64_t at, bool controls);
 
-// L52: def _hex_digit(c: int) -> int:
+// L44: def _at(s: str, at: i64, /) -> i64:
+SNK_SMALL std::int64_t _at(str s, std::int64_t at);
+
+// L49: def _name(s: str, a: i64, b: i64, names: list[str], /) -> str:
+SNK_SMALL str _name(str s, std::int64_t a, std::int64_t b, list<str> names);
+
+// L62: def _hex_digit(c: int) -> int:
 SNK_SMALL Int _hex_digit(Int c);
 
 }  // namespace snk::json::_scan

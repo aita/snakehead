@@ -219,23 +219,22 @@ void main()
                     g = _dyn_g_15_8;  SNK_KEEP(g);
                     SNK_TRY {
                         // L18: print(repr(f), repr(g(f)))
-                        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
+                        str tmp_9 = py::dyn::as_str(py::dyn::repr_text(f));
                                 SNK_KEEP(tmp_9); SNK_CHECK(18);
                         Any tmp_10 = py::dyn::call(g, {f});  SNK_KEEP(tmp_10); SNK_CHECK(18);
-                        str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_10}));
+                        str tmp_11 = py::dyn::as_str(py::dyn::repr_text(tmp_10));
                                 SNK_DROP(tmp_10); SNK_CHECK(18);
                         py::print(tmp_9, tmp_11);  SNK_DROP(tmp_9); SNK_CHECK(18);
                     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, UnicodeEncodeError), e) {
                         // L20: print(repr(f), type(e).__name__, e)
-                        str print_arg0 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
+                        str print_arg0 = py::dyn::as_str(py::dyn::repr_text(f));
                                 SNK_KEEP(print_arg0); SNK_CHECK(20);
                         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
                         py::print(print_arg0, print_arg1, py::text_of_exception(e));
                                 SNK_DROP(print_arg0, print_arg1); SNK_CHECK(20);
                     } SNK_EXCEPT(TypeError) {
                         // L22: print(repr(f), "TypeError")
-                        str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {f}));
-                                SNK_CHECK(22);
+                        str tmp_12 = py::dyn::as_str(py::dyn::repr_text(f));  SNK_CHECK(22);
                         py::print(tmp_12, "TypeError");  SNK_CHECK(22);
                     } SNK_END_TRY
                 }

@@ -30,8 +30,8 @@ SNK_SMALL str Named::str_()
             SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2);
     // L5: return "named " + str(self.args)
     Any tmp_1 = py::dyn::getattr(site_args_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(5);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(5);
     return "named " + tmp_2;
 }
 
@@ -67,22 +67,19 @@ ValueError* fails(Any cause)
         // L20: print(e, "|", e.__cause__, "|", repr(e.__cause__), "|", str(e.__context__), "|",
         //         f"{e.__cause__} {e.__cause__!r}")
         BaseException* print_arg2 = py::exception_cause(e);  SNK_KEEP(print_arg2); SNK_GC();
-        str print_arg4 = py::dyn::as_str(
-                py::dyn::run(py::dyn::Op(30), "", {py::box(py::exception_cause(e))}));
+        str print_arg4 = py::dyn::as_str(py::dyn::repr_text(py::box(py::exception_cause(e))));
                 SNK_KEEP(print_arg4); SNK_CHECK_GC(20);
-        str print_arg6 = py::dyn::as_str(
-                py::dyn::run(py::dyn::Op(29), "", {py::box(py::exception_context(e))}));
+        str print_arg6 = py::dyn::as_str(py::dyn::str_text(py::box(py::exception_context(e))));
                 SNK_KEEP(print_arg6); SNK_CHECK_GC(20);
-        str tmp_3 =
-                py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-                {py::box(py::exception_cause(e))}));  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-        str tmp_4 =
-                py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
-                {py::box(py::exception_cause(e))}));  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-        str print_arg8 = py::format(tmp_3, " ", tmp_4);  SNK_KEEP(print_arg8); SNK_GC();
+        str tmp_3 = py::dyn::as_str(py::dyn::str_text(py::box(py::exception_cause(e))));
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+        str tmp_4 = py::dyn::as_str(py::dyn::repr_text(py::box(py::exception_cause(e))));
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+        str print_arg8 = py::format(tmp_3, " ", tmp_4);
+                SNK_KEEP(print_arg8); SNK_DROP(tmp_3, tmp_4); SNK_GC();
         py::print_with(" ", " ", py::text_of_exception(e), "|");  SNK_CHECK_GC(20);
-        str print_text2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::box(print_arg2)}));
-                SNK_KEEP(print_text2); SNK_DROP(print_arg2, tmp_3, tmp_4); SNK_CHECK_GC(20);
+        str print_text2 = py::dyn::as_str(py::dyn::str_text(py::box(print_arg2)));
+                SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_CHECK_GC(20);
         py::print(print_text2, "|", print_arg4, "|", print_arg6, "|", print_arg8);
                 SNK_DROP(print_arg4, print_arg6, print_arg8, print_text2); SNK_CHECK_GC(20);
         result = e;  SNK_KEEP(result);
@@ -108,7 +105,7 @@ void snk_h_top()
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
             (Any) cause_item_1, (BaseException*) print_arg1, (str) print_arg2, (Any) print_arg3,
             (str) tmp_5, (str) print_arg4, (str) print_text1, (Any) last_1, (Any) last_2,
-            (str) tmp_6, (Any) last_3, (str) tmp_7);
+            (str) tmp_6, (Any) last_3);
 
     // L24: for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
     //          fails(cause)
@@ -140,18 +137,16 @@ void snk_h_top()
     } SNK_EXCEPT(Named, e) {
         // L29: print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
         BaseException* print_arg1 = py::exception_cause(e);  SNK_KEEP(print_arg1); SNK_GC();
-        str print_arg2 = py::dyn::as_str(
-                py::dyn::run(py::dyn::Op(30), "", {py::box(py::exception_context(e))}));
+        str print_arg2 = py::dyn::as_str(py::dyn::repr_text(py::box(py::exception_context(e))));
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(29);
         Any print_arg3 = py::box(list<Any>{py::box(py::exception_cause(e))});
                 SNK_KEEP(print_arg3); SNK_GC();
-        str tmp_5 =
-                py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-                {py::box(py::exception_context(e))}));  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-        str print_arg4 = py::format(tmp_5);  SNK_KEEP(print_arg4); SNK_GC();
+        str tmp_5 = py::dyn::as_str(py::dyn::str_text(py::box(py::exception_context(e))));
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+        str print_arg4 = py::format(tmp_5);  SNK_KEEP(print_arg4); SNK_DROP(tmp_5); SNK_GC();
         py::print_with(" ", " ", py::text_of(e));  SNK_CHECK_GC(29);
-        str print_text1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::box(print_arg1)}));
-                SNK_KEEP(print_text1); SNK_DROP(print_arg1, tmp_5); SNK_CHECK_GC(29);
+        str print_text1 = py::dyn::as_str(py::dyn::str_text(py::box(print_arg1)));
+                SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(29);
         py::print_in_turn(print_text1, print_arg2, print_arg3, print_arg4);
                 SNK_DROP(print_arg2, print_arg3, print_arg4, print_text1); SNK_CHECK_GC(29);
     } SNK_END_TRY
@@ -163,13 +158,12 @@ void snk_h_top()
     Any last_2 = dynamic_exception_cause_text::last(
             py::box(list<Any>{py::box(py::exception_with<Named>(py::box(Int(3)))),
             py::box(py::make<Shown>())}));  SNK_KEEP(last_2); SNK_CHECK_GC(36);
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {last_2}));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(36);
+    str tmp_6 = py::dyn::as_str(py::dyn::str_text(last_2));
+            SNK_KEEP(tmp_6); SNK_DROP(last_2); SNK_CHECK(36);
     Any last_3 = dynamic_exception_cause_text::last(py::box(list<Any>{py::box(py::make<Shown>())}));
             SNK_KEEP(last_3); SNK_CHECK_GC(36);
-    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {last_3}));
-            SNK_KEEP(tmp_7); SNK_DROP(last_2, last_3); SNK_CHECK_GC(36);
-    py::print(last_1, tmp_6, tmp_7);  SNK_DROP(last_1, tmp_6, tmp_7); SNK_CHECK_GC(36);
+    str tmp_7 = py::dyn::as_str(py::dyn::repr_text(last_3));  SNK_DROP(last_3); SNK_CHECK(36);
+    py::print(last_1, tmp_6, tmp_7);  SNK_DROP(last_1, tmp_6); SNK_CHECK_GC(36);
 }
 
 // The module's initialisation (dynamic_exception_cause_text.py's top): it runs once, at the first

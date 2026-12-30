@@ -126,7 +126,11 @@ def deepcopy(x: Any, memo: Any = None) -> Any:
     return _deepcopy(x, {} if memo is None else memo)
 
 
-_nil = []
+class _Nothing:
+    pass
+
+
+_nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
 
 
 def _deepcopy(x, memo):
@@ -180,7 +184,7 @@ def _deepcopy_other(x, cls, memo):
 
 
 def _deepcopy_list(x, memo):
-    y = []
+    y: list = []
     memo[id(x)] = y
     for a in x:
         cls = type(a)

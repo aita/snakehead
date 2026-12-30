@@ -122,8 +122,7 @@ SNK_SMALL void show(Any v)
     SNK_DEF("show", 71, void);  SNK_ROOTS(v, (str) tmp_1, (str) tmp_2);
 
     // L72: print(repr(v), type(v).__name__)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {v}));
             SNK_KEEP(tmp_2); SNK_DROP(v); SNK_CHECK_GC(72);
     py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(72);
@@ -347,8 +346,8 @@ void iterators()
     SNK_REQUIRE(py::var_is_set(dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 114);
             SNK_GC(); SNK_GC();
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "zip",
-            {snk_u_2, py::box(list<Any>{dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A})});
+    Any tmp_14 = py::dyn::zip_of(snk_u_2,
+            py::box(list<Any>{dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A}));
             SNK_KEEP(tmp_14); SNK_CHECK_GC(114);
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "list", {tmp_14});
             SNK_KEEP(tmp_15);

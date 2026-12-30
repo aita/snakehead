@@ -306,9 +306,9 @@ struct BoxOf<std::tuple<Ts...>> {
     static constexpr bool ok = (BoxOf<Ts>::ok && ...);
     static Any make(const std::tuple<Ts...>& t)
     {
-        tuple_of<Any> items;
-        std::apply([&](const auto&... xs) { (items.append(BoxOf<std::remove_cvref_t<decltype(xs)>>::make(xs)), ...); }, t);
-        return Any::of_object(&tuple_type, items.object());
+        return std::apply([](const auto&... xs) {
+            return Any::of_object(&tuple_type, list<Any>{BoxOf<std::remove_cvref_t<decltype(xs)>>::make(xs)...}.object());
+        }, t);
     }
 };
 // a two-element tuple is a std::pair in the generated C++
@@ -317,10 +317,7 @@ struct BoxOf<std::pair<A, B>> {
     static constexpr bool ok = BoxOf<A>::ok && BoxOf<B>::ok;
     static Any make(const std::pair<A, B>& p)
     {
-        tuple_of<Any> items;
-        items.append(BoxOf<A>::make(p.first));
-        items.append(BoxOf<B>::make(p.second));
-        return Any::of_object(&tuple_type, items.object());
+        return Any::of_object(&tuple_type, list<Any>{BoxOf<A>::make(p.first), BoxOf<B>::make(p.second)}.object());
     }
 };
 }  // namespace detail

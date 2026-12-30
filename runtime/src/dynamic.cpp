@@ -14,6 +14,7 @@
 #include <mutex>
 #include <algorithm>
 #include <atomic>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -1500,6 +1501,9 @@ struct SetObj : Object {
     std::uint64_t mask = 0, finger = 0;
     std::uint32_t tables = 0;   // counts the tables made, for a search that an __eq__ interrupts
     Object* now = nullptr;      // the TypedTable that it became when typed code took it (become): on_set asks
+    // of a frozenset: whether its elements are ints of 0 to 63 alone (1; -1: not; 0: not looked at yet), and which (few_ints)
+    std::int8_t few = 0;
+    std::uint64_t which = 0;
     void trace_fields(Tracer& t) const
     {
         t.edge(now);
@@ -3015,7 +3019,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         return true;
     }
     if (is_bytes(a)) {
-        *out = hash_bytes(bytes::of_object(static_cast<BytesObject*>(a.object()))).value();
+        *out = detail::hash_seen_word(detail::hash_binary(bytes::of_object(static_cast<BytesObject*>(a.object()))));
         return true;
     }
     if (is_bytearray(a)) {
@@ -3384,6 +3388,67 @@ SNK_AT_ONCE AnyTable* own_table(const Any& a)
 struct Place {
     std::int64_t at, hash;
 };
+// Keys whose hash and == run no code of the program's and that are neither a str nor a small int: bytes, and a tuple of strs,
+// small ints, bytes and such tuples (`deep` levels). false: another key.
+bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
+{
+    if (a.type() == &StrObject::descriptor) {
+        h = detail::hash_seen_word(detail::hash_text(str_of(a)));
+        return true;
+    }
+    if (a.type() == &BytesObject::descriptor) {
+        h = detail::hash_seen_word(detail::hash_binary(bytes::of_object(static_cast<BytesObject*>(a.object()))));
+        return true;
+    }
+    if (is_index(a)) {
+        h = hash_int(a.int_value()).value();
+        return true;
+    }
+    if (a.type() != &tuple_type || deep == 0)
+        return false;
+    const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+    std::uint64_t acc = snk_hash_tuple_start;
+    for (std::size_t i = 0; i < items.size(); i++) {
+        std::int64_t lane;
+        if (!plain_hash(items[i], lane, deep - 1))
+            return false;
+        acc = snk_hash_tuple_add(acc, lane);
+    }
+    h = detail::hash_seen_word(snk_hash_tuple_end(acc, items.size()));
+    return true;
+}
+bool of_plain_key(const Any& a) { return a.type() == &StrObject::descriptor || a.type() == &BytesObject::descriptor || a.type() == &tuple_type || is_index(a); }
+// a == b of such values: 1, 0, or -1 where one of them is another value
+int plain_same(const Any& a, const Any& b, int deep = 3)
+{
+    if (a.type() != b.type())
+        return of_plain_key(a) && of_plain_key(b) ? 0 : -1;
+    if (a.type() == &BytesObject::descriptor)
+        return a.object_unchecked() == b.object_unchecked() || byte_view(a) == byte_view(b) ? 1 : 0;
+    if (a.type() == &StrObject::descriptor)
+        return a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view() ? 1 : 0;
+    if (a.type() == &int_type)
+        return is_index(a) && is_index(b) ? (a.same_bits(b) ? 1 : 0) : -1;
+    if (a.type() != &tuple_type)
+        return -1;
+    const auto& x = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+    const auto& y = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
+    if (x.size() != y.size())
+        return 0;
+    if (deep == 0)
+        return -1;
+    for (std::size_t i = 0; i < x.size(); i++)
+        if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
+            return same;
+    return 1;
+}
+[[gnu::noinline]] Place place_of_plain(const AnyTable& t, const Any& key)
+{
+    std::int64_t h;
+    if ((key.type() != &BytesObject::descriptor && key.type() != &tuple_type) || !plain_hash(key, h))
+        return {AnyTable::ask, 0};
+    return {t.find_at_once(h, [&](const AnyKey& held) { return plain_same(held.a, key); }), h};
+}
 SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
 {
     if (key.type() == &StrObject::descriptor) {
@@ -3425,7 +3490,7 @@ SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
             return held.a.type() == &StrObject::descriptor || held.a.type() == &int_type ? 0 : -1;
         }), h};
     }
-    return {AnyTable::ask, 0};
+    return place_of_plain(t, key);
 }
 // d[key] = v at its place there; v may be an object made since the dict was
 void put_at(AnyTable& t, const Place& p, const Any& key, const Any& v)
@@ -4254,15 +4319,25 @@ bool ZipIter::next(Any& out)
     if (l.size().value() == 0)
         return false;
     list<Any> t;
+    auto& items = static_cast<ListObject<Any>*>(t.object())->items;
+    Any some[4];   // (gathered first: the tuple's block is made once, of its size)
+    const auto n = static_cast<std::size_t>(l.size().value());
+    std::size_t at = 0;
     for (const Any& i : l) {
         Any v;
         if (!next_of(i, v)) {
             if (strict && !raised())
-                ends_together(l, static_cast<std::size_t>(t.size().value()), "zip");
+                ends_together(l, at, "zip");
             return false;
         }
-        t.append(v);
+        if (n <= std::size(some))
+            some[at] = v;
+        else
+            t.append(v);
+        at++;
     }
+    if (n <= std::size(some))
+        items.assign(&some[0], &some[0] + n);
     out = tuple_any(t);
     return true;
 }
@@ -4765,9 +4840,115 @@ bool equal(const Any& a, const Any& b)
 
 bool seq_compare(Op op, const Any& a, const Any& b);
 
+// Two frozensets of ints of 0 to 63 alone, each as the bits of its elements; false for others. (Looked at once for each
+// set, which nothing changes later. Not in a program with threads, two of which would look at once)
+bool few_ints(SetObj* s)
+{
+    if (s->few == 0) {
+        std::uint64_t which = 0;
+        s->few = 1;
+        for (const SetSlot& e : s->table)
+            if (e.live()) {
+                const std::int64_t k = e.key.type() == &int_type && is_index(e.key) ? e.key.int_value().value() : -1;
+                if (k < 0 || k > 63) {
+                    s->few = -1;
+                    break;
+                }
+                which |= std::uint64_t{1} << k;
+            }
+        s->which = which;
+    }
+    return s->few == 1;
+}
+inline bool few_ints(const Any& a, const Any& b, std::uint64_t& x, std::uint64_t& y)
+{
+#if defined(SNAKEHEAD_THREADS)
+    (void)a, (void)b, (void)x, (void)y;
+    return false;
+#else
+    if (a.type() != &frozenset_desc || b.type() != &frozenset_desc)
+        return false;
+    SetObj *const p = static_cast<SetObj*>(a.object_unchecked()), *const q = static_cast<SetObj*>(b.object_unchecked());
+    if (p->now != nullptr || q->now != nullptr || !few_ints(p) || !few_ints(q))
+        return false;
+    x = p->which;
+    y = q->which;
+    return true;
+#endif
+}
+bool order_few(Op op, std::uint64_t x, std::uint64_t y)
+{
+    switch (op) {
+    case Op::Le: return (x & ~y) == 0;
+    case Op::Ge: return (y & ~x) == 0;
+    case Op::Lt: return x != y && (x & ~y) == 0;
+    default: return x != y && (y & ~x) == 0;
+    }
+}
+
+// The mask of the table that a set of n elements has, added one by one to a new set; and that of a copy of a set of n
+std::uint64_t grown_mask(std::int64_t n)
+{
+    std::uint64_t mask = 7;
+    for (std::int64_t k = 1; k <= n; k++)
+        if (static_cast<std::uint64_t>(k) * 5 >= mask * 3)
+            mask = std::bit_ceil(static_cast<std::uint64_t>(k * 4 + 1)) - 1;
+    return mask;
+}
+std::uint64_t copied_mask(std::int64_t n) { return n * 5 >= 21 ? std::bit_ceil(static_cast<std::uint64_t>(n * 2 + 1)) - 1 : 7; }
+
+// a & b and a - b of two such; false for others. An element's place is the int's by the table's mask, where no other element has
+// that place: so a table in which they have places of their own is filled at once, whatever was added first. One of 64 places or
+// more is such a table, and may be of any such size (its elements come in the same order, and a copy's size goes by how many they
+// are). Another is made as set_intersection and set_difference make it, element after element, so that their order is theirs
+bool few_result(Op op, const Any& a, const Any& b, Any& out)
+{
+    std::uint64_t x, y;
+    if ((op != Op::And && op != Op::Sub) || a.object_unchecked() == b.object_unchecked() || !few_ints(a, b, x, y))
+        return false;
+    SetObj *so = static_cast<SetObj*>(a.object_unchecked()), *o = static_cast<SetObj*>(b.object_unchecked());
+    const std::uint64_t which = op == Op::And ? x & y : x & ~y;
+    const std::int64_t n = std::popcount(which);
+    const bool copied = op == Op::Sub && (so->used >> 2) > o->used;
+    SetObj* r;
+    std::uint64_t mask = copied ? copied_mask(so->used) : grown_mask(n);
+    if (mask >= 63)
+        mask = n * 5 < 63 * 3 ? 63 : 127;
+    std::uint64_t places = 0;
+    bool own = true;
+    for (std::uint64_t left = which, size = mask + 1; own && left != 0; left = size < 64 ? left >> size : 0) {
+        const std::uint64_t some = size < 64 ? left & ((std::uint64_t{1} << size) - 1) : left;
+        own = (places & some) == 0;
+        places |= some;
+    }
+    if (own) {
+        r = make<SetObj>();
+        table_reset(r, mask + 1);
+        for (std::uint64_t left = which; left != 0; left &= left - 1) {
+            const std::int64_t k = std::countr_zero(left);
+            r->table.in_place(static_cast<std::size_t>(static_cast<std::uint64_t>(k) & mask)) = SetSlot{Any::of_int(k), k};
+        }
+        r->used = r->fill = n;
+    } else if (copied) {
+        r = set_difference(so, b);
+    } else {
+        r = new_set();
+        const bool other = op == Op::And && o->used <= so->used;
+        for (const SetSlot& e : (other ? o : so)->table)
+            if (e.live() && (which >> e.hash & 1) != 0)
+                set_add_new(r, e.key, e.hash);
+    }
+    r->few = 1;
+    r->which = which;
+    out = Any::of_object(&frozenset_desc, r);
+    return true;
+}
+
 // subset and superset (CPython's set_richcompare)
 bool order_sets(Op op, const Any& a, const Any& b)
 {
+    if (std::uint64_t p, q; few_ints(a, b, p, q))
+        return order_few(op, p, q);
     SetObj *x = set_read(a), *y = set_read(b);
     switch (op) {
     case Op::Le: return set_issubset(x, b);
@@ -5282,6 +5463,48 @@ struct LargeFrame {
 };
 #endif
 
+// The places of the keys sorted by the keys themselves where all are of one plain type, which get() tells and reads:
+// the comparisons are those of the general sort, without a call for each. false, with nothing changed: another type.
+template <class K, class Get>
+bool sort_plain(const list<Any>& keys, std::vector<std::int64_t>& places, Get get)
+{
+    const std::size_t n = places.size();
+    K first;
+    if (!get(keys[Int(places[0])], first))
+        return false;
+    std::vector<K> of(n);
+    for (std::size_t i = 0; i < n; i++)
+        if (!get(keys[Int(places[i])], of[i]))
+            return false;
+    if constexpr (std::is_same_v<K, std::int64_t>) {
+        // ints of a small range: counted, in their order where they are equal
+        const auto [lo, hi] = std::minmax_element(of.begin(), of.end());
+        const std::int64_t least = *lo;
+        const std::uint64_t range = static_cast<std::uint64_t>(*hi) - static_cast<std::uint64_t>(least);
+        if (n >= 32 && range < n) {
+            std::vector<std::size_t> at(static_cast<std::size_t>(range) + 2);
+            for (const std::int64_t k : of)
+                at[static_cast<std::size_t>(k - least) + 1]++;
+            for (std::size_t i = 1; i < at.size(); i++)
+                at[i] += at[i - 1];
+            const std::vector<std::int64_t> before = places;
+            for (std::size_t i = 0; i < n; i++)
+                places[at[static_cast<std::size_t>(of[i] - least)]++] = before[i];
+            return true;
+        }
+    }
+    detail::listsort(of.data(), places.data(), static_cast<std::ptrdiff_t>(n), [](const K& x, const K& y) { return x < y; });
+    return true;
+}
+bool sort_plain(const list<Any>& keys, std::vector<std::int64_t>& places)
+{
+    return sort_plain<std::int64_t>(keys, places, [](const Any& a, std::int64_t& k) { return is_index(a) && (k = a.int_value().value(), true); })
+        || sort_plain<std::string_view>(keys, places, [](const Any& a, std::string_view& k) {
+               return a.type() == &StrObject::descriptor && (k = str_of(a).view(), true);
+           })
+        || sort_plain<double>(keys, places, [](const Any& a, double& k) { return a.type() == &float_type && (k = a.float_value(), true); });
+}
+
 // l sorted in place by <: CPython's sort (listsort.hpp), so its comparisons in its order, and its result where < is no
 // total order (a nan)
 void sort_list(list<Any> l, bool reverse, const Any& key = Any())
@@ -5301,9 +5524,10 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
     std::vector<std::int64_t> places(static_cast<std::size_t>(m));   // (CPython reverses, sorts, and reverses back)
     for (std::int64_t i = 0; i < m; i++)
         places[static_cast<std::size_t>(i)] = reverse ? m - 1 - i : i;
-    detail::listsort(places.data(), static_cast<std::ptrdiff_t>(m), [&](std::int64_t x, std::int64_t y) {
-        return !raised() && order(Op::Lt, keys[Int(x)], keys[Int(y)]);
-    });
+    if (m > 1 && !sort_plain(keys, places))
+        detail::listsort(places.data(), static_cast<std::ptrdiff_t>(m), [&](std::int64_t x, std::int64_t y) {
+            return !raised() && order(Op::Lt, keys[Int(x)], keys[Int(y)]);
+        });
     if (raised())
         return;
     if (l.size().value() != m)
@@ -6627,6 +6851,15 @@ bool least_int(const Any& of, bool least, Any& out)
 {
     bool any = false, ints = true;
     std::int64_t best = 0;
+#if !defined(SNAKEHEAD_THREADS)
+    if (of.type() == &frozenset_desc && static_cast<SetObj*>(of.object_unchecked())->now == nullptr && few_ints(static_cast<SetObj*>(of.object_unchecked()))) {
+        const std::uint64_t which = static_cast<SetObj*>(of.object_unchecked())->which;
+        if (which == 0)
+            return false;
+        out = Any::of_int(Int(static_cast<std::int64_t>(least ? std::countr_zero(which) : 63 - std::countl_zero(which))));
+        return true;
+    }
+#endif
     const auto take = [&](const Any& v) {
         if (!is_index(v))
             return ints = false;
@@ -9587,6 +9820,8 @@ Any arith(Op op, Any a, Any b)
 }
 Any arith_rest(Op op, Any a, Any b)
 {
+    if (Any r; few_result(op, a, b, r))
+        return settled(r);
     if ((op == Op::Add || op == Op::IAdd) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return settled(of_str(str_of(a) + str_of(b)));
     if (op == Op::Add && a.type() == b.type() && (a.type() == list_desc() || a.type() == &tuple_type)) {
@@ -9648,10 +9883,61 @@ Any floordiv(Any a, Any b)
         return Any::of_int(snakehead::floordiv(a.int_value(), b.int_value()));
     return arith(Op::FloorDiv, a, b);
 }
+// format % args of %s, %d and %% alone, with strs and small ints: false for any other (percent() then says what is wrong)
+bool plain_percent(const Any& a, const Any& b, Any& out)
+{
+    const std::string_view format = str_of(a).view();
+    const Any* args = &b;
+    std::size_t n = 1, at = 0, size = 0;
+    if (b.type() == &tuple_type) {
+        const auto& items = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
+        args = items.begin();
+        n = items.size();
+    }
+    char room[512];
+    const auto put = [&](std::string_view t) {
+        if (t.size() > sizeof room - size)
+            return false;
+        std::memcpy(room + size, t.data(), t.size());
+        size += t.size();
+        return true;
+    };
+    for (std::size_t i = 0; i < format.size();) {
+        const std::size_t mark = std::min(format.find('%', i), format.size());
+        if (!put(format.substr(i, mark - i)))
+            return false;
+        if (mark == format.size())
+            break;
+        const char what = mark + 1 < format.size() ? format[mark + 1] : ' ';
+        i = mark + 2;
+        if (what == '%') {
+            if (!put("%"))
+                return false;
+            continue;
+        }
+        if ((what != 's' && what != 'd') || at == n)
+            return false;
+        const Any& x = args[at++];
+        if (is_index(x)) {
+            char digits[24];
+            const auto end = std::to_chars(digits, digits + sizeof digits, x.int_value().value()).ptr;
+            if (!put(std::string_view(digits, static_cast<std::size_t>(end - digits))))
+                return false;
+        } else if (what == 'd' || x.type() != &StrObject::descriptor || !put(str_of(x).view())) {
+            return false;
+        }
+    }
+    if (at != n)
+        return false;
+    out = of_str(str(std::string_view(room, size)));
+    return true;
+}
 Any mod(Any a, Any b)
 {
     if (two_small(a, b) && b.int_value() != Int(0))
         return Any::of_int(a.int_value() % b.int_value());
+    if (Any r; a.type() == &StrObject::descriptor && plain_percent(a, b, r))
+        return settled(r);
     return arith(Op::Mod, a, b);
 }
 Any lshift(Any a, Any b)
@@ -9670,6 +9956,8 @@ bool compares(Op op, Any a, Any b)
     if ((op == Op::Eq || op == Op::Ne) && a.kind() == Kind::Class && b.kind() == Kind::Class
         && (a.type()->flags & b.type()->flags & DescFlags::identity_eq) != 0)
         return (a.object_unchecked() == b.object_unchecked()) == (op == Op::Eq);
+    if (std::uint64_t x, y; op >= Op::Lt && op <= Op::Ge && few_ints(a, b, x, y))
+        return order_few(op, x, y);
     // an int that a double holds exactly, and a float: the comparison of the two doubles
     if (double x, y; (a.type() == &float_type || b.type() == &float_type) && exact_double(a, x) && exact_double(b, y)) {
         switch (op) {
@@ -9686,6 +9974,9 @@ bool compares(Op op, Any a, Any b)
 }
 bool compares_rest(Op op, Any a, Any b)
 {
+    if ((op == Op::Eq || op == Op::Ne) && a.type() == &tuple_type && b.type() == &tuple_type)
+        if (const int same = plain_same(a, b); same >= 0)
+            return (same != 0) == (op == Op::Eq);
     if ((op == Op::Eq || op == Op::Ne) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return (a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view()) == (op == Op::Eq);
     if ((op == Op::Lt || op == Op::Le || op == Op::Gt || op == Op::Ge) && a.object() != nullptr && b.object() != nullptr && is_set(a) && is_set(b)) {
@@ -10273,7 +10564,64 @@ Any run(Op op, std::string_view name, std::initializer_list<Any> args)
         return settled(r);
     return settled(eval(op, name, args));
 }
-Any type_of_other(Any a) { return is_iter(a) ? run(Op::Builtin, "type", {a}) : Any::of_type(type_of_value(a)); }
+Any type_of_other(Any a)
+{
+    if (is_dict(a))
+        return Any::of_type(&dict_type);
+    return is_iter(a) ? run(Op::Builtin, "type", {a}) : Any::of_type(type_of_value(a));
+}
+bool eq_pair(Any a, Any b, Any c)
+{
+    if (c.type() == &tuple_type) [[likely]] {
+        const auto& y = static_cast<const ListObject<Any>*>(c.object_unchecked())->items;
+        if (y.size() != 2)
+            return false;
+        int same = plain_same(a, y[0]);
+        if (same == 1)
+            same = plain_same(b, y[1]);
+        if (same >= 0) [[likely]]
+            return same != 0;
+    }
+    return eq(box(std::pair<Any, Any>{a, b}), c);
+}
+Any zip_of(Any a, Any b)
+{
+    const auto plain = [](const Any& x) { return x.type() == list_desc() || x.type() == &tuple_type; };
+    if (!plain(a) || !plain(b))
+        return run(Op::Builtin, "zip", {a, b});
+    ZipIter* const z = make<ZipIter>();
+    z->its = stored_new(z, list_any(list<Any>{seq_iter(a), seq_iter(b)}));
+    return settled(Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z))));
+}
+// x looked for in c by its table (1: there, 0: not), or -1: by the operation
+int in_table(const Any& x, const Any& c)
+{
+    if (const AnyTable* const t = own_table(c))
+        if (const Place p = place_of(*t, x); p.at != AnyTable::ask) [[likely]]
+            return p.at >= 0 ? 1 : 0;
+    return -1;
+}
+bool is_in(Any x, Any c)
+{
+    if (const int in = in_table(x, c); in >= 0) [[likely]]
+        return in != 0;
+    return run(Op::Contains, "", {x, c}).bool_value();
+}
+bool is_not_in(Any x, Any c)
+{
+    if (const int in = in_table(x, c); in >= 0) [[likely]]
+        return in == 0;
+    return run(Op::NotContains, "", {x, c}).bool_value();
+}
+Any int_text(const Any& a) { return settled(box(str(to_text(a.int_value())))); }
+Any str_text(Any a) { return a.type() == &StrObject::descriptor ? a : is_index(a) ? int_text(a) : run(Op::Str, "", {a}); }
+Any plain_text(Any a) { return a.type() == &StrObject::descriptor ? a : is_index(a) ? int_text(a) : run(Op::Format, "", {a}); }
+Any repr_text(Any a)
+{
+    if (a.type() == &StrObject::descriptor)
+        return settled(box(repr(str::of_object(static_cast<StrObject*>(a.object_unchecked())))));
+    return is_index(a) ? int_text(a) : run(Op::Repr, "", {a});
+}
 Any id_of(Any a) { return a.object() == nullptr || is_iter(a) ? run(Op::Builtin, "id", {a}) : Any::of_int(id_number(identity(a))); }
 Any getslice(Any o, Any from, Any to, Any step)
 {
@@ -10650,6 +10998,520 @@ Any facts(const Any& type)
             out.append(Any::of_bool((*t)->fields[i].has == nullptr));
         }
     return list_any(out);
+}
+
+// -- plain values (stdlib/pickle.py's _Writer and _Reader do the same for every value, and say what is wrong) --
+
+namespace {
+constexpr std::size_t frame_target = 64 * 1024;
+constexpr std::int64_t batch = 1000;
+constexpr int deepest = 200;   // (deeper values are left to pickle.py, whose stack is its own)
+
+void put_number(std::string& out, std::uint64_t v, int bytes)
+{
+    for (int i = 0; i < bytes; i++)
+        out += static_cast<char>(v >> (8 * i) & 0xFF);
+}
+SNK_AT_ONCE std::uint64_t number_at(const char* p, int bytes)
+{
+    if (bytes == 1)
+        return static_cast<unsigned char>(*p);
+    std::uint64_t v = 0;
+    for (int i = 0; i < bytes; i++)
+        v |= static_cast<std::uint64_t>(static_cast<unsigned char>(p[i])) << (8 * i);
+    return v;
+}
+
+// The library's datetime.date, where the program has it
+const Descriptor* date_type()
+{
+    for (const PickledClass* c = pickled_classes; c != nullptr; c = c->next)
+        if (const Descriptor* const d = c->table->type; d->module != nullptr && std::string_view(d->module) == "datetime" && std::string_view(d->name) == "datetime.date")
+            return d;
+    return nullptr;
+}
+
+// A stream of protocol 4 or 5 of a value made of None, bools, ints, floats, strs, bytes, dates, lists, tuples and dicts. No code of the
+// program's runs, so that every object stays where it is and is known by its address.
+class PlainWriter {
+public:
+    explicit PlainWriter(int protocol) : out_{'\x80', static_cast<char>(protocol)}, places_(64) {}
+    bool value(const Any& a, int depth)   // false: a value that it does not take
+    {
+        if (buf_.size() >= frame_target)
+            commit_frame();
+        if (a.type() == &StrObject::descriptor) {
+            const std::string_view t = str_of(a).view();
+            const Object* const o = t.empty() ? empty(0) : a.object();
+            if (!known(o)) {
+                sized(t, '\x8c', 'X', '\x8d');
+                memoize(o);
+            }
+            return true;
+        } else if (a.type() == &int_type) {
+            integer(a.int_value());
+            return true;
+        } else if (a.is_none()) {
+            buf_ += 'N';
+            return true;
+        } else if (a.type() == &bool_type) {
+            buf_ += a.bool_value() ? '\x88' : '\x89';
+            return true;
+        } else if (a.type() == &float_type) {
+            const auto bits = std::bit_cast<std::uint64_t>(a.float_value());
+            buf_ += 'G';
+            for (int i = 56; i >= 0; i -= 8)
+                buf_ += static_cast<char>(bits >> i & 0xFF);
+            return true;
+        } else if (depth == 0) {
+            return false;
+        } else if (a.type() == &tuple_type) {
+            return tuple(a, depth);
+        } else if (a.type() == &ListObject<Any>::descriptor) {
+            if (known(a.object()))
+                return true;
+            const list<Any> items = list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())).stable();
+            buf_ += ']';
+            memoize(a.object());
+            const std::int64_t n = items.size().value();
+            return batches(n, 1, 'a', 'e', [&](std::int64_t i) { return value(items[Int(i)], depth - 1); });
+        } else if (const AnyTable* const t = own_table(a)) {
+            if (known(a.object()))
+                return true;
+            buf_ += '}';
+            memoize(a.object());
+            std::size_t at = 0;
+            return batches(t->used, 2, 's', 'u', [&](std::int64_t) {
+                while (!t->entries[at].live)
+                    at++;
+                const auto& e = t->entries[at++];
+                return value(e.key.a, depth - 1) && value(e.value, depth - 1);
+            });
+        } else if (const Descriptor* const d = a.kind() == Kind::Class ? date_type() : nullptr; d != nullptr && a.type() == d) {
+            return date(a, d);
+        } else if (a.type() == &BytesObject::descriptor) {
+            const std::string_view t = byte_view(a);
+            const Object* const o = t.empty() ? empty(1) : a.object();
+            if (!known(o)) {
+                sized(t, 'C', 'B', '\x8e');
+                memoize(o);
+            }
+            return true;
+        }
+        return false;
+    }
+    std::string finish()
+    {
+        buf_ += '.';
+        commit_frame();
+        return std::move(out_);
+    }
+
+private:
+    void commit_frame()
+    {
+        if (buf_.size() >= 4) {
+            out_ += '\x95';
+            put_number(out_, buf_.size(), 8);
+        }
+        out_ += buf_;
+        buf_.clear();
+    }
+    void sized(std::string_view t, char small, char large, char huge)
+    {
+        const std::size_t n = t.size();
+        std::string& to = n >= frame_target ? (commit_frame(), out_) : buf_;
+        if (n <= 0xFF) {
+            to += small;
+            to += static_cast<char>(n);
+        } else if (n <= 0xFFFFFFFF) {
+            to += large;
+            put_number(to, n, 4);
+        } else {
+            to += huge;
+            put_number(to, n, 8);
+        }
+        to += t;
+    }
+    void integer(const Int& x)
+    {
+        if (x.is_small()) {
+            const std::int64_t v = x.value();
+            if (v >= 0 && v <= 0xFFFF) {
+                buf_ += v <= 0xFF ? 'K' : 'M';
+                return put_number(buf_, static_cast<std::uint64_t>(v), v <= 0xFF ? 1 : 2);
+            }
+            if (v >= INT32_MIN && v <= INT32_MAX) {
+                buf_ += 'J';
+                return put_number(buf_, static_cast<std::uint64_t>(v), 4);
+            }
+            const int n = std::bit_width(static_cast<std::uint64_t>(v < 0 ? ~v : v)) / 8 + 1;
+            buf_ += '\x8a';
+            buf_ += static_cast<char>(n);
+            return put_number(buf_, static_cast<std::uint64_t>(v), n);
+        }
+        const Int bits = int_bit_length(x < 0 ? -x - 1 : x);
+        const std::size_t n = static_cast<std::size_t>(bits.value()) / 8 + 1;
+        if (n < 256) {
+            buf_ += '\x8a';
+            buf_ += static_cast<char>(n);
+        } else {
+            buf_ += '\x8b';
+            put_number(buf_, n, 4);
+        }
+        buf_ += int_to_bytes(x, Int(static_cast<std::int64_t>(n)), "little", true).view();
+    }
+    // n values, `size` items each, as CPython's batches: one alone without a mark
+    template <class F>
+    bool batches(std::int64_t n, int size, char one, char many, F each)
+    {
+        if (n == 0)
+            return true;
+        if (n == 1) {
+            if (!each(0))
+                return false;
+            buf_ += one;
+            return true;
+        }
+        for (std::int64_t i = 0; i < n;) {
+            buf_ += '(';
+            const std::int64_t end = std::min(i + batch, n);
+            const bool full = end - i == batch;
+            for (; i < end; i++)
+                if (!each(i))
+                    return false;
+            buf_ += many;
+            if (i == n && full && size == 2)   // (a dict ends with a batch that is not full: one of none)
+                (buf_ += '(') += many;
+        }
+        return true;
+    }
+    bool tuple(const Any& a, int depth)
+    {
+        const auto& items = static_cast<const ListObject<Any>*>(a.object())->items;
+        const std::size_t n = items.size();
+        if (n == 0) {
+            buf_ += ')';
+            return true;
+        }
+        if (known(a.object()))
+            return true;
+        if (n > 3)
+            buf_ += '(';
+        for (std::size_t i = 0; i < n; i++)
+            if (!value(items[i], depth - 1))
+                return false;
+        if (find(a.object()) >= 0)   // (it holds itself)
+            return false;
+        buf_ += n > 3 ? 't' : static_cast<char>(0x84 + n);
+        memoize(a.object());
+        return true;
+    }
+
+    // datetime.date, called with its four bytes
+    bool date(const Any& a, const Descriptor* d)
+    {
+        if (known(a.object()))
+            return true;
+        const Unrooted held;
+        const Any fields[3] = {getattr("year"_site, a), getattr("month"_site, a), getattr("day"_site, a)};
+        std::int64_t of[3];
+        for (int i = 0; i < 3; i++) {
+            if (!is_index(fields[i]))
+                return false;
+            of[i] = fields[i].int_value().value();
+        }
+        const auto* const cls = reinterpret_cast<const Object*>(d);
+        if (!known(cls)) {
+            for (const std::string_view name : {std::string_view("datetime"), std::string_view("date")}) {
+                sized(name, '\x8c', 'X', '\x8d');
+                memoize(nullptr);
+            }
+            buf_ += '\x93';
+            memoize(cls);
+        }
+        const char four[4] = {static_cast<char>(of[0] >> 8), static_cast<char>(of[0]), static_cast<char>(of[1]), static_cast<char>(of[2])};
+        sized(std::string_view(four, 4), 'C', 'B', '\x8e');
+        memoize(nullptr);
+        buf_ += '\x85';
+        memoize(nullptr);
+        buf_ += 'R';
+        memoize(a.object());
+        return true;
+    }
+
+    // -- the memo: the objects' addresses, by open addressing --
+    struct Slot {
+        const Object* object = nullptr;
+        std::int64_t index = -1;   // -1: free
+    };
+    // (the empty str's address and the empty bytes', one of each)
+    static const Object* empty(int which)
+    {
+        alignas(16) static constexpr char at[2][16] = {};
+        return reinterpret_cast<const Object*>(at[which]);
+    }
+    std::size_t slot_of(const Object* o) const
+    {
+        std::size_t i = static_cast<std::size_t>((reinterpret_cast<std::uintptr_t>(o) >> 4) * 0x9E3779B97F4A7C15u >> 20) & (places_.size() - 1);
+        while (places_[i].index >= 0 && places_[i].object != o)
+            i = (i + 1) & (places_.size() - 1);
+        return i;
+    }
+    std::int64_t find(const Object* o) const { return places_[slot_of(o)].index; }
+    bool known(const Object* o)
+    {
+        const std::int64_t at = find(o);
+        if (at < 0)
+            return false;
+        buf_ += at < 256 ? 'h' : 'j';
+        put_number(buf_, static_cast<std::uint64_t>(at), at < 256 ? 1 : 4);
+        return true;
+    }
+    void memoize(const Object* o)   // (null: of nothing that comes again)
+    {
+        buf_ += '\x94';
+        if (o == nullptr) {
+            count_++;
+            return;
+        }
+        if (static_cast<std::size_t>(count_ + 1) * 2 > places_.size()) {
+            const std::vector<Slot> before = std::exchange(places_, std::vector<Slot>(places_.size() * 4));
+            for (const Slot& s : before)
+                if (s.index >= 0)
+                    places_[slot_of(s.object)] = s;
+        }
+        places_[slot_of(o)] = {o, count_++};
+    }
+
+    std::string out_, buf_;   // what is written; the frame under way
+    std::vector<Slot> places_;
+    std::int64_t count_ = 0;
+};
+
+// Whether t is UTF-8, a surrogate allowed as "surrogatepass" does
+bool utf8_or_surrogates(std::string_view t)
+{
+    for (std::size_t i = 0; i < t.size();) {
+        if (std::uint64_t eight; i + 8 <= t.size() && (std::memcpy(&eight, t.data() + i, 8), (eight & 0x8080808080808080u) == 0)) {
+            i += 8;
+            continue;
+        }
+        const auto b = static_cast<unsigned char>(t[i]);
+        if (b < 0x80) {
+            i++;
+            continue;
+        }
+        const std::size_t n = b < 0xC2 ? 0 : b < 0xE0 ? 2 : b < 0xF0 ? 3 : b < 0xF5 ? 4 : 0;
+        if (n == 0 || i + n > t.size())
+            return false;
+        for (std::size_t k = 1; k < n; k++)
+            if ((static_cast<unsigned char>(t[i + k]) & 0xC0) != 0x80)
+                return false;
+        const auto c = static_cast<unsigned char>(t[i + 1]);
+        if ((b == 0xE0 && c < 0xA0) || (b == 0xF0 && c < 0x90) || (b == 0xF4 && c > 0x8F))
+            return false;
+        i += n;
+    }
+    return true;
+}
+
+// The value of such a stream (and of protocols 2 and 3), with the opcodes that CPython writes for it; an empty optional where
+// it has another opcode or is not well formed, which pickle.py then reads from the start
+std::optional<Any> plain_read(std::string_view data)
+{
+    const Unrooted held;   // (a date's __init__ runs, and what is made is in these alone)
+    std::vector<Any> stack, memo;
+    std::vector<std::size_t> marks;
+    stack.reserve(64);
+    memo.reserve(64);
+    const char* p = data.data();
+    const char* const end = p + data.size();
+    const auto left = [&] { return static_cast<std::uint64_t>(end - p); };
+    const auto floor = [&] { return marks.empty() ? std::size_t{0} : marks.back(); };   // (what is above the last mark)
+    const auto tuple_of_top = [&](std::size_t n) {
+        const Any t = tuple_any(list<Any>());
+        if (n != 0)
+            static_cast<ListObject<Any>*>(t.object())->items.assign(stack.data() + (stack.size() - n), stack.data() + stack.size());
+        stack.resize(stack.size() - n);
+        stack.push_back(t);
+    };
+    const auto is_key = [](const Any& k) {
+        std::int64_t h;
+        return k.is_none() || k.type() == &bool_type || k.type() == &float_type || plain_hash(k, h);
+    };
+    while (p != end) {
+        const auto op = static_cast<unsigned char>(*p++);
+        switch (op) {
+        case 0x80:   // PROTO
+            if (left() < 1 || static_cast<unsigned char>(*p++) > 5)
+                return std::nullopt;
+            break;
+        case 0x95:   // FRAME
+            if (left() < 8 || number_at(p, 8) > left() - 8)
+                return std::nullopt;
+            p += 8;
+            break;
+        case 0x94:   // MEMOIZE
+            if (stack.size() <= floor())
+                return std::nullopt;
+            memo.push_back(stack.back());
+            break;
+        case 'q': case 'r': {   // BINPUT, LONG_BINPUT
+            const int n = op == 'q' ? 1 : 4;
+            if (left() < static_cast<std::uint64_t>(n) || stack.size() <= floor() || number_at(p, n) != memo.size())
+                return std::nullopt;
+            p += n;
+            memo.push_back(stack.back());
+            break;
+        }
+        case 'h': case 'j': {   // BINGET, LONG_BINGET
+            const int n = op == 'h' ? 1 : 4;
+            if (left() < static_cast<std::uint64_t>(n) || number_at(p, n) >= memo.size())
+                return std::nullopt;
+            stack.push_back(memo[number_at(p, n)]);
+            p += n;
+            break;
+        }
+        case 'K': case 'M': case 'J': {   // BININT1, BININT2, BININT
+            const int n = op == 'K' ? 1 : op == 'M' ? 2 : 4;
+            if (left() < static_cast<std::uint64_t>(n))
+                return std::nullopt;
+            const std::uint64_t v = number_at(p, n);
+            p += n;
+            stack.push_back(Any::of_int(Int(op == 'J' ? static_cast<std::int64_t>(static_cast<std::int32_t>(v)) : static_cast<std::int64_t>(v))));
+            break;
+        }
+        case 0x8a: {   // LONG1
+            if (left() < 1 || left() - 1 < static_cast<unsigned char>(*p))
+                return std::nullopt;
+            const auto n = static_cast<unsigned char>(*p++);
+            stack.push_back(Any::of_int(n == 0 ? Int(0) : int_from_bytes(ByteView{reinterpret_cast<const unsigned char*>(p), n}, "little", true)));
+            p += n;
+            break;
+        }
+        case 'G': {   // BINFLOAT
+            if (left() < 8)
+                return std::nullopt;
+            std::uint64_t bits = 0;
+            for (int i = 0; i < 8; i++)
+                bits = bits << 8 | static_cast<unsigned char>(*p++);
+            stack.push_back(Any::of_float(std::bit_cast<double>(bits)));
+            break;
+        }
+        case 'N': stack.push_back(Any()); break;
+        case 0x88: case 0x89: stack.push_back(Any::of_bool(op == 0x88)); break;
+        case 0x8c: case 'X': case 'C': case 'B': {   // SHORT_BINUNICODE, BINUNICODE, SHORT_BINBYTES, BINBYTES
+            const int n = op == 0x8c || op == 'C' ? 1 : 4;
+            if (left() < static_cast<std::uint64_t>(n) || number_at(p, n) > left() - static_cast<std::uint64_t>(n))
+                return std::nullopt;
+            const std::string_view t(p + n, static_cast<std::size_t>(number_at(p, n)));
+            p += static_cast<std::size_t>(n) + t.size();
+            if (op == 'C' || op == 'B') {
+                if (p == end)   // (nothing is left for STOP: pickle.py's to say)
+                    return std::nullopt;
+                stack.push_back(box(bytes(t)));
+            } else {
+                if (!utf8_or_surrogates(t))
+                    return std::nullopt;
+                stack.push_back(box(str(t)));
+            }
+            break;
+        }
+        case ']': stack.push_back(list_any(list<Any>())); break;
+        case '}': stack.push_back(box_adict(ADict())); break;
+        case ')': tuple_of_top(0); break;
+        case '(': marks.push_back(stack.size()); break;
+        case 0x85: case 0x86: case 0x87:   // TUPLE1, TUPLE2, TUPLE3
+            if (stack.size() < floor() + (op - 0x84u))
+                return std::nullopt;
+            tuple_of_top(op - 0x84u);
+            break;
+        case 't': case 'e': case 'u': case 'a': case 's': {   // TUPLE, APPENDS, SETITEMS, APPEND, SETITEM
+            const bool marked = op == 't' || op == 'e' || op == 'u';
+            if (marked && marks.empty())
+                return std::nullopt;
+            const std::size_t from = marked ? marks.back() : stack.size() - (op == 'a' ? 1 : 2);
+            if (marked)
+                marks.pop_back();
+            if (op == 't') {
+                tuple_of_top(stack.size() - from);
+                break;
+            }
+            if (from > stack.size() || from <= floor())
+                return std::nullopt;
+            const Any to = stack[from - 1];
+            if (op == 'e' || op == 'a') {
+                if (to.type() != &ListObject<Any>::descriptor)
+                    return std::nullopt;
+                const list<Any> items = list<Any>::of_object(static_cast<ListObject<Any>*>(to.object()));
+                for (std::size_t i = from; i < stack.size(); i++)
+                    items.append(stack[i]);
+            } else {
+                if (to.type() != &DictObject<AnyKey, Any>::descriptor || (stack.size() - from) % 2 != 0)
+                    return std::nullopt;
+                for (std::size_t i = from; i < stack.size(); i += 2) {
+                    if (!is_key(stack[i]))
+                        return std::nullopt;
+                    dict_set(to, stack[i], stack[i + 1]);
+                }
+            }
+            stack.resize(from);
+            break;
+        }
+        case 0x93: {   // STACK_GLOBAL
+            if (stack.size() < floor() + 2)
+                return std::nullopt;
+            const Any module = stack[stack.size() - 2], name = stack.back();
+            const Descriptor* const d = module.type() == &StrObject::descriptor && name.type() == &StrObject::descriptor
+                                                && str_of(module).view() == "datetime" && str_of(name).view() == "date" ? date_type() : nullptr;
+            if (d == nullptr)
+                return std::nullopt;
+            stack.resize(stack.size() - 2);
+            stack.push_back(Any::of_type(d));
+            break;
+        }
+        case 'R': {   // REDUCE
+            if (stack.size() < floor() + 2)
+                return std::nullopt;
+            const Any func = stack[stack.size() - 2], given = stack.back();
+            if (func.kind() != Kind::Type || func.type_value() != date_type() || given.type() != &tuple_type || list_of(given).size() != 1)
+                return std::nullopt;
+            const Any four = list_of(given)[Int(0)];
+            if (four.type() != &BytesObject::descriptor || byte_view(four).size() != 4)
+                return std::nullopt;
+            const auto* const b = reinterpret_cast<const unsigned char*>(byte_view(four).data());
+            const int year = b[0] << 8 | b[1], month = b[2], day = b[3];
+            if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 28)   // (another day: pickle.py's to ask)
+                return std::nullopt;
+            const Any args[3] = {Any::of_int(year), Any::of_int(month), Any::of_int(day)};
+            const Any made = call_value(func, "", args, 3);
+            if (raised())
+                return std::nullopt;
+            stack.resize(stack.size() - 2);
+            stack.push_back(made);
+            break;
+        }
+        case '.':
+            if (stack.size() <= floor())
+                return std::nullopt;
+            return stack.back();
+        default: return std::nullopt;
+        }
+    }
+    return std::nullopt;
+}
+}  // namespace
+
+Any plain_dumps(const Any& v, const Int& protocol)
+{
+    PlainWriter w(static_cast<int>(protocol.value()));
+    return w.value(v, deepest) ? settled(box(bytes(w.finish()))) : Any();
+}
+Any plain_loads(const bytes& data)
+{
+    const std::optional<Any> v = plain_read(data.view());
+    return v && !raised() ? settled(list_any(list<Any>{*v})) : Any();
 }
 
 }  // namespace snakehead::pickle

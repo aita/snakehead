@@ -538,6 +538,8 @@ let has_genexp (m : A.module_) =
 (* Where a class of dynamic code gives an attribute its value, which is a variable of the module by then: by the file, the class and
    the name (Decl.private_clashes) *)
 let attr_places : (string * string * string, A.loc) Hashtbl.t = Hashtbl.create 16
+(* ... and the value the body gives it, the attributes before it by the names of their variables *)
+let attr_values : (string * string * string, A.expr) Hashtbl.t = Hashtbl.create 16
 
 (* The class attributes of a module's classes (class C: x = 1): module variables
    _dyncls_C$_x, assigned after the class, which the VM finds by the object's class and its bases
@@ -1854,6 +1856,7 @@ let class_attrs (body : A.stmt list) =
         (fun stmts -> stmts @ inner s.sloc c) @@
         let file = !Syntax.Diag.file in
         Hashtbl.filter_map_inplace (fun (f, k, _) loc -> if f = file && k = c.cname then None else Some loc) attr_places;
+        Hashtbl.filter_map_inplace (fun (f, k, _) v -> if f = file && k = c.cname then None else Some v) attr_values;
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             (* (looked up as a method it would not be found, and the operation go on without it) *)
@@ -1891,6 +1894,7 @@ let class_attrs (body : A.stmt list) =
                   | _ -> e) v in
               seen := n :: !seen;
               Hashtbl.replace attr_places (file, c.cname, n) sloc;
+              Hashtbl.replace attr_values (file, c.cname, n) v;
               (n, v, sloc)) attrs in
           let set n v sloc =
             let var = A.mk (A.Name (class_attr_global c.cname n)) sloc in

@@ -121,7 +121,7 @@ Data from a stranger must not be loaded, as with CPython: it can call any functi
    the protocol; what is left is refused by name). Typed dicts and sets are held by reference since ([typed-tables.md](typed-tables.md)), so that no table opens them. A typed list
    is a copy of the stream's: two fields of one type share one again, any other sharing is refused ("One object in two places"). Rules 1, 2 and 4 are built; 3 and 5 come with `__setstate__`. Not built: enums.
 3. `__reduce__`, `__reduce_ex__`, `__getstate__`, `__setstate__`, `__getnewargs__`, `__getnewargs_ex__`, `copyreg`; exceptions; then `copy`.
-4. `dump()`, `load()`, `Pickler`, `Unpickler` and classes derived from them: `persistent_id`, `persistent_load`, `find_class`, `reducer_override`, `dispatch_table`.
+4. `dump()` and `Pickler` (built, without the hooks), `load()`, `Unpickler` and classes derived from them: `persistent_id`, `persistent_load`, `find_class`, `reducer_override`, `dispatch_table`.
 
 Not planned: `PickleBuffer` and out-of-band buffers (`buffer_callback=`, `buffers=`), which are refused.
 

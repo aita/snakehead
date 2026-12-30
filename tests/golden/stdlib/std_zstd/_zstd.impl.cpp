@@ -190,8 +190,7 @@ void ZstdCompressor::init_(Optional<Int> level, Optional<dict<Int, Int>> options
     Any lowest = py::dyn::unbound();
     Any highest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, level, options, zstd_dict, reply, lowest, highest,
-                    (Any) tmp_1, (std::pair<Int, Int>) _bounds_1, (std::pair<Any, Any>) values_1,
-                    (str) tmp_2, (str) tmp_3);
+                    (std::pair<Int, Int>) _bounds_1, (str) tmp_2, (str) tmp_3);
     if (level != none && options != none) {
         // L460: raise TypeError("Only one of level or options should be used.")
         SNK_RAISE(py::exception_with<TypeError>(
@@ -200,7 +199,7 @@ void ZstdCompressor::init_(Optional<Int> level, Optional<dict<Int, Int>> options
     reply = py::zstd::open(true);  SNK_KEEP(reply);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(462);
     // L463: self._snk_stream: Any = _made(reply)
-    Any tmp_1 = py::zstd::made(reply);  SNK_KEEP(tmp_1); SNK_CHECK(463);
+    Any tmp_1 = py::zstd::made(reply);  SNK_CHECK(463);
     this->_snk_stream = py::stored<Any>(this, tmp_1);
     this->last_mode = 2;
     if (level != none) {
@@ -210,15 +209,15 @@ void ZstdCompressor::init_(Optional<Int> level, Optional<dict<Int, Int>> options
                     SNK_KEEP(_bounds_1); SNK_CHECK(467);
             std::pair<Any, Any> values_1 =
                     py::dyn::as_pair(py::dyn::unpacked(py::box(_bounds_1), 2));
-                    SNK_KEEP(values_1); SNK_CHECK(467);
+                    SNK_DROP(_bounds_1); SNK_CHECK(467);
             lowest = values_1.first;  SNK_KEEP(lowest);
             highest = values_1.second;  SNK_KEEP(highest);
             // L468: raise ValueError(f"illegal compression level; the valid range is [{lowest},
             //         {highest}]")
-            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {lowest}));
+            str tmp_2 = py::dyn::as_str(py::dyn::plain_text(lowest));
                     SNK_KEEP(tmp_2); SNK_CHECK(468);
-            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {highest}));
-                    SNK_KEEP(tmp_3); SNK_DROP(_bounds_1, values_1); SNK_CHECK(468);
+            str tmp_3 = py::dyn::as_str(py::dyn::plain_text(highest));
+                    SNK_KEEP(tmp_3); SNK_CHECK(468);
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("illegal compression level; the valid range is [", tmp_2,
                     ", ", tmp_3, "]"))), 468);
@@ -227,7 +226,7 @@ void ZstdCompressor::init_(Optional<Int> level, Optional<dict<Int, Int>> options
         Any tmp_4 = py::zstd::set_parameter(this->_snk_stream, 100, *level);  SNK_CHECK(469);
         _zstd::snk_u_Zuraise(tmp_4);  SNK_CHECK(469);
     }
-            SNK_DROP(level, tmp_1);
+            SNK_DROP(level);
     if (options != none) {
         _zstd::_set_options(this->_snk_stream, *options);  SNK_CHECK(471);
     }
@@ -964,11 +963,9 @@ void _set_dict(Any stream, Any zstd_dict, Int how)
         if (tmp_2 == 2) {
             Any tmp_3 = py::dyn::getitem(zstd_dict, py::box(Int(1)));
                     SNK_KEEP(tmp_3); SNK_CHECK(432);
-            bool tmp_4 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "",
-                    {tmp_3,
+            bool tmp_4 = py::dyn::is_in(tmp_3,
                     py::box(std::tuple<Any, Any, Any>{py::box(Int(0)), py::box(Int(1)),
-                    py::box(Int(2))})}));  SNK_DROP(tmp_3); SNK_CHECK(432);
+                    py::box(Int(2))}));  SNK_DROP(tmp_3); SNK_CHECK(432);
             if (tmp_4) {
                 given = py::dyn::getitem(zstd_dict, py::box(Int(0)));
                         SNK_KEEP(given); SNK_CHECK(433);

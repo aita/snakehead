@@ -31,20 +31,20 @@ f 113 119 44 <lambda>
 137 36 mk, mu = [R, U]
 143 37 r, u = mk(1), mu(5)
 149 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
-167 39 x, y = r
-171 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
-197 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
-219 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
-230 43 show(lambda: r[2])
-231 44 show(lambda: mk())
-f 123 232 35 main
-235 0 
-242 7 class R(NamedTuple):
-246 21 class U(NamedTuple):
-249 47 main()
-f 236 250 1 <module>
-254 0 
-g 326
-g 329
-g 332
-g 364
+166 39 x, y = r
+170 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
+196 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
+218 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
+229 43 show(lambda: r[2])
+230 44 show(lambda: mk())
+f 123 231 35 main
+234 0 
+241 7 class R(NamedTuple):
+245 21 class U(NamedTuple):
+248 47 main()
+f 235 249 1 <module>
+253 0 
+g 325
+g 328
+g 331
+g 363

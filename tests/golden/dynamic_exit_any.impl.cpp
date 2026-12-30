@@ -34,16 +34,16 @@ bool V::exit_(tuple_of<Any> _dyn_a)
     SNK_DEF("__exit__", 9, bool);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, _dyn_a, (Any) a, (Int) held10, (Any) held10_2, (Any) tmp_1,
-                    (str) held10_3, (Any) tmp_3);
+            SNK_ROOTS((Any) a, (Int) held10, (Any) held10_2, (Any) tmp_1, (str) held10_3,
+                    (Any) tmp_3);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L10: print(len(a), a[0], repr(a[1]))
     Int held10 = py::dyn::len(a);  SNK_KEEP(held10); SNK_CHECK(10);
     Any held10_2 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(held10_2); SNK_CHECK_GC(10);
     Any tmp_1 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    str held10_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
-            SNK_KEEP(held10_3); SNK_DROP(_dyn_a, tmp_1); SNK_CHECK_GC(10);
+    str held10_3 = py::dyn::as_str(py::dyn::repr_text(tmp_1));
+            SNK_KEEP(held10_3); SNK_DROP(tmp_1); SNK_CHECK(10);
     py::print_in_turn(held10, held10_2, held10_3);  SNK_DROP(held10_2, held10_3); SNK_CHECK_GC(10);
     // L11: return len(a) == 3 and a[1] is not None
     Int tmp_2 = py::dyn::len(a);  SNK_CHECK(11);

@@ -324,8 +324,8 @@ void snk_h_top()
     dynamic_except_name_bound::snk_h_set_val = false;
             SNK_ROOTS((Any) f_1, (Any) f_2, (str) tmp_1, (py::shadow::ErasedWide) held,
                     (Any) _dyn_e_21_0_item_1, (Any) tmp_2, (Any) e_2, (str) held26, (Any) held26_2,
-                    (Any) e_4, (Any) g_1, (Any) broken_1, (Any) msg_1, (Any) tmp_3, (Any) msg_2,
-                    (str) tmp_4, (str) tmp_6, (Int) _dyn_i_102_0_1, (Any) i_1, (Any) i_4);
+                    (Any) g_1, (Any) msg_2, (str) tmp_6, (Int) _dyn_i_102_0_1, (Any) i_1,
+                    (Any) i_4);
     // L16: print(f(["1", "2", None]))
 
     Any f_1 = dynamic_except_name_bound::f(
@@ -368,8 +368,8 @@ void snk_h_top()
         SNK_TRY {
             // L26: print(repr(e), e.args)
             Any e_2 = dynamic_except_name_bound::e;  SNK_KEEP(e_2);
-            str held26 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e_2}));
-                    SNK_KEEP(held26); SNK_DROP(e_2); SNK_CHECK_GC(26);
+            str held26 = py::dyn::as_str(py::dyn::repr_text(e_2));
+                    SNK_KEEP(held26); SNK_DROP(e_2); SNK_CHECK(26);
             Any e_3 = dynamic_except_name_bound::e;
             Any held26_2 = py::dyn::getattr(site_args_1, e_3);  SNK_KEEP(held26_2); SNK_CHECK(26);
             py::print_in_turn(held26, held26_2);  SNK_DROP(held26, held26_2); SNK_CHECK_GC(26);
@@ -377,19 +377,19 @@ void snk_h_top()
             dynamic_except_name_bound::e = py::stored_global<Any>(py::dyn::unbound());
             dynamic_except_name_bound::snk_h_set_e = false;
         } SNK_END_TRY
-    } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(f_1); SNK_PASS();
     dynamic_except_name_bound::e = py::stored_global<Any>(py::box(list<Any>{py::box(Int(3))}));
             SNK_GC();
     dynamic_except_name_bound::snk_h_set_e = true;
     // L28: print(e)
-    Any e_4 = dynamic_except_name_bound::e;  SNK_KEEP(e_4);
+    Any e_4 = dynamic_except_name_bound::e;
     py::print(e_4);  SNK_CHECK_GC(28);
 
     // L38: print(g(1))
     Any g_1 = dynamic_except_name_bound::g(py::box(Int(1)));  SNK_KEEP(g_1); SNK_CHECK_GC(38);
-    py::print(g_1);  SNK_CHECK_GC(38);
+    py::print(g_1);  SNK_DROP(g_1); SNK_CHECK_GC(38);
     // L53: print(broken())
-    Any broken_1 = dynamic_except_name_bound::broken();  SNK_KEEP(broken_1); SNK_CHECK(53);
+    Any broken_1 = dynamic_except_name_bound::broken();  SNK_CHECK(53);
     py::print(broken_1);  SNK_CHECK_GC(53);
     dynamic_except_name_bound::outer();  SNK_CHECK(68);
     dynamic_except_name_bound::two();  SNK_CHECK(89);
@@ -418,13 +418,11 @@ void snk_h_top()
         } SNK_END_TRY
     } SNK_END_TRY
     // L97: print(repr(msg))
-    Any msg_1 = dynamic_except_name_bound::msg;  SNK_KEEP(msg_1);
-    Any tmp_3 = py::dyn::defined(msg_1, "msg");  SNK_KEEP(tmp_3); SNK_CHECK(97);
+    Any msg_1 = dynamic_except_name_bound::msg;
+    Any tmp_3 = py::dyn::defined(msg_1, "msg");  SNK_CHECK(97);
     Any msg_2 = tmp_3;  SNK_KEEP(msg_2);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {msg_2}));
-            SNK_KEEP(tmp_4); SNK_DROP(broken_1, e_4, f_1, g_1, msg_1, msg_2, tmp_3);
-            SNK_CHECK_GC(97);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(97);
+    str tmp_4 = py::dyn::as_str(py::dyn::repr_text(msg_2));  SNK_DROP(msg_2); SNK_CHECK(97);
+    py::print(tmp_4);  SNK_CHECK_GC(97);
     SNK_TRY {
         // L99: err
         Any err_2 = dynamic_except_name_bound::err;
