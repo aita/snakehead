@@ -942,14 +942,34 @@ void recorded(Word* R, bool closes, std::uint32_t pc, std::uint32_t depth, std::
     const std::uint32_t top = t.top;
     t.top = std::max(t.top, recorder.top);
     t.paths.push_back(std::move(p));
-    if (make_unit(R, loop) == nullptr && side) {
-        t.paths.pop_back();
-        t.top = top;
+    if (!side) {
+        make_unit(R, loop);
+        return;
+    }
+    // Not made at once: the exits that are nearly taken as often are recorded too, the next time that each is taken, and the
+    // unit is made with all of them when this one has been taken a few times more
+    static_cast<void>(top);
+    for (const auto& x : loop->exits)
+        if (x->path == from.first && x->step == from.second)
+            x->left = static_cast<std::int32_t>(std::min(opt.side, 16u));
+        else if (x->path >= 0 && x->left > 0 && x->left < t.side - t.side / 4)
+            x->left = 0;
+}
+// ... now
+void with_ways(Word* R, OptLoop* loop)
+{
+    Tree& t = *loop->tree;
+    if (make_unit(R, loop) != nullptr)
+        return;
+    // (one of them cannot be: none of them, then)
+    while (t.paths.size() > std::max(t.made, std::size_t{1})) {
+        const Path& p = t.paths.back();
         if (!not_compiled_yet)
-            t.tried[from] = 100;
+            t.tried[{p.parent, p.at}] = 100;
         for (const auto& x : loop->exits)
-            if (x->path == from.first && x->step == from.second)
+            if (x->path == p.parent && x->step == p.at)
                 x->left = not_compiled_yet ? static_cast<std::int32_t>(opt.side) * 8 : INT32_MAX;
+        t.paths.pop_back();
     }
 }
 
@@ -1060,6 +1080,11 @@ std::uint64_t leave_unit(ExitRec* x)
         if (--x->left < 0 && !recorder.on) {
             Tree& t = *loop->tree;
             int& tried = t.tried[{x->path, x->step}];
+            const auto pc = x->pc;
+            if (std::any_of(t.paths.begin(), t.paths.end(), [&](const Path& p) { return p.parent == x->path && p.at == x->step; })) {
+                with_ways(R, loop);   // (x is no more)
+                return pc;
+            }
             if (tried >= 3 || t.paths.size() >= ways_most || !opt.sides) {
                 x->left = INT32_MAX;
             } else {

@@ -2102,6 +2102,13 @@ const void* make_unit(Word* R, OptLoop* loop)
         not_assumed(loop);
         if (old_size != 0)
             give_back(old_at, old_size);
+        Tree& t = *loop->tree;
+        t.made = t.paths.size();
+        // (making it once more has to be worth it: an exit costs about a microsecond)
+        const std::int64_t us = ((t1.tv_sec - t0.tv_sec) * 1000000000ll + (t1.tv_nsec - t0.tv_nsec)) / 1000;
+        t.side = static_cast<std::int32_t>(opt.side + (opt.side >= 20 ? us / 4 : 0));
+        for (const auto& x : loop->exits)
+            x->left = t.side;
     }
     for (const void* x : u.assumes)
         assumed.emplace(x, loop);

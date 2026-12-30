@@ -87,6 +87,8 @@ struct Tree {
     std::vector<std::uint8_t> kinds;   // what the function's registers held at the head: 1 an int of 48 bits, 2 a float, 3 an odd word
     std::uint32_t top = 0;       // the registers that the functions called take, from the loop's
     std::map<std::pair<int, std::uint32_t>, int> tried;   // the exits that no way was made of, how often
+    std::size_t made = 0;        // so many of the ways are in the unit; the others wait for more
+    std::int32_t side = 0;       // the unit's exits may be taken so often before their ways are recorded
 };
 // An object that an exit makes: its fields are in exit_words from `from` on, but for those that are such objects themselves
 struct Made {
@@ -1222,7 +1224,7 @@ struct Opt {
     bool dump = false, stats = false, hoists = true, records = true, count = false, lose = false, inlines = true;
     bool trace = false;           // by recorded ways (trace.inc), not by whole loops
     bool objects = true, peels = true, sides = true;
-    std::uint32_t side = 50;      // how often an exit is taken before its way is recorded
+    std::uint32_t side = 50;      // how often an exit is taken before its way is recorded (and more the longer the unit took to make)
     std::uint64_t recorded = 0, given_up = 0, ways = 0;
     std::uint32_t guards = 0;
     std::uint64_t loops = 0, refused = 0, dropped = 0, bytes = 0, nanoseconds = 0;
