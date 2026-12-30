@@ -166,9 +166,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dynamic_any_items.py::Bag.get": ANY_LOOKED_FOR,
     "tests/cases/dynamic_any_items.py::Bag.names": ANY_LOOKED_FOR,
     "tests/cases/dynamic_any_items.py::fill": ANY_LOOKED_FOR,
-    "tests/cases/dynamic_any_items.py::mixed": ANY_LOOKED_FOR,
     "tests/cases/dynamic_any_items.py::maybe": ANY_LOOKED_FOR,
-    "tests/cases/dynamic_any_items.py::total": ANY_LOOKED_FOR,
     "tests/cases/dynamic_any_items.py::never": ANY_LOOKED_FOR,
     "tests/cases/dynamic_list_of_tuples.py::annotated": BY_DESIGN_DYNAMIC,
     "tests/cases/dynamic_union_alias.py::k": ALIAS_OF_NAMED_TYPE,
@@ -1255,7 +1253,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/except_as_paths.py::Swallow.__exit__": WITH_UNHINTED,
     "tests/cases/except_as_paths.py::quiet": NARROWED_UNIONS,
     "tests/cases/except_as_paths.py::swallowed": NARROWED_UNIONS,
-    "tests/cases/callable_module_function.py::Counter.bump": PLACEHOLDER_USE,   # a module function stored as a value before its result is inferred
     "tests/cases/except_name_closure.py::lam:fs": NESTED_FUNCTIONS,
     "tests/cases/generic_constrained_default.py::dflt": GENERIC_CLASSES,
     "tests/cases/generic_constrained_default.py::second": GENERIC_CLASSES,
