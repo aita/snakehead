@@ -70,12 +70,58 @@ An estimate, from the text alone: what "can stay" was not tried.
 `compiler/python`: `check_match.py` (1,283 lines) is the only ported part that is asked in the tree's form, and it changes as `check.ml` does. New there: `uhir.ml`'s lowering (some 200 lines) and the text form of the replay's
 questions. The parts of the checker that are not ported yet should wait for this move, or they are written twice.
 
+## What the design has to allow
+
+The HIR is to serve translation from other languages, and rewriting into faster code that can be read as Python again. Nothing of this section is built or tried; it says
+what the form in stage 1 must not shut out. There would be three layers:
+
+| Layer | Now | Who may make it | Goes to |
+|---|---|---|---|
+| **H1**, names resolved, types not known but for hints | `Uhir` of this trial | a front end, of Python or another language | the checker |
+| **H2**, typed, in the language's terms | the greater part of `Hir` | the checker; a tool; a rewrite | Python text, the VM, H3 |
+| **H3**, lowered for C++ | mixed into `Hir` | the compiler alone | the C++ tree |
+
+**1. It can be made from outside.** `--from-hir` reads `Hir` as JSON already ([hir-json.md](hir-json.md)), but the reader checks the form alone: keys, nodes, indexes. That the types fit is not
+looked at. So:
+
+- The assumptions are written down, each with a name, as part of the format: a node's operand types and result; a local assigned before it is read, or marked; what `order` may hold; which narrowings need a test before
+  them; that a name resolves to a declaration in the document.
+- A **verifier** tests them on H2, apart from the checker, and names the assumption and the node. It runs on what `--from-hir` reads, and in the tests after the checker and after each rewrite of `opt/`, which
+  makes it earn its keep before anyone else writes a HIR.
+- What it cannot test is not trusted: it is computed again (the effects, ranges and escapes, as `--analyse` does) or refused. No fact that lets the C++ leave out a test comes from outside unseen.
+- An outside front end has the choice of H1, where the checker finds the types and gives the errors, or H2, where it must know them. H1 so needs a JSON form too, and places that may be of a file that is not Python.
+- No meaning by identity of nodes, by a table beside the tree, or by a name's spelling (`$init`, `Dynamic`'s made names): a document holds none of the first two. hir-json.md's "To decide", 7, 8 and 9, are the list for H2.
+
+**2. What can be written as Python is a layer of its own.** Of H2 each node has a Python text of the same meaning, perhaps with a function of the `snakehead` module (`i32(x)`). What has none belongs to H3:
+
+- C++ names and forms (`bcpp`, `cname_`, `cpp`), `two_phase`, `raw`, site numbers; "To decide", 1, 2, 4 and 11;
+- the checker's own expansions for the sake of C++: the hidden locals of `Comp`, a comprehension as loops. H2 keeps the construct, or marks the hidden local, so that the text can be a comprehension again;
+- a rewrite says which layer it is in. One from H2 to H2 can be shown as Python; `fuse`'s runtime calls, say, are H3's.
+
+This is the largest change to `Hir` here, and it costs the trial's best result: where the checker now makes H3's nodes directly, that part moves to a pass after it. So it is **not** in the same step as the move
+of `check.ml`, whose test is that the HIR stays the same.
+
+**3. The source language's meaning is in the nodes, not in the option or the reader's head.** Python's meaning stays the default, and what the checker makes from Python says it by the same nodes:
+
+| | Now | To be able to say |
+|---|---|---|
+| Width of ints | `int` as the program's `--int` has it; `i8` to `u64`, which wrap | per operation or type: exact, wraps, or fails on overflow, whatever the program's `--int`; division and remainder toward zero as well as down; a shift by more than the width |
+| Exceptions | a call's `raises` are found by analysis; a failing operation raises Python's class and text | which operations fail, and with what: an exception, a stop of the program, or a promise that it cannot happen (which the verifier tests or a check in the code keeps) |
+| Order of evaluation | `order` for calls; other nodes have Python's order or their own (`dict_set`: the value first) | for each node with operands one stated order; another order is written by putting operands into locals first. A language that leaves it open says so, and the compiler may choose |
+
+A language's rule that no node says is spelled out by its front end in nodes there are (a truncating division from a floor division and a test), and gets a node only where that costs speed or the Python text gets unreadable.
+
+**To decide by the owner:** whether H2 from outside is taken in the first version or H1 alone (H1 needs no trust, and is less work); whether "same meaning" of the Python text is CPython's, or Snakehead's where they differ (SPEC.md 8.1);
+which source language comes first, as its rules say which of table 3's rows are needed.
+
 ## A move in stages
 
-1. **The form.** `Uhir` in the `hir` library, with `try`, `match` and defs, and types where values stand decided. Its text form for the replay.
+1. **The form.** `Uhir` in the `hir` library, with `try`, `match` and defs, and types where values stand decided. No meaning by identity or by a made name's spelling, as the section above asks. Its text form for the replay, which can be the JSON of H1.
 2. **`check.ml` and `narrow.ml` in one go**, by the script, with a bridge at the edges (`decl`, `front`). In one go because the bodies' checker is one knot, and a half-moved one needs the bridge
    that this trial has. Held to today's HIR by `hir_trial_test.py`'s comparison, then the push set.
 3. **The records**: `fast`, `mast`, `body_ast` hold the new form; the bridge goes. Measure the time here.
 4. **Use the names**: a lookup by what the lowering said. This is where the move begins to pay, and each step can be left out.
 5. **`compiler/python`**: the lowering, the replay, `check_match.py`; then the parts not ported yet, from the new form.
-6. Optional, each on its own merits: taking apart sugar in the lowering, `flow` on the new form.
+6. **The verifier** on today's `Hir`, with its assumptions written down. It waits for nothing, and may come first.
+7. **H2 and H3 apart**, one kind of node after the other, each with its C++ unchanged; then the nodes for other languages' meaning, when one is chosen.
+8. Optional, each on its own merits: taking apart sugar in the lowering, `flow` on the new form.
