@@ -147,6 +147,7 @@ let has_gaps (units : unit_in list) =
           || constrained_fields c
         | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.empty_holder v -> true
         | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
+        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
         | _ -> List.exists body (W.blocks s)) b in
   List.exists (fun (u : unit_in) -> body u.ast.body) units
 

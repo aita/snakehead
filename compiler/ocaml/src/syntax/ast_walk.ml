@@ -200,6 +200,13 @@ let empty_holder (v : A.expr) =
 (* ... or None, for a while *)
 let empty_or_none (v : A.expr) = v.desc = A.Constant A.None_ || empty_holder v
 
+(* Whether a display has a lambda in it, `{"add": lambda a, b: a + b}`: the type of what holds it says the lambda's *)
+let rec displays_lambda (e : A.expr) =
+  let holds (x : A.expr) = (match x.desc with A.Lambda _ -> true | _ -> false) || displays_lambda x in
+  match e.desc with
+  | A.List xs | A.Tuple xs | A.Dict (_, xs) -> List.exists holds xs
+  | _ -> false
+
 (* Whether [text] has the name [n] as a word *)
 let mentions_word n text =
   let ident c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || Char.code c >= 128 in

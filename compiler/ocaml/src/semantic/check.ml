@@ -12899,8 +12899,9 @@ and note_holder before (value : A.expr) (x : expr) who =
       Hashtbl.replace Implicit.partial_names who (own_place value.loc ^ "#" ^ (List.nth g.tparams (List.length g.tparams - 1)).tname)
     | _ -> ()
 
-and hint_empties before (stmt : A.loc) ~target (t : ty) =
-  if !Implicit.active && !Implicit.empties > before && not (Implicit.waits_in t) then
+and hint_empties ?value before (stmt : A.loc) ~target (t : ty) =
+  let lambda = match value with Some v -> not (runs_on ()) && W.displays_lambda v | None -> false in
+  if !Implicit.active && (!Implicit.empties > before || lambda) && not (Implicit.waits_in t) then
     Implicit.hints := (!cur_mod, stmt, target, t, (match Implicit.current () with Some i -> i.key | None -> "")) :: !Implicit.hints
 
 (* `name = [Dog(), Cat()]`: the checker types a list from its first item; mypy joins them, and
@@ -16737,7 +16738,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let known = lookup_local fs n and empties = !Implicit.empties in
     let x = into (match known with Some v -> hinted_var v | None -> false) (fun () ->
         check_expr fs ?expected:(Option.map (fun (v : var) -> v.vty) known) value) in
-    if known = None && fs.comp_state = None then hint_empties empties loc ~target:n x.ty;
+    if known = None && fs.comp_state = None then hint_empties empties ~value loc ~target:n x.ty;
     note_holder empties value x ((match Implicit.current () with Some i -> i.key | None -> ""), n);
     let var, x = assign_var fs loc n x in
     note_temp var x;
@@ -16760,7 +16761,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
       | Some x -> x
       | None ->
         let x = unwiden (check_expr fs value) in
-        hint_empties empties loc ~target:("self." ^ f) x.ty;
+        hint_empties empties ~value loc ~target:("self." ^ f) x.ty;
         note_holder empties value x (key, ""); x in
     (* the join of what the implicit __init__'s instances assign (mypy's join: T | None, the
        nearest common base), recorded by a later instance *)
