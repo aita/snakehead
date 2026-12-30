@@ -138,6 +138,8 @@ jobs:
           rm -rf _opam ~/.opam
           if [ "$RUNNER_OS" = Linux ]; then
             sudo pkill -KILL -x 'apt-get|apt|dpkg' || true
+            # (what hung was a download from the runner's mirror, a package in many minutes: another one now)
+            sudo sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
             sudo dpkg --configure -a
           fi
       - name: setup-ocaml, once more
