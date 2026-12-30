@@ -187,7 +187,6 @@ UNTYPED = {
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
     ("tests/cases/dynamic_quick_loops.py", "Grid.__setitem__"): "the items of data, a list of None at first",
-    ("tests/cases/dynamic_slices_unreached.py", "H.clear"): "the items of a list that nothing fills",
     ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",
     ("tests/cases/dynamic_flow_wider.py", "Turns.__next__"): "what it goes over",
     ("tests/cases/flow_function_fields.py", "Task.run"): "what its function takes",
@@ -239,8 +238,6 @@ UNTYPED = {
     ("tests/cases/log_values.py", "objects"): "locals of the compiler's own for the parts of a call with more names than parameters",
     **{(f"tests/cases/{f}.py", f"RawConfigParser.{m}"): "no local: an empty dict, by the field it goes to"
        for f in ("std_configparser", "dynamic_paths_files") for m in ("add_section", "_read_inner")},
-    **{("tests/cases/dynamic_in_tuple_of_values.py", f"g[{a}, {b}]"): "the parameters of an instance no call of the program makes"
-       for a, b in (("Never", "float"), ("Never", "int"), ("float", "Never"), ("float", "int"), ("str", "Never"), ("str", "float"))},
     **{("tests/cases/dynamic_zip_pairs.py", f"same[{a}, {b}]"): "the parameters of an instance no call of the program makes"
        for a, b in (("float", "bytes"), ("float", "int"), ("int", "Odd"), ("int", "bytes"), ("str", "Odd"), ("str", "int"))},
     ("tests/cases/dynamic_none.py", "Box.e2"): "no local: a field that is None to it (NARROWER)",
@@ -249,7 +246,6 @@ UNTYPED = {
     ("tests/cases/none_lists_hinted.py", "f"): "a list that starts as [None] * k, by its hint",
     ("tests/cases/dynamic_recursion_displays.py", "mixed"): "out, a list of ints, of strs and of None",
     ("tests/cases/dynamic_struct_formats.py", "join[tuple[int, int, int]]"): "the parameters of an instance no call of the program makes",
-    ("tests/cases/dyn_init_calls_method.py", "peek"): "o, which only an __init__ gives, before its fields",
     ("tests/cases/dynamic_callee_keeps.py", "Node.defaulted"): "b, which no call gives: None alone",
     ("tests/cases/dynamic_class_called.py", "churn"): "a list of an int and a str",
     ("tests/cases/dynamic_override_defaults.py", "B.label"): "end, which no call of B's own gives",
@@ -260,7 +256,7 @@ UNTYPED = {
     ("tests/cases/tuple_wider_items.py", "$init"): "tuples of narrower items than the type they go to",
     **{("tests/expect/dynamic/vars_set_later.py", f"put[{t}]"): "xs, a list of objects of several classes" for t in ("int", "str")},
     ("tests/corpus/std_names_by_text.py", "store"): "o, a parameter given objects of several classes",
-    **{("tests/cases/dynamic_index_methods.py", n): "an index's parameters, which what is indexed gives" for n in ('Asked.__getitem__', 'Hidden.__setitem__', 'Seen.__getitem__', 'Seen.__setitem__', 'Unpacked.__getitem__', 'anything[int]', 'anything[str]')},
+    **{("tests/cases/dynamic_index_methods.py", n): "an index's parameters, which what is indexed gives" for n in ('Asked.__getitem__', 'Hidden.__getitem__', 'Hidden.__setitem__', 'Seen.__getitem__', 'Seen.__setitem__', 'Unpacked.__getitem__')},
     ("tests/cases/dynamic_override_stars.py", "A.label"): "end, which no call of A's own gives",
     ("tests/cases/generic_none_is_none.py", "in_closure[C | None]"): "a parameter given None or an object",
     ("tests/cases/dynamic_sort_calls.py", "Rng.choice"): "xs, a parameter that only a call through a value gives",
@@ -268,6 +264,21 @@ UNTYPED = {
     **{("tests/cases/dynamic_int_or_float_more.py", u): "a local of the compiler's own for a union's part" for u in ("kind", "main")},
     ("tests/cases/dynamic_declined_by_name.py", "M.__lt__"): "its operand, which an order gives",
     ("tests/cases/dynamic_total_ordering.py", "W.__ge__"): "its operand, which an order gives",
+    # (what it does not know: a container that a later statement fills, a method that the runtime alone calls)
+    ("tests/cases/dynamic_infer_late_sets.py", "LateA.put"): "its parameters or its locals",
+    ("tests/cases/dynamic_infer_late_sets.py", "late_d"): "its parameters or its locals",
+    ("tests/cases/dynamic_infer_late_sets.py", "late_g"): "its parameters or its locals",
+    ("tests/cases/dynamic_iterator_classes.py", "M.__exit__"): "its parameters or its locals",
+    ("tests/cases/dynamic_iterator_classes.py", "Swallow.__exit__"): "its parameters or its locals",
+    ("tests/cases/infer_below_one_base.py", "mixed"): "its parameters or its locals",
+    ("tests/cases/infer_below_one_base.py", "opt"): "its parameters or its locals",
+    ("tests/cases/infer_empty_for_optional.py", "main"): "its parameters or its locals",
+    ("tests/cases/infer_nested_empties.py", "G.add"): "its parameters or its locals",
+    ("tests/cases/infer_nested_empties.py", "adj"): "its parameters or its locals",
+    ("tests/cases/infer_nested_empties.py", "buckets"): "its parameters or its locals",
+    ("tests/cases/infer_nested_empties.py", "comp"): "its parameters or its locals",
+    ("tests/cases/infer_nested_empties.py", "group"): "its parameters or its locals",
+    ("tests/cases/infer_nested_empties.py", "h"): "its parameters or its locals",
 }
 
 
@@ -280,14 +291,16 @@ UNTYPED = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
-DISPLAYS = {# (a lambda that a name or a parameter of the program's holds has its types; its result is an Any where the holder gives one)
+DISPLAYS = {# (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
+            ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"), ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"), ("dynamic_protocol_classes.py", "either"), ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"), ("dynamic_struct_early.py", "field"), ("dynamic_struct_early.py", "field (value)"), ("dynamic_struct_scopes.py", "n"), ("dynamic_struct_scopes.py", "o"), ("dynamic_struct_scopes.py", "p"), ("dynamic_tuple_identity.py", "same"), ("dynamic_unassigned_globals.py", "lambda (value)"),
+            # (a lambda that a name or a parameter of the program's holds has its types; its result is an Any where the holder gives one)
             *((f"dynamic_{f}.py", "lambda") for f in ("bytes_errors", "early_reads", "exception_texts", "own_names", "replaced_methods", "slice_objects", "special_results")),
             ("dynamic_unicode_errors.py", "lambda"), ("dynamic_unicode_errors.py", "lambda (value)"),
             # (called through a name that another function has too, which gives None)
             ("dynamic_optional_text_raises.py", "f"), ("dynamic_optional_text_raises.py", "f (value)"),
-            ("dynamic_hints_dropped.py", "$init"), ("dynamic_log_enums.py", "same[Any]"), ("dynamic_object_identity.py", "f"),
+            ("dynamic_log_enums.py", "same[Any]"), ("dynamic_object_identity.py", "f"),
             ("dynamic_array_ops.py", "lambda (value)"), ("dynamic_decorated_attributes.py", "lambda (value)"), ("dynamic_unbound_called.py", "lambda (value)"),
-            ("dynamic_ids.py", "objects"), ("dynamic_index_apart_places.py", "matched"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
+            ("dynamic_ids.py", "objects"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
@@ -302,16 +315,16 @@ DISPLAYS = {# (a lambda that a name or a parameter of the program's holds has it
             ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)"),
             *((f"{f}.py", "lambda (value)") for f in ("dynamic_below_builtin_names", "dynamic_below_list_dict", "dynamic_class_attributes_over", "dynamic_except_computed", "dynamic_functools_wraps", "dynamic_own_names", "dynamic_slice_objects", "dynamic_stdout_assigned", "dynamic_class_scope", "dynamic_replaced_methods", "dynamic_struct_formats", "dynamic_top_lambdas")),
             ("dynamic_top_lambdas.py", "lambda"), ("dynamic_namedtuple_asdict.py", "f"),
-            ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), *(("dynamic_copy_shapes.py", u) for u in ("circles", "others", "shared")), ("dynamic_quick_loops.py", "Grid.__init__"), ("dynamic_quick_loops.py", "Rows.__init__"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_slices_unreached.py", "H.__init__"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
+            ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), *(("dynamic_copy_shapes.py", u) for u in ("circles", "others", "shared")), ("dynamic_quick_loops.py", "Grid.__init__"), ("dynamic_quick_loops.py", "Rows.__init__"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
             *(("dynamic_struct_known.py", u) for u in ("H.g", "R.go", "again", "mixed")),
             *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "rd")),
-            *(("dynamic_struct_unset.py", u) for u in ("$ov200_f", "T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
+            *(("dynamic_struct_unset.py", u) for u in ("T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
             # (objects of several classes, or several types, whose union no hint of the program names)
             ("dyn_exception_attributes.py", "of_the_base"),
             ("dynamic_bare_local.py", "lambda (value)"),
             # (a list of int | float, by the hint that the flow of types gave its name; a field of None alone, an Any there; what a field
             # that starts as None holds past an `xs +=`)
-            ("dynamic_int_or_float.py", "grows"), ("dynamic_any_hints.py", "Vec.__init__"), ("dynamic_none_updates.py", "B3.go"),
+            ("dynamic_none_updates.py", "B3.go"),
             # (o, given a None that the flow of types saw and no call the verified inference sees)
             ("dynamic_class_answers.py", "lambda (value)"),
             ("dynamic_import_dataclasses.py", "S.f"),   # (an abstract method's `...`, None: the compiler has its override's int)
@@ -326,9 +339,9 @@ DISPLAYS = {# (a lambda that a name or a parameter of the program's holds has it
             *(("exception_own_attributes.py", u) for u in ("Early.__init__", "Field.__init__", "outside")),
             # (abstract methods and the defaults of a base, None: the compiler has what the overrides give)
             ("dynamic_abstract_family.py", "Circle.area"), ("dynamic_abstract_family.py", "Shape.area"),
-            ("dynamic_methods_give_family.py", "Value.__init__"), ("dynamic_methods_give_family.py", "Value.as_object"),
+            ("dynamic_methods_give_family.py", "Value.as_object"),
             # (what a later store, or another call, makes wider)
-            ("dynamic_callee_keeps.py", "Holder.__init__"), ("dynamic_flow_converted.py", "start[bool]"),
+            ("dynamic_callee_keeps.py", "Holder.__init__"), 
             ("dynamic_repr_holds_itself.py", "Nested.__init__"),
             ("flow_none_joins.py", "Node.__init__"),
             ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)")}
