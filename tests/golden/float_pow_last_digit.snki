@@ -1,6 +1,6 @@
 snakehead-interface 1
 module float_pow_last_digit (float_pow_last_digit.py)
-imports math
+imports snakehead_sys math
 def square(x: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
 def square_by_float(x: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
 def inverse(x: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
@@ -9,4 +9,4 @@ def by_math(x: float) -> float: may raise ValueError, OverflowError, RecursionEr
 def by_name(x: float, n: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError, NameError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError, NameError, KeyboardInterrupt; may allocate
-cpp-interface 9f948495d21fc60d5800ada07d058160
+cpp-interface d1167820e83e4cf9420ae94f533994a2

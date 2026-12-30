@@ -35,22 +35,22 @@ inline bool snk_h_set_a{};
 inline double y{};
 inline bool snk_h_set_y{};
 
-// L7: def square(x: float) -> float:
+// L9: def square(x: float) -> float:
 SNK_SMALL double square(double x);
 
-// L11: def square_by_float(x: float) -> float:
+// L13: def square_by_float(x: float) -> float:
 SNK_SMALL double square_by_float(double x);
 
-// L16: def inverse(x: float) -> float:
+// L18: def inverse(x: float) -> float:
 SNK_SMALL double inverse(double x);
 
-// L21: def power_of_two(x: float) -> float:
+// L23: def power_of_two(x: float) -> float:
 SNK_SMALL double power_of_two(double x);
 
-// L26: def by_math(x: float) -> float:
+// L28: def by_math(x: float) -> float:
 SNK_SMALL double by_math(double x);
 
-// L30: def by_name(x: float, n: float) -> float:
+// L32: def by_name(x: float, n: float) -> float:
 SNK_SMALL double by_name(double x, double n);
 
 // The module variables that hold references: roots of the collector.
@@ -67,7 +67,9 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L4: import math def square(x: float) -> float:
+// L2: """x ** 2.0, x ** -1.0, 2.0 ** x and math.pow() are what the C library's pow() gives, to the
+//         last digit, and not x * x, 1.0 / x or exp2(x), which the C++ compiler takes them for
+//         where it knows an operand.""" import math import sys def square(x: float) -> float:
 void snk_h_start();
 
 }  // namespace snk::float_pow_last_digit

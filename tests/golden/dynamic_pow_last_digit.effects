@@ -1,3 +1,8 @@
+[../../stdlib/snakehead_sys.py]
+_platform: noraise; may allocate: line 21 allocates a str
+float_info.__init__: noraise; noalloc
+float_info.__repr__: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 24 allocates a str
 [../../stdlib/math.py]
 pow: may raise ValueError, OverflowError; noalloc
 $init: may raise ValueError; noalloc
@@ -8,5 +13,5 @@ inverse: may raise OverflowError, ZeroDivisionError; noalloc
 power_of_two: may raise OverflowError, ZeroDivisionError; noalloc
 by_math: may raise ValueError, OverflowError; noalloc
 by_name: may raise OverflowError, ZeroDivisionError; noalloc
-$init: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 38 makes an int that has no range (`unlike` is a module variable), which may be a big int, which allocates
-$start: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 5 calls $init, which makes an int that has no range (`unlike` is a module variable), which may be a big int, which allocates (line 38)
+$init: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 3 calls $init, which allocates a str (line 24)
+$start: may raise ValueError, OverflowError, ZeroDivisionError, NameError; may allocate: line 3 calls $init, which calls $init, which allocates a str (line 24)
