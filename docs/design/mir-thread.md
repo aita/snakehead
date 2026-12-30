@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a premise of the owner's, the details are [Proposed]** (2026-12-30). 「jit用のスレッドがいりそう」, it looks as if a thread is needed for the JIT, passed on by the session that coordinates the work. Nothing here is built or measured, but where it says so. "Read" is what the code does today (`runtime/vm/jit/jit.inc`).
+**Status: that there is a thread, and that it is built together with the optimiser, is the owner's; the details are [Proposed]** (2026-12-30). 「jit用のスレッドがいりそう」, it looks as if a thread is needed for the JIT, passed on by the session that coordinates the work. Nothing here is built or measured, but where it says so. "Read" is what the code does today (`runtime/vm/jit/jit.inc`).
 It is about the optimiser made of MIR ([mir-routes.md](mir-routes.md), section 2). The baseline compiles where it does now: 20 to 40 µs a function ([jit.md](jit.md), 4).
 
 ## 1. Why, and what it does not give
@@ -90,7 +90,7 @@ It is about the optimiser made of MIR ([mir-routes.md](mir-routes.md), section 2
 | 3 | the thread, with `wait` and `late` | the longest pause is the copy's; the time of short programs is no worse |
 
 - **1 and 2 are the form the optimiser should have from its first day**, also if it runs without a thread; to bring them in later means to look for each pointer that is followed.
-- **[jit.md](jit.md) 9.9 has this as step 7, after the optimiser (step 4). Proposed: with step 4.** That page is not changed here.
+- **Decided by the owner** (2026-12-30, passed on by the session that coordinates the work): 「同時に作る」, it is built together with the optimiser, step 4 of [jit.md](jit.md) 9.9. That page still has it as step 7; it is changed after 0.4.0, with what else there is to change.
 - Where there are no threads, or one core, the same code runs with `wait`.
 
 ## 5. What is not known
