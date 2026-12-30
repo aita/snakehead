@@ -101,4 +101,15 @@ pyperformance, a Xeon at 2.6 GHz, clang 18, `--release`, the fastest call; "befo
 
 | | before | with | PyPy 7.3.23 |
 |---|---:|---:|---:|
-@@TABLE@@
+| raytrace, ms | 44.8 | 9.73 | 12.3 |
+| deltablue, ms | 1.08 | 0.267 | 0.278 |
+| chaos, ms | 11.3 | 5.36 | 6.99 |
+| hexiom, ms | 2.52 | 1.11 | 1.53 |
+| mdp, s | 15.3 | 2.92 | 6.41 |
+| bpe_tokeniser, s | 11.8 | 1.36 | 1.46 |
+| spectral_norm, ms | 7.24 | 3.61 | 6.56 |
+| scimark_monte_carlo, ms | 3.56 | 2 | 2.43 |
+| telco, ms | 21.8 | 8.45 | 10.7 |
+| richards, ms | 2.12 | 1.35 | 1.43 |
+
+Not all of it is the quick ways: raytrace has its lists with room, bpe_tokeniser its loop over pairs ([hir-opt.md](hir-opt.md)), telco its `Decimal`s of ints.
