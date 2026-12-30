@@ -184,49 +184,54 @@ g 551
 1190 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
 1195 0 
 file _dyn_dataclasses.cppm ../../stdlib/_dyn_dataclasses.py
-37 15 class Field:
+37 23 class Field:
 file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
-35 16 def __init__(self, name, options):
-39 17 self.name = name
-43 18 self.init = options & 8 != 0
-47 19 self.repr = options & 1 != 0
-51 20 self.compare = options & 2 != 0
-55 21 self.kw_only = options & 16 != 0
-62 23 def __repr__(self):
-67 24 raise TypeError("the text of a dataclasses.Field is not supported by Snakehead yet")
-76 27 def _names(obj):
-80 28 """The names of the fields of an object of a dataclass, or None"""
-83 29 if isinstance(obj, type):
-87 30 return None
-89 31 found = _dataclass_fields(obj)
-92 32 return None if found is None else found[::2]
-107 41 def fields(class_or_instance):
-111 42 """Return a tuple describing the fields of this dataclass.
-116 47 found = _dataclass_fields(class_or_instance)
-118 48 if found is None:
-120 49 raise TypeError("must be called with a dataclass type or instance")
-124 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
-160 132 def replace(obj, /, **changes):
-176 133 """Return a new object replacing specified fields with new values.
-179 137 if _names(obj) is None:
-182 138 raise TypeError("replace() should be called on dataclass instances")
-196 139 for f in fields(obj):
-207 140 if not f.init:
-215 142 if f.name in changes:
-222 143 raise TypeError(f"field {f.name} is declared with "
-232 146 continue
-236 147 if f.name not in changes:
-241 148 changes[f.name] = getattr(obj, f.name)
-253 149 return type(obj)(**changes)
-262 12 import copy
-267 0 
-273 80 def asdict(obj, *, dict_factory=dict):
-278 119 def astuple(obj, *, tuple_factory=tuple):
-285 12 import copy
-g 336
-337 12 import copy
-g 339
-340 12 import copy
+35 24 def __init__(self, name, options):
+39 25 self.name = name
+43 26 self.init = options & 8 != 0
+47 27 self.repr = options & 1 != 0
+51 28 self.compare = options & 2 != 0
+55 29 self.kw_only = options & 16 != 0
+62 31 def __repr__(self):
+67 32 raise TypeError("the text of a dataclasses.Field is not supported by Snakehead yet")
+76 15 def _found(x):
+80 16 """The names and the options of the fields by turns, or None: also of a class of a loaded module that @dataclass
+84 18 cls = x if isinstance(x, type) else type(x)
+95 19 every = getattr(cls, "_snk_data_all", None)
+98 20 return _dataclass_fields(x) if every is None else every(cls)
+110 35 def _names(obj):
+114 36 """The names of the fields of an object of a dataclass, or None"""
+117 37 if isinstance(obj, type):
+121 38 return None
+123 39 found = _found(obj)
+125 40 return None if found is None else found[::2]
+140 49 def fields(class_or_instance):
+144 50 """Return a tuple describing the fields of this dataclass.
+149 55 found = _found(class_or_instance)
+150 56 if found is None:
+152 57 raise TypeError("must be called with a dataclass type or instance")
+156 58 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
+192 140 def replace(obj, /, **changes):
+208 141 """Return a new object replacing specified fields with new values.
+211 145 if _names(obj) is None:
+214 146 raise TypeError("replace() should be called on dataclass instances")
+228 147 for f in fields(obj):
+239 148 if not f.init:
+247 150 if f.name in changes:
+254 151 raise TypeError(f"field {f.name} is declared with "
+264 154 continue
+268 155 if f.name not in changes:
+273 156 changes[f.name] = getattr(obj, f.name)
+285 157 return type(obj)(**changes)
+294 12 import copy
+299 0 
+305 88 def asdict(obj, *, dict_factory=dict):
+310 127 def astuple(obj, *, tuple_factory=tuple):
+317 12 import copy
+g 368
+369 12 import copy
+g 371
+372 12 import copy
 file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 31 10 class L:
 54 17 class M(L):
