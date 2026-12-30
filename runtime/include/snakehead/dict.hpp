@@ -524,6 +524,41 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
         add_at(s, key, h);
         return true;
     }
+    // The first of n ints or strs, into this new table, until five are in it: the table of eight slots, which the fifth
+    // replaces, is on the stack. How many of the n those were.
+    static constexpr bool begins = std::is_same_v<K, Int> || std::is_same_v<K, str>;
+    std::size_t begin(const K* from, std::size_t n)
+    {
+        Slot small[8];
+        for (Slot& s : small)
+            s = Slot{unused, 0};
+        entries.reserve(n < 32 ? n : 32);
+        std::size_t i = 0;
+        for (; i < n && used < 5; ++i) {
+            const std::int64_t h = element_hash(from[i]);
+            std::uint64_t perturb = static_cast<std::uint64_t>(h), at = perturb & 7;
+            while (small[at].at != unused && !(small[at].hash == h && key_equal(entries[static_cast<std::size_t>(small[at].at)].key, from[i]))) {
+                perturb >>= 5;
+                at = (at * 5 + 1 + perturb) & 7;
+            }
+            if (small[at].at != unused)
+                continue;
+            small[at] = Slot{place(from[i]), h};
+            used += 1;
+        }
+        const bool full = used == 5;
+        slots.assign(full ? 32 : 8, Slot{unused, 0});
+        for (std::size_t k = 0; k < 8; ++k)
+            if (small[k].at != unused) {
+                if (full)
+                    insert_clean(slots, small[k]);
+                else
+                    slots.in_place(k) = small[k];
+            }
+        fill = used;
+        changed();
+        return i;
+    }
     // key added where seek() found room for it
     void add_at(const Seek& s, const K& key, std::int64_t h)
     {

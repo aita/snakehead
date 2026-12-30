@@ -120,10 +120,14 @@ def attributes_to_sort(of):
 
 
 _slotted = {}   # whether the classes seen have __slots__
+_last = None   # the class seen last that has none
 
 
 def object_dict(of):
-    if _slotted.get(type(of)) is False:   # (a class whose objects had one before)
+    global _last
+    kind = type(of)
+    if kind is _last or _slotted.get(kind) is False:   # (a class whose objects had one before)
+        _last = kind
         return ObjectDict(of)
     if isinstance(of, type):
         raise TypeError("the __dict__ of a class is not supported by Snakehead yet")

@@ -111,6 +111,7 @@ bytearray.of_count
 bytearray.of_ints
 bytearray.of_view
 bytes.fromhex
+bytes.give_back = snakehead::give_back
 bytes.maketrans = snakehead::bytes_maketrans
 bytes.new = snakehead::bytes
 bytes.of_count

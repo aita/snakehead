@@ -740,6 +740,15 @@ double pace() noexcept
     return times;
 }
 
+/* A freed large object's entry out of the table, its node kept for the next one; the entry after it. */
+std::map<std::uintptr_t, Large>::iterator drop_node(Records &r, std::map<std::uintptr_t, Large>::iterator it) noexcept
+{
+    if (r.spare_nodes.size() >= 1024)
+        return r.larges.erase(it);
+    r.spare_nodes.push_back(r.larges.extract(it++));
+    return it;
+}
+
 /* A spare of `bytes` bytes, zeroed (null: none). */
 void *take_spare(Records &r, std::size_t bytes, Gap gap) noexcept
 {
@@ -1297,7 +1306,7 @@ void release_large(Heap &h, const void *p) noexcept
     }
     c.page->alloc[c.word()] &= ~c.bit();
     c.page->mark[c.word()] &= ~c.bit();
-    r.larges.erase(it);
+    drop_node(r, it);
     fill_freed(cell, size);
     give_block(r.blocks, cell, size, &r.empty_blocks);
     r.sealed = false;
@@ -1559,10 +1568,7 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
                 bits->local[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
             give_spare(r, reinterpret_cast<void *>(it->first), l.size);
             *freed += 1;
-            if (r.spare_nodes.size() < 256)
-                r.spare_nodes.push_back(r.larges.extract(it++));
-            else
-                it = r.larges.erase(it);
+            it = drop_node(r, it);
         }
         if (it == r.larges.end())
             r.larges_left = false;

@@ -1107,6 +1107,11 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 #endif
 }
 
+void give_back(const bytes& b)
+{
+    if (b.view().size() >= 2048)
+        snakehead::gc::release(b.object());
+}
 bytes unset_bytes(const Int& n) { return n <= 0 ? bytes() : bytes::of_object(new_unset_bytes(static_cast<std::size_t>(n.value()))); }
 
 namespace binascii {

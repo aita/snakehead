@@ -2563,6 +2563,31 @@ const Site& operator""_site()
     return literal_site<L>;
 }
 
+// The place of a name that a program computes (getattr(o, name)): the first names met have one each, which stays, and any
+// other has none (null)
+const Site* computed_site(const str& name)
+{
+    struct Named_site {
+        std::string text;
+        Site site;
+        explicit Named_site(std::string_view n) : text(n), site(std::string_view(text)) {}
+    };
+    static std::atomic<const Named_site*> places[64];
+    const std::string_view n = name.view();
+    if (n.empty() || n.size() > 48 || n.starts_with("__"))
+        return nullptr;
+    std::atomic<const Named_site*>& place = places[(static_cast<unsigned char>(n.front()) * 7 + static_cast<unsigned char>(n.back()) * 3 + n.size()) % 64];
+    const Named_site* p = place.load(std::memory_order_acquire);
+    if (p == nullptr) {
+        const auto* const made = new Named_site(n);
+        if (place.compare_exchange_strong(p, made, std::memory_order_acq_rel, std::memory_order_acquire))
+            p = made;
+        else
+            delete made;
+    }
+    return p->text == n ? &p->site : nullptr;
+}
+
 // The method of v's class at the name, or null
 const Method* method_at(const Any& v, const Site& s)
 {
@@ -3636,6 +3661,11 @@ SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
             }), h};
         }
     }
+    if (key.kind() == Kind::Type)
+        if (std::int64_t h = 0; plain_hash(key, h))
+            return {t.find_at_once(h, [&](const AnyKey& held) {
+                return held.a.kind() == Kind::Type ? (held.a.type_value() == key.type_value() ? 1 : -1) : held.a.type() == &StrObject::descriptor || held.a.type() == &int_type ? 0 : -1;
+            }), h};
     if (by_identity(key)) {
         const Object* const k = key.object_unchecked();
         const std::int64_t h = seen(snakehead::identity_hash(k));
@@ -4840,7 +4870,30 @@ bool TableIter::next(Any& out)
 // name, which the class's iteration, len(), `in`, C[name] and C(value) read
 bool enum_members(const Any& v, Any& out)
 {
-    return v.kind() == Kind::Type && object_getattr(v, "__members__", out) && is_dict(out);
+    if (v.kind() != Kind::Type)
+        return false;
+#if !defined(SNAKEHEAD_VM_LOADING)   // (a class of a loaded module may go, and another take its place)
+    static std::atomic<const Descriptor*> no_enums[64];
+    const Descriptor* const d = v.type_value();
+    std::atomic<const Descriptor*>& seen = no_enums[(reinterpret_cast<std::uintptr_t>(d) >> 5) % 64];
+    if (seen.load(std::memory_order_relaxed) == d)
+        return false;
+    if (find_member(d, "__members__").attr == nullptr && !object_getattr(v, "__members__", out))
+        return seen.store(d, std::memory_order_relaxed), false;
+#endif
+    return object_getattr(v, "__members__", out) && is_dict(out);
+}
+// o's field of the name of s, from its place in the object where it is known; false: it has none (or a getter raised)
+bool named_field(const Site& s, const Any& o, Any& out)
+{
+    if (has_table(o))
+        if (const Answer* const a = answer_of(s, o); a->type == o.type() && a->what != Answer::OfClass && a->field != nullptr && a->field->set != &property_set) {
+            if (a->field->has != nullptr && !a->field->has(o.object_unchecked()))
+                return false;
+            out = field_get(a->field, o.object_unchecked());
+            return !raised();
+        }
+    return object_getattr(o, std::string_view(s.name, s.size), out) && !raised();
 }
 // (each once, under its own name: another name of one is an alias)
 list<Any> enum_list(const Any& members)
@@ -4850,15 +4903,44 @@ list<Any> enum_list(const Any& members)
         const std::optional<Any> m = dict_find(members, name);   // (what __members__ holds may be anything)
         if (raised())
             return out;
-        if (Any own; object_getattr(*m, "_name_", own) && !raised() && equal(own, name))
+        if (Any own; named_field("_name_"_site, *m, own) && equal(own, name))
             out.append(*m);
         if (raised())
             return out;
     }
     return out;
 }
+bool enum_find_many(const Any& members, const Any& x, Any& out);
 // the member that is x or has the value x
 bool enum_find(const Any& members, const Any& x, Any& out)
+{
+    if (members.type() == &DictObject<AnyKey, Any>::descriptor) {   // (an alias is a member again, after itself)
+        const auto* const d = static_cast<const DictObject<AnyKey, Any>*>(members.object_unchecked());
+        Any few[32];
+        std::size_t n = 0;
+        {
+            const LockedRead hold(d);
+            if (d->successor.word().load(std::memory_order_relaxed) != nullptr || d->table.entries.size() > std::size(few))
+                n = std::size(few) + 1;
+            else
+                for (const auto& e : d->table.entries)
+                    if (e.live)
+                        few[n++] = e.value;
+        }
+        if (n > std::size(few))
+            return enum_find_many(members, x, out);
+        for (std::size_t i = 0; i < n; i++) {
+            const Any m = few[i];
+            if (Any value; (x.object() != nullptr && x.object() == m.object()) || (named_field("_value_"_site, m, value) && item_equal(value, x)) || raised()) {
+                out = m;
+                return true;
+            }
+        }
+        return raised();
+    }
+    return enum_find_many(members, x, out);
+}
+bool enum_find_many(const Any& members, const Any& x, Any& out)
 {
     for (const Any& m : enum_list(members))
         if (Any value; (x.object() != nullptr && x.object() == m.object())
@@ -7561,6 +7643,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[1].kind() != Kind::Str)
             return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         Any out;
+        if (x[1].type() == &StrObject::descriptor && has_table(x[0]))   // (a field that every object of the class has)
+            if (const Site* const s = computed_site(str_of(x[1])); s != nullptr)
+                if (const Answer* const a = answer_of(*s, x[0]); a->type == x[0].type() && (a->what == Answer::Slot || a->what == Answer::ByCall) && a->field->set != &property_set)
+                    return is("hasattr") ? Any::of_bool(true) : field_get(a->field, x[0].object_unchecked());
         const std::string_view attr = str_of(x[1]).view();
         if (x[0].kind() == Kind::Type)   // (a NamedTuple class has a property there)
             if (const ClassTable* t = namedtuple_of(x[0].type_value()))
@@ -8842,6 +8928,11 @@ const Descriptor* held_base(const Any& v, const Descriptor* t)
 
 bool own_member_value(const Any& a, Any& out)
 {
+    if (has_table(a))
+        if (const Answer* const n = answer_of("_value_"_site, a); n->type == a.type() && n->field != nullptr && n->what != Answer::OfClass) {
+            out = field_get(n->field, a.object_unchecked());
+            return true;
+        }
     const Field* f = find_field(a, "_value_");
     if (f == nullptr)
         return false;
@@ -12697,6 +12788,8 @@ std::optional<Any> plain_read(std::string_view data, std::string_view modules)
     };
     // v goes into such an attribute: false where a part of it is elsewhere too
     const auto take = [&](const Any& v) {
+        if (!holds(v))
+            return true;
         std::vector<Any> todo{v};
         while (!todo.empty()) {
             const Any x = todo.back();
@@ -12914,20 +13007,21 @@ std::optional<Any> plain_read(std::string_view data, std::string_view modules)
                 if (e.key.a.type() != &StrObject::descriptor)
                     return std::nullopt;
                 const std::string_view name = str_of(e.key.a).view();
-                const auto f = std::find_if(c.fields.begin(), c.fields.end(), [&](const Field* k) { return name == k->name; });
-                if (f == c.fields.end() || name.starts_with("_snk_"))
+                auto f = c.fields.begin() + static_cast<std::ptrdiff_t>(std::min(i, c.fields.size()));   // (most are in the fields' order)
+                if (f == c.fields.end() || name != (*f)->name)
+                    f = std::find_if(c.fields.begin(), c.fields.end(), [&](const Field* k) { return name == k->name; });
+                if (f == c.fields.end() || name.starts_with("_snk_") || ((*f)->set == nullptr && (*f)->slot == nullptr))
                     return std::nullopt;
                 if ((*f)->slot == nullptr && !take(e.value))
                     return std::nullopt;
-                hand_list(nullptr, -100, ctx().depth_left);
-                const bool there = object_setattr(x, name, e.value, true);
+                if (holds(e.value))
+                    hand_list(nullptr, -100, ctx().depth_left);
+                field_set(*f, x.object(), e.value);
                 snakehead::handed_now = 0;
                 if (raised()) {   // (a value that the hint does not take)
                     (void)take_raised();
                     return std::nullopt;
                 }
-                if (!there)
-                    return std::nullopt;
                 set += (*f)->has == nullptr;
             }
             if (set != static_cast<std::size_t>(std::count_if(c.fields.begin(), c.fields.end(), [](const Field* k) { return k->has == nullptr; })))

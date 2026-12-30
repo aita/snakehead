@@ -134,16 +134,18 @@ def replace(obj, /, **changes):
 
     This is especially useful for frozen classes.
     """
-    if _names(obj) is None:
+    found = None if isinstance(obj, type) else _dataclass_fields(obj)
+    if found is None:
         raise TypeError("replace() should be called on dataclass instances")
-    for f in fields(obj):
-        if not f.init:
+    for i in range(0, len(found), 2):
+        name = found[i]
+        if found[i + 1] & 8 == 0:
             # Error if this field is specified in changes.
-            if f.name in changes:
-                raise TypeError(f"field {f.name} is declared with "
+            if name in changes:
+                raise TypeError(f"field {name} is declared with "
                                 f"init=False, it cannot be specified with "
                                 f"replace()")
             continue
-        if f.name not in changes:
-            changes[f.name] = getattr(obj, f.name)
+        if name not in changes:
+            changes[name] = getattr(obj, name)
     return type(obj)(**changes)

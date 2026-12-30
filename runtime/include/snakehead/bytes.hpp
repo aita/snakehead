@@ -1177,6 +1177,7 @@ SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, boo
 SNAKEHEAD_RAISES Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed);
 // n bytes that the caller writes, all those it keeps (stdlib/io.py's reads)
 bytes unset_bytes(const Int& n);
+void give_back(const bytes& b);   // b's memory, which nothing refers to any more (a small one is left to the collector)
 
 namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)
 bytes hex_text(const bytes& data);

@@ -82,21 +82,21 @@ NAMES: dict[str, str] = {
     "hashlib._Hash": "_algorithm _state",
     "html.parser.HTMLParser": "_starttag_text",
     "io.BufferedFile": (
-        "_check_closed _drop _enter _enter_open _own_repr _piece _settle _shown _shut _at _closed _data _held _holder "
-        "_pos _size"
+        "_check_closed _drop _end_buffer _enter _enter_open _own_repr _piece _settle _shown _shut _at _closed _data "
+        "_held _holder _pos _size"
     ),
     "io.BufferedIOBase": "_check_closed _enter _own_repr _piece _closed _held _holder",
     "io.BufferedRandom": (
-        "_check_closed _drop _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut _some _at "
-        "_closed _data _held _holder _pos _size"
+        "_check_closed _drop _end_buffer _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut "
+        "_some _at _closed _data _held _holder _pos _size"
     ),
     "io.BufferedReader": (
-        "_check_closed _drop _enter _enter_open _fill _long_line _next _own_repr _piece _settle _shown _shut _some "
-        "_took _at _closed _data _held _holder _pos _size"
+        "_check_closed _drop _end_buffer _enter _enter_open _fill _long_line _next _own_repr _piece _settle _shown "
+        "_shut _some _took _at _closed _data _held _holder _pos _size"
     ),
     "io.BufferedWriter": (
-        "_check_closed _drop _enter _enter_open _own_repr _piece _settle _shown _shut _at _closed _data _held _holder "
-        "_pos _size"
+        "_check_closed _drop _end_buffer _enter _enter_open _own_repr _piece _settle _shown _shut _at _closed _data "
+        "_held _holder _pos _size"
     ),
     "io.BytesIO": "_check _check_closed _enter _own_repr _piece _bytes _closed _held _holder _pos",
     "io.FileIO": (
@@ -188,8 +188,8 @@ NAMES: dict[str, str] = {
         "_errs _in _input_offset _out _outs _record"
     ),
     "tempfile.NamedBinaryFile": (
-        "_check_closed _drop _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut _some _at "
-        "_closed _data _delete _delete_on_close _doomed _held _holder _path _pos _reads _size"
+        "_check_closed _drop _end_buffer _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut "
+        "_some _at _closed _data _delete _delete_on_close _doomed _held _holder _path _pos _reads _size"
     ),
     "tempfile.NamedTextFile": (
         "_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _some "

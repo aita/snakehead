@@ -65,6 +65,12 @@ def _room(n: int, /) -> bytes:
     ...
 
 
+@cpp("snakehead::give_back", raises=False, allocates=None)
+def _give_back(data: bytes, /) -> None:
+    """The memory of a bytes that nothing refers to any more, for the next one of its size."""
+    ...
+
+
 @cpp("snakehead::request_collection", raises=False, allocates=None)
 def _request_collection() -> None:
     """A whole collection at the program's next safe point."""
@@ -903,8 +909,14 @@ class BufferedFile(BufferedIOBase):
         try:
             self.raw._end(flushed)
         finally:
-            self._drop()
+            self._end_buffer()
             _leave(self)
+
+    def _end_buffer(self) -> None:
+        """_drop() of a file closed. _data was read for this file alone, and a slice of it is a copy, so nothing else has it."""
+        data = self._data
+        self._drop()
+        _give_back(data)
 
     def _drop(self) -> None:
         self._data = b""

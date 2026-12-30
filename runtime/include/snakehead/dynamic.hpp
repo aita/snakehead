@@ -2658,6 +2658,7 @@ struct Site {
     mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
+    explicit Site(std::string_view n) : name(n.data()), size(static_cast<std::uint32_t>(n.size())), hash(name_hash(n)) {}   // (one that stays)
 };
 Any getattr_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
