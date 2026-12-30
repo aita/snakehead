@@ -526,7 +526,7 @@ bool can_go(Word w)
         Object* const o = x.p;
         if (any_kind(x) != A_OBJ || o == nullptr || foreign(x) || is_typebox(x))
             continue;
-        const bool l = o->type == &ListObject<Word>::gc_type, d = is_a_dict(o), s = o->type == dict_variant<str, v_refs>(), set = is_set_object(o);
+        const bool l = o->type == &ListObject<Word>::gc_type, d = is_a_dict(o), s = is_dict_type_refs(o->type), set = is_set_object(o);
         if (dview_kind(o) >= 0) {
             on(fields_of(o)[0]);
             continue;
@@ -731,7 +731,7 @@ Any over(Word w, Crossing& c)
                 file_class(k);
         return to_any(w);
     }
-    if (const bool l = o->type == &ListObject<Word>::gc_type, d = o->type == &VDictA::gc_type, s = o->type == dict_variant<str, v_refs>() || is_dict_a_strs(o); l || d || s) {
+    if (const bool l = o->type == &ListObject<Word>::gc_type, d = o->type == &VDictA::gc_type, s = is_dict_type_refs(o->type) || is_dict_a_strs(o); l || d || s) {
         return l ? list_over(o, c) : d || is_dict_a_strs(o) ? dict_over(o, c) : str_dict_over(o, c);
     }
     if (o->type == &fn_class_gctype() || is_native_bound(w))

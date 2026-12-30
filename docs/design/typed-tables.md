@@ -3,7 +3,9 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. A `dict[str, int]` is still
-refused there, by a `TypeError` that says so: its words have no tags, and it needs a form of its own.
+refused there, by a `TypeError` that says so: its words have no tags, and it needs a form of its own. A `dict[str, C]` (references, which are Anys as they stand) is the same dict there; when dynamic code first
+has it, it is given a type that says what its hint did (`NotedDictType` in `runtime/vm/vm.cpp`), and `value_for_dict` holds what dynamic code stores to that. The image has an `int | None` as an Any, so
+the VM sees a wrong value in a `dict[str, int | None]` only when typed code reads it.
 
 A `dict[str, int]`, a `set[str]`, a `frozenset[int]` that a hint gives its type, in dynamic code: read and changed there as any other, and one of dynamic code
 given to typed code. In both directions there is **one object**, as in CPython.

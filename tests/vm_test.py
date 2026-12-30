@@ -68,7 +68,28 @@ def last_line(text: str) -> str:
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
     "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
-    "dyn_typed_none",   # a value of another type in a dict[str, int | None] or a dict of dicts: seen when typed code reads it
+    "dyn_typed_none",   # what VM_LINES has
+}
+
+# The lines that the VM prints otherwise than the C++ path does (corpus_test.KNOWN_STDOUT), by the VM's: a value of another type in a
+# dict[str, int | None] or a dict[str, str | None] is an error when typed code reads it, and a dict with tuples or typed dicts in it is no
+# dynamic code's yet
+VM_LINES: dict[str, dict[str, str]] = {
+    "dyn_typed_none": {
+        "many refused": "many ((1, 2), {'k': (1, 2)})",
+        "key (1, 2)": "key refused",
+        "t refused": "t ((None, 2), 'none', (None, 2))",
+        "t animal refused": "t animal (2, 't')",
+        "i wrong x": "i wrong refused",
+        "i wrong update None": "i wrong update refused",
+        "i wrong update kw None": "i wrong update kw refused",
+        "i wrong ior None": "i wrong ior refused",
+        "i wrong setdefault x": "i wrong setdefault refused",
+        "i float 1.5": "i float refused",
+        "s wrong 1": "s wrong refused",
+        "di refused": "di ({'k': 6}, 7)",
+        "text refused": "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)",
+    },
 }
 
 
@@ -167,6 +188,10 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
                 said.append(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
         elif name not in CORPUS_KNOWN:
             said.append(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+        elif vm_rc == "timeout" or int(vm_rc) < 0:   # (a known difference is an error that says what it is, never a crash)
+            said.append(f"FAIL corpus {name}: exit status {vm_rc} of a program known to differ")
+        elif name in VM_LINES and pinned is not None and "".join(VM_LINES[name].get(l, l) + "\n" for l in vm_out.splitlines()) != pinned[0]:
+            said.append(f"FAIL corpus {name}: other lines than VM_LINES has")
         if name in FRAMES and vm_rc != "timeout" and frames(vm.stderr) != frames(py.stderr):
             said.append(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
         return 1, 1, same, said
