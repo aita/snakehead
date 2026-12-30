@@ -31,6 +31,7 @@ import builtins
 import itertools
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -114,7 +115,8 @@ def solved(snakehead: Path, path: Path, tmp: str) -> dict[str, set[str]] | str:
     if r.returncode != 0 or "flow:" not in r.stderr:
         last = (r.stderr.strip().splitlines() or ["?"])[-1]
         return "does not compile" if "error:" in last else "FAIL the solver ended with: " + last[:300]
-    return read(r.stdout)
+    # (the second class A of a file is the solver's A$1, whose objects CPython calls A too)
+    return {key: {re.sub(r"\$\d+$", "", t) for t in types} for key, types in read(r.stdout).items()}
 
 
 def check(snakehead: Path, path: Path, tmp: str) -> tuple[str, int, list[str]]:

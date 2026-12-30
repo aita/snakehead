@@ -507,12 +507,12 @@ bridge, with which bodies a call may run; that a container has at most 2^48 item
 <!-- relations: written by tests/formal_test.py --corpus --update -->
 | | proven, ints of any size | `--int 64` | `--int 32` |
 |---|---|---|---|
-| an index inside its container | 4828 of 5768 | 4382 of 5337 | 1833 of 2009 |
-| a divisor not 0 | 254 of 255 | 178 of 179 | 109 of 109 |
-| a shift's count not negative | 639 of 641 | 431 of 431 | 124 of 138 |
-| a `pop()` of a list not empty | 176 of 223 | 174 of 220 | 89 of 94 |
-| an int between two bounds | 42794 of 44971 | none claimed | none claimed |
-| programs with threads, not checked | 112 of 1867 | 112 of 1853 | 98 of 1690 |
+| an index inside its container | 4974 of 5923 | 4517 of 5482 | 1938 of 2123 |
+| a divisor not 0 | 259 of 260 | 181 of 182 | 113 of 113 |
+| a shift's count not negative | 647 of 649 | 435 of 435 | 130 of 145 |
+| a `pop()` of a list not empty | 186 of 233 | 184 of 230 | 96 of 101 |
+| an int between two bounds | 43236 of 45488 | none claimed | none claimed |
+| programs with threads, not checked | 112 of 1880 | 112 of 1866 | 98 of 1702 |
 <!-- /relations -->
 
 What it does not prove is in `tests/formal/relations_left.txt`, by program and function. A place that is proven and is no longer fails
