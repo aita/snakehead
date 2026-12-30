@@ -661,7 +661,7 @@ def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = No
     return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
 
 
-LIMIT = 600   # seconds for one run of a program: past it, it hangs
+LIMIT = 600   # seconds for one run of a program: past it, it hangs (main: more under --stress, where log_limits takes seven minutes)
 
 
 def run_program(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -1402,6 +1402,9 @@ def main() -> int:
     ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
     ap.add_argument("--record", type=Path, metavar="FILE", help="write the keys of the builds that passed and failed to FILE")
     args = ap.parse_args()
+    if args.stress:
+        global LIMIT
+        LIMIT = 1200
     PY_ENV["PYTHONHASHSEED"] = os.environ["SNAKEHEAD_HASH_SEED"] = args.hash_seed
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.programs:
