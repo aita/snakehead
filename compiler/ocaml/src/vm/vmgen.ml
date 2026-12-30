@@ -933,9 +933,29 @@ let reg_of loc fc (v : var) =
 
 (* -- the locals: given registers before the code --------------------------------------- *)
 
+(* What a `yield from` takes the values sent into, for its generator: a variable of the send type, not a temporary, so that a value
+   that dynamic code sends is read as that type (sent_as in the VM). By the statement; lifetime: the process *)
+let sent_vars : (stmt * var) list ref = ref []
+let sent_count = ref 0
+let sent_var (s : stmt) : var option =
+  match s.s with
+  | YieldFrom ({ ty; _ }, _) -> (
+    match base_ty ty with
+    | TGen (_, t, _) when t <> TAny && t <> TNone -> (
+      match List.assq_opt s !sent_vars with
+      | Some v -> Some v
+      | None ->
+        incr sent_count;
+        let v = { vname = "$sent"; vty = t; vid = 0x3000_0000 + !sent_count; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
+        sent_vars := (s, v) :: !sent_vars;
+        Some v)
+    | _ -> None)
+  | _ -> None
+
 let rec vars_of_stmts acc (ss : stmt list) = List.fold_left vars_of_stmt acc ss
 
 and vars_of_stmt acc (s : stmt) =
+  let acc = match sent_var s with Some v -> v :: acc | None -> acc in
   let v acc (x : var) = if x.vglobal = None && not (List.memq x acc) then x :: acc else acc in
   let e = vars_of_expr in
   match s.s with
@@ -3737,7 +3757,7 @@ and stmt fc (s : stmt) =
         value is x's *)
      let g = temp loc fc in
      into fc e g;
-     let sent = temp loc fc in
+     let sent = match sent_var s with Some v -> reg_of loc fc v | None -> temp loc fc in
      abc fc "LOADNIL" sent 0 0;
      let t = temps loc fc 2 in
      let top = here fc in

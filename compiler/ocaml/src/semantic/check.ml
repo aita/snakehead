@@ -1970,12 +1970,19 @@ and shows_any ?(seen = []) (t : ty) =
   | TTuple ts | TUnion ts -> List.exists any ts
   | _ -> false
 
+(* An object of a class of the program, or one of a few other values: its text may be a method that raises, which the runtime's text of
+   a union has no place for, and dynamic code's has *)
+and may_be_object (t : ty) = match t with
+  | TOptional (TClass c) -> not c.cbuiltin
+  | TUnion ts -> List.exists (function TClass c -> not c.cbuiltin | _ -> false) ts
+  | _ -> false
+
 (* In dynamic code, a display of Anys ([a, "x"], (a, 1)) or an object with one in it where its text is made: an Any, whose
    text the runtime makes *)
 and boxed_anys (x : expr) =
   match x.ty with
   | (TList _ | TTuple _ | TTupleOf _ | TDict _) as t when dynamic_now () && mentions_any t && dyn_boxable [ x ] -> to_any x.loc x
-  | t when dynamic_now () && shows_any t && dyn_boxable [ x ] -> to_any x.loc x
+  | t when dynamic_now () && (shows_any t || may_be_object t) && dyn_boxable [ x ] -> to_any x.loc x
   | _ -> x
 
 (* f"...": its literal parts and replacement fields *)
@@ -6200,7 +6207,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
   let vals = List.map (fun a ->
       let x = as_bound (check_any fs a) in
       (* a list[Any] or a tuple of Anys of dynamic code: printed as an Any *)
-      let x = if dynamic_now () && x.ty <> TAny && (mentions_any x.ty || x.ty = TTupleOf TAny || shows_any x.ty) && dyn_boxable [ x ] then to_any x.loc x else x in
+      let x = if dynamic_now () && x.ty <> TAny && (mentions_any x.ty || x.ty = TTupleOf TAny || shows_any x.ty || may_be_object x.ty) && dyn_boxable [ x ] then to_any x.loc x else x in
       (* an Any of dynamic code: its text made by print, after every argument, as for a value *)
       let x = as_text x in
       if not (dyn_any [ x ]) then (no_any x "printing it"; printable_check a.A.loc x.ty);
