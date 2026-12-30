@@ -462,7 +462,8 @@ program runs wherever a value of unknown type met a hint. Line 8 leaves no place
 | A name without a hint | inferred (SPEC.md 3.5); where no one type, written union or base class fits, the build fails with the hint that settles it | takes anything. Held as what is proved, else as what was seen and widened, else a box; never an error |
 | What inference finds | binds within the build | cannot be seen (P3) |
 | `Any` | only where written; narrowed before use | any name may be one; used freely |
-| An int for a `float`, a bool for an `int` | 5.4: **B proposed**, the build fails (`write 2.0`, `int(flag)`); today it is converted | kept as it is |
+| An int **literal** where a `float` is wanted | **[Decided]** it is the float: `x: float = 0` holds `0.0` (13.10) | **[Decided]** stays the int `0`, as in CPython |
+| An int **value** for a `float`, a bool for an `int` | **[Decided]** the build fails (`write float(n)`, `int(flag)`); at a border a `TypeError`. Today it is converted | kept as it is |
 | A bare `list`, an untyped decorator, a hint that cannot be checked | the build fails | accepted |
 | A function without hints that nothing calls | has no type: not compiled, a warning (as today) | compiled |
 | Declarations (5.5): a dataclass's fields, `Final`, a host's stubs, `cdef` | as they say | as they say |
@@ -470,8 +471,8 @@ program runs wherever a value of unknown type met a hint. Line 8 leaves no place
 | A `TypeError` for a hint as it runs | only at a border (13.5) | never for its own hints; at a static unit's border (13.5) |
 | `eval()`, what the language lacks | the build fails | the build fails |
 
-- **Why 5.4's B belongs to this.** With B a program that the static mode accepts gives the same results in the `cpython` mode and under CPython. So going from static to `cpython` can never change a result or fail,
-  which 13.6 leans on. With today's conversion (A) the same text prints `2.0` in one mode and `2` in the other.
+- **What differs between the modes for a text that both accept** is then one thing: an int literal in a float's place is a float in the static mode and an int in the other, which shows where it is printed, in
+  `type()` and in `//`. It is the one listed difference of the static mode from CPython in what this note covers (SPEC.md 8.1 item 14, made narrower), and the warning `cpython-diff` can name each place.
 - **What `cpython` is of today's**: `# snakehead: dynamic`, taken to its end (hints do not bind either). **What `static` is**: an ordinary module.
 - The owner's line 4 of section 8 (no hint: an `Any` to the eye, inferred to compile, no `TypeError`) is the `cpython` mode word for word. In the static mode it holds in the weaker sense that no `TypeError`
   comes as the program runs from a type that nobody wrote (13.5's rule on exports sees to it); a name that holds two types fails the build there. Section 9's question 1 is settled so, if this is what was meant.
@@ -531,7 +532,7 @@ Line 7: whichever mode an image was built in, in the REPL it behaves as the inte
 |---|---|---|---|
 | static | static | the code as it is | 13.5's borders: what is typed at the prompt is checked against the image's interface as each line is compiled |
 | `cpython` | `cpython` | the code as it is | |
-| static | `cpython` | lowered again from the tree as `cpython` | **always possible, and no result changes** (13.3, with B): what was accepted statically runs alike, and more is accepted. Slower: names are held as what is proved or seen, not as what was written |
+| static | `cpython` | lowered again from the tree as `cpython` | **always possible**: what was accepted statically runs, and more is accepted. Results are the `cpython` mode's, which differ from the static build's only where an int literal stood for a float (13.10): `0` is then `0`. Slower: names are held as what is proved or seen, not as what was written |
 | `cpython` | static | checked as a static program | it passes: it runs as static code. **It does not pass: the import fails**, an `ImportError` that carries the build's errors, as a build of that text would fail. A text written for `cpython` that gives a name two types is no static program, and no mechanism makes it one |
 | either, **without its tree** (a firmware's bundle, an image made with the tree left out) | the other mode | an `ImportError` that says the image was built for the other mode and has no tree | |
 
@@ -564,14 +565,49 @@ Section 7's tables stand with these changes:
 
 ### 13.9 For the owner to decide, anew
 
-Section 9's questions 1, 3, 4 and 6 are settled by the lines above (1 as 13.3 reads it). Left, and new:
+Settled by the owner's lines: section 9's questions 1, 2, 3, 4 and 6 (1 as 13.3 reads it; 2 by 13.10). Left, and new:
 
-1. **An int for a `float`, a bool for an `int`, in the static mode**: fail the build (B, proposed), or convert as today. Only with B does a static program give the same results in the `cpython` mode, and the
-   REPL's change of mode (13.6) change nothing.
-2. **Does only the REPL run an image in its own mode**, as line 7 says and 13.6 has it, or every program on the VM? Proposed: the REPL alone; a program and its plug-ins each keep their mode, with 13.5 between.
-3. **The REPL's default mode**: `static` like every command, or `cpython` as today's prompt is. Proposed: `cpython` for the REPL alone, as it is where names are bound again by hand.
-4. **A `cpython` image imported into a static REPL that is no static program: the import fails** (proposed), or it stays a `cpython` module behind 13.5's border, which line 7 seems to rule out.
-5. **Images carry their tree** unless it is left out on purpose (13.6, i), at the cost of their size.
-6. **What a static unit shows outside its build has written hints** (13.5, 13.7): to plug-ins and hosts, and (proposed) to other units.
-7. **The names**: `mode`, `static`, `cpython`.
+1. **Does only the REPL run an image in its own mode**, as line 7 says and 13.6 has it, or every program on the VM? Proposed: the REPL alone; a program and its plug-ins each keep their mode, with 13.5 between.
+2. **The REPL's default mode**: `static` like every command, or `cpython` as today's prompt is. Proposed: `cpython` for the REPL alone, as it is where names are bound again by hand.
+3. **A `cpython` image imported into a static REPL that is no static program: the import fails** (proposed), or it stays a `cpython` module behind 13.5's border, which line 7 seems to rule out.
+4. **Images carry their tree** unless it is left out on purpose (13.6, i), at the cost of their size.
+5. **What a static unit shows outside its build has written hints** (13.5, 13.7): to plug-ins and hosts, and (proposed) to other units.
+6. **The names**: `mode`, `static`, `cpython`.
+7. **Integer literals** (13.10): that a name **without a hint** which floats are also written to is a float (`total = 0`, then `total += price`), where today it is an error that says to write `0.0`; and that an
+   int literal too large to be a float exactly fails the build.
 8. Section 9's 5 (a loaded module is compiled against the program's interface), 7 (`snakehead.hints` goes), 8 (fixed widths), 9 (no copies of containers) and 10 to 13 (libraries and the build) stay open as they were.
+
+### 13.10 Numbers in the static mode: integer literals take the type of their place
+
+**[Decided]** by the owner (2026-12-30): 「リテラルを代入した場合、例えばフロートの変数に0を代入した場合、0.0 を代入した場合、いずれもフロートとして扱われてほしい」; 「互換は 0 のまま」; 「int を float に、bool を int に入れたときは、
+静的型付けモードの場合は、エラーにしてよい。ただし…リテラルの整数は、Go のように、代入される側の値に合わせる」. The rules below spell that out and are **[Proposed]**. All of it is the static mode's; in `cpython` every value
+stays what CPython makes it.
+
+**What a literal is here.** An *integer constant*: an int literal, or `+`, `-`, `~`, `+ - * // % ** << >> & | ^` and parentheses over integer constants alone, computed as Python computes it, with ints of any
+size (`2**40 - 1`; `7 // 2` is `3`). A name is never one, whatever it was given: `N = 0` makes `N` an `int`, as a Go `var` is typed and unlike a Go `const`. `True` and `False` are no integer constants, and
+`1 / 2` is a float by Python's own rule and needs none of this.
+
+**The rule.** An integer constant has no type until it is put somewhere. Where its place wants a `float`, it **is** that float; where nothing is wanted, or an `int` can be had, it is an `int`.
+
+| Place | `float` is wanted, so `0` is `0.0` | |
+|---|---|---|
+| a variable or a field with a hint | `x: float = 0`; later `x = 1`; `self.w: float = 0`; a dataclass's `w: float = 0` | |
+| an argument, a default | `area(2)` of `def area(r: float)`; `def f(r: float = 1)`; by keyword too | |
+| a result | `return 0` in a function with `-> float`; `yield 0` for an `Iterator[float]` | |
+| an item | `xs: list[float] = [0, 1]`; `xs.append(0)`; `d["a"] = 0` of a `dict[str, float]`; `p: tuple[float, float] = (0, 0)`; nested alike | |
+| a display with floats in it | `[0, 1.5]` is a `list[float]` | today an error |
+| the branches of a conditional, `or`, `and` | `x: float = v if ok else 0` | each branch is put in the place by itself |
+| a place whose type is a union or a type parameter | `int \| float`, `object`, `Any`: an `int`, since an int fits. `float \| None`, `float \| str`: a float. `T` bound by other arguments to `float` (`max(0, ratio)`): a float; bound by nothing else: an `int` | |
+| an overloaded function | the overload that takes an `int` first; one that takes a `float` if none does | |
+| a fixed width | `x: i32 = 5`: as today, an error if it does not fit | |
+| **a name without a hint** | `total = 0`, and elsewhere `total += price` of floats: `total` is a `float` and starts as `0.0`. With ints alone, or alone: an `int` | today an error; question 7 |
+
+- **Operators need no rule.** `x * 2`, `x + 1`, `x < 0`, `x == 0` of a float `x` are computed by Python's own rule for an int and a float, and give what CPython gives. So do `n * 1.5` and `n / 2` of an
+  int *value* `n`: an operation is not a place.
+- **Exact or refused.** The constant must be a float exactly (every int up to `2**53`, and those above that are); `x: float = 2**53 + 1` fails the build. A float never shows other digits than were written.
+- **The other way is an error**: `n: int = 2.0`, though Go allows it; Python's `2.0` is a float that somebody wrote.
+- **An int value for a `float`** (`x: float = n`, `area(len(xs))`, a `list[int]` for a `list[float]`): the build fails and says `float(n)`. **A bool for an `int`** (`n: int = flag`, `count(ok)`, `True` itself):
+  the build fails and says `int(flag)`. `n + flag` and `sum(flags)` are operations and stay. An int for a `bool`: fails, as today.
+- **At a border** (13.5), where the value comes as the program runs: an int given to a static `float`, or a bool to an `int`, is a `TypeError`, as any misfit is. There is no literal there.
+- **What is seen.** `x: float = 0; print(x)` prints `0.0` here and `0` in CPython and in the `cpython` mode. That is this rule's meaning, not a leak: it is listed (SPEC.md 8.1 item 14, now of literals alone),
+  and the differences of today that came from converting values (the bool that printed as `1`, the int above `2**53` that lost digits) are gone.
