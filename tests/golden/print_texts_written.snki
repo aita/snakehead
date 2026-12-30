@@ -8,6 +8,6 @@ class R: heap
 class T(R): heap
   def __str__() -> str: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
 def go(a: R, b: R) -> None: may raise RecursionError, KeyboardInterrupt, io.UnsupportedOperation, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, OSError, ValueError, UnicodeEncodeError; may allocate; escapes a, b
-def $init() -> None: may raise RecursionError, KeyboardInterrupt, io.UnsupportedOperation, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, OSError, ValueError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, io.UnsupportedOperation, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, OSError, ValueError, UnicodeEncodeError; may allocate
-cpp-interface 9b213d5de907fa328e3071c17f326a45
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, io.UnsupportedOperation, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, OSError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, io.UnsupportedOperation, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, OSError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
+cpp-interface c4350c967d164b69e913f4eadb9256e4

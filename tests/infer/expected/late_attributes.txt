@@ -1,0 +1,22 @@
+tests/infer/late_attributes.py:7: def File.__init__(self, a: int) -> None
+tests/infer/late_attributes.py:10: def File.open(self, name: str) -> None
+tests/infer/late_attributes.py:11: self.name: str
+tests/infer/late_attributes.py:12: self.items: list[int]
+tests/infer/late_attributes.py:13: self.last: int | None
+tests/infer/late_attributes.py:15: def File.add(self, x: int) -> None
+tests/infer/late_attributes.py:21: def Below.go(self) -> int
+tests/infer/late_attributes.py:22: self.z: int
+tests/infer/late_attributes.py:27: def Unset.set(self, v: str) -> None
+tests/infer/late_attributes.py:28: self.v: str
+tests/infer/late_attributes.py:30: def Unset.show(self) -> None
+tests/infer/late_attributes.py:38: def Token.next(self, n: int) -> str | None
+tests/infer/late_attributes.py:40: self.text: str | None
+tests/infer/late_attributes.py:47: def Counted.__init__(self) -> None
+tests/infer/late_attributes.py:69: def Prepared.__init__(self) -> None
+tests/infer/late_attributes.py:72: def Prepared.setup(self) -> None
+tests/infer/late_attributes.py:73: self.n: int
+tests/infer/late_attributes.py:74: self.names: list[str]
+tests/infer/late_attributes.py:76: def Prepared.show(self) -> tuple[int, list[str]]
+tests/infer/late_attributes.py:84: def Switch.__enter__(self) -> Switch
+tests/infer/late_attributes.py:85: self.on: bool
+tests/infer/late_attributes.py:88: def Switch.__exit__(self, *a: object) -> None

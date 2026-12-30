@@ -3,10 +3,10 @@ module dynamic_init_subclass (dynamic_init_subclass.py)
 imports _dyn_builtins
 class Runner: heap
   def _snk_init_subclass_dynamic_init_subclass_of_Runner(_dyn_kwargs: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_kwargs
-  def run() -> str: virtual; may raise RecursionError; may allocate; overridden in dynamic_init_subclass.RB
+  def run() -> Any: virtual; may raise RecursionError; may allocate; overridden in dynamic_init_subclass.RB
 class RA(Runner): heap
 class RB(Runner): heap
-  def run() -> str: noalloc
+  def run() -> Any: may raise RecursionError; noalloc
 class RC(RB): heap
 class Shape: heap
   def _snk_init_subclass_dynamic_init_subclass_of_Shape() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
@@ -18,7 +18,7 @@ class Ci(Shape): heap
   field r: Any
   def __init__(r: Any) -> None: noalloc; escapes r
   def area() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def make(k: str, _dyn_a: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k, _dyn_a
+def make(k: Any, _dyn_a: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k, _dyn_a
 class Tagged: heap
   def _snk_init_subclass_dynamic_init_subclass_of_Tagged(tag: Any, _dyn_kw: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes tag, _dyn_kw
 class T1(Tagged): heap
@@ -27,4 +27,4 @@ class T2(Tagged): heap
 class T3(T2): heap
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 09b288bb3fd1becd8d82864686b56bd2
+cpp-interface ae4717bba4ef049e983c3ba705f14e6d

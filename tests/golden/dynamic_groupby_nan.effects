@@ -1,13 +1,21 @@
 [../../stdlib/itertools.py]
-groupby: noraise; may allocate: line 220 allocates a _GroupBy object (its field it is a Iterator[T])
-_GroupBy.__init__: noraise; may allocate: line 231 allocates a list
-_GroupBy.advance: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 240 calls _take, which resumes a generator, which may do anything (line 377)
+groupby: noraise; may allocate: line 221 allocates a _GroupBy object (its field it is a Iterator[T])
+_snk_groupby_mixed: noraise; may allocate: line 226 allocates a _GroupByKey object (its field it is a Iterator[T])
+_GroupBy.__init__: noraise; may allocate: line 237 allocates a list
+_GroupBy.advance: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 246 calls _take, which resumes a generator, which may do anything (line 433)
 _GroupBy.same_key: noraise; noalloc
-_GroupBy.groups: noraise; may allocate: line 253 creates a generator, which allocates its frame
-_GroupBy.grouper: noraise; may allocate: line 264 creates a generator, which allocates its frame
-_take: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 377 resumes a generator, which may do anything
-_GroupBy_groups: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 253 is a generator, whose call allocates its frame
-_GroupBy_grouper: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 264 is a generator, whose call allocates its frame
+_GroupBy.groups: noraise; may allocate: line 259 creates a generator, which allocates its frame
+_GroupBy.grouper: noraise; may allocate: line 270 creates a generator, which allocates its frame
+_GroupByKey.__init__: noraise; may allocate: line 288 allocates a list
+_GroupByKey.advance: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 297 calls _take, which resumes a generator, which may do anything (line 433)
+_GroupByKey.same_key: noraise; noalloc
+_GroupByKey.groups: noraise; may allocate: line 309 creates a generator, which allocates its frame
+_GroupByKey.grouper: noraise; may allocate: line 320 creates a generator, which allocates its frame
+_take: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 433 resumes a generator, which may do anything
+_GroupBy_groups: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 259 is a generator, whose call allocates its frame
+_GroupBy_grouper: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 270 is a generator, whose call allocates its frame
+_GroupByKey_groups: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 309 is a generator, whose call allocates its frame
+_GroupByKey_grouper: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 320 is a generator, whose call allocates its frame
 [../../stdlib/_dyn_itertools.py]
 _Groups.__init__: noraise; noalloc
 _Groups.advance: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 114 runs a dynamic operation, which may do anything

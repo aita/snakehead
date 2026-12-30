@@ -1,0 +1,15 @@
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Circle.area: noraise; may allocate: line 15 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Square.area: noraise; may allocate: line 20 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+pick: noraise; may allocate: line 29 calls Circle.area, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 15)
+ret: noraise; may allocate: line 33 allocates a Square object (it escapes: returned at line 33)
+A.go: noraise; noalloc
+B.go: noraise; noalloc
+mixed: noraise; may allocate: line 61 allocates a list
+Scene.__init__: noraise; may allocate: line 71 allocates a list
+Scene.add: noraise; may allocate: line 75 appends to a list, which can allocate
+Scene.name: noraise; may allocate: line 78 stores into a dict, which can allocate
+opt: noraise; may allocate: line 82 allocates a list
+$init: may raise RuntimeError, NameError; may allocate: line 36 allocates a Circle object (it escapes: passed to a built-in at line 36)
+$start: may raise RuntimeError, NameError; may allocate: line 36 calls $init, which allocates a Circle object (it escapes: passed to a built-in at line 36) (line 36)

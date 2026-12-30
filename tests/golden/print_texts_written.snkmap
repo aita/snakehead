@@ -1362,52 +1362,52 @@ g 6277
 g 6281
 6282 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file print_texts_written.cppm print_texts_written.py
-26 7 class R:
-48 18 class T(R):
+27 7 class R:
+49 18 class T(R):
 file print_texts_written.impl.cpp print_texts_written.py
-g 26
-g 32
-38 8 def __init__(self, n):
-40 9 self.n = n
-44 11 def __repr__(self):
-49 12 print("<", end="")
-50 13 if self.n == 0:
-52 14 raise ValueError("zero")
-55 15 return f"R{self.n}"
-f 45 57 11 __repr__
-60 19 def __str__(self):
-67 20 sys.stdout.write("(")
-71 21 return "T" + repr(self)
-f 61 73 19 __str__
-76 24 def go(a, b):
-84 25 for k in range(6):
-87 26 try:
-88 27 if k == 0:
-89 28 print("a", a, "b", b, "c")
-90 29 elif k == 1:
-92 30 print("l", [a], (b, 1), {1: a}, sep="-", end="!\n")
-97 31 elif k == 2:
-99 32 print(a, [b], b, a.n)
-107 33 elif k == 3:
-108 34 print("x", a, sep="")
-109 35 elif k == 4:
-111 36 print("x", 1, 2, [a, b], end="\n\n")
-117 38 print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{} {}".format(a, b))
-l 88 134
-135 40 print("|", e)
-l 135 136
-f 77 139 24 go
-142 4 import sys
-148 43 go(R(1), R(2))
-150 44 go(T(1), R(0))
-151 45 go(R(0), T(3))
-152 46 xs = [R(4), 5]
-155 47 print("m", xs, xs[0], xs[1])
-f 143 160 1 <module>
-164 4 import sys
-g 219
-220 4 import sys
-g 223
-224 4 import sys
-g 238
-239 4 import sys
+g 27
+g 33
+39 8 def __init__(self, n):
+41 9 self.n = n
+45 11 def __repr__(self):
+50 12 print("<", end="")
+51 13 if self.n == 0:
+53 14 raise ValueError("zero")
+56 15 return f"R{self.n}"
+f 46 58 11 __repr__
+61 19 def __str__(self):
+68 20 sys.stdout.write("(")
+72 21 return "T" + repr(self)
+f 62 74 19 __str__
+77 24 def go(a, b):
+85 25 for k in range(6):
+88 26 try:
+89 27 if k == 0:
+90 28 print("a", a, "b", b, "c")
+91 29 elif k == 1:
+93 30 print("l", [a], (b, 1), {1: a}, sep="-", end="!\n")
+98 31 elif k == 2:
+100 32 print(a, [b], b, a.n)
+108 33 elif k == 3:
+109 34 print("x", a, sep="")
+110 35 elif k == 4:
+112 36 print("x", 1, 2, [a, b], end="\n\n")
+118 38 print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{} {}".format(a, b))
+l 89 135
+136 40 print("|", e)
+l 136 137
+f 78 140 24 go
+143 4 import sys
+150 43 go(R(1), R(2))
+152 44 go(T(1), R(0))
+153 45 go(R(0), T(3))
+154 46 xs = [R(4), 5]
+158 47 print("m", xs, xs[0], xs[1])
+f 144 165 1 <module>
+169 4 import sys
+g 224
+225 4 import sys
+g 228
+229 4 import sys
+g 243
+244 4 import sys

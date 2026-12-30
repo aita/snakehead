@@ -1449,6 +1449,10 @@ let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
    all later loads), and whether this load made typed tuples into Anys because it was not known to: a new
    object each time, which nothing else shows of a tuple of plain values *)
 let identity_asked = ref false
+(* Whether what an expression at a place of a module gives may be a tuple: false where the flow of types has seen that it is none (Flow) *)
+let holds_tuple : (string -> A.loc -> bool) ref = ref (fun _ _ -> true)
+(* ... and whether the loads since it was first asked that have noted what they ask *)
+let identity_solved = ref false
 let tuples_made = ref false
 let note_identity () =
   if not !identity_asked && not (Stdmods.is_std_module !cur_mod && not (String.ends_with ~suffix:"_dyn_operator" !cur_mod)) then begin
@@ -1466,7 +1470,7 @@ let num_union = function TUnion [ TFloat; TInt ] | TUnion [ TInt; TFloat ] -> tr
 let rec plain_tuple = function
   | TTuple ts -> List.for_all plain_tuple ts
   | TTupleOf t | TOptional t -> plain_tuple t
-  | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TEnum _ -> true
   | t -> num_union t
 let loop_over : expr option ref = ref None   (* what the loop being checked iterates over *)
 (* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
@@ -1475,6 +1479,44 @@ let one_box : (var * var * int ref) option ref = ref None
 let note_temp (v : var) (from : expr) =
   (* (`_dyn_` ones are Dynamic's) *)
   if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
+(* Whether the flow of types has proved that all that is ever put into the list which the expression at a place gives, by whatever
+   name, is of its items' type (Flow): an Any then holds that very list, by reference, and what dynamic code puts in it fits *)
+(* SNAKEHEAD_HELD_TABLES=0: a dict or a set with a type that inference found is none that an Any holds *)
+let held_tables = Sys.getenv_opt "SNAKEHEAD_HELD_TABLES" <> Some "0"
+let contents_proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
+(* (list[int] | None and list[int] | str: the member that it holds, the list by reference) *)
+let list_member = function TList t -> t <> TAny && unboxable t = None | _ -> false
+let with_lists (t : ty) = match t with
+  | TOptional t -> list_member t
+  | TUnion ts -> List.exists list_member ts && List.for_all (fun t -> list_member t || t = TNone || unboxable t = None) ts
+  | _ -> false
+(* The dicts and sets that an Any holds so: of keys whose hash and == are not the program's own, which typed code asks at other times than
+   dynamic code (set(d) of a dict), and of values that the register VM reads by their types too *)
+let held_table (t : ty) =
+  let rec key = function
+    | TInt | TFloat | TBool | TStr | TBytes | TNone -> true
+    | TTuple ts -> List.for_all key ts
+    | TClass c | TOptional (TClass c) ->
+      let rec own (c : cls) = Dunders.find (TClass c) "__hash__" <> None || Dunders.find (TClass c) "__eq__" <> None || List.exists own c.subclasses in
+      unboxable (TClass c) = None && not c.value && not (own c)
+    | t -> num_union t in
+  let rec value t = key t || (match t with
+      | TByteArray -> true
+      | TClass c | TOptional (TClass c) -> unboxable (TClass c) = None && not c.value
+      | TTuple ts -> List.for_all (function TTuple _ as t -> value t | t -> key t || t = TByteArray) ts
+      | TList (TInt | TFloat | TBool | TStr | TBytes | TClass _ as e) -> value e
+      | t -> table_ t)
+  and table_ = function
+    | TDict (TStr, TAny) -> false
+    | TDict (k, v) -> key k && value v
+    | TSet e | TFrozenSet e -> key e
+    | _ -> false in
+  table_ t && table t
+let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty || held_tables && held_table e.ty) && !contents_proved !cur_mod e.loc e.ty
+
+(* Whether the flow of types has seen a key that is no str put into a dict that the expression at a place of a module gives, or looked for in it *)
+let other_keys : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
+
 let to_any loc (e : expr) =
   (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
   if !typed_only && not (match e.ty with TInt | TFloat | TBool | TStr | TBytes | TNone -> true | TClass _ -> (match e.e with BoundMethod _ | TypeRef _ -> false | _ -> unboxable e.ty = None && not (Dynamic.is_enum_class (match e.ty with TClass c -> c | _ -> assert false))) | _ -> false) then
@@ -1483,7 +1525,11 @@ let to_any loc (e : expr) =
   | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
   | _ ->
   if mixed_now () then begin
-    if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
+    if copied e.ty && not (fresh e || hinted_value e || held_as_it_is e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
+    (match e.ty with
+     | TDict (TStr, TAny) | TOptional (TDict (TStr, TAny)) when not (fresh e || hinted_value e) && !other_keys !cur_mod e.loc ->
+       error loc "a dict[str, Any] made into an Any would be copied, as other keys are put into it"
+     | _ -> ());
     match (e.e, e.ty) with
     (* (the star parameter's tuple in dynamic code: the box holds that one) *)
     | _, TTupleOf TAny -> ()
@@ -1520,10 +1566,11 @@ let to_any loc (e : expr) =
   (* (made here, of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn (if fresh e then "boxlist" else "reflist")) TAny loc [ e ]
+  | _, t when dynamic_now () && with_lists t -> Builtin_facts.call (Dyn "reflist") TAny loc [ e ]
   (* a typed dict or set, or a list of them, whose type a hint gives: the one it is. (Of another its type is the compiler's
      guess, which what dynamic code puts in it may prove wrong.) *)
   | _, (TDict _ | TSet _ | TFrozenSet _ | TList (TDict _ | TSet _ | TFrozenSet _))
-    when dynamic_now () && (match e.ty with TList t -> table t | t -> table t) && (hinted_value e || not (mixed_now ())) ->
+    when dynamic_now () && (match e.ty with TList t -> table t | t -> table t) && (hinted_value e || not (mixed_now ()) || held_as_it_is e) ->
     Builtin_facts.call (Dyn "reflist") TAny loc [ e ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
@@ -1623,7 +1670,11 @@ let of_dynamic_class (x : expr) =
 (* Whether dynamic code can run an operation on these typed values as Anys (one the types
    refuse, as CPython's TypeError when it runs): each can be boxed. *)
 let dyn_boxable (xs : expr list) =
-  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
+  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> with_lists t || unboxable t = None) xs
+
+(* Whether an Any made of a list, a dict or a set (or of a union with a list) holds the very one *)
+let by_reference (x : expr) =
+  dynamic_now () && (held_as_it_is x || hinted_value x && (list_member x.ty || with_lists x.ty || (match x.ty with TDict _ | TSet _ | TFrozenSet _ -> table x.ty | _ -> false)))
 
 (* The class of dynamic code beside a typed module's Enum (Enum_twins), and the Enum of such a class *)
 let twin_class (en : enum_) : cls option =
@@ -1743,12 +1794,22 @@ and nt_fits c ts =
    T | None, a common base class); a partial type is settled by it (the run starts over); a
    function value whose types are inferred, where a function type is expected, is checked for
    those argument types. *)
+let rec same_container (a : ty) (b : ty) = match a, b with
+  | TList _, TList _ | TSet _, TSet _ | TDict _, TDict _ -> true
+  | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 (fun x y -> equal_ty x y || Implicit.is_placeholder x || Implicit.is_placeholder y || same_container x y) xs ys
+  | TClass { origin = Some g; _ }, TClass { origin = Some h; _ } -> g == h
+  | _ -> false
+
 let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
   let bind what (cur : ty option) (set : ty -> unit) =
     let t = match e.e with Widen x -> x.ty | _ -> e.ty in
     match cur with
     | None -> set t; e
     | Some c when equal_ty c t -> e
+    (* (`return []` and a filled one elsewhere: the empty one's type is the other's) *)
+    | Some c when not (runs_on ()) && Implicit.mentions_placeholder c <> Implicit.mentions_placeholder t && same_container c t ->
+      if Implicit.mentions_placeholder c then (settle loc c t; set t) else settle loc t c;
+      e
     | Some c -> (
       match Implicit.join c t with
       | Some j -> set j; e
@@ -1780,7 +1841,19 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
     | _ -> e)
   | _ when Implicit.mentions_placeholder target -> settle loc target e.ty; e
   | _ when Implicit.is_placeholder e.ty -> e
-  | _ -> e
+  (* (a container that nothing is in yet, `h = []`, given where a list[int] is expected) *)
+  | _ ->
+    (match target, e.ty with
+     | (TList _ | TDict _ | TSet _), (TList _ | TDict _ | TSet _) -> settle loc e.ty target
+     | TClass { origin = Some _; _ }, TClass { origin = Some _; _ } -> settle loc e.ty target
+     | TOptional (TClass { origin = Some _; _ } as t), TClass { origin = Some _; _ } -> settle loc e.ty t
+     | TOptional ((TList _ | TDict _ | TSet _) as t), (TList _ | TDict _ | TSet _) -> settle loc e.ty t
+     | TUnion ts, (TList _ | TDict _ | TSet _) -> (
+       match List.filter (same_container e.ty) ts with
+       | [ t ] -> settle loc e.ty t
+       | _ -> ())
+     | _ -> ());
+    e
 
 (* A partial type in [target] settled by [t] (its first use): recorded, and the run starts over. *)
 and settle loc (target : ty) (t : ty) =
@@ -1804,11 +1877,24 @@ and settle loc (target : ty) (t : ty) =
         Implicit.set_partial key (ty_name t);
         Implicit.settled_fields key t;
         Implicit.changed key
+      (* (a function whose types are inferred, by its key) *)
+      | Some (Implicit.PPartial (key, kind)) when not (runs_on ()) && Implicit.function_key t <> None ->
+        Implicit.set_partial key ((if kind = "none" then "@fn?:" else "@fn:") ^ Option.get (Implicit.function_key t)); raise Implicit.Restart
+      | Some (Implicit.PPartial (key, kind)) when not (runs_on ()) && Implicit.nests key && Implicit.mentions_placeholder t && not (List.mem key (Implicit.waits_on t)) -> (
+        match (match t with TList _ -> Some "@list" | TSet _ -> Some "@set" | TDict _ -> Some "@dict" | _ -> None) with
+        | Some text -> Implicit.set_partial key (if kind = "none" then text ^ "?" else text); raise Implicit.Restart
+        | None -> ())
       | _ -> ())
     | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b | TJob a, TJob b) -> go a b
+    | TOptional a, b when b <> TNone -> go a b   (* (an Iterable[T] | None given an Iterable[str]) *)
+    | TUnion [ a; TNone ], t when t <> TNone -> go a (match t with TUnion [ b; TNone ] -> b | b -> b)
     | TDict (a, b), TDict (c, d) -> go a c; go b d
+    | TTuple xs, TTuple ys when List.length xs = List.length ys -> List.iter2 go xs ys
+    | TClass { origin = Some g; targs = xs; _ }, TClass { origin = Some h; targs = ys; _ } when g == h -> List.iter2 go xs ys
     | _ -> () in
   go target t
+
+let settle_part = settle
 
 (* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
    value read as an int (Widen) is stored as it is where the same type is expected. *)
@@ -2075,7 +2161,7 @@ let read_as_number (e : expr) =
   else List.find_map (fun target -> read_as_proved ~target e) [ TInt; TFloat ]
 
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
-  if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
+  if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.mentions_placeholder e.ty) then expect_placeholder loc ~target e
   else
   match (target, e.e) with
   | TMaybe _, _ when (match e.ty with TMaybe _ -> true | _ -> false) -> e
@@ -2566,5 +2652,5 @@ let masked_shift (e : expr) (a : expr) (b : expr) =
 
 let () =
   Implicit.equal_hook := equal_ty;
-  Implicit.joins_functions := mixed_now;
+  Implicit.joins_functions := (fun () -> !Implicit.active);
   Implicit.union_hook := (fun ts -> union_ty A.no_loc (List.map (fun t -> (A.no_loc, t)) ts))

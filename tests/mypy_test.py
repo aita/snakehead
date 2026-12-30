@@ -57,8 +57,8 @@ def system_stub() -> str:
 
 
 # hasattr() of a module, whose branch that never runs uses what is not there; a class without hints in a program that has them; a
-# program without hints and without the marker, on purpose
-NOT_MYPYS = {"hasattr_module_branches", "value_classes", "deepcopy_by_name"}
+# program without hints and without the marker, on purpose (and those named infer_*)
+NOT_MYPYS = {"hasattr_module_branches", "value_classes", "deepcopy_by_name", "with_no_hints"}
 
 
 def main() -> int:
@@ -73,7 +73,7 @@ def main() -> int:
         ("corpus", sorted(p for p in (ROOT / "tests" / "corpus").glob("*.py") if not is_dynamic(p)), ROOT, []),
         # not the modules of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): their unannotated
         # names are Any on purpose, which --strict rejects; the compiler and the corpus check them
-        ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p) and p.stem not in NOT_MYPYS), ROOT, []),
+        ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p) and p.stem not in NOT_MYPYS and not p.stem.startswith("infer_")), ROOT, []),
     ]
     # programs of several modules, each from its own directory (where CPython finds its modules)
     # (tests/modules/shelf also finds modules in tests/modules/shared, as its snakehead.build says)

@@ -1,4 +1,4 @@
-30 programs lose every type
+29 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -8,21 +8,20 @@ dynamic_enum_flow: a T made into an Any
 dynamic_enum_mixed_values: a T made into an Any
 dynamic_except_computed: a T made into an Any would be another object
 dynamic_except_name_bound: a T is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is)
-dynamic_function_attributes: _dyn_attr_fib$cache$of() reads module variable _dyn_attr_fib$cache, which is assigned only later in the module's top: CPython raises NameError here (assign _dyn_attr_fib$cache before this line)
-dynamic_function_own_attributes: _dyn_attr_f$tag$of() reads module variable _dyn_attr_f$tag, which is assigned only later in the module's top: CPython raises NameError here (assign _dyn_attr_f$tag before this line)
+dynamic_function_attributes: a T made into an Any would be copied
+dynamic_function_own_attributes: ?fn:dynamic_function_own_attributes._decorated_g where Any is expected: a ?fn:dynamic_function_own_attributes._decorated_g cannot be stored as Any yet (None, bool, int, float, str, bytes, bytearray, tuples of those, list[Any], dict[str, Any] and objects of classes can)
 dynamic_generator_kwargs: an Any value where only T was seen
-dynamic_globals_read: _dyn_global() reads module variable later, which is assigned only later in the module's top: CPython raises NameError here (assign later before this line)
+dynamic_globals_read: a T made into an Any would be another object
+dynamic_init_subclass: a T made into an Any would be copied
 dynamic_itertools_held: a T made into an Any would be another object
 dynamic_itertools_of_generators: a T made into an Any would be another object
-dynamic_lambda_defaults: cannot write the type of parameter a of _snk_lambda_9_5: nothing decided it; add a hint
 dynamic_operator_order: an Any value where only T was seen
 dynamic_paths_files: a T made into an Any would be copied
 dynamic_program_graph: a T made into an Any would be copied
 dynamic_singledispatch: ?fn:dynamic_singledispatch._decorated_show_seq where Any is expected: a ?fn:dynamic_singledispatch._decorated_show_seq cannot be stored as Any yet (None, bool, int, float, str, bytes, bytearray, tuples of those, list[Any], dict[str, Any] and objects of classes can)
 dynamic_starred_lambdas: _snk_lambda_3_4, whose types are inferred, is used as a function value of 2 parameter(s) but has 1: not supported yet (a compile-time difference: mypy accepts it); add hints to _snk_lambda_3_4
-dynamic_target_types: `is` is only supported as `is None` / `is not None`, and between two objects, lists, dicts, sets or bytearrays
 dynamic_type_questions: a T made into an Any would be another object
-dynamic_unassigned_globals: A.__str__() reads module variable tag, which is assigned only later in the module's top: CPython raises NameError here (assign tag before this line)
+dynearly: a T made into an Any
 dynoverride: an Any value where only T was seen
 vm_dynamic_dataclass_hash: Key is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
 vm_dynamic_named_tuples: a T made into an Any would be copied

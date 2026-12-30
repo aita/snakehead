@@ -10,6 +10,9 @@
 // by one on an object known when it runs.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_exit_any;
@@ -19,13 +22,46 @@ import snakehead;
 namespace snk::dynamic_exit_any {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::Object, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Int, py::Object, py::Optional, py::ValueError, py::list,
+        py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_exit_any
 
 export namespace snk::dynamic_exit_any {
 
 inline constexpr const char* snk_file_ = "dynamic_exit_any.py";
+
+}  // namespace snk::dynamic_exit_any
+
+namespace snk::dynamic_exit_any {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::dynamic_exit_any
+
+export namespace snk::dynamic_exit_any {
 
 // L5: class V:
 struct V : Object {
@@ -78,27 +114,104 @@ inline list<Any> o = list<Any>::of_object(nullptr);
 inline Any m{};
 inline bool snk_h_set_m{};
 
-// L31: def go(m):
-void go(Any m);
+template <class U> SNK_SMALL void go(U m);
 
-template <class U> SNK_SMALL Any quiet(U m);
-
-template <> inline Any quiet<V*>(V* m)
+template <> inline void go<V*>(V* m)
 {
-    SNK_DEF("quiet", 37, Any);
+    SNK_DEF("go", 31, void);
 
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
-    Any result = {};
+            SNK_ROOTS(m, (Any) _dyn_with_mgr_32_9, (Any) _dyn_with_got_32_9, (Any) x, (Any) tmp_1,
+                    (Any) tmp_2);
+    Any _dyn_with_mgr_32_9 = py::box(m);  SNK_KEEP(_dyn_with_mgr_32_9); SNK_GC();
+    Any _dyn_with_got_32_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_32_9, {});
+            SNK_KEEP(_dyn_with_got_32_9); SNK_CHECK(32);
+    bool _dyn_with_left_32_9 = false;
+    SNK_TRY {
+        SNK_TRY {
+            Any x = _dyn_with_got_32_9;  SNK_KEEP(x);
+            py::print(py::any_is(x, py::box(m)));  SNK_DROP(x); SNK_GC();
+            // L34: raise ValueError(1)
+            SNK_RAISE(py::exception_with<ValueError>(py::box(Int(1))), 34);
+        } SNK_EXCEPT(BaseException, _dyn_with_e_32_9) {
+            _dyn_with_left_32_9 = true;
+            // L32: with m as x:
+            //          print(x is m)
+            //          raise ValueError(1)
+            Any tmp_1 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_32_9);
+                    SNK_KEEP(tmp_1); SNK_CHECK(32);
+            Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
+                    {py::box(py::type_of(_dyn_with_e_32_9)), py::box(_dyn_with_e_32_9), Any()});
+                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(32);
+            if (!tmp_3) {
+                // L32: with m as x:
+                //          print(x is m)
+                //          raise ValueError(1)
+                py::raise(_dyn_with_e_32_9);  SNK_PASS(); SNK_GC();
+            }
+        } SNK_END_TRY
+    } SNK_FINALLY {
+        if (!_dyn_with_left_32_9) {
+            py::dyn::callmethod(site_exit_3, _dyn_with_mgr_32_9, {Any(), Any(), Any()});
+                    SNK_CHECK_GC(32);
+        }
+    } SNK_END_TRY
+}
+
+template <> inline void go<M*>(M* m)
+{
+    SNK_DEF("go", 31, void);  SNK_ROOTS(m, (py::shadow::ErasedWide) held, (M*) x);
+
+    {
+        auto&& held = m;  SNK_KEEP(held);
+        SNK_WITH(held, 32, M* x) {
+                    SNK_KEEP(x);
+            py::print(py::same_object(x, m));  SNK_GC();
+            // L34: raise ValueError(1)
+            SNK_RAISE(py::exception_with<ValueError>(py::box(Int(1))), 34);
+        } SNK_END_WITH
+    }
+            SNK_PASS();
+}
+
+template <> inline void go<T*>(T* m)
+{
+    SNK_DEF("go", 31, void);  SNK_ROOTS(m, (py::shadow::ErasedWide) held, (T*) x);
+
+    {
+        auto&& held = m;  SNK_KEEP(held);
+        SNK_WITH(held, 32, T* x) {
+                    SNK_KEEP(x);
+            py::print(py::same_object(x, m));  SNK_GC();
+            // L34: raise ValueError(1)
+            SNK_RAISE(py::exception_with<ValueError>(py::box(Int(1))), 34);
+        } SNK_END_WITH
+    }
+            SNK_PASS();
+}
+
+template <class U> SNK_SMALL Optional<Int> quiet(U m);
+
+template <> inline Optional<Int> quiet<V*>(V* m)
+{
+    SNK_DEF("quiet", 37, Optional<Int>);
+
+    static constinit const py::dyn::Site site_enter_1{"__enter__"};
+    static constinit const py::dyn::Site site_exit_1{"__exit__"};
+    static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    static constinit const py::dyn::Site site_exit_3{"__exit__"};
+    Optional<Int> result = {};
     bool returning = false;  SNK_ROOTS(result, (Any) _dyn_with_mgr_38_9, (Any) tmp_1, (Any) tmp_2);
     Any _dyn_with_mgr_38_9 = py::box(m);  SNK_KEEP(_dyn_with_mgr_38_9); SNK_GC();
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_38_9, {});  SNK_CHECK(38);
     bool _dyn_with_left_38_9 = false;
     SNK_TRY {
         SNK_TRY {
-            result = py::box(Int(5));  SNK_KEEP(result); SNK_GC();
+            result = Optional<Int>{py::some, 5};  SNK_KEEP(result);
             returning = true;
         } SNK_EXCEPT(BaseException, _dyn_with_e_38_9) {
             returning = false;
@@ -124,43 +237,43 @@ template <> inline Any quiet<V*>(V* m)
             py::dyn::callmethod(site_exit_3, _dyn_with_mgr_38_9, {Any(), Any(), Any()});
                     SNK_CHECK_GC(38);
         }
-    } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_38_9); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        return result;
+    return Optional<Int>{py::nothing};
 }
 
-template <> inline Any quiet<M*>(M* m)
+template <> inline Optional<Int> quiet<M*>(M* m)
 {
-    SNK_DEF("quiet", 37, Any);
+    SNK_DEF("quiet", 37, Optional<Int>);
 
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(m, result);
+    Optional<Int> result = {};
+    bool returning = false;
     SNK_WITH_ASKED(m, 38, M*) {
-        result = py::box(Int(5));  SNK_KEEP(result); SNK_GC();
+        result = Optional<Int>{py::some, 5};
         returning = true;
     } SNK_SUPPRESSED {
         returning = false;
     }
             SNK_PASS();
     if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        return result;
+    return Optional<Int>{py::nothing};
 }
 
-template <> inline Any quiet<T*>(T* m)
+template <> inline Optional<Int> quiet<T*>(T* m)
 {
-    SNK_DEF("quiet", 37, Any);
+    SNK_DEF("quiet", 37, Optional<Int>);
 
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(m, result);
+    Optional<Int> result = {};
+    bool returning = false;
     SNK_WITH(m, 38, T*) {
-        result = py::box(Int(5));  SNK_KEEP(result); SNK_GC();
+        result = Optional<Int>{py::some, 5};
         returning = true;
     } SNK_END_WITH  SNK_PASS();
     if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        return result;
+    return Optional<Int>{py::nothing};
 }
 
 // The module variables that hold references: roots of the collector.

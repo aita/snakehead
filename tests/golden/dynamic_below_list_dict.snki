@@ -20,4 +20,4 @@ def swap(v: L) -> None: may raise TypeError, AttributeError, ValueError, IndexEr
 def _genexpr_53_14_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes _gen_iter
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface af6aad720c3aeea6fd26819474026e21
+cpp-interface 3b038a1512a1283da801e3a93e3892aa

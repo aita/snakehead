@@ -1,5 +1,8 @@
 snakehead-sourcemap 1
 file dyn_typed_dict_steps.cppm dyn_typed_dict_steps.py
+39 31 it = iter(e)
+49 35 it = iter(s)
+58 40 it = iter(t)
 file dyn_typed_dict_steps.impl.cpp dyn_typed_dict_steps.py
 25 6 def keep(d: dict[str, int]) -> None:
 29 7 d["z"] = 9
@@ -17,40 +20,46 @@ l 54 63
 l 64 69
 70 21 print(out)
 f 42 71 14 show
-74 24 def main():
-81 25 d = {"a": 1, "b": 2}
-92 26 it = iter(d)
-94 27 print(next(it))
-97 28 keep(d)
-103 29 show(it)
-104 30 e = {}
-105 31 it = iter(e)
-107 32 keep(e)
-113 33 show(it)
-114 34 s = {1, 2, 3}
-116 35 it = iter(s)
-118 36 print(next(it))
-121 37 grow(s)
-126 38 show(it)
-127 39 t = set()
-128 40 it = iter(t)
-130 41 grow(t)
-135 42 show(it)
-136 43 d = {1: 2, 3: 4}
-140 44 show(d.items())
-143 45 show(d.values())
-146 46 show(reversed(d))
-148 47 it = iter(d)
-149 48 next(it)
-150 49 del d[1]
-151 50 d[5] = 6
-152 51 show(it)
-153 52 it = iter(d)
-154 53 d.clear()
-155 54 show(it)
-157 55 show(frozenset({4}))
-165 56 for k in {"p": 1, 2: 3}:
-172 57 print(k)
-f 75 175 24 main
-178 60 main()
-f 179 183 1 <module>
+73 31 it = iter(e)
+f 74 80 31 <lambda>
+82 35 it = iter(s)
+f 83 89 35 <lambda>
+91 40 it = iter(t)
+f 92 98 40 <lambda>
+101 24 def main():
+108 25 d = {"a": 1, "b": 2}
+116 26 it = iter(d)
+118 27 print(next(it))
+121 28 keep(d)
+127 29 show(it)
+128 30 e = {}
+130 31 it = iter(e)
+132 32 keep(e)
+133 33 show(it)
+134 34 s = {1, 2, 3}
+136 35 it = iter(s)
+139 36 print(next(it))
+141 37 grow(s)
+142 38 show(it)
+143 39 t = set()
+145 40 it = iter(t)
+147 41 grow(t)
+148 42 show(it)
+149 43 d = {1: 2, 3: 4}
+153 44 show(d.items())
+156 45 show(d.values())
+159 46 show(reversed(d))
+161 47 it = iter(d)
+162 48 next(it)
+163 49 del d[1]
+164 50 d[5] = 6
+165 51 show(it)
+166 52 it = iter(d)
+167 53 d.clear()
+168 54 show(it)
+170 55 show(frozenset({4}))
+178 56 for k in {"p": 1, 2: 3}:
+185 57 print(k)
+f 102 188 24 main
+191 60 main()
+f 192 196 1 <module>

@@ -19,7 +19,7 @@ f 33 37 28 __init_subclass__
 46 35 return E
 f 41 47 33 m
 50 5 def __init_subclass__(cls, tag=0, **k):
-60 6 super().__init_subclass__(**k)
+59 6 super().__init_subclass__(**k)
 70 7 P.seen.append((cls.__name__, tag))
 f 51 76 5 __init_subclass__
 79 8 def f(i):

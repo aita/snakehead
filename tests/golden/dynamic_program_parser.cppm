@@ -60,8 +60,8 @@ struct Token;
 struct Token : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any val{};
     Any kind{};
+    Any val{};
     Any pos{};
     Any dyn_attrs_{};
 
@@ -141,7 +141,6 @@ struct Lexer_ZuZuiter_Zu final : Generator<Token*, py::NoneType, py::NoneType> {
     Any tmp_7;
     Any tmp_8;
     Any tmp_9;
-    Token* token_1 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

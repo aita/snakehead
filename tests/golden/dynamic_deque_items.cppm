@@ -9,6 +9,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_deque_items;
@@ -26,8 +27,6 @@ using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::dict, py::l
 
 export namespace snk::dynamic_deque_items {
 
-inline constexpr const char* snk_file_ = "dynamic_deque_items.py";
-
 struct Q;
 
 // L20: class Q:
@@ -39,9 +38,9 @@ struct Q : Object {
 
     void init_(Any it = Any());
 
-    template <class T> Q* push(T x);
+    Q* push(std::variant<Int, str> x);
 
-    SNK_SMALL Iterator<Any>* bfs(dict<Int, list<Int>> g, Int s);
+    SNK_SMALL Iterator<Int>* bfs(dict<Int, list<Int>> g, Int s);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -54,7 +53,7 @@ inline bool snk_h_set_q{};
 
 // L23: def bfs(self, g, s):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
+struct Q_bfs final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -64,7 +63,7 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     Int s;
     ::snk::_dyn_collections::deque* q = nullptr;
     set<Int> seen;
-    Any n;
+    Int n;
     Int m;
     ::snk::_dyn_collections::deque* deque_1 = nullptr;
     Int _len_1;
@@ -76,37 +75,20 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     Q_bfs(Q* self, dict<Int, list<Int>> g, Int s);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L22: def push(self, x):
-template <> inline Q* Q::push<Int>(Int x)
-{
-    SNK_DEF("push", 22, Q*);  SNK_ROOTS(this, x);
-
-    this->d->append(py::box(x));  SNK_DROP(x); SNK_CHECK_GC(22);
-    return this;
-}
-// L22: def push(self, x):
-template <> inline Q* Q::push<str>(str x)
-{
-    SNK_DEF("push", 22, Q*);  SNK_ROOTS(this, x);
-
-    this->d->append(py::box(x));  SNK_DROP(x); SNK_CHECK_GC(22);
-    return this;
-}
-
 // L9: def f(d, x):
-Any f(Any d, Any x);
+Any f(Any d, std::variant<double, str, std::monostate> x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

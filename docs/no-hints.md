@@ -126,13 +126,14 @@ str: eighty
 To do the same without editing the file, give `--dynamic` to `check`, `build`, `run` or `vm`. It applies to
 every module of your program. `--dynamic=NAME,...` takes the named modules only.
 
-A name that has one type keeps it, and compiles as before. Only a name that has none becomes an `Any`,
-whose type is looked at while the program runs. `check --show-inferred` counts them:
+A name that has one type keeps it, and compiles as before. One that holds a few types, as `setting` does, is a union
+of them. Only a name for which no type is found becomes an `Any`, whose type is looked at while the program runs. `check --show-inferred` counts them:
 
 <!-- from: examples/dynamic.inferred.txt -->
 ```
-dynamic.py:4: def describe(value: Any) -> str
-dynamic.py: 3 names without hints: 2 are Any (parameters 1 of 1, results 0 of 1, module variables 1 of 1), 0 hold Any items
+dynamic.py:4: def describe(value: int | str) -> str
+dynamic.py:8: setting: int | str
+dynamic.py: 3 names without hints: 0 are Any (parameters 0 of 1, results 0 of 1, module variables 0 of 1), 0 hold Any items
 dynamic.py: ok
 ```
 

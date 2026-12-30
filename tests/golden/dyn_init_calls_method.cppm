@@ -7,7 +7,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dyn_init_calls_method;
@@ -17,20 +20,45 @@ import snakehead;
 namespace snk::dyn_init_calls_method {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dyn_init_calls_method
 
 export namespace snk::dyn_init_calls_method {
 
-Any peek(Any o);
+struct Reg;
+std::variant<Int, str> peek(Reg* o);
 
 // L6: class Store:
 struct Store : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str root{};
-    Any parts{};
+    dict<str, str> parts{};
     Int count{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
@@ -53,8 +81,8 @@ struct Sheets : Object {
     static const py::Descriptor descriptor;
     Int width{};
     py::member<Store> store{};
-    list<Any> names{};
-    Any cache{};
+    list<str> names{};
+    dict<str, str> cache{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
@@ -62,10 +90,10 @@ struct Sheets : Object {
     void init_(Store* store, bool early = false);
 
     // L31: def _read(self, data):
-    SNK_SMALL void _read(Any data);
+    SNK_SMALL void _read(str data);
 
     // L35: def get(self, k):
-    SNK_SMALL Any get(Any k);
+    SNK_SMALL str get(str k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -80,7 +108,7 @@ struct Reg : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    SNK_SMALL Any show();
+    std::pair<bool, std::variant<Int, str>> show();
 
     void init_(Int n);
 
@@ -93,7 +121,7 @@ struct Reg : Object {
 struct Sub : Reg {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any extra{};
+    std::variant<Int, str> extra{};
     Int more{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
@@ -104,7 +132,7 @@ struct Sub : Reg {
     SNK_SMALL void reset() override;
 
     // L87: def total(self):
-    Any total();
+    std::variant<Int, str> total();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -114,7 +142,7 @@ struct Num;
 // L102: lambda:
 struct lambda_closure_0 {
     Num* self_;
-    Any k;
+    Int k;
     Any operator()();
     void trace_fields(py::Tracer& t) const;
 };
@@ -124,15 +152,15 @@ struct Num : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     fn<Any()> cb{};
-    Any v{};
+    Int v{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L101: def __init__(self, k):
-    void init_(Any k);
+    void init_(Int k);
 
     // L106: def setup(self, k):
-    void setup(Any k);
+    void setup(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -197,7 +225,7 @@ inline Sheets* t{};
 inline Sub* s{};
 
 // L51: def peek(o):
-Any peek(Any o);
+std::variant<Int, str> peek(Reg* o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

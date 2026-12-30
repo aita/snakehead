@@ -73,7 +73,7 @@ struct Tray : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any span{};
-    Any xs{};
+    list<Int> xs{};
     Any dyn_attrs_{};
 
     // L21: def __init__(self, xs: list[int]) -> None:
@@ -85,8 +85,8 @@ struct Tray : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any t{};
 inline Row* r{};
+inline Tray* t{};
 
 // L33: def gen(xs) -> Iterable[Optional[int]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -130,8 +130,8 @@ SNK_SMALL Any again(Any y, tuple_of<Any> _dyn_rest, Any k = py::box(Int(2)));
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, t);
     py::trace(tracer, r);
+    py::trace(tracer, t);
 }
 
 // dynamic_hints_dropped.py's top, which the initialisation runs.
@@ -141,8 +141,10 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Hints that count as none: of a type that cannot be made here.""" from collections.abc
-//         import Iterable from dataclasses import dataclass
+// L48: print(grouped([1, 2]), grouped([1, 2, 3, 4])) print(half(range(10))) r = Row("a", range(2),
+//         ["x", None]) r.notes.append(1) print(r, r == Row("a", range(2), ["x", None], [1])) t =
+//         Tray([1, 5]) print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
+//         print(kept(2.5, 1), list(gen([0, 1])), next(gen([7]))) def again(y, *rest, k=2):
 void snk_h_start();
 
 }  // namespace snk::dynamic_hints_dropped

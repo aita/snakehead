@@ -2,6 +2,8 @@ aliases.py: exit 0
   verified inference: 6 functions typed by it, 0 outside its slice (the compiler's inference)
 basics.py: exit 0
   verified inference: 7 functions typed by it, 0 outside its slice (the compiler's inference)
+class_attributes.py: exit 0
+  verified inference: 7 functions typed by it, 1 outside its slice (the compiler's inference)
 class_methods.py: exit 0
   verified inference: 5 functions typed by it, 0 outside its slice (the compiler's inference)
 classes.py: exit 0
@@ -12,20 +14,38 @@ containers.py: exit 0
   verified inference: 8 functions typed by it, 0 outside its slice (the compiler's inference)
 deepcopy_by_name.py: exit 0
   verified inference: 6 functions typed by it, 0 outside its slice (the compiler's inference)
+empty_defaults.py: exit 0
+  verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
+empty_holders.py: exit 0
+  verified inference: 149 functions typed by it, 0 outside its slice (the compiler's inference)
 fields_and_defaults.py: exit 0
   verified inference: 7 functions typed by it, 0 outside its slice (the compiler's inference)
 forward.py: exit 0
   verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
+gathered.py: exit 0
+  verified inference: 1 function typed by it, 0 outside its slice (the compiler's inference)
+generators_from.py: exit 0
+  verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
 generic_calls.py: exit 0
   verified inference: 13 functions typed by it, 0 outside its slice (the compiler's inference)
 generic_constrained.py: exit 0
   verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
+heap_lists.py: exit 0
+  verified inference: 9 functions typed by it, 0 outside its slice (the compiler's inference)
+iterator_classes.py: exit 0
+  verified inference: 22 functions typed by it, 1 outside its slice (the compiler's inference)
 joins.py: exit 0
   verified inference: 9 functions typed by it, 0 outside its slice (the compiler's inference)
+lambda_tables.py: exit 0
+  verified inference: 6 functions typed by it, 0 outside its slice (the compiler's inference)
+late_attributes.py: exit 0
+  verified inference: 12 functions typed by it, 0 outside its slice (the compiler's inference)
 list_from_itself.py: exit 0
   verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
 made_later.py: exit 0
   verified inference: 6 functions typed by it, 0 outside its slice (the compiler's inference)
+mixed_iterables.py: exit 0
+  verified inference: 22 functions typed by it, 0 outside its slice (the compiler's inference)
 module_vars.py: exit 0
   verified inference: 5 functions typed by it, 1 outside its slice (the compiler's inference)
 optional.py: exit 0
@@ -34,6 +54,8 @@ packed_arguments.py: exit 0
   verified inference: 0 functions typed by it, 0 outside its slice (the compiler's inference)
 recursion.py: exit 0
   verified inference: 14 functions typed by it, 0 outside its slice (the compiler's inference)
+spread_arguments.py: exit 0
+  verified inference: 1 function typed by it, 0 outside its slice (the compiler's inference)
 type_parameter_names.py: exit 0
   verified inference: 18 functions typed by it, 0 outside its slice (the compiler's inference)
 union_field.py: exit 0

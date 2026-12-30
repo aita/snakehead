@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_abstract_values;
@@ -17,6 +20,30 @@ namespace snk::dynamic_abstract_values {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::dict, py::str, py::tuple_of;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_abstract_values
 
@@ -33,7 +60,7 @@ struct A : ::snk::abc::ABC {
     SNK_SMALL void init_(Any v = py::box(Int(0)));
 
     // L7: def f(self):
-    virtual Any f();
+    virtual std::variant<Int, str, std::monostate> f();
 
     // L9: def g(self):
     virtual Any g();
@@ -47,7 +74,7 @@ struct M : A {
     static const py::Descriptor descriptor;
 
     // L11: def f(self):
-    SNK_SMALL Any f() override;
+    SNK_SMALL std::variant<Int, str, std::monostate> f() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -83,7 +110,7 @@ struct T : S {
     static const py::Descriptor descriptor;
 
     // L32: def f(self):
-    SNK_SMALL Any f() override;
+    SNK_SMALL std::variant<Int, str, std::monostate> f() override;
 
     // L33: def g(self):
     SNK_SMALL Any g() override;
@@ -103,10 +130,10 @@ inline dict<str, const py::Descriptor*> kinds =
         dict<str, const py::Descriptor*>::of_object(nullptr);
 
 // L14: def h(c, *a):
-str h(Any c, tuple_of<Any> _dyn_a);
+str h(Any c, tuple_of<Int> a);
 
 // L21: def mk(c=A):
-SNK_SMALL Any mk(Any c = Any::of_type(&py::dyn::omitted));
+SNK_SMALL A* mk(Any c = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

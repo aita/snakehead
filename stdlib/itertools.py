@@ -7,12 +7,12 @@ code calls iter() on it) and gives an iterator. Arguments are checked where CPyt
 when the function is called.
 
 Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
-argument). zip_longest() takes two iterables of one type, starmap() a function of two arguments,
-groupby() a key giving the elements' type: narrower than CPython's. Not yet (COMPILER.md, Not
-yet): chain.from_iterable, starmap and zip_longest of other numbers or types of iterables
-(their types depend on the number of iterables), groupby with a key of another type (generic
-overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
-with a function of two types, count() of floats.
+argument); product() of two to four iterables of several types gives a tuple of theirs, zip_longest() of two too
+(the _snk_NAME_mixed functions, which the checker takes where the types differ: Check.mixed_variant), and groupby()
+takes a key that gives another type. zip_longest() takes two iterables, starmap() a function of two arguments:
+narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable, starmap and zip_longest of
+other numbers of iterables (their types depend on the number of iterables), chain() of several types,
+filterfalse(None, ...), accumulate() with a function of two types, count() of floats.
 
 Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
 groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
@@ -37,6 +37,7 @@ __all__ = [
     "count", "cycle", "repeat", "chain", "islice", "accumulate", "pairwise", "batched",
     "takewhile", "dropwhile", "filterfalse", "compress", "tee", "product", "permutations",
     "combinations", "combinations_with_replacement", "zip_longest", "groupby", "starmap",
+    "_snk_product_mixed_2", "_snk_product_mixed_3", "_snk_product_mixed_4", "_snk_zip_longest_mixed", "_snk_groupby_mixed",
 ]
 
 def _as_tuple[T](*items: T) -> tuple[T, ...]:
@@ -220,6 +221,11 @@ def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = No
     return _GroupBy(iter(iterable), key).groups()
 
 
+def _snk_groupby_mixed[T, K: Ordered](iterable: Iterable[T], key: Callable[[T], K]) -> Iterator[tuple[K, Iterator[T]]]:
+    """groupby() with a key that gives another type than the elements'."""
+    return _GroupByKey(iter(iterable), key).groups()
+
+
 class _GroupBy[T: Ordered]:
     """CPython's groupby object: the current value (empty once a group handed it out, CPython's
     currvalue = NULL) and its key, the key of the group being read, and the current group's
@@ -251,6 +257,56 @@ class _GroupBy[T: Ordered]:
         return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
 
     def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+        while True:
+            self.id += 1
+            # skip the rest of the group before (before the first element, there is no tgtkey)
+            while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
+                if not self.advance():
+                    return
+            self.tgtkey = [self.currkey[0]]
+            self.same = True
+            yield (self.currkey[0], self.grouper(self.id))
+
+    def grouper(self, id: int) -> Iterator[T]:
+        """CPython's _grouper_next: an old group stops before it reads an element."""
+        while self.id == id:
+            if len(self.value) == 0 and not self.advance():
+                return
+            if not self.same_key():
+                return
+            v = self.value[0]
+            self.value = []
+            yield v
+
+
+class _GroupByKey[T, K: Ordered]:
+    """_GroupBy with keys of a type of their own."""
+
+    def __init__(self, it: Iterator[T], key: Callable[[T], K]) -> None:
+        self.it = it
+        self.key = key
+        self.value: list[T] = []
+        self.currkey: list[K] = []
+        self.tgtkey: list[K] = []
+        # tgtkey was taken from currkey and no element was read since: CPython's keys are then
+        # the same object, which its comparison takes as equal before == (so a nan key ends)
+        self.same = False
+        self.id = 0
+
+    def advance(self) -> bool:
+        got = _take(self.it)
+        if len(got) == 0:
+            return False
+        self.value = got
+        self.currkey = [self.key(got[0])]
+        self.same = False
+        return True
+
+    def same_key(self) -> bool:
+        """CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==."""
+        return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
+
+    def groups(self) -> Iterator[tuple[K, Iterator[T]]]:
         while True:
             self.id += 1
             # skip the rest of the group before (before the first element, there is no tgtkey)
@@ -379,6 +435,32 @@ def _take[T](it: Iterator[T]) -> list[T]:
     return []
 
 
+def _snk_zip_longest_mixed[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A | None, B | None]]:
+    """zip_longest() of iterables of two types."""
+    ia = iter(a)
+    ib = iter(b)
+    adone = False
+    bdone = False
+    while True:
+        x: A | None = None
+        y: B | None = None
+        if not adone:
+            ga = _take(ia)
+            if len(ga) == 0:
+                adone = True
+            else:
+                x = ga[0]
+        if not bdone:
+            gb = _take(ib)
+            if len(gb) == 0:
+                bdone = True
+            else:
+                y = gb[0]
+        if adone and bdone:
+            return
+        yield (x, y)
+
+
 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
     """Return an iterator of overlapping pairs taken from the input iterator.
 
@@ -499,6 +581,40 @@ def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
         result = grown
     for prod in result:
         yield _as_tuple(*prod)
+
+
+def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
+    """product() of iterables of several types: of two, three or four."""
+    return _product_2([x for x in a], [y for y in b])
+
+
+def _product_2[A, B](a: list[A], b: list[B]) -> Iterator[tuple[A, B]]:
+    for x in a:
+        for y in b:
+            yield (x, y)
+
+
+def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) -> Iterator[tuple[A, B, C]]:
+    return _product_3([x for x in a], [y for y in b], [z for z in c])
+
+
+def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]:
+    for x in a:
+        for y in b:
+            for z in c:
+                yield (x, y, z)
+
+
+def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d: Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
+    return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
+
+
+def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]:
+    for x in a:
+        for y in b:
+            for z in c:
+                for w in d:
+                    yield (x, y, z, w)
 
 
 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:

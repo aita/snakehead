@@ -11,7 +11,9 @@ two: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexEr
 Up.__init__: noraise; noalloc
 Up.__iter__: noraise; noalloc
 Up.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 100 runs a dynamic operation, which may do anything
+Up._snk_iterate: noraise; may allocate: line 99 creates a generator, which allocates its frame
 bad: may raise ZeroDivisionError; may allocate: line 106 is a generator, whose call allocates its frame
+Up__snk_iterate: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 99 is a generator, whose call allocates its frame
 _genexpr_23_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 is a generator, whose call allocates its frame
 _genexpr_24_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame
 _genexpr_24_33_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame

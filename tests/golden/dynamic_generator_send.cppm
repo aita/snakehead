@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_generator_send {
 
 namespace py = snakehead;
-using py::Any, py::Generator;
+using py::Any, py::Generator, py::Int;
 
 }  // namespace snk::dynamic_generator_send
 
@@ -25,7 +25,7 @@ export namespace snk::dynamic_generator_send {
 
 // L6: def echo():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct echo final : Generator<Any, Any, Any> {
+struct echo final : Generator<Any, Any, Int> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

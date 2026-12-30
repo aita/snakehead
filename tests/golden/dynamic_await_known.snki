@@ -6,8 +6,8 @@ class Wait: heap
   def __init__(what: str) -> None: noalloc; escapes what
   def __await__() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
 def _dyn_co_ask(what: str) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes what
-def _dyn_co_plain(a: Any, b: Any) -> Generator[Any, Any, Any]: generator; may raise RecursionError; may allocate; escapes a, b
-def plain(a: Any, b: Any) -> Any: may raise RecursionError; may allocate; escapes a, b
+def _dyn_co_plain(a: Any, b: int) -> Generator[Any, Any, Any]: generator; may raise RecursionError; may allocate; escapes a, b
+def plain(a: int, b: int) -> Any: may raise RecursionError; may allocate; escapes a, b
 def _dyn_co_given(a: int, b: int, more: Any, key: int) -> Generator[Any, Any, Any]: generator; may raise RecursionError; may allocate; escapes a, b, more, key
 def given(a: int, b: int, _dyn_more: tuple[Any, ...], key: int) -> Any: may raise RecursionError; may allocate; escapes a, b, _dyn_more, key
 def _dyn_co_later(a: int, b: int) -> Generator[Any, Any, Any]: generator; may raise RecursionError; may allocate; escapes a, b
@@ -32,4 +32,4 @@ def drive(coro: Any, answers: Any) -> Any: may raise TypeError, AttributeError, 
 def Wait___await__(self: Wait) -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc; escapes self
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 25132b323a20b5ef096074e1b76e86f1
+cpp-interface 89c81e1a85e7f4af323f139d54bdd75b

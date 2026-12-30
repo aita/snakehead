@@ -1,0 +1,23 @@
+[../../stdlib/functools.py]
+[dynamic_infer_cached.py]
+_decorated_fib: may raise KeyError; may allocate: line 9 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$cached_fib: may raise KeyError; may allocate: line 7 makes an int that has no range (`$hits_fib` is a module variable), which may be a big int, which allocates
+$value_fib: may raise KeyError; may allocate: line 7 calls $cached_fib, which makes an int that has no range (`$hits_fib` is a module variable), which may be a big int, which allocates (line 7)
+fib: may raise KeyError; may allocate: line 7 calls $cached_fib, which makes an int that has no range (`$hits_fib` is a module variable), which may be a big int, which allocates (line 7)
+$info_fib: noraise; may allocate: line 7 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_fib: noraise; noalloc
+_decorated_join: noraise; may allocate: line 15 allocates a str
+$cached_join: may raise IndexError, KeyError; may allocate: line 12 makes an int that has no range (`$hits_join` is a module variable), which may be a big int, which allocates
+$value_join: may raise IndexError, KeyError; may allocate: line 12 calls $cached_join, which makes an int that has no range (`$hits_join` is a module variable), which may be a big int, which allocates (line 12)
+join: may raise IndexError, KeyError; may allocate: line 12 calls $cached_join, which makes an int that has no range (`$hits_join` is a module variable), which may be a big int, which allocates (line 12)
+$info_join: noraise; may allocate: line 12 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_join: noraise; noalloc
+Grid.__init__: noraise; noalloc
+Grid._cached_dynamic_infer_cached_4_Grid_paths: may raise KeyError; may allocate: line 26 makes an int that has no range (`r` is a parameter of plain int), which may be a big int, which allocates
+Grid.paths: may raise KeyError; may allocate: line 22 calls $cached_Grid$_paths, which makes an int that has no range (`$hits_Grid$_paths` is a module variable), which may be a big int, which allocates (line 22)
+$cached_Grid$_paths: may raise KeyError; may allocate: line 22 makes an int that has no range (`$hits_Grid$_paths` is a module variable), which may be a big int, which allocates
+$value_Grid$_paths: may raise KeyError; may allocate: line 22 calls $cached_Grid$_paths, which makes an int that has no range (`$hits_Grid$_paths` is a module variable), which may be a big int, which allocates (line 22)
+$info_Grid$_paths: noraise; may allocate: line 22 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_Grid$_paths: noraise; noalloc
+$init: may raise KeyError, IndexError; may allocate: line 7 allocates a dict
+$start: may raise KeyError, IndexError; may allocate: line 3 calls $init, which allocates a dict (line 7)

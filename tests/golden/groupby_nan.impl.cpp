@@ -66,6 +66,11 @@ double lambda_closure_0::operator()(double x)
     return x;
 }
 
+double lambda_closure_1::operator()(double x)
+{
+    return x;
+}
+
 // groupby_nan.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -108,7 +113,7 @@ void snk_h_top()
     Iterator<double>* iterable = py::iter_list(
             list<double>{1.5, groupby_nan::nan, groupby_nan::nan, 2.0});
             SNK_KEEP(iterable); SNK_GC();
-    fn<double(double)> key = lambda_closure_0{};
+    fn<double(double)> key = lambda_closure_1{};
     Iterator<std::pair<double, Iterator<double>*>>* groupby_1 =
             ::snk::itertools::groupby<double>(iterable, key);  SNK_DROP(iterable);
     Iterator<std::pair<double, Iterator<double>*>>* generator_1 = groupby_1;  SNK_KEEP(generator_1);
@@ -207,5 +212,7 @@ void snk_h_start()
 // ---- The classes' tables: for the collector and for reflection ----
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::groupby_nan

@@ -5806,6 +5806,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return x != nullptr ? value_of_dict(v.p, *x) : (n == 3 ? args[2] : wp(nullptr));
         }
         if ((name == "pop" || name == "setdefault") && (n == 2 || n == 3)) {
+            if (name == "pop" && (any_kind(args[1]) != A_OBJ || args[1].p->type != &StrObject::gc_type))   // (no key of it)
+                return n == 3 ? args[2] : (throw_key(args[1]), Word());
             const str key = key_of(args[1]);
             if (raised())
                 return Word();

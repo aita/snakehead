@@ -3044,27 +3044,26 @@ void after()
     SNK_DEF("after", 11, void);
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
-    Any xs = py::dyn::unbound();
     n->value = 1;
-            SNK_ROOTS(n, xs, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_14_8, (Any) tmp_1,
-                    (Iterator<Any>*) result_1, (Any) genexpr_14_8, (Any) g, (Any) tmp_2);
-    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(xs); SNK_GC();
+    list<Int> xs{1, 2};
     // L14: g = (x + n for x in xs)
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_14_8 = _genexpr_14_8_closure_1{};
-            SNK_KEEP(_genexpr_14_8);
-    Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    Iterator<Any>* result_1 = _genexpr_14_8(tmp_1, lambda_closure_2{n});
+            SNK_ROOTS(n, xs, _genexpr_14_8, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) result_1,
+                    (Any) genexpr_14_8, (Any) g, (Any) tmp_3);
+    Any tmp_1 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_2 = py::dyn::iterator_of(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
+    Iterator<Any>* result_1 = _genexpr_14_8(tmp_2, lambda_closure_2{n});
             SNK_KEEP(result_1); SNK_CHECK_GC(14);
     Any genexpr_14_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_14_8); SNK_GC();
     Any g = genexpr_14_8;  SNK_KEEP(g);
     n->value = 100;
-    xs = py::box(list<Any>{py::box(Int(5)), py::box(Int(6)), py::box(Int(7))});
-            SNK_KEEP(xs); SNK_GC();
+    xs = list<Int>{5, 6, 7};  SNK_KEEP(xs);
     // L17: print(list(g))
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_14_8, g, genexpr_14_8, n, result_1, tmp_1, xs);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {g});
+            SNK_KEEP(tmp_3);
+            SNK_DROP(_genexpr_14_8, g, genexpr_14_8, n, result_1, tmp_1, tmp_2, xs);
             SNK_CHECK_GC(17);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(17);
 }
 
 Iterator<Any>* _genexpr_22_8_closure_3::operator()(Any _gen_iter, fn<Any()> _gen_read_n)

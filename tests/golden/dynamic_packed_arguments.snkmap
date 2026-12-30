@@ -4,41 +4,41 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 69 def len_(obj, /):
 39 70 return len(obj)
 file dynamic_packed_arguments.cppm dynamic_packed_arguments.py
-25 23 class Log:
+52 23 class Log:
 file dynamic_packed_arguments.impl.cpp dynamic_packed_arguments.py
-24 24 def __init__(self, name, *parts):
-29 25 self.name = name
-30 26 self.parts = parts
-f 25 31 24 __init__
-34 28 def add(self, *parts):
-40 29 self.parts = self.parts + parts
-43 30 return len(self.parts)
-f 35 45 28 add
-48 6 def tries(f, *a):
-54 7 return f(*a)
-f 49 59 6 tries
-62 10 def named(first, *rest, sep=", ", **more):
+27 24 def __init__(self, name, *parts):
+32 25 self.name = name
+33 26 self.parts = parts
+f 28 34 24 __init__
+37 28 def add(self, *parts):
+43 29 self.parts = self.parts + parts
+46 30 return len(self.parts)
+f 38 48 28 add
+51 6 def tries(f, *a):
+57 7 return f(*a)
+f 52 62 6 tries
+65 10 def named(first, *rest, sep=", ", **more):
 75 11 return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
-f 63 93 10 named
-96 14 def total(n, *xs: int) -> int:
-100 15 return n + sum(xs)
-f 97 101 14 total
-104 18 def two(xs, n):
-108 19 xs[0] = n
-109 20 return xs
-f 105 110 18 two
-113 0 
-122 33 xs = [1, 2]
-125 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-g 131
-132 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-g 143
-144 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-154 35 print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
-164 36 print(total(1), total(1, 2, 3))
-169 37 log = Log("a", 1, "two")
-174 38 print(log.add(), log.add(3, None), log.parts, log.name)
-f 114 180 1 <module>
-184 0 
-g 231
-g 235
+f 66 91 10 named
+94 14 def total(n, *xs: int) -> int:
+98 15 return n + sum(xs)
+f 95 99 14 total
+102 18 def two(xs, n):
+106 19 xs[0] = n
+107 20 return xs
+f 103 108 18 two
+111 0 
+120 33 xs = [1, 2]
+123 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+g 129
+130 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+g 141
+142 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+152 35 print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
+163 36 print(total(1), total(1, 2, 3))
+168 37 log = Log("a", 1, "two")
+173 38 print(log.add(), log.add(3, None), log.parts, log.name)
+f 112 179 1 <module>
+183 0 
+g 230
+g 234

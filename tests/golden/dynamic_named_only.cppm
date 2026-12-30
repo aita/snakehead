@@ -104,6 +104,13 @@ SNK_SMALL Int handler(Int x);
 // L75: def last(xs):
 SNK_SMALL Int last(list<Int> xs);
 
+// L88: t.key
+struct lambda_closure_0 {
+    Any operator()(Any snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {

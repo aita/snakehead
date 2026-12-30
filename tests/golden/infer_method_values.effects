@@ -1,0 +1,36 @@
+[../../stdlib/itertools.py]
+accumulate: may raise ValueError, ZeroDivisionError; may allocate: line 104 is a generator, whose call allocates its frame
+_take: may raise ValueError, ZeroDivisionError; may allocate: line 433 resumes a generator, which may do anything
+takewhile: may raise ValueError, ZeroDivisionError; may allocate: line 479 is a generator, whose call allocates its frame
+[../../stdlib/functools.py]
+reduce: may raise TypeError, ValueError, ZeroDivisionError; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
+_take: may raise ValueError, ZeroDivisionError; may allocate: line 63 resumes a generator, which may do anything
+[infer_method_values.py]
+Scale.__init__: noraise; noalloc
+Scale.by: noraise; may allocate: line 12 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+Scale.even: may raise ZeroDivisionError; may allocate: line 15 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Scale.both: noraise; may allocate: line 18 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+Plain.go: noraise; noalloc
+Double.__init__: noraise; noalloc
+Double.go: noraise; may allocate: line 31 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+apply: noraise; may allocate: line 35 calls a function value, which may do anything
+use: noraise; may allocate: line 39 makes a function value, which allocates
+add: noraise; may allocate: line 44 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+square: noraise; may allocate: line 48 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+Bus.__init__: noraise; may allocate: line 61 allocates a list
+Bus.on: noraise; may allocate: line 64 appends to a list, which can allocate
+Bus.emit: noraise; may allocate: line 68 calls a function value, which may do anything
+Log.__init__: noraise; may allocate: line 74 allocates a list
+Log.write: noraise; may allocate: line 77 allocates a str
+show: noraise; noalloc
+Button.__init__: noraise; noalloc
+Button.click: may raise TypeError; may allocate: line 102 calls a function value, which may do anything
+one: noraise; noalloc
+two: noraise; noalloc
+Emitter.on: noraise; may allocate: line 126 allocates a list
+Emitter.emit: noraise; may allocate: line 129 allocates a list
+once: noraise; may allocate: line 143 calls a function value, which may do anything
+inc: noraise; may allocate: line 147 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise ValueError, TypeError, ZeroDivisionError, KeyError; may allocate: line 51 allocates a Scale object (it escapes: kept by a bound method at line 51)
+$start: may raise ValueError, TypeError, ZeroDivisionError, KeyError; may allocate: line 3 calls $init, which allocates a Scale object (it escapes: kept by a bound method at line 51) (line 51)
+lambda (line 135): noraise; noalloc

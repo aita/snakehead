@@ -22,25 +22,23 @@ import time;
 namespace snk::dynamic_queue_threads {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
+using py::Int, py::Optional, py::fn, py::list, py::none, py::str;
+using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_queue_threads.py";
 
 // L5: def worker():
 void worker()
 {
-    SNK_DEF("worker", 5, void);  SNK_ROOTS((Any) item);
+    SNK_DEF("worker", 5, void);  SNK_ROOTS((Optional<Int>) item);
 
     while (true) {  SNK_GC_POLL(6);
-        Any item = py::load_global(dynamic_queue_threads::q)->get(true,
+        Optional<Int> item = py::load_global(dynamic_queue_threads::q)->get(true,
                 Optional<double>{py::nothing});  SNK_KEEP(item); SNK_CHECK(7);
-        if (item.is_none()) {
+        if (item == none) {
             break;
         }
-        // L9: results.append(item ** 2); q.task_done()
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), item, py::box(Int(2)));
-                SNK_DROP(item); SNK_CHECK(9);
-        py::load_global(dynamic_queue_threads::results).append(tmp_1);  SNK_CHECK(9);
+        py::load_global(dynamic_queue_threads::results).append(py::ipow(*item, 2));  SNK_DROP(item);
         py::load_global(dynamic_queue_threads::q)->task_done();  SNK_CHECK(9);
     }
 }
@@ -49,24 +47,25 @@ void worker()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::queue::Queue<Any>*) queue_1, (list<::snk::threading::Thread*>) comp,
+    SNK_ROOTS((::snk::queue::Queue<Optional<Int>>*) queue_1, (list<::snk::threading::Thread*>) comp,
             (fn<void()>) _call0_1, (::snk::threading::Thread*) t_value,
             (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t_value_item_1,
             (::snk::threading::Thread*) t_1, (Int) i_1, (py::shadow::ErasedWide) held_2,
             (::snk::threading::Thread*) snk_u_ZuZuvalue, (py::shadow::ErasedWide) held_3,
-            (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2,
-            (Any) tmp_1);
+            (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2);
 
     ::snk::threading::snk_h_init();  SNK_GC();
     ::snk::queue::snk_h_init();
     ::snk::random::snk_h_init();  SNK_CHECK(3);
     // L4: q = queue.Queue(); results = []
-    ::snk::queue::Queue<Any>* queue_1 = py::init_rooted(py::make<::snk::queue::Queue<Any>>(), 0);
+    ::snk::queue::Queue<Optional<Int>>* queue_1 =
+            py::init_rooted(py::make<::snk::queue::Queue<Optional<Int>>>(), 0);
             SNK_KEEP(queue_1); SNK_CHECK_GC(4);
     py::store_global(dynamic_queue_threads::q,
-            py::stored_global<::snk::queue::Queue<Any>*>(queue_1));  SNK_CHECK(4);
-    py::store_global(dynamic_queue_threads::results,
-            py::stored_global<list<Any>>(list<Any>::to_fill()));
+            py::stored_global<::snk::queue::Queue<Optional<Int>>*>(queue_1));
+            SNK_DROP(queue_1); SNK_CHECK(4);
+    py::store_global(dynamic_queue_threads::results, py::stored_global<list<Int>>(list<Int>()));
+            SNK_GC();
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu10_5 = 0; ZuZu10_5 < 3; ) {  SNK_GC_POLL(10);
         const std::int64_t ZuZu10_5_end_1 = py::range_block_end(ZuZu10_5, 3, 1);
@@ -81,17 +80,17 @@ void snk_h_top()
         }
     }
     py::store_global(dynamic_queue_threads::ts,
-            py::stored_global<list<::snk::threading::Thread*>>(comp));
+            py::stored_own_global<list<::snk::threading::Thread*>>(comp));  SNK_DROP(comp);
     ::snk::threading::Thread* t_value;
     {
-        auto held = py::load_global(dynamic_queue_threads::ts);  SNK_KEEP(held);
+        auto held = py::load_own_global(dynamic_queue_threads::ts);  SNK_KEEP(held);
         for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_KEEP(t_value_item_1); SNK_GC();
             t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(11);
             py::store_global(dynamic_queue_threads::t,
-                    py::stored_global<::snk::threading::Thread*>(t_value));
+                    py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(dynamic_queue_threads::snk_h_set_t, true);
             // L11: t.start()
-            ::snk::threading::Thread* t_1 = py::load_global(dynamic_queue_threads::t);
+            ::snk::threading::Thread* t_1 = py::load_own_global(dynamic_queue_threads::t);
                     SNK_KEEP(t_1);
             t_1->start();  SNK_DROP(t_1); SNK_CHECK(11);
         }
@@ -99,45 +98,43 @@ void snk_h_top()
     for (std::int64_t i_value = 0; i_value < 10; ) {  SNK_GC_POLL(12);
         const std::int64_t i_value_end_1 = py::range_block_end(i_value, 10, 1);
         for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
-            py::store_global(dynamic_queue_threads::i, py::stored_global<Int>(i_value));
+            py::store_global(dynamic_queue_threads::i, py::stored_own_global<Int>(i_value));
             py::store_global(dynamic_queue_threads::snk_h_set_i, true);
             // L12: q.put(i)
-            Int i_1 = py::load_global(dynamic_queue_threads::i);  SNK_KEEP(i_1);
-            py::load_global(dynamic_queue_threads::q)->put(py::box(i_1), true,
+            Int i_1 = py::load_own_global(dynamic_queue_threads::i);  SNK_KEEP(i_1);
+            py::load_global(dynamic_queue_threads::q)->put(Optional<Int>{py::some, i_1}, true,
                     Optional<double>{py::nothing});  SNK_CHECK(12);
         }
     }
     py::load_global(dynamic_queue_threads::q)->join();  SNK_CHECK(13);
     {
-        auto held_2 = py::load_global(dynamic_queue_threads::ts);  SNK_KEEP(held_2);
+        auto held_2 = py::load_own_global(dynamic_queue_threads::ts);  SNK_KEEP(held_2);
         for (::snk::threading::Thread* snk_u_ZuZuvalue : held_2) {
                     SNK_KEEP(snk_u_ZuZuvalue); SNK_GC_POLL(14);
             py::store_global(dynamic_queue_threads::_,
-                    py::stored_global<::snk::threading::Thread*>(snk_u_ZuZuvalue));
+                    py::stored_own_global<::snk::threading::Thread*>(snk_u_ZuZuvalue));
             py::store_global(dynamic_queue_threads::snk_h_set_Zu, true);
-            py::load_global(dynamic_queue_threads::q)->put(Any(), true,
+            py::load_global(dynamic_queue_threads::q)->put(Optional<Int>{py::nothing}, true,
                     Optional<double>{py::nothing});  SNK_CHECK(14);
         }
     }
     {
-        auto held_3 = py::load_global(dynamic_queue_threads::ts);  SNK_KEEP(held_3);
+        auto held_3 = py::load_own_global(dynamic_queue_threads::ts);  SNK_KEEP(held_3);
         for (::snk::threading::Thread* t_value_item_2 : held_3) {
                     SNK_KEEP(t_value_item_2); SNK_GC();
             t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(15);
             py::store_global(dynamic_queue_threads::t,
-                    py::stored_global<::snk::threading::Thread*>(t_value));
+                    py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(dynamic_queue_threads::snk_h_set_t, true);
             // L15: t.join()
-            ::snk::threading::Thread* t_2 = py::load_global(dynamic_queue_threads::t);
+            ::snk::threading::Thread* t_2 = py::load_own_global(dynamic_queue_threads::t);
                     SNK_KEEP(t_2);
             t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(15);
         }
     }
-    // L16: print(sorted(results))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted",
-            {py::box(py::load_global(dynamic_queue_threads::results))});
-            SNK_KEEP(tmp_1); SNK_DROP(queue_1, comp, t_value); SNK_CHECK_GC(16);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+            SNK_DROP(t_value);
+    py::print(py::sorted(py::load_global(dynamic_queue_threads::results), false));
+            SNK_CHECK_GC(16);
 }
 
 // The module's initialisation (dynamic_queue_threads.py's top): it runs once, at the first import
@@ -152,6 +149,7 @@ void snk_h_init()
     if (!rooted) {
         rooted = true;
         py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     done.end(!py::raised());

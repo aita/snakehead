@@ -39,19 +39,19 @@ l 723 731
 931 29 match n:
 f 524 933 28 ev
 936 0 
-958 4 __match_args__ = ("op", "args")
-961 8 __match_args__ = ("args",)
-963 10 __match_args__ = ("nope",)
-968 21 for n in [Other(1, 2, 3), Sub("s", 1, 2), Sub("t", 5), Node("neg", Node("q")), Node("k"), Node("z"), Empty(), [Node("a"), Node(7, 1)], 3, Node(3, 4)]: print(f(n), end=" ")
-1010 22 print()
-1011 26 __match_args__ = ("op", "args")
-1015 28 def ev(n, env={}):
-1019 40 print(ev(Expr("+", 1, Expr("neg", 2), 3.5)), ev(Expr("let", "x", 5, Expr("add", "x", "x"))), ev({"op": 1, "z": 2}), ev((1, 2)), ev(None), ev(set()))
-1056 41 try: ev("q")
-l 1057 1058
-1059 42 except NameError as e: print("name", e)
-l 1059 1060
-f 937 1061 1 <module>
-1065 0 
-g 1147
-g 1217
+957 4 __match_args__ = ("op", "args")
+960 8 __match_args__ = ("args",)
+962 10 __match_args__ = ("nope",)
+967 21 for n in [Other(1, 2, 3), Sub("s", 1, 2), Sub("t", 5), Node("neg", Node("q")), Node("k"), Node("z"), Empty(), [Node("a"), Node(7, 1)], 3, Node(3, 4)]: print(f(n), end=" ")
+1009 22 print()
+1010 26 __match_args__ = ("op", "args")
+1014 28 def ev(n, env={}):
+1018 40 print(ev(Expr("+", 1, Expr("neg", 2), 3.5)), ev(Expr("let", "x", 5, Expr("add", "x", "x"))), ev({"op": 1, "z": 2}), ev((1, 2)), ev(None), ev(set()))
+1053 41 try: ev("q")
+l 1054 1055
+1056 42 except NameError as e: print("name", e)
+l 1056 1057
+f 937 1058 1 <module>
+1062 0 
+g 1144
+g 1214

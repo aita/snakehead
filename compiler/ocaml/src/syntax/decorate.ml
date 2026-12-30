@@ -665,7 +665,8 @@ let wraps_misused loc = error loc "functools.wraps is supported only as @wraps(f
 
 let cache_misused loc n = error loc "functools.%s is supported only as a decorator of a function at the module's top" n
 
-let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
+(* [typed]: dynamic code whose types are inferred, where what the decorators give is looked for as any variable's type is *)
+let module_ ?(dynamic = false) ?(typed = false) (m : A.module_) : A.module_ =
   copies := 0;
   let any = ref false in
   let rec look (s : A.stmt) =
@@ -839,7 +840,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       (* f's own name, in dynamic code an Any from the start: its body may call it, and is read before
          what the decorators give *)
       let bind v (l : A.loc) =
-        if dynamic && at_top then { A.s = A.AnnAssign (name f.fname l, name any_name l, Some v, true); sloc = l } else set f.fname v l in
+        if dynamic && at_top && not typed then { A.s = A.AnnAssign (name f.fname l, name any_name l, Some v, true); sloc = l } else set f.fname v l in
       if not expanded then begin
         if at_top then Hashtbl.replace values f.fname ();
         (* the decorators evaluated from the top down, then applied from the bottom up, each at
@@ -981,6 +982,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
       let first = (List.hd user_ds).loc in
       { def with sloc = { def.sloc with A.line = first.line; col = max 0 (first.col - 1) } }
       :: List.filter_map (fun (s, _, _) -> s) held @ List.rev_map apply held in
+    let asked = ref false in
     let cached = ref false and cacheinfo = lazy (fresh "CacheInfo") in
     (* what the decorated methods of the class being read leave for after it *)
     let after_class = ref [] in
@@ -1005,6 +1007,8 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
            if in_class = None && not at_top then error d.loc "functools.cache on a nested function is not supported yet: put the function at the module's top";
            if List.length f.decorators > 1 then error d.loc "functools.cache with another decorator is not supported yet";
            let at = { s.sloc with A.line = d.loc.line; col = max 0 (d.loc.col - 1) } in
+           let f = Memo.with_found !Diag.file s.sloc f in
+           if Memo.ask ~self:(in_class <> None) !Diag.file s.sloc f then (asked := true; [ { s with s = A.FunctionDef { f with decorators = [] } } ]) else
            (match in_class with
             | Some (cname, _) ->
               if cname = "" then error d.loc "functools.cache on a method of a class inside a function is not supported yet: put the class at the module's top";
@@ -1081,6 +1085,18 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
            | _ -> ());
           e in
         List.map (Ctxmgr.map_stmt check) kept
+      end in
+    (* (a load without the decorators, for the types: what the wrappers' own functions give there) *)
+    let body = if not !asked then body else begin
+        let stub (e : A.expr) = match e.desc with
+          | A.Call ({ desc = A.Attribute (_, "cache_clear"); _ }, [], []) -> { e with desc = A.Constant A.None_ }
+          | A.Call ({ desc = A.Attribute (_, "cache_info"); _ }, [], []) ->
+            cached := true;
+            let c d = A.mk d e.loc in
+            let zero = c (A.Constant (A.Int "0")) in
+            { e with desc = A.Call (c (A.Name (Lazy.force cacheinfo)), [ zero; zero; c (A.Constant A.None_); zero ], []) }
+          | _ -> e in
+        List.map (Ctxmgr.map_stmt stub) body
       end in
     let body =
       if not !cached then body

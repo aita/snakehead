@@ -4,36 +4,74 @@
 //         Python
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
+//
+// `is` of objects says nothing of the program's tuples, which keep their types; one of tuples does.
 module;
 
+#include <cstdint>
+#include <string_view>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
 module dynamic_tuple_identity;
 
 import snakehead;
-import _dyn_operator;
-import operator_;
+import json;
 
 namespace snk::dynamic_tuple_identity {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::dict, py::str;
 
 constexpr const char* snk_file_ = "dynamic_tuple_identity.py";
 
-// L6: def __init__(self, pos):
-SNK_SMALL void P::init_(Any pos)
+// L8: def __init__(self, n):
+SNK_SMALL void Node::init_(Int n)
 {
-    this->pos = py::stored<Any>(this, pos);
+    this->n = py::stored<Int>(this, n);
+    this->next = nullptr;
 }
 
-// L8: def pick(k, a, b):
-SNK_SMALL Any pick(Int k, Any a, str b)
+// L13: def same(a, b):
+SNK_SMALL bool same(Node* a, Node* b)
 {
-    SNK_DEF("pick", 8, Any);
+    SNK_DEF("same", 13, bool);
 
-    return k != 0 ? a : py::box(b);
+    return py::same_object(a, b);
+}
+
+// L17: def pair(n):
+SNK_SMALL std::tuple<Int, str, bytes> pair(Int n)
+{
+    SNK_DEF("pair", 17, std::tuple<Int, str, bytes>);  SNK_ROOTS(n, (str) tmp_1, (bytes) value_1);
+
+    // L18: return (n, str(n), b"x" * n)
+    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    bytes value_1 = py::bytes_literal<"x">() * n;  SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    return {n, tmp_1, value_1};
+}
+
+// L21: def first(p, extra):
+SNK_SMALL Any first(std::tuple<Int, str, bytes> p, Any extra)
+{
+    SNK_DEF("first", 21, Any);
+
+    if (!extra.is_none()) {
+        return extra;
+    }
+    return py::box(py::own::add<1>(std::get<0>(p) + py::len(std::get<1>(p)),
+            py::len(std::get<2>(p))));
+}
+
+// L38: def sides(n):
+SNK_SMALL std::pair<Int, bytearray> sides(Int n)
+{
+    SNK_DEF("sides", 38, std::pair<Int, bytearray>);  SNK_ROOTS(n, (bytearray) tmp_1);
+
+    // L39: return (n, bytearray(n))
+    bytearray tmp_1 = bytearray::of_count(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    return {n, tmp_1};
 }
 
 // dynamic_tuple_identity.py's top, which the initialisation runs.
@@ -41,48 +79,86 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_pos_1{"pos"};
-    static constinit const py::dyn::Site site_pos_2{"pos"};
-    dynamic_tuple_identity::p = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_tuple_identity::b = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) item_2, (Any) is_1, (Any) tmp_7);
-    dynamic_tuple_identity::p = py::stored_global<Any>(
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
-    dynamic_tuple_identity::b = py::stored_global<Any>(
-            py::box(py::init(py::make<P>(), dynamic_tuple_identity::p)));  SNK_GC();
-    dynamic_tuple_identity::c = py::stored_global<P*>(py::init(py::make<P>(), py::box(str("s"))));
-            SNK_GC();
-    dynamic_tuple_identity::xs = py::stored_global<list<Any>>(
-            list<Any>{dynamic_tuple_identity::p, py::box(str("x"))});  SNK_GC();
-    // L14: print(b.pos is p, xs[0] is p, xs[0] is b.pos, pick(1, p, "z") is p)
-    Any tmp_1 = py::dyn::is_exactly<P>(dynamic_tuple_identity::b)
-            ? py::dyn::as_a<P>(dynamic_tuple_identity::b)->pos
-            : py::dyn::getattr(site_pos_1, dynamic_tuple_identity::b);  SNK_CHECK(14);
-    bool tmp_2 = py::dyn::is_same(tmp_1, dynamic_tuple_identity::p);  SNK_CHECK_GC(14);
-    Any item_1{};
-    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_1), 14);
-    bool tmp_3 = py::dyn::is_same(item_1, dynamic_tuple_identity::p);  SNK_CHECK_GC(14);
-    Any item_2{};
-    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_2), 14);  SNK_KEEP(item_2);
-    Any tmp_4 = py::dyn::is_exactly<P>(dynamic_tuple_identity::b)
-            ? py::dyn::as_a<P>(dynamic_tuple_identity::b)->pos
-            : py::dyn::getattr(site_pos_2, dynamic_tuple_identity::b);  SNK_CHECK(14);
-    bool tmp_5 = py::dyn::is_same(item_2, tmp_4);  SNK_DROP(item_2); SNK_CHECK_GC(14);
-    Any pick_1 = dynamic_tuple_identity::pick(1, dynamic_tuple_identity::p, "z");  SNK_CHECK(14);
-    bool tmp_6 = py::dyn::is_same(pick_1, dynamic_tuple_identity::p);  SNK_CHECK_GC(14);
-    py::print(tmp_2, tmp_3, tmp_5, tmp_6);  SNK_GC();
-    // L15: print(operator.is_(xs[0], p), id(xs[0]) == id(p), c.pos == "s")
-    Any item_3{};
-    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_3), 15);
-    Any is_1 = ::snk::_dyn_operator::is_(item_3, dynamic_tuple_identity::p);
-            SNK_KEEP(is_1); SNK_CHECK(15);
-    Any item_4{};
-    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_4), 15);
-    Any tmp_7 = py::dyn::id_of(item_4);  SNK_KEEP(tmp_7); SNK_CHECK(15);
-    Any tmp_8 = py::dyn::id_of(dynamic_tuple_identity::p);  SNK_CHECK(15);
-    bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7); SNK_CHECK(15);
-    bool tmp_10 = py::dyn::eq(dynamic_tuple_identity::c->pos, py::box(str("s")));  SNK_CHECK_GC(15);
-    py::print(is_1, tmp_9, tmp_10);  SNK_DROP(is_1); SNK_CHECK_GC(15);
+    static constinit const py::dyn::Site site_append_1{"append"};
+            SNK_ROOTS((Any) loads_1, (std::tuple<Int, str, bytes>) pair_1, (Any) held33,
+                    (std::tuple<Int, str, bytes>) pair_2, (Any) held33_2,
+                    (std::tuple<Int, str, bytes>) pair_3, (Any) tmp_1, (Any) held33_3, (Any) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_8, (Any) tmp_9,
+                    (std::pair<Int, bytearray>) held46, (Any) held46_2);
+    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+
+    dynamic_tuple_identity::x = py::stored_global<Node*>(py::init(py::make<Node>(), 1));
+    dynamic_tuple_identity::y = py::stored_global<Node*>(py::init(py::make<Node>(), 2));
+    dynamic_tuple_identity::x->next = dynamic_tuple_identity::y;
+    // L30: print(same(x, y), same(x.next, y))
+    bool same_1 = dynamic_tuple_identity::same(dynamic_tuple_identity::x,
+            dynamic_tuple_identity::y);  SNK_CHECK(30);
+    SNK_REQUIRE(py::not_none_ok(dynamic_tuple_identity::x->next, "field 'next' of 'Node'", "Node"),
+            30);  SNK_GC();
+    bool same_2 = dynamic_tuple_identity::same(py::not_none(dynamic_tuple_identity::x->next),
+            dynamic_tuple_identity::y);  SNK_CHECK(30);
+    py::print(same_1, same_2);  SNK_GC();
+    // L31: held = json.loads('{"a": 1}')
+    Any loads_1 = ::snk::json::loads("{\"a\": 1}", Any(), Any(), Any(), Any(), Any(), Any(),
+            dict<str, Any>());  SNK_KEEP(loads_1); SNK_CHECK_GC(31);
+    dynamic_tuple_identity::held = py::stored_global<Any>(loads_1);
+            SNK_DROP(loads_1); SNK_CHECK(31);
+    // L32: held["p"] = pair(3)
+    std::tuple<Int, str, bytes> pair_1 = dynamic_tuple_identity::pair(3);
+            SNK_KEEP(pair_1); SNK_CHECK(32);
+    py::dyn::setitem(dynamic_tuple_identity::held, py::box(str("p")), py::box(pair_1));
+            SNK_DROP(pair_1); SNK_CHECK_GC(32);
+    // L33: print(held["p"], first(pair(2), None), first(pair(2), held["a"]))
+    Any held33 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("p")));
+            SNK_KEEP(held33); SNK_CHECK_GC(33);
+    std::tuple<Int, str, bytes> pair_2 = dynamic_tuple_identity::pair(2);
+            SNK_KEEP(pair_2); SNK_CHECK(33);
+    Any held33_2 = dynamic_tuple_identity::first(pair_2, Any());
+            SNK_KEEP(held33_2); SNK_DROP(pair_2); SNK_CHECK_GC(33);
+    std::tuple<Int, str, bytes> pair_3 = dynamic_tuple_identity::pair(2);
+            SNK_KEEP(pair_3); SNK_CHECK(33);
+    Any tmp_1 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("a")));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+    Any held33_3 = dynamic_tuple_identity::first(pair_3, tmp_1);
+            SNK_KEEP(held33_3); SNK_DROP(pair_3, tmp_1); SNK_CHECK(33);
+    py::print_in_turn(held33, held33_2, held33_3);
+            SNK_DROP(held33_2, held33_3, held33); SNK_CHECK_GC(33);
+    // L34: held["q"] = held["p"]
+    Any tmp_2 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("p")));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+    py::dyn::setitem(dynamic_tuple_identity::held, py::box(str("q")), tmp_2);
+            SNK_DROP(tmp_2); SNK_CHECK_GC(34);
+    // L35: print(held["p"] == held["q"], repr(held["q"]))
+    Any tmp_3 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("p")));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
+    Any tmp_4 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("q")));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
+    bool tmp_5 = py::dyn::eq(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(35);
+    Any tmp_6 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("q")));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
+    str tmp_7 = py::dyn::as_str(py::dyn::repr_text(tmp_6));  SNK_DROP(tmp_6); SNK_CHECK(35);
+    py::print(tmp_5, tmp_7);  SNK_CHECK_GC(35);
+
+    // L42: s = sides(2)
+    std::pair<Int, bytearray> sides_1 = dynamic_tuple_identity::sides(2);  SNK_CHECK(42);
+    dynamic_tuple_identity::s = py::stored_global<std::pair<Int, bytearray>>(sides_1);
+            SNK_CHECK(42);
+    py::dyn::setitem(dynamic_tuple_identity::held, py::box(str("s")),
+            py::box(dynamic_tuple_identity::s));  SNK_CHECK(43);
+    SNK_REQUIRE(std::get<1>(dynamic_tuple_identity::s).put(0, 7), 44);  SNK_GC(); SNK_GC();
+    // L45: held["s"][1].append(9)
+    Any tmp_8 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("s")));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(45);
+    Any tmp_9 = py::dyn::getitem(tmp_8, py::box(Int(1)));
+            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(45);
+    py::dyn::callmethod(site_append_1, tmp_9, {py::box(Int(9))});
+            SNK_DROP(tmp_9); SNK_CHECK_GC(45);
+    // L46: print(s, held["s"], len(s[1]))
+    std::pair<Int, bytearray> held46 = dynamic_tuple_identity::s;  SNK_KEEP(held46);
+    Any held46_2 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("s")));
+            SNK_KEEP(held46_2); SNK_CHECK_GC(46);
+    std::int64_t held46_3 = py::len(std::get<1>(dynamic_tuple_identity::s)).value();  SNK_GC();
+    py::print_in_turn(held46, held46_2, held46_3);  SNK_DROP(held46, held46_2); SNK_CHECK_GC(46);
 }
 
 // The module's initialisation (dynamic_tuple_identity.py's top): it runs once, at the first import
@@ -105,7 +181,7 @@ void snk_h_init()
     }
 }
 
-// L4: import operator class P:
+// L4: import json class Node:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
@@ -115,30 +191,38 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(py::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->pos);
+    py::trace(t, this->n);
+    py::trace(t, this->next);
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
-// the names of class P for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_P_fields_[] = {
-    py::dyn::any_field("pos", [](Object* o) -> Any* { return &static_cast<P*>(o)->pos; }),
+SNK_CLASS_TABLES(Node, "Node", "__main__");
+// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Node_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Node*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"next", [](Object* o) -> Any { return py::box(static_cast<Node*>(static_cast<Node*>(o)->next));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node>(v, true);
+        if (py::raised()) return; static_cast<Node*>(o)->next = x; }},
 };
-static const py::dyn::Param snk_dyn_P_params0_[] = {{"pos", 0, false}};
-static const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"__init__", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<P*>(o)->init_(a[0]);
-        return Any(); }},
+static const py::dyn::Param snk_dyn_Node_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_Node_methods_[] = {
+    {"__init__", snk_dyn_Node_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Node*>(o)->init_(a0_); return Any(); }},
 };
-static const py::dyn::Param snk_dyn_P_init_[] = {{"pos", 0, false}};
-static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0]))); },
-        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
-static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+static const py::dyn::Param snk_dyn_Node_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
+        snk_dyn_Node_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },
+        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
+static const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 
 }  // namespace snk::dynamic_tuple_identity

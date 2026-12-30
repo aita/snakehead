@@ -372,6 +372,10 @@ let dc_link (c : cls) (dc : cls) =
 (* the class of the method being compiled (its self's), for super().__init__() *)
 let cur_self : cls option ref = ref None
 
+(* The dicts of strs or of ints that dynamic code holds too, by their types: each is a dict of dynamic code, as one of other keys, in
+   the whole image, since the words of a typed one have no tags for it to read. Lifetime: one image (compile) *)
+let shared_dicts : ty list ref = ref []
+
 let rec base_ty (t : ty) =
   match t with
   | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) -> base_ty (List.assoc n !tsubst)
@@ -379,7 +383,7 @@ let rec base_ty (t : ty) =
   | TMaybe t -> base_ty (or_none t)
   | TFixed f -> if fixed_is_float f then TFloat else TInt
   | TSet _ | TFrozenSet _ -> TAny   (* a set of dynamic code (runtime/vm/dynamic.inc), its elements Anys *)
-  | TDict (k, _) when not (dict_key_ok k) -> TAny   (* a dict of dynamic code: its keys and values Anys *)
+  | TDict (k, v) when not (dict_typed k v) -> TAny   (* a dict of dynamic code: its keys and values Anys *)
   | TEnum _ -> TInt
   | t -> t
 
@@ -387,7 +391,10 @@ let rec base_ty (t : ty) =
    (tuples, floats, objects) is dynamic code's, its keys hashed and compared as CPython's *)
 and dict_key_ok (k : ty) = match base_ty k with TStr | TInt | TBool -> true | _ -> false
 
-let is_adict (t : ty) = match t with TDict (k, _) -> not (dict_key_ok k) | _ -> false
+and dict_typed (k : ty) (v : ty) = dict_key_ok k && (!shared_dicts = [] || (
+    let t = resolve (TDict (k, v)) in not (List.exists (fun d -> equal_ty d t) !shared_dicts)))
+
+let is_adict (t : ty) = match t with TDict (k, v) -> not (dict_typed k v) | _ -> false
 let adict_kv (t : ty) = match t with TDict (k, v) -> (k, v) | _ -> (TAny, TAny)
 
 let kind_of t = match base_ty t with TInt | TBool -> KI | TFloat -> KF | _ -> KR
@@ -936,9 +943,29 @@ let reg_of loc fc (v : var) =
 
 (* -- the locals: given registers before the code --------------------------------------- *)
 
+(* What a `yield from` takes the values sent into, for its generator: a variable of the send type, not a temporary, so that a value
+   that dynamic code sends is read as that type (sent_as in the VM). By the statement; lifetime: the process *)
+let sent_vars : (stmt * var) list ref = ref []
+let sent_count = ref 0
+let sent_var (s : stmt) : var option =
+  match s.s with
+  | YieldFrom ({ ty; _ }, _) -> (
+    match base_ty ty with
+    | TGen (_, t, _) when t <> TAny && t <> TNone -> (
+      match List.assq_opt s !sent_vars with
+      | Some v -> Some v
+      | None ->
+        incr sent_count;
+        let v = { vname = "$sent"; vty = t; vid = 0x3000_0000 + !sent_count; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
+        sent_vars := (s, v) :: !sent_vars;
+        Some v)
+    | _ -> None)
+  | _ -> None
+
 let rec vars_of_stmts acc (ss : stmt list) = List.fold_left vars_of_stmt acc ss
 
 and vars_of_stmt acc (s : stmt) =
+  let acc = match sent_var s with Some v -> v :: acc | None -> acc in
   let v acc (x : var) = if x.vglobal = None && not (List.memq x acc) then x :: acc else acc in
   let e = vars_of_expr in
   match s.s with
@@ -1663,7 +1690,7 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
     (* b * n or n * b: each evaluated in turn, the bytes first to the native *)
     if base_ty a.ty = TInt then bytes_native fc loc "b.mul" [ b; a ] [ 1; 0 ] d
     else bytes_native fc loc "b.mul" [ a; b ] [ 0; 1 ] d
-  | TDict (k, _), A.BitOr when dict_key_ok k ->
+  | TDict (k, v), A.BitOr when dict_typed k v ->
     (* d | e: a copy of d, e merged into it *)
     let ra = expr fc a in
     let base = temps loc fc 2 in
@@ -3320,7 +3347,7 @@ and store_reg fc loc (v : var) r =
 and changed_in_place (t : ty) op =
   match t, base_ty t, op with
   | TSet _, _, _ | _, TList _, (A.Add | A.Mult) -> true
-  | _, TDict (k, _), A.BitOr -> dict_key_ok k
+  | _, TDict (k, v), A.BitOr -> dict_typed k v
   | _ -> false
 
 and aug_value fc loc op (cur : expr) v t r =
@@ -3328,7 +3355,7 @@ and aug_value fc loc op (cur : expr) v t r =
   | TDict _, _, A.BitOr when is_adict cur.ty -> into fc (Semantic.Builtin_facts.call (Dyn "ior") cur.ty loc [ cur; v ]) r
   | TSet _, _, _ -> set_inplace fc loc op cur v; abc fc "MOV" r t 0
   | _, TList _, (A.Add | A.Mult) -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
-  | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TDict (k, x), A.BitOr when dict_typed k x -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
   | _, (TByteArray | TArray _), (A.Add | A.Mult) -> bytes_native fc loc (raw_native cur.ty (if op = A.Add then "iadd" else "imul")) [ cur; v ] [ 0; 1 ] r
   | _ -> into fc { e = Arith (op, cur, v); ty = cur.ty; loc } r
 
@@ -3357,7 +3384,7 @@ and stmt fc (s : stmt) =
      assign fc loc v (reg_local fc r v.vty loc)
    | AugLocal (v, ((A.Add | A.Mult) as o), e) when (match base_ty v.vty with TList _ -> true | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
-   | AugLocal (v, (A.BitOr as o), e) when (match v.vty with TDict (k, _) -> dict_key_ok k | _ -> false) ->
+   | AugLocal (v, (A.BitOr as o), e) when (match v.vty with TDict (k, x) -> dict_typed k x | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
    | AugLocal (v, A.BitOr, e) when is_adict v.vty ->
      assign fc loc v (Semantic.Builtin_facts.call (Dyn "ior") v.vty loc [ { e = Local v; ty = v.vty; loc }; e ])
@@ -3739,7 +3766,7 @@ and stmt fc (s : stmt) =
         value is x's *)
      let g = temp loc fc in
      into fc e g;
-     let sent = temp loc fc in
+     let sent = match sent_var s with Some v -> reg_of loc fc v | None -> temp loc fc in
      abc fc "LOADNIL" sent 0 0;
      let t = temps loc fc 2 in
      let top = here fc in
@@ -5082,7 +5109,33 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
     | _ -> p.root.mod_name ^ ".$start" in
   write_image ?exports:(if loads_modules () then Some (exports_table ~name:"" p) else None) ~entry ()
 
-let compile p = compile_program ~leave_out:(fun _ -> false) ~entry:(fun () -> None) p
+(* The types of dicts that an Any is made of somewhere in the program (Types.to_any) *)
+let dicts_shared (p : program) =
+  let found = ref [] in
+  let rec inside t = match t with
+    | TDict (TStr, TAny) -> ()
+    | TDict (k, v) -> (if dict_key_ok k && not (List.exists (equal_ty t) !found) then found := t :: !found); inside v
+    | TList t | TSet t | TFrozenSet t | TOptional t | TMaybe t | TTupleOf t -> inside t
+    | TTuple ts | TUnion ts -> List.iter inside ts
+    | _ -> () in
+  let body b = List.iter (iter_expr (fun x -> match x.e with
+      | Call (Builtin { bk = Dyn "reflist"; _ }, [ y ], _) -> inside y.ty
+      | _ -> ())) (block_exprs b) in
+  List.iter (fun (f : func) -> body f.body) (program_funcs p);
+  List.iter (fun (m : module_) -> Option.iter (fun (f : func) -> body f.body) m.main) p.modules;
+  List.iter (fun (m : meth) -> body m.mbody) (program_meths p);
+  !found
+
+let compile p =
+  let image () = compile_program ~leave_out:(fun _ -> false) ~entry:(fun () -> None) p in
+  (* (at the prompt and with the images of other modules, each dict is as its type alone says) *)
+  shared_dicts := if !Semantic.Class_consts.open_ended then [] else dicts_shared p;
+  let alone () = shared_dicts := []; image () in
+  Fun.protect ~finally:(fun () -> shared_dicts := []) (fun () ->
+      match image () with
+      | _ when !shared_dicts <> [] && loads_modules () -> alone ()
+      | i -> i
+      | exception Unsupported _ when !shared_dicts <> [] -> alone ())
 
 (* The image of the module or the package [name] alone, for a program to load while it runs. [p]'s first module is
    one the compiler made, which only imports it: it is not in the image. *)

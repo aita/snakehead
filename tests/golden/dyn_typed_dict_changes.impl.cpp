@@ -80,29 +80,31 @@ str result(Any f, tuple_of<Any> _dyn_args)
     SNK_DEF("result", 29, str);
 
     str result_1 = {};
-            SNK_ROOTS(f, _dyn_args, result_1, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) x,
-                    (str) tmp_3, (str) tmp_5, (str) tmp_6);
+            SNK_ROOTS(f, _dyn_args, result_1, (Any) args, (Any) x, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (str) tmp_4, (str) tmp_6, (str) tmp_7);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any x = py::dyn::unbound();  SNK_KEEP(x);
     SNK_TRY {
         // L31: x = f(*args)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-        Any x = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(x); SNK_CHECK_GC(31);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+        x = tmp_3;  SNK_KEEP(x);
         // L32: return type(x).__name__ + " " + repr(x)
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(32);
-        str tmp_4 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_DROP(x); SNK_CHECK(32);
-        result_1 = py::format(tmp_3, " ", tmp_4);  SNK_KEEP(result_1); SNK_DROP(tmp_3); SNK_GC();
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
+                SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(32);
+        str tmp_5 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_CHECK(32);
+        result_1 = py::format(tmp_4, " ", tmp_5);  SNK_KEEP(result_1); SNK_DROP(tmp_4); SNK_GC();
     } SNK_EXCEPT(Exception, e) {
         // L34: return type(e).__name__ + ": " + str(e)
-        str tmp_5 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_5); SNK_GC();
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(34);
-        result_1 = py::format(tmp_5, ": ", tmp_6);
-                SNK_KEEP(result_1); SNK_DROP(tmp_5, tmp_6); SNK_GC();
+        str tmp_6 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_6); SNK_GC();
+        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(34);
+        result_1 = py::format(tmp_6, ": ", tmp_7);
+                SNK_KEEP(result_1); SNK_DROP(tmp_6, tmp_7); SNK_GC();
     } SNK_END_TRY
     return result_1;
 }

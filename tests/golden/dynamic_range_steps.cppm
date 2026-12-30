@@ -106,7 +106,7 @@ struct say_closure_0 {
 list<Int> order(list<Int> log);
 
 // L78: def anything(a, b, step):
-Any anything(Any a, Optional<Int> b, Any step);
+Any anything(std::variant<Index*, Int, str> a, Optional<Int> b, Any step);
 
 // L90: def main():
 void main();

@@ -29,7 +29,7 @@ using py::Any, py::BaseException, py::Generator, py::Int, py::KeyError, py::Obje
 export namespace snk::dynamic_await_known {
 
 struct Wait;
-Any plain(Any a, Any b);
+Any plain(Int a, Int b);
 Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key);
 Any later(Int a, Int b);
 Any tells(Int n);
@@ -95,9 +95,9 @@ struct _dyn_co_plain final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Any a;
-    Any b;
+    Int b;
 
-    _dyn_co_plain(Any a, Any b);
+    _dyn_co_plain(Any a, Int b);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -296,7 +296,6 @@ struct _dyn_co_order final : Generator<Any, Any, Any> {
     Int result_1;
     Any a;
     Int result_2;
-    Any b;
     Int result_3;
     dynamic_await_known::_dyn_co_plain* inner_1 = nullptr;
     dynamic_await_known::_dyn_co_ask* inner_2 = nullptr;
@@ -492,7 +491,7 @@ struct Wait_ZuZuawait_Zu final : Generator<Any, Any, Any> {
 };
 
 // L19: async def plain(a, b):
-SNK_SMALL Any plain(Any a, Any b);
+SNK_SMALL Any plain(Int a, Int b);
 
 // L23: async def given(a, b=2, *more, key=3):
 SNK_SMALL Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key = 3);

@@ -1,0 +1,27 @@
+snakehead-interface 1
+module infer_cached (infer_cached.py)
+imports functools
+def _decorated_fib(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def $cached_fib($how: int, n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, n
+def $value_fib(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def fib(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def $info_fib() -> CacheInfo: may allocate
+def $clear_fib() -> None: noalloc
+def _decorated_join(a: str, b: str) -> str: may raise UnicodeEncodeError, RecursionError; may allocate
+def $cached_join($how: int, a: str, b: str) -> str: may raise IndexError, KeyError, UnicodeEncodeError, RecursionError; may allocate; escapes $how, a, b
+def $value_join(a: str, b: str) -> str: may raise IndexError, KeyError, UnicodeEncodeError, RecursionError; may allocate; escapes a, b
+def join(a: str, b: str) -> str: may raise IndexError, KeyError, UnicodeEncodeError, RecursionError; may allocate; escapes a, b
+def $info_join() -> CacheInfo: may allocate
+def $clear_join() -> None: noalloc
+class Grid: heap
+  field w: int
+  def __init__(w: int) -> None: noalloc; escapes w
+  def _cached_infer_cached_4_Grid_paths(r: int, c: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes self, r, c
+  def paths(r: int, c: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes self, r, c
+def $cached_Grid$_paths($how: int, $self: Grid, r: int, c: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, $self, r, c
+def $value_Grid$_paths($self: Grid, r: int, c: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $self, r, c
+def $info_Grid$_paths() -> CacheInfo: may allocate
+def $clear_Grid$_paths() -> None: noalloc
+def $init() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
+cpp-interface f270d5f680b2fdb5bf7071f56e5dd5b9

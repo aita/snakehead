@@ -1,37 +1,36 @@
 snakehead-sourcemap 1
 file dynamic_field_of_base_joined.cppm dynamic_field_of_base_joined.py
-25 5 class State:
-44 17 class Block(State):
+26 5 class State:
+45 17 class Block(State):
 file dynamic_field_of_base_joined.impl.cpp dynamic_field_of_base_joined.py
 24 6 def __init__(self):
 28 7 self.pending = False
 f 25 29 6 __init__
 32 9 def is_pending(self):
-45 10 return self.pending
-f 33 47 9 is_pending
-50 12 def with_pending(self):
-54 13 self.pending = True
-55 14 return self
-f 51 56 12 with_pending
-59 18 def __init__(self, link, initial, given):
-63 19 super().__init__()
-64 20 self.link = link
-66 21 self.pending = initial.is_pending()
-68 22 self.pending = given
-f 60 69 18 __init__
-72 25 def check(given: int) -> bool:
-74 26 return given > 0
-78 29 x = [1, "a", None]
-88 30 b = Block(None, State(), x[0])
-93 31 c = Block(b, State().with_pending(), x[1])
-98 32 print(b.pending, c.pending, c.link is b, check(3))
-f 79 101 1 <module>
-105 29 x = [1, "a", None]
-g 160
-161 29 x = [1, "a", None]
-g 163
-164 29 x = [1, "a", None]
-g 166
-167 29 x = [1, "a", None]
-g 187
-188 29 x = [1, "a", None]
+34 10 return self.pending
+38 12 def with_pending(self):
+42 13 self.pending = True
+43 14 return self
+f 39 44 12 with_pending
+47 18 def __init__(self, link, initial, given):
+51 19 super().__init__()
+52 20 self.link = link
+53 21 self.pending = initial.is_pending()
+54 22 self.pending = given
+f 48 55 18 __init__
+58 25 def check(given: int) -> bool:
+60 26 return given > 0
+64 29 x = [1, "a", None]
+79 30 b = Block(None, State(), x[0])
+85 31 c = Block(b, State().with_pending(), x[1])
+94 32 print(b.pending, c.pending, c.link is b, check(3))
+f 65 97 1 <module>
+101 29 x = [1, "a", None]
+g 156
+157 29 x = [1, "a", None]
+g 159
+160 29 x = [1, "a", None]
+g 162
+163 29 x = [1, "a", None]
+g 183
+184 29 x = [1, "a", None]

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_unbound_globals {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any, py::Int, py::fn;
 
 }  // namespace snk::dynamic_unbound_globals
 
@@ -45,7 +45,7 @@ inline bool snk_h_set_Zudyn_k_63_0{};
 inline bool snk_h_set_Zudyn_total_63_0{};
 
 // L7: def show(f):
-void show(Any f);
+void show(fn<Any()> f);
 
 // L14: def early():
 SNK_SMALL Any early();

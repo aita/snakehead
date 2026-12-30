@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_sort_changed {
 
 namespace py = snakehead;
-using py::Int, py::fn, py::list;
+using py::Int, py::fn, py::list, py::str;
 
 }  // namespace snk::dynamic_sort_changed
 
@@ -46,6 +46,13 @@ fn<Int(Int)> clear(list<Int> xs);
 // L18: def bad(x):
 Int bad(Int x);
 
+// L38: ord
+struct lambda_closure_2 {
+    Int operator()(str snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L24: def main():
 void main();
 
@@ -56,7 +63,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: def grow(xs):
+// L41: main()
 void snk_h_start();
 
 }  // namespace snk::dynamic_sort_changed

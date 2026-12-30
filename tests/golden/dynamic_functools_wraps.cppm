@@ -34,14 +34,14 @@ struct M : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any area{};
 inline Any g{};
 inline Any snk_u_Zudyncls_MZd_go{};
 inline bool snk_h_set_Zudyncls_MZd_go{};
 inline Any t{};
-inline Any area{};
-inline M* m{};
 inline Any fact{};
 inline bool snk_h_set_fact{};
+inline M* m{};
 
 // L5: @functools.wraps(f) def w(*a, **k):
 struct _decorated_w_closure_3 {
@@ -138,12 +138,12 @@ struct lambda_closure_2 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, area);
     py::trace(tracer, g);
     py::trace(tracer, snk_u_Zudyncls_MZd_go);
     py::trace(tracer, t);
-    py::trace(tracer, area);
-    py::trace(tracer, m);
     py::trace(tracer, fact);
+    py::trace(tracer, m);
 }
 
 // dynamic_functools_wraps.py's top, which the initialisation runs.

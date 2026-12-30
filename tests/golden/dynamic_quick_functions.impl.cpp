@@ -874,7 +874,7 @@ void show(Any f, tuple_of<Any> _dyn_args)
                     (Vec*) tmp_7, (str) tmp_9);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
-    Any r;  SNK_KEEP(r);
+    Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L49: r = f(*args)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});

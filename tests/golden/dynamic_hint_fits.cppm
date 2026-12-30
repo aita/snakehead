@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_hint_fits;
@@ -88,10 +89,10 @@ struct Own : S {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any v{};
 inline Any s{};
 inline Any snk_u_Zudyncls_TextZd_send{};
 inline bool snk_h_set_Zudyncls_TextZd_send{};
+inline std::variant<Int, str> v{};
 inline Any w{};
 inline bool snk_h_set_w{};
 inline Int a{};
@@ -120,9 +121,9 @@ SNK_SMALL Any go(Own* o, str w);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, v);
     py::trace(tracer, s);
     py::trace(tracer, snk_u_Zudyncls_TextZd_send);
+    py::trace(tracer, v);
     py::trace(tracer, w);
     py::trace(tracer, a);
     py::trace(tracer, p);

@@ -60,9 +60,9 @@ std::tuple<bool, bool, bool, Int> g()
 }
 
 // L34: def h(x):
-Any h(Any x)
+list<bool> h(Any x)
 {
-    SNK_DEF("h", 34, Any);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4);
+    SNK_DEF("h", 34, list<bool>);  SNK_ROOTS(x);
 
     // L35: return [
     //          isinstance(x, int | None),
@@ -70,9 +70,8 @@ Any h(Any x)
     //          isinstance(x, list | dict),
     //          isinstance(x, (A | int, str)),
     //      ]
-    Any tmp_1 = py::box(py::any_is_int(x) || x.is_none());  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(py::any_is_object<A>(x) || py::any_is_str(x) || x.is_none());
-            SNK_KEEP(tmp_2); SNK_GC();
+    bool tmp_1 = py::any_is_int(x) || x.is_none();  SNK_GC();
+    bool tmp_2 = py::any_is_object<A>(x) || py::any_is_str(x) || x.is_none();  SNK_GC();
     bool or_1 = py::any_is_list(x);  SNK_GC();
     if (!or_1) {
         bool or_2 = py::any_is_dict(x);  SNK_GC();
@@ -85,9 +84,8 @@ Any h(Any x)
         }
         or_1 = or_2;
     }
-    Any tmp_4 = py::box(or_1);  SNK_KEEP(tmp_4); SNK_GC();
-    return py::box(list<Any>{tmp_1, tmp_2, tmp_4,
-            py::box(py::any_is_object<A>(x) || py::any_is_int(x) || py::any_is_str(x))});
+    return list<bool>{tmp_1, tmp_2, or_1,
+            py::any_is_object<A>(x) || py::any_is_int(x) || py::any_is_str(x)};
 }
 
 // L46: def k(x):
@@ -125,13 +123,13 @@ void snk_h_top()
     dynamic_isinstance_unions::n = 0;
             SNK_ROOTS((std::tuple<bool, bool, bool, Int>) g_1, (list<Any>) comp, (Any) tmp_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (py::shadow::ErasedWide) held, (Any) x, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held, (Any) x, (list<bool>) h_1, (list<Any>) comp_2,
                     (py::shadow::ErasedWide) held_2, (Any) x_2);
     // L23: print(g())
 
     std::tuple<bool, bool, bool, Int> g_1 = dynamic_isinstance_unions::g();
             SNK_KEEP(g_1); SNK_CHECK_GC(23);
-    py::print(g_1);  SNK_DROP(g_1); SNK_CHECK_GC(23);
+    py::print(g_1);  SNK_CHECK_GC(23);
 
     // L43: print([h(x) for x in (1, None, B(), "s", [], {}, 1.5)])
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
@@ -149,10 +147,12 @@ void snk_h_top()
         for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(43);
 
 
-            Any h_1 = dynamic_isinstance_unions::h(x);  SNK_CHECK(43);
-            comp.append(h_1);  SNK_CHECK(43);
+            list<bool> h_1 = dynamic_isinstance_unions::h(x);  SNK_KEEP(h_1); SNK_CHECK(43);
+            Any tmp_7 = py::dyn::box_list(h_1, "list[bool]");  SNK_DROP(h_1); SNK_CHECK(43);
+            comp.append(tmp_7);  SNK_CHECK(43);
         }
     }
+            SNK_DROP(g_1);
 
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(43);
 

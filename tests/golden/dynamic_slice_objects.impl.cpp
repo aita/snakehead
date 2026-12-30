@@ -150,13 +150,12 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any key)
 
     static constinit const py::dyn::Site site_get_1{"get"};
     Any r = py::dyn::unbound();
-    Any c = py::dyn::unbound();
-            SNK_ROOTS(this, key, r, c, (std::pair<Any, Any>) values_1, (Any) tmp_1);
+            SNK_ROOTS(this, key, r, (std::pair<Any, Any>) values_1, (Any) c, (Any) tmp_1);
     // L38: r, c = key
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(key, 2));
             SNK_KEEP(values_1); SNK_DROP(key); SNK_CHECK_GC(38);
     r = values_1.first;  SNK_KEEP(r);
-    c = values_1.second;  SNK_KEEP(c); SNK_DROP(values_1);
+    Any c = values_1.second;  SNK_KEEP(c); SNK_DROP(values_1);
     if (py::any_is_object<::snk::_dyn_slice::slice>(r) ||
             py::any_is_object<::snk::_dyn_slice::slice>(c)) {
         return py::box(str("slice"));
@@ -271,31 +270,18 @@ SNK_SMALL Any Echo::snk_u_ZuZugetitem_Zu(Any i)
 }
 
 // L46: def get(o, i):
-SNK_SMALL Any get(Any o, Any i)
+Any get(list<Int> o, Any i)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            std::int64_t n_1 = 0;
-            if (!py::dyn::quick_small(i, n_1))
-                break;
-            std::int64_t size_1 = 0;
-            if (!py::dyn::quick_length(o, size_1))
-                break;
-            std::int64_t at_1 = 0;
-            if (!py::quick_index(n_1, size_1, at_1))
-                break;
-            const Any item_1 = py::dyn::quick_part(o, at_1);
-            return item_1;
-        }
-    }
-    static constexpr py::Function fn_{"get", snk_file_, 46};
-    SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("get", 46, Any);  SNK_ROOTS(o, i, (Any) part_sliced);
+
     // L46: return o[i]
 
-    Any tmp_1 = py::dyn::getitem(o, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
-    return tmp_1;
+    Any part_sliced = py::dyn::box_list(o, "list[int]");
+            SNK_KEEP(part_sliced); SNK_DROP(o); SNK_CHECK_GC(46);
+
+    Any part_sliced_result = py::dyn::getitem(part_sliced, i);  SNK_CHECK(46);
+
+    return part_sliced_result;
 }
 
 // L56: def f(n):
@@ -512,8 +498,8 @@ void snk_h_top()
                     (Any) held31_3, (Any) held31_4, (Any) xs_3, (::snk::_dyn_slice::slice*) slice_9,
                     (Any) tmp_14, (Any) held32, (Any) xs_4, (::snk::_dyn_slice::slice*) slice_10,
                     (Any) tmp_15, (Any) held32_2, (Grid*) grid_1, (Any) held43, (Any) held43_2,
-                    (::snk::_dyn_slice::slice*) slice_11, (Any) tmp_16, (Any) held43_3, (Any) o,
-                    (::snk::_dyn_slice::slice*) slice_12, (Any) tmp_17, (Any) get_1,
+                    (::snk::_dyn_slice::slice*) slice_11, (Any) tmp_16, (Any) held43_3,
+                    (list<Int>) o, (::snk::_dyn_slice::slice*) slice_12, (Any) tmp_17, (Any) get_1,
                     (::snk::_dyn_slice::slice*) slice_13, (Log*) log_1, (Int) f_1, (Any) snk_u_1,
                     (Int) f_2, (Any) snk_u_2, (Int) f_3, (Any) snk_u_3,
                     (::snk::_dyn_slice::slice*) slice_14, (Any) tmp_18, (Any) snk_u_4,
@@ -734,8 +720,7 @@ void snk_h_top()
     py::print_in_turn(held43, held43_2, held43_3);  SNK_CHECK_GC(43);
     // L47: print(get([1, 2, 3], slice(1, None)), isinstance(slice(1), slice), isinstance(3, (slice,
     //         int)))
-    Any o = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(o); SNK_GC();
+    list<Int> o = list<Int>{1, 2, 3};  SNK_KEEP(o);
     ::snk::_dyn_slice::slice* slice_12 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
             tuple_of<Any>{py::box(Int(1)), Any()});  SNK_KEEP(slice_12); SNK_CHECK_GC(47);

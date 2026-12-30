@@ -231,15 +231,15 @@ f 104 141 31 heaps
 155 52 of_any = [1, 2.5]
 156 53 change(of_any, 3)
 158 54 print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
-166 55 try:
-167 56 refuses((1, 2), 3)
-l 167 170
-172 58 print(e)
-l 171 174
-175 59 heaps()
-f 145 176 48 main
-179 0 
-183 7 import heapq
-185 62 main()
-f 180 186 1 <module>
-190 0 
+165 55 try:
+166 56 refuses((1, 2), 3)
+l 166 169
+171 58 print(e)
+l 170 173
+174 59 heaps()
+f 145 175 48 main
+178 0 
+182 7 import heapq
+184 62 main()
+f 179 185 1 <module>
+189 0 

@@ -400,6 +400,8 @@ let note_module (m : A.module_) =
   Typed_loops.start_module !nodes;
   speaks_of_bytes := !found
 
+let returns_none (last : A.stmt) = { A.s = A.Return (Some (none last.sloc)); sloc = last.sloc }
+
 let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
   (* (a special method is called with whatever a dynamic operation meets; an operator's own, and an index's, keeps the type that the solver has for
      what it meets, which such a call converts to) *)
@@ -439,12 +441,15 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
-       | last :: _ -> if t = "Any" then falls := [ { A.s = A.Return (Some (none last.sloc)); sloc = last.sloc } ]);
+       | last :: _ -> if t = "Any" then falls := [ returns_none last ]);
       Some (match t with
           | "None" -> none loc
           | "Iterator" -> A.mk (A.Subscript (A.mk (A.Name "Iterator") loc, any_ann loc)) loc   (* a generator *)
           | "Generator" -> A.mk (A.Subscript (A.mk (A.Name "Generator") loc, A.mk (A.Tuple [ any_ann loc; any_ann loc; any_ann loc ]) loc)) loc
           | t -> A.mk (A.Name t) loc) in
+  (match List.rev f.body with
+   | last :: _ when !falls = [] && f.returns = None && Hashtbl.mem Anys.names (Anys.Ends (!path, Anys.at at)) -> falls := [ returns_none last ]
+   | _ -> ());
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in

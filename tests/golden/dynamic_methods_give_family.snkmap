@@ -1,61 +1,61 @@
 snakehead-sourcemap 1
 file dynamic_methods_give_family.cppm dynamic_methods_give_family.py
-27 3 class Value:
-43 14 class Text(Value):
-55 20 class Record(Value):
+28 3 class Value:
+44 14 class Text(Value):
+56 20 class Record(Value):
 file dynamic_methods_give_family.impl.cpp dynamic_methods_give_family.py
-24 15 def __init__(self, text):
-37 16 super().__init__()
-38 17 self.text = text
-f 25 39 15 __init__
-42 21 def __init__(self, items):
-55 22 super().__init__()
-56 23 self.items = items
-f 43 57 21 __init__
-60 25 def as_object(self):
-62 26 return self
-66 28 def other(self):
-71 29 return Record({"other": self})
-f 67 75 28 other
-78 31 def names(self):
-83 32 return sorted(self.items)
-f 79 86 31 names
-89 4 def __init__(self):
-93 5 self.up = None
-f 90 94 4 __init__
-97 7 def as_object(self):
-102 8 raise ValueError("no object")
-f 98 103 7 as_object
-106 10 def other(self):
-111 11 return Record({})
-f 107 114 10 other
-117 35 def show(kept, k):
-125 36 o = kept.get(k)
+25 15 def __init__(self, text):
+38 16 super().__init__()
+39 17 self.text = text
+f 26 40 15 __init__
+43 21 def __init__(self, items):
+56 22 super().__init__()
+57 23 self.items = items
+f 44 58 21 __init__
+61 25 def as_object(self):
+63 26 return self
+67 28 def other(self):
+72 29 return Record({"other": self})
+f 68 76 28 other
+79 31 def names(self):
+84 32 return sorted(self.items)
+f 80 87 31 names
+90 4 def __init__(self):
+94 5 self.up = None
+f 91 95 4 __init__
+98 7 def as_object(self):
+103 8 raise ValueError("no object")
+f 99 104 7 as_object
+107 10 def other(self):
+112 11 return Record({})
+f 108 115 10 other
+118 35 def show(kept, k):
+126 36 o = kept.get(k)
 127 37 try:
 129 38 print(o.as_object().names())
-l 128 135
-136 40 print("ValueError", e)
-l 136 137
-139 41 print(o.other().names())
-f 118 146 35 show
-149 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-176 45 for k in ("t", "r"):
-182 46 show(found, k)
-f 150 187 1 <module>
-191 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+l 128 136
+137 40 print("ValueError", e)
+l 137 138
+140 41 print(o.other().names())
+f 119 147 35 show
+150 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+170 45 for k in ("t", "r"):
+176 46 show(found, k)
+f 151 181 1 <module>
+185 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 250
+251 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 253
+254 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
 g 256
 257 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 259
-260 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 262
-263 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 281
-282 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 275
+276 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 294
+295 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 297
+298 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
 g 300
 301 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
 g 303
 304 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 306
-307 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 309
-310 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}

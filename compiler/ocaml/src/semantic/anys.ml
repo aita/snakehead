@@ -17,6 +17,7 @@ type key =
   | Result of string * (int * int)
   | Global of string * string
   | Field of string  (** of every class: an Any's `o.x = v` names no class *)
+  | Ends of string * (int * int)  (** no Any: a function that gives a value on some paths and may reach its end, where it gives None *)
   | Display of string * (int * int)  (** a display's object, by the file as errors name it: made as dynamic code's *)
 
 let names : (key, unit) Hashtbl.t = Hashtbl.create 64
@@ -276,6 +277,7 @@ let text = function
   | Local (_, (l, c), n) -> Printf.sprintf "%s of the function at %d:%d" n l c
   | Result (_, (l, _)) -> Printf.sprintf "the result of the function at line %d" l
   | Global (_, n) -> n
+  | Ends (_, (l, _)) -> Printf.sprintf "no name: the function at line %d gives None at its end" l
   | Field n -> "." ^ n
   | Display (_, (l, c)) -> Printf.sprintf "the display at %d:%d" l c
 
@@ -633,6 +635,10 @@ let unhinted path fns = function
 
 let everything path = Hashtbl.replace whole path ()
 
+(* The names that hold the list, set, dict or tuple that the expression at a place of a file gives, and the display that makes it, as
+   the flow of types has them (Flow.holders): one of them is made an Any where a typed one would be copied to become an Any *)
+let holders : (string -> A.loc -> key list) ref = ref (fun _ _ -> [])
+
 (* ... of all the program's modules taken with exceptions: what they share must be the same in each *)
 let all_of_them for_ =
   if why then prerr_endline ("every name an Any, for: " ^ for_);
@@ -676,7 +682,17 @@ and widen_at (file, (l : A.loc), (msg : string)) =
       params fn @ result fn
       @ List.filter_map (fun n -> if has_param fn.f n then None else Some (Local (fn.path, at fn.sloc, n)))
         (Hashtbl.fold (fun n () acc -> n :: acc) (W.assigned_names fn.f.body) []) in
-    let steps = match find path None [] m.body l with
+    (* an error at a default is about its parameter (the statement there may be one that makes the default: Def_defaults) *)
+    let of_default = List.concat_map (fun fn ->
+        if fn.path <> path then [] else
+          let a = fn.f.fargs in
+          let ps = a.posonlyargs @ a.args in
+          let skip = List.length ps - List.length a.defaults in
+          let own = List.mapi (fun i d -> (List.nth ps (i + skip), Some d)) a.defaults @ List.combine a.kwonlyargs a.kw_defaults in
+          List.filter_map (fun ((p : A.arg), d) -> match d with
+              | Some (d : A.expr) when at d.loc = at l && p.annotation = None -> Some (Local (path, at fn.sloc, p.name))
+              | _ -> None) own) all in
+    let steps = of_default :: match find path None [] m.body l with
       (* "cannot infer the result of f", which has no place *)
       | None when at l = at A.no_loc && String.starts_with ~prefix:no_result msg ->
         let after = String.length no_result in
@@ -688,7 +704,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
       | Some ({ s = A.FunctionDef _; _ }, fn :: _) ->
         (* "cannot infer one type for parameter x of f" *)
         let named = List.filter (function Local (_, _, n) -> has ("for parameter " ^ n ^ " of") | _ -> false) (params fn) in
-        named ::
+        (if has "can reach its end without returning" && fn.f.returns = None then [ Ends (fn.path, at fn.sloc) ] else []) :: named ::
         if has "without returning" || has "result" then [ result fn; result fn @ params fn; function_names fn ]
         else
           (* "m overrides C.m with a different signature": then C's own *)
@@ -719,7 +735,8 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         (match fns with fn :: _ when has "no call before this use" -> [ params fn ] | _ -> [])
         @ (if deeper then [ local; given ] else [ given; local ])
         |> (fun steps -> if !coarse then [ fn_names ] else steps)
-        |> fun steps -> steps @ [ whole_; callees ~only_results:true all here; callees ~only_results:true all es; displays file es; displays ~inner:true file es; callees all here; callees all es ]
+        |> fun steps -> steps @ [ whole_; callees ~only_results:true all here; callees ~only_results:true all es; displays file es; displays ~inner:true file es;
+                                  (if has "made into an Any" then !holders file l else []); callees all here; callees all es ]
                         @ (if !running || !went_on then [] else [ fn_names ]) in
     let keep = match find path None [] m.body l with Some (_, fns) -> unhinted path fns | None -> fun _ -> true in
     (* (a name that only a def, a class or an import binds is not one either) *)
@@ -868,7 +885,7 @@ let in_run ~again file (l : A.loc) msg =
       Some (List.filter (function
           | Local (_, pos, _) -> List.exists (fun fn -> at fn.sloc = pos) fns
           | Result (_, pos) -> (match fns with fn :: _ -> at fn.sloc = pos | [] -> false)
-          | Global _ | Field _ | Display _ -> true) !step)
+          | Global _ | Field _ | Display _ | Ends _ -> true) !step)
     end
   end
 

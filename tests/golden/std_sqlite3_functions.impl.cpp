@@ -178,12 +178,12 @@ Any lambda_closure_7::operator()()
     // L16: con.execute(s, p).fetchall()
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::sqlite3::Cursor>(std_sqlite3_functions::con)
             ? py::box(py::dyn::as_a<::snk::sqlite3::Cursor>(std_sqlite3_functions::con)->execute(s,
-            p))
+            py::box(p)))
             : py::dyn::is_exactly_plainly<::snk::sqlite3::Connection>(std_sqlite3_functions::con)
             ? py::box(py::dyn::as_a<::snk::sqlite3::Connection>(
-            std_sqlite3_functions::con)->execute(s, p))
-            : py::dyn::callmethod(site_execute_1, std_sqlite3_functions::con, {py::box(s), p});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+            std_sqlite3_functions::con)->execute(s, py::box(p)))
+            : py::dyn::callmethod(site_execute_1, std_sqlite3_functions::con,
+            {py::box(s), py::box(p)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     Any tmp_2 = py::dyn::is_exactly_plainly<::snk::sqlite3::Cursor>(tmp_1)
             ? py::box(py::dyn::as_a<::snk::sqlite3::Cursor>(tmp_1)->fetchall())
             : py::dyn::callmethod(site_fetchall_1, tmp_1, {});
@@ -192,13 +192,12 @@ Any lambda_closure_7::operator()()
 }
 
 // L16: def q(s, *p):
-Any q(str s, tuple_of<Any> _dyn_p)
+Any q(str s, tuple_of<Any> p)
 {
-    SNK_DEF("q", 16, Any);  SNK_ROOTS(s, (Any) p, (Any) shorter_value);
+    SNK_DEF("q", 16, Any);  SNK_ROOTS(s, p, (Any) shorter_value);
 
-    Any p = py::box(_dyn_p);  SNK_KEEP(p); SNK_GC();
     // L16: return show(lambda: con.execute(s, p).fetchall())
-    std_sqlite3_functions::show(lambda_closure_7{s, p});  SNK_DROP(p, s); SNK_CHECK(16);
+    std_sqlite3_functions::show(lambda_closure_7{s, p});  SNK_DROP(p, s); SNK_CHECK_GC(16);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }

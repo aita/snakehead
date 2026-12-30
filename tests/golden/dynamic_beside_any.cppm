@@ -25,7 +25,7 @@ import _enum;
 namespace snk::dynamic_beside_any {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::list;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -207,13 +207,13 @@ struct Countdown_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> 
 };
 
 // L10: def noise():
-SNK_SMALL Any noise();
+SNK_SMALL std::variant<Int, str> noise();
 
 // L38: def colours():
 void colours();
 
 // L66: def less(a, b):
-Any less(Maybe* a, Maybe* b);
+std::variant<bool, str> less(Maybe* a, Maybe* b);
 
 // L75: eapq.heapify(jobs) heapq.heappush(jobs, Job(0)) first = heapq.heappop(jobs) print(first.n,
 //         [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
@@ -305,9 +305,16 @@ struct lambda_closure_9 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L130: lambda n:
+struct lambda_closure_10 {
+    Any operator()(Any n);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L128: def given(xs):
 // typed values that go to an Any after all
-void given(Any xs);
+void given(list<Int> xs);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

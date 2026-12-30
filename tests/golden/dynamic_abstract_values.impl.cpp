@@ -7,6 +7,9 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_abstract_values;
@@ -28,11 +31,9 @@ SNK_SMALL void A::init_(Any v)
 }
 
 // L7: def f(self):
-Any A::f()
+std::variant<Int, str, std::monostate> A::f()
 {
-    SNK_DEF("f", 7, Any);
-
-    return Any();
+    return std::variant<Int, str, std::monostate>{std::in_place_index<2>};
 }
 
 // L9: def g(self):
@@ -44,11 +45,9 @@ Any A::g()
 }
 
 // L11: def f(self):
-SNK_SMALL Any M::f()
+SNK_SMALL std::variant<Int, str, std::monostate> M::f()
 {
-    SNK_DEF("f", 11, Any);
-
-    return py::box(str("M.f"));
+    return std::variant<Int, str, std::monostate>{std::in_place_index<1>, "M.f"};
 }
 
 // L13: def g(self):
@@ -97,11 +96,9 @@ S* S::snk_h_new_2_S_0()
 }
 
 // L32: def f(self):
-SNK_SMALL Any T::f()
+SNK_SMALL std::variant<Int, str, std::monostate> T::f()
 {
-    SNK_DEF("f", 32, Any);
-
-    return py::box(Int(1));
+    return std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1};
 }
 
 // L33: def g(self):
@@ -127,37 +124,37 @@ SNK_SMALL S* T::snk_h_new_2_S_0()
 }
 
 // L14: def h(c, *a):
-str h(Any c, tuple_of<Any> _dyn_a)
+str h(Any c, tuple_of<Int> a)
 {
     SNK_DEF("h", 14, str);
 
     str result = {};
-            SNK_ROOTS(c, _dyn_a, result, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (str) tmp_4, (str) tmp_5);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+            SNK_ROOTS(c, a, result, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (str) tmp_5,
+                    (str) tmp_6);
     SNK_TRY {
         // L15: return type(c(*a)).__name__
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+        Any tmp_1 = py::dyn::box_copy(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_1});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_1, tmp_2});
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_3}));
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(15);
-        result = tmp_4;  SNK_KEEP(result);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_2, tmp_3});
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
+        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_4}));
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(15);
+        result = tmp_5;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L16: return str(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
-        result = tmp_5;  SNK_KEEP(result);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
+        result = tmp_6;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
 
 // L21: def mk(c=A):
-SNK_SMALL Any mk(Any c)
+SNK_SMALL A* mk(Any c)
 {
-    SNK_DEF("mk", 21, Any);  SNK_ROOTS(c);
+    SNK_DEF("mk", 21, A*);  SNK_ROOTS(c, (A*) tmp_3);
 
     // L21: A
     bool tmp_1 = py::dyn::is_omitted(c);  SNK_CHECK_GC(21);
@@ -168,22 +165,22 @@ SNK_SMALL Any mk(Any c)
         c = dynamic_abstract_values::snk_u_Zudyndef_mkZd_c;  SNK_KEEP(c);
     }
     // L21: return c()
-    Any tmp_2 = py::dyn::call(c, {});  SNK_CHECK(21);
-    return tmp_2;
+    Any tmp_2 = py::dyn::call(c, {});  SNK_DROP(c); SNK_CHECK(21);
+    A* tmp_3 = py::dyn::to_object<A>(tmp_2, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
+    return tmp_3;
 }
 
 // dynamic_abstract_values.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((str) h_1, (str) h_2, (str) h_3, (str) h_4, (str) h_5, (py::shadow::ErasedWide) held,
+            (const py::Descriptor*) c_item_1, (const py::Descriptor*) c_1, (list<Any>) comp,
+            (py::shadow::ErasedWide) held_2, (const py::Descriptor*) k, (str) h_7, (str) tmp_1,
+            (A*) mk_1, (std::variant<Int, str, std::monostate>) f_1, (Any) tmp_2, (Any) tmp_3,
+            (Any) tmp_4, (str) tmp_5, (S*) make_1, (std::variant<Int, str, std::monostate>) f_2,
+            (str) tmp_6, (str) tmp_7);
 
-    static constinit const py::dyn::Site site_f_1{"f"};
-            SNK_ROOTS((str) h_1, (str) h_2, (str) h_3, (str) h_4, (str) h_5,
-                    (py::shadow::ErasedWide) held, (const py::Descriptor*) c_item_1,
-                    (const py::Descriptor*) c_1, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
-                    (const py::Descriptor*) k, (str) h_7, (str) tmp_1, (Any) mk_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (str) tmp_6, (S*) make_1, (str) tmp_7,
-                    (str) tmp_8);
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&A::descriptor),
             py::box(
@@ -206,15 +203,15 @@ void snk_h_top()
     dynamic_abstract_values::snk_h_set_Zudyndef_mkZd_c = false;
     dynamic_abstract_values::k = py::stored_global<Any>(py::dyn::unbound());
     // L17: print(h(B), h(A), h(M), h(B, 1), h(A, 2))
-    str h_1 = dynamic_abstract_values::h(py::box(&B::descriptor), tuple_of<Any>());
+    str h_1 = dynamic_abstract_values::h(py::box(&B::descriptor), tuple_of<Int>());
             SNK_KEEP(h_1); SNK_CHECK_GC(17);
-    str h_2 = dynamic_abstract_values::h(py::box(&A::descriptor), tuple_of<Any>());
+    str h_2 = dynamic_abstract_values::h(py::box(&A::descriptor), tuple_of<Int>());
             SNK_KEEP(h_2); SNK_CHECK_GC(17);
-    str h_3 = dynamic_abstract_values::h(py::box(&M::descriptor), tuple_of<Any>());
+    str h_3 = dynamic_abstract_values::h(py::box(&M::descriptor), tuple_of<Int>());
             SNK_KEEP(h_3); SNK_CHECK_GC(17);
-    str h_4 = dynamic_abstract_values::h(py::box(&B::descriptor), tuple_of<Any>{py::box(Int(1))});
+    str h_4 = dynamic_abstract_values::h(py::box(&B::descriptor), tuple_of<Int>{1});
             SNK_KEEP(h_4); SNK_CHECK_GC(17);
-    str h_5 = dynamic_abstract_values::h(py::box(&A::descriptor), tuple_of<Any>{py::box(Int(2))});
+    str h_5 = dynamic_abstract_values::h(py::box(&A::descriptor), tuple_of<Int>{2});
             SNK_KEEP(h_5); SNK_CHECK_GC(17);
     py::print(h_1, h_2, h_3, h_4, h_5);  SNK_CHECK_GC(17);
     {
@@ -225,7 +222,7 @@ void snk_h_top()
             dynamic_abstract_values::snk_h_set_c = true;
             // L18: print(h(c))
             const py::Descriptor* c_1 = dynamic_abstract_values::c;  SNK_KEEP(c_1);
-            str h_6 = dynamic_abstract_values::h(py::box(c_1), tuple_of<Any>());
+            str h_6 = dynamic_abstract_values::h(py::box(c_1), tuple_of<Int>());
                     SNK_DROP(c_1); SNK_CHECK(18);
             py::print(h_6);  SNK_CHECK(18);
         }
@@ -238,7 +235,7 @@ void snk_h_top()
     {
         auto&& held_2 = dynamic_abstract_values::kinds.values();  SNK_KEEP(held_2); SNK_GC();
         for (const py::Descriptor* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(20);
-            str h_7 = dynamic_abstract_values::h(py::box(k), tuple_of<Any>());
+            str h_7 = dynamic_abstract_values::h(py::box(k), tuple_of<Int>());
                     SNK_KEEP(h_7); SNK_CHECK(20);
             comp.append(py::box(h_7));  SNK_DROP(h_7); SNK_CHECK(20);
         }
@@ -256,36 +253,35 @@ void snk_h_top()
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     } SNK_END_TRY
     // L24: print(mk(B).f())
-    Any mk_1 = dynamic_abstract_values::mk(py::box(&B::descriptor));
+    A* mk_1 = dynamic_abstract_values::mk(py::box(&B::descriptor));
             SNK_KEEP(mk_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::is_a_plainly<A>(mk_1) ? py::dyn::as_a<A>(mk_1)->f()
-            : py::dyn::callmethod(site_f_1, mk_1, {});  SNK_KEEP(tmp_2); SNK_CHECK(24);
-    py::print(tmp_2);  SNK_CHECK_GC(24);
+    std::variant<Int, str, std::monostate> f_1 = mk_1->f();  SNK_KEEP(f_1);
+    py::print(dynamic_abstract_values::union_text_(f_1));  SNK_CHECK_GC(24);
     dynamic_abstract_values::k = py::stored_global<Any>(py::box(&A::descriptor));  SNK_GC();
     SNK_TRY {
         // L26: k(**{"v": 3})
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("v")), py::box(Int(3))});
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("v")), py::box(Int(3))});
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_3});
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(26);
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_4});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
-        py::dyn::run(py::dyn::Op(37), "/*", {dynamic_abstract_values::k, tmp_3, tmp_5});
-                SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(26);
+        py::dyn::run(py::dyn::Op(37), "/*", {dynamic_abstract_values::k, tmp_2, tmp_4});
+                SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(26);
     } SNK_EXCEPT(TypeError, e) {
         // L27: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(27);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(27);
-    } SNK_END_GUARD  SNK_DROP(h_1, h_2, h_3, h_4, h_5, mk_1, comp, tmp_2); SNK_PASS();
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
+        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(27);
+    } SNK_END_GUARD  SNK_DROP(f_1, h_1, h_2, h_3, h_4, h_5, mk_1, comp); SNK_PASS();
     // L34: print(T.make().f())
     S* make_1 = py::class_object<T>()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(34);
-    Any f_1 = make_1->f();  SNK_DROP(make_1); SNK_CHECK(34);
-    py::print(f_1);  SNK_CHECK_GC(34);
+    std::variant<Int, str, std::monostate> f_2 = make_1->f();  SNK_KEEP(f_2); SNK_DROP(make_1);
+    py::print(dynamic_abstract_values::union_text_(f_2));  SNK_DROP(f_2); SNK_CHECK_GC(34);
     SNK_TRY {
         py::class_object<S>()->make();  SNK_CHECK_GC(35);
     } SNK_EXCEPT(TypeError, e) {
         // L36: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(36);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(36);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(36);
     } SNK_END_TRY
     SNK_TRY {
         // L37: A(1)
@@ -298,8 +294,8 @@ void snk_h_top()
         Any part_abstract = Any();  SNK_GC();
     } SNK_EXCEPT(TypeError, e) {
         // L38: print(e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(38);
+        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(38);
     } SNK_END_TRY
 }
 
@@ -415,7 +411,8 @@ static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 // the names of class M for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_M_methods_[] = {
     {"f", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<M*>(o)->f(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<M*>(o)->f()); }},
 };
 static const py::dyn::Param snk_dyn_M_init_[] = {{"v", 0, true}};
 static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 1,
@@ -458,7 +455,8 @@ static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_T_methods_[] = {
     {"f", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<T*>(o)->f(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<T*>(o)->f()); }},
     {"g", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<T*>(o)->g(); }},
 };

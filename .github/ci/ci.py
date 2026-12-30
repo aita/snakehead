@@ -158,6 +158,8 @@ JOBS = [
         py("tests/flow_random_test.py", "--count", "60"),
         py("tests/index_apart_random_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
+        py("tests/held_lists_random_test.py", "--seeds", "0:200"),
+        py("tests/held_tables_random_test.py", "--seeds", "0:200"),
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
         py("tests/whose_random_test.py", "--seeds", "0:100"),

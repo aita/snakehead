@@ -65,7 +65,7 @@ from hir.hir import (
     exit_returns_truth,
 )
 from vm.image import Unsupported
-from vm.vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop, Nothing, Region
+from vm.vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop, Nothing, Region, sent_var
 from vm.vm_dyn import adict_view, bytes_native, dyn, is_bytes, key_value, raw_native, set_inplace, view_list
 from vm.vm_expr import (
     any_box,
@@ -384,7 +384,7 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
         case Yield(x, target):
             yield_(g, code, line, x, target)
         case YieldFrom(x, target):
-            yield_from(g, code, line, x, target)
+            yield_from(g, code, line, x, target, sent_var(s))
         case Await(x, target):
             match x.ty:
                 case TCoro():
@@ -989,11 +989,11 @@ def sends_any(t: Ty) -> bool:
             return False
 
 
-def yield_from(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> None:
+def yield_from(g: Gen, code: Code, line: int, x: Expr, target: Var | None, taken: Var | None = None) -> None:
     """Each value the generator yields is yielded on, what is sent passed on; its return value is the target's."""
     gen = code.temp(line)
     into(g, code, x, gen)
-    sent = code.temp(line)
+    sent = code.temp(line) if taken is None else code.reg_of(taken, line)
     code.abc(LOADNIL, sent, 0, 0)
     t = code.temps(2, line)
     top = code.here()

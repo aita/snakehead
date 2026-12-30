@@ -264,9 +264,9 @@ def dynamic_option(snakehead: Path) -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        (t / "app.py").write_text("import json\n\nimport lib\n\n\ndef mixed(x):\n    y = x\n    y = \"s\"\n    return [x, y]\n\n\n"
+        (t / "app.py").write_text("import json\n\nimport lib\n\n\ndef mixed(x):\n    y = x\n    y = \"s\"\n    y = [y]\n    return [x, y]\n\n\n"
                                   "print(mixed(1), lib.mixed(2), json.dumps([1, \"a\"]))\n", encoding="utf-8")
-        (t / "lib.py").write_text("def mixed(x):\n    y = 0\n    y = \"t\"\n    return [x, y]\n", encoding="utf-8")
+        (t / "lib.py").write_text("def mixed(x):\n    y = 0\n    y = \"t\"\n    y = [y]\n    return [x, y]\n", encoding="utf-8")
         run("app.py:8:5: " + refused, "check", "app.py", ok=False)
         run("app.py: ok", "check", "app.py", "--dynamic")
         run("app.py: ok", "check", "app.py", "--dynamic=app,lib")
@@ -282,7 +282,7 @@ def dynamic_option(snakehead: Path) -> int:
             print(f"FAIL --dynamic: the dynamic modules are {marked}")
             failed += 1
         if shutil.which("clang++"):
-            run("[1, 's'] [2, 't'] [1, \"a\"]", "run", "app.py", "--dynamic")
+            run("[1, ['s']] [2, ['t']] [1, \"a\"]", "run", "app.py", "--dynamic")
             run(refused, "run", "app.py", ok=False)
         (t / "snakehead.build").write_text('build(dynamic=["app", "lib"])\n', encoding="utf-8")
         run("app.py: ok", "check", "app.py")

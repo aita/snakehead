@@ -133,12 +133,12 @@ Any lambda_closure_3::operator()(Any p)
 }
 
 // L21: def pairs(xs):
-Any pairs(list<bytes> xs)
+bytes pairs(list<bytes> xs)
 {
-    SNK_DEF("pairs", 21, Any);
+    SNK_DEF("pairs", 21, bytes);
     SNK_ROOTS(xs, (::snk::_dyn_collections::Counter*) seen, (std::pair<bytes, bytes>) p,
             (Iterator<std::pair<bytes, bytes>>*) generator_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) best, (Any) value_1, (Any) tmp_4, (Any) tmp_5);
+            (Any) best, (Any) tmp_4, (Any) tmp_5, (bytes) tmp_7);
 
     ::snk::_dyn_collections::Counter* seen =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), Any(), dict<str, Any>());
@@ -169,62 +169,13 @@ Any pairs(list<bytes> xs)
             });  SNK_KEEP(tmp_3); SNK_CHECK_GC(25);
     Any best = py::dyn::run(py::dyn::Op(49), "max/key", {tmp_2, tmp_3});
             SNK_KEEP(best); SNK_DROP(generator_1, p, seen, tmp_2, tmp_3, xs); SNK_CHECK_GC(25);
-    Any value_1;  SNK_KEEP(value_1);
-    bool quick_1 = false;
-    while (!quick_1) {
-        std::int64_t size_3 = 0;
-        if (!py::dyn::quick_length(best, size_3))
-            break;
-        std::int64_t at_3 = 0;
-        if (!py::quick_index(0, size_3, at_3))
-            break;
-        const Any item_3 = py::dyn::quick_part(best, at_3);
-        std::int64_t size_4 = 0;
-        if (!py::dyn::quick_length(best, size_4))
-            break;
-        std::int64_t at_4 = 0;
-        if (!py::quick_index(1, size_4, at_4))
-            break;
-        const Any item_4 = py::dyn::quick_part(best, at_4);
-        double left_1 = 0.0;
-        double right_1 = 0.0;
-        if (!py::dyn::quick_floats(item_3, item_4, left_1, right_1))
-            break;
-        const double real_4 = left_1 + right_1;
-        value_1 = py::box(real_4);
-        quick_1 = true;
-        break;
-    }
-    while (!quick_1) {
-        std::int64_t size_5 = 0;
-        if (!py::dyn::quick_length(best, size_5))
-            break;
-        std::int64_t at_5 = 0;
-        if (!py::quick_index(0, size_5, at_5))
-            break;
-        const Any item_5 = py::dyn::quick_part(best, at_5);
-        std::int64_t size_6 = 0;
-        if (!py::dyn::quick_length(best, size_6))
-            break;
-        std::int64_t at_6 = 0;
-        if (!py::quick_index(1, size_6, at_6))
-            break;
-        const Any item_6 = py::dyn::quick_part(best, at_6);
-        Any sum_1 = {};
-        if (!py::dyn::quick_add(item_5, item_6, sum_1))
-            break;
-        value_1 = sum_1;
-        quick_1 = true;
-        break;
-    }
-            SNK_KEEP(value_1); SNK_GC();
-    if (!quick_1) {
-        Any tmp_4 = py::dyn::getitem(best, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(26);
-        Any tmp_5 = py::dyn::getitem(best, py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
-        Any tmp_6 = py::dyn::add(tmp_4, tmp_5);  SNK_CHECK(26);
-        value_1 = tmp_6;  SNK_KEEP(value_1); SNK_CHECK(26);
-    }
-    return value_1;
+    // L26: return best[0] + best[1]
+    Any tmp_4 = py::dyn::getitem(best, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(26);
+    Any tmp_5 = py::dyn::getitem(best, py::box(Int(1)));
+            SNK_KEEP(tmp_5); SNK_DROP(best); SNK_CHECK_GC(26);
+    Any tmp_6 = py::dyn::add(tmp_4, tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK(26);
+    bytes tmp_7 = py::unbox_bytes(tmp_6, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(26);
+    return tmp_7;
 }
 
 Any lambda_closure_4::operator()()
@@ -513,7 +464,7 @@ void queue()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::_dyn_collections::Counter*) c_1, (Any) _getitem_1, (Any) pairs_1);
+    SNK_ROOTS((::snk::_dyn_collections::Counter*) c_1, (Any) _getitem_1, (bytes) pairs_1);
 
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
 
@@ -532,11 +483,11 @@ void snk_h_top()
     py::print(_getitem_1, dynamic_collections_types::noise<str>("s"));
             SNK_DROP(_getitem_1); SNK_CHECK_GC(76);
     // L77: print(pairs([b"a", b"b", b"a", b"b"]))
-    Any pairs_1 = dynamic_collections_types::pairs(
+    bytes pairs_1 = dynamic_collections_types::pairs(
             list<bytes>{py::bytes_literal<"a">(), py::bytes_literal<"b">(),
             py::bytes_literal<"a">(), py::bytes_literal<"b">()});
             SNK_KEEP(pairs_1); SNK_CHECK_GC(77);
-    py::print(pairs_1);  SNK_DROP(pairs_1); SNK_CHECK_GC(77);
+    py::print(pairs_1);  SNK_DROP(pairs_1); SNK_GC();
     dynamic_collections_types::groups(list<str>{"a", "bb", "a", "cc"});  SNK_CHECK(78);
     dynamic_collections_types::order();  SNK_CHECK(79);
     dynamic_collections_types::queue();  SNK_CHECK(80);

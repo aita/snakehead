@@ -60,7 +60,7 @@ inline Int FLAGS{};
 std::tuple<bool, bool, bool, bool, bool> f(Any x);
 
 // L10: def h(x):
-SNK_SMALL str h(Any x);
+SNK_SMALL str h(std::variant<double, Int, str, std::monostate> x);
 
 // L18: def g(x):
 SNK_SMALL bool g(std::variant<B*, D*, Int> x);

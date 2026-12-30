@@ -66,7 +66,7 @@ struct lambda_closure_3 {
 };
 
 // L21: def pairs(xs):
-Any pairs(list<bytes> xs);
+bytes pairs(list<bytes> xs);
 
 // L32: lambda:
 struct lambda_closure_4 {

@@ -18,14 +18,14 @@ import threading;
 namespace snk::dynamic_queue_threads {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list;
+using py::Int, py::Optional, py::list;
 
 }  // namespace snk::dynamic_queue_threads
 
 export namespace snk::dynamic_queue_threads {
 
-inline ::snk::queue::Queue<Any>* q{};
-inline list<Any> results = list<Any>::of_object(nullptr);
+inline ::snk::queue::Queue<Optional<Int>>* q{};
+inline list<Int> results = list<Int>::of_object(nullptr);
 inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
@@ -42,6 +42,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, q);
     py::trace(tracer, results);
+}
+
+// Those that only the main thread touches.
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
+{
     py::trace(tracer, ts);
     py::trace(tracer, t);
     py::trace(tracer, i);

@@ -3,16 +3,17 @@
 
 
 class Held:
-    def __enter__(self):
-        return self
+    def __init__(self) -> None:
+        self.items: list[int] = []
 
-    def __exit__(self, kind, error, trace):
-        return None
+    def put(self, item):
+        self.items.append(item)
 
 
 def main() -> None:
-    with Held() as h:
-        print(h is not None)
+    h = Held()
+    h.puts(3)
+    print(len(h.items))
 
 
 if __name__ == "__main__":

@@ -24,12 +24,6 @@ using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_any_hints.py";
 
-// (object.__str__: its __repr__)
-str Vec::str_()
-{
-    return repr_();
-}
-
 // L12: def __init__(self, x: Any, y: Any = 0) -> None:
 SNK_SMALL void Vec::init_(Any x, std::variant<double, Int> y)
 {
@@ -114,20 +108,20 @@ SNK_SMALL Any anything(Any x)
 std::variant<double, Int> total(Any xs)
 {
     SNK_DEF("total", 30, std::variant<double, Int>);
-    SNK_ROOTS(xs, (Any) t, (Any) x, (py::dyn::Loop) loop_1);
 
-    Any t = py::box(Int(0));  SNK_KEEP(t); SNK_GC();
-    Any x;  SNK_KEEP(x);
+    std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
+    Any x;  SNK_ROOTS(xs, t, x, (py::dyn::Loop) loop_1);
     // L32: for x in xs:
     //          t += x
-    py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_DROP(xs); SNK_CHECK_GC(32);
+    py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(32);
-        t = py::dyn::iadd(t, x);  SNK_KEEP(t); SNK_CHECK(33);
+        // L33: t += x
+        Any tmp_1 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, t), x);
+                SNK_CHECK(33);
+        t = py::num::read(tmp_1);  SNK_KEEP(t); SNK_CHECK(33);
     }
-            SNK_DROP(loop_1, x); SNK_CHECK_GC(32);
-    // L34: return t
-    std::variant<double, Int> tmp_1 = py::num::read(t);  SNK_CHECK(34);
-    return tmp_1;
+            SNK_DROP(loop_1, x, xs); SNK_CHECK_GC(32);
+    return t;
 }
 
 // L40: def main() -> None:
@@ -135,7 +129,7 @@ void main()
 {
     SNK_DEF("main", 40, void);
     SNK_ROOTS((Vec*) v, (Any) held42, (Vec*) vec_1, (Any) held42_2, (Vec*) vec_2, (Any) held42_3,
-            (Vec*) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6,
+            (Any) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6,
             (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
             (std::variant<double, Int>) total_3, (Int) k);
 
@@ -151,10 +145,11 @@ void main()
             std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(vec_2); SNK_CHECK_GC(42);
     Any held42_3 = vec_2->x;  SNK_KEEP(held42_3); SNK_DROP(vec_2);
-    Vec* held42_4 = v->scaled(0);  SNK_KEEP(held42_4); SNK_CHECK(42);
-    Vec* scaled_1 = v->scaled(2);  SNK_CHECK(42);
-    SNK_REQUIRE(py::not_none_attr_ok(scaled_1, "y"), 42);
-    std::variant<double, Int> held42_5 = py::not_none(scaled_1)->y;  SNK_KEEP(held42_5);
+    Vec* scaled_1 = v->scaled(0);  SNK_CHECK(42);
+    Any held42_4 = py::box(scaled_1);  SNK_KEEP(held42_4); SNK_GC();
+    Vec* scaled_2 = v->scaled(2);  SNK_CHECK(42);
+    SNK_REQUIRE(py::not_none_attr_ok(scaled_2, "y"), 42);
+    std::variant<double, Int> held42_5 = py::not_none(scaled_2)->y;  SNK_KEEP(held42_5);
     Any held42_6 = v->tag;  SNK_KEEP(held42_6);
     py::print_in_turn_with(" ", " ", held42, held42_2, held42_3);
             SNK_DROP(held42, held42_2, held42_3); SNK_CHECK_GC(42);

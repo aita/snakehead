@@ -126,21 +126,12 @@ struct Random : Object {
 
     template <class T> SNK_SMALL T choice(list<T> seq);
 
-    SNK_SMALL Any snk_h_own_6_choice_Random(Any seq);
-
     template <class T> void shuffle(list<T> x);
-
-    SNK_SMALL void snk_h_own_7_shuffle_Random(list<Any> x);
 
     template <class T> list<T> sample(Iterator<T>* population, Int k);
 
-    list<Any> snk_h_own_6_sample_Random(Any population, Int k);
-
     template <class T> list<T> choices(list<T> population, Iterator<double>* weights = nullptr,
             Iterator<double>* cum_weights = nullptr, Int k = 1);
-
-    list<Any> snk_h_own_7_choices_Random(Any population, Any weights = Any(),
-            Any cum_weights = Any(), Int k = 1);
 
     SNK_SMALL Int _choice_of_range(Int start, Int stop, Int step);
 
@@ -236,8 +227,8 @@ template <class T> void Random::shuffle(list<T> x)
         SNK_REQUIRE(x.item(i, item_2), 372);
         auto held = std::pair<T, T>{item_1, item_2};  SNK_KEEP(held);
         auto& [unpacked372, unpacked372_2] = held;
-        SNK_REQUIRE(x.put(i, unpacked372), 372);  SNK_CHECK(369);
-        SNK_REQUIRE(x.put(j, unpacked372_2), 372);  SNK_CHECK(369);
+        SNK_REQUIRE(x.put(i, unpacked372), 372);
+        SNK_REQUIRE(x.put(j, unpacked372_2), 372);
     }
 }
 
@@ -254,7 +245,7 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
             SNK_ROOTS_IN(py::ctx(), this, k, comp, elt, generator_1, (list<T>) pool,
                     (list<T>) comp_2);
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
-        comp.append(elt);  SNK_CHECK(376);
+        comp.append(elt);
     }
             SNK_DROP(generator_1, elt); SNK_CHECK(376);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
@@ -265,7 +256,7 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
         // L377: [pool[j] for j in self._sample_indices(len(pool), k)]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(pool.item(j, item_1), 377);
-        comp_2.append(item_1);  SNK_CHECK(377);
+        comp_2.append(item_1);
     }
     return comp_2;
 }
@@ -322,7 +313,7 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
         // L384: [population[j] for j in self._weighted(len(population), w, c, k)]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(population.item(j, item_1), 384);
-        comp_3.append(item_1);  SNK_CHECK(384);
+        comp_3.append(item_1);
     }
     return comp_3;
 }

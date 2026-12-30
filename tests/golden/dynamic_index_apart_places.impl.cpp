@@ -44,6 +44,7 @@ SNK_SMALL Optional<str> matched(Pair* m, Int x)
     } else {
         return Optional<str>{py::some, m->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 1})};
     }
+    return Optional<str>{py::nothing};
 }
 
 Any lambda_closure_0::operator()(Any q)

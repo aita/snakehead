@@ -43,9 +43,9 @@ inline Any KEYED{};
 inline Thing* OBJ{};
 inline Iterator<str>* NUMBERS{};
 inline Iterator<std::pair<Int, str>>* COUNTED{};
-inline list<Any> bad = list<Any>::of_object(nullptr);
+inline list<str> bad = list<str>::of_object(nullptr);
 inline bool snk_h_set_bad{};
-inline list<Any> out_ = list<Any>::of_object(nullptr);
+inline list<bool> out_ = list<bool>::of_object(nullptr);
 inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
@@ -57,13 +57,13 @@ Int churn(Int n);
 void one_thread();
 
 // L37: def change(who):
-void change(Any who);
+void change(Int who);
 
 // L50: def look(bad):
-void look(Any bad);
+void look(list<str> bad);
 
 // L72: def step(out):
-void step(Any out_);
+void step(list<bool> out_);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

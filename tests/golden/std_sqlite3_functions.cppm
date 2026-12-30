@@ -143,14 +143,14 @@ void show(fn<Any()> f);
 // L16: lambda:
 struct lambda_closure_7 {
     str s;
-    Any p;
+    tuple_of<Any> p;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def q(s, *p):
-Any q(str s, tuple_of<Any> _dyn_p);
+Any q(str s, tuple_of<Any> p);
 
 // L19: def many(*a):
 SNK_SMALL Any many(tuple_of<Any> _dyn_a);

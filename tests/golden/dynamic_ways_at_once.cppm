@@ -14,6 +14,7 @@ module;
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_ways_at_once;
@@ -118,19 +119,16 @@ struct inner final : Generator<Any, Any, Any> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Any n;
+    Int n;
     Any got;
-    Any i;
-    Int _dyn_i_162_4;
+    Int i;
     Any snk_h_held165_25_37;
-    Int _dyn_i_162_4_from_1;
-    Any tmp_2;
-    Int tmp_3;
-    Int _dyn_i_162_4_to_1;
-    py::RangeLoop<true> _dyn_i_162_4_range_1;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
     bool tmp_1;
 
-    explicit inner(Any n);
+    explicit inner(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -200,7 +198,8 @@ export namespace snk::dynamic_ways_at_once {
 Any walk(::snk::_dyn_bases::ListObject* xs);
 
 // L65: def lists(xs, d):
-Any lists(Any xs, dict<str, Int> d);
+std::tuple<list<std::variant<Int, str>>, list<Int>, list<Int>, list<std::pair<str, Int>>, list<Int>,
+        list<std::variant<Int, str>>> lists(Any xs, dict<str, Int> d);
 
 // L89: def grows(xs):
 list<Int> grows(list<Int> xs);

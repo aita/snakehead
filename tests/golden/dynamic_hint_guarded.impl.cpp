@@ -7,7 +7,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_hint_guarded;
@@ -458,9 +461,9 @@ SNK_SMALL Any caller(Any v)
 }
 
 // L110: def by_name(o, v):
-SNK_SMALL Int by_name(Holder* o, Any v)
+SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v)
 {
-    SNK_DEF("by_name", 110, Int);  SNK_ROOTS(o, v);
+    SNK_DEF("by_name", 110, std::variant<Int, str>);  SNK_ROOTS(o, v);
 
     // L111: if type(v) is int:
     //           o.x = v
@@ -474,9 +477,9 @@ SNK_SMALL Int by_name(Holder* o, Any v)
         o->x = py::stored<Int>(o, tmp_2);
         // L113: return o.take(v)
         Int tmp_3 = py::dyn::to_int(v);  SNK_CHECK(113);
-        return o->take(tmp_3);
+        return std::variant<Int, str>{std::in_place_index<0>, o->take(tmp_3)};
     }
-    return o->x;
+    return std::variant<Int, str>{std::in_place_index<0>, o->x};
 }
 
 // L120: def reads():
@@ -524,8 +527,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1, (Any) tests_1,
             (Any) held131, (Any) held131_2, (Any) held131_3, (Any) held131_4, (Any) held131_5,
-            (Any) held131_6, (Holder*) holder_1, (Any) held132, (Holder*) holder_2, (Int) held132_2,
-            (Any) held132_3);
+            (Any) held131_6, (Holder*) holder_1, (Any) held132, (Holder*) holder_2,
+            (std::variant<Int, str>) held132_2, (Any) held132_3);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
@@ -558,11 +561,12 @@ void snk_h_top()
     Any held132 = holder_1->go();  SNK_KEEP(held132); SNK_DROP(holder_1); SNK_CHECK(132);
     Holder* holder_2 = py::init_rooted(holder_obj_1.make(), py::box(str("a")));
             SNK_KEEP(holder_2); SNK_CHECK_GC(132);
-    Int held132_2 = dynamic_hint_guarded::by_name(holder_2, py::box(str("b")));
+    std::variant<Int, str> held132_2 = dynamic_hint_guarded::by_name(holder_2, py::box(str("b")));
             SNK_KEEP(held132_2); SNK_DROP(holder_2); SNK_CHECK_GC(132);
     Any held132_3 = dynamic_hint_guarded::asks();  SNK_KEEP(held132_3); SNK_CHECK(132);
-    py::print_in_turn(held132, held132_2, held132_3);
-            SNK_DROP(held132_3, held132); SNK_CHECK_GC(132);
+    py::print_with(" ", " ", held132, dynamic_hint_guarded::union_text_(held132_2));
+            SNK_DROP(held132_2, held132); SNK_CHECK_GC(132);
+    py::print(held132_3);  SNK_DROP(held132_3); SNK_CHECK_GC(132);
 }
 
 // The module's initialisation (dynamic_hint_guarded.py's top): it runs once, at the first import of

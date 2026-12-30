@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file dynamic_cpp.cppm dynamic_cpp.py
 file dynamic_cpp.impl.cpp dynamic_cpp.py
-24 7 def area(w, h):
-29 8 return w * h
-f 25 32 7 area
-35 11 def describe(v):
-39 12 if v is None:
-40 13 return "nothing"
-43 14 if isinstance(v, str):
+25 7 def area(w, h):
+30 8 return w * h
+f 26 33 7 area
+36 11 def describe(v):
+40 12 if v is None:
+41 13 return "nothing"
+44 14 if isinstance(v, str):
 45 15 return "text " + v
-50 16 return "value " + str(v)
-f 36 52 11 describe
-55 19 def total(xs):
-90 20 s = 0
-91 21 for x in xs:
-92 22 s += x
-94 23 return s
-f 56 95 19 total
-98 26 def words(text):
-102 27 counts = {}
-106 28 for w in text.split():
-109 29 w = w.lower().strip(".,")
-114 30 if w in counts:
-117 31 counts[w] = counts[w] + 1
-122 33 counts[w] = 1
-126 34 return counts
-f 99 127 26 words
-130 37 def main():
-143 38 x = 7
-147 39 y = 2
-149 40 print(x / y, x // y, x % y, -x, x ** 2, x ** -1, area(3, 4.5), abs(-2.5))
+48 16 return "value " + str(v)
+f 37 51 11 describe
+54 19 def total(xs):
+89 20 s = 0
+90 21 for x in xs:
+91 22 s += x
+93 23 return s
+f 55 94 19 total
+97 26 def words(text):
+101 27 counts = {}
+105 28 for w in text.split():
+108 29 w = w.lower().strip(".,")
+113 30 if w in counts:
+116 31 counts[w] = counts[w] + 1
+121 33 counts[w] = 1
+125 34 return counts
+f 98 126 26 words
+129 37 def main():
+142 38 x = 7
+145 39 y = 2
+147 40 print(x / y, x // y, x % y, -x, x ** 2, x ** -1, area(3, 4.5), abs(-2.5))
 172 41 print(x << 3, x >> 1, x & 3, x | 8, x ^ 5, ~x, True + 1, 7.5 // 2, -7 % 3)
 174 42 s = "ab" + "c"
 176 43 print(s * 2, len(s), s[1], s[-1], s.upper(), f"{x:>4}|{s!r}|{2.5:.3f}|{x}")
@@ -41,82 +41,82 @@ f 99 127 26 words
 213 49 print(n, x > y, x == 7.0, not s, str(x) + "!", int("12") + 1, float(x), int(3.9), round(2.5) if False else 0)
 219 50 v = None
 222 51 print(v is None, v is not None, 1 if v else 2, "a" in s, "z" not in s, describe(v), describe(s), describe(x))
-233 53 xs = [3, 1, 2]
-234 54 xs.append(10)
-236 55 xs += [5]
-237 56 xs[0] = 4
-240 57 print(xs, len(xs), xs[-1], total(xs), xs.index(10), xs.count(1), xs.pop(), xs, 2 in xs, [1] * 3 + xs)
-249 58 print(xs[1:3], xs[::-1], xs[:-1], s[::2], s[1:], s[5:])
-259 59 zs = list(xs)
-260 60 zs[1:3] = "pq"
-262 61 del zs[0]
-263 62 zs += "r"
-264 63 del zs[::2]
-265 64 print(zs, xs)
-266 65 ys = []
-267 66 for i in range(4):
-268 67 ys.append(i * i)
-270 68 print(ys, ys == [0, 1, 4, 9], ys != [0], bool(ys), bool([]))
-272 69 for ch in "hi":
-275 70 print(ch, end=" ")
-278 71 print()
-280 73 d = words("The cat and the hat. The end.")
-282 74 print(d, len(d), d["the"], "cat" in d, d.get("dog"), d.get("dog", 0))
-295 75 for k in d:
-297 76 if d[k] > 1:
-324 77 print(k, d[k])
-330 78 d["new"] = [1, 2]
-332 79 del d["and"]
-335 80 print(d["new"], d == {"the": 3}, {"a": 1} == {"a": 1}, dict(d) == d, dict(a=1, b=x), dict())
-350 81 vals = [5, 3, 8, 1, 9, 2, 7, 3]
-365 82 print(sorted(vals), sorted(["b", "a", "c"]), sorted([]), sum(vals), sum([1.5, 2], 10), min(vals), max(vals), min(4, x, 9))
-380 83 print(max("abc"), any([0, "", None]), any(vals), all(vals), all([]), list("ab"), list(), list(d)[:0] == [])
-420 84 print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
-426 86 try:
-428 87 print(x + s)
-l 427 430
-431 89 print("TypeError:", e)
-l 431 432
-433 90 try:
-435 91 print(xs[10])
-l 434 438
-439 93 print("IndexError:", e)
+240 53 xs = [3, 1, 2]
+241 54 xs.append(10)
+243 55 xs += [5]
+244 56 xs[0] = 4
+247 57 print(xs, len(xs), xs[-1], total(xs), xs.index(10), xs.count(1), xs.pop(), xs, 2 in xs, [1] * 3 + xs)
+256 58 print(xs[1:3], xs[::-1], xs[:-1], s[::2], s[1:], s[5:])
+267 59 zs = list(xs)
+269 60 zs[1:3] = "pq"
+271 61 del zs[0]
+272 62 zs += "r"
+273 63 del zs[::2]
+274 64 print(zs, xs)
+275 65 ys = []
+276 66 for i in range(4):
+277 67 ys.append(i * i)
+279 68 print(ys, ys == [0, 1, 4, 9], ys != [0], bool(ys), bool([]))
+281 69 for ch in "hi":
+284 70 print(ch, end=" ")
+287 71 print()
+289 73 d = words("The cat and the hat. The end.")
+291 74 print(d, len(d), d["the"], "cat" in d, d.get("dog"), d.get("dog", 0))
+304 75 for k in d:
+306 76 if d[k] > 1:
+333 77 print(k, d[k])
+339 78 d["new"] = [1, 2]
+341 79 del d["and"]
+344 80 print(d["new"], d == {"the": 3}, {"a": 1} == {"a": 1}, dict(d) == d, dict(a=1, b=x), dict())
+359 81 vals = [5, 3, 8, 1, 9, 2, 7, 3]
+374 82 print(sorted(vals), sorted(["b", "a", "c"]), sorted([]), sum(vals), sum([1.5, 2], 10), min(vals), max(vals), min(4, x, 9))
+389 83 print(max("abc"), any([0, "", None]), any(vals), all(vals), all([]), list("ab"), list(), list(d)[:0] == [])
+428 84 print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
+434 86 try:
+436 87 print(x + s)
+l 435 438
+439 89 print("TypeError:", e)
 l 439 440
-441 94 try:
-443 95 print(d["dog"])
-l 442 445
-446 97 print("KeyError:", e)
-l 446 447
-448 98 try:
-450 99 print(x < s)
-l 449 452
-453 101 print("TypeError:", e)
-l 453 454
-455 102 try:
-457 103 print(x / 0)
-l 456 460
-461 105 print("ZeroDivisionError:", e)
+441 90 try:
+443 91 print(xs[10])
+l 442 446
+447 93 print("IndexError:", e)
+l 447 448
+449 94 try:
+451 95 print(d["dog"])
+l 450 453
+454 97 print("KeyError:", e)
+l 454 455
+456 98 try:
+458 99 print(x < s)
+l 457 460
+461 101 print("TypeError:", e)
 l 461 462
-463 106 try:
-465 107 print(s.nope())
-l 464 467
-468 109 print("AttributeError:", e)
-l 468 469
-470 110 try:
-472 111 print(sorted([1, "a"]))
-l 471 476
-477 113 print("TypeError:", e)
-l 477 478
-479 114 try:
-481 115 print(max([]))
-l 480 484
-485 117 print("ValueError:", e)
+463 102 try:
+465 103 print(x / 0)
+l 464 468
+469 105 print("ZeroDivisionError:", e)
+l 469 470
+471 106 try:
+473 107 print(s.nope())
+l 472 475
+476 109 print("AttributeError:", e)
+l 476 477
+478 110 try:
+480 111 print(sorted([1, "a"]))
+l 479 484
+485 113 print("TypeError:", e)
 l 485 486
-494 118 try:
-496 119 print(int("x1"))
-l 495 498
-499 121 print("ValueError:", e)
-l 499 500
-f 131 501 37 main
-504 124 main()
-f 505 509 1 <module>
+487 114 try:
+489 115 print(max([]))
+l 488 492
+493 117 print("ValueError:", e)
+l 493 494
+503 118 try:
+505 119 print(int("x1"))
+l 504 507
+508 121 print("ValueError:", e)
+l 508 509
+f 130 510 37 main
+513 124 main()
+f 514 518 1 <module>

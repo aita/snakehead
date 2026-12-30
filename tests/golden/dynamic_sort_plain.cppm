@@ -60,10 +60,10 @@ struct lambda_closure_4 {
 };
 
 // L15: def pairs(keys, reverse=False):
-Any pairs(Any keys, bool reverse = false);
+Any pairs(Any keys, Any reverse = py::box(false));
 
 // L21: def summed(given):
-Int summed(Any given);
+Any summed(Any given);
 
 // L41: orted([Key(3), Key(1), Key(2)])
 struct lambda_closure_0 {

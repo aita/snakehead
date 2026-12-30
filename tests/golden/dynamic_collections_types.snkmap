@@ -936,57 +936,57 @@ f 127 133 25 <lambda>
 163 25 best = max(seen, key=lambda p: (seen[p], p))
 g 168
 169 25 best = max(seen, key=lambda p: (seen[p], p))
-172 26 return best[0] + best[1]
-f 137 228 21 pairs
-230 32 deep = defaultdict(lambda: defaultdict(set))
-f 231 242 32 <lambda>
-245 29 def groups(words):
-252 30 by = defaultdict(list)
-272 31 sizes = defaultdict(int, {"x": 1})
-281 32 deep = defaultdict(lambda: defaultdict(set))
-g 285
-286 32 deep = defaultdict(lambda: defaultdict(set))
-291 33 odd = defaultdict(None)
-294 34 for w in words:
-296 35 by[len(w)].append(w)
-301 36 sizes[w] += len(w)
-307 37 deep[w[0]][len(w)].add(w)
-318 38 for k, v in sorted(by.items()):
-328 39 print(k + 1, v[0] + "?", len(v))
-338 40 print(sizes["new"] + 1, sizes["x"], len(deep["a"][1]), isinstance(by, dict), type(by).__name__)
-360 41 try:
-361 42 odd["x"]
-l 361 362
-363 44 print("KeyError", e)
-l 363 364
-f 246 365 29 groups
-368 47 def order():
-375 48 o = OrderedDict([("a", 1), ("b", 2)])
-380 49 o["c"] = 3
-381 50 o.move_to_end("a")
-383 51 k, v = o.popitem()
-387 52 print(k + "-", v + 1, list(o), [n * 2 for n in o.values()])
-f 369 404 47 order
-407 55 def queue():
-417 56 q = deque([1, 2, 3], maxlen=4)
-428 57 q.appendleft(0)
-432 58 q.extend([4])
-437 59 q.extendleft([9])
-442 60 q.rotate(1)
-446 61 x = q.popleft()
-451 62 y = q.pop()
-456 63 print(x + y, list(q), len(q), isinstance(q, list), q[0] + 1)
-503 64 if isinstance(q, list):
-504 65 n = "list"
-506 67 n = q
-509 68 print(n)
-f 408 510 55 queue
-513 4 import collections
-521 75 c = count(["a", "b", "a"])
-528 76 print(noise(c)["a"], noise("s"))
-535 77 print(pairs([b"a", b"b", b"a", b"b"]))
-540 78 groups(["a", "bb", "a", "cc"])
-541 79 order()
-542 80 queue()
-f 514 543 1 <module>
-547 4 import collections
+173 26 return best[0] + best[1]
+f 137 179 21 pairs
+181 32 deep = defaultdict(lambda: defaultdict(set))
+f 182 193 32 <lambda>
+196 29 def groups(words):
+203 30 by = defaultdict(list)
+223 31 sizes = defaultdict(int, {"x": 1})
+232 32 deep = defaultdict(lambda: defaultdict(set))
+g 236
+237 32 deep = defaultdict(lambda: defaultdict(set))
+242 33 odd = defaultdict(None)
+245 34 for w in words:
+247 35 by[len(w)].append(w)
+252 36 sizes[w] += len(w)
+258 37 deep[w[0]][len(w)].add(w)
+269 38 for k, v in sorted(by.items()):
+279 39 print(k + 1, v[0] + "?", len(v))
+289 40 print(sizes["new"] + 1, sizes["x"], len(deep["a"][1]), isinstance(by, dict), type(by).__name__)
+311 41 try:
+312 42 odd["x"]
+l 312 313
+314 44 print("KeyError", e)
+l 314 315
+f 197 316 29 groups
+319 47 def order():
+326 48 o = OrderedDict([("a", 1), ("b", 2)])
+331 49 o["c"] = 3
+332 50 o.move_to_end("a")
+334 51 k, v = o.popitem()
+338 52 print(k + "-", v + 1, list(o), [n * 2 for n in o.values()])
+f 320 355 47 order
+358 55 def queue():
+368 56 q = deque([1, 2, 3], maxlen=4)
+379 57 q.appendleft(0)
+383 58 q.extend([4])
+388 59 q.extendleft([9])
+393 60 q.rotate(1)
+397 61 x = q.popleft()
+402 62 y = q.pop()
+407 63 print(x + y, list(q), len(q), isinstance(q, list), q[0] + 1)
+454 64 if isinstance(q, list):
+455 65 n = "list"
+457 67 n = q
+460 68 print(n)
+f 359 461 55 queue
+464 4 import collections
+472 75 c = count(["a", "b", "a"])
+479 76 print(noise(c)["a"], noise("s"))
+486 77 print(pairs([b"a", b"b", b"a", b"b"]))
+491 78 groups(["a", "bb", "a", "cc"])
+492 79 order()
+493 80 queue()
+f 465 494 1 <module>
+498 4 import collections

@@ -1,0 +1,2 @@
+tests/infer/gathered.py:5: def f(*args: int) -> int
+tests/infer/gathered.py:12: def h(a: int, *rest: str, sep: str = ...) -> None

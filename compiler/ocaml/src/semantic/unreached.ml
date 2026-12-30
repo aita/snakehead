@@ -122,7 +122,7 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
               end) u.ast.body
         else begin
           let own protocol cls (s : A.stmt) (f : A.funcdef) =
-            if protocol || special f.fname && f.fname <> "__init__" && cls = None || List.mem f.fname called_by_runtime
+            if protocol || f.fname = Syntax.Iterclass.iterate_name || special f.fname && f.fname <> "__init__" && cls = None || List.mem f.fname called_by_runtime
                || not (List.for_all plain_decorator f.decorators) then (use f.fname; false)
             else (fns := { place = (u.path, s.sloc); name = f.fname; cls; body = f.body; use } :: !fns; true) in
           List.iter (fun (s : A.stmt) ->

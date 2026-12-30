@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file dynamic_dict_other_keys.cppm dynamic_dict_other_keys.py
+29 7 class Cell:
+51 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+file dynamic_dict_other_keys.impl.cpp dynamic_dict_other_keys.py
+27 8 def __init__(self, n):
+29 9 self.n = n
+33 15 def held(x):
+38 16 return a if x else b"x"
+f 34 46 15 held
+48 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+f 49 57 29 <lambda>
+f 60 66 29 <lambda>
+f 69 77 29 <lambda>
+f 80 87 29 <lambda>
+f 90 98 29 <lambda>
+f 101 109 29 <lambda>
+112 12 a = {}
+126 19 try:
+128 20 print(a["a"])
+l 127 132
+133 22 print("KeyError", e)
+l 133 134
+136 23 print(held(1).pop(-4, None), held(1).get(3), 5 in held(1))
+147 24 held(1)[2] = Cell(7)
+151 25 print(len(a), a[2].n)
+156 27 hinted: dict[str, Any] = {"k": 1}
+158 28 h = [hinted, 1][0]
+167 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 170
+171 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 175
+176 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 180
+181 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 185
+186 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 190
+191 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+g 195
+196 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+204 30 try:
+206 31 print(f())
+l 205 209
+210 33 print("KeyError", e)
+l 210 211
+f 113 214 1 <module>
+218 12 a = {}
+g 275
+276 12 a = {}

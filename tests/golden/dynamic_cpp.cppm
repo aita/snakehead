@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_cpp;
@@ -24,7 +25,7 @@ export namespace snk::dynamic_cpp {
 SNK_SMALL double area(Int w, double h);
 
 // L11: def describe(v):
-SNK_SMALL str describe(Any v);
+SNK_SMALL str describe(std::variant<Int, str, std::monostate> v);
 
 // L19: def total(xs):
 Int total(list<Int> xs);

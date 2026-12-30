@@ -36,9 +36,6 @@ constexpr const char* snk_file_ = "dynamic_program_parser.py";
 // L5: def __init__(self, kind, val, pos):
 SNK_SMALL void Token::init_(Any kind, Any val, Any pos)
 {
-    SNK_DEF("__init__", 5, void);
-
-    this->val = py::stored<Any>(this, Any());
     std::tuple<Any, Any, Any> held = std::tuple<Any, Any, Any>{kind, val, pos};
     auto& [unpacked5, unpacked5_2, unpacked5_3] = held;
     this->kind = py::stored<Any>(this, unpacked5);
@@ -245,13 +242,7 @@ bool Lexer_ZuZuiter_Zu::body_1(Token*& out)
                     tstate_1 = 0;
                     return false;
                 }
-                token_1 = py::init(py::make<Token>(), tmp_7, tmp_8, tmp_9);
-                if (py::raised()) {
-                    py::tb_here(&fn_, 13);
-                    tstate_1 = 0;
-                    return false;
-                }
-                out = token_1;
+                out = py::init(py::make<Token>(), tmp_7, tmp_8, tmp_9);
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -569,8 +560,8 @@ void snk_h_start()
 
 void Token::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->val);
     py::trace(t, this->kind);
+    py::trace(t, this->val);
     py::trace(t, this->pos);
     py::trace(t, this->dyn_attrs_);
 }
@@ -608,7 +599,6 @@ void Lexer_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_8);
     py::trace(t, this->tmp_9);
-    py::trace(t, this->token_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -631,8 +621,8 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 // the names of class Token for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Token_fields_[] = {
-    py::dyn::any_field("val", [](Object* o) -> Any* { return &static_cast<Token*>(o)->val; }),
     py::dyn::any_field("kind", [](Object* o) -> Any* { return &static_cast<Token*>(o)->kind; }),
+    py::dyn::any_field("val", [](Object* o) -> Any* { return &static_cast<Token*>(o)->val; }),
     py::dyn::any_field("pos", [](Object* o) -> Any* { return &static_cast<Token*>(o)->pos; }),
 };
 static const py::dyn::Param snk_dyn_Token_params0_[] =

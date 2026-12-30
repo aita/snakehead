@@ -1,106 +1,103 @@
 snakehead-sourcemap 1
 file dynamic_declined_by_name.cppm dynamic_declined_by_name.py
-28 7 class A:
-52 25 class T:
-69 55 class M:
-106 35 def div(a, b):
-111 36 return a / b
-f 107 114 35 div
-116 35 def div(a, b):
-121 36 return a / b
-f 117 124 35 div
+53 7 class A:
+77 25 class T:
+94 55 class M:
 file dynamic_declined_by_name.impl.cpp dynamic_declined_by_name.py
-23 8 def __init__(self, n):
-25 9 self.n = n
-29 11 def __eq__(self, o):
-35 12 return NotImplemented
-f 30 38 11 __eq__
-41 14 def __truediv__(self, o) -> int:
-47 15 me: Any = self
-49 16 r = me.__eq__(o)
-50 17 return 6
-f 42 51 14 __truediv__
-54 19 def __add__(self, o) -> bool:
-61 20 me: Any = self
-63 21 print(me == o, me.__eq__(o) is NotImplemented)
-69 22 return False
-f 55 70 19 __add__
-73 26 def __eq__(self, o) -> bool:
-79 27 return NotImplemented
-f 74 82 26 __eq__
-85 29 def __lt__(self, o) -> bool:
-91 30 me: Any = self
-93 31 print(me.__eq__(o))
-95 32 return True
-f 86 96 29 __lt__
-99 56 def __init__(self, n):
-101 57 self.n = n
-105 59 def __eq__(self, o):
-129 60 if not isinstance(o, M):
-131 61 return NotImplemented
-137 62 return self.n == o.n
-f 106 141 59 __eq__
-144 64 def __lt__(self, o):
-150 65 return NotImplemented if o is None else self.n < 3
-f 145 159 64 __lt__
-162 67 def __ne__(self, o):
-167 68 me: Any = self
-169 69 r = me.__eq__(o)
-172 70 if r is NotImplemented:
-177 71 return NotImplemented
-183 72 return not r
-f 163 185 67 __ne__
-188 74 def __le__(self, o) -> bool:
-193 75 me: Any = self
-195 76 r = me.__eq__(o)
-198 77 if r is NotImplemented:
-202 78 return False
-204 79 return True
-f 189 205 74 __le__
-208 39 def add(a, b):
-213 40 return a + b
-f 209 218 39 add
-221 43 def less(a, b):
-226 44 return a < b
-f 222 229 43 less
-232 82 def eq(a, b):
-240 83 return a == b, a != b, a.__eq__(b), a.__ne__(b)
-f 233 248 82 eq
-251 90 def le(a, b):
-257 91 return a.__le__(b)
-f 252 259 90 le
-262 94 def lt(a, b):
-268 95 try:
-270 96 return a < b
-l 269 275
-278 98 return str(e)
-l 276 281
-282 95 try:
-f 263 285 94 lt
-288 104 def taken(o):
-294 105 return o.__eq__
-f 289 296 104 taken
-299 0 
-311 47 for a in [A(1), A(2)]:
-321 48 print(div(a, 1), div(a, a), add(a, 1))
-334 51 print(less(T(), T()))
-337 52 print(A(1) / 2)
-343 86 for x in [M(1), M(2), 5]:
-354 87 print(eq(M(1), x))
-362 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
-379 108 for o in [M(1)]:
-388 109 f = taken(o)
-394 110 print(f(3), f(M(1)))
-f 300 404 1 <module>
-408 0 
-g 476
-g 480
-g 483
-g 486
-g 503
-g 506
-g 528
-g 532
-g 535
-g 539
-g 542
+28 8 def __init__(self, n):
+30 9 self.n = n
+34 11 def __eq__(self, o):
+40 12 return NotImplemented
+f 35 43 11 __eq__
+46 14 def __truediv__(self, o) -> int:
+52 15 me: Any = self
+54 16 r = me.__eq__(o)
+55 17 return 6
+f 47 56 14 __truediv__
+59 19 def __add__(self, o) -> bool:
+66 20 me: Any = self
+68 21 print(me == o, me.__eq__(o) is NotImplemented)
+74 22 return False
+f 60 75 19 __add__
+78 26 def __eq__(self, o) -> bool:
+84 27 return NotImplemented
+f 79 87 26 __eq__
+90 29 def __lt__(self, o) -> bool:
+96 30 me: Any = self
+98 31 print(me.__eq__(o))
+100 32 return True
+f 91 101 29 __lt__
+104 56 def __init__(self, n):
+106 57 self.n = n
+110 59 def __eq__(self, o):
+134 60 if not isinstance(o, M):
+136 61 return NotImplemented
+142 62 return self.n == o.n
+f 111 146 59 __eq__
+149 64 def __lt__(self, o):
+155 65 return NotImplemented if o is None else self.n < 3
+f 150 164 64 __lt__
+167 67 def __ne__(self, o):
+172 68 me: Any = self
+174 69 r = me.__eq__(o)
+177 70 if r is NotImplemented:
+182 71 return NotImplemented
+188 72 return not r
+f 168 190 67 __ne__
+193 74 def __le__(self, o) -> bool:
+198 75 me: Any = self
+200 76 r = me.__eq__(o)
+203 77 if r is NotImplemented:
+207 78 return False
+209 79 return True
+f 194 210 74 __le__
+213 35 def div(a, b):
+218 36 return a / b
+f 214 224 35 div
+227 39 def add(a, b):
+232 40 return a + b
+f 228 237 39 add
+240 43 def less(a, b):
+245 44 return a < b
+f 241 248 43 less
+251 82 def eq(a, b):
+259 83 return a == b, a != b, a.__eq__(b), a.__ne__(b)
+f 252 267 82 eq
+270 90 def le(a, b):
+276 91 return a.__le__(b)
+f 271 278 90 le
+281 94 def lt(a, b):
+287 95 try:
+289 96 return a < b
+l 288 293
+295 98 return str(e)
+l 294 297
+298 95 try:
+f 282 299 94 lt
+302 104 def taken(o):
+308 105 return o.__eq__
+f 303 310 104 taken
+313 0 
+329 47 for a in [A(1), A(2)]:
+339 48 print(div(a, 1), div(a, a), add(a, 1))
+355 51 print(less(T(), T()))
+358 52 print(A(1) / 2)
+364 86 for x in [M(1), M(2), 5]:
+380 87 print(eq(M(1), x))
+388 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
+410 108 for o in [M(1)]:
+419 109 f = taken(o)
+425 110 print(f(3), f(M(1)))
+f 314 435 1 <module>
+439 0 
+g 507
+g 511
+g 514
+g 517
+g 534
+g 537
+g 559
+g 563
+g 566
+g 570
+g 573

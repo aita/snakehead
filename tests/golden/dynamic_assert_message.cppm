@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_assert_message {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int, py::list;
 
 }  // namespace snk::dynamic_assert_message
 
@@ -28,10 +28,10 @@ export namespace snk::dynamic_assert_message {
 void f(Any x, Any m);
 
 // L8: def made():
-SNK_SMALL Any made();
+SNK_SMALL list<Int> made();
 
 // L9: def g(x):
-void g(Any x);
+void g(Int x);
 
 // dynamic_assert_message.py's top, which the initialisation runs.
 void snk_h_top();

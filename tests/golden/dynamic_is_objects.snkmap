@@ -17,18 +17,18 @@ f 45 51 20 other
 62 29 return 2
 66 32 def find(items, wanted):
 73 33 for i in range(len(items)):
-91 34 if items[i] is wanted:
-94 35 return i
-104 34 if items[i] is wanted:
+89 34 if items[i] is wanted:
+93 35 return i
+103 34 if items[i] is wanted:
 107 35 return i
 112 36 return -1
 f 67 113 32 find
 116 39 def main():
 121 40 x = Box(1)
-123 41 y = Box(1)
-124 42 z = Lid(1)
-130 43 xs = [1]
-132 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
+129 41 y = Box(1)
+130 42 z = Lid(1)
+131 43 xs = [1]
+133 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
 g 144
 145 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
 g 150
@@ -48,12 +48,12 @@ g 193
 194 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
 g 199
 200 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-207 52 print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
-216 53 w = x
-217 54 w.v = 7
-219 55 print(same(w, x), x.v)
-f 117 221 39 main
-224 58 main()
-f 225 229 1 <module>
-g 283
-284 58 main()
+206 52 print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
+217 53 w = x
+218 54 w.v = 7
+220 55 print(same(w, x), x.v)
+f 117 222 39 main
+225 58 main()
+f 226 230 1 <module>
+g 284
+285 58 main()

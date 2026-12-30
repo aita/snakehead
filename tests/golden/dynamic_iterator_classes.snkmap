@@ -1,0 +1,155 @@
+snakehead-sourcemap 1
+file dynamic_iterator_classes.cppm dynamic_iterator_classes.py
+33 4 class R:
+51 19 class Pairs:
+69 34 class Even(R):
+81 42 class Bag:
+96 74 class M:
+114 85 class Swallow:
+128 93 class Sub(M):
+136 111 class Base:
+154 123 class Above(Base):
+190 12 def __next__(self):
+216 27 def __next__(self):
+242 35 def __next__(self):
+file dynamic_iterator_classes.impl.cpp dynamic_iterator_classes.py
+28 43 def __init__(self, n):
+30 44 self.n = n
+34 46 def __iter__(self):
+38 47 return R(self.n)
+f 35 39 46 __iter__
+42 75 def __init__(self, n):
+44 76 self.n = n
+48 77 def __enter__(self):
+52 78 print("in", self.n)
+53 79 return self
+f 49 54 77 __enter__
+57 80 def __exit__(self, a, b, c):
+63 81 print("out", self.n, a is None, b)
+68 82 self.n = 0
+f 58 70 80 __exit__
+73 86 def __enter__(self):
+75 87 return 5
+79 88 def __exit__(self, kind, value, tb):
+85 89 print("swallows", value)
+88 90 return True
+f 80 89 88 __exit__
+92 112 def __init__(self, n):
+94 113 self.n = n
+98 115 def grow(self, k):
+100 116 self.n += k
+101 117 return self.n
+105 119 def name(self):
+107 120 return "Base"
+111 124 def __init__(self, n, m):
+115 125 super().__init__(n)
+116 126 self.m = m
+f 112 117 124 __init__
+120 128 def grow(self, k):
+125 129 return super().grow(k + 1) * 2
+f 121 127 128 grow
+130 131 def name(self):
+134 132 return "Above" + super().name()
+f 131 135 131 name
+149 12 def __next__(self):
+l 153 164
+l 165 166
+223 27 def __next__(self):
+l 227 238
+l 239 240
+296 35 def __next__(self):
+l 298 309
+l 310 311
+356 5 def __init__(self, n):
+358 6 self.i = 0
+359 7 self.n = n
+363 9 def __iter__(self):
+365 10 return self
+369 12 def __next__(self):
+373 13 if self.i >= self.n:
+375 14 raise StopIteration
+377 15 self.i += 1
+378 16 return self.i
+f 370 379 12 __next__
+382 12 def __next__(self):
+f 383 387 12 _snk_iterate
+390 20 def __init__(self, words):
+392 21 self.words = words
+393 22 self.at = 0
+397 24 def __iter__(self):
+399 25 return self
+403 27 def __next__(self):
+407 28 if self.at == len(self.words):
+409 29 raise StopIteration
+411 30 self.at += 1
+413 31 return self.at, self.words[self.at - 1]
+f 404 417 27 __next__
+420 27 def __next__(self):
+f 421 425 27 _snk_iterate
+428 35 def __next__(self):
+432 36 k = super().__next__()
+433 37 while k % 2:
+434 38 k = super().__next__()
+436 39 return k
+f 429 437 35 __next__
+440 35 def __next__(self):
+f 441 445 35 _snk_iterate
+448 50 def total(n):
+452 51 t = 0
+458 52 for x in R(n):
+463 53 if x == 7:
+464 54 break
+466 55 t += x
+l 462 469
+l 470 471
+472 56 return t
+f 449 473 50 total
+476 97 def f():
+481 98 with M(3) as m:
+484 99 v = m.n
+485 100 return v + 1
+l 483 486
+488 98 with M(3) as m:
+f 477 490 97 f
+493 59 print(total(4), total(20))
+520 60 for i, w in Pairs(["a", "b"]):
+532 61 print(i, w)
+538 62 print([k * 2 for k in Even(9)], sum(R(4)), list(R(3)), max(Bag(5)))
+l 544 548
+l 549 550
+l 557 561
+l 562 563
+l 570 574
+l 575 576
+l 585 594
+l 595 596
+601 63 r = R(5)
+603 64 print(next(r), next(r), next(r, 9))
+614 65 for x in r:
+621 66 print(x)
+l 618 624
+l 625 626
+627 68 print("end")
+630 69 for b in Bag(2):
+638 70 print(b)
+l 635 641
+l 642 643
+645 71 print(next(r, 9))
+650 103 print(f())
+652 104 with Swallow() as k:
+657 105 print(k + 1)
+659 106 raise ValueError("x")
+l 654 660
+662 104 with Swallow() as k:
+663 107 with Sub(4) as s, Swallow() as z:
+673 108 print(s.n + z)
+l 670 675
+677 107 with Sub(4) as s, Swallow() as z:
+l 665 678
+683 135 above = Above(1, 2)
+686 136 print(above.grow(3), above.name(), Base(5).grow(1), above.n)
+692 137 xs = [Base(1), Above(2, 3)]
+695 138 for each in xs:
+701 139 print(each.name(), each.grow(1))
+f 494 708 1 <module>
+712 59 print(total(4), total(20))

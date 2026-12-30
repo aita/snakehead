@@ -582,129 +582,132 @@ f 64 69 34 __init__
 89 39 self.text = s if self.text is None else self.text + s
 f 73 98 38 write
 101 41 def flush(self):
-103 42 self.flushed = True
-107 46 def __init__(self):
-109 47 self.times = None
-113 50 def p(self):
-115 51 self.times = 1
-116 52 return True
-120 55 def an_int(n):
-122 56 return n
-126 59 def a_float(n):
-128 60 return n
-132 63 def a_str(n):
-134 64 return n
-138 67 def a_node(n):
-140 68 return n
-144 71 def show(v):
-149 72 print(repr(v), type(v).__name__)
-f 145 153 71 show
-156 75 def one(b):
-158 76 return b
-162 79 def member():
-167 80 return SE.A
-f 163 172 79 member
-175 83 def words():
-177 84 return "w"
-181 87 def numbers():
-211 88 show(an_int(Box(sum([], start=IE.A)).v))
-222 89 show(an_int(Box(sum([], True)).v))
-227 90 show(an_int(Box(sum([1, 2], start=0.5)).v))
-233 91 show(an_int(Box(sum([1, 2], 0.5)).v))
-239 92 show(a_float(Box(round(3.7, None)).v))
-243 93 show(a_float(Box(round(3.7, ndigits=None)).v))
-247 94 show(a_float(Box(round(3.7, 1)).v))
-251 95 show(an_int(Box(round(3.7)).v))
-254 96 show(an_int(Box(one(True) & one(True)).v))
-258 97 show(an_int(Box(one(True) ^ one(True)).v))
-262 98 show(an_int(Box(one(True) | one(False)).v))
-266 99 show(an_int(Box(one(True) + one(True)).v))
-270 100 flag = True
-271 101 flag &= one(True)
-272 102 show(an_int(Box(flag).v))
-275 103 show(an_int(Box(max([], default=2.5)).v))
-280 104 show(an_int(Box(min(True, 3)).v))
-285 105 show(an_int(Box({1: 2}.get(5, "none")).v))
-f 182 292 87 numbers
-295 108 def iterators():
-312 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
-g 317
-318 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
-326 110 show(an_int(Box(next(iter(words, 5), 7)).v))
-g 331
-332 110 show(an_int(Box(next(iter(words, 5), 7)).v))
-340 111 show(an_int(Box(next(iter([]), 1.5)).v))
-347 112 show(an_int(Box(next(iter([IE.A]), 7)).v))
-358 113 show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
-373 114 show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
-f 296 392 108 iterators
-395 117 def used(x):
-397 118 return x is None
-401 121 def walrus():
-405 122 x = N(1, N(0, None))
-423 123 if x is not None and ((x := x.nx) is None or x.v) and used(x):
-427 124 show(a_node(x))
-430 125 show(type(a_node(x)).__name__)
-433 126 y = N(1, None)
-436 127 if y is not None and ((y := y.nx) is None or y.v) and used(y):
-440 128 show(a_node(y))
-f 402 443 121 walrus
-446 131 def calls_back():
-456 132 s = Sink()
-457 133 print("a", 1, file=s, end="", flush=True)
-459 134 show(an_int(Box(s.text).v))
-461 135 show(an_int(Box(s.flushed).v))
-463 136 a = Asked()
-465 137 show(hasattr(a, "p"))
-468 138 show(a_str(Box(a.times).v))
-f 447 471 131 calls_back
-474 154 def through_an_else(k):
-528 155 while True:
-529 156 for _ in range(k):
-545 157 if k > 1:
-546 158 break
+105 42 self.flushed = True
+f 102 106 41 flush
+109 46 def __init__(self):
+113 47 self.times = None
+f 110 114 46 __init__
+117 50 def p(self):
+121 51 self.times = 1
+122 52 return True
+f 118 123 50 p
+126 55 def an_int(n):
+128 56 return n
+132 59 def a_float(n):
+134 60 return n
+138 63 def a_str(n):
+140 64 return n
+144 67 def a_node(n):
+146 68 return n
+150 71 def show(v):
+155 72 print(repr(v), type(v).__name__)
+f 151 159 71 show
+162 75 def one(b):
+164 76 return b
+168 79 def member():
+173 80 return SE.A
+f 169 178 79 member
+181 83 def words():
+183 84 return "w"
+187 87 def numbers():
+216 88 show(an_int(Box(sum([], start=IE.A)).v))
+229 89 show(an_int(Box(sum([], True)).v))
+234 90 show(an_int(Box(sum([1, 2], start=0.5)).v))
+240 91 show(an_int(Box(sum([1, 2], 0.5)).v))
+246 92 show(a_float(Box(round(3.7, None)).v))
+250 93 show(a_float(Box(round(3.7, ndigits=None)).v))
+254 94 show(a_float(Box(round(3.7, 1)).v))
+258 95 show(an_int(Box(round(3.7)).v))
+261 96 show(an_int(Box(one(True) & one(True)).v))
+265 97 show(an_int(Box(one(True) ^ one(True)).v))
+269 98 show(an_int(Box(one(True) | one(False)).v))
+273 99 show(an_int(Box(one(True) + one(True)).v))
+277 100 flag = True
+278 101 flag &= one(True)
+280 102 show(an_int(Box(flag).v))
+283 103 show(an_int(Box(max([], default=2.5)).v))
+288 104 show(an_int(Box(min(True, 3)).v))
+293 105 show(an_int(Box({1: 2}.get(5, "none")).v))
+f 188 300 87 numbers
+303 108 def iterators():
+320 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
+g 325
+326 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
+334 110 show(an_int(Box(next(iter(words, 5), 7)).v))
+g 339
+340 110 show(an_int(Box(next(iter(words, 5), 7)).v))
+348 111 show(an_int(Box(next(iter([]), 1.5)).v))
+355 112 show(an_int(Box(next(iter([IE.A]), 7)).v))
+366 113 show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
+381 114 show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
+f 304 400 108 iterators
+403 117 def used(x):
+405 118 return x is None
+409 121 def walrus():
+413 122 x = N(1, N(0, None))
+431 123 if x is not None and ((x := x.nx) is None or x.v) and used(x):
+435 124 show(a_node(x))
+438 125 show(type(a_node(x)).__name__)
+441 126 y = N(1, None)
+444 127 if y is not None and ((y := y.nx) is None or y.v) and used(y):
+448 128 show(a_node(y))
+f 410 451 121 walrus
+454 131 def calls_back():
+464 132 s = Sink()
+465 133 print("a", 1, file=s, end="", flush=True)
+467 134 show(an_int(Box(s.text).v))
+469 135 show(an_int(Box(s.flushed).v))
+471 136 a = Asked()
+473 137 show(hasattr(a, "p"))
+476 138 show(a_str(Box(a.times).v))
+f 455 478 131 calls_back
+481 154 def through_an_else(k):
+535 155 while True:
+536 156 for _ in range(k):
 552 157 if k > 1:
 553 158 break
-558 156 for _ in range(k):
-559 160 break
-561 161 return "a"
-563 155 while True:
-f 475 564 154 through_an_else
-567 6 from enum import IntEnum, StrEnum
-576 0 
-585 9 class IE(IntEnum):
-591 10 A = 1
-606 13 class SE(StrEnum):
-612 14 A = "x"
-625 141 others = [Other(1), Other("s"), Other(None)]
-630 142 print([o.v for o in others])
-639 143 show(an_int(1))
-640 144 show(a_float(1.5))
-641 145 show(a_str("s"))
-643 146 show(a_node(N(3, None)).v)
-648 147 numbers()
-649 148 iterators()
-650 149 walrus()
-651 150 calls_back()
-654 164 show(a_str(Box(through_an_else(2)).v))
-660 165 none = Box(through_an_else(1))
-665 166 show(none.v is None)
-668 167 show(none.v)
-f 568 670 1 <module>
-674 6 from enum import IntEnum, StrEnum
-g 814
-815 6 from enum import IntEnum, StrEnum
-g 832
-833 6 from enum import IntEnum, StrEnum
-g 856
-857 6 from enum import IntEnum, StrEnum
-g 860
-861 6 from enum import IntEnum, StrEnum
-g 882
-883 6 from enum import IntEnum, StrEnum
-g 885
-886 6 from enum import IntEnum, StrEnum
-g 889
-890 6 from enum import IntEnum, StrEnum
-g 908
-909 6 from enum import IntEnum, StrEnum
+559 157 if k > 1:
+560 158 break
+565 156 for _ in range(k):
+566 160 break
+568 161 return "a"
+570 155 while True:
+f 482 571 154 through_an_else
+574 6 from enum import IntEnum, StrEnum
+583 0 
+592 9 class IE(IntEnum):
+598 10 A = 1
+613 13 class SE(StrEnum):
+619 14 A = "x"
+632 141 others = [Other(1), Other("s"), Other(None)]
+640 142 print([o.v for o in others])
+650 143 show(an_int(1))
+651 144 show(a_float(1.5))
+652 145 show(a_str("s"))
+654 146 show(a_node(N(3, None)).v)
+659 147 numbers()
+660 148 iterators()
+661 149 walrus()
+662 150 calls_back()
+665 164 show(a_str(Box(through_an_else(2)).v))
+671 165 none = Box(through_an_else(1))
+676 166 show(none.v is None)
+679 167 show(none.v)
+f 575 681 1 <module>
+685 6 from enum import IntEnum, StrEnum
+g 825
+826 6 from enum import IntEnum, StrEnum
+g 847
+848 6 from enum import IntEnum, StrEnum
+g 875
+876 6 from enum import IntEnum, StrEnum
+g 879
+880 6 from enum import IntEnum, StrEnum
+g 900
+901 6 from enum import IntEnum, StrEnum
+g 903
+904 6 from enum import IntEnum, StrEnum
+g 907
+908 6 from enum import IntEnum, StrEnum
+g 923
+924 6 from enum import IntEnum, StrEnum

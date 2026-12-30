@@ -190,6 +190,15 @@ SNK_SMALL Int last(list<Int> xs)
     return py::small(py::len(xs).value() - 1);
 }
 
+Any lambda_closure_0::operator()(Any key)
+{
+    SNK_DEF("<lambda>", 88, Any);  SNK_ROOTS((Any) key_1);
+
+    // L88: t.key
+    Any key_1 = dynamic_named_only::t->key(key);  SNK_KEEP(key_1); SNK_CHECK_GC(88);
+    return key_1;
+}
+
 // dynamic_named_only.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -354,6 +363,9 @@ const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Tool::gc_type
 const py::Descriptor Sub::descriptor{"Sub", &Tool::descriptor, &Sub::gc_type, "__main__",
         py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Sub>, 1, py::ancestors<Tool>};
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
 // the names of class Tool for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Tool_fields_[] = {
     py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Tool*>(o)->n; }),

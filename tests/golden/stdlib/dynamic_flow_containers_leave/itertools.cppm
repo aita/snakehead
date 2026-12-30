@@ -13,12 +13,17 @@
 // when the function is called.
 //
 // Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
-// argument). zip_longest() takes two iterables of one type, starmap() a function of two arguments,
-// groupby() a key giving the elements' type: narrower than CPython's. Not yet (COMPILER.md, Not
-// yet): chain.from_iterable, starmap and zip_longest of other numbers or types of iterables
-// (their types depend on the number of iterables), groupby with a key of another type (generic
-// overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
-// with a function of two types, count() of floats.
+// argument); product() of two to four iterables of several types gives a tuple of theirs,
+//         zip_longest() of two too
+// (the _snk_NAME_mixed functions, which the checker takes where the types differ:
+//         Check.mixed_variant), and groupby()
+// takes a key that gives another type. zip_longest() takes two iterables, starmap() a function of
+//         two arguments:
+// narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable, starmap and
+//         zip_longest of
+// other numbers of iterables (their types depend on the number of iterables), chain() of several
+//         types,
+// filterfalse(None, ...), accumulate() with a function of two types, count() of floats.
 //
 // Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
 // groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
@@ -51,7 +56,7 @@ template <class T> list<T> _take(Iterator<T>* it);
 
 export namespace snk::itertools {
 
-// L103: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] |
+// L104: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] |
 //         None = None, *, initial: T | None = None) -> Iterator[T]:
 // Return series of accumulated sums (or other binary function results).
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -82,7 +87,7 @@ struct accumulate final : Generator<T, py::NoneType, py::NoneType> {
     accumulate(Iterator<T>* iterable, fn<T(T, T)> func = nullptr,
             Optional<T> initial = snakehead::none_of<T>());
 
-    // L115: for: the body, to its next yield (false when it ends)
+    // L116: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -109,13 +114,13 @@ template <class T> accumulate<T>::accumulate(Iterator<T>* iterable, fn<T(T, T)> 
 {
 }
 
-// L115: for: the body, to its next yield (false when it ends)
+// L116: for: the body, to its next yield (false when it ends)
 template <class T> bool accumulate<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            // L116: total = total + element if func is None else func(total, element)
+            // L117: total = total + element if func is None else func(total, element)
             value_1 = py::unset<T>();
             if (func == none) {
                 value_1 = total + element;
@@ -128,7 +133,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
                 value_1 = result_1;
             }
             total = value_1;
-            // L117: yield total
+            // L118: yield total
             out = total;
             tstate_1 = 1;
             return true;
@@ -160,7 +165,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         if (initial != none) {
             total = py::value_of<T>(initial);
         } else {
-            // L110: first = _take(it)
+            // L111: first = _take(it)
             _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
             first = _take_1;
             if (py::len(first) == 0) {
@@ -169,12 +174,12 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
             }
             total = first.unchecked(0);
         }
-        // L114: yield total
+        // L115: yield total
         out = total;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;  SNK_LEAVE_PASS();
-        // L115: for element in it:
+        // L116: for element in it:
         generator_1 = it;
     case 2:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -237,7 +242,7 @@ template <class T> const py::Descriptor accumulate<T>::descriptor{"accumulate", 
         &accumulate<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<accumulate<T>>};
 
-// L609: def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) ->
+// L725: def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) ->
 //         Iterator[R]:
 // Return an iterator whose values are returned from the function evaluated with an argument tuple
 //         taken from the given sequence.
@@ -256,7 +261,7 @@ struct starmap final : Generator<R, py::NoneType, py::NoneType> {
     using py::Generator<R, py::NoneType, py::NoneType>::returned;
     fn<R(A, B)> function;
     Iterator<std::pair<A, B>>* iterable = nullptr;
-    std::pair<A, B> snk_h_item614_8;
+    std::pair<A, B> snk_h_item730_8;
     A a = snakehead::unset<A>();
     B b = snakehead::unset<B>();
     std::pair<A, B> values_1;
@@ -267,7 +272,7 @@ struct starmap final : Generator<R, py::NoneType, py::NoneType> {
 
     starmap(fn<R(A, B)> function, Iterator<std::pair<A, B>>* iterable);
 
-    // L614: for: the body, to its next yield (false when it ends)
+    // L730: for: the body, to its next yield (false when it ends)
     bool body_1(R& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -293,17 +298,17 @@ template <class A, class B, class R> starmap<A, B, R>::starmap(fn<R(A, B)> funct
 {
 }
 
-// L614: for: the body, to its next yield (false when it ends)
+// L730: for: the body, to its next yield (false when it ends)
 template <class A, class B, class R> bool starmap<A, B, R>::body_1(R& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(snk_h_item614_8)) {
-            // L614: for a, b in iterable:
-            values_1 = snk_h_item614_8;
+        while (generator_1->next(snk_h_item730_8)) {
+            // L730: for a, b in iterable:
+            values_1 = snk_h_item730_8;
             a = values_1.first;
             b = values_1.second;
-            // L615: yield function(a, b)
+            // L731: yield function(a, b)
             result_1 = function(a, b);
             if (py::raised()) {
                 tstate_1 = 0;
@@ -336,7 +341,7 @@ template <class A, class B, class R> bool starmap<A, B, R>::snk_h_step(R& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L614: for a, b in iterable:
+        // L730: for a, b in iterable:
         generator_1 = iterable;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -379,7 +384,7 @@ template <class A, class B, class R> void starmap<A, B, R>::trace_fields(py::Tra
     Generator<R, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->function);
     py::trace(t, this->iterable);
-    py::trace(t, this->snk_h_item614_8);
+    py::trace(t, this->snk_h_item730_8);
     py::trace(t, this->a);
     py::trace(t, this->b);
     py::trace(t, this->values_1);
@@ -401,19 +406,19 @@ template <class A, class B, class R> const py::Descriptor starmap<A, B, R>::desc
 
 namespace snk::itertools {
 
-// L376: def _take[T](it: Iterator[T]) -> list[T]:
+// L432: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> list<T> _take(Iterator<T>* it)
 {
     SNK_LIB_FRAME(list<T>);
 
     T x = py::unset<T>();
-    // L377: for x in it:
+    // L433: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(377);
+            SNK_DROP(generator_1, x); SNK_CHECK(433);
     return list<T>();
 }
 

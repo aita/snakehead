@@ -1,196 +1,198 @@
 snakehead-sourcemap 1
 file dynamic_class_unions.cppm dynamic_class_unions.py
-59 7 class Vector:
-89 41 class Point:
-118 61 class Late(Vector):
-135 69 class Scaled:
-151 77 class Circle:
+60 7 class Vector:
+90 41 class Point:
+116 61 class Late(Vector):
+133 69 class Scaled:
+149 77 class Circle:
 170 90 class Square:
-205 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-250 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-258 149 print(type(some).__name__, some.size, tried(lambda: some.r))
+207 136 print(type(some).__name__, some.size, tried(lambda: some.r))
+218 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+263 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
 file dynamic_class_unions.impl.cpp dynamic_class_unions.py
 g 31
-g 37
-43 42 def __init__(self, x, y):
-45 43 self.x = x
-46 44 self.y = y
-50 46 def __sub__(self, o):
-57 47 if o.is_point():
-59 48 return Vector(self.x - o.x, self.y - o.y)
-70 49 return Point(self.x - o.x, self.y - o.y)
-f 51 78 46 __sub__
-81 51 def is_point(self):
-83 52 return True
-87 54 def must_be_vector(self):
-92 55 raise TypeError("points are no vectors")
-f 88 93 54 must_be_vector
-96 57 def __repr__(self):
-102 58 return "Point(%s, %s)" % (self.x, self.y)
-f 97 105 57 __repr__
-108 62 def __sub__(self, o):
-126 63 return Late(self.x, 0)
-f 123 128 62 __sub__
-131 65 def __repr__(self):
-137 66 return "Late(%s)" % self.x
-f 132 139 65 __repr__
-142 70 def __init__(self, k):
-144 71 self.k = k
-148 73 def __rmul__(self, v):
-153 74 return Vector(v.x * self.k, v.y * self.k)
-f 149 157 73 __rmul__
-160 78 def __init__(self, r):
-162 79 self.r = r
-166 81 def area(self):
-172 82 return 3 * self.r * self.r
-f 167 175 81 area
-178 84 def hit(self, d):
-185 85 if d > self.r:
-187 86 return None
-190 87 return self.r - d
-f 179 194 84 hit
-197 91 def __init__(self, side):
-199 92 self.side = side
-203 94 def area(self):
-208 95 return self.side ** 2
-f 204 211 94 area
-214 97 def hit(self, d):
-219 98 return 1 / d if d else None
-f 215 228 97 hit
-231 8 def __init__(self, x, y):
-233 9 self.x = x
-234 10 self.y = y
-238 12 def __add__(self, o):
-245 13 if o.is_point():
-247 14 return Point(self.x + o.x, self.y + o.y)
-258 15 return Vector(self.x + o.x, self.y + o.y)
-f 239 266 12 __add__
-269 17 def __sub__(self, o):
-277 18 o.must_be_vector()
-287 19 return Vector(self.x - o.x, self.y - o.y)
-f 270 294 17 __sub__
-297 21 def __mul__(self, k):
-308 22 if isinstance(k, Vector):
-310 23 return self.x * k.x + self.y * k.y
-323 24 if isinstance(k, (int, float)):
-325 25 return Vector(self.x * k, self.y * k)
-336 26 return NotImplemented
-f 298 339 21 __mul__
-342 28 def is_point(self):
-344 29 return False
-348 31 def must_be_vector(self):
-350 32 return self
-354 34 def length2(self):
-360 35 return self.x * self.x + self.y * self.y
-f 355 365 34 length2
-368 37 def __repr__(self):
-374 38 return "Vector(%s, %s)" % (self.x, self.y)
-f 369 377 37 __repr__
-380 101 def tried(f):
-386 102 try:
-388 103 return f()
-l 387 391
-394 105 return type(e).__name__ + ": " + str(e)
-l 392 399
-400 102 try:
-f 381 403 101 tried
-406 108 def colour(n):
-413 109 if n > 2:
-414 110 return (0, 0, 0)
-418 111 c = (0, 0, 0)
-425 112 for k in range(n):
-440 113 c = mixed(c, 0.5, (k, 1, 0.25))
-478 114 return c
-f 408 479 108 colour
-482 117 def mixed(a, k, b):
-489 118 return (a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2])
-f 485 499 117 mixed
-502 121 def nearest(shapes, d):
-508 122 best = None
-514 123 for s in shapes:
-516 124 h = s.hit(d)
-533 125 if h is not None and (best is None or h < best[1]):
-540 126 best = (s, h)
-549 127 return best
-f 504 550 121 nearest
-552 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-f 553 560 133 <lambda>
-f 563 570 133 <lambda>
-f 573 580 133 <lambda>
-f 583 589 133 <lambda>
-f 592 616 133 <lambda>
-618 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-f 619 625 134 <lambda>
-627 149 print(type(some).__name__, some.size, tried(lambda: some.r))
-f 628 637 149 <lambda>
-640 130 def main():
-680 131 v, p = Vector(1, 2.5), Point(0.5, 1)
-688 132 print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
-737 133 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-743 134 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-753 135 late = [Late(3, 4), v]
-757 136 print([a - v for a in late], [a + v for a in late])
-774 137 shapes = [Circle(1), Square(2.5), Circle(0.5)]
-783 138 print([s.area() for s in shapes], sum(s.area() for s in shapes))
-l 799 812
-l 813 816
-821 139 print([type(s).__name__ for s in shapes if isinstance(s, Circle)])
-829 140 for d in (0, 0.5, 0.75, 4):
-834 141 found = nearest(shapes, d)
-838 142 print(d, None if found is None else (type(found[0]).__name__, found[1]))
-858 143 print([colour(n) for n in range(4)])
-871 144 some = shapes[0]
-875 145 for s in shapes:
-878 146 if s.area() > some.area():
-897 147 some = s
-902 148 some.size = 7
-904 149 print(type(some).__name__, some.size, tried(lambda: some.r))
-f 641 917 130 main
-920 152 main()
-f 921 925 1 <module>
-g 1062
-1063 152 main()
-g 1067
-1068 152 main()
-g 1072
-1073 152 main()
-g 1077
-1078 152 main()
-g 1080
-1081 152 main()
-g 1083
-1084 152 main()
+37 42 def __init__(self, x, y):
+39 43 self.x = x
+40 44 self.y = y
+44 46 def __sub__(self, o):
+51 47 if o.is_point():
+53 48 return Vector(self.x - o.x, self.y - o.y)
+64 49 return Point(self.x - o.x, self.y - o.y)
+f 45 72 46 __sub__
+75 51 def is_point(self):
+77 52 return True
+81 54 def must_be_vector(self):
+86 55 raise TypeError("points are no vectors")
+f 82 87 54 must_be_vector
+90 57 def __repr__(self):
+96 58 return "Point(%s, %s)" % (self.x, self.y)
+f 91 99 57 __repr__
+102 62 def __sub__(self, o):
+120 63 return Late(self.x, 0)
+f 117 122 62 __sub__
+125 65 def __repr__(self):
+131 66 return "Late(%s)" % self.x
+f 126 133 65 __repr__
+136 70 def __init__(self, k):
+138 71 self.k = k
+142 73 def __rmul__(self, v):
+147 74 return Vector(v.x * self.k, v.y * self.k)
+f 143 151 73 __rmul__
+154 78 def __init__(self, r):
+156 79 self.r = r
+160 81 def area(self):
+166 82 return 3 * self.r * self.r
+f 161 169 81 area
+172 84 def hit(self, d):
+179 85 if d > self.r:
+181 86 return None
+184 87 return self.r - d
+f 173 188 84 hit
+191 91 def __init__(self, side):
+193 92 self.side = side
+197 94 def area(self):
+202 95 return self.side ** 2
+f 198 205 94 area
+208 97 def hit(self, d):
+213 98 return 1 / d if d else None
+f 209 222 97 hit
+225 8 def __init__(self, x, y):
+227 9 self.x = x
+228 10 self.y = y
+232 12 def __add__(self, o):
+239 13 if o.is_point():
+241 14 return Point(self.x + o.x, self.y + o.y)
+252 15 return Vector(self.x + o.x, self.y + o.y)
+f 233 260 12 __add__
+263 17 def __sub__(self, o):
+271 18 o.must_be_vector()
+281 19 return Vector(self.x - o.x, self.y - o.y)
+f 264 288 17 __sub__
+291 21 def __mul__(self, k):
+302 22 if isinstance(k, Vector):
+304 23 return self.x * k.x + self.y * k.y
+317 24 if isinstance(k, (int, float)):
+319 25 return Vector(self.x * k, self.y * k)
+330 26 return NotImplemented
+f 292 333 21 __mul__
+336 28 def is_point(self):
+338 29 return False
+342 31 def must_be_vector(self):
+344 32 return self
+348 34 def length2(self):
+354 35 return self.x * self.x + self.y * self.y
+f 349 359 34 length2
+362 37 def __repr__(self):
+368 38 return "Vector(%s, %s)" % (self.x, self.y)
+f 363 371 37 __repr__
+374 101 def tried(f):
+380 102 try:
+382 103 return f()
+l 381 385
+388 105 return type(e).__name__ + ": " + str(e)
+l 386 393
+394 102 try:
+f 375 397 101 tried
+400 108 def colour(n):
+407 109 if n > 2:
+408 110 return (0, 0, 0)
+412 111 c = (0, 0, 0)
+419 112 for k in range(n):
+434 113 c = mixed(c, 0.5, (k, 1, 0.25))
+472 114 return c
+f 402 473 108 colour
+476 117 def mixed(a, k, b):
+483 118 return (a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2])
+f 479 493 117 mixed
+496 121 def nearest(shapes, d):
+502 122 best = None
+508 123 for s in shapes:
+510 124 h = s.hit(d)
+527 125 if h is not None and (best is None or h < best[1]):
+534 126 best = (s, h)
+543 127 return best
+f 498 544 121 nearest
+546 136 print(type(some).__name__, some.size, tried(lambda: some.r))
+f 547 556 136 <lambda>
+559 130 def resized(shapes):
+567 131 some = shapes[0]
+576 132 for s in shapes:
+579 133 if s.area() > some.area():
+600 134 some = s
+603 135 some.size = 7
+617 136 print(type(some).__name__, some.size, tried(lambda: some.r))
+f 560 640 130 resized
+642 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+f 643 650 142 <lambda>
+f 653 660 142 <lambda>
+f 663 670 142 <lambda>
+f 673 679 142 <lambda>
+f 682 706 142 <lambda>
+708 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
+f 709 715 143 <lambda>
+718 139 def main():
+750 140 v, p = Vector(1, 2.5), Point(0.5, 1)
+757 141 print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
+796 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+802 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
+812 144 late = [Late(3, 4), v]
+816 145 print([a - v for a in late], [a + v for a in late])
+833 146 shapes = [Circle(1), Square(2.5), Circle(0.5)]
+842 147 print([s.area() for s in shapes], sum(s.area() for s in shapes))
+l 858 871
+l 872 875
+880 148 print([type(s).__name__ for s in shapes if isinstance(s, Circle)])
+888 149 for d in (0, 0.5, 0.75, 4):
+893 150 found = nearest(shapes, d)
+897 151 print(d, None if found is None else (type(found[0]).__name__, found[1]))
+921 152 print([colour(n) for n in range(4)])
+933 153 resized(shapes)
+f 719 934 139 main
+937 156 main()
+f 938 942 1 <module>
+g 1081
+1082 156 main()
 g 1086
-1087 152 main()
-g 1089
-1090 152 main()
-g 1119
-1120 152 main()
-g 1124
-1125 152 main()
-g 1129
-1130 152 main()
-g 1132
-1133 152 main()
-g 1135
-1136 152 main()
+1087 156 main()
+g 1091
+1092 156 main()
+g 1096
+1097 156 main()
+g 1099
+1100 156 main()
+g 1102
+1103 156 main()
+g 1105
+1106 156 main()
+g 1108
+1109 156 main()
+g 1138
+1139 156 main()
+g 1143
+1144 156 main()
+g 1148
+1149 156 main()
+g 1151
+1152 156 main()
 g 1154
-1155 152 main()
-g 1157
-1158 152 main()
-g 1180
-1181 152 main()
-g 1184
-1185 152 main()
-g 1209
-1210 152 main()
-g 1213
-1214 152 main()
-g 1216
-1217 152 main()
-g 1242
-1243 152 main()
-g 1246
-1247 152 main()
-g 1249
-1250 152 main()
+1155 156 main()
+g 1173
+1174 156 main()
+g 1176
+1177 156 main()
+g 1199
+1200 156 main()
+g 1203
+1204 156 main()
+g 1232
+1233 156 main()
+g 1236
+1237 156 main()
+g 1239
+1240 156 main()
+g 1269
+1270 156 main()
+g 1273
+1274 156 main()
+g 1276
+1277 156 main()

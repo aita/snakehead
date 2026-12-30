@@ -54,100 +54,100 @@ c 32 50 5 loop
 88 13 print("other", type(e).__name__)
 c 54 96 5 loop
 140 18 yield 1
-c 134 153 16 cleanup
-168 17 try:
-176 20 print("finally", name)
-182 17 try:
-c 157 191 16 cleanup
-236 25 yield from cleanup("inner")
-c 230 252 23 outer
-267 24 try:
-275 27 print("finally outer")
-276 24 try:
-c 256 285 23 outer
-330 32 yield 1
-c 324 342 30 answers
-357 31 try:
-366 34 yield 2
-c 346 381 30 answers
-425 39 x = yield 1
-c 419 438 37 catches
-451 38 try:
-464 41 got = yield str(e)
-480 42 print("got", got)
-487 43 return "returned"
-494 44 yield x
-c 442 507 37 catches
-551 49 raise KeyError("held")
-c 545 558 47 chained
-573 48 try:
-582 51 yield 1
-c 562 597 47 chained
-645 106 expr = (x * 2 for x in [1, 2, 3])
-c 639 674 106 <genexpr>
-c 678 709 106 <genexpr>
-f 747 751 106 <genexpr>
-754 54 def main():
-781 55 g = loop()
-799 56 print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")), g.throw(TypeError))
-816 57 try:
-818 58 g.throw(OSError("x"))
-l 817 823
-825 60 print(repr(e), e.__context__, list(g))
-l 824 839
-840 61 c = cleanup("closed")
-842 62 next(c)
-843 63 c.close()
-844 64 c.close()
-846 65 print(list(c))
-848 66 cleanup("not started").close()
-850 67 o = outer()
-852 68 next(o)
-853 69 o.close()
-854 70 o = outer()
-856 71 next(o)
-857 72 try:
-859 73 o.throw(ValueError("q"))
-l 858 863
-865 75 print(e, e.__context__)
-l 864 870
-871 76 a = answers()
-872 77 next(a)
-873 78 try:
-874 79 a.close()
-l 874 875
-877 81 print(e)
-l 876 879
-880 82 k = catches()
-882 83 next(k)
-884 84 print(k.throw(ValueError("caught")))
-889 85 try:
-890 86 k.send("sent")
-l 890 891
-892 88 print("stop", e.value)
-l 892 893
-894 89 n = catches()
-896 90 try:
-898 91 n.throw(ValueError("before the start"))
-l 897 902
-904 93 print(e, list(n))
-l 903 908
-909 94 h = chained()
-910 95 next(h)
-911 96 try:
-913 97 h.throw(IndexError("i"))
-l 912 918
-920 99 print(repr(e), repr(e.__context__))
-l 919 924
-925 100 for bad in (3, "x"):
-928 101 try:
-931 102 next(l := loop())
-933 103 l.throw(bad)
-l 929 935
-937 105 print(e)
-l 936 939
-943 106 expr = (x * 2 for x in [1, 2, 3])
-952 107 print(next(expr))
-954 108 expr.close()
-956 109 print(list(expr))
-f 755 961 54 main
+c 134 152 16 cleanup
+167 17 try:
+175 20 print("finally", name)
+181 17 try:
+c 156 190 16 cleanup
+235 25 yield from cleanup("inner")
+c 229 249 23 outer
+264 24 try:
+272 27 print("finally outer")
+273 24 try:
+c 253 282 23 outer
+327 32 yield 1
+c 321 339 30 answers
+354 31 try:
+363 34 yield 2
+c 343 378 30 answers
+422 39 x = yield 1
+c 416 435 37 catches
+448 38 try:
+462 41 got = yield str(e)
+478 42 print("got", got)
+485 43 return "returned"
+492 44 yield x
+c 439 505 37 catches
+549 49 raise KeyError("held")
+c 543 556 47 chained
+571 48 try:
+580 51 yield 1
+c 560 595 47 chained
+643 106 expr = (x * 2 for x in [1, 2, 3])
+c 637 672 106 <genexpr>
+c 676 707 106 <genexpr>
+f 745 749 106 <genexpr>
+752 54 def main():
+780 55 g = loop()
+798 56 print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")), g.throw(TypeError))
+815 57 try:
+817 58 g.throw(OSError("x"))
+l 816 822
+824 60 print(repr(e), e.__context__, list(g))
+l 823 838
+839 61 c = cleanup("closed")
+840 62 next(c)
+841 63 c.close()
+842 64 c.close()
+844 65 print(list(c))
+852 66 cleanup("not started").close()
+855 67 o = outer()
+856 68 next(o)
+857 69 o.close()
+858 70 o = outer()
+859 71 next(o)
+860 72 try:
+862 73 o.throw(ValueError("q"))
+l 861 867
+869 75 print(e, e.__context__)
+l 868 874
+875 76 a = answers()
+876 77 next(a)
+877 78 try:
+878 79 a.close()
+l 878 879
+881 81 print(e)
+l 880 883
+884 82 k = catches()
+886 83 next(k)
+888 84 print(k.throw(ValueError("caught")))
+893 85 try:
+894 86 k.send("sent")
+l 894 895
+896 88 print("stop", e.value)
+l 896 897
+898 89 n = catches()
+900 90 try:
+902 91 n.throw(ValueError("before the start"))
+l 901 906
+908 93 print(e, list(n))
+l 907 912
+913 94 h = chained()
+914 95 next(h)
+915 96 try:
+917 97 h.throw(IndexError("i"))
+l 916 922
+924 99 print(repr(e), repr(e.__context__))
+l 923 928
+929 100 for bad in (3, "x"):
+932 101 try:
+935 102 next(l := loop())
+937 103 l.throw(bad)
+l 933 939
+941 105 print(e)
+l 940 943
+947 106 expr = (x * 2 for x in [1, 2, 3])
+956 107 print(next(expr))
+958 108 expr.close()
+960 109 print(list(expr))
+f 753 966 54 main

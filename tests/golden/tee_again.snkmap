@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
-55 430 class _TeeData[T]:
-93 455 def reader(self) -> Iterator[T]:
-133 456 i = 0
-137 457 while self.fill(i):
-142 458 yield self.values[i]
-151 459 i += 1
-196 434 def __init__(self, it: Iterator[T]) -> None:
-198 435 self.it = it
-199 436 self.values: list[T] = []
-200 437 self.done = False
-201 438 self.running = False
-205 440 def fill(self, i: int) -> bool:
-209 441 while len(self.values) <= i and not self.done:
-210 442 if self.running:
-212 443 raise RuntimeError("cannot re-enter the tee iterator")
-215 444 self.running = True
-217 445 try:
-219 446 got = _take(self.it)
-l 218 221
-222 448 self.running = False
-l 222 223
-224 449 if len(got) == 0:
-225 450 self.done = True
-227 452 self.values.append(got[0])
-231 453 return i < len(self.values)
-235 455 def reader(self) -> Iterator[T]:
-241 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-243 43 return items
-247 376 def _take[T](it: Iterator[T]) -> list[T]:
-254 377 for x in it:
-256 378 return [x]
-259 379 return []
-268 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-275 408 if n < 0:
-277 409 raise ValueError("n must be >= 0")
-279 410 its: list[Iterator[T]] = []
-280 411 if n > 0:
-281 412 it = iter(iterable)
-282 413 reader = _TeeData(it).reader()
-284 415 copy = _copied(it, reader)
-285 416 its.append(reader if copy is None else copy)
-290 417 for _ in range(n - 1):
-303 418 more = _copied(its[0], reader)
-306 419 if more is not None:
-307 420 its.append(more)
-313 418 more = _copied(its[0], reader)
-316 419 if more is not None:
-317 420 its.append(more)
-324 421 return _as_tuple(*its)
-334 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
-336 427 return None
+60 512 class _TeeData[T]:
+98 537 def reader(self) -> Iterator[T]:
+138 538 i = 0
+142 539 while self.fill(i):
+147 540 yield self.values[i]
+156 541 i += 1
+201 516 def __init__(self, it: Iterator[T]) -> None:
+203 517 self.it = it
+204 518 self.values: list[T] = []
+205 519 self.done = False
+206 520 self.running = False
+210 522 def fill(self, i: int) -> bool:
+214 523 while len(self.values) <= i and not self.done:
+215 524 if self.running:
+217 525 raise RuntimeError("cannot re-enter the tee iterator")
+220 526 self.running = True
+222 527 try:
+224 528 got = _take(self.it)
+l 223 226
+227 530 self.running = False
+l 227 228
+229 531 if len(got) == 0:
+230 532 self.done = True
+232 534 self.values.append(got[0])
+236 535 return i < len(self.values)
+240 537 def reader(self) -> Iterator[T]:
+246 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+248 44 return items
+252 432 def _take[T](it: Iterator[T]) -> list[T]:
+259 433 for x in it:
+261 434 return [x]
+264 435 return []
+273 488 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+280 490 if n < 0:
+282 491 raise ValueError("n must be >= 0")
+284 492 its: list[Iterator[T]] = []
+285 493 if n > 0:
+286 494 it = iter(iterable)
+287 495 reader = _TeeData(it).reader()
+289 497 copy = _copied(it, reader)
+290 498 its.append(reader if copy is None else copy)
+295 499 for _ in range(n - 1):
+308 500 more = _copied(its[0], reader)
+311 501 if more is not None:
+312 502 its.append(more)
+318 500 more = _copied(its[0], reader)
+321 501 if more is not None:
+322 502 its.append(more)
+329 503 return _as_tuple(*its)
+339 506 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+341 509 return None
 file itertools.impl.cpp ../../stdlib/itertools.py
 file tee_again.cppm tee_again.py
 29 7 def counted(log: list[int]) -> Iterator[int]:

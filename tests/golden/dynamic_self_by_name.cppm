@@ -81,12 +81,10 @@ struct C : Object {
 inline Any a{};
 inline Any f{};
 inline bool snk_h_set_f{};
-inline Any call{};
-inline bool snk_h_set_call{};
 inline Any g{};
 inline bool snk_h_set_g{};
-inline Any _dyn_call_57_0{};
-inline bool snk_h_set_Zudyn_call_57_0{};
+inline Any call{};
+inline bool snk_h_set_call{};
 
 // L37: def plain(**kw):
 SNK_SMALL Any plain(dict<str, Any> _dyn_kw);
@@ -141,9 +139,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, a);
     py::trace(tracer, f);
-    py::trace(tracer, call);
     py::trace(tracer, g);
-    py::trace(tracer, _dyn_call_57_0);
+    py::trace(tracer, call);
 }
 
 // dynamic_self_by_name.py's top, which the initialisation runs.

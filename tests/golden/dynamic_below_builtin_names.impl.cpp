@@ -805,12 +805,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_get_6{"get"};
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
-    static constinit const py::dyn::Site site_extend_3{"extend"};
-    static constinit const py::dyn::Site site_extend_4{"extend"};
-    static constinit const py::dyn::Site site_extend_5{"extend"};
-    static constinit const py::dyn::Site site_append_4{"append"};
-    static constinit const py::dyn::Site site_extend_6{"extend"};
-    static constinit const py::dyn::Site site_extend_7{"extend"};
     static constinit const py::dyn::Site site_update_3{"update"};
     static constinit const py::dyn::Site site_setdefault_2{"setdefault"};
             SNK_ROOTS_GROUPS(((py::stack<U>) u_obj, (py::stack<K>) k_obj, (Any) tmp_1, (M*) m_1,
@@ -832,35 +826,34 @@ void snk_h_top()
                     (F*) f_1, (Any) snk_u_4, (Any) tmp_26, (F*) f_2, (Any) snk_u_5, (Any) tmp_28,
                     (F*) f_3, (Any) snk_u_6, (Any) tmp_30, (E*) e_6),
                     ((Any) snk_u_7, (Any) snk_u_8, (E*) e_7, (Any) snk_u_9, (Any) tmp_34, (F*) f_4,
-                    (P*) p_1, (Any) tmp_36, (Any) a_1, (Any) a_2, (Any) tmp_37, (Any) a_3,
-                    (Any) a_4, (Any) a_5, (Any) a_6, (Int) tmp_38, (P*) p_2, (Any) tmp_39,
-                    (Any) b_1, (Any) tmp_40, (P*) p_3, (Any) b_2, (Any) tmp_41, (Any) b_3,
-                    (Any) tmp_42, (Any) tmp_43, (Any) b_4, (Any) tmp_44, (Any) b_5, (Any) b_6,
-                    (Any) b_7, (Any) b_8, (Int) tmp_45, (Any) b_9, (Any) tmp_46, (Any) b_10,
-                    (Any) b_11, (Any) b_12, (Any) b_13, (Int) tmp_48, (Any) b_14, (P*) p_4,
-                    (Any) tmp_49, (Any) b_15, (Int) tmp_50, (P*) p_5, (Any) tmp_51, (Any) a_7,
-                    (Any) tmp_52, (Any) a_8, (Any) a_9, (Any) a_10, (Any) held70, (Any) snk_u_10,
-                    (Any) a_11, (Any) held70_2, (Any) a_12, (Any) held70_3, (Any) x_1, (P*) p_6,
-                    (Any) tmp_53, (Any) tmp_54, (Any) x_2, (Any) tmp_55),
-                    ((P*) p_7, (Any) x_3, (Q*) q_1, (Any) tmp_56, (Any) d_1, (Any) d_2, (Any) d_3,
-                    (Any) d_4, (Any) tmp_57, (Any) d_5, (Any) d_6, (Any) tmp_58, (Any) d_7,
-                    (Q*) q_2, (Any) tmp_59, (Any) tmp_60, (Any) d_8, (U*) u_1, (Any) tmp_61,
-                    (Any) tmp_62, (Any) tmp_63, (Any) held78, (Any) tmp_64, (Any) held78_2,
-                    (Any) print_arg0_3, (U*) print_arg1_3, (Any) plain_1, (str) held87,
-                    (Any) held87_2, (Any) plain_2, (K*) k_1, (Any) held87_4, (Any) of_1,
-                    (str) held87_5, (Any) fromkeys_1, (str) held87_6, (Any) held87_7, (Any) tmp_65,
-                    (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69, (Any) tmp_70,
-                    (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74,
-                    (py::shadow::ErasedWide) held, (Any) f_item_1, (Any) held90, (str) print_arg0_4,
-                    (Any) d_9, (Any) tmp_75, (str) tmp_76));
+                    (P*) p_1, (P*) a_1, (P*) a_2, (Any) tmp_36, (Any) _iadd_1, (P*) tmp_37,
+                    (P*) a_3, (P*) a_4, (Any) tmp_38, (P*) a_5, (P*) print_arg0_3, (P*) a_6,
+                    (Int) _len_1, (Int) print_arg1_3, (P*) p_2, (P*) b_1, (P*) p_3, (Any) tmp_39,
+                    (P*) b_2, (Any) _iadd_2, (P*) tmp_40, (P*) b_3, (Any) tmp_41, (P*) b_4,
+                    (Any) _iadd_3, (P*) tmp_42, (P*) b_5, (str) _str_2, (P*) b_6, (Any) tmp_43,
+                    (P*) b_7, (P*) b_8, (Int) _len_2, (Int) tmp_44, (P*) b_9, (Any) item_1,
+                    (P*) b_10, (Any) tmp_45, (P*) b_11, (list<Any>) snk_u_10, (P*) b_12,
+                    (Any) tmp_46, (P*) b_13, (Int) _len_3, (Int) tmp_47, (P*) b_14, (Any) tmp_48,
+                    (P*) p_4, (P*) b_15, (Int) _len_4, (Int) tmp_49, (P*) p_5, (P*) a_7,
+                    (Any) _imul_1, (P*) tmp_50, (P*) a_8, (P*) print_arg0_4, (P*) a_9),
+                    ((Any) tmp_51, (P*) a_10, (Any) tmp_52, (Any) print_arg1_4, (Any) tmp_53,
+                    (P*) a_11, (Any) tmp_54, (Any) print_arg2_3, (P*) a_12, (Any) tmp_55,
+                    (Any) tmp_56, (Any) print_arg3_2, (Any) x_1, (P*) p_6, (Any) tmp_57,
+                    (Any) tmp_58, (Any) x_2, (Any) tmp_59, (P*) p_7, (Any) x_3, (Q*) q_1,
+                    (Any) tmp_60, (Any) d_1, (Any) d_2, (Any) d_3, (Any) d_4, (Any) tmp_61,
+                    (Any) d_5, (Any) d_6, (Any) tmp_62, (Any) d_7, (Q*) q_2, (Any) tmp_63,
+                    (Any) tmp_64, (Any) d_8, (U*) u_1, (Any) tmp_65, (Any) tmp_66, (Any) tmp_67,
+                    (Any) held78, (Any) tmp_68, (Any) held78_2, (Any) print_arg0_5,
+                    (U*) print_arg1_5, (Any) plain_1, (str) held87, (Any) held87_2, (Any) plain_2,
+                    (K*) k_1, (Any) held87_4, (Any) of_1, (str) held87_5, (Any) fromkeys_1,
+                    (str) held87_6, (Any) held87_7, (Any) tmp_69, (Any) tmp_70, (Any) tmp_71,
+                    (Any) tmp_72, (Any) tmp_73, (Any) tmp_74, (Any) tmp_75, (Any) tmp_76,
+                    (Any) tmp_77), ((Any) tmp_78, (py::shadow::ErasedWide) held, (Any) f_item_1,
+                    (Any) held90, (str) print_arg0_6, (Any) d_9, (Any) tmp_79, (str) tmp_80));
     py::stack<U> u_obj;  SNK_KEEP(u_obj);
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
     ::snk::_dyn_collections::snk_h_init();
-    dynamic_below_builtin_names::a = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_below_builtin_names::snk_h_set_a = false;
-    dynamic_below_builtin_names::b = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_below_builtin_names::snk_h_set_b = false;
     dynamic_below_builtin_names::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_builtin_names::snk_h_set_x = false;
     dynamic_below_builtin_names::d = py::stored_global<Any>(py::dyn::unbound());
@@ -1061,102 +1054,119 @@ void snk_h_top()
     // L67: a = P([1, 2]); a += a; a.extend(a); print(a, len(a))
     P* p_1 = py::init_rooted(py::make<P>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(p_1); SNK_CHECK_GC(67);
-    Any tmp_36 = py::box(p_1);  SNK_KEEP(tmp_36); SNK_CHECK_GC(67);
-    dynamic_below_builtin_names::a = py::stored_global<Any>(tmp_36);  SNK_CHECK(67);
+    dynamic_below_builtin_names::a = py::stored_global<P*>(p_1);  SNK_CHECK(67);
     dynamic_below_builtin_names::snk_h_set_a = true;
-    Any a_1 = dynamic_below_builtin_names::a;  SNK_KEEP(a_1);
-    Any a_2 = dynamic_below_builtin_names::a;  SNK_KEEP(a_2);
-    Any tmp_37 = py::dyn::iadd(a_1, a_2);  SNK_KEEP(tmp_37); SNK_CHECK(67);
-    dynamic_below_builtin_names::a = py::stored_global<Any>(tmp_37);  SNK_CHECK(67);
+    P* a_1 = dynamic_below_builtin_names::a;  SNK_KEEP(a_1);
+    P* a_2 = dynamic_below_builtin_names::a;  SNK_KEEP(a_2);
+    Any tmp_36 = py::box(a_2);  SNK_KEEP(tmp_36); SNK_CHECK_GC(67);
+    Any _iadd_1 = a_1->snk_u_ZuZuiadd_Zu(tmp_36);  SNK_KEEP(_iadd_1); SNK_CHECK(67);
+    P* tmp_37 = py::dyn::to_object<P>(_iadd_1, false);  SNK_KEEP(tmp_37); SNK_CHECK_GC(67);
+    dynamic_below_builtin_names::a = py::stored_global<P*>(tmp_37);  SNK_CHECK(67);
     dynamic_below_builtin_names::snk_h_set_a = true;
-    Any a_3 = dynamic_below_builtin_names::a;  SNK_KEEP(a_3);
-    Any a_4 = dynamic_below_builtin_names::a;  SNK_KEEP(a_4);
-    static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(a_3)
-            ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(a_3)->extend(a_4) , Any())
-            : py::dyn::callmethod(site_extend_1, a_3, {a_4}));  SNK_KEEP(a_4); SNK_CHECK_GC(67);
-    Any a_5 = dynamic_below_builtin_names::a;  SNK_KEEP(a_5);
-    Any a_6 = dynamic_below_builtin_names::a;  SNK_KEEP(a_6);
-    Int tmp_38 = py::dyn::len(a_6);  SNK_KEEP(tmp_38); SNK_CHECK(67);
-    py::print(a_5, tmp_38);  SNK_CHECK_GC(67);
+    P* a_3 = dynamic_below_builtin_names::a;  SNK_KEEP(a_3);
+    P* a_4 = dynamic_below_builtin_names::a;  SNK_KEEP(a_4);
+    Any tmp_38 = py::box(a_4);  SNK_KEEP(tmp_38); SNK_CHECK_GC(67);
+    a_3->extend(tmp_38);  SNK_CHECK(67);
+    P* a_5 = dynamic_below_builtin_names::a;  SNK_KEEP(a_5);
+    P* print_arg0_3 = a_5;  SNK_KEEP(print_arg0_3);
+    P* a_6 = dynamic_below_builtin_names::a;  SNK_KEEP(a_6);
+    Int _len_1 = a_6->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(67);
+    Int print_arg1_3 = py::len_result(_len_1);  SNK_KEEP(print_arg1_3); SNK_CHECK_GC(67);
+    py::print(py::text_of(print_arg0_3), print_arg1_3);  SNK_CHECK_GC(67);
     // L68: b = P([1]); b.extend(P([2])); b += (3, 4); b.extend({5: 6}); b += "xy"; print(b)
     P* p_2 = py::init_rooted(py::make<P>(), py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(p_2); SNK_CHECK_GC(68);
-    Any tmp_39 = py::box(p_2);  SNK_KEEP(tmp_39); SNK_CHECK_GC(68);
-    dynamic_below_builtin_names::b = py::stored_global<Any>(tmp_39);  SNK_CHECK(68);
+    dynamic_below_builtin_names::b = py::stored_global<P*>(p_2);  SNK_CHECK(68);
     dynamic_below_builtin_names::snk_h_set_b = true;
-    Any b_1 = dynamic_below_builtin_names::b;  SNK_KEEP(b_1);
-    Any tmp_40 = py::dyn::method_there(site_extend_2, b_1);  SNK_KEEP(tmp_40); SNK_CHECK(68);
+    P* b_1 = dynamic_below_builtin_names::b;  SNK_KEEP(b_1);
     P* p_3 = py::init_rooted(py::make<P>(), py::box(list<Any>{py::box(Int(2))}));
             SNK_KEEP(p_3); SNK_CHECK_GC(68);
-    static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(tmp_40)
-            ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(tmp_40)->extend(py::box(p_3)) , Any())
-            : py::dyn::callmethod(site_extend_3, tmp_40, {py::box(p_3)}));  SNK_CHECK_GC(68);
-    Any b_2 = dynamic_below_builtin_names::b;  SNK_KEEP(b_2);
-    Any tmp_41 = py::dyn::iadd(b_2, py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))}));
+    Any tmp_39 = py::box(p_3);  SNK_KEEP(tmp_39); SNK_CHECK_GC(68);
+    b_1->extend(tmp_39);  SNK_CHECK(68);
+    P* b_2 = dynamic_below_builtin_names::b;  SNK_KEEP(b_2);
+    Any _iadd_2 = b_2->snk_u_ZuZuiadd_Zu(py::box(std::pair<Int, Int>{3, 4}));
+            SNK_KEEP(_iadd_2); SNK_CHECK_GC(68);
+    P* tmp_40 = py::dyn::to_object<P>(_iadd_2, false);  SNK_KEEP(tmp_40); SNK_CHECK_GC(68);
+    dynamic_below_builtin_names::b = py::stored_global<P*>(tmp_40);  SNK_CHECK(68);
+    dynamic_below_builtin_names::snk_h_set_b = true;
+    P* b_3 = dynamic_below_builtin_names::b;  SNK_KEEP(b_3);
+    Any tmp_41 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(5)), py::box(Int(6))});
             SNK_KEEP(tmp_41); SNK_CHECK_GC(68);
-    dynamic_below_builtin_names::b = py::stored_global<Any>(tmp_41);  SNK_CHECK(68);
+    b_3->extend(tmp_41);  SNK_CHECK(68);
+    P* b_4 = dynamic_below_builtin_names::b;  SNK_KEEP(b_4);
+    Any _iadd_3 = b_4->snk_u_ZuZuiadd_Zu(py::box(str("xy")));  SNK_KEEP(_iadd_3); SNK_CHECK_GC(68);
+    P* tmp_42 = py::dyn::to_object<P>(_iadd_3, false);  SNK_KEEP(tmp_42); SNK_CHECK_GC(68);
+    dynamic_below_builtin_names::b = py::stored_global<P*>(tmp_42);  SNK_CHECK(68);
     dynamic_below_builtin_names::snk_h_set_b = true;
-    Any b_3 = dynamic_below_builtin_names::b;  SNK_KEEP(b_3);
-    Any tmp_42 = py::dyn::method_there(site_extend_4, b_3);  SNK_KEEP(tmp_42); SNK_CHECK(68);
-    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(5)), py::box(Int(6))});
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(68);
-    static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(tmp_42)
-            ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(tmp_42)->extend(tmp_43) , Any())
-            : py::dyn::callmethod(site_extend_5, tmp_42, {tmp_43}));
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(68);
-    Any b_4 = dynamic_below_builtin_names::b;  SNK_KEEP(b_4);
-    Any tmp_44 = py::dyn::iadd(b_4, py::box(str("xy")));  SNK_KEEP(tmp_44); SNK_CHECK_GC(68);
-    dynamic_below_builtin_names::b = py::stored_global<Any>(tmp_44);  SNK_CHECK(68);
-    dynamic_below_builtin_names::snk_h_set_b = true;
-    Any b_5 = dynamic_below_builtin_names::b;  SNK_KEEP(b_5);
-    py::print(b_5);  SNK_CHECK_GC(68);
+    P* b_5 = dynamic_below_builtin_names::b;  SNK_KEEP(b_5);
+    str _str_2 = b_5->str_();  SNK_KEEP(_str_2); SNK_CHECK(68);
+    py::print(_str_2);  SNK_CHECK_GC(68);
     // L69: b[0] = b; print(len(b), b[0] is b); b.append(b); print(len(b)); b = P(b); print(len(b))
-    Any b_6 = dynamic_below_builtin_names::b;  SNK_KEEP(b_6);
-    Any b_7 = dynamic_below_builtin_names::b;  SNK_KEEP(b_7);
-    py::dyn::setitem(b_7, py::box(Int(0)), b_6);  SNK_CHECK_GC(69);
-    Any b_8 = dynamic_below_builtin_names::b;  SNK_KEEP(b_8);
-    Int tmp_45 = py::dyn::len(b_8);  SNK_KEEP(tmp_45); SNK_CHECK(69);
-    Any b_9 = dynamic_below_builtin_names::b;  SNK_KEEP(b_9);
-    Any tmp_46 = py::dyn::getitem(b_9, py::box(Int(0)));  SNK_KEEP(tmp_46); SNK_CHECK_GC(69);
-    Any b_10 = dynamic_below_builtin_names::b;  SNK_KEEP(b_10);
-    bool tmp_47 = py::dyn::is_same(tmp_46, b_10);  SNK_CHECK_GC(69);
-    py::print(tmp_45, tmp_47);  SNK_CHECK_GC(69);
-    Any b_11 = dynamic_below_builtin_names::b;  SNK_KEEP(b_11);
-    Any b_12 = dynamic_below_builtin_names::b;  SNK_KEEP(b_12);
-    py::dyn::callmethod(site_append_4, b_11, {b_12});  SNK_CHECK(69);
-    Any b_13 = dynamic_below_builtin_names::b;  SNK_KEEP(b_13);
-    Int tmp_48 = py::dyn::len(b_13);  SNK_KEEP(tmp_48); SNK_CHECK(69);
-    py::print(tmp_48);  SNK_CHECK_GC(69);
-    Any b_14 = dynamic_below_builtin_names::b;  SNK_KEEP(b_14);
-    P* p_4 = py::init_rooted(py::make<P>(), b_14);  SNK_KEEP(p_4); SNK_CHECK_GC(69);
-    Any tmp_49 = py::box(p_4);  SNK_KEEP(tmp_49); SNK_CHECK_GC(69);
-    dynamic_below_builtin_names::b = py::stored_global<Any>(tmp_49);  SNK_CHECK(69);
+    P* b_6 = dynamic_below_builtin_names::b;  SNK_KEEP(b_6);
+    Any tmp_43 = py::box(b_6);  SNK_KEEP(tmp_43); SNK_CHECK_GC(69);
+    P* b_7 = dynamic_below_builtin_names::b;  SNK_KEEP(b_7);
+    b_7->snk_u_ZuZusetitem_Zu(py::box(Int(0)), tmp_43);  SNK_CHECK_GC(69);
+    P* b_8 = dynamic_below_builtin_names::b;  SNK_KEEP(b_8);
+    Int _len_2 = b_8->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_2); SNK_CHECK(69);
+    Int tmp_44 = py::len_result(_len_2);  SNK_KEEP(tmp_44); SNK_CHECK_GC(69);
+    P* b_9 = dynamic_below_builtin_names::b;  SNK_KEEP(b_9);
+    SNK_REQUIRE(py::field_set_ok(b_9, &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l"),
+            69);
+    Any item_1{};
+    SNK_REQUIRE(py::get_field(b_9, &::snk::_dyn_bases::ListObject::_snk_l,
+            &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l").item(0, item_1), 69);
+            SNK_KEEP(item_1);
+    P* b_10 = dynamic_below_builtin_names::b;  SNK_KEEP(b_10);
+    Any tmp_45 = py::box(b_10);  SNK_KEEP(tmp_45); SNK_CHECK_GC(69);
+    py::print(tmp_44, py::any_is(item_1, tmp_45));  SNK_CHECK_GC(69);
+    P* b_11 = dynamic_below_builtin_names::b;  SNK_KEEP(b_11);
+    SNK_REQUIRE(py::field_set_ok(b_11, &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l"),
+            69);
+    list<Any> snk_u_10 = py::get_field(b_11, &::snk::_dyn_bases::ListObject::_snk_l,
+            &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l");  SNK_KEEP(snk_u_10);
+    P* b_12 = dynamic_below_builtin_names::b;  SNK_KEEP(b_12);
+    Any tmp_46 = py::box(b_12);  SNK_KEEP(tmp_46); SNK_CHECK_GC(69);
+    snk_u_10.append(tmp_46);  SNK_CHECK(69);
+    P* b_13 = dynamic_below_builtin_names::b;  SNK_KEEP(b_13);
+    Int _len_3 = b_13->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_3); SNK_CHECK(69);
+    Int tmp_47 = py::len_result(_len_3);  SNK_KEEP(tmp_47); SNK_CHECK_GC(69);
+    py::print(tmp_47);  SNK_CHECK_GC(69);
+    P* b_14 = dynamic_below_builtin_names::b;  SNK_KEEP(b_14);
+    Any tmp_48 = py::box(b_14);  SNK_KEEP(tmp_48); SNK_CHECK_GC(69);
+    P* p_4 = py::init_rooted(py::make<P>(), tmp_48);  SNK_KEEP(p_4); SNK_CHECK_GC(69);
+    dynamic_below_builtin_names::b = py::stored_global<P*>(p_4);  SNK_CHECK(69);
     dynamic_below_builtin_names::snk_h_set_b = true;
-    Any b_15 = dynamic_below_builtin_names::b;  SNK_KEEP(b_15);
-    Int tmp_50 = py::dyn::len(b_15);  SNK_KEEP(tmp_50); SNK_CHECK(69);
-    py::print(tmp_50);  SNK_CHECK_GC(69);
+    P* b_15 = dynamic_below_builtin_names::b;  SNK_KEEP(b_15);
+    Int _len_4 = b_15->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_4); SNK_CHECK(69);
+    Int tmp_49 = py::len_result(_len_4);  SNK_KEEP(tmp_49); SNK_CHECK_GC(69);
+    py::print(tmp_49);  SNK_CHECK_GC(69);
     // L70: a = P([1, 2]); a *= 2; print(a, a + a, [0] + a, a + [0])
     P* p_5 = py::init_rooted(py::make<P>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(p_5); SNK_CHECK_GC(70);
-    Any tmp_51 = py::box(p_5);  SNK_KEEP(tmp_51); SNK_CHECK_GC(70);
-    dynamic_below_builtin_names::a = py::stored_global<Any>(tmp_51);  SNK_CHECK(70);
+    dynamic_below_builtin_names::a = py::stored_global<P*>(p_5);  SNK_CHECK(70);
     dynamic_below_builtin_names::snk_h_set_a = true;
-    Any a_7 = dynamic_below_builtin_names::a;  SNK_KEEP(a_7);
-    Any tmp_52 = py::dyn::arith(py::dyn::Op(52), a_7, py::box(Int(2)));
-            SNK_KEEP(tmp_52); SNK_CHECK_GC(70);
-    dynamic_below_builtin_names::a = py::stored_global<Any>(tmp_52);  SNK_CHECK(70);
+    P* a_7 = dynamic_below_builtin_names::a;  SNK_KEEP(a_7);
+    Any _imul_1 = a_7->snk_u_ZuZuimul_Zu(py::box(Int(2)));  SNK_KEEP(_imul_1); SNK_CHECK_GC(70);
+    P* tmp_50 = py::dyn::to_object<P>(_imul_1, false);  SNK_KEEP(tmp_50); SNK_CHECK_GC(70);
+    dynamic_below_builtin_names::a = py::stored_global<P*>(tmp_50);  SNK_CHECK(70);
     dynamic_below_builtin_names::snk_h_set_a = true;
-    Any a_8 = dynamic_below_builtin_names::a;  SNK_KEEP(a_8);
-    Any a_9 = dynamic_below_builtin_names::a;  SNK_KEEP(a_9);
-    Any a_10 = dynamic_below_builtin_names::a;  SNK_KEEP(a_10);
-    Any held70 = py::dyn::add(a_9, a_10);  SNK_KEEP(held70); SNK_CHECK(70);
-    Any snk_u_10 = py::box(list<Any>{py::box(Int(0))});  SNK_KEEP(snk_u_10); SNK_GC();
-    Any a_11 = dynamic_below_builtin_names::a;  SNK_KEEP(a_11);
-    Any held70_2 = py::dyn::add(snk_u_10, a_11);  SNK_KEEP(held70_2); SNK_CHECK(70);
-    Any a_12 = dynamic_below_builtin_names::a;  SNK_KEEP(a_12);
-    Any held70_3 = py::dyn::add(a_12, py::box(list<Any>{py::box(Int(0))}));
-            SNK_KEEP(held70_3); SNK_CHECK_GC(70);
-    py::print_in_turn(a_8, held70, held70_2, held70_3);  SNK_CHECK_GC(70);
+    P* a_8 = dynamic_below_builtin_names::a;  SNK_KEEP(a_8);
+    P* print_arg0_4 = a_8;  SNK_KEEP(print_arg0_4);
+    P* a_9 = dynamic_below_builtin_names::a;  SNK_KEEP(a_9);
+    Any tmp_51 = py::box(a_9);  SNK_KEEP(tmp_51); SNK_CHECK_GC(70);
+    P* a_10 = dynamic_below_builtin_names::a;  SNK_KEEP(a_10);
+    Any tmp_52 = py::box(a_10);  SNK_KEEP(tmp_52); SNK_CHECK_GC(70);
+    Any print_arg1_4 = py::dyn::add(tmp_51, tmp_52);  SNK_KEEP(print_arg1_4); SNK_CHECK(70);
+    Any tmp_53 = py::dyn::box_copy(list<Int>{0});  SNK_KEEP(tmp_53); SNK_CHECK_GC(70);
+    P* a_11 = dynamic_below_builtin_names::a;  SNK_KEEP(a_11);
+    Any tmp_54 = py::box(a_11);  SNK_KEEP(tmp_54); SNK_CHECK_GC(70);
+    Any print_arg2_3 = py::dyn::add(tmp_53, tmp_54);  SNK_KEEP(print_arg2_3); SNK_CHECK(70);
+    P* a_12 = dynamic_below_builtin_names::a;  SNK_KEEP(a_12);
+    Any tmp_55 = py::box(a_12);  SNK_KEEP(tmp_55); SNK_CHECK_GC(70);
+    Any tmp_56 = py::dyn::box_copy(list<Int>{0});  SNK_KEEP(tmp_56); SNK_CHECK_GC(70);
+    Any print_arg3_2 = py::dyn::add(tmp_55, tmp_56);  SNK_KEEP(print_arg3_2); SNK_CHECK(70);
+    py::print_in_turn(py::text_of(print_arg0_4), print_arg1_4, print_arg2_3, print_arg3_2);
+            SNK_CHECK_GC(70);
     dynamic_below_builtin_names::x = py::stored_global<Any>(py::box(list<Any>{py::box(Int(1))}));
             SNK_GC();
     dynamic_below_builtin_names::snk_h_set_x = true;
@@ -1164,47 +1174,47 @@ void snk_h_top()
     Any x_1 = dynamic_below_builtin_names::x;  SNK_KEEP(x_1);
     P* p_6 = py::init_rooted(py::make<P>(), py::box(list<Any>{py::box(Int(2))}));
             SNK_KEEP(p_6); SNK_CHECK_GC(71);
-    Any tmp_53 = py::box(p_6);  SNK_KEEP(tmp_53); SNK_CHECK_GC(71);
-    Any tmp_54 = py::dyn::iadd(x_1, tmp_53);  SNK_KEEP(tmp_54); SNK_CHECK(71);
-    dynamic_below_builtin_names::x = py::stored_global<Any>(tmp_54);  SNK_CHECK(71);
+    Any tmp_57 = py::box(p_6);  SNK_KEEP(tmp_57); SNK_CHECK_GC(71);
+    Any tmp_58 = py::dyn::iadd(x_1, tmp_57);  SNK_KEEP(tmp_58); SNK_CHECK(71);
+    dynamic_below_builtin_names::x = py::stored_global<Any>(tmp_58);  SNK_CHECK(71);
     dynamic_below_builtin_names::snk_h_set_x = true;
     Any x_2 = dynamic_below_builtin_names::x;  SNK_KEEP(x_2);
-    Any tmp_55 = py::dyn::method_there(site_extend_6, x_2);  SNK_KEEP(tmp_55); SNK_CHECK(71);
+    Any tmp_59 = py::dyn::method_there(site_extend_1, x_2);  SNK_KEEP(tmp_59); SNK_CHECK(71);
     P* p_7 = py::init_rooted(py::make<P>(), py::box(list<Any>{py::box(Int(3))}));
             SNK_KEEP(p_7); SNK_CHECK_GC(71);
-    static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(tmp_55)
-            ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(tmp_55)->extend(py::box(p_7)) , Any())
-            : py::dyn::callmethod(site_extend_7, tmp_55, {py::box(p_7)}));  SNK_CHECK_GC(71);
+    static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(tmp_59)
+            ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(tmp_59)->extend(py::box(p_7)) , Any())
+            : py::dyn::callmethod(site_extend_2, tmp_59, {py::box(p_7)}));  SNK_CHECK_GC(71);
     Any x_3 = dynamic_below_builtin_names::x;  SNK_KEEP(x_3);
     py::print(x_3);  SNK_CHECK_GC(71);
     // L72: d = Q(a=1); d.update(d); d |= d; print(d); d |= [("b", 2)]; d |= Q(c=3); print(d)
     Q* q_1 = py::init_rooted(py::make<Q>(), tuple_of<Any>(),
             dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(q_1); SNK_CHECK_GC(72);
-    Any tmp_56 = py::box(q_1);  SNK_KEEP(tmp_56); SNK_CHECK_GC(72);
-    dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_56);  SNK_CHECK(72);
+    Any tmp_60 = py::box(q_1);  SNK_KEEP(tmp_60); SNK_CHECK_GC(72);
+    dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_60);  SNK_CHECK(72);
     dynamic_below_builtin_names::snk_h_set_d = true;
     Any d_1 = dynamic_below_builtin_names::d;  SNK_KEEP(d_1);
     Any d_2 = dynamic_below_builtin_names::d;  SNK_KEEP(d_2);
     py::dyn::callmethod(site_update_3, d_1, {d_2});  SNK_CHECK(72);
     Any d_3 = dynamic_below_builtin_names::d;  SNK_KEEP(d_3);
     Any d_4 = dynamic_below_builtin_names::d;  SNK_KEEP(d_4);
-    Any tmp_57 = py::dyn::arith(py::dyn::Op(61), d_3, d_4);  SNK_KEEP(tmp_57); SNK_CHECK_GC(72);
-    dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_57);  SNK_CHECK(72);
+    Any tmp_61 = py::dyn::arith(py::dyn::Op(61), d_3, d_4);  SNK_KEEP(tmp_61); SNK_CHECK_GC(72);
+    dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_61);  SNK_CHECK(72);
     dynamic_below_builtin_names::snk_h_set_d = true;
     Any d_5 = dynamic_below_builtin_names::d;  SNK_KEEP(d_5);
     py::print(d_5);  SNK_CHECK_GC(72);
     Any d_6 = dynamic_below_builtin_names::d;  SNK_KEEP(d_6);
-    Any tmp_58 = py::dyn::arith(py::dyn::Op(61), d_6,
+    Any tmp_62 = py::dyn::arith(py::dyn::Op(61), d_6,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("b")), py::box(Int(2))})}));
-            SNK_KEEP(tmp_58); SNK_CHECK_GC(72);
-    dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_58);  SNK_CHECK(72);
+            SNK_KEEP(tmp_62); SNK_CHECK_GC(72);
+    dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_62);  SNK_CHECK(72);
     dynamic_below_builtin_names::snk_h_set_d = true;
     Any d_7 = dynamic_below_builtin_names::d;  SNK_KEEP(d_7);
     Q* q_2 = py::init_rooted(py::make<Q>(), tuple_of<Any>(),
             dict<str, Any>{{"c", py::box(Int(3))}});  SNK_KEEP(q_2); SNK_CHECK_GC(72);
-    Any tmp_59 = py::box(q_2);  SNK_KEEP(tmp_59); SNK_CHECK_GC(72);
-    Any tmp_60 = py::dyn::arith(py::dyn::Op(61), d_7, tmp_59);  SNK_KEEP(tmp_60); SNK_CHECK_GC(72);
-    dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_60);  SNK_CHECK(72);
+    Any tmp_63 = py::box(q_2);  SNK_KEEP(tmp_63); SNK_CHECK_GC(72);
+    Any tmp_64 = py::dyn::arith(py::dyn::Op(61), d_7, tmp_63);  SNK_KEEP(tmp_64); SNK_CHECK_GC(72);
+    dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_64);  SNK_CHECK(72);
     dynamic_below_builtin_names::snk_h_set_d = true;
     Any d_8 = dynamic_below_builtin_names::d;  SNK_KEEP(d_8);
     py::print(d_8);  SNK_CHECK_GC(72);
@@ -1212,21 +1222,21 @@ void snk_h_top()
     //         u["d"] = 4; u.setdefault("e", 5); print(u, U(self=1))
     U* u_1 = py::init_rooted(py::make<U>(), tuple_of<Any>(),
             dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(u_1); SNK_CHECK_GC(78);
-    Any tmp_61 = py::box(u_1);  SNK_KEEP(tmp_61); SNK_CHECK_GC(78);
-    dynamic_below_builtin_names::u = py::stored_global<Any>(tmp_61);  SNK_CHECK(78);
+    Any tmp_65 = py::box(u_1);  SNK_KEEP(tmp_65); SNK_CHECK_GC(78);
+    dynamic_below_builtin_names::u = py::stored_global<Any>(tmp_65);  SNK_CHECK(78);
     py::print(dynamic_below_builtin_names::u);  SNK_CHECK_GC(78);
-    Any tmp_62 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("b")), py::box(Int(2))});
-            SNK_KEEP(tmp_62); SNK_CHECK_GC(78);
-    Any tmp_63 = py::dyn::arith(py::dyn::Op(61), dynamic_below_builtin_names::u, tmp_62);
-            SNK_KEEP(tmp_63); SNK_CHECK_GC(78);
-    dynamic_below_builtin_names::u = py::stored_global<Any>(tmp_63);  SNK_CHECK(78);
+    Any tmp_66 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("b")), py::box(Int(2))});
+            SNK_KEEP(tmp_66); SNK_CHECK_GC(78);
+    Any tmp_67 = py::dyn::arith(py::dyn::Op(61), dynamic_below_builtin_names::u, tmp_66);
+            SNK_KEEP(tmp_67); SNK_CHECK_GC(78);
+    dynamic_below_builtin_names::u = py::stored_global<Any>(tmp_67);  SNK_CHECK(78);
     py::print(dynamic_below_builtin_names::u);  SNK_CHECK_GC(78);
     py::dyn::run(py::dyn::Op(36), "update/c", {dynamic_below_builtin_names::u, py::box(Int(3))});
             SNK_CHECK_GC(78);
     Any held78 = dynamic_below_builtin_names::u;  SNK_KEEP(held78);
-    Any tmp_64 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("z")), py::box(Int(1))});
-            SNK_KEEP(tmp_64); SNK_CHECK_GC(78);
-    Any held78_2 = py::dyn::bit_or(dynamic_below_builtin_names::u, tmp_64);
+    Any tmp_68 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("z")), py::box(Int(1))});
+            SNK_KEEP(tmp_68); SNK_CHECK_GC(78);
+    Any held78_2 = py::dyn::bit_or(dynamic_below_builtin_names::u, tmp_68);
             SNK_KEEP(held78_2); SNK_CHECK(78);
     py::print_in_turn(held78, held78_2);  SNK_CHECK_GC(78);
     py::dyn::setitem(dynamic_below_builtin_names::u, py::box(str("d")), py::box(Int(4)));
@@ -1237,10 +1247,10 @@ void snk_h_top()
             dynamic_below_builtin_names::u)->setdefault(py::box(str("e")), py::box(Int(5)))
             : py::dyn::callmethod(site_setdefault_2, dynamic_below_builtin_names::u,
             {py::box(str("e")), py::box(Int(5))}));  SNK_CHECK_GC(78);
-    Any print_arg0_3 = dynamic_below_builtin_names::u;  SNK_KEEP(print_arg0_3);
-    U* print_arg1_3 = py::init_rooted(u_obj.make(), tuple_of<Any>(),
-            dict<str, Any>{{"self", py::box(Int(1))}});  SNK_KEEP(print_arg1_3); SNK_CHECK_GC(78);
-    py::print(print_arg0_3, py::text_of(print_arg1_3));  SNK_CHECK_GC(78);
+    Any print_arg0_5 = dynamic_below_builtin_names::u;  SNK_KEEP(print_arg0_5);
+    U* print_arg1_5 = py::init_rooted(u_obj.make(), tuple_of<Any>(),
+            dict<str, Any>{{"self", py::box(Int(1))}});  SNK_KEEP(print_arg1_5); SNK_CHECK_GC(78);
+    py::print(print_arg0_5, py::text_of(print_arg1_5));  SNK_CHECK_GC(78);
     // L87: print(type(K.plain("ab")).__name__, K.plain("ab"), type(K.plain("ab")) is dict,
     //         K().make(), type(K.of()).__name__, type(K.fromkeys("q")).__name__, K.fromkeys("q"))
     Any plain_1 = K::plain("ab");  SNK_KEEP(plain_1); SNK_CHECK(87);
@@ -1271,59 +1281,59 @@ void snk_h_top()
     //         P(None), lambda: P(5), lambda: P().extend(None)):
     //          try: print("ok", f())
     //          except (TypeError, ValueError) as e: print(type(e).__name__, e)
-    Any tmp_65 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_65); SNK_CHECK_GC(89);
-    Any tmp_66 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_66); SNK_CHECK_GC(89);
-    Any tmp_67 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_67); SNK_CHECK_GC(89);
-    Any tmp_68 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_68); SNK_CHECK_GC(89);
-    Any tmp_69 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_69 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_69); SNK_CHECK_GC(89);
-    Any tmp_70 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
+    Any tmp_70 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_70); SNK_CHECK_GC(89);
-    Any tmp_71 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
+    Any tmp_71 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_71); SNK_CHECK_GC(89);
-    Any tmp_72 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
+    Any tmp_72 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_72); SNK_CHECK_GC(89);
-    Any tmp_73 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
+    Any tmp_73 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_73); SNK_CHECK_GC(89);
-    Any tmp_74 = py::dyn::function(fn<Any()>(lambda_closure_9{}),
+    Any tmp_74 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_74); SNK_CHECK_GC(89);
+    Any tmp_75 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_75); SNK_CHECK_GC(89);
+    Any tmp_76 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_76); SNK_CHECK_GC(89);
+    Any tmp_77 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_77); SNK_CHECK_GC(89);
+    Any tmp_78 = py::dyn::function(fn<Any()>(lambda_closure_9{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_78); SNK_CHECK_GC(89);
     {
-        auto&& held = list<Any>{tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_70, tmp_71, tmp_72,
-                tmp_73, tmp_74};  SNK_KEEP(held);
+        auto&& held = list<Any>{tmp_69, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76,
+                tmp_77, tmp_78};  SNK_KEEP(held);
 
         for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
             dynamic_below_builtin_names::f = f_item_1;  SNK_POLL(89);
@@ -1335,23 +1345,23 @@ void snk_h_top()
                 Any held90 = py::dyn::call(f_5, {});  SNK_KEEP(held90); SNK_CHECK(90);
                 py::print_in_turn("ok", held90);  SNK_DROP(held90); SNK_CHECK(90);
             } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
-                str print_arg0_4 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_4);
-                py::print(print_arg0_4, py::own_text_of_exception(e));
-                        SNK_DROP(print_arg0_4); SNK_CHECK(91);
+                str print_arg0_6 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_6);
+                py::print(print_arg0_6, py::own_text_of_exception(e));
+                        SNK_DROP(print_arg0_6); SNK_CHECK(91);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
         // L92: d |= None
         Any d_9 = dynamic_below_builtin_names::d;  SNK_KEEP(d_9);
-        Any tmp_75 = py::dyn::arith(py::dyn::Op(61), d_9, Any());
-                SNK_KEEP(tmp_75); SNK_DROP(d_9); SNK_CHECK_GC(92);
-        dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_75);  SNK_CHECK(92);
+        Any tmp_79 = py::dyn::arith(py::dyn::Op(61), d_9, Any());
+                SNK_KEEP(tmp_79); SNK_DROP(d_9); SNK_CHECK_GC(92);
+        dynamic_below_builtin_names::d = py::stored_global<Any>(tmp_79);  SNK_CHECK(92);
         dynamic_below_builtin_names::snk_h_set_d = true;
     } SNK_EXCEPT(TypeError, e) {
         // L93: print(e)
-        str tmp_76 = py::exception_own_str(e);  SNK_KEEP(tmp_76); SNK_CHECK_GC(93);
-        py::print(tmp_76);  SNK_DROP(tmp_76); SNK_CHECK_GC(93);
+        str tmp_80 = py::exception_own_str(e);  SNK_KEEP(tmp_80); SNK_CHECK_GC(93);
+        py::print(tmp_80);  SNK_DROP(tmp_80); SNK_CHECK_GC(93);
     } SNK_END_TRY
 }
 

@@ -148,47 +148,47 @@ f 130 138 51 __add__
 f 148 171 58 visit
 174 63 def work(make, out, at):
 178 64 total = 0
-180 65 for i in range(4000):
-184 66 total += visit(make(5))
-190 67 out[at] = total
-f 175 191 63 work
-194 70 def main():
+181 65 for i in range(4000):
+186 66 total += visit(make(5))
+192 67 out[at] = total
+f 175 193 63 work
+196 70 def main():
 200 71 makers = [A, B, C, A, B, C]
-214 72 out = [0] * len(makers)
-217 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-241 74 for t in threads:
-243 75 t.start()
-248 76 for t in threads:
-251 77 t.join()
-254 78 print(out)
-f 195 255 70 main
+211 72 out = [0] * len(makers)
+213 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
+230 74 for t in threads:
+232 75 t.start()
+234 76 for t in threads:
+236 77 t.join()
+239 78 print(out)
+f 197 240 70 main
+243 5 import threading
+248 0 
+250 40 k = 7
+253 81 main()
+f 244 254 1 <module>
 258 5 import threading
-263 0 
-265 40 k = 7
-268 81 main()
-f 259 269 1 <module>
-273 5 import threading
-g 339
-340 5 import threading
-g 342
-343 5 import threading
-g 345
-346 5 import threading
-g 348
-349 5 import threading
-g 371
-372 5 import threading
-g 374
-375 5 import threading
-g 377
-378 5 import threading
-g 380
-381 5 import threading
-g 411
-412 5 import threading
-g 414
-415 5 import threading
-g 417
-418 5 import threading
-g 420
-421 5 import threading
+g 324
+325 5 import threading
+g 327
+328 5 import threading
+g 330
+331 5 import threading
+g 333
+334 5 import threading
+g 356
+357 5 import threading
+g 359
+360 5 import threading
+g 362
+363 5 import threading
+g 365
+366 5 import threading
+g 396
+397 5 import threading
+g 399
+400 5 import threading
+g 402
+403 5 import threading
+g 405
+406 5 import threading

@@ -1,0 +1,5 @@
+fib: may raise KeyError; may allocate: line 7 allocates a dict
+Tree.__init__: noraise; may allocate: line 19 allocates a list
+Tree.add: noraise; may allocate: line 23 appends to a list, which can allocate
+$init: may raise KeyError; may allocate: line 14 calls fib, which allocates a dict (line 7)
+$start: may raise KeyError; may allocate: line 14 calls $init, which calls fib, which allocates a dict (line 7)

@@ -7,6 +7,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_deepcopy_fields;
@@ -150,8 +151,11 @@ void snk_h_top()
     ::snk::copy::snk_h_init();  SNK_GC();
 
     dynamic_deepcopy_fields::mixed =
-            py::stored_global<list<Any>>(list<Any>{py::box(Int(1)), py::box(str("a")), Any()});
-            SNK_GC();
+            py::stored_global<list<std::variant<Int, str, std::monostate>>>(
+            list<std::variant<Int, str, std::monostate>>{
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
+            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "a"},
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>}});
     // L35: main(copy.deepcopy)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::copy::deepcopy>,

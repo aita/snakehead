@@ -59,20 +59,21 @@ f 246 250 41 b
 g 262
 263 42 return b
 f 254 265 40 a
-268 10 @told
-g 288
-289 10 @told
-293 13 print(area(2, 3), area.__name__)
-299 18 print(outer())
-301 20 @plain
-g 308
-309 20 @plain
-311 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
-327 29 @names
-g 333
-334 29 @names
-341 31 print(size(2, 3))
-345 36 print(around())
-348 43 print(a().__qualname__, a().__name__, names(a())())
-f 269 357 1 <module>
-361 10 @told
+268 0 
+285 10 @told
+g 291
+292 10 @told
+296 13 print(area(2, 3), area.__name__)
+302 18 print(outer())
+304 20 @plain
+g 311
+312 20 @plain
+314 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
+330 29 @names
+g 336
+337 29 @names
+344 31 print(size(2, 3))
+348 36 print(around())
+351 43 print(a().__qualname__, a().__name__, names(a())())
+f 269 360 1 <module>
+364 0 

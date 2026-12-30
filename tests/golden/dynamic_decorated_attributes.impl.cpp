@@ -575,6 +575,7 @@ void snk_h_top()
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (py::shadow::ErasedWide) held,
                     (Any) call_item_1, (str) tmp_22);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(4);
+    dynamic_decorated_attributes::top = py::stored_global<Any>(py::dyn::unbound());
     dynamic_decorated_attributes::snk_u_Zudyncls_KZd_m = py::stored_global<Any>(py::dyn::unbound());
     dynamic_decorated_attributes::snk_u_Zudyncls_KZd_n = py::stored_global<Any>(py::dyn::unbound());
     dynamic_decorated_attributes::snk_h_set_Zudyncls_KZd_n = false;

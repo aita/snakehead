@@ -22,22 +22,21 @@ import threading;
 namespace snk::threads_dynamic_list_store {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::RuntimeError, py::StopIteration, py::fn,
-        py::list, py::str;
+using py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_dynamic_list_store.py";
 
 // L9: def __init__(self, n):
-SNK_SMALL void Cell::init_(Any n)
+SNK_SMALL void Cell::init_(Int n)
 {
     SNK_DEF("__init__", 9, void);
 
-    py::store(this, this->n, py::stored<Any>(this, n));
-    py::store(this, this->pad, py::stored<list<Any>>(this, list<Any>{n, n}));
+    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this, this->pad, py::stored<list<Int>>(this, list<Int>{n, n}));
 }
 
 // L14: def work(xs, k, rounds):
-void work(Any xs, Any k, Any rounds)
+void work(list<Cell*> xs, Int k, Int rounds)
 {
     SNK_DEF("work", 14, void);
 
@@ -46,19 +45,15 @@ void work(Any xs, Any k, Any rounds)
     //              if i % 4 == k:
     //                  xs[i] = Cell(r)
     Int r_from_1 = Int(0);
-            SNK_ROOTS(xs, k, rounds, r_from_1, (Any) tmp_1, (Int) r_to_1,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Cell*) cell_1, (Cell*) cell_2);
-    Any tmp_1 = py::box(py::dyn::index_value(rounds));
-            SNK_KEEP(tmp_1); SNK_DROP(rounds); SNK_CHECK_GC(15);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(15);
-    Int r_to_1 = tmp_2;  SNK_KEEP(r_to_1);
+    Int r_to_1 = rounds;
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_KEEP(r_from_1, r_to_1);
-    {
+            SNK_ROOTS(xs, k, r_from_1, r_to_1, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
+                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
         Int r_big_1;  SNK_KEEP(r_big_1);
@@ -67,57 +62,68 @@ void work(Any xs, Any k, Any rounds)
             // L16: for i in range(len(xs)):
             //          if i % 4 == k:
             //              xs[i] = Cell(r)
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int tmp_3 = py::dyn::len(xs);  SNK_CHECK(16);
-            Int i_to_1 = tmp_3;  SNK_KEEP(i_to_1);
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1);
-                Int i_big_1;  SNK_KEEP(i_big_1);
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(16);
-                    // L17: if i % 4 == k:
-                    //          xs[i] = Cell(r)
-                    bool tmp_4 =
-                            py::dyn::eq(
-                            py::box(Int(static_cast<std::int64_t>(i_big_1.low_bits() & 3ULL))), k);
-                            SNK_CHECK(17);
-                    if (tmp_4) {
+            Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
+            Int i_to_2 = py::len(xs);  SNK_KEEP(i_to_2);
+            std::int64_t i_a_2 = 0;
+            std::int64_t i_b_2 = 0;
+            bool i_cut_2 = false;
+            py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
+                    SNK_KEEP(i_from_2, i_to_2);
+            {
+                py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
+                        SNK_KEEP(i_range_2);
+                Int i_big_2;  SNK_KEEP(i_big_2);
+                for (; i_range_2.next(i_big_2); ) {
+                            SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(16);
+                    if (py::small(py::mod64(i_big_2.value(), 4)) == k) {
                         // L18: xs[i] = Cell(r)
-                        Cell* cell_1 = py::init_rooted(py::make<Cell>(), py::box(r_big_1));
-                                SNK_KEEP(cell_1); SNK_CHECK(18);
-                        py::dyn::setitem(xs, py::box(i_big_1), py::box(cell_1));
-                                SNK_DROP(cell_1); SNK_CHECK(18);
-                    }
-                }
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(16);
-                    const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC();
-                        // L17: if i % 4 == k:
-                        //          xs[i] = Cell(r)
-                        bool tmp_5 =
-                                py::dyn::eq(
-                                py::box(
-                                Int(static_cast<std::int64_t>(
-                                static_cast<std::uint64_t>(i) & 3ULL))), k);  SNK_CHECK(17);
-                        if (tmp_5) {
-                            // L18: xs[i] = Cell(r)
-                            Cell* cell_2 = py::init_rooted(py::make<Cell>(), py::box(r_big_1));
-                                    SNK_KEEP(cell_2); SNK_CHECK(18);
-                            py::dyn::setitem(xs, py::box(Int(i)), py::box(cell_2));
-                                    SNK_DROP(cell_2); SNK_CHECK(18);
-                        }
+                        Cell* cell_1 = py::init_rooted(py::make<Cell>(), r_big_1);  SNK_CHECK(18);
+                        SNK_REQUIRE(xs.put(i_big_2, cell_1), 18);
                     }
                 }
             }
         }
                 SNK_GC();
+    } else {
+        for (std::int64_t r = r_a_1; r < r_b_1; ) {  SNK_GC_POLL(15);
+            const std::int64_t r_end_1 = py::range_block_end(r, r_b_1, 1);
+            for (; r < r_end_1; r++) {  SNK_GC();
+                // L16: for i in range(len(xs)):
+                //          if i % 4 == k:
+                //              xs[i] = Cell(r)
+                Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+                Int i_to_1 = py::len(xs);  SNK_KEEP(i_to_1);
+                std::int64_t i_a_1 = 0;
+                std::int64_t i_b_1 = 0;
+                bool i_cut_1 = false;
+                py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+                        SNK_KEEP(i_from_1, i_to_1);
+                if (i_cut_1) {
+                    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                            SNK_KEEP(i_range_1);
+                    Int i_big_1;  SNK_KEEP(i_big_1);
+                    for (; i_range_1.next(i_big_1); ) {
+                                SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(16);
+                        if (py::small(py::mod64(i_big_1.value(), 4)) == k) {
+                            // L18: xs[i] = Cell(r)
+                            Cell* cell_2 = py::init_rooted(py::make<Cell>(), r);  SNK_CHECK(18);
+                            SNK_REQUIRE(xs.put(i_big_1, cell_2), 18);
+                        }
+                    }
+                } else {
+                    for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(16);
+                        const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+                        for (; i < i_end_1; i++) {
+                            if (py::small(py::mod64(i, 4)) == k) {  SNK_GC();
+                                // L18: xs[i] = Cell(r)
+                                Cell* cell_3 = py::init_rooted(py::make<Cell>(), r);  SNK_CHECK(18);
+                                SNK_REQUIRE(xs.put(i, cell_3), 18);
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -125,29 +131,26 @@ void work(Any xs, Any k, Any rounds)
 void main()
 {
     SNK_DEF("main", 21, void);
+    SNK_ROOTS((list<Cell*>) xs, (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
+            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+            (Int) sum_of_comp, (Cell*) c, (Int) sum_of_comp_2, (Cell*) c_2);
 
-    static constinit const py::dyn::Site site_n_1{"n"};
-    static constinit const py::dyn::Site site_pad_1{"pad"};
-            SNK_ROOTS((list<Any>) xs, (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
-                    (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-                    (list<Any>) comp_2, (Any) c, (Any) tmp_2, (Int) sum_of_comp, (Any) c_2);
-    list<Any> xs = list<Any>::filled(64, Any());  SNK_KEEP(xs); SNK_GC();
+    list<Cell*> xs = list<Cell*>::filled(64, nullptr);  SNK_KEEP(xs); SNK_GC();
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(23);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             // L23: [threading.Thread(target=work, args=(xs, k, 300)) for k in range(4)]
-            fn<void()> _call3_1 = ::snk::threading::_call3<Any, Any, Any>(
-                    threads_dynamic_list_store::work, py::box(xs), py::box(Int(k)),
-                    py::box(Int(300)));  SNK_KEEP(_call3_1);
+            fn<void()> _call3_1 = ::snk::threading::_call3<list<Cell*>, Int, Int>(
+                    threads_dynamic_list_store::work, xs, py::small(k), 300);  SNK_KEEP(_call3_1);
             ::snk::threading::Thread* thread_1 =
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
                     Optional<str>{py::nothing}, "work");  SNK_DROP(_call3_1); SNK_CHECK(23);
             comp.append(thread_1);
         }
     }
-    list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts);
+    list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(24);
@@ -157,33 +160,23 @@ void main()
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(26);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
+            SNK_DROP(t, ts);
     // L28: print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
-    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
-    SNK_TRY {
-        for (Any c : xs) {  SNK_KEEP(c); SNK_GC_POLL(28);
-            Any tmp_1 = py::dyn::getattr(site_n_1, c);  SNK_CHECK(28);
-            comp_2.append(tmp_1);  SNK_CHECK(28);
-        }
-    } SNK_EXCEPT(StopIteration, part_stop) {
-        SNK_RAISE(
-                py::with_cause(py::exception_with<RuntimeError>(
-                py::box(str("generator raised StopIteration"))), part_stop), 28);
-    } SNK_END_TRY
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_2)});
-            SNK_KEEP(tmp_2); SNK_DROP(comp, comp_2, t, ts); SNK_CHECK_GC(28);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    SNK_TRY {
-        for (Any c_2 : xs) {  SNK_KEEP(c_2); SNK_GC_POLL(28);
-            Any tmp_3 = py::dyn::getattr(site_pad_1, c_2);  SNK_CHECK(28);
-            Int tmp_4 = py::dyn::len(tmp_3);  SNK_CHECK(28);
-            sum_of_comp += tmp_4;  SNK_KEEP(sum_of_comp);
-        }
-    } SNK_EXCEPT(StopIteration, part_stop_2) {
-        SNK_RAISE(
-                py::with_cause(py::exception_with<RuntimeError>(
-                py::box(str("generator raised StopIteration"))), part_stop_2), 28);
-    } SNK_END_TRY
-    py::print(tmp_2, sum_of_comp, py::len(xs));  SNK_DROP(tmp_2, xs); SNK_CHECK_GC(28);
+    const bool xs_own_1 = xs.unshared();
+    for (Cell* c : xs.each_asked(xs_own_1)) {  SNK_KEEP(c); SNK_POLL(28);
+        SNK_REQUIRE(py::not_none_attr_ok(c, "n"), 28);
+        sum_of_comp += py::load(py::not_none(c)->n);
+                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+    }
+    Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
+    const bool xs_own_2 = xs.unshared();
+    for (Cell* c_2 : xs.each_asked(xs_own_2)) {  SNK_KEEP(c_2); SNK_POLL(28);
+        SNK_REQUIRE(py::not_none_attr_ok(c_2, "pad"), 28);
+        sum_of_comp_2 += py::len(py::load(py::not_none(c_2)->pad));
+                SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
+    }
+    py::print(sum_of_comp, sum_of_comp_2, py::len(xs));  SNK_DROP(xs); SNK_CHECK_GC(28);
 }
 
 // threads_dynamic_list_store.py's top, which the initialisation runs.
@@ -224,30 +217,8 @@ void Cell::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->pad);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Cell, "Cell", "__main__");
-// the names of class Cell for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Cell_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Cell*>(o)->n; }),
-    {"pad", [](Object* o) -> Any { return py::box(py::load(static_cast<Cell*>(o)->pad)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        py::store(static_cast<Cell*>(o)->pad, py::stored<list<Any>>(o, x)); }},
-};
-static const py::dyn::Param snk_dyn_Cell_params0_[] = {{"n", 0, false}};
-static const py::dyn::Method snk_dyn_Cell_methods_[] = {
-    {"__init__", snk_dyn_Cell_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cell*>(o)->init_(a[0]);
-        return Any(); }},
-};
-static const py::dyn::Param snk_dyn_Cell_init_[] = {{"n", 0, false}};
-static const py::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 2,
-        snk_dyn_Cell_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, snk_dyn_Cell_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cell>(), a[0]))); },
-        "Cell.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cell>};
-static const bool snk_dyn_Cell_registered_ = py::dyn::register_class(&snk_dyn_Cell_);
 
 }  // namespace snk::threads_dynamic_list_store

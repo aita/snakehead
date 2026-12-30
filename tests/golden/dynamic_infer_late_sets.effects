@@ -1,0 +1,42 @@
+text_f: may raise TypeError, ValueError; may allocate: line 9 allocates a dict
+text_k: noraise; may allocate: line 13 allocates a list
+text_g: may raise ValueError; may allocate: line 17 allocates a list
+text_h: may raise Exception; may allocate: line 21 allocates a set
+keys_f: may raise TypeError, KeyError, ValueError; may allocate: line 31 allocates a list
+keys_g: may raise TypeError, KeyError, ValueError; may allocate: line 35 allocates a list
+keys_h: may raise TypeError, KeyError, ValueError; may allocate: line 39 allocates a list
+keys_i: may raise ValueError, TypeError, KeyError, Exception; may allocate: line 43 allocates a list
+keys_j: may raise TypeError, KeyError, ValueError; may allocate: line 47 allocates a list
+KeysA.__init__: noraise; noalloc
+KeysA.score: noraise; may allocate: line 59 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+KeysA.best: may raise ValueError; may allocate: line 62 makes a function value, which allocates
+keys_m: may raise TypeError, KeyError, ValueError; may allocate: line 70 allocates a dict
+late_g: noraise; may allocate: line 81 allocates a set
+late_d: may raise KeyError; may allocate: line 88 allocates a dict
+LateA.__init__: noraise; noalloc
+LateA.put: may raise TypeError; may allocate: line 99 allocates a set
+late_h: noraise; may allocate: line 108 allocates a set
+power_f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 119 runs a dynamic operation, which may do anything
+power_g: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 runs a dynamic operation, which may do anything
+PowerA.__init__: noraise; noalloc
+PowerA.up: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 135 runs a dynamic operation, which may do anything
+by_get: may raise TypeError, KeyError, ValueError; may allocate: line 145 allocates a list
+$init: may raise TypeError, ValueError, Exception, KeyError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 calls text_f, which allocates a dict (line 9)
+$start: may raise TypeError, ValueError, Exception, KeyError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 calls $init, which calls text_f, which allocates a dict (line 9)
+lambda (line 66): noraise; may allocate: line 66 calls KeysA.score, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 59)
+lambda (line 17): noraise; may allocate: line 17 allocates a str
+lambda (line 17): noraise; may allocate: line 17 allocates a str
+lambda (line 31): may raise KeyError; noalloc
+lambda (line 35): may raise KeyError; noalloc
+lambda (line 35): may raise KeyError; noalloc
+lambda (line 39): may raise KeyError; noalloc
+lambda (line 39): noraise; noalloc
+lambda (line 43): may raise TypeError; noalloc
+lambda (line 43): noraise; noalloc
+lambda (line 47): may raise KeyError; noalloc
+lambda (line 47): may raise KeyError; noalloc
+lambda (line 73): may raise KeyError; noalloc
+lambda (line 145): may raise TypeError; noalloc
+lambda (line 145): may raise TypeError; noalloc
+lambda (line 62): noraise; may allocate: line 62 calls KeysA.score, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 59)
+lambda (line 62): noraise; may allocate: line 62 calls KeysA.score, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 59)

@@ -291,8 +291,7 @@ void snk_h_top()
     Any tmp_45 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_43, tmp_44});
             SNK_KEEP(tmp_45); SNK_CHECK_GC(17);
     bool tmp_46 = py::dyn::is_in(dynamic_set_looked_for::t, tmp_45);  SNK_CHECK(17);
-    Any tmp_47 = py::dyn::run(py::dyn::Op(49), "frozenset",
-            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+    Any tmp_47 = py::dyn::boxed(py::frozenset_of(list<Int>{1, 2}));
             SNK_KEEP(tmp_47); SNK_CHECK_GC(17);
     bool tmp_48 = py::dyn::is_in(tmp_47, dynamic_set_looked_for::s);  SNK_CHECK(17);
     py::print(tmp_46, dynamic_set_looked_for::t, tmp_48);  SNK_CHECK_GC(17);

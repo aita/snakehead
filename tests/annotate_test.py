@@ -9,7 +9,7 @@ For each program of tests/infer, a copy is annotated, and then:
   place-named temporaries aside);
 - a second `snakehead annotate` changes nothing (`--check` passes);
 - only lines that get a hint changed (a def's header, an assignment) and the imports the hints
-  need were added (collections.abc's, and `from __future__ import annotations` where a hint
+  need were added (collections.abc's, types' TracebackType, and `from __future__ import annotations` where a hint
   names a class defined below): every other line is byte-identical.
 
 Then --check and --diff on a program without hints, and the record of written hints (D6,
@@ -40,6 +40,11 @@ def run(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[
     return subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
 
 
+def placed(folder: Path) -> list[str]:
+    """The generated C++ with no line in the names made of a place (`object42_8`): a signature too long for its line is written on several."""
+    return [re.sub(r"\b([A-Za-z]\w*?)\d+_(\d+)\b", r"\1_\2", line) for line in code_lines(folder)]
+
+
 def mypy(file: Path) -> tuple[bool, str]:
     env = dict(os.environ)
     env["MYPYPATH"] = str(ROOT / "cpython-compat")
@@ -67,7 +72,7 @@ def only_hint_lines(before: bytes, after: bytes) -> str | None:
         if op == "insert":
             for ln in b[j1:j2]:
                 text = ln.decode("utf-8")
-                if not text.startswith(("from collections.abc import", "from __future__ import annotations")):
+                if not text.startswith(("from collections.abc import", "from types import TracebackType", "from __future__ import annotations")):
                     return f"inserted line: {text!r}"
     return None
 
@@ -122,7 +127,7 @@ def main() -> int:
             rb = run([snakehead, "cpp", str(f), "-o", str(t / "b")])
             if ra.returncode != 0 or rb.returncode != 0:
                 problems.append(f"snakehead cpp failed\n{ra.stderr}{rb.stderr}")
-            elif code_lines(t / "a") != code_lines(t / "b"):
+            elif placed(t / "a") != placed(t / "b"):
                 problems.append("the C++ of P and of annotate(P) differ")
             again = run([snakehead, "annotate", "--check", p.name], cwd=f.parent)
             if again.returncode != 0 or f.read_bytes() != after:

@@ -15,28 +15,27 @@ f 32 64 10 __eq__
 67 13 def __hash__(self):
 69 14 return self.n
 73 0 
-83 17 nodes = [Node(1) for _ in range(50)]
-103 18 d = {Same(i): i for i in range(60)}
-115 19 s = set(d)
-119 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
-l 122 133
-l 134 140
-l 144 155
-l 156 162
-168 21 for x in nodes:
-173 22 d[x] = -1
-177 23 s.add(x)
-180 21 for x in nodes:
-182 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
-l 186 194
-l 195 198
-202 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-l 205 230
-l 231 237
-g 254
-255 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-f 74 263 1 <module>
-267 0 
-g 322
-g 339
-g 342
+82 17 nodes = [Node(1) for _ in range(50)]
+102 18 d = {Same(i): i for i in range(60)}
+114 19 s = set(d)
+118 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
+l 120 130
+l 131 134
+l 137 147
+l 148 151
+154 21 for x in nodes:
+160 22 d[x] = -1
+166 23 s.add(x)
+172 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
+l 176 184
+l 185 188
+192 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+l 194 220
+l 221 224
+g 242
+243 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+f 74 253 1 <module>
+257 0 
+g 312
+g 329
+g 332

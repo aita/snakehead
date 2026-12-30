@@ -1893,6 +1893,11 @@ let private_clashes (cls : cls) (c : A.classdef) =
     Hashtbl.iter (fun (file, k, x) _ -> if file = !Syntax.Diag.file && k = cls.cname then private_clash cls x) Dynamic.attr_places
   end
 
+(* The type, in an inference run, of an attribute that objects have of their own over a class's one that begins empty (Check) *)
+(* ... of one that a method gives a value first, with the hint for its assignment *)
+let late_attribute : (menv -> A.loc -> cls -> string -> ty) ref = ref (fun _ _ _ _ -> assert false)
+let empty_attribute : (menv -> A.loc -> string -> A.expr -> ty option) ref = ref (fun _ _ _ _ -> None)
+
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
    dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
@@ -1959,6 +1964,11 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
            cls.moved <- cls.moved @ [ (f, h) ];
            if is_instance_attribute cls f then begin
              match t with
+             | Some t when Syntax.Ast_walk.empty_or_none t ->
+               add_field (match if !Implicit.active then !empty_attribute menv s.sloc h t else None with
+                   | Some ty -> ty
+                   | None -> error s.sloc "an object is given a %s of its own over the class's: annotate it here (%s: T = ...)" f f);
+               if !Implicit.local then Implicit.waiting_fields := (cls, f) :: !Implicit.waiting_fields
              | Some t -> add_field ~hinted:true (ann_ty menv t)
              | None -> error s.sloc "an object is given a %s of its own over the class's: annotate it here (%s: T = ...)" f f
            end
@@ -1998,12 +2008,17 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if !kw_marker then error s.sloc "KW_ONLY is given twice (CPython raises TypeError)";
         kw_marker := true;
         []
+      (* an attribute that a method gives a value first, of a type to be found (Late_attributes) *)
+      | A.AnnAssign (_, ann, None, _) when Late_attributes.is_mark ann && not !Implicit.active -> []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
         if not cls.dataclass then begin
           (* `x: T` alone: a field that __init__, a subclass or some other code gives its value; until
              then a read of it is CPython's AttributeError (Unset.late_fields) *)
           if d <> None || cls.ckind <> CKPlain then error s.sloc "a class-level field with a value is not supported here";
-          let fld = { fname = f; fty = ann_ty menv ann; fdefault = None; floc = loc; fopts = plain_fopts () } in
+          let late = Late_attributes.is_mark ann in
+          let fty = if late then !late_attribute menv s.sloc cls f else ann_ty menv ann in
+          if late && !Implicit.local && Implicit.waits_in fty then Implicit.waiting_fields := (cls, f) :: !Implicit.waiting_fields;
+          let fld = { fname = f; fty; fdefault = None; floc = loc; fopts = plain_fopts () } in
           if List.exists (fun (g : field) -> g.fname = f) cls.fields then error loc "field %s is defined twice" f;
           if String.starts_with ~prefix:"__" f && String.ends_with ~suffix:"__" f then
             error loc "declaring %s in the body of a class is not supported" f;
@@ -2401,7 +2416,7 @@ let overrides classes =
                 let kind x = if is_static_method x then "static method" else if is_class_method x then "class method" else "method" in
                 error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname (kind bm) (kind m)
               | Some bm when bm.mcls.chost = None ->
-                let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
+                let implicit (s : signature) = List.exists Implicit.open_param s.params || Implicit.is_placeholder s.ret in
                 let seen = { params = List.map (fun p -> { p with pty = member_ty b p.pty }) bm.msig.params; ret = member_ty b bm.msig.ret } in
                 let seen = if signature_names_self bm.msig then bm.msig else seen in
                 (* one that overrides the method behind a bridge has its name *)
@@ -2683,7 +2698,7 @@ let make_trampoline (m : meth) =
    (default_trampolines): added to each class of the family, and overriding one another as the
    methods do. *)
 let add_default_trampolines classes =
-  let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
+  let implicit (s : signature) = List.exists Implicit.open_param s.params || Implicit.is_placeholder s.ret in
   let script_base (x : meth) = match x.mcls.base with
     | Some b -> (match plain_method b x.mname with
         (* (one that dynamic code calls by name is not of its overrides' family: loose_methods) *)
@@ -2847,7 +2862,7 @@ let add_makers menv classes =
     | TClass c when c.tparams = [] && c.origin = None && c.ckind = CKPlain -> bound c.cname (GClass c) (function GClass d -> d == c | _ -> false)
     | TEnum en -> bound en.ename (GEnum en) (function GEnum d -> d == en | _ -> false)
     | _ -> None in
-  let implicit (ps : param list) = List.exists (fun p -> Implicit.is_placeholder p.pty) ps in
+  let implicit (ps : param list) = List.exists Implicit.open_param ps in
   let maker (cls : cls) loc name npos kws (ptys : ty list) ret =
     let e d = A.mk d loc in
     let params = List.mapi (fun i ty ->

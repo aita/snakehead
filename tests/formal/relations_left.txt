@@ -1,9 +1,9 @@
-# indexes: 5109 of 6102; 4647 of 5657; 1942 of 2127
-# divisors: 259 of 260; 181 of 182; 113 of 113
+# indexes: 5138 of 6149; 4676 of 5704; 1971 of 2170
+# divisors: 261 of 262; 183 of 184; 115 of 115
 # shift counts: 652 of 654; 440 of 440; 130 of 145
-# pop()s: 202 of 251; 200 of 248; 96 of 101
-# bounds: 44672 of 46953; none claimed; none claimed
-# programs with threads, not checked: 112 of 1885; 112 of 1871; 98 of 1706
+# pop()s: 204 of 253; 202 of 250; 98 of 103
+# bounds: 44941 of 47232; none claimed; none claimed
+# programs with threads, not checked: 112 of 1925; 112 of 1911; 98 of 1746
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -262,6 +262,10 @@ tests/cases/dyn_compressed_files.py:
   decompress: bound 0 to 4294967295
   main: index (x6)
 tests/cases/dyn_dict_items.py:
+  mixed: bound 0 to 11983
+  mixed: bound 0 to 2147483647 (x2)
+  mixed: bound 0 to 8388607 (x4)
+  mixed: bound 0 to 86480
 tests/cases/dyn_eq_object.py:
 tests/cases/dyn_exception_attributes.py:
 tests/cases/dyn_exception_order.py:
@@ -293,6 +297,8 @@ tests/cases/dynamic_abstract_values.py:
 tests/cases/dynamic_and_or_mixed.py:
 tests/cases/dynamic_any_at_one_place.py:
 tests/cases/dynamic_any_hints.py:
+tests/cases/dynamic_any_items.py:
+tests/cases/dynamic_any_items_optional.py:
 tests/cases/dynamic_any_of_nested.py:
 tests/cases/dynamic_array.py:
 tests/cases/dynamic_array_ops.py:
@@ -320,6 +326,7 @@ tests/cases/dynamic_below_list.py:
 tests/cases/dynamic_below_list_dict.py:
 tests/cases/dynamic_below_list_direct.py:
 tests/cases/dynamic_below_list_field.py:
+  $init: index
 tests/cases/dynamic_below_list_slices.py:
 tests/cases/dynamic_below_namedtuple.py:
 tests/cases/dynamic_beside_any.py:
@@ -437,6 +444,7 @@ tests/cases/dynamic_deque_values.py:
 tests/cases/dynamic_dict_changed_in_loop.py:
 tests/cases/dynamic_dict_or.py:
 tests/cases/dynamic_dict_order_unpacked.py:
+tests/cases/dynamic_dict_other_keys.py:
 tests/cases/dynamic_dict_probes.py:
 tests/cases/dynamic_early_calls.py:
 tests/cases/dynamic_early_reads.py:
@@ -488,6 +496,7 @@ tests/cases/dynamic_expandtabs.py:
 tests/cases/dynamic_factory_in_function.py:
 tests/cases/dynamic_factory_literals.py:
 tests/cases/dynamic_fall_off.py:
+tests/cases/dynamic_few_types.py:
 tests/cases/dynamic_field_of_base_joined.py:
 tests/cases/dynamic_float_power_args.py:
 tests/cases/dynamic_flow_containers_leave.py:
@@ -536,12 +545,15 @@ tests/cases/dynamic_frozenset_ints.py:
 tests/cases/dynamic_function_attributes.py:
 tests/cases/dynamic_function_own_attributes.py:
 tests/cases/dynamic_functools_wraps.py:
+tests/cases/dynamic_gathered.py:
 tests/cases/dynamic_generator_as_iterator.py:
 tests/cases/dynamic_generator_attributes.py:
+tests/cases/dynamic_generator_falls_off.py:
 tests/cases/dynamic_generator_kept.py:
 tests/cases/dynamic_generator_kwargs.py:
 tests/cases/dynamic_generator_methods.py:
 tests/cases/dynamic_generator_send.py:
+tests/cases/dynamic_generators_from.py:
 tests/cases/dynamic_generic_base.py:
 tests/cases/dynamic_generic_class.py:
 tests/cases/dynamic_generic_lists.py:
@@ -556,6 +568,7 @@ tests/cases/dynamic_getattr_names.py:
 tests/cases/dynamic_getattr_special.py:
 tests/cases/dynamic_globals_read.py:
 tests/cases/dynamic_groupby_nan.py:
+  _GroupByKey_groups: index
   _GroupBy_groups: index
 tests/cases/dynamic_groupindex.py:
   Match._expand: index
@@ -586,6 +599,7 @@ tests/cases/dynamic_hasattr_iterators.py:
 tests/cases/dynamic_hasattr_self.py:
 tests/cases/dynamic_hash_of_large.py:
 tests/cases/dynamic_hash_secret.py:
+tests/cases/dynamic_heap_lists.py:
 tests/cases/dynamic_heapq_no_list.py:
 tests/cases/dynamic_hint_fits.py:
 tests/cases/dynamic_hint_guarded.py:
@@ -604,6 +618,8 @@ tests/cases/dynamic_index_bool.py:
 tests/cases/dynamic_index_fast_paths.py:
 tests/cases/dynamic_index_methods.py:
 tests/cases/dynamic_index_texts.py:
+tests/cases/dynamic_infer_cached.py:
+tests/cases/dynamic_infer_late_sets.py:
 tests/cases/dynamic_init_again.py:
 tests/cases/dynamic_init_subclass.py:
 tests/cases/dynamic_inplace.py:
@@ -616,14 +632,17 @@ tests/cases/dynamic_is_objects.py:
 tests/cases/dynamic_isinstance_unions.py:
 tests/cases/dynamic_item_equality.py:
 tests/cases/dynamic_iterator_any.py:
+tests/cases/dynamic_iterator_classes.py:
 tests/cases/dynamic_iterator_parameter.py:
 tests/cases/dynamic_itertools_any.py:
   --int 32 _permutations: index
   --int 64 _permutations: index
 tests/cases/dynamic_itertools_given.py:
 tests/cases/dynamic_itertools_held.py:
+  _GroupByKey_groups: index
   _GroupBy_groups: index
 tests/cases/dynamic_itertools_of_generators.py:
+  _GroupByKey_groups: index
   _GroupBy_groups: index
 tests/cases/dynamic_json_raw_index.py:
 tests/cases/dynamic_json_shared_keys.py:
@@ -636,8 +655,11 @@ tests/cases/dynamic_list_from_itself.py:
 tests/cases/dynamic_list_items_stored.py:
 tests/cases/dynamic_list_narrowed.py:
 tests/cases/dynamic_list_of_tuples.py:
+tests/cases/dynamic_list_unions.py:
+  $init: index
 tests/cases/dynamic_lists_by_reference.py:
 tests/cases/dynamic_lists_common_base.py:
+tests/cases/dynamic_lists_of_tuples_held.py:
 tests/cases/dynamic_local_classes.py:
 tests/cases/dynamic_log_enums.py:
 tests/cases/dynamic_loops_within_bounds.py:
@@ -651,6 +673,7 @@ tests/cases/dynamic_math_log.py:
 tests/cases/dynamic_math_prod.py:
   perm: bound 0 to
   perm: bound 1 to (x2)
+tests/cases/dynamic_method_family_results.py:
 tests/cases/dynamic_method_keys.py:
 tests/cases/dynamic_method_names.py:
 tests/cases/dynamic_method_owner_names.py:
@@ -952,6 +975,7 @@ tests/cases/dynamic_re_values.py:
   _parse_repeat: index (x2)
   _parse_sub: index
   _simple: index
+tests/cases/dynamic_reached_end.py:
 tests/cases/dynamic_recursion_displays.py:
   queens: bound 0 to 281474976710655 (x2)
   queens: bound 1 to 281474976710656
@@ -971,6 +995,7 @@ tests/cases/dynamic_repr_cycles.py:
 tests/cases/dynamic_repr_holds_itself.py:
 tests/cases/dynamic_return_print.py:
 tests/cases/dynamic_same_tuple.py:
+tests/cases/dynamic_seen_dels.py:
 tests/cases/dynamic_self_by_name.py:
 tests/cases/dynamic_set_changed_by_eq.py:
 tests/cases/dynamic_set_looked_for.py:
@@ -1030,6 +1055,7 @@ tests/cases/dynamic_stdout_assigned.py:
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
 tests/cases/dynamic_string_template.py:
+tests/cases/dynamic_struct_early.py:
 tests/cases/dynamic_struct_formats.py:
   pairs: bound 0 to 281474976710655
 tests/cases/dynamic_struct_known.py:
@@ -1037,6 +1063,7 @@ tests/cases/dynamic_struct_parameters.py:
 tests/cases/dynamic_struct_scopes.py:
 tests/cases/dynamic_struct_unset.py:
 tests/cases/dynamic_super_class_attr.py:
+tests/cases/dynamic_tables_held.py:
 tests/cases/dynamic_target_types.py:
 tests/cases/dynamic_tee_again.py:
 tests/cases/dynamic_text_in_order.py:
@@ -1045,6 +1072,7 @@ tests/cases/dynamic_top_lambdas.py:
 tests/cases/dynamic_total_ordering.py:
 tests/cases/dynamic_tuple_boxes.py:
 tests/cases/dynamic_tuple_identity.py:
+tests/cases/dynamic_tuple_identity_asked.py:
 tests/cases/dynamic_type_parameter_names.py:
 tests/cases/dynamic_type_questions.py:
 tests/cases/dynamic_type_union.py:
@@ -1067,6 +1095,8 @@ tests/cases/dynamic_unhashable_below.py:
 tests/cases/dynamic_unicode_errors.py:
 tests/cases/dynamic_union_alias.py:
 tests/cases/dynamic_union_fields.py:
+  look: index
+tests/cases/dynamic_union_texts.py:
 tests/cases/dynamic_unpack_texts.py:
 tests/cases/dynamic_unreached_attribute.py:
   TextIOWrapper._line: bound 0 to 281474976710656
@@ -1446,6 +1476,7 @@ tests/cases/global_narrowed_references.py:
 tests/cases/global_narrowed_silent.py:
 tests/cases/global_set_by_call.py:
 tests/cases/groupby_nan.py:
+  _GroupByKey_groups: index
   _GroupBy_groups: index
 tests/cases/hasattr_module_branches.py:
 tests/cases/hash_of_large.py:
@@ -1480,6 +1511,18 @@ tests/cases/index_proofs_broken.py:
   by: bound 1 to 140737488355328
   by: index
   by: pop() (x2)
+tests/cases/infer_below_one_base.py:
+tests/cases/infer_cached.py:
+tests/cases/infer_empty_for_optional.py:
+  first: index
+tests/cases/infer_generator_falls_off.py:
+tests/cases/infer_keys_of_dicts.py:
+tests/cases/infer_method_values.py:
+tests/cases/infer_nested_empties.py:
+  buckets: bound  to 281474976710656
+  rows: bound 0 to 281474976710656
+  rows: index
+tests/cases/infer_none_defaults.py:
 tests/cases/inherited_field_top.py:
 tests/cases/init_dispatch.py:
 tests/cases/init_dispatch_more.py:
@@ -2586,6 +2629,7 @@ tests/cases/std_islice_stop_min.py:
 tests/cases/std_itertools.py:
   --int 32 _permutations: index
   --int 64 _permutations: index
+  _GroupByKey_groups: index
   _GroupBy_groups: index
   _combinations: index
   _combinations_with_replacement: index
@@ -3508,6 +3552,7 @@ tests/cases/walrus_global_read.py:
 tests/cases/while_true_assigns.py:
 tests/cases/with_field.py:
 tests/cases/with_narrowing_kept.py:
+tests/cases/with_no_hints.py:
 tests/cases/with_reraising_manager.py:
 tests/cases/with_swallow_narrowing.py:
 tests/cases/with_target_after.py:
@@ -3884,22 +3929,39 @@ tests/ranges/ops.py:
 tests/ranges/words.py:
 tests/infer/aliases.py:
 tests/infer/basics.py:
+tests/infer/class_attributes.py:
 tests/infer/class_methods.py:
 tests/infer/classes.py:
 tests/infer/closures.py:
 tests/infer/containers.py:
 tests/infer/deepcopy_by_name.py:
+tests/infer/empty_defaults.py:
+tests/infer/empty_holders.py:
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
 tests/infer/fields_and_defaults.py:
 tests/infer/forward.py:
+tests/infer/gathered.py:
+tests/infer/generators_from.py:
 tests/infer/generic_calls.py:
 tests/infer/generic_constrained.py:
+tests/infer/heap_lists.py:
+tests/infer/iterator_classes.py:
 tests/infer/joins.py:
+tests/infer/lambda_tables.py:
+tests/infer/late_attributes.py:
 tests/infer/list_from_itself.py:
 tests/infer/made_later.py:
+tests/infer/mixed_iterables.py:
+  _GroupByKey_groups: index
+  _GroupBy_groups: index
 tests/infer/module_vars.py:
 tests/infer/optional.py:
 tests/infer/packed_arguments.py:
 tests/infer/recursion.py:
+tests/infer/spread_arguments.py:
 tests/infer/type_parameter_names.py:
 tests/infer/union_field.py:
 tests/corpus/aobench.py:

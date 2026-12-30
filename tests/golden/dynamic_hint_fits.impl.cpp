@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_hint_fits;
@@ -122,21 +123,19 @@ void snk_h_top()
     static constinit const py::dyn::Site site_send_3{"send"};
     static constinit const py::dyn::Site site_send_4{"send"};
     static constinit const py::dyn::Site site_send_5{"send"};
-    dynamic_hint_fits::v = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hint_fits::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hint_fits::snk_u_Zudyncls_TextZd_send = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hint_fits::snk_h_set_Zudyncls_TextZd_send = false;
-            SNK_ROOTS((Int) tmp_1, (py::shadow::ErasedWide) held, (Any) w_item_1, (Any) w_1,
-                    (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) add_1,
-                    (py::shadow::ErasedWide) held_2, (P*) o_item_1, (Any) tmp_6, (Any) tmp_7,
-                    (Any) snk_u, (Any) snk_u_1, (Any) tmp_8, (Any) held98, (Any) held98_2,
-                    (Any) tmp_9, (Any) held98_3, (Any) held98_4, (Any) held98_5);
 
-    dynamic_hint_fits::v = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
-    dynamic_hint_fits::v = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    // L40: print(f(v))
-    Int tmp_1 = py::dyn::to_int(dynamic_hint_fits::v);  SNK_KEEP(tmp_1); SNK_CHECK(40);
-    py::print(dynamic_hint_fits::f(tmp_1));  SNK_CHECK_GC(40);
+    dynamic_hint_fits::v = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<1>, "a"});
+    dynamic_hint_fits::v = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 1});
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) w_item_1, (Any) w_1, (Int) tmp_1,
+                    (Int) tmp_2, (Int) add_1, (py::shadow::ErasedWide) held_2, (P*) o_item_1,
+                    (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) snk_u_1, (Any) tmp_5, (Any) held98,
+                    (Any) held98_2, (Any) tmp_6, (Any) held98_3, (Any) held98_4, (Any) held98_5);
+    py::print(dynamic_hint_fits::f(*std::get_if<0>(&dynamic_hint_fits::v)));  SNK_CHECK_GC(40);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("b")), Any(), py::box(Int(2))};
                 SNK_KEEP(held); SNK_GC();
@@ -149,8 +148,8 @@ void snk_h_top()
             if (py::any_is_int(w_1)) {
                 // L43: print(f(w))
                 Any w_2 = dynamic_hint_fits::w;
-                Int tmp_2 = py::unbox_int(w_2, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(43);
-                py::print(dynamic_hint_fits::f(tmp_2));  SNK_CHECK(43);
+                Int tmp_1 = py::unbox_int(w_2, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(43);
+                py::print(dynamic_hint_fits::f(tmp_1));  SNK_CHECK(43);
             }
                     SNK_DROP(w_1);
         }
@@ -159,9 +158,9 @@ void snk_h_top()
     dynamic_hint_fits::s = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
     if (py::any_is_int(dynamic_hint_fits::s)) {
         // L48: print(f(s))
-        Int tmp_3 = py::unbox_int(dynamic_hint_fits::s, nullptr);
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
-        py::print(dynamic_hint_fits::f(tmp_3));  SNK_CHECK_GC(48);
+        Int tmp_2 = py::unbox_int(dynamic_hint_fits::s, nullptr);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
+        py::print(dynamic_hint_fits::f(tmp_2));  SNK_CHECK_GC(48);
     }
             SNK_GC();
 
@@ -171,12 +170,11 @@ void snk_h_top()
     dynamic_hint_fits::p = py::stored_global<Near*>(py::init(py::make<Near>(), 5));
     py::print(dynamic_hint_fits::of(dynamic_hint_fits::p), dynamic_hint_fits::of(nullptr));
             SNK_CHECK_GC(56);
-    // L57: p.x = v
-    Int tmp_4 = py::dyn::to_int(dynamic_hint_fits::v);  SNK_KEEP(tmp_4); SNK_CHECK(57);
-    dynamic_hint_fits::p->x = py::stored<Int>(dynamic_hint_fits::p, tmp_4);
+    dynamic_hint_fits::p->x = py::stored<Int>(dynamic_hint_fits::p,
+            *std::get_if<0>(&dynamic_hint_fits::v));  SNK_GC();
     // L58: print(p.add(v), p.x)
-    Int tmp_5 = py::dyn::to_int(dynamic_hint_fits::v);  SNK_KEEP(tmp_5); SNK_CHECK(58);
-    Int add_1 = dynamic_hint_fits::p->add(tmp_5);  SNK_KEEP(add_1);
+    Int add_1 = dynamic_hint_fits::p->add(*std::get_if<0>(&dynamic_hint_fits::v));
+            SNK_KEEP(add_1); SNK_GC();
     py::print(add_1, dynamic_hint_fits::p->x);  SNK_CHECK_GC(58);
     {
         auto&& held_2 = list<P*>{py::init(py::make<P>(), 1), py::init(py::make<Near>(), 2)};
@@ -194,14 +192,14 @@ void snk_h_top()
     py::print(dynamic_hint_fits::size(list<Int>()), dynamic_hint_fits::size(list<Int>{1, 2}));
             SNK_CHECK_GC(62);
     // L77: send = str
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(77);
-    dynamic_hint_fits::snk_u_Zudyncls_TextZd_send = py::stored_global<Any>(tmp_6);  SNK_CHECK(77);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
+    dynamic_hint_fits::snk_u_Zudyncls_TextZd_send = py::stored_global<Any>(tmp_3);  SNK_CHECK(77);
     dynamic_hint_fits::snk_h_set_Zudyncls_TextZd_send = true;
 
     dynamic_hint_fits::late = py::stored_global<S*>(py::make<S>());
     // L94: late.send = twice
-    Any tmp_7 =
+    Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(str)>>(
             dynamic_hint_fits::twice,
             []() -> const py::dyn::FuncInfo* {
@@ -209,13 +207,13 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"twice", ps, 1}; return &info; }(),
             [](const fn<str(str)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(94);
-    py::dyn::setattr(site_send_1, py::box(dynamic_hint_fits::late), tmp_7);  SNK_CHECK_GC(94);
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(94);
+    py::dyn::setattr(site_send_1, py::box(dynamic_hint_fits::late), tmp_4);  SNK_CHECK_GC(94);
     dynamic_hint_fits::named = py::stored_global<S*>(py::make<S>());
     // L96: setattr(named, "send", twice)
     Any snk_u = py::box(dynamic_hint_fits::named);  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(str("send"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_8 =
+    Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(str)>>(
             dynamic_hint_fits::twice,
             []() -> const py::dyn::FuncInfo* {
@@ -223,8 +221,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"twice", ps, 1}; return &info; }(),
             [](const fn<str(str)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(96);
-    py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_8});  SNK_CHECK_GC(96);
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(96);
+    py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_5});  SNK_CHECK_GC(96);
     dynamic_hint_fits::word = py::stored_global<str>("a");
     // L98: print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word),
     //         go(Own(), word))
@@ -232,7 +230,7 @@ void snk_h_top()
             {py::box(dynamic_hint_fits::word)});  SNK_KEEP(held98); SNK_CHECK_GC(98);
     Any held98_2 = py::dyn::callmethod(site_send_3, py::box(dynamic_hint_fits::named),
             {py::box(dynamic_hint_fits::word)});  SNK_KEEP(held98_2); SNK_CHECK_GC(98);
-    Any tmp_9 =
+    Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(str)>>(
             dynamic_hint_fits::twice,
             []() -> const py::dyn::FuncInfo* {
@@ -241,10 +239,10 @@ void snk_h_top()
             [](const fn<str(str)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
             return py::box(f(a0_)); });
-            SNK_KEEP(tmp_9); SNK_DROP(snk_u, snk_u_1, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(98);
-    Any held98_3 = py::dyn::callmethod(site_send_4, py::box(py::init(py::make<Given>(), tmp_9)),
+            SNK_KEEP(tmp_6); SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(98);
+    Any held98_3 = py::dyn::callmethod(site_send_4, py::box(py::init(py::make<Given>(), tmp_6)),
             {py::box(dynamic_hint_fits::word)});
-            SNK_KEEP(held98_3); SNK_DROP(tmp_9); SNK_CHECK_GC(98);
+            SNK_KEEP(held98_3); SNK_DROP(tmp_6); SNK_CHECK_GC(98);
     Any held98_4 = py::dyn::callmethod(site_send_5, py::box(py::make<Text>()),
             {py::box(dynamic_hint_fits::word)});  SNK_KEEP(held98_4); SNK_CHECK_GC(98);
     Any held98_5 = dynamic_hint_fits::go(py::make<Own>(), dynamic_hint_fits::word);
