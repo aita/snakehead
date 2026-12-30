@@ -733,3 +733,22 @@ In code without hints, dynamic or not:
 In dynamic code, a function that gives a value on some paths and reaches its end on another gives None there, as in CPython: its result is a `str | None`.
 
 Tests: `tests/infer/gathered.py`, `generators_from.py`, `heap_lists.py`, `iterator_classes.py`, and the `tests/cases/dynamic_*.py` of the same names.
+
+## 19. `Any` as a hint in an ordinary module
+
+An ordinary module has to narrow an `Any` before it uses it, and the value is held in a box: a float there is an object of its own. Where the solver sees
+that a name with such a hint (a parameter, a result, a local, a field, a module's variable; `list[Any]` and `dict[str, Any]` too) is only ever given values of one
+type, that type is written in the hint's place (`Any_hints`), with no box.
+
+- **What compiles does not change**, as in section 14: the program is checked as it is written first, and what is said of it is what that check says. Only
+  one that passes is loaded again with the types; where that load fails, the program is the one that is written. So `check` of a program with such
+  hints takes about twice as long, of any other as long as before.
+- **No value is converted**: the solver's sets tell an int from a float and from a bool, and a name of two types stays an `Any`.
+- **Left as they are**: a program with dynamic code, a host or modules that it loads itself; one that asks for its hints or its fields when it runs; the fields of a
+  dataclass. `SNAKEHEAD_TYPED_ANY=0` is without it.
+
+**Measured** (2026-12-30, a cloud machine, clang 18, `--release`, ms): 20 million reads and writes of a float in a field hinted `Any` 200 to 40; as many calls of
+a function that takes and gives ints as `Any`s 131 to 121; a list of a thousand ints summed 20,000 times 41 to 36. The last figure of each is that of the program
+with the types written.
+
+Tests: `tests/cases/any_hints_one_type.py`.

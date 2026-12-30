@@ -3578,3 +3578,15 @@ let only_boxed (p : Hir.program) (tried : Anys.key list) : Anys.key list =
   List.iter (fun (c : Hir.cls) -> List.iter (fun (m : Hir.meth) -> body c.cmod m.mloc m.mbody) c.methods) (Hir.program_classes p);
   Hashtbl.iter (fun k n -> if n = Hashtbl.find uses k && List.mem k tried && not (Hashtbl.mem support k) then out := k :: !out) boxed;
   List.sort_uniq compare !out
+
+(* The hint of a name, or of a field of the class that a file defines at a place, whatever hint it has (Any_hints) *)
+let found_hint = function
+  | `Name k -> hint_of k
+  | `Field (path, at, x) ->
+    let s = s () in
+    let found = ref None in
+    for c = 0 to s.ncls - 1 do
+      let k = s.classes.(c) in
+      if k.cu.path = path && Anys.at k.cloc = at then found := field_hint c x
+    done;
+    !found
