@@ -954,6 +954,8 @@ def survey(u: Unit, engines: list[Engine], cpython: Engine, worker: Path) -> dic
     out: dict[str, object] = {"id": u.id, "module": u.module}
     if u.excluded:
         return {**out, "status": "excluded", "why": u.excluded}
+    if re.search("[\ud800-\udfff]", u.text(True)):
+        return {**out, "status": "excluded", "why": "its program is no UTF-8 text: a lone surrogate"}
     if u.invalid:
         for e in engines:
             r = e.run(u.text(True), worker)

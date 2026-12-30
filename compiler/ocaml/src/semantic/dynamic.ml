@@ -1193,6 +1193,10 @@ let subclass_hooks ~std (body : A.stmt list) =
            let text = at (A.BinOp (at (A.Attribute (at (A.Name "cls"), "__name__")), A.Add, at (A.Constant (A.Str ".__init_subclass__() takes no keyword arguments")))) in
            { s with s = A.If (given, [ { s with s = A.Raise (Some (at (A.Call (at (A.Name (Context.Hidden.builtin "TypeError")), [ text ], []))), None) } ], []) })
       | _ -> s in
+    (* (a class that the compiler made of one of several bases is no class of the program: Syntax.Several_bases) *)
+    let copies = List.filter_map (fun (s : A.stmt) -> match s.s with
+        | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, [ _; { desc = A.Name copy; _ } ], []); _ } when n = Names.copied -> Some copy
+        | _ -> None) body in
     let rec stmt (s : A.stmt) = match s.s with
       | A.ClassDef c ->
         let up = above c in
@@ -1215,7 +1219,7 @@ let subclass_hooks ~std (body : A.stmt list) =
         let e desc = A.mk desc after in
         { s with s = A.ClassDef { c with keywords; cbody = List.concat_map stmt (List.map method_ c.cbody) } }
         :: (match up with
-            | Some b when not in_function -> [ { A.sloc = after; s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name c.cname), hook_name b)), [], c.keywords))) } ]
+            | Some b when not in_function && not (List.mem c.cname copies) -> [ { A.sloc = after; s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name c.cname), hook_name b)), [], c.keywords))) } ]
             | _ -> [])
       | _ -> [ Ast_walk.map_blocks (List.concat_map stmt) s ] in
     Syntax.Local_classes.replace_hooks (fun s n kws -> match Option.bind (Hashtbl.find_opt classes n) above with

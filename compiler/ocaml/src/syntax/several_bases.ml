@@ -411,7 +411,7 @@ let module_ ~dynamic ~md ~absolute (m : A.module_) : A.module_ =
         | None -> error b.loc "a base with type arguments beside another base is not supported yet (docs/design/multiple-inheritance.md)" in
       Hashtbl.replace f.classes c.cname { c; at = s.sloc; bases = List.filter_map base_name bases };
       if List.length bases < 2 || not dynamic then [ s ]
-      else if c.keywords <> [] then [ s ]
+      else if List.exists (fun (k : A.keyword) -> k.arg = Some "metaclass" || k.arg = None) c.keywords then [ s ]
       else if List.for_all (fun b -> base_name b = None || Option.bind (base_name b) find = None) bases && List.exists (is_enum f.of_module) bases then [ s ]
       else begin
         List.iter (fun b -> ignore (name b)) bases;

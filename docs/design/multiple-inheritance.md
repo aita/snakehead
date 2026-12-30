@@ -37,6 +37,7 @@ A pass on the syntax tree (`syntax/several_bases.ml`) makes a chain of classes w
 
 - **What the body runs.** The statements of a class's body (a loop, a call) run once, for the class: a copy has what they gave its names. So has it every
   value that reads a name, is a call or makes a list, a dict or a set.
+- **`__init_subclass__`** runs for the program's classes, not for the copies.
 - **`__new__`** is taken apart after the chain is made (`syntax/new_method.ml`), so `super().__new__` goes by the order too.
 
 ## What is refused

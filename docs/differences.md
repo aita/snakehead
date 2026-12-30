@@ -225,7 +225,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   give a dict's views of the keys and values as they are then. An abstract method that a class leaves out is no error when an object is made.
   `Set` has the comparisons and `isdisjoint()`, not `&`, `|`, `-` and `^`: a TypeError. `MutableSet` has neither, nor `|=` and the like.
 - A class of dynamic code with a `__new__` has no decorator, no argument in its class statement and no base that is built in; a class below one of another
-  module has no `__init__` of its own: compile-time errors. `copy` and `pickle` refuse its objects, on which CPython calls `__new__` again.
+  module has no `__init__` of its own: compile-time errors. `copy` and `pickle` refuse its objects, on which CPython calls `__new__` again. `K.__new__` and
+  `K.__init__` as values, and called so outside the classes, are an AttributeError, and a traceback through them has one more line, of the class statement.
 - `g.__doc__` of a function that several modules define by one name, with other docstrings, is a TypeError where `g` is a variable.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
