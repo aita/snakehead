@@ -63,7 +63,7 @@ type answer = Value of expr | Block of stmt list | Unit | Error of A.loc * strin
 type crossing = { q : question; before : state; mutable after : state; mutable gave : answer; mutable inner : crossing list }
 
 let whole e = Tree_text.written Tree_text.expr (A.to_syntax e)
-let block b = Tree_text.block (H1.Lower.back_block b)   (* (the port still reads the syntax tree: docs/design/hir-check.md, stage 5) *)
+let block b = Tree_text.block (H1.Lower.back_block b)   (* (the port reads the syntax tree: docs/design/hir-check.md, stage 5) *)
 
 (* The narrowings recorded with the tests of a block's ifs (Context.match_narrowing), by the place of
    the if among those of the block, in the order they are written *)

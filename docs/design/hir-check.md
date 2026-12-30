@@ -34,13 +34,13 @@ the calls by which `Dynamic` marks its own operations are not taken apart. Each 
 
 | | |
 |---|---|
-| `check.ml` | 719 of 18,419 lines differ: names and comprehensions by the script, 62 edits by hand |
+| `check.ml` | 739 of 18,788 lines differ: names and comprehensions by the script, 61 edits by hand |
 | `narrow.ml` | the script alone |
 | `array_check`, `bytes_check`, `cdata_check`, `context`, `crossing` | the script, and 6 edits |
-| `h1/walk.ml` | made by the script from `ast_walk.ml` and two more, 12 edits |
+| `h1/walk.ml` | made by the script from `ast_walk.ml` and three more, 13 edits |
 
-**The same HIR.** `python tests/hir_same_test.py --base TREE` compares with a compiler built from 0.4: 4,997 programs, 2,034 of them ones with an error (its place and text compared), and the warnings of every kind. None differs. An error
-planted in the lowering, the place of an operator's right side, was found in 69 of 77 programs. **Time**: 1.04 to 1.2 times the user time of loading a program.
+**The same HIR.** `python tests/hir_same_test.py --base TREE` compares with a compiler built from 0.4: 5,046 programs, 2,041 of them ones with an error (its place and text compared), and the warnings of every kind. None differs. An error
+planted in the lowering, the place of an operator's right side, was found in 69 of 77 programs. **Time**: the same user time over all of them (347 s, 359 s of 0.4's).
 
 **The bridge that is left**, all in `h1/lower.ml`, goes with stage 3: the records (`fast`, `mast`, `ffactory`) hold the syntax tree, so a body is found by it (`Lower.body`, `top_stmt`), and a nested def is written back for its record
 (`back_def`). `Decl`, `Types` and some questions of `Dynamic` are asked in the syntax tree's form. The driver of a module (`check_module` and what declares) reads the module's own tree, as `Decl` does.
@@ -96,8 +96,7 @@ An estimate, from the text alone: what "can stay" was not tried.
 | `anys` | 670 | 24% | can stay: its keys are places and names |
 | `decl` | 2,580 | 18% | its hints stay; the defaults and bodies that it hands to the checker change |
 
-`compiler/python`: `check_match.py` (1,283 lines) is the only ported part that is asked in the tree's form, and it changes as `check.ml` does. New there: `uhir.ml`'s lowering (some 200 lines) and the text form of the replay's
-questions. The parts of the checker that are not ported yet should wait for this move, or they are written twice.
+`compiler/python` stays as it is: frozen (stage 5 below).
 
 ## What the design has to allow
 
@@ -153,7 +152,8 @@ which source language comes first, as its rules say which of table 3's rows are 
    that this trial has. Held to 0.4's HIR by `hir_same_test.py`, then the push set.
 3. **The records**: `fast`, `mast`, `body_ast` hold the new form; the bridge goes. Measure the time here.
 4. **Use the names**: a lookup by what the lowering said. This is where the move begins to pay, and each step can be left out.
-5. **`compiler/python`**: the lowering, the replay, `check_match.py`; then the parts not ported yet, from the new form.
+5. **`compiler/python`** is not changed by hand: the port written by hand is frozen, and the translator of the OCaml (python_of_ocaml) takes its place. H1 keeps to what it translates: `Hashtbl.Make`, an `include` with functions
+   defined again, types given again with their constructors. Until then the replay gives the port the syntax tree's text, written back from H1.
 6. **H1 from outside**: its JSON form, read by the compiler and checked as a Python program is. After stage 2.
 7. **The verifier** on today's `Hir`, with its assumptions written down, for the compiler's own passes. It waits for nothing.
 8. **H2 and H3 apart**, one kind of node after the other, each with its C++ unchanged; then the nodes for other languages' meaning, when one is chosen.

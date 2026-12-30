@@ -15,7 +15,7 @@ the text of these files on the branch `claude/05-hir-check` is never changed by 
 
 ## Taking 0.4 in
 
-1. `git merge origin/0.4`. A conflict in one of the files above does not matter: they are written again.
+1. `git merge origin/0.4`. A conflict in one of the files above does not matter: they are written again (then `git add` them).
 2. `python tools/hir_move/move.py origin/0.4`. An edit whose old text is not there as often as it says is an error that shows the text: 0.4 changed that place. Mend the edit in `edits/`.
 3. `bash tools/hir_move/typecheck.sh`: what is new on 0.4 and needs an edit is a type error. Mostly it is a type read from an expression (`written_type`, not `ann_ty`), a body from a record (`body_of`), or a hint that the
    checker makes (`S.mk`, not `A.mk`).
