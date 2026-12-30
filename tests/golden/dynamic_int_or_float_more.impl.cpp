@@ -21,8 +21,8 @@ import threading;
 namespace snk::dynamic_int_or_float_more {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::TypeError, py::ValueError,
-        py::dict, py::fn, py::list, py::none, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::TypeError, py::dict, py::fn,
+        py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dynamic_int_or_float_more.py";
 
@@ -272,31 +272,22 @@ Any snk_h_ov200_spread(Int x)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(x, result, (Int) unpacked44_20000008, (Any) items44_20000008, (Int) tmp_1,
-                    (Int) tmp_2, (str) value_1, (Any) a, (Any) b, (str) tmp_3);
+            SNK_ROOTS(x, result, (Int) unpacked44_20000008, (std::pair<Any, Any>) items44_20000008,
+                    (Any) a, (Any) b, (str) tmp_1);
     SNK_TRY {
         Int unpacked44_20000008 = x;  SNK_KEEP(unpacked44_20000008);
-        Any items44_20000008 = py::dyn::run(py::dyn::Op(49), "list",
-                {py::box(unpacked44_20000008)});  SNK_KEEP(items44_20000008); SNK_CHECK_GC(44);
-        // L44: a, *b = x
-        Int tmp_1 = py::dyn::len(items44_20000008);  SNK_KEEP(tmp_1); SNK_CHECK(44);
-        if (tmp_1 < 1) {
-            // L44: a, *b = x
-            Int tmp_2 = py::dyn::len(items44_20000008);  SNK_KEEP(tmp_2); SNK_CHECK(44);
-            str value_1 = py::format("not enough values to unpack (expected at least 1, got ",
-                    tmp_2, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(44);
-            SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 44);
-        }
-        Any a = py::dyn::getitem(items44_20000008, py::box(Int(0)));  SNK_KEEP(a); SNK_CHECK_GC(44);
-        Any b = py::dyn::getslice(items44_20000008, py::box(Int(1)), Any(), Any());
-                SNK_KEEP(b); SNK_DROP(items44_20000008); SNK_CHECK_GC(44);
+        std::pair<Any, Any> items44_20000008 =
+                py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0",
+                {py::box(unpacked44_20000008)}));  SNK_KEEP(items44_20000008); SNK_CHECK_GC(44);
+        Any a = std::get<0>(items44_20000008);  SNK_KEEP(a); SNK_GC();
+        Any b = std::get<1>(items44_20000008);  SNK_KEEP(b); SNK_DROP(items44_20000008); SNK_GC();
         result = py::box(std::pair<Any, Any>{a, b});  SNK_KEEP(result); SNK_DROP(a, b); SNK_GC();
         returning = true;
     } SNK_EXCEPT(TypeError, e) {
         returning = false;
         // L47: return str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-        result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
     if (returning)
@@ -311,31 +302,22 @@ Any snk_h_ov250_spread(double x)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(result, (Any) items44_25000008, (Int) tmp_1, (Int) tmp_2, (str) value_1,
-                    (Any) a, (Any) b, (str) tmp_3);
+            SNK_ROOTS(result, (std::pair<Any, Any>) items44_25000008, (Any) a, (Any) b,
+                    (str) tmp_1);
     SNK_TRY {
         double unpacked44_25000008 = x;
-        Any items44_25000008 = py::dyn::run(py::dyn::Op(49), "list",
-                {py::box(unpacked44_25000008)});  SNK_KEEP(items44_25000008); SNK_CHECK_GC(44);
-        // L44: a, *b = x
-        Int tmp_1 = py::dyn::len(items44_25000008);  SNK_KEEP(tmp_1); SNK_CHECK(44);
-        if (tmp_1 < 1) {
-            // L44: a, *b = x
-            Int tmp_2 = py::dyn::len(items44_25000008);  SNK_KEEP(tmp_2); SNK_CHECK(44);
-            str value_1 = py::format("not enough values to unpack (expected at least 1, got ",
-                    tmp_2, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(44);
-            SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 44);
-        }
-        Any a = py::dyn::getitem(items44_25000008, py::box(Int(0)));  SNK_KEEP(a); SNK_CHECK_GC(44);
-        Any b = py::dyn::getslice(items44_25000008, py::box(Int(1)), Any(), Any());
-                SNK_KEEP(b); SNK_DROP(items44_25000008); SNK_CHECK_GC(44);
+        std::pair<Any, Any> items44_25000008 =
+                py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0",
+                {py::box(unpacked44_25000008)}));  SNK_KEEP(items44_25000008); SNK_CHECK_GC(44);
+        Any a = std::get<0>(items44_25000008);  SNK_KEEP(a); SNK_GC();
+        Any b = std::get<1>(items44_25000008);  SNK_KEEP(b); SNK_DROP(items44_25000008); SNK_GC();
         result = py::box(std::pair<Any, Any>{a, b});  SNK_KEEP(result); SNK_DROP(a, b); SNK_GC();
         returning = true;
     } SNK_EXCEPT(TypeError, e) {
         returning = false;
         // L47: return str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-        result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
         returning = true;
     } SNK_END_TRY
     if (returning)
