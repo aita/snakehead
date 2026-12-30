@@ -67,12 +67,14 @@ SECTIONS
     .init_array : { PROVIDE_HIDDEN(__init_array_start = .); KEEP(*(SORT(.init_array.*))) KEEP(*(.init_array*)) PROVIDE_HIDDEN(__init_array_end = .); } > ROM
     .fini_array : { PROVIDE_HIDDEN(__fini_array_start = .); KEEP(*(SORT(.fini_array.*))) KEEP(*(.fini_array*)) PROVIDE_HIDDEN(__fini_array_end = .); } > ROM
 
-    /* the VM's tables, registers and frames: with them the fast RAM would leave the stack no room */
+    /* the VM's tables, registers and frames, and the bytes objects of one byte (4 KiB): with them the fast RAM would leave
+       the stack no room */
     .slow_data :
     {
         . = ALIGN(8);
         __slow_data_start = .;
         *vm.vm-*.o(.data .data.*)
+        *(.data.*one_bytes*)
         . = ALIGN(8);
         __slow_data_end = .;
     } > EWRAM AT > ROM
