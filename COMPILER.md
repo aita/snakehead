@@ -117,6 +117,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The runtime's core in mini-C++: its first parts, conventions and measurements | built | [docs/design/c-core.md](docs/design/c-core.md) |
 | The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
+| NumPy との互換: 自前の部分集合、CPython への橋渡し、その併用 | proposed | [docs/design/numpy.md](docs/design/numpy.md) |
 | 言語モードの実装: 着手前に決めることと順番 | decided, not built | [docs/design/language-modes-plan.md](docs/design/language-modes-plan.md) |
 | docstring とソース行を、実行ファイルとは別のファイルに | decided: its build number for 0.5, the rest for 0.6 | [docs/design/text-file.md](docs/design/text-file.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
