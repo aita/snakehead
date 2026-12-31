@@ -8,6 +8,7 @@
 #include <bit>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -354,26 +355,34 @@ std::string bytearray::extended_slice_message(std::int64_t given, std::int64_t p
     return "attempt to assign bytes of size " + std::to_string(given) + " to extended slice of size " + std::to_string(positions);
 }
 
-bool bytearray::replace_slice(Bound start, Bound stop, Int step, const std::string& values) const
+// Written where it stays: only what follows a slice whose length changes is moved.
+bool bytearray::replace_slice(Bound start, Bound stop, Int step, ByteView values) const
 {
     const LockedWrite hold(o_);
-    const auto n = static_cast<std::int64_t>(o_->items.size());
-    const SliceRange r = slice_range(start, stop, step, n);
-    const auto* v = reinterpret_cast<const std::uint8_t*>(values.data());
-    if (r.step != 1 && r.count != static_cast<std::int64_t>(values.size())) [[unlikely]]
+    auto& items = o_->items;
+    const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(items.size()));
+    const std::size_t n = values.size;
+    if (r.step != 1 && r.count != static_cast<std::int64_t>(n)) [[unlikely]]
         return true;   // (another thread resized it since the count was checked)
+    const std::uint8_t* v = values.data;
+    std::vector<std::uint8_t> own;
+    if (n != 0 && !std::less<>()(v, items.begin()) && std::less<>()(v, items.end())) [[unlikely]] {   // a view of this one: copied out first
+        own.assign(v, v + n);
+        v = own.data();
+    }
     if (r.step == 1) {
-        if (static_cast<std::int64_t>(values.size()) != r.count && detail::held_fast(o_)) [[unlikely]]
+        const auto at = static_cast<std::size_t>(r.start), count = static_cast<std::size_t>(r.count);
+        if (n != count && detail::held_fast(o_)) [[unlikely]]
             return false;
-        const std::int64_t lo = r.start, hi = r.start + r.count;
-        std::vector<std::uint8_t> next(o_->items.begin(), o_->items.begin() + lo);
-        next.insert(next.end(), v, v + values.size());
-        next.insert(next.end(), o_->items.begin() + hi, o_->items.end());
-        o_->items.assign(next.begin(), next.end());
+        items.overwrite(at, v, std::min(n, count));
+        if (n < count)
+            items.erase(at + n, count - n);
+        else if (n > count)
+            items.insert(items.begin() + at + count, v + count, v + n);
         return true;
     }
     for (std::int64_t k = 0; k < r.count; ++k)
-        o_->items[static_cast<std::size_t>(r.start + k * r.step)] = v[k];
+        items[static_cast<std::size_t>(r.start + k * r.step)] = v[k];
     return true;
 }
 
@@ -1107,6 +1116,15 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 #endif
 }
 
+void put_bytes(const bytearray& to, const bytes& from, const Int& start, const Int& n)
+{
+    const LockedWrite hold(to.object());
+    auto& items = to.object()->items;
+    const std::size_t have = from.view().size(), at = std::min(static_cast<std::size_t>(start.value()), have);
+    const std::size_t count = std::min({static_cast<std::size_t>(n.value()), have - at, items.size()});
+    if (count != 0)
+        items.overwrite(0, from.object()->data() + at, count);
+}
 void give_back(const bytes& b)
 {
     if (b.view().size() >= 2048)
