@@ -95,6 +95,15 @@ python tests/dist_test.py                   # tries each, put elsewhere, first w
   again: what is published is what was tried. It is kept for 30 days. `dist-macos` is in no set, as `macos` is not.
 - `bash .github/ci/release.sh --dry-run` fetches and checks the files, and says what it would draft.
 
+**Decided for 0.5** (2026-12-31):
+
+- The compiler compiled to C++ is the one to recommend. One that is bytecode with the VM is decided on when it runs whole and is measured.
+- The `.app` is given in a zip, not a disk image.
+- Nothing is signed with a certificate, for macOS or for Windows.
+- Linux: glibc 2.38 or later, the system that the CI tests on. Ubuntu 22.04, Debian 12 and RHEL 9 are older. macOS: 15 or later.
+- A person looks at the draft and publishes it.
+- The icon (`tools/release/icon.svg`, in the AppImage) is a provisional one; the `.app` has none.
+
 **Signing.** Without a certificate the files for macOS are signed ad hoc, which arm64 needs to start them, and those for Windows are not signed: both systems warn of
 what a browser downloaded, and `README.md` says what to do. With a Developer ID (Apple's developer programme) in the keychain of a Mac:
 
