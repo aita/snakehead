@@ -1,0 +1,2 @@
+"""Stackless coroutines on the C++ path, by hand (less_run.cpp), beside the generators of today."""
+build(main="less_run.cpp", include_dirs=[".."])

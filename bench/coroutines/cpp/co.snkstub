@@ -1,0 +1,2 @@
+"""co.hpp, the experiment's stackful coroutines, as the stub co.pyi (written by hand)."""
+stubgen(header="co.hpp", output="co.pyi", module="co", namespace="co")

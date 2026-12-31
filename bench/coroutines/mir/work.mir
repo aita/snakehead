@@ -1,0 +1,103 @@
+; The work of the measurements: fib whose leaves may stop, a loop that stops beneath d calls, numbers alive across calls.
+mir 0
+layout unit=8 endian=little ptr<code>=32 ptr=32
+global $stop_there : i8 = 0
+import fn $co_suspend(i64) -> i64 c
+
+export fn $set_stop(i32 %x) {
+@entry:
+    %b = trunc i8 %x
+    store %b, $stop_there
+    ret
+}
+
+fn $leaf(i64 %v) -> i64 noinline {
+@entry:
+    %s = load i8 $stop_there
+    brif %s, @stop, @go
+@stop:
+    %r = call $co_suspend(%v)
+    ret %r
+@go:
+    %w = add %v, 1
+    ret %w
+}
+
+export fn $fib(i32 %n) -> i64 noinline {
+@entry:
+    %small = icmp slt %n, 2
+    brif %small, @base, @rec
+@base:
+    %w = sext i64 %n
+    %l = call $leaf(%w)
+    ret %l
+@rec:
+    %n1 = sub %n, 1
+    %x = call $fib(%n1)
+    %n2 = sub %n, 2
+    %y = call $fib(%n2)
+    %z = add %x, %y
+    ret %z
+}
+
+; four numbers live across each call, in a loop
+export fn $mixed(i32 %n) -> f64 noinline {
+@entry:
+    br @loop(0, 0.0, 1.0, 0)
+@loop(i32 %i, f64 %a, f64 %b, i64 %c):
+    %more = icmp slt %i, %n
+    brif %more, @one, @out
+@one:
+    %r = call $leaf(%c)
+    %rf = stof f64 %r
+    %a2 = fadd %a, %rf
+    %b2 = fmul %b, 0.999
+    %a3 = fadd %a2, %b2
+    %c2 = and %r, 1023
+    %i2 = add %i, 1
+    br @loop(%i2, %a3, %b2, %c2)
+@out:
+    ret %a
+}
+
+export fn $looped(i32 %rounds, i32 %d) -> i64 noinline {
+@entry:
+    %deep = icmp ne %d, 0
+    brif %deep, @call, @loop(0, 0)
+@call:
+    %d1 = sub %d, 1
+    %r = call $looped(%rounds, %d1)
+    %r1 = add %r, 1
+    ret %r1
+@loop(i32 %i, i64 %s):
+    %more = icmp slt %i, %rounds
+    brif %more, @one, @out
+@one:
+    %w = sext i64 %i
+    %g = call $co_suspend(%w)
+    %s2 = add %s, %g
+    %i2 = add %i, 1
+    br @loop(%i2, %s2)
+@out:
+    ret %s
+}
+
+; what resumes (not made to stop itself)
+import fn $co_stopped(ptr) -> i64 c
+import fn $co_resume(i64) -> i64 c
+
+; n round trips to a loop d calls deep
+export fn $rounds(i32 %n, i32 %d) -> i64 {
+@entry:
+    %x = call $looped(1073741824, %d)
+    %v = call $co_stopped(null)
+    br @loop(0, %v)
+@loop(i32 %i, i64 %s):
+    %g = call $co_resume(1)
+    %s2 = add %s, %g
+    %i2 = add %i, 1
+    %more = icmp slt %i2, %n
+    brif %more, @loop(%i2, %s2), @out
+@out:
+    ret %s2
+}

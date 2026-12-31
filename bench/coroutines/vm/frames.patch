@@ -1,0 +1,200 @@
+diff --git a/runtime/vm/vm.cpp b/runtime/vm/vm.cpp
+index 5080b3694..f5109faec 100644
+--- a/runtime/vm/vm.cpp
++++ b/runtime/vm/vm.cpp
+@@ -5857,7 +5857,10 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
+ // 9.4). A Python generator suspends only its own frame, so it needs no stack of its own: a
+ // YIELD copies the frame's registers here, and a RESUME copies them back into a window at the
+ // top of the register file. Its registers are traced by their types, as the register file's are.
+-enum GenState : std::uint8_t { G_CREATED, G_SUSPENDED, G_RUNNING, G_FINISHED };
++enum GenState : std::uint8_t { G_CREATED, G_SUSPENDED, G_RUNNING, G_FINISHED, G_DEEP };
++// (G_DEEP, an experiment, docs/design/coroutines.md: a coroutine that stopped beneath calls. Its own registers and those of
++// the frames above it are in `deep`)
++struct DeepObj;
+ 
+ struct GenObj : Object {
+     const Func* fn;
+@@ -5871,18 +5874,68 @@ struct GenObj : Object {
+     BaseException* exc;
+     BaseException* caller_exc;
+     bool resumed_none;   // its last resumption sent None (next(), a for loop): gen.check_sent
++    DeepObj* deep;
+ #if SNAKEHEAD_VM_BORDER
+     Object* theirs;      // what the program that holds the VM has for it (border.inc)
+ #endif
+     Word* regs() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(GenObj))); }
+ };
+ 
++struct DeepFrame {
++    Frame f;
++    std::uint32_t at;   // where its registers begin, counted from the coroutine's own
++};
++struct DeepObj : Object {
++    std::uint32_t room_words, room_frames, nwords, nframes;
++    BaseException* handling;
++    DeepFrame* above() { return reinterpret_cast<DeepFrame*>(reinterpret_cast<char*>(this) + align8(sizeof(DeepObj))); }
++    Word* words() { return reinterpret_cast<Word*>(above() + room_frames); }
++};
++VClass deep_class;
++void trace_deep(snakehead::gc::Object* o, Tracer& t) noexcept
++{
++    auto* d = static_cast<DeepObj*>(static_cast<Object*>(o));
++    // (each register by the type that its innermost frame has for it, as trace_frames)
++    for (std::uint32_t i = 0; i < d->nframes; i++) {
++        const DeepFrame& f = d->above()[i];
++        const std::uint32_t next = i + 1 < d->nframes ? d->above()[i + 1].at : d->nwords;
++        trace_registers(t, f.f.fn, d->words() + f.at, (std::min)(std::uint32_t{f.f.fn->nregs}, next - f.at));
++        t.edge(f.f.gen);
++    }
++    t.edge(d->handling);
++}
++DeepObj* deep_room(DeepObj* was, std::uint32_t words, std::uint32_t nframes)
++{
++    if (was != nullptr && was->room_words >= words && was->room_frames >= nframes)
++        return was;
++    if (deep_class.gctype.trace == nullptr) {
++        deep_class.name = "stack";
++        deep_class.module = "builtins";
++        deep_class.gctype.trace = trace_deep;
++        deep_class.gctype.rescan = true;
++        deep_class.gctype.extension = &deep_class.desc;
++        deep_class.desc = Descriptor{"stack", nullptr, &deep_class.gctype, "builtins", 0, Kind::Class, 0, 0, 0, nullptr};
++    }
++    void* const p = snakehead::allocate(align8(sizeof(DeepObj)) + nframes * sizeof(DeepFrame) + words * sizeof(Word));
++    const snakehead::gc::Type* t = &deep_class.gctype;
++    std::memcpy(p, &t, sizeof t);
++    auto* const d = static_cast<DeepObj*>(static_cast<Object*>(p));
++    if (snakehead::gc::adopt(snakehead::gc::current_heap(), p, d) != snakehead::gc::Status::ok)
++        fatal(Fatal::memory, "out of memory");
++    d->room_words = words;
++    d->room_frames = nframes;
++    d->nwords = d->nframes = 0;
++    d->handling = nullptr;
++    return d;
++}
++
+ void trace_gen(snakehead::gc::Object* g, Tracer& t) noexcept
+ {
+     auto* o = static_cast<GenObj*>(static_cast<Object*>(g));
+     trace_registers(t, o->fn, o->regs(), o->nregs);   // (as it left them at its last yield)
+     t.edge(o->exc);
+     t.edge(o->caller_exc);
++    t.edge(o->deep);
+ #if SNAKEHEAD_VM_BORDER
+     t.edge(o->theirs);
+ #endif
+@@ -5955,6 +6008,7 @@ GenObj* new_gen(const Func* f)
+     g->exc = nullptr;
+     g->caller_exc = nullptr;
+     g->resumed_none = false;
++    g->deep = nullptr;
+     return g;
+ }
+ 
+@@ -6705,6 +6759,13 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
+             break;
+         f->code = reinterpret_cast<const std::uint32_t*>(r.p);
+         r.p += std::size_t{f->ncode} * 4;
++        // (the experiment's way to stop: any function of the program with this name)
++        if (f->name.ends_with("co_suspend") && f->ncode >= 2) {
++            static_assert(YIELD < 256 && RET < 256);
++            auto* const code = const_cast<std::uint32_t*>(f->code);   // (in the image: MIR's compiler reads it there)
++            code[0] = YIELD | 1u << 24;   // R0 to who resumed the coroutine; what it sends into R0
++            code[1] = RET;
++        }
+         // (the tables after the code, on its 4-byte boundary: each read where it is)
+         auto table = [&r](auto& t, std::size_t record) {
+             using T = std::remove_cvref_t<decltype(*t.p)>;
+@@ -8471,11 +8532,43 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
+         }
+         VM_CASE(YIELD) {
+             GenObj* g = fr->gen;
+-            if (g == nullptr)
+-                vm_fatal("the register VM met a yield outside a generator");
+             const Word v = R[a];
++            if (g == nullptr) {   // beneath calls (co_suspend): up to the frame of the coroutine
++                const int top = nframes - 1;
++                int k = top;
++                while (k >= 0 && !(frames[k].gen != nullptr && frames[k].gen->fn->name.ends_with("co_body")))
++                    k--;
++                if (k < stop || k < 0) {
++                    fr->ip = ip - 1;
++                    raise_text<RuntimeError>(k < 0 ? "attempt to yield from outside a coroutine" : "attempt to yield across a C++ call");
++                    return {false, {}};
++                }
++                fr->ip = ip;
++                g = frames[k].gen;
++                Word* const low = frames[k].base;
++                const auto words = static_cast<std::uint32_t>(R + fr->fn->nregs - low);
++                DeepObj* const d = deep_room(g->deep, words, static_cast<std::uint32_t>(nframes - k));
++                g->deep = d;   // (its type is rescanned)
++                std::memcpy(static_cast<void*>(d->words()), low, words * sizeof(Word));
++                for (int i = k; i < nframes; i++) {
++                    DeepFrame& to = d->above()[i - k];
++                    to.f = frames[i];
++#if SNAKEHEAD_VM_JIT
++                    if (i > k)
++                        to.f.jret = nullptr;   // (its code may be gone by then: the interpreter returns, and enters what there is)
++#endif
++                    to.at = static_cast<std::uint32_t>(frames[i].base - low);
++                }
++                d->nwords = words;
++                d->nframes = static_cast<std::uint32_t>(nframes - k);
++                d->handling = ctx().handling == g->caller_exc ? nullptr : ctx().handling;
++                g->state = G_DEEP;
++                nframes = k + 1;
++                fr = &frames[k];
++            } else
+             suspend_gen(g, R, static_cast<std::uint32_t>(ip - fr->fn->code));
+-            g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
++            if (g->state != G_DEEP)
++                g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
+             gen_left(g);
+             const ResumeMode mode = fr->mode;
+             const std::uint16_t ret = fr->ret;
+@@ -8601,6 +8694,45 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
+                 return {false, {}};
+             }
+             Word* base = R + fr->fn->nregs;   // above the resumer's registers
++            if (g->state == G_DEEP) {   // every frame back in its place above the resumer's
++                DeepObj* const d = g->deep;
++                if (nframes + static_cast<int>(d->nframes) >= frame_limit || base + d->nwords > regs + SNAKEHEAD_VM_REGISTERS) {
++                    raise_recursion();
++                    return {false, {}};
++                }
++                std::memcpy(static_cast<void*>(base), d->words(), d->nwords * sizeof(Word));
++                if (base + d->nwords > regs_used)
++                    regs_used = base + d->nwords;
++                g->resumed_none = false;
++                g->state = G_RUNNING;
++                gen_resumed(g);
++                if (d->handling != nullptr)
++                    set_handling(d->handling);
++                fr->ip = ip;
++                for (std::uint32_t i = 0; i < d->nframes; i++) {
++                    Frame& to = frames[nframes++];
++                    to = d->above()[i].f;
++                    to.base = base + d->above()[i].at;
++                }
++                Frame& own = frames[nframes - static_cast<int>(d->nframes)];
++                own.ret = static_cast<std::uint16_t>(a);
++                own.mode = mode;
++#if SNAKEHEAD_VM_JIT
++                own.jret = nullptr;
++#endif
++                fr = &frames[nframes - 1];
++                ip = fr->ip;
++                R = fr->base;
++                R[0] = sent;
++                im = fr->fn->image;
++                VM_JIT_HERE();
++                if (throwing || closing) {
++                    fr->ip = ip - 1;
++                    snakehead::raise(throwing ? static_cast<BaseException*>(sent.p) : make<GeneratorExit>());
++                    return {false, {}};
++                }
++                VM_NEXT;
++            }
+             if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
+                 raise_recursion();
+                 return {false, {}};

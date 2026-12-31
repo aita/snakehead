@@ -1,0 +1,20 @@
+diff --git a/runtime/vm/jit/mir.inc b/runtime/vm/jit/mir.inc
+index 54b52b8ff..01f09a8fe 100644
+--- a/runtime/vm/jit/mir.inc
++++ b/runtime/vm/jit/mir.inc
+@@ -1096,6 +1096,15 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
+         R[opA(*ip)] = wp(g);
+         return 0;
+     }
++    // (in a coroutine a function of the program may stop beneath this call: no frame of C++ may lie between. The unit is left as
++    // for want of depth, which writes its frames, and the interpreter makes the call)
++    if (to != nullptr && !resumes) {
++        for (int i = nframes - 1; i >= 0; i--)
++            if (frames[i].gen != nullptr && frames[i].gen->fn->name.ends_with("co_body")) {
++                mir_under_way.deep = true;
++                return 2;
++            }
++    }
+     if (mir_under_way.depth >= mir_deep || (to != nullptr && !resumes && !to->no_unit && to->unit == nullptr && ++loop->waits <= mir_waits)) {
+         mir_under_way.deep = mir_under_way.depth >= mir_deep;
+         return 2;
