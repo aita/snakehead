@@ -826,6 +826,7 @@ struct Image;
 #if SNAKEHEAD_VM_JIT
 namespace jit {
 struct FnCode;
+struct MirLoop;
 void start();   // (jit/jit.inc)
 void forget(const Func* f);
 void hides(const VClass* c);   // the calls that machine code makes for the class's objects go through the interpreter from now on
@@ -954,6 +955,8 @@ struct Func {
     mutable bool no_unit = false;
     mutable std::uint64_t unit_form = 0;   // how the unit takes its arguments and gives its result (unit.py, form_number)
     mutable const unsigned char* any_unit = nullptr;   // the same for a call of dynamic code, which has Anys and wants one (null: there is none)
+    mutable const unsigned char* gen_unit = nullptr;   // of a generator function: what runs a generator of it from where it is to its next yield
+    mutable struct jit::MirLoop* gen_loop = nullptr;   // ... and how that came about (jit/mir.inc)
     // (the calls and loop rounds left before it is asked for: jit::ready)
     mutable std::uint32_t countdown = 1;
     mutable bool met = false;

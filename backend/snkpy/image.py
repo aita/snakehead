@@ -54,6 +54,7 @@ class Func:
     handlers: list[Handler]
     declared: dict[int, int]  # a variable's register: its type
     regions: list[Region] = field(default_factory=list)
+    yields: int = -1  # a generator function's: the type of what it yields, by its number
 
     def region(self, pc: int) -> int:
         """The innermost that a pc is in, or -1."""
@@ -186,7 +187,9 @@ def read_function(r: Reader) -> Func:
         r.number(2)
         declared[reg] = r.u32() - 1
     params = [types[i] if types[i] >= 0 else declared.get(i, -1) for i in range(nparams)]
-    return Func(name, nregs, params, types[nparams], code, lines, handlers, declared)
+    out = Func(name, nregs, params, types[nparams], code, lines, handlers, declared)
+    out.yields = types[nparams + 1]
+    return out
 
 
 def skip_facts(r: Reader) -> None:

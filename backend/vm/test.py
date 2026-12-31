@@ -8,6 +8,7 @@
     python backend/vm/test.py ... values    # calls of function values, bound methods and closures; what always raises, with a result that nothing uses
     python backend/vm/test.py ... anys      # attributes, methods and calls of values of no known type
     python backend/vm/test.py ... slices    # slices, insert, pop, sets, tuples and iterators by the functions that take values
+python backend/vm/test.py ... generators # from yield to yield, by whoever takes the values
 python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
@@ -2026,9 +2027,11 @@ def beyond(n: int, xs: list[int]) -> str:
                 xs[::2] = xs[:1]
             elif i % 50 == 47:
                 out += str(len(xs[:: i % 47]))
+            elif i % 50 == 46:
+                xs.insert(1 << 70, 5)
             else:
                 xs[1:2] = xs[2:3]
-        except (IndexError, ValueError) as e:
+        except (IndexError, ValueError, OverflowError) as e:
             out += str(e)[:12] + ";"
     return out
 
@@ -2209,6 +2212,370 @@ main()
 '''
 
 
+# Generators: what they hold from yield to yield, their ends, what raises in them, and who takes their values
+GENERATORS = '''
+from __future__ import annotations
+
+from typing import Generator, Iterator
+
+
+class P:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+
+class Tree:
+    def __init__(self, left: Tree | None, v: int, right: Tree | None) -> None:
+        self.left = left
+        self.v = v
+        self.right = right
+
+    def __iter__(self) -> Iterator[int]:
+        if self.left is not None:
+            for x in self.left:
+                yield x
+        yield self.v
+        if self.right is not None:
+            for x in self.right:
+                yield x
+
+
+def tree(lo: int, hi: int) -> Tree | None:
+    if lo >= hi:
+        return None
+    m = (lo + hi) // 2
+    return Tree(tree(lo, m), m, tree(m + 1, hi))
+
+
+def count(n: int, big: int) -> Iterator[int]:
+    i = 0
+    s = big
+    while i < n:
+        yield i
+        i += 1
+        if i % 40 == 0:
+            yield s
+            s += 1
+
+
+def halves(xs: list[float]) -> Iterator[float]:
+    s = 0.0
+    for x in xs:
+        s += x
+        yield s / 2
+    yield -s
+
+
+def flags(n: int) -> Iterator[bool]:
+    b = False
+    for i in range(n):
+        b = not b
+        yield b
+        yield i % 3 == 0
+
+
+def objects(n: int) -> Iterator[P]:
+    last = P(0)
+    kept = [last]
+    for i in range(n):
+        yield last
+        last = P(last.x + i)
+        kept.append(last)
+        if len(kept) > 7:
+            kept.pop(0)
+        yield kept[0]
+
+
+def pairs(xs: list[int]) -> Iterator[tuple[int, str]]:
+    for x in xs:
+        if x % 2:
+            yield x, "o" + str(x)
+        else:
+            yield x, "e"
+
+
+def raising(n: int) -> Iterator[int]:
+    for i in range(n):
+        if i == 13:
+            raise ValueError("at " + str(i))
+        yield 100 // (17 - i)
+
+
+def guarded(n: int, log: list[str]) -> Iterator[int]:
+    try:
+        for i in range(n):
+            yield i
+    finally:
+        log.append("closed " + str(n))
+
+
+def averages() -> Generator[float, float, str]:
+    s = 0.0
+    n = 0
+    x = yield 0.0
+    while x >= 0:
+        s += x
+        n += 1
+        x = yield s / n
+    return "end " + str(n)
+
+
+def through(n: int) -> Iterator[int]:
+    for x in count(n, 7):
+        if x % 3 != 1:
+            yield x * 2
+
+
+def wide(a: int, b: int, c: float, s: str) -> Iterator[int]:
+    d, e, f, g = a + 1, b + 2, c + 3, s + "z"
+    while a < 30:
+        a += 1
+        yield a
+        b += d
+        yield b + e
+        c += f
+        yield int(c)
+        s = g if a % 2 else s + "y"
+        yield len(s)
+
+
+def total(n: int, big: int) -> int:
+    s = 0
+    for k in range(n):
+        for x in count(k % 90, big):
+            s += x
+            if x == 77:
+                break
+        for y in through(k % 50):
+            s += y
+    return s
+
+
+def many(n: int) -> str:
+    out = 0.0
+    m = 0
+    log: list[str] = []
+    for k in range(n):
+        for h in halves([0.5, k, 2.25]):
+            out += h
+        for b in flags(k % 5):
+            m += 1 if b else 3
+        for p in objects(k % 12):
+            m += p.x
+        for a, t in pairs([k, 3, 4]):
+            m += a + len(t)
+        for w in wide(k % 40, 3, 1.5, "q"):
+            m += w
+        try:
+            for r in raising(k % 20):
+                m += r
+        except (ValueError, ZeroDivisionError) as e:
+            m += len(str(e))
+        for z in guarded(k % 4, log):
+            m += z
+            if z == 2:
+                break
+    return str(out) + " " + str(m) + " " + str(len(log)) + log[-1]
+
+
+def sent(n: int) -> str:
+    out = ""
+    for k in range(n):
+        g = averages()
+        next(g)
+        s = 0.0
+        for i in range(k % 9):
+            s += g.send(i * 1.5)
+        try:
+            g.send(-1.0)
+        except StopIteration:
+            out = str(s) + " " + str(k)
+    return out
+
+
+def taken(n: int, big: int) -> int:
+    s = 0
+    for k in range(n):
+        s += sum(count(k % 60, big)) + len(list(through(k % 30))) + max(count(5, 9)) + len([x for x in count(k % 9, 1) if x % 2])
+        s += sum(x * x for x in count(k % 7, 3))
+        g = count(6, 0)
+        s += next(g) + next(g)
+        for x in g:
+            s += x
+            for y in g:
+                s += y * 10
+                break
+        s += next(g, 1000)
+    return s
+
+
+def main() -> None:
+    big = 1 << 80
+    t = tree(0, 60)
+    s = 0
+    if t is not None:
+        for k in range(20):
+            for v in t:
+                s = (s * 3 + v) % 1000003
+    print(s, total(200, big), many(120))
+    print(sent(100), taken(150, big))
+
+
+main()
+'''
+GENERATORS_ANYS = '''
+def count(n):
+    i = 0
+    while i < n:
+        yield i
+        i += 1
+
+
+def mixed(n, xs):
+    last = None
+    for i in range(n):
+        yield i
+        yield last
+        last = i * 0.5 if i % 2 else "s" + str(i % 3)
+        for x in xs:
+            yield x
+    return last
+
+
+def permutations(xs):
+    pool = tuple(xs)
+    n = len(pool)
+    at = list(range(n))
+    cycles = list(range(1, n + 1))[::-1]
+    yield tuple(pool[i] for i in at)
+    while n:
+        for i in reversed(range(n)):
+            cycles[i] -= 1
+            if cycles[i] == 0:
+                at[i:] = at[i + 1:] + at[i:i + 1]
+                cycles[i] = n - i
+            else:
+                j = cycles[i]
+                at[i], at[-j] = at[-j], at[i]
+                yield tuple(pool[i] for i in at)
+                break
+        else:
+            return
+
+
+def nested(d):
+    if d == 0:
+        yield 1
+        return
+    yield d
+    yield from nested(d - 1)
+    for x in nested(d - 1):
+        yield x + 1
+
+
+def wrong(n):
+    for i in range(n):
+        yield 10 // (5 - i)
+
+
+class Bag:
+    def __init__(self, xs):
+        self.xs = xs
+
+    def __iter__(self):
+        for x in self.xs:
+            yield x
+
+    def doubled(self, by=2):
+        for x in self:
+            yield x * by
+
+
+class Steps:
+    def __init__(self, n):
+        self.n = n
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.n == 0:
+            raise StopIteration
+        self.n -= 1
+        return self.n
+
+
+def itself():
+    yield 1
+    try:
+        for x in running[0]:
+            yield x
+    except ValueError as e:
+        yield str(e)
+
+
+running = []
+
+
+def total(n):
+    s = 0
+    t = 0
+    for k in range(n):
+        for x in count(k % 30):
+            s += x
+        for x in mixed(k % 6, [1, 2.5, None]):
+            t += 1 if x is None else len(x) if isinstance(x, str) else x
+        for x in Bag([1, 2, k]).doubled():
+            s += x
+        for x in Bag("ab").doubled(k % 3):
+            s += len(x)
+        for x in Steps(k % 5):
+            s += x
+        for x in nested(k % 6):
+            s += x
+        try:
+            for x in wrong(k % 9):
+                s += x
+        except ZeroDivisionError as e:
+            s += len(str(e))
+        g = count(4)
+        s += sum(g) + sum(g)
+        s += len(set(x % 3 for x in count(k % 20))) + max(count(3))
+    return s, t
+
+
+def down(k):
+    if k:
+        for x in down(k - 1):
+            yield x
+    yield k
+
+
+def deep(n):
+    return sum(down(n))
+
+
+def main():
+    print(total(150))
+    n = 0
+    for k in range(3):
+        for p in permutations(range(5)):
+            if len(set(p[i] + i for i in range(5))) == 5 == len(set(p[i] - i for i in range(5))):
+                n += 1
+    print(n, sum(1 for p in permutations("abcd")), deep(50), deep(200))
+    g = itself()
+    running.append(g)
+    print(list(g))
+    try:
+        print(deep(100000))
+    except RecursionError:
+        print("deep")
+
+
+main()
+'''
+
+
 
 class Runner:
     def __init__(self, shvm: str, snakehead: str, more: str) -> None:
@@ -2335,7 +2702,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -2357,12 +2724,14 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices"]:
-            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES}[a.what])
+        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators"]:
+            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS}[a.what])
             if a.what == "makes":
                 bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--dynamic")
             if a.what == "slices":
                 bad += one_program(t, d, "slices_anys", SLICES_ANYS, "--dynamic")
+            if a.what == "generators":
+                bad += one_program(t, d, "generators_anys", GENERATORS_ANYS, "--dynamic")
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:

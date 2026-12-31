@@ -62,6 +62,7 @@ struct Cached {
 
 // A loop's head and what MIR's JIT made of it (mir.inc)
 constexpr std::uint32_t whole_pc = ~0u;   // a MirLoop's pc: it is the function
+constexpr std::uint32_t gen_pc = ~0u - 1;   // ... or a generator function, from any yield to the next
 struct MirLoop : Loop {
     const Func* fn = nullptr;
     std::uint32_t pc = 0;
@@ -2256,6 +2257,7 @@ void forget(const Func* f)
 {
     f->countdown = 1;
     f->met = false;
+    f->gen_unit = nullptr;
     if (f->jit == nullptr)
         return;
     retired.emplace_back(f, const_cast<FnCode*>(f->jit));

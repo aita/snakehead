@@ -60,19 +60,20 @@ for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARS
 D_IS, D_ISNOT, D_NEG, D_TRUTH, D_GETATTR, D_SETATTR, D_METHOD, D_CALL, D_SETITEM = 21, 22, 23, 27, 34, 35, 36, 37, 39
 D_IN, D_NOTIN, D_INT, D_FLOAT = 19, 20, 31, 32
 OF_VM = [3, *range(7, 13), D_IN, D_NOTIN, 23, 24, 25, 26, 29, 30, D_INT, D_FLOAT, 33, 40, 42, 43, 44, 45, 46, 47]  # @, ** .. ^, in, not in, -x, +x, ~x, abs, str, repr, int, float, format, a list of, next, iter, slices, del
+BUILTINS = ["tuple", "list", "range", "dict", "frozenset", "sorted", "sum", "min", "max", "any", "all", "abs", "divmod", "enumerate", "zip", "reversed", "map", "filter", "ord", "chr", "hash", "round"]  # what the VM calls, whose result is an Any
 UNBOUND = 4  # the word of a local of dynamic code that is not set yet
 FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFGEF + 1), NEGF, ABSF, POWF, FDIVF, MODF, F2I, LSETF, LAPPENDF]
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
 for number in [CALL, CALLV, CALLF, RET, RET0, ABSI]:
     ALLOWED[number] = True
-ALLOWED[RESUME] = True
+ALLOWED[RESUME] = ALLOWED[GEN] = ALLOWED[YIELD] = True
 PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records"]
 INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS = range(30)
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR = range(QUICK, QUICK + 8)
-NEAR_QUICK = [f"vm {k}" for k in range(QUICK, Q_METHOD + 1)]
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING = range(QUICK, QUICK + 11)
+NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END]]
 METHODS = {"add": 1, "append": 2, "pop": 3}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
@@ -98,6 +99,10 @@ OTHER = 1 << 35  # ... of a unit for Anys: with nothing done, as an argument is 
 BOXRET = 8 << 16  # a frame's mode, beside its result's register: the result is made an Any
 DONE = 1 << 34  # what the VM gets of a function that came to its end
 NESTED = 1000  # units that may be under way at once: the native stack is not without end
+ENDS = 1 << 36  # ... of a generator's: it came to its end
+G_PC, G_STATE, G_EXC, G_CALLER, G_NONE = 16, 24, 32, 40, 48  # in a generator: where it is, 1 << 32 times how many registers it has and 1 << 48 times
+# the one that gets what is sent; its state; the exception that it handles, and its resumer's; whether None was sent
+MOST_YIELDS = 24
 MOST_SEEN = 16  # Anys of one loop whose type is recorded
 MOST = 62  # registers: a set of them is one int, which may have 64 bits only
 MOST_FIELDS, MOST_ITEMS = 14, 14  # of an object or a list that the code makes itself
@@ -120,15 +125,19 @@ class Way:
         self.window = -1  # ... the first register of that function
         self.mode = 0  # ... its frame's
         self.last = pc  # what the VM is told of where it was left
+        self.gen = -1  # ... the generator that it is
         self.absent = -1  # it leaves before a call of this function (its record's address), which has no unit
 
 
 class Unit(Front):
     def __init__(self, kinds: Kinds, func: Func, head: int, known: list[list[int]], held: list[int], fail: int, every: int, layout: int, seen: dict[int, int], forms: dict[str, list[int]]) -> None:
         """`head`: -1: the whole function. `forms`: by name, the types of the parameters of functions that are called. `known`: the types of the registers before each instruction; `held`: what the registers hold now, a word each. A test: guard
-        `fail` (-2: each) fails every so many times, a power of two. `layout`: where an object's fields start (0: that depends), and 65536 times where a class has the
+        `fail` (-2: each) fails every so many times, a power of two. `layout`: where an object's fields start (0: that depends), 256 times where a generator has its registers, 65536 times where a class has the
         number of its field "<set>", 1 << 32 times where it has its methods. `seen`: by pc, an Any's word that was met there."""
         super().__init__(kinds, func, True, head, False)
+        self.gen = head < 0 and func.code[0] & 255 == GEN  # a generator, from any yield to the next: `unit(registers, frame, generator)`
+        self.own = -1  # ... that generator
+        self.held_there: dict[int, int] = {}  # by value: the register in which the generator has it
         self.known = self.plain = known
         self.tells_lost = True
         self.now = held
@@ -146,7 +155,8 @@ class Unit(Front):
         self.file = -1  # the VM's registers
         self.lose = False
         self.int = K_SMALL
-        self.header = layout & 0xFFFF
+        self.header = layout & 0xFF
+        self.gen_header = layout >> 8 & 0xFF  # where a generator has its registers
         self.set_slot = layout >> 16 & 0xFFFF
         self.vtable = layout >> 32 & 0xFFFF
         self.unit_at = layout >> 48  # where a function's record has its unit; its form is 16 bytes further
@@ -170,6 +180,14 @@ class Unit(Front):
         self.unmade: dict[int, int] = {}  # by pc: which such list a slice becomes
 
     # ---- which blocks
+
+    def decode(self) -> None:
+        super().decode()
+        if self.gen:
+            for pc in range(len(self.f.code)):
+                if self.at[pc] >= 0 and self.f.code[pc] & 255 in [GEN, YIELD]:
+                    self.is_start[self.at[pc]] = True
+            self.starts = [s for s in range(len(self.f.code)) if self.is_start[s]]
 
     def find_twins(self) -> None:
         """Today's JIT goes on behind the way out with a value that it keeps in the processor's registers, and takes it from any of the VM's
@@ -263,7 +281,14 @@ class Unit(Front):
             return a + 1
         if op == DYN and self.f.code[pc + 1] & 255 in [D_METHOD, D_CALL]:
             return b
+        if op == RESUME and self.f.code[pc + 1] & 127 != 5:
+            return self.above(pc)
         return -1
+
+    def above(self, pc: int) -> int:
+        """The first register behind the function's."""
+        regions = self.open_at(pc)
+        return self.f.regions[regions[-1]].shift + self.f.regions[regions[-1]].nregs if regions else self.f.nregs
 
     def kind_now(self, r: int) -> int:
         """What register r is taken to hold at the head."""
@@ -302,6 +327,12 @@ class Unit(Front):
         if op == RESUME:
             self.regs[a], self.regs[a + 1] = self.stepped(pc), K_BOOL
             return
+        if op == GEN or op == YIELD:
+            if not self.gen:
+                raise Refused("a yield")
+            if op == YIELD:
+                self.get(a)
+            return
         if op == DYNTO:
             self.fits(self.get(b), self.f.code[pc + 1])
             self.regs[a] = self.get(b)
@@ -334,11 +365,11 @@ class Unit(Front):
             return
         elif op == CALL:
             self.form(self.callee(pc))
-            super().step(pc)
+            self.set(a, self.gives_of(self.callee(pc)))
         elif op == CALLV:
             f = self.called_by(pc)
             self.form(f)
-            self.set(a, self.k.at(f.result))
+            self.set(a, self.gives_of(f))
         elif op == CALLF:
             self.set(a, self.value_form(pc).pop())
         else:
@@ -362,6 +393,10 @@ class Unit(Front):
             raise Refused("an Any as another type")
         if op == BOX and self.type_in(pc) not in [im.INT, im.FLOAT, im.BOOL]:
             raise Refused("a value that is made an Any")
+
+    def gives_of(self, f: Func) -> int:
+        """The type of what a call gives."""
+        return self.k.of(self.flow.given_by(f.name)) if f.name in self.image.functions else self.k.at(f.result)
 
     def value_form(self, pc: int) -> list[int]:
         """The types that the function value takes which was met at a CALLF, and what it gives."""
@@ -416,7 +451,7 @@ class Unit(Front):
             if c == 2 and (name == "method_there" or name == "exact") and first == K_ANY:
                 return K_ANY
             # (the VM does others whose result is known to be an Any's word, or a bool)
-            if str(name) not in ["set", "tuple_of", "type", "omitted", "notimplemented", "union", "kwargs*", "kwargs*1", "isinstance_builtin"]:
+            if str(name) not in BUILTINS and str(name) not in ["set", "tuple_of", "type", "omitted", "notimplemented", "union", "kwargs*", "kwargs*1", "isinstance_builtin"]:
                 return UNSET
             for i in range(c):
                 have = self.regs[b + i]
@@ -1036,12 +1071,106 @@ class Unit(Front):
                     break
             if gone:
                 continue
-            after = self.regs
+            after = self.resumed(pcs[-1]) if self.suspends(pcs[-1]) else self.regs
             for to in self.ends(pcs[-1]):
                 if self.body[to]:
                     k = self.reach(to, after)
                     if k >= 0:
                         todo.append((to, k))
+
+    # ---- generators
+
+    def suspends(self, pc: int) -> bool:
+        return self.gen and self.f.code[pc] & 255 in [GEN, YIELD]
+
+    def resumed(self, pc: int) -> list[int]:
+        """What the registers hold behind a yield at `pc`, before which they held what they do now: the generator has them, as the VM's
+        registers are. That they still hold the same numbers is tested."""
+        op, _, b, c = self.parts(pc)
+        now = self.at[pc]
+        out = [UNSET] * self.f.nregs
+        for r in range(self.f.nregs):
+            if self.live[now] >> r & 1:
+                t, have = self.known[now][r], self.regs[r] if op == YIELD and not (c and r == b) else UNSET
+                out[r] = K_OBJECT if t == UNSET or t == K_CLASH or t == K_NONE or self.k.mir[t] < 0 else have if t == K_ANY and have in [K_SMALL, K_FLOAT] else K_SMALL if t == K_INT else t
+        return out
+
+    def begin_gen(self) -> None:
+        """The generator goes on behind the yield at which it is: its registers are read."""
+        m = self.b
+        no: list[int] = []
+        self.own = m.params[2]
+        at = self.core("and", [self.core("load word in vm", [self.offset(self.own, G_PC)]), m.number(T_I64, 0xFFFFFFFF)])
+        places = [self.at[s[-1]] for s in [self.block(x) for x in self.starts if self.body[x]] if self.suspends(s[-1]) and self.before[self.at[s[-1]]]]
+        if len(places) > MOST_YIELDS:
+            raise Refused("many yields")
+        for pc in places:
+            here, other = m.branch(self.core("none of", [at, m.number(T_I64, pc)]), -1, no, -1, no)
+            m.enter([here], no, 0)
+            self.pc = pc
+            want = list(self.before[pc][0])
+            for other_way in self.before[pc][1:]:
+                for r in range(len(want)):
+                    if want[r] != other_way[r]:
+                        want[r] = K_ANY if self.known[pc][r] == K_ANY else K_INT
+            self.regs = [UNSET] * self.f.nregs
+            self.env = [-1] * self.f.nregs
+            for r in range(self.f.nregs):
+                if want[r] != UNSET:
+                    plain = self.known[pc][r]
+                    self.regs[r] = K_ANY if plain == K_ANY else K_INT if want[r] == K_SMALL else want[r]
+                    self.env[r] = self.load(r, self.regs[r], self.registers())
+                    self.held_there[self.env[r]] = r
+            self.failed = self.leaves(pc, self.regs, True)
+            now = list(self.regs)
+            for r in range(self.f.nregs):
+                if want[r] != UNSET and want[r] != self.regs[r]:
+                    x = self.tested("py::any::try_int" if want[r] == K_SMALL else "py::any::try_float", [self.env[r]])[0] if self.regs[r] == K_ANY else self.env[r]
+                    if self.regs[r] == K_INT:
+                        self.tested("py::int::large", [x])
+                    self.env[r] = x
+                    self.held_there[x] = r
+                    now[r] = want[r]
+            self.regs = now
+            self.regs_after = list(now)
+            self.failed = None
+            self.go(pc)
+            m.enter([other] if other >= 0 else no, no, 0)
+        m.give([m.number(T_I64, 0), m.number(T_I64, OTHER)])
+
+    def registers(self) -> int:
+        return self.offset(self.own, self.gen_header)
+
+    def vm_word(self, r: int, t: int) -> int:
+        """What the VM's register r holds, whose type is t for the VM."""
+        have = self.get(r)
+        if have == K_NONE:
+            return self.b.number(T_I64, 0)
+        x = self.have(r)
+        if have == K_OBJECT or have == K_ANY or self.k.mir[have] == self.k.ref:
+            return x if have == K_ANY else self.core("word of", [x])
+        if t == K_ANY:
+            return self.convert(self.tested("py::int::try_short", [x])[0], K_SMALL, K_ANY) if have <= K_INT else self.convert(x, have, K_ANY)
+        if t == K_CLASH or t == UNSET or self.k.mir[t] != self.k.mir[have]:
+            raise Refused("a value of a type that is not known")
+        return self.core("bits of", [x]) if have == K_FLOAT else self.core("select", [x, self.b.number(T_I64, 2), self.b.number(T_I64, 0)]) if have == K_BOOL else x
+
+    def yields(self, pc: int) -> None:
+        """YIELD: the registers that are read later go into the generator, and the unit ends with the value."""
+        m = self.b
+        _, a, b, c = self.parts(pc)
+        nxt = self.at[pc]
+        self.fails()
+        some = [(r, self.vm_word(r, self.known[nxt][r])) for r in range(self.f.nregs) if self.live[nxt] >> r & 1 and not (c and r == b)]
+        value = self.vm_word(a, self.known[pc][a])
+        for r, x in some:
+            if self.held_there.get(m.find(self.env[r]), -1) != r or self.env[r] < 0:
+                self.core("store word in vm", [x, self.offset(self.registers(), 8 * r)])
+        self.core("store word in vm", [m.number(T_I64, nxt | self.f.nregs << 32 | (b if c else 0xFFFF) << 48), self.offset(self.own, G_PC)])
+        self.core("store word in vm", [m.number(T_I64, 1), self.offset(self.own, G_STATE)])
+        self.core("store word in vm", [m.number(T_I64, 0), self.offset(self.own, G_CALLER)])
+        self.returns = True
+        m.give([value, m.number(T_I64, 0)])
 
     # ---- ways out
 
@@ -1157,6 +1286,11 @@ class Unit(Front):
                 same = self.core("none of", [self.as_word(b), self.as_word(c)])
             self.env[a] = same
             return
+        if op == GEN:
+            return
+        if op == YIELD:
+            self.yields(pc)
+            return
         if op == NOTNONE:
             if self.get(a) == K_NONE or self.get(a) > K_BOOL:
                 self.guard(self.core("none of", [self.as_word(a), self.b.number(T_I64, 0)]))
@@ -1194,7 +1328,11 @@ class Unit(Front):
             if not self.whole:
                 raise Refused("a return")
             zero = self.b.number(T_I64, 0)
-            if self.result == K_NONE:
+            if self.gen:
+                x = self.vm_word(a, self.known[pc][a]) if op == RET else zero
+                self.runtime(f"vm {Q_GEN_END}", [self.own], [T_PTR], [], ["writes(vm)"])
+                self.b.give([x, self.b.number(T_I64, ENDS)])
+            elif self.result == K_NONE:
                 self.b.give([zero])
             else:
                 self.b.give([self.stored(a, self.result) if op == RET else self.nothing_of(self.passed(self.result)), zero])
@@ -1483,19 +1621,86 @@ class Unit(Front):
 
     def stepped(self, pc: int) -> int:
         """RESUME: the type of what it gives."""
-        _, a, b, _ = self.parts(pc)
+        _, a, b, c = self.parts(pc)
         mode = self.f.code[pc + 1] & 127
-        if self.get(b) != K_ANY or mode not in [1, 5, 6] or self.f.code[pc + 1] >> 7:
+        gen = self.type_of(b)[0] == 11
+        if self.get(b) != K_ANY and not gen or mode not in [1, 5, 6] or self.f.code[pc + 1] >> 7 or mode != 5 and self.known[pc][c] != K_NONE:
             raise Refused("a generator")
         if mode == 5:
             return K_NONE
-        # (at the end it is no value: whoever reads it then wants what the iterator gave)
         test = self.at[pc]
         op, r, _, _ = self.parts(test)
-        if op != JT or r != a + 1 or self.live[self.jump(test)] >> a & 1 or pc not in self.seen_words:
-            return K_ANY
+        # (at the end it is no value: whoever reads it then wants what the iterator gave)
+        kept = op != JT or r != a + 1 or self.live[self.jump(test)] >> a & 1 == 1
+        t = K_ANY
+        if gen and mode == 1:
+            of = self.type_of(b)
+            t = self.k.at(of[1]) if len(of) > 1 else UNSET
+            if t == UNSET and not kept and self.f.code[self.at[test]] & 255 == MOV and self.f.code[self.at[test]] >> 16 & 255 == a:  # (the loop's variable)
+                t = self.declared(self.at[test], self.f.code[self.at[test]] >> 8 & 255)
+            if t == UNSET or t == K_NONE or self.k.mir[t] < 0 or t != K_ANY and kept:
+                raise Refused("a generator of what is not known")
+        if t != K_ANY or kept or pc not in self.seen_words:
+            return t
         held = self.inside(self.seen_words[pc])[0]
         return K_SMALL if held == K_INT else K_ANY if held in [K_BOOL, K_NONE] else held
+
+    def resumes(self, pc: int, gens: list[int], slow: list[int], ways: list[int]) -> None:
+        """A generator, the parameter of these edges, goes on by its unit up to its next yield, or its end."""
+        m = self.b
+        _, a, _, _ = self.parts(pc)
+        mode = self.f.code[pc + 1] & 127 if self.type_of(self.parts(pc)[2])[0] == 11 else 6
+        no: list[int] = []
+        zero = m.number(T_I64, 0)
+        g = m.enter([e for e in gens if e >= 0], [T_PTR], 1)[0]
+        if m.here < 0:
+            return
+        state = self.core("and", [self.core("load word", [self.offset(g, G_STATE)]), m.number(T_I64, 0xFF)])
+        of = self.core("load word in fixed", [self.offset(g, 8)])
+        unit = -1
+        frame = self.offset(self.frame, FRAME * (len(self.open_at(pc)) + 1))
+        for k in range(5):  # (it is new, or at a yield; of the function that was met here; which has a unit; it handles no exception; there is room)
+            if k == 0:
+                bad = self.core("above", [state, m.number(T_I64, 1)])
+            elif k == 1:
+                bad = self.core("is set", [of, self.core("load word", [self.place(CELL + pc)])])
+            elif k == 2:
+                unit = self.core("load word", [self.offset(of, self.unit_at + 32)])
+                bad = self.core("none of", [unit, zero])
+            elif k == 3:
+                bad = self.core("is set", [self.core("load word", [self.offset(g, G_EXC)]), zero])
+            else:
+                bad = self.core("not under", [self.core("word of", [frame]), self.core("load word", [self.place(UNIT_LAST)])])
+            left, on = m.branch(bad, -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+        gets = self.core("lshr", [self.core("load word", [self.offset(g, G_PC)]), m.number(T_I64, 48)])
+        none, some = m.branch(self.core("none of", [gets, m.number(T_I64, 0xFFFF)]), -1, no, -1, no)
+        m.enter([some] if some >= 0 else no, no, 0)
+        self.core("store word in vm", [zero, self.offset(self.core("ptradd", [g, self.core("shl", [gets, m.number(T_I64, 3)])]), self.gen_header)])
+        m.enter([e for e in [none, m.go(-1, no)] if e >= 0], no, 0)
+        for at, x in [(G_STATE, m.number(T_I64, 2)), (G_CALLER, self.core("load word", [self.place(Q_HANDLING)])), (G_NONE, m.number(T_I64, 1))]:
+            self.core("store word in vm", [x, self.offset(g, at)])
+        self.calls = True
+        window = self.above(pc)
+        out = self.runtime("@", [unit, self.offset(self.file, 8 * window), frame, g], [T_I64, T_PTR, T_PTR, T_PTR], [T_I64, T_I64])
+        status = out + 1
+        good, other = m.branch(self.core("none of", [status, zero]), -1, [out, m.number(T_I8, 0)], -1, no)
+        ways.append(good)
+        m.enter([other] if other >= 0 else no, no, 0)
+        ended, other = m.branch(self.core("none of", [status, m.number(T_I64, ENDS)]), -1, [out, m.number(T_I8, 1)], -1, no)
+        ways.append(ended)
+        m.enter([other] if other >= 0 else no, no, 0)
+        way = self.leaves(pc, self.regs, False)
+        for r in [*range(window, len(way.env)), a, a + 1]:
+            way.env[r], way.kinds[r] = -1, UNSET
+            self.dirty |= 1 << r
+        way.status, way.window, way.mode, way.gen = status, window, mode << 16, g
+        nothing, _ = m.branch(self.core("none of", [status, m.number(T_I64, OTHER)]), -1, no, way.block, no)
+        m.enter([nothing] if nothing >= 0 else no, no, 0)
+        self.core("store word in vm", [state, self.offset(g, G_STATE)])
+        self.core("store word in vm", [zero, self.offset(g, G_CALLER)])
+        slow.append(m.go(-1, no))
 
     def steps(self, pc: int) -> None:
         """RESUME of an iterator of dynamic code: a step over a range or a list in the code, the others by the VM."""
@@ -1510,8 +1715,21 @@ class Unit(Front):
         zero, one = m.number(T_I8, 0), m.number(T_I8, 1)
         nothing = m.real(T_F64, 0.0) if after == K_FLOAT else m.number(T_I64, 0)
         self.fails()  # (with what the registers hold before)
+        gens: list[int] = []
         if mode != 5:
-            x = self.have(b)
+            x = self.as_word(b)
+            other, on = m.branch(self.core("is set", [self.core("load word in fixed", [x]), self.core("word of", [self.place(Q_GENERATOR)])]), -1, no, -1, [x])
+            if self.get(b) != K_ANY or mode == 6:
+                gens.append(on)
+            else:
+                slow.append(m.go(-1, no) if m.here >= 0 else -1)
+                m.enter([on] if on >= 0 else no, [T_I64], 1)
+                slow.append(m.go(-1, no))
+            m.enter([other] if other >= 0 else no, no, 0)
+        if mode != 5 and self.get(b) != K_ANY:
+            slow.append(m.go(-1, no))
+        elif mode != 5:
+            x = self.as_word(b)
             left, on = m.branch(self.core("is set", [self.core("load word in fixed", [x]), self.core("word of", [self.place(Q_ITERATOR)])]), -1, no, -1, no)
             slow.append(left)
             m.enter([on] if on >= 0 else no, no, 0)
@@ -1539,6 +1757,9 @@ class Unit(Front):
                 ways.append(m.go(-1, [self.op("py::any::of_small", [small])[0], zero]))
             # a list, forwards
             m.enter([other] if other >= 0 else no, no, 0)
+            on, left = m.branch(self.core("none of", [kind, m.number(T_I64, 1)]), -1, [self.core("load word", [self.offset(x, 8)])], -1, no)
+            gens.append(on)
+            m.enter([left] if left >= 0 else no, no, 0)
             back = self.core("and", [self.core("load word in fixed", [self.offset(x, 56)]), m.number(T_I64, 0xFF)])
             left, on = m.branch(self.core("is set", [self.core("either", [kind, back]), m.number(T_I64, 0)]), -1, no, -1, no)
             slow.append(left)
@@ -1552,9 +1773,11 @@ class Unit(Front):
             m.enter([on] if on >= 0 else no, no, 0)
             self.core("store word", [self.core("add", [index, m.number(T_I64, 1)]), self.offset(x, 24)])
             ways.append(m.go(-1, [self.op("py::list::get<any>", [xs, index])[0], zero]))
+        if mode != 5:
+            self.resumes(pc, gens, slow, ways)
             m.enter([e for e in slow if e >= 0], no, 0)
         self.hand_over(pc)
-        said = self.asks_vm(pc, m.number(T_I64, 0))
+        said = self.asks_vm(pc, self.core("word of", [self.place(CELL + pc)]))
         way = self.leaves(pc, self.regs, False)
         _, on = m.branch(self.core("none of", [said, m.number(T_I64, 2)]), way.block, no, -1, no)
         m.enter([on] if on >= 0 else no, no, 0)
@@ -1570,13 +1793,25 @@ class Unit(Front):
             m.enter([on] if on >= 0 else no, no, 0)
             exact.append(left)
         self.env[a + 1] = ended
-        self.behind(pc, a, out, len(self.env))
-        self.failed_kinds(a + 1)
-        out = self.recorded_as(pc, out, after)
+        if self.get(b) != K_ANY and mode == 1 and self.typed_step(pc) != K_ANY:
+            out = self.from_word(out, after)
+        else:
+            self.behind(pc, a, out, len(self.env))
+            self.failed_kinds(a + 1)
+            out = self.recorded_as(pc, out, after)
         if after != K_ANY:
             exact.append(m.go(-1, [out, zero]))
             out, ended = m.enter([e for e in exact if e >= 0], [self.passed(after), T_I8], 2)
         self.env[a], self.env[a + 1] = out, ended
+
+    def typed_step(self, pc: int) -> int:
+        """The type of what a generator gives, whatever was met."""
+        seen = self.seen_words
+        nothing: dict[int, int] = {}
+        self.seen_words = nothing
+        out = self.stepped(pc)
+        self.seen_words = seen
+        return out
 
     def failed_kinds(self, r: int) -> None:
         """Behind a step of an iterator: register r holds whether it ended."""
@@ -1927,6 +2162,9 @@ class Unit(Front):
         a = self.f.code[pc] >> 8 & 255
         f = self.called_by(pc)
         form = self.form(f)
+        if f.code[0] & 255 == GEN:
+            self.makes_gen(pc, f)
+            return
         self.calls = True
         types = [T_PTR, T_PTR] + [self.passed(t) for t in form]
         args = [self.nothing_of(self.passed(form[i])) if self.get(a + i) == K_NONE else self.stored(a + i, form[i]) for i in range(len(form))]
@@ -1954,6 +2192,23 @@ class Unit(Front):
         else:
             out = self.runtime(name, places + args, types, gives)
         self.after_call(pc, a, a, 0, out, result, absent)
+
+    def makes_gen(self, pc: int, f: Func) -> None:
+        """A call of a generator function: the VM makes the generator, with the arguments that its registers get."""
+        a = self.f.code[pc] >> 8 & 255
+        if self.f.code[pc] & 255 == CALLV:
+            table = self.core("load ptr in fixed", [self.offset(self.core("load ptr in fixed", [self.have(a)]), self.vtable)])
+            to = self.core("load word in fixed", [self.offset(table, 8 * self.f.code[pc + 1])])
+        else:
+            to = self.core("word of", [self.place(FUNCTION + self.image.places[f.name])])
+        self.hand_over(pc)
+        said = self.asks_vm(pc, to)
+        way = self.leaves(pc, self.regs, False)
+        _, on = self.b.branch(self.core("none of", [said, self.b.number(T_I64, 2)]), way.block, [], -1, [])
+        self.b.enter([on] if on >= 0 else [], [], 0)
+        self.raises_if(pc, said)
+        self.dirty |= 1 << a
+        self.env[a] = self.core("load ref in vm", [self.offset(self.file, 8 * a)])
 
     def unless(self, unit: int, to: int) -> int:
         """Goes on if there is a unit; the way for where there is none, with the function."""
@@ -2356,9 +2611,9 @@ class Unit(Front):
             _, on = self.b.branch(asked, way.block, [], -1, [])
             self.b.enter([on] if on >= 0 else [], [], 0)
 
-    def load(self, r: int, t: int) -> int:
-        """What VM register r holds, of type t."""
-        at = self.core("ptradd", [self.file, self.b.number(T_I64, 8 * r)])
+    def load(self, r: int, t: int, where: int = -1) -> int:
+        """What VM register r holds, of type t. `where`: the registers, if not the VM's own."""
+        at = self.core("ptradd", [self.file if where < 0 else where, self.b.number(T_I64, 8 * r)])
         if t == K_FLOAT:
             return self.core("load float", [at])
         x = self.core("load word", [at])
@@ -2567,8 +2822,8 @@ class Unit(Front):
                 self.loops[to] = True
         self.find_twins()
         self.find_loop()
-        first = [self.kind_now(r) for r in range(self.f.nregs)]
-        if self.whole:
+        first = [UNSET if self.gen else self.kind_now(r) for r in range(self.f.nregs)]
+        if self.whole and not self.gen:
             form = self.form(self.f)
             for r in range(self.f.nregs):
                 if not self.live[0] >> r & 1:
@@ -2587,7 +2842,10 @@ class Unit(Front):
         self.frame = m.fresh(T_PTR)
         m.params = [self.file, self.frame]
         m.results = [T_I64]
-        if self.whole:
+        if self.gen:
+            m.params.append(m.fresh(T_PTR))
+            m.results = [T_I64, T_I64]
+        elif self.whole:
             m.params += [m.fresh(self.passed(t)) for t in self.form(self.f)]
             if self.result != K_NONE:
                 m.results = [self.passed(self.result), T_I64]
@@ -2598,13 +2856,16 @@ class Unit(Front):
                 none: list[int] = []
                 some.append(none)
             self.ways[s] = some
-        if self.whole:
-            self.begin_whole(first)
+        if self.gen:
+            self.begin_gen()
         else:
-            self.begin(first)
-        self.regs_after = list(first)
-        self.failed = None
-        self.go(self.entry)
+            if self.whole:
+                self.begin_whole(first)
+            else:
+                self.begin(first)
+            self.regs_after = list(first)
+            self.failed = None
+            self.go(self.entry)
         for s in self.starts:
             if not self.body[s]:
                 continue
@@ -2614,6 +2875,8 @@ class Unit(Front):
         for w in self.out:
             m.start(w.block)
             args = [m.find(x) for x in w.env if x >= 0]
+            if w.gen >= 0:
+                args.append(m.find(w.gen))
             if w.status >= 0 or w.absent >= 0:
                 args.append(m.find(w.status if w.status >= 0 else w.absent))
             m.inst(self.kit.unreachable, args)
@@ -2637,7 +2900,7 @@ class Unit(Front):
             if self.stops(pc):
                 # (it counts as a guard does: code that is left all the time is slower than none)
                 # (but for one that is about to raise: that is seldom, and slow anyway)
-                raises = self.f.code[pcs[-1]] & 255 in [RAISE, RERAISE, HALT]
+                raises = self.f.code[pcs[-1]] & 255 in [RAISE, RERAISE, HALT] or self.f.code[pc] & 255 == YIELD and not self.gen
                 if self.f.code[pc] & 255 == CALLF and pc not in self.seen_words:
                     self.meets_value(pc)
                 way = self.leaves(pc, self.regs, not raises)
@@ -2654,7 +2917,7 @@ class Unit(Front):
                 self.stopped[self.met(pc, was)] = True
                 raise
             self.regs = self.regs_after
-        if self.jump(pcs[-1]) < 0 and self.f.code[pcs[-1]] & 255 not in LEAVES:
+        if self.jump(pcs[-1]) < 0 and self.f.code[pcs[-1]] & 255 not in LEAVES and not self.suspends(pcs[-1]):
             self.pc = pcs[-1]
             self.go(self.at[pcs[-1]])
 
@@ -2716,12 +2979,12 @@ class Unit(Front):
                 elif w.kinds[q] == K_NONE:
                     self.core("store word in vm", [m.number(T_I64, 0), at])
             if self.whole or w.status >= 0 or w.absent >= 0:
-                self.last_words(w, written, held[-1] if w.status >= 0 or w.absent >= 0 else -1)
+                self.last_words(w, written, held[-1] if w.status >= 0 or w.absent >= 0 else -1, held[-2] if w.gen >= 0 else m.number(T_I64, 0))
                 continue
             self.clear_window(w)
             m.give([m.number(T_I64, self.write_frames(w) | (1 << 32 if w.raises else 0))])
 
-    def last_words(self, w: Way, written: int, more: int) -> None:
+    def last_words(self, w: Way, written: int, more: int, gen: int) -> None:
         """The end of a way out of a function, or of a call: the frames, and a call that sees to the rest (mir.inc, mir_left)."""
         m = self.b
         status = more if w.status >= 0 else -1
@@ -2741,7 +3004,7 @@ class Unit(Front):
             self.core("store word in vm", [self.core("word of", [self.place(WORD + (here << 20) + self.at[w.pc] - base)]), self.offset(fp, 8)])
             fp = self.offset(fp, FRAME)
             words = [(16, self.core("word of", [self.offset(self.file, 8 * w.window)]))]
-            words += [(24, m.number(T_I64, a - (inner.shift if inner is not None else 0) | w.mode)), (32, m.number(T_I64, 0)), (40, m.number(T_I64, 0))]
+            words += [(24, m.number(T_I64, a - (inner.shift if inner is not None else 0) | w.mode)), (32, gen), (40, m.number(T_I64, 0))]
             for at, value in words:
                 self.core("store word in vm", [value, self.offset(fp, at)])
             end = w.window
@@ -2758,6 +3021,8 @@ class Unit(Front):
         said = self.runtime(f"vm {LEFT}", args, [T_PTR, T_I64, T_I64, T_I64, T_PTR, T_PTR], [T_I64])
         if not self.whole:
             m.give([self.core("and", [said, m.number(T_I64, GONE - 1)])])
+        elif self.gen:
+            m.give([m.number(T_I64, 0), said])
         elif self.result == K_NONE:
             m.give([said])
         else:
@@ -2992,7 +3257,8 @@ class Session:
         forms: dict[str, list[int]] = {}
         code = Code(func)
         code.decode()
-        if head < 0:
+        gen = head < 0 and func.code[0] & 255 == GEN
+        if head < 0 and not gen:
             forms[func.name] = self.form(number, func)
         for pc in range(len(func.code)):
             if code.at[pc] >= 0 and func.code[pc] & 255 in [CALL, CALLV] and known[pc]:
@@ -3024,8 +3290,10 @@ class Session:
                     stopped.clear()
                     continue
                 self.recorded = u.recorded
-                self.form_ = u.form_number(func) if head < 0 else 0
-                self.small = not u.calls and not any(u.loops)
+                self.form_ = u.form_number(func) if head < 0 and not gen else 0
+                self.small = not gen and not u.calls and not any(u.loops)
+                if gen:
+                    return [f]
                 return [u.way_in(), f] + (u.for_any() if self.serves[number] else []) if head < 0 else [f]
             except Refused as e:
                 self.said = str(e)
@@ -3061,7 +3329,7 @@ class Session:
             try:
                 near = NEAR_QUICK + [x for g in f for x in g.symbols if x in NEAR_PLACES or x.startswith("vm ") and int(x[3:]) >= MADE and int(x[3:]) - MADE >> 40 in [MADE_ROOM, MADE_CLASS, MADE_BLOCK]]
                 code, starts, symbols = compile_flat(f, registers, near + [f"vm {k}" for k in range(len(PLACES)) if PLACES[k] in NEAR_PLACES])
-                unit = starts[f[1].name] if head < 0 else 0
+                unit = starts[f[1].name] if len(f) > 1 else 0
                 anys = starts[f[2].name] if len(f) > 2 else 0
                 break
             except NoCode as e:

@@ -91,7 +91,7 @@ class Flow(Code):
             return self.typed(self.image.globals[bx][1])
         if op in [CALL, CALLV]:
             name = self.callee(pc)
-            return self.typed(self.image.functions[name].result) if name in self.image.functions else UNKNOWN
+            return self.given_by(name) if name in self.image.functions else UNKNOWN
         if op == CALLN:
             return self.of_native(pc, self.image.natives[word], a, b)
         if op == NEW:
@@ -136,7 +136,17 @@ class Flow(Code):
             if op == UNBOX and c & 1:
                 return [im.CLASS, word]
             return self.typed(word)
-        return UNKNOWN  # YIELD, RESUME, CALLF, CALLM
+        if op == RESUME:
+            t = self.get(b)
+            if word & 127 == 5:
+                return T_NONE
+            return T_ANY if t == T_ANY or word & 127 == 6 else self.typed(t[1]) if t[0] == T_GEN[0] and len(t) > 1 else UNKNOWN
+        return UNKNOWN  # YIELD, CALLF, CALLM
+
+    def given_by(self, name: str) -> list[int]:
+        """What a call of a function gives: of a generator function a generator, with the type of what it yields."""
+        f = self.image.functions[name]
+        return [T_GEN[0], f.yields] if f.code[0] & 255 == GEN and f.yields >= 0 else self.typed(f.result)
 
     def of_dynamic(self, op: int) -> list[int]:
         """(runtime/include/snakehead/dynamic.hpp, Op)"""
@@ -238,7 +248,7 @@ class Flow(Code):
             return
         a = self.f.code[pc] >> 8 & 255
         declared = self.f.type_at(pc, a)
-        if declared >= 0:  # a variable's register
+        if declared >= 0 and (t[0] != T_GEN[0] or self.typed(declared) != T_GEN):  # a variable's register (the image does not say what a generator yields)
             t = self.typed(declared)
         self.regs[a] = t
         if self.f.code[pc] & 255 == RESUME and self.f.code[pc + 1] & 127 in [1, 6, 7]:

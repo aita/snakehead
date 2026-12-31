@@ -257,6 +257,9 @@ class Front(Code):
                     if WRITES[w & 255]:
                         bit = 1 << (w >> 8 & 255)
                         now = (now | bit) - bit
+                    if w & 255 == RESUME and code[pc + 1] & 127 in [1, 6, 7]:  # (and whether it ended)
+                        bit = 2 << (w >> 8 & 255)
+                        now = (now | bit) - bit
                     now |= self.masks[pc]
                     if caught:  # (what raises has written nothing)
                         for h in caught[pc]:

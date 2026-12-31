@@ -280,6 +280,8 @@ class Ranges:
                 for e in ways:
                     v = f.given[e][k]
                     self.fact(v, f.source[e])
+                    if not self.is_int[v]:  # (an address, as a word)
+                        self.a, self.b, self.z = self.least[f.type[p]], self.most[f.type[p]], 0
                     for w, lo, hi, z in self.said_on[e]:
                         if w == v:
                             self.a, self.b, self.z = max(self.a, lo), min(self.b, hi), max(self.z, z)

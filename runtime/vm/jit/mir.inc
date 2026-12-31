@@ -140,6 +140,9 @@ extern "C" std::uint64_t mir_box(std::uint64_t word)
 // -- operations on lists that the code calls with values (unit.py, quick) ------------------------------------------------------
 
 // A list whose items are words. An index comes as an int's word. Each answers 0 where the VM's own way has to do it, with nothing done
+struct MirWord {
+    std::uint64_t word, done;
+};
 struct WordList {
     const snakehead::gc::Type* type;
     std::uint64_t* data;
@@ -311,14 +314,11 @@ extern "C" std::uint64_t mir_set_slice(WordList* xs, std::uint64_t lo, std::uint
     });
     return raised() ? 2 : 1;
 }
-struct MirWord {
-    std::uint64_t word, done;
-};
 extern "C" MirWord mir_pop(WordList* xs, std::uint64_t at, const snakehead::gc::Type* type)
 {
     std::int64_t i = mir_index(at);
     i += i < 0 ? xs->size : 0;
-    if (xs->type != type || i < 0 || i >= xs->size || mir_marks() || xs->room > 4 * xs->size + 64)
+    if ((at & 1) != 0 || xs->type != type || i < 0 || i >= xs->size || mir_marks() || xs->room > 4 * xs->size + 64)
         return {0, 0};
     const std::uint64_t x = xs->data[i];
     xs->size--;
@@ -328,7 +328,7 @@ extern "C" MirWord mir_pop(WordList* xs, std::uint64_t at, const snakehead::gc::
 }
 extern "C" std::uint64_t mir_insert(WordList* xs, std::uint64_t at, std::uint64_t x, const snakehead::gc::Type* type)
 {
-    if (xs->type != type || xs->size == xs->room || mir_marks())
+    if ((at & 1) != 0 || xs->type != type || xs->size == xs->room || mir_marks())   // (a large index is an error)
         return 0;
     std::int64_t i = mir_index(at);
     i = std::min(std::max(i + (i < 0 ? xs->size : 0), std::int64_t{0}), xs->size);
@@ -699,8 +699,82 @@ const Func* mir_bare(const Func* f)
     return bare;
 }
 
-// RESUME of an iterator of dynamic code, for a loop (mode 1 or 6), or as it lets go of it (5)
-void mir_step(Word* R, std::uint32_t ins, std::uint32_t how)
+// -- generators (unit.py, begin_gen) ----------------------------------------------------------------------------------------
+
+constexpr std::uint64_t gen_ends = std::uint64_t{1} << 36, gen_other = std::uint64_t{1} << 35;   // in a status: it came to its end; no code for where it is
+constexpr int mir_nested = 1000;   // (unit.py, NESTED)
+static_assert(offsetof(GenObj, fn) == 8 && offsetof(GenObj, pc) == 16 && offsetof(GenObj, nregs) == 20 && offsetof(GenObj, send_reg) == 22 && offsetof(GenObj, state) == 24
+              && offsetof(GenObj, exc) == 32 && offsetof(GenObj, caller_exc) == 40 && offsetof(GenObj, resumed_none) == 48 && G_CREATED == 0 && G_SUSPENDED == 1 && G_RUNNING == 2 && M_FOR == 1);
+static_assert(offsetof(Func, gen_unit) == offsetof(Func, unit) + 32);   // (unit.py, resumes)
+// A generator came to its end in its unit
+extern "C" void mir_gen_end(GenObj* g)
+{
+    g->caller_exc = nullptr;
+    finish_gen(g);
+}
+// Whether f has a unit, or gets one now
+bool gen_wanted(const Func* f, Word* R)
+{
+    if (mir.after == 0 || snkmir_loop == nullptr || !on)
+        return false;
+    if (f->gen_loop == nullptr) {
+        f->gen_loop = new MirLoop();   // (for as long as the function)
+        f->gen_loop->fn = f;
+        f->gen_loop->pc = gen_pc;
+        f->gen_loop->left = mir.after;
+    }
+    MirLoop* const l = f->gen_loop;
+    if (--l->left >= 0)
+        return false;
+    if (l->code != nullptr && l->fails >= 0)   // (it was forgotten: what it calls is another now)
+        l->fails = -1;
+    (void)optimise(R, nullptr, l);
+    return f->gen_unit != nullptr;
+}
+}  // namespace
+// The generator from where it is to its next yield, by its unit: dynamic.inc, gen_next
+int gen_run(void* gen, Word* base, const Word* sent, Word* v)
+{
+    auto* const g = static_cast<GenObj*>(static_cast<Object*>(gen));
+    const Func* const f = g->fn;
+    if (f->gen_unit == nullptr && !gen_wanted(f, base))
+        return 0;
+    if (base + 62 * (mir_nested + 2) > regs + SNAKEHEAD_VM_REGISTERS || nframes + 8 > frame_limit)
+        return 0;
+    Frame* const fr = &frames[nframes];
+    Frame* const last = unit_last;
+    unit_last = std::min(frame_last, fr + mir_nested);
+    const GenState state = g->state;
+    if (state == G_SUSPENDED && g->send_reg != 0xffff)
+        g->regs()[g->send_reg].u = sent != nullptr ? sent->u : 0;
+    g->resumed_none = sent == nullptr;
+    g->state = G_RUNNING;
+    g->caller_exc = ctx().handling;
+    const MirWord got = reinterpret_cast<MirWord (*)(Word*, Frame*, GenObj*)>(const_cast<unsigned char*>(f->gen_unit))(base, fr, g);
+    unit_last = last;
+    if (got.done == 0 || got.done == gen_ends) {
+        v->u = got.word;
+        return 1;
+    }
+    if (got.done == gen_other) {
+        g->state = state;
+        g->caller_exc = nullptr;
+        return 0;
+    }
+    fr->base = base;
+    fr->ret = 0;
+    fr->mode = M_NEXT;
+    fr->gen = g;
+    fr->jret = nullptr;
+    nframes++;   // (those above it were counted: mir_left)
+    Frame& top = frames[nframes - 1];
+    top.ip = top.fn->code + static_cast<std::uint32_t>(got.done);
+    return (got.done & raised_bit) != 0 ? 3 : 2;
+}
+namespace {
+
+// RESUME of a generator or an iterator of dynamic code, for a loop (mode 1 or 6), or as it lets go of it (5)
+void mir_step(Word* R, std::uint32_t ins, std::uint32_t how, Cell* cell)
 {
     const std::uint32_t a = opA(ins);
     Object* o = R[opB(ins)].p;
@@ -725,7 +799,12 @@ void mir_step(Word* R, std::uint32_t ins, std::uint32_t how)
     }
     Word x;
     x.u = 0;
-    const bool more = gen_next(static_cast<GenObj*>(o), &x);
+    // (a generator that yields and gives what this place takes, as its registers have it: the code runs its unit itself)
+    auto* const g = static_cast<GenObj*>(o);
+    const bool raw = (how & 0x7f) == M_FOR && !iterates;
+    if (g->fn->gen_unit != nullptr && (raw || yields_anys(o)))
+        cell->place[0] = reinterpret_cast<std::uint64_t>(g->fn);
+    const bool more = gen_next(g, &x, nullptr, nullptr, raw);
     if (raised())
         return;
     R[a] = x;   // (at its end: what it returned)
@@ -736,14 +815,29 @@ void mir_step(Word* R, std::uint32_t ins, std::uint32_t how)
 // done, if the unit had better be left. `frame`: where the function's frame would be, had each unit under way written its own
 extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func* f, Frame* frame, MirLoop* loop, const Func* to)
 {
-    if (mir_under_way.depth >= mir_deep || (to != nullptr && !to->no_unit && to->unit == nullptr && ++loop->waits <= mir_waits)) {
+    const bool resumes = (*ip & 0xff) == RESUME;   // (`to` is its cell)
+    if (to != nullptr && ((*ip & 0xff) == CALL || (*ip & 0xff) == CALLV || (*ip & 0xff) == CALLF) && (to->code[0] & 0xff) == GEN) {   // a generator: its arguments, and what the function value holds
+        const bool value = (*ip & 0xff) == CALLF;
+        const Word* const base = R + opA(*ip);
+        GenObj* const g = new_gen(to);
+        copy_words(g->regs(), base + (value ? 1 : 0), to->nparams);
+        if (value) {
+            auto* const o = static_cast<FnObj*>(base->p);
+            for (std::uint32_t i = 0; i < o->ncap; i++)
+                g->regs()[to->nparams + i] = o->caps()[i];
+        }
+        g->pc = 1;
+        R[opA(*ip)] = wp(g);
+        return 0;
+    }
+    if (mir_under_way.depth >= mir_deep || (to != nullptr && !resumes && !to->no_unit && to->unit == nullptr && ++loop->waits <= mir_waits)) {
         mir_under_way.deep = mir_under_way.depth >= mir_deep;
         return 2;
     }
     if (c_stack_low())
         return 1;
     if (mir.why)
-        mir.ways[std::string(f->name) + " had the VM run " + std::string(to != nullptr ? to->name : "an operation") + " at " + std::to_string(ip - f->code)]++;
+        mir.ways[std::string(f->name) + " had the VM run " + std::string(to != nullptr && !resumes ? to->name : "an operation") + " at " + std::to_string(ip - f->code)]++;
     const std::uint32_t ins = *ip, a = opA(ins);
     const Image* const im = f->image;
     // (the frames that were not written count towards the recursion limit)
@@ -759,7 +853,7 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
         if (R + f->nregs > regs_used)
             regs_used = R + f->nregs;
         frames[nframes++] = Frame{top, ip + 2, R, 0, M_NEXT, nullptr};
-        mir_step(R, ins, ip[1]);
+        mir_step(R, ins, ip[1], const_cast<Cell*>(reinterpret_cast<const Cell*>(to)));
         nframes--;
         mir_under_way.depth--;
         frame_limit += hidden;
@@ -818,7 +912,7 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
         regs_used = end;
     nframes += static_cast<int>(info >> 32);
     if (mir.why)
-        mir.ways[std::string(loop->fn->name) + (loop->pc == whole_pc ? "" : " at " + std::to_string(loop->pc)) + " left at " + std::to_string(static_cast<std::uint32_t>(status))
+        mir.ways[std::string(loop->fn->name) + (loop->pc >= gen_pc ? "" : " at " + std::to_string(loop->pc)) + " left at " + std::to_string(static_cast<std::uint32_t>(status))
                  + ((status & raised_bit) != 0 ? " raising" : absent != nullptr ? " for " + std::string(absent->name) + (absent->no_unit ? ", never" : ", none yet") : "")]++;
     if (std::exchange(mir_under_way.deep, false)) {
     } else if (absent != nullptr) {
@@ -840,6 +934,9 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
         loop->fn->unit = loop->fn->any_unit = nullptr;
         loop->left = 0;
         mir_counts(loop, true);
+    } else if (loop->fails < 0 && loop->pc == gen_pc) {
+        loop->fn->gen_unit = nullptr;
+        loop->left = 0;
     }
     return status;
 }
@@ -967,7 +1064,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
         if (which >= 60 && which < 100) {   // (unit.py, QUICK)
             static const void* const quick[] = {reinterpret_cast<const void*>(&mir_slice), reinterpret_cast<const void*>(&mir_copy), reinterpret_cast<const void*>(&mir_extend),
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
-                                                &dyniter_class.gctype};
+                                                &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling};
             return quick[which - 60];
         }
         if (which < 60)
@@ -1025,7 +1122,8 @@ long mir_layout()
     static_assert(sizeof(Frame) == 48 && offsetof(Frame, ip) == 8 && offsetof(Frame, base) == 16 && offsetof(Frame, ret) == 24 && offsetof(Frame, mode) == 26
                   && offsetof(Frame, gen) == 32 && offsetof(Frame, jret) == 40);   // (unit.py, write_frames)
     static_assert(offsetof(VClass, vtable) < 65536 && offsetof(Func, unit) < 32768 && offsetof(Func, unit_form) == offsetof(Func, unit) + 16 && offsetof(Func, any_unit) == offsetof(Func, unit) + 24);
-    return static_cast<long>(plain | offsetof(VClass, set_slot) << 16 | offsetof(VClass, vtable) << 32 | offsetof(Func, unit) << 48);
+    static_assert(align8(sizeof(VObj)) < 256 && align8(sizeof(GenObj)) < 256);
+    return static_cast<long>(plain | align8(sizeof(GenObj)) << 8 | offsetof(VClass, set_slot) << 16 | offsetof(VClass, vtable) << 32 | offsetof(Func, unit) << 48);
 }
 
 // An instruction that the code of a loop has the VM do (unit.py, HELPED): 1 if it raised. None of them runs code of the program or takes a
@@ -1086,6 +1184,8 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
 {
     if (loop->code != nullptr) {   // it left by guards too often, or where it wants to know what an Any holds
         loop->code = nullptr;
+        if (loop->pc == gen_pc)
+            loop->fn->gen_unit = nullptr;
         if (loop->pc == whole_pc)
             loop->fn->unit = loop->fn->any_unit = nullptr;   // (no function's code is under way when the VM is at work)
         mir_under_way.code.emplace_back(loop->at, loop->size);
@@ -1115,7 +1215,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         }
         if (loop->known.size() == before && !mixed) {
             mir.dropped++;
-            const bool entered = loop->last == static_cast<std::int64_t>(loop->pc == whole_pc ? 0 : loop->pc);
+            const bool entered = loop->last == static_cast<std::int64_t>(loop->pc >= gen_pc ? 0 : loop->pc);
             std::string known;
             for (std::size_t i = 0; mir.why && i < loop->known.size(); i += 2)
                 known += (i == 0 ? " {" : ", ") + std::to_string(loop->known[i]) + ": " + std::to_string(loop->known[i + 1]) + (i + 2 == loop->known.size() ? "}" : "");
@@ -1170,8 +1270,8 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     // (a function that is called with numbers and with others: as with others)
     static std::int64_t none_known[256];
     std::fill(std::begin(none_known), std::end(none_known), std::int64_t{4096});
-    const std::int64_t* const held = loop->pc == whole_pc && loop->turned >= 2 ? none_known : reinterpret_cast<const std::int64_t*>(R);
-    const long n = snkmir_loop(image, fn->name.data(), fn->name.size(), loop->pc == whole_pc ? -1 : long{loop->pc}, held, fn->nregs, mir.fail, mir.every, mir.regs,
+    const std::int64_t* const held = loop->pc == gen_pc || (loop->pc == whole_pc && loop->turned >= 2) ? none_known : reinterpret_cast<const std::int64_t*>(R);
+    const long n = snkmir_loop(image, fn->name.data(), fn->name.size(), loop->pc >= gen_pc ? -1 : long{loop->pc}, held, fn->nregs, mir.fail, mir.every, mir.regs,
                                mir.lose | (loop->learns < mir_learns - 2 ? 0 : 2), mir_layout(), loop->known.data(), loop->known.size(), out.get(), mir_room, said, sizeof said);
     if (mir.why)
         snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + (n > 0 ? ": compiled" : std::string(": ") + said));
@@ -1226,6 +1326,8 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     loop->asked = false;
     loop->code = cache.base + loop->at;
     loop->left = -1;
+    if (loop->pc == gen_pc)
+        fn->gen_unit = cache.base + loop->at;
     if (loop->pc == whole_pc) {
         fn->unit_form = static_cast<std::uint64_t>(out[2]);
         fn->unit = cache.base + loop->at + static_cast<std::uint32_t>(out[1]);   // (behind the way in from the VM)

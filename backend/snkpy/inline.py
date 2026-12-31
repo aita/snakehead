@@ -92,7 +92,7 @@ class Inliner:
         if name not in self.image.functions:
             return -1
         f = self.image.functions[name]
-        if f.handlers or f.nregs > self.most or len(f.code) > 4 * LONGEST:
+        if f.code[0] & 255 == GEN or f.handlers or f.nregs > self.most or len(f.code) > 4 * LONGEST:
             return -1
         code = Code(f)
         code.decode()
@@ -128,6 +128,7 @@ class Inliner:
     def put(self, func: Func, sites: list[int], types: dict[str, list[list[int]]]) -> Func:
         """The function with bodies in place of these calls, where they can go in; `types`: of every function that is asked for."""
         out = Func(func.name, func.nregs, func.params, func.result, list(func.code), func.lines, func.handlers, func.declared)
+        out.yields = func.yields
         todo = [(pc, -1) for pc in reversed(sites)]
         itself = self.calls_itself(func, sites, types[func.name])
         while todo:
