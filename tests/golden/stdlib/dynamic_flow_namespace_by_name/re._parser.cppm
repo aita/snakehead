@@ -138,11 +138,11 @@ struct State : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int flags{};
-    dict<str, Int> groupdict{};
-    list<Int> groupwidths_lo{};
-    list<Int> groupwidths_hi{};
+    dict<str, Int> groupdict = py::unfilled<dict<str, Int>>();
+    list<Int> groupwidths_lo = py::unfilled<list<Int>>();
+    list<Int> groupwidths_hi = py::unfilled<list<Int>>();
     Int lookbehindgroups{};
-    dict<Int, Int> grouprefpos{};
+    dict<Int, Int> grouprefpos = py::unfilled<dict<Int, Int>>();
 
     SNK_SMALL void init_();
 
@@ -203,7 +203,7 @@ struct SubPattern : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<State> state_{};
-    list<Item*> data{};
+    list<Item*> data = py::unfilled<list<Item*>>();
     Int lo{};
     Int hi{};
 

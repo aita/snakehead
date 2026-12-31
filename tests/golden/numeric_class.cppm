@@ -151,7 +151,7 @@ template <class T> const py::Descriptor Body<T>::descriptor{"Body", nullptr, &Bo
 struct Grid : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Vec<std::uint8_t>*> cells{};
+    list<Vec<std::uint8_t>*> cells = py::unfilled<list<Vec<std::uint8_t>*>>();
 
     // L59: def __init__(self) -> None:
     SNK_SMALL void init_();

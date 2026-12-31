@@ -26,7 +26,7 @@ export namespace snk::arcade::board {
 struct Board : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> cells{};
+    list<Int> cells = py::unfilled<list<Int>>();
 
     // L6: def __init__(self) -> None:
     void init_();

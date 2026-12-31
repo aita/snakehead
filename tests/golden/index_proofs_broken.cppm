@@ -28,7 +28,7 @@ export namespace snk::index_proofs_broken {
 struct Popper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     Int n{};
 
     // (object.__format__: str(self), for an empty spec)

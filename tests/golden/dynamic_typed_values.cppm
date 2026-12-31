@@ -28,7 +28,7 @@ struct Grid : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int w{};
-    list<py::array<double>> rows{};
+    list<py::array<double>> rows = py::unfilled<list<py::array<double>>>();
     Any dyn_attrs_{};
 
     // L9: def __init__(self, w, h):

@@ -57,4 +57,4 @@ class _Shared(Random): heap
 def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, ZeroDivisionError; may allocate; escapes start, stop, step
 def sample[T](population: Iterator[T], k: int) -> list[T]: may raise RecursionError, ValueError, TypeError, ZeroDivisionError, OverflowError, IndexError, MemoryError; may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface f3af1949dceeb220682deb7803512618
+cpp-interface 3c84a700dcf35d2990f6c222d068c6f3

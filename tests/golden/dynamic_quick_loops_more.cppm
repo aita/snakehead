@@ -30,7 +30,7 @@ export namespace snk::dynamic_quick_loops_more {
 struct Rows : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<py::array<double>> data{};
+    list<py::array<double>> data = py::unfilled<list<py::array<double>>>();
     Any dyn_attrs_{};
 
     // L8: def __init__(self, n):

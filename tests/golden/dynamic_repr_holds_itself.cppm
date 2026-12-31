@@ -31,7 +31,7 @@ struct InList : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<InList*> items{};
+    list<InList*> items = py::unfilled<list<InList*>>();
     Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
@@ -50,7 +50,7 @@ struct InList : Object {
 struct InDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, InDict*> by_name{};
+    dict<str, InDict*> by_name = py::unfilled<dict<str, InDict*>>();
     Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
@@ -93,7 +93,7 @@ inline void hashes_by_identity(InSet*) {}
 struct Nested : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<list<Nested*>> rows{};
+    list<list<Nested*>> rows = py::unfilled<list<list<Nested*>>>();
     Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)

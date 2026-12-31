@@ -258,6 +258,7 @@ KNOWN = {
     "list.erase": True,
     "list.erase_slice": True,
     "list.extend": True,
+    "list.fill": True,
     "list.insert": True,
     "list.irepeat": True,
     "list.own": True,

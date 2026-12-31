@@ -72,7 +72,7 @@ struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<A*, Int> u{};
-    list<A*> k{};
+    list<A*> k = py::unfilled<list<A*>>();
     py::member<A> o{};
 
     // L15: def __init__(self) -> None:

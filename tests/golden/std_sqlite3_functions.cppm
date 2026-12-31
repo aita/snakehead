@@ -114,7 +114,7 @@ struct F : S {
 struct Joined : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> parts{};
+    list<str> parts = py::unfilled<list<str>>();
     Any dyn_attrs_{};
 
     SNK_SMALL void init_();

@@ -886,6 +886,15 @@ def bool_op(g: Gen, code: Code, line: int, xs: list[Expr], is_and: bool, d: int)
     code.move(d, at)
 
 
+def one_item(x: Expr) -> Expr | None:
+    """The y of a display [y]."""
+    match x.e:
+        case ListLit([y]):
+            return y
+        case _:
+            return None
+
+
 def list_display(g: Gen, code: Code, line: int, ty: Ty, xs: list[Expr], d: int) -> None:
     if len(xs) <= MAX_DISPLAY:
         base = code.temps(len(xs), line)
@@ -1273,6 +1282,24 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             made = code.temp(line)
             code.abc(MOV, made, base, 0)
             native(g, code, base, 2, "list.extend")
+            code.abc(MOV, d, made, 0)
+        case TList() if op == "mult" and (one_item(a) is not None or one_item(b) is not None):
+            # [x] * n: one list, x n times in it
+            base = code.temps(3, line)
+            x = one_item(a)
+            if x is not None:
+                into(g, code, x, base + 1)
+                into(g, code, b, base + 2)
+            else:
+                into(g, code, a, base + 2)
+                x = one_item(b)
+                if x is not None:
+                    into(g, code, x, base + 1)
+            code.abc(NEWLIST, base, base, 0)
+            code.word(storage_kind(elt_of(line, b.ty if one_item(a) is None else a.ty)))
+            made = code.temp(line)
+            code.abc(MOV, made, base, 0)
+            native(g, code, base, 3, "list.fill")
             code.abc(MOV, d, made, 0)
         case TList() | TTupleOf() if op == "mult":
             base = code.temps(2, line)

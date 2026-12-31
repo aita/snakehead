@@ -25,7 +25,7 @@ export namespace snk::repeat_order {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     str s{};
     bytes b{};
 

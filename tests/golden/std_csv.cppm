@@ -26,7 +26,7 @@ export namespace snk::std_csv {
 struct Out : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> parts{};
+    list<str> parts = py::unfilled<list<str>>();
 
     // L6: def __init__(self) -> None:
     SNK_SMALL void init_();

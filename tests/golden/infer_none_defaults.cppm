@@ -29,8 +29,8 @@ export namespace snk::infer_none_defaults {
 struct Tree : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> kids{};
-    dict<str, Int> meta{};
+    list<str> kids = py::unfilled<list<str>>();
+    dict<str, Int> meta = py::unfilled<dict<str, Int>>();
 
     // L18: def __init__(self, kids=None, meta=None):
     SNK_SMALL void init_(Optional<list<str>> kids = Optional<list<str>>{py::nothing},

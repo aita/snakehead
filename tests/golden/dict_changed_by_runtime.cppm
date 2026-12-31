@@ -28,7 +28,7 @@ void grow(dict<Int, str> d);
 struct Writer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Int, str> d{};
+    dict<Int, str> d = py::unfilled<dict<Int, str>>();
 
     // (object.__str__: its __repr__)
     str str_();

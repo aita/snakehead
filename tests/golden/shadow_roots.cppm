@@ -126,7 +126,7 @@ struct Named : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> items{};
+    list<str> items = py::unfilled<list<str>>();
 
     // L234: def __init__(self) -> None:
     SNK_SMALL void init_();

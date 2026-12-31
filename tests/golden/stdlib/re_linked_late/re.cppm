@@ -356,8 +356,8 @@ template <class AnyStr>
 struct Template_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<AnyStr> literals{};
-    list<Int> groups{};
+    list<AnyStr> literals = snakehead::unfilled<snakehead::list<AnyStr>>();
+    list<Int> groups = snakehead::unfilled<snakehead::list<snakehead::Int>>();
 
     // L207: def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
     SNK_SMALL void init_(list<AnyStr> literals, list<Int> groups);
@@ -411,7 +411,7 @@ struct Match : Object {
     std::int64_t _mark1{};
     std::int64_t _mark2{};
     std::int64_t _mark3{};
-    list<std::int64_t> _marks{};
+    list<std::int64_t> _marks = snakehead::unfilled<snakehead::list<std::int64_t>>();
 
     // (object.__str__: its __repr__)
     str str_();
@@ -503,13 +503,15 @@ struct Pattern : Object {
     AnyStr pattern{};
     Int flags{};
     Int groups{};
-    dict<str, Int> _names{};
-    list<Int> _code{};
+    dict<str, Int> _names = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::Int>>();
+    list<Int> _code = snakehead::unfilled<snakehead::list<snakehead::Int>>();
     bool _istext{};
     py::member<re::_engine::Program> _linked{};
-    dict<AnyStr, Template_<AnyStr>*> _templates{};
-    list<std::int64_t> _nothing{};
-    list<re::_engine::State*> _states{};
+    dict<AnyStr, Template_<AnyStr>*> _templates =
+            snakehead::unfilled<snakehead::dict<AnyStr, Template_<AnyStr>*>>();
+    list<std::int64_t> _nothing = snakehead::unfilled<snakehead::list<std::int64_t>>();
+    list<re::_engine::State*> _states =
+            snakehead::unfilled<snakehead::list<::snk::re::_engine::State*>>();
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 

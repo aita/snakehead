@@ -59,7 +59,7 @@ struct Canvas : Object {
     Int w{};
     Int h{};
     bytearray buf{};
-    list<double> depth{};
+    list<double> depth = py::unfilled<list<double>>();
     Any dyn_attrs_{};
 
     // L12: def __init__(self, w=W, h=H):

@@ -116,7 +116,7 @@ struct Halfway : Object {
     Int c{};
     Int d{};
     Int e{};
-    list<Int> seen{};
+    list<Int> seen = py::unfilled<list<Int>>();
 
     // L79: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -1008,6 +1008,7 @@ infer_type_parameter_names
 infer_union_field
 infer_while_one
 inherited_field_top
+init_containers_unmade
 init_dispatch
 init_dispatch_more
 init_dispatch_special
