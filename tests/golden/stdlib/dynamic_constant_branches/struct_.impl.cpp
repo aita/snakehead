@@ -173,7 +173,7 @@ SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str forma
             (Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>) known);
 
     Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> known =
-            struct_::_known.get_or_none(format);  SNK_KEEP(known);
+            struct_::_known.get_or_none(format);
     if (known == none) {
         // L246: known = _read_groups(format)
         std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups_1 =
@@ -185,7 +185,6 @@ SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str forma
         }
         struct_::_known.set(format, *known);
     }
-            SNK_DROP(format);
     return *known;
 }
 
@@ -267,7 +266,7 @@ str _text(std::variant<bytes, str> format)
 {
     SNK_LIB_FRAME(str);
 
-    str text;  SNK_ROOTS_IN(py::ctx(), format, text);
+    str text;  SNK_ROOTS_IN(py::ctx(), format, (str) text);
     if (format.index() == 0) {
         text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text);
     } else if (struct_::_known.contains(*std::get_if<1>(&format))) {
@@ -357,8 +356,8 @@ list<Any> _items(str format, bytes buffer, Int start)
                 //               out.append(_read_int(buffer, at + k * size, size, little))
                 //           else:
                 //               out.append(_read_uint(buffer, at + k * size, size, little))
-                Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-                Int k_to_1 = count;  SNK_KEEP(k_to_1);
+                Int k_from_1 = Int(0);
+                Int k_to_1 = count;
                 std::int64_t k_a_1 = 0;
                 std::int64_t k_b_1 = 0;
                 bool k_cut_1 = false;

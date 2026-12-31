@@ -37,6 +37,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     // L26: def total(self) -> int:
     SNK_SMALL Int total();

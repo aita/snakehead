@@ -64,18 +64,17 @@ void fill(list<Node*> into, Int n)
 void main()
 {
     SNK_DEF("main", 15, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Node*) a, (Node*) b,
-            (Node*) c, (list<Int>) xs, (list<Int>) ys, (list<Int>) zs, (dict<str, Int>) d,
-            (set<Int>) s, (bytearray) ba, (dict<Int, str>) seen, (str) item_1, (ValueError*) err,
-            (list<Node*>) below, (list<Node*>) keep, (list<Int>) comp, (Node*) x, (list<Int>) ids,
-            (list<Node*>) comp_2, (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1,
-            (Int) k_big_1, (set<Int>) tmp_3);
+    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Node*) b, (list<Int>) xs,
+            (list<Int>) ys, (list<Int>) zs, (dict<str, Int>) d, (set<Int>) s, (bytearray) ba,
+            (dict<Int, str>) seen, (str) item_1, (ValueError*) err, (list<Node*>) below,
+            (list<Node*>) keep, (list<Int>) comp, (Node*) x, (list<Int>) ids, (Int) k_from_1,
+            (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (set<Int>) tmp_3);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-    Node* a = py::init(node_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
+    Node* a = py::init(node_obj.make(), 1);  SNK_GC();
     Node* b = a;  SNK_KEEP(b);
-    Node* c = py::init(node_obj_1.make(), 1);  SNK_KEEP(c); SNK_GC();
+    Node* c = py::init(node_obj_1.make(), 1);  SNK_GC();
     py::print(py::id_of(a) == py::id_of(b), py::id_of(a) == py::id_of(c),
             py::id_of(a) != py::id_of(c));  SNK_GC();
     list<Int> xs{1};  SNK_KEEP(xs);
@@ -89,7 +88,7 @@ void main()
     py::print(py::id_of(d) == py::id_of(d), py::id_of(s) == py::id_of(s),
             py::id_of(ba) == py::id_of(ba));  SNK_DROP(ba, d, s); SNK_GC();
     dict<Int, str> seen = dict<Int, str>{{py::id_of(a), "a"}, {py::id_of(c), "c"}};
-            SNK_KEEP(seen); SNK_DROP(a, c); SNK_GC();
+            SNK_KEEP(seen); SNK_GC();
     // L29: print(seen[id(b)], len(seen))
     str item_1{};
     SNK_REQUIRE(seen.item(py::id_of(b), item_1), 29);  SNK_KEEP(item_1); SNK_DROP(b); SNK_GC();
@@ -116,14 +115,14 @@ void main()
     for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(45);
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<Node*> comp_2;  SNK_KEEP(comp_2);
-            for (std::int64_t j = 0; j < py::mod64(i, 40); ) {  SNK_GC_POLL(46);
+            list<Node*> comp_2;
+            for (std::int64_t j = 0; j < py::mod64(i, 40); ) {  SNK_GC_WITH(comp_2); SNK_POLL(46);
                 const std::int64_t j_end_1 = py::range_block_end(j, py::mod64(i, 40), 1);
-                for (; j < j_end_1; j++) {  SNK_GC();
+                for (; j < j_end_1; j++) {  SNK_GC_WITH(comp_2);
                     comp_2.append(py::init(py::make<Node>(), py::small(j)));
                 }
             }
-            list<Node*> junk = comp_2;  SNK_DROP(comp_2);
+            list<Node*> junk = comp_2;
             total += py::len(junk).value();
         }
     }
@@ -131,8 +130,8 @@ void main()
     // L49: for k in range(len(keep)):
     //          if id(keep[k]) != ids[k]:
     //              same = False
-    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-    Int k_to_1 = py::len(keep);  SNK_KEEP(k_to_1);
+    Int k_from_1 = Int(0);
+    Int k_to_1 = py::len(keep);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
@@ -184,7 +183,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    id_identity::main();  SNK_CHECK_GC(55);
+    id_identity::main();  SNK_CHECK(55);
 }
 
 // The module's initialisation (id_identity.py's top): it runs once, at the first import of the

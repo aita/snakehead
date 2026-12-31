@@ -44,9 +44,9 @@ SNK_SMALL str Point::str_()
 {
     SNK_DEF("__str__", 18, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L19: return f"Point({self.x})"
-    str value_1 = py::format("Point(", this->x, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(19);
+    str value_1 = py::format("Point(", this->x, ")");  SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -93,11 +93,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::logging::Logger*) getLogger_1, (::snk::logging::Logger*) getLogger_2,
             (::snk::logging::Logger*) getLogger_3, (Int) getEffectiveLevel_1,
-            (::snk::logging::StreamHandler*) streamhandler_1,
-            (::snk::logging::Formatter*) formatter_1, (py::shadow::ErasedWide) held,
+            (::snk::logging::StreamHandler*) streamhandler_1, (py::shadow::ErasedWide) held,
             (Int) level_item_1, (Int) level_1, (Any) named_1);
 
-    ::snk::logging::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::logging::snk_h_init();  SNK_CHECK(2);
 
     // L22: log = logging.getLogger("app.db.pool")
     ::snk::logging::Logger* getLogger_1 =
@@ -143,9 +142,9 @@ void snk_h_top()
     ::snk::logging::Formatter* formatter_1 =
             py::init_rooted(py::make<::snk::logging::Formatter>(),
             Optional<str>{py::some, "own %(message)s"}, Optional<str>{py::nothing}, "%");
-            SNK_KEEP(formatter_1); SNK_DROP(getLogger_1, getLogger_2, getLogger_3, streamhandler_1);
-            SNK_CHECK_GC(46);
-    std_logging::own->setFormatter(py::box(formatter_1));  SNK_DROP(formatter_1); SNK_GC();
+            SNK_DROP(getLogger_1, getLogger_2, getLogger_3, streamhandler_1); SNK_CHECK(46);
+            SNK_GC_WITH(formatter_1);
+    std_logging::own->setFormatter(py::box(formatter_1));  SNK_GC();
     std_logging::own->setLevel(py::box(str("CRITICAL")));  SNK_CHECK_GC(47);
     std_logging::app->addHandler(py::box(std_logging::own));  SNK_CHECK_GC(48);
     std_logging::log->error(py::box(str("root alone")), tuple_of<Any>(), dict<str, Any>());

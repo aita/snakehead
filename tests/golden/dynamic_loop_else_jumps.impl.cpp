@@ -35,9 +35,9 @@ Any next_round(Any i)
 
     Any y = py::dyn::unbound();
     list<str> out_;
+    y = py::box(2.5);  SNK_GC_WITH(i, y, out_);
             SNK_ROOTS(i, y, out_, (Int) _, (Int) ZuZu12_8, (Int) i_2, (Any) tmp_2, (Any) tmp_5,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_10);
-    y = py::box(2.5);  SNK_KEEP(y); SNK_GC();
+                    (Any) tmp_7, (Any) tmp_8);
     for (std::int64_t _i_1 = 0; _i_1 < 3; ) {  SNK_GC_POLL(10);
         const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 3, 1);
         for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
@@ -161,7 +161,7 @@ Any next_round(Any i)
     }
     // L23: return out, i
     Any tmp_10 = py::dyn::box_list(out_, "list[str]");
-            SNK_KEEP(tmp_10); SNK_DROP(out_, y); SNK_CHECK_GC(23);
+            SNK_DROP(out_, y); SNK_CHECK(23); SNK_GC_WITH(tmp_10);
     return py::box(std::pair<Any, Any>{tmp_10, i});
 }
 

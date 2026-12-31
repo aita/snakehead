@@ -38,7 +38,7 @@ void main()
             (::snk::difflib::restore*) restore_1, (str) line, (Any) tmp_5, (Any) tmp_6,
             (::snk::difflib::unified_diff*) unified_diff_1, (list<str>) comp_3, (str) elt_3,
             (Any) tmp_7, (Any) tmp_8, (::snk::difflib::context_diff*) context_diff_1,
-            (::snk::difflib::HtmlDiff*) self_1, (Any) tmp_9, (Any) tmp_10, (str) make_file_1);
+            (::snk::difflib::HtmlDiff*) self_1, (Any) tmp_9, (str) make_file_1);
 
     ::snk::difflib::SequenceMatcher* s =
             py::init_rooted(py::make<::snk::difflib::SequenceMatcher>(), Any(),
@@ -157,13 +157,12 @@ void main()
             Any(), py::box(str("IS_CHARACTER_JUNK")));  SNK_KEEP(self_1); SNK_GC();
     Any tmp_9 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_9); SNK_CHECK_GC(25);
     Any tmp_10 = py::dyn::box_list(b, "list[str]");
-            SNK_KEEP(tmp_10);
             SNK_DROP(a, b, context_diff_1, delta, get_close_matches_1, get_matching_blocks_1);
             SNK_DROP(get_opcodes_1, line, longest, ndiff_1, restore_1, s, comp, comp_2);
             SNK_DROP(comp_3, elt, elt_2, elt_3, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, unified_diff_1); SNK_CHECK_GC(25);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, unified_diff_1); SNK_CHECK(25); SNK_GC_WITH(tmp_10);
     str make_table_1 = self_1->make_table(tmp_9, tmp_10, "x", "y", true, 1);
-            SNK_DROP(self_1, tmp_10, tmp_9); SNK_CHECK(25);
+            SNK_DROP(self_1, tmp_9); SNK_CHECK(25);
     py::print(make_table_1);  SNK_CHECK_GC(25);
     // L26: print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
     str make_file_1 = py::init_rooted(py::make<::snk::difflib::HtmlDiff>(), 8,
@@ -179,7 +178,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::difflib::snk_h_init();  SNK_GC();
+    ::snk::difflib::snk_h_init();
 }
 
 // The module's initialisation (std_difflib.py's top): it runs once, at the first import of the

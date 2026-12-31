@@ -2453,6 +2453,9 @@ let earlier a b =
    source: a class's bases, a def's decorators and defaults), or `from m import x`. *)
 type top_read = TRead of A.loc | TSource of A.loc | TImport of int  (** the import's line *)
 
+(* a function or a method, for its body *)
+type bodied = Of_func of func | Of_meth of meth
+
 (* Which reads need a check, found by running the tops as CPython does, from the first module's
    top (the import markers, depth first: a module not started runs its top in place, one running
    or finished does nothing), and from each import inside a function of a module of a cycle (the
@@ -2539,11 +2542,8 @@ let type_only_guards (checked : (unit_ * module_) list) =
                         Try (x, hs, o, sub f)
                       | d -> d) } in
                   if !inner then [ s' ] else [ g; s' ]) b) in
-        let bodies : (unit -> stmt list) list * (stmt list -> unit) list =
-          ( List.map (fun ((f : func), _) () -> f.body) m.closures @ List.map (fun ((f : func), _) () -> f.body) m.method_closures
-            @ List.map (fun (mt : meth) () -> mt.mbody) meths @ List.map (fun (f : func) () -> f.body) funcs,
-            List.map (fun ((f : func), _) b -> f.body <- b) m.closures @ List.map (fun ((f : func), _) b -> f.body <- b) m.method_closures
-            @ List.map (fun (mt : meth) b -> mt.mbody <- b) meths @ List.map (fun (f : func) b -> f.body <- b) funcs ) in
+        let bodies = List.map (fun ((f : func), _) -> Of_func f) m.closures @ List.map (fun ((f : func), _) -> Of_func f) m.method_closures
+                     @ List.map (fun mt -> Of_meth mt) meths @ List.map (fun f -> Of_func f) funcs in
         (* whether a line is inside a def's body (not its decorators or defaults) *)
         let rec in_body line (b : A.stmt list) =
           List.exists (fun (s : A.stmt) ->
@@ -2555,15 +2555,17 @@ let type_only_guards (checked : (unit_ * module_) list) =
         let top = ref [] in
         List.iter (fun (n, (l : A.loc)) ->
             let g = Guards.guard (read n) l in
-            let rec go gets sets =
-              match (gets, sets) with
-              | get :: gets, set :: sets -> (match place l.line g (get ()) with Some b -> set b | None -> go gets sets)
-              | _ ->
+            let rec go = function
+              | of_ :: rest ->
+                (match place l.line g (match of_ with Of_func f -> f.body | Of_meth mt -> mt.mbody) with
+                 | Some b -> (match of_ with Of_func f -> f.body <- b | Of_meth mt -> mt.mbody <- b)
+                 | None -> go rest)
+              | [] ->
                 (* a class's base, a def's decorator or default, an alias's value: the def or
                    class statement has none of its own; the read raises before the first
                    statement after it *)
                 if not (in_body l.line u.ast.body) then top := (l.line, [ g ]) :: !top in
-            go (fst bodies) (snd bodies)) left;
+            go bodies) left;
         if !top <> [] then
           match List.find_opt (fun (f : func) -> f.name = Names.hidden "init" && f.extern = None) funcs with
           | Some f -> f.body <- Guards.before_lines (List.rev !top) f.body
@@ -3531,7 +3533,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
      Where it does not, the solver's hints come into the next) *)
   let hints_wait = ref (Flow.first () && not (Flow.off ())) in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
-  let drop_hint ((file, (l : A.loc), m, _) as f) =
+  let drop_hint ((file, (l : A.loc), m, (_ : Anys.blamed option)) as f) =
     let any = Dropped_hints.unmade f || Dropped_hints.unreadable f in
     if any && !Dynamic.why then prerr_endline (Printf.sprintf "%d %s:%d:%d: a hint dropped, for: %s" !runs file l.line (l.col + 1) m);
     any in
@@ -4104,7 +4106,7 @@ and load_program_once ~first ~again ~project source : program =
       let id, site, vars, gens = !snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
       reset_by_id (); Effects.runtime_text := [];
-      Context.pctx.instances <- []; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
+      Context.pctx.instances <- []; Hashtbl.reset Types.instance_table; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];
       Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];

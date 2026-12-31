@@ -61,6 +61,11 @@ struct Vec : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<double, Int> x, std::variant<double, Int> y);
+    inline void init_fresh_(std::variant<double, Int> x, std::variant<double, Int> y)
+    {
+        this->x = py::stored_fresh<std::variant<double, Int>>(this, x);
+        this->y = py::stored_fresh<std::variant<double, Int>>(this, y);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -51,7 +51,7 @@ void snk_h_top()
     union_equal_nested::q = py::stored_global<std::pair<std::variant<double, Int>, str>>(
             std::pair<std::variant<double, Int>, str>{
             std::variant<double, Int>{std::in_place_index<1>, 2}, "b"});
-            SNK_ROOTS((Int) tmp_1, (Int) snk_u_3, (Int) tmp_3, (Int) snk_u_5, (Int) tmp_4);
+            SNK_ROOTS((Int) tmp_1, (Int) snk_u_3, (Int) snk_u_5);
     // L13: print(q in ts, ts.index(q), ts.count((1.0, "a")))
     bool snk_u = py::py_contains(union_equal_nested::ts, union_equal_nested::q);  SNK_GC();
     Int tmp_1 = py::py_index(union_equal_nested::ts, union_equal_nested::q);
@@ -79,28 +79,28 @@ void snk_h_top()
     bool tmp_2 = union_equal_nested::ds.items_view().contains(union_equal_nested::k);
             SNK_CHECK_GC(18);
     py::print(py::py_eq(union_equal_nested::ds, union_equal_nested::es), snk_u_1, tmp_2,
-            py::init_rooted(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<1>, 2}})->eq_(
-            py::init_rooted(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<0>, 1.0},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<0>, 2.0}})),
-            py::init_rooted(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<2>},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<1>, 2}})->eq_(
-            py::init_rooted(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 0},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<1>, 2}})),
             py::py_contains(
-            list<R*>{py::init_rooted(py::make<R>(),
+            list<R*>{py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<0>, 1.0},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<2>, "x"}})},
-            py::init_rooted(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<2>, "x"}})));  SNK_GC();
@@ -114,7 +114,7 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 2});  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_3 = py::py_index(union_equal_nested::tt,
             std::variant<double, Int>{std::in_place_index<1>, 2});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(tmp_3);
     py::print(snk_u_2, snk_u_3, tmp_3);  SNK_CHECK_GC(20);
     union_equal_nested::n = py::stored_global<std::variant<double, Int, std::monostate>>(
             std::variant<double, Int, std::monostate>{std::in_place_index<2>});
@@ -173,7 +173,7 @@ void snk_h_top()
             std::variant<bool, double>{std::in_place_index<1>, 0.5});  SNK_GC();
     Int tmp_4 = py::py_index(union_equal_nested::xf,
             std::variant<bool, double>{std::in_place_index<0>, false});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
+            SNK_CHECK(30); SNK_GC_WITH(tmp_4);
     py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, tmp_4);  SNK_CHECK_GC(30);
 }
 

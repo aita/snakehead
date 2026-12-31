@@ -47,9 +47,7 @@ SNK_SMALL Int P2::dist(P2* b)
 // L52: @chk def plus(self, o: "P2") -> "P2":
 SNK_SMALL P2* P2::_decorated_decorators_methods_classes_2_P2_plus(P2* o)
 {
-    SNK_ROOTS_IN(py::ctx(), this, o);
-
-    return py::init_rooted(py::make<P2>(), this->x + o->x);
+    return py::init_fresh(py::make<P2>(), this->x + o->x);
 }
 
 // L52: chk def plus(self, o: "P2") -> "P2":
@@ -184,15 +182,15 @@ SNK_SMALL Int Grand::fail()
 
 Int inner_closure_1::operator()(P2* a, P2* b)
 {
-    SNK_DEF_RECURSIVE("inner", 36, Int);  SNK_ROOTS(a, b, (Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("inner", 36, Int);
 
     if (a->x > b->x) {
         // L38: return f(b, a)
-        Int result_1 = f(b, a);  SNK_KEEP(result_1); SNK_CHECK_GC(38);
+        Int result_1 = f(b, a);  SNK_CHECK(38); SNK_GC_WITH(result_1);
         return result_1;
     }
     // L39: return f(a, b)
-    Int result_2 = f(a, b);  SNK_KEEP(result_2); SNK_DROP(a, b); SNK_CHECK_GC(39);
+    Int result_2 = f(a, b);  SNK_CHECK(39); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -212,24 +210,24 @@ void main()
     SNK_DEF("main", 102, void);
     SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
             (py::stack<HasDist_of<P2*>>) hasdist_of_obj, (py::stack<Grand>) grand_obj,
-            (Box<Int>*) b, (Int) get_1, (Int) val_1, (str) get_2, (py::shadow::ErasedWide) held,
-            (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (HasDist*) h,
+            (py::shadow::ErasedWide) held, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
             (py::shadow::ErasedWide) held_2, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
-            (list<Int>) comp, (Int) elt, (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
+            (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
     py::stack<HasDist_of<P2*>> hasdist_of_obj;  SNK_KEEP(hasdist_of_obj);
     py::stack<Grand> grand_obj;  SNK_KEEP(grand_obj);
-    Box<Int>* b = py::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
+    Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
     b->put(4);  SNK_CHECK(104);
     // L105: print(b.get(), b.val, Box("s").get())
-    Int get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(105);
-    Int val_1 = b->val();  SNK_KEEP(val_1); SNK_DROP(b); SNK_CHECK(105);
-    str get_2 = py::init(box_obj_1.make(), "s")->get();  SNK_KEEP(get_2); SNK_CHECK_GC(105);
-    py::print(get_1, val_1, get_2);  SNK_DROP(get_2); SNK_CHECK_GC(105);
-    auto held = std::pair<P2*, P2*>{py::init_rooted(py::make<P2>(), 1),
-            py::init_rooted(py::make<P2>(), 5)};  SNK_KEEP(held); SNK_GC();
+    Int get_1 = b->get();  SNK_CHECK(105);
+    Int val_1 = b->val();  SNK_CHECK(105);
+    str get_2 = py::init(box_obj_1.make(), "s")->get();
+            SNK_CHECK(105); SNK_GC_WITH(get_1, val_1, get_2);
+    py::print(get_1, val_1, get_2);  SNK_CHECK_GC(105);
+    auto held = std::pair<P2*, P2*>{py::init_fresh(py::make<P2>(), 1),
+            py::init_fresh(py::make<P2>(), 5)};  SNK_KEEP(held);
     auto& [p, q] = held;
     // L107: print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
     Int snk_u = p->dist(q);  SNK_KEEP(snk_u);
@@ -238,9 +236,9 @@ void main()
     Int snk_u_2 = plus_1->x;  SNK_KEEP(snk_u_2);
     bool eq_1 = p->eq_(q);  SNK_CHECK(107);
     py::print(snk_u, snk_u_1, snk_u_2, eq_1);  SNK_CHECK_GC(107);
-    HasDist* h = hasdist_of_obj.make(p);  SNK_KEEP(h); SNK_GC();
+    HasDist* h = hasdist_of_obj.make(p);  SNK_GC();
     // L109: print(h.dist(q))
-    Int dist_1 = h->dist(q);  SNK_DROP(h); SNK_CHECK(109);
+    Int dist_1 = h->dist(q);  SNK_CHECK(109);
     py::print(dist_1);  SNK_CHECK_GC(109);
     // L110: print(E.A.twice(), E.B.twice())
     Int E_twice_1 = decorators_methods_classes::E_twice(E::A);  SNK_CHECK(110);
@@ -261,8 +259,8 @@ void main()
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* tmp_1 = py::map_iter(py::bind_method(py::make<Base>(), &Base::go),
-            py::iter_list(list<Int>{1, 2}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
+            py::iter_list(list<Int>{1, 2}));  SNK_CHECK(114); SNK_GC_WITH(tmp_1);
+    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(114);
         comp.append(elt);
     }
@@ -302,7 +300,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    decorators_methods_classes::main();  SNK_CHECK_GC(118);
+    decorators_methods_classes::main();  SNK_CHECK(118);
 }
 
 // The module's initialisation (decorators_methods_classes.py's top): it runs once, at the first

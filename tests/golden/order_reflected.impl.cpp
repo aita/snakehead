@@ -297,14 +297,9 @@ void main()
             (py::stack<Same>) same_obj_2, (py::stack<Same>) same_obj_3,
             (py::stack<Alone>) alone_obj, (py::stack<Alone>) alone_obj_1,
             (py::stack<Alone>) alone_obj_2, (py::stack<Alone>) alone_obj_3,
-            (py::shadow::ErasedWide) held, (Version*) part_ordered, (Same*) part_ordered_with,
-            (Same*) part_ordered_2, (Version*) part_ordered_3, (Same*) part_ordered_with_3,
-            (Same*) part_ordered_4, (Version*) part_ordered_5, (Version*) part_ordered_6,
-            (list<Version*>) vs, (list<Version*>) tmp_1, (list<Version*>) tmp_2, (Version*) tmp_3,
-            (Int) snk_u_4, (Version*) tmp_4, (Int) snk_u_5, (Version*) tmp_5, (Int) snk_u_8,
-            (Version*) tmp_6, (list<Version*>) heap, (Version*) x, (list<Version*>) comp,
-            (Int) _bisect_left_objects_1, (Alone*) part_ordered_7, (Alone*) part_ordered_with_7,
-            (Alone*) part_ordered_8, (Alone*) part_ordered_with_8);
+            (py::shadow::ErasedWide) held, (Version*) part_ordered_5, (Version*) part_ordered_6,
+            (list<Version*>) vs, (Int) snk_u_4, (Int) snk_u_5, (Int) snk_u_8, (list<Version*>) heap,
+            (Version*) x, (list<Version*>) comp, (Int) _bisect_left_objects_1);
 
     py::stack<Same> same_obj;  SNK_KEEP(same_obj);
     py::stack<Same> same_obj_1;  SNK_KEEP(same_obj_1);
@@ -369,27 +364,22 @@ void main()
     bool _gt_5 = s->snk_u_ZuZugt_Zu(v);  SNK_CHECK(66);
     py::print(value_5, _lt_4, value_6, _gt_5);  SNK_GC();
     // L67: print(v <= Same(1), Same(1) <= v, v >= Same(1), Same(1) >= v)
-    Version* part_ordered = v;  SNK_KEEP(part_ordered);
-    Same* part_ordered_with = py::init(same_obj.make(), 1);  SNK_KEEP(part_ordered_with); SNK_GC();
+    Version* part_ordered = v;
+    Same* part_ordered_with = py::init(same_obj.make(), 1);  SNK_GC_WITH(part_ordered);
     bool part_order = py::reflected_first(part_ordered, part_ordered_with)
             ? part_ordered_with->snk_u_ZuZuge_Zu(part_ordered)
             : part_ordered->snk_u_ZuZule_Zu(part_ordered_with);
-            SNK_DROP(part_ordered, part_ordered_with);
-    Same* part_ordered_2 = py::init(same_obj_1.make(), 1);  SNK_KEEP(part_ordered_2); SNK_GC();
+    Same* part_ordered_2 = py::init(same_obj_1.make(), 1);  SNK_GC();
     Version* part_ordered_with_2 = v;
     bool part_order_2 = part_ordered_2->snk_u_ZuZule_Zu(part_ordered_with_2);
-            SNK_DROP(part_ordered_2);
-    Version* part_ordered_3 = v;  SNK_KEEP(part_ordered_3);
-    Same* part_ordered_with_3 = py::init(same_obj_2.make(), 1);
-            SNK_KEEP(part_ordered_with_3); SNK_GC();
+    Version* part_ordered_3 = v;
+    Same* part_ordered_with_3 = py::init(same_obj_2.make(), 1);  SNK_GC_WITH(part_ordered_3);
     bool part_order_3 = py::reflected_first(part_ordered_3, part_ordered_with_3)
             ? part_ordered_with_3->snk_u_ZuZule_Zu(part_ordered_3)
             : part_ordered_3->snk_u_ZuZuge_Zu(part_ordered_with_3);
-            SNK_DROP(part_ordered_3, part_ordered_with_3);
-    Same* part_ordered_4 = py::init(same_obj_3.make(), 1);  SNK_KEEP(part_ordered_4); SNK_GC();
+    Same* part_ordered_4 = py::init(same_obj_3.make(), 1);  SNK_GC();
     Version* part_ordered_with_4 = v;
     bool part_order_4 = part_ordered_4->snk_u_ZuZuge_Zu(part_ordered_with_4);
-            SNK_DROP(part_ordered_4);
     py::print(part_order, part_order_2, part_order_3, part_order_4);  SNK_GC();
     // L68: print(d < n, n < d, d > n, n > d, s < d, d < s)
     bool snk_u = py::reflected_first(d, n) ? n->snk_u_ZuZugt_Zu(d) : d->snk_u_ZuZult_Zu(n);
@@ -431,35 +421,35 @@ void main()
             py::init(py::make<Nightly>(), 4), py::init(py::make<Version>(), 2)};  SNK_KEEP(vs);
     // L71: print(shown(sorted(vs)))
     list<Version*> tmp_1 = py::sorted_less(vs, lambda_closure_0{}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-    str shown_1 = order_reflected::shown(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(71);
+            SNK_CHECK(71); SNK_GC_WITH(tmp_1);
+    str shown_1 = order_reflected::shown(tmp_1);  SNK_CHECK(71);
     py::print(shown_1);  SNK_CHECK_GC(71);
     // L72: print(shown(sorted(vs, reverse=True)))
     list<Version*> tmp_2 = py::sorted_less(vs, lambda_closure_1{}, true);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
-    str shown_2 = order_reflected::shown(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(72);
+            SNK_CHECK(72); SNK_GC_WITH(tmp_2);
+    str shown_2 = order_reflected::shown(tmp_2);  SNK_CHECK(72);
     py::print(shown_2);  SNK_CHECK_GC(72);
     // L73: print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-    Version* tmp_3 = py::list_min_less(vs, lambda_closure_2{});  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
-    Int snk_u_4 = tmp_3->n;  SNK_KEEP(snk_u_4); SNK_DROP(tmp_3);
-    Version* tmp_4 = py::list_max_less(vs, lambda_closure_3{});  SNK_KEEP(tmp_4); SNK_CHECK_GC(73);
-    Int snk_u_5 = tmp_4->n;  SNK_KEEP(snk_u_5); SNK_DROP(tmp_4);
+    Version* tmp_3 = py::list_min_less(vs, lambda_closure_2{});  SNK_CHECK(73); SNK_GC_WITH(tmp_3);
+    Int snk_u_4 = tmp_3->n;  SNK_KEEP(snk_u_4);
+    Version* tmp_4 = py::list_max_less(vs, lambda_closure_3{});  SNK_CHECK(73); SNK_GC_WITH(tmp_4);
+    Int snk_u_5 = tmp_4->n;  SNK_KEEP(snk_u_5);
     Version* item_1 = nullptr;
     SNK_REQUIRE(vs.item(0, item_1), 73);
     Version* item_2 = nullptr;
     SNK_REQUIRE(vs.item(1, item_2), 73);
     list<Version*> snk_u_6 = list<Version*>{item_1, item_2};
     fn<bool(Version*, Version*)> snk_u_7 = lambda_closure_4{};
-    Version* tmp_5 = py::list_min_less(snk_u_6, snk_u_7);  SNK_KEEP(tmp_5); SNK_CHECK_GC(73);
-    Int snk_u_8 = tmp_5->n;  SNK_KEEP(snk_u_8); SNK_DROP(tmp_5);
+    Version* tmp_5 = py::list_min_less(snk_u_6, snk_u_7);  SNK_CHECK(73); SNK_GC_WITH(tmp_5);
+    Int snk_u_8 = tmp_5->n;  SNK_KEEP(snk_u_8);
     Version* item_3 = nullptr;
     SNK_REQUIRE(vs.item(0, item_3), 73);
     Version* item_4 = nullptr;
     SNK_REQUIRE(vs.item(1, item_4), 73);
     list<Version*> snk_u_9 = list<Version*>{item_3, item_4};
     fn<bool(Version*, Version*)> snk_u_10 = lambda_closure_5{};
-    Version* tmp_6 = py::list_max_less(snk_u_9, snk_u_10);  SNK_KEEP(tmp_6); SNK_CHECK_GC(73);
-    Int snk_u_11 = tmp_6->n;  SNK_DROP(tmp_6);
+    Version* tmp_6 = py::list_max_less(snk_u_9, snk_u_10);  SNK_CHECK(73); SNK_GC_WITH(tmp_6);
+    Int snk_u_11 = tmp_6->n;
     py::print(snk_u_4, snk_u_5, snk_u_8, snk_u_11);  SNK_CHECK_GC(73);
     list<Version*> heap;  SNK_KEEP(heap);
     for (Version* x : vs) {  SNK_KEEP(x); SNK_GC_POLL(75);
@@ -490,16 +480,12 @@ void main()
             Optional<Int>{py::nothing}, less_1);  SNK_DROP(vs); SNK_CHECK(80);
     py::print(_bisect_left_objects_1, _bisect_right_objects_1);  SNK_CHECK_GC(80);
     // L81: print(Alone(1) < Alone(2), Alone(1) > Alone(2))
-    Alone* part_ordered_7 = py::init(alone_obj.make(), 1);  SNK_KEEP(part_ordered_7); SNK_GC();
-    Alone* part_ordered_with_7 = py::init(alone_obj_1.make(), 2);
-            SNK_KEEP(part_ordered_with_7); SNK_GC();
+    Alone* part_ordered_7 = py::init(alone_obj.make(), 1);  SNK_GC();
+    Alone* part_ordered_with_7 = py::init(alone_obj_1.make(), 2);  SNK_GC();
     bool part_order_7 = part_ordered_7->snk_u_ZuZult_Zu(part_ordered_with_7);
-            SNK_DROP(part_ordered_7, part_ordered_with_7);
-    Alone* part_ordered_8 = py::init(alone_obj_2.make(), 1);  SNK_KEEP(part_ordered_8); SNK_GC();
-    Alone* part_ordered_with_8 = py::init(alone_obj_3.make(), 2);
-            SNK_KEEP(part_ordered_with_8); SNK_GC();
+    Alone* part_ordered_8 = py::init(alone_obj_2.make(), 1);  SNK_GC();
+    Alone* part_ordered_with_8 = py::init(alone_obj_3.make(), 2);  SNK_GC();
     bool part_order_8 = part_ordered_8->snk_u_ZuZugt_Zu(part_ordered_with_8);
-            SNK_DROP(part_ordered_8, part_ordered_with_8);
     py::print(part_order_7, part_order_8);  SNK_GC();
 }
 
@@ -508,7 +494,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    order_reflected::main();  SNK_CHECK_GC(84);
+    order_reflected::main();  SNK_CHECK(84);
 }
 
 // The module's initialisation (order_reflected.py's top): it runs once, at the first import of the

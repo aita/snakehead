@@ -43,10 +43,10 @@ SNK_SMALL void Op::init_(Int n)
 // L30: def go(self) -> int:
 Int Op::go()
 {
-    SNK_DEF("go", 30, Int);  SNK_ROOTS(this, (Int) step_1);
+    SNK_DEF("go", 30, Int);  SNK_ROOTS(this);
 
     // L31: return step(self.n)
-    Int step_1 = step_without_alloc::step(this->n);  SNK_KEEP(step_1); SNK_CHECK_GC(31);
+    Int step_1 = step_without_alloc::step(this->n);  SNK_CHECK(31); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -55,19 +55,19 @@ SNK_SMALL Int Op::operator+(Int x)
 {
     SNK_DEF("__add__", 33, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L34: return step(x)
-    Int step_1 = step_without_alloc::step(x);  SNK_KEEP(step_1); SNK_CHECK_GC(34);
+    Int step_1 = step_without_alloc::step(x);  SNK_CHECK(34); SNK_GC_WITH(step_1);
     return step_1;
 }
 
 // L36: def __neg__(self) -> int:
 SNK_SMALL Int Op::snk_u_ZuZuneg_Zu()
 {
-    SNK_DEF("__neg__", 36, Int);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("__neg__", 36, Int);
 
     // L37: return step(1)
-    Int step_1 = step_without_alloc::step(1);  SNK_KEEP(step_1); SNK_CHECK_GC(37);
+    Int step_1 = step_without_alloc::step(1);  SNK_CHECK(37); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -76,9 +76,9 @@ SNK_SMALL bool Op::eq_(Op* x)
 {
     SNK_DEF("__eq__", 39, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L40: return step(2) == 2
-    Int step_1 = step_without_alloc::step(2);  SNK_KEEP(step_1); SNK_CHECK_GC(40);
+    Int step_1 = step_without_alloc::step(2);  SNK_CHECK(40); SNK_GC_WITH(step_1);
     return step_1 == 2;
 }
 
@@ -87,9 +87,9 @@ SNK_SMALL Int Op::hash_()
 {
     SNK_DEF("__hash__", 42, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L43: return step(3)
-    Int step_1 = step_without_alloc::step(3);  SNK_KEEP(step_1); SNK_CHECK_GC(43);
+    Int step_1 = step_without_alloc::step(3);  SNK_CHECK(43); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -98,39 +98,39 @@ SNK_SMALL bool Op::snk_u_ZuZult_Zu(Op* x)
 {
     SNK_DEF("__lt__", 45, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L46: return step(4) == 4
-    Int step_1 = step_without_alloc::step(4);  SNK_KEEP(step_1); SNK_CHECK_GC(46);
+    Int step_1 = step_without_alloc::step(4);  SNK_CHECK(46); SNK_GC_WITH(step_1);
     return step_1 == 4;
 }
 
 // L48: def __len__(self) -> int:
 SNK_SMALL Int Op::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 48, Int);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("__len__", 48, Int);
 
     // L49: return step(5)
-    Int step_1 = step_without_alloc::step(5);  SNK_KEEP(step_1); SNK_CHECK_GC(49);
+    Int step_1 = step_without_alloc::step(5);  SNK_CHECK(49); SNK_GC_WITH(step_1);
     return step_1;
 }
 
 // L51: def __contains__(self, x: int) -> bool:
 SNK_SMALL bool Op::snk_u_ZuZucontains_Zu(Int x)
 {
-    SNK_DEF("__contains__", 51, bool);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("__contains__", 51, bool);
 
     // L52: return step(6) == 6
-    Int step_1 = step_without_alloc::step(6);  SNK_KEEP(step_1); SNK_CHECK_GC(52);
+    Int step_1 = step_without_alloc::step(6);  SNK_CHECK(52); SNK_GC_WITH(step_1);
     return step_1 == 6;
 }
 
 // L54: def __getitem__(self, x: int) -> int:
 SNK_SMALL Int Op::snk_u_ZuZugetitem_Zu(Int x)
 {
-    SNK_DEF("__getitem__", 54, Int);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("__getitem__", 54, Int);
 
     // L55: return step(x)
-    Int step_1 = step_without_alloc::step(x);  SNK_KEEP(step_1); SNK_CHECK_GC(55);
+    Int step_1 = step_without_alloc::step(x);  SNK_CHECK(55); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -155,20 +155,20 @@ SNK_SMALL str Op::str_()
 // L65: def prop(self) -> int:
 SNK_SMALL Int Op::prop()
 {
-    SNK_DEF("prop", 65, Int);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("prop", 65, Int);
 
     // L66: return step(8)
-    Int step_1 = step_without_alloc::step(8);  SNK_KEEP(step_1); SNK_CHECK_GC(66);
+    Int step_1 = step_without_alloc::step(8);  SNK_CHECK(66); SNK_GC_WITH(step_1);
     return step_1;
 }
 
 // L70: def go(self) -> int:
 SNK_SMALL Int SubOp::go()
 {
-    SNK_DEF("go", 70, Int);  SNK_ROOTS(this, (Int) go_1);
+    SNK_DEF("go", 70, Int);  SNK_ROOTS(this);
 
     // L71: return super().go()
-    Int go_1 = Op::go();  SNK_KEEP(go_1); SNK_CHECK_GC(71);
+    Int go_1 = Op::go();  SNK_CHECK(71); SNK_GC_WITH(go_1);
     return go_1;
 }
 
@@ -177,9 +177,9 @@ SNK_SMALL Int Enters::enter_()
 {
     SNK_DEF("__enter__", 75, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L76: return step(9)
-    Int step_1 = step_without_alloc::step(9);  SNK_KEEP(step_1); SNK_CHECK_GC(76);
+    Int step_1 = step_without_alloc::step(9);  SNK_CHECK(76); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -196,10 +196,10 @@ SNK_SMALL bool Enters::exit_(BaseException*)
 // L95: def __init__(self) -> None:
 SNK_SMALL void Inner::init_()
 {
-    SNK_DEF("__init__", 95, void);  SNK_ROOTS(this, (Int) step_1);
+    SNK_DEF("__init__", 95, void);  SNK_ROOTS(this);
 
     // L96: self.k = step(11)
-    Int step_1 = step_without_alloc::step(11);  SNK_KEEP(step_1); SNK_CHECK_GC(96);
+    Int step_1 = step_without_alloc::step(11);  SNK_CHECK(96); SNK_GC_WITH(step_1);
     this->k = py::stored<Int>(this, step_1);
 }
 
@@ -255,12 +255,12 @@ SNK_SMALL void Derived::init_(Int k)
 // L135: def __init__(self, k: int) -> None:
 SNK_SMALL void Below::init_(Int k)
 {
-    SNK_DEF("__init__", 135, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 135, void);
 
     if (k > 0) {
         Base::init_(k);  SNK_CHECK_GC(137);
-    } else {
-        Base::init_(-k);  SNK_CHECK_GC(139);
+    } else {  SNK_ROOTS(k);
+        Base::init_(-k);  SNK_DROP(k); SNK_CHECK_GC(139);
     }
 }
 
@@ -314,7 +314,7 @@ void Withs::init_(Int k, Enters* e)
 {
     SNK_DEF("__init__", 173, void);
 
-    this->k = py::stored<Int>(this, k);
+    this->k = py::stored<Int>(this, k);  SNK_ROOTS(e);
     SNK_WITH(e, 175, Int) {
     } SNK_END_WITH  SNK_PASS();
 }
@@ -324,13 +324,12 @@ void Runtime::init_(Int k, Op* o, list<Op*> os, list<Int> ns)
 {
     SNK_DEF("__init__", 180, void);
 
-    this->k = py::stored<Int>(this, k);
-            SNK_ROOTS(o, os, ns, (Int) tmp_2, (Int) tmp_3, (str) print_arg1);
+    this->k = py::stored<Int>(this, k);  SNK_ROOTS(o, os, ns, (Int) tmp_2, (str) print_arg1);
     // L182: print(o in os, os.index(o), min(ns, key=step))
     bool tmp_1 = py::py_contains(os, o);  SNK_CHECK_GC(182);
     Int tmp_2 = py::py_index(os, o);  SNK_KEEP(tmp_2); SNK_DROP(os); SNK_CHECK_GC(182);
     Int tmp_3 = py::list_min_by(ns, step_without_alloc::step);
-            SNK_KEEP(tmp_3); SNK_DROP(ns); SNK_CHECK_GC(182);
+            SNK_DROP(ns); SNK_CHECK(182); SNK_GC_WITH(tmp_3);
     py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(182);
     // L183: print(o, f"{o}")
     str _format_1 = o->format_("");  SNK_CHECK(183);
@@ -342,20 +341,18 @@ void Runtime::init_(Int k, Op* o, list<Op*> os, list<Int> ns)
 void Makes::init_(Int k)
 {
     SNK_DEF("__init__", 187, void);
-    SNK_ROOTS(this, (py::stack<Factory>) factory_obj, (py::stack<Post>) post_obj, (Inner*) inner_1,
-            (Failed*) failed_1);
+    SNK_ROOTS(this, (py::stack<Factory>) factory_obj, (py::stack<Post>) post_obj);
 
     py::stack<Factory> factory_obj;  SNK_KEEP(factory_obj);
     py::stack<Post> post_obj;  SNK_KEEP(post_obj);
     this->k = py::stored<Int>(this, k);
     // L189: Factory()
-    Inner* inner_1 = py::init_rooted(py::make<Inner>());  SNK_KEEP(inner_1); SNK_CHECK_GC(189);
-    py::init_rooted(factory_obj.make(), inner_1);  SNK_DROP(inner_1); SNK_GC();
+    Inner* inner_1 = py::init_rooted(py::make<Inner>());  SNK_CHECK(189); SNK_GC_WITH(inner_1);
+    py::init(factory_obj.make(), inner_1);  SNK_GC();
     py::init_rooted(post_obj.make(), 1);  SNK_CHECK_GC(190);
     SNK_TRY {
         // L192: raise Failed(14)
-        Failed* failed_1 = py::init_rooted(py::make<Failed>(), 14);
-                SNK_KEEP(failed_1); SNK_CHECK_GC(192);
+        Failed* failed_1 = py::init_rooted(py::make<Failed>(), 14);  SNK_CHECK(192);
         SNK_RAISE(failed_1, 192);
     } SNK_EXCEPT(Failed, e) {
         this->k += e->v;
@@ -367,13 +364,13 @@ void Control::init_(Int k, Op* o)
 {
     SNK_DEF("__init__", 198, void);
 
-    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, o, (Int) subject);
+    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, o);
     SNK_TRY {
         this->k += 1;
     } SNK_FINALLY {
         o->go();  SNK_CHECK_GC(203);
     } SNK_END_TRY
-    Int subject = o->go();  SNK_KEEP(subject); SNK_DROP(o); SNK_CHECK_GC(204);
+    Int subject = o->go();  SNK_DROP(o); SNK_CHECK(204); SNK_GC_WITH(subject);
     if (subject == 1) {
         this->k += 1;
     }
@@ -382,10 +379,10 @@ void Control::init_(Int k, Op* o)
 // L19: def step(k: int) -> int:
 Int step(Int k)
 {
-    SNK_DEF("step", 19, Int);
+    SNK_DEF("step", 19, Int);  SNK_ROOTS(k);
 
     py::with_(step_without_alloc::quiet, [&](void) {
-    });  SNK_ROOTS(k); py::expect_none_left(); SNK_GC();
+    });  py::expect_none_left(); SNK_GC();
     py::print_with(" ", "; ", "step", k);  SNK_CHECK_GC(22);
     return k;
 }
@@ -394,23 +391,16 @@ Int step(Int k)
 void main()
 {
     SNK_DEF("main", 211, void);
-    SNK_ROOTS((py::stack<Enters>) enters_obj, (py::shadow::ErasedWide) held, (Enters*) e,
-            (list<Derived*>) comp, (list<Derived*>) derived, (list<Int>) comp_2, (Derived*) x,
-            (list<Below*>) comp_3, (list<Below*>) below, (list<Int>) comp_4, (Below*) x_2,
-            (list<PostBelow*>) comp_5, (list<PostBelow*>) posts, (list<Int>) comp_6,
-            (PostBelow*) x_3, (list<Operators*>) comp_7, (list<Operators*>) operators,
-            (list<Int>) comp_8, (Operators*) x_4, (list<Calls*>) comp_9, (list<Calls*>) calls,
-            (list<Int>) comp_10, (Calls*) x_5, (list<Withs*>) comp_11, (list<Withs*>) withs,
-            (list<Int>) comp_12, (Withs*) x_6, (list<Runtime*>) comp_13, (list<Runtime*>) runtime,
-            (list<Int>) comp_14, (Runtime*) x_7, (list<Makes*>) comp_15, (list<Makes*>) makes,
-            (list<Int>) comp_16, (Makes*) x_8, (list<Control*>) comp_17, (list<Control*>) control,
-            (list<Int>) comp_18, (Control*) x_9);
+    SNK_ROOTS((py::stack<Enters>) enters_obj, (py::shadow::ErasedWide) held, (list<Derived*>) comp,
+            (list<Below*>) comp_3, (list<PostBelow*>) comp_5, (list<Operators*>) comp_7,
+            (list<Calls*>) comp_9, (list<Withs*>) comp_11, (list<Runtime*>) comp_13,
+            (list<Makes*>) comp_15, (list<Control*>) comp_17);
 
     py::stack<Enters> enters_obj;  SNK_KEEP(enters_obj);
     auto held = std::pair<Op*, SubOp*>{py::init(py::make<Op>(), 1), py::init(py::make<SubOp>(), 2)};
             SNK_KEEP(held);
     auto& [o, p] = held;
-    Enters* e = enters_obj.make();  SNK_KEEP(e); SNK_GC();
+    Enters* e = enters_obj.make();  SNK_GC();
     list<Derived*> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 100; i < 105; ) {  SNK_GC_POLL(215);
         const std::int64_t i_end_1 = py::range_block_end(i, 105, 1);
@@ -421,15 +411,14 @@ void main()
             comp.append(derived_1);
         }
     }
-    list<Derived*> derived = comp;  SNK_KEEP(derived); SNK_DROP(comp);
+    list<Derived*> derived = comp;  SNK_DROP(comp);
     // L216: print([x.k for x in derived])
-    list<Int> comp_2 = list<Int>::with_room(py::room_of(derived));  SNK_KEEP(comp_2);
-    for (Derived* x : derived) {  SNK_KEEP(x); SNK_GC_POLL(216);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(derived));
+    for (Derived* x : derived) {  SNK_GC_WITH(derived, comp_2, x); SNK_POLL(216);
         SNK_REQUIRE(py::field_set_ok(x, &Base::fields_set_, 0, "k"), 216);
         comp_2.append(py::get_field(x, &Base::k, &Base::fields_set_, 0, "k"));
     }
-            SNK_DROP(derived);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(216);
+    py::print(comp_2);  SNK_CHECK_GC(216);
     list<Below*> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t i_2 = 100; i_2 < 105; ) {  SNK_GC_POLL(217);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 105, 1);
@@ -439,15 +428,14 @@ void main()
             comp_3.append(below_1);
         }
     }
-    list<Below*> below = comp_3;  SNK_KEEP(below); SNK_DROP(comp_3);
+    list<Below*> below = comp_3;  SNK_DROP(comp_3);
     // L218: print([x.k for x in below])
-    list<Int> comp_4 = list<Int>::with_room(py::room_of(below));  SNK_KEEP(comp_4);
-    for (Below* x_2 : below) {  SNK_KEEP(x_2); SNK_GC_POLL(218);
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(below));
+    for (Below* x_2 : below) {  SNK_GC_WITH(below, comp_4, x_2); SNK_POLL(218);
         SNK_REQUIRE(py::field_set_ok(x_2, &Base::fields_set_, 0, "k"), 218);
         comp_4.append(py::get_field(x_2, &Base::k, &Base::fields_set_, 0, "k"));
     }
-            SNK_DROP(below);
-    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(218);
+    py::print(comp_4);  SNK_CHECK_GC(218);
     list<PostBelow*> comp_5;  SNK_KEEP(comp_5);
     for (std::int64_t i_3 = 100; i_3 < 105; ) {  SNK_GC_POLL(219);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 105, 1);
@@ -458,14 +446,13 @@ void main()
             comp_5.append(postbelow_1);
         }
     }
-    list<PostBelow*> posts = comp_5;  SNK_KEEP(posts); SNK_DROP(comp_5);
+    list<PostBelow*> posts = comp_5;  SNK_DROP(comp_5);
     // L220: print([x.k for x in posts])
-    list<Int> comp_6 = list<Int>::with_room(py::room_of(posts));  SNK_KEEP(comp_6);
-    for (PostBelow* x_3 : posts) {  SNK_KEEP(x_3); SNK_GC_POLL(220);
+    list<Int> comp_6 = list<Int>::with_room(py::room_of(posts));
+    for (PostBelow* x_3 : posts) {  SNK_GC_WITH(posts, comp_6, x_3); SNK_POLL(220);
         comp_6.append(x_3->k);
     }
-            SNK_DROP(posts);
-    py::print(comp_6);  SNK_DROP(comp_6); SNK_CHECK_GC(220);
+    py::print(comp_6);  SNK_CHECK_GC(220);
     list<Operators*> comp_7;  SNK_KEEP(comp_7);
     for (std::int64_t i_4 = 100; i_4 < 105; ) {  SNK_GC_POLL(221);
         const std::int64_t i_end_1_4 = py::range_block_end(i_4, 105, 1);
@@ -476,14 +463,13 @@ void main()
             comp_7.append(operators_1);
         }
     }
-    list<Operators*> operators = comp_7;  SNK_KEEP(operators); SNK_DROP(comp_7);
+    list<Operators*> operators = comp_7;  SNK_DROP(comp_7);
     // L222: print([x.k for x in operators])
-    list<Int> comp_8 = list<Int>::with_room(py::room_of(operators));  SNK_KEEP(comp_8);
-    for (Operators* x_4 : operators) {  SNK_KEEP(x_4); SNK_GC_POLL(222);
+    list<Int> comp_8 = list<Int>::with_room(py::room_of(operators));
+    for (Operators* x_4 : operators) {  SNK_GC_WITH(operators, comp_8, x_4); SNK_POLL(222);
         comp_8.append(x_4->k);
     }
-            SNK_DROP(operators);
-    py::print(comp_8);  SNK_DROP(comp_8); SNK_CHECK_GC(222);
+    py::print(comp_8);  SNK_CHECK_GC(222);
     list<Calls*> comp_9;  SNK_KEEP(comp_9);
     for (std::int64_t i_5 = 100; i_5 < 105; ) {  SNK_GC_POLL(223);
         const std::int64_t i_end_1_5 = py::range_block_end(i_5, 105, 1);
@@ -493,14 +479,13 @@ void main()
             comp_9.append(calls_1);
         }
     }
-    list<Calls*> calls = comp_9;  SNK_KEEP(calls); SNK_DROP(comp_9);
+    list<Calls*> calls = comp_9;  SNK_DROP(comp_9);
     // L224: print([x.k for x in calls])
-    list<Int> comp_10 = list<Int>::with_room(py::room_of(calls));  SNK_KEEP(comp_10);
-    for (Calls* x_5 : calls) {  SNK_KEEP(x_5); SNK_GC_POLL(224);
+    list<Int> comp_10 = list<Int>::with_room(py::room_of(calls));
+    for (Calls* x_5 : calls) {  SNK_GC_WITH(calls, comp_10, x_5); SNK_POLL(224);
         comp_10.append(x_5->k);
     }
-            SNK_DROP(calls);
-    py::print(comp_10);  SNK_DROP(comp_10); SNK_CHECK_GC(224);
+    py::print(comp_10);  SNK_CHECK_GC(224);
     list<Withs*> comp_11;  SNK_KEEP(comp_11);
     for (std::int64_t i_6 = 100; i_6 < 105; ) {  SNK_GC_POLL(225);
         const std::int64_t i_end_1_6 = py::range_block_end(i_6, 105, 1);
@@ -510,15 +495,13 @@ void main()
             comp_11.append(withs_1);
         }
     }
-            SNK_DROP(e);
-    list<Withs*> withs = comp_11;  SNK_KEEP(withs); SNK_DROP(comp_11);
+    list<Withs*> withs = comp_11;  SNK_DROP(comp_11);
     // L226: print([x.k for x in withs])
-    list<Int> comp_12 = list<Int>::with_room(py::room_of(withs));  SNK_KEEP(comp_12);
-    for (Withs* x_6 : withs) {  SNK_KEEP(x_6); SNK_GC_POLL(226);
+    list<Int> comp_12 = list<Int>::with_room(py::room_of(withs));
+    for (Withs* x_6 : withs) {  SNK_GC_WITH(withs, comp_12, x_6); SNK_POLL(226);
         comp_12.append(x_6->k);
     }
-            SNK_DROP(withs);
-    py::print(comp_12);  SNK_DROP(comp_12); SNK_CHECK_GC(226);
+    py::print(comp_12);  SNK_CHECK_GC(226);
     list<Runtime*> comp_13;  SNK_KEEP(comp_13);
     for (std::int64_t i_7 = 100; i_7 < 105; ) {  SNK_GC_POLL(227);
         const std::int64_t i_end_1_7 = py::range_block_end(i_7, 105, 1);
@@ -529,14 +512,13 @@ void main()
             comp_13.append(runtime_1);
         }
     }
-    list<Runtime*> runtime = comp_13;  SNK_KEEP(runtime); SNK_DROP(comp_13);
+    list<Runtime*> runtime = comp_13;  SNK_DROP(comp_13);
     // L228: print([x.k for x in runtime])
-    list<Int> comp_14 = list<Int>::with_room(py::room_of(runtime));  SNK_KEEP(comp_14);
-    for (Runtime* x_7 : runtime) {  SNK_KEEP(x_7); SNK_GC_POLL(228);
+    list<Int> comp_14 = list<Int>::with_room(py::room_of(runtime));
+    for (Runtime* x_7 : runtime) {  SNK_GC_WITH(runtime, comp_14, x_7); SNK_POLL(228);
         comp_14.append(x_7->k);
     }
-            SNK_DROP(runtime);
-    py::print(comp_14);  SNK_DROP(comp_14); SNK_CHECK_GC(228);
+    py::print(comp_14);  SNK_CHECK_GC(228);
     list<Makes*> comp_15;  SNK_KEEP(comp_15);
     for (std::int64_t i_8 = 100; i_8 < 105; ) {  SNK_GC_POLL(229);
         const std::int64_t i_end_1_8 = py::range_block_end(i_8, 105, 1);
@@ -546,14 +528,13 @@ void main()
             comp_15.append(makes_1);
         }
     }
-    list<Makes*> makes = comp_15;  SNK_KEEP(makes); SNK_DROP(comp_15);
+    list<Makes*> makes = comp_15;  SNK_DROP(comp_15);
     // L230: print([x.k for x in makes])
-    list<Int> comp_16 = list<Int>::with_room(py::room_of(makes));  SNK_KEEP(comp_16);
-    for (Makes* x_8 : makes) {  SNK_KEEP(x_8); SNK_GC_POLL(230);
+    list<Int> comp_16 = list<Int>::with_room(py::room_of(makes));
+    for (Makes* x_8 : makes) {  SNK_GC_WITH(makes, comp_16, x_8); SNK_POLL(230);
         comp_16.append(x_8->k);
     }
-            SNK_DROP(makes);
-    py::print(comp_16);  SNK_DROP(comp_16); SNK_CHECK_GC(230);
+    py::print(comp_16);  SNK_CHECK_GC(230);
     list<Control*> comp_17;  SNK_KEEP(comp_17);
     for (std::int64_t i_9 = 100; i_9 < 105; ) {  SNK_GC_POLL(231);
         const std::int64_t i_end_1_9 = py::range_block_end(i_9, 105, 1);
@@ -564,14 +545,13 @@ void main()
             comp_17.append(control_1);
         }
     }
-    list<Control*> control = comp_17;  SNK_KEEP(control); SNK_DROP(comp_17);
+    list<Control*> control = comp_17;  SNK_DROP(comp_17);
     // L232: print([x.k for x in control])
-    list<Int> comp_18 = list<Int>::with_room(py::room_of(control));  SNK_KEEP(comp_18);
-    for (Control* x_9 : control) {  SNK_KEEP(x_9); SNK_GC_POLL(232);
+    list<Int> comp_18 = list<Int>::with_room(py::room_of(control));
+    for (Control* x_9 : control) {  SNK_GC_WITH(control, comp_18, x_9); SNK_POLL(232);
         comp_18.append(x_9->k);
     }
-            SNK_DROP(control);
-    py::print(comp_18);  SNK_DROP(comp_18); SNK_CHECK_GC(232);
+    py::print(comp_18);  SNK_CHECK_GC(232);
 }
 
 // step_without_alloc.py's top, which the initialisation runs.

@@ -217,22 +217,21 @@ str shows(Int n)
     SNK_DEF("shows", 76, str);
 
     list<Int> xs{py::int_constant<TOP>(), n, py::int_constant<LOW>()};
-            SNK_ROOTS(n, xs, (list<Int>) ys, (std::pair<Int, Int>) t, (dict<Int, Int>) d,
-                    (set<Int>) s, (list<Int>) comp, (list<Int>) zs, (str) tmp_1, (str) tmp_2,
-                    (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) value_1);
     list<Int> ys = list<Int>::filled(2, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(ys); SNK_GC();
-    std::pair<Int, Int> t = std::pair<Int, Int>{py::int_constant<TOP>(), 1};  SNK_KEEP(t);
+            SNK_GC_WITH(n, xs, ys);
+    std::pair<Int, Int> t = std::pair<Int, Int>{py::int_constant<TOP>(), 1};
     dict<Int, Int> d = dict<Int, Int>{{py::int_constant<TOP>(), 1}, {2, py::int_constant<LOW>()}};
-            SNK_KEEP(d);
     d.set(py::int_constant<MID>(), py::int_constant<TOP>());
-    set<Int> s = set<Int>{py::int_constant<TOP>(), n};  SNK_KEEP(s); SNK_DROP(n);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t ZuZu83_9 = 0; ZuZu83_9 < 2; ZuZu83_9++) {  SNK_GC();
+    set<Int> s = set<Int>{py::int_constant<TOP>(), n};
+    list<Int> comp;
+    for (std::int64_t ZuZu83_9 = 0; ZuZu83_9 < 2; ZuZu83_9++) {
+                SNK_GC_WITH(n, xs, ys, t, d, s, comp);
         comp.append(py::int_constant<TOP>());
     }
-    list<Int> zs = comp;  SNK_KEEP(zs); SNK_DROP(comp);
+    list<Int> zs = comp;
     xs.set_unchecked(1, py::int_constant<std::int64_t{9223372036854775803}>());
+            SNK_ROOTS(xs, ys, t, d, s, zs, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
+                    (str) tmp_5, (str) tmp_6);
     xs.insert(0, py::int_constant<MID>());  SNK_GC();
     xs.set_slice(0, 1, list<Int>{py::int_constant<TOP>(), py::int_constant<TOP>()});
             SNK_CHECK_GC(86);
@@ -245,7 +244,7 @@ str shows(Int n)
     str tmp_6 = str(repr_text(zs));  SNK_KEEP(tmp_6); SNK_DROP(zs); SNK_CHECK_GC(87);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", tmp_5, " ", tmp_6, " ",
             py::int_constant<TOP>(), " ", py::format_int(py::int_constant<MID>(), "x"));
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(87);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK(87); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -260,15 +259,14 @@ list<Int> fns(Int n)
     Int tmp_1 = py::max_of<Int>(n, py::int_constant<TOP>());
     Int tmp_2 = py::min_of<Int>(n, py::int_constant<LOW>());
     Int tmp_3 = py::abs_int(py::int_constant<LOW>());
-            SNK_ROOTS(n, tmp_1, tmp_2, tmp_3, (std::pair<Int, Int>) tmp_4, (Int) tmp_5, (Int) tmp_6,
-                    (Int) tmp_7, (Int) tmp_8);
+            SNK_ROOTS(n, tmp_1, tmp_2, tmp_3, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7);
     std::pair<Int, Int> tmp_4 = py::divmod_int(py::int_constant<TOP>(), n);
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(91);
-    Int tmp_5 = std::get<0>(tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_GC();
+            SNK_CHECK(91); SNK_GC_WITH(tmp_4);
+    Int tmp_5 = std::get<0>(tmp_4);  SNK_KEEP(tmp_5);
     Int tmp_6 = py::list_sum(list<Int>{n}, py::int_constant<TOP>());  SNK_KEEP(tmp_6); SNK_GC();
     Int tmp_7 = py::hash_int(py::int_constant<TOP>());  SNK_KEEP(tmp_7);
     Int tmp_8 = py::parse_int(py::to_str(py::int_constant<TOP>()));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(92);
+            SNK_CHECK(92); SNK_GC_WITH(tmp_8);
     return list<Int>{tmp_1, tmp_2, tmp_3,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -298,10 +296,10 @@ Int lam(Int n)
     SNK_DEF("lam", 95, Int);
 
     fn<Int(Int)> f = lambda_closure_0{};
-    fn<Int()> h = lambda_closure_1{};  SNK_ROOTS(f, h, (Int) tmp_1, (Int) tmp_2);
+    fn<Int()> h = lambda_closure_1{};  SNK_ROOTS(f, h, (Int) tmp_1);
     // L98: return f(n) - h()
     Int tmp_1 = f(n);  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_GC();
-    Int tmp_2 = h();  SNK_KEEP(tmp_2); SNK_DROP(h); SNK_GC();
+    Int tmp_2 = h();  SNK_DROP(h); SNK_GC_WITH(tmp_2);
     return tmp_1 - tmp_2;
 }
 
@@ -361,14 +359,13 @@ void main()
 {
     SNK_DEF("main", 127, void);
     SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<C>) c_obj,
-            (py::stack<C>) c_obj_1, (py::stack<C>) c_obj_2, (py::stack<C>) c_obj_3, (P*) print_arg0,
-            (P*) print_arg1, (N) print_arg2, (Int) print_arg3, (Int) print_arg4, (Int) print_arg5,
-            (Int) print_arg6, (Int) print_arg7, (Optional<Int>) print_arg8,
-            (Optional<Int>) print_arg9, (Int) print_arg10, (Int) print_arg11, (Int) snk_u,
-            (Int) snk_u_1, (Int) local_1, (Int) local_2, (list<Int>) fns_1, (Int) lam_1,
-            (list<Int>) comp, (Int) elt, (int_constants::gen*) gen_1, (list<bool>) cmps_1,
-            (list<bool>) cmps_2, (Int) getters_1, (Int) getters_2, (Any) obj_1, (C*) c,
-            (py::shadow::ErasedWide) held);
+            (py::stack<C>) c_obj_1, (py::stack<C>) c_obj_2, (py::stack<C>) c_obj_3, (N) print_arg2,
+            (Int) print_arg3, (Int) print_arg4, (Int) print_arg5, (Int) print_arg6,
+            (Int) print_arg7, (Optional<Int>) print_arg8, (Optional<Int>) print_arg9,
+            (Int) print_arg10, (Int) print_arg11, (Int) snk_u, (Int) snk_u_1, (Int) local_1,
+            (Int) local_2, (list<Int>) fns_1, (Int) lam_1, (list<Int>) comp, (Int) elt,
+            (int_constants::gen*) gen_1, (list<bool>) cmps_1, (Int) getters_1, (Int) getters_2,
+            (Any) obj_1, (py::shadow::ErasedWide) held);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
@@ -378,11 +375,9 @@ void main()
     py::stack<C> c_obj_3;  SNK_KEEP(c_obj_3);
     // L129: print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True),
     //         opt(False), either(True, 1), default())
-    P* print_arg0 = py::init_rooted(p_obj.make(),
-            py::int_constant<std::int64_t{9223372036854775807}>(), list<Int>());
-            SNK_KEEP(print_arg0); SNK_GC();
-    P* print_arg1 = py::init_rooted(p_obj_1.make(), py::int_constant<TOP>(), list<Int>());
-            SNK_KEEP(print_arg1); SNK_GC();
+    P* print_arg0 = py::init(p_obj.make(), py::int_constant<std::int64_t{9223372036854775807}>(),
+            list<Int>());  SNK_GC();
+    P* print_arg1 = py::init(p_obj_1.make(), py::int_constant<TOP>(), list<Int>());  SNK_GC();
     N print_arg2{py::int_constant<TOP>(), py::int_constant<std::int64_t{5000000000000000000}>()};
             SNK_KEEP(print_arg2);
     Int print_arg3 = py::init(c_obj.make(),
@@ -399,8 +394,7 @@ void main()
     Optional<Int> print_arg9 = int_constants::opt(false);  SNK_KEEP(print_arg9);
     Int print_arg10 = int_constants::either(true, 1);  SNK_KEEP(print_arg10);
     Int print_arg11 = int_constants::default_(py::int_constant<LOW>());  SNK_KEEP(print_arg11);
-    py::print_with(" ", " ", py::text_of(print_arg0), py::text_of(print_arg1));
-            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(129);
+    py::print_with(" ", " ", py::text_of(print_arg0), py::text_of(print_arg1));  SNK_CHECK_GC(129);
     py::print(print_arg2, print_arg3, print_arg4, print_arg5, print_arg6, print_arg7,
             int_constants::union_text_(print_arg8), int_constants::union_text_(print_arg9),
             print_arg10, print_arg11);
@@ -425,9 +419,9 @@ void main()
     list<bool> cmps_1 = int_constants::cmps(5, list<Int>{py::int_constant<TOP>()},
             dict<Int, Int>{{py::int_constant<TOP>(), 1}});  SNK_KEEP(cmps_1); SNK_CHECK(131);
     list<bool> cmps_2 = int_constants::cmps(py::int_constant<TOP>(), list<Int>{3},
-            dict<Int, Int>());  SNK_KEEP(cmps_2); SNK_CHECK_GC(131);
+            dict<Int, Int>());  SNK_CHECK(131); SNK_GC_WITH(cmps_2);
     py::print(fns_1, lam_1, comp, cmps_1, cmps_2);
-            SNK_DROP(cmps_1, cmps_2, fns_1, comp); SNK_CHECK_GC(131);
+            SNK_DROP(cmps_1, fns_1, comp); SNK_CHECK_GC(131);
     // L132: print(getters({TOP: 4}), getters({}), isinstance(obj(), int), g)
     Int getters_1 = int_constants::getters(dict<Int, Int>{{py::int_constant<TOP>(), 4}});
             SNK_KEEP(getters_1); SNK_CHECK(132);
@@ -444,17 +438,16 @@ void main()
         py::print("other");  SNK_GC();
     }
     C* c = py::init(c_obj_3.make(), py::int_constant<std::int64_t{9223372036854775804}>());
-            SNK_KEEP(c); SNK_GC();
+            SNK_GC();
     list<Int> xs{0, 0};
     // L142: print(held(c, xs), c.n, xs)
     bool held_1 = int_constants::held(c, xs);  SNK_CHECK(142);
-    py::print(held_1, c->n, xs);  SNK_DROP(c); SNK_CHECK_GC(142);
+    py::print(held_1, c->n, xs);  SNK_CHECK_GC(142);
     auto held = std::pair<Int, Int>{py::int_constant<TOP>(), py::int_constant<LOW>()};
-            SNK_KEEP(held);
     auto& [a, b] = held;
     // L144: a, b = b, a
     std::pair<Int, Int> values_1 = std::pair<Int, Int>{b, a};
-    a = values_1.first;  SNK_KEEP(held);
+    a = values_1.first;
     b = values_1.second;  SNK_KEEP(held);
     py::print(a, b);  SNK_CHECK_GC(145);
 }
@@ -467,7 +460,7 @@ void snk_h_top()
     int_constants::g = py::stored_global<Int>(
             py::int_constant<std::int64_t{9223372036854775806}>());
 
-    int_constants::main();  SNK_CHECK_GC(148);
+    int_constants::main();  SNK_CHECK(148);
 }
 
 // The module's initialisation (int_constants.py's top): it runs once, at the first import of the

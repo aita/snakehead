@@ -67,6 +67,10 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(K* k);
+    inline void init_fresh_(K* k)
+    {
+        this->k.fresh(k);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const D* snk_h_other) const;
@@ -83,6 +87,10 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(K* k);
+    inline void init_fresh_(K* k)
+    {
+        this->k.fresh(k);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

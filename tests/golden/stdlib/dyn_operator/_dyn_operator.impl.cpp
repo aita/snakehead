@@ -33,9 +33,9 @@ using py::Any, py::Int, py::Object, py::TypeError, py::ValueError, py::dict, py:
 // L299: def __init__(self, item, /, *items):
 SNK_SMALL void itemgetter::init_(Any item, tuple_of<Any> _dyn_items)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, item, (Any) items);
+    SNK_LIB_FRAME(void);
 
-    Any items = py::box(_dyn_items);  SNK_KEEP(items);
+    Any items = py::box(_dyn_items);  SNK_ROOTS_IN(py::ctx(), this, item, items);
     // L300: self._snk_items = (item,) + items
     Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{item}), items);  SNK_CHECK(300);
     this->_snk_items = py::stored<Any>(this, tmp_1);
@@ -119,11 +119,11 @@ str itemgetter::repr_()
 void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, attr, (Any) attrs, (Any) name, (Any) _dyn_name_328_8,
-            (py::dyn::Loop) loop_1);
 
-    Any attrs = py::box(_dyn_attrs);  SNK_KEEP(attrs);
-    Any name = py::dyn::unbound();  SNK_KEEP(name);
+    Any attrs = py::box(_dyn_attrs);
+    Any name = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, attr, attrs, name, (Any) _dyn_name_328_8,
+                    (py::dyn::Loop) loop_1);
     // L327: self._snk_attrs = (attr,) + attrs
     Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);  SNK_CHECK(327);
     this->_snk_attrs = py::stored<Any>(this, tmp_1);
@@ -249,9 +249,9 @@ str methodcaller::repr_()
     static constinit const py::dyn::Site site_extend_4{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
     Any args = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) a,
-                    (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (list<Any>) comp_2, (Any) item365_38, (Any) tmp_6, (py::dyn::Loop) loop_2,
+            SNK_ROOTS_IN(py::ctx(), this, (Any) args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp,
+                    (Any) a, (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) tmp_5, (list<Any>) comp_2,
+                    (Any) item365_38, (Any) tmp_6, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8, (Any) tmp_9,
                     (str) tmp_10);
     // L363: args = [repr(self._snk_name)]
@@ -264,8 +264,8 @@ str methodcaller::repr_()
     Any a;  SNK_KEEP(a);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_args);  SNK_KEEP(loop_1); SNK_CHECK(364);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_KEEP(tmp_3); SNK_CHECK(364);
-        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(364);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_CHECK(364);
+        comp.append(py::box(tmp_3));  SNK_CHECK(364);
     }
             SNK_KEEP(a); SNK_CHECK(364);
     Any tmp_4 = py::dyn::callmethod(site_extend_2, tmp_2, {py::dyn::hand(py::box(comp), -99)});
@@ -535,12 +535,12 @@ Any index(Any a)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_index_1{"__index__"};
-            SNK_ROOTS_IN(py::ctx(), a, (Any) tmp_2, (str) tmp_4);
     if (py::any_is_int(a)) {
         // L144: return +a
         Int tmp_1 = py::dyn::whole_of(a);  SNK_CHECK(144);
         return py::box(tmp_1);
     }
+            SNK_ROOTS_IN(py::ctx(), a, (Any) tmp_2, (str) tmp_4);
     // L145: if not hasattr(a, "__index__"):
     //           raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {a, py::box(str("__index__"))});
@@ -649,13 +649,12 @@ Any countOf(Any a, Any b)
 
     Any count = py::dyn::unbound();
     Any i = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), a, b, count, i, (Any) _dyn_i_183_4, (py::dyn::Loop) loop_1);
-    count = py::box(Int(0));  SNK_KEEP(count);
-    Any _dyn_i_183_4;  SNK_KEEP(_dyn_i_183_4);
+    count = py::box(Int(0));
+    Any _dyn_i_183_4;  SNK_ROOTS_IN(py::ctx(), b, count, i, _dyn_i_183_4, (py::dyn::Loop) loop_1);
     // L183: for i in a:
     //           if i is b or i == b:
     //               count += 1
-    py::dyn::Loop loop_1 = py::dyn::loop(a);  SNK_KEEP(loop_1); SNK_DROP(a); SNK_CHECK(183);
+    py::dyn::Loop loop_1 = py::dyn::loop(a);  SNK_KEEP(loop_1); SNK_CHECK(183);
     while (loop_1.next(_dyn_i_183_4)) {  SNK_KEEP(_dyn_i_183_4);
         i = _dyn_i_183_4;  SNK_KEEP(i);
         // L184: if i is b or i == b:
@@ -670,7 +669,7 @@ Any countOf(Any a, Any b)
             count = py::dyn::iadd(count, py::box(Int(1)));  SNK_KEEP(count); SNK_CHECK(185);
         }
     }
-            SNK_KEEP(_dyn_i_183_4); SNK_CHECK(183);
+            SNK_CHECK(183);
     return count;
 }
 
@@ -683,14 +682,13 @@ Any indexOf(Any a, Any b)
     Any j = py::dyn::unbound();
     Int count191_16 = 0;
     Any counted191_16;
-            SNK_ROOTS_IN(py::ctx(), a, b, i, j, count191_16, counted191_16, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), a, b, i, j, count191_16, counted191_16, (py::dyn::Loop) loop_1);
     // L191: for i, j in enumerate(a):
     //           if j is b or j == b:
     //               return i
     py::dyn::Loop loop_1 = py::dyn::loop(a);  SNK_KEEP(loop_1); SNK_CHECK(191);
     while (loop_1.next(counted191_16)) {  SNK_KEEP(counted191_16);
-        auto held = std::pair<Any, Any>{py::box(count191_16), counted191_16};  SNK_KEEP(held);
+        auto held = std::pair<Any, Any>{py::box(count191_16), counted191_16};
         auto& [_dyn_i_191_4, _dyn_j_191_4] = held;
         count191_16 += 1;  SNK_KEEP(count191_16);
         i = _dyn_i_191_4;  SNK_KEEP(i);
@@ -774,8 +772,8 @@ SNK_SMALL Any iadd(Any a, Any b)
             break;
         return sum_1;
     }
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), a);
-    a = py::dyn::iadd(a, b);  SNK_KEEP(a); SNK_CHECK(214);
+    SNK_LIB_FRAME(Any);
+    a = py::dyn::iadd(a, b);  SNK_CHECK(214);
     return a;
 }
 
@@ -798,7 +796,7 @@ Any iconcat(Any a, Any b)
                 py::box(py::format("'", tmp_3, "' object can't be concatenated"))), 287);
     }
             SNK_DROP(tmp_1);
-    a = py::dyn::iadd(a, b);  SNK_KEEP(a); SNK_CHECK(288);
+    a = py::dyn::iadd(a, b);  SNK_CHECK(288);
     return a;
 }
 
@@ -825,7 +823,7 @@ Any _resolve(Any obj, Any attr)
         name = _dyn_name_312_4;  SNK_KEEP(name);
         obj = py::dyn::run(py::dyn::Op(49), "getattr", {obj, name});  SNK_KEEP(obj); SNK_CHECK(313);
     }
-            SNK_KEEP(_dyn_name_312_4); SNK_CHECK(312);
+            SNK_CHECK(312);
     return obj;
 }
 

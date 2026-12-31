@@ -36,6 +36,10 @@ struct A : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x = 0);
+    inline void init_fresh_(Int x = 0)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -64,6 +68,10 @@ struct B : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x = 0);
+    inline void init_fresh_(Int x = 0)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

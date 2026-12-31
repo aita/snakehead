@@ -24,10 +24,11 @@ constexpr const char* snk_file_ = "dynamic_print_stderr.py";
 // L4: def f(*a, **k):
 SNK_SMALL void f(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("f", 4, void);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1);
+    SNK_DEF("f", 4, void);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(_dyn_a, _dyn_k, a, k, (Any) tmp_1);
     // L4: print(*a, file=sys.stderr, **k)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_err_>,
@@ -56,9 +57,10 @@ namespace snk::dynamic_print_stderr {
 // L8: lambda *a:
 SNK_SMALL Any _snk_lambda_8_4(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("<lambda>", 8, Any);  SNK_ROOTS(_dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<lambda>", 8, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);
+            SNK_ROOTS(_dyn_a, a, (Any) tmp_1, (Any) tmp_2);
     // L8: print("log", *a, file=sys.stderr)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_err_>,
@@ -79,7 +81,7 @@ SNK_SMALL Any _snk_lambda_8_4(tuple_of<Any> _dyn_a)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(str("log")), a});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(8);
+            SNK_DROP(_dyn_a, a); SNK_CHECK(8); SNK_GC_WITH(tmp_3);
     Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(8);
     return tmp_4;
 }
@@ -94,7 +96,6 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_print_stderr::g = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (str) tmp_2);
     ::snk::_dyn_builtins::print_err_(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))},
             py::box(str("-")), py::box(str("\n")), py::box(false));  SNK_CHECK_GC(5);
     ::snk::_dyn_builtins::print_(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))}, py::box(str(" ")),
@@ -110,8 +111,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-            return f(a0_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    dynamic_print_stderr::g = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(8);
+            return f(a0_); });  SNK_CHECK(8); SNK_GC_WITH(tmp_1);
+    dynamic_print_stderr::g = py::stored_global<Any>(tmp_1);  SNK_CHECK(8);
     py::dyn::call(dynamic_print_stderr::g, {py::box(Int(3))});  SNK_CHECK_GC(9);
     SNK_TRY {
         ::snk::_dyn_builtins::print_(tuple_of<Any>{py::box(Int(1)), py::box(str("a"))},
@@ -119,8 +120,8 @@ void snk_h_top()
                 SNK_CHECK_GC(10);
     } SNK_EXCEPT(TypeError, e) {
         // L11: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 

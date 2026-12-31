@@ -221,14 +221,13 @@ Int finally_after_return(Int k)
 Int with_after_return(Int k)
 {
     SNK_DEF("with_after_return", 57, Int);
-    SNK_ROOTS((py::stack<Manager>) manager_obj, (Int) result, (Int) x,
-            (py::shadow::ErasedWide) held);
+    SNK_ROOTS((py::stack<Manager>) manager_obj, (Int) result, (Int) x);
 
     py::stack<Manager> manager_obj;  SNK_KEEP(manager_obj);
     Int result = 0;  SNK_KEEP(result);
     Int x = int_eager::BIG * k;  SNK_KEEP(x);
     {
-        auto&& held = manager_obj.make();  SNK_KEEP(held); SNK_GC();
+        auto&& held = manager_obj.make();  SNK_GC();
         SNK_WITH(held, 59, void) {
             x = x * 2;  SNK_KEEP(x);
             result = x;  SNK_KEEP(result);
@@ -301,9 +300,11 @@ Int f_closure_0::operator()()
 Int captured(Int k)
 {
     SNK_DEF("captured", 100, Int);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, f_closure_0>>) f_frame);
 
+    py::stack<py::fn_object<fn<Int()>, f_closure_0>> f_frame;  SNK_KEEP(f_frame);
     Int x = int_eager::BIG * k;
-    fn<Int()> f = f_closure_0{x};  SNK_ROOTS(f);
+    fn<Int()> f = py::in_frame(f_frame.make(f_closure_0{x}));
 
     return f();
 }
@@ -613,18 +614,18 @@ str divided_by_zero(Int k)
 {
     SNK_DEF("divided_by_zero", 210, str);
 
-    str result = {};  SNK_ROOTS(k, result, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L213: return str((BIG * k + 1) // (k - k))
         Int floordiv_1{};
         SNK_REQUIRE(py::own::floordiv<3>(py::own::add<1>(int_eager::BIG * k, Int(1)), k - k,
                 floordiv_1), 213);
-        str tmp_1 = py::to_str(floordiv_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(213);
+        str tmp_1 = py::to_str(floordiv_1);  SNK_CHECK(213); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L215: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(215);
-        result = tmp_2;  SNK_KEEP(result);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(215); SNK_GC_WITH(tmp_2);
+        result = tmp_2;
     } SNK_END_TRY
     return result;
 }
@@ -1188,56 +1189,51 @@ list<Int> rotations(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(a, b, c, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (std::tuple<Int, Int, Int>) values_5, (std::tuple<Int, Int, Int>) values_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(249);
+                SNK_GC_WITH(a, b, c, _range_1);
+        Int _big_1;
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(a, b, c, _range_1, _big_1); SNK_POLL(249);
             // L250: a, b, c = b, c, a
             std::tuple<Int, Int, Int> values_5 = std::tuple<Int, Int, Int>{b, c, a};
-                    SNK_KEEP(values_5);
-            a = std::get<0>(values_5);  SNK_KEEP(a);
-            b = std::get<1>(values_5);  SNK_KEEP(b);
-            c = std::get<2>(values_5);  SNK_KEEP(c); SNK_DROP(values_5);
+            a = std::get<0>(values_5);
+            b = std::get<1>(values_5);
+            c = std::get<2>(values_5);
             // L251: a, b = b, a
             std::pair<Int, Int> values_6 = std::pair<Int, Int>{b, a};
-            a = values_6.first;  SNK_KEEP(a);
-            b = values_6.second;  SNK_KEEP(b);
+            a = values_6.first;
+            b = values_6.second;
             // L252: c, a = a * 2 - a, 5
             std::pair<Int, Int> values_7 = std::pair<Int, Int>{py::own::sub<1>(a * 2, a), 5};
-            c = values_7.first;  SNK_KEEP(c);
-            a = values_7.second;  SNK_KEEP(a);
+            c = values_7.first;
+            a = values_7.second;
             // L253: a, c = c + BIG, a
             std::pair<Int, Int> values_8 = std::pair<Int, Int>{c + int_eager::BIG, a};
-            a = values_8.first;  SNK_KEEP(a);
-            c = values_8.second;  SNK_KEEP(c);
+            a = values_8.first;
+            c = values_8.second;
         }
-                SNK_GC();
+                SNK_GC_WITH(a, b, c);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(249);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(a, b, c); SNK_POLL(249);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC();
+            for (; _ < _end_1; _++) {  SNK_GC_WITH(a, b, c);
                 // L250: a, b, c = b, c, a
                 std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{b, c, a};
-                        SNK_KEEP(values_1);
-                a = std::get<0>(values_1);  SNK_KEEP(a);
-                b = std::get<1>(values_1);  SNK_KEEP(b);
-                c = std::get<2>(values_1);  SNK_KEEP(c); SNK_DROP(values_1);
+                a = std::get<0>(values_1);
+                b = std::get<1>(values_1);
+                c = std::get<2>(values_1);
                 // L251: a, b = b, a
                 std::pair<Int, Int> values_2 = std::pair<Int, Int>{b, a};
-                a = values_2.first;  SNK_KEEP(a);
-                b = values_2.second;  SNK_KEEP(b);
+                a = values_2.first;
+                b = values_2.second;
                 // L252: c, a = a * 2 - a, 5
                 std::pair<Int, Int> values_3 = std::pair<Int, Int>{py::own::sub<1>(a * 2, a), 5};
-                c = values_3.first;  SNK_KEEP(c);
-                a = values_3.second;  SNK_KEEP(a);
+                c = values_3.first;
+                a = values_3.second;
                 // L253: a, c = c + BIG, a
                 std::pair<Int, Int> values_4 = std::pair<Int, Int>{c + int_eager::BIG, a};
-                a = values_4.first;  SNK_KEEP(a);
-                c = values_4.second;  SNK_KEEP(c);
+                a = values_4.first;
+                c = values_4.second;
             }
         }
     }
@@ -1253,11 +1249,11 @@ list<Int> raising(Int n)
     Int b = int_eager::BIG * 5;
     list<Int> out_;
     Int d_from_1 = n;
-    Int d_to_1 = Int(-2);  SNK_ROOTS(a, b, out_, (py::RangeLoop<false>) d_range_1, (Int) d);
+    Int d_to_1 = Int(-2);
     py::RangeLoop<false> d_range_1 = py::RangeLoop<false>(d_from_1, d_to_1, -1);
-            SNK_KEEP(d_range_1); SNK_GC();
+            SNK_GC_WITH(n, a, b, out_, d_from_1, d_to_1, d_range_1);
     {
-        Int d;  SNK_KEEP(d);
+        Int d;  SNK_ROOTS(a, b, out_, d_range_1, d);
         for (; d_range_1.next(d); ) {  SNK_KEEP(d); SNK_KEEP_MOVED(d_range_1); SNK_GC_POLL(262);
             SNK_TRY {
                 // L264: a, b = b // d, a + b
@@ -1379,13 +1375,13 @@ Int masked_or(Int n)
 void main()
 {
     SNK_DEF("main", 302, void);
-    SNK_ROOTS((Int) accumulate_1, (list<Int>) comp, (Int) elt, (int_eager::gen*) gen_1, (Int) fib_1,
+    SNK_ROOTS((list<Int>) comp, (Int) elt, (int_eager::gen*) gen_1, (Int) fib_1,
             (Int) moved_then_break_1, (Int) big, (Int) small, (Int) fib_pairs_1, (Int) fib_pairs_2,
             (list<Int>) rotations_1, (list<Int>) raising_1, (Int) packed_1, (Int) packed_2,
             (Int) masked_or_1);
 
     // L303: print(accumulate(1000))
-    Int accumulate_1 = int_eager::accumulate(1000);  SNK_KEEP(accumulate_1); SNK_CHECK_GC(303);
+    Int accumulate_1 = int_eager::accumulate(1000);  SNK_CHECK(303);
     py::print(accumulate_1);  SNK_CHECK_GC(303);
     // L304: print(accumulate_aug(1000))
     Int accumulate_aug_1 = int_eager::accumulate_aug(1000);  SNK_CHECK(304);
@@ -1462,7 +1458,7 @@ void main()
     // L326: print(large(50))
     Int large_1 = int_eager::large(50);  SNK_CHECK(326);
     py::print(large_1);  SNK_CHECK_GC(326);
-    Int big = int_eager::BIG * 9;  SNK_KEEP(big);
+    Int big = int_eager::BIG * 9;
     Int small = big - big;  SNK_KEEP(small);
     big = big * big;  SNK_KEEP(big);
     py::print(big, small, py::own::add<3>(-big, big * 2));  SNK_CHECK_GC(330);
@@ -1493,7 +1489,7 @@ void snk_h_top()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
 
-    int_eager::main();  SNK_CHECK_GC(335);
+    int_eager::main();  SNK_CHECK(335);
 }
 
 // The module's initialisation (int_eager.py's top): it runs once, at the first import of the module

@@ -29,11 +29,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((list<str>) comp, (tuple_of<str>) p_2, (Iterator<tuple_of<str>>*) generator_1,
-            (Iterator<tuple_of<str>>*) generator_2, (list<str>) p_1, (Int) sum_of_comp,
-            (Int) count13_45, (list<str>) found_1, (str) counted13_45,
-            (py::shadow::ErasedWide) held, (list<bool>) comp_3, (list<str>) found_3, (str) x_2);
+            (Iterator<tuple_of<str>>*) generator_2, (list<str>) p_1, (list<bool>) comp_3,
+            (list<str>) found_3, (str) x_2);
 
-    ::snk::fnmatch::snk_h_init();  SNK_GC();
+    ::snk::fnmatch::snk_h_init();
 
     list<str> comp;  SNK_KEEP(comp);
 
@@ -55,7 +54,6 @@ void snk_h_top()
 
                     comp.append(str("").join(p_2));
                 }
-                        SNK_KEEP(p_2);
             } SNK_FINALLY {
                 py::close_generator(generator_1);
             } SNK_END_GUARD  SNK_DROP(generator_1, p_2); SNK_CHECK(7);
@@ -97,16 +95,17 @@ void snk_h_top()
                     std_fnmatch_all::found = py::stored_global<list<str>>(filter_1);  SNK_CHECK(12);
                     std_fnmatch_all::snk_h_set_found = true;
                     // L13: places = sum([len(x) * i for i, x in enumerate(found)])
-                    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-                    Int count13_45 = 0;  SNK_KEEP(count13_45);
-                    list<str> found_1 = std_fnmatch_all::found;  SNK_KEEP(found_1);
-                    for (str counted13_45 : found_1) {  SNK_KEEP(counted13_45); SNK_GC_POLL(13);
-                        auto held = std::pair<Int, str>{count13_45, counted13_45};  SNK_KEEP(held);
+                    Int sum_of_comp = 0;
+                    Int count13_45 = 0;
+                    list<str> found_1 = std_fnmatch_all::found;
+                    for (str counted13_45 : found_1) {
+                                SNK_GC_WITH(sum_of_comp, count13_45, found_1, counted13_45);
+                                SNK_POLL(13);
+                        auto held = std::pair<Int, str>{count13_45, counted13_45};
                         auto& [i, x] = held;
-                        count13_45 += 1;  SNK_KEEP(count13_45);
-                        sum_of_comp += py::len(x) * i;  SNK_KEEP(sum_of_comp);
+                        count13_45 += 1;
+                        sum_of_comp += py::len(x) * i;
                     }
-                            SNK_DROP(found_1);
                     std_fnmatch_all::places = py::stored_global<Int>(sum_of_comp);
                     std_fnmatch_all::snk_h_set_places = true;
                     // L14: total = (total * 31 + len(found) + places) % 1000000007

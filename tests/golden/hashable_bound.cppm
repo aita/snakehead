@@ -202,6 +202,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, str name);
+    inline void init_fresh_(Int x, str name)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -307,13 +312,12 @@ template <class T> dict<T, Int> ranks(list<T> xs)
     SNK_DEF("ranks", 68, dict<T, Int>);
 
     dict<T, Int> comp;
-    std::int64_t count69_29 = 0;
-            SNK_ROOTS(comp, (list<T>) tmp_1, (T) counted69_29, (py::shadow::ErasedWide) held);
+    std::int64_t count69_29 = 0;  SNK_ROOTS(comp);
     // L69: {x: i for i, x in enumerate(sorted(xs))}
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    for (T counted69_29 : tmp_1) {  SNK_KEEP(counted69_29); SNK_GC_POLL(69);
-        auto held = std::pair<Int, T>{count69_29, counted69_29};  SNK_KEEP(held);
+            SNK_CHECK(69); SNK_GC_WITH(tmp_1);
+    for (T counted69_29 : tmp_1) {  SNK_GC_WITH(tmp_1, counted69_29); SNK_POLL(69);
+        auto held = std::pair<Int, T>{count69_29, counted69_29};
         auto& [i, x] = held;
         count69_29 += 1;
         comp.set(x, i);  SNK_CHECK(69);
@@ -341,14 +345,13 @@ template <class T> void lambda_closure_1<T>::trace_fields(py::Tracer&) const {}
 // L72: def top[T: Ranked](xs: list[T]) -> T:
 template <class T> T top(list<T> xs)
 {
-    SNK_DEF("top", 72, T);  SNK_ROOTS((dict<T, Int>) ranks_1, (list<T>) tmp_1, (T) tmp_2);
+    SNK_DEF("top", 72, T);  SNK_ROOTS((dict<T, Int>) ranks_1);
 
     // L73: return max(ranks(xs))
-    dict<T, Int> ranks_1 = hashable_bound::ranks<T>(xs);  SNK_KEEP(ranks_1); SNK_CHECK_GC(73);
+    dict<T, Int> ranks_1 = hashable_bound::ranks<T>(xs);  SNK_KEEP(ranks_1); SNK_CHECK(73);
     list<T> tmp_1 = ranks_1.keys_view().list();
-            SNK_KEEP(tmp_1); SNK_DROP(ranks_1); SNK_CHECK_GC(73);
-    T tmp_2 = py::list_max_less(tmp_1, lambda_closure_1<T>{});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(73);
+            SNK_DROP(ranks_1); SNK_CHECK(73); SNK_GC_WITH(tmp_1);
+    T tmp_2 = py::list_max_less(tmp_1, lambda_closure_1<T>{});  SNK_CHECK(73); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -356,11 +359,10 @@ template <class T> T top(list<T> xs)
 template <class T> list<Int> buckets(list<T> xs, Int n)
 {
     SNK_DEF("buckets", 76, list<Int>);
-    SNK_ROOTS(xs, n, (list<Int>) value_1, (list<Int>) out_, (T) x);
 
     // L77: out = [0] * n
-    list<Int> value_1 = list<Int>::filled(n, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(77);
-    list<Int> out_ = value_1;  SNK_KEEP(out_); SNK_DROP(value_1);
+    list<Int> value_1 = list<Int>::filled(n, 0);  SNK_CHECK(77); SNK_GC_WITH(xs, n, value_1);
+    list<Int> out_ = value_1;  SNK_ROOTS(xs, n, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(78);
         // L79: out[hash(x) % n] += 1
         Int tmp_1 = py::hash_param(x);  SNK_CHECK(79);
@@ -390,15 +392,14 @@ template <class T> list<str> names(list<T> xs)
 {
     SNK_DEF("names", 87, list<str>);
 
-    dict<T, str> comp;  SNK_ROOTS(xs, comp, (T) x, (dict<T, str>) known, (list<str>) tmp_1);
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(88);
+    dict<T, str> comp;
+    for (T x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(88);
         comp.set(x, x->name);  SNK_CHECK(88);
     }
-            SNK_DROP(xs);
-    dict<T, str> known = comp;  SNK_KEEP(known); SNK_DROP(comp);
+    dict<T, str> known = comp;  SNK_ROOTS(known);
     // L89: return list(known.values())
     list<str> tmp_1 = known.values_view().list();
-            SNK_KEEP(tmp_1); SNK_DROP(known); SNK_CHECK_GC(89);
+            SNK_DROP(known); SNK_CHECK(89); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

@@ -91,16 +91,15 @@ double D::snk_h_dflt_g(Int mask, double x, Int k)
 // L15: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 15, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<D>) d_obj, (A*) a, (A*) d);
+    SNK_DEF("main", 15, void);  SNK_ROOTS((py::stack<A>) a_obj, (py::stack<D>) d_obj);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    A* a = a_obj.make();  SNK_KEEP(a); SNK_GC();
+    A* a = a_obj.make();  SNK_GC();
     // L17: print(a.g())
-    double dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);  SNK_DROP(a); SNK_CHECK(17);
+    double dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);  SNK_CHECK(17);
     py::print(dflt_g_1);  SNK_GC();
-    A* d = d_obj.make();  SNK_KEEP(d); SNK_GC();
+    A* d = d_obj.make();  SNK_GC();
     // L19: print(d.g(3.0, k=1))
     double g_1 = d->g(3.0, 1);  SNK_CHECK(19);
     py::print(g_1);  SNK_GC();
@@ -133,7 +132,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    override_default_dropped::main();  SNK_CHECK_GC(35);
+    override_default_dropped::main();  SNK_CHECK(35);
 }
 
 // The module's initialisation (override_default_dropped.py's top): it runs once, at the first

@@ -50,8 +50,8 @@ void main()
     SNK_ROOTS((py::stack<Text<str>>) text_obj, (py::stack<Text<bytes>>) text_obj_1,
             (py::stack<Text<str>>) text_obj_2, (py::stack<Text<bytes>>) text_obj_3,
             (py::stack<Text<str>>) text_obj_4, (py::stack<Text<bytes>>) text_obj_5, (str) plain_1,
-            (str) plain_2, (str) part_1, (bytes) part_2, (Int) code_1, (Int) code_2, (str) ends_1,
-            (bytes) ends_2, (str) encoded_1, (bytes) encoded_2, (str) kind_1, (str) kind_2);
+            (str) plain_2, (str) part_1, (Int) code_1, (str) ends_1, (bytes) ends_2,
+            (str) encoded_1, (str) kind_1);
 
     py::stack<Text<str>> text_obj;  SNK_KEEP(text_obj);
     py::stack<Text<bytes>> text_obj_1;  SNK_KEEP(text_obj_1);
@@ -66,29 +66,29 @@ void main()
             SNK_KEEP(plain_2); SNK_CHECK_GC(53);
     str part_1 = py::init(text_obj_2.make(), "abc")->part(1);  SNK_KEEP(part_1); SNK_CHECK_GC(53);
     bytes part_2 = py::init(text_obj_3.make(), py::bytes_literal<"abc">())->part(2);
-            SNK_KEEP(part_2); SNK_CHECK_GC(53);
+            SNK_CHECK(53); SNK_GC_WITH(part_2);
     py::print(plain_1, plain_2, part_1, part_2);
-            SNK_DROP(part_1, part_2, plain_1, plain_2); SNK_CHECK_GC(53);
+            SNK_DROP(part_1, plain_1, plain_2); SNK_CHECK_GC(53);
     // L54: print(Text("abc").code(1), Text(b"abc").code(1))
     Int code_1 = py::init(text_obj_4.make(), "abc")->code(1);  SNK_KEEP(code_1); SNK_CHECK_GC(54);
     Int code_2 = py::init(text_obj_5.make(), py::bytes_literal<"abc">())->code(1);
-            SNK_KEEP(code_2); SNK_CHECK_GC(54);
+            SNK_CHECK(54); SNK_GC_WITH(code_2);
     py::print(code_1, code_2);  SNK_CHECK_GC(54);
     // L55: print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
     str ends_1 = generic_constrained_branches::ends<str>("hello");  SNK_KEEP(ends_1); SNK_CHECK(55);
     bytes ends_2 = generic_constrained_branches::ends<bytes>(py::bytes_literal<"hello">());
-            SNK_KEEP(ends_2); SNK_CHECK_GC(55);
+            SNK_KEEP(ends_2); SNK_CHECK(55);
     str encoded_1 = generic_constrained_branches::encoded<str>("", "xé");
             SNK_KEEP(encoded_1); SNK_CHECK(55);
     bytes encoded_2 = generic_constrained_branches::encoded<bytes>(py::bytes_literal<"">(), "xé");
-            SNK_KEEP(encoded_2); SNK_CHECK_GC(55);
+            SNK_CHECK(55);
     py::print(ends_1, ends_2, encoded_1, encoded_2);
-            SNK_DROP(encoded_1, encoded_2, ends_1, ends_2); SNK_CHECK_GC(55);
+            SNK_DROP(encoded_1, ends_1, ends_2); SNK_CHECK_GC(55);
     // L56: print(kind("a"), kind(b"a"))
     str kind_1 = generic_constrained_branches::kind<str>("a");  SNK_KEEP(kind_1); SNK_CHECK(56);
     str kind_2 = generic_constrained_branches::kind<bytes>(py::bytes_literal<"a">());
-            SNK_KEEP(kind_2); SNK_CHECK_GC(56);
-    py::print(kind_1, kind_2);  SNK_DROP(kind_1, kind_2); SNK_CHECK_GC(56);
+            SNK_CHECK(56);
+    py::print(kind_1, kind_2);  SNK_DROP(kind_1); SNK_CHECK_GC(56);
 }
 
 // generic_constrained_branches.py's top, which the initialisation runs.
@@ -96,7 +96,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generic_constrained_branches::main();  SNK_CHECK_GC(59);
+    generic_constrained_branches::main();  SNK_CHECK(59);
 }
 
 // The module's initialisation (generic_constrained_branches.py's top): it runs once, at the first

@@ -72,10 +72,10 @@ Optional<Int> Reader::number()
     SNK_DEF("number", 42, Optional<Int>);
 
     Optional<Int> result = {};
-    bool returning = false;  SNK_ROOTS(this, result, (Int) tmp_1);
+    bool returning = false;  SNK_ROOTS(this, result);
     SNK_TRY {
         // L44: return int(self.text)
-        Int tmp_1 = py::parse_int(this->text);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+        Int tmp_1 = py::parse_int(this->text);  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
         result = Optional<Int>{py::some, tmp_1};  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(ValueError) {
@@ -132,7 +132,7 @@ Int always(Int n)
             return n;
         }
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // dynamic_reached_end.py's top, which the initialisation runs.
@@ -144,13 +144,13 @@ void snk_h_top()
             (Optional<Int>) first_1, (Optional<Int>) first_2, (Optional<Int>) first_3,
             (Optional<str>) early_1, (Optional<str>) early_2, (Optional<str>) early_3,
             (Node*) find_1, (Node*) find_2, (Optional<Int>) number_1, (Optional<Int>) number_2,
-            (Int) always_1, (Optional<Int>) first_4, (str) tmp_1);
+            (Int) always_1, (Optional<Int>) first_4);
 
     py::stack<Reader> reader_obj;  SNK_KEEP(reader_obj);
     py::stack<Reader> reader_obj_1;  SNK_KEEP(reader_obj_1);
 
     // L59: print(name(2), name(0), name(1) is None)
-    Optional<str> name_1 = dynamic_reached_end::name(2);  SNK_KEEP(name_1); SNK_CHECK_GC(59);
+    Optional<str> name_1 = dynamic_reached_end::name(2);  SNK_KEEP(name_1); SNK_CHECK(59);
     Optional<str> name_2 = dynamic_reached_end::name(0);  SNK_KEEP(name_2); SNK_CHECK(59);
     Optional<str> name_3 = dynamic_reached_end::name(1);  SNK_KEEP(name_3); SNK_CHECK(59);
     py::print(dynamic_reached_end::union_text_(name_1), dynamic_reached_end::union_text_(name_2),
@@ -207,8 +207,8 @@ void snk_h_top()
         py::print(py::not_none(first_4) + 1);  SNK_DROP(first_4); SNK_CHECK_GC(73);
     } SNK_EXCEPT(TypeError, e) {
         // L75: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(75);
     } SNK_END_TRY
 }
 

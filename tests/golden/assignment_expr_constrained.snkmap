@@ -46,9 +46,9 @@ f 28 35 30 __init__
 43 31 self.x: T = x + (x := x * 2) + x
 f 39 46 30 __init__
 49 38 def main() -> None:
-59 39 print(grown(3), grown(1.5))
-63 40 print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
-69 41 print(pair(1, 2), pair(0.5, "u"))
-75 42 print(positive([1, 2, 3]), positive([0.5, -1.0]), positive([0.5, 2.5]))
-83 43 print(Box(1).bump(2), Box(0.5).bump(0.25))
-f 50 88 38 main
+58 39 print(grown(3), grown(1.5))
+62 40 print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
+68 41 print(pair(1, 2), pair(0.5, "u"))
+74 42 print(positive([1, 2, 3]), positive([0.5, -1.0]), positive([0.5, 2.5]))
+82 43 print(Box(1).bump(2), Box(0.5).bump(0.25))
+f 50 87 38 main

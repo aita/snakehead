@@ -53,27 +53,26 @@ str T::name()
 // L21: def name(self) -> str:
 SNK_SMALL str U::name()
 {
-    SNK_DEF("name", 21, str);  SNK_ROOTS(this, (str) name_1);
+    SNK_DEF("name", 21, str);  SNK_ROOTS(this);
 
     // L22: return super(U, self).name() + "U"
-    str name_1 = T::name();  SNK_KEEP(name_1); SNK_CHECK_GC(22);
+    str name_1 = T::name();  SNK_CHECK(22); SNK_GC_WITH(name_1);
     return name_1 + "U";
 }
 
 // super_with_arguments.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<U>) u_obj, (py::stack<U>) u_obj_1, (U*) u_1, (str) name_1, (U*) u_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<U>) u_obj, (py::stack<U>) u_obj_1);
 
     py::stack<U> u_obj;  SNK_KEEP(u_obj);
     py::stack<U> u_obj_1;  SNK_KEEP(u_obj_1);
 
     // L25: print(U(1, 2).name(), U(1, 2).a)
-    U* u_1 = py::init(u_obj.make(), 1, 2);  SNK_KEEP(u_1); SNK_CHECK_GC(25);
-    str name_1 = u_1->name();  SNK_KEEP(name_1); SNK_DROP(u_1); SNK_CHECK(25);
-    U* u_2 = py::init(u_obj_1.make(), 1, 2);  SNK_KEEP(u_2); SNK_CHECK_GC(25);
-    py::print(name_1, u_2->a);  SNK_DROP(name_1, u_2); SNK_CHECK_GC(25);
+    U* u_1 = py::init(u_obj.make(), 1, 2);  SNK_CHECK_GC(25);
+    str name_1 = u_1->name();  SNK_CHECK(25);
+    U* u_2 = py::init(u_obj_1.make(), 1, 2);  SNK_CHECK(25); SNK_GC_WITH(name_1);
+    py::print(name_1, u_2->a);  SNK_CHECK_GC(25);
 }
 
 // The module's initialisation (super_with_arguments.py's top): it runs once, at the first import of

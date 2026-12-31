@@ -106,10 +106,11 @@ SNK_SMALL void on_lock()
 // L53: def on_with() -> None:
 void on_with()
 {
-    SNK_DEF("on_with", 53, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("on_with", 53, void);
 
     {
-        auto held = py::load_global(threads_waits::LOCK);  SNK_KEEP(held);
+        auto held = py::load_global(threads_waits::LOCK);
+                SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 54, bool) {
             py::load_global(threads_waits::OUT_).append("with");
         } SNK_END_WITH  SNK_GC();
@@ -168,19 +169,19 @@ SNK_SMALL void on_join()
 // L78: def on_result() -> None:
 SNK_SMALL void on_result()
 {
-    SNK_DEF("on_result", 78, void);  SNK_ROOTS((Int) tmp_1, (str) value_1);
+    SNK_DEF("on_result", 78, void);
 
     // L79: OUT.append(f"result {FUTURE.result()}")
     Int tmp_1 = py::load_global(threads_waits::FUTURE)->result();
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
-    str value_1 = py::format("result ", tmp_1);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
+            SNK_CHECK(79); SNK_GC_WITH(tmp_1);
+    str value_1 = py::format("result ", tmp_1);  SNK_CHECK(79); SNK_GC_WITH(value_1);
     py::load_global(threads_waits::OUT_).append(value_1);
 }
 
 // L82: def begin(wait: Callable[[], None]) -> None:
-void begin(fn<void()> wait)
+SNK_SMALL void begin(fn<void()> wait)
 {
-    SNK_DEF_RECURSIVE("begin", 82, void);  SNK_ROOTS(wait);
+    SNK_DEF("begin", 82, void);  SNK_ROOTS(wait);
 
     py::load_global(threads_waits::STARTED)->set();  SNK_CHECK_GC(83);
     wait();  SNK_DROP(wait); SNK_CHECK_GC(84);
@@ -191,16 +192,16 @@ void during(fn<void()> wait, fn<void()> replace)
 {
     SNK_DEF("during", 87, void);
     SNK_ROOTS(wait, replace, (fn<void()>) _call1_1, (::snk::threading::Thread*) waiter,
-            (Int) garbage_1, (Int) n, (str) tmp_1);
+            (Int) garbage_1, (Int) n);
 
-    py::load_global(threads_waits::STARTED)->clear();  SNK_CHECK_GC(88);
+    py::load_global(threads_waits::STARTED)->clear();  SNK_CHECK(88);
     // L89: waiter = Thread(target=begin, args=(wait,))
     fn<void()> _call1_1 = ::snk::threading::_call1<fn<void()>>(threads_waits::begin, wait);
             SNK_KEEP(_call1_1); SNK_DROP(wait);
     ::snk::threading::Thread* waiter =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "begin");
-            SNK_KEEP(waiter); SNK_DROP(_call1_1); SNK_CHECK_GC(89);
+            SNK_KEEP(waiter); SNK_DROP(_call1_1); SNK_CHECK(89);
     waiter->start();  SNK_CHECK(90);
     py::load_global(threads_waits::STARTED)->wait(Optional<double>{py::nothing});  SNK_CHECK(91);
     py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.05});  SNK_CHECK_GC(92);
@@ -211,8 +212,8 @@ void during(fn<void()> wait, fn<void()> replace)
     Int n = garbage_1 + garbage_2;  SNK_KEEP(n);
     waiter->join(Optional<double>{py::nothing});  SNK_DROP(waiter); SNK_CHECK(95);
     // L96: print(OUT.pop(), n)
-    str tmp_1 = py::load_global(threads_waits::OUT_).pop();  SNK_KEEP(tmp_1); SNK_CHECK_GC(96);
-    py::print(tmp_1, n);  SNK_DROP(tmp_1); SNK_CHECK_GC(96);
+    str tmp_1 = py::load_global(threads_waits::OUT_).pop();  SNK_CHECK(96); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1, n);  SNK_CHECK_GC(96);
 }
 
 // L99: def new_lock() -> None:
@@ -272,16 +273,14 @@ SNK_SMALL void new_event()
 // L126: def new_thread() -> None:
 SNK_SMALL void new_thread()
 {
-    SNK_DEF("new_thread", 126, void);
-    SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1);
+    SNK_DEF("new_thread", 126, void);  SNK_ROOTS((fn<void()>) _call0_1);
 
     // L128: THREAD = Thread(target=nap)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_waits::nap, false);
             SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "nap");
-            SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(128);
+            Optional<str>{py::nothing}, "nap");  SNK_CHECK(128);
     py::store_global(threads_waits::THREAD, py::stored_global<::snk::threading::Thread*>(thread_1));
             SNK_CHECK(128);
 }
@@ -289,12 +288,12 @@ SNK_SMALL void new_thread()
 // L131: def new_future() -> None:
 SNK_SMALL void new_future()
 {
-    SNK_DEF("new_future", 131, void);  SNK_ROOTS((py::Future<Int>*) tmp_1);
+    SNK_DEF("new_future", 131, void);
 
     // L133: FUTURE = POOL.submit(slow, 1)
     py::Future<Int>* tmp_1 = py::submit_job(py::load_global(threads_waits::POOL),
             +[](Int a0) -> Int { return threads_waits::slow(a0); }, 1);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(133);
+            SNK_CHECK(133); SNK_GC_WITH(tmp_1);
     py::store_global(threads_waits::FUTURE, py::stored_global<py::Future<Int>*>(tmp_1));
             SNK_CHECK(133);
 }
@@ -332,38 +331,37 @@ void main()
                     SNK_CHECK(150);
         }
     }
-    py::load_global(threads_waits::POOL)->shutdown(true);  SNK_GC();
+    py::load_global(threads_waits::POOL)->shutdown(true);
 }
 
 // threads_waits.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1, (py::Executor*) tmp_1,
-            (py::Future<Int>*) tmp_2);
+    SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1, (py::Executor*) tmp_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_waits::LOCK,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
     py::store_global(threads_waits::RLOCK,
             py::stored_global<::snk::threading::RLock*>(
-            py::init_rooted(py::make<::snk::threading::RLock>())));  SNK_GC();
+            py::init_rooted(py::make<::snk::threading::RLock>())));
     py::store_global(threads_waits::CONDITION,
             py::stored_global<::snk::threading::Condition*>(
             py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<2>})));  SNK_GC();
+            std::in_place_index<2>})));
     py::store_global(threads_waits::EVENT,
             py::stored_global<::snk::threading::Event*>(
-            py::init_rooted(py::make<::snk::threading::Event>())));  SNK_GC();
+            py::init_rooted(py::make<::snk::threading::Event>())));
     // L30: THREAD = Thread(target=nap)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_waits::nap, false);
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "nap");  SNK_KEEP(thread_1); SNK_CHECK_GC(30);
+            Optional<str>{py::nothing}, "nap");  SNK_KEEP(thread_1); SNK_CHECK(30);
     py::store_global(threads_waits::THREAD, py::stored_global<::snk::threading::Thread*>(thread_1));
             SNK_CHECK(30);
     // L31: POOL = InterpreterPoolExecutor(2)
@@ -372,13 +370,13 @@ void snk_h_top()
     // L32: FUTURE: Future[int] = POOL.submit(slow, 0)
     py::Future<Int>* tmp_2 = py::submit_job(py::load_global(threads_waits::POOL),
             +[](Int a0) -> Int { return threads_waits::slow(a0); }, 0);
-            SNK_KEEP(tmp_2); SNK_DROP(_call0_1, thread_1, tmp_1); SNK_CHECK_GC(32);
+            SNK_DROP(_call0_1, thread_1, tmp_1); SNK_CHECK(32); SNK_GC_WITH(tmp_2);
     py::store_global(threads_waits::FUTURE, py::stored_global<py::Future<Int>*>(tmp_2));
-            SNK_DROP(tmp_2); SNK_CHECK(32);
+            SNK_CHECK(32);
     py::store_global(threads_waits::OUT_, py::stored_global<list<str>>(list<str>()));  SNK_GC();
     py::store_global(threads_waits::STARTED,
             py::stored_global<::snk::threading::Event*>(
-            py::init_rooted(py::make<::snk::threading::Event>())));  SNK_GC();
+            py::init_rooted(py::make<::snk::threading::Event>())));
 }
 
 // The module's initialisation (threads_waits.py's top): it runs once, at the first import of the

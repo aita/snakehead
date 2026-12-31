@@ -52,12 +52,12 @@ SNK_SMALL str Holder::show()
     SNK_DEF("show", 20, str);
 
     // L21: return "none" if self.value is None else self.value.upper()
-    str value_1;  SNK_ROOTS(this, value_1);
+    str value_1;
     if (this->value == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         SNK_REQUIRE(py::holds_member<0>(this->value, "field 'value' of 'Holder'", "str",
-                "str|NoneType"), 21);
+                "str|NoneType"), 21);  SNK_ROOTS(this, (str) value_1);
         value_1 = (*this->value).upper();  SNK_KEEP(value_1); SNK_GC();
     }
     return value_1;
@@ -123,12 +123,12 @@ SNK_SMALL Optional<str> text(Int x)
     SNK_DEF("text", 24, Optional<str>);
 
     // L25: return None if x < 0 else "text" + str(x)
-    Optional<str> value_1;  SNK_ROOTS(x, value_1, (str) value_2);
+    Optional<str> value_1;
     if (x < 0) {
-        value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<str>{py::nothing};
     } else {
-        str value_2 = py::format("text", x);  SNK_KEEP(value_2); SNK_CHECK_GC(25);
-        value_1 = Optional<str>{py::some, value_2};  SNK_KEEP(value_1);
+        str value_2 = py::format("text", x);  SNK_CHECK(25); SNK_GC_WITH(value_2);
+        value_1 = Optional<str>{py::some, value_2};
     }
     return value_1;
 }
@@ -144,15 +144,15 @@ SNK_SMALL Optional<Int> number(Int x)
 // L32: def node(x: int) -> Node | Any:
 SNK_SMALL Node* node(Int x)
 {
-    SNK_DEF("node", 32, Node*);  SNK_ROOTS(x, (Node*) value_1, (str) value_2);
+    SNK_DEF("node", 32, Node*);
 
     // L33: return None if x < 0 else Node("n" + str(x))
-    Node* value_1;
+    Node* value_1 = nullptr;
     if (x < 0) {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     } else {
-        str value_2 = py::format("n", x);  SNK_KEEP(value_2); SNK_CHECK_GC(33);
-        value_1 = py::init(py::make<Node>(), value_2);  SNK_KEEP(value_1);
+        str value_2 = py::format("n", x);  SNK_CHECK(33); SNK_GC_WITH(value_2);
+        value_1 = py::init(py::make<Node>(), value_2);
     }
     return value_1;
 }
@@ -186,7 +186,7 @@ SNK_SMALL str pick(Int x)
 
     // L45: return text(x)
     Optional<str> text_1 = maybe_none::text(x);  SNK_KEEP(text_1); SNK_CHECK(45);
-    SNK_REQUIRE(py::not_none_or(text_1, "expected str, got NoneType"), 45);  SNK_GC(); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(text_1, "expected str, got NoneType"), 45);  SNK_GC();
     return py::not_none(text_1);
 }
 
@@ -194,14 +194,13 @@ SNK_SMALL str pick(Int x)
 void generic(Int x)
 {
     SNK_DEF("generic", 65, void);
-    SNK_ROOTS(x, (Optional<str>) text_1, (Optional<str>) snk_u, (Optional<str>) value_1,
-            (str) snk_u_1, (Optional<str>) text_3, (Optional<str>) text_4, (str) twice_1,
-            (Optional<str>) text_5, (str) twice_2, (Node*) node_1);
+    SNK_ROOTS(x, (Optional<str>) snk_u, (Optional<str>) value_1, (str) snk_u_1,
+            (Optional<str>) text_3, (Optional<str>) text_4, (str) twice_1, (Optional<str>) text_5,
+            (str) twice_2, (Node*) node_1);
 
     // L66: print(same(text(x)), same(text(1)).upper(), same([text(x)]))
-    Optional<str> text_1 = maybe_none::text(x);  SNK_KEEP(text_1); SNK_CHECK_GC(66);
-    Optional<str> snk_u = maybe_none::same<Optional<str>>(text_1);
-            SNK_KEEP(snk_u); SNK_DROP(text_1);
+    Optional<str> text_1 = maybe_none::text(x);  SNK_CHECK(66);
+    Optional<str> snk_u = maybe_none::same<Optional<str>>(text_1);  SNK_KEEP(snk_u);
     Optional<str> text_2 = maybe_none::text(1);  SNK_CHECK(66);
     Optional<str> value_1 = maybe_none::same<Optional<str>>(text_2);  SNK_KEEP(value_1);
     SNK_REQUIRE(py::not_none_attr_ok(value_1, "upper"), 66);
@@ -239,7 +238,7 @@ void uses(Int x)
     SNK_ROOTS(x, (Optional<str>) t, (Optional<Int>) n, (Node*) node_1, (str) value_1, (Holder*) h,
             (str) show_1, (Optional<str>) w);
 
-    Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK_GC(76);
+    Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK(76);
     Optional<Int> n = maybe_none::number(x);  SNK_KEEP(n); SNK_CHECK(77);
     // L78: print(t, n, node(x) is None, t is None, n is not None)
     Node* node_1 = maybe_none::node(x);  SNK_KEEP(node_1); SNK_CHECK(78);
@@ -257,11 +256,9 @@ void uses(Int x)
     if (py::truthy(t)) {
         py::print("true", *t, *t + "!");  SNK_CHECK_GC(84);
     }
-            SNK_GC();
     if (!py::truthy(t)) {
         py::print("false", maybe_none::union_text_(t));  SNK_CHECK_GC(86);
     }
-            SNK_GC();
     py::print(py::truthy(t) ? "yes" : "no", t == "text1" || t == "b",
             t != none && list<str>{"text1"}.contains(*t),
             t == none || !dict<str, Int>{{"text1", 1}}.contains(*t));  SNK_CHECK_GC(87);
@@ -295,11 +292,10 @@ void errors(Int x)
     SNK_ROOTS(x, (Optional<str>) t, (Optional<Int>) n, (Int) value_2, (Optional<str>) text_1,
             (py::shadow::ErasedWide) held, (str) c, (Node*) node_1, (Node*) node_2, (Node*) node_3,
             (Optional<list<str>>) words_1, (Optional<list<str>>) words_2, (Int) snk_u, (str) tmp_5,
-            (str) tmp_6, (list<Int>) tmp_7, (Int) sum_of_comp, (Int) elt_from_1, (Int) elt_to_1,
-            (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1, (Int) lshift_1,
+            (str) tmp_6, (list<Int>) tmp_7, (Int) sum_of_comp, (Int) elt_from_1, (Int) lshift_1,
             (Optional<list<str>>) words_3, (dict<str, Int>) tmp_8, (str) print_arg1);
 
-    Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK_GC(100);
+    Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK(100);
     Optional<Int> n = maybe_none::number(x);  SNK_KEEP(n); SNK_CHECK(101);
     for (std::int64_t k = 0; k < 35; ) {  SNK_GC_POLL(102);
         const std::int64_t k_end_1 = py::range_block_end(k, 35, 1);
@@ -507,20 +503,18 @@ void errors(Int x)
                     Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
                     SNK_REQUIRE(py::not_none_or(n,
                             "'NoneType' object cannot be interpreted as an integer"), 168);
-                    Int elt_to_1 = py::not_none(n);  SNK_KEEP(elt_to_1);
+                    Int elt_to_1 = py::not_none(n);
                     std::int64_t elt_a_1 = 0;
                     std::int64_t elt_b_1 = 0;
                     bool elt_cut_1 = false;
                     py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr,
-                            &elt_cut_1);  SNK_KEEP(elt_from_1, elt_to_1);
+                            &elt_cut_1);  SNK_KEEP(elt_from_1);
                     if (elt_cut_1) {
                         py::RangeLoop<true> elt_range_1 =
                                 py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
-                                SNK_KEEP(elt_range_1);
-                        Int elt_big_1;  SNK_KEEP(elt_big_1);
+                        Int elt_big_1;
                         for (; elt_range_1.next(elt_big_1); ) {
-                                    SNK_KEEP(elt_big_1); SNK_KEEP_MOVED(elt_range_1);
-                                    SNK_GC_POLL(168);
+                                    SNK_GC_WITH(elt_range_1, elt_big_1); SNK_POLL(168);
                             sum_of_comp += elt_big_1;  SNK_KEEP(sum_of_comp);
                         }
                     } else {
@@ -587,8 +581,7 @@ void passed(Int x)
     SNK_TRY {
         // L184: print(length(text(x)))
         Optional<str> text_1 = maybe_none::text(x);  SNK_KEEP(text_1); SNK_CHECK(184);
-        SNK_REQUIRE(py::not_none_or(text_1, "expected str, got NoneType"), 184);
-                SNK_GC(); SNK_GC();
+        SNK_REQUIRE(py::not_none_or(text_1, "expected str, got NoneType"), 184);  SNK_GC();
         py::print(maybe_none::length(py::not_none(text_1)));  SNK_DROP(text_1); SNK_CHECK_GC(184);
     } SNK_EXCEPT(TypeError) {
         py::print("TypeError");  SNK_GC();
@@ -596,8 +589,7 @@ void passed(Int x)
     SNK_TRY {
         // L188: s: str = text(x)
         Optional<str> text_2 = maybe_none::text(x);  SNK_KEEP(text_2); SNK_CHECK(188);
-        SNK_REQUIRE(py::not_none_or(text_2, "expected str, got NoneType"), 188);
-                SNK_GC(); SNK_GC();
+        SNK_REQUIRE(py::not_none_or(text_2, "expected str, got NoneType"), 188);  SNK_GC();
         str s = py::not_none(text_2);  SNK_KEEP(s); SNK_DROP(text_2);
         py::print(s.upper());  SNK_DROP(s); SNK_CHECK_GC(189);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError)) {
@@ -605,7 +597,7 @@ void passed(Int x)
     } SNK_END_TRY
     SNK_TRY {
         // L193: print(pick(x).upper())
-        str pick_1 = maybe_none::pick(x);  SNK_KEEP(pick_1); SNK_CHECK_GC(193);
+        str pick_1 = maybe_none::pick(x);  SNK_KEEP(pick_1); SNK_CHECK(193);
         py::print(pick_1.upper());  SNK_DROP(pick_1); SNK_CHECK_GC(193);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError)) {
         py::print("raised");  SNK_GC();
@@ -616,13 +608,12 @@ void passed(Int x)
 void main()
 {
     SNK_DEF("main", 198, void);
-    SNK_ROOTS((list<Optional<str>>) comp, (list<Optional<str>>) xs, (list<str>) comp_2,
-            (Optional<str>) x, (list<Optional<str>>) comp_3, (Optional<str>) elt,
+    SNK_ROOTS((list<Optional<str>>) comp, (list<Optional<str>>) comp_3, (Optional<str>) elt,
             (maybe_none::names*) names_1, (dict<str, Optional<str>>) d,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Optional<str>) item_1,
             (Optional<str>) text_3);
 
-    maybe_none::uses(1);  SNK_CHECK_GC(199);
+    maybe_none::uses(1);  SNK_CHECK(199);
     maybe_none::uses(-1);  SNK_CHECK(200);
     maybe_none::errors(1);  SNK_CHECK(201);
     maybe_none::errors(-1);  SNK_CHECK(202);
@@ -639,15 +630,15 @@ void main()
             comp.append(text_1);
         }
     }
-    list<Optional<str>> xs = comp;  SNK_KEEP(xs); SNK_DROP(comp);
+    list<Optional<str>> xs = comp;  SNK_DROP(comp);
     // L208: print(xs, [x for x in xs if x is not None])
-    list<str> comp_2;  SNK_KEEP(comp_2);
-    for (Optional<str> x : xs) {  SNK_KEEP(x); SNK_POLL(208);
-        if (x != none) {  SNK_GC();
+    list<str> comp_2;
+    for (Optional<str> x : xs) {  SNK_POLL(208);
+        if (x != none) {  SNK_GC_WITH(xs, comp_2, x);
             comp_2.append(*x);
         }
     }
-    py::print(xs, comp_2);  SNK_DROP(comp_2, xs); SNK_CHECK_GC(208);
+    py::print(xs, comp_2);  SNK_CHECK_GC(208);
     // L209: print(list(names(3)))
     list<Optional<str>> comp_3;  SNK_KEEP(comp_3);
     Optional<str> elt;  SNK_KEEP(elt);

@@ -48,10 +48,10 @@ Int computed_defaults(list<Int> xs)
 
     fn<Int(Int, Int)> g = g_closure_0{};
 
-    n = 100;  SNK_ROOTS(g, (Int) tmp_1, (Int) tmp_2);
+    n = 100;  SNK_ROOTS(g, (Int) tmp_1);
     // L19: return g(1) + g(2, 3)
     Int tmp_1 = g(Int(1), Int(g_m_default));  SNK_KEEP(tmp_1); SNK_GC();
-    Int tmp_2 = g(Int(2), Int(3));  SNK_KEEP(tmp_2); SNK_DROP(g); SNK_GC();
+    Int tmp_2 = g(Int(2), Int(3));  SNK_DROP(g); SNK_GC_WITH(tmp_2);
     return tmp_1 + tmp_2;
 }
 
@@ -118,24 +118,23 @@ Int keywords_in_order_written()
     Int trace_1 = closure_defaults::trace("c", 3);  SNK_CHECK(45);
     Int trace_2 = closure_defaults::trace("a", 1);  SNK_CHECK(45);
     Int trace_3 = closure_defaults::trace("b", 2);  SNK_CHECK(45);
-            SNK_ROOTS(three, (Int) x, (Int) trace_4, (Int) trace_5, (Int) y);
+            SNK_ROOTS(three, (Int) x, (Int) trace_4, (Int) trace_5);
     Int x = three(trace_2, trace_3, trace_1);  SNK_KEEP(x); SNK_GC();
     // L46: y = three(b=trace("b", 5), a=trace("a", 4))
     Int trace_4 = closure_defaults::trace("b", 5);  SNK_KEEP(trace_4); SNK_CHECK(46);
     Int trace_5 = closure_defaults::trace("a", 4);  SNK_KEEP(trace_5); SNK_CHECK(46);
-    Int y = three(trace_5, trace_4, Int(0));  SNK_KEEP(y); SNK_DROP(three); SNK_GC();
+    Int y = three(trace_5, trace_4, Int(0));  SNK_DROP(three); SNK_GC_WITH(y);
     return x + y;
 }
 
 // L50: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 50, void);
-    SNK_ROOTS((Int) computed_defaults_1, (fn<Int()>) default_read_in_closure_1, (Int) result_1);
+    SNK_DEF("main", 50, void);  SNK_ROOTS((fn<Int()>) default_read_in_closure_1);
 
     // L51: print(computed_defaults([1, 2, 3]))
     Int computed_defaults_1 = closure_defaults::computed_defaults(list<Int>{1, 2, 3});
-            SNK_KEEP(computed_defaults_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51);
     py::print(computed_defaults_1);  SNK_CHECK_GC(51);
     // L52: print(defaults_per_def())
     list<Int> defaults_per_def_1 = closure_defaults::defaults_per_def();  SNK_CHECK(52);
@@ -144,7 +143,7 @@ void main()
     fn<Int()> default_read_in_closure_1 = closure_defaults::default_read_in_closure(7);
             SNK_KEEP(default_read_in_closure_1); SNK_CHECK(53);
     Int result_1 = default_read_in_closure_1();
-            SNK_KEEP(result_1); SNK_DROP(default_read_in_closure_1); SNK_CHECK_GC(53);
+            SNK_DROP(default_read_in_closure_1); SNK_CHECK(53); SNK_GC_WITH(result_1);
     py::print(result_1);  SNK_CHECK_GC(53);
     // L54: print(keywords_in_order_written())
     Int keywords_in_order_written_1 = closure_defaults::keywords_in_order_written();  SNK_CHECK(54);

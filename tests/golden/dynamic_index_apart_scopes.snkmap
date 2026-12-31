@@ -10,47 +10,47 @@ file dynamic_index_apart_scopes.impl.cpp dynamic_index_apart_scopes.py
 26 10 def __getitem__(self, i):
 31 11 if isinstance(i, tuple):
 38 12 n = len(i)
-43 15 return n
-f 27 51 10 __getitem__
-68 30 if isinstance(i, tuple):
-76 31 return "pair"
-81 32 yield i
-c 57 97 29 Yields___getitem__
-124 19 def __getitem__(self, i):
-132 20 if isinstance(i, tuple):
-134 22 c = 1
-135 23 return 0
-137 24 c = 2
-138 25 return c
-f 125 139 19 __getitem__
-142 29 def __getitem__(self, i):
-f 143 147 29 __getitem__
-150 35 def tried(f):
-154 36 try:
-156 37 print(f())
-l 155 158
-159 39 print(type(e).__name__)
-l 159 160
-f 151 161 35 tried
-163 43 tried(lambda: binds[1, 2])
-f 164 172 43 <lambda>
-174 44 tried(lambda: binds[1])
-f 175 182 44 <lambda>
-185 5 n = "the module's"
-190 6 c = 0
-192 42 binds = Binds()
-196 43 tried(lambda: binds[1, 2])
-197 44 tried(lambda: binds[1])
-198 45 stores = Stores()
-200 46 print(stores[1, 2], c)
-205 47 print(stores[1], c)
-208 48 yields = Yields()
-210 49 print(list(yields[1, 2]), list(yields[3]))
-f 186 222 1 <module>
-226 5 n = "the module's"
-g 293
-294 5 n = "the module's"
-g 307
-308 5 n = "the module's"
-g 321
-322 5 n = "the module's"
+42 15 return n
+f 27 50 10 __getitem__
+67 30 if isinstance(i, tuple):
+75 31 return "pair"
+80 32 yield i
+c 56 96 29 Yields___getitem__
+123 19 def __getitem__(self, i):
+131 20 if isinstance(i, tuple):
+133 22 c = 1
+134 23 return 0
+136 24 c = 2
+137 25 return c
+f 124 138 19 __getitem__
+141 29 def __getitem__(self, i):
+f 142 146 29 __getitem__
+149 35 def tried(f):
+153 36 try:
+155 37 print(f())
+l 154 157
+158 39 print(type(e).__name__)
+l 158 159
+f 150 160 35 tried
+162 43 tried(lambda: binds[1, 2])
+f 163 171 43 <lambda>
+173 44 tried(lambda: binds[1])
+f 174 181 44 <lambda>
+184 5 n = "the module's"
+189 6 c = 0
+191 42 binds = Binds()
+195 43 tried(lambda: binds[1, 2])
+196 44 tried(lambda: binds[1])
+197 45 stores = Stores()
+199 46 print(stores[1, 2], c)
+204 47 print(stores[1], c)
+207 48 yields = Yields()
+209 49 print(list(yields[1, 2]), list(yields[3]))
+f 185 221 1 <module>
+225 5 n = "the module's"
+g 292
+293 5 n = "the module's"
+g 306
+307 5 n = "the module's"
+g 320
+321 5 n = "the module's"

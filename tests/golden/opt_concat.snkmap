@@ -2,20 +2,20 @@ snakehead-sourcemap 1
 file opt_concat.cppm opt_concat.py
 0 157 main()
 32 18 class Name:
-56 97 def lines(n: int) -> Iterator[str]:
-97 54 def turn() -> str:
-116 103 def total[T: (int, str)](xs: list[T]) -> str:
-121 104 out = "of "
-123 105 for x in xs:
-125 106 out = out + str(x) + " "
-128 107 return "(" + out + ")" + str(len(xs))
-f 117 129 103 total
-131 103 def total[T: (int, str)](xs: list[T]) -> str:
-136 104 out = "of "
-138 105 for x in xs:
-139 106 out = out + str(x) + " "
-141 107 return "(" + out + ")" + str(len(xs))
-f 132 142 103 total
+61 97 def lines(n: int) -> Iterator[str]:
+102 54 def turn() -> str:
+121 103 def total[T: (int, str)](xs: list[T]) -> str:
+126 104 out = "of "
+128 105 for x in xs:
+130 106 out = out + str(x) + " "
+133 107 return "(" + out + ")" + str(len(xs))
+f 122 134 103 total
+136 103 def total[T: (int, str)](xs: list[T]) -> str:
+141 104 out = "of "
+143 105 for x in xs:
+144 106 out = out + str(x) + " "
+147 107 return "(" + out + ")" + str(len(xs))
+f 137 148 103 total
 file opt_concat.impl.cpp opt_concat.py
 0 157 main()
 g 32
@@ -37,92 +37,92 @@ c 62 96 97 lines
 133 14 return x
 f 124 134 10 said
 137 30 def texts(a: str, b: str, n: int, x: float, yes: bool) -> None:
-143 31 print("(" + a + ", " + b + ")", a + b + a, "" + a + "", ("x" + "y") + a + ("z" + b))
-147 32 print("n=" + str(n) + ";x=" + str(x) + ";" + str(yes) + "." + str(a), f"<{a + b}|{a + ':' + b + '!'}>", f"{f'{n}'}{f'{x:.3f}' + b}")
-152 33 print(len(a + "é" + b), (a + "日本" + b)[-1:], (a + "\0" + b).count("\0"), a + "" + "" == a, repr(a + "\ud800" + b))
-158 34 print(str(n) + str(n), "%d" % n + "/" + "%s" % a, str(n > 0) + "é" + str(-n))
-f 138 163 30 texts
-166 37 def order(n: Name) -> None:
-174 38 print(said("a") + said("b") + said("c"), LOG)
-179 39 LOG.clear()
-181 40 print("[" + f"{n}" + "]" + said("after") + str(n), LOG)
-186 41 LOG.clear()
-188 42 print(f"{n}{said('p') + '-' + said('q')}{n}", LOG)
-194 43 LOG.clear()
-195 44 try:
-197 45 print("x" + said("one") + said("stop") + said("never"))
-l 196 202
-204 47 print(e, LOG)
-l 203 206
-207 48 LOG.clear()
-f 167 208 37 order
-210 54 def turn() -> str:
-212 56 a = a + "b" + a
-213 57 return "|"
-217 51 def changed() -> str:
-222 52 a = "a"
-224 54 def turn() -> str:
-227 59 return a + turn() + a + turn() + a
-f 218 232 51 changed
-236 62 def grown(words: list[str]) -> str:
-242 64 s = ""
-244 65 t = "t"
-246 66 kept: list[str] = []
-248 67 for w in words:
-249 68 s += w + ", " + str(len(s)) + ";"
-250 69 t = t + w + "."
-251 70 kept.append("<" + s + ">")
-252 71 u = s + t + s
-253 72 s = "^" + s + "$" + w if len(w) == 3 else s
-255 73 kept.append(u)
-258 74 return "\n".join(kept) + "\n" + s + "\n" + t
-f 237 259 62 grown
-262 77 def long(a: str) -> str:
-266 78 return (
-f 263 285 77 long
-289 110 def past(k: int, n: int) -> str:
-297 112 LOG.clear()
-298 113 try:
-299 114 if k == 0:
-301 115 return said("a") + str(n) + said("b")
-309 116 if k == 1:
-311 117 return "<" + f"{n}" + said("b") + ">"
-318 118 if k == 2:
-320 119 return str(1) + said("a") + str(n) + said("stop")
-328 120 if k == 3:
-330 121 return said("a") + said("stop") + str(n)
-337 122 if k == 4:
-339 123 return "=" + str(n) + (said("b") + str(n))
-346 124 return "last " + str(n) + "."
-l 299 348
-350 126 return str(e)[:30]
-l 349 352
-353 113 try:
-f 290 354 110 past
-358 129 def named(n: int) -> str:
-362 131 s = "s"
-364 132 text = s + str(n) + (s := "t") + s + str(n := n + 1) + str(n) + "."
-374 133 return text + s + str(n)
-f 359 376 129 named
-379 139 def main() -> None:
-388 140 print(HEAD)
-389 141 texts("left", "ß", 12, 0.1, True)
-390 142 texts("", "", -3, -0.0, False)
-391 143 texts("€", "r" * 70, 10**40, 1e300, True)
-396 144 order(Name("Ada", "Lovelace"))
-398 145 print(Name("Alan", "Turing").tag(3), changed())
-403 146 print(grown(["one", "two", "three", "four", "six"]))
-407 147 print(list(lines(4)), total([1, 2]), total(["a"]))
-418 148 print(long("x"), long(""))
-421 149 for k in range(6):
-425 150 print(k, past(k, 7), LOG, past(k, 10**5000), LOG)
-509 151 print(named(8))
-511 152 LOG.clear()
-513 153 print("last" + said("x") + said("stop") + "!")
-f 380 517 139 main
-520 7 LOG: list[str] = []
-526 136 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
-f 521 527 1 <module>
-531 7 LOG: list[str] = []
-550 139 def main() -> None:
-555 157 main()
+142 31 print("(" + a + ", " + b + ")", a + b + a, "" + a + "", ("x" + "y") + a + ("z" + b))
+146 32 print("n=" + str(n) + ";x=" + str(x) + ";" + str(yes) + "." + str(a), f"<{a + b}|{a + ':' + b + '!'}>", f"{f'{n}'}{f'{x:.3f}' + b}")
+151 33 print(len(a + "é" + b), (a + "日本" + b)[-1:], (a + "\0" + b).count("\0"), a + "" + "" == a, repr(a + "\ud800" + b))
+157 34 print(str(n) + str(n), "%d" % n + "/" + "%s" % a, str(n > 0) + "é" + str(-n))
+f 138 162 30 texts
+165 37 def order(n: Name) -> None:
+173 38 print(said("a") + said("b") + said("c"), LOG)
+178 39 LOG.clear()
+180 40 print("[" + f"{n}" + "]" + said("after") + str(n), LOG)
+185 41 LOG.clear()
+187 42 print(f"{n}{said('p') + '-' + said('q')}{n}", LOG)
+193 43 LOG.clear()
+194 44 try:
+196 45 print("x" + said("one") + said("stop") + said("never"))
+l 195 201
+203 47 print(e, LOG)
+l 202 205
+206 48 LOG.clear()
+f 166 207 37 order
+209 54 def turn() -> str:
+211 56 a = a + "b" + a
+212 57 return "|"
+216 51 def changed() -> str:
+224 52 a = "a"
+226 54 def turn() -> str:
+229 59 return a + turn() + a + turn() + a
+f 217 234 51 changed
+238 62 def grown(words: list[str]) -> str:
+244 64 s = ""
+246 65 t = "t"
+248 66 kept: list[str] = []
+250 67 for w in words:
+251 68 s += w + ", " + str(len(s)) + ";"
+252 69 t = t + w + "."
+253 70 kept.append("<" + s + ">")
+254 71 u = s + t + s
+255 72 s = "^" + s + "$" + w if len(w) == 3 else s
+257 73 kept.append(u)
+260 74 return "\n".join(kept) + "\n" + s + "\n" + t
+f 239 261 62 grown
+264 77 def long(a: str) -> str:
+268 78 return (
+f 265 287 77 long
+291 110 def past(k: int, n: int) -> str:
+298 112 LOG.clear()
+299 113 try:
+300 114 if k == 0:
+302 115 return said("a") + str(n) + said("b")
+310 116 if k == 1:
+312 117 return "<" + f"{n}" + said("b") + ">"
+319 118 if k == 2:
+321 119 return str(1) + said("a") + str(n) + said("stop")
+329 120 if k == 3:
+331 121 return said("a") + said("stop") + str(n)
+338 122 if k == 4:
+340 123 return "=" + str(n) + (said("b") + str(n))
+347 124 return "last " + str(n) + "."
+l 300 349
+351 126 return str(e)[:30]
+l 350 353
+354 113 try:
+f 292 355 110 past
+359 129 def named(n: int) -> str:
+363 131 s = "s"
+365 132 text = s + str(n) + (s := "t") + s + str(n := n + 1) + str(n) + "."
+375 133 return text + s + str(n)
+f 360 377 129 named
+380 139 def main() -> None:
+389 140 print(HEAD)
+390 141 texts("left", "ß", 12, 0.1, True)
+391 142 texts("", "", -3, -0.0, False)
+392 143 texts("€", "r" * 70, 10**40, 1e300, True)
+397 144 order(Name("Ada", "Lovelace"))
+399 145 print(Name("Alan", "Turing").tag(3), changed())
+404 146 print(grown(["one", "two", "three", "four", "six"]))
+408 147 print(list(lines(4)), total([1, 2]), total(["a"]))
+419 148 print(long("x"), long(""))
+422 149 for k in range(6):
+426 150 print(k, past(k, 7), LOG, past(k, 10**5000), LOG)
+510 151 print(named(8))
+512 152 LOG.clear()
+514 153 print("last" + said("x") + said("stop") + "!")
+f 381 518 139 main
+521 7 LOG: list[str] = []
+527 136 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
+f 522 528 1 <module>
+532 7 LOG: list[str] = []
+551 139 def main() -> None:
+556 157 main()

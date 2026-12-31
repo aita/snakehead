@@ -84,13 +84,14 @@ namespace snk::binascii {
 // Binary data of hexadecimal representation.
 bytes a2b_hex(bytes hexstr)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), hexstr, (bytes) out_);
+    SNK_LIB_FRAME(bytes);
 
     if (py::mod64(py::len(hexstr).value(), 2) != 0) {
         // L106: raise Error("Odd-length string")
         SNK_RAISE(py::exception_with<Error>(py::box(str("Odd-length string"))), 106);
     }
-    bytes out_ = py::binascii::hex_data(hexstr);  SNK_KEEP(out_);
+            SNK_ROOTS_IN(py::ctx(), hexstr);
+    bytes out_ = py::binascii::hex_data(hexstr);
     if (py::small(py::len(out_).value() * 2) < py::len(hexstr)) {
         // L109: raise Error("Non-hexadecimal digit found")
         SNK_RAISE(py::exception_with<Error>(py::box(str("Non-hexadecimal digit found"))), 109);

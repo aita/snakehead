@@ -101,11 +101,10 @@ Any told(Any a, Any b)
                     (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32,
                     (Any) tmp_33, (Int) tmp_34, (Any) tmp_35, (Int) tmp_36, (Any) tmp_37,
                     (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
-                    (Any) tmp_45, (Any) value_4, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49,
-                    (Any) tmp_50, (Any) tmp_51);
+                    (Any) tmp_45, (Any) value_4, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49);
     // L20: out = [list(a & b), list(a - b), list(b - a), list(b & a), a <= b, a < b, a >= b, a > b,
     //         a == b, a.issubset(b), a.issuperset(b), a.isdisjoint(b)]
-    Any tmp_1 = py::dyn::bit_and(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    Any tmp_1 = py::dyn::bit_and(a, b);  SNK_KEEP(tmp_1); SNK_CHECK(20);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
     Any tmp_3 = py::dyn::sub(a, b);  SNK_KEEP(tmp_3); SNK_CHECK(20);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
@@ -130,7 +129,7 @@ Any told(Any a, Any b)
             py::box(list<Any>{tmp_2, tmp_4, tmp_6, tmp_8, tmp_10, tmp_12, tmp_14, tmp_16, tmp_18,
             tmp_19, tmp_20, tmp_21});  SNK_KEEP(out_); SNK_GC();
     Any c = py::dyn::sub(a, b);  SNK_KEEP(c); SNK_CHECK(21);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     bool quick_2 = false;
     while (!quick_2) {
         std::int64_t n_4 = 0;
@@ -218,49 +217,49 @@ Any told(Any a, Any b)
         Any tmp_49 = py::dyn::run(py::dyn::Op(49), "sorted", {c});
                 SNK_KEEP(tmp_49); SNK_CHECK_GC(24);
         Any tmp_50 = py::dyn::getslice(tmp_49, Any(), py::box(Int(3)), Any());
-                SNK_KEEP(tmp_50); SNK_DROP(tmp_49); SNK_CHECK_GC(24);
+                SNK_DROP(tmp_49); SNK_CHECK(24); SNK_GC_WITH(tmp_50);
         value_4 = py::box(list<Any>{tmp_47, tmp_48, tmp_50});
-                SNK_KEEP(value_4); SNK_DROP(tmp_47, tmp_48, tmp_50); SNK_GC();
+                SNK_KEEP(value_4); SNK_DROP(tmp_47, tmp_48); SNK_GC();
     } else {
-        Any tmp_51 = py::dyn::box_copy(list<str>{"empty"});  SNK_KEEP(tmp_51); SNK_CHECK_GC(24);
-        value_4 = tmp_51;  SNK_KEEP(value_4); SNK_DROP(tmp_51);
+        Any tmp_51 = py::dyn::box_copy(list<str>{"empty"});  SNK_CHECK(24); SNK_GC_WITH(tmp_51);
+        value_4 = tmp_51;
     }
             SNK_DROP(a, b, c, e, tmp_1, tmp_10, tmp_12, tmp_14);
             SNK_DROP(tmp_16, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_24, tmp_25);
             SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32);
             SNK_DROP(tmp_33, tmp_35, tmp_37, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42);
             SNK_DROP(tmp_43, tmp_45, tmp_5, tmp_6, tmp_7, tmp_8, value_2);
-    out_ = py::dyn::iadd(out_, value_4);  SNK_KEEP(out_); SNK_CHECK(24);
+    out_ = py::dyn::iadd(out_, value_4);  SNK_CHECK(24);
     return out_;
 }
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(_value, (Any) tmp_1);
+    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(_value);
 
     // L55: min
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "min", {_value});
-            SNK_KEEP(tmp_1); SNK_DROP(_value); SNK_CHECK_GC(55);
+            SNK_DROP(_value); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(_value, (Any) tmp_1);
+    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(_value);
 
     // L55: min
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "min", {_value});
-            SNK_KEEP(tmp_1); SNK_DROP(_value); SNK_CHECK_GC(55);
+            SNK_DROP(_value); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS(_value, (Any) tmp_1);
+    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS(_value);
 
     // L59: min
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "min", {_value});
-            SNK_KEEP(tmp_1); SNK_DROP(_value); SNK_CHECK_GC(59);
+            SNK_DROP(_value); SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -283,9 +282,8 @@ void snk_h_top()
             SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Int) top_item_1,
                     (py::shadow::ErasedWide) held_2, (Int) n_item_1, (Int) n_1, (Int) top_1,
                     (list<Int>) some_1, (Any) tmp_1, (Any) tmp_2, (Int) roll_1, (Int) top_2,
-                    (list<Int>) some_2, (Any) tmp_3, (Any) first_1, (str) text_1,
-                    (py::shadow::ErasedWide) held_3, (str) ch_item_1, (Any) tmp_8, (Any) tmp_9,
-                    (Int) k_1, (Int) k_2, (list<Int>) comp, (Any) tmp_10, (Any) tmp_11,
+                    (list<Int>) some_2, (Any) tmp_3, (Any) first_1, (str) text_1, (Any) tmp_8,
+                    (Any) tmp_9, (Int) k_1, (Int) k_2, (list<Int>) comp, (Any) tmp_10, (Any) tmp_11,
                     (Any) held48, (Any) held48_2, (Any) held48_3, (Int) held48_4, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (py::shadow::ErasedWide) held_4, (Any) odd_item_1, (Any) tmp_19,
@@ -294,9 +292,8 @@ void snk_h_top()
                     (Any) tmp_31, (Any) tmp_33, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37,
                     (Any) tmp_38, (Any) tmp_39, (Any) held55_2, (Any) tmp_40, (Any) tmp_41,
                     (Any) held55_3, (Any) tmp_42, (Any) tmp_43, (Any) held55_4, (Any) tmp_44,
-                    (Any) held55_6), ((Any) tmp_45, (Any) held55_7, (Any) tmp_46, (Any) tmp_47,
-                    (frozenset<Int>) tmp_48, (frozenset<Int>) tmp_49, (list<Int>) comp_2,
-                    (Int) item_1));
+                    (Any) held55_6, (Any) tmp_45, (Any) held55_7),
+                    ((Any) tmp_46, (frozenset<Int>) tmp_48, (frozenset<Int>) tmp_49, (Int) item_1));
     {
         auto&& held = list<Int>{8, 20, 40, 50, 64, 70, 200};  SNK_KEEP(held);
         for (Int top_item_1 : held) {  SNK_KEEP(top_item_1); SNK_GC();
@@ -381,8 +378,8 @@ void snk_h_top()
                     //          total = (total * 31 + ord(ch)) % 1000000007
                     str text_1 = dynamic_frozenset_ints::text;  SNK_KEEP(text_1);
                     {
-                        auto&& held_3 = text_1.chars();  SNK_KEEP(held_3);
-                        for (str ch_item_1 : held_3) {  SNK_KEEP(ch_item_1); SNK_GC();
+                        auto held_3 = text_1.chars();
+                        for (str ch_item_1 : held_3) {  SNK_GC_WITH(held_3, ch_item_1);
                             dynamic_frozenset_ints::ch = ch_item_1;  SNK_POLL(39);
                             dynamic_frozenset_ints::snk_h_set_ch = true;
                             // L40: total = (total * 31 + ord(ch)) % 1000000007
@@ -585,8 +582,8 @@ void snk_h_top()
         Any tmp_46 = py::dyn::boxed(dynamic_frozenset_ints::f - dynamic_frozenset_ints::f);
                 SNK_KEEP(tmp_46); SNK_CHECK_GC(59);
         Any tmp_47 = py::dyn::run(py::dyn::Op(49), "min", {tmp_46});
-                SNK_KEEP(tmp_47); SNK_DROP(tmp_46); SNK_CHECK_GC(59);
-        py::print(tmp_47);  SNK_DROP(tmp_47); SNK_CHECK_GC(59);
+                SNK_DROP(tmp_46); SNK_CHECK(59); SNK_GC_WITH(tmp_47);
+        py::print(tmp_47);  SNK_CHECK_GC(59);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(61);
     } SNK_END_GUARD
@@ -600,8 +597,8 @@ void snk_h_top()
     frozenset<Int> tmp_49 = py::frozenset_of(list<Int>{1, 2, 3});  SNK_KEEP(tmp_49); SNK_GC();
     chain_1 = tmp_48 <= tmp_49;  SNK_DROP(tmp_48);
     if (chain_1) {
-        list<Int> comp_2 = py::range_list(0, 9, 1);  SNK_KEEP(comp_2); SNK_GC();
-        chain_1 = tmp_49 <= py::frozenset_of(comp_2);  SNK_DROP(comp_2); SNK_GC();
+        list<Int> comp_2 = py::range_list(0, 9, 1);  SNK_GC_WITH(comp_2);
+        chain_1 = tmp_49 <= py::frozenset_of(comp_2);  SNK_GC();
     }
             SNK_DROP(tmp_49);
     Int item_1{};

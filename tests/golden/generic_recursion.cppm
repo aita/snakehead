@@ -72,8 +72,8 @@ template <class T> Int Node<T>::count()
         return 1;
     }
     // L66: return 1 + self.next.count()
-    SNK_REQUIRE(py::not_none_attr_ok(this->next, "count"), 66);  SNK_ROOTS(this, (Int) count_1);
-    Int count_1 = py::not_none(this->next)->count();  SNK_KEEP(count_1); SNK_CHECK_GC(66);
+    SNK_REQUIRE(py::not_none_attr_ok(this->next, "count"), 66);  SNK_ROOTS(this);
+    Int count_1 = py::not_none(this->next)->count();  SNK_CHECK(66); SNK_GC_WITH(count_1);
     return 1 + count_1;
 }
 
@@ -100,49 +100,52 @@ template <class T> const py::Descriptor Node<T>::descriptor{"Node", nullptr, &No
 // L7: def swap[A, B](a: A, b: B, n: int) -> int:
 template <class A, class B> Int swap(A a, B b, Int n)
 {
-    SNK_DEF_RECURSIVE("swap", 7, Int);  SNK_ROOTS(a, b, n, (Int) size_1, (Int) swap_1);
+    SNK_DEF_RECURSIVE("swap", 7, Int);
 
-    if (n == 0) {
+    if (n == 0) {  SNK_ROOTS(a, b, (Int) size_1);
         // L9: return size([a]) + 2 * size([b, b])
         Int size_1 = generic_recursion::size<A>(list<A>{a});  SNK_KEEP(size_1); SNK_CHECK_GC(9);
         Int size_2 = generic_recursion::size<B>(list<B>{b, b});  SNK_CHECK(9);
         return py::own::add<2>(size_1, 2 * size_2);
     }
+            SNK_ROOTS(n);
     // L10: return swap(b, a, n - 1) + 1
     Int swap_1 = generic_recursion::swap<B, A>(b, a, n - 1);
-            SNK_KEEP(swap_1); SNK_DROP(a, b, n); SNK_CHECK_GC(10);
+            SNK_DROP(n); SNK_CHECK(10); SNK_GC_WITH(swap_1);
     return swap_1 + 1;
 }
 
 // L13: def fixed[A](a: A, n: int) -> str:
 template <class A> str fixed(A a, Int n)
 {
-    SNK_DEF_RECURSIVE("fixed", 13, str);  SNK_ROOTS(n, (str) tmp_1, (str) fixed_1);
+    SNK_DEF_RECURSIVE("fixed", 13, str);
 
     if (n == 0) {
         // L15: return str(n)
-        str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = py::to_str(n);  SNK_CHECK(15); SNK_GC_WITH(a, tmp_1);
         return tmp_1;
     }
+            SNK_ROOTS(n);
     // L16: return "." + fixed([1], n - 1)
     str fixed_1 = generic_recursion::fixed<list<Int>>(list<Int>{1}, n - 1);
-            SNK_KEEP(fixed_1); SNK_DROP(n); SNK_CHECK_GC(16);
+            SNK_DROP(n); SNK_CHECK(16); SNK_GC_WITH(fixed_1);
     return "." + fixed_1;
 }
 
 // L19: def larger[T](x: T, n: int) -> int:
 template <class T> Int larger(T x, Int n)
 {
-    SNK_DEF_RECURSIVE("larger", 19, Int);  SNK_ROOTS(x, n, (Int) size_1, (Int) larger_1);
+    SNK_DEF_RECURSIVE("larger", 19, Int);
 
-    if (n == 0) {
+    if (n == 0) {  SNK_ROOTS(x);
         // L21: return size([x, x])
-        Int size_1 = generic_recursion::size<T>(list<T>{x, x});  SNK_KEEP(size_1); SNK_CHECK_GC(21);
+        Int size_1 = generic_recursion::size<T>(list<T>{x, x});  SNK_CHECK(21); SNK_GC_WITH(size_1);
         return size_1;
     }
+            SNK_ROOTS(n);
     // L22: return larger(x, n - 1)
     Int larger_1 = generic_recursion::larger<T>(x, n - 1);
-            SNK_KEEP(larger_1); SNK_DROP(n, x); SNK_CHECK_GC(22);
+            SNK_DROP(n); SNK_CHECK(22); SNK_GC_WITH(larger_1);
     return larger_1;
 }
 
@@ -154,11 +157,11 @@ template <class T> Int size(list<T> xs)
     if (py::len(xs) == 0) {
         return 0;
     }
-            SNK_ROOTS(xs, (Int) size_1);
+            SNK_ROOTS(xs);
     // L28: return 1 + size(xs[1:])
     Int size_1 = generic_recursion::size<T>(
             xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
-            SNK_KEEP(size_1); SNK_DROP(xs); SNK_CHECK_GC(28);
+            SNK_DROP(xs); SNK_CHECK(28); SNK_GC_WITH(size_1);
     return 1 + size_1;
 }
 
@@ -198,10 +201,10 @@ template <class T> Int never(T x, Int n)
     if (n == 0) {
         return 0;
     }
-            SNK_ROOTS(x, n, (Int) never_1);
+            SNK_ROOTS(x, n);
     // L46: return never([x], n - 1)
     Int never_1 = generic_recursion::never<list<T>>(list<T>{x}, n - 1);
-            SNK_KEEP(never_1); SNK_DROP(n, x); SNK_CHECK_GC(46);
+            SNK_DROP(n, x); SNK_CHECK(46); SNK_GC_WITH(never_1);
     return never_1;
 }
 
@@ -223,10 +226,9 @@ template <class T> T again_closure_0<T>::operator()(T y, Int k)
         return y;
     }
     // L53: return again(f(y), k - 1)
-    fn<T(T, Int)> tmp_1 = again->value;  SNK_ROOTS(k, tmp_1, (T) tmp_2, (T) result_1);
-    T tmp_2 = f(y);  SNK_KEEP(tmp_2); SNK_GC();
-    T result_1 = tmp_1(tmp_2, k - 1);
-            SNK_KEEP(result_1); SNK_DROP(k, tmp_1, tmp_2); SNK_CHECK_GC(53);
+    fn<T(T, Int)> tmp_1 = again->value;  SNK_ROOTS(k, tmp_1);
+    T tmp_2 = f(y);  SNK_GC_WITH(tmp_2);
+    T result_1 = tmp_1(tmp_2, k - 1);  SNK_DROP(k, tmp_1); SNK_CHECK(53); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -243,10 +245,10 @@ template <class T> T apply(fn<T(T)> f, T x, Int n)
 
     py::Cell<fn<T(T, Int)>>* again = py::make<py::Cell<fn<T(T, Int)>>>();
     again->value = py::stored<fn<T(T, Int)>>(again, again_closure_0<T>{again, f});
-            SNK_ROOTS(again, (T) result_1);
+            SNK_ROOTS(again);
     // L55: return again(x, n)
 
-    T result_1 = again->value(x, n);  SNK_KEEP(result_1); SNK_DROP(again); SNK_CHECK_GC(55);
+    T result_1 = again->value(x, n);  SNK_CHECK(55);
     return result_1;
 }
 

@@ -121,14 +121,14 @@ SNK_SMALL Int eq(std::variant<Int, str> v, P* p)
 Int tr(P* x)
 {
     SNK_DEF("tr", 67, Int);
-    SNK_ROOTS(x, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (Int) result);
+    SNK_ROOTS((decltype(x)) x, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (Int) result);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
     Int result = 0;  SNK_KEEP(result);
     x = py::init(p_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
     SNK_TRY {
-        x = nullptr;  SNK_KEEP(x);
+        x = nullptr;
         // L71: raise ValueError("a")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 71);
     } SNK_EXCEPT(ValueError) {
@@ -160,7 +160,7 @@ Int loop()
     }
     Optional<str> last = Optional<str>{py::nothing};
     last = Optional<str>{py::some, "z"};
-    Int n = py::len(*last);  SNK_GC_WITH(best, last, n);
+    Int n = py::len(*last);
     while (last != none) {  SNK_GC_WITH(best, last, n); SNK_POLL(89);
         n += 1;
         last = Optional<str>{py::nothing};
@@ -247,7 +247,7 @@ void snk_h_top()
             nullptr);  SNK_CHECK(109);
             SNK_ROOTS(truth_1, truth2_1, snk_u, snk_u_1, snk_u_2, eq_1, (Int) tr_1, (Int) loop_1,
                     (Int) lam_1);
-    Int tr_1 = narrowed_by_assignment_tests::tr(nullptr);  SNK_KEEP(tr_1); SNK_CHECK_GC(110);
+    Int tr_1 = narrowed_by_assignment_tests::tr(nullptr);  SNK_KEEP(tr_1); SNK_CHECK(110);
     Int loop_1 = narrowed_by_assignment_tests::loop();  SNK_KEEP(loop_1); SNK_CHECK(111);
     Int lam_1 = narrowed_by_assignment_tests::lam();  SNK_KEEP(lam_1); SNK_CHECK(112);
     py::print(

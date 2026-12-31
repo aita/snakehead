@@ -27,9 +27,9 @@ using py::Any, py::Int, py::TypeError, py::str, py::tuple_of;
 SNK_SMALL Any getattr_(Any obj, Any name, tuple_of<Any> _dyn_default)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), obj, name, _dyn_default, (Any) default_, (Any) tmp_1, (Any) tmp_2);
 
-    Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
+    Any default_ = py::box(_dyn_default);
+            SNK_ROOTS_IN(py::ctx(), obj, name, _dyn_default, default_, (Any) tmp_1, (Any) tmp_2);
     // L40: return getattr(obj, name, *default)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*001", {obj, name, default_});
             SNK_KEEP(tmp_1); SNK_CHECK(40);
@@ -42,10 +42,10 @@ SNK_SMALL Any getattr_(Any obj, Any name, tuple_of<Any> _dyn_default)
 Any next_(Any iterator, tuple_of<Any> _dyn_default)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), iterator, _dyn_default, (Any) default_, (Int) tmp_1, (Int) tmp_3,
-            (Any) tmp_4, (Int) tmp_6, (str) value_1);
 
-    Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
+    Any default_ = py::box(_dyn_default);
+            SNK_ROOTS_IN(py::ctx(), iterator, _dyn_default, default_, (Int) tmp_1, (Int) tmp_3,
+                    (Any) tmp_4, (Int) tmp_6);
     // L82: if len(default) == 0:
     //          return next(iterator)
     Int tmp_1 = py::dyn::len(default_);  SNK_KEEP(tmp_1); SNK_CHECK(82);
@@ -60,15 +60,13 @@ Any next_(Any iterator, tuple_of<Any> _dyn_default)
     if (tmp_3 == 1) {
         // L85: return next(iterator, default[0])
         Any tmp_4 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK(85);
-        Any tmp_5 = py::dyn::run(py::dyn::Op(42), "", {iterator, tmp_4});
-                SNK_DROP(tmp_4); SNK_CHECK(85);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(42), "", {iterator, tmp_4});  SNK_CHECK(85);
         return tmp_5;
     }
             SNK_DROP(_dyn_default, iterator);
     // L86: raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
     Int tmp_6 = py::dyn::len(default_);  SNK_KEEP(tmp_6); SNK_DROP(default_); SNK_CHECK(86);
-    str value_1 = py::format("next expected at most 2 arguments, got ", tmp_6 + 1);
-            SNK_KEEP(value_1); SNK_CHECK(86);
+    str value_1 = py::format("next expected at most 2 arguments, got ", tmp_6 + 1);  SNK_CHECK(86);
     SNK_RAISE(py::exception_with<TypeError>(py::box(value_1)), 86);
 }
 

@@ -92,7 +92,7 @@ void main()
             (Any) v, (Any) tmp_7, (Any) held25, (Any) tmp_8, (Any) held25_2, (Any) tmp_9,
             (Any) held25_3, (Any) tmp_10, (Any) held25_4, (Any) tmp_11, (Any) held25_5, (Any) tee_3,
             (Int) held26, (Any) tee_4, (Any) tmp_12, (Any) held26_2, (Any) x, (Any) tee_5,
-            (Any) tmp_13, (py::dyn::Loop) loop_1);
+            (py::dyn::Loop) loop_1);
 
     // L15: a = tee("xyz", 1)[0]
     Any tee_1 = ::snk::_dyn_itertools::tee(py::box(str("xyz")), py::box(Int(1)));
@@ -178,9 +178,8 @@ void main()
     Any tee_5 = ::snk::_dyn_itertools::tee(py::box(list<Any>{py::box(1.5), py::box(2.5)}),
             py::box(Int(2)));  SNK_KEEP(tee_5); SNK_CHECK_GC(27);
     Any tmp_13 = py::dyn::getitem(tee_5, py::box(Int(0)));
-            SNK_KEEP(tmp_13); SNK_DROP(tee_5); SNK_CHECK_GC(27);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_13);
-            SNK_KEEP(loop_1); SNK_DROP(tmp_13); SNK_CHECK_GC(27);
+            SNK_DROP(tee_5); SNK_CHECK(27); SNK_GC_WITH(tmp_13);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_13);  SNK_KEEP(loop_1); SNK_CHECK_GC(27);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(27);
         py::print(x);  SNK_CHECK(28);
     }
@@ -224,9 +223,9 @@ void drawn(Any xs)
 // dynamic_tee_again.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1);
 
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(5);
 
     dynamic_tee_again::main();  SNK_CHECK(31);
 
@@ -241,7 +240,7 @@ void snk_h_top()
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2)),
             py::box(str("c")), py::box(Int(3))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(43);
+            SNK_DROP(tmp_1); SNK_CHECK(43); SNK_GC_WITH(tmp_2);
     dynamic_tee_again::drawn(tmp_2);  SNK_CHECK(43);
 }
 

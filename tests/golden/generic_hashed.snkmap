@@ -2,41 +2,41 @@ snakehead-sourcemap 1
 file generic_hashed.cppm generic_hashed.py
 32 8 class Key:
 51 13 class Other:
-76 18 class P:
-88 22 class Q:
-100 26 class R:
-112 46 class Repo[K, V]:
-128 47 def __init__(self) -> None:
-132 48 self.d: dict[K, V] = {}
-f 129 133 47 __init__
-136 50 def put(self, k: K, v: V) -> int:
-140 51 self.d[k] = v
-141 52 return len(self.d)
-f 137 142 50 put
-156 55 class Mid[A](Repo[A, int]):
-176 59 class Rows(Mid[Q]):
-184 63 class Keys(Repo[Other, str]):
-192 67 class Bag[E]:
-208 68 def __init__(self) -> None:
-212 69 self.xs: list[E] = []
-f 209 213 68 __init__
-216 71 def add(self, x: E) -> int:
-220 72 self.xs.append(x)
-222 73 return len({y for y in self.xs})
-f 217 227 71 add
-246 30 def uniq[T](xs: list[T]) -> int:
-250 31 s: set[T] = set()
-251 32 for x in xs:
-252 33 s.add(x)
-254 34 return len(s)
-f 247 255 30 uniq
-258 37 def inner[T](x: T, y: T) -> int:
-262 38 d = {x: 1, y: 2}
-263 39 return len(d)
-f 259 264 37 inner
-267 42 def outer[U](a: U, b: U) -> int:
-272 43 return inner(a, b)
-f 268 274 42 outer
+81 18 class P:
+93 22 class Q:
+105 26 class R:
+117 46 class Repo[K, V]:
+133 47 def __init__(self) -> None:
+137 48 self.d: dict[K, V] = {}
+f 134 138 47 __init__
+141 50 def put(self, k: K, v: V) -> int:
+145 51 self.d[k] = v
+146 52 return len(self.d)
+f 142 147 50 put
+161 55 class Mid[A](Repo[A, int]):
+181 59 class Rows(Mid[Q]):
+189 63 class Keys(Repo[Other, str]):
+197 67 class Bag[E]:
+213 68 def __init__(self) -> None:
+217 69 self.xs: list[E] = []
+f 214 218 68 __init__
+221 71 def add(self, x: E) -> int:
+225 72 self.xs.append(x)
+227 73 return len({y for y in self.xs})
+f 222 232 71 add
+251 30 def uniq[T](xs: list[T]) -> int:
+255 31 s: set[T] = set()
+256 32 for x in xs:
+257 33 s.add(x)
+259 34 return len(s)
+f 252 260 30 uniq
+263 37 def inner[T](x: T, y: T) -> int:
+267 38 d = {x: 1, y: 2}
+268 39 return len(d)
+f 264 269 37 inner
+272 42 def outer[U](a: U, b: U) -> int:
+277 43 return inner(a, b)
+f 273 279 42 outer
 file generic_hashed.impl.cpp generic_hashed.py
 g 25
 g 31

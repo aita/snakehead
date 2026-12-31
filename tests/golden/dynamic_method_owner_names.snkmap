@@ -9,14 +9,14 @@ file dynamic_method_owner_names.impl.cpp dynamic_method_owner_names.py
 29 8 def c(cls): pass
 32 10 def g(self): pass
 35 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
-86 13 print(repr(A.g)[:18], repr(C.g)[:18])
-f 36 97 1 <module>
-101 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
-g 156
-157 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
-g 158
-159 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
-g 160
-161 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
-g 171
-172 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
+78 13 print(repr(A.g)[:18], repr(C.g)[:18])
+f 36 87 1 <module>
+91 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
+g 146
+147 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
+g 148
+149 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
+g 150
+151 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
+g 161
+162 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)

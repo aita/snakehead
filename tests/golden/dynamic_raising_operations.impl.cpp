@@ -157,15 +157,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     SNK_DEF("_dyn_global", 81, Any);
 
     Any result = {};
-    bool returning = false;
-            SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_5, (Any) tmp_8, (Any) tmp_11,
-                    (Any) tmp_14, (Any) tmp_17, (Any) tmp_20, (Any) tmp_23, (Any) tmp_26,
-                    (Any) tmp_29, (Any) tmp_32, (Any) tmp_35, (Any) tmp_38, (Any) tmp_41,
-                    (Any) tmp_44, (Any) tmp_47, (Any) tmp_50, (Any) tmp_53, (Any) tmp_56,
-                    (Any) tmp_59, (Any) tmp_62, (Any) tmp_65, (Any) tmp_68, (Any) tmp_71,
-                    (Any) tmp_74, (Any) tmp_77, (Any) tmp_80, (Any) tmp_83, (Any) tmp_86,
-                    (Any) tmp_89, (Any) tmp_92, (Any) tmp_95, (Any) tmp_98, (Any) tmp_101,
-                    (Any) tmp_104, (Any) tmp_109, (Any) tmp_121, (Any) tmp_122);
+    bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_121);
     SNK_TRY {
         // L81: "a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9",
         //         "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5",
@@ -200,8 +192,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a1", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(81);
-            result = tmp_5;  SNK_KEEP(result); SNK_DROP(tmp_5);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_5);
+            result = tmp_5;
             returning = true;
             return;
         }
@@ -220,8 +212,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a2", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(81);
-            result = tmp_8;  SNK_KEEP(result); SNK_DROP(tmp_8);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_8);
+            result = tmp_8;
             returning = true;
             return;
         }
@@ -240,8 +232,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a3", ps, 2}; return &info; }(),
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1]); });  SNK_KEEP(tmp_11); SNK_CHECK_GC(81);
-            result = tmp_11;  SNK_KEEP(result); SNK_DROP(tmp_11);
+                     return f(a[0], a[1]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_11);
+            result = tmp_11;
             returning = true;
             return;
         }
@@ -260,8 +252,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a4", ps, 2}; return &info; }(),
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1]); });  SNK_KEEP(tmp_14); SNK_CHECK_GC(81);
-            result = tmp_14;  SNK_KEEP(result); SNK_DROP(tmp_14);
+                     return f(a[0], a[1]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_14);
+            result = tmp_14;
             returning = true;
             return;
         }
@@ -280,8 +272,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a5", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_17); SNK_CHECK_GC(81);
-            result = tmp_17;  SNK_KEEP(result); SNK_DROP(tmp_17);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_17);
+            result = tmp_17;
             returning = true;
             return;
         }
@@ -300,8 +292,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a6", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_20); SNK_CHECK_GC(81);
-            result = tmp_20;  SNK_KEEP(result); SNK_DROP(tmp_20);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_20);
+            result = tmp_20;
             returning = true;
             return;
         }
@@ -320,8 +312,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a7", ps, 1}; return &info; }(),
                     [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-                    return Any(); });  SNK_KEEP(tmp_23); SNK_CHECK_GC(81);
-            result = tmp_23;  SNK_KEEP(result); SNK_DROP(tmp_23);
+                    return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_23);
+            result = tmp_23;
             returning = true;
             return;
         }
@@ -340,8 +332,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a8", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_26); SNK_CHECK_GC(81);
-            result = tmp_26;  SNK_KEEP(result); SNK_DROP(tmp_26);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_26);
+            result = tmp_26;
             returning = true;
             return;
         }
@@ -360,8 +352,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"a9", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_29); SNK_CHECK_GC(81);
-            result = tmp_29;  SNK_KEEP(result); SNK_DROP(tmp_29);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_29);
+            result = tmp_29;
             returning = true;
             return;
         }
@@ -374,8 +366,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                 return;
             }
             Any tmp_32 = py::box(dynamic_raising_operations::b);
-                    SNK_KEEP(tmp_32); SNK_CHECK_GC(81);
-            result = tmp_32;  SNK_KEEP(result); SNK_DROP(tmp_32);
+                    SNK_CHECK(81); SNK_GC_WITH(tmp_32);
+            result = tmp_32;
             returning = true;
             return;
         }
@@ -394,8 +386,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b1", ps, 1}; return &info; }(),
                     [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-                    return Any(); });  SNK_KEEP(tmp_35); SNK_CHECK_GC(81);
-            result = tmp_35;  SNK_KEEP(result); SNK_DROP(tmp_35);
+                    return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_35);
+            result = tmp_35;
             returning = true;
             return;
         }
@@ -414,8 +406,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b2", ps, 2}; return &info; }(),
                     [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     f(a[0], a[1]); return Any(); });  SNK_KEEP(tmp_38); SNK_CHECK_GC(81);
-            result = tmp_38;  SNK_KEEP(result); SNK_DROP(tmp_38);
+                     f(a[0], a[1]); return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_38);
+            result = tmp_38;
             returning = true;
             return;
         }
@@ -434,8 +426,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b3", ps, 2}; return &info; }(),
                     [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     f(a[0], a[1]); return Any(); });  SNK_KEEP(tmp_41); SNK_CHECK_GC(81);
-            result = tmp_41;  SNK_KEEP(result); SNK_DROP(tmp_41);
+                     f(a[0], a[1]); return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_41);
+            result = tmp_41;
             returning = true;
             return;
         }
@@ -454,8 +446,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b4", ps, 1}; return &info; }(),
                     [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-                    return Any(); });  SNK_KEEP(tmp_44); SNK_CHECK_GC(81);
-            result = tmp_44;  SNK_KEEP(result); SNK_DROP(tmp_44);
+                    return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_44);
+            result = tmp_44;
             returning = true;
             return;
         }
@@ -474,8 +466,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b5", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_47); SNK_CHECK_GC(81);
-            result = tmp_47;  SNK_KEEP(result); SNK_DROP(tmp_47);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_47);
+            result = tmp_47;
             returning = true;
             return;
         }
@@ -494,8 +486,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b6", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_50); SNK_CHECK_GC(81);
-            result = tmp_50;  SNK_KEEP(result); SNK_DROP(tmp_50);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_50);
+            result = tmp_50;
             returning = true;
             return;
         }
@@ -514,8 +506,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b7", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_53); SNK_CHECK_GC(81);
-            result = tmp_53;  SNK_KEEP(result); SNK_DROP(tmp_53);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_53);
+            result = tmp_53;
             returning = true;
             return;
         }
@@ -534,8 +526,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b8", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_56); SNK_CHECK_GC(81);
-            result = tmp_56;  SNK_KEEP(result); SNK_DROP(tmp_56);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_56);
+            result = tmp_56;
             returning = true;
             return;
         }
@@ -556,8 +548,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"b9", ps, 1}; return &info; }(),
                     [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-                    return Any(); });  SNK_KEEP(tmp_59); SNK_CHECK_GC(81);
-            result = tmp_59;  SNK_KEEP(result); SNK_DROP(tmp_59);
+                    return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_59);
+            result = tmp_59;
             returning = true;
             return;
         }
@@ -576,8 +568,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c1", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_62); SNK_CHECK_GC(81);
-            result = tmp_62;  SNK_KEEP(result); SNK_DROP(tmp_62);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_62);
+            result = tmp_62;
             returning = true;
             return;
         }
@@ -596,8 +588,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c2", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_65); SNK_CHECK_GC(81);
-            result = tmp_65;  SNK_KEEP(result); SNK_DROP(tmp_65);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_65);
+            result = tmp_65;
             returning = true;
             return;
         }
@@ -616,8 +608,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c3", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_68); SNK_CHECK_GC(81);
-            result = tmp_68;  SNK_KEEP(result); SNK_DROP(tmp_68);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_68);
+            result = tmp_68;
             returning = true;
             return;
         }
@@ -636,8 +628,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c4", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_71); SNK_CHECK_GC(81);
-            result = tmp_71;  SNK_KEEP(result); SNK_DROP(tmp_71);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_71);
+            result = tmp_71;
             returning = true;
             return;
         }
@@ -656,8 +648,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c5", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_74); SNK_CHECK_GC(81);
-            result = tmp_74;  SNK_KEEP(result); SNK_DROP(tmp_74);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_74);
+            result = tmp_74;
             returning = true;
             return;
         }
@@ -676,8 +668,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c6", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_77); SNK_CHECK_GC(81);
-            result = tmp_77;  SNK_KEEP(result); SNK_DROP(tmp_77);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_77);
+            result = tmp_77;
             returning = true;
             return;
         }
@@ -696,8 +688,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c7", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_80); SNK_CHECK_GC(81);
-            result = tmp_80;  SNK_KEEP(result); SNK_DROP(tmp_80);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_80);
+            result = tmp_80;
             returning = true;
             return;
         }
@@ -716,8 +708,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c8", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_83); SNK_CHECK_GC(81);
-            result = tmp_83;  SNK_KEEP(result); SNK_DROP(tmp_83);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_83);
+            result = tmp_83;
             returning = true;
             return;
         }
@@ -736,8 +728,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"c9", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_86); SNK_CHECK_GC(81);
-            result = tmp_86;  SNK_KEEP(result); SNK_DROP(tmp_86);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_86);
+            result = tmp_86;
             returning = true;
             return;
         }
@@ -756,8 +748,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"d1", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_89); SNK_CHECK_GC(81);
-            result = tmp_89;  SNK_KEEP(result); SNK_DROP(tmp_89);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_89);
+            result = tmp_89;
             returning = true;
             return;
         }
@@ -776,8 +768,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"y", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"d2", ps, 2}; return &info; }(),
                     [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     f(a[0], a[1]); return Any(); });  SNK_KEEP(tmp_92); SNK_CHECK_GC(81);
-            result = tmp_92;  SNK_KEEP(result); SNK_DROP(tmp_92);
+                     f(a[0], a[1]); return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_92);
+            result = tmp_92;
             returning = true;
             return;
         }
@@ -796,8 +788,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"d3", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_95); SNK_CHECK_GC(81);
-            result = tmp_95;  SNK_KEEP(result); SNK_DROP(tmp_95);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_95);
+            result = tmp_95;
             returning = true;
             return;
         }
@@ -816,8 +808,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"d4", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_98); SNK_CHECK_GC(81);
-            result = tmp_98;  SNK_KEEP(result); SNK_DROP(tmp_98);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_98);
+            result = tmp_98;
             returning = true;
             return;
         }
@@ -836,8 +828,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"d5", ps, 1}; return &info; }(),
                     [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-                    return Any(); });  SNK_KEEP(tmp_101); SNK_CHECK_GC(81);
-            result = tmp_101;  SNK_KEEP(result); SNK_DROP(tmp_101);
+                    return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_101);
+            result = tmp_101;
             returning = true;
             return;
         }
@@ -856,8 +848,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                      static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"d6", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_104); SNK_CHECK_GC(81);
-            result = tmp_104;  SNK_KEEP(result); SNK_DROP(tmp_104);
+                     return f(a[0]); });  SNK_CHECK(81); SNK_GC_WITH(tmp_104);
+            result = tmp_104;
             returning = true;
             return;
         }
@@ -894,8 +886,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                     const fn<void(Any, Any,
                     tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
                      const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
-                    f(a[0], a[1], a2_); return Any(); });  SNK_KEEP(tmp_109); SNK_CHECK_GC(81);
-            result = tmp_109;  SNK_KEEP(result); SNK_DROP(tmp_109);
+                    f(a[0], a[1], a2_); return Any(); });  SNK_CHECK(81); SNK_GC_WITH(tmp_109);
+            result = tmp_109;
             returning = true;
             return;
         }
@@ -1047,7 +1039,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                     SNK_KEEP(tmp_121); SNK_CHECK_GC(81);
             Any tmp_122 = py::dyn::add(tmp_121,
                     py::box(str("'] is not supported by Snakehead yet")));
-                    SNK_KEEP(tmp_122); SNK_DROP(tmp_121); SNK_CHECK_GC(81);
+                    SNK_DROP(tmp_121); SNK_CHECK(81); SNK_GC_WITH(tmp_122);
             SNK_RAISE(py::exception_with<TypeError>(tmp_122), 81);
         }
     } SNK_EXCEPT(NameError) {
@@ -1055,11 +1047,10 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     } SNK_END_GUARD  SNK_DROP(there); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
-    bool tmp_123 = py::dyn::truth(has_other);  SNK_DROP(has_other); SNK_CHECK_GC(81);
+    bool tmp_123 = py::dyn::truth(has_other);  SNK_CHECK(81);
     if (tmp_123) {
         return other;
     }
-            SNK_DROP(other);
     SNK_RAISE(py::exception_with<KeyError>(name), 81);
 }
 
@@ -1071,16 +1062,14 @@ namespace snk::dynamic_raising_operations {
 void t(Any name, Any g, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("t", 18, void);
-    SNK_ROOTS(name, g, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (str) print_arg1,
-            (str) tmp_4);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any r;  SNK_KEEP(r);
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(name, g, _dyn_a, a);
+    Any r;  SNK_ROOTS(name, g, _dyn_a, a, r, (Any) tmp_1, (str) print_arg1);
     SNK_TRY {
         // L19: r = g(*a)
         Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(19);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
+                SNK_CHECK(19); SNK_GC_WITH(tmp_2);
         Any tmp_3 = py::dyn::call_spread(g, tmp_1, tmp_2);  SNK_CHECK(19);
         r = tmp_3;  SNK_KEEP(r);
     } SNK_EXCEPT(Exception, e) {
@@ -1091,8 +1080,8 @@ void t(Any name, Any g, tuple_of<Any> _dyn_a)
     } SNK_ELSE {
         // L21: print(name, "no error", type(r).__name__)
         str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {r}));
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-        py::print(name, "no error", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(21);
+                SNK_CHECK(21); SNK_GC_WITH(tmp_4);
+        py::print(name, "no error", tmp_4);  SNK_CHECK_GC(21);
     } SNK_END_TRY
 }
 
@@ -1158,7 +1147,7 @@ Any a3(Any x, Any y)
     Any boolop = x;  SNK_ROOTS(y, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(29);
     if (tmp_1) {
-        boolop = y;  SNK_KEEP(boolop);
+        boolop = y;
     }
     return boolop;
 }
@@ -1172,7 +1161,7 @@ Any a4(Any x, Any y)
     Any boolop = x;  SNK_ROOTS(y, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(30);
     if (!tmp_1) {
-        boolop = y;  SNK_KEEP(boolop);
+        boolop = y;
     }
     return boolop;
 }
@@ -1236,7 +1225,6 @@ Any a6(Any x)
             break;  SNK_POLL(33);
         return py::box(Int(3));
     }
-            SNK_DROP(x);
     // L34: raise KeyError("wrong")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 34);
 }
@@ -1272,9 +1260,9 @@ Any a8(Any x)
     SNK_DEF("a8", 37, Any);
 
     list<Any> comp = list<Any>::to_fill();
-            SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (Int) i);
     {
-        auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
+        auto&& held = list<Int>{1, 2};
+                SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (Int) i); SNK_KEEP(held);
         for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(37);
             // L37: [i for i in [1, 2] if x]
             bool tmp_1 = py::dyn::truth(x);  SNK_CHECK(37);
@@ -1283,7 +1271,6 @@ Any a8(Any x)
             }
         }
     }
-            SNK_DROP(x);
     return py::box(comp);
 }
 
@@ -1324,9 +1311,9 @@ void b1(Any x)
     }
     static constexpr py::Function fn_{"b1", snk_file_, 39};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
+    SNK_ENTER();
     // L40: if len(x) == 0: raise KeyError("wrong")
-    Int tmp_1 = py::dyn::len(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+    Int tmp_1 = py::dyn::len(x);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     if (tmp_1 == 0) {
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 40);
     }
@@ -1368,7 +1355,7 @@ void b4(Any x)
     Any i;  SNK_ROOTS(i, (py::dyn::Loop) loop_1);
     // L48: for i in x: raise KeyError("wrong")
     py::dyn::Loop loop_1 = py::dyn::loop(x);  SNK_KEEP(loop_1); SNK_CHECK_GC(48);
-    while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(48);
+    while (loop_1.next(i)) {  SNK_GC_POLL(48);
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 48);
     }
             SNK_DROP(i, loop_1); SNK_CHECK_GC(48);
@@ -1394,44 +1381,44 @@ SNK_SMALL Any b6(Any x)
 
     // L51: return [1, 2][x]
     list<Int> tmp_1 = list<Int>{1, 2};
-    Int value_1;  SNK_ROOTS(x, tmp_1, value_1, (Any) tmp_3);
+    Int value_1;
     if (py::any_is_int(x)) {
         Int tmp_2 = py::dyn::to_int(x);  SNK_CHECK(51);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_2;
+    } else {  SNK_ROOTS(x, tmp_1, value_1);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "seq_index", {x, py::box(str("list"))});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(51);
-        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(51);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+                SNK_DROP(x); SNK_CHECK(51); SNK_GC_WITH(tmp_3);
+        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(51);
+        value_1 = tmp_4;
     }
-            SNK_DROP(x); SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(tmp_1.item(value_1, item_1), 51);  SNK_DROP(tmp_1);
+    SNK_REQUIRE(tmp_1.item(value_1, item_1), 51);
     return py::box(item_1);
 }
 
 // L52: def b7(x):
 SNK_SMALL Any b7(Any x)
 {
-    SNK_DEF("b7", 52, Any);  SNK_ROOTS(x, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("b7", 52, Any);
 
     // L52: return {x: 1, B(): 2}
-    Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(py::make<B>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+    Any snk_u = py::box(Int(1));  SNK_GC_WITH(x, snk_u);
+    Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(52); SNK_GC_WITH(x, snk_u, tmp_1);
+            SNK_ROOTS(x, snk_u, tmp_1);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {x, snk_u, tmp_1, py::box(Int(2))});
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1, x); SNK_CHECK_GC(52);
+            SNK_DROP(snk_u, tmp_1, x); SNK_CHECK(52); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L53: def b8(x):
 SNK_SMALL Any b8(Any x)
 {
-    SNK_DEF("b8", 53, Any);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("b8", 53, Any);  SNK_ROOTS(x);
 
     // L53: return {x: 1}[B()]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {x, py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(53);
-    Any tmp_2 = py::box(py::make<B>());  SNK_KEEP(tmp_2); SNK_CHECK_GC(53);
+            SNK_DROP(x); SNK_CHECK(53); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(py::make<B>());  SNK_CHECK(53); SNK_GC_WITH(tmp_1, tmp_2);
     Any tmp_3 = py::dyn::getitem(tmp_1, tmp_2);  SNK_CHECK(53);
     return tmp_3;
 }
@@ -1463,22 +1450,22 @@ Any c1(Any x)
 // L58: def c2(x):
 SNK_SMALL Any c2(Any x)
 {
-    SNK_DEF("c2", 58, Any);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("c2", 58, Any);
 
     // L58: return sorted([x, B()])
-    Any tmp_1 = py::box(py::make<B>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(58); SNK_GC_WITH(x, tmp_1);  SNK_ROOTS(x, tmp_1);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{x, tmp_1})});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(58);
+            SNK_DROP(tmp_1, x); SNK_CHECK(58); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L59: def c3(x):
 SNK_SMALL Any c3(Any x)
 {
-    SNK_DEF("c3", 59, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("c3", 59, Any);
 
     // L59: return max(x, B())
-    Any tmp_1 = py::box(py::make<B>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+    Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(59); SNK_GC_WITH(x, tmp_1);
     Any tmp_2 = py::dyn::greater(x, tmp_1);  SNK_CHECK(59);
     return tmp_2;
 }
@@ -1526,31 +1513,31 @@ Any c6(Any x)
 // L63: def c7(x):
 SNK_SMALL Any c7(Any x)
 {
-    SNK_DEF("c7", 63, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("c7", 63, Any);  SNK_ROOTS(x);
 
     // L63: return range(x)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {x});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(63);
+            SNK_DROP(x); SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L64: def c8(x):
 SNK_SMALL Any c8(Any x)
 {
-    SNK_DEF("c8", 64, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("c8", 64, Any);  SNK_ROOTS(x);
 
     // L64: return "a" * x
-    Any tmp_1 = py::dyn::mul(py::box(str("a")), x);  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(64);
+    Any tmp_1 = py::dyn::mul(py::box(str("a")), x);  SNK_DROP(x); SNK_CHECK(64); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L65: def c9(x):
 SNK_SMALL Any c9(Any x)
 {
-    SNK_DEF("c9", 65, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("c9", 65, Any);
 
     // L65: return x in [B()]
-    Any tmp_1 = py::box(py::make<B>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
+    Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(65); SNK_GC_WITH(x, tmp_1);  SNK_ROOTS(x, tmp_1);
     bool tmp_2 = py::dyn::is_in(x, py::box(list<Any>{tmp_1}));
             SNK_DROP(tmp_1, x); SNK_CHECK_GC(65);
     return py::box(tmp_2);
@@ -1610,7 +1597,6 @@ void d2(Any x, Any y)
         bool tmp_3 = py::dyn::truth(y);  SNK_CHECK(68);
         or_1 = tmp_3;
     }
-            SNK_DROP(y);
     if (or_1) {
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 68);
     }
@@ -1651,24 +1637,21 @@ Any d4(Any x)
 
     // L71: return [1, 2, 3][x:]
     list<Int> part_sliced{1, 2, 3};
-    Int value_1;
-            SNK_ROOTS(x, part_sliced, value_1, (Any) tmp_2, (list<Int>) part_sliced_result,
-                    (Any) tmp_4);
+    Int value_1;  SNK_ROOTS(x, part_sliced, value_1);
     if (py::any_is_int(x)) {
         Int tmp_1 = py::dyn::to_int(x);  SNK_CHECK(71);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "slice_bound", {x, py::box(Int(0))});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(71);
-        Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(71);
+                SNK_CHECK(71); SNK_GC_WITH(tmp_2);
+        Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(71);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
-            SNK_DROP(x); SNK_GC();
+            SNK_DROP(x);
     list<Int> part_sliced_result = part_sliced.slice(value_1,
             py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(part_sliced_result); SNK_DROP(part_sliced); SNK_GC();
-    Any tmp_4 = py::dyn::box_copy(part_sliced_result);
-            SNK_KEEP(tmp_4); SNK_DROP(part_sliced_result); SNK_CHECK_GC(71);
+            SNK_DROP(part_sliced); SNK_GC_WITH(part_sliced_result);
+    Any tmp_4 = py::dyn::box_copy(part_sliced_result);  SNK_CHECK(71); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 
@@ -1692,8 +1675,8 @@ SNK_SMALL Any d6(Any x)
 {
     SNK_DEF("d6", 76, Any);
 
-    Any y = py::dyn::unbound();  SNK_ROOTS(x, y);
-    y = py::box(Int(5));  SNK_KEEP(y); SNK_GC();
+    Any y = py::dyn::unbound();
+    y = py::box(Int(5));  SNK_GC_WITH(x, y);  SNK_ROOTS(x, y);
     // L78: y = x if y > 3 and x else 0
     bool tmp_1 = py::dyn::gt(y, py::box(Int(3)));  SNK_CHECK_GC(78);
     bool and_1 = tmp_1;
@@ -1712,8 +1695,7 @@ void snk_h_top()
 
     dynamic_raising_operations::b = py::stored_global<B*>(py::make<B>());
             SNK_ROOTS((py::shadow::ErasedWide) held, (str) n_item_1, (Any) name, (str) n_2,
-                    (Any) _dyn_global_1, (py::shadow::ErasedWide) held_2, (str) n_item_2,
-                    (Any) name_1, (str) n_4, (Any) _dyn_global_2, (Any) tmp_2);
+                    (py::shadow::ErasedWide) held_2, (str) n_item_2, (Any) name_1, (str) n_4);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -1756,12 +1738,11 @@ void snk_h_top()
             Any name = py::box(n_1);  SNK_KEEP(name);
             str n_2 = dynamic_raising_operations::n;  SNK_KEEP(n_2);
             Any _dyn_global_1 = dynamic_raising_operations::_dyn_global(py::box(n_2), Any(),
-                    py::box(false), py::box(false));
-                    SNK_KEEP(_dyn_global_1); SNK_DROP(n_2); SNK_CHECK(81);
+                    py::box(false), py::box(false));  SNK_DROP(n_2); SNK_CHECK(81);
             Any tmp_1 = py::box(dynamic_raising_operations::b);  SNK_CHECK(81);
             tuple_of<Any> _dyn_a = tuple_of<Any>{tmp_1};
             dynamic_raising_operations::t(name, _dyn_global_1, _dyn_a);
-                    SNK_DROP(_dyn_global_1, name); SNK_CHECK(81);
+                    SNK_DROP(name); SNK_CHECK(81);
         }
     }
     {
@@ -1774,12 +1755,11 @@ void snk_h_top()
             Any name_1 = py::box(n_3);  SNK_KEEP(name_1);
             str n_4 = dynamic_raising_operations::n;  SNK_KEEP(n_4);
             Any _dyn_global_2 = dynamic_raising_operations::_dyn_global(py::box(n_4), Any(),
-                    py::box(false), py::box(false));
-                    SNK_KEEP(_dyn_global_2); SNK_DROP(n_4); SNK_CHECK(82);
-            Any tmp_2 = py::box(dynamic_raising_operations::b);  SNK_KEEP(tmp_2); SNK_CHECK(82);
-            tuple_of<Any> _dyn_a_1 = tuple_of<Any>{tmp_2, py::box(Int(1))};  SNK_DROP(tmp_2);
+                    py::box(false), py::box(false));  SNK_DROP(n_4); SNK_CHECK(82);
+            Any tmp_2 = py::box(dynamic_raising_operations::b);  SNK_CHECK(82);
+            tuple_of<Any> _dyn_a_1 = tuple_of<Any>{tmp_2, py::box(Int(1))};
             dynamic_raising_operations::t(name_1, _dyn_global_2, _dyn_a_1);
-                    SNK_DROP(_dyn_global_2, name_1); SNK_CHECK(82);
+                    SNK_DROP(name_1); SNK_CHECK(82);
         }
     }
 }

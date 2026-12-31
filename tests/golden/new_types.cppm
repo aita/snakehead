@@ -37,6 +37,11 @@ struct User : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int id, str name);
+    inline void init_fresh_(Int id, str name)
+    {
+        this->id = py::stored_fresh<Int>(this, id);
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

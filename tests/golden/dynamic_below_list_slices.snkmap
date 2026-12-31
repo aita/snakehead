@@ -39,11 +39,11 @@ g 32
 210 133 return i._snk_get(self._snk_l)
 220 134 return self._snk_l[i]
 239 136 def __setitem__(self, i, value):
-251 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+250 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
 259 138 i._snk_set(self._snk_l, value)
 267 140 self._snk_l[i] = value
 285 142 def __delitem__(self, i):
-297 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+296 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
 305 144 i._snk_del(self._snk_l)
 313 146 del self._snk_l[i]
 331 148 def __eq__(self, other):
@@ -71,132 +71,132 @@ g 32
 495 176 return self._snk_l + items
 504 178 def __radd__(self, other):
 508 179 items = _items(other)
-511 180 return NotImplemented if items is None else items + self._snk_l
-526 182 def __iadd__(self, other):
-531 183 _extend(self._snk_l, other)
-537 184 return self
-542 186 def __mul__(self, n):
-548 187 return self._snk_l * n
-558 189 def __rmul__(self, n):
-563 190 return self._snk_l * n
-573 192 def __imul__(self, n):
-578 193 self._snk_l[:] = self._snk_l * n
-589 194 return self
-595 196 def append(self, value, /):
-600 198 self._snk_l.append(value)
-607 200 def extend(self, iterable, /):
-612 202 _extend(self._snk_l, iterable)
-621 204 def insert(self, index, value, /):
-627 206 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
+512 180 return NotImplemented if items is None else items + self._snk_l
+527 182 def __iadd__(self, other):
+532 183 _extend(self._snk_l, other)
+538 184 return self
+543 186 def __mul__(self, n):
+549 187 return self._snk_l * n
+559 189 def __rmul__(self, n):
+564 190 return self._snk_l * n
+574 192 def __imul__(self, n):
+579 193 self._snk_l[:] = self._snk_l * n
+590 194 return self
+596 196 def append(self, value, /):
+601 198 self._snk_l.append(value)
+608 200 def extend(self, iterable, /):
+613 202 _extend(self._snk_l, iterable)
+622 204 def insert(self, index, value, /):
+628 206 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
 632 207 items.insert(index, value)
-642 209 def pop(self, index=-1, /):
-648 214 if isinstance(index, int) and not isinstance(index, bool):
-650 215 return self._snk_l.pop(index)
-658 216 items: Any = self._snk_l
-663 217 return items.pop(index)
-673 219 def remove(self, value, /):
-679 224 self._snk_l.remove(value)
-688 226 def clear(self):
-693 228 self._snk_l.clear()
-699 230 def index(self, value, /, *where):
-709 235 items: Any = self._snk_l
-714 236 return items.index(value, *where)
-721 238 def count(self, value, /):
-727 240 return self._snk_l.count(value)
-737 242 def sort(self, *, key=None, reverse=False):
-742 244 items: Any = self._snk_l
-747 245 items.sort(key=key, reverse=reverse)
-752 247 def reverse(self):
-757 249 self._snk_l.reverse()
-764 251 def copy(self):
-769 253 return self._snk_l[:]
-781 74 def _items(x):
-797 76 if isinstance(x, ListObject):
-799 77 return x._snk_l
-806 78 return x if type(x) is list else None
-813 84 def _extend(items: Any, iterable):
-821 85 items.extend(_given(iterable))
-830 88 def _given(x):
-834 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
-835 90 items = _items(x)
-836 91 return x if items is None else items
-844 10 from _dyn_collections import DictBase
-847 0 
-851 81 _EMPTY = ()   # (what list() is given where nothing is)
-852 95 def __init__(self, iterable=_EMPTY, /):
-858 10 from _dyn_collections import DictBase
-g 928
-929 10 from _dyn_collections import DictBase
-g 933
-934 10 from _dyn_collections import DictBase
-g 936
-937 10 from _dyn_collections import DictBase
-g 939
-940 10 from _dyn_collections import DictBase
-g 942
-943 10 from _dyn_collections import DictBase
-g 945
-946 10 from _dyn_collections import DictBase
-g 948
-949 10 from _dyn_collections import DictBase
-g 951
-952 10 from _dyn_collections import DictBase
-g 954
-955 10 from _dyn_collections import DictBase
-g 957
-958 10 from _dyn_collections import DictBase
-g 960
-961 10 from _dyn_collections import DictBase
-g 963
-964 10 from _dyn_collections import DictBase
-g 966
-967 10 from _dyn_collections import DictBase
-g 969
-970 10 from _dyn_collections import DictBase
-g 972
-973 10 from _dyn_collections import DictBase
-g 975
-976 10 from _dyn_collections import DictBase
-g 978
-979 10 from _dyn_collections import DictBase
-g 981
-982 10 from _dyn_collections import DictBase
-g 984
-985 10 from _dyn_collections import DictBase
-g 987
-988 10 from _dyn_collections import DictBase
-g 990
-991 10 from _dyn_collections import DictBase
-g 993
-994 10 from _dyn_collections import DictBase
-g 996
-997 10 from _dyn_collections import DictBase
-g 999
-1000 10 from _dyn_collections import DictBase
-g 1002
-1003 10 from _dyn_collections import DictBase
-g 1005
-1006 10 from _dyn_collections import DictBase
-g 1008
-1009 10 from _dyn_collections import DictBase
+641 209 def pop(self, index=-1, /):
+646 214 if isinstance(index, int) and not isinstance(index, bool):
+648 215 return self._snk_l.pop(index)
+656 216 items: Any = self._snk_l
+661 217 return items.pop(index)
+671 219 def remove(self, value, /):
+677 224 self._snk_l.remove(value)
+686 226 def clear(self):
+691 228 self._snk_l.clear()
+697 230 def index(self, value, /, *where):
+706 235 items: Any = self._snk_l
+711 236 return items.index(value, *where)
+718 238 def count(self, value, /):
+724 240 return self._snk_l.count(value)
+734 242 def sort(self, *, key=None, reverse=False):
+739 244 items: Any = self._snk_l
+743 245 items.sort(key=key, reverse=reverse)
+748 247 def reverse(self):
+753 249 self._snk_l.reverse()
+760 251 def copy(self):
+765 253 return self._snk_l[:]
+776 74 def _items(x):
+792 76 if isinstance(x, ListObject):
+794 77 return x._snk_l
+800 78 return x if type(x) is list else None
+807 84 def _extend(items: Any, iterable):
+815 85 items.extend(_given(iterable))
+823 88 def _given(x):
+827 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+828 90 items = _items(x)
+829 91 return x if items is None else items
+837 10 from _dyn_collections import DictBase
+840 0 
+844 81 _EMPTY = ()   # (what list() is given where nothing is)
+845 95 def __init__(self, iterable=_EMPTY, /):
+851 10 from _dyn_collections import DictBase
+g 921
+922 10 from _dyn_collections import DictBase
+g 926
+927 10 from _dyn_collections import DictBase
+g 929
+930 10 from _dyn_collections import DictBase
+g 932
+933 10 from _dyn_collections import DictBase
+g 935
+936 10 from _dyn_collections import DictBase
+g 938
+939 10 from _dyn_collections import DictBase
+g 941
+942 10 from _dyn_collections import DictBase
+g 944
+945 10 from _dyn_collections import DictBase
+g 947
+948 10 from _dyn_collections import DictBase
+g 950
+951 10 from _dyn_collections import DictBase
+g 953
+954 10 from _dyn_collections import DictBase
+g 956
+957 10 from _dyn_collections import DictBase
+g 959
+960 10 from _dyn_collections import DictBase
+g 962
+963 10 from _dyn_collections import DictBase
+g 965
+966 10 from _dyn_collections import DictBase
+g 968
+969 10 from _dyn_collections import DictBase
+g 971
+972 10 from _dyn_collections import DictBase
+g 974
+975 10 from _dyn_collections import DictBase
+g 977
+978 10 from _dyn_collections import DictBase
+g 980
+981 10 from _dyn_collections import DictBase
+g 983
+984 10 from _dyn_collections import DictBase
+g 986
+987 10 from _dyn_collections import DictBase
+g 989
+990 10 from _dyn_collections import DictBase
+g 992
+993 10 from _dyn_collections import DictBase
+g 995
+996 10 from _dyn_collections import DictBase
+g 998
+999 10 from _dyn_collections import DictBase
+g 1001
+1002 10 from _dyn_collections import DictBase
+g 1004
+1005 10 from _dyn_collections import DictBase
+g 1007
+1008 10 from _dyn_collections import DictBase
 g 1011
 1012 10 from _dyn_collections import DictBase
 g 1014
 1015 10 from _dyn_collections import DictBase
-g 1018
-1019 10 from _dyn_collections import DictBase
+g 1017
+1018 10 from _dyn_collections import DictBase
 g 1021
 1022 10 from _dyn_collections import DictBase
 g 1024
 1025 10 from _dyn_collections import DictBase
-g 1028
-1029 10 from _dyn_collections import DictBase
-g 1031
-1032 10 from _dyn_collections import DictBase
-g 1037
-1038 10 from _dyn_collections import DictBase
-g 1040
-1041 10 from _dyn_collections import DictBase
+g 1030
+1031 10 from _dyn_collections import DictBase
+g 1033
+1034 10 from _dyn_collections import DictBase
 file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
 37 11 class slice:
 file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
@@ -214,54 +214,54 @@ file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
 87 27 def __repr__(self):
 93 28 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
 100 30 def __eq__(self, other):
-107 31 if not isinstance(other, slice):
-109 32 return NotImplemented
-114 33 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
-129 35 def __hash__(self):
-135 36 return hash((self.start, self.stop, self.step))
-143 38 def indices(self, length, /):
-147 40 if length < 0:
-159 41 raise ValueError("length should not be negative")
-163 42 step = 1 if self.step is None else _index(self.step)
-173 43 if step == 0:
-176 44 raise ValueError("slice step cannot be zero")
-179 45 lower = -1 if step < 0 else 0
-181 46 upper = length - 1 if step < 0 else length
-223 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-229 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-234 49 return start, stop, step
-238 51 def _snk_get(self, of, /):
-243 52 return of[self.start:self.stop:self.step]
-248 54 def _snk_set(self, of, values, /):
-252 55 of[self.start:self.stop:self.step] = values
-256 57 def _snk_del(self, of, /):
-260 58 del of[self.start:self.stop:self.step]
-268 61 def _index(x):
-273 62 if isinstance(x, int):
-274 63 return x
-278 64 if hasattr(x, "__index__"):
-283 65 return x.__index__()
-288 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
-294 69 def _bound(x, length, lower, upper, default):
-298 70 if x is None:
-300 71 return default
-303 72 at = _index(x)
-306 73 if at < 0:
-309 74 return max(at + length, lower)
-315 75 return min(at, upper)
-324 0 
-336 8 _none_given = object()
-339 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
-344 12 __slots__ = ("start", "stop", "step")
-352 0 
-g 398
+106 31 if not isinstance(other, slice):
+108 32 return NotImplemented
+113 33 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+127 35 def __hash__(self):
+133 36 return hash((self.start, self.stop, self.step))
+141 38 def indices(self, length, /):
+145 40 if length < 0:
+157 41 raise ValueError("length should not be negative")
+161 42 step = 1 if self.step is None else _index(self.step)
+171 43 if step == 0:
+174 44 raise ValueError("slice step cannot be zero")
+177 45 lower = -1 if step < 0 else 0
+179 46 upper = length - 1 if step < 0 else length
+220 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+226 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+230 49 return start, stop, step
+234 51 def _snk_get(self, of, /):
+239 52 return of[self.start:self.stop:self.step]
+244 54 def _snk_set(self, of, values, /):
+248 55 of[self.start:self.stop:self.step] = values
+252 57 def _snk_del(self, of, /):
+256 58 del of[self.start:self.stop:self.step]
+264 61 def _index(x):
+269 62 if isinstance(x, int):
+270 63 return x
+275 64 if hasattr(x, "__index__"):
+280 65 return x.__index__()
+284 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
+290 69 def _bound(x, length, lower, upper, default):
+294 70 if x is None:
+297 71 return default
+300 72 at = _index(x)
+303 73 if at < 0:
+306 74 return max(at + length, lower)
+312 75 return min(at, upper)
+321 0 
+333 8 _none_given = object()
+336 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+341 12 __slots__ = ("start", "stop", "step")
+349 0 
+g 395
+g 403
 g 406
 g 409
 g 412
 g 415
 g 418
 g 421
-g 424
 file dynamic_below_list_slices.cppm dynamic_below_list_slices.py
 30 6 class Stack(list):
 41 11 class Loud(list):
@@ -283,43 +283,43 @@ f 71 78 33 <lambda>
 f 81 91 33 <lambda>
 f 94 104 33 <lambda>
 107 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
-133 22 s = Stack([1, 2, 3, 4, 5])
-138 23 print(s[0:2], s[::2], s[-2:], s[::-1], s[9:], type(s[0:2]).__name__, s.top())
-180 24 print(s[slice(1, 3)], s[At()], s[At():], s[True])
-198 25 s[1:3] = [20, 30, 40]
-206 26 print(s, len(s))
-211 27 s[::2] = "abc"
-218 28 print(s)
-221 29 del s[1:3]
-227 30 print(s, s.top())
-230 31 del s[At()]
-232 32 print(s)
-239 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
-g 242
-243 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
-g 247
-248 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
-g 252
-253 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
-g 257
-258 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
-270 34 try:
-272 35 print(bad())
-l 271 275
-277 37 print(type(e).__name__, e)
-l 276 280
-283 38 try:
-285 39 s[::2] = [1, 2, 3, 4, 5]
-l 284 294
-296 41 print(e)
-l 295 298
-300 42 w = Loud("xyz")
-305 43 print(w[0], w[1:], w[:1][1])
-f 108 325 1 <module>
-329 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
-g 398
-399 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
-g 414
-415 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
-g 429
-430 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
+130 22 s = Stack([1, 2, 3, 4, 5])
+135 23 print(s[0:2], s[::2], s[-2:], s[::-1], s[9:], type(s[0:2]).__name__, s.top())
+177 24 print(s[slice(1, 3)], s[At()], s[At():], s[True])
+195 25 s[1:3] = [20, 30, 40]
+203 26 print(s, len(s))
+208 27 s[::2] = "abc"
+215 28 print(s)
+218 29 del s[1:3]
+224 30 print(s, s.top())
+227 31 del s[At()]
+229 32 print(s)
+236 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
+g 239
+240 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
+g 244
+245 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
+g 249
+250 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
+g 254
+255 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
+267 34 try:
+269 35 print(bad())
+l 268 272
+274 37 print(type(e).__name__, e)
+l 273 277
+280 38 try:
+282 39 s[::2] = [1, 2, 3, 4, 5]
+l 281 291
+293 41 print(e)
+l 292 295
+297 42 w = Loud("xyz")
+301 43 print(w[0], w[1:], w[:1][1])
+f 108 321 1 <module>
+325 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
+g 394
+395 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
+g 410
+411 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
+g 425
+426 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""

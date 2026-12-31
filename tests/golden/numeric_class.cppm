@@ -90,6 +90,12 @@ struct Body : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Vec<T>* at, Vec<T>* speed, T mass);
+    inline void init_fresh_(Vec<T>* at, Vec<T>* speed, T mass)
+    {
+        this->at.fresh(at);
+        this->speed.fresh(speed);
+        this->mass = py::stored_fresh<T>(this, mass);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

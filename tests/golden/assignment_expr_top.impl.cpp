@@ -43,8 +43,8 @@ void snk_h_top()
     //         print("long", n)
     assignment_expr_top::n = py::stored_global<Int>(py::len(assignment_expr_top::data));
     Int bound_value5 = assignment_expr_top::n;
-            SNK_ROOTS(bound_value5, (Int) held_read7_6, (Int) bound_value7, (list<Int>) comp,
-                    (Int) tmp_2, (Int) use_2);
+            SNK_ROOTS(bound_value5, (Int) held_read7_6, (Int) bound_value7, (Int) tmp_2,
+                    (Int) use_2);
     if (bound_value5 > 2) {
         py::print("long", assignment_expr_top::n);  SNK_CHECK_GC(6);
     }
@@ -67,17 +67,17 @@ void snk_h_top()
     py::print(assignment_expr_top::item);  SNK_CHECK_GC(10);
     assignment_expr_top::total = 0;
     // L12: print([total := total + v for v in range(4)], total)
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t v = 0; v < 4; ) {  SNK_GC_POLL(12);
+    list<Int> comp;
+    for (std::int64_t v = 0; v < 4; ) {  SNK_GC_WITH(comp); SNK_POLL(12);
         const std::int64_t v_end_1 = py::range_block_end(v, 4, 1);
-        for (; v < v_end_1; v++) {  SNK_GC();
+        for (; v < v_end_1; v++) {  SNK_GC_WITH(comp);
             assignment_expr_top::total = py::stored_global<Int>(assignment_expr_top::total +
                     py::small(v));
             Int bound_value12 = assignment_expr_top::total;
             comp.append(bound_value12);
         }
     }
-    py::print(comp, assignment_expr_top::total);  SNK_DROP(comp); SNK_CHECK_GC(12);
+    py::print(comp, assignment_expr_top::total);  SNK_CHECK_GC(12);
 
     // L20: print(use(), total)
     Int use_1 = assignment_expr_top::use();  SNK_CHECK(20);

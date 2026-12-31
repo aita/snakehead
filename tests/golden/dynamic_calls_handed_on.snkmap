@@ -134,8 +134,8 @@ g 544
 545 107 print(clear(*l), l)
 555 108 grown = {"p": 1}
 560 109 print(many(**grown, q=grown.update(r=2)), many(**grown, **{"s": grown.pop("p")}), grown)
-f 199 594 1 <module>
-598 0 
-g 651
-g 655
-g 660
+f 199 595 1 <module>
+599 0 
+g 652
+g 656
+g 661

@@ -28,8 +28,8 @@ void after_clause()
 {
     SNK_DEF("after_clause", 6, void);
 
-    Any e = py::dyn::unbound();  SNK_ROOTS(e);
-    e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
+    Any e = py::dyn::unbound();
+    e = py::box(Int(1));  SNK_GC_WITH(e);  SNK_ROOTS((Any) e);
     SNK_TRY {
         // L9: raise ValueError("b")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("b"))), 9);
@@ -38,7 +38,7 @@ void after_clause()
             e = py::box(e_2);  SNK_KEEP(e); SNK_GC();
             py::print("caught", py::text_of_exception(e_2));  SNK_CHECK_GC(11);
         } SNK_FINALLY {
-            e = py::dyn::unbound();  SNK_KEEP(e);
+            e = py::dyn::unbound();
         } SNK_END_TRY
     } SNK_END_TRY
     SNK_TRY {
@@ -57,8 +57,8 @@ Int in_loop()
 
     Int i;
     bool is_set_i = false;
-    Any e = py::dyn::unbound();  SNK_ROOTS(i, e, (str) tmp_2);
-    e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
+    Any e = py::dyn::unbound();
+    e = py::box(Int(1));  SNK_GC_WITH(i, e);  SNK_ROOTS(i, e);
     for (std::int64_t i_i_1 = 0; i_i_1 < 3; i_i_1++) {  SNK_GC();
         i = i_i_1;  SNK_KEEP(i);
         bool breaking = false;
@@ -77,7 +77,7 @@ Int in_loop()
                 return;
             }
             // L28: raise ValueError(str(i))
-            str tmp_2 = py::to_str(i);  SNK_KEEP(tmp_2); SNK_CHECK(28);
+            str tmp_2 = py::to_str(i);  SNK_CHECK(28);
             SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_2)), 28);
         } SNK_EXCEPT(ValueError, e_2) {
             continuing = false;
@@ -98,7 +98,6 @@ Int in_loop()
         if (continuing)
             continue;
     }
-            SNK_DROP(e);
     // L32: return i
     if (!is_set_i) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
@@ -115,8 +114,8 @@ void left_by_raise()
 {
     SNK_DEF("left_by_raise", 35, void);
 
-    Any e = py::dyn::unbound();  SNK_ROOTS(e);
-    e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
+    Any e = py::dyn::unbound();
+    e = py::box(Int(1));  SNK_GC_WITH(e);  SNK_ROOTS((Any) e);
     SNK_TRY {
         SNK_TRY {
             // L39: raise ValueError("b")
@@ -127,7 +126,7 @@ void left_by_raise()
                 // L41: raise KeyError("k")
                 SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 41);
             } SNK_FINALLY {
-                e = py::dyn::unbound();  SNK_KEEP(e);
+                e = py::dyn::unbound();
             } SNK_END_TRY
         } SNK_END_TRY
     } SNK_EXCEPT(KeyError) {
@@ -146,8 +145,8 @@ Any not_run()
 {
     SNK_DEF("not_run", 49, Any);
 
-    Any e = py::dyn::unbound();  SNK_ROOTS(e);
-    e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
+    Any e = py::dyn::unbound();
+    e = py::box(Int(1));  SNK_GC_WITH(e);  SNK_ROOTS(e);
     SNK_TRY {
     } SNK_EXCEPT(ValueError, e_2) {
         SNK_TRY {
@@ -166,7 +165,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_except_as::after_clause();  SNK_CHECK_GC(58);
+    dynamic_except_as::after_clause();  SNK_CHECK(58);
     // L59: print(in_loop())
     Int in_loop_1 = dynamic_except_as::in_loop();  SNK_CHECK(59);
     py::print(in_loop_1);  SNK_CHECK_GC(59);

@@ -36,6 +36,11 @@ struct Event : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str kind, Any payload = Any());
+    inline void init_fresh_(str kind, Any payload = Any())
+    {
+        this->kind = py::stored_fresh<str>(this, kind);
+        this->payload = py::stored_fresh<Any>(this, payload);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -1687,7 +1687,7 @@ str copyfile(std::variant<::snk::snakehead_files::PathLike*, str> src,
             ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, readlink_1},
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, b},
-                    false);  SNK_DROP(readlink_1); SNK_CHECK(90);
+                    false);  SNK_CHECK(90);
             return b;
         }
     }
@@ -1853,13 +1853,13 @@ namespace snk::shutil {
 // L141: def _inside(src: str, dst: str) -> str:
 SNK_SMALL str _inside(str src, str dst)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), src, dst, (str) value_1, (str) basename_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), src, dst, (str) basename_1);
 
     // L142: return os.path.join(dst, os.path.basename(src)) if os.path.isdir(dst) else dst
     bool isdir_1 = ::snk::posixpath::isdir(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, dst});
             SNK_CHECK(142);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (isdir_1) {
         str basename_1 = ::snk::os::path::basename(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src});
@@ -1869,9 +1869,9 @@ SNK_SMALL str _inside(str src, str dst)
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 basename_1}});
-        value_1 = join_1;  SNK_KEEP(value_1);
+        value_1 = join_1;
     } else {
-        value_1 = dst;  SNK_KEEP(value_1);
+        value_1 = dst;
     }
     return value_1;
 }

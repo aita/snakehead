@@ -38,6 +38,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L7: Point = collections.namedtuple("Point", "x y") Other = collections.namedtuple("Other", "x
     //         y") class Below(Point):
@@ -61,6 +66,11 @@ struct Other : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L8: Other = collections.namedtuple("Other", "x y") class Below(Point):
     SNK_SMALL Any _make(Any iterable);

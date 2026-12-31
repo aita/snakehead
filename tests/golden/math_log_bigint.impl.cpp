@@ -52,8 +52,8 @@ void snk_h_top()
             SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k_item_1,
                     (py::shadow::ErasedWide) held_2, (Int) bad_item_1,
                     (py::shadow::ErasedWide) held_3, (fn<double(double)>) f_item_1,
-                    (fn<double(double)>) f_1, (fn<double(double)>) f_2, (fn<double(double)>) item_1,
-                    (str) tmp_3);
+                    (fn<double(double)>) f_1, (fn<double(double)>) f_2,
+                    (fn<double(double)>) item_1);
 
     {
         auto&& held = list<Int>{1, 7, std::int64_t{9007199254740993},
@@ -250,8 +250,8 @@ void snk_h_top()
         py::print(result_3);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L29: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(29);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(29); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(29);
     } SNK_END_TRY
 }
 

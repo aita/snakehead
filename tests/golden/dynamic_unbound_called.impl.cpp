@@ -60,15 +60,15 @@ Any Shown::go()
 // L15: def attempt(f, *a):
 void attempt(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("attempt", 15, void);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("attempt", 15, void);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);  SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1);
     SNK_TRY {
         // L17: print(f(*a))
         Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(17);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(17);
+                SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(17);
         py::print(tmp_3);  SNK_CHECK_GC(17);
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError:", py::text_of_exception(e));  SNK_CHECK_GC(19);
@@ -78,13 +78,13 @@ void attempt(Any f, tuple_of<Any> _dyn_a)
 // L22: def keyed(x):
 SNK_SMALL Any keyed(Any x)
 {
-    SNK_DEF("keyed", 22, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("keyed", 22, Any);  SNK_ROOTS(x);
 
     // L23: return x * factor
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_called::snk_h_set_factor, py::FaultKind::NameError,
             "name 'factor' is not defined"), 23);  SNK_GC();
     Any tmp_1 = py::dyn::mul(x, py::box(dynamic_unbound_called::factor));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(23);
+            SNK_DROP(x); SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -103,7 +103,7 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L29: sorted([things["s"], things["s"]])
     Any tmp_1 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("s")));
@@ -111,16 +111,17 @@ Any lambda_closure_1::operator()()
     Any tmp_2 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("s")));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_1, tmp_2})});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(29);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(29); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 30, Any);  SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 30, Any);
 
     // L30: sorted([2, 1], key=keyed)
-    Any snk_u = py::box(list<Any>{py::box(Int(2)), py::box(Int(1))});  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(list<Any>{py::box(Int(2)), py::box(Int(1))});  SNK_GC_WITH(snk_u);
+            SNK_ROOTS(snk_u, (Any) tmp_1);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unbound_called::keyed>,
             fn<Any(Any)>>(dynamic_unbound_called::keyed,
@@ -130,25 +131,25 @@ Any lambda_closure_2::operator()()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(30);
+            SNK_DROP(snk_u, tmp_1); SNK_CHECK(30); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
+    SNK_DEF("<lambda>", 31, Any);
 
     // L31: "%s" % things["s"]
-    Any snk_u = py::box(str("%s"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(str("%s"));  SNK_GC_WITH(snk_u);  SNK_ROOTS(snk_u);
     Any tmp_1 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("s")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::mod(snk_u, tmp_1);  SNK_CHECK(31);
     return tmp_2;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L32: list(map(things["f"], [1, 2]))
     Any tmp_1 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("f")));
@@ -157,7 +158,7 @@ Any lambda_closure_4::operator()()
             {tmp_1, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(32);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(32); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -176,7 +177,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L40: len(sorted([things["s"], things["s"]]))
     Any tmp_1 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("s")));
@@ -184,17 +185,18 @@ Any lambda_closure_6::operator()()
     Any tmp_2 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("s")));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_1, tmp_2})});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(40);
-    Int tmp_4 = py::dyn::len(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(40);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(40); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::dyn::len(tmp_3);  SNK_CHECK(40);
     return py::box(tmp_4);
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 41, Any);
 
     // L41: sorted([2, 1], key=keyed)
-    Any snk_u = py::box(list<Any>{py::box(Int(2)), py::box(Int(1))});  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(list<Any>{py::box(Int(2)), py::box(Int(1))});  SNK_GC_WITH(snk_u);
+            SNK_ROOTS(snk_u, (Any) tmp_1);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unbound_called::keyed>,
             fn<Any(Any)>>(dynamic_unbound_called::keyed,
@@ -204,25 +206,25 @@ Any lambda_closure_7::operator()()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(41);
+            SNK_DROP(snk_u, tmp_1); SNK_CHECK(41); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
+    SNK_DEF("<lambda>", 42, Any);
 
     // L42: "%s" % things["s"]
-    Any snk_u = py::box(str("%s"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(str("%s"));  SNK_GC_WITH(snk_u);  SNK_ROOTS(snk_u);
     Any tmp_1 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("s")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+            SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::mod(snk_u, tmp_1);  SNK_CHECK(42);
     return tmp_2;
 }
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L43: list(map(things["f"], [1, 2]))
     Any tmp_1 = py::dyn::getitem(dynamic_unbound_called::things, py::box(str("f")));
@@ -231,7 +233,7 @@ Any lambda_closure_9::operator()()
             {tmp_1, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(43);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(43); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -239,16 +241,15 @@ Any lambda_closure_9::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-            (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
-            (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
 
     // L26: things = {"s": Shown(), "f": keyed}
-
-    Any snk_u = py::box(str("s"));  SNK_KEEP(snk_u); SNK_GC();
-    Any snk_u_1 = py::box(py::make<Shown>());  SNK_KEEP(snk_u_1); SNK_GC();
-    Any snk_u_2 = py::box(str("f"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u = py::box(str("s"));  SNK_GC_WITH(snk_u);
+    Any snk_u_1 = py::box(py::make<Shown>());  SNK_GC_WITH(snk_u, snk_u_1);
+    Any snk_u_2 = py::box(str("f"));  SNK_GC_WITH(snk_u, snk_u_1, snk_u_2);
+            SNK_ROOTS(snk_u, snk_u_1, snk_u_2, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unbound_called::keyed>,
             fn<Any(Any)>>(dynamic_unbound_called::keyed,

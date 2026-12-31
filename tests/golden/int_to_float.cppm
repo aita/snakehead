@@ -61,6 +61,12 @@ struct Body : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double mass = 1.0, Optional<double> drag = Optional<double>{py::nothing});
+    inline void init_fresh_(double mass = 1.0,
+            Optional<double> drag = Optional<double>{py::nothing})
+    {
+        this->mass = mass;
+        this->drag = drag;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

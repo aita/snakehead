@@ -983,7 +983,7 @@ void dump(Any elem);
 
 // L1382: def _indent_children(elem, level):
 struct _indent_children_closure_5 {
-    py::Cell<Any>* indentations;
+    Any indentations;
     Any space;
     py::Cell<fn<void(Any, Any)>>* _indent_children;
     void operator()(Any elem, Any level);

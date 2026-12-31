@@ -59,7 +59,7 @@ void snk_h_top()
     SNK_ROOTS((Int) snk_u, (str) g_2, (str) tmp_1, (str) tmp_2, (Int) snk_u_1, (Int) item_1,
             (list<str>) tmp_3);
 
-    str_literal_nul::f("x");  SNK_CHECK_GC(16);
+    str_literal_nul::f("x");  SNK_CHECK(16);
 
     // L28: print(len(g("k")), repr(g("k")))
     str g_1 = str_literal_nul::g("k");  SNK_CHECK(28);

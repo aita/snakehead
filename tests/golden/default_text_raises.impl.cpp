@@ -47,14 +47,15 @@ str A::repr_()
 {
     SNK_DEF("__repr__", 11, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1, (str) value_2);
-    if (this->n > 2) {
+    py::Unrooted unrooted_;
+    if (this->n > 2) {  SNK_ROOTS(this);
         // L13: raise ValueError(f"n {self.n}")
-        str value_1 = py::format("n ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+        str value_1 = py::format("n ", this->n);  SNK_CHECK(13); SNK_GC_WITH(value_1);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 13);
     }
+            SNK_ROOTS(this);
     // L14: return f"A{self.n}"
-    str value_2 = py::format("A", this->n);  SNK_KEEP(value_2); SNK_CHECK_GC(14);
+    str value_2 = py::format("A", this->n);  SNK_CHECK(14); SNK_GC_WITH(value_2);
     return value_2;
 }
 
@@ -150,7 +151,7 @@ void show(A* b)
         py::print("made", t);  SNK_CHECK_GC(41);
         // L42: t = str(b)
         str _str_1 = b->str_();  SNK_CHECK(42);
-        t = _str_1;  SNK_KEEP(t);
+        t = _str_1;
         py::print("made", t);  SNK_DROP(t); SNK_CHECK_GC(43);
     } SNK_EXCEPT(ValueError, e) {
         py::print("error", py::text_of_exception(e));  SNK_CHECK_GC(45);
@@ -162,7 +163,7 @@ void showp(P* b)
 {
     SNK_DEF("showp", 48, void);
 
-    str t;  SNK_ROOTS(b, t, (str) _str_1, (str) tmp_1);
+    str t;  SNK_ROOTS(b, (str) t);
     SNK_TRY {
         // L50: t = f"{b}"
         str _format_1 = b->format_("");  SNK_CHECK(50);
@@ -173,16 +174,16 @@ void showp(P* b)
     } SNK_END_TRY
     SNK_TRY {
         // L55: t = str(b)
-        str _str_1 = b->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(55);
-        t = _str_1;  SNK_KEEP(t); SNK_DROP(_str_1);
+        str _str_1 = b->str_();  SNK_CHECK(55);
+        t = _str_1;
         py::print("made", t);  SNK_CHECK_GC(56);
     } SNK_EXCEPT(ValueError, e) {
         py::print("error", py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(58);
     } SNK_END_TRY
     SNK_TRY {
         // L60: t = repr(b)
-        str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-        t = tmp_1;  SNK_KEEP(t); SNK_DROP(tmp_1);
+        str tmp_1 = str(repr_text(b));  SNK_CHECK(60); SNK_GC_WITH(tmp_1);
+        t = tmp_1;
         py::print("made", t);  SNK_CHECK_GC(61);
     } SNK_EXCEPT(ValueError, e) {
         py::print("error", py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(63);
@@ -195,8 +196,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<B>) b_obj,
             (py::stack<B>) b_obj_1, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1,
-            (py::stack<P>) p_obj_2, (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (Int) i_1,
-            (str) _format_1);
+            (py::stack<P>) p_obj_2, (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (str) _format_1);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
@@ -212,8 +212,8 @@ void snk_h_top()
     default_text_raises::show(py::init(a_obj_1.make(), 3));  SNK_CHECK_GC(67);
     default_text_raises::show(py::init(b_obj.make(), 1));  SNK_CHECK_GC(68);
     default_text_raises::show(py::init(b_obj_1.make(), 3));  SNK_CHECK_GC(69);
-    default_text_raises::showp(py::init_rooted(p_obj.make(), 1, nullptr));  SNK_CHECK_GC(70);
-    default_text_raises::showp(py::init_rooted(p_obj_1.make(),
+    default_text_raises::showp(py::init_fresh(p_obj.make(), 1, nullptr));  SNK_CHECK_GC(70);
+    default_text_raises::showp(py::init_fresh(p_obj_1.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
             554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -280,8 +280,8 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()), nullptr));  SNK_CHECK_GC(71);
-    default_text_raises::showp(py::init_rooted(p_obj_2.make(), 1,
-            py::init_rooted(py::make<P>(),
+    default_text_raises::showp(py::init_fresh(p_obj_2.make(), 1,
+            py::init_fresh(py::make<P>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
             554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -348,8 +348,8 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()), nullptr)));  SNK_CHECK_GC(72);
-    default_text_raises::showp(py::init_rooted(q_obj.make(), 1, nullptr));  SNK_CHECK_GC(73);
-    default_text_raises::showp(py::init_rooted(q_obj_1.make(),
+    default_text_raises::showp(py::init_fresh(q_obj.make(), 1, nullptr));  SNK_CHECK_GC(73);
+    default_text_raises::showp(py::init_fresh(q_obj_1.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
             554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -416,17 +416,16 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()), nullptr));  SNK_CHECK_GC(74);
-    default_text_raises::deep = py::stored_global<P*>(py::init_rooted(py::make<P>(), 0, nullptr));
-            SNK_GC();
+    default_text_raises::deep = py::stored_global<P*>(py::init_fresh(py::make<P>(), 0, nullptr));
     for (std::int64_t i_i_1 = 0; i_i_1 < 20000; ) {  SNK_GC_POLL(76);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 20000, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
             default_text_raises::i = i_i_1;
             default_text_raises::snk_h_set_i = true;
             // L77: deep = P(i, deep)
-            Int i_1 = default_text_raises::i;  SNK_KEEP(i_1);
+            Int i_1 = default_text_raises::i;
             default_text_raises::deep = py::stored_global<P*>(
-                    py::init_rooted(py::make<P>(), i_1, default_text_raises::deep));
+                    py::init_fresh(py::make<P>(), i_1, default_text_raises::deep));
         }
     }
     SNK_TRY {

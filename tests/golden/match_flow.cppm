@@ -159,6 +159,11 @@ struct Move : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int dx, Int dy);
+    inline void init_fresh_(Int dx, Int dy)
+    {
+        this->dx = py::stored_fresh<Int>(this, dx);
+        this->dy = py::stored_fresh<Int>(this, dy);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -172,6 +177,10 @@ struct Say : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str text);
+    inline void init_fresh_(str text)
+    {
+        this->text = py::stored_fresh<str>(this, text);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -185,6 +194,10 @@ struct Quit : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int code);
+    inline void init_fresh_(Int code)
+    {
+        this->code = py::stored_fresh<Int>(this, code);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -8,53 +8,53 @@ file item_aug_values.impl.cpp item_aug_values.py
 35 9 xs[0] = 10
 36 10 xs[-1] += 5
 39 11 for i in range(len(xs)):
-56 12 xs[i] *= 2
-67 13 inner = [1, 2]
-68 14 ll: list[list[int]] = [inner, [3]]
-70 15 ll[0] += [9]
-73 16 ll[1] = [7, 8]
-75 17 ll[0] *= 2
-78 18 print(xs, ll, inner)
-79 19 fs: list[float] = [1.0, 2.0]
-80 20 fs[1] /= 4.0
-81 21 d: dict[str, int] = {"a": 1}
-82 22 d["a"] += 41
-83 23 d["b"] = 2
-84 24 runs: dict[str, list[int]] = {"r": inner}
-86 25 runs["r"] += [0]
-91 26 tags: dict[str, set[str]] = {"t": {"x"}}
-93 27 alias = tags["t"]
-97 28 tags["t"] |= {"y"}
-102 29 b = bytearray(b"abc")
-103 30 b[0] = 65
-105 31 b[1] += 1
-108 32 ss: list[str] = ["x"]
-109 33 ss[0] += "y"
-110 34 print(fs, d, inner, sorted(alias), b, ss)
-111 35 try:
-112 36 fs[0] /= 0.0
-l 112 115
-116 38 print("ZeroDivisionError", e)
-l 116 117
-118 39 try:
-119 40 xs[5] = 1
+51 12 xs[i] *= 2
+63 13 inner = [1, 2]
+64 14 ll: list[list[int]] = [inner, [3]]
+66 15 ll[0] += [9]
+69 16 ll[1] = [7, 8]
+71 17 ll[0] *= 2
+76 18 print(xs, ll, inner)
+77 19 fs: list[float] = [1.0, 2.0]
+78 20 fs[1] /= 4.0
+79 21 d: dict[str, int] = {"a": 1}
+80 22 d["a"] += 41
+81 23 d["b"] = 2
+82 24 runs: dict[str, list[int]] = {"r": inner}
+84 25 runs["r"] += [0]
+89 26 tags: dict[str, set[str]] = {"t": {"x"}}
+91 27 alias = tags["t"]
+95 28 tags["t"] |= {"y"}
+100 29 b = bytearray(b"abc")
+101 30 b[0] = 65
+103 31 b[1] += 1
+106 32 ss: list[str] = ["x"]
+107 33 ss[0] += "y"
+108 34 print(fs, d, inner, sorted(alias), b, ss)
+109 35 try:
+110 36 fs[0] /= 0.0
+l 110 113
+114 38 print("ZeroDivisionError", e)
+l 114 115
+116 39 try:
+117 40 xs[5] = 1
+l 117 118
+119 42 print("IndexError", e)
 l 119 120
-121 42 print("IndexError", e)
-l 121 122
-123 43 try:
-125 44 xs[-9] += 1
-l 124 128
-129 46 print("IndexError", e)
-l 129 130
-131 47 try:
-132 48 d["zz"] += 1
+121 43 try:
+123 44 xs[-9] += 1
+l 122 126
+127 46 print("IndexError", e)
+l 127 128
+129 47 try:
+130 48 d["zz"] += 1
+l 130 131
+132 50 print("KeyError", e)
 l 132 133
-134 50 print("KeyError", e)
-l 134 135
-136 51 try:
-138 52 b[2] += 300
-l 137 141
-142 54 print("ValueError", e)
-l 142 143
-144 55 print(xs, d, b)
-f 31 145 7 main
+134 51 try:
+136 52 b[2] += 300
+l 135 139
+140 54 print("ValueError", e)
+l 140 141
+142 55 print(xs, d, b)
+f 31 143 7 main

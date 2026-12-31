@@ -16,25 +16,25 @@ f 41 45 12 __iter__
 53 17 return x[k]
 f 49 56 16 nothing
 59 20 def main() -> None:
-72 21 s = Seen()
-73 22 for n in ["b", "a", "b"]:
-76 23 s.add(n)
-80 24 print(list(s), len(s.names), s.last)
-l 85 89
+69 21 s = Seen()
+70 22 for n in ["b", "a", "b"]:
+73 23 s.add(n)
+77 24 print(list(s), len(s.names), s.last)
+l 82 85
+l 86 87
+89 25 try:
+90 26 nothing({1: None}, 2)
 l 90 91
-93 25 try:
-94 26 nothing({1: None}, 2)
-l 94 95
-96 28 print("KeyError", e)
-l 96 97
-98 29 d: dict[str, dict[int, None]] = {"x": {1: None}}
-102 30 d["x"][2] = None
-106 31 print(len(d["x"]), [k for k in d["x"]], sum(k for k in d["x"]))
-125 32 print(len({3: None}), {3: None}[3])
-131 33 for k, v in d["x"].items():
-137 34 print(k, v)
-140 35 c = {(1, "a"): None, (2, "b"): None}
-144 36 print((1, "a") in c, len(c), list(c)[0])
-f 60 149 20 main
-152 39 main()
-f 153 157 1 <module>
+92 28 print("KeyError", e)
+l 92 93
+94 29 d: dict[str, dict[int, None]] = {"x": {1: None}}
+98 30 d["x"][2] = None
+102 31 print(len(d["x"]), [k for k in d["x"]], sum(k for k in d["x"]))
+119 32 print(len({3: None}), {3: None}[3])
+125 33 for k, v in d["x"].items():
+131 34 print(k, v)
+134 35 c = {(1, "a"): None, (2, "b"): None}
+138 36 print((1, "a") in c, len(c), list(c)[0])
+f 60 143 20 main
+146 39 main()
+f 147 151 1 <module>

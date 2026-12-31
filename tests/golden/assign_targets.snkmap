@@ -20,43 +20,43 @@ f 52 58 17 pairs
 68 26 def scoped() -> None:
 72 28 n = 100
 73 29 out = [n * f for n, (s, f) in pairs()]
-93 30 print("outer", out, n)
-94 31 label = "outer"
-96 32 print([s for label, (s, _) in pairs()], label)
-f 69 108 26 scoped
-111 35 def main() -> None:
-130 36 b = Body(1.0, 2.0)
-131 37 b.push((0.5, -0.5))
-132 38 print(b.x, b.y, b.vx, b.vy)
-133 40 xs = [3, 1, 2]
-134 41 i, j = 0, 2
-136 42 xs[i], xs[j] = xs[j], xs[i]
-141 43 print(xs)
-142 45 xs[xs[0] - 1], xs[0] = 9, 1
-146 46 print(xs)
-147 47 a, (s, f) = 1, ("s", 2.5)
-153 48 print(a, s, f)
-154 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
-166 50 print(a, b.hits, xs, f)
-167 51 [u, v] = 4, 5
-169 52 print(u, v)
-170 53 d = {"k": 0}
-172 54 d["k"], u = u, d["k"]
-178 55 print(d, u)
-182 56 for n, (s, f) in pairs():
-191 57 print(n, s, f)
-196 58 for [n, (s, f)] in pairs():
-205 59 print(n + 1, s)
-209 60 print([n * f for n, (s, f) in pairs()])
-224 61 print({s: n for n, (s, _) in pairs()})
-236 63 calls: list[str] = []
-237 64 q = r = "same"
-239 65 print(q, r)
-240 66 m = k = noted(calls, "once", len(xs))
-243 67 print(m, k, calls)
-244 68 b.hits = xs[1] = noted(calls, "again", 7)
-247 69 print(b.hits, xs, calls)
-248 70 t1 = t2 = (1, 2)
-251 71 print(t1, t2)
-252 72 scoped()
-f 112 253 35 main
+87 30 print("outer", out, n)
+88 31 label = "outer"
+90 32 print([s for label, (s, _) in pairs()], label)
+f 69 100 26 scoped
+103 35 def main() -> None:
+115 36 b = Body(1.0, 2.0)
+116 37 b.push((0.5, -0.5))
+117 38 print(b.x, b.y, b.vx, b.vy)
+118 40 xs = [3, 1, 2]
+119 41 i, j = 0, 2
+121 42 xs[i], xs[j] = xs[j], xs[i]
+125 43 print(xs)
+126 45 xs[xs[0] - 1], xs[0] = 9, 1
+130 46 print(xs)
+131 47 a, (s, f) = 1, ("s", 2.5)
+136 48 print(a, s, f)
+137 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
+148 50 print(a, b.hits, xs, f)
+149 51 [u, v] = 4, 5
+151 52 print(u, v)
+152 53 d = {"k": 0}
+154 54 d["k"], u = u, d["k"]
+160 55 print(d, u)
+164 56 for n, (s, f) in pairs():
+173 57 print(n, s, f)
+178 58 for [n, (s, f)] in pairs():
+187 59 print(n + 1, s)
+191 60 print([n * f for n, (s, f) in pairs()])
+204 61 print({s: n for n, (s, _) in pairs()})
+214 63 calls: list[str] = []
+215 64 q = r = "same"
+217 65 print(q, r)
+218 66 m = k = noted(calls, "once", len(xs))
+221 67 print(m, k, calls)
+222 68 b.hits = xs[1] = noted(calls, "again", 7)
+225 69 print(b.hits, xs, calls)
+226 70 t1 = t2 = (1, 2)
+229 71 print(t1, t2)
+230 72 scoped()
+f 104 231 35 main

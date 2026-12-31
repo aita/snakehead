@@ -1076,6 +1076,19 @@ let call_mark (callee : callee) (target : C.expr) =
       mark (E.virtual_steps m) (E.virtual_allocates m)
     | _ -> target
 
+(* The dataclass whose generated __init__ makes an object of [c] by only storing its arguments, one for each
+   field: its init_fresh_ (Decls.dc_fresh_method) then does, in the header, so that it is part of what makes the
+   object. No collection runs between the allocation and the last of the stores, so they need no barrier. *)
+let fresh_init (c : cls) =
+  match init_source c with
+  | `Gen d
+    when d.two_phase && (not d.dnoinit) && (not (is_typeddict d)) && find_method d "__post_init__" = None
+         && Semantic.Unset.order_cap d = 0
+         && List.for_all (fun (f : field) ->
+                f.fopts.finit && f.fopts.ffactory = None && (not f.fopts.finitvar) && bit_field d f.fname = None
+                && not (Semantic.Unset.class_attribute_only d f.fname)) d.dfields -> Some d
+  | _ -> None
+
 (* Making an object: a value struct braced; one in the frame built in its storage,
    declared first in the body; others on the heap. *)
 let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
@@ -1086,8 +1099,9 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
   (* an __init__ that reaches safe points (Effects.meth_steps; SPEC.md 10, 0.2) does so while only init's
      frame holds the new object, which it returns: snakehead::init_rooted keeps it in a slot *)
   let init_fn =
-    let steps = match init_source c with `Own m -> Semantic.Effects.meth_steps m | `Gen _ -> true | `None -> false in
-    if Shadow.enabled () && steps then "snakehead::init_rooted" else "snakehead::init" in
+    let steps = match init_source c with `Own m -> Semantic.Effects.meth_steps m | `Gen _ -> Semantic.Effects.callee_steps (Ctor (c, site)) | `None -> false in
+    if Shadow.enabled () && steps then "snakehead::init_rooted"
+    else if boxed = [] && fresh_init c <> None then "snakehead::init_fresh" else "snakehead::init" in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id init_fn, made :: cargs)) else (cargs, fun made -> made) in
   (* a program's exception class keeps its positional arguments as args, set before its __init__ *)
   let wrap = if boxed = [] then wrap else fun made -> wrap (C.Call (C.Id "snakehead::exception_new", made :: boxed)) in
@@ -1855,7 +1869,17 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
-    ([], C.Braced (Some (closure_struct f ^ template_args f.fast.type_params), self_ @ List.map (fun (v : var) -> C.Id v.cname_) f.captures), KNone)
+    let struct_ = closure_struct f ^ template_args f.fast.type_params in
+    let made = C.Braced (Some struct_, self_ @ List.map (fun (v : var) -> C.Id v.cname_) f.captures) in
+    if not (Semantic.Closure_frames.in_frame ~id:(closure_struct f) f) then ([], made, KNone)
+    else begin
+      (* in its storage, declared first in the body *)
+      let store = fresh_plain fx (Semantic.Names.cpp f.name ^ "_frame") in
+      fx.frame_decls := !(fx.frame_decls)
+                        @ [ C.s (C.Decl (Printf.sprintf "snakehead::stack<snakehead::fn_object<%s, %s>>" (cty e.ty) struct_, store, C.NoInit)) ];
+      let pure target = if Shadow.enabled () then C.Lined (C.mark_pure, target) else target in
+      ([], C.Call (pure (C.Id "snakehead::in_frame"), [ C.Call (pure (C.Dot (C.Id store, "make")), [ made ]) ]), KNone)
+    end
   | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
     (* it may raise: its value in a temporary, then the check *)
     if e.ty = TNone then

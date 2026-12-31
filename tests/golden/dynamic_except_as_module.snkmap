@@ -5,18 +5,18 @@ file dynamic_except_as_module.impl.cpp dynamic_except_as_module.py
 28 6 return s
 f 24 31 5 rd
 34 0 
-41 2 s = 5
-44 9 try:
-46 10 raise ValueError("v")
-l 45 47
-48 12 print(repr(s), repr(rd()))
-l 51 58
-l 59 61
-l 48 62
-63 13 try:
-65 14 print(rd())
-l 64 67
-69 16 print(x)
-l 68 71
-f 35 72 1 <module>
-76 0 
+40 2 s = 5
+43 9 try:
+45 10 raise ValueError("v")
+l 44 46
+47 12 print(repr(s), repr(rd()))
+l 50 57
+l 58 60
+l 47 61
+62 13 try:
+64 14 print(rd())
+l 63 66
+68 16 print(x)
+l 67 70
+f 35 71 1 <module>
+75 0 

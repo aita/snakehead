@@ -38,7 +38,7 @@ void snk_h_top()
             (py::shadow::ErasedWide) held_5, (list<str>) bad_item_1, (list<str>) bad_1,
             (str) commonprefix_2);
 
-    ::snk::posixpath::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::posixpath::snk_h_init();  SNK_CHECK(2);
 
     std_posixpath::PATHS = py::stored_global<list<str>>([] {
         static constexpr py::TextRow snk_rows_[] = {

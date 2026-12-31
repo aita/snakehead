@@ -48,7 +48,7 @@ SNK_SMALL void clear(A* a)
 // L29: def t1(a: A) -> int:
 SNK_SMALL Int t1(A* a)
 {
-    SNK_DEF("t1", 29, Int);  SNK_ROOTS(a);
+    SNK_DEF("t1", 29, Int);
 
     if (global_narrowed_references::snk_h_class_AZd_f != none) {
         global_narrowed_references::clear(a);
@@ -65,12 +65,12 @@ SNK_SMALL Int t2(A* a)
 {
     SNK_DEF("t2", 36, Int);
 
-    Int k = 0;  SNK_ROOTS(a, k, (fn<Int()>) g);
+    Int k = 0;
     if (a->g != none) {
-        global_narrowed_references::clear(a);
+        global_narrowed_references::clear(a);  SNK_ROOTS(a, k, (fn<Int()>) g);
         // L40: g = a.g
         SNK_REQUIRE(py::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);  SNK_GC();
-        fn<Int()> g = py::not_none(a->g);  SNK_KEEP(g);
+        fn<Int()> g = py::not_none(a->g);  SNK_KEEP(g); SNK_DROP(a);
         k = g();  SNK_KEEP(k); SNK_DROP(g); SNK_GC();
     }
     return k;
@@ -82,7 +82,6 @@ SNK_SMALL Int t3(A* a)
     SNK_DEF("t3", 45, Int);
 
     global_narrowed_references::h = py::stored_global<fn<Int()>>(global_narrowed_references::one);
-            SNK_ROOTS(a);
     if (global_narrowed_references::h != none) {
         global_narrowed_references::clear(a);
         // L50: return h()
@@ -102,11 +101,12 @@ void snk_h_top()
             py::stored_global<fn<Int()>>(global_narrowed_references::one);
 
     global_narrowed_references::h = py::stored_global<fn<Int()>>(global_narrowed_references::one);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int(A*)>) t_item_1, (fn<Int(A*)>) t_1);
 
     {
         auto&& held = list<fn<Int(A*)>>{global_narrowed_references::t1,
-                global_narrowed_references::t2, global_narrowed_references::t3};  SNK_KEEP(held);
+                global_narrowed_references::t2, global_narrowed_references::t3};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int(A*)>) t_item_1, (fn<Int(A*)>) t_1);
+                SNK_KEEP(held);
 
         for (fn<Int(A*)> t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
             global_narrowed_references::t = t_item_1;  SNK_POLL(54);

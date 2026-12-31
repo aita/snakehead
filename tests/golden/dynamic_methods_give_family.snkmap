@@ -37,25 +37,25 @@ l 128 136
 137 40 print("ValueError", e)
 l 137 138
 140 41 print(o.other().names())
-f 119 147 35 show
-150 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-170 45 for k in ("t", "r"):
-176 46 show(found, k)
-f 151 181 1 <module>
-185 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 250
-251 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 253
-254 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 256
-257 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 275
-276 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 294
-295 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 297
-298 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 300
-301 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-g 303
-304 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+f 119 146 35 show
+149 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+169 45 for k in ("t", "r"):
+175 46 show(found, k)
+f 150 180 1 <module>
+184 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 249
+250 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 252
+253 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 255
+256 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 274
+275 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 293
+294 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 296
+297 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 299
+300 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 302
+303 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}

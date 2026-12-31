@@ -37,7 +37,7 @@ void _tee::init_(Any iterable)
 {
     SNK_LIB_FRAME(void);
 
-    Any it = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, it);
+    Any it = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, (Any) it);
     it = py::dyn::iterator_of(iterable);  SNK_KEEP(it); SNK_CHECK(287);
     this->_snk_read = py::stored<Any>(this, Any());
     this->_snk_at = py::stored<Any>(this, Any());
@@ -440,8 +440,8 @@ Int _size(Any x)
 
     static constinit const py::dyn::Site site_index_1{"__index__"};
     Int result = 0;
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), x, result);
-    if (!py::any_is_int(x)) {
+    bool returning = false;
+    if (!py::any_is_int(x)) {  SNK_ROOTS_IN(py::ctx(), x, result);
         // L36: if not hasattr(x, "__index__"):
         //          return -1
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, py::box(str("__index__"))});
@@ -474,17 +474,18 @@ namespace snk::_dyn_itertools {
 Any islice(Any iterable, tuple_of<Any> _dyn_args)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), iterable, _dyn_args, (Any) args, (Any) count, (Any) first, (Any) last,
-            (Any) stop, (Any) step, (Int) tmp_1, (Any) tmp_4, (str) tmp_5, (Any) value_1,
-            (Any) tmp_7, (Int) value_2, (Any) value_3, (Any) value_4, (Int) value_5, (Any) value_7,
-            (Any) tmp_16, (Int) value_8, (Any) tmp_19, (Int) tmp_20, (Int) tmp_21, (Int) tmp_22);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any count = py::dyn::unbound();  SNK_KEEP(count);
-    Any first = py::dyn::unbound();  SNK_KEEP(first);
-    Any last = py::dyn::unbound();  SNK_KEEP(last);
-    Any stop = py::dyn::unbound();  SNK_KEEP(stop);
-    Any step = py::dyn::unbound();  SNK_KEEP(step);
+    Any args = py::box(_dyn_args);
+    Any count = py::dyn::unbound();
+    Any first = py::dyn::unbound();
+    Any last = py::dyn::unbound();
+    Any stop = py::dyn::unbound();
+    Any step = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), iterable, _dyn_args, args, (Any) count, (Any) first, (Any) last,
+                    (Any) stop, step, (Int) tmp_1, (Any) tmp_4, (str) tmp_5, (Any) value_1,
+                    (Any) tmp_7, (Int) value_2, (Any) value_3, (Int) value_5, (Any) value_7,
+                    (Any) tmp_16, (Int) value_8, (Any) tmp_19, (Int) tmp_20, (Int) tmp_21,
+                    (Int) tmp_22);
     // L202: count = len(args)
     Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(202);
     count = py::box(tmp_1);  SNK_KEEP(count);
@@ -507,7 +508,7 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("islice expected at most 4 arguments, got ", tmp_5))), 206);
     }
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     while (!quick_1) {
         bool is_1 = false;
@@ -551,7 +552,7 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
         value_1 = py::box(value_2);  SNK_KEEP(value_1);
     }
     first = value_1;  SNK_KEEP(first);
-    Any value_3;  SNK_KEEP(value_3);
+    Any value_3;
     bool quick_2 = false;
     while (!quick_2) {
         bool is_2 = false;
@@ -583,15 +584,15 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
             SNK_KEEP(value_3);
     if (!quick_2) {
         bool tmp_9 = py::dyn::eq(count, py::box(Int(1)));  SNK_CHECK(208);
-        Any value_4;  SNK_KEEP(value_4);
+        Any value_4;
         if (tmp_9) {
             Any tmp_10 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(208);
-            value_4 = tmp_10;  SNK_KEEP(value_4);
+            value_4 = tmp_10;
         } else {
             Any tmp_11 = py::dyn::getitem(args, py::box(Int(1)));  SNK_CHECK(208);
-            value_4 = tmp_11;  SNK_KEEP(value_4);
+            value_4 = tmp_11;
         }
-        value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+        value_3 = value_4;  SNK_KEEP(value_3);
     }
     last = value_3;  SNK_KEEP(last);
     // L209: stop = -1 if last is None else _size(last)
@@ -659,7 +660,7 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                 213);
     }
-    Any value_7;  SNK_KEEP(value_7);
+    Any value_7;
     bool quick_4 = false;
     while (!quick_4) {
         bool is_5 = false;
@@ -732,8 +733,7 @@ Any tee(Any iterable, Any n)
             SNK_ROOTS_IN(py::ctx(), iterable, n, first, (Any) tmp_1, (str) tmp_3, (_tee*) _tee_1,
                     (list<Any>) tmp_6, (list<Any>) comp, (Int) ZuZu322_27_from_1, (Any) tmp_7,
                     (Any) tmp_8, (Int) tmp_9, (Int) ZuZu322_27_to_1,
-                    (py::RangeLoop<true>) ZuZu322_27_range_1, (Int) ZuZu322_27_big_1,
-                    (_tee*) _tee_2, (_tee*) _tee_3);
+                    (py::RangeLoop<true>) ZuZu322_27_range_1, (Int) ZuZu322_27_big_1);
     if (!py::any_is_int(n)) {
         // L314: if not hasattr(n, "__index__"):
         //           raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an
@@ -776,7 +776,7 @@ Any tee(Any iterable, Any n)
     Any tmp_7 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK(322);
     Any tmp_8 = py::box(py::dyn::index_value(tmp_7));  SNK_KEEP(tmp_8); SNK_CHECK(322);
     Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(322);
-    Int ZuZu322_27_to_1 = tmp_9;  SNK_KEEP(ZuZu322_27_to_1);
+    Int ZuZu322_27_to_1 = tmp_9;
     std::int64_t ZuZu322_27_a_1 = 0;
     std::int64_t ZuZu322_27_b_1 = 0;
     bool ZuZu322_27_cut_1 = false;
@@ -789,15 +789,13 @@ Any tee(Any iterable, Any n)
         Int ZuZu322_27_big_1;  SNK_KEEP(ZuZu322_27_big_1);
         for (; ZuZu322_27_range_1.next(ZuZu322_27_big_1); ) {
                     SNK_KEEP(ZuZu322_27_big_1); SNK_KEEP_MOVED(ZuZu322_27_range_1);
-            _tee* _tee_2 = py::init_rooted(py::make<_tee>(), first);
-                    SNK_KEEP(_tee_2); SNK_CHECK(322);
-            comp.append(py::box(_tee_2));  SNK_DROP(_tee_2); SNK_CHECK(322);
+            _tee* _tee_2 = py::init_rooted(py::make<_tee>(), first);  SNK_CHECK(322);
+            comp.append(py::box(_tee_2));  SNK_CHECK(322);
         }
     } else {
         for (std::int64_t ZuZu322_27 = ZuZu322_27_a_1; ZuZu322_27 < ZuZu322_27_b_1; ZuZu322_27++) {
-            _tee* _tee_3 = py::init_rooted(py::make<_tee>(), first);
-                    SNK_KEEP(_tee_3); SNK_CHECK(322);
-            comp.append(py::box(_tee_3));  SNK_DROP(_tee_3); SNK_CHECK(322);
+            _tee* _tee_3 = py::init_rooted(py::make<_tee>(), first);  SNK_CHECK(322);
+            comp.append(py::box(_tee_3));  SNK_CHECK(322);
         }
     }
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(tmp_6 + comp)});  SNK_CHECK(322);

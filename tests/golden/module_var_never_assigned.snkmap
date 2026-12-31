@@ -34,16 +34,16 @@ f 118 130 71 attempt
 133 5 number: int
 137 6 if False:
 138 7 number = 3
-142 10 while False:
-143 11 names = []
-146 14 if True:
-148 17 either = 1
-153 20 if False:
-154 21 for item in range(3):
-159 25 while True:
-160 26 break
-161 27 after = 3
-164 33 chosen = 2
+141 10 while False:
+142 11 names = []
+145 14 if True:
+147 17 either = 1
+152 20 if False:
+153 21 for item in range(3):
+158 25 while True:
+159 26 break
+160 27 after = 3
+163 33 chosen = 2
 166 78 for f in [
 179 87 attempt(f)
 183 88 put()

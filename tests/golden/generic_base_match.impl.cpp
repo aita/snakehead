@@ -30,22 +30,22 @@ SNK_SMALL Int IntBox::twice()
 // L19: def f(b: Box[int] | None) -> str:
 SNK_SMALL str f(Box<Int>* b)
 {
-    SNK_DEF("f", 19, str);  SNK_ROOTS(b, (IntBox*) i, (str) value_1, (str) value_2);
+    SNK_DEF("f", 19, str);
 
     if (py::is<Big>(b)) {
         return "big";
     } else if (py::is<IntBox>(b) && static_cast<IntBox*>(b)->x == 3) {
         return "three";
     } else if (py::is<IntBox>(b)) {
-        IntBox* i = static_cast<IntBox*>(b);  SNK_KEEP(i);
+        IntBox* i = static_cast<IntBox*>(b);  SNK_ROOTS(i);
         // L26: return "int " + str(i.twice())
         str value_1 = py::format("int ", i->twice());
-                SNK_KEEP(value_1); SNK_DROP(i); SNK_CHECK_GC(26);
+                SNK_DROP(i); SNK_CHECK(26); SNK_GC_WITH(value_1);
         return value_1;
     } else if (b != none) {
         Int x = b->x;
         // L28: return "box " + str(x)
-        str value_2 = py::format("box ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(28);
+        str value_2 = py::format("box ", x);  SNK_CHECK(28); SNK_GC_WITH(value_2);
         return value_2;
     } else {
         return "none";
@@ -76,24 +76,23 @@ void snk_h_top()
     py::stack<IntBox> intbox_obj_2;  SNK_KEEP(intbox_obj_2);
 
     // L39: print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
-    str f_1 = generic_base_match::f(py::init_rooted(big_obj.make(), 1));
+    str f_1 = generic_base_match::f(py::init_fresh(big_obj.make(), 1));
             SNK_KEEP(f_1); SNK_CHECK_GC(39);
-    str f_2 = generic_base_match::f(py::init_rooted(intbox_obj.make(), 3));
+    str f_2 = generic_base_match::f(py::init_fresh(intbox_obj.make(), 3));
             SNK_KEEP(f_2); SNK_CHECK_GC(39);
-    str f_3 = generic_base_match::f(py::init_rooted(intbox_obj_1.make(), 4));
+    str f_3 = generic_base_match::f(py::init_fresh(intbox_obj_1.make(), 4));
             SNK_KEEP(f_3); SNK_CHECK_GC(39);
-    str f_4 = generic_base_match::f(py::init_rooted(box_obj.make(), 5));
+    str f_4 = generic_base_match::f(py::init_fresh(box_obj.make(), 5));
             SNK_KEEP(f_4); SNK_CHECK_GC(39);
     str f_5 = generic_base_match::f(nullptr);  SNK_KEEP(f_5); SNK_CHECK(39);
     py::print(f_1, f_2, f_3, f_4, f_5,
-            generic_base_match::g(py::init_rooted(intbox_obj_2.make(), 6)));
+            generic_base_match::g(py::init_fresh(intbox_obj_2.make(), 6)));
             SNK_DROP(f_1, f_2, f_3, f_4, f_5); SNK_CHECK_GC(39);
-    generic_base_match::b = py::stored_global<Box<Int>*>(py::init_rooted(py::make<IntBox>(), 8));
-            SNK_GC();
+    generic_base_match::b = py::stored_global<Box<Int>*>(py::init_fresh(py::make<IntBox>(), 8));
     generic_base_match::b->x += 1;
     generic_base_match::b->x = py::floordiv(generic_base_match::b->x, Int(2));
     generic_base_match::half = py::stored_global<Box<double>*>(
-            py::init_rooted(py::make<Box<double>>(), 7.5));  SNK_GC();
+            py::init_fresh(py::make<Box<double>>(), 7.5));
     generic_base_match::half->x = py::floordiv(generic_base_match::half->x, 2.0);
     py::print(generic_base_match::half->x, py::is<IntBox>(generic_base_match::b),
             py::is<Big>(generic_base_match::b),
@@ -105,8 +104,8 @@ void snk_h_top()
     list<str> comp;  SNK_KEEP(comp);
     {
         auto&& held = list<Box<Int>*>{generic_base_match::b,
-                py::init_rooted(py::make<Box<Int>>(), 1), py::init_rooted(py::make<Big>(), 2)};
-                SNK_KEEP(held); SNK_GC();
+                py::init_fresh(py::make<Box<Int>>(), 1), py::init_fresh(py::make<Big>(), 2)};
+                SNK_KEEP(held);
         for (Box<Int>* k : held) {  SNK_KEEP(k); SNK_GC_POLL(46);
             comp.append(py::type_attr_name(py::type_of(k)));
         }

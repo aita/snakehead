@@ -61,9 +61,9 @@ SNK_SMALL Any A::add(Any k)
     }
     static constexpr py::Function fn_{"add", snk_file_, 15};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L16: return self.v + k
-    Any tmp_1 = py::dyn::add(this->v, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::add(this->v, k);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -123,11 +123,11 @@ SNK_SMALL Any B::m()
     }
     static constexpr py::Function fn_{"m", snk_file_, 31};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1, (Any) m_1, (Any) add_1);
+    SNK_ENTER();
     // L32: return "b", A.m(self), A.add(self, k=5)
-    Any tmp_1 = py::box(str("b"));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(str("b"));  SNK_GC_WITH(this, tmp_1);  SNK_ROOTS(this, tmp_1, (Any) m_1);
     Any m_1 = A::m();  SNK_KEEP(m_1);
-    Any add_1 = A::add(py::box(Int(5)));  SNK_KEEP(add_1); SNK_CHECK_GC(32);
+    Any add_1 = A::add(py::box(Int(5)));  SNK_CHECK(32); SNK_GC_WITH(add_1);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, m_1, add_1});
 }
 
@@ -149,13 +149,13 @@ SNK_SMALL Any I::_make(Any iterable)
     SNK_DEF("_make", 39, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
-    // L39: NamedTuple
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
+    // L39: NamedTuple
+    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(39);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(39);
+            SNK_DROP(iterable, made); SNK_CHECK(39); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(39);
     return tmp_3;
 }
@@ -170,9 +170,9 @@ Any reads(Any c, Any o)
     static constinit const py::dyn::Site site_m_3{"m"};
     static constinit const py::dyn::Site site_zz_1{"zz"};
             SNK_ROOTS(c, o, (Any) g, (list<Any>) comp, (py::shadow::ErasedWide) held, (str) n,
-                    (list<Any>) out_, (str) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
-    Any g = py::dyn::getattr(site_m_1, c);  SNK_KEEP(g); SNK_CHECK_GC(52);
+                    (list<Any>) out_, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
+    Any g = py::dyn::getattr(site_m_1, c);  SNK_KEEP(g); SNK_CHECK(52);
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"m", "__len__", "s", "zz", "v"};  SNK_KEEP(held);
@@ -187,8 +187,8 @@ Any reads(Any c, Any o)
         py::dyn::call(g, {});  SNK_CHECK(55);
     } SNK_EXCEPT(TypeError, e) {
         // L57: out.append(str(e))
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-        out_.append(py::box(tmp_2));  SNK_DROP(tmp_2); SNK_CHECK_GC(57);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(57); SNK_GC_WITH(tmp_2);
+        out_.append(py::box(tmp_2));  SNK_CHECK_GC(57);
     } SNK_END_TRY
     // L58: return (
     //          g(o),
@@ -211,7 +211,7 @@ Any reads(Any c, Any o)
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "callable", {g});
             SNK_KEEP(tmp_10); SNK_DROP(g, o, comp, tmp_5, tmp_6, tmp_8); SNK_CHECK_GC(63);
     Any tmp_11 = py::dyn::getattr_or(site_zz_1, c, Any());
-            SNK_KEEP(tmp_11); SNK_DROP(c); SNK_CHECK_GC(64);
+            SNK_DROP(c); SNK_CHECK(64); SNK_GC_WITH(tmp_11);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any>{
             tmp_3,
             tmp_4,
@@ -225,10 +225,10 @@ Any lambda_closure_0::operator()(Any o)
 {
     SNK_DEF("<lambda>", 71, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(o, (Any) tmp_1);
+    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(o);
     // L71: o.v
     Any tmp_1 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->v : py::dyn::getattr(site_v_1, o);
-            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(71);
+            SNK_DROP(o); SNK_CHECK(71); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -236,10 +236,10 @@ Any lambda_closure_1::operator()(Any o)
 {
     SNK_DEF("<lambda>", 71, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(o, (Any) tmp_1);
+    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(o);
     // L71: o.v
     Any tmp_1 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->v : py::dyn::getattr(site_v_1, o);
-            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(71);
+            SNK_DROP(o); SNK_CHECK(71); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -258,9 +258,8 @@ void snk_h_top()
                     (Any) tmp_4, (Any) held47_2, (Any) tmp_5, (Any) tmp_6, (Any) held47_3,
                     (Any) held47_4, (Int) held47_5, (Any) snk_u, (Any) tmp_7, (Any) held48,
                     (Any) tmp_8, (Any) held48_2, (Any) tmp_9, (Any) held48_3,
-                    (py::shadow::ErasedWide) held, (Any) item69_4, (Any) tmp_10, (Any) tmp_11,
-                    (list<Any>) comp, (dict<str, Any>) table_1, (py::shadow::ErasedWide) held_2,
-                    (Any) f_2);
+                    (py::shadow::ErasedWide) held, (Any) item69_4, (Any) tmp_10, (list<Any>) comp,
+                    (dict<str, Any>) table_1, (py::shadow::ErasedWide) held_2, (Any) f_2);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     static constinit const py::dyn::Site site_twice_1{"twice"};
     static constinit const py::dyn::Site site_twice_2{"twice"};
@@ -309,8 +308,8 @@ void snk_h_top()
     py::print_in_turn(held47, held47_2, held47_3, held47_4, held47_5);  SNK_CHECK_GC(47);
     // L48: print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
     Any snk_u =
-            py::box(list<Any>{py::box(py::init_rooted(py::make<I>(), 1)),
-            py::box(py::init_rooted(py::make<I>(), 5))});  SNK_KEEP(snk_u); SNK_GC();
+            py::box(list<Any>{py::box(py::init_fresh(py::make<I>(), 1)),
+            py::box(py::init_fresh(py::make<I>(), 5))});  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_7 = py::dyn::getattr(site_twice_1, py::box(&I::descriptor));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(48);
     Any held48 = py::dyn::run(py::dyn::Op(49), "max/key", {snk_u, tmp_7});
@@ -318,7 +317,7 @@ void snk_h_top()
     Any tmp_8 = py::dyn::method_there(site_twice_2, py::box(&I::descriptor));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(48);
     Any held48_2 = py::dyn::callmethod(site_twice_3, tmp_8,
-            {py::box(py::init_rooted(py::make<I>(), 4))});  SNK_KEEP(held48_2); SNK_CHECK_GC(48);
+            {py::box(py::init_fresh(py::make<I>(), 4))});  SNK_KEEP(held48_2); SNK_CHECK_GC(48);
     Any tmp_9 = py::dyn::getattr(site_m_2, py::box(&A::descriptor));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(48);
     Any held48_3 = py::dyn::getattr(site_name_1, tmp_9);  SNK_KEEP(held48_3); SNK_CHECK(48);
@@ -373,13 +372,12 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_11);
             SNK_DROP(held47_2, held47_3, held47_4, held47, held48_2, held48_3, held48, snk_u);
             SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK_GC(71);
+            SNK_CHECK(71); SNK_GC_WITH(tmp_11);
     dynamic_class_functions::table =
             py::stored_global<dict<str, Any>>(dict<str, Any>{{"m", tmp_10}, {"v", tmp_11}});
-            SNK_DROP(tmp_10, tmp_11);
+            SNK_DROP(tmp_10);
     dynamic_class_functions::snk_h_set_table = true;
     // L72: print([f(C(7)) for f in table.values()])
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);

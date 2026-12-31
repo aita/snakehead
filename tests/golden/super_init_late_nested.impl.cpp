@@ -47,9 +47,9 @@ void Base::show()
 // L17: def __init__(self, k: int) -> None:
 SNK_SMALL void Under::init_(Int k)
 {
-    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 17, void);
 
-    if (k > 0) {
+    if (k > 0) {  SNK_ROOTS(this);
         Base::init_();  SNK_CHECK_GC(19);
     }
     py::set_field(this, &Under::c, &Under::fields_set_, 0) =
@@ -165,7 +165,7 @@ void main()
 {
     SNK_DEF("main", 70, void);
     SNK_ROOTS((py::stack<Tried>) tried_obj, (py::stack<Named>) named_obj,
-            (py::stack<Tested>) tested_obj, (Tried*) t, (str) tmp_1, (str) tmp_2);
+            (py::stack<Tested>) tested_obj);
 
     py::stack<Tried> tried_obj;  SNK_KEEP(tried_obj);
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
@@ -181,21 +181,21 @@ void main()
             } SNK_END_TRY
         }
     }
-    Tried* t = py::init_rooted(tried_obj.make());  SNK_KEEP(t); SNK_CHECK_GC(77);
-    t->show();  SNK_DROP(t); SNK_CHECK(78);
+    Tried* t = py::init_rooted(tried_obj.make());  SNK_CHECK_GC(77);
+    t->show();  SNK_CHECK(78);
     SNK_TRY {
         py::init(named_obj.make());  SNK_CHECK_GC(80);
     } SNK_EXCEPT(AttributeError, e) {
         // L82: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(82);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(82); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(82);
     } SNK_END_TRY
     SNK_TRY {
         py::init(tested_obj.make());  SNK_CHECK_GC(84);
     } SNK_EXCEPT(AttributeError, e) {
         // L86: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(86);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(86); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(86);
     } SNK_END_TRY
 }
 

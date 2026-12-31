@@ -46,49 +46,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_opt.cppm threads_opt.py
 0 72 main()
 31 12 class Counter:
@@ -120,51 +120,51 @@ f 43 69 20 count
 f 73 82 33 shown
 86 37 def own(k: int, rounds: int) -> None:
 96 39 for i in range(rounds):
-111 40 n = i % 10
-112 41 with LOCK:
-116 42 TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
-l 114 125
-127 41 with LOCK:
-129 43 for j in range(3):
-133 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
-138 43 for j in range(3):
-139 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
-154 40 n = i % 10
-155 41 with LOCK:
-160 42 TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
-l 157 169
-171 41 with LOCK:
-173 43 for j in range(3):
-177 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
-183 43 for j in range(3):
-184 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
-f 87 196 37 own
-199 50 def reads(c: Counter, out: list[int], k: int) -> None:
-203 51 for _ in range(200):
-214 52 out[k] = sum([len(w) for w in WORDS if w != "c"]) + max([len(w) * k for w in WORDS]) + len([c.step for _ in WORDS])
-253 53 assert sorted([w for w in WORDS])[0] == "a"
-270 54 assert c.shown().startswith("counter: 1 ")
-f 200 277 50 reads
-280 57 def main() -> None:
-293 58 c = Counter()
-294 59 out = [0] * 4
-295 60 threads = [Thread(target=c.count, args=(WORDS * 100,)) for _ in range(4)]
-312 61 threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
-326 62 threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
-340 63 for t in threads:
-342 64 t.start()
-344 65 for t in threads:
-346 66 t.join()
-351 67 print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in ("a", "b", "c")])
-368 68 print(sorted(TEXTS.items()), len(OWN), sum(OWN.values()), out, c.shown())
-f 281 376 57 main
-379 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
-385 6 WORDS = ["a", "b", "c", "a", "b", "a"]
-387 7 TOTALS: dict[str, int] = {}
-389 8 TEXTS: dict[int, str] = {}
-391 9 LOCK = Lock()
-395 47 OWN: dict[int, int] = {}
-f 380 397 1 <module>
-401 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
-417 57 def main() -> None:
-422 72 main()
+108 40 n = i % 10
+109 41 with LOCK:
+113 42 TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
+l 111 121
+123 41 with LOCK:
+125 43 for j in range(3):
+129 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
+134 43 for j in range(3):
+135 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
+150 40 n = i % 10
+151 41 with LOCK:
+156 42 TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
+l 153 165
+167 41 with LOCK:
+169 43 for j in range(3):
+173 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
+179 43 for j in range(3):
+180 44 OWN[k * 1000 + i % 50 * 4 + j] = OWN.get(k * 1000 + i % 50 * 4 + j, 0) + j + 1
+f 87 192 37 own
+195 50 def reads(c: Counter, out: list[int], k: int) -> None:
+199 51 for _ in range(200):
+208 52 out[k] = sum([len(w) for w in WORDS if w != "c"]) + max([len(w) * k for w in WORDS]) + len([c.step for _ in WORDS])
+249 53 assert sorted([w for w in WORDS])[0] == "a"
+266 54 assert c.shown().startswith("counter: 1 ")
+f 196 272 50 reads
+275 57 def main() -> None:
+286 58 c = Counter()
+287 59 out = [0] * 4
+288 60 threads = [Thread(target=c.count, args=(WORDS * 100,)) for _ in range(4)]
+305 61 threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
+319 62 threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
+333 63 for t in threads:
+335 64 t.start()
+337 65 for t in threads:
+339 66 t.join()
+344 67 print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in ("a", "b", "c")])
+362 68 print(sorted(TEXTS.items()), len(OWN), sum(OWN.values()), out, c.shown())
+f 276 370 57 main
+373 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
+379 6 WORDS = ["a", "b", "c", "a", "b", "a"]
+381 7 TOTALS: dict[str, int] = {}
+383 8 TEXTS: dict[int, str] = {}
+385 9 LOCK = Lock()
+389 47 OWN: dict[int, int] = {}
+f 374 391 1 <module>
+395 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
+411 57 def main() -> None:
+416 72 main()

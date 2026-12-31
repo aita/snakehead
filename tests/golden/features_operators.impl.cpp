@@ -97,12 +97,12 @@ void slices()
     SNK_DEF("slices", 39, void);
 
     list<Int> xs{0, 1, 2, 3, 4, 5, 6};
-            SNK_ROOTS(xs, (list<Int>) snk_u, (list<Int>) tmp_1, (list<Int>) tmp_2, (str) s,
-                    (str) snk_u_1, (str) tmp_3, (str) tmp_4);
     // L41: print(xs[1:4], xs[::2], xs[::-1], xs[-2:], xs[10:])
-    list<Int> snk_u = xs.slice(1, 4);  SNK_KEEP(snk_u); SNK_GC();
-    list<Int> tmp_1 = xs.slice(nullptr, nullptr, 2);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-    list<Int> tmp_2 = xs.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
+    list<Int> snk_u = xs.slice(1, 4);  SNK_GC_WITH(xs, snk_u);
+    list<Int> tmp_1 = xs.slice(nullptr, nullptr, 2);  SNK_CHECK(41); SNK_GC_WITH(xs, snk_u, tmp_1);
+    list<Int> tmp_2 = xs.slice(nullptr, nullptr, -1);
+            SNK_CHECK(41); SNK_GC_WITH(xs, snk_u, tmp_1, tmp_2);
+            SNK_ROOTS(xs, snk_u, tmp_1, tmp_2);
     py::print(snk_u, tmp_1, tmp_2, xs.slice(-2,
             py::int_constant<std::int64_t{9223372036854775807}>()),
             xs.slice(10, py::int_constant<std::int64_t{9223372036854775807}>()));
@@ -115,12 +115,12 @@ void slices()
     py::print(xs);  SNK_CHECK_GC(47);
     xs.erase_slice(nullptr, nullptr, 2);  SNK_CHECK_GC(48);
     py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(49);
-    str s = "abcdef";  SNK_KEEP(s);
+    str s = "abcdef";
     // L51: print(s[1:4], s[::-1], s[::2])
-    str snk_u_1 = s.slice(1, 4);  SNK_KEEP(snk_u_1); SNK_GC();
-    str tmp_3 = s.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(51);
-    str tmp_4 = s.slice(nullptr, nullptr, 2);  SNK_KEEP(tmp_4); SNK_DROP(s); SNK_CHECK_GC(51);
-    py::print(snk_u_1, tmp_3, tmp_4);  SNK_DROP(snk_u_1, tmp_3, tmp_4); SNK_CHECK_GC(51);
+    str snk_u_1 = s.slice(1, 4);  SNK_GC_WITH(s, snk_u_1);
+    str tmp_3 = s.slice(nullptr, nullptr, -1);  SNK_CHECK(51); SNK_GC_WITH(s, snk_u_1, tmp_3);
+    str tmp_4 = s.slice(nullptr, nullptr, 2);  SNK_CHECK(51); SNK_GC_WITH(snk_u_1, tmp_3, tmp_4);
+    py::print(snk_u_1, tmp_3, tmp_4);  SNK_CHECK_GC(51);
 }
 
 Int lambda_closure_0::operator()(str key)
@@ -146,16 +146,15 @@ void builtins()
     auto held = std::pair<Int, Int>{17, 5};
     auto& [a, b] = held;
             SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<Int, Int>) tmp_1,
-                    (std::pair<Int, Int>) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6,
-                    (Int) tmp_8, (Int) snk_u, (Int) tmp_9, (list<str>) tmp_10, (str) tmp_11,
-                    (str) tmp_12, (str) formatted, (str) value_1, (list<Int>) comp,
-                    (list<Int>) comp_2, (list<Int>) comp_3);
+                    (std::pair<Int, Int>) tmp_2, (Int) tmp_3, (Int) tmp_5, (Int) tmp_6, (Int) tmp_8,
+                    (Int) snk_u, (Int) tmp_9, (list<str>) tmp_10, (str) tmp_11, (str) formatted,
+                    (list<Int>) comp, (list<Int>) comp_2);
             SNK_KEEP(held);
     // L56: print(divmod(a, b), divmod(a, -b), pow(2, 10), pow(3, 4, 5), pow(2, -1, 5))
     std::pair<Int, Int> tmp_1 = py::divmod_int(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
     std::pair<Int, Int> tmp_2 = py::divmod_int(a, -b.value());  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
     Int tmp_3 = py::pow_mod(3, 4, 5);  SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
-    Int tmp_4 = py::pow_mod(2, -1, 5);  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
+    Int tmp_4 = py::pow_mod(2, -1, 5);  SNK_CHECK(56); SNK_GC_WITH(tmp_4);
     py::print(tmp_1, tmp_2, 1024, tmp_3, tmp_4);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(56);
     // L57: print(round(2.5), round(3.5), round(2.675, 2), round(-2.5), round(1234, -2), abs(-2.5))
     Int tmp_5 = py::round_float(2.5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
@@ -183,8 +182,8 @@ void builtins()
     str tmp_11 = py::list_min_by(snk_u_3, snk_u_4);  SNK_KEEP(tmp_11); SNK_CHECK_GC(61);
     list<str> snk_u_5 = list<str>{"bbb", "a"};
     fn<Int(str)> snk_u_6 = lambda_closure_2{};
-    str tmp_12 = py::list_max_by(snk_u_5, snk_u_6);  SNK_KEEP(tmp_12); SNK_CHECK_GC(61);
-    py::print(tmp_10, tmp_11, tmp_12);  SNK_DROP(tmp_10, tmp_11, tmp_12); SNK_CHECK_GC(61);
+    str tmp_12 = py::list_max_by(snk_u_5, snk_u_6);  SNK_CHECK(61); SNK_GC_WITH(tmp_12);
+    py::print(tmp_10, tmp_11, tmp_12);  SNK_DROP(tmp_10, tmp_11); SNK_CHECK_GC(61);
     // L62: print("%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
     dict<str, str> arg0 = dict<str, str>{{"name", "x"}};
     str item_1{};
@@ -200,19 +199,19 @@ void builtins()
     Int item_2{};
     SNK_REQUIRE(arg1.item("x", item_2), 63);
     str value_1 = py::format(tmp_13, "-", tmp_14, "-", item_2);
-            SNK_KEEP(value_1); SNK_CHECK_GC(63);
-    str formatted_2 = value_1;  SNK_DROP(value_1);
+            SNK_CHECK(63); SNK_GC_WITH(value_1);
+    str formatted_2 = value_1;
     py::print(formatted_2);  SNK_CHECK_GC(63);
     // L64: print([n for n in range(5)], [n for n in range(2, 10, 3)], [n for n in range(5, 0, -2)],
     //         sum(n for n in range(4)))
     list<Int> comp = py::range_list(0, 5, 1);  SNK_KEEP(comp); SNK_GC();
     list<Int> comp_2 = py::range_list(2, 10, 3);  SNK_KEEP(comp_2); SNK_GC();
-    list<Int> comp_3 = py::range_list(5, 0, -2);  SNK_KEEP(comp_3); SNK_GC();
+    list<Int> comp_3 = py::range_list(5, 0, -2);  SNK_GC_WITH(comp_3);
     std::int64_t sum_of_comp = 0;
     for (std::int64_t n = 0; n < 4; n++) {
         sum_of_comp += n;
     }
-    py::print(comp, comp_2, comp_3, sum_of_comp);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(64);
+    py::print(comp, comp_2, comp_3, sum_of_comp);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(64);
 }
 
 // L67: def fixed_width() -> None:
@@ -254,7 +253,7 @@ SNK_SMALL void main()
 
     features_operators::arithmetic();  SNK_CHECK(76);
     features_operators::comparisons();  SNK_CHECK(77);
-    features_operators::slices();  SNK_CHECK_GC(78);
+    features_operators::slices();  SNK_CHECK(78);
     features_operators::builtins();  SNK_CHECK(79);
     features_operators::fixed_width();  SNK_CHECK(80);
 }
@@ -264,7 +263,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    features_operators::main();  SNK_CHECK_GC(83);
+    features_operators::main();  SNK_CHECK(83);
 }
 
 // The module's initialisation (features_operators.py's top): it runs once, at the first import of

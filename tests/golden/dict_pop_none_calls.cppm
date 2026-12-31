@@ -70,7 +70,7 @@ inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
 
 // L31: def grow() -> None:
 struct grow_closure_0 {
-    py::Cell<dict<K*, Int>>* d;
+    dict<K*, Int> d;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -78,7 +78,7 @@ struct grow_closure_0 {
 
 // L38: def empty() -> None:
 struct empty_closure_1 {
-    py::Cell<dict<K*, Int>>* d;
+    dict<K*, Int> d;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;

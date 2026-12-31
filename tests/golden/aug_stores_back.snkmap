@@ -35,122 +35,122 @@ f 79 84 18 swap
 92 25 return [3]
 f 88 93 23 drop
 96 28 def main() -> None:
-107 29 a = [[1]]
-108 30 try:
-110 31 a[0] += a.pop(-1)
-116 32 print("no", a)
-l 109 117
-119 34 print(e, a)
-l 118 121
-122 35 a = [[1], [2]]
-123 36 b = a[0]
-124 37 try:
-126 38 a[0] += show(a)
-132 39 print("no", a)
-l 125 133
-135 41 print(e, a, b)
-l 134 137
-138 42 a = [[1], [2]]
-139 43 b = a[0]
-141 44 a[0] += shift(a)
-147 45 print(a, b)
-148 46 b.append(77)
-149 47 print(a, b)
-150 48 c = C()
-151 49 old = c.v
-153 50 c.v += swap(c)
-157 51 print(c.v, old)
-158 52 old.append(77)
-159 53 print(c.v)
-160 54 d = {"a": [1]}
-162 55 old = d["a"]
-166 56 d["a"] += drop(d)
-172 57 print(d, old)
-173 58 old.append(77)
-174 59 print(d)
-175 60 s = [{1}]
-176 61 try:
-178 62 s[0] |= s.pop()
-183 63 print("no", s)
-l 177 184
-186 65 print(e, s)
-l 185 188
-189 66 n = [1, 2]
-190 67 try:
-192 68 n[1] += n.pop()
-195 69 print("no", n)
-l 191 196
-198 71 print(e, n)
-l 197 200
-f 97 201 28 main
-204 89 def aliases() -> None:
-208 90 ds = [{"a": 1}]
-209 91 d = ds[0]
-211 92 ds[0] |= {"b": 2}
-219 93 print(d, ds)
-220 94 bs = [bytearray(b"ab")]
-221 95 b = bs[0]
-223 96 bs[0] += b"cd"
-227 97 bs[0] *= 2
-232 98 print(b, bs)
-233 99 ks = {Key(1): [1], Key(2): [2]}
-236 100 k = ks[Key(1)]
-240 101 ks[Key(1)] += [5]
-247 102 print(k, ks[Key(1)])
-251 103 ss = {1: {1, 2, 3}}
-254 104 s = ss[1]
-258 105 ss[1] &= {2, 3, 4}
-264 106 ss[1] -= {2}
-269 107 print(s, ss)
-270 108 xs = [[1]]
-271 109 x = xs[0]
-273 110 xs[0] *= 3
-276 111 print(x, xs)
-f 205 277 89 aliases
-279 152 def f() -> bytes:
-283 154 w = bytearray(b"other")
-285 155 return b"!"
-f 280 286 152 f
-289 126 def places() -> None:
-300 127 c = D()
-301 128 b = c.b
-302 129 c.b += b"cd"
-303 130 c.b *= 2
-304 131 print(b, c.b)
-305 132 d = c.d
-306 133 c.d |= {"x": 2}
-307 134 print(d, c.d)
-308 135 m = {1: bytearray(b"m")}
-311 136 x = m[1]
-315 137 m[1] += b"n"
-321 138 m[1] *= 2
-326 139 print(x, m)
-327 141 g = G
-328 142 G += b"h"
-330 143 G *= 2
-332 144 print(g, G)
-333 145 y = bytearray(b"y")
-334 146 z = y
-335 147 y += b"z"
-336 148 y *= 3
-337 149 print(z, y)
-338 150 w = bytearray(b"w")
-340 152 def f() -> bytes:
-342 157 w2 = w
-344 158 w += f()
-348 159 print(w, w2)
-349 160 print(z, y)
-350 161 ds = {1: {"a": 1}}
-353 162 q = ds[1]
-357 163 ds[1] |= {"b": 1}
-362 164 print(q, ds)
-363 165 e = q
-364 166 e |= {"c": 1}
-365 167 print(q)
-f 290 366 126 places
-369 74 main()
-375 114 aliases()
-377 123 G = bytearray(b"g")
-380 170 places()
-f 370 381 1 <module>
-385 74 main()
+105 29 a = [[1]]
+106 30 try:
+108 31 a[0] += a.pop(-1)
+114 32 print("no", a)
+l 107 115
+117 34 print(e, a)
+l 116 119
+120 35 a = [[1], [2]]
+121 36 b = a[0]
+122 37 try:
+124 38 a[0] += show(a)
+130 39 print("no", a)
+l 123 131
+133 41 print(e, a, b)
+l 132 135
+136 42 a = [[1], [2]]
+137 43 b = a[0]
+139 44 a[0] += shift(a)
+145 45 print(a, b)
+146 46 b.append(77)
+147 47 print(a, b)
+148 48 c = C()
+149 49 old = c.v
+151 50 c.v += swap(c)
+155 51 print(c.v, old)
+156 52 old.append(77)
+157 53 print(c.v)
+158 54 d = {"a": [1]}
+160 55 old = d["a"]
+164 56 d["a"] += drop(d)
+170 57 print(d, old)
+171 58 old.append(77)
+172 59 print(d)
+173 60 s = [{1}]
+174 61 try:
+176 62 s[0] |= s.pop()
+181 63 print("no", s)
+l 175 182
+184 65 print(e, s)
+l 183 186
+187 66 n = [1, 2]
+188 67 try:
+190 68 n[1] += n.pop()
+193 69 print("no", n)
+l 189 194
+196 71 print(e, n)
+l 195 198
+f 97 199 28 main
+202 89 def aliases() -> None:
+206 90 ds = [{"a": 1}]
+207 91 d = ds[0]
+209 92 ds[0] |= {"b": 2}
+215 93 print(d, ds)
+216 94 bs = [bytearray(b"ab")]
+217 95 b = bs[0]
+219 96 bs[0] += b"cd"
+223 97 bs[0] *= 2
+228 98 print(b, bs)
+229 99 ks = {Key(1): [1], Key(2): [2]}
+232 100 k = ks[Key(1)]
+236 101 ks[Key(1)] += [5]
+243 102 print(k, ks[Key(1)])
+247 103 ss = {1: {1, 2, 3}}
+250 104 s = ss[1]
+254 105 ss[1] &= {2, 3, 4}
+260 106 ss[1] -= {2}
+265 107 print(s, ss)
+266 108 xs = [[1]]
+267 109 x = xs[0]
+269 110 xs[0] *= 3
+272 111 print(x, xs)
+f 203 273 89 aliases
+275 152 def f() -> bytes:
+279 154 w = bytearray(b"other")
+281 155 return b"!"
+f 276 282 152 f
+285 126 def places() -> None:
+297 127 c = D()
+298 128 b = c.b
+299 129 c.b += b"cd"
+300 130 c.b *= 2
+301 131 print(b, c.b)
+302 132 d = c.d
+303 133 c.d |= {"x": 2}
+304 134 print(d, c.d)
+305 135 m = {1: bytearray(b"m")}
+308 136 x = m[1]
+312 137 m[1] += b"n"
+318 138 m[1] *= 2
+323 139 print(x, m)
+324 141 g = G
+325 142 G += b"h"
+327 143 G *= 2
+329 144 print(g, G)
+330 145 y = bytearray(b"y")
+331 146 z = y
+332 147 y += b"z"
+333 148 y *= 3
+334 149 print(z, y)
+335 150 w = bytearray(b"w")
+337 152 def f() -> bytes:
+339 157 w2 = w
+341 158 w += f()
+345 159 print(w, w2)
+346 160 print(z, y)
+347 161 ds = {1: {"a": 1}}
+350 162 q = ds[1]
+354 163 ds[1] |= {"b": 1}
+359 164 print(q, ds)
+360 165 e = q
+361 166 e |= {"c": 1}
+362 167 print(q)
+f 286 363 126 places
+366 74 main()
+372 114 aliases()
+374 123 G = bytearray(b"g")
+377 170 places()
+f 367 378 1 <module>
+382 74 main()

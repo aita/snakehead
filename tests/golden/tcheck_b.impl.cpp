@@ -33,12 +33,11 @@ SNK_SMALL void B::init_(Int n)
 // L13: def text(self) -> str:
 SNK_SMALL str B::text()
 {
-    SNK_DEF("text", 13, str);  SNK_ROOTS(this, (str) describe_1, (str) value_1);
+    SNK_DEF("text", 13, str);  SNK_ROOTS(this);
 
     // L14: return tcheck_a.describe(self) + " " + str(self.n)
-    str describe_1 = ::snk::tcheck_a::describe(this);  SNK_KEEP(describe_1); SNK_CHECK_GC(14);
-    str value_1 = py::format(describe_1, " ", this->n);
-            SNK_KEEP(value_1); SNK_DROP(describe_1); SNK_CHECK_GC(14);
+    str describe_1 = ::snk::tcheck_a::describe(this);  SNK_CHECK(14); SNK_GC_WITH(describe_1);
+    str value_1 = py::format(describe_1, " ", this->n);  SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 

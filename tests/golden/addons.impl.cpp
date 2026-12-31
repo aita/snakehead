@@ -29,20 +29,20 @@ SNK_SMALL void Plugin::init_(Int n)
 // L9: def run(self) -> str:
 str Plugin::run()
 {
-    SNK_DEF("run", 9, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("run", 9, str);  SNK_ROOTS(this);
 
     // L10: return "plugin " + str(self.n)
-    str value_1 = py::format("plugin ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(10);
+    str value_1 = py::format("plugin ", this->n);  SNK_CHECK(10); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L14: def run(self) -> str:
 SNK_SMALL str Upper::run()
 {
-    SNK_DEF("run", 14, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("run", 14, str);  SNK_ROOTS(this);
 
     // L15: return "UPPER " + str(self.n)
-    str value_1 = py::format("UPPER ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    str value_1 = py::format("UPPER ", this->n);  SNK_CHECK(15); SNK_GC_WITH(value_1);
     return value_1;
 }
 

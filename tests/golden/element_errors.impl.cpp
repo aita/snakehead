@@ -70,8 +70,8 @@ SNK_SMALL void daug2(dict<str, list<Int>> d, str k)
     // L22: d[k] += [1]
     list<Int> item_1 = py::unfilled<list<Int>>();
     SNK_REQUIRE(d.item(k, item_1), 22);
-    list<Int> old_1 = item_1;  SNK_ROOTS(d, k, old_1);
-    old_1 += list<Int>{1};  SNK_KEEP(old_1); SNK_GC();
+    list<Int> old_1 = item_1;
+    old_1 += list<Int>{1};  SNK_GC_WITH(d, k, old_1);
     d.set(k, old_1);
 }
 
@@ -124,7 +124,7 @@ void one(Int n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e,
 {
     SNK_DEF("one", 43, void);
 
-    dict<std::pair<Int, double>, str> none;  SNK_ROOTS(n, xs, big, d, e, b, none, (bytes) tmp_2);
+    dict<std::pair<Int, double>, str> none;
     if (n == 1) {
         element_errors::get(xs, 5);  SNK_CHECK(54);
     } else if (n == 2) {
@@ -136,12 +136,12 @@ void one(Int n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e,
     } else if (n == 5) {
         element_errors::daug(d, "z");  SNK_CHECK(62);
     } else if (n == 6) {
-        element_errors::daug2(e, "y");  SNK_CHECK_GC(64);
+        element_errors::daug2(e, "y");  SNK_CHECK(64);
     } else if (n == 7) {
-        element_errors::text("a", 4);  SNK_CHECK_GC(66);
+        element_errors::text("a", 4);  SNK_CHECK(66);
     } else if (n == 8) {
         element_errors::key(none, 1, 2.0);  SNK_CHECK(68);
-    } else if (n == 9) {
+    } else if (n == 9) {  SNK_ROOTS(none);
         // L70: key(none, 1, float("inf"))
         double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(70);
         element_errors::key(none, 1, tmp_1);  SNK_CHECK(70);
@@ -155,11 +155,11 @@ void one(Int n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e,
         element_errors::by(b, 0, 255);  SNK_CHECK(78);
     } else {
         // L80: print(b"a"[xs[1]])
-        bytes tmp_2 = py::bytes_literal<"a">();  SNK_KEEP(tmp_2); SNK_GC();
+        bytes tmp_2 = py::bytes_literal<"a">();
         Int item_1{};
         SNK_REQUIRE(xs.item(1, item_1), 80);
         Int item_2{};
-        SNK_REQUIRE(tmp_2.item(item_1, item_2), 80);  SNK_DROP(tmp_2);
+        SNK_REQUIRE(tmp_2.item(item_1, item_2), 80);
         py::print(item_2);  SNK_CHECK_GC(80);
     }
 }
@@ -215,7 +215,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    element_errors::main();  SNK_CHECK_GC(105);
+    element_errors::main();  SNK_CHECK(105);
 }
 
 // The module's initialisation (element_errors.py's top): it runs once, at the first import of the

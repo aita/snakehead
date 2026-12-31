@@ -77,6 +77,13 @@ struct CacheInfo : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int hits, Int misses, Optional<Int> maxsize, Int currsize);
+    inline void init_fresh_(Int hits, Int misses, Optional<Int> maxsize, Int currsize)
+    {
+        this->hits = py::stored_fresh<Int>(this, hits);
+        this->misses = py::stored_fresh<Int>(this, misses);
+        this->maxsize = py::stored_fresh<Optional<Int>>(this, maxsize);
+        this->currsize = py::stored_fresh<Int>(this, currsize);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

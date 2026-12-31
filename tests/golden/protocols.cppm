@@ -164,6 +164,11 @@ struct Circle : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, double r);
+    inline void init_fresh_(str name, double r)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->r = r;
+    }
 
     // L40: def area(self) -> float:
     SNK_SMALL double area();

@@ -41,34 +41,34 @@ f 110 116 31 <lambda>
 f 119 129 31 <lambda>
 f 132 139 31 <lambda>
 142 0 
-190 26 return L()
-193 27 B = f(); b = B()
-199 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
-217 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
-232 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
-249 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 252
-253 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 257
-258 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 262
-263 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 267
-268 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 272
-273 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-286 32 try: bad()
-l 287 289
-290 33 except TypeError as e: print(e)
-l 290 292
-296 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
-f 143 312 1 <module>
-316 0 
-g 398
-g 401
-g 404
-g 407
-g 426
-g 444
-g 460
-g 473
+189 26 return L()
+192 27 B = f(); b = B()
+198 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
+216 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
+231 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
+248 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 251
+252 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 256
+257 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 261
+262 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 266
+267 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 271
+272 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+285 32 try: bad()
+l 286 288
+289 33 except TypeError as e: print(e)
+l 289 291
+295 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
+f 143 308 1 <module>
+312 0 
+g 394
+g 397
+g 400
+g 403
+g 422
+g 440
+g 456
+g 469

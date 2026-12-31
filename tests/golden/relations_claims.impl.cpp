@@ -221,7 +221,7 @@ Int caught(list<Int> xs, Int i)
 {
     SNK_DEF("caught", 88, Int);
 
-    Int result = 0;  SNK_ROOTS(xs, i, result);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L91: first = xs[i]
         Int item_1{};
@@ -230,7 +230,7 @@ Int caught(list<Int> xs, Int i)
         result = first + xs[i];  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(94);
-        result = -1;  SNK_KEEP(result);
+        result = -1;
     } SNK_END_TRY
     return result;
 }
@@ -254,11 +254,10 @@ Int changed(list<Int> xs, list<Int> ys)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, ys, t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(xs, ys, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(xs, ys, t, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(101);
             xs.pop();  SNK_CHECK(102);
@@ -271,8 +270,8 @@ Int changed(list<Int> xs, list<Int> ys)
                 t = py::own::add<1>(t, Int(100));  SNK_KEEP(t);
             } SNK_END_GUARD  py::expect_none_left();
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(xs, ys); SNK_GC();
+    } else {  SNK_ROOTS(xs, ys, t);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(101);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -295,36 +294,36 @@ Int changed(list<Int> xs, list<Int> ys)
 void main()
 {
     SNK_DEF("main", 110, void);
-    SNK_ROOTS((py::stack<Ring>) ring_obj, (list<Int>) xs, (list<Int>) comp, (Int) bisect_2,
-            (list<std::int32_t>) comp_2, (py::shadow::ErasedWide) held, (Int) x_2,
-            (list<Int>) rotate_1, (list<Int>) rotate_2, (list<Int>) rotate_3, (Int) drain_1,
-            (Int) drain_2, (Ring*) r, (Int) caught_1, (Int) caught_2, (Int) changed_1);
+    SNK_ROOTS((py::stack<Ring>) ring_obj, (list<Int>) xs, (list<Int>) rotate_1,
+            (list<Int>) rotate_2, (Int) drain_1, (Int) drain_2, (Int) caught_1, (Int) caught_2,
+            (Int) changed_1);
 
     py::stack<Ring> ring_obj;  SNK_KEEP(ring_obj);
     list<Int> xs{1, 3, 5, 7, 9};  SNK_KEEP(xs);
     // L112: print([bisect(xs, x) for x in range(11)], bisect([], 3))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t x = 0; x < 11; ) {  SNK_GC_POLL(112);
+    list<Int> comp;
+    for (std::int64_t x = 0; x < 11; ) {  SNK_GC_WITH(comp); SNK_POLL(112);
         const std::int64_t x_end_1 = py::range_block_end(x, 11, 1);
-        for (; x < x_end_1; x++) {  SNK_GC();
+        for (; x < x_end_1; x++) {  SNK_GC_WITH(comp);
             Int bisect_1 = relations_claims::bisect(xs, py::small(x));  SNK_CHECK(112);
             comp.append(bisect_1);
         }
     }
-    Int bisect_2 = relations_claims::bisect(list<Int>(), 3);  SNK_KEEP(bisect_2); SNK_CHECK_GC(112);
-    py::print(comp, bisect_2);  SNK_DROP(comp); SNK_CHECK_GC(112);
+    Int bisect_2 = relations_claims::bisect(list<Int>(), 3);
+            SNK_CHECK(112); SNK_GC_WITH(comp, bisect_2);
+    py::print(comp, bisect_2);  SNK_CHECK_GC(112);
     py::print(relations_claims::between(xs, 1, 4), relations_claims::between(xs, 4, 4),
             relations_claims::between(xs, 0, 99), relations_claims::between(xs, -1, 2));
             SNK_CHECK_GC(113);
-    list<std::int32_t> comp_2;  SNK_KEEP(comp_2);
+    list<std::int32_t> comp_2;
     {
-        auto&& held = list<Int>{5, -2, 9, 0, 5};  SNK_KEEP(held);
-        for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(114);
+        auto held = list<Int>{5, -2, 9, 0, 5};
+        for (Int x_2 : held) {  SNK_GC_WITH(comp_2, held, x_2); SNK_POLL(114);
             comp_2.append(static_cast<std::int32_t>(
                     static_cast<std::uint32_t>(static_cast<std::int64_t>(x_2.low_bits()))));
         }
     }
-    list<std::int32_t> ys = comp_2;  SNK_DROP(comp_2);
+    list<std::int32_t> ys = comp_2;
     relations_claims::insertion_sort(ys);  SNK_CHECK(115);
     // L116: print(ys, count_positive([1, -1, 2]))
     Int count_positive_1 = relations_claims::count_positive(list<Int>{1, -1, 2});  SNK_CHECK(116);
@@ -333,9 +332,8 @@ void main()
     list<Int> rotate_1 = relations_claims::rotate(xs, 2);  SNK_KEEP(rotate_1); SNK_CHECK(117);
     list<Int> rotate_2 = relations_claims::rotate(xs, -7);  SNK_KEEP(rotate_2); SNK_CHECK(117);
     list<Int> rotate_3 = relations_claims::rotate(list<Int>(), 3);
-            SNK_KEEP(rotate_3); SNK_CHECK_GC(117);
-    py::print(rotate_1, rotate_2, rotate_3);
-            SNK_DROP(rotate_1, rotate_2, rotate_3); SNK_CHECK_GC(117);
+            SNK_CHECK(117); SNK_GC_WITH(rotate_3);
+    py::print(rotate_1, rotate_2, rotate_3);  SNK_DROP(rotate_1, rotate_2); SNK_CHECK_GC(117);
     // L118: print(drain([1, 2, 3]), drain([]), spread(100, 7), spread(1, 0), spread(10**30, 7))
     Int drain_1 = relations_claims::drain(list<Int>{1, 2, 3});  SNK_KEEP(drain_1); SNK_CHECK(118);
     Int drain_2 = relations_claims::drain(list<Int>());  SNK_KEEP(drain_2); SNK_CHECK_GC(118);
@@ -345,14 +343,14 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()), 7));
             SNK_CHECK_GC(118);
-    Ring* r = py::init_rooted(ring_obj.make(), 3);  SNK_KEEP(r); SNK_CHECK_GC(119);
+    Ring* r = py::init_rooted(ring_obj.make(), 3);  SNK_CHECK_GC(119);
     for (std::int64_t i = 0; i < 5; ) {  SNK_POLL(120);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {
             r->push(py::small(i));
         }
     }
-    py::print(r->items, r->at);  SNK_DROP(r); SNK_CHECK_GC(122);
+    py::print(r->items, r->at);  SNK_CHECK_GC(122);
     // L123: print(caught(xs, 2), caught(xs, -1), caught(xs, 5))
     Int caught_1 = relations_claims::caught(xs, 2);  SNK_KEEP(caught_1); SNK_CHECK(123);
     Int caught_2 = relations_claims::caught(xs, -1);  SNK_KEEP(caught_2); SNK_CHECK(123);

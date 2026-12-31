@@ -29,8 +29,8 @@ SNK_SMALL void Lazy::init_(bool go)
 {
     SNK_DEF("__init__", 7, void);
 
-    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this);
-    if (go) {
+    static constinit const py::dyn::Site site_value_1{"value"};
+    if (go) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_value_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(9);
     }
 }
@@ -40,10 +40,10 @@ SNK_SMALL Any Lazy::has()
 {
     SNK_DEF("has", 11, Any);
 
-    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this);
     // L12: return hasattr(self, "value")
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -57,12 +57,12 @@ Any Lazy::fill()
     static constinit const py::dyn::Site site_value_3{"value"};
     static constinit const py::dyn::Site site_value_4{"value"};
     static constinit const py::dyn::Site site_value_5{"value"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) aug_item17_8, (Any) tmp_3);
+            SNK_ROOTS(this, (Any) aug_item17_8);
     // L15: if not hasattr(self, "value"):
     //          self.value = 0
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(15);
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(15);
     if (!tmp_2) {
         py::dyn::setattr(site_value_2, py::box(this), py::box(Int(0)));  SNK_CHECK_GC(16);
     }
@@ -73,7 +73,7 @@ Any Lazy::fill()
     py::dyn::setattr(site_value_4, py::box(this), aug_item17_8);
             SNK_DROP(aug_item17_8); SNK_CHECK_GC(17);
     // L18: return self.value
-    Any tmp_3 = py::dyn::getattr(site_value_5, py::box(this));  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+    Any tmp_3 = py::dyn::getattr(site_value_5, py::box(this));  SNK_CHECK(18); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -85,10 +85,10 @@ SNK_SMALL Any Late::other()
 {
     SNK_DEF("other", 30, Any);
 
-    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this);
     // L31: return hasattr(self, "value")
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -97,8 +97,8 @@ SNK_SMALL void Answers::init_(bool go)
 {
     SNK_DEF("__init__", 35, void);
 
-    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this);
-    if (go) {
+    static constinit const py::dyn::Site site_value_1{"value"};
+    if (go) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_value_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(37);
     }
 }
@@ -137,13 +137,12 @@ SNK_SMALL Any Answers::has()
     SNK_DEF("has", 44, Any);
 
     static constinit const py::dyn::Site site_value_1{"value"};
-    static constinit const py::dyn::Site site_nothing_1{"nothing"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_nothing_1{"nothing"};  SNK_ROOTS(this, (Any) tmp_1);
     // L45: return hasattr(self, "value"), hasattr(self, "nothing")
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     Any tmp_2 = py::box(py::dyn::hasattr_of(site_nothing_1, py::box(this)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_2);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
 }
 
@@ -152,8 +151,8 @@ SNK_SMALL void Shared::init_(bool go)
 {
     SNK_DEF("__init__", 51, void);
 
-    static constinit const py::dyn::Site site_size_1{"size"};  SNK_ROOTS(this);
-    if (go) {
+    static constinit const py::dyn::Site site_size_1{"size"};
+    if (go) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_size_1, py::box(this), py::box(Int(4)));  SNK_CHECK_GC(53);
     }
 }
@@ -164,12 +163,11 @@ SNK_SMALL Any Shared::has()
     SNK_DEF("has", 55, Any);
 
     static constinit const py::dyn::Site site_size_1{"size"};
-    static constinit const py::dyn::Site site_size_2{"size"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_size_2{"size"};  SNK_ROOTS(this, (Any) tmp_1);
     // L56: return hasattr(self, "size"), self.size
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_size_1, py::box(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    Any tmp_2 = py::dyn::getattr(site_size_2, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+    Any tmp_2 = py::dyn::getattr(site_size_2, py::box(this));  SNK_CHECK(56); SNK_GC_WITH(tmp_2);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
 }
 
@@ -196,6 +194,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_fill_6{"fill"};
     dynamic_hasattr_self::snk_u_Zudyncls_BelowZd_value = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hasattr_self::snk_u_Zudyncls_SharedZd_size = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_hasattr_self::snk_u_Zudyncls_BelowZd_value = py::stored_global<Any>(py::box(Int(9)));
+            SNK_GC();
+    dynamic_hasattr_self::snk_u_Zudyncls_SharedZd_size = py::stored_global<Any>(py::box(Int(3)));
+            SNK_GC();
             SNK_ROOTS((Lazy*) lazy_1, (Lazy*) lazy_2, (std::pair<Lazy*, Lazy*>) values_1,
                     (Any) held60, (Any) held60_2, (Any) held60_3, (Any) held60_4, (Any) held60_5,
                     (Any) held60_6, (Below*) below_1, (Any) held61, (Below*) below_2,
@@ -203,14 +205,10 @@ void snk_h_top()
                     (Answers*) answers_1, (Any) held62, (Answers*) answers_2, (Any) held62_2,
                     (Shared*) shared_1, (Any) held62_3, (Shared*) shared_2, (Any) held62_4,
                     (Lazy*) lazy_3, (Any) held65, (Any) held65_2);
-    dynamic_hasattr_self::snk_u_Zudyncls_BelowZd_value = py::stored_global<Any>(py::box(Int(9)));
-            SNK_GC();
-    dynamic_hasattr_self::snk_u_Zudyncls_SharedZd_size = py::stored_global<Any>(py::box(Int(3)));
-            SNK_GC();
-
     // L59: a, b = Lazy(True), Lazy(False)
-    Lazy* lazy_1 = py::init_rooted(py::make<Lazy>(), true);  SNK_KEEP(lazy_1); SNK_CHECK_GC(59);
-    Lazy* lazy_2 = py::init_rooted(py::make<Lazy>(), false);  SNK_KEEP(lazy_2); SNK_CHECK_GC(59);
+
+    Lazy* lazy_1 = py::init_rooted(py::make<Lazy>(), true);  SNK_KEEP(lazy_1); SNK_CHECK(59);
+    Lazy* lazy_2 = py::init_rooted(py::make<Lazy>(), false);  SNK_KEEP(lazy_2); SNK_CHECK(59);
     std::pair<Lazy*, Lazy*> values_1 = std::pair<Lazy*, Lazy*>{lazy_1, lazy_2};  SNK_KEEP(values_1);
     dynamic_hasattr_self::a = py::stored_global<Lazy*>(values_1.first);
     dynamic_hasattr_self::b = py::stored_global<Lazy*>(values_1.second);
@@ -242,13 +240,11 @@ void snk_h_top()
     py::print_in_turn(held60, held60_2, held60_3, held60_4, held60_5, held60_6);  SNK_CHECK_GC(60);
     // L61: print(Below(False).has(), Below(False).fill(), Late().has(), Late().other,
     //         Late().fill())
-    Below* below_1 = py::init_rooted(py::make<Below>(), false);
-            SNK_KEEP(below_1); SNK_CHECK_GC(61);
+    Below* below_1 = py::init_rooted(py::make<Below>(), false);  SNK_KEEP(below_1); SNK_CHECK(61);
     Any held61 = py::dyn::is_a_plainly<Lazy>(py::box(below_1)) ? static_cast<Lazy*>(below_1)->has()
             : py::dyn::callmethod(site_has_4, py::box(below_1), {});
             SNK_KEEP(held61); SNK_CHECK_GC(61);
-    Below* below_2 = py::init_rooted(py::make<Below>(), false);
-            SNK_KEEP(below_2); SNK_CHECK_GC(61);
+    Below* below_2 = py::init_rooted(py::make<Below>(), false);  SNK_KEEP(below_2); SNK_CHECK(61);
     Any held61_2 = py::dyn::is_a_plainly<Lazy>(py::box(below_2))
             ? static_cast<Lazy*>(below_2)->fill()
             : py::dyn::callmethod(site_fill_4, py::box(below_2), {});
@@ -262,32 +258,32 @@ void snk_h_top()
     // L62: print(Answers(True).has(), Answers(False).has(), Shared(True).has(),
     //         Shared(False).has())
     Answers* answers_1 = py::init_rooted(py::make<Answers>(), true);
-            SNK_KEEP(answers_1); SNK_CHECK_GC(62);
+            SNK_KEEP(answers_1); SNK_CHECK(62);
     Any held62 = py::dyn::is_exactly_plainly<Answers>(py::box(answers_1))
             ? static_cast<Answers*>(answers_1)->has()
             : py::dyn::callmethod(site_has_6, py::box(answers_1), {});
             SNK_KEEP(held62); SNK_CHECK_GC(62);
     Answers* answers_2 = py::init_rooted(py::make<Answers>(), false);
-            SNK_KEEP(answers_2); SNK_CHECK_GC(62);
+            SNK_KEEP(answers_2); SNK_CHECK(62);
     Any held62_2 = py::dyn::is_exactly_plainly<Answers>(py::box(answers_2))
             ? static_cast<Answers*>(answers_2)->has()
             : py::dyn::callmethod(site_has_7, py::box(answers_2), {});
             SNK_KEEP(held62_2); SNK_CHECK_GC(62);
     Shared* shared_1 = py::init_rooted(py::make<Shared>(), true);
-            SNK_KEEP(shared_1); SNK_CHECK_GC(62);
+            SNK_KEEP(shared_1); SNK_CHECK(62);
     Any held62_3 = py::dyn::is_exactly_plainly<Shared>(py::box(shared_1))
             ? static_cast<Shared*>(shared_1)->has()
             : py::dyn::callmethod(site_has_8, py::box(shared_1), {});
             SNK_KEEP(held62_3); SNK_CHECK_GC(62);
     Shared* shared_2 = py::init_rooted(py::make<Shared>(), false);
-            SNK_KEEP(shared_2); SNK_CHECK_GC(62);
+            SNK_KEEP(shared_2); SNK_CHECK(62);
     Any held62_4 = py::dyn::is_exactly_plainly<Shared>(py::box(shared_2))
             ? static_cast<Shared*>(shared_2)->has()
             : py::dyn::callmethod(site_has_9, py::box(shared_2), {});
             SNK_KEEP(held62_4); SNK_CHECK_GC(62);
     py::print_in_turn(held62, held62_2, held62_3, held62_4);  SNK_CHECK_GC(62);
     // L63: c = Lazy(False)
-    Lazy* lazy_3 = py::init_rooted(py::make<Lazy>(), false);  SNK_KEEP(lazy_3); SNK_CHECK_GC(63);
+    Lazy* lazy_3 = py::init_rooted(py::make<Lazy>(), false);  SNK_KEEP(lazy_3); SNK_CHECK(63);
     dynamic_hasattr_self::c = py::stored_global<Lazy*>(lazy_3);  SNK_CHECK(63);
     py::dyn::run(py::dyn::Op(49), "setattr",
             {py::box(dynamic_hasattr_self::c), py::box(str("val") + str("ue")), py::box(Int(5))});

@@ -1632,8 +1632,8 @@ void copyfileobj(std::variant<::snk::io::TextIOBase*, ::snk::io::BinaryBase_*> f
     if (!(length != 0)) {
         length = shutil::BUFSIZE_;
     }
-            SNK_ROOTS_IN(py::ctx(), fsrc, fdst, length, (str) text, (bytes) data);
     if (fsrc.index() == 0 && fdst.index() == 0) {
+                SNK_ROOTS_IN(py::ctx(), fsrc, fdst, length, (str) text);
         str text = (*std::get_if<0>(&fsrc))->read(Optional<Int>{py::some, length});
                 SNK_KEEP(text); SNK_CHECK(51);
         while (py::len(text) != 0) {
@@ -1642,6 +1642,7 @@ void copyfileobj(std::variant<::snk::io::TextIOBase*, ::snk::io::BinaryBase_*> f
                     SNK_KEEP(text); SNK_CHECK(54);
         }
     } else if (fsrc.index() == 1 && fdst.index() == 1) {
+                SNK_ROOTS_IN(py::ctx(), fsrc, fdst, length, (bytes) data);
         bytes data = (*std::get_if<1>(&fsrc))->read(Optional<Int>{py::some, length});
                 SNK_KEEP(data); SNK_CHECK(56);
         while (py::len(data) != 0) {
@@ -1743,7 +1744,7 @@ str copyfile(std::variant<::snk::snakehead_files::PathLike*, str> src,
             ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, readlink_1},
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, b},
-                    false);  SNK_DROP(readlink_1); SNK_CHECK(90);
+                    false);  SNK_CHECK(90);
             return b;
         }
     }
@@ -2007,14 +2008,13 @@ set<str> _ignore_patterns_closure_0::operator()(str path, list<str> names)
     SNK_LIB_FRAME(set<str>);
 
     set<str> ignored_names;
-            SNK_ROOTS_IN(py::ctx(), names, ignored_names, (str) pattern, (list<str>) filter_1,
-                    (str) name);
+            SNK_ROOTS_IN(py::ctx(), names, ignored_names, (str) pattern, (list<str>) filter_1);
     for (str pattern : kept) {  SNK_KEEP(pattern);
         // L196: for name in fnmatch.filter(names, pattern):
         //           ignored_names.add(name)
         list<str> filter_1 = ::snk::fnmatch::filter(py::iter_list(names), pattern);
                 SNK_KEEP(filter_1); SNK_CHECK(196);
-        for (str name : filter_1) {  SNK_KEEP(name);
+        for (str name : filter_1) {
             ignored_names.add(name);
         }
                 SNK_DROP(filter_1);
@@ -2029,12 +2029,11 @@ set<str> _ignore_patterns_closure_0::operator()(str path, list<str> names)
 // that are used to exclude files
 py::fn<set<str>(str, list<str>)> ignore_patterns(tuple_of<str> patterns)
 {
-    SNK_ROOTS_IN(py::ctx(), patterns, (py::fn<set<str>(str, list<str>)>) _ignore_patterns);
+    SNK_ROOTS_IN(py::ctx(), patterns);
 
     list<str> kept = patterns.copy();
 
     py::fn<set<str>(str, list<str>)> _ignore_patterns = _ignore_patterns_closure_0{kept};
-            SNK_KEEP(_ignore_patterns);
     return _ignore_patterns;
 }
 
@@ -2086,11 +2085,11 @@ str copytree(std::variant<::snk::snakehead_files::PathLike*, str> src,
     SNK_LIB_FRAME(str);
 
     list<std::tuple<str, str, str>> errors;
-            SNK_ROOTS_IN(py::ctx(), src, dst, ignore, copy_function, errors, (str) result);
+            SNK_ROOTS_IN(py::ctx(), src, dst, ignore, copy_function, errors);
     str result = shutil::_copytree(errors, ::snk::snakehead_files::fspath(src),
             ::snk::snakehead_files::fspath(dst), symlinks, ignore,
             copy_function == none ? py::fn<str(str, str)>(shutil::_copy2) : copy_function,
-            ignore_dangling_symlinks, dirs_exist_ok);  SNK_KEEP(result); SNK_CHECK(244);
+            ignore_dangling_symlinks, dirs_exist_ok);  SNK_CHECK(244);
     if (py::len(errors) != 0) {
         // L247: raise Error(str(errors))
         SNK_RAISE(py::exception_with<Error>(py::box(str(repr_text(errors)))), 247);
@@ -2113,20 +2112,18 @@ str _copytree(list<std::tuple<str, str, str>> errors, str src, str dst, bool sym
 
     // L254: entries = list(os.scandir(src))
     list<::snk::os::DirEntry*> comp;
-            SNK_ROOTS(errors, src, dst, ignore, copy_function, comp, (::snk::os::DirEntry*) elt,
-                    (::snk::os::ScandirIterator*) scandir_1,
+    ::snk::os::DirEntry* elt = nullptr;
+            SNK_ROOTS(errors, src, dst, ignore, copy_function, comp, elt,
                     (::snk::os::ScandirIterator_Zusnk_iterate*) ScandirIterator_snk_iterate_1,
                     (list<::snk::os::DirEntry*>) entries, (set<str>) ignored_names,
-                    (list<str>) comp_2, (::snk::os::DirEntry*) x, (set<str>) result_1,
                     (::snk::os::DirEntry*) srcentry, (str) srcname, (str) dstname, (str) readlink_1,
-                    (str) readlink_2, (str) tmp_2);
-    ::snk::os::DirEntry* elt = nullptr;
+                    (str) readlink_2);
     ::snk::os::ScandirIterator* scandir_1 =
             ::snk::os::scandir(std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<1>, src});  SNK_KEEP(scandir_1); SNK_CHECK_GC(254);
+            std::in_place_index<1>, src});  SNK_CHECK(254); SNK_GC_WITH(scandir_1);
     ::snk::os::ScandirIterator_Zusnk_iterate* ScandirIterator_snk_iterate_1 =
             py::make<::snk::os::ScandirIterator_Zusnk_iterate>(scandir_1->snk_u_ZuZuiter_Zu());
-            SNK_KEEP(ScandirIterator_snk_iterate_1); SNK_DROP(scandir_1);
+            SNK_KEEP(ScandirIterator_snk_iterate_1);
     while (ScandirIterator_snk_iterate_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(254);
         comp.append(elt);
     }
@@ -2135,13 +2132,12 @@ str _copytree(list<std::tuple<str, str, str>> errors, str src, str dst, bool sym
     set<str> ignored_names;  SNK_KEEP(ignored_names);
     if (ignore != none) {
         // L257: ignored_names = ignore(src, [x.name for x in entries])
-        list<str> comp_2 = list<str>::with_room(py::room_of(entries));  SNK_KEEP(comp_2);
-        for (::snk::os::DirEntry* x : entries) {  SNK_KEEP(x); SNK_GC_POLL(257);
+        list<str> comp_2 = list<str>::with_room(py::room_of(entries));
+        for (::snk::os::DirEntry* x : entries) {  SNK_GC_WITH(comp_2, x); SNK_POLL(257);
             comp_2.append(x->name);
         }
-        set<str> result_1 = ignore(src, comp_2);
-                SNK_KEEP(result_1); SNK_DROP(comp_2); SNK_CHECK_GC(257);
-        ignored_names = result_1;  SNK_KEEP(ignored_names); SNK_DROP(result_1);
+        set<str> result_1 = ignore(src, comp_2);  SNK_CHECK(257); SNK_GC_WITH(result_1);
+        ignored_names = result_1;  SNK_KEEP(ignored_names);
     }
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             dst}, 511, dirs_exist_ok);  SNK_CHECK(258);
@@ -2232,7 +2228,7 @@ str _copytree(list<std::tuple<str, str, str>> errors, str src, str dst, bool sym
     } SNK_EXCEPT(OSError, why) {
         if (::snk::snakehead_sys::_sys_platform != "win32") {
             // L287: errors.append((src, dst, str(why)))
-            str tmp_2 = py::exception_str(why);  SNK_KEEP(tmp_2); SNK_CHECK_GC(287);
+            str tmp_2 = py::exception_str(why);  SNK_CHECK(287); SNK_GC_WITH(tmp_2);
             errors.append(std::tuple<str, str, str>{src, dst, tmp_2});
         }
     } SNK_END_TRY
@@ -2438,8 +2434,8 @@ str move(std::variant<::snk::snakehead_files::PathLike*, str> src,
     str a = ::snk::snakehead_files::fspath(src);
     str b = ::snk::snakehead_files::fspath(dst);
     str real_dst = b;
-            SNK_ROOTS_IN(py::ctx(), src, dst, copy_function, a, b, real_dst, (Optional<str>) altsep,
-                    (str) seps, (str) readlink_1);
+            SNK_ROOTS_IN(py::ctx(), src, dst, copy_function, a, b, real_dst, (str) seps,
+                    (str) readlink_1);
     // L381: if os.path.isdir(b):
     //           if _samefile(a, b) and not os.path.islink(a):
     //               # We might be on a case insensitive filesystem,
@@ -2474,9 +2470,9 @@ str move(std::variant<::snk::snakehead_files::PathLike*, str> src,
                 return b;
             }
         }
-        Optional<str> altsep = ::snk::os::path::altsep;  SNK_KEEP(altsep);
+        Optional<str> altsep = ::snk::os::path::altsep;
         str seps = altsep == none ? ::snk::os::path::sep : ::snk::os::path::sep + *altsep;
-                SNK_KEEP(seps); SNK_DROP(altsep);
+                SNK_KEEP(seps);
         real_dst = ::snk::os::path::join(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, b},
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
@@ -2587,7 +2583,7 @@ bool _destinsrc(str src, str dst)
 
     std::uint64_t a_room = 0;
     std::uint64_t b_room = 0;
-    a_room = 0;  SNK_ROOTS_IN(py::ctx(), src, dst, (str) a, (str) b);
+    a_room = 0;  SNK_ROOTS_IN(py::ctx(), src, dst, (str) a);
     str a = ::snk::os::path::realpath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src},
             std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>,
@@ -2596,12 +2592,12 @@ bool _destinsrc(str src, str dst)
     str b = ::snk::os::path::realpath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, dst},
             std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>,
-            false});  SNK_KEEP(b); SNK_DROP(dst); SNK_CHECK(415);
+            false});  SNK_CHECK(415);
     if (!a.endswith(::snk::os::path::sep)) {
-        a = py::own::append(a, a_room, ::snk::os::path::sep);  SNK_KEEP(a);
+        a = py::own::append(a, a_room, ::snk::os::path::sep);
     }
     if (!b.endswith(::snk::os::path::sep)) {
-        b = py::own::append(b, b_room, ::snk::os::path::sep);  SNK_KEEP(b);
+        b = py::own::append(b, b_room, ::snk::os::path::sep);
     }
     return b.startswith(a);
 }
@@ -2648,7 +2644,7 @@ namespace snk::shutil {
 // L449: def _size_of(name: str) -> int:
 Int _size_of(str name)
 {
-    Int result = 0;  SNK_ROOTS_IN(py::ctx(), name, result);
+    Int result = 0;  SNK_ROOTS_IN(py::ctx(), result);
     SNK_TRY {
         SNK_LIB_FRAME(void);
         // L451: return int(os.environ[name])
@@ -2658,7 +2654,7 @@ Int _size_of(str name)
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (KeyError, ValueError)) {
         result = 0;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(name); py::expect_none_left();
+    } SNK_END_GUARD  py::expect_none_left();
     return result;
 }
 
@@ -2697,16 +2693,15 @@ namespace snk::shutil {
         Int found_lines = 0;  SNK_KEEP(found_lines);
         SNK_TRY {
             ::snk::os::terminal_size* size = ::snk::os::get_terminal_size(1);  SNK_CHECK(483);
-            found_columns = size->columns;  SNK_KEEP(found_columns);
-            found_lines = size->lines;  SNK_KEEP(found_lines);
+            found_columns = size->columns;
+            found_lines = size->lines;
         } SNK_EXCEPT(OSError) {
         } SNK_END_TRY
         if (columns <= 0) {
             columns = found_columns != 0 ? found_columns : std::get<0>(fallback);
-                    SNK_KEEP(columns);
         }
         if (lines <= 0) {
-            lines = found_lines != 0 ? found_lines : std::get<1>(fallback);  SNK_KEEP(lines);
+            lines = found_lines != 0 ? found_lines : std::get<1>(fallback);
         }
     }
     return py::init(py::make<::snk::os::terminal_size>(), std::pair<Int, Int>{columns, lines});
@@ -2759,9 +2754,8 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
 {
     SNK_LIB_FRAME(Optional<str>);
     SNK_ROOTS_IN(py::ctx(), cmd, mode, path, (py::shadow::ErasedWide) held, (list<str>) places,
-            (str) value_1, (str) value_2, (str) where, (list<str>) files, (str) value_3,
-            (str) source, (list<str>) comp, (list<str>) tmp_1, (str) ext, (list<str>) pathext,
-            (list<str>) comp_2, (str) ext_2, (str) normcmd, (list<bool>) comp_4, (str) ext_3,
+            (str) where, (list<str>) files, (str) source, (list<str>) comp, (list<str>) tmp_1,
+            (str) ext, (list<str>) pathext, (str) normcmd, (list<bool>) comp_4, (str) ext_3,
             (set<str>) seen, (str) place, (str) normdir, (str) thefile, (str) found);
 
     auto held = ::snk::os::path::split(
@@ -2774,23 +2768,22 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
     } else {
         // L523: where = os.fspath(path) if path is not None else os.environ["PATH"] if "PATH" in
         //         os.environ else os.defpath
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (path != none) {
             value_1 = ::snk::snakehead_files::fspath(
                     py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(path));
-                    SNK_KEEP(value_1);
         } else {
-            str value_2;  SNK_KEEP(value_2);
+            str value_2;
             if (::snk::snakehead_osbase::environ_->snk_u_ZuZucontains_Zu("PATH")) {
                 str _getitem_1 = ::snk::snakehead_osbase::environ_->snk_u_ZuZugetitem_Zu("PATH");
                         SNK_CHECK(523);
-                value_2 = _getitem_1;  SNK_KEEP(value_2);
+                value_2 = _getitem_1;
             } else {
-                value_2 = ::snk::os::path::defpath;  SNK_KEEP(value_2);
+                value_2 = ::snk::os::path::defpath;
             }
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            value_1 = value_2;
         }
-        str where = value_1;  SNK_KEEP(where); SNK_DROP(value_1);
+        str where = value_1;  SNK_KEEP(where);
         if (py::len(where) == 0) {
             return Optional<str>{py::nothing};
         }
@@ -2803,15 +2796,15 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
     list<str> files{name};  SNK_KEEP(files);
     if (::snk::snakehead_sys::_sys_platform == "win32") {
         // L534: source = os.environ["PATHEXT"] if "PATHEXT" in os.environ else ""
-        str value_3;  SNK_KEEP(value_3);
+        str value_3;
         if (::snk::snakehead_osbase::environ_->snk_u_ZuZucontains_Zu("PATHEXT")) {
             str _getitem_2 = ::snk::snakehead_osbase::environ_->snk_u_ZuZugetitem_Zu("PATHEXT");
                     SNK_CHECK(534);
-            value_3 = _getitem_2;  SNK_KEEP(value_3);
+            value_3 = _getitem_2;
         } else {
-            value_3 = "";  SNK_KEEP(value_3);
+            value_3 = "";
         }
-        str source = value_3;  SNK_KEEP(source); SNK_DROP(value_3);
+        str source = value_3;  SNK_KEEP(source);
         if (py::len(source) == 0) {
             source = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC";  SNK_KEEP(source);
         }
@@ -2826,11 +2819,11 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
         }
                 SNK_DROP(tmp_1);
         list<str> pathext = comp;  SNK_KEEP(pathext); SNK_DROP(comp);
-        list<str> comp_2 = list<str>::with_room(py::room_of(pathext));  SNK_KEEP(comp_2);
-        for (str ext_2 : pathext) {  SNK_KEEP(ext_2);
+        list<str> comp_2 = list<str>::with_room(py::room_of(pathext));
+        for (str ext_2 : pathext) {
             comp_2.append(name + ext_2);
         }
-        files = comp_2;  SNK_KEEP(files); SNK_DROP(comp_2);
+        files = comp_2;  SNK_KEEP(files);
         str normcmd = name.upper();  SNK_KEEP(normcmd);
         // L544: if not (mode & os.X_OK) or any([normcmd.endswith(ext.upper()) for ext in pathext]):
         //           files.insert(0, name)

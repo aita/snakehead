@@ -1417,7 +1417,7 @@ Generator<Int, py::NoneType, py::NoneType>* Account::_contextmanager_transaction
 ::snk::contextlib::GeneratorContextManager_<Int>* Account::transaction(Int amount)
 {
     SNK_DEF("transaction", 137, ::snk::contextlib::GeneratorContextManager_<Int>*);
-    SNK_ROOTS(this, (Generator<Int, py::NoneType, py::NoneType>*) _contextmanager_transaction_1);
+    SNK_ROOTS(this);
 
     // L137: def transaction(self, amount: int) -> Iterator[int]:
     //           saved = self.balance
@@ -1431,7 +1431,7 @@ Generator<Int, py::NoneType, py::NoneType>* Account::_contextmanager_transaction
     //               print("transaction ends")
     Generator<Int, py::NoneType, py::NoneType>* _contextmanager_transaction_1 =
             _contextmanager_transaction(amount);
-            SNK_KEEP(_contextmanager_transaction_1); SNK_CHECK_GC(137);
+            SNK_CHECK(137); SNK_GC_WITH(_contextmanager_transaction_1);
     return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
             _contextmanager_transaction_1);
 }
@@ -1569,7 +1569,6 @@ Generator<Int, py::NoneType, py::NoneType>* _contextmanager_plain_closure_0::ope
 ::snk::contextlib::GeneratorContextManager_<Int>* plain_closure_1::operator()()
 {
     SNK_DEF("plain", 110, ::snk::contextlib::GeneratorContextManager_<Int>*);
-    SNK_ROOTS((Generator<Int, py::NoneType, py::NoneType>*) result_1);
 
     // L110: def plain() -> Iterator[int]:
     //           print("plain enter")
@@ -1578,7 +1577,7 @@ Generator<Int, py::NoneType, py::NoneType>* _contextmanager_plain_closure_0::ope
     //           finally:
     //               print("plain exit")
     Generator<Int, py::NoneType, py::NoneType>* result_1 = _contextmanager_plain();
-            SNK_KEEP(result_1); SNK_CHECK_GC(110);
+            SNK_CHECK(110); SNK_GC_WITH(result_1);
     return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(), result_1);
 }
 
@@ -1592,7 +1591,6 @@ Generator<str, py::NoneType, py::NoneType>* _contextmanager_captured_closure_2::
 ::snk::contextlib::GeneratorContextManager_<str>* captured_closure_3::operator()(Int n)
 {
     SNK_DEF("captured", 118, ::snk::contextlib::GeneratorContextManager_<str>*);
-    SNK_ROOTS((Generator<str, py::NoneType, py::NoneType>*) result_1);
 
     // L118: def captured(n: int) -> Iterator[str]:
     //           try:
@@ -1600,7 +1598,7 @@ Generator<str, py::NoneType, py::NoneType>* _contextmanager_captured_closure_2::
     //           except KeyError as e:
     //               print(prefix, "caught", repr(e))
     Generator<str, py::NoneType, py::NoneType>* result_1 = _contextmanager_captured(n);
-            SNK_KEEP(result_1); SNK_CHECK_GC(118);
+            SNK_CHECK(118); SNK_GC_WITH(result_1);
     return py::init(py::make<::snk::contextlib::GeneratorContextManager_<str>>(), result_1);
 }
 
@@ -1608,25 +1606,42 @@ Generator<str, py::NoneType, py::NoneType>* _contextmanager_captured_closure_2::
 void nested(str prefix)
 {
     SNK_DEF("nested", 108, void);
+    SNK_ROOTS(prefix,
+            (
+            py::stack<py::fn_object<fn<::snk::contextlib::GeneratorContextManager_<Int>*()>,
+            plain_closure_1>>) plain_frame,
+            (
+            py::stack<py::fn_object<fn<Generator<str, py::NoneType, py::NoneType>*(Int)>,
+            _contextmanager_captured_closure_2>>) _contextmanager_captured_frame,
+            (
+            py::stack<py::fn_object<fn<::snk::contextlib::GeneratorContextManager_<str>*(Int)>,
+            captured_closure_3>>) captured_frame,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) result_1, (Int) p,
+            (::snk::contextlib::GeneratorContextManager_<str>*) result_2, (str) c,
+            (::snk::contextlib::GeneratorContextManager_<str>*) result_3);
 
+    py::stack<py::fn_object<fn<::snk::contextlib::GeneratorContextManager_<Int>*()>,
+            plain_closure_1>> plain_frame;  SNK_KEEP(plain_frame);
+    py::stack<py::fn_object<fn<Generator<str, py::NoneType, py::NoneType>*(Int)>,
+            _contextmanager_captured_closure_2>> _contextmanager_captured_frame;
+            SNK_KEEP(_contextmanager_captured_frame);
+    py::stack<py::fn_object<fn<::snk::contextlib::GeneratorContextManager_<str>*(Int)>,
+            captured_closure_3>> captured_frame;  SNK_KEEP(captured_frame);
     fn<Generator<Int, py::NoneType, py::NoneType>*()> _contextmanager_plain =
             _contextmanager_plain_closure_0{};
     fn<::snk::contextlib::GeneratorContextManager_<Int>*()> plain =
-            plain_closure_1{_contextmanager_plain};
+            py::in_frame(plain_frame.make(plain_closure_1{_contextmanager_plain}));
 
     fn<Generator<str, py::NoneType, py::NoneType>*(Int)> _contextmanager_captured =
-            _contextmanager_captured_closure_2{prefix};
+            py::in_frame(_contextmanager_captured_frame.make(
+            _contextmanager_captured_closure_2{prefix}));
     fn<::snk::contextlib::GeneratorContextManager_<str>*(Int)> captured =
-            captured_closure_3{_contextmanager_captured};
-            SNK_ROOTS(prefix, plain, captured,
-                    (::snk::contextlib::GeneratorContextManager_<Int>*) result_1, (Int) p,
-                    (::snk::contextlib::GeneratorContextManager_<str>*) result_2, (str) c,
-                    (::snk::contextlib::GeneratorContextManager_<str>*) result_3);
+            py::in_frame(captured_frame.make(captured_closure_3{_contextmanager_captured}));
 
     // L124: with plain() as p:
     //           print(p)
     ::snk::contextlib::GeneratorContextManager_<Int>* result_1 = plain();
-            SNK_KEEP(result_1); SNK_DROP(plain); SNK_CHECK_GC(124);
+            SNK_KEEP(result_1); SNK_CHECK_GC(124);
     SNK_WITH(result_1, 124, Int p) {
                 SNK_KEEP(p);
         py::print(p);  SNK_CHECK_GC(125);
@@ -1642,7 +1657,7 @@ void nested(str prefix)
     // L128: with captured(2):
     //           raise KeyError(prefix)
     ::snk::contextlib::GeneratorContextManager_<str>* result_3 = captured(Int(2));
-            SNK_KEEP(result_3); SNK_DROP(captured); SNK_CHECK_GC(128);
+            SNK_KEEP(result_3); SNK_CHECK_GC(128);
     SNK_WITH(result_3, 128, str) {
         // L129: raise KeyError(prefix)
         SNK_RAISE(py::exception_with<KeyError>(py::box(prefix)), 129);
@@ -1660,7 +1675,7 @@ Int returns()
     // L156: with tag("ret"):
     //           return 1
     ::snk::contextlib::GeneratorContextManager_<str>* tag_1 = contextlib_contextmanager::tag("ret");
-            SNK_KEEP(tag_1); SNK_CHECK_GC(156);
+            SNK_KEEP(tag_1); SNK_CHECK(156);
     SNK_WITH_ASKED(tag_1, 156, str) {
         result = 1;  SNK_KEEP(result);
         returning = true;
@@ -1702,7 +1717,7 @@ void main()
             (::snk::contextlib::GeneratorContextManager_<Int>*) maybe_2, (Int) m,
             (::snk::contextlib::GeneratorContextManager_<Int>*) twice_1, (Int) w,
             (::snk::contextlib::GeneratorContextManager_<Int>*) stubborn_1,
-            (::snk::contextlib::GeneratorContextManager_<str>*) tag_2, (str) tmp_1,
+            (::snk::contextlib::GeneratorContextManager_<str>*) tag_2,
             (::snk::contextlib::GeneratorContextManager_<Int>*) late_error_1,
             (::snk::contextlib::GeneratorContextManager_<Int>*) counted_1, (Int) c1,
             (::snk::contextlib::GeneratorContextManager_<Int>*) counted_2, (Int) c2,
@@ -1721,7 +1736,7 @@ void main()
     // L166: with tag("a") as a:
     //           print("body", a)
     ::snk::contextlib::GeneratorContextManager_<str>* tag_1 = contextlib_contextmanager::tag("a");
-            SNK_KEEP(tag_1); SNK_CHECK_GC(166);
+            SNK_KEEP(tag_1); SNK_CHECK(166);
     SNK_WITH(tag_1, 166, str a) {
                 SNK_KEEP(a);
         py::print("body", a);  SNK_CHECK_GC(167);
@@ -1841,8 +1856,8 @@ void main()
         } SNK_END_WITH  SNK_PASS();
     } SNK_EXCEPT(StopIteration, e) {
         // L213: print("StopIteration", repr(e))
-        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(213);
-        py::print("StopIteration", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(213);
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(213); SNK_GC_WITH(tmp_1);
+        py::print("StopIteration", tmp_1);  SNK_CHECK_GC(213);
     } SNK_END_TRY
     SNK_TRY {
         // L215: with late_error():
@@ -1944,7 +1959,7 @@ void main()
         while (inside_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(239);
             py::print(s);  SNK_CHECK(240);
         }
-                SNK_KEEP(s); SNK_CHECK(239);
+                SNK_CHECK(239);
     } SNK_FINALLY {
         py::close_generator(inside_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(inside_1, s); SNK_PASS();
@@ -1998,7 +2013,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    contextlib_contextmanager::main();  SNK_CHECK_GC(253);
+    contextlib_contextmanager::main();  SNK_CHECK(253);
 }
 
 // The module's initialisation (contextlib_contextmanager.py's top): it runs once, at the first

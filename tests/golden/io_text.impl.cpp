@@ -46,11 +46,7 @@ void fails(str what, BaseException* e)
 void put(bytes data)
 {
     SNK_DEF("put", 15, void);
-    SNK_ROOTS(data,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) f);
+    SNK_ROOTS(data, (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) f);
 
     // L16: with open(PATH, "wb") as f:
     //          f.write(data)
@@ -58,12 +54,11 @@ void put(bytes data)
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, io_text::PATH}, "wb", -1, Optional<str>{py::nothing},
-            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_CHECK_GC(16);
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(16);
     ::snk::io::BufferedWriter* tmp_1 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(16);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     SNK_WITH(tmp_1, 16, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
         f->write(data);  SNK_CHECK(17);
@@ -76,24 +71,18 @@ bytes got()
     SNK_DEF("got", 20, bytes);
 
     bytes result = {};
-            SNK_ROOTS(result,
-                    (
-                    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::BufferedReader*) tmp_1,
-                    (::snk::io::BufferedReader*) f);
+            SNK_ROOTS(result, (::snk::io::BufferedReader*) tmp_1, (::snk::io::BufferedReader*) f);
     // L21: with open(PATH, "rb") as f:
     //          return f.read()
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, io_text::PATH}, "rb", -1, Optional<str>{py::nothing},
-            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_CHECK_GC(21);
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(21);
     ::snk::io::BufferedReader* tmp_1 =
             py::overload_member<1>(open_1, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(21);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     SNK_WITH(tmp_1, 21, ::snk::io::BufferedReader* f) {
                 SNK_KEEP(f);
         // L22: return f.read()
@@ -107,21 +96,19 @@ bytes got()
 void writing()
 {
     SNK_DEF("writing", 25, void);
-    SNK_ROOTS((::snk::io::TextIOWrapper*) f,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f_1, (str) print_arg1,
-            (str) print_arg2, (Optional<str>) print_arg3, (str) print_arg4, (str) print_text0,
-            (Int) write_1, (Int) tell_1, (Int) write_2, (Int) write_3, (list<double>) part_printed,
-            (str) tmp_2, (py::shadow::ErasedWide) held, (str) what, (str) line,
-            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1,
-            (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) f_2, (Int) tell_3,
-            (::snk::io::TextIOWrapper*) tmp_4, (::snk::io::TextIOWrapper*) f_3, (Int) write_5,
-            (::snk::io::TextIOWrapper*) tmp_5, (::snk::io::TextIOWrapper*) f_4,
-            (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) f_5);
 
-    ::snk::io::TextIOWrapper* f;
+    ::snk::io::TextIOWrapper* f = nullptr;
+            SNK_ROOTS(f, (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f_1,
+                    (str) print_arg1, (str) print_arg2, (Optional<str>) print_arg3,
+                    (str) print_arg4, (str) print_text0, (Int) write_1, (Int) tell_1, (Int) write_2,
+                    (Int) write_3, (list<double>) part_printed, (str) tmp_2,
+                    (py::shadow::ErasedWide) held, (str) what, (str) line,
+                    (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1,
+                    (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) f_2,
+                    (Int) tell_3, (::snk::io::TextIOWrapper*) tmp_4,
+                    (::snk::io::TextIOWrapper*) f_3, (Int) write_5,
+                    (::snk::io::TextIOWrapper*) tmp_5, (::snk::io::TextIOWrapper*) f_4,
+                    (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) f_5);
     // L26: with open(PATH, "w", encoding="utf-8") as f:
     //          print(f, f.mode, f.encoding, f.errors, f.name, f.readable(), f.writable(),
     //         f.seekable(), f.isatty(), f.line_buffering)
@@ -147,12 +134,11 @@ void writing()
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, io_text::PATH}, "w", -1, Optional<str>{py::some, "utf-8"},
-            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_CHECK_GC(26);
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(26);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(26);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     SNK_WITH(tmp_1, 26, ::snk::io::TextIOWrapper* f_1) {
                 SNK_KEEP(f_1);
         f = f_1;  SNK_KEEP(f);
@@ -198,7 +184,7 @@ void writing()
         } SNK_END_TRY
         SNK_TRY {
             // L42: f.write("ok" + chr(0xD800))
-            str tmp_2 = py::chr(55296);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
+            str tmp_2 = py::chr(55296);  SNK_KEEP(tmp_2); SNK_CHECK(42);
             f->write("ok" + tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(42);
         } SNK_EXCEPT(UnicodeEncodeError, e) {
             io_text::fails("surrogate", e);  SNK_CHECK(44);
@@ -334,12 +320,13 @@ void encodings()
     SNK_DEF("encodings", 81, void);
 
     str encoding;
-            SNK_ROOTS(encoding, (::snk::io::TextIOWrapper*) f, (py::shadow::ErasedWide) held,
-                    (std::pair<str, str>) item82_8, (str) errors, (::snk::io::TextIOWrapper*) tmp_1,
+    ::snk::io::TextIOWrapper* f = nullptr;
+            SNK_ROOTS(encoding, f, (py::shadow::ErasedWide) held, (std::pair<str, str>) item82_8,
+                    (str) errors, (::snk::io::TextIOWrapper*) tmp_1,
                     (::snk::io::TextIOWrapper*) f_1, (::snk::io::TextIOWrapper*) tmp_2,
                     (::snk::io::TextIOWrapper*) f_2, (str) snk_u, (::snk::io::TextIOWrapper*) tmp_3,
                     (::snk::io::TextIOWrapper*) f_3, (str) snk_u_1, (Int) tell_1, (str) snk_u_2,
-                    (Int) seek_1, (str) snk_u_3, (::snk::io::TextIOWrapper*) tmp_4,
+                    (Int) seek_1, (::snk::io::TextIOWrapper*) tmp_4,
                     (::snk::io::TextIOWrapper*) f_4, (str) readline_2,
                     (::snk::io::TextIOWrapper*) tmp_5, (::snk::io::TextIOWrapper*) f_5,
                     (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) f_6,
@@ -347,12 +334,10 @@ void encodings()
                     (::snk::io::TextIOWrapper*) tmp_8, (::snk::io::TextIOWrapper*) f_8,
                     (::snk::io::BufferedReader*) tmp_9, (::snk::io::BufferedReader*) b,
                     (::snk::io::TextIOWrapper*) textiowrapper_1, (::snk::io::TextIOWrapper*) f_9,
-                    (list<Int>) comp, (str) read_5, (py::shadow::ErasedWide) held_2, (str) c,
-                    (py::shadow::ErasedWide) held_3, (str) encoding_item_1,
-                    (::snk::io::TextIOWrapper*) tmp_11, (::snk::io::TextIOWrapper*) tmp_12,
-                    (::snk::io::TextIOWrapper*) tmp_13, (::snk::io::TextIOWrapper*) tmp_14,
-                    (::snk::io::TextIOWrapper*) f_10);
-    ::snk::io::TextIOWrapper* f;
+                    (list<Int>) comp, (str) read_5, (py::shadow::ErasedWide) held_3,
+                    (str) encoding_item_1, (::snk::io::TextIOWrapper*) tmp_11,
+                    (::snk::io::TextIOWrapper*) tmp_12, (::snk::io::TextIOWrapper*) tmp_13,
+                    (::snk::io::TextIOWrapper*) tmp_14, (::snk::io::TextIOWrapper*) f_10);
     {
         auto&& held = list<std::pair<str, str>>{std::pair<str, str>{"latin-1", "strict"},
                 std::pair<str, str>{"ascii", "replace"},
@@ -413,7 +398,7 @@ void encodings()
             } SNK_END_WITH  SNK_PASS();
         }
     }
-    io_text::put(py::bytes_literal<"\357\273\277mark\012next">());  SNK_CHECK_GC(90);
+    io_text::put(py::bytes_literal<"\357\273\277mark\012next">());  SNK_CHECK(90);
     // L91: with open(PATH, encoding="utf-8-sig") as f:
     //          print(repr(f.readline()), f.tell(), repr(f.read()), f.seek(0), repr(f.read(2)))
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -436,9 +421,9 @@ void encodings()
         str snk_u_2 = py::repr(read_2);  SNK_KEEP(snk_u_2); SNK_GC();
         Int seek_1 = f->seek(0, 0);  SNK_KEEP(seek_1); SNK_CHECK(92);
         str read_3 = f->read(Optional<Int>{py::some, 2});  SNK_CHECK(92);
-        str snk_u_3 = py::repr(read_3);  SNK_KEEP(snk_u_3); SNK_GC();
+        str snk_u_3 = py::repr(read_3);  SNK_GC_WITH(snk_u_3);
         py::print(snk_u_1, tell_1, snk_u_2, seek_1, snk_u_3);
-                SNK_DROP(snk_u_1, snk_u_2, snk_u_3); SNK_CHECK_GC(92);
+                SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(92);
     } SNK_END_WITH  SNK_PASS();
     // L93: with open(PATH, encoding="utf-8") as f:
     //          print(repr(f.readline()))
@@ -477,7 +462,7 @@ void encodings()
     // L97: print(got())
     bytes got_2 = io_text::got();  SNK_CHECK(97);
     py::print(got_2);  SNK_GC();
-    io_text::put(py::bytes_literal<"ok\012bad \377 here\012">());  SNK_CHECK_GC(98);
+    io_text::put(py::bytes_literal<"ok\012bad \377 here\012">());  SNK_CHECK(98);
     // L99: with open(PATH) as f:
     //          try:
     //              print(f.read())
@@ -564,7 +549,7 @@ void encodings()
         ::snk::io::TextIOWrapper* textiowrapper_1 =
                 py::init_rooted(py::make<::snk::io::TextIOWrapper>(), b, Optional<str>{py::nothing},
                 Optional<str>{py::some, "surrogateescape"}, Optional<str>{py::nothing}, false,
-                false);  SNK_KEEP(textiowrapper_1); SNK_CHECK_GC(111);
+                false);  SNK_KEEP(textiowrapper_1); SNK_CHECK(111);
         SNK_WITH(textiowrapper_1, 111, ::snk::io::TextIOWrapper* f_9) {
                     SNK_KEEP(f_9);
             f = f_9;  SNK_KEEP(f);
@@ -572,8 +557,8 @@ void encodings()
             list<Int> comp;  SNK_KEEP(comp);
             str read_5 = f->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_5); SNK_CHECK(112);
             {
-                auto&& held_2 = read_5.chars();  SNK_KEEP(held_2); SNK_GC();
-                for (str c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(112);
+                auto held_2 = read_5.chars();  SNK_GC_WITH(held_2);
+                for (str c : held_2) {  SNK_GC_WITH(held_2, c); SNK_POLL(112);
                     Int tmp_10 = py::ord(c);  SNK_CHECK(112);
                     comp.append(tmp_10);
                 }
@@ -637,7 +622,7 @@ void encodings()
     } SNK_EXCEPT(ValueError, e) {
         io_text::fails("unbuffered", e);  SNK_CHECK(125);
     } SNK_END_TRY
-    io_text::put(py::bytes_literal<"cut \342\202">());  SNK_CHECK_GC(126);
+    io_text::put(py::bytes_literal<"cut \342\202">());  SNK_CHECK(126);
     // L127: with open(PATH) as f:
     //           try:
     //               print(f.read())
@@ -684,8 +669,7 @@ void line_ends()
             (::snk::io::TextIOWrapper*) tmp_7, (::snk::io::TextIOWrapper*) f_7, (Int) n,
             (str) part);
 
-    io_text::put(py::bytes_literal<"a\015\012b\015c\012d\015\012\015\012e\015">());
-            SNK_CHECK_GC(135);
+    io_text::put(py::bytes_literal<"a\015\012b\015c\012d\015\012\015\012e\015">());  SNK_CHECK(135);
     Optional<str> newline;  SNK_KEEP(newline);
     ::snk::io::TextIOWrapper* f;
     {
@@ -775,7 +759,7 @@ void line_ends()
             } SNK_END_WITH  SNK_PASS();
         }
     }
-    io_text::put(py::bytes_literal<"one\015\012">());  SNK_CHECK_GC(143);
+    io_text::put(py::bytes_literal<"one\015\012">());  SNK_CHECK(143);
     // L144: with open(PATH) as f:
     //           print(f.newlines, f.read(), repr(f.newlines))
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -890,28 +874,29 @@ void line_ends()
 void positions()
 {
     SNK_DEF("positions", 162, void);
-    SNK_ROOTS((bytes) tmp_1, (::snk::io::TextIOWrapper*) f, (::snk::io::TextIOWrapper*) tmp_2,
-            (::snk::io::TextIOWrapper*) f_1, (Int) tell_1, (str) read_1, (Int) tell_2, (str) snk_u,
-            (Int) tell_3, (str) read_2, (Int) at, (str) rest, (Int) tell_5, (Int) seek_1,
-            (Int) seek_2, (Int) tell_6, (Int) seek_3, (str) snk_u_2, (str) line,
-            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (str) snk_u_3,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) _next_1,
-            (str) tmp_3, (list<str>) readlines_1, (list<str>) readlines_2, (str) tmp_4,
-            (::snk::io::TextIOWrapper*) tmp_5, (::snk::io::TextIOWrapper*) f_2,
-            (list<std::pair<str, Int>>) comp, (str) read_5, (::snk::io::TextIOWrapper*) tmp_6,
-            (::snk::io::TextIOWrapper*) f_3, (str) snk_u_4, (Int) tell_9, (Int) seek_4,
-            (Int) write_1, (Int) seek_5, (str) snk_u_5, (Int) truncate_1, (Int) seek_6,
-            (str) snk_u_6, (::snk::io::TextIOWrapper*) tmp_7, (::snk::io::TextIOWrapper*) f_4,
-            (Int) write_2, (Int) seek_7, (str) read_8, (Int) tell_10, (Int) truncate_2,
-            (Int) seek_8, (::snk::io::TextIOWrapper*) tmp_8, (::snk::io::TextIOWrapper*) f_5,
-            (Int) tell_11, (Int) write_3, (Int) tell_12, (Int) seek_9,
-            (::snk::io::TextIOWrapper*) tmp_9, (::snk::io::TextIOWrapper*) f_6, (str) read_11,
-            (str) read_12, (str) read_13);
 
     // L163: put("héllo\nwörld\n€uro\nlast".encode())
     bytes tmp_1 = py::encode_utf8("héllo\nwörld\n€uro\nlast");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(163);
-    io_text::put(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(163);
+            SNK_CHECK(163); SNK_GC_WITH(tmp_1);
+            SNK_ROOTS((::snk::io::TextIOWrapper*) f, (::snk::io::TextIOWrapper*) tmp_2,
+                    (::snk::io::TextIOWrapper*) f_1, (Int) tell_1, (str) read_1, (Int) tell_2,
+                    (str) snk_u, (Int) tell_3, (str) read_2, (Int) at, (str) rest, (Int) tell_5,
+                    (Int) seek_1, (Int) seek_2, (Int) tell_6, (Int) seek_3, (str) line,
+                    (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (str) snk_u_3,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) _next_1,
+                    (str) tmp_3, (list<str>) readlines_1, (list<str>) readlines_2,
+                    (::snk::io::TextIOWrapper*) tmp_5, (::snk::io::TextIOWrapper*) f_2,
+                    (list<std::pair<str, Int>>) comp, (str) read_5,
+                    (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) f_3,
+                    (str) snk_u_4, (Int) tell_9, (Int) seek_4, (Int) write_1, (Int) seek_5,
+                    (str) snk_u_5, (Int) truncate_1, (Int) seek_6,
+                    (::snk::io::TextIOWrapper*) tmp_7, (::snk::io::TextIOWrapper*) f_4,
+                    (Int) write_2, (Int) seek_7, (str) read_8, (Int) tell_10, (Int) truncate_2,
+                    (Int) seek_8, (::snk::io::TextIOWrapper*) tmp_8,
+                    (::snk::io::TextIOWrapper*) f_5, (Int) tell_11, (Int) write_3, (Int) tell_12,
+                    (Int) seek_9, (::snk::io::TextIOWrapper*) tmp_9,
+                    (::snk::io::TextIOWrapper*) f_6, (str) read_11, (str) read_12, (str) read_13);
+    io_text::put(tmp_1);  SNK_CHECK(163);
     ::snk::io::TextIOWrapper* f;
     // L164: with open(PATH, encoding="utf-8") as f:
     //           print(f.tell(), f.read(2), f.tell(), repr(f.readline()), f.tell(), f.read(1),
@@ -976,14 +961,13 @@ void positions()
         Int tell_6 = f->tell();  SNK_KEEP(tell_6); SNK_CHECK(168);
         Int seek_3 = f->seek(0, 2);  SNK_KEEP(seek_3); SNK_CHECK(168);
         str read_4 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(168);
-        str snk_u_2 = py::repr(read_4);  SNK_KEEP(snk_u_2); SNK_GC();
-        py::print(tell_5, seek_1, snk_u_1, seek_2 == tell_6, seek_3, snk_u_2);
-                SNK_DROP(snk_u_2); SNK_CHECK_GC(168);
+        str snk_u_2 = py::repr(read_4);  SNK_GC_WITH(snk_u_2);
+        py::print(tell_5, seek_1, snk_u_1, seek_2 == tell_6, seek_3, snk_u_2);  SNK_CHECK_GC(168);
         f->seek(0, 0);  SNK_CHECK(169);
         str line;  SNK_KEEP(line);
         ::snk::io::TextIOWrapper_ZuZuiter_Zu* TextIOWrapper_iter_1 =
                 py::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(f);  SNK_KEEP(TextIOWrapper_iter_1);
-        while (TextIOWrapper_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(170);
+        while (TextIOWrapper_iter_1->snk_h_next(line)) {  SNK_GC_POLL(170);
             SNK_TRY {
                 f->tell();  SNK_CHECK(172);
             } SNK_EXCEPT(OSError, e) {
@@ -1027,11 +1011,11 @@ void positions()
         list<str> readlines_2 = f->readlines(Optional<Int>{py::some, -1});
                 SNK_KEEP(readlines_2); SNK_CHECK(188);
         Iterator<str>* _snk_iterate_2 = f->_snk_iterate();
-        str tmp_4 = py::next_or(_snk_iterate_2, "none");  SNK_KEEP(tmp_4); SNK_CHECK_GC(188);
+        str tmp_4 = py::next_or(_snk_iterate_2, "none");  SNK_CHECK(188); SNK_GC_WITH(tmp_4);
         py::print(_next_1, tmp_3, readlines_1, readlines_2, tmp_4);
-                SNK_DROP(_next_1, readlines_1, readlines_2, tmp_3, tmp_4); SNK_CHECK_GC(188);
+                SNK_DROP(_next_1, readlines_1, readlines_2, tmp_3); SNK_CHECK_GC(188);
     } SNK_END_WITH  SNK_PASS();
-    io_text::put(py::bytes_literal<"a\015\012b\015\012c\012">());  SNK_CHECK_GC(189);
+    io_text::put(py::bytes_literal<"a\015\012b\015\012c\012">());  SNK_CHECK(189);
     // L190: with open(PATH) as f:
     //           print([(f.read(1), f.tell()) for _ in range(6)])
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -1087,9 +1071,9 @@ void positions()
                 SNK_KEEP(truncate_1); SNK_CHECK(193);
         Int seek_6 = f->seek(0, 0);  SNK_KEEP(seek_6); SNK_CHECK(193);
         str read_7 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(193);
-        str snk_u_6 = py::repr(read_7);  SNK_KEEP(snk_u_6); SNK_GC();
+        str snk_u_6 = py::repr(read_7);  SNK_GC_WITH(snk_u_6);
         py::print(snk_u_4, tell_9, seek_4, write_1, seek_5, snk_u_5, truncate_1, seek_6, snk_u_6);
-                SNK_DROP(snk_u_4, snk_u_5, snk_u_6); SNK_CHECK_GC(193);
+                SNK_DROP(snk_u_4, snk_u_5); SNK_CHECK_GC(193);
     } SNK_END_WITH  SNK_PASS();
     // L194: with open(PATH, "w+") as f:
     //           print(f.write("0123456789"), f.seek(4), f.read(2), f.tell(), f.truncate(),
@@ -1175,16 +1159,15 @@ void memory()
             (Int) write_1, (str) snk_u_1, (Int) tell_2, (Int) seek_2, (Int) truncate_1,
             (Int) tell_3, (str) snk_u_2, (Int) write_3, (str) snk_u_3, (::snk::io::StringIO*) t,
             (str) snk_u_4, (Int) seek_3, (str) snk_u_5, (list<str>) comp, (str) x,
-            (Iterator<str>*) generator_1, (str) snk_u_6, (py::shadow::ErasedWide) held,
-            (Optional<str>) newline, (::snk::io::StringIO*) u, (str) snk_u_7, (str) snk_u_8,
-            (list<str>) readlines_2, (Int) write_4, (::snk::io::BytesIO*) b,
-            (::snk::io::TextIOWrapper*) w, (Int) print_arg1, (bytes) print_arg2);
+            (Iterator<str>*) generator_1, (py::shadow::ErasedWide) held, (Optional<str>) newline,
+            (str) snk_u_7, (str) snk_u_8, (list<str>) readlines_2, (Int) write_4,
+            (::snk::io::BytesIO*) b, (Int) print_arg1, (bytes) print_arg2);
 
     py::stack<::snk::io::StringIO> stringio_obj;  SNK_KEEP(stringio_obj);
     py::stack<::snk::io::TextIOWrapper> textiowrapper_obj;  SNK_KEEP(textiowrapper_obj);
     ::snk::io::StringIO* s = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, "line 1\nline 2\nrest"}, Optional<str>{py::some, "\n"});
-            SNK_KEEP(s); SNK_CHECK_GC(203);
+            SNK_KEEP(s); SNK_CHECK(203);
     // L204: print(s.read(3), s.tell(), repr(s.readline()), s.readlines(), s.seek(2), s.write("XY"),
     //         repr(s.getvalue()), s.tell(), s.seek(0, 2), s.write("!"))
     str read_1 = s->read(Optional<Int>{py::some, 3});  SNK_KEEP(read_1); SNK_CHECK(204);
@@ -1219,7 +1202,7 @@ void memory()
             seekable_1);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(205);
     ::snk::io::StringIO* t = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, ""}, Optional<str>{py::some, "\n"});
-            SNK_KEEP(t); SNK_CHECK_GC(206);
+            SNK_KEEP(t); SNK_CHECK(206);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(207);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -1240,21 +1223,20 @@ void memory()
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(209);
             comp.append(x);
         }
-                SNK_KEEP(x);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, x); SNK_CHECK(209);
     str read_3 = t->read(Optional<Int>{py::some, -1});  SNK_DROP(t); SNK_CHECK(209);
-    str snk_u_6 = py::repr(read_3);  SNK_KEEP(snk_u_6); SNK_GC();
+    str snk_u_6 = py::repr(read_3);  SNK_GC_WITH(snk_u_6);
     py::print(snk_u_4, seek_3, snk_u_5, comp, snk_u_6);
-            SNK_DROP(comp, snk_u_4, snk_u_5, snk_u_6); SNK_CHECK_GC(209);
+            SNK_DROP(comp, snk_u_4, snk_u_5); SNK_CHECK_GC(209);
     {
         auto&& held = list<Optional<str>>{Optional<str>{py::nothing}, Optional<str>{py::some, ""},
                 Optional<str>{py::some, "\n"}, Optional<str>{py::some, "\r"},
                 Optional<str>{py::some, "\r\n"}};  SNK_KEEP(held);
         for (Optional<str> newline : held) {  SNK_KEEP(newline); SNK_GC_POLL(210);
             ::snk::io::StringIO* u = py::init_rooted(stringio_obj.make(),
-                    Optional<str>{py::some, "a\r\nb\rc\nd"}, newline);  SNK_KEEP(u); SNK_CHECK(211);
+                    Optional<str>{py::some, "a\r\nb\rc\nd"}, newline);  SNK_CHECK(211);
             // L212: print(repr(newline), repr(u.getvalue()), u.readlines(), u.write("\n"),
             //         repr(u.getvalue()))
             str snk_u_7 = str(io_text::union_repr_(newline));  SNK_KEEP(snk_u_7);
@@ -1263,7 +1245,7 @@ void memory()
             list<str> readlines_2 = u->readlines(Optional<Int>{py::some, -1});
                     SNK_KEEP(readlines_2); SNK_CHECK(212);
             Int write_4 = u->write("\n");  SNK_KEEP(write_4); SNK_CHECK(212);
-            str getvalue_6 = u->getvalue();  SNK_DROP(u); SNK_CHECK(212);
+            str getvalue_6 = u->getvalue();  SNK_CHECK(212);
             str snk_u_9 = py::repr(getvalue_6);
             py::print(snk_u_7, snk_u_8, readlines_2, write_4, snk_u_9);
                     SNK_DROP(readlines_2, snk_u_7, snk_u_8); SNK_CHECK(212);
@@ -1292,10 +1274,10 @@ void memory()
         io_text::fails("closed", e);  SNK_CHECK(230);
     } SNK_END_TRY
     ::snk::io::BytesIO* b = py::init_rooted(py::make<::snk::io::BytesIO>(),
-            py::bytes_literal<"">());  SNK_KEEP(b); SNK_GC();
+            py::bytes_literal<"">());  SNK_KEEP(b);
     ::snk::io::TextIOWrapper* w = py::init_rooted(textiowrapper_obj.make(), b,
             Optional<str>{py::some, "latin-1"}, Optional<str>{py::nothing},
-            Optional<str>{py::some, "\r\n"}, false, true);  SNK_KEEP(w); SNK_CHECK_GC(232);
+            Optional<str>{py::some, "\r\n"}, false, true);  SNK_CHECK_GC(232);
     // L233: print(w, w.write("né\n"), b.getvalue(), w.line_buffering)
     Int print_arg1 = w->write("né\n");  SNK_KEEP(print_arg1); SNK_CHECK(233);
     bytes print_arg2 = b->getvalue();  SNK_KEEP(print_arg2); SNK_DROP(b); SNK_CHECK(233);
@@ -1311,15 +1293,13 @@ Int count(::snk::io::TextIOBase* f)
 
     // L237: return sum(len(line) for line in f)
     Int sum_of_comp = 0;
-    str line;
-            SNK_ROOTS(f, sum_of_comp, line, (Iterator<str>*) _iter_1, (Iterator<str>*) generator_1);
-    Iterator<str>* _iter_1 = f->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_GC();
-    Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
+    str line;  SNK_ROOTS(f, sum_of_comp, line, (Iterator<str>*) generator_1);
+    Iterator<str>* _iter_1 = f->snk_u_ZuZuiter_Zu();
+    Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(line)) {  SNK_KEEP(line); SNK_GC_POLL(237);
             sum_of_comp += py::len(line);  SNK_KEEP(sum_of_comp);
         }
-                SNK_KEEP(line);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(237);
@@ -1339,7 +1319,7 @@ void main()
 {
     SNK_DEF("main", 244, void);
     SNK_ROOTS((::snk::io::TextIOWrapper*) f, (::snk::io::TextIOWrapper*) tmp_1,
-            (::snk::io::TextIOWrapper*) f_1, (Int) count_1, (::snk::io::StringIO*) stringio_1,
+            (::snk::io::TextIOWrapper*) f_1, (Int) count_1,
             (::snk::io::TextIOWrapper*) _sys_stdout_2, (::snk::io::TextIOWrapper*) _sys_stdout_3,
             (::snk::io::TextIOWrapper*) _sys_stdout_4, (str) name_1, (str) snk_u, (str) snk_u_1,
             (Int) fileno_1, (::snk::io::TextIOWrapper*) _sys_stdout_9,
@@ -1349,13 +1329,13 @@ void main()
             (::snk::io::TextIOWrapper*) f_3, (Int) snk_u_3, (Int) tell_3, (str) readline_4);
 
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            "build"}, 511, true);  SNK_CHECK_GC(245);
+            "build"}, 511, true);  SNK_CHECK(245);
     io_text::writing();  SNK_CHECK(246);
     io_text::encodings();  SNK_CHECK(247);
     io_text::line_ends();  SNK_CHECK(248);
     io_text::positions();  SNK_CHECK(249);
     io_text::memory();  SNK_CHECK(250);
-    io_text::put(py::bytes_literal<"ab\012cd\012">());  SNK_CHECK_GC(251);
+    io_text::put(py::bytes_literal<"ab\012cd\012">());  SNK_CHECK(251);
     ::snk::io::TextIOWrapper* f;
     // L252: with open(PATH) as f:
     //           print(count(f), count(io.StringIO("xyz\n")))
@@ -1375,8 +1355,8 @@ void main()
         Int count_1 = io_text::count(f);  SNK_KEEP(count_1); SNK_CHECK(253);
         ::snk::io::StringIO* stringio_1 =
                 py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, "xyz\n"},
-                Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(253);
-        Int count_2 = io_text::count(stringio_1);  SNK_DROP(stringio_1); SNK_CHECK(253);
+                Optional<str>{py::some, "\n"});  SNK_CHECK(253);
+        Int count_2 = io_text::count(stringio_1);  SNK_CHECK(253);
         py::print(count_1, count_2);  SNK_CHECK_GC(253);
     } SNK_END_WITH  SNK_PASS();
     // L254: shout(sys.stdout, "loud")
@@ -1395,7 +1375,7 @@ void main()
     ::snk::io::TextIOWrapper* _sys_stdout_4 = ::snk::io::_sys_stdout();
             SNK_KEEP(_sys_stdout_4); SNK_CHECK(258);
     _sys_stdout_4->buffer->write(py::bytes_literal<" bytes\012">());
-            SNK_DROP(_sys_stdout_4); SNK_CHECK_GC(258);
+            SNK_DROP(_sys_stdout_4); SNK_CHECK(258);
     py::print("flushed");  SNK_GC();
     py::flush_printed(false);  SNK_GC();
     // L260: print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(),
@@ -1476,7 +1456,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::os::snk_h_init();  SNK_CHECK(4);
 
     io_text::PATH = py::stored_global<str>("build/io_text.tmp");
 

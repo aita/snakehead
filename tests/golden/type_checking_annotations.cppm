@@ -39,6 +39,11 @@ struct Page : Object {
 
     // (the __init__ @dataclass generates)
     void init_(::snk::string::Template* title, list<::snk::string::Template*> parts);
+    inline void init_fresh_(::snk::string::Template* title, list<::snk::string::Template*> parts)
+    {
+        this->title.fresh(title);
+        this->parts = py::stored_fresh<list<::snk::string::Template*>>(this, parts);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

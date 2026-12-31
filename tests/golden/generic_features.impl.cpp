@@ -89,10 +89,9 @@ void main()
 {
     SNK_DEF("main", 109, void);
     SNK_ROOTS((py::stack<Circle>) circle_obj, (py::stack<Labeler>) labeler_obj, (Square*) big,
-            (str) snk_u, (Circle*) circle_2, (str) describe_1, (Int) twice_1, (list<Int>) pad_1,
-            (list<str>) pad_2, (list<Int>) pad_3, (fn<str(list<str>)>) pick, (str) result_1,
-            (list<str>) words, (fn<Int(str)>) c, (Int) result_2, (Int) result_3,
-            (list<Int>) map_with_1, (Labeler*) lab, (std::pair<str, double>) tag_1,
+            (str) snk_u, (str) describe_1, (Int) twice_1, (list<Int>) pad_1, (list<str>) pad_2,
+            (list<Int>) pad_3, (fn<str(list<str>)>) pick, (list<str>) words, (fn<Int(str)>) c,
+            (Int) result_2, (list<Int>) map_with_1, (std::pair<str, double>) tag_1,
             (std::pair<str, str>) tag_2, (Int) pick_1);
 
     py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
@@ -111,9 +110,9 @@ void main()
     // L114: print(largest(mixed).name, describe(Circle(2.0)), describe(big))
     Shape* largest_1 = generic_features::largest<Shape*>(mixed);  SNK_CHECK(114);
     str snk_u = largest_1->name;  SNK_KEEP(snk_u);
-    Circle* circle_2 = py::init(circle_obj.make(), 2.0);  SNK_KEEP(circle_2); SNK_CHECK_GC(114);
+    Circle* circle_2 = py::init(circle_obj.make(), 2.0);  SNK_CHECK_GC(114);
     str describe_1 = generic_features::describe<Circle*>(circle_2);
-            SNK_KEEP(describe_1); SNK_DROP(circle_2); SNK_CHECK(114);
+            SNK_KEEP(describe_1); SNK_CHECK(114);
     str describe_2 = generic_features::describe<Square*>(big);  SNK_DROP(big); SNK_CHECK(114);
     py::print(snk_u, describe_1, describe_2);  SNK_DROP(describe_1, snk_u); SNK_CHECK_GC(114);
     // L115: print(total([1, 2, 3, 4]))
@@ -140,8 +139,8 @@ void main()
     fn<str(list<str>)> pick = generic_features::first<str>;  SNK_KEEP(pick);
     // L119: print(pick(["p", "q"]))
     str result_1 = pick(list<str>{"p", "q"});
-            SNK_KEEP(result_1); SNK_DROP(pick); SNK_CHECK_GC(119);
-    py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(119);
+            SNK_DROP(pick); SNK_CHECK(119); SNK_GC_WITH(result_1);
+    py::print(result_1);  SNK_CHECK_GC(119);
     fn<Int(list<Int>)> get_int = generic_features::first<Int>;
     // L121: print(apply(get_int, [4, 5]))
     Int apply_1 = generic_features::apply<list<Int>, Int>(get_int, list<Int>{4, 5});
@@ -153,7 +152,7 @@ void main()
     Int result_2 = c(words.unchecked(0));  SNK_KEEP(result_2); SNK_CHECK_GC(124);
     str item_1{};
     SNK_REQUIRE(words.item(1, item_1), 124);  SNK_DROP(words);
-    Int result_3 = c(item_1);  SNK_KEEP(result_3); SNK_DROP(c); SNK_CHECK_GC(124);
+    Int result_3 = c(item_1);  SNK_DROP(c); SNK_CHECK(124); SNK_GC_WITH(result_3);
     py::print(result_2, result_3);  SNK_CHECK_GC(124);
     // L125: print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
     list<Int> xs = list<Int>{1, 2};
@@ -164,15 +163,14 @@ void main()
     fn<str(str)> f_1 = lambda_closure_3{};
     list<str> map_with_2 = generic_features::map_with<str>(xs_1, f_1, 3);  SNK_CHECK(125);
     py::print(map_with_1, map_with_2);  SNK_DROP(map_with_1); SNK_CHECK_GC(125);
-    Labeler* lab = py::init(labeler_obj.make(), "#");  SNK_KEEP(lab); SNK_GC();
+    Labeler* lab = py::init(labeler_obj.make(), "#");  SNK_GC();
     // L127: print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]),
     //         lab.count)
     std::pair<str, double> tag_1 = lab->tag<double>(3.5);  SNK_KEEP(tag_1); SNK_CHECK(127);
     std::pair<str, str> tag_2 = lab->tag<str>("s");  SNK_KEEP(tag_2); SNK_CHECK(127);
     Int pick_1 = lab->pick<Int>(list<Int>{10, 20}, 1);  SNK_KEEP(pick_1); SNK_CHECK(127);
     str pick_2 = lab->pick<str>(list<str>{"k"}, 0);  SNK_CHECK(127);
-    py::print(tag_1, tag_2, pick_1, pick_2, lab->count);
-            SNK_DROP(lab, tag_1, tag_2); SNK_CHECK_GC(127);
+    py::print(tag_1, tag_2, pick_1, pick_2, lab->count);  SNK_DROP(tag_1, tag_2); SNK_CHECK_GC(127);
     list<Int> empty;
     // L129: print(first(empty))
     Int first_1 = generic_features::first<Int>(empty);  SNK_CHECK(129);

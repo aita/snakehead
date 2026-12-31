@@ -89,7 +89,7 @@ Any lambda_closure_0::operator()(Any wrapper)
 // Decorator factory to apply update_wrapper() to a wrapper function
 Any wraps(Any wrapped, Any assigned, Any updated)
 {
-    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(wrapped, assigned, updated, (Any) tmp_1);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(wrapped, assigned, updated);
 
     // L251: return lambda wrapper: update_wrapper(wrapper, wrapped)
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{wrapped}),
@@ -97,7 +97,7 @@ Any wraps(Any wrapped, Any assigned, Any updated)
              static constexpr py::dyn::Param ps[] = {{"wrapper", 0, false}};
             static constexpr py::dyn::FuncInfo info{"wraps.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_1); SNK_DROP(assigned, updated, wrapped); SNK_CHECK_GC(251);
+            });  SNK_DROP(assigned, updated, wrapped); SNK_CHECK(251); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -109,7 +109,7 @@ void snk_h_top()
     _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
     // L15: _missing = object()
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(15);
@@ -119,8 +119,7 @@ void snk_h_top()
             py::stored_global<Any>(_dyn_functools::_missing);
 
     // L35: _kwd_mark = (object(),)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(35);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(35);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
 }
 

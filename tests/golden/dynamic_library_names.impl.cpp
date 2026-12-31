@@ -36,11 +36,10 @@ list<Int> first(Int n)
     list<Int> comp;
     Int elt;
     Iterator<Int>* iterable = py::make<::snk::itertools::count>(3, 1);
-            SNK_ROOTS(n, comp, elt, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1);
+            SNK_ROOTS(n, comp, elt, (Iterator<Int>*) generator_1);
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(iterable,
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});
-            SNK_KEEP(islice_1); SNK_DROP(n); SNK_CHECK_GC(15);
-    Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1); SNK_DROP(islice_1);
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});  SNK_DROP(n); SNK_CHECK(15);
+    Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(15);
             comp.append(elt);
@@ -68,7 +67,7 @@ void snk_h_top()
             (fn<Int(Int, Int)>) function, (Int) held19_3, (list<Int>) comp_3, (Int) elt_3,
             (Iterator<Int>*) generator_3);
 
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(10);
     dynamic_library_names::root = py::stored_global<Any>(py::dyn::unbound());

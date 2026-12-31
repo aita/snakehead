@@ -31,7 +31,7 @@ void snk_h_top()
             (list<str>) comp, (py::shadow::ErasedWide) held_2, (::snk::datetime::timedelta*) td_1,
             (::snk::datetime::timedelta*) _truediv_by_float_1);
 
-    ::snk::datetime::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::datetime::snk_h_init();  SNK_CHECK(2);
 
     // L4: for td in (timedelta(hours=1), timedelta(microseconds=7), timedelta(-3, 5, 9),
     //         timedelta(40000)):
@@ -45,7 +45,7 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(timedelta_1); SNK_CHECK_GC(4);
+            SNK_KEEP(timedelta_1); SNK_CHECK(4);
     ::snk::datetime::timedelta* timedelta_2 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -55,7 +55,7 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(timedelta_2); SNK_CHECK_GC(4);
+            SNK_KEEP(timedelta_2); SNK_CHECK(4);
     ::snk::datetime::timedelta* timedelta_3 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, -3},
@@ -65,7 +65,7 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(timedelta_3); SNK_CHECK_GC(4);
+            SNK_KEEP(timedelta_3); SNK_CHECK(4);
     ::snk::datetime::timedelta* timedelta_4 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 40000},
@@ -75,7 +75,7 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(timedelta_4); SNK_CHECK_GC(4);
+            SNK_KEEP(timedelta_4); SNK_CHECK(4);
     {
         auto&& held = list<::snk::datetime::timedelta*>{timedelta_1, timedelta_2, timedelta_3,
                 timedelta_4};  SNK_KEEP(held);

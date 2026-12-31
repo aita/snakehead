@@ -100,10 +100,9 @@ SNK_SMALL str enum_case()
 {
     SNK_DEF("enum_case", 22, str);
 
-    std::int64_t Suit_str_ = 1;  SNK_ROOTS((str) Suit_str_1);
+    std::int64_t Suit_str_ = 1;
     // L24: return str(Suit.HEARTS) + " " + str(_Suit_str)
-    str Suit_str_1 = composed_names::Suit_str_(Suit::HEARTS);
-            SNK_KEEP(Suit_str_1); SNK_CHECK_GC(24);
+    str Suit_str_1 = composed_names::Suit_str_(Suit::HEARTS);  SNK_CHECK(24);
     return py::format(Suit_str_1, " ", Suit_str_);
 }
 
@@ -120,18 +119,18 @@ Int generator_case()
     while (Foo_gen_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(30);
         total += x;  SNK_KEEP(total);
     }
-            SNK_KEEP(x); SNK_DROP(Foo_gen_1); SNK_CHECK_GC(30);
+            SNK_CHECK(30);
     return total;
 }
 
 // L35: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 35, void);  SNK_ROOTS((str) enum_case_1);
+    SNK_DEF("main", 35, void);
 
     // L36: print(enum_case())
-    str enum_case_1 = composed_names::enum_case();  SNK_KEEP(enum_case_1); SNK_CHECK_GC(36);
-    py::print(enum_case_1);  SNK_DROP(enum_case_1); SNK_CHECK_GC(36);
+    str enum_case_1 = composed_names::enum_case();  SNK_CHECK(36);
+    py::print(enum_case_1);  SNK_CHECK_GC(36);
     // L37: print(generator_case())
     Int generator_case_1 = composed_names::generator_case();  SNK_CHECK(37);
     py::print(generator_case_1);  SNK_CHECK_GC(37);

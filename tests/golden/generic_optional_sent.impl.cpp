@@ -158,7 +158,7 @@ void snk_h_top()
     generic_optional_sent::g = py::stored_global<Generator<Int, fn<Int(Int)>, py::NoneType>*>(
             py::make<generic_optional_sent::apply>(1));
             SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6,
-                    (Optional<str>) tmp_7, (Optional<str>) tmp_8, (fn<Int(Int)>) tmp_9);
+                    (Optional<str>) tmp_7, (Optional<str>) tmp_8);
     // L33: print(next(g), g.send(inc), next(g), g.send(None))
     Int tmp_1 = py::next_or_stop(generic_optional_sent::g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     Int tmp_2 = py::send(generic_optional_sent::g, generic_optional_sent::inc);
@@ -188,9 +188,9 @@ void snk_h_top()
             py::make<generic_optional_sent::echo<fn<Int(Int)>>>(generic_optional_sent::inc));
     // L39: v = next(k)
     fn<Int(Int)> tmp_9 = py::next_or_stop(generic_optional_sent::k);
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(39);
+            SNK_CHECK(39); SNK_GC_WITH(tmp_9);
     generic_optional_sent::v = py::stored_global<fn<Int(Int)>>(tmp_9);
-            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK(39);
+            SNK_DROP(tmp_7, tmp_8); SNK_CHECK(39);
     py::print(generic_optional_sent::union_text_(generic_optional_sent::v != none
             ? Optional<Int>{py::some, generic_optional_sent::v(Int(3))}
             : Optional<Int>{py::nothing}));  SNK_CHECK_GC(40);

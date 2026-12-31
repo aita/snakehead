@@ -36,49 +36,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_marked_words.cppm threads_marked_words.py
 34 8 class Leaf:
 49 15 class Slot:
@@ -91,97 +91,97 @@ file threads_marked_words.impl.cpp threads_marked_words.py
 41 12 self.big = n + 2**80
 f 34 46 9 __init__
 49 18 def __init__(self, n: int) -> None:
-55 19 self.leaf: Leaf | None = Leaf(n)
-57 20 self.next: Slot | None = None
-59 21 self.text = f"slot {n}"
-61 22 self.big = n + 2**70
-67 23 self.many: list[Leaf] = [Leaf(n)]
-f 50 70 18 __init__
-73 27 def __init__(self, n: int) -> None:
-77 28 self.either: int | str = n
-81 29 self.leaf = Leaf(n)
-f 74 84 27 __init__
-87 33 def __init__(self) -> None:
-91 34 self.slots = [Slot(i) for i in range(64)]
-101 35 self.mixed = [Mixed(i) for i in range(16)]
-f 88 111 33 __init__
-114 42 def check(leaf: Leaf | None) -> None:
-118 43 if leaf is None:
-119 44 return
-123 45 if leaf.text != f"leaf {leaf.n}" or leaf.big != leaf.n + 2**80:
-129 46 WRONG.append("a leaf")
-f 115 131 42 check
-134 49 def move(w: World, me: int, rounds: int) -> None:
-138 50 held: Leaf | None = None
-139 51 garbage: list[Leaf] = []
-169 52 for r in range(rounds):
-188 53 a = w.slots[(r * 7 + me * 13) % 64]
-194 54 b = w.slots[(r * 11 + me * 5) % 64]
-199 56 held, a.leaf = a.leaf, held
-203 57 check(held)
-204 58 b.leaf, held = held, b.leaf
-208 59 check(held)
-209 60 after = a.next
-210 61 a.next = b if r % 3 else None
-211 62 if after is not None and not after.text.startswith("slot"):
-212 63 WRONG.append("a slot")
-216 64 a.text = f"slot {r}"
-218 65 a.big = r + 2**70 if r % 2 else r
-225 66 big = b.big
-226 67 fine = 0 <= big < 4000 or 2**70 <= big < 2**70 + 4000
-236 68 if not fine or not b.text.startswith("slot "):
-237 69 WRONG.append("a slot's own")
-240 70 a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
-253 71 check(a.many[-1])
-257 72 m = w.mixed[r % 16]
-262 73 m.either = f"text {r}" if r % 2 else r + 2**65
-278 74 m.leaf = Leaf(r)
-280 75 seen = m.either
-281 76 if isinstance(seen, str) and not seen.startswith("text "):
-282 77 WRONG.append("a str of either")
-286 78 garbage.append(Leaf(r))
-288 79 if len(garbage) > 50:
-289 80 garbage.clear()
-298 53 a = w.slots[(r * 7 + me * 13) % 64]
-304 54 b = w.slots[(r * 11 + me * 5) % 64]
-309 56 held, a.leaf = a.leaf, held
-313 57 check(held)
-314 58 b.leaf, held = held, b.leaf
-318 59 check(held)
-319 60 after = a.next
-320 61 a.next = b if r % 3 else None
-321 62 if after is not None and not after.text.startswith("slot"):
-322 63 WRONG.append("a slot")
-325 64 a.text = f"slot {r}"
-326 65 a.big = r + 2**70 if r % 2 else r
-333 66 big = b.big
-334 67 fine = 0 <= big < 4000 or 2**70 <= big < 2**70 + 4000
-344 68 if not fine or not b.text.startswith("slot "):
-345 69 WRONG.append("a slot's own")
-348 70 a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
-361 71 check(a.many[-1])
-365 72 m = w.mixed[r % 16]
-370 73 m.either = f"text {r}" if r % 2 else r + 2**65
-380 74 m.leaf = Leaf(r)
-382 75 seen = m.either
-383 76 if isinstance(seen, str) and not seen.startswith("text "):
-384 77 WRONG.append("a str of either")
-388 78 garbage.append(Leaf(r))
-390 79 if len(garbage) > 50:
-391 80 garbage.clear()
-f 135 396 49 move
-399 2 """Threads that move references from one shared object to another while the shared heap is marked, which takes no lock of an object whose
-412 38 WORLD = World()
-415 39 WRONG: list[str] = []
-418 83 threads = [threading.Thread(target=move, args=(WORLD, me, 4000)) for me in range(4)]
-439 84 for t in threads:
-447 85 t.start()
-452 86 for t in threads:
-461 87 t.join()
-467 88 for slot in WORLD.slots:
-474 89 check(slot.leaf)
-478 90 for leaf in slot.many:
-486 91 check(leaf)
-493 92 print(WRONG[:3], len(WORLD.slots))
-f 400 496 1 <module>
-500 2 """Threads that move references from one shared object to another while the shared heap is marked, which takes no lock of an object whose
+54 19 self.leaf: Leaf | None = Leaf(n)
+56 20 self.next: Slot | None = None
+58 21 self.text = f"slot {n}"
+60 22 self.big = n + 2**70
+66 23 self.many: list[Leaf] = [Leaf(n)]
+f 50 68 18 __init__
+71 27 def __init__(self, n: int) -> None:
+75 28 self.either: int | str = n
+78 29 self.leaf = Leaf(n)
+f 72 81 27 __init__
+84 33 def __init__(self) -> None:
+88 34 self.slots = [Slot(i) for i in range(64)]
+98 35 self.mixed = [Mixed(i) for i in range(16)]
+f 85 108 33 __init__
+111 42 def check(leaf: Leaf | None) -> None:
+115 43 if leaf is None:
+116 44 return
+120 45 if leaf.text != f"leaf {leaf.n}" or leaf.big != leaf.n + 2**80:
+126 46 WRONG.append("a leaf")
+f 112 128 42 check
+131 49 def move(w: World, me: int, rounds: int) -> None:
+135 50 held: Leaf | None = None
+136 51 garbage: list[Leaf] = []
+166 52 for r in range(rounds):
+181 53 a = w.slots[(r * 7 + me * 13) % 64]
+187 54 b = w.slots[(r * 11 + me * 5) % 64]
+192 56 held, a.leaf = a.leaf, held
+196 57 check(held)
+197 58 b.leaf, held = held, b.leaf
+201 59 check(held)
+202 60 after = a.next
+203 61 a.next = b if r % 3 else None
+204 62 if after is not None and not after.text.startswith("slot"):
+205 63 WRONG.append("a slot")
+208 64 a.text = f"slot {r}"
+210 65 a.big = r + 2**70 if r % 2 else r
+217 66 big = b.big
+218 67 fine = 0 <= big < 4000 or 2**70 <= big < 2**70 + 4000
+228 68 if not fine or not b.text.startswith("slot "):
+229 69 WRONG.append("a slot's own")
+232 70 a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
+245 71 check(a.many[-1])
+249 72 m = w.mixed[r % 16]
+254 73 m.either = f"text {r}" if r % 2 else r + 2**65
+268 74 m.leaf = Leaf(r)
+270 75 seen = m.either
+271 76 if isinstance(seen, str) and not seen.startswith("text "):
+272 77 WRONG.append("a str of either")
+276 78 garbage.append(Leaf(r))
+278 79 if len(garbage) > 50:
+279 80 garbage.clear()
+288 53 a = w.slots[(r * 7 + me * 13) % 64]
+294 54 b = w.slots[(r * 11 + me * 5) % 64]
+299 56 held, a.leaf = a.leaf, held
+303 57 check(held)
+304 58 b.leaf, held = held, b.leaf
+308 59 check(held)
+309 60 after = a.next
+310 61 a.next = b if r % 3 else None
+311 62 if after is not None and not after.text.startswith("slot"):
+312 63 WRONG.append("a slot")
+314 64 a.text = f"slot {r}"
+315 65 a.big = r + 2**70 if r % 2 else r
+322 66 big = b.big
+323 67 fine = 0 <= big < 4000 or 2**70 <= big < 2**70 + 4000
+333 68 if not fine or not b.text.startswith("slot "):
+334 69 WRONG.append("a slot's own")
+337 70 a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
+350 71 check(a.many[-1])
+354 72 m = w.mixed[r % 16]
+359 73 m.either = f"text {r}" if r % 2 else r + 2**65
+369 74 m.leaf = Leaf(r)
+371 75 seen = m.either
+372 76 if isinstance(seen, str) and not seen.startswith("text "):
+373 77 WRONG.append("a str of either")
+377 78 garbage.append(Leaf(r))
+379 79 if len(garbage) > 50:
+380 80 garbage.clear()
+f 132 385 49 move
+388 2 """Threads that move references from one shared object to another while the shared heap is marked, which takes no lock of an object whose
+401 38 WORLD = World()
+404 39 WRONG: list[str] = []
+407 83 threads = [threading.Thread(target=move, args=(WORLD, me, 4000)) for me in range(4)]
+428 84 for t in threads:
+436 85 t.start()
+441 86 for t in threads:
+450 87 t.join()
+456 88 for slot in WORLD.slots:
+463 89 check(slot.leaf)
+467 90 for leaf in slot.many:
+475 91 check(leaf)
+481 92 print(WRONG[:3], len(WORLD.slots))
+f 389 484 1 <module>
+488 2 """Threads that move references from one shared object to another while the shared heap is marked, which takes no lock of an object whose

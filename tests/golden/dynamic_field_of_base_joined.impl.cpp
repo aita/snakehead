@@ -64,8 +64,8 @@ SNK_SMALL bool check(Int given)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<State>) state_obj, (State*) state_1, (Block*) block_1, (State*) state_2,
-            (State*) with_pending_1, (Block*) block_2);
+    SNK_ROOTS((py::stack<State>) state_obj, (Block*) block_1, (State*) state_2,
+            (State*) with_pending_1);
 
     py::stack<State> state_obj;  SNK_KEEP(state_obj);
 
@@ -76,7 +76,7 @@ void snk_h_top()
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "a"},
             std::variant<Int, str, std::monostate>{std::in_place_index<2>}});
     // L30: b = Block(None, State(), x[0])
-    State* state_1 = py::init(state_obj.make());  SNK_KEEP(state_1); SNK_CHECK_GC(30);
+    State* state_1 = py::init(state_obj.make());  SNK_CHECK_GC(30);
     Block* block_1 = py::init(py::make<Block>(), nullptr, state_1,
             std::visit([](const auto& v) { return py::box(v); },
             dynamic_field_of_base_joined::x.unchecked(0)));  SNK_KEEP(block_1); SNK_CHECK_GC(30);
@@ -87,10 +87,8 @@ void snk_h_top()
     Block* block_2 = py::init(py::make<Block>(), dynamic_field_of_base_joined::b, with_pending_1,
             std::visit([](const auto& v) { return py::box(v); },
             dynamic_field_of_base_joined::x.unchecked(1)));
-            SNK_KEEP(block_2); SNK_DROP(block_1, state_1, state_2, with_pending_1);
-            SNK_CHECK_GC(31);
-    dynamic_field_of_base_joined::c = py::stored_global<Block*>(block_2);
-            SNK_DROP(block_2); SNK_CHECK(31);
+            SNK_DROP(block_1, state_2, with_pending_1); SNK_CHECK(31); SNK_GC_WITH(block_2);
+    dynamic_field_of_base_joined::c = py::stored_global<Block*>(block_2);  SNK_CHECK(31);
     py::print(dynamic_field_of_base_joined::b->pending, dynamic_field_of_base_joined::c->pending,
             py::same_object(dynamic_field_of_base_joined::c->link, dynamic_field_of_base_joined::b),
             dynamic_field_of_base_joined::check(3));  SNK_CHECK_GC(32);

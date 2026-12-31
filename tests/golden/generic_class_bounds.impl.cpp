@@ -54,8 +54,7 @@ void main()
     SNK_DEF("main", 58, void);
     SNK_ROOTS((py::stack<Gallery<Rect*>>) gallery_obj, (py::stack<Gallery<Shape*>>) gallery_obj_1,
             (py::stack<Tally<Int>>) tally_obj, (py::stack<Tally<double>>) tally_obj_1,
-            (Rect*) rect_1, (Gallery<Rect*>*) g, (Rect*) biggest_1, (Gallery<Shape*>*) shapes,
-            (Shape*) biggest_2, (Tally<Int>*) ints, (Tally<double>*) floats);
+            (Rect*) rect_1, (Rect*) biggest_1, (Shape*) biggest_2);
 
     py::stack<Gallery<Rect*>> gallery_obj;  SNK_KEEP(gallery_obj);
     py::stack<Gallery<Shape*>> gallery_obj_1;  SNK_KEEP(gallery_obj_1);
@@ -64,34 +63,34 @@ void main()
     // L59: g = Gallery(Rect(1.0, 2.0))
     Rect* rect_1 = py::init(py::make<Rect>(), 1.0, 2.0);  SNK_KEEP(rect_1); SNK_CHECK(59);
     Gallery<Rect*>* g = py::init_rooted(gallery_obj.make(), rect_1);
-            SNK_KEEP(g); SNK_DROP(rect_1); SNK_CHECK_GC(59);
+            SNK_DROP(rect_1); SNK_CHECK_GC(59);
     // L60: g.add(Rect(3.0, 1.5))
     Rect* rect_2 = py::init(py::make<Rect>(), 3.0, 1.5);  SNK_CHECK(60);
     g->add(rect_2);
     // L61: print(g.total(), g.names(), g.biggest().w)
     double total_1 = g->total();  SNK_CHECK(61);
     str names_1 = g->names();  SNK_CHECK(61);
-    Rect* biggest_1 = g->biggest();  SNK_KEEP(biggest_1); SNK_DROP(g); SNK_CHECK(61);
+    Rect* biggest_1 = g->biggest();  SNK_KEEP(biggest_1); SNK_CHECK(61);
     py::print(total_1, names_1, biggest_1->w);  SNK_DROP(biggest_1); SNK_CHECK_GC(61);
     Gallery<Shape*>* shapes = py::init_rooted(gallery_obj_1.make(),
-            py::init(py::make<Shape>(), "dot"));  SNK_KEEP(shapes); SNK_CHECK_GC(62);
+            py::init(py::make<Shape>(), "dot"));  SNK_CHECK_GC(62);
     // L63: shapes.add(Rect(2.0, 2.0))
     Rect* rect_3 = py::init(py::make<Rect>(), 2.0, 2.0);  SNK_CHECK(63);
     shapes->add(rect_3);
     // L64: print(shapes.total(), shapes.names(), shapes.biggest().name)
     double total_2 = shapes->total();  SNK_CHECK(64);
     str names_2 = shapes->names();  SNK_CHECK(64);
-    Shape* biggest_2 = shapes->biggest();  SNK_KEEP(biggest_2); SNK_DROP(shapes); SNK_CHECK(64);
+    Shape* biggest_2 = shapes->biggest();  SNK_KEEP(biggest_2); SNK_CHECK(64);
     py::print(total_2, names_2, biggest_2->name);  SNK_DROP(biggest_2); SNK_CHECK_GC(64);
-    Tally<Int>* ints = py::init(tally_obj.make(), 3);  SNK_KEEP(ints); SNK_GC();
+    Tally<Int>* ints = py::init(tally_obj.make(), 3);  SNK_GC();
     ints->add(4);  SNK_CHECK(66);
-    Tally<double>* floats = py::init(tally_obj_1.make(), 0.5);  SNK_KEEP(floats); SNK_GC();
+    Tally<double>* floats = py::init(tally_obj_1.make(), 0.5);  SNK_GC();
     floats->add(0.25);  SNK_CHECK(68);
     // L69: print(ints.total, ints.over(5), floats.total, floats.over(1.0))
     Int snk_u = ints->total;
-    bool over_1 = ints->over(5);  SNK_DROP(ints); SNK_CHECK(69);
+    bool over_1 = ints->over(5);  SNK_CHECK(69);
     double snk_u_1 = floats->total;
-    bool over_2 = floats->over(1.0);  SNK_DROP(floats); SNK_CHECK(69);
+    bool over_2 = floats->over(1.0);  SNK_CHECK(69);
     py::print(snk_u, over_1, snk_u_1, over_2);  SNK_CHECK_GC(69);
 }
 

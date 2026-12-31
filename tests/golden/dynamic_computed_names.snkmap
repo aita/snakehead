@@ -32,7 +32,7 @@ f 125 138 19 call
 146 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
 f 142 155 21 fib
 158 0 
-166 5 kind = "p"
+164 5 kind = "p"
 169 23 p = P(3)
 171 24 show(p, ["x", "items", "kind", "none"])
 175 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))

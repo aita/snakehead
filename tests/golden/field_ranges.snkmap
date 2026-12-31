@@ -71,134 +71,135 @@ g 183
 480 170 return y
 484 173 def _deepcopy_other(x, cls, memo):
 490 174 if isinstance(x, BaseException):
-498 175 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-505 176 if _module_is(cls, "builtins"):   # a range, a function ...: itself
-507 177 return __clone__(x)
-512 178 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
-514 179 return _deepcopy_dict(x, memo)
-518 180 copier = getattr(x, "__deepcopy__", None)
-519 181 if copier is not None:
-521 182 return copier(memo)
-525 183 rv = _reduced(x, "deep")
-526 184 if rv is None:
-528 185 return _deepcopy_object(x, memo)
-532 186 if isinstance(rv, str):
-533 187 return x
-538 188 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
-545 189 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
-554 190 return _reconstruct(x, memo, *rv)
-g 564
-565 190 return _reconstruct(x, memo, *rv)
-579 193 def _deepcopy_list(x, memo):
-583 194 y: list = []
-589 195 memo[id(x)] = y
-598 196 for a in x:
-601 197 cls = type(a)
-604 199 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
-632 200 return y
-636 203 def _deepcopy_tuple(x, memo):
-640 204 for a in x:
-660 205 cls = type(a)
-663 206 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-682 207 break
-687 204 for a in x:
-688 209 return x
-690 210 y = [_deepcopy(a, memo) for a in x]
-703 213 if id(x) in memo:
-707 214 return memo[id(x)]
-715 215 for k, j in zip(x, y):
-724 216 if k is not j:
-727 217 return tuple(y)
-733 218 return x
-737 221 def _deepcopy_dict(x, memo):
-742 222 y = {}
-749 223 memo[id(x)] = y
-754 224 for key, value in x.items():
-762 225 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-767 226 return y
-771 229 def _deepcopy_object(x, memo):
-776 230 y = __clone__(x)
-787 231 memo[id(x)] = y
-808 232 for name in __fields__(y):
-830 233 if hasattr(y, name):
-834 234 held = getattr(y, name)
-851 235 if type(held) is list and __alias__(y, name, y, name):
-863 238 key = ("field", id(held))
-866 239 first = memo.get(key)
-868 240 if first is None:
-869 241 __put__(y, name, [])
-871 242 memo[key] = (y, name)
-874 243 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-886 245 __alias__(y, name, first[0], first[1])
-896 247 __put__(y, name, _deepcopy(held, memo))
-906 248 return y
-910 251 def _flat_attributes(x):
-916 252 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
-924 254 if getattr(x, "_snk_of", None) is None:
-926 255 return None
-929 256 held = x._snk_held()
-937 257 for key in held:
-940 258 a = held[key]
-941 259 cls = type(a)
-944 260 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-963 261 return None
-967 262 return held
-971 265 def _keep_alive(x, memo):
-978 266 """Keeps a reference to the object x in the memo.
-981 275 kept = memo.get(id(memo), _nil)
-990 276 if kept is not _nil:
-992 277 kept.append(x)
-995 280 memo[id(memo)]=[x]
-1002 283 def _reconstruct(x, memo, func, args,
-1012 285 deep = memo is not None
-1036 286 if type(args) is tuple and len(args) == 0:
-1045 287 y = func()
-1049 289 if deep and args:
-1053 290 args = [_deepcopy(arg, memo) for arg in args]
-1065 291 y = func(*args)
-1073 292 if deep:
-1076 293 memo[id(x)] = y
-1080 295 if state is not None:
-1084 296 if deep:
-1086 297 flat = _flat_attributes(state)
-1088 298 state = flat if flat is not None else _deepcopy(state, memo)
-1111 299 if hasattr(y, '__setstate__'):
-1115 300 y.__setstate__(state)
-1121 302 if isinstance(state, tuple) and len(state) == 2:
-1129 303 state, slotstate = state
-1134 305 slotstate = None
-1136 306 if state is not None:
-1140 307 for key, value in state.items():
-1148 308 __put__(y, key, value)
-1153 309 if slotstate is not None:
-1157 310 for key, value in slotstate.items():
-1166 311 __put__(y, key, value)
-1176 313 if listiter is not None:
-1184 314 if deep:
-1190 315 for item in listiter:
-1193 316 item = _deepcopy(item, memo)
-1194 317 y.append(item)
-1201 319 for item in listiter:
-1204 320 y.append(item)
-1210 321 if dictiter is not None:
-1219 322 if deep:
-1226 323 for key, value in dictiter:
-1232 324 key = _deepcopy(key, memo)
-1233 325 value = _deepcopy(value, memo)
-1234 326 y[key] = value
-1241 328 for key, value in dictiter:
-1247 329 y[key] = value
-1253 330 return y
-1261 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1265 334 """Return a new object replacing specified fields with new values.
-1267 339 func = getattr(obj, '__replace__', None)
-1269 340 if func is None:
-1271 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1278 342 return func(**changes)
-1285 0 
-1291 74 error = Error   # backward compatibility
-1293 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1298 0 
+497 175 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+504 176 if _module_is(cls, "builtins"):   # a range, a function ...: itself
+506 177 return __clone__(x)
+511 178 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
+513 179 return _deepcopy_dict(x, memo)
+517 180 copier = getattr(x, "__deepcopy__", None)
+518 181 if copier is not None:
+520 182 return copier(memo)
+524 183 rv = _reduced(x, "deep")
+525 184 if rv is None:
+527 185 return _deepcopy_object(x, memo)
+531 186 if isinstance(rv, str):
+532 187 return x
+537 188 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
+544 189 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
+553 190 return _reconstruct(x, memo, *rv)
+g 563
+564 190 return _reconstruct(x, memo, *rv)
+578 193 def _deepcopy_list(x, memo):
+582 194 y: list = []
+586 195 memo[id(x)] = y
+596 196 for a in x:
+599 197 cls = type(a)
+602 199 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+630 200 return y
+634 203 def _deepcopy_tuple(x, memo):
+638 204 for a in x:
+658 205 cls = type(a)
+661 206 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+680 207 break
+685 204 for a in x:
+686 209 return x
+688 210 y = [_deepcopy(a, memo) for a in x]
+701 213 if id(x) in memo:
+705 214 return memo[id(x)]
+713 215 for k, j in zip(x, y):
+722 216 if k is not j:
+725 217 return tuple(y)
+731 218 return x
+735 221 def _deepcopy_dict(x, memo):
+740 222 y = {}
+747 223 memo[id(x)] = y
+752 224 for key, value in x.items():
+760 225 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+765 226 return y
+769 229 def _deepcopy_object(x, memo):
+774 230 y = __clone__(x)
+785 231 memo[id(x)] = y
+806 232 for name in __fields__(y):
+828 233 if hasattr(y, name):
+832 234 held = getattr(y, name)
+849 235 if type(held) is list and __alias__(y, name, y, name):
+861 238 key = ("field", id(held))
+864 239 first = memo.get(key)
+866 240 if first is None:
+867 241 __put__(y, name, [])
+869 242 memo[key] = (y, name)
+872 243 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+884 245 __alias__(y, name, first[0], first[1])
+894 247 __put__(y, name, _deepcopy(held, memo))
+904 248 return y
+908 251 def _flat_attributes(x):
+914 252 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
+922 254 if getattr(x, "_snk_of", None) is None:
+924 255 return None
+927 256 held = x._snk_held()
+935 257 for key in held:
+938 258 a = held[key]
+939 259 cls = type(a)
+942 260 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+961 261 return None
+964 257 for key in held:
+965 262 return held
+969 265 def _keep_alive(x, memo):
+976 266 """Keeps a reference to the object x in the memo.
+979 275 kept = memo.get(id(memo), _nil)
+988 276 if kept is not _nil:
+990 277 kept.append(x)
+993 280 memo[id(memo)]=[x]
+1000 283 def _reconstruct(x, memo, func, args,
+1010 285 deep = memo is not None
+1033 286 if type(args) is tuple and len(args) == 0:
+1042 287 y = func()
+1046 289 if deep and args:
+1050 290 args = [_deepcopy(arg, memo) for arg in args]
+1062 291 y = func(*args)
+1069 292 if deep:
+1072 293 memo[id(x)] = y
+1076 295 if state is not None:
+1080 296 if deep:
+1082 297 flat = _flat_attributes(state)
+1084 298 state = flat if flat is not None else _deepcopy(state, memo)
+1107 299 if hasattr(y, '__setstate__'):
+1111 300 y.__setstate__(state)
+1117 302 if isinstance(state, tuple) and len(state) == 2:
+1125 303 state, slotstate = state
+1130 305 slotstate = None
+1132 306 if state is not None:
+1136 307 for key, value in state.items():
+1144 308 __put__(y, key, value)
+1149 309 if slotstate is not None:
+1153 310 for key, value in slotstate.items():
+1162 311 __put__(y, key, value)
+1172 313 if listiter is not None:
+1180 314 if deep:
+1186 315 for item in listiter:
+1189 316 item = _deepcopy(item, memo)
+1190 317 y.append(item)
+1197 319 for item in listiter:
+1200 320 y.append(item)
+1206 321 if dictiter is not None:
+1215 322 if deep:
+1222 323 for key, value in dictiter:
+1228 324 key = _deepcopy(key, memo)
+1229 325 value = _deepcopy(value, memo)
+1230 326 y[key] = value
+1237 328 for key, value in dictiter:
+1243 329 y[key] = value
+1249 330 return y
+1257 333 def replace(obj: Any, /, **changes: Any) -> Any:
+1261 334 """Return a new object replacing specified fields with new values.
+1263 339 func = getattr(obj, '__replace__', None)
+1265 340 if func is None:
+1267 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1274 342 return func(**changes)
+1281 0 
+1287 74 error = Error   # backward compatibility
+1289 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1294 0 
 file field_ranges.cppm field_ranges.py
 0 346 main()
 27 7 class Edges:
@@ -423,132 +424,132 @@ f 478 492 253 attempt
 522 282 return total
 f 505 523 269 local
 526 285 def main() -> None:
-554 286 e = Edges()
-555 287 print(e.top, e.low, e.past, e.below, e.small, e.flip(), e.top + 1, e.low - 1, -e.low, abs(e.low), e.top * e.top)
-557 288 e.step()
-558 289 print(e.small, e.least, e.next, e.last, e.small + 1 == e.next, e.least - 1 == e.last, -e.least, e.small * e.least, abs(e.least))
-561 290 print(e.past, e.below, e.past - 1 == e.top, e.top // -1, e.low // -1, e.low % -1, ~e.top, e.top.bit_length())
-564 291 swapped(e)
-567 292 print(e.top, e.low, [e.top, e.low], {e.top: e.low}, f"{e.top:,} {e.low:x}", str(e.top), hash(e.low), e.low == 2**63 - 1, float(e.top))
-581 293 t = Turned()
-582 294 t.turn()
-583 295 print(t.v, t.w, t.w - 1)
-584 296 balls = [Ball(74755 * k) for k in range(5)]
-594 297 print([sum([1 if b.move() else 0 for b in balls]) for _ in range(12)], [(b.x, b.vx) for b in balls], local(balls), [b.x for b in balls])
-619 298 c = Counter()
-621 299 print([c.count() for _ in range(5)])
-631 300 h = Halfway()
-632 301 for _ in range(6):
-635 302 for what in range(3):
-638 303 attempt(h, what)
-641 304 h.shows()
-642 305 h.loops(1)
-645 306 print(h.a, h.b, h.c, h.d, h.e, h.seen)
-646 307 h.raises(False)
-647 308 h.loops(9)
-649 309 print(h.a, h.divides(2), h.b, h.returns(False), h.e)
-654 310 p, q = Pair(), Pair()
-657 311 p.both(q)
-658 312 print(p.n, q.n)
-659 313 p.both(p)
-661 314 print(p.n, p.twice(p), p.twice(q), q.n)
-665 315 add = adder(p)
-667 316 print([add(k) for k in (1, 998, 2**70)], p.n)
-680 317 b, d = Base(), Below()
-685 318 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
-705 319 d.kept = 3
-707 320 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
-724 321 o = Operations()
-725 322 for k in (7, 1000, 2**65, 0):
-732 323 try:
-733 324 o.run(k)
-734 325 print(o.v)
-l 733 735
-737 327 print("ZeroDivisionError", z, o.v)
-l 736 740
-743 328 try:
-744 329 o.shift(3)
-745 330 o.shift(-1)
-l 744 746
-748 332 print("ValueError", v, o.v)
-l 747 750
-751 333 o.big(0)
-752 334 print(o.v)
-753 335 con = Constant()
-755 336 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
-773 337 late = Late(False)
-775 338 print(late.bump(), late.bump())
-778 339 try:
-780 340 print(Late(True).bump())
-l 779 783
-785 342 print(a)
-l 784 787
-f 527 788 285 main
-791 3 import copy
-f 792 796 1 <module>
-814 285 def main() -> None:
-819 346 main()
-g 970
-971 346 main()
-g 973
-974 346 main()
-g 976
-977 346 main()
-g 996
-997 346 main()
-g 999
-1000 346 main()
-g 1016
-1017 346 main()
-g 1020
-1021 346 main()
-g 1039
-1040 346 main()
-g 1042
-1043 346 main()
-g 1091
-1092 346 main()
+548 286 e = Edges()
+549 287 print(e.top, e.low, e.past, e.below, e.small, e.flip(), e.top + 1, e.low - 1, -e.low, abs(e.low), e.top * e.top)
+551 288 e.step()
+552 289 print(e.small, e.least, e.next, e.last, e.small + 1 == e.next, e.least - 1 == e.last, -e.least, e.small * e.least, abs(e.least))
+555 290 print(e.past, e.below, e.past - 1 == e.top, e.top // -1, e.low // -1, e.low % -1, ~e.top, e.top.bit_length())
+558 291 swapped(e)
+561 292 print(e.top, e.low, [e.top, e.low], {e.top: e.low}, f"{e.top:,} {e.low:x}", str(e.top), hash(e.low), e.low == 2**63 - 1, float(e.top))
+575 293 t = Turned()
+576 294 t.turn()
+577 295 print(t.v, t.w, t.w - 1)
+578 296 balls = [Ball(74755 * k) for k in range(5)]
+588 297 print([sum([1 if b.move() else 0 for b in balls]) for _ in range(12)], [(b.x, b.vx) for b in balls], local(balls), [b.x for b in balls])
+612 298 c = Counter()
+614 299 print([c.count() for _ in range(5)])
+623 300 h = Halfway()
+624 301 for _ in range(6):
+627 302 for what in range(3):
+630 303 attempt(h, what)
+633 304 h.shows()
+634 305 h.loops(1)
+637 306 print(h.a, h.b, h.c, h.d, h.e, h.seen)
+638 307 h.raises(False)
+639 308 h.loops(9)
+641 309 print(h.a, h.divides(2), h.b, h.returns(False), h.e)
+646 310 p, q = Pair(), Pair()
+649 311 p.both(q)
+650 312 print(p.n, q.n)
+651 313 p.both(p)
+653 314 print(p.n, p.twice(p), p.twice(q), q.n)
+657 315 add = adder(p)
+659 316 print([add(k) for k in (1, 998, 2**70)], p.n)
+672 317 b, d = Base(), Below()
+677 318 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
+698 319 d.kept = 3
+700 320 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
+716 321 o = Operations()
+717 322 for k in (7, 1000, 2**65, 0):
+724 323 try:
+725 324 o.run(k)
+726 325 print(o.v)
+l 725 727
+729 327 print("ZeroDivisionError", z, o.v)
+l 728 732
+735 328 try:
+736 329 o.shift(3)
+737 330 o.shift(-1)
+l 736 738
+740 332 print("ValueError", v, o.v)
+l 739 742
+743 333 o.big(0)
+744 334 print(o.v)
+745 335 con = Constant()
+747 336 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
+765 337 late = Late(False)
+767 338 print(late.bump(), late.bump())
+770 339 try:
+772 340 print(Late(True).bump())
+l 771 775
+777 342 print(a)
+l 776 779
+f 527 780 285 main
+783 3 import copy
+f 784 788 1 <module>
+806 285 def main() -> None:
+811 346 main()
+g 962
+963 346 main()
+g 965
+966 346 main()
+g 968
+969 346 main()
+g 988
+989 346 main()
+g 991
+992 346 main()
+g 1008
+1009 346 main()
+g 1012
+1013 346 main()
+g 1031
+1032 346 main()
+g 1034
+1035 346 main()
+g 1083
+1084 346 main()
+g 1086
+1087 346 main()
+g 1090
+1091 346 main()
 g 1094
 1095 346 main()
 g 1098
 1099 346 main()
-g 1102
-1103 346 main()
-g 1106
-1107 346 main()
-g 1109
-1110 346 main()
-g 1112
-1113 346 main()
-g 1132
-1133 346 main()
-g 1135
-1136 346 main()
-g 1139
-1140 346 main()
-g 1163
-1164 346 main()
-g 1166
-1167 346 main()
-g 1169
-1170 346 main()
-g 1181
-1182 346 main()
-g 1201
-1202 346 main()
+g 1101
+1102 346 main()
+g 1104
+1105 346 main()
+g 1124
+1125 346 main()
+g 1127
+1128 346 main()
+g 1131
+1132 346 main()
+g 1155
+1156 346 main()
+g 1158
+1159 346 main()
+g 1161
+1162 346 main()
+g 1173
+1174 346 main()
+g 1193
+1194 346 main()
+g 1196
+1197 346 main()
+g 1200
+1201 346 main()
 g 1204
 1205 346 main()
-g 1208
-1209 346 main()
-g 1212
-1213 346 main()
-g 1231
-1232 346 main()
-g 1234
-1235 346 main()
-g 1238
-1239 346 main()
-g 1261
-1262 346 main()
-g 1265
-1266 346 main()
+g 1223
+1224 346 main()
+g 1226
+1227 346 main()
+g 1230
+1231 346 main()
+g 1253
+1254 346 main()
+g 1257
+1258 346 main()

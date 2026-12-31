@@ -40,19 +40,16 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, total, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(total, i_range_1, i_big_1, (str) tmp_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(7);
             // L8: total += len([str(i), str(i + 1)])
             str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(8);
             str tmp_2 = py::to_str(i_big_1 + 1);  SNK_CHECK(8);
-            total = py::own::add<1>(total, py::len(list<str>{tmp_1, tmp_2}));
-                    SNK_KEEP(total); SNK_DROP(tmp_1);
+            total = py::own::add<1>(total, py::len(list<str>{tmp_1, tmp_2}));  SNK_DROP(tmp_1);
             total = py::own::add<3>(total,
                     py::own::mod<1>(
                     (
@@ -61,13 +58,12 @@ Int churn(Int n)
                     return py::bigint::constant_int(k); }()) + i_big_1, Int(7)));  SNK_KEEP(total);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(total);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(7);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 total = py::own::add<1>(total,
                         py::len(list<str>{py::to_str(Int(i)), py::to_str(Int(i) + 1)}));
-                        SNK_KEEP(total);
                 total = py::own::add<3>(total,
                         py::own::mod<1>(
                         (
@@ -113,7 +109,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    enumerate_big_start::main();  SNK_CHECK_GC(23);
+    enumerate_big_start::main();  SNK_CHECK(23);
 }
 
 // The module's initialisation (enumerate_big_start.py's top): it runs once, at the first import of

@@ -148,15 +148,15 @@ namespace snk::_dyn_itertools {
 // L66: def __init__(self, *iterables):
 void snk_h_type_chain::init_(tuple_of<Any> _dyn_iterables)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Any) iterables, (Any) boolop);
+    SNK_LIB_FRAME(void);
 
-    Any iterables = py::box(_dyn_iterables);  SNK_KEEP(iterables);
+    Any iterables = py::box(_dyn_iterables);
+            SNK_ROOTS_IN(py::ctx(), this, iterables, (Any) boolop);
     // L67: self._snk_items = _chain(iterables) or _chained(iterables)
     Any boolop = py::dyn::chain_of(iterables);  SNK_KEEP(boolop); SNK_CHECK(67);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(67);
     if (!tmp_1) {
         boolop = py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterables));
-                SNK_KEEP(boolop);
     }
     this->_snk_items = py::stored<Any>(this, boolop);
 }
@@ -167,7 +167,7 @@ Any snk_h_type_chain::from_iterable(Any iterable)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_snk_items_1{"_snk_items"};
-    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), iterable, c, (Any) boolop);
+    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), iterable, (Any) c, (Any) boolop);
     // L72: c = chain()
     snk_h_type_chain* chain_1 = py::init_rooted(py::make<snk_h_type_chain>(), tuple_of<Any>());
             SNK_CHECK(72);

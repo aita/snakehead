@@ -558,22 +558,20 @@ void snk_h_top()
     static constinit const py::dyn::Site site_close_1{"close"};
     dynamic_yield_from_iter::snk_u_Zudyndef_makeZd_cls = py::stored_global<Any>(py::dyn::unbound());
     dynamic_yield_from_iter::g = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) make_1, (Any) held54, (Any) make_2, (Any) held54_2, (Any) make_3,
-                    (Any) tmp_1, (Any) make_4, (py::dyn::Loop) loop_1, (str) tmp_2, (Any) make_5,
-                    (Any) tmp_3, (Any) held62, (Any) held62_2, (Any) tmp_4, (Any) held62_3,
-                    (Any) held62_4, (Any) held62_5, (Any) tmp_5, (Any) make_6, (Tree*) tmp_6,
-                    (Any) held66, (Any) held66_2, (list<Any>) comp, (Any) x_2,
-                    (py::dyn::Loop) loop_2, (Any) held66_3, (list<Int>) comp_2, (Int) elt,
-                    (dynamic_yield_from_iter::always*) always_1, (str) tmp_7, (list<Int>) comp_3,
-                    (Int) elt_2, (Any) make_7, (Tree*) tmp_8,
-                    (dynamic_yield_from_iter::always*) always_2, (Int) sum_of_comp, (Int) elt_3,
-                    (Iterator<Int>*) generator_1, (Int) len_of_comp, (Int) elt_4,
-                    (Iterator<Int>*) generator_2);
 
     dynamic_yield_from_iter::snk_u_Zudyndef_makeZd_cls =
             py::stored_global<Any>(py::box(&Tree::descriptor));  SNK_GC();
-
+            SNK_ROOTS((Any) make_1, (Any) held54, (Any) make_2, (Any) held54_2, (Any) make_3,
+                    (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) make_5, (Any) tmp_3, (Any) held62,
+                    (Any) held62_2, (Any) tmp_4, (Any) held62_3, (Any) held62_4, (Any) held62_5,
+                    (Any) tmp_5, (Any) make_6, (Tree*) tmp_6, (Any) held66, (Any) held66_2,
+                    (list<Any>) comp, (Any) x_2, (py::dyn::Loop) loop_2, (Any) held66_3,
+                    (list<Int>) comp_2, (Int) elt, (dynamic_yield_from_iter::always*) always_1,
+                    (list<Int>) comp_3, (Int) elt_2, (dynamic_yield_from_iter::always*) always_2,
+                    (Int) sum_of_comp, (Int) elt_3, (Iterator<Int>*) generator_1, (Int) len_of_comp,
+                    (Int) elt_4, (Iterator<Int>*) generator_2);
     // L54: print(list(make(0, 20)), sum(make(-3, 4)))
+
     Any make_1 = dynamic_yield_from_iter::make(0, 20, py::dyn::omitted_value());
             SNK_KEEP(make_1); SNK_CHECK_GC(54);
     Any held54 = py::dyn::run(py::dyn::Op(49), "list", {make_1});
@@ -594,9 +592,8 @@ void snk_h_top()
         // L57: for x in make(7, 12, Loud):
         //          print(x, end=" ")
         Any make_4 = dynamic_yield_from_iter::make(7, 12, py::box(&Loud::descriptor));
-                SNK_KEEP(make_4); SNK_CHECK_GC(57);
-        py::dyn::Loop loop_1 = py::dyn::loop(make_4);
-                SNK_KEEP(loop_1); SNK_DROP(make_4); SNK_CHECK_GC(57);
+                SNK_CHECK(57); SNK_GC_WITH(make_4);
+        py::dyn::Loop loop_1 = py::dyn::loop(make_4);  SNK_KEEP(loop_1); SNK_CHECK_GC(57);
         while (loop_1.next(x)) {  SNK_GC_POLL(57);
             dynamic_yield_from_iter::snk_h_set_x = true;
             // L58: print(x, end=" ")
@@ -606,8 +603,8 @@ void snk_h_top()
                 SNK_DROP(loop_1); SNK_CHECK_GC(57);
     } SNK_EXCEPT(ValueError, e) {
         // L60: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(60);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(60); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(60);
     } SNK_END_TRY
     // L61: it = iter(make(-4, 5))
     Any make_5 = dynamic_yield_from_iter::make(-4, 5, py::dyn::omitted_value());
@@ -678,18 +675,17 @@ void snk_h_top()
         py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(68);
     } SNK_EXCEPT(TypeError, e) {
         // L70: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(70);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(70);
+        str tmp_7 = py::exception_str(e);  SNK_CHECK(70); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(70);
     } SNK_END_TRY
     // L71: print(list(always(make(3, 5))))
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_2;  SNK_KEEP(elt_2);
     Any make_7 = dynamic_yield_from_iter::make(3, 5, py::dyn::omitted_value());
-            SNK_KEEP(make_7); SNK_CHECK_GC(71);
-    Tree* tmp_8 = py::dyn::to_object<Tree>(make_7, true);
-            SNK_KEEP(tmp_8); SNK_DROP(make_7); SNK_CHECK_GC(71);
+            SNK_CHECK(71); SNK_GC_WITH(make_7);
+    Tree* tmp_8 = py::dyn::to_object<Tree>(make_7, true);  SNK_CHECK(71); SNK_GC_WITH(tmp_8);
     dynamic_yield_from_iter::always* always_2 = py::make<dynamic_yield_from_iter::always>(tmp_8);
-            SNK_KEEP(always_2); SNK_DROP(tmp_8);
+            SNK_KEEP(always_2);
     SNK_TRY {
         while (always_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(71);
             comp_3.append(elt_2);

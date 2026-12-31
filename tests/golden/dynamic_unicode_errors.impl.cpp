@@ -24,55 +24,55 @@ using py::Any, py::Int, py::OSError, py::UnicodeDecodeError, py::UnicodeEncodeEr
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 41, Any);
 
     // L41: b"a\xff".decode("ascii")
-    str tmp_1 = py::bytes_literal<"a\377">().decode_ascii();  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+    str tmp_1 = py::bytes_literal<"a\377">().decode_ascii();  SNK_CHECK(41); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((bytes) tmp_1);
+    SNK_DEF("<lambda>", 42, Any);
 
     // L42: "a\xe9".encode("ascii")
-    bytes tmp_1 = py::encode_ascii("aé");  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    bytes tmp_1 = py::encode_ascii("aé");  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: b"\xe9\xe9".decode("utf-8")
-    str tmp_1 = py::bytes_literal<"\351\351">().decode_utf8();  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    str tmp_1 = py::bytes_literal<"\351\351">().decode_utf8();  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 41, Any);
 
     // L41: b"a\xff".decode("ascii")
-    str tmp_1 = py::bytes_literal<"a\377">().decode_ascii();  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+    str tmp_1 = py::bytes_literal<"a\377">().decode_ascii();  SNK_CHECK(41); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((bytes) tmp_1);
+    SNK_DEF("<lambda>", 42, Any);
 
     // L42: "a\xe9".encode("ascii")
-    bytes tmp_1 = py::encode_ascii("aé");  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    bytes tmp_1 = py::encode_ascii("aé");  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: b"\xe9\xe9".decode("utf-8")
-    str tmp_1 = py::bytes_literal<"\351\351">().decode_utf8();  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    str tmp_1 = py::bytes_literal<"\351\351">().decode_utf8();  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
@@ -80,13 +80,12 @@ Any lambda_closure_5::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item7_4, (Any) snk_u, (Any) snk_u_1, (Any) a_1,
-            (Any) b_1, (UnicodeDecodeError*) print_arg0, (Any) snk_u_2, (Any) snk_u_3, (Any) a_2,
-            (Any) b_2, (UnicodeEncodeError*) print_arg2, (Any) snk_u_4, (Any) a_3, (Any) b_3,
-            (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held_2, (Any) f_item_1,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item7_4, (UnicodeDecodeError*) print_arg0,
+            (UnicodeEncodeError*) print_arg2, (Any) snk_u_4, (Any) a_3, (Any) b_3, (Any) tmp_2,
+            (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held_2, (Any) f_item_1,
             (str) print_arg1);
 
-    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+    ::snk::snakehead_sys::snk_h_init();
     ::snk::traceback::snk_h_init();
 
     {
@@ -119,21 +118,20 @@ void snk_h_top()
             //          "|",
             //          UnicodeEncodeError("x", "a\xe9\U0001f600", a, b, "bad"),
             //      )
-            Any snk_u = py::box(str("ascii"));  SNK_KEEP(snk_u);
-            Any snk_u_1 = py::box(py::bytes_literal<"a\351b">());  SNK_KEEP(snk_u_1);
-            Any a_1 = dynamic_unicode_errors::a;  SNK_KEEP(a_1);
-            Any b_1 = dynamic_unicode_errors::b;  SNK_KEEP(b_1);
+            Any snk_u = py::box(str("ascii"));
+            Any snk_u_1 = py::box(py::bytes_literal<"a\351b">());
+            Any a_1 = dynamic_unicode_errors::a;
+            Any b_1 = dynamic_unicode_errors::b;
             UnicodeDecodeError* print_arg0 =
                     py::exception_with<UnicodeDecodeError>(snk_u, snk_u_1, a_1, b_1,
-                    py::box(str("bad")));  SNK_KEEP(print_arg0); SNK_DROP(a_1, b_1, snk_u, snk_u_1);
-            Any snk_u_2 = py::box(str("x"));  SNK_KEEP(snk_u_2);
-            Any snk_u_3 = py::box(str("aé😀"));  SNK_KEEP(snk_u_3);
-            Any a_2 = dynamic_unicode_errors::a;  SNK_KEEP(a_2);
-            Any b_2 = dynamic_unicode_errors::b;  SNK_KEEP(b_2);
+                    py::box(str("bad")));  SNK_KEEP(print_arg0);
+            Any snk_u_2 = py::box(str("x"));
+            Any snk_u_3 = py::box(str("aé😀"));
+            Any a_2 = dynamic_unicode_errors::a;
+            Any b_2 = dynamic_unicode_errors::b;
             UnicodeEncodeError* print_arg2 =
                     py::exception_with<UnicodeEncodeError>(snk_u_2, snk_u_3, a_2, b_2,
-                    py::box(str("bad")));
-                    SNK_KEEP(print_arg2); SNK_DROP(a_2, b_2, snk_u_2, snk_u_3);
+                    py::box(str("bad")));  SNK_KEEP(print_arg2);
             py::print(py::own_text_of_exception(print_arg0), "|",
                     py::own_text_of_exception(print_arg2));
                     SNK_DROP(print_arg0, print_arg2); SNK_CHECK(19);

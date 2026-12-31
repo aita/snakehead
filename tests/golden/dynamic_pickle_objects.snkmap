@@ -65,213 +65,213 @@ file struct_.impl.cpp ../../stdlib/struct.py
 335 247 if len(_known) >= 100:
 336 248 _known.clear()
 338 249 _known[format] = known
-341 250 return known
-345 253 def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-349 254 groups: list[tuple[str, int, int, int]] = []
-350 255 native = True
-351 256 i = 0
-352 257 n = len(format)
-353 258 if n and format[0] in "@=<>!":
-354 259 native = format[0] == "@"
-355 260 i = 1
-357 261 size = 0
-358 262 while i < n:
-359 263 c = format[i]
-360 264 i += 1
-361 265 if c in " \t\n\r\f\v":
-362 266 continue
-364 267 count = 1
-365 268 if c in "0123456789":
-367 269 count = ord(c) - ord("0")
-370 270 while i < n and format[i] in "0123456789":
-372 271 digit = ord(format[i]) - ord("0")
-375 272 if count > (_MAX - digit) // 10:
-379 273 raise error("total struct size too long")
-382 274 count = count * 10 + digit
-383 275 i += 1
-385 276 if i >= n:
-387 277 raise error("repeat count given without format specifier")
-390 278 c = format[i]
-391 279 i += 1
-393 280 item = _item_size(c, native)
-394 281 if item == 0:
-396 282 raise error("bad char in struct format")
-398 283 if native and item > 1:
-399 284 size = (size + item - 1) // item * item
-404 285 if count > (_MAX - size) // item:
-408 286 raise error("total struct size too long")
-410 287 groups.append((c, count, size, item))
-411 288 size += count * item
-413 289 return groups, size
-418 292 def _text(format: str | bytes) -> str:
-423 294 if isinstance(format, bytes):
-424 295 text = format.decode("latin-1")
-425 296 elif format in _known:
-426 297 return format
-428 299 format.encode("ascii")
-429 300 text = format
-432 301 if "\0" in text:
-434 302 raise error("embedded null character")
-436 303 return text
-440 314 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
-448 315 little = not format.startswith((">", "!"))
-449 316 out: list[Any] = []
-468 317 for code, count, offset, size in _groups(format)[0]:
-474 318 at = start + offset
-475 319 if code == "s":
-476 320 out.append(_read_bytes(buffer, at, count))
-477 321 elif code == "p":
-478 322 out.append(_read_pascal(buffer, at, count))
-479 323 elif code != "x":
-491 324 for k in range(count):
-504 325 if code == "c":
-505 326 out.append(_read_bytes(buffer, at + k, 1))
-507 327 elif code == "?":
-508 328 out.append(_read_bool(buffer, at + k))
-510 329 elif code in "efd":
-511 330 out.append(_read_float(buffer, at + k * size, size, little))
-515 331 elif code in "bhilqn":
-516 332 out.append(_read_int(buffer, at + k * size, size, little))
-521 334 out.append(_read_uint(buffer, at + k * size, size, little))
-529 325 if code == "c":
-530 326 out.append(_read_bytes(buffer, at + k, 1))
-532 327 elif code == "?":
-533 328 out.append(_read_bool(buffer, at + k))
-535 329 elif code in "efd":
-536 330 out.append(_read_float(buffer, at + k * size, size, little))
-540 331 elif code in "bhilqn":
-541 332 out.append(_read_int(buffer, at + k * size, size, little))
-546 334 out.append(_read_uint(buffer, at + k * size, size, little))
-556 335 return out
-560 338 def _as_int(value: Any) -> int:
-564 339 if isinstance(value, bool):
-566 340 return 1 if value else 0
-569 341 if isinstance(value, int):
-571 342 return value
-574 343 made = _number(value, _AS_INT)
-576 344 if isinstance(made, int):
-578 345 return made
-583 346 raise error("required argument is not an integer")
-587 349 def _as_float(value: Any) -> float:
-593 350 if isinstance(value, float):
-595 351 return value
-598 352 if isinstance(value, bool):
-600 353 return 1.0 if value else 0.0
-603 355 try:
-604 356 made = _number(value, _AS_FLOAT)
-605 357 if isinstance(made, float):
-607 358 return made
-612 359 if isinstance(made, int):
-614 360 return float(made)
-l 604 622
-l 623 624
-625 355 try:
-628 363 raise error("required argument is not a float")
-632 366 def _as_bytes(value: Any, code: str) -> bytes:
-636 367 if isinstance(value, bytes):
-638 368 return value
-641 369 if isinstance(value, bytearray) and code != "c":
-643 370 return bytes(value)
-647 371 if code == "c":
-649 372 raise error("char format requires a bytes object of length 1")
-653 373 raise error(f"argument for '{code}' must be a bytes object")
-658 376 def _truth(value: Any) -> bool:
-662 377 if isinstance(value, bool):
-664 378 return value
-667 379 if isinstance(value, int):
-669 380 return value != 0
-672 381 if isinstance(value, float):
-674 382 return value != 0.0
-677 383 if isinstance(value, str):
-679 384 return len(value) > 0
-682 385 if isinstance(value, bytes):
-684 386 return len(value) > 0
-687 387 if isinstance(value, bytearray):
-689 388 return len(value) > 0
-692 389 if isinstance(value, list):
-694 390 return len(value) > 0
-697 391 if isinstance(value, dict):
-699 392 return len(value) > 0
-702 393 if value is None:
-703 394 return False
-705 395 made = _number(value, _AS_BOOL)
-707 396 if isinstance(made, bool):
-709 397 return made
-714 398 raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
-721 401 def _unchanged(out: bytearray, length: int) -> None:
-725 403 if len(out) != length:
-727 404 raise BufferError("Existing exports of data: object cannot be re-sized")
-733 407 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
-742 408 little = not format.startswith((">", "!"))
-743 409 length = len(out)
-744 410 i = 0
-771 411 for code, count, offset, size in _groups(format)[0]:
-777 412 at = start + offset
-778 413 if code == "s":
-780 414 _write_bytes(out, at, count, _as_bytes(values[i], code))
-784 415 i += 1
-785 416 elif code == "p":
-787 417 _write_pascal(out, at, count, _as_bytes(values[i], code))
-791 418 i += 1
-792 419 elif code != "x":
-810 420 for k in range(count):
-824 421 value = values[i]
-827 422 i += 1
-828 423 if code == "c":
-830 424 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-833 425 elif code == "?":
-835 426 bit = 1 if _truth(value) else 0
-837 427 _unchanged(out, length)
-838 428 _write_int(out, at + k, 1, little, bit)
-839 429 elif code in "efd":
-840 430 real = _as_float(value)
-841 431 _unchanged(out, length)
-842 432 _write_float(out, at + k * size, size, little, real)
-846 434 whole = _int(_as_int(value), code, size, code in "bhilqn")
-850 435 _unchanged(out, length)
-851 436 _write_int(out, at + k * size, size, little, whole)
-859 421 value = values[i]
-862 422 i += 1
-863 423 if code == "c":
-865 424 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-870 425 elif code == "?":
-872 426 bit = 1 if _truth(value) else 0
-874 427 _unchanged(out, length)
-875 428 _write_int(out, at + k, 1, little, bit)
-876 429 elif code in "efd":
-877 430 real = _as_float(value)
-878 431 _unchanged(out, length)
-879 432 _write_float(out, at + k * size, size, little, real)
-883 434 whole = _int(_as_int(value), code, size, code in "bhilqn")
-887 435 _unchanged(out, length)
-888 436 _write_int(out, at + k * size, size, little, whole)
-901 439 def _expected(format: str) -> int:
-905 441 n = 0
-914 442 for code, count, _offset, _size in _groups(format)[0]:
-920 443 if code in "sp":
-921 444 n += 1
-922 445 elif code != "x":
-923 446 n += count
-927 447 return n
-931 450 def _held(buffer: bytes | bytearray) -> bytes:
-935 451 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-945 454 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
-949 456 text = _text(format)
-951 457 size = _groups(text)[1]
-954 458 b = _held(buffer)
-956 459 return tuple(_items(text, b, _exact(len(b), size)))
-963 486 def pack(format: str | bytes, /, *values: Any) -> bytes:
-969 488 text = _text(format)
-971 489 out = bytearray(_groups(text)[1])
-976 490 _count("pack", _expected(text), len(values))
-978 491 _fill(text, out, 0, values)
-979 492 return bytes(out)
-983 115 _AS_INT = 0  # its __index__()
-986 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-987 117 _AS_BOOL = 2  # bool() of it, and of any value
-988 118 _TYPE_NAME = 3  # the name of any value's type
-990 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-997 115 _AS_INT = 0  # its __index__()
+340 250 return known
+344 253 def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+348 254 groups: list[tuple[str, int, int, int]] = []
+349 255 native = True
+350 256 i = 0
+351 257 n = len(format)
+352 258 if n and format[0] in "@=<>!":
+353 259 native = format[0] == "@"
+354 260 i = 1
+356 261 size = 0
+357 262 while i < n:
+358 263 c = format[i]
+359 264 i += 1
+360 265 if c in " \t\n\r\f\v":
+361 266 continue
+363 267 count = 1
+364 268 if c in "0123456789":
+366 269 count = ord(c) - ord("0")
+369 270 while i < n and format[i] in "0123456789":
+371 271 digit = ord(format[i]) - ord("0")
+374 272 if count > (_MAX - digit) // 10:
+378 273 raise error("total struct size too long")
+381 274 count = count * 10 + digit
+382 275 i += 1
+384 276 if i >= n:
+386 277 raise error("repeat count given without format specifier")
+389 278 c = format[i]
+390 279 i += 1
+392 280 item = _item_size(c, native)
+393 281 if item == 0:
+395 282 raise error("bad char in struct format")
+397 283 if native and item > 1:
+398 284 size = (size + item - 1) // item * item
+403 285 if count > (_MAX - size) // item:
+407 286 raise error("total struct size too long")
+409 287 groups.append((c, count, size, item))
+410 288 size += count * item
+412 289 return groups, size
+417 292 def _text(format: str | bytes) -> str:
+422 294 if isinstance(format, bytes):
+423 295 text = format.decode("latin-1")
+424 296 elif format in _known:
+425 297 return format
+427 299 format.encode("ascii")
+428 300 text = format
+431 301 if "\0" in text:
+433 302 raise error("embedded null character")
+435 303 return text
+439 314 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+447 315 little = not format.startswith((">", "!"))
+448 316 out: list[Any] = []
+467 317 for code, count, offset, size in _groups(format)[0]:
+473 318 at = start + offset
+474 319 if code == "s":
+475 320 out.append(_read_bytes(buffer, at, count))
+476 321 elif code == "p":
+477 322 out.append(_read_pascal(buffer, at, count))
+478 323 elif code != "x":
+490 324 for k in range(count):
+503 325 if code == "c":
+504 326 out.append(_read_bytes(buffer, at + k, 1))
+506 327 elif code == "?":
+507 328 out.append(_read_bool(buffer, at + k))
+509 329 elif code in "efd":
+510 330 out.append(_read_float(buffer, at + k * size, size, little))
+514 331 elif code in "bhilqn":
+515 332 out.append(_read_int(buffer, at + k * size, size, little))
+520 334 out.append(_read_uint(buffer, at + k * size, size, little))
+528 325 if code == "c":
+529 326 out.append(_read_bytes(buffer, at + k, 1))
+531 327 elif code == "?":
+532 328 out.append(_read_bool(buffer, at + k))
+534 329 elif code in "efd":
+535 330 out.append(_read_float(buffer, at + k * size, size, little))
+539 331 elif code in "bhilqn":
+540 332 out.append(_read_int(buffer, at + k * size, size, little))
+545 334 out.append(_read_uint(buffer, at + k * size, size, little))
+555 335 return out
+559 338 def _as_int(value: Any) -> int:
+563 339 if isinstance(value, bool):
+565 340 return 1 if value else 0
+568 341 if isinstance(value, int):
+570 342 return value
+573 343 made = _number(value, _AS_INT)
+574 344 if isinstance(made, int):
+576 345 return made
+580 346 raise error("required argument is not an integer")
+584 349 def _as_float(value: Any) -> float:
+590 350 if isinstance(value, float):
+592 351 return value
+595 352 if isinstance(value, bool):
+597 353 return 1.0 if value else 0.0
+600 355 try:
+601 356 made = _number(value, _AS_FLOAT)
+602 357 if isinstance(made, float):
+604 358 return made
+609 359 if isinstance(made, int):
+611 360 return float(made)
+l 601 619
+l 620 621
+622 355 try:
+625 363 raise error("required argument is not a float")
+629 366 def _as_bytes(value: Any, code: str) -> bytes:
+633 367 if isinstance(value, bytes):
+635 368 return value
+638 369 if isinstance(value, bytearray) and code != "c":
+640 370 return bytes(value)
+644 371 if code == "c":
+646 372 raise error("char format requires a bytes object of length 1")
+650 373 raise error(f"argument for '{code}' must be a bytes object")
+655 376 def _truth(value: Any) -> bool:
+659 377 if isinstance(value, bool):
+661 378 return value
+664 379 if isinstance(value, int):
+666 380 return value != 0
+670 381 if isinstance(value, float):
+672 382 return value != 0.0
+675 383 if isinstance(value, str):
+677 384 return len(value) > 0
+680 385 if isinstance(value, bytes):
+682 386 return len(value) > 0
+685 387 if isinstance(value, bytearray):
+687 388 return len(value) > 0
+690 389 if isinstance(value, list):
+692 390 return len(value) > 0
+695 391 if isinstance(value, dict):
+697 392 return len(value) > 0
+700 393 if value is None:
+701 394 return False
+703 395 made = _number(value, _AS_BOOL)
+704 396 if isinstance(made, bool):
+706 397 return made
+710 398 raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
+717 401 def _unchanged(out: bytearray, length: int) -> None:
+721 403 if len(out) != length:
+723 404 raise BufferError("Existing exports of data: object cannot be re-sized")
+729 407 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
+738 408 little = not format.startswith((">", "!"))
+739 409 length = len(out)
+740 410 i = 0
+767 411 for code, count, offset, size in _groups(format)[0]:
+773 412 at = start + offset
+774 413 if code == "s":
+776 414 _write_bytes(out, at, count, _as_bytes(values[i], code))
+780 415 i += 1
+781 416 elif code == "p":
+783 417 _write_pascal(out, at, count, _as_bytes(values[i], code))
+787 418 i += 1
+788 419 elif code != "x":
+806 420 for k in range(count):
+820 421 value = values[i]
+823 422 i += 1
+824 423 if code == "c":
+826 424 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+829 425 elif code == "?":
+831 426 bit = 1 if _truth(value) else 0
+833 427 _unchanged(out, length)
+834 428 _write_int(out, at + k, 1, little, bit)
+835 429 elif code in "efd":
+836 430 real = _as_float(value)
+837 431 _unchanged(out, length)
+838 432 _write_float(out, at + k * size, size, little, real)
+842 434 whole = _int(_as_int(value), code, size, code in "bhilqn")
+846 435 _unchanged(out, length)
+847 436 _write_int(out, at + k * size, size, little, whole)
+854 421 value = values[i]
+857 422 i += 1
+858 423 if code == "c":
+860 424 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+865 425 elif code == "?":
+867 426 bit = 1 if _truth(value) else 0
+869 427 _unchanged(out, length)
+870 428 _write_int(out, at + k, 1, little, bit)
+871 429 elif code in "efd":
+872 430 real = _as_float(value)
+873 431 _unchanged(out, length)
+874 432 _write_float(out, at + k * size, size, little, real)
+878 434 whole = _int(_as_int(value), code, size, code in "bhilqn")
+882 435 _unchanged(out, length)
+883 436 _write_int(out, at + k * size, size, little, whole)
+895 439 def _expected(format: str) -> int:
+899 441 n = 0
+905 442 for code, count, _offset, _size in _groups(format)[0]:
+911 443 if code in "sp":
+912 444 n += 1
+913 445 elif code != "x":
+914 446 n += count
+918 447 return n
+922 450 def _held(buffer: bytes | bytearray) -> bytes:
+926 451 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+936 454 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+940 456 text = _text(format)
+942 457 size = _groups(text)[1]
+945 458 b = _held(buffer)
+947 459 return tuple(_items(text, b, _exact(len(b), size)))
+954 486 def pack(format: str | bytes, /, *values: Any) -> bytes:
+960 488 text = _text(format)
+962 489 out = bytearray(_groups(text)[1])
+967 490 _count("pack", _expected(text), len(values))
+969 491 _fill(text, out, 0, values)
+970 492 return bytes(out)
+974 115 _AS_INT = 0  # its __index__()
+977 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+978 117 _AS_BOOL = 2  # bool() of it, and of any value
+979 118 _TYPE_NAME = 3  # the name of any value's type
+981 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+988 115 _AS_INT = 0  # its __index__()
 file _compat_pickle.cppm ../../stdlib/_compat_pickle.py
 38 226 class _Table:
 file _compat_pickle.impl.cpp ../../stdlib/_compat_pickle.py
@@ -298,23 +298,23 @@ file _compat_pickle.impl.cpp ../../stdlib/_compat_pickle.py
 254 194 return {
 291 241 def _turned(table: dict[str, str]) -> dict[str, str]:
 295 242 return {new: old for old, new in table.items()}
-316 249 def new_name(module: str, name: str) -> tuple[str, str]:
-320 252 table = _new
-321 253 if table is None:
-322 254 table = _new = _Table(_names() | _names_read(), _modules() | _modules_read())
-329 255 return table.find(module, name)
-335 258 def old_name(module: str, name: str) -> tuple[str, str]:
-339 261 table = _old
-342 262 if table is None:
-345 263 table = _old = _Table(_turned(_names()) | _names_written(), _turned(_modules()) | _modules_written())
-358 264 return table.find(module, name)
-363 245 _new: _Table | None = None
-366 246 _old: _Table | None = None
-371 245 _new: _Table | None = None
-g 423
-424 245 _new: _Table | None = None
-g 432
-433 245 _new: _Table | None = None
+314 249 def new_name(module: str, name: str) -> tuple[str, str]:
+318 252 table = _new
+319 253 if table is None:
+320 254 table = _new = _Table(_names() | _names_read(), _modules() | _modules_read())
+327 255 return table.find(module, name)
+333 258 def old_name(module: str, name: str) -> tuple[str, str]:
+337 261 table = _old
+340 262 if table is None:
+343 263 table = _old = _Table(_turned(_names()) | _names_written(), _turned(_modules()) | _modules_written())
+356 264 return table.find(module, name)
+361 245 _new: _Table | None = None
+364 246 _old: _Table | None = None
+369 245 _new: _Table | None = None
+g 421
+422 245 _new: _Table | None = None
+g 430
+431 245 _new: _Table | None = None
 file _snakehead_pickle.cppm ../../stdlib/_snakehead_pickle.py
 file _snakehead_pickle.impl.cpp ../../stdlib/_snakehead_pickle.py
 24 14 def classes() -> Any:
@@ -348,1824 +348,1831 @@ file pickle.impl.cpp ../../stdlib/pickle.py
 172 136 def __init__(self, cls, facts):
 187 137 self.cls = cls
 194 138 self.namedtuple = facts[0] == "namedtuple"
-230 139 self.value = facts[0] == "value"      # held by value: a place that takes one has a copy
-255 140 self.frozen = facts[0] == "frozen" or self.value
-284 141 self.why = None       # why its objects are not pickled
-285 142 self.date = False     # whether it is datetime.date, which pickles as CPython's __reduce__() has it
-286 143 self.fields = []
-287 144 self.needed = []      # those that every object has
-288 145 self.properties = [name[1:] for name in facts[1].split() if name[0] == "="]
-328 146 self.held = {}        # of the fields that typed code holds in a form of its own, what that is (_parsed)
-335 147 for one in facts[3].split(";"):
-344 148 if one:
-347 149 name, _, what = one.partition(":")
-357 150 self.held[name] = _parsed(what, 0)[0]
-369 151 for i in range(4, len(facts), 2):
-386 152 self.fields.append(facts[i])
-390 153 if facts[i + 1]:
-421 154 self.needed.append(facts[i])
-430 155 special = facts[1].split()
-436 156 for name in _special:
-441 157 if name in special:
-444 158 self.why = "it defines %s, which pickle of Snakehead does not use yet" % name
-452 159 if facts[0] == "slots":
-475 160 self.why = "its objects have slots alone, which pickle of Snakehead does not write yet"
-479 161 elif facts[0] == "exception":
-504 162 self.why = "pickle of Snakehead does not take exceptions yet"
-516 163 elif cls.__module__ == "datetime" and cls.__qualname__ == "date":
-527 164 self.date = True
-536 165 elif hasattr(cls, "__members__"):
-540 166 self.why = "pickle of Snakehead does not take the members of Enums yet"
-549 168 for name in facts[2].split():
-554 169 if name != "abc" and not _is_program(name):
-578 170 self.why = "pickle of Snakehead does not take objects of the library's classes yet"
-592 242 def __init__(self, kind, obj, items, size, one, many):
-594 243 self.kind = kind
-595 244 self.obj = obj
-596 245 self.items = items   # of a dict its keys and values in turn
-597 246 self.at = 0          # the next of them
-598 247 self.end = 0         # where the batch under way ends
-599 248 self.size = size     # how many entries a batch has
-600 249 self.one = one       # the opcode that adds one item
-601 250 self.many = many     # and the one that adds those since the mark
-605 252 def note(self):
-609 253 """What CPython's error says of the entry that failed; None: nothing"""
-613 254 what = type(self.obj).__name__
-618 255 if self.kind == _ACTIONS:
-620 256 return None
-625 257 if what == "dict":
-627 258 return "when serializing dict item %r" % (self.items[self.at - 2],) if self.at % 2 == 0 else None
-664 259 if what == "set" or what == "frozenset":
-698 260 return "when serializing %s element" % what
-703 261 return "when serializing %s item %d" % (what, self.at - 1)
-711 267 def __init__(self, protocol, fix_imports):
-715 268 self.proto = protocol
-718 269 self.bin = protocol >= 1
-721 270 self.fix_imports = fix_imports and protocol < 3
-729 271 self.framing = protocol >= 4
-731 272 self.buf = bytearray()   # the frame under way
-732 273 self.chunks = []         # what is written before it
-734 275 self.memo = {}
-736 276 self.kept = []
-737 277 self.todo = []
-740 278 self.names = {}          # the names of attributes, classes and modules, each one str for all it is written for, as CPython's are
-745 280 def dump(self, obj):
-758 281 self.buf = bytearray()   # (after a dump() of the same pickler, or one that failed)
-764 282 self.chunks = []
-765 283 self.todo.clear()
-768 284 if self.proto >= 2:
-771 285 self.chunks.append(b"\x80" + bytes([self.proto]))
-779 286 todo = self.todo
-780 287 try:
-781 288 self.save(obj)
-792 289 while todo:
-797 290 step = todo[-1]
-807 291 if step.kind == _ITEMS:
-811 292 self.items(step)
-819 293 elif step.kind == _WHOLE:
-823 294 self.whole(step)
-829 295 elif step.kind == _ACTIONS:
-833 296 self.actions(step)
-835 298 self.one_by_one(step)
-l 781 840
-846 300 for step in reversed(todo):
-851 301 note = step.note()
-855 302 if note is not None:
-857 303 exc.add_note(str(note))
-863 304 raise
-l 841 864
-865 305 self.buf += b"."
-869 306 self.commit_frame()
-871 307 return b"".join(self.chunks)
-878 311 def commit_frame(self):
-887 312 """Ends the frame under way (without frames: puts what is written with the rest)."""
-888 313 buf = self.buf
-893 314 if len(buf) == 0:
-895 315 return
-899 316 if self.framing and len(buf) >= _FRAME_SIZE_MIN:
-905 317 self.chunks.append(b"\x95" + len(buf).to_bytes(8, "little"))
-916 318 self.chunks.append(bytes(buf))
-920 319 self.buf = bytearray()
-925 321 def write_large_bytes(self, header, payload):
-932 323 self.commit_frame()
-933 324 self.chunks.append(header)
-934 325 self.chunks.append(payload)
-938 329 def memoize(self, obj):
-948 332 idx = len(self.kept)
-963 333 if self.proto >= 4:
-965 334 self.buf.append(0x94)
-974 335 elif not self.bin:
-976 336 self.buf += ("p%d\n" % idx).encode("ascii")
-990 337 elif idx < 256:
-992 338 self.buf.append(0x71)
-993 339 self.buf.append(idx)
-995 341 self.buf += b"r" + idx.to_bytes(4, "little")
-1008 342 self.memo[id(obj)] = idx
-1011 343 self.kept.append(obj)
-1015 345 def write_get(self, idx):
-1032 346 if not self.bin:
-1034 347 self.buf += ("g%d\n" % idx).encode("ascii")
-1048 348 elif idx < 256:
-1050 349 self.buf.append(0x68)
-1051 350 self.buf.append(idx)
-1053 352 self.buf += b"j" + idx.to_bytes(4, "little")
-1067 356 def save(self, obj):
-1098 357 """Writes obj; of one that holds others, its beginning, and puts the rest on self.todo."""
-1106 358 buf = self.buf
-1120 359 if self.framing and len(buf) >= _FRAME_SIZE_TARGET:
-1125 360 self.commit_frame()
-1126 361 buf = self.buf
-1130 362 kind = _kinds.get(type(obj))
-1140 363 if kind == _INT:
-1142 364 if self.bin and 0 <= obj <= 0xff:
-1189 365 buf.append(0x4b)
-1190 366 buf.append(obj)
-1192 368 self.save_long(obj)
-1194 369 return
-1199 370 if kind == _NONE:
-1201 371 buf.append(0x4e)
-1202 372 return
-1210 373 if kind == _BOOL:
-1216 374 if self.proto >= 2:
-1219 375 buf.append(0x88 if obj else 0x89)
-1226 377 buf += b"I01\n" if obj else b"I00\n"
-1232 378 return
-1241 379 if kind == _FLOAT:
-1248 380 if self.bin:
-1250 381 buf.append(0x47)
-1252 382 buf += struct.pack(">d", obj)
-1259 384 buf += ("F" + repr(obj) + "\n").encode("ascii")
-1266 385 return
-1269 386 idx = self.memo.get(id(obj))
-1272 387 if idx is not None:
-1273 388 self.write_get(idx)
-1329 389 elif kind == _STR:
-1331 390 self.save_str(obj)
-1385 391 elif kind == _LIST:
-1387 392 self.start_items(obj, obj, b"]", b"(l", 1, 0x61, 0x65)
-1441 393 elif kind == _DICT:
-1443 394 items = []
-1448 395 for k, v in obj.items():
-1457 396 items.append(k)
-1458 397 items.append(v)
-1461 398 self.start_items(obj, items, b"}", b"(d", 2, 0x73, 0x75)
-1510 399 elif kind == _TUPLE:
-1512 400 self.save_tuple(obj)
-1558 401 elif kind == _BYTES:
-1560 402 self.save_bytes(obj)
-1607 403 elif kind == _SET:
-1614 404 if self.proto < 4:
-1618 405 self.save_reduce(set, (list(obj),), obj)
-1627 407 self.start_items(obj, list(obj), b"\x8f", b"", 1, 0, 0x90)
-1673 408 elif kind == _FROZENSET:
-1682 409 if self.proto < 4:
-1686 410 self.save_reduce(frozenset, (list(obj),), obj)
-1694 412 buf.append(0x28)
-1698 413 self.todo.append(_Step(_WHOLE, obj, list(obj), 0, 0, 0x91))
-1742 414 elif kind == _BYTEARRAY:
-1745 415 self.save_bytearray(obj)
-1780 416 elif kind == _RANGE:
-1785 417 self.save_reduce(range, (obj.start, obj.stop, obj.step), obj)
-1831 418 elif kind == _TYPE:
-1834 419 self.save_type(obj)
-1868 420 elif obj is _codecs_encode:
-g 1880
-1881 420 elif obj is _codecs_encode:
-1893 421 self.save_global(obj, "_codecs", "encode")
-1926 422 elif obj is _getattr:
-g 1936
-1937 422 elif obj is _getattr:
-1942 423 self.save_global(obj, "builtins", "getattr")
-1975 424 elif obj is _reconstructor:
-g 1989
-1990 424 elif obj is _reconstructor:
-1996 425 self.save_global(obj, "copyreg", "_reconstructor")
-2028 426 elif obj is NotImplemented:
-2036 427 self.save_global(obj, "builtins", "NotImplemented")
-2043 429 name = type(obj).__name__
-2055 430 if name == "generator":
-2063 431 raise TypeError("cannot pickle 'generator' object")
-2070 432 c = _class_of(type(obj))
-2075 433 if c is None:
-2083 434 raise TypeError("cannot pickle '%s' object: pickle of Snakehead takes the built-in types and the program's classes alone" % name)
-2096 435 if c.why is not None:
-2108 436 raise TypeError("cannot pickle '%s' object: %s" % (name, c.why))
-2142 437 if c.date:
-2159 438 self.save_reduce(c.cls, (bytes([obj.year >> 8, obj.year & 0xff, obj.month, obj.day]),), obj)
-2213 440 self.save_object(obj, c)
-2234 442 def save_long(self, obj):
-2245 443 if -0x80000000 <= obj <= 0x7fffffff:
-2292 444 if not self.bin:
-2294 445 self.buf += ("I%d\n" % obj).encode("ascii")
-2303 446 elif 0 <= obj <= 0xffff:
-2336 447 self.buf += b"M" + obj.to_bytes(2, "little")
-2346 449 self.buf += b"J" + obj.to_bytes(4, "little", signed=True)
-2358 450 return
-2363 451 if self.proto < 2:
-2365 452 self.buf += ("L%dL\n" % obj).encode("ascii")
-2373 453 return
-2376 455 n = ((obj if obj >= 0 else ~obj).bit_length() >> 3) + 1
-2393 456 if n < 256:
-2395 457 self.buf.append(0x8a)
-2396 458 self.buf.append(n)
-2398 460 self.buf += b"\x8b" + n.to_bytes(4, "little")
-2408 461 self.buf += obj.to_bytes(n, "little", signed=True)
-2418 463 def save_str(self, obj):
-2430 464 if self.bin:
-2457 465 encoded = obj.encode("utf-8", "surrogatepass")
-2461 466 n = len(encoded)
-2463 467 if n <= 0xff and self.proto >= 4:
-2497 468 self.buf.append(0x8c)
-2498 469 self.buf.append(n)
-2499 470 self.buf += encoded
-2504 471 elif n > 0xffffffff and self.proto >= 4:
-2540 472 self.write_large_bytes(b"\x8d" + n.to_bytes(8, "little"), encoded)
-2553 473 elif n > 0xffffffff:
-2557 474 raise OverflowError("cannot serialize a string larger than 4GiB")
-2565 475 elif n >= _FRAME_SIZE_TARGET:
-2568 476 self.write_large_bytes(b"X" + n.to_bytes(4, "little"), encoded)
-2575 478 self.buf += b"X" + n.to_bytes(4, "little")
-2586 479 self.buf += encoded
-2596 481 self.buf.append(0x56)
-2597 482 self.buf += _raw_unicode_escape(obj)
-2603 483 self.buf.append(10)
-2606 484 self.memoize(obj)
-2610 486 def save_bytes(self, obj):
-2620 487 n = len(obj)
-2633 488 if self.proto < 3:
-2639 489 if n == 0:   # bytes object is empty
-2642 490 self.save_reduce(bytes, (), obj)
-2647 492 self.save_reduce(_codecs_encode, (obj.decode("latin-1"), "latin1"), obj)
-g 2655
-2656 492 self.save_reduce(_codecs_encode, (obj.decode("latin-1"), "latin1"), obj)
-2667 493 return
-2682 494 if n <= 0xff:
-2684 495 self.buf.append(0x43)
-2685 496 self.buf.append(n)
-2686 497 self.buf += obj
-2691 498 elif n > 0xffffffff and self.proto >= 4:
-2726 499 self.write_large_bytes(b"\x8e" + n.to_bytes(8, "little"), obj)
-2739 500 elif n > 0xffffffff:
-2742 501 raise OverflowError("cannot serialize a bytes object larger than 4 GiB")
-2750 502 elif n >= _FRAME_SIZE_TARGET:
-2753 503 self.write_large_bytes(b"B" + n.to_bytes(4, "little"), obj)
-2759 505 self.buf += b"B" + n.to_bytes(4, "little")
-2768 506 self.buf += obj
-2777 507 self.memoize(obj)
-2781 509 def save_bytearray(self, obj):
-2787 510 n = len(obj)
-2800 511 if self.proto < 5:
-2806 512 if n == 0:
-2809 513 self.save_reduce(bytearray, (), obj)
-2814 515 self.save_reduce(bytearray, (bytes(obj),), obj)
-2821 516 return
-2828 517 if n >= _FRAME_SIZE_TARGET:
-2831 518 self.write_large_bytes(b"\x96" + n.to_bytes(8, "little"), bytes(obj))
-2839 520 self.buf += b"\x96" + n.to_bytes(8, "little")
-2848 521 self.buf += obj
-2854 522 self.memoize(obj)
-2858 524 def save_tuple(self, obj):
-2867 525 n = len(obj)
-2876 526 if n == 0:
-2878 527 self.buf += b")" if self.bin else b"(t"
-2885 528 return
-2887 529 if n <= 3 and self.proto >= 2:
-2922 530 self.todo.append(_Step(_WHOLE, obj, obj, 0, 0, 0x84 + n))
-2931 532 self.buf.append(0x28)
-2933 533 self.todo.append(_Step(_WHOLE, obj, obj, 0, 0, 0x74))
-2943 535 def save_object(self, obj, c):
-2965 536 """An object of the program's: as object.__reduce_ex__() has it"""
-2980 537 cls = c.cls
-2982 538 state = None
-3001 539 if c.namedtuple:
-3006 540 args = tuple([getattr(obj, name) for name in c.fields])
-3019 542 args = ()
-3020 543 names = self.names
-3021 544 try:
-3023 545 held = vars(obj)
-l 3022 3025
-3027 547 raise TypeError("cannot pickle '%s' object: %s" % (cls.__name__, e)) from None
-l 3026 3035
-3036 548 state = {}
-3045 549 for name, value in held.items():
-3056 550 if name not in c.fields and (name in c.properties or _method_of(cls, name)):
-3073 551 raise TypeError("cannot pickle '%s' object: its attribute '%s' hides one of its class that is no plain value, which pickle of Snakehead does not load" % (cls.__name__, name))
-3086 552 name = name.removeprefix(_cached)
-3089 553 state[names.setdefault(name, name)] = value
-3101 554 if self.proto >= 2:
-3103 555 actions = [_SAVE, cls, _SAVE, args, _WRITE, 0x81, _MEMO, obj]
-3108 557 base = tuple if c.namedtuple else object
-3123 558 actions = [_SAVE, _reconstructor, _SAVE, (cls, base, args if c.namedtuple else None), _WRITE, 0x52, _MEMO, obj]
-g 3130
-3131 558 actions = [_SAVE, _reconstructor, _SAVE, (cls, base, args if c.namedtuple else None), _WRITE, 0x52, _MEMO, obj]
-3149 559 if state:
-3151 560 actions.append(_SAVE)
-3152 561 actions.append(state)
-3153 562 actions.append(_WRITE)
-3154 563 actions.append(0x62)
-3158 564 self.todo.append(_Step(_ACTIONS, obj, actions, 0, 0, 0))
-3167 566 def save_type(self, obj):
-3205 567 if obj is type(None):
-3208 568 self.save_reduce(type(int), (None,), obj)
-3226 569 elif obj is type(NotImplemented):
-3232 570 self.save_reduce(type(int), (NotImplemented,), obj)
-3250 571 elif obj.__module__ == "builtins" and obj.__name__ in _types:
-3264 572 self.save_global(obj, "builtins", obj.__name__)
-3277 573 elif "<locals>" in obj.__qualname__:
-3282 574 raise PicklingError("Can't pickle local object %r" % (obj,))
-3294 575 elif _find(obj.__module__, obj.__qualname__) is not obj:
-3302 576 raise PicklingError("Can't pickle %r: it's not found as %s.%s" % (obj, obj.__module__, obj.__qualname__))
-3321 577 elif self.proto < 4 and "." in obj.__qualname__:
-3333 578 self.save_nested(obj, obj.__module__, obj.__qualname__.split("."))
-3342 580 self.save_global(obj, obj.__module__, obj.__qualname__)
-3356 582 def save_reduce(self, func, args, obj):
-3365 584 self.todo.append(_Step(_ACTIONS, obj, [_SAVE, func, _SAVE, args, _WRITE, 0x52, _MEMO, obj], 0, 0, 0))
-3375 586 def save_nested(self, obj, module, path):
-3391 587 """A class in a class before protocol 4: getattr(getattr(outermost, name), name)"""
-3398 588 actions = []
-3406 589 for name in path[1:]:
-3411 590 actions.append(_SAVE)
-3413 591 actions.append(_getattr)
-g 3419
-3420 591 actions.append(_getattr)
-3425 592 if self.proto < 2:
-3427 593 actions.append(_WRITE)
-3428 594 actions.append(0x28)
-3432 595 actions.append(_NAME)
-3434 596 actions.append((module, path[0]))
-3442 597 for name in path[1:]:
-3449 598 for x in (_SAVE, name, _WRITE, 0x86 if self.proto >= 2 else 0x74, _WRITE, 0x52):
-3456 599 actions.append(x)
-3461 600 actions.append(_MEMO)
-3462 601 actions.append(obj)
-3464 602 self.todo.append(_Step(_ACTIONS, obj, actions, 0, 0, 0))
-3472 604 def write_name(self, module, name):
-3479 605 if self.fix_imports:
-3489 606 module, name = _compat_pickle.old_name(module, name)
-3498 607 try:
-3499 608 self.buf += ("c" + module + "\n" + name + "\n").encode("utf-8" if self.proto >= 3 else "ascii")
-l 3499 3513
-3515 610 what, text = ("global", name) if module.isascii() else ("module", module)
-3523 611 raise PicklingError("can't pickle %s identifier %r using pickle protocol %d" % (what, text, self.proto)) from None
-l 3514 3528
-3532 613 def save_global(self, obj, module, name):
-3549 614 if self.proto >= 4:
-3551 616 module = self.names.setdefault(module, module)
-3553 617 name = self.names.setdefault(name, name)
-3557 618 self.todo.append(_Step(_ACTIONS, obj, [_SAVE, module, _SAVE, name, _WRITE, 0x93, _MEMO, obj], 0, 0, 0))
-3565 619 return
-3567 620 self.write_name(module, name)
-3568 621 self.memoize(obj)
-3572 625 def start_items(self, obj, items, empty, empty0, size, one, many):
-3583 626 """A new container that takes its items afterwards, and they as a step"""
-3585 627 self.buf += empty if self.bin else empty0
-3593 628 self.memoize(obj)
-3595 629 n = len(items)
-3599 630 if n == 0:
-3601 631 return
-3606 632 if not self.bin:
-3609 633 self.todo.append(_Step(_ONE_BY_ONE, obj, items, size, one, many))
-3615 634 return
-3617 635 step = _Step(_ITEMS, obj, items, size * _BATCHSIZE, one, many)
-3662 636 if n == size and one != 0:   # one item needs no mark
-3696 637 step.end = -1
-3701 639 self.buf.append(0x28)
-3703 640 step.end = step.size
-3710 641 self.todo.append(step)
-3714 643 def items(self, step):
-3749 644 items = step.items
-3761 645 todo = self.todo
-3763 646 depth = len(todo)
-3765 647 at = step.at
-3768 649 n = len(items)
-3770 650 while True:
-3788 651 if at == step.end or at >= n:
-3796 652 if step.end < 0:
-3801 653 self.buf.append(step.one)
-3807 654 break
-3810 655 self.buf.append(step.many)
-3816 657 if at >= n and (at != step.end or step.many == 0x65):
-3879 658 break
-3881 659 self.buf.append(0x28)
-3882 660 step.end = at + step.size
-3930 661 if at >= n:
-3931 662 continue
-3934 663 step.at = at = at + 1
-3942 664 self.save(items[at - 1])
-3947 665 if len(todo) != depth:
-3950 666 return
-3953 650 while True:
-3956 651 if at == step.end or at >= n:
-3998 652 if step.end < 0:
-4004 653 self.buf.append(step.one)
-4010 654 break
-4013 655 self.buf.append(step.many)
-4019 657 if at >= n and (at != step.end or step.many == 0x65):
-4078 658 break
-4080 659 self.buf.append(0x28)
-4081 660 step.end = at + step.size
-4121 661 if at >= n:
-4123 662 continue
-4126 663 step.at = at = at + 1
-4134 664 self.save(items[at - 1])
-4139 665 if len(todo) != depth:
-4142 666 return
-4147 667 todo.pop()
-4153 669 def one_by_one(self, step):
-4169 670 items = step.items
-4177 671 todo = self.todo
-4179 672 depth = len(todo)
-4182 673 n = len(items)
-4184 674 while True:
-4185 675 if step.at > 0 and step.at % step.size == 0:
-4238 676 self.buf.append(step.one)
-4246 677 if step.at >= n:
-4250 678 break
-4252 679 step.at += 1
-4262 680 self.save(items[step.at - 1])
-4269 681 if len(todo) != depth:
-4272 682 return
-4276 683 todo.pop()
-4282 685 def whole(self, step):
-4301 686 items = step.items
-4313 687 todo = self.todo
-4315 688 depth = len(todo)
-4318 689 n = len(items)
-4325 690 while step.at < n:
-4331 691 step.at += 1
-4341 692 self.save(items[step.at - 1])
-4348 693 if len(todo) != depth:
-4351 694 return
-4355 695 todo.pop()
-4358 696 obj = step.obj
-4361 697 idx = self.memo.get(id(obj))
-4365 698 if idx is None:
-4367 699 self.buf.append(step.many)
-4372 700 self.memoize(obj)
-4373 701 return
-4376 704 if step.many != 0x74 and step.many != 0x91:
-4418 705 self.buf += b"0" * n
-4429 706 elif self.bin:
-4431 707 self.buf.append(0x31)
-4433 709 self.buf += b"0" * (n + 1)
-4444 710 self.write_get(idx)
-4448 712 def actions(self, step):
-4463 713 actions = step.items
-4474 714 todo = self.todo
-4476 715 depth = len(todo)
-4497 716 while step.at < len(actions):
-4505 717 what = actions[step.at]
-4508 718 x = actions[step.at + 1]
-4541 719 step.at += 2
-4565 720 if what == _SAVE:
-4567 721 self.save(x)
-4570 722 if len(todo) != depth:
-4573 723 return
-4587 724 elif what == _WRITE:
-4589 725 self.buf.append(x)
-4600 726 elif what == _NAME:
-4603 727 self.write_name(x[0], x[1])
-4609 729 idx = self.memo.get(id(x))
-4614 730 if idx is None:
-4615 731 self.memoize(x)
-4617 733 self.buf.append(0x30)
-4619 734 self.write_get(idx)
-4626 735 todo.pop()
-4632 802 def __init__(self, data, fix_imports, encoding, errors):
-4636 803 self.data = data
-4637 804 self.pos = 0
-4638 805 self.fix_imports = fix_imports
-4639 806 self.encoding = encoding
-4640 807 self.errors = errors
-4641 808 self.proto = 0
-4643 809 self.memo = {}
-4645 810 self.stack = []
-4646 811 self.metastack = []   # the stacks below each mark
-4648 812 self.open = {}        # the objects of the program's made and not finished, by id()
-4651 813 self.loose = {}       # those of them that are held by value
-4654 816 self.clean = {}
-4657 820 self.typed = {}
-4660 823 self.copied = {}
-4663 825 self.again = {}
-4668 827 def load(self):
-4692 828 data = self.data
-4717 829 size = len(data)
-4719 830 stack = self.stack
-4720 831 memo = self.memo
-4721 832 pos = 0
-4722 833 while True:
-4725 834 if pos >= size:
-4728 835 raise EOFError("Ran out of input")
-4730 836 op = data[pos]
-4731 837 pos += 1
-4795 839 if op == 0x94:    # MEMOIZE
-4799 840 if not stack:
-4802 841 raise self.underflow()
-4810 842 memo[len(memo)] = stack[-1]
-4873 843 elif op == 0x4b:  # BININT1
-4877 844 if pos >= size:
-4880 845 raise _truncated()
-4887 846 stack.append(data[pos])
-4892 847 pos += 1
-4948 848 elif op == 0x68:  # BINGET
-4952 849 if pos >= size:
-4955 850 raise _truncated()
-4961 851 idx = data[pos]
-4962 852 pos += 1
-4965 853 if idx not in memo:
-4968 854 raise UnpicklingError("Memo value not found at index %d" % idx)
-4972 855 x = memo[idx]
-4974 856 stack.append(self.refer(x) if type(x) in _holders else x)
-5038 857 elif op == 0x8c:  # SHORT_BINUNICODE
-5042 858 if pos >= size:
-5045 859 raise _truncated()
-5051 860 end = pos + 1 + data[pos]
-5086 861 if end > size:
-5089 862 raise _truncated()
-5097 863 stack.append(data[pos + 1:end].decode("utf-8", "surrogatepass"))
-5108 864 pos = end
-5150 865 elif op == 0x28:  # MARK
-5152 866 self.metastack.append(stack)
-5154 867 self.stack = stack = []
-5195 868 elif op == 0x6a:  # LONG_BINGET
-5197 869 if pos + 4 > size:
-5232 870 raise _truncated()
-5240 871 idx = int.from_bytes(data[pos:pos + 4], "little")
-5251 872 pos += 4
-5256 873 if idx not in memo:
-5260 874 raise UnpicklingError("Memo value not found at index %d" % idx)
-5265 875 x = memo[idx]
-5267 876 stack.append(self.refer(x) if type(x) in _holders else x)
-5312 877 elif op == 0x4d:  # BININT2
-5314 878 if pos + 2 > size:
-5349 879 raise _truncated()
-5357 880 stack.append(data[pos] | data[pos + 1] << 8)
-5371 881 pos += 2
-5396 882 elif op == 0x4a:  # BININT
-5399 883 if pos + 4 > size:
-5435 884 raise _truncated()
-5444 885 stack.append(int.from_bytes(data[pos:pos + 4], "little", signed=True))
-5463 886 pos += 4
-5484 887 elif op == 0x2e:  # STOP
-5489 888 if not stack:
-5492 889 raise self.underflow()
-5502 890 x = stack.pop()
-5509 891 while self.open:
-5516 892 self.finish(next(iter(self.open.values())), {})
-5533 893 for value, _, name, places in self.copied.values():
-5556 894 if id(value) in self.again and self.again[id(value)][1] >= places:
-5573 895 raise _shared(value, name)
-5590 896 return x
-5592 898 self.pos = pos
-5593 899 self.other(op)
-5594 900 pos = self.pos
-5595 901 stack = self.stack
-5608 833 while True:
-5612 905 def make(self, cls, args):
-5635 906 """An object as NEWOBJ makes it, without __init__()"""
-5651 907 c = _class_of(cls)
-5654 908 if c.why is not None:
-5658 909 raise UnpicklingError("cannot load a '%s' object: %s" % (cls.__name__, c.why))
-5683 910 if c.namedtuple:
-5690 911 if len(args) != len(c.fields):
-5697 912 raise TypeError("%s.__new__() takes %d fields, %d given" % (cls.__name__, len(c.fields), len(args)))
-5712 913 if self.loose:
-5714 914 self.check_values(args)
-5718 915 plans = [self.plan(args[i], c.held.get(name)) for i, name in enumerate(c.fields)] if c.held else []
-5748 916 x = cls(*args)
-5752 917 for i, plan in enumerate(plans):
-5767 918 if plan is not None:
-5770 919 __put__(x, c.fields[i], args[i], True)   # (as put() has it, which a call has not)
-5777 920 self.note(plan, getattr(x, c.fields[i]), x, c.fields[i])
-5791 921 return x
-5800 922 if c.date:
-5804 923 if len(args) != 3 or type(args[0]) is not int or type(args[1]) is not int or type(args[2]) is not int:
-5850 924 raise TypeError("function missing required argument 'year' (pos 1)" if len(args) == 0 else "a call of datetime.date() with these arguments is not supported by Snakehead's pickle")
-5858 925 return cls(args[0], args[1], args[2])
-5867 926 if args:
-5870 927 raise TypeError("%s() takes no arguments" % cls.__name__)
-5875 928 x = _snakehead_pickle.blank(cls)
-5876 929 if x is None:
-5879 930 raise UnpicklingError("cannot load a '%s' object: Snakehead cannot make one without its __init__()" % cls.__name__)
-5892 931 if c.needed:
-5897 932 self.open[id(x)] = x
-5902 933 if c.value:
-5907 934 self.loose[id(x)] = x
-5912 935 return x
-5916 937 def check_values(self, value):
-5928 938 """What takes an object that is held by value has a copy of it: not before it has its attributes"""
-5934 939 todo = [value]
-5935 940 seen = {}
-5951 941 while todo:
-5955 942 x = todo.pop()
-5960 943 if id(x) in self.loose:
-5965 944 raise UnpicklingError("a '%s' object is used before its attributes come in the stream" % type(x).__name__)
-5974 945 kind = type(x)
-5977 946 if id(x) in seen:
-5980 947 continue
-5989 948 if kind is list or kind is tuple or kind is set or kind is frozenset:
-6011 949 seen[id(x)] = x
-6013 950 todo.extend(x)
-6019 951 elif kind is dict:
-6023 952 seen[id(x)] = x
-6026 953 todo.extend(x.keys())
-6032 954 todo.extend(x.values())
-6043 956 def finish(self, x, state):
-6058 957 """Gives x its attributes. Compiled code takes it that an object has them all, so one that the state lacks
-6068 959 cls = type(x)
-6069 960 c = _class_of(cls)
-6071 961 self.check_added(x, list(state.values()))
-6087 962 for name in state:
-6093 963 if type(name) is not str:
-6099 964 raise UnpicklingError("the state of a '%s' object has a key that is no name, of type %s" % (cls.__name__, type(name).__name__))
-6107 965 if name not in c.fields and (_cached + name in c.fields or hasattr(cls, "_snk_compute_" + name)):   # (a cached_property)
-6178 966 self.put(x, _cached + name, state[name])
-6181 967 continue
-6186 968 if name not in c.fields and (name in c.properties or _method_of(cls, name)):
-6202 969 raise UnpicklingError("the state of a '%s' object has '%s', which its class defines and no object has by itself" % (cls.__name__, name))
-6213 970 self.put(x, name, state[name])
-6220 971 if id(x) in self.clean:   # (what x has now: of a list perhaps a copy)
-6224 972 del self.clean[id(x)]
-6227 973 self.check_key(x)
-6238 974 if id(x) in self.open:
-6248 975 for name in c.needed:
-6258 976 if name not in state:
-6263 977 if not hasattr(cls, name):
-6269 978 raise UnpicklingError("the state of a '%s' object lacks its attribute '%s'" % (cls.__name__, name))
-6280 979 self.put(x, name, getattr(cls, name))
-6287 980 del self.open[id(x)]
-6291 981 self.loose.pop(id(x), None)
-6299 983 def put(self, x, name, value):
-6309 984 if self.loose:
-6323 985 self.check_values(value)
-6326 986 c = _class_of(type(x))
-6328 987 held = None
-6330 988 first = self.copied.get(id(value)) if type(value) is list else None
-6348 989 if first is not None and first[1] is not None:   # (one that another attribute has already: the same, if it takes that)
-6352 990 held = getattr(first[1], first[2])
-6359 991 plan = None if held is not None else self.plan(value, c.held.get(name))
-6383 992 try:
-6384 993 if held is not None:
-6385 994 value = held
-6387 996 __put__(x, name, value, True)
-l 6384 6388
-6391 998 raise UnpicklingError("the state of a '%s' object has '%s', which the class has not: %s" % (type(x).__name__, name, e)) from None
-l 6389 6399
-6401 1000 why = str(e)
-6405 1001 if why.startswith("field '"):
-6410 1002 why = why.partition(": ")[2]
-6418 1003 raise TypeError("the attribute '%s' of a '%s' object: %s" % (name, type(x).__name__, why)) from None
-l 6400 6426
-6427 1004 if plan is not None:
-6429 1005 self.note(plan, getattr(x, name), x, name)
-6431 1006 elif first is not None:
-6434 1007 if held is None or id(getattr(x, name)) != id(held):
-6444 1008 raise _shared(value, name)
-6451 1009 first[3] += 1
-6457 1011 def plan(self, value, held):
-6462 1012 """What note() is to look at once a place that is held so has taken value: value, its form and the same for what is in
-6475 1014 kind = type(value)
-6476 1015 form = _form(held, kind)
-6477 1016 if form is None:
-6478 1017 return None
-6481 1018 parts = []
-6482 1019 items = form[1]
-6494 1020 if items is not None and id(value) not in self.typed:
-6507 1021 if kind is dict:
-6510 1022 parts = [(k, self.plan(v, items)) for k, v in value.items() if type(v) in _holders]
-6532 1023 elif form[0] == "(":
-6558 1024 parts = [(i, self.plan(v, items[i])) for i, v in enumerate(value) if i < len(items) and type(v) in _holders]
-6589 1026 parts = [(i, self.plan(v, items)) for i, v in enumerate(value) if type(v) in _holders]
-6616 1027 parts = [part for part in parts if part[1] is not None]
-6635 1028 return value, items, parts
-6639 1030 def note(self, plan, held, x, name):
-6645 1031 """Notes what became of a planned value: the place, x's attribute of the name or (x is None) one further in, has held"""
-6659 1032 value, items, parts = plan
-6678 1033 if id(held) != id(value) and (type(value) is not tuple or parts):   # (`is` of the two is refused: they may be one in CPython)
-6692 1034 first = self.copied.get(id(value))
-6697 1035 if first is not None:   # the one that another attribute has already
-6698 1036 if x is None or first[1] is None or type(value) is not list or not __alias__(x, name, first[1], first[2]):
-6749 1037 raise _shared(value, name)
-6757 1038 first[3] += 1
-6759 1039 return
-6764 1040 if id(value) in self.typed:
-6768 1041 raise _shared(value, name)
-6777 1042 self.copied[id(value)] = [value, x, name, 1]
-6789 1043 if type(value) is not tuple:
-6796 1044 if id(held) in self.typed:   # (a dict that is twice in the value)
-6799 1045 return
-6802 1046 self.typed[id(held)] = (held, items)
-6811 1047 for key, part in parts:
-6819 1048 self.note(part, held[key], None, name)
-6826 1050 def refer(self, value):
-6832 1051 """A list, dict, set or tuple that the stream refers to again: that of the attribute that has a copy of it"""
-6836 1052 held = self.copied.get(id(value))
-6839 1053 if held is None:
-6840 1054 self.count(value, 1)
-6841 1055 return value
-6845 1056 if held[1] is None:
-6848 1057 raise _shared(value, held[2])
-6856 1058 return getattr(held[1], held[2])
-6864 1060 def drop(self, x):
-6870 1062 if type(x) in _holders:
-6875 1063 self.count(x, -1)
-6880 1065 def count(self, x, n):
-6886 1066 known = self.again.get(id(x))
-6893 1067 if known is None:
-6895 1068 self.again[id(x)] = [x, n]
-6901 1070 known[1] += n
-6907 1072 def check_whole(self, x):
-6927 1074 if self.copied and id(x) in self.copied:
-6936 1076 "pickle of Snakehead does not load that yet" % (type(x).__name__, _place(self.copied[id(x)][2])))
-6938 1075 raise UnpicklingError("a %s refers to itself through %s, whose hint makes it one of its own: "
-6947 1076 "pickle of Snakehead does not load that yet" % (type(x).__name__, _place(self.copied[id(x)][2])))
-6955 1078 def check_key(self, key):
-6975 1079 """A key is hashed and compared, by code of the program perhaps, which must reach no object that has not
-6985 1081 todo = [key]
-7008 1082 while todo:
-7012 1083 x = todo.pop()
-7014 1084 kind = type(x)
-7017 1085 if kind in _plain or id(x) in self.clean:
-7027 1086 continue
-7034 1087 if id(x) in self.open:
-7041 1088 raise UnpicklingError("a key is, or refers to, a '%s' object whose attributes are still to come in the stream, and code of the program may ask "
-7046 1089 "for them to compare keys: pickle of Snakehead does not load that" % kind.__name__)
-7047 1088 raise UnpicklingError("a key is, or refers to, a '%s' object whose attributes are still to come in the stream, and code of the program may ask "
-7048 1089 "for them to compare keys: pickle of Snakehead does not load that" % kind.__name__)
-7049 1088 raise UnpicklingError("a key is, or refers to, a '%s' object whose attributes are still to come in the stream, and code of the program may ask "
-7052 1090 self.clean[id(x)] = x
-7066 1091 if kind is list or kind is tuple or kind is set or kind is frozenset:
-7086 1092 todo.extend(x)
-7098 1093 elif kind is dict:
-7102 1094 todo.extend(x.keys())
-7108 1095 todo.extend(x.values())
-7114 1097 c = _class_of(kind)
-7120 1098 if c is not None and not c.date:
-7127 1099 todo.extend([getattr(x, name) for name in c.fields if hasattr(x, name)])
-7153 1100 todo.extend([getattr(x, name) for name in __fields__(x) if name not in c.fields and hasattr(x, name)])
-7196 1102 def check_added(self, x, items):
-7211 1104 if self.clean and id(x) in self.clean:
-7216 1105 self.check_key(items)
-7222 1109 def read(self, n):
-7226 1110 pos = self.pos
-7228 1111 if n > len(self.data) - pos:
-7275 1112 raise _truncated()
-7281 1113 self.pos = pos + n
-7284 1114 return self.data[pos:pos + n]
-7293 1116 def read_bytes(self, n):
-7299 1118 if self.pos >= len(self.data):
-7305 1119 raise _truncated()
-7312 1120 return self.read(n)
-7318 1122 def read_number(self, n):
-7326 1124 return int.from_bytes(self.read(n), "little")
-7335 1126 def read_size(self, n, what):
-7341 1127 """A length of n bytes"""
-7344 1128 size = int.from_bytes(self.read(n), "little")
-7352 1129 if size > 0x7fffffffffffffff:
-7357 1130 raise OverflowError("%s exceeds system's maximum size of 9223372036854775807 bytes" % what)
-7363 1131 return size
-7367 1133 def read_line(self, least):
-7373 1134 """A line without its newline, of [least] characters at least"""
-7376 1135 end = self.data.find(b"\n", self.pos)
-7379 1136 if end < 0 or end - self.pos < least:
-7449 1137 raise _truncated()
-7455 1138 line = self.data[self.pos:end]
-7457 1139 self.pos = end + 1
-7459 1140 return line
-7463 1144 def underflow(self):
-7469 1145 return UnpicklingError("unexpected MARK found" if self.metastack else "unpickling stack underflow")
-7475 1147 def pop(self):
-7483 1148 if not self.stack:
-7486 1149 raise self.underflow()
-7493 1150 return self.stack.pop()
-7500 1152 def top(self):
-7526 1153 if not self.stack:
-7529 1154 raise self.underflow()
-7536 1155 return self.stack[-1]
-7541 1157 def pop_mark(self):
-7546 1158 """The values since the last mark"""
-7549 1159 if not self.metastack:
-7552 1160 raise UnpicklingError("could not find MARK")
-7554 1161 items = self.stack
-7556 1162 self.stack = self.metastack.pop()
-7560 1163 return items
-7564 1165 def make_tuple(self, n):
-7569 1166 stack = self.stack
-7576 1167 at = len(stack) - n
-7580 1168 if at < 0:
-7583 1169 raise self.underflow()
-7590 1170 t = tuple(stack[at:])
-7592 1171 del stack[at:]
-7594 1172 stack.append(t)
-7598 1176 def other(self, op):
-7603 1177 f = _opcodes.get(op)
-7608 1178 if f is not None:
-7609 1179 f(self)
-7611 1180 elif 0x20 <= op <= 0x7e and op != 0x27 and op != 0x5c:
-7670 1181 raise UnpicklingError("invalid load key, '%c'." % op)
-7674 1183 raise UnpicklingError("invalid load key, '\\x%02x'." % op)
-7682 1185 def load_proto(self):
-7686 1186 n = self.read_number(1)
-7690 1187 if n > HIGHEST_PROTOCOL:
-7693 1188 raise ValueError("unsupported pickle protocol: %d" % n)
-7697 1189 self.proto = n
-7701 1191 def load_frame(self):
-7707 1192 size = int.from_bytes(self.read(8), "little")
-7719 1193 if size > 0x7fffffffffffffff:
-7724 1194 raise OverflowError("FRAME length exceeds system's maximum of 9223372036854775807 bytes")
-7728 1195 if size > len(self.data) - self.pos:
-7777 1196 raise _truncated()
-7785 1198 def load_none(self):
-7790 1199 self.stack.append(None)
-7794 1201 def load_true(self):
-7799 1202 self.stack.append(True)
-7803 1204 def load_false(self):
-7808 1205 self.stack.append(False)
-7812 1207 def load_int(self):
-7818 1208 line = self.read_line(1)
-7823 1209 try:
-7824 1210 x = _digits(line) if line[0] != 0 else 0   # (strtol() reads nothing there)
-l 7824 7858
-7860 1212 raise ValueError("could not convert string to int") from None
-l 7859 7863
-7866 1214 self.stack.append(x == 1 if len(line) == 2 and (0x30 <= line[1] <= 0x31 or 0 in line) and (x == 0 or x == 1) else x)
-7938 1216 def load_long(self):
-7944 1217 line = self.read_line(1)
-7948 1219 self.stack.append(_digits(line[:-1] if line[-1] == 0x4c else line + b"\n"))
-7966 1221 def load_long1(self):
-7977 1222 self.stack.append(int.from_bytes(self.read(self.read_number(1)), "little", signed=True))
-7991 1224 def load_long4(self):
-7999 1225 n = int.from_bytes(self.read(4), "little", signed=True)
-8012 1226 if n < 0:
-8015 1228 raise UnpicklingError("LONG pickle has negative byte count")
-8019 1229 self.stack.append(int.from_bytes(self.read(n), "little", signed=True))
-8032 1231 def load_float(self):
-8039 1232 text = self.read_line(1).decode("latin-1")
-8047 1233 if "_" in text or text != text.strip():
-8056 1234 raise ValueError("could not convert string to float")
-8059 1235 try:
-8061 1236 x = float(text)
-l 8060 8063
-8065 1238 raise ValueError("could not convert string to float") from None
-l 8064 8068
-8069 1239 self.stack.append(x)
-8073 1241 def load_binfloat(self):
-8081 1242 self.stack.append(struct.unpack(">d", self.read(8))[0])
-8098 1244 def push_string(self, value):
-8109 1248 self.stack.append(value if self.encoding == "bytes" else value.decode(self.encoding, self.errors))
-8126 1250 def load_string(self):
-8130 1251 line = self.read_line(0)
-8133 1253 if len(line) < 2 or line[0] != line[-1] or (line[0] != 0x22 and line[0] != 0x27):
-8229 1254 raise UnpicklingError("the STRING opcode argument must be quoted")
-8233 1255 self.push_string(_escape_decode(line[1:-1]))
-8240 1257 def load_binstring(self):
-8245 1259 n = int.from_bytes(self.read(4), "little", signed=True)
-8257 1260 if n < 0:
-8260 1261 raise UnpicklingError("BINSTRING pickle has negative byte count")
-8264 1262 self.push_string(self.read(n))
-8269 1264 def load_short_binstring(self):
-8274 1265 self.push_string(self.read(self.read_number(1)))
-8280 1267 def load_unicode(self):
-8288 1268 self.stack.append(_raw_unicode_unescape(self.read_line(0)))
-8296 1270 def load_binunicode(self):
-8305 1271 self.stack.append(self.read(self.read_number(4)).decode("utf-8", "surrogatepass"))
-8316 1273 def load_binunicode8(self):
-8326 1274 self.stack.append(self.read(self.read_size(8, "BINUNICODE")).decode("utf-8", "surrogatepass"))
-8337 1276 def load_short_binbytes(self):
-8345 1277 self.stack.append(self.read_bytes(self.read_number(1)))
-8353 1279 def load_binbytes(self):
-8361 1280 self.stack.append(self.read_bytes(self.read_number(4)))
-8369 1282 def load_binbytes8(self):
-8377 1283 self.stack.append(self.read_bytes(self.read_size(8, "BINBYTES")))
-8385 1285 def load_bytearray8(self):
-8393 1286 self.stack.append(bytearray(self.read_bytes(self.read_size(8, "BYTEARRAY8"))))
-8404 1288 def load_next_buffer(self):
-8410 1289 raise UnpicklingError("pickle stream refers to out-of-band data but no *buffers* argument was given")
-8417 1291 def load_readonly_buffer(self):
-8421 1292 x = self.top()
-8425 1293 if isinstance(x, bytearray):
-8430 1294 raise UnpicklingError("a buffer made readonly is not supported by Snakehead yet")
-8436 1295 if not isinstance(x, bytes):
-8442 1296 raise TypeError("memoryview: a bytes-like object is required, not '%s'" % _type_name(x))
-8451 1298 def load_tuple(self):
-8457 1299 items = self.pop_mark()
-8460 1300 self.stack.append(tuple(items))
-8467 1302 def load_empty_tuple(self):
-8472 1303 self.stack.append(())
-8476 1305 def load_tuple1(self):
-8480 1306 self.make_tuple(1)
-8484 1308 def load_tuple2(self):
-8488 1309 self.make_tuple(2)
-8492 1311 def load_tuple3(self):
-8496 1312 self.make_tuple(3)
-8500 1314 def load_empty_list(self):
-8506 1315 self.stack.append([])
-8512 1317 def load_list(self):
-8517 1318 items = self.pop_mark()
-8519 1319 self.stack.append(items)
-8523 1321 def load_append(self):
-8528 1322 if len(self.stack) < 2:
-8535 1323 raise self.underflow()
-8541 1324 x = self.stack.pop()
-8545 1325 self.add_items(self.stack[-1], [x])
-8550 1327 def load_appends(self):
-8554 1328 items = self.pop_mark()
-8557 1329 x = self.top()
-8560 1330 if items:
-8562 1331 self.add_items(x, items)
-8567 1333 def add_items(self, x, items):
-8576 1334 self.check_whole(x)
-8601 1335 if type(x) is list:
-8605 1336 self.check_added(x, items)
-8608 1337 if self.loose and self.typed:
-8612 1338 self.check_values(items)
-8616 1339 held = self.typed.get(id(x))
-8629 1340 if held is None or held[1] is None:
-8635 1341 x.extend(items)
-8643 1343 for value in items:
-8647 1344 plan = self.plan(value, held[1])
-8649 1345 x.append(value)
-8650 1346 if plan is not None:
-8652 1347 self.note(plan, x[-1], None, None)
-8665 1348 elif isinstance(x, bytearray):
-8669 1349 _only_ints(items)
-8670 1350 x.extend(items)
-8673 1352 raise _no_attribute(x, "append")
-8685 1354 def load_empty_dict(self):
-8692 1355 self.stack.append({})
-8698 1357 def load_dict(self):
-8703 1358 items = self.pop_mark()
-8713 1359 if len(items) % 2 != 0:
-8716 1360 raise UnpicklingError("odd number of items for DICT")
-8719 1361 d = {}
-8724 1362 for i in range(0, len(items), 2):
-8743 1363 if type(items[i]) not in _plain:
-8751 1364 self.check_key(items[i])
-8755 1365 d[items[i]] = items[i + 1]
-8763 1362 for i in range(0, len(items), 2):
-8766 1363 if type(items[i]) not in _plain:
-8774 1364 self.check_key(items[i])
-8778 1365 d[items[i]] = items[i + 1]
-8785 1366 self.stack.append(d)
-8789 1368 def load_setitem(self):
-8795 1369 if len(self.stack) < 3:
-8803 1370 raise self.underflow()
-8809 1371 value = self.stack.pop()
-8812 1372 key = self.stack.pop()
-8816 1373 self.set_items(self.stack[-1], [key, value])
-8821 1375 def load_setitems(self):
-8825 1376 items = self.pop_mark()
-8828 1377 x = self.top()
-8831 1378 if items:
-8833 1379 self.set_items(x, items)
-8838 1381 def set_items(self, x, items):
-8844 1382 if len(items) % 2 != 0:
-8862 1384 raise UnpicklingError("odd number of items for SETITEMS")
-8867 1385 if type(x) is not dict and type(x) is not list and not isinstance(x, bytearray):
-8881 1386 raise TypeError("'%s' object does not support item assignment" % _type_name(x))
-8901 1387 if type(x) is dict:   # (all keys before a value is stored: x may be what a key refers to)
-8908 1388 for i in range(0, len(items), 2):
-8927 1389 if type(items[i]) not in _plain:
-8935 1390 self.check_key(items[i])
-8943 1388 for i in range(0, len(items), 2):
-8946 1389 if type(items[i]) not in _plain:
-8954 1390 self.check_key(items[i])
-8965 1392 for key in items[::2]:
-8970 1393 if not isinstance(key, int):
-8973 1394 raise TypeError("%s indices must be integers or slices, not %s" % (type(x).__name__, _type_name(key)))
-8987 1395 if isinstance(x, bytearray):
-8993 1396 _only_ints(items[1::2])
-8999 1397 self.check_whole(x)
-9000 1398 self.check_added(x, items)
-9003 1399 if self.loose and self.typed:
-9007 1400 self.check_values(items)
-9011 1401 held = self.typed.get(id(x))
-9020 1402 for i in range(0, len(items), 2):
-9037 1403 plan = self.plan(items[i + 1], held[1]) if held is not None else None
-9072 1404 x[items[i]] = items[i + 1]
-9076 1405 if plan is not None:
-9078 1406 self.note(plan, x[items[i]], None, None)
-9087 1408 def load_empty_set(self):
-9095 1409 self.stack.append(set())
-9102 1411 def load_additems(self):
-9107 1412 items = self.pop_mark()
-9110 1413 x = self.top()
-9119 1414 if items:
-9123 1415 if type(x) is not set:
-9128 1416 raise _no_attribute(x, "add")
-9136 1417 self.check_key(items)   # (which is check_added's too)
-9139 1418 if self.loose and self.typed:
-9143 1419 self.check_values(items)
-9146 1420 self.check_whole(x)
-9147 1421 x.update(items)
-9152 1423 def load_frozenset(self):
-9158 1424 items = self.pop_mark()
-9160 1425 self.check_key(items)
-9162 1426 self.stack.append(frozenset(items))
-9170 1428 def load_pop(self):
-9183 1429 if self.stack:
-9186 1430 self.drop(self.stack.pop())
-9195 1431 elif self.metastack:
-9198 1432 self.stack = self.metastack.pop()
-9204 1434 raise self.underflow()
-9215 1436 def load_pop_mark(self):
-9219 1437 for x in self.pop_mark():
-9227 1438 self.drop(x)
-9233 1440 def load_dup(self):
-9239 1441 x = self.top()
-9243 1442 self.stack.append(self.refer(x) if type(x) in _holders else x)
-9261 1444 def load_get(self):
-9267 1445 idx = _digits(self.read_line(1) + b"\n")
-9278 1446 if idx not in self.memo:
-9281 1447 raise UnpicklingError("Memo value not found at index %d" % idx)
-9285 1448 x = self.memo[idx]
-9287 1449 self.stack.append(self.refer(x) if type(x) in _holders else x)
-9305 1451 def load_put(self):
-9309 1452 line = self.read_line(1)
-9313 1453 x = self.top()
-9315 1454 idx = _digits(line + b"\n")
-9320 1455 if idx < 0:
-9323 1456 raise ValueError("negative PUT argument")
-9325 1457 self.memo[idx] = x
-9329 1459 def load_binput(self):
-9333 1460 idx = self.read_number(1)
-9336 1461 self.memo[idx] = self.top()
-9341 1463 def load_long_binput(self):
-9345 1464 idx = self.read_number(4)
-9348 1465 self.memo[idx] = self.top()
-9353 1469 def find_class(self, module, name):
-9363 1470 if self.proto < 3 and self.fix_imports:
-9368 1471 module, name = _compat_pickle.new_name(module, name)
-9405 1472 if module == "builtins":
-9409 1473 if name in _types:
-9414 1474 return _types[name]
-9421 1475 if name == "NotImplemented":
-9424 1476 return NotImplemented
-9429 1477 if name == "getattr":
-9432 1478 return _getattr
-g 9438
-9439 1478 return _getattr
-9444 1479 if self.proto >= 4 and "." in name:
-9449 1480 raise AttributeError("Can't resolve path %r on module 'builtins'" % name)
-9457 1481 if name not in _other_builtins.split():
-9464 1482 raise AttributeError("module 'builtins' has no attribute '%s'" % name)
-9485 1483 elif module == "_codecs":
-9489 1484 if name == "encode":
-9492 1485 return _codecs_encode
-g 9500
-9501 1485 return _codecs_encode
-9523 1486 elif module == "copyreg":
-9527 1487 if name == "_reconstructor":
-9530 1488 return _reconstructor
-g 9540
-9541 1488 return _reconstructor
-9556 1489 elif _find(module, name) is not None:
-9559 1490 return _find(module, name)
-9571 1491 elif _is_program(module):
-9577 1492 if self.proto >= 4 and "." in name:
-9583 1493 raise AttributeError("Can't resolve path %r on module %r" % (name, module))
-9594 1494 raise AttributeError("module '%s' has no attribute '%s'" % (module, name))
-9604 1496 raise ModuleNotFoundError("No module named '%s' that the program holds: pickle of Snakehead imports none" % module)
-9617 1497 raise UnpicklingError("'%s.%s' is not among the names that pickle of Snakehead loads" % (module, name))
-9627 1499 def load_global(self):
-9635 1500 module = self.read_line(1).decode("utf-8")
-9644 1501 name = self.read_line(1).decode("utf-8")
-9648 1502 self.stack.append(self.find_class(module, name))
-9655 1504 def load_stack_global(self):
-9661 1505 name = self.pop()
-9664 1506 module = self.pop()
-9667 1507 if type(name) is not str or type(module) is not str:
-9679 1508 raise UnpicklingError("STACK_GLOBAL requires str")
-9683 1509 self.stack.append(self.find_class(module, name))
-9690 1511 def load_reduce(self):
-9696 1512 args = self.pop()
-9699 1513 func = self.pop()
-9702 1514 if type(args) is not tuple:
-9707 1515 raise TypeError("argument list must be a tuple")
-9711 1516 self.stack.append(self.call(func, args))
-9718 1518 def call(self, func, args):
-9726 1519 if func is _reconstructor:
-g 9733
-9734 1519 if func is _reconstructor:
-9738 1520 return self.reconstruct(args)
-9743 1521 if (func is set or func is frozenset) and len(args) == 1 and _held(args[0]):
-9760 1522 self.check_key(list(args[0]))
-9771 1523 return _call(func, args)
-9776 1525 def reconstruct(self, args):
-9784 1526 """copyreg._reconstructor(cls, base, state), which protocols 0 and 1 call"""
-9802 1527 if len(args) == 3 and type(args[0]) is type(int):
-9812 1528 cls, base, state = args
-9819 1529 c = _class_of(cls)
-9823 1530 if c is not None and c.date:
-9830 1531 raise TypeError("a call of copyreg._reconstructor() for a datetime.date is not supported by Snakehead's pickle")
-9841 1532 if c is not None and (c.why is not None or (base is tuple and c.namedtuple and type(state) is tuple)):
-9868 1533 return self.make(cls, state)
-9874 1534 if c is not None and base is object and not c.namedtuple and state is None:
-9885 1535 return self.make(cls, ())
-9896 1536 raise UnpicklingError("a call of copyreg._reconstructor() with these arguments is not supported by Snakehead's pickle")
-9904 1538 def load_newobj(self):
-9909 1539 self.make_object("NEWOBJ", self.pop(), {})
-9916 1541 def load_newobj_ex(self):
-9920 1542 kwargs = self.pop()
-9923 1543 self.make_object("NEWOBJ_EX", self.pop(), kwargs)
-9929 1545 def make_object(self, what, args, kwargs):
-9936 1546 cls = self.pop()
-9946 1547 if type(cls) is not type(int):
-9954 1548 raise UnpicklingError("%s class argument must be a type, not %s" % (what, _type_name(cls)))
-9964 1549 if type(args) is not tuple:
-9970 1550 raise UnpicklingError("%s args argument must be a tuple, not %s" % (what, _type_name(args)))
-9980 1551 if type(kwargs) is not dict:
-9986 1552 raise UnpicklingError("%s kwargs argument must be a dict, not %s" % (what, _type_name(kwargs)))
-9997 1553 if kwargs:
-10001 1554 raise TypeError("%s.__new__() with keyword arguments is not supported by Snakehead yet" % cls.__name__)
-10015 1555 if cls is type(int):
-10023 1556 if len(args) != 3:
-10027 1557 raise TypeError("type.__new__() takes exactly 3 arguments (%d given)" % len(args))
-10036 1558 raise UnpicklingError("a stream that makes a class is not supported by Snakehead's pickle")
-10043 1559 self.stack.append(self.call(cls, args) if _class_of(cls) is None else self.make(cls, args))
-10059 1561 def load_inst(self):
-10067 1562 if not self.metastack:
-10078 1563 raise UnpicklingError("could not find MARK")
-10081 1564 module = self.read_line(1).decode("ascii")
-10085 1565 name = self.read_line(1).decode("ascii")
-10088 1566 cls = self.find_class(module, name)
-10089 1567 args = self.pop_mark()
-10091 1568 self.stack.append(self.call(cls, tuple(args)))
-10100 1570 def load_obj(self):
-10106 1571 if not self.metastack:
-10114 1572 raise UnpicklingError("could not find MARK")
-10116 1574 args = self.pop_mark()
-10119 1575 if not args:
-10122 1576 raise self.underflow()
-10129 1577 self.stack.append(self.call(args[0], tuple(args[1:])))
-10141 1579 def load_build(self):
-10147 1580 if len(self.stack) < 2:
-10161 1581 raise self.underflow()
-10167 1582 state = self.stack.pop()
-10170 1583 x = self.stack[-1]
-10171 1584 slots = None
-10174 1585 if type(state) is tuple and len(state) == 2:
-10181 1586 state, slots = state
-10188 1587 c = _class_of(type(x))
-10190 1588 if c is not None:
-10194 1589 if c.namedtuple:
-10200 1590 raise UnpicklingError("a state for a '%s' object, which is a tuple" % type(x).__name__)
-10211 1591 if slots is not None and (type(slots) is not dict or len(slots) > 0):
-10223 1592 raise UnpicklingError("a state with slots for a '%s' object, whose class has none" % type(x).__name__)
-10235 1593 if state is not None and type(state) is not dict:
-10241 1594 raise UnpicklingError("state is not a dictionary")
-10247 1595 self.finish(x, {} if state is None else state)
-10255 1596 return
-10257 1597 if state is not None:
-10260 1598 if type(state) is not dict:
-10265 1599 raise UnpicklingError("state is not a dictionary")
-10270 1600 if type(x) is type(int):   # (whose attributes CPython does not change either)
-10277 1601 raise TypeError("'mappingproxy' object does not support item assignment")
-10281 1602 raise _no_attribute(x, "__dict__")
-10288 1603 if slots is not None:
-10291 1604 if type(slots) is not dict:
-10296 1605 raise UnpicklingError("slot state is not a dictionary")
-10302 1606 for name in slots:
-10306 1607 raise _no_attribute(x, name)
-10319 1609 def extension(self, n):
-10324 1610 code = int.from_bytes(self.read(n), "little", signed=n == 4)
-10338 1611 if code <= 0:   # note that 0 is forbidden
-10341 1613 raise UnpicklingError("EXT specifies code <= 0")
-10345 1614 raise ValueError("unregistered extension code %d" % code)
-10351 1616 def load_ext1(self):
-10355 1617 self.extension(1)
-10359 1619 def load_ext2(self):
-10363 1620 self.extension(2)
-10367 1622 def load_ext4(self):
-10371 1623 self.extension(4)
-10375 1625 def load_persid(self):
-10382 1626 if not self.read_line(0).isascii():
-10387 1627 raise UnpicklingError("persistent IDs in protocol 0 must be ASCII strings")
-10392 1628 raise UnpicklingError("A load persistent id instruction was encountered, but no persistent_load function was specified.")
-10400 1630 def load_binpersid(self):
-10404 1631 self.pop()
-10407 1632 raise UnpicklingError("A load persistent id instruction was encountered, but no persistent_load function was specified.")
-10415 124 def _is_program(name):
-10423 125 return name in _program_modules.split(" ") or _library_modules != "" and name not in _library_modules.split(" ")
-10443 173 def _parsed(text, i):
-10448 174 """What facts() says of a field, from text[i] on, and where it ends: None for a place that takes a list, a dict, a set or a
-10455 176 kind = text[i]
-10458 177 if kind == ".":
-10461 178 return None, i + 1
-10467 179 if kind == "s":
-10470 180 return ("s", None), i + 1
-10478 181 if kind in "ldu":
-10481 182 items, i = _parsed(text, i + 1)
-10488 183 return (kind, items), i
-10491 184 all = []
-10492 185 i += 1
-10496 186 while text[i] not in ")>":
-10502 187 one, i = _parsed(text, i)
-10507 188 all.append(one)
-10511 189 return (kind, all), i + 1
-10519 195 def _form(held, kind):
-10523 196 """The form in which a place that is held so takes a value of the kind; None: as it is"""
-10524 197 if held is not None and held[0] == "<":
-10567 198 for one in held[1]:
-10571 199 if one is not None and _forms[one[0]] is kind:
-10592 200 return one
-10596 201 return None
-10599 202 return held if held is not None and _forms[held[0]] is kind else None
-10625 209 def _method_of(cls, name):
-10630 211 return hasattr(cls, name) and callable(getattr(cls, name))
-10643 217 def _class_of(cls):
-10647 218 """cls as a _Class; None: it is none of the program's"""
-10651 219 if cls in _known:
-10654 220 return _known[cls]
-10657 221 facts = _snakehead_pickle.facts(cls)
-10659 222 c = _Class(cls, facts) if facts is not None else None
-10668 223 _known[cls] = c
-10669 224 return c
-10673 230 def _find(module, name):
-10686 231 """The class of the program's that the module has by the name, or None"""
-10696 232 if not _named or _library_modules != "" and (module, name) not in _named:
-10715 233 for cls in _snakehead_pickle.classes():
-10723 234 if (_is_program(cls.__module__) or cls.__module__ == "datetime" and cls.__qualname__ == "date") and "<locals>" not in cls.__qualname__:
-10748 235 _named.setdefault((cls.__module__, cls.__qualname__), cls)   # (a program and the library that it loads may each have one)
-10764 236 return _named.get((module, name))
-10770 738 def _raw_unicode_escape(s):
-10781 739 """The text of an UNICODE opcode: CPython's raw-unicode-escape, and escapes for what ends a line"""
-10787 740 out = []
-10788 741 plain = True
-10800 742 for c in s:
-10803 743 k = ord(c)
-10812 744 if k >= 0x10000:
-10815 745 out.append("\\U%08x" % k)
-10819 746 plain = False
-10821 747 elif k >= 256 or c == "\\" or c == "\0" or c == "\n" or c == "\r" or c == "\x1a":
-10904 748 out.append("\\u%04x" % k)
-10909 749 plain = False
-10911 751 out.append(c)
-10917 752 return (s if plain else "".join(out)).encode("latin-1")
-10933 757 def _digits(line):
-10944 758 """The int of a line of protocol 0, with CPython's message for what is none"""
-10950 759 nul = line.find(b"\0")   # (C reads as far as that)
-10954 760 if nul >= 0:
-10956 761 line = line[:nul]
-10959 762 text = line.decode("latin-1").strip(" \t\n\r\x0b\x0c")
-10964 763 digits = text[1:] if text[:1] == "-" or text[:1] == "+" else text
-10986 764 if digits[:1] == "_" or digits[-1:] == "_" or "__" in digits or not digits.isascii() or not digits.replace("_", "").isdigit():
-11015 765 raise ValueError("invalid literal for int() with base 10: %.200s" % repr(line[:200].decode("utf-8")))
-11028 766 return int(text)
-11034 769 def _type_name(x):
-11040 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
-g 11047
-11048 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
-g 11062
-11063 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
-11080 774 def _no_attribute(x, name):
-11090 775 if type(x) is type(int):
-11097 776 return AttributeError("type object '%s' has no attribute '%s'" % (x.__name__, name))
-11105 777 return AttributeError("'%s' object has no attribute '%s'" % (_type_name(x), name))
-11115 780 def _not_decoded(line, start, end, why):
-11119 781 if end - start == 1:
-11156 782 return UnicodeDecodeError("'rawunicodeescape' codec can't decode byte 0x%02x in position %d: %s" % (line[start], start, why))
-11168 783 return UnicodeDecodeError("'rawunicodeescape' codec can't decode bytes in position %d-%d: %s" % (start, end - 1, why))
-11178 786 def _place(name):
-11189 787 return "a dict or a list" if name is None else "the attribute '%s' of an object" % name
-11201 790 def _shared(value, name):
-11210 792 "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
-11212 791 return UnpicklingError("a %s in %s, whose hint makes it one of its own, is also elsewhere in the stream: "
-11216 792 "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
-11221 795 def _truncated():
-11223 796 return UnpicklingError("pickle data was truncated")
-11227 1658 def _raw_unicode_unescape(line):
-11242 1659 """The str of an UNICODE opcode's line"""
-11258 1660 text = line.decode("latin-1")
-11262 1661 if "\\" not in text:
-11264 1662 return text
-11266 1663 out = []
-11267 1664 i = 0
-11269 1665 n = len(text)
-11295 1666 while i < n:
-11299 1667 at = text.find("\\", i)
-11303 1668 if at < 0:
-11305 1669 break
-11307 1671 if at + 1 < n and (text[at + 1] == "u" or text[at + 1] == "U"):
-11405 1672 width = 4 if text[at + 1] == "u" else 8
-11443 1673 digits = text[at + 2:at + 2 + width]
-11448 1674 good = 0
-11451 1675 while good < len(digits) and digits[good] in "0123456789abcdefABCDEF":
-11462 1676 good += 1
-11467 1677 if good < width:
-11471 1678 raise _not_decoded(line, at, at + 2 + good, "truncated \\uXXXX escape" if width == 4 else "truncated \\UXXXXXXXX escape")
-11485 1679 k = int(digits, 16)
-11492 1680 if k > 0x10ffff:
-11495 1681 raise _not_decoded(line, at, at + 10, "\\Uxxxxxxxx out of range")
-11506 1682 out.append(text[i:at])
-11511 1683 out.append(chr(k))
-11518 1684 i = at + 2 + width
-11552 1686 step = 2 if at + 1 < n else 1
-11597 1687 out.append(text[i:at + step])
-11604 1688 i = at + step
-11609 1689 out.append(text[i:])
-11613 1690 return "".join(out)
-11619 1696 def _escape_decode(s):
-11634 1697 """The bytes of a Python 2 str's literal"""
-11647 1698 if s.find(b"\\") < 0:
-11651 1699 return s
-11653 1700 out = bytearray()
-11654 1701 i = 0
-11656 1702 n = len(s)
-11689 1703 while i < n:
-11693 1704 c = s[i]
-11694 1705 i += 1
-11698 1706 if c != 0x5c:
-11700 1707 out.append(c)
-11701 1708 continue
-11705 1709 if i >= n:
-11708 1710 raise ValueError("Trailing \\ in string")
-11710 1711 c = s[i]
-11711 1712 i += 1
-11733 1713 if c in _escapes:
-11738 1714 out.append(_escapes[c])
-11764 1715 elif c == 10:
-11767 1717 elif 0x30 <= c <= 0x37:
-11800 1718 k = c - 0x30
-11802 1719 end = min(i + 2, n)
-11804 1720 while i < end and 0x30 <= s[i] <= 0x37:
-11841 1721 k = k * 8 + s[i] - 0x30
-11844 1722 i += 1
-11846 1720 while i < end and 0x30 <= s[i] <= 0x37:
-11905 1721 k = k * 8 + s[i] - 0x30
-11967 1722 i += 1
-11971 1723 out.append(k & 0xff)
-11988 1724 elif c == 0x78:
-11991 1725 digits = s[i:i + 2].decode("latin-1")
-11997 1726 if len(digits) < 2 or digits[0] not in "0123456789abcdefABCDEF" or digits[1] not in "0123456789abcdefABCDEF":
-12030 1727 raise ValueError("invalid \\x escape at position %d" % (i - 2))
-12038 1728 out.append(int(digits, 16))
-12047 1729 i += 2
-12049 1731 out.append(0x5c)
-12051 1732 out.append(c)
-12058 1733 return bytes(out)
-12063 1739 def _codecs_encode(s, encoding="utf-8", errors="strict"):
-12073 1740 if type(s) is not str or type(encoding) is not str or type(errors) is not str:
-12092 1741 raise TypeError("a call of _codecs.encode() with these arguments is not supported by Snakehead's pickle")
-12100 1742 if not encoding.isascii():
-12104 1743 raise LookupError("unknown encoding: " + encoding)
-12108 1744 return s.encode(encoding, errors)
-12113 1747 def _getattr(cls, name):
-12119 1748 """getattr() of a class of the program's: a class in it"""
-12126 1749 if type(cls) is type(int) and type(name) is str:
-12137 1750 found = _find(cls.__module__, cls.__qualname__ + "." + name)
-12142 1751 if found is not None:
-12143 1752 return found
-12150 1753 raise UnpicklingError("a stream takes from a class only a class in it, in pickle of Snakehead")
-12159 1756 def _reconstructor(cls, base, state):
-12165 1759 raise TypeError("copyreg._reconstructor() is not supported by Snakehead but in a stream")
-12171 1789 def _only_ints(items):
-12175 1790 """What becomes an index or a byte: of an object of the program's, its __index__() would be asked"""
-12182 1791 for x in items:
-12185 1792 if not isinstance(x, int):
-12188 1793 raise TypeError("'%s' object cannot be interpreted as an integer" % _type_name(x))
-12200 1796 def _held(x):
-12205 1798 return isinstance(x, (list, tuple, dict, set, frozenset, str, bytes, bytearray))
-12252 1801 def _call(func, args):
-12260 1802 if func is _codecs_encode or func is _getattr:
-g 12280
-12281 1802 if func is _codecs_encode or func is _getattr:
-g 12295
-12296 1802 if func is _codecs_encode or func is _getattr:
-12302 1803 return func(*args)
-12308 1804 n = len(args)
-12310 1805 first = args[0] if n > 0 else None
-12395 1806 if func is type(int):
-12402 1807 if n == 1 and (first is None or first is NotImplemented):
-12412 1808 return type(first)
-12464 1809 elif func is range:
-12468 1810 _only_ints(args)
-12471 1811 if n == 1:
-12474 1812 return range(first)
-12479 1813 if n == 2:
-12482 1814 return range(first, args[1])
-12490 1815 if n == 3:
-12493 1816 return range(first, args[1], args[2])
-12503 1817 raise TypeError("range expected at least 1 argument, got 0" if n == 0 else "range expected at most 3 arguments, got %d" % n)
-12553 1818 elif func is dict:
-12556 1819 if n == 0 or (n == 1 and type(first) is dict):
-12594 1820 return dict() if n == 0 else dict(first)
-12642 1821 elif func is list or func is tuple or func is set or func is frozenset:
-12662 1822 if n == 0 or (n == 1 and _held(first)):
-12699 1823 return func(*args)
-12742 1824 elif func is bytearray or func is bytes:
-12753 1825 if n == 0 or (n == 1 and _held(first)) or (n > 1 and type(first) is str):
-12807 1826 if n == 1 and not isinstance(first, (bytes, bytearray, str)):
-12823 1827 _only_ints(first)
-12827 1828 return func(*args)
-12865 1829 elif func is int or func is float or func is bool:
-12879 1830 if n == 0 or (n == 1 and isinstance(first, (int, float, str, bytes))):
-12929 1831 return func(*args)
-12964 1832 elif func is str:
-12967 1833 if n == 0 or (n == 1 and isinstance(first, (int, float, str))) or (n > 1 and isinstance(first, (bytes, bytearray))):
-13028 1834 return func(*args)
-13062 1835 elif func is object:
-13069 1836 if n == 0:
-13072 1837 return object()
-13100 1838 elif func is type(None) or func is type(NotImplemented):
-13115 1839 if n == 0:
-13120 1840 return None if func is type(None) else NotImplemented
-13134 1841 raise TypeError("%s takes no arguments" % func.__name__)
-13159 1842 elif type(func) is type(int):
-13169 1843 c = _class_of(func)
-13179 1844 if c is not None and c.date:
-13194 1845 if n != 1 or type(first) is not bytes or len(first) != 4 or not 1 <= first[2] <= 12:
-13271 1846 raise TypeError("a call of datetime.date() with these arguments is not supported by Snakehead's pickle")
-13278 1847 return func(first[0] << 8 | first[1], first[2], first[3])
-13307 1848 raise UnpicklingError("a stream that calls %s(): pickle of Snakehead makes objects of classes without a __reduce__() alone" % func.__name__)
-13320 1850 raise TypeError("'%s' object is not callable" % type(func).__name__)
-13347 1851 raise TypeError("a call of %s() with these arguments is not supported by Snakehead's pickle" % func.__name__)
-13357 1856 def _protocol(protocol):
-13361 1857 proto = DEFAULT_PROTOCOL if protocol is None else protocol
-13365 1858 if proto < 0:
-13367 1859 return HIGHEST_PROTOCOL
-13371 1860 if proto > HIGHEST_PROTOCOL:
-13374 1861 raise ValueError("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
-13378 1862 return proto
-13391 1903 def dump(obj: Any, file: Any, protocol: int | None = None, *, fix_imports: bool = True) -> None:
-13396 1909 Pickler(file, protocol, fix_imports).dump(obj)
-13402 1912 def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
-13409 1913 """Return the pickled representation of the object as a bytes object.
-13411 1928 proto = _protocol(protocol)
-13417 1929 if proto >= 4:
-13420 1930 data = _snakehead_pickle.plain_dumps(obj, proto, _program_modules)
-13423 1931 if data is not None:
-13425 1932 return data
-13431 1933 return _Writer(proto, fix_imports).dump(obj)
-13440 1936 def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str = "ASCII", errors: str = "strict") -> Any:
-13444 1937 """Read and return an object from the given pickle data.
-13448 1952 stream = data if isinstance(data, bytes) else bytes(data)
-13451 1953 plain = _snakehead_pickle.plain_loads(stream, _program_modules)
-13454 1954 return plain[0] if plain is not None else _Reader(stream, fix_imports, encoding, errors).load()
-13488 31 import struct
-13598 34 import _compat_pickle
-13599 0 
-13649 40 format_version = "5.0"                  # File format version we write
-13650 41 compatible_formats = ["1.0",            # Original protocol 0
-13655 52 HIGHEST_PROTOCOL: int = 5
-13657 55 DEFAULT_PROTOCOL: int = 5
-13659 83 _FRAME_SIZE_MIN = 4
-13660 84 _FRAME_SIZE_TARGET = 64 * 1024
-13661 85 _BATCHSIZE = 1000
-13663 88 _INT = 1
-13664 89 _STR = 2
-13665 90 _FLOAT = 3
-13666 91 _BOOL = 4
-13667 92 _NONE = 5
-13668 93 _BYTES = 6
-13669 94 _LIST = 7
-13670 95 _DICT = 8
-13671 96 _TUPLE = 9
-13672 97 _SET = 10
-13673 98 _FROZENSET = 11
-13674 99 _BYTEARRAY = 12
-13675 100 _RANGE = 13
-13676 101 _TYPE = 14
-13682 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-13695 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
-13696 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-13709 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
-13712 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-13714 107 _ITEMS = 1       # the items of a list, a dict or a set, in batches
-13715 108 _ONE_BY_ONE = 2  # the same in protocol 0, which has no batches
-13716 109 _WHOLE = 3       # the items of a tuple or a frozenset, made once they are all written
-13717 110 _ACTIONS = 4     # a list of what to do, two entries each: _SAVE and a value, _WRITE and bytes, _MEMO and a value
-13719 112 _SAVE = 1
-13720 113 _WRITE = 2
-13721 114 _MEMO = 3
-13722 115 _NAME = 4        # and a module with a name, which is not remembered
-13724 119 _program_modules = ""
-13725 121 _library_modules = ""
-13727 129 _special = ("__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__", "__new__",
-13738 192 _forms = {"l": list, "d": dict, "s": set, "u": tuple, "(": tuple}
-13753 205 _cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
-13756 214 _known = {}     # each class seen, and its _Class or None
-13760 227 _named = {}     # the program's classes by module and name, once a name was looked for
-13785 1635 _opcodes = {
-13786 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
-13788 1635 _opcodes = {
-13792 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
-13794 1635 _opcodes = {
-13801 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
-13803 1635 _opcodes = {
-13813 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
-13815 1635 _opcodes = {
-13819 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
-13821 1635 _opcodes = {
-13828 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
-13830 1635 _opcodes = {
-13837 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
-13839 1635 _opcodes = {
-13849 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
-13851 1635 _opcodes = {
-13855 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
-13857 1635 _opcodes = {
-13870 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
-13872 1635 _opcodes = {
-13882 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
-13884 1635 _opcodes = {
-13894 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
-13896 1635 _opcodes = {
-13903 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
-13904 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
-13905 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
-13906 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
-13907 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
-13908 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
-13909 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
-13910 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
-13911 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
-13913 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
-13914 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
-13915 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
-13916 1635 _opcodes = {
-13929 1649 _opcodes.update({
+229 139 self.value = facts[0] == "value"      # held by value: a place that takes one has a copy
+254 140 self.frozen = facts[0] == "frozen" or self.value
+283 141 self.why = None       # why its objects are not pickled
+284 142 self.date = False     # whether it is datetime.date, which pickles as CPython's __reduce__() has it
+285 143 self.fields = []
+286 144 self.needed = []      # those that every object has
+287 145 self.properties = [name[1:] for name in facts[1].split() if name[0] == "="]
+327 146 self.held = {}        # of the fields that typed code holds in a form of its own, what that is (_parsed)
+334 147 for one in facts[3].split(";"):
+343 148 if one:
+346 149 name, _, what = one.partition(":")
+356 150 self.held[name] = _parsed(what, 0)[0]
+368 151 for i in range(4, len(facts), 2):
+385 152 self.fields.append(facts[i])
+389 153 if facts[i + 1]:
+420 154 self.needed.append(facts[i])
+429 155 special = facts[1].split()
+435 156 for name in _special:
+440 157 if name in special:
+443 158 self.why = "it defines %s, which pickle of Snakehead does not use yet" % name
+451 159 if facts[0] == "slots":
+474 160 self.why = "its objects have slots alone, which pickle of Snakehead does not write yet"
+478 161 elif facts[0] == "exception":
+503 162 self.why = "pickle of Snakehead does not take exceptions yet"
+515 163 elif cls.__module__ == "datetime" and cls.__qualname__ == "date":
+526 164 self.date = True
+535 165 elif hasattr(cls, "__members__"):
+539 166 self.why = "pickle of Snakehead does not take the members of Enums yet"
+548 168 for name in facts[2].split():
+553 169 if name != "abc" and not _is_program(name):
+577 170 self.why = "pickle of Snakehead does not take objects of the library's classes yet"
+583 168 for name in facts[2].split():
+591 242 def __init__(self, kind, obj, items, size, one, many):
+593 243 self.kind = kind
+594 244 self.obj = obj
+595 245 self.items = items   # of a dict its keys and values in turn
+596 246 self.at = 0          # the next of them
+597 247 self.end = 0         # where the batch under way ends
+598 248 self.size = size     # how many entries a batch has
+599 249 self.one = one       # the opcode that adds one item
+600 250 self.many = many     # and the one that adds those since the mark
+604 252 def note(self):
+608 253 """What CPython's error says of the entry that failed; None: nothing"""
+612 254 what = type(self.obj).__name__
+617 255 if self.kind == _ACTIONS:
+619 256 return None
+624 257 if what == "dict":
+626 258 return "when serializing dict item %r" % (self.items[self.at - 2],) if self.at % 2 == 0 else None
+661 259 if what == "set" or what == "frozenset":
+695 260 return "when serializing %s element" % what
+700 261 return "when serializing %s item %d" % (what, self.at - 1)
+708 267 def __init__(self, protocol, fix_imports):
+712 268 self.proto = protocol
+715 269 self.bin = protocol >= 1
+718 270 self.fix_imports = fix_imports and protocol < 3
+726 271 self.framing = protocol >= 4
+728 272 self.buf = bytearray()   # the frame under way
+729 273 self.chunks = []         # what is written before it
+731 275 self.memo = {}
+733 276 self.kept = []
+734 277 self.todo = []
+737 278 self.names = {}          # the names of attributes, classes and modules, each one str for all it is written for, as CPython's are
+742 280 def dump(self, obj):
+755 281 self.buf = bytearray()   # (after a dump() of the same pickler, or one that failed)
+761 282 self.chunks = []
+762 283 self.todo.clear()
+765 284 if self.proto >= 2:
+768 285 self.chunks.append(b"\x80" + bytes([self.proto]))
+776 286 todo = self.todo
+777 287 try:
+778 288 self.save(obj)
+789 289 while todo:
+794 290 step = todo[-1]
+804 291 if step.kind == _ITEMS:
+808 292 self.items(step)
+816 293 elif step.kind == _WHOLE:
+820 294 self.whole(step)
+826 295 elif step.kind == _ACTIONS:
+830 296 self.actions(step)
+832 298 self.one_by_one(step)
+l 778 837
+843 300 for step in reversed(todo):
+848 301 note = step.note()
+852 302 if note is not None:
+854 303 exc.add_note(str(note))
+860 304 raise
+l 838 861
+862 305 self.buf += b"."
+866 306 self.commit_frame()
+868 307 return b"".join(self.chunks)
+875 311 def commit_frame(self):
+884 312 """Ends the frame under way (without frames: puts what is written with the rest)."""
+885 313 buf = self.buf
+890 314 if len(buf) == 0:
+892 315 return
+896 316 if self.framing and len(buf) >= _FRAME_SIZE_MIN:
+902 317 self.chunks.append(b"\x95" + len(buf).to_bytes(8, "little"))
+913 318 self.chunks.append(bytes(buf))
+917 319 self.buf = bytearray()
+922 321 def write_large_bytes(self, header, payload):
+929 323 self.commit_frame()
+930 324 self.chunks.append(header)
+931 325 self.chunks.append(payload)
+935 329 def memoize(self, obj):
+945 332 idx = len(self.kept)
+960 333 if self.proto >= 4:
+962 334 self.buf.append(0x94)
+971 335 elif not self.bin:
+973 336 self.buf += ("p%d\n" % idx).encode("ascii")
+986 337 elif idx < 256:
+988 338 self.buf.append(0x71)
+989 339 self.buf.append(idx)
+991 341 self.buf += b"r" + idx.to_bytes(4, "little")
+1003 342 self.memo[id(obj)] = idx
+1006 343 self.kept.append(obj)
+1010 345 def write_get(self, idx):
+1027 346 if not self.bin:
+1029 347 self.buf += ("g%d\n" % idx).encode("ascii")
+1042 348 elif idx < 256:
+1044 349 self.buf.append(0x68)
+1045 350 self.buf.append(idx)
+1047 352 self.buf += b"j" + idx.to_bytes(4, "little")
+1060 356 def save(self, obj):
+1091 357 """Writes obj; of one that holds others, its beginning, and puts the rest on self.todo."""
+1099 358 buf = self.buf
+1113 359 if self.framing and len(buf) >= _FRAME_SIZE_TARGET:
+1118 360 self.commit_frame()
+1119 361 buf = self.buf
+1123 362 kind = _kinds.get(type(obj))
+1133 363 if kind == _INT:
+1135 364 if self.bin and 0 <= obj <= 0xff:
+1182 365 buf.append(0x4b)
+1183 366 buf.append(obj)
+1185 368 self.save_long(obj)
+1187 369 return
+1192 370 if kind == _NONE:
+1194 371 buf.append(0x4e)
+1195 372 return
+1203 373 if kind == _BOOL:
+1209 374 if self.proto >= 2:
+1212 375 buf.append(0x88 if obj else 0x89)
+1219 377 buf += b"I01\n" if obj else b"I00\n"
+1225 378 return
+1234 379 if kind == _FLOAT:
+1241 380 if self.bin:
+1243 381 buf.append(0x47)
+1245 382 buf += struct.pack(">d", obj)
+1251 384 buf += ("F" + repr(obj) + "\n").encode("ascii")
+1257 385 return
+1260 386 idx = self.memo.get(id(obj))
+1263 387 if idx is not None:
+1264 388 self.write_get(idx)
+1320 389 elif kind == _STR:
+1322 390 self.save_str(obj)
+1376 391 elif kind == _LIST:
+1378 392 self.start_items(obj, obj, b"]", b"(l", 1, 0x61, 0x65)
+1432 393 elif kind == _DICT:
+1434 394 items = []
+1439 395 for k, v in obj.items():
+1447 396 items.append(k)
+1448 397 items.append(v)
+1451 398 self.start_items(obj, items, b"}", b"(d", 2, 0x73, 0x75)
+1500 399 elif kind == _TUPLE:
+1502 400 self.save_tuple(obj)
+1548 401 elif kind == _BYTES:
+1550 402 self.save_bytes(obj)
+1597 403 elif kind == _SET:
+1604 404 if self.proto < 4:
+1608 405 self.save_reduce(set, (list(obj),), obj)
+1617 407 self.start_items(obj, list(obj), b"\x8f", b"", 1, 0, 0x90)
+1663 408 elif kind == _FROZENSET:
+1672 409 if self.proto < 4:
+1676 410 self.save_reduce(frozenset, (list(obj),), obj)
+1684 412 buf.append(0x28)
+1688 413 self.todo.append(_Step(_WHOLE, obj, list(obj), 0, 0, 0x91))
+1732 414 elif kind == _BYTEARRAY:
+1735 415 self.save_bytearray(obj)
+1770 416 elif kind == _RANGE:
+1775 417 self.save_reduce(range, (obj.start, obj.stop, obj.step), obj)
+1821 418 elif kind == _TYPE:
+1824 419 self.save_type(obj)
+1858 420 elif obj is _codecs_encode:
+g 1870
+1871 420 elif obj is _codecs_encode:
+1883 421 self.save_global(obj, "_codecs", "encode")
+1916 422 elif obj is _getattr:
+g 1926
+1927 422 elif obj is _getattr:
+1932 423 self.save_global(obj, "builtins", "getattr")
+1965 424 elif obj is _reconstructor:
+g 1979
+1980 424 elif obj is _reconstructor:
+1986 425 self.save_global(obj, "copyreg", "_reconstructor")
+2018 426 elif obj is NotImplemented:
+2026 427 self.save_global(obj, "builtins", "NotImplemented")
+2033 429 name = type(obj).__name__
+2045 430 if name == "generator":
+2053 431 raise TypeError("cannot pickle 'generator' object")
+2060 432 c = _class_of(type(obj))
+2065 433 if c is None:
+2073 434 raise TypeError("cannot pickle '%s' object: pickle of Snakehead takes the built-in types and the program's classes alone" % name)
+2086 435 if c.why is not None:
+2098 436 raise TypeError("cannot pickle '%s' object: %s" % (name, c.why))
+2132 437 if c.date:
+2149 438 self.save_reduce(c.cls, (bytes([obj.year >> 8, obj.year & 0xff, obj.month, obj.day]),), obj)
+2203 440 self.save_object(obj, c)
+2224 442 def save_long(self, obj):
+2235 443 if -0x80000000 <= obj <= 0x7fffffff:
+2282 444 if not self.bin:
+2284 445 self.buf += ("I%d\n" % obj).encode("ascii")
+2292 446 elif 0 <= obj <= 0xffff:
+2325 447 self.buf += b"M" + obj.to_bytes(2, "little")
+2334 449 self.buf += b"J" + obj.to_bytes(4, "little", signed=True)
+2345 450 return
+2350 451 if self.proto < 2:
+2352 452 self.buf += ("L%dL\n" % obj).encode("ascii")
+2359 453 return
+2362 455 n = ((obj if obj >= 0 else ~obj).bit_length() >> 3) + 1
+2379 456 if n < 256:
+2381 457 self.buf.append(0x8a)
+2382 458 self.buf.append(n)
+2384 460 self.buf += b"\x8b" + n.to_bytes(4, "little")
+2393 461 self.buf += obj.to_bytes(n, "little", signed=True)
+2403 463 def save_str(self, obj):
+2415 464 if self.bin:
+2441 465 encoded = obj.encode("utf-8", "surrogatepass")
+2445 466 n = len(encoded)
+2447 467 if n <= 0xff and self.proto >= 4:
+2481 468 self.buf.append(0x8c)
+2482 469 self.buf.append(n)
+2483 470 self.buf += encoded
+2487 471 elif n > 0xffffffff and self.proto >= 4:
+2523 472 self.write_large_bytes(b"\x8d" + n.to_bytes(8, "little"), encoded)
+2536 473 elif n > 0xffffffff:
+2540 474 raise OverflowError("cannot serialize a string larger than 4GiB")
+2548 475 elif n >= _FRAME_SIZE_TARGET:
+2551 476 self.write_large_bytes(b"X" + n.to_bytes(4, "little"), encoded)
+2558 478 self.buf += b"X" + n.to_bytes(4, "little")
+2568 479 self.buf += encoded
+2576 481 self.buf.append(0x56)
+2577 482 self.buf += _raw_unicode_escape(obj)
+2582 483 self.buf.append(10)
+2585 484 self.memoize(obj)
+2589 486 def save_bytes(self, obj):
+2599 487 n = len(obj)
+2611 488 if self.proto < 3:
+2617 489 if n == 0:   # bytes object is empty
+2620 490 self.save_reduce(bytes, (), obj)
+2625 492 self.save_reduce(_codecs_encode, (obj.decode("latin-1"), "latin1"), obj)
+g 2633
+2634 492 self.save_reduce(_codecs_encode, (obj.decode("latin-1"), "latin1"), obj)
+2645 493 return
+2660 494 if n <= 0xff:
+2662 495 self.buf.append(0x43)
+2663 496 self.buf.append(n)
+2664 497 self.buf += obj
+2668 498 elif n > 0xffffffff and self.proto >= 4:
+2703 499 self.write_large_bytes(b"\x8e" + n.to_bytes(8, "little"), obj)
+2716 500 elif n > 0xffffffff:
+2719 501 raise OverflowError("cannot serialize a bytes object larger than 4 GiB")
+2727 502 elif n >= _FRAME_SIZE_TARGET:
+2730 503 self.write_large_bytes(b"B" + n.to_bytes(4, "little"), obj)
+2736 505 self.buf += b"B" + n.to_bytes(4, "little")
+2744 506 self.buf += obj
+2752 507 self.memoize(obj)
+2756 509 def save_bytearray(self, obj):
+2762 510 n = len(obj)
+2775 511 if self.proto < 5:
+2781 512 if n == 0:
+2784 513 self.save_reduce(bytearray, (), obj)
+2789 515 self.save_reduce(bytearray, (bytes(obj),), obj)
+2795 516 return
+2802 517 if n >= _FRAME_SIZE_TARGET:
+2805 518 self.write_large_bytes(b"\x96" + n.to_bytes(8, "little"), bytes(obj))
+2813 520 self.buf += b"\x96" + n.to_bytes(8, "little")
+2821 521 self.buf += obj
+2826 522 self.memoize(obj)
+2830 524 def save_tuple(self, obj):
+2839 525 n = len(obj)
+2848 526 if n == 0:
+2850 527 self.buf += b")" if self.bin else b"(t"
+2857 528 return
+2859 529 if n <= 3 and self.proto >= 2:
+2894 530 self.todo.append(_Step(_WHOLE, obj, obj, 0, 0, 0x84 + n))
+2903 532 self.buf.append(0x28)
+2905 533 self.todo.append(_Step(_WHOLE, obj, obj, 0, 0, 0x74))
+2915 535 def save_object(self, obj, c):
+2937 536 """An object of the program's: as object.__reduce_ex__() has it"""
+2951 537 cls = c.cls
+2953 538 state = None
+2972 539 if c.namedtuple:
+2977 540 args = tuple([getattr(obj, name) for name in c.fields])
+2990 542 args = ()
+2991 543 names = self.names
+2992 544 try:
+2994 545 held = vars(obj)
+l 2993 2996
+2998 547 raise TypeError("cannot pickle '%s' object: %s" % (cls.__name__, e)) from None
+l 2997 3006
+3007 548 state = {}
+3016 549 for name, value in held.items():
+3027 550 if name not in c.fields and (name in c.properties or _method_of(cls, name)):
+3044 551 raise TypeError("cannot pickle '%s' object: its attribute '%s' hides one of its class that is no plain value, which pickle of Snakehead does not load" % (cls.__name__, name))
+3057 552 name = name.removeprefix(_cached)
+3060 553 state[names.setdefault(name, name)] = value
+3072 554 if self.proto >= 2:
+3074 555 actions = [_SAVE, cls, _SAVE, args, _WRITE, 0x81, _MEMO, obj]
+3079 557 base = tuple if c.namedtuple else object
+3094 558 actions = [_SAVE, _reconstructor, _SAVE, (cls, base, args if c.namedtuple else None), _WRITE, 0x52, _MEMO, obj]
+g 3101
+3102 558 actions = [_SAVE, _reconstructor, _SAVE, (cls, base, args if c.namedtuple else None), _WRITE, 0x52, _MEMO, obj]
+3118 559 if state:
+3120 560 actions.append(_SAVE)
+3121 561 actions.append(state)
+3122 562 actions.append(_WRITE)
+3123 563 actions.append(0x62)
+3127 564 self.todo.append(_Step(_ACTIONS, obj, actions, 0, 0, 0))
+3136 566 def save_type(self, obj):
+3174 567 if obj is type(None):
+3177 568 self.save_reduce(type(int), (None,), obj)
+3195 569 elif obj is type(NotImplemented):
+3201 570 self.save_reduce(type(int), (NotImplemented,), obj)
+3219 571 elif obj.__module__ == "builtins" and obj.__name__ in _types:
+3233 572 self.save_global(obj, "builtins", obj.__name__)
+3246 573 elif "<locals>" in obj.__qualname__:
+3251 574 raise PicklingError("Can't pickle local object %r" % (obj,))
+3263 575 elif _find(obj.__module__, obj.__qualname__) is not obj:
+3271 576 raise PicklingError("Can't pickle %r: it's not found as %s.%s" % (obj, obj.__module__, obj.__qualname__))
+3290 577 elif self.proto < 4 and "." in obj.__qualname__:
+3302 578 self.save_nested(obj, obj.__module__, obj.__qualname__.split("."))
+3311 580 self.save_global(obj, obj.__module__, obj.__qualname__)
+3325 582 def save_reduce(self, func, args, obj):
+3334 584 self.todo.append(_Step(_ACTIONS, obj, [_SAVE, func, _SAVE, args, _WRITE, 0x52, _MEMO, obj], 0, 0, 0))
+3344 586 def save_nested(self, obj, module, path):
+3360 587 """A class in a class before protocol 4: getattr(getattr(outermost, name), name)"""
+3363 588 actions = []
+3375 589 for name in path[1:]:
+3380 590 actions.append(_SAVE)
+3382 591 actions.append(_getattr)
+g 3388
+3389 591 actions.append(_getattr)
+3394 592 if self.proto < 2:
+3396 593 actions.append(_WRITE)
+3397 594 actions.append(0x28)
+3401 595 actions.append(_NAME)
+3403 596 actions.append((module, path[0]))
+3411 597 for name in path[1:]:
+3418 598 for x in (_SAVE, name, _WRITE, 0x86 if self.proto >= 2 else 0x74, _WRITE, 0x52):
+3425 599 actions.append(x)
+3430 600 actions.append(_MEMO)
+3431 601 actions.append(obj)
+3433 602 self.todo.append(_Step(_ACTIONS, obj, actions, 0, 0, 0))
+3441 604 def write_name(self, module, name):
+3448 605 if self.fix_imports:
+3458 606 module, name = _compat_pickle.old_name(module, name)
+3467 607 try:
+3468 608 self.buf += ("c" + module + "\n" + name + "\n").encode("utf-8" if self.proto >= 3 else "ascii")
+l 3468 3482
+3484 610 what, text = ("global", name) if module.isascii() else ("module", module)
+3492 611 raise PicklingError("can't pickle %s identifier %r using pickle protocol %d" % (what, text, self.proto)) from None
+l 3483 3496
+3500 613 def save_global(self, obj, module, name):
+3517 614 if self.proto >= 4:
+3519 616 module = self.names.setdefault(module, module)
+3521 617 name = self.names.setdefault(name, name)
+3525 618 self.todo.append(_Step(_ACTIONS, obj, [_SAVE, module, _SAVE, name, _WRITE, 0x93, _MEMO, obj], 0, 0, 0))
+3533 619 return
+3535 620 self.write_name(module, name)
+3536 621 self.memoize(obj)
+3540 625 def start_items(self, obj, items, empty, empty0, size, one, many):
+3551 626 """A new container that takes its items afterwards, and they as a step"""
+3553 627 self.buf += empty if self.bin else empty0
+3561 628 self.memoize(obj)
+3563 629 n = len(items)
+3567 630 if n == 0:
+3569 631 return
+3574 632 if not self.bin:
+3577 633 self.todo.append(_Step(_ONE_BY_ONE, obj, items, size, one, many))
+3583 634 return
+3585 635 step = _Step(_ITEMS, obj, items, size * _BATCHSIZE, one, many)
+3628 636 if n == size and one != 0:   # one item needs no mark
+3662 637 step.end = -1
+3667 639 self.buf.append(0x28)
+3669 640 step.end = step.size
+3676 641 self.todo.append(step)
+3680 643 def items(self, step):
+3715 644 items = step.items
+3728 645 todo = self.todo
+3730 646 depth = len(todo)
+3732 647 at = step.at
+3735 649 n = len(items)
+3737 650 while True:
+3755 651 if at == step.end or at >= n:
+3763 652 if step.end < 0:
+3768 653 self.buf.append(step.one)
+3774 654 break
+3777 655 self.buf.append(step.many)
+3783 657 if at >= n and (at != step.end or step.many == 0x65):
+3846 658 break
+3848 659 self.buf.append(0x28)
+3849 660 step.end = at + step.size
+3897 661 if at >= n:
+3898 662 continue
+3901 663 step.at = at = at + 1
+3909 664 self.save(items[at - 1])
+3914 665 if len(todo) != depth:
+3917 666 return
+3920 650 while True:
+3923 651 if at == step.end or at >= n:
+3965 652 if step.end < 0:
+3971 653 self.buf.append(step.one)
+3977 654 break
+3980 655 self.buf.append(step.many)
+3986 657 if at >= n and (at != step.end or step.many == 0x65):
+4045 658 break
+4047 659 self.buf.append(0x28)
+4048 660 step.end = at + step.size
+4088 661 if at >= n:
+4090 662 continue
+4093 663 step.at = at = at + 1
+4101 664 self.save(items[at - 1])
+4106 665 if len(todo) != depth:
+4109 666 return
+4114 667 todo.pop()
+4120 669 def one_by_one(self, step):
+4136 670 items = step.items
+4145 671 todo = self.todo
+4147 672 depth = len(todo)
+4150 673 n = len(items)
+4152 674 while True:
+4153 675 if step.at > 0 and step.at % step.size == 0:
+4206 676 self.buf.append(step.one)
+4214 677 if step.at >= n:
+4218 678 break
+4220 679 step.at += 1
+4230 680 self.save(items[step.at - 1])
+4237 681 if len(todo) != depth:
+4240 682 return
+4244 683 todo.pop()
+4250 685 def whole(self, step):
+4269 686 items = step.items
+4281 687 todo = self.todo
+4283 688 depth = len(todo)
+4286 689 n = len(items)
+4293 690 while step.at < n:
+4299 691 step.at += 1
+4309 692 self.save(items[step.at - 1])
+4316 693 if len(todo) != depth:
+4319 694 return
+4323 695 todo.pop()
+4326 696 obj = step.obj
+4329 697 idx = self.memo.get(id(obj))
+4333 698 if idx is None:
+4335 699 self.buf.append(step.many)
+4340 700 self.memoize(obj)
+4341 701 return
+4344 704 if step.many != 0x74 and step.many != 0x91:
+4386 705 self.buf += b"0" * n
+4396 706 elif self.bin:
+4398 707 self.buf.append(0x31)
+4400 709 self.buf += b"0" * (n + 1)
+4410 710 self.write_get(idx)
+4414 712 def actions(self, step):
+4429 713 actions = step.items
+4440 714 todo = self.todo
+4442 715 depth = len(todo)
+4463 716 while step.at < len(actions):
+4471 717 what = actions[step.at]
+4474 718 x = actions[step.at + 1]
+4506 719 step.at += 2
+4530 720 if what == _SAVE:
+4532 721 self.save(x)
+4535 722 if len(todo) != depth:
+4538 723 return
+4552 724 elif what == _WRITE:
+4554 725 self.buf.append(x)
+4565 726 elif what == _NAME:
+4568 727 self.write_name(x[0], x[1])
+4574 729 idx = self.memo.get(id(x))
+4579 730 if idx is None:
+4580 731 self.memoize(x)
+4582 733 self.buf.append(0x30)
+4584 734 self.write_get(idx)
+4591 735 todo.pop()
+4597 802 def __init__(self, data, fix_imports, encoding, errors):
+4601 803 self.data = data
+4602 804 self.pos = 0
+4603 805 self.fix_imports = fix_imports
+4604 806 self.encoding = encoding
+4605 807 self.errors = errors
+4606 808 self.proto = 0
+4608 809 self.memo = {}
+4610 810 self.stack = []
+4611 811 self.metastack = []   # the stacks below each mark
+4613 812 self.open = {}        # the objects of the program's made and not finished, by id()
+4616 813 self.loose = {}       # those of them that are held by value
+4619 816 self.clean = {}
+4622 820 self.typed = {}
+4625 823 self.copied = {}
+4628 825 self.again = {}
+4633 827 def load(self):
+4657 828 data = self.data
+4682 829 size = len(data)
+4684 830 stack = self.stack
+4685 831 memo = self.memo
+4686 832 pos = 0
+4687 833 while True:
+4690 834 if pos >= size:
+4693 835 raise EOFError("Ran out of input")
+4695 836 op = data[pos]
+4696 837 pos += 1
+4760 839 if op == 0x94:    # MEMOIZE
+4764 840 if not stack:
+4767 841 raise self.underflow()
+4775 842 memo[len(memo)] = stack[-1]
+4838 843 elif op == 0x4b:  # BININT1
+4842 844 if pos >= size:
+4845 845 raise _truncated()
+4852 846 stack.append(data[pos])
+4857 847 pos += 1
+4913 848 elif op == 0x68:  # BINGET
+4917 849 if pos >= size:
+4920 850 raise _truncated()
+4926 851 idx = data[pos]
+4927 852 pos += 1
+4930 853 if idx not in memo:
+4933 854 raise UnpicklingError("Memo value not found at index %d" % idx)
+4937 855 x = memo[idx]
+4939 856 stack.append(self.refer(x) if type(x) in _holders else x)
+5003 857 elif op == 0x8c:  # SHORT_BINUNICODE
+5007 858 if pos >= size:
+5010 859 raise _truncated()
+5016 860 end = pos + 1 + data[pos]
+5051 861 if end > size:
+5054 862 raise _truncated()
+5062 863 stack.append(data[pos + 1:end].decode("utf-8", "surrogatepass"))
+5073 864 pos = end
+5115 865 elif op == 0x28:  # MARK
+5117 866 self.metastack.append(stack)
+5119 867 self.stack = stack = []
+5160 868 elif op == 0x6a:  # LONG_BINGET
+5162 869 if pos + 4 > size:
+5197 870 raise _truncated()
+5205 871 idx = int.from_bytes(data[pos:pos + 4], "little")
+5216 872 pos += 4
+5221 873 if idx not in memo:
+5225 874 raise UnpicklingError("Memo value not found at index %d" % idx)
+5230 875 x = memo[idx]
+5232 876 stack.append(self.refer(x) if type(x) in _holders else x)
+5277 877 elif op == 0x4d:  # BININT2
+5279 878 if pos + 2 > size:
+5314 879 raise _truncated()
+5322 880 stack.append(data[pos] | data[pos + 1] << 8)
+5336 881 pos += 2
+5361 882 elif op == 0x4a:  # BININT
+5364 883 if pos + 4 > size:
+5400 884 raise _truncated()
+5409 885 stack.append(int.from_bytes(data[pos:pos + 4], "little", signed=True))
+5428 886 pos += 4
+5449 887 elif op == 0x2e:  # STOP
+5454 888 if not stack:
+5457 889 raise self.underflow()
+5467 890 x = stack.pop()
+5474 891 while self.open:
+5481 892 self.finish(next(iter(self.open.values())), {})
+5498 893 for value, _, name, places in self.copied.values():
+5521 894 if id(value) in self.again and self.again[id(value)][1] >= places:
+5538 895 raise _shared(value, name)
+5553 893 for value, _, name, places in self.copied.values():
+5554 896 return x
+5556 898 self.pos = pos
+5557 899 self.other(op)
+5558 900 pos = self.pos
+5559 901 stack = self.stack
+5572 833 while True:
+5576 905 def make(self, cls, args):
+5599 906 """An object as NEWOBJ makes it, without __init__()"""
+5615 907 c = _class_of(cls)
+5618 908 if c.why is not None:
+5622 909 raise UnpicklingError("cannot load a '%s' object: %s" % (cls.__name__, c.why))
+5647 910 if c.namedtuple:
+5654 911 if len(args) != len(c.fields):
+5661 912 raise TypeError("%s.__new__() takes %d fields, %d given" % (cls.__name__, len(c.fields), len(args)))
+5676 913 if self.loose:
+5678 914 self.check_values(args)
+5682 915 plans = [self.plan(args[i], c.held.get(name)) for i, name in enumerate(c.fields)] if c.held else []
+5712 916 x = cls(*args)
+5716 917 for i, plan in enumerate(plans):
+5731 918 if plan is not None:
+5734 919 __put__(x, c.fields[i], args[i], True)   # (as put() has it, which a call has not)
+5741 920 self.note(plan, getattr(x, c.fields[i]), x, c.fields[i])
+5753 917 for i, plan in enumerate(plans):
+5754 921 return x
+5763 922 if c.date:
+5767 923 if len(args) != 3 or type(args[0]) is not int or type(args[1]) is not int or type(args[2]) is not int:
+5813 924 raise TypeError("function missing required argument 'year' (pos 1)" if len(args) == 0 else "a call of datetime.date() with these arguments is not supported by Snakehead's pickle")
+5821 925 return cls(args[0], args[1], args[2])
+5829 926 if args:
+5832 927 raise TypeError("%s() takes no arguments" % cls.__name__)
+5837 928 x = _snakehead_pickle.blank(cls)
+5838 929 if x is None:
+5841 930 raise UnpicklingError("cannot load a '%s' object: Snakehead cannot make one without its __init__()" % cls.__name__)
+5854 931 if c.needed:
+5859 932 self.open[id(x)] = x
+5864 933 if c.value:
+5869 934 self.loose[id(x)] = x
+5874 935 return x
+5878 937 def check_values(self, value):
+5890 938 """What takes an object that is held by value has a copy of it: not before it has its attributes"""
+5894 939 todo = [value]
+5895 940 seen = {}
+5913 941 while todo:
+5917 942 x = todo.pop()
+5922 943 if id(x) in self.loose:
+5927 944 raise UnpicklingError("a '%s' object is used before its attributes come in the stream" % type(x).__name__)
+5936 945 kind = type(x)
+5939 946 if id(x) in seen:
+5942 947 continue
+5951 948 if kind is list or kind is tuple or kind is set or kind is frozenset:
+5973 949 seen[id(x)] = x
+5975 950 todo.extend(x)
+5981 951 elif kind is dict:
+5985 952 seen[id(x)] = x
+5988 953 todo.extend(x.keys())
+5994 954 todo.extend(x.values())
+6005 956 def finish(self, x, state):
+6020 957 """Gives x its attributes. Compiled code takes it that an object has them all, so one that the state lacks
+6030 959 cls = type(x)
+6031 960 c = _class_of(cls)
+6033 961 self.check_added(x, list(state.values()))
+6049 962 for name in state:
+6055 963 if type(name) is not str:
+6061 964 raise UnpicklingError("the state of a '%s' object has a key that is no name, of type %s" % (cls.__name__, type(name).__name__))
+6069 965 if name not in c.fields and (_cached + name in c.fields or hasattr(cls, "_snk_compute_" + name)):   # (a cached_property)
+6140 966 self.put(x, _cached + name, state[name])
+6143 967 continue
+6148 968 if name not in c.fields and (name in c.properties or _method_of(cls, name)):
+6164 969 raise UnpicklingError("the state of a '%s' object has '%s', which its class defines and no object has by itself" % (cls.__name__, name))
+6175 970 self.put(x, name, state[name])
+6182 971 if id(x) in self.clean:   # (what x has now: of a list perhaps a copy)
+6186 972 del self.clean[id(x)]
+6189 973 self.check_key(x)
+6200 974 if id(x) in self.open:
+6210 975 for name in c.needed:
+6220 976 if name not in state:
+6225 977 if not hasattr(cls, name):
+6231 978 raise UnpicklingError("the state of a '%s' object lacks its attribute '%s'" % (cls.__name__, name))
+6242 979 self.put(x, name, getattr(cls, name))
+6249 980 del self.open[id(x)]
+6253 981 self.loose.pop(id(x), None)
+6261 983 def put(self, x, name, value):
+6271 984 if self.loose:
+6285 985 self.check_values(value)
+6288 986 c = _class_of(type(x))
+6290 987 held = None
+6292 988 first = self.copied.get(id(value)) if type(value) is list else None
+6310 989 if first is not None and first[1] is not None:   # (one that another attribute has already: the same, if it takes that)
+6314 990 held = getattr(first[1], first[2])
+6321 991 plan = None if held is not None else self.plan(value, c.held.get(name))
+6345 992 try:
+6346 993 if held is not None:
+6347 994 value = held
+6349 996 __put__(x, name, value, True)
+l 6346 6350
+6353 998 raise UnpicklingError("the state of a '%s' object has '%s', which the class has not: %s" % (type(x).__name__, name, e)) from None
+l 6351 6361
+6363 1000 why = str(e)
+6367 1001 if why.startswith("field '"):
+6372 1002 why = why.partition(": ")[2]
+6380 1003 raise TypeError("the attribute '%s' of a '%s' object: %s" % (name, type(x).__name__, why)) from None
+l 6362 6388
+6389 1004 if plan is not None:
+6391 1005 self.note(plan, getattr(x, name), x, name)
+6393 1006 elif first is not None:
+6396 1007 if held is None or id(getattr(x, name)) != id(held):
+6406 1008 raise _shared(value, name)
+6413 1009 first[3] += 1
+6419 1011 def plan(self, value, held):
+6424 1012 """What note() is to look at once a place that is held so has taken value: value, its form and the same for what is in
+6436 1014 kind = type(value)
+6437 1015 form = _form(held, kind)
+6438 1016 if form is None:
+6439 1017 return None
+6442 1018 parts = []
+6443 1019 items = form[1]
+6455 1020 if items is not None and id(value) not in self.typed:
+6468 1021 if kind is dict:
+6471 1022 parts = [(k, self.plan(v, items)) for k, v in value.items() if type(v) in _holders]
+6492 1023 elif form[0] == "(":
+6518 1024 parts = [(i, self.plan(v, items[i])) for i, v in enumerate(value) if i < len(items) and type(v) in _holders]
+6549 1026 parts = [(i, self.plan(v, items)) for i, v in enumerate(value) if type(v) in _holders]
+6576 1027 parts = [part for part in parts if part[1] is not None]
+6595 1028 return value, items, parts
+6599 1030 def note(self, plan, held, x, name):
+6605 1031 """Notes what became of a planned value: the place, x's attribute of the name or (x is None) one further in, has held"""
+6617 1032 value, items, parts = plan
+6636 1033 if id(held) != id(value) and (type(value) is not tuple or parts):   # (`is` of the two is refused: they may be one in CPython)
+6650 1034 first = self.copied.get(id(value))
+6655 1035 if first is not None:   # the one that another attribute has already
+6656 1036 if x is None or first[1] is None or type(value) is not list or not __alias__(x, name, first[1], first[2]):
+6707 1037 raise _shared(value, name)
+6715 1038 first[3] += 1
+6717 1039 return
+6722 1040 if id(value) in self.typed:
+6726 1041 raise _shared(value, name)
+6735 1042 self.copied[id(value)] = [value, x, name, 1]
+6747 1043 if type(value) is not tuple:
+6754 1044 if id(held) in self.typed:   # (a dict that is twice in the value)
+6757 1045 return
+6760 1046 self.typed[id(held)] = (held, items)
+6769 1047 for key, part in parts:
+6777 1048 self.note(part, held[key], None, name)
+6784 1050 def refer(self, value):
+6790 1051 """A list, dict, set or tuple that the stream refers to again: that of the attribute that has a copy of it"""
+6794 1052 held = self.copied.get(id(value))
+6797 1053 if held is None:
+6798 1054 self.count(value, 1)
+6799 1055 return value
+6803 1056 if held[1] is None:
+6806 1057 raise _shared(value, held[2])
+6814 1058 return getattr(held[1], held[2])
+6822 1060 def drop(self, x):
+6828 1062 if type(x) in _holders:
+6833 1063 self.count(x, -1)
+6838 1065 def count(self, x, n):
+6844 1066 known = self.again.get(id(x))
+6851 1067 if known is None:
+6853 1068 self.again[id(x)] = [x, n]
+6859 1070 known[1] += n
+6865 1072 def check_whole(self, x):
+6885 1074 if self.copied and id(x) in self.copied:
+6894 1076 "pickle of Snakehead does not load that yet" % (type(x).__name__, _place(self.copied[id(x)][2])))
+6896 1075 raise UnpicklingError("a %s refers to itself through %s, whose hint makes it one of its own: "
+6905 1076 "pickle of Snakehead does not load that yet" % (type(x).__name__, _place(self.copied[id(x)][2])))
+6913 1078 def check_key(self, key):
+6933 1079 """A key is hashed and compared, by code of the program perhaps, which must reach no object that has not
+6937 1081 todo = [key]
+6966 1082 while todo:
+6970 1083 x = todo.pop()
+6972 1084 kind = type(x)
+6975 1085 if kind in _plain or id(x) in self.clean:
+6985 1086 continue
+6992 1087 if id(x) in self.open:
+6999 1088 raise UnpicklingError("a key is, or refers to, a '%s' object whose attributes are still to come in the stream, and code of the program may ask "
+7004 1089 "for them to compare keys: pickle of Snakehead does not load that" % kind.__name__)
+7005 1088 raise UnpicklingError("a key is, or refers to, a '%s' object whose attributes are still to come in the stream, and code of the program may ask "
+7006 1089 "for them to compare keys: pickle of Snakehead does not load that" % kind.__name__)
+7007 1088 raise UnpicklingError("a key is, or refers to, a '%s' object whose attributes are still to come in the stream, and code of the program may ask "
+7010 1090 self.clean[id(x)] = x
+7024 1091 if kind is list or kind is tuple or kind is set or kind is frozenset:
+7044 1092 todo.extend(x)
+7056 1093 elif kind is dict:
+7060 1094 todo.extend(x.keys())
+7066 1095 todo.extend(x.values())
+7072 1097 c = _class_of(kind)
+7078 1098 if c is not None and not c.date:
+7085 1099 todo.extend([getattr(x, name) for name in c.fields if hasattr(x, name)])
+7111 1100 todo.extend([getattr(x, name) for name in __fields__(x) if name not in c.fields and hasattr(x, name)])
+7154 1102 def check_added(self, x, items):
+7169 1104 if self.clean and id(x) in self.clean:
+7174 1105 self.check_key(items)
+7180 1109 def read(self, n):
+7184 1110 pos = self.pos
+7186 1111 if n > len(self.data) - pos:
+7233 1112 raise _truncated()
+7239 1113 self.pos = pos + n
+7242 1114 return self.data[pos:pos + n]
+7251 1116 def read_bytes(self, n):
+7257 1118 if self.pos >= len(self.data):
+7263 1119 raise _truncated()
+7270 1120 return self.read(n)
+7276 1122 def read_number(self, n):
+7284 1124 return int.from_bytes(self.read(n), "little")
+7293 1126 def read_size(self, n, what):
+7299 1127 """A length of n bytes"""
+7302 1128 size = int.from_bytes(self.read(n), "little")
+7310 1129 if size > 0x7fffffffffffffff:
+7315 1130 raise OverflowError("%s exceeds system's maximum size of 9223372036854775807 bytes" % what)
+7321 1131 return size
+7325 1133 def read_line(self, least):
+7331 1134 """A line without its newline, of [least] characters at least"""
+7335 1135 end = self.data.find(b"\n", self.pos)
+7338 1136 if end < 0 or end - self.pos < least:
+7408 1137 raise _truncated()
+7414 1138 line = self.data[self.pos:end]
+7416 1139 self.pos = end + 1
+7418 1140 return line
+7422 1144 def underflow(self):
+7428 1145 return UnpicklingError("unexpected MARK found" if self.metastack else "unpickling stack underflow")
+7434 1147 def pop(self):
+7442 1148 if not self.stack:
+7445 1149 raise self.underflow()
+7452 1150 return self.stack.pop()
+7459 1152 def top(self):
+7485 1153 if not self.stack:
+7488 1154 raise self.underflow()
+7495 1155 return self.stack[-1]
+7500 1157 def pop_mark(self):
+7505 1158 """The values since the last mark"""
+7508 1159 if not self.metastack:
+7511 1160 raise UnpicklingError("could not find MARK")
+7513 1161 items = self.stack
+7515 1162 self.stack = self.metastack.pop()
+7519 1163 return items
+7523 1165 def make_tuple(self, n):
+7528 1166 stack = self.stack
+7535 1167 at = len(stack) - n
+7539 1168 if at < 0:
+7542 1169 raise self.underflow()
+7549 1170 t = tuple(stack[at:])
+7551 1171 del stack[at:]
+7553 1172 stack.append(t)
+7557 1176 def other(self, op):
+7562 1177 f = _opcodes.get(op)
+7567 1178 if f is not None:
+7568 1179 f(self)
+7570 1180 elif 0x20 <= op <= 0x7e and op != 0x27 and op != 0x5c:
+7629 1181 raise UnpicklingError("invalid load key, '%c'." % op)
+7633 1183 raise UnpicklingError("invalid load key, '\\x%02x'." % op)
+7641 1185 def load_proto(self):
+7645 1186 n = self.read_number(1)
+7649 1187 if n > HIGHEST_PROTOCOL:
+7652 1188 raise ValueError("unsupported pickle protocol: %d" % n)
+7656 1189 self.proto = n
+7660 1191 def load_frame(self):
+7666 1192 size = int.from_bytes(self.read(8), "little")
+7678 1193 if size > 0x7fffffffffffffff:
+7683 1194 raise OverflowError("FRAME length exceeds system's maximum of 9223372036854775807 bytes")
+7687 1195 if size > len(self.data) - self.pos:
+7736 1196 raise _truncated()
+7744 1198 def load_none(self):
+7749 1199 self.stack.append(None)
+7753 1201 def load_true(self):
+7758 1202 self.stack.append(True)
+7762 1204 def load_false(self):
+7767 1205 self.stack.append(False)
+7771 1207 def load_int(self):
+7777 1208 line = self.read_line(1)
+7782 1209 try:
+7783 1210 x = _digits(line) if line[0] != 0 else 0   # (strtol() reads nothing there)
+l 7783 7816
+7818 1212 raise ValueError("could not convert string to int") from None
+l 7817 7821
+7824 1214 self.stack.append(x == 1 if len(line) == 2 and (0x30 <= line[1] <= 0x31 or 0 in line) and (x == 0 or x == 1) else x)
+7896 1216 def load_long(self):
+7902 1217 line = self.read_line(1)
+7906 1219 self.stack.append(_digits(line[:-1] if line[-1] == 0x4c else line + b"\n"))
+7924 1221 def load_long1(self):
+7935 1222 self.stack.append(int.from_bytes(self.read(self.read_number(1)), "little", signed=True))
+7949 1224 def load_long4(self):
+7957 1225 n = int.from_bytes(self.read(4), "little", signed=True)
+7970 1226 if n < 0:
+7973 1228 raise UnpicklingError("LONG pickle has negative byte count")
+7977 1229 self.stack.append(int.from_bytes(self.read(n), "little", signed=True))
+7990 1231 def load_float(self):
+7997 1232 text = self.read_line(1).decode("latin-1")
+8005 1233 if "_" in text or text != text.strip():
+8014 1234 raise ValueError("could not convert string to float")
+8017 1235 try:
+8019 1236 x = float(text)
+l 8018 8021
+8023 1238 raise ValueError("could not convert string to float") from None
+l 8022 8026
+8027 1239 self.stack.append(x)
+8031 1241 def load_binfloat(self):
+8039 1242 self.stack.append(struct.unpack(">d", self.read(8))[0])
+8056 1244 def push_string(self, value):
+8067 1248 self.stack.append(value if self.encoding == "bytes" else value.decode(self.encoding, self.errors))
+8084 1250 def load_string(self):
+8088 1251 line = self.read_line(0)
+8091 1253 if len(line) < 2 or line[0] != line[-1] or (line[0] != 0x22 and line[0] != 0x27):
+8187 1254 raise UnpicklingError("the STRING opcode argument must be quoted")
+8191 1255 self.push_string(_escape_decode(line[1:-1]))
+8198 1257 def load_binstring(self):
+8203 1259 n = int.from_bytes(self.read(4), "little", signed=True)
+8215 1260 if n < 0:
+8218 1261 raise UnpicklingError("BINSTRING pickle has negative byte count")
+8222 1262 self.push_string(self.read(n))
+8227 1264 def load_short_binstring(self):
+8232 1265 self.push_string(self.read(self.read_number(1)))
+8238 1267 def load_unicode(self):
+8246 1268 self.stack.append(_raw_unicode_unescape(self.read_line(0)))
+8254 1270 def load_binunicode(self):
+8263 1271 self.stack.append(self.read(self.read_number(4)).decode("utf-8", "surrogatepass"))
+8274 1273 def load_binunicode8(self):
+8284 1274 self.stack.append(self.read(self.read_size(8, "BINUNICODE")).decode("utf-8", "surrogatepass"))
+8295 1276 def load_short_binbytes(self):
+8303 1277 self.stack.append(self.read_bytes(self.read_number(1)))
+8311 1279 def load_binbytes(self):
+8319 1280 self.stack.append(self.read_bytes(self.read_number(4)))
+8327 1282 def load_binbytes8(self):
+8335 1283 self.stack.append(self.read_bytes(self.read_size(8, "BINBYTES")))
+8343 1285 def load_bytearray8(self):
+8351 1286 self.stack.append(bytearray(self.read_bytes(self.read_size(8, "BYTEARRAY8"))))
+8362 1288 def load_next_buffer(self):
+8368 1289 raise UnpicklingError("pickle stream refers to out-of-band data but no *buffers* argument was given")
+8375 1291 def load_readonly_buffer(self):
+8379 1292 x = self.top()
+8383 1293 if isinstance(x, bytearray):
+8388 1294 raise UnpicklingError("a buffer made readonly is not supported by Snakehead yet")
+8394 1295 if not isinstance(x, bytes):
+8400 1296 raise TypeError("memoryview: a bytes-like object is required, not '%s'" % _type_name(x))
+8409 1298 def load_tuple(self):
+8415 1299 items = self.pop_mark()
+8418 1300 self.stack.append(tuple(items))
+8425 1302 def load_empty_tuple(self):
+8430 1303 self.stack.append(())
+8434 1305 def load_tuple1(self):
+8438 1306 self.make_tuple(1)
+8442 1308 def load_tuple2(self):
+8446 1309 self.make_tuple(2)
+8450 1311 def load_tuple3(self):
+8454 1312 self.make_tuple(3)
+8458 1314 def load_empty_list(self):
+8464 1315 self.stack.append([])
+8470 1317 def load_list(self):
+8475 1318 items = self.pop_mark()
+8477 1319 self.stack.append(items)
+8481 1321 def load_append(self):
+8486 1322 if len(self.stack) < 2:
+8493 1323 raise self.underflow()
+8499 1324 x = self.stack.pop()
+8503 1325 self.add_items(self.stack[-1], [x])
+8508 1327 def load_appends(self):
+8512 1328 items = self.pop_mark()
+8515 1329 x = self.top()
+8518 1330 if items:
+8520 1331 self.add_items(x, items)
+8525 1333 def add_items(self, x, items):
+8534 1334 self.check_whole(x)
+8559 1335 if type(x) is list:
+8563 1336 self.check_added(x, items)
+8566 1337 if self.loose and self.typed:
+8570 1338 self.check_values(items)
+8574 1339 held = self.typed.get(id(x))
+8587 1340 if held is None or held[1] is None:
+8593 1341 x.extend(items)
+8601 1343 for value in items:
+8605 1344 plan = self.plan(value, held[1])
+8607 1345 x.append(value)
+8608 1346 if plan is not None:
+8610 1347 self.note(plan, x[-1], None, None)
+8615 1343 for value in items:
+8623 1348 elif isinstance(x, bytearray):
+8627 1349 _only_ints(items)
+8628 1350 x.extend(items)
+8631 1352 raise _no_attribute(x, "append")
+8643 1354 def load_empty_dict(self):
+8650 1355 self.stack.append({})
+8656 1357 def load_dict(self):
+8661 1358 items = self.pop_mark()
+8671 1359 if len(items) % 2 != 0:
+8674 1360 raise UnpicklingError("odd number of items for DICT")
+8677 1361 d = {}
+8682 1362 for i in range(0, len(items), 2):
+8701 1363 if type(items[i]) not in _plain:
+8709 1364 self.check_key(items[i])
+8713 1365 d[items[i]] = items[i + 1]
+8721 1362 for i in range(0, len(items), 2):
+8724 1363 if type(items[i]) not in _plain:
+8732 1364 self.check_key(items[i])
+8736 1365 d[items[i]] = items[i + 1]
+8743 1366 self.stack.append(d)
+8747 1368 def load_setitem(self):
+8753 1369 if len(self.stack) < 3:
+8761 1370 raise self.underflow()
+8767 1371 value = self.stack.pop()
+8770 1372 key = self.stack.pop()
+8774 1373 self.set_items(self.stack[-1], [key, value])
+8779 1375 def load_setitems(self):
+8783 1376 items = self.pop_mark()
+8786 1377 x = self.top()
+8789 1378 if items:
+8791 1379 self.set_items(x, items)
+8796 1381 def set_items(self, x, items):
+8802 1382 if len(items) % 2 != 0:
+8820 1384 raise UnpicklingError("odd number of items for SETITEMS")
+8825 1385 if type(x) is not dict and type(x) is not list and not isinstance(x, bytearray):
+8839 1386 raise TypeError("'%s' object does not support item assignment" % _type_name(x))
+8859 1387 if type(x) is dict:   # (all keys before a value is stored: x may be what a key refers to)
+8866 1388 for i in range(0, len(items), 2):
+8885 1389 if type(items[i]) not in _plain:
+8893 1390 self.check_key(items[i])
+8901 1388 for i in range(0, len(items), 2):
+8904 1389 if type(items[i]) not in _plain:
+8912 1390 self.check_key(items[i])
+8923 1392 for key in items[::2]:
+8928 1393 if not isinstance(key, int):
+8931 1394 raise TypeError("%s indices must be integers or slices, not %s" % (type(x).__name__, _type_name(key)))
+8945 1395 if isinstance(x, bytearray):
+8951 1396 _only_ints(items[1::2])
+8957 1397 self.check_whole(x)
+8958 1398 self.check_added(x, items)
+8961 1399 if self.loose and self.typed:
+8965 1400 self.check_values(items)
+8969 1401 held = self.typed.get(id(x))
+8978 1402 for i in range(0, len(items), 2):
+8995 1403 plan = self.plan(items[i + 1], held[1]) if held is not None else None
+9029 1404 x[items[i]] = items[i + 1]
+9033 1405 if plan is not None:
+9035 1406 self.note(plan, x[items[i]], None, None)
+9044 1408 def load_empty_set(self):
+9052 1409 self.stack.append(set())
+9059 1411 def load_additems(self):
+9064 1412 items = self.pop_mark()
+9068 1413 x = self.top()
+9077 1414 if items:
+9081 1415 if type(x) is not set:
+9086 1416 raise _no_attribute(x, "add")
+9094 1417 self.check_key(items)   # (which is check_added's too)
+9097 1418 if self.loose and self.typed:
+9101 1419 self.check_values(items)
+9104 1420 self.check_whole(x)
+9105 1421 x.update(items)
+9110 1423 def load_frozenset(self):
+9116 1424 items = self.pop_mark()
+9118 1425 self.check_key(items)
+9120 1426 self.stack.append(frozenset(items))
+9128 1428 def load_pop(self):
+9141 1429 if self.stack:
+9144 1430 self.drop(self.stack.pop())
+9153 1431 elif self.metastack:
+9156 1432 self.stack = self.metastack.pop()
+9162 1434 raise self.underflow()
+9173 1436 def load_pop_mark(self):
+9177 1437 for x in self.pop_mark():
+9185 1438 self.drop(x)
+9187 1437 for x in self.pop_mark():
+9191 1440 def load_dup(self):
+9197 1441 x = self.top()
+9200 1442 self.stack.append(self.refer(x) if type(x) in _holders else x)
+9218 1444 def load_get(self):
+9224 1445 idx = _digits(self.read_line(1) + b"\n")
+9235 1446 if idx not in self.memo:
+9238 1447 raise UnpicklingError("Memo value not found at index %d" % idx)
+9242 1448 x = self.memo[idx]
+9244 1449 self.stack.append(self.refer(x) if type(x) in _holders else x)
+9262 1451 def load_put(self):
+9266 1452 line = self.read_line(1)
+9270 1453 x = self.top()
+9272 1454 idx = _digits(line + b"\n")
+9277 1455 if idx < 0:
+9280 1456 raise ValueError("negative PUT argument")
+9282 1457 self.memo[idx] = x
+9286 1459 def load_binput(self):
+9290 1460 idx = self.read_number(1)
+9293 1461 self.memo[idx] = self.top()
+9298 1463 def load_long_binput(self):
+9302 1464 idx = self.read_number(4)
+9305 1465 self.memo[idx] = self.top()
+9310 1469 def find_class(self, module, name):
+9320 1470 if self.proto < 3 and self.fix_imports:
+9325 1471 module, name = _compat_pickle.new_name(module, name)
+9362 1472 if module == "builtins":
+9366 1473 if name in _types:
+9371 1474 return _types[name]
+9378 1475 if name == "NotImplemented":
+9381 1476 return NotImplemented
+9386 1477 if name == "getattr":
+9389 1478 return _getattr
+g 9395
+9396 1478 return _getattr
+9401 1479 if self.proto >= 4 and "." in name:
+9406 1480 raise AttributeError("Can't resolve path %r on module 'builtins'" % name)
+9414 1481 if name not in _other_builtins.split():
+9421 1482 raise AttributeError("module 'builtins' has no attribute '%s'" % name)
+9442 1483 elif module == "_codecs":
+9446 1484 if name == "encode":
+9449 1485 return _codecs_encode
+g 9457
+9458 1485 return _codecs_encode
+9480 1486 elif module == "copyreg":
+9484 1487 if name == "_reconstructor":
+9487 1488 return _reconstructor
+g 9497
+9498 1488 return _reconstructor
+9513 1489 elif _find(module, name) is not None:
+9516 1490 return _find(module, name)
+9528 1491 elif _is_program(module):
+9534 1492 if self.proto >= 4 and "." in name:
+9540 1493 raise AttributeError("Can't resolve path %r on module %r" % (name, module))
+9551 1494 raise AttributeError("module '%s' has no attribute '%s'" % (module, name))
+9561 1496 raise ModuleNotFoundError("No module named '%s' that the program holds: pickle of Snakehead imports none" % module)
+9574 1497 raise UnpicklingError("'%s.%s' is not among the names that pickle of Snakehead loads" % (module, name))
+9584 1499 def load_global(self):
+9592 1500 module = self.read_line(1).decode("utf-8")
+9601 1501 name = self.read_line(1).decode("utf-8")
+9605 1502 self.stack.append(self.find_class(module, name))
+9612 1504 def load_stack_global(self):
+9618 1505 name = self.pop()
+9622 1506 module = self.pop()
+9625 1507 if type(name) is not str or type(module) is not str:
+9637 1508 raise UnpicklingError("STACK_GLOBAL requires str")
+9641 1509 self.stack.append(self.find_class(module, name))
+9648 1511 def load_reduce(self):
+9654 1512 args = self.pop()
+9658 1513 func = self.pop()
+9661 1514 if type(args) is not tuple:
+9666 1515 raise TypeError("argument list must be a tuple")
+9670 1516 self.stack.append(self.call(func, args))
+9677 1518 def call(self, func, args):
+9685 1519 if func is _reconstructor:
+g 9692
+9693 1519 if func is _reconstructor:
+9697 1520 return self.reconstruct(args)
+9702 1521 if (func is set or func is frozenset) and len(args) == 1 and _held(args[0]):
+9719 1522 self.check_key(list(args[0]))
+9730 1523 return _call(func, args)
+9735 1525 def reconstruct(self, args):
+9743 1526 """copyreg._reconstructor(cls, base, state), which protocols 0 and 1 call"""
+9761 1527 if len(args) == 3 and type(args[0]) is type(int):
+9771 1528 cls, base, state = args
+9778 1529 c = _class_of(cls)
+9782 1530 if c is not None and c.date:
+9789 1531 raise TypeError("a call of copyreg._reconstructor() for a datetime.date is not supported by Snakehead's pickle")
+9800 1532 if c is not None and (c.why is not None or (base is tuple and c.namedtuple and type(state) is tuple)):
+9827 1533 return self.make(cls, state)
+9833 1534 if c is not None and base is object and not c.namedtuple and state is None:
+9844 1535 return self.make(cls, ())
+9855 1536 raise UnpicklingError("a call of copyreg._reconstructor() with these arguments is not supported by Snakehead's pickle")
+9863 1538 def load_newobj(self):
+9868 1539 self.make_object("NEWOBJ", self.pop(), {})
+9875 1541 def load_newobj_ex(self):
+9879 1542 kwargs = self.pop()
+9882 1543 self.make_object("NEWOBJ_EX", self.pop(), kwargs)
+9888 1545 def make_object(self, what, args, kwargs):
+9895 1546 cls = self.pop()
+9905 1547 if type(cls) is not type(int):
+9913 1548 raise UnpicklingError("%s class argument must be a type, not %s" % (what, _type_name(cls)))
+9923 1549 if type(args) is not tuple:
+9929 1550 raise UnpicklingError("%s args argument must be a tuple, not %s" % (what, _type_name(args)))
+9939 1551 if type(kwargs) is not dict:
+9945 1552 raise UnpicklingError("%s kwargs argument must be a dict, not %s" % (what, _type_name(kwargs)))
+9956 1553 if kwargs:
+9960 1554 raise TypeError("%s.__new__() with keyword arguments is not supported by Snakehead yet" % cls.__name__)
+9974 1555 if cls is type(int):
+9982 1556 if len(args) != 3:
+9986 1557 raise TypeError("type.__new__() takes exactly 3 arguments (%d given)" % len(args))
+9995 1558 raise UnpicklingError("a stream that makes a class is not supported by Snakehead's pickle")
+10002 1559 self.stack.append(self.call(cls, args) if _class_of(cls) is None else self.make(cls, args))
+10018 1561 def load_inst(self):
+10026 1562 if not self.metastack:
+10037 1563 raise UnpicklingError("could not find MARK")
+10040 1564 module = self.read_line(1).decode("ascii")
+10044 1565 name = self.read_line(1).decode("ascii")
+10047 1566 cls = self.find_class(module, name)
+10048 1567 args = self.pop_mark()
+10050 1568 self.stack.append(self.call(cls, tuple(args)))
+10059 1570 def load_obj(self):
+10065 1571 if not self.metastack:
+10073 1572 raise UnpicklingError("could not find MARK")
+10075 1574 args = self.pop_mark()
+10078 1575 if not args:
+10081 1576 raise self.underflow()
+10088 1577 self.stack.append(self.call(args[0], tuple(args[1:])))
+10100 1579 def load_build(self):
+10106 1580 if len(self.stack) < 2:
+10120 1581 raise self.underflow()
+10126 1582 state = self.stack.pop()
+10129 1583 x = self.stack[-1]
+10130 1584 slots = None
+10133 1585 if type(state) is tuple and len(state) == 2:
+10140 1586 state, slots = state
+10147 1587 c = _class_of(type(x))
+10149 1588 if c is not None:
+10153 1589 if c.namedtuple:
+10159 1590 raise UnpicklingError("a state for a '%s' object, which is a tuple" % type(x).__name__)
+10170 1591 if slots is not None and (type(slots) is not dict or len(slots) > 0):
+10182 1592 raise UnpicklingError("a state with slots for a '%s' object, whose class has none" % type(x).__name__)
+10194 1593 if state is not None and type(state) is not dict:
+10200 1594 raise UnpicklingError("state is not a dictionary")
+10206 1595 self.finish(x, {} if state is None else state)
+10214 1596 return
+10216 1597 if state is not None:
+10219 1598 if type(state) is not dict:
+10224 1599 raise UnpicklingError("state is not a dictionary")
+10229 1600 if type(x) is type(int):   # (whose attributes CPython does not change either)
+10236 1601 raise TypeError("'mappingproxy' object does not support item assignment")
+10240 1602 raise _no_attribute(x, "__dict__")
+10247 1603 if slots is not None:
+10250 1604 if type(slots) is not dict:
+10255 1605 raise UnpicklingError("slot state is not a dictionary")
+10261 1606 for name in slots:
+10265 1607 raise _no_attribute(x, name)
+10273 1606 for name in slots:
+10278 1609 def extension(self, n):
+10283 1610 code = int.from_bytes(self.read(n), "little", signed=n == 4)
+10297 1611 if code <= 0:   # note that 0 is forbidden
+10300 1613 raise UnpicklingError("EXT specifies code <= 0")
+10304 1614 raise ValueError("unregistered extension code %d" % code)
+10310 1616 def load_ext1(self):
+10314 1617 self.extension(1)
+10318 1619 def load_ext2(self):
+10322 1620 self.extension(2)
+10326 1622 def load_ext4(self):
+10330 1623 self.extension(4)
+10334 1625 def load_persid(self):
+10341 1626 if not self.read_line(0).isascii():
+10346 1627 raise UnpicklingError("persistent IDs in protocol 0 must be ASCII strings")
+10351 1628 raise UnpicklingError("A load persistent id instruction was encountered, but no persistent_load function was specified.")
+10359 1630 def load_binpersid(self):
+10363 1631 self.pop()
+10366 1632 raise UnpicklingError("A load persistent id instruction was encountered, but no persistent_load function was specified.")
+10374 124 def _is_program(name):
+10382 125 return name in _program_modules.split(" ") or _library_modules != "" and name not in _library_modules.split(" ")
+10401 173 def _parsed(text, i):
+10406 174 """What facts() says of a field, from text[i] on, and where it ends: None for a place that takes a list, a dict, a set or a
+10412 176 kind = text[i]
+10415 177 if kind == ".":
+10418 178 return None, i + 1
+10424 179 if kind == "s":
+10427 180 return ("s", None), i + 1
+10435 181 if kind in "ldu":
+10438 182 items, i = _parsed(text, i + 1)
+10444 183 return (kind, items), i
+10446 184 all = []
+10447 185 i += 1
+10451 186 while text[i] not in ")>":
+10457 187 one, i = _parsed(text, i)
+10462 188 all.append(one)
+10466 189 return (kind, all), i + 1
+10474 195 def _form(held, kind):
+10478 196 """The form in which a place that is held so takes a value of the kind; None: as it is"""
+10479 197 if held is not None and held[0] == "<":
+10522 198 for one in held[1]:
+10526 199 if one is not None and _forms[one[0]] is kind:
+10547 200 return one
+10551 201 return None
+10554 202 return held if held is not None and _forms[held[0]] is kind else None
+10579 209 def _method_of(cls, name):
+10584 211 return hasattr(cls, name) and callable(getattr(cls, name))
+10596 217 def _class_of(cls):
+10600 218 """cls as a _Class; None: it is none of the program's"""
+10604 219 if cls in _known:
+10607 220 return _known[cls]
+10610 221 facts = _snakehead_pickle.facts(cls)
+10612 222 c = _Class(cls, facts) if facts is not None else None
+10621 223 _known[cls] = c
+10622 224 return c
+10626 230 def _find(module, name):
+10639 231 """The class of the program's that the module has by the name, or None"""
+10649 232 if not _named or _library_modules != "" and (module, name) not in _named:
+10668 233 for cls in _snakehead_pickle.classes():
+10676 234 if (_is_program(cls.__module__) or cls.__module__ == "datetime" and cls.__qualname__ == "date") and "<locals>" not in cls.__qualname__:
+10701 235 _named.setdefault((cls.__module__, cls.__qualname__), cls)   # (a program and the library that it loads may each have one)
+10717 236 return _named.get((module, name))
+10723 738 def _raw_unicode_escape(s):
+10734 739 """The text of an UNICODE opcode: CPython's raw-unicode-escape, and escapes for what ends a line"""
+10738 740 out = []
+10739 741 plain = True
+10753 742 for c in s:
+10756 743 k = ord(c)
+10765 744 if k >= 0x10000:
+10768 745 out.append("\\U%08x" % k)
+10772 746 plain = False
+10774 747 elif k >= 256 or c == "\\" or c == "\0" or c == "\n" or c == "\r" or c == "\x1a":
+10857 748 out.append("\\u%04x" % k)
+10862 749 plain = False
+10864 751 out.append(c)
+10870 752 return (s if plain else "".join(out)).encode("latin-1")
+10886 757 def _digits(line):
+10897 758 """The int of a line of protocol 0, with CPython's message for what is none"""
+10903 759 nul = line.find(b"\0")   # (C reads as far as that)
+10907 760 if nul >= 0:
+10909 761 line = line[:nul]
+10912 762 text = line.decode("latin-1").strip(" \t\n\r\x0b\x0c")
+10917 763 digits = text[1:] if text[:1] == "-" or text[:1] == "+" else text
+10939 764 if digits[:1] == "_" or digits[-1:] == "_" or "__" in digits or not digits.isascii() or not digits.replace("_", "").isdigit():
+10968 765 raise ValueError("invalid literal for int() with base 10: %.200s" % repr(line[:200].decode("utf-8")))
+10981 766 return int(text)
+10987 769 def _type_name(x):
+10993 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
+g 11000
+11001 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
+g 11015
+11016 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
+11032 774 def _no_attribute(x, name):
+11042 775 if type(x) is type(int):
+11049 776 return AttributeError("type object '%s' has no attribute '%s'" % (x.__name__, name))
+11057 777 return AttributeError("'%s' object has no attribute '%s'" % (_type_name(x), name))
+11067 780 def _not_decoded(line, start, end, why):
+11071 781 if end - start == 1:
+11107 782 return UnicodeDecodeError("'rawunicodeescape' codec can't decode byte 0x%02x in position %d: %s" % (line[start], start, why))
+11119 783 return UnicodeDecodeError("'rawunicodeescape' codec can't decode bytes in position %d-%d: %s" % (start, end - 1, why))
+11128 786 def _place(name):
+11139 787 return "a dict or a list" if name is None else "the attribute '%s' of an object" % name
+11151 790 def _shared(value, name):
+11160 792 "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
+11162 791 return UnpicklingError("a %s in %s, whose hint makes it one of its own, is also elsewhere in the stream: "
+11166 792 "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
+11171 795 def _truncated():
+11173 796 return UnpicklingError("pickle data was truncated")
+11177 1658 def _raw_unicode_unescape(line):
+11192 1659 """The str of an UNICODE opcode's line"""
+11208 1660 text = line.decode("latin-1")
+11212 1661 if "\\" not in text:
+11214 1662 return text
+11216 1663 out = []
+11217 1664 i = 0
+11219 1665 n = len(text)
+11245 1666 while i < n:
+11249 1667 at = text.find("\\", i)
+11253 1668 if at < 0:
+11255 1669 break
+11257 1671 if at + 1 < n and (text[at + 1] == "u" or text[at + 1] == "U"):
+11355 1672 width = 4 if text[at + 1] == "u" else 8
+11393 1673 digits = text[at + 2:at + 2 + width]
+11398 1674 good = 0
+11401 1675 while good < len(digits) and digits[good] in "0123456789abcdefABCDEF":
+11412 1676 good += 1
+11417 1677 if good < width:
+11421 1678 raise _not_decoded(line, at, at + 2 + good, "truncated \\uXXXX escape" if width == 4 else "truncated \\UXXXXXXXX escape")
+11435 1679 k = int(digits, 16)
+11442 1680 if k > 0x10ffff:
+11445 1681 raise _not_decoded(line, at, at + 10, "\\Uxxxxxxxx out of range")
+11456 1682 out.append(text[i:at])
+11461 1683 out.append(chr(k))
+11468 1684 i = at + 2 + width
+11501 1686 step = 2 if at + 1 < n else 1
+11545 1687 out.append(text[i:at + step])
+11552 1688 i = at + step
+11557 1689 out.append(text[i:])
+11561 1690 return "".join(out)
+11567 1696 def _escape_decode(s):
+11582 1697 """The bytes of a Python 2 str's literal"""
+11596 1698 if s.find(b"\\") < 0:
+11600 1699 return s
+11602 1700 out = bytearray()
+11603 1701 i = 0
+11605 1702 n = len(s)
+11638 1703 while i < n:
+11642 1704 c = s[i]
+11643 1705 i += 1
+11647 1706 if c != 0x5c:
+11649 1707 out.append(c)
+11650 1708 continue
+11654 1709 if i >= n:
+11657 1710 raise ValueError("Trailing \\ in string")
+11659 1711 c = s[i]
+11660 1712 i += 1
+11682 1713 if c in _escapes:
+11687 1714 out.append(_escapes[c])
+11713 1715 elif c == 10:
+11716 1717 elif 0x30 <= c <= 0x37:
+11749 1718 k = c - 0x30
+11751 1719 end = min(i + 2, n)
+11753 1720 while i < end and 0x30 <= s[i] <= 0x37:
+11790 1721 k = k * 8 + s[i] - 0x30
+11793 1722 i += 1
+11795 1720 while i < end and 0x30 <= s[i] <= 0x37:
+11854 1721 k = k * 8 + s[i] - 0x30
+11916 1722 i += 1
+11920 1723 out.append(k & 0xff)
+11937 1724 elif c == 0x78:
+11940 1725 digits = s[i:i + 2].decode("latin-1")
+11946 1726 if len(digits) < 2 or digits[0] not in "0123456789abcdefABCDEF" or digits[1] not in "0123456789abcdefABCDEF":
+11979 1727 raise ValueError("invalid \\x escape at position %d" % (i - 2))
+11986 1728 out.append(int(digits, 16))
+11995 1729 i += 2
+11997 1731 out.append(0x5c)
+11999 1732 out.append(c)
+12006 1733 return bytes(out)
+12011 1739 def _codecs_encode(s, encoding="utf-8", errors="strict"):
+12021 1740 if type(s) is not str or type(encoding) is not str or type(errors) is not str:
+12040 1741 raise TypeError("a call of _codecs.encode() with these arguments is not supported by Snakehead's pickle")
+12048 1742 if not encoding.isascii():
+12052 1743 raise LookupError("unknown encoding: " + encoding)
+12056 1744 return s.encode(encoding, errors)
+12061 1747 def _getattr(cls, name):
+12067 1748 """getattr() of a class of the program's: a class in it"""
+12074 1749 if type(cls) is type(int) and type(name) is str:
+12085 1750 found = _find(cls.__module__, cls.__qualname__ + "." + name)
+12090 1751 if found is not None:
+12091 1752 return found
+12097 1753 raise UnpicklingError("a stream takes from a class only a class in it, in pickle of Snakehead")
+12106 1756 def _reconstructor(cls, base, state):
+12112 1759 raise TypeError("copyreg._reconstructor() is not supported by Snakehead but in a stream")
+12118 1789 def _only_ints(items):
+12122 1790 """What becomes an index or a byte: of an object of the program's, its __index__() would be asked"""
+12129 1791 for x in items:
+12132 1792 if not isinstance(x, int):
+12135 1793 raise TypeError("'%s' object cannot be interpreted as an integer" % _type_name(x))
+12142 1791 for x in items:
+12147 1796 def _held(x):
+12152 1798 return isinstance(x, (list, tuple, dict, set, frozenset, str, bytes, bytearray))
+12198 1801 def _call(func, args):
+12206 1802 if func is _codecs_encode or func is _getattr:
+g 12226
+12227 1802 if func is _codecs_encode or func is _getattr:
+g 12241
+12242 1802 if func is _codecs_encode or func is _getattr:
+12248 1803 return func(*args)
+12254 1804 n = len(args)
+12256 1805 first = args[0] if n > 0 else None
+12341 1806 if func is type(int):
+12348 1807 if n == 1 and (first is None or first is NotImplemented):
+12358 1808 return type(first)
+12410 1809 elif func is range:
+12414 1810 _only_ints(args)
+12417 1811 if n == 1:
+12420 1812 return range(first)
+12425 1813 if n == 2:
+12428 1814 return range(first, args[1])
+12436 1815 if n == 3:
+12439 1816 return range(first, args[1], args[2])
+12449 1817 raise TypeError("range expected at least 1 argument, got 0" if n == 0 else "range expected at most 3 arguments, got %d" % n)
+12498 1818 elif func is dict:
+12501 1819 if n == 0 or (n == 1 and type(first) is dict):
+12539 1820 return dict() if n == 0 else dict(first)
+12587 1821 elif func is list or func is tuple or func is set or func is frozenset:
+12607 1822 if n == 0 or (n == 1 and _held(first)):
+12644 1823 return func(*args)
+12686 1824 elif func is bytearray or func is bytes:
+12697 1825 if n == 0 or (n == 1 and _held(first)) or (n > 1 and type(first) is str):
+12751 1826 if n == 1 and not isinstance(first, (bytes, bytearray, str)):
+12767 1827 _only_ints(first)
+12771 1828 return func(*args)
+12809 1829 elif func is int or func is float or func is bool:
+12823 1830 if n == 0 or (n == 1 and isinstance(first, (int, float, str, bytes))):
+12873 1831 return func(*args)
+12908 1832 elif func is str:
+12911 1833 if n == 0 or (n == 1 and isinstance(first, (int, float, str))) or (n > 1 and isinstance(first, (bytes, bytearray))):
+12972 1834 return func(*args)
+13006 1835 elif func is object:
+13013 1836 if n == 0:
+13016 1837 return object()
+13044 1838 elif func is type(None) or func is type(NotImplemented):
+13059 1839 if n == 0:
+13064 1840 return None if func is type(None) else NotImplemented
+13078 1841 raise TypeError("%s takes no arguments" % func.__name__)
+13102 1842 elif type(func) is type(int):
+13112 1843 c = _class_of(func)
+13122 1844 if c is not None and c.date:
+13137 1845 if n != 1 or type(first) is not bytes or len(first) != 4 or not 1 <= first[2] <= 12:
+13214 1846 raise TypeError("a call of datetime.date() with these arguments is not supported by Snakehead's pickle")
+13221 1847 return func(first[0] << 8 | first[1], first[2], first[3])
+13249 1848 raise UnpicklingError("a stream that calls %s(): pickle of Snakehead makes objects of classes without a __reduce__() alone" % func.__name__)
+13262 1850 raise TypeError("'%s' object is not callable" % type(func).__name__)
+13289 1851 raise TypeError("a call of %s() with these arguments is not supported by Snakehead's pickle" % func.__name__)
+13299 1856 def _protocol(protocol):
+13303 1857 proto = DEFAULT_PROTOCOL if protocol is None else protocol
+13307 1858 if proto < 0:
+13309 1859 return HIGHEST_PROTOCOL
+13313 1860 if proto > HIGHEST_PROTOCOL:
+13316 1861 raise ValueError("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
+13320 1862 return proto
+13333 1903 def dump(obj: Any, file: Any, protocol: int | None = None, *, fix_imports: bool = True) -> None:
+13338 1909 Pickler(file, protocol, fix_imports).dump(obj)
+13344 1912 def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
+13351 1913 """Return the pickled representation of the object as a bytes object.
+13353 1928 proto = _protocol(protocol)
+13359 1929 if proto >= 4:
+13362 1930 data = _snakehead_pickle.plain_dumps(obj, proto, _program_modules)
+13365 1931 if data is not None:
+13367 1932 return data
+13373 1933 return _Writer(proto, fix_imports).dump(obj)
+13382 1936 def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str = "ASCII", errors: str = "strict") -> Any:
+13386 1937 """Read and return an object from the given pickle data.
+13388 1952 stream = data if isinstance(data, bytes) else bytes(data)
+13392 1953 plain = _snakehead_pickle.plain_loads(stream, _program_modules)
+13395 1954 return plain[0] if plain is not None else _Reader(stream, fix_imports, encoding, errors).load()
+13428 31 import struct
+13538 34 import _compat_pickle
+13539 0 
+13589 40 format_version = "5.0"                  # File format version we write
+13590 41 compatible_formats = ["1.0",            # Original protocol 0
+13595 52 HIGHEST_PROTOCOL: int = 5
+13597 55 DEFAULT_PROTOCOL: int = 5
+13599 83 _FRAME_SIZE_MIN = 4
+13600 84 _FRAME_SIZE_TARGET = 64 * 1024
+13601 85 _BATCHSIZE = 1000
+13603 88 _INT = 1
+13604 89 _STR = 2
+13605 90 _FLOAT = 3
+13606 91 _BOOL = 4
+13607 92 _NONE = 5
+13608 93 _BYTES = 6
+13609 94 _LIST = 7
+13610 95 _DICT = 8
+13611 96 _TUPLE = 9
+13612 97 _SET = 10
+13613 98 _FROZENSET = 11
+13614 99 _BYTEARRAY = 12
+13615 100 _RANGE = 13
+13616 101 _TYPE = 14
+13622 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+13635 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
+13636 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+13649 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
+13652 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+13654 107 _ITEMS = 1       # the items of a list, a dict or a set, in batches
+13655 108 _ONE_BY_ONE = 2  # the same in protocol 0, which has no batches
+13656 109 _WHOLE = 3       # the items of a tuple or a frozenset, made once they are all written
+13657 110 _ACTIONS = 4     # a list of what to do, two entries each: _SAVE and a value, _WRITE and bytes, _MEMO and a value
+13659 112 _SAVE = 1
+13660 113 _WRITE = 2
+13661 114 _MEMO = 3
+13662 115 _NAME = 4        # and a module with a name, which is not remembered
+13664 119 _program_modules = ""
+13665 121 _library_modules = ""
+13667 129 _special = ("__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__", "__new__",
+13678 192 _forms = {"l": list, "d": dict, "s": set, "u": tuple, "(": tuple}
+13693 205 _cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
+13696 214 _known = {}     # each class seen, and its _Class or None
+13700 227 _named = {}     # the program's classes by module and name, once a name was looked for
+13725 1635 _opcodes = {
+13726 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
+13728 1635 _opcodes = {
+13732 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
+13734 1635 _opcodes = {
+13741 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
+13743 1635 _opcodes = {
+13753 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
+13755 1635 _opcodes = {
+13759 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
+13761 1635 _opcodes = {
+13768 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
+13770 1635 _opcodes = {
+13777 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
+13779 1635 _opcodes = {
+13789 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
+13791 1635 _opcodes = {
+13795 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
+13797 1635 _opcodes = {
+13810 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
+13812 1635 _opcodes = {
+13822 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
+13824 1635 _opcodes = {
+13834 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
+13836 1635 _opcodes = {
+13843 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
+13844 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
+13845 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
+13846 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
+13847 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
+13848 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
+13849 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
+13850 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
+13851 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
+13853 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
+13854 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
+13855 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
+13856 1635 _opcodes = {
+13869 1649 _opcodes.update({
+13873 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
+13875 1649 _opcodes.update({
+13882 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
+13884 1649 _opcodes.update({
+13894 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
+13896 1649 _opcodes.update({
+13909 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
+13911 1649 _opcodes.update({
+13918 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
+13920 1649 _opcodes.update({
 13933 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
-13935 1649 _opcodes.update({
-13942 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
-13944 1649 _opcodes.update({
-13954 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
-13956 1649 _opcodes.update({
-13969 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
-13971 1649 _opcodes.update({
-13978 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
-13980 1649 _opcodes.update({
-13993 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
-13994 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
-13995 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
-13997 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
-13998 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
-14000 1649 _opcodes.update({
-14004 1693 _escapes = {0x5c: 0x5c, 0x27: 0x27, 0x22: 0x22, 0x62: 8, 0x66: 12, 0x74: 9, 0x6e: 10, 0x72: 13, 0x76: 11, 0x61: 7}
-14017 1762 _plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
-14040 1763 _holders = {list: 1, dict: 1, tuple: 1, set: 1}
-14057 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14080 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
-14081 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14099 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
-14127 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14131 1771 _other_builtins = (
-14141 31 import struct
-g 14348
-14349 31 import struct
-g 14377
-14378 31 import struct
-g 14380
-14381 31 import struct
-g 14443
-14444 31 import struct
-g 14446
-14447 31 import struct
-g 14449
-14450 31 import struct
-g 14452
-14453 31 import struct
-g 14455
-14456 31 import struct
-g 14458
-14459 31 import struct
-g 14461
-14462 31 import struct
-g 14464
-14465 31 import struct
-g 14467
-14468 31 import struct
-g 14470
-14471 31 import struct
-g 14473
-14474 31 import struct
-g 14476
-14477 31 import struct
-g 14479
-14480 31 import struct
-g 14482
-14483 31 import struct
-g 14485
-14486 31 import struct
-g 14488
-14489 31 import struct
-g 14491
-14492 31 import struct
-g 14494
-14495 31 import struct
+13934 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
+13935 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
+13937 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
+13938 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
+13940 1649 _opcodes.update({
+13944 1693 _escapes = {0x5c: 0x5c, 0x27: 0x27, 0x22: 0x22, 0x62: 8, 0x66: 12, 0x74: 9, 0x6e: 10, 0x72: 13, 0x76: 11, 0x61: 7}
+13957 1762 _plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
+13980 1763 _holders = {list: 1, dict: 1, tuple: 1, set: 1}
+13997 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+14020 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+14021 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+14039 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+14041 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+14045 1771 _other_builtins = (
+14055 31 import struct
+g 14262
+14263 31 import struct
+g 14291
+14292 31 import struct
+g 14294
+14295 31 import struct
+g 14357
+14358 31 import struct
+g 14360
+14361 31 import struct
+g 14363
+14364 31 import struct
+g 14366
+14367 31 import struct
+g 14369
+14370 31 import struct
+g 14372
+14373 31 import struct
+g 14375
+14376 31 import struct
+g 14378
+14379 31 import struct
+g 14381
+14382 31 import struct
+g 14384
+14385 31 import struct
+g 14387
+14388 31 import struct
+g 14390
+14391 31 import struct
+g 14393
+14394 31 import struct
+g 14396
+14397 31 import struct
+g 14399
+14400 31 import struct
+g 14402
+14403 31 import struct
+g 14405
+14406 31 import struct
+g 14408
+14409 31 import struct
+g 14411
+14412 31 import struct
+g 14415
+14416 31 import struct
+g 14418
+14419 31 import struct
+g 14421
+14422 31 import struct
+g 14424
+14425 31 import struct
 g 14497
 14498 31 import struct
-g 14501
-14502 31 import struct
-g 14504
-14505 31 import struct
-g 14507
-14508 31 import struct
-g 14510
-14511 31 import struct
-g 14583
-14584 31 import struct
-g 14586
-14587 31 import struct
-g 14589
-14590 31 import struct
-g 14592
-14593 31 import struct
-g 14595
-14596 31 import struct
-g 14598
-14599 31 import struct
-g 14601
-14602 31 import struct
-g 14604
-14605 31 import struct
-g 14607
-14608 31 import struct
-g 14610
-14611 31 import struct
-g 14613
-14614 31 import struct
-g 14616
-14617 31 import struct
-g 14619
-14620 31 import struct
-g 14622
-14623 31 import struct
-g 14625
-14626 31 import struct
-g 14628
-14629 31 import struct
-g 14631
-14632 31 import struct
-g 14634
-14635 31 import struct
-g 14637
-14638 31 import struct
-g 14640
-14641 31 import struct
-g 14643
-14644 31 import struct
-g 14646
-14647 31 import struct
-g 14649
-14650 31 import struct
-g 14652
-14653 31 import struct
-g 14655
-14656 31 import struct
-g 14658
-14659 31 import struct
-g 14661
-14662 31 import struct
-g 14664
-14665 31 import struct
-g 14667
-14668 31 import struct
-g 14670
-14671 31 import struct
-g 14673
-14674 31 import struct
-g 14676
-14677 31 import struct
-g 14679
-14680 31 import struct
-g 14682
-14683 31 import struct
-g 14685
-14686 31 import struct
-g 14688
-14689 31 import struct
-g 14691
-14692 31 import struct
-g 14694
-14695 31 import struct
-g 14697
-14698 31 import struct
-g 14700
-14701 31 import struct
-g 14703
-14704 31 import struct
-g 14706
-14707 31 import struct
-g 14709
-14710 31 import struct
-g 14712
-14713 31 import struct
-g 14715
-14716 31 import struct
-g 14718
-14719 31 import struct
-g 14721
-14722 31 import struct
-g 14724
-14725 31 import struct
-g 14727
-14728 31 import struct
-g 14730
-14731 31 import struct
-g 14733
-14734 31 import struct
-g 14736
-14737 31 import struct
-g 14739
-14740 31 import struct
-g 14742
-14743 31 import struct
-g 14745
-14746 31 import struct
-g 14748
-14749 31 import struct
-g 14751
-14752 31 import struct
-g 14754
-14755 31 import struct
-g 14757
-14758 31 import struct
-g 14760
-14761 31 import struct
-g 14763
-14764 31 import struct
-g 14766
-14767 31 import struct
-g 14769
-14770 31 import struct
-g 14772
-14773 31 import struct
-g 14775
-14776 31 import struct
-g 14778
-14779 31 import struct
-g 14781
-14782 31 import struct
-g 14784
-14785 31 import struct
-g 14787
-14788 31 import struct
-g 14790
-14791 31 import struct
-g 14793
-14794 31 import struct
-g 14796
-14797 31 import struct
-g 14799
-14800 31 import struct
-g 14802
-14803 31 import struct
+g 14500
+14501 31 import struct
+g 14503
+14504 31 import struct
+g 14506
+14507 31 import struct
+g 14509
+14510 31 import struct
+g 14512
+14513 31 import struct
+g 14515
+14516 31 import struct
+g 14518
+14519 31 import struct
+g 14521
+14522 31 import struct
+g 14524
+14525 31 import struct
+g 14527
+14528 31 import struct
+g 14530
+14531 31 import struct
+g 14533
+14534 31 import struct
+g 14536
+14537 31 import struct
+g 14539
+14540 31 import struct
+g 14542
+14543 31 import struct
+g 14545
+14546 31 import struct
+g 14548
+14549 31 import struct
+g 14551
+14552 31 import struct
+g 14554
+14555 31 import struct
+g 14557
+14558 31 import struct
+g 14560
+14561 31 import struct
+g 14563
+14564 31 import struct
+g 14566
+14567 31 import struct
+g 14569
+14570 31 import struct
+g 14572
+14573 31 import struct
+g 14575
+14576 31 import struct
+g 14578
+14579 31 import struct
+g 14581
+14582 31 import struct
+g 14584
+14585 31 import struct
+g 14587
+14588 31 import struct
+g 14590
+14591 31 import struct
+g 14593
+14594 31 import struct
+g 14596
+14597 31 import struct
+g 14599
+14600 31 import struct
+g 14602
+14603 31 import struct
+g 14605
+14606 31 import struct
+g 14608
+14609 31 import struct
+g 14611
+14612 31 import struct
+g 14614
+14615 31 import struct
+g 14617
+14618 31 import struct
+g 14620
+14621 31 import struct
+g 14623
+14624 31 import struct
+g 14626
+14627 31 import struct
+g 14629
+14630 31 import struct
+g 14632
+14633 31 import struct
+g 14635
+14636 31 import struct
+g 14638
+14639 31 import struct
+g 14641
+14642 31 import struct
+g 14644
+14645 31 import struct
+g 14647
+14648 31 import struct
+g 14650
+14651 31 import struct
+g 14653
+14654 31 import struct
+g 14656
+14657 31 import struct
+g 14659
+14660 31 import struct
+g 14662
+14663 31 import struct
+g 14665
+14666 31 import struct
+g 14668
+14669 31 import struct
+g 14671
+14672 31 import struct
+g 14674
+14675 31 import struct
+g 14677
+14678 31 import struct
+g 14680
+14681 31 import struct
+g 14683
+14684 31 import struct
+g 14686
+14687 31 import struct
+g 14689
+14690 31 import struct
+g 14692
+14693 31 import struct
+g 14695
+14696 31 import struct
+g 14698
+14699 31 import struct
+g 14701
+14702 31 import struct
+g 14704
+14705 31 import struct
+g 14707
+14708 31 import struct
+g 14710
+14711 31 import struct
+g 14713
+14714 31 import struct
+g 14716
+14717 31 import struct
+g 14719
+14720 31 import struct
+g 14722
+14723 31 import struct
+g 14725
+14726 31 import struct
+g 14728
+14729 31 import struct
+g 14731
+14732 31 import struct
+g 14734
+14735 31 import struct
+g 14737
+14738 31 import struct
+g 14740
+14741 31 import struct
+g 14743
+14744 31 import struct
+g 14746
+14747 31 import struct
+g 14749
+14750 31 import struct
+g 14752
+14753 31 import struct
+g 14755
+14756 31 import struct
+g 14758
+14759 31 import struct
+g 14761
+14762 31 import struct
+g 14764
+14765 31 import struct
+g 14767
+14768 31 import struct
+g 14770
+14771 31 import struct
 g 14805
 14806 31 import struct
-g 14808
-14809 31 import struct
-g 14811
-14812 31 import struct
-g 14814
-14815 31 import struct
-g 14817
-14818 31 import struct
-g 14820
-14821 31 import struct
-g 14823
-14824 31 import struct
-g 14826
-14827 31 import struct
-g 14829
-14830 31 import struct
-g 14832
-14833 31 import struct
-g 14835
-14836 31 import struct
-g 14838
-14839 31 import struct
-g 14841
-14842 31 import struct
-g 14844
-14845 31 import struct
-g 14847
-14848 31 import struct
-g 14850
-14851 31 import struct
-g 14853
-14854 31 import struct
-g 14856
-14857 31 import struct
-g 14891
-14892 31 import struct
-g 14899
-14900 31 import struct
-g 14902
-14903 31 import struct
+g 14813
+14814 31 import struct
+g 14816
+14817 31 import struct
 file dynamic_pickle_objects.cppm dynamic_pickle_objects.py
 41 12 class Point:
 91 21 class Pair:
-126 26 class Node:
-161 32 class Child(Node):
-190 39 class Inner:
-222 38 class Outer:
-241 44 class Empty:
-260 48 class Named(NamedTuple):
-304 54 class Table:
-351 61 class Late:
-394 128 class Local:
-430 134 for make in (local, lambda: [1, (x for x in "ab")]):
+131 26 class Node:
+166 32 class Child(Node):
+195 39 class Inner:
+227 38 class Outer:
+246 44 class Empty:
+265 48 class Named(NamedTuple):
+314 54 class Table:
+369 61 class Late:
+412 128 class Local:
+448 134 for make in (local, lambda: [1, (x for x in "ab")]):
 file dynamic_pickle_objects.impl.cpp dynamic_pickle_objects.py
 52 27 def __init__(self, value, next=None):
 54 28 self.value = value
@@ -2187,21 +2194,21 @@ f 85 98 48 _make
 c 131 161 134 <genexpr>
 c 165 197 134 <genexpr>
 235 70 def show(what, value, load=True):
-241 71 for p in (4, 5):
-244 72 data = pickle.dumps(value, p)
-252 73 print(
-257 77 data if len(data) < 400 else hex(int.from_bytes(data, "big") % (2**61 - 1)),
-261 73 print(
-263 79 assert not load or type(pickle.loads(data)) is type(value)
-f 236 279 70 show
-282 105 def typed():
-286 106 ints: list[int] = [1, 300, -5, 2**40, 2**80]
-295 107 show("ints", ints)
-300 108 held = Table(
-305 109 ints, [ints, [], ints, [7]], [(1, "k"), (2, "l")], {"m": ints, "o": ints}
-306 108 held = Table(
-308 109 ints, [ints, [], ints, [7]], [(1, "k"), (2, "l")], {"m": ints, "o": ints}
-309 108 held = Table(
+239 71 for p in (4, 5):
+245 72 data = pickle.dumps(value, p)
+253 73 print(
+258 77 data if len(data) < 400 else hex(int.from_bytes(data, "big") % (2**61 - 1)),
+262 73 print(
+264 79 assert not load or type(pickle.loads(data)) is type(value)
+f 236 280 70 show
+283 105 def typed():
+287 106 ints: list[int] = [1, 300, -5, 2**40, 2**80]
+296 107 show("ints", ints)
+301 108 held = Table(
+306 109 ints, [ints, [], ints, [7]], [(1, "k"), (2, "l")], {"m": ints, "o": ints}
+307 108 held = Table(
+309 109 ints, [ints, [], ints, [7]], [(1, "k"), (2, "l")], {"m": ints, "o": ints}
+310 108 held = Table(
 311 111 show("table", held, False)
 313 112 show("all", (ints, 5, ints))
 318 113 big: list[float] = [i / 3 for i in range(2500)]
@@ -2210,61 +2217,61 @@ f 236 279 70 show
 333 116 show("numbered", {i: i * i for i in range(2001)})
 339 117 show("one", [[5], {"k": 1}])
 345 118 show("pairs", [(1, "a"), (2, "b")])
-f 283 349 105 typed
+f 284 349 105 typed
 352 127 def local():
 356 131 return Local()
 f 353 357 127 local
 359 134 for make in (local, lambda: [1, (x for x in "ab")]):
 f 360 364 134 <genexpr>
-f 367 385 134 <lambda>
-388 7 import pickle
-400 0 
-407 41 self.name = "text"
-410 48 class Named(NamedTuple):
-414 82 show("point", Point(1, 2.5))
-421 85 [Point(i, i / 2, f"p{i % 3}", ["t"] * (i % 4), {"k": i}) for i in range(30)],
-433 83 show(
-435 87 show("many", [Point(i, 0.0) for i in range(3000)])
-445 88 shared = [1, 2]
-447 89 show("shared", [Pair(shared, shared), Pair(shared, "s"), Pair("t", "u")])
-456 90 loop = Node(1)
-458 91 loop.next = loop
-461 92 show("loop", loop)
-463 93 chain = None
-464 94 for i in range(50):
-470 95 chain = Node(i, chain)
-476 96 show("chain", chain)
-480 97 show("child", [Child("text"), Child(None), Node((1, 2))])
-492 98 show("nested", [Outer.Inner(), Outer(), Empty(), Outer.Inner()])
-496 99 show("named", [Named(1, "x"), Named(2, "y")])
-500 100 show("late", [Late(), Late().grow()])
-505 101 show("types", [Point, Point(1, 1.0), Point])
-509 102 show("strs", ["w", Point(1, 1.0), "v", "w"])
-514 121 typed()
-516 122 show("set", [{7}, set(), frozenset({"q"}), frozenset(), {frozenset({3})}])
-533 123 show("sets", [set(range(n)) for n in (999, 1000, 1001, 2000)])
-546 124 show("frozen", frozenset(range(1200)))
+f 367 381 134 <lambda>
+384 7 import pickle
+395 0 
+402 41 self.name = "text"
+405 48 class Named(NamedTuple):
+409 82 show("point", Point(1, 2.5))
+416 85 [Point(i, i / 2, f"p{i % 3}", ["t"] * (i % 4), {"k": i}) for i in range(30)],
+427 83 show(
+429 87 show("many", [Point(i, 0.0) for i in range(3000)])
+439 88 shared = [1, 2]
+441 89 show("shared", [Pair(shared, shared), Pair(shared, "s"), Pair("t", "u")])
+450 90 loop = Node(1)
+452 91 loop.next = loop
+455 92 show("loop", loop)
+457 93 chain = None
+458 94 for i in range(50):
+464 95 chain = Node(i, chain)
+470 96 show("chain", chain)
+474 97 show("child", [Child("text"), Child(None), Node((1, 2))])
+486 98 show("nested", [Outer.Inner(), Outer(), Empty(), Outer.Inner()])
+490 99 show("named", [Named(1, "x"), Named(2, "y")])
+494 100 show("late", [Late(), Late().grow()])
+499 101 show("types", [Point, Point(1, 1.0), Point])
+503 102 show("strs", ["w", Point(1, 1.0), "v", "w"])
+508 121 typed()
+510 122 show("set", [{7}, set(), frozenset({"q"}), frozenset(), {frozenset({3})}])
+527 123 show("sets", [set(range(n)) for n in (999, 1000, 1001, 2000)])
+540 124 show("frozen", frozenset(range(1200)))
+551 134 for make in (local, lambda: [1, (x for x in "ab")]):
+g 556
 557 134 for make in (local, lambda: [1, (x for x in "ab")]):
-g 562
-563 134 for make in (local, lambda: [1, (x for x in "ab")]):
-g 567
-568 134 for make in (local, lambda: [1, (x for x in "ab")]):
-585 135 try:
-587 136 print(pickle.dumps(make()))
-l 586 592
-593 138 print("refused")
-l 593 594
-f 389 597 1 <module>
-601 7 import pickle
-g 885
-886 7 import pickle
-g 909
-910 7 import pickle
-g 930
-931 7 import pickle
-g 986
-987 7 import pickle
-g 1097
-1098 7 import pickle
-g 1100
-1101 7 import pickle
+g 561
+562 134 for make in (local, lambda: [1, (x for x in "ab")]):
+579 135 try:
+581 136 print(pickle.dumps(make()))
+l 580 586
+587 138 print("refused")
+l 587 588
+f 385 591 1 <module>
+595 7 import pickle
+g 879
+880 7 import pickle
+g 903
+904 7 import pickle
+g 924
+925 7 import pickle
+g 980
+981 7 import pickle
+g 1091
+1092 7 import pickle
+g 1094
+1095 7 import pickle

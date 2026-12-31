@@ -23,33 +23,33 @@ file shapes_a.impl.cpp shapes_a.py
 f 32 40 17 make_square
 43 25 def describe(s: Shape) -> str:
 48 26 return shapes_b.label(s) + " of area " + str(s.area())
-f 44 53 25 describe
-56 29 def total_area() -> int:
-60 30 total = 0
-61 31 for s in registry:
-65 32 total += s.area()
-69 33 return total
-f 57 70 29 total_area
-73 3 print("shapes_a: start")
-79 11 import shapes_b  # noqa: E402  (after Shape: shapes_b's top derives from it)
-81 13 registry: list[Shape] = []
-82 14 count = 0
-84 36 print("shapes_a: end")
-f 74 85 1 <module>
-89 3 print("shapes_a: start")
+f 44 52 25 describe
+55 29 def total_area() -> int:
+59 30 total = 0
+60 31 for s in registry:
+64 32 total += s.area()
+68 33 return total
+f 56 69 29 total_area
+72 3 print("shapes_a: start")
+78 11 import shapes_b  # noqa: E402  (after Shape: shapes_b's top derives from it)
+80 13 registry: list[Shape] = []
+81 14 count = 0
+83 36 print("shapes_a: end")
+f 73 84 1 <module>
+88 3 print("shapes_a: start")
 file plain.cppm plain.py
 0 14 main()
 file plain.impl.cpp plain.py
 0 14 main()
 28 7 def main() -> None:
 33 8 print(shapes_a.describe(shapes_a.make_square(3)))
-39 9 print(shapes_a.describe(shapes_a.make_square(2)))
-43 10 print(shapes_a.total_area())
-f 29 45 7 main
-48 4 import shapes_a
-f 49 53 1 <module>
-71 7 def main() -> None:
-76 14 main()
+37 9 print(shapes_a.describe(shapes_a.make_square(2)))
+41 10 print(shapes_a.total_area())
+f 29 43 7 main
+46 4 import shapes_a
+f 47 51 1 <module>
+69 7 def main() -> None:
+74 14 main()
 file shapes_b.cycle_.cppm shapes_b.py
 85 9 class Square(Shape):
 file shapes_b.cycle_.cppm shapes_a.py

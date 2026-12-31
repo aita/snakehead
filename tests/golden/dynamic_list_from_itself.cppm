@@ -34,6 +34,12 @@ struct Widget : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int number, list<Int> before, list<Widget*> parts);
+    inline void init_fresh_(Int number, list<Int> before, list<Widget*> parts)
+    {
+        this->number = py::stored_fresh<Int>(this, number);
+        this->before = py::stored_fresh<list<Int>>(this, before);
+        this->parts = py::stored_fresh<list<Widget*>>(this, parts);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

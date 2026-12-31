@@ -40,12 +40,13 @@ SNK_SMALL Int leaf(Int n)
 // L16: def step(n: int) -> int:
 Int step(Int n)
 {
-    SNK_DEF("step", 16, Int);  SNK_ROOTS(n);
+    SNK_DEF("step", 16, Int);
 
-    for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_POLL(18);
+    for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_WITH(n);
+        SNK_REQUIRE(SNK_POLLED_WITH(n), 18);
         const std::int64_t _end_1 = py::range_block_end(_, 2, 1);
-        for (; _ < _end_1; _++) {  SNK_GC();
-            n = threads_limit_lowered::leaf(n);  SNK_KEEP(n);
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(n);
+            n = threads_limit_lowered::leaf(n);
         }
     }
     return n;
@@ -55,17 +56,16 @@ Int step(Int n)
 void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
 {
     SNK_DEF_RECURSIVE("wait_deep", 23, void);
-    SNK_ROOTS(n, deep, told, out_, (Int) step_1, (str) tmp_1, (str) tmp_2);
 
-    if (n > 0) {
-        threads_limit_lowered::wait_deep(n - 1, deep, told, out_);  SNK_CHECK_GC(25);
+    if (n > 0) {  SNK_ROOTS(n);
+        threads_limit_lowered::wait_deep(n - 1, deep, told, out_);  SNK_DROP(n); SNK_CHECK_GC(25);
         return;
     }
-            SNK_DROP(n);
+            SNK_ROOTS(deep, told, out_);
     // L27: out.append(str(step(1)))
-    Int step_1 = threads_limit_lowered::step(1);  SNK_KEEP(step_1); SNK_CHECK_GC(27);
-    str tmp_1 = py::to_str(step_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    out_.append(tmp_1);  SNK_DROP(tmp_1);
+    Int step_1 = threads_limit_lowered::step(1);  SNK_CHECK(27); SNK_GC_WITH(step_1);
+    str tmp_1 = py::to_str(step_1);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
+    out_.append(tmp_1);
     deep->set();  SNK_DROP(deep); SNK_CHECK(28);
     while (!py::load(told->on)) {  SNK_POLL(29);
     }
@@ -73,7 +73,7 @@ void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
     SNK_TRY {
         // L33: out.append(str(step(2)))
         Int step_2 = threads_limit_lowered::step(2);  SNK_CHECK(33);
-        str tmp_2 = py::to_str(step_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+        str tmp_2 = py::to_str(step_2);  SNK_CHECK(33); SNK_GC_WITH(tmp_2);
         out_.append(tmp_2);
     } SNK_EXCEPT(RecursionError, e) {
         out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();
@@ -89,7 +89,7 @@ void main()
 
     auto held = std::pair<::snk::threading::Event*, Flag*>{
             py::init_rooted(py::make<::snk::threading::Event>()), py::init(py::make<Flag>())};
-            SNK_KEEP(held); SNK_GC();
+            SNK_KEEP(held);
     auto& [deep, told] = held;
     list<str> out_;  SNK_KEEP(out_);
     // L41: t = Thread(target=wait_deep, args=(400, deep, told, out))
@@ -97,7 +97,7 @@ void main()
             threads_limit_lowered::wait_deep, 400, deep, told, out_);  SNK_KEEP(_call4_1);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call4_1,
             Optional<str>{py::nothing}, "wait_deep");
-            SNK_KEEP(t); SNK_DROP(_call4_1); SNK_CHECK_GC(41);
+            SNK_KEEP(t); SNK_DROP(_call4_1); SNK_CHECK(41);
     t->start();  SNK_CHECK(42);
     deep->wait(Optional<double>{py::nothing});  SNK_CHECK(43);
     py::sys::setrecursionlimit(300);  SNK_CHECK_GC(44);
@@ -111,7 +111,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     threads_limit_lowered::main();  SNK_CHECK(50);
 }

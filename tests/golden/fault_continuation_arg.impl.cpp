@@ -49,7 +49,7 @@ SNK_SMALL str pick(list<str> xs, Int i)
 // L20: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 20, void);  SNK_ROOTS((Int) item_1, (str) pick_1);
+    SNK_DEF("main", 20, void);  SNK_ROOTS((Int) item_1);
 
     SNK_TRY {
         // L22: print(total(1,
@@ -63,9 +63,8 @@ void main()
     } SNK_END_TRY
     // L26: print(pick(["a", "b"],
     //                 1))
-    str pick_1 = fault_continuation_arg::pick(list<str>{"a", "b"}, 1);
-            SNK_KEEP(pick_1); SNK_CHECK_GC(26);
-    py::print(pick_1);  SNK_DROP(pick_1); SNK_CHECK_GC(26);
+    str pick_1 = fault_continuation_arg::pick(list<str>{"a", "b"}, 1);  SNK_CHECK(26);
+    py::print(pick_1);  SNK_CHECK_GC(26);
     // L28: print(pick(["a", "b"], 7))
     str pick_2 = fault_continuation_arg::pick(list<str>{"a", "b"}, 7);  SNK_CHECK(28);
     py::print(pick_2);  SNK_CHECK_GC(28);

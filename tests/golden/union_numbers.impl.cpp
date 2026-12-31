@@ -53,28 +53,23 @@ Vec* Vec::operator+(Vec* o)
 {
     SNK_DEF("__add__", 12, Vec*);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, o, (std::variant<double, Int>) tmp_1,
-                    (std::variant<double, Int>) tmp_2);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (std::variant<double, Int>) tmp_1);
     // L13: return Vec(self.x + o.x, self.y + o.y)
     std::variant<double, Int> tmp_1 = py::num::add(this->x, o->x);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    std::variant<double, Int> tmp_2 = py::num::add(this->y, o->y);
-            SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK(13);
-    return py::init_rooted(py::make<Vec>(), tmp_1, tmp_2);
+    std::variant<double, Int> tmp_2 = py::num::add(this->y, o->y);  SNK_CHECK(13);
+    return py::init_fresh(py::make<Vec>(), tmp_1, tmp_2);
 }
 
 // L15: def scale(self, k: int | float) -> "Vec":
 Vec* Vec::scale(std::variant<double, Int> k)
 {
-    SNK_DEF("scale", 15, Vec*);
-    SNK_ROOTS(this, k, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2);
+    SNK_DEF("scale", 15, Vec*);  SNK_ROOTS(this, k, (std::variant<double, Int>) tmp_1);
 
     // L16: return Vec(self.x * k, k * self.y)
     std::variant<double, Int> tmp_1 = py::num::mul(this->x, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    std::variant<double, Int> tmp_2 = py::num::mul(k, this->y);
-            SNK_KEEP(tmp_2); SNK_DROP(k); SNK_CHECK(16);
-    return py::init_rooted(py::make<Vec>(), tmp_1, tmp_2);
+    std::variant<double, Int> tmp_2 = py::num::mul(k, this->y);  SNK_CHECK(16);
+    return py::init_fresh(py::make<Vec>(), tmp_1, tmp_2);
 }
 
 // L18: def grow(self) -> None:
@@ -116,10 +111,10 @@ SNK_SMALL void Vec::grow()
     }
     static constexpr py::Function fn_{"grow", snk_file_, 18};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(this, (std::variant<double, Int>) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L19: self.x += 1
-    std::variant<double, Int> tmp_1 = py::num::add(this->x, 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    this->x = py::stored<std::variant<double, Int>>(this, tmp_1);  SNK_DROP(tmp_1);
+    std::variant<double, Int> tmp_1 = py::num::add(this->x, 1);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+    this->x = py::stored<std::variant<double, Int>>(this, tmp_1);
     // L20: self.y *= 0.5
     double tmp_2 = py::num::to_float(this->y);  SNK_CHECK(20);
     this->y = py::stored<std::variant<double, Int>>(this,
@@ -132,12 +127,12 @@ list<std::variant<double, Int>> ops(std::variant<double, Int> a, std::variant<do
     SNK_DEF("ops", 23, list<std::variant<double, Int>>);
     SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
             (std::variant<double, Int>) tmp_3, (std::variant<double, Int>) tmp_5, (Any) tmp_6,
-            (std::variant<double, Int>) tmp_7, (Any) tmp_8, (std::variant<double, Int>) tmp_9,
+            (std::variant<double, Int>) tmp_7, (std::variant<double, Int>) tmp_9,
             (std::variant<double, Int>) tmp_10, (std::variant<double, Int>) tmp_11,
             (std::variant<double, Int>) tmp_12, (std::variant<double, Int>) tmp_13);
 
     // L24: return [a + b, a - b, a * b, a / b, a // b, a % b, -a, +a, a**2, abs(a), 1 - a, a * 2.0]
-    std::variant<double, Int> tmp_1 = py::num::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    std::variant<double, Int> tmp_1 = py::num::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK(24);
     std::variant<double, Int> tmp_2 = py::num::sub(a, b);  SNK_KEEP(tmp_2); SNK_CHECK(24);
     std::variant<double, Int> tmp_3 = py::num::mul(a, b);  SNK_KEEP(tmp_3); SNK_CHECK(24);
     double tmp_4 = py::num::truediv(a, b);  SNK_CHECK(24);
@@ -151,10 +146,10 @@ list<std::variant<double, Int>> ops(std::variant<double, Int> a, std::variant<do
             SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
     Any tmp_8 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, a),
             std::visit([](const auto& v) { return py::box(v); }, b));
-            SNK_KEEP(tmp_8); SNK_DROP(b, tmp_6); SNK_CHECK_GC(24);
+            SNK_DROP(b, tmp_6); SNK_CHECK(24); SNK_GC_WITH(tmp_8);
     std::variant<double, Int> tmp_9 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_8, "float | int");
-            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(24);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(24);
     std::variant<double, Int> tmp_10 = py::num::neg(a);  SNK_KEEP(tmp_10); SNK_CHECK(24);
     std::variant<double, Int> tmp_11 = py::num::pow(a, 2);  SNK_KEEP(tmp_11); SNK_CHECK(24);
     std::variant<double, Int> tmp_12 = py::num::absolute(a);  SNK_KEEP(tmp_12); SNK_CHECK(24);
@@ -172,7 +167,7 @@ list<bool> tests(std::variant<double, Int> a, std::variant<double, Int> b)
     SNK_DEF("tests", 27, list<bool>);  SNK_ROOTS(a, b, (Any) part_chained_1);
 
     // L28: return [a < b, a <= b, a == b, a != b, a > b, a >= b, a < 1, 0 < a < 10, bool(a), not a]
-    bool tmp_1 = py::num::lt(a, b);  SNK_CHECK_GC(28);
+    bool tmp_1 = py::num::lt(a, b);  SNK_CHECK(28);
     bool tmp_2 = py::num::le(a, b);  SNK_CHECK(28);
     bool tmp_3 = py::num::gt(a, b);  SNK_CHECK(28);
     bool tmp_4 = py::num::ge(a, b);  SNK_CHECK(28);
@@ -253,19 +248,19 @@ void main()
             (py::shadow::ErasedWide) held, (list<std::variant<double, Int>>) ops_1,
             (list<Any>) comp, (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
             (list<Any>) comp_2, (py::shadow::ErasedWide) held_4, (Int) tmp_2, (Any) tmp_3,
-            (Any) tmp_5, (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
-            (std::variant<double, Int>) total_3, (std::variant<double, Int>) total_4, (str) tmp_6,
-            (str) tmp_7, (list<Any>) comp_3, (py::shadow::ErasedWide) held_5, (Any) held59,
-            (Any) held59_2, (list<Any>) comp_4, (py::shadow::ErasedWide) held_6, (Any) held59_3,
-            (list<Any>) comp_5, (py::shadow::ErasedWide) held_7, (Any) held59_4, (list<Any>) comp_6,
+            (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
+            (std::variant<double, Int>) total_3, (std::variant<double, Int>) total_4,
+            (list<Any>) comp_3, (py::shadow::ErasedWide) held_5, (Any) held59, (Any) held59_2,
+            (list<Any>) comp_4, (py::shadow::ErasedWide) held_6, (Any) held59_3, (list<Any>) comp_5,
+            (py::shadow::ErasedWide) held_7, (Any) held59_4, (list<Any>) comp_6,
             (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9, (Any) held60,
             (list<Any>) comp_7, (py::shadow::ErasedWide) held_10, (Any) held60_2,
             (list<Any>) comp_8, (py::shadow::ErasedWide) held_11, (Any) held60_3);
 
-    Vec* v = py::init_rooted(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
+    Vec* v = py::init_fresh(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<0>, 2.5})->operator+(
-            py::init_rooted(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 2},
-            std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(v); SNK_CHECK_GC(41);
+            py::init_fresh(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 2},
+            std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(v); SNK_CHECK(41);
     v->grow();  SNK_CHECK(42);
     // L43: print(v, v.scale(2), v.scale(0.5))
     Vec* print_arg1 = v->scale(std::variant<double, Int>{std::in_place_index<1>, 2});
@@ -329,9 +324,8 @@ void main()
         Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3);
         double tmp_4 = py::dyn::number_of(
                 std::visit([](const auto& v) { return py::box(v); }, b_3));  SNK_CHECK(48);
-        Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5);
-        comp_2.append(py::box(std::pair<Any, Any>{tmp_3, tmp_5}));
-                SNK_DROP(tmp_3, tmp_5); SNK_CHECK(48);
+        Any tmp_5 = py::box(tmp_4);
+        comp_2.append(py::box(std::pair<Any, Any>{tmp_3, tmp_5}));  SNK_DROP(tmp_3); SNK_CHECK(48);
     }
     py::print(py::box(comp_2));  SNK_CHECK_GC(48);
     // L49: print(total([1, 2, 3]), total([1, 2.5]), total([500, 1]), total([]))
@@ -364,8 +358,8 @@ void main()
         py::print(ops_2);  SNK_CHECK_GC(51);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L53: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(53);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(53);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(53); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(53);
     } SNK_END_TRY
     SNK_TRY {
         // L55: print(ops(2**2000, 0.5))
@@ -382,8 +376,8 @@ void main()
         py::print(ops_3);  SNK_CHECK_GC(55);
     } SNK_EXCEPT(OverflowError, e) {
         // L57: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(57);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(57);
+        str tmp_7 = py::exception_str(e);  SNK_CHECK(57); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(57);
     } SNK_END_TRY
 
     // L59: print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a,
@@ -477,7 +471,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    union_numbers::main();  SNK_CHECK_GC(67);
+    union_numbers::main();  SNK_CHECK(67);
 }
 
 // The module's initialisation (union_numbers.py's top): it runs once, at the first import of the

@@ -33,20 +33,20 @@ SNK_SMALL void Plugin::init_(Int n)
 // L11: def run(self) -> str:
 str Plugin::run()
 {
-    SNK_DEF("run", 11, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("run", 11, str);  SNK_ROOTS(this);
 
     // L12: return "plugin " + str(self.n)
-    str value_1 = py::format("plugin ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("plugin ", this->n);  SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L16: def run(self) -> str:
 SNK_SMALL str Echo::run()
 {
-    SNK_DEF("run", 16, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("run", 16, str);  SNK_ROOTS(this);
 
     // L17: return "echo " + str(self.n)
-    str value_1 = py::format("echo ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    str value_1 = py::format("echo ", this->n);  SNK_CHECK(17); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -180,7 +180,7 @@ void load(str name)
 // L44: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 44, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) name);
+    SNK_DEF("main", 44, void);
 
     {
         auto&& held = [] {
@@ -197,7 +197,7 @@ void main()
                 "Plugin",
             };
             return py::of_rows<list<str>>(snk_rows_);
-        }();  SNK_KEEP(held);
+        }();  SNK_ROOTS((py::shadow::ErasedWide) held, (str) name); SNK_KEEP(held);
         for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(45);
             reflect_find_type::load(name);  SNK_CHECK(46);
         }

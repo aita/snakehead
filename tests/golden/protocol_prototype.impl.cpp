@@ -28,9 +28,9 @@ SNK_SMALL void Trip::init_(Goes* o, Named* n)
 
     // L24: self.length = distance(o)
     Int distance_1 = protocol_prototype::distance<Goes*>(o);  SNK_CHECK(24);
-    this->length = py::stored<Int>(this, distance_1);  SNK_ROOTS(this, (str) both_1);
+    this->length = py::stored<Int>(this, distance_1);  SNK_ROOTS(this);
     // L25: self.text = both(o, n)
-    str both_1 = protocol_prototype::both<Goes*, Named*>(o, n);  SNK_KEEP(both_1); SNK_CHECK_GC(25);
+    str both_1 = protocol_prototype::both<Goes*, Named*>(o, n);  SNK_CHECK(25); SNK_GC_WITH(both_1);
     this->text = py::stored<str>(this, both_1);
 }
 
@@ -51,14 +51,14 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 36, void);
     SNK_ROOTS((py::stack<Goes_of<Car*>>) goes_of_obj, (py::stack<Named_of<Car*>>) named_of_obj,
-            (py::stack<Trip>) trip_obj, (Trip*) t);
+            (py::stack<Trip>) trip_obj);
 
     py::stack<Goes_of<Car*>> goes_of_obj;  SNK_KEEP(goes_of_obj);
     py::stack<Named_of<Car*>> named_of_obj;  SNK_KEEP(named_of_obj);
     py::stack<Trip> trip_obj;  SNK_KEEP(trip_obj);
     Trip* t = py::init_rooted(trip_obj.make(), goes_of_obj.make(py::make<Car>()),
-            named_of_obj.make(py::make<Car>()));  SNK_KEEP(t); SNK_CHECK_GC(37);
-    py::print(t->length, t->text);  SNK_DROP(t); SNK_CHECK_GC(38);
+            named_of_obj.make(py::make<Car>()));  SNK_CHECK_GC(37);
+    py::print(t->length, t->text);  SNK_CHECK_GC(38);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -42,27 +42,25 @@ SNK_SMALL ::snk::threading::Thread* make()
 
     py::store_global(threads_given_optional::CALLBACK_,
             py::stored_global<fn<void()>>(threads_given_optional::touch));
-            SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
-                    (fn<void()>) _call0_2, (::snk::threading::Thread*) thread_2);
     if (py::load_global(threads_given_optional::CALLBACK_) != none) {
         // L26: return Thread(target=CALLBACK)
         fn<void()> CALLBACK_1 = py::load_global(threads_given_optional::CALLBACK_);
         SNK_REQUIRE(py::still_object(CALLBACK_1, "CALLBACK"), 26);
+                SNK_ROOTS((fn<void()>) _call0_1);
         fn<void()> _call0_1 = ::snk::threading::_call0<bool>(CALLBACK_1, false);
-                SNK_KEEP(_call0_1); SNK_GC();
+                SNK_KEEP(_call0_1);
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-                Optional<str>{py::nothing}, "CALLBACK");
-                SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(26);
+                Optional<str>{py::nothing}, "CALLBACK");  SNK_CHECK(26);
         return thread_1;
     }
+            SNK_ROOTS((fn<void()>) _call0_2);
     // L27: return Thread(target=other)
     fn<void()> _call0_2 = ::snk::threading::_call0<bool>(threads_given_optional::other, false);
-            SNK_KEEP(_call0_2); SNK_GC();
+            SNK_KEEP(_call0_2);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_2,
-            Optional<str>{py::nothing}, "other");
-            SNK_KEEP(thread_2); SNK_DROP(_call0_2); SNK_CHECK_GC(27);
+            Optional<str>{py::nothing}, "other");  SNK_CHECK(27);
     return thread_2;
 }
 
@@ -71,7 +69,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_given_optional::SEEN, py::stored_global<list<str>>(list<str>()));
             SNK_GC();

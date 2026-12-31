@@ -27,9 +27,9 @@ constexpr const char* snk_file_ = "std_re_walrus.py";
 // L6: def key(line: str) -> str:
 str key(str line)
 {
-    SNK_DEF("key", 6, str);  SNK_ROOTS(line, (::snk::re::Match<str>*) m, (Optional<str>) group_1);
+    SNK_DEF("key", 6, str);
 
-    ::snk::re::Match<str>* m;
+    ::snk::re::Match<str>* m = nullptr;  SNK_ROOTS(line, m, (Optional<str>) group_1);
     // L7: if m := re.match(r"(\w+)=", line):
     //         return m.group(1)
     m =
@@ -111,7 +111,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 26, void);  SNK_ROOTS((str) key_1, (str) key_2, (list<str>) words_1);
 
     // L27: print(key("a=1"), key("="), words("ab c  de"), last(["x1", "y", "z3"]))
-    str key_1 = std_re_walrus::key("a=1");  SNK_KEEP(key_1); SNK_CHECK_GC(27);
+    str key_1 = std_re_walrus::key("a=1");  SNK_KEEP(key_1); SNK_CHECK(27);
     str key_2 = std_re_walrus::key("=");  SNK_KEEP(key_2); SNK_CHECK(27);
     list<str> words_1 = std_re_walrus::words("ab c  de");  SNK_KEEP(words_1); SNK_CHECK(27);
     list<str> last_1 = std_re_walrus::last(list<str>{"x1", "y", "z3"});  SNK_CHECK(27);
@@ -123,7 +123,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::re::snk_h_init();  SNK_GC();
+    ::snk::re::snk_h_init();
 }
 
 // The module's initialisation (std_re_walrus.py's top): it runs once, at the first import of the

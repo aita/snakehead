@@ -28,11 +28,11 @@ constexpr const char* snk_file_ = "set_constants_shared.py";
 // L27: def m(self) -> str:
 SNK_SMALL str C::m()
 {
-    SNK_DEF("m", 27, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("m", 27, str);
 
     // L28: return str({135, 71, 7})
     str tmp_1 = str(repr_text(py::set_constant<Int>({135, 71, 7})));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -84,11 +84,11 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<C>) c_obj, (list<Int>) comp, (Int) elt, (fn<Int(Int)>) snk_u,
-            (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1, (str) m_1,
-            (py::shadow::ErasedWide) held, (set<Int>) q_item_1, (set<double>) snk_u_1,
-            (set<double>) snk_u_2, (set<double>) snk_u_3, (set<str>) snk_u_4, (set<str>) snk_u_5,
-            (str) item_1, (set<str>) snk_u_6, (str) item_2, (Int) item_3, (set<Int>) snk_u_7,
-            (Int) item_4, (set<Int>) snk_u_8, (str) item_5, (set<str>) snk_u_10, (str) item_6,
+            (Iterator<Int>*) generator_1, (str) m_1, (py::shadow::ErasedWide) held,
+            (set<Int>) q_item_1, (set<double>) snk_u_1, (set<double>) snk_u_2,
+            (set<double>) snk_u_3, (set<str>) snk_u_4, (set<str>) snk_u_5, (str) item_1,
+            (set<str>) snk_u_6, (str) item_2, (Int) item_3, (set<Int>) snk_u_7, (Int) item_4,
+            (set<Int>) snk_u_8, (str) item_5, (set<str>) snk_u_10, (str) item_6,
             (set<str>) snk_u_11, (set<str>) snk_u_12, (set<str>) snk_u_13, (str) tmp_2,
             (set<str>) snk_u_14, (str) tmp_3, (set<str>) snk_u_15, (set<str>) snk_u_16,
             (str) item_7, (set<str>) snk_u_17, (str) item_8, (set<Int>) snk_u_18,
@@ -103,8 +103,8 @@ void snk_h_top()
 
     fn<Int(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<Int>* tmp_1 = py::map_iter(snk_u, py::iter_list(list<Int>{1}));
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(17);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
+            SNK_DROP(snk_u); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
+    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(17);
 
 
@@ -260,11 +260,11 @@ void snk_h_top()
     //           {"éa"[0:1], "b", "c"},
     //       )
     Int item_3{};
-    SNK_REQUIRE(py::bytes_literal<"ab">().item(0, item_3), 101);  SNK_KEEP(item_3); SNK_GC();
+    SNK_REQUIRE(py::bytes_literal<"ab">().item(0, item_3), 101);  SNK_KEEP(item_3);
     set<Int> snk_u_7 = py::set_constant<Int>({
             item_3, 8, 16});  SNK_KEEP(snk_u_7); SNK_GC();
     Int item_4{};
-    SNK_REQUIRE(py::bytes_literal<"ab">().item(0, item_4), 102);  SNK_KEEP(item_4); SNK_GC();
+    SNK_REQUIRE(py::bytes_literal<"ab">().item(0, item_4), 102);  SNK_KEEP(item_4);
     set<Int> snk_u_8 = py::set_constant<Int>({
             item_4, 8, 16});  SNK_KEEP(snk_u_8); SNK_GC();
     bool snk_u_9 = py::py_eq(set<str>{str("a") * 5000, "b", "c"}, set<str>{"c", "b"});  SNK_GC();

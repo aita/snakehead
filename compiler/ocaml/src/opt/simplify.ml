@@ -69,7 +69,7 @@ let body cx (b : stmt list) =
     | _ -> x
   and block ?(comp = false) (b : stmt list) =
     let after = List.concat_map stmt b in
-    let after = if comp || !Fuse.for_vm then after else items after in
+    let after = if comp || !Fuse_prints.for_vm then after else items after in
     let after = if comp then after else live after in
     if after = [] && b <> [] then [ stmt_at (List.hd b).sloc Pass ] else after
   (* `o[k] op= v` of dynamic code, which the checker writes as three statements, by a v that is there already *)
@@ -259,7 +259,7 @@ let lent_pairs cx (b : stmt list) =
     | ForIter (v, x, body) when plain v && only body -> Option.map (fun x -> (v, x, body)) (typed_lent v x)
     | _ -> None in
   let pairs_at s = pairs s <> None || typed_pairs s <> None in
-  if !Fuse.for_vm || !Syntax.Threads.on || not (List.exists (exists_stmt pairs_at) b) || Semantic.Cpp_shape.has_yield b then b
+  if !Fuse_prints.for_vm || !Syntax.Threads.on || not (List.exists (exists_stmt pairs_at) b) || Semantic.Cpp_shape.has_yield b then b
   else
     let is (v : var) (x : expr) = match x.e with Local w -> w.vid = v.vid | _ -> false in
     (* the places that only look at it, or give it a value of its own *)
@@ -321,7 +321,7 @@ let asked_first cx (b : stmt list) =
       when List.exists made args && Semantic.Stdmods.is_std_module me.mcls.cmod && not me.mvirtual && me.mmono = [] && me.mhost = None && not c.value ->
       Option.map (fun m -> (o, me, m)) (asks_first me)
     | _ -> None in
-  if !Fuse.for_vm || not (List.exists (exists_stmt (fun s -> question s <> None)) b) || Semantic.Cpp_shape.has_yield b then b
+  if !Fuse_prints.for_vm || not (List.exists (exists_stmt (fun s -> question s <> None)) b) || Semantic.Cpp_shape.has_yield b then b
   else
     let rec stmt (s : stmt) = match question s, s.s with
       | Some (o, me, m), ExprStmt ({ e = Call (_, args, _); _ } as call) ->

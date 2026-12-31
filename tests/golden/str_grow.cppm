@@ -73,7 +73,7 @@ struct lambda_closure_0 {
 
 // L139: lambda:
 struct lambda_closure_1 {
-    py::Cell<str>* fixed;
+    str fixed;
     str operator()();
 
     void trace_fields(py::Tracer& t) const;

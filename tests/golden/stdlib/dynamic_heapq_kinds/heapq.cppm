@@ -66,13 +66,14 @@ template <class T> SNK_SMALL void heappush(list<T> heap, T item)
 // Pop the smallest item off the heap, maintaining the heap invariant.
 template <class T> T heappop(list<T> heap)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) lastelt, (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) == 0) {
         // L41: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 41);
     }
-    T lastelt = heap.pop();  SNK_KEEP(lastelt); SNK_CHECK(42);
+            SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
+    T lastelt = heap.pop();  SNK_CHECK(42);
     if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);  SNK_CHECK(43);
@@ -115,13 +116,14 @@ template <class T> SNK_SMALL void heappush_max(list<T> heap, T item)
 // Maxheap variant of heappop.
 template <class T> T heappop_max(list<T> heap)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) lastelt, (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) == 0) {
         // L245: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 245);
     }
-    T lastelt = heap.pop();  SNK_KEEP(lastelt); SNK_CHECK(246);
+            SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
+    T lastelt = heap.pop();  SNK_CHECK(246);
     if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);  SNK_CHECK(247);
@@ -293,13 +295,14 @@ template <class T> SNK_SMALL void _heappush_objects(list<T> heap, T item, fn<boo
 // L401: def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
 template <class T> T _heappop_objects(list<T> heap, fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, less, (T) lastelt, (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) == 0) {
         // L403: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 403);
     }
-    T lastelt = heap.pop();  SNK_KEEP(lastelt); SNK_CHECK(404);
+            SNK_ROOTS_IN(py::ctx(), heap, less, (T) returnitem);
+    T lastelt = heap.pop();  SNK_CHECK(404);
     if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);  SNK_CHECK(405);
@@ -334,11 +337,11 @@ template <class T> void _siftdown_objects(list<T> heap, Int startpos, Int pos, f
     SNK_LIB_FRAME(void);
 
     std::int64_t size = py::len(heap).value();
-            SNK_ROOTS_IN(py::ctx(), heap, startpos, pos, less, (Int) parentpos);
     if (pos >= py::small(size)) {
         // L446: raise IndexError("index out of range")
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 446);
     }
+            SNK_ROOTS_IN(py::ctx(), heap, startpos, pos, less, (Int) parentpos);
     while (pos > startpos) {
         Int parentpos = py::rshift(pos - 1, Int(1));  SNK_KEEP(parentpos);
         // L449: before = less(heap[pos], heap[parentpos])
@@ -367,11 +370,11 @@ template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> le
 
     std::int64_t endpos = py::len(heap).value();
     Int startpos = pos;
-            SNK_ROOTS_IN(py::ctx(), heap, pos, less, startpos, (Int) childpos, (T) item_1);
     if (pos >= py::small(endpos)) {
         // L464: raise IndexError("index out of range")
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 464);
     }
+            SNK_ROOTS_IN(py::ctx(), heap, pos, less, startpos, (Int) childpos, (T) item_1);
     while (pos < py::small(py::rshift64(endpos, 1))) {
         Int childpos = py::own::add<1>(2 * pos, Int(1));  SNK_KEEP(childpos);
         if (childpos + 1 < py::small(endpos)) {

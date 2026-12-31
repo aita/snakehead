@@ -58,7 +58,7 @@ void main()
 
     auto held = std::pair<Named*, Named*>{py::init(py::make<Named>(), Optional<Int>{py::nothing}),
             py::init(py::make<Named>(), Optional<Int>{py::some, 1})};
-    auto& [a, b] = held;  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) tmp_2); SNK_KEEP(held);
+    auto& [a, b] = held;  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
     // L20: print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
     bool eq_1 = py::asked<false>(a, a, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK_GC(20);
@@ -69,7 +69,7 @@ void main()
     bool eq_3 = py::asked<false>(b, a, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK_GC(20);
     bool tmp_1 = py::py_contains(list<Named*>{a}, a);  SNK_CHECK_GC(20);
-    Int tmp_2 = py::py_index(list<Named*>{a}, a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Int tmp_2 = py::py_index(list<Named*>{a}, a);  SNK_CHECK(20); SNK_GC_WITH(tmp_2);
     py::print(eq_1, ne_1, eq_2, eq_3, tmp_1, tmp_2);  SNK_CHECK_GC(20);
 }
 
@@ -78,7 +78,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_declined_super::main();  SNK_CHECK_GC(23);
+    eq_declined_super::main();  SNK_CHECK(23);
 }
 
 // The module's initialisation (eq_declined_super.py's top): it runs once, at the first import of

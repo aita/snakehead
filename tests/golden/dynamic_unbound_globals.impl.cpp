@@ -25,12 +25,12 @@ constexpr const char* snk_file_ = "dynamic_unbound_globals.py";
 // L7: def show(f):
 void show(fn<Any()> f)
 {
-    SNK_DEF("show", 7, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
+    SNK_DEF("show", 7, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         // L9: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(9);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(9);
+        Any result_1 = f();  SNK_CHECK(9); SNK_GC_WITH(result_1);
+        py::print(result_1);  SNK_CHECK_GC(9);
     } SNK_EXCEPT(NameError, z) {
         // L11: print(type(z).__name__, z)
         str print_arg0 = py::type_attr_name(py::type_of(z));  SNK_KEEP(print_arg0); SNK_GC();
@@ -41,13 +41,13 @@ void show(fn<Any()> f)
 // L14: def early():
 SNK_SMALL Any early()
 {
-    SNK_DEF("early", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("early", 14, Any);
 
     // L15: return config["a"]
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_globals::snk_h_set_config, py::FaultKind::NameError,
             "name 'config' is not defined"), 15);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_unbound_globals::config, py::box(str("a")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -116,12 +116,11 @@ void snk_h_top()
     dynamic_unbound_globals::it = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unbound_globals::snk_h_set_it = false;
             SNK_ROOTS((Any) tmp_1, (Any) made_1, (Any) tmp_2, (Any) made_2, (Any) total_2,
-                    (Any) tmp_4, (str) tmp_5, (list<Any>) comp, (str) tmp_7, (Any) tmp_8,
-                    (str) tmp_9, (py::shadow::ErasedWide) held, (Any) item63_4, (Any) total_6,
+                    (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) item63_4, (Any) total_6,
                     (Any) k_2, (Any) tmp_11, (Any) total_7, (Any) tmp_12, (Any) f_2, (Any) tmp_13,
                     (Any) f_3, (Any) held66, (Any) it_1, (Any) tmp_14, (Any) it_2);
 
-    dynamic_unbound_globals::show(dynamic_unbound_globals::early);  SNK_CHECK_GC(33);
+    dynamic_unbound_globals::show(dynamic_unbound_globals::early);  SNK_CHECK(33);
     dynamic_unbound_globals::show(dynamic_unbound_globals::bump);  SNK_CHECK(34);
     dynamic_unbound_globals::show(dynamic_unbound_globals::get);  SNK_CHECK(35);
     // L36: config = {"a": 1, "b": [1, "x"]}
@@ -161,14 +160,13 @@ void snk_h_top()
         Any tmp_3 = py::dyn::defined(total_1, "total");  SNK_CHECK(51);
         Any total_2 = tmp_3;  SNK_KEEP(total_2);
         Any tmp_4 = py::dyn::iadd(total_2, py::box(Int(1)));
-                SNK_KEEP(tmp_4); SNK_DROP(total_2); SNK_CHECK_GC(51);
-        dynamic_unbound_globals::total = py::stored_global<Any>(tmp_4);
-                SNK_DROP(tmp_4); SNK_CHECK(51);
+                SNK_DROP(total_2); SNK_CHECK(51); SNK_GC_WITH(tmp_4);
+        dynamic_unbound_globals::total = py::stored_global<Any>(tmp_4);  SNK_CHECK(51);
         dynamic_unbound_globals::snk_h_set_total = true;
     } SNK_EXCEPT(NameError, e) {
         // L53: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(53);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(53);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(53); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(53);
     } SNK_END_TRY
     SNK_TRY {
         // L55: print([total for i in range(3)])
@@ -182,8 +180,8 @@ void snk_h_top()
         py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(55);
     } SNK_EXCEPT(NameError, e) {
         // L57: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(57);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(57);
+        str tmp_7 = py::exception_str(e);  SNK_CHECK(57); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(57);
     } SNK_END_TRY
     SNK_TRY {
         // L59: f = lambda: total
@@ -191,16 +189,16 @@ void snk_h_top()
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                 [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(59);
-        dynamic_unbound_globals::f = py::stored_global<Any>(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(59);
+                SNK_CHECK(59); SNK_GC_WITH(tmp_8);
+        dynamic_unbound_globals::f = py::stored_global<Any>(tmp_8);  SNK_CHECK(59);
         dynamic_unbound_globals::snk_h_set_f = true;
         // L60: f()
         Any f_1 = dynamic_unbound_globals::f;
         py::dyn::call(f_1, {});  SNK_CHECK(60);
     } SNK_EXCEPT(NameError, e) {
         // L62: print(e)
-        str tmp_9 = py::exception_str(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(62);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(62);
+        str tmp_9 = py::exception_str(e);  SNK_CHECK(62); SNK_GC_WITH(tmp_9);
+        py::print(tmp_9);  SNK_CHECK_GC(62);
     } SNK_END_TRY
     {
         auto&& held = list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),

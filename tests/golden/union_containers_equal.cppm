@@ -61,6 +61,10 @@ struct A : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -80,6 +84,10 @@ struct B : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B* snk_h_other) const;

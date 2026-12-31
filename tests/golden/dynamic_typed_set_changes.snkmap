@@ -21,62 +21,62 @@ l 134 137
 l 138 139
 140 18 s.add(4)
 142 19 print(s, s.pop(), s)
-f 89 147 5 pops
-150 22 def updates():
-174 23 s = {5, 3, 17, 9, 33, 1, 100, -1, -7}
-183 24 print(s)
-184 25 s.intersection_update([5, 9, 33, 1, 100, 1000], (9, 5, 100, 1))
-190 26 print(s)
-192 27 s.difference_update([9, 12, 12], (1,), range(3))
-199 28 print(s)
-200 29 s.symmetric_difference_update([33, 34, 34, 5])
-204 30 print(s)
-206 31 s.update({7: "a", 41: "b"}, {8, 16})
-213 32 print(s)
-215 33 s.update(range(200, 400, 7))
-221 34 s.difference_update(range(0, 390))
-226 35 print(s, s.pop(), s)
-230 36 s.symmetric_difference_update({8: 1})
-236 37 s.intersection_update({8: 1, 9: 2})
-245 38 print(s)
-246 39 s.intersection_update()
-247 40 s.difference_update()
-248 41 print(s)
-f 151 249 22 updates
-251 48 def some():
-f 252 256 48 some
-259 44 def raises():
-271 45 s = {1, 2, 3}
-278 46 print(s)
-280 48 def some():
-289 52 for change in (s.intersection_update, s.symmetric_difference_update, s.difference_update):
-299 53 try:
-301 54 change(some())
-l 300 304
-306 56 print(e, s)
-l 305 308
-318 57 for change in (s.intersection_update, s.difference_update, s.symmetric_difference_update):
-326 58 try:
-327 59 change([[1]])
-l 327 329
-330 61 print("TE", s)
-l 330 331
-f 260 334 44 raises
-337 64 def texts():
-347 65 t = {"a", "b", "c", "d"}
-355 66 print(len(t))
-358 67 taken = [t.pop(), t.pop()]
-362 68 print(len(t), sorted(taken + list(t)))
-369 69 t.difference_update(["zz"], taken)
-372 70 t.intersection_update("abcd")
-373 71 t.symmetric_difference_update("ab")
-376 72 print(len(t), all(x in "abcd" for x in t))
-l 380 391
-l 392 398
-f 338 400 64 texts
-403 75 pops()
-408 76 updates()
-409 77 raises()
-410 78 texts()
-f 404 411 1 <module>
-415 75 pops()
+f 89 146 5 pops
+149 22 def updates():
+173 23 s = {5, 3, 17, 9, 33, 1, 100, -1, -7}
+181 24 print(s)
+182 25 s.intersection_update([5, 9, 33, 1, 100, 1000], (9, 5, 100, 1))
+188 26 print(s)
+190 27 s.difference_update([9, 12, 12], (1,), range(3))
+197 28 print(s)
+198 29 s.symmetric_difference_update([33, 34, 34, 5])
+202 30 print(s)
+204 31 s.update({7: "a", 41: "b"}, {8, 16})
+211 32 print(s)
+213 33 s.update(range(200, 400, 7))
+219 34 s.difference_update(range(0, 390))
+224 35 print(s, s.pop(), s)
+228 36 s.symmetric_difference_update({8: 1})
+234 37 s.intersection_update({8: 1, 9: 2})
+243 38 print(s)
+244 39 s.intersection_update()
+245 40 s.difference_update()
+246 41 print(s)
+f 150 247 22 updates
+249 48 def some():
+f 250 254 48 some
+257 44 def raises():
+269 45 s = {1, 2, 3}
+276 46 print(s)
+278 48 def some():
+287 52 for change in (s.intersection_update, s.symmetric_difference_update, s.difference_update):
+297 53 try:
+299 54 change(some())
+l 298 302
+304 56 print(e, s)
+l 303 306
+316 57 for change in (s.intersection_update, s.difference_update, s.symmetric_difference_update):
+324 58 try:
+325 59 change([[1]])
+l 325 327
+328 61 print("TE", s)
+l 328 329
+f 258 332 44 raises
+335 64 def texts():
+345 65 t = {"a", "b", "c", "d"}
+353 66 print(len(t))
+356 67 taken = [t.pop(), t.pop()]
+360 68 print(len(t), sorted(taken + list(t)))
+367 69 t.difference_update(["zz"], taken)
+370 70 t.intersection_update("abcd")
+371 71 t.symmetric_difference_update("ab")
+374 72 print(len(t), all(x in "abcd" for x in t))
+l 378 389
+l 390 396
+f 336 398 64 texts
+401 75 pops()
+406 76 updates()
+407 77 raises()
+408 78 texts()
+f 402 409 1 <module>
+413 75 pops()

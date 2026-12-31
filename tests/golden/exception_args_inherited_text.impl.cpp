@@ -62,7 +62,7 @@ void main()
     SNK_TRY {
         // L33: raise ValueError("m", E(3))
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("m")),
-                py::box(py::init_rooted(py::make<E>(), 3))), 33);
+                py::box(py::init_fresh(py::make<E>(), 3))), 33);
     } SNK_EXCEPT(ValueError, e) {
         // L35: print(e, repr(e))
         str print_arg1_2 = py::exception_own_repr(e);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(35);

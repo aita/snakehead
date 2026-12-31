@@ -46,12 +46,10 @@ Int churn(Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Node*) node);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(rounds, total, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(total, i_range_1, i_big_1, (Node*) node);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             Node* node = py::init(py::make<Node>(), i_big_1);  SNK_KEEP(node);
@@ -64,7 +62,7 @@ Int churn(Int rounds)
                     SNK_KEEP(total); SNK_DROP(node);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(total, (Node*) node);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -89,11 +87,11 @@ Int held(Int rounds)
     SNK_DEF("held", 26, Int);
 
     Int result = 0;
-    ::snk::gc::disable();  SNK_ROOTS(rounds, result, (Int) churn_1);
+    ::snk::gc::disable();  SNK_ROOTS(result);
     SNK_TRY {
         // L30: return churn(rounds)
-        Int churn_1 = gc_module::churn(rounds);  SNK_KEEP(churn_1); SNK_CHECK_GC(30);
-        result = churn_1;  SNK_KEEP(result);
+        Int churn_1 = gc_module::churn(rounds);  SNK_CHECK(30);
+        result = churn_1;
     } SNK_FINALLY {
         ::snk::gc::enable();
     } SNK_END_TRY
@@ -108,7 +106,7 @@ void figures()
 
     ::snk::gc::disable();
     Int before = ::snk::_snakehead_heap::heap_info().collections;  SNK_ROOTS(before, (Int) asked);
-    gc_module::churn(100000);  SNK_CHECK_GC(39);
+    gc_module::churn(100000);  SNK_CHECK(39);
     py::print("held:", ::snk::_snakehead_heap::heap_info().collections == before);  SNK_GC();
     ::snk::gc::collect(2);  SNK_CHECK(41);
     Int asked = ::snk::_snakehead_heap::heap_info().collections;  SNK_KEEP(asked);
@@ -131,17 +129,17 @@ void main()
     // L53: print(gc.isenabled(), isenabled())
     bool snk_u = ::snk::gc::isenabled();
     bool snk_u_1 = ::snk::gc::isenabled();
-            SNK_ROOTS((list<Node*>) comp, (list<Node*>) keep, (Int) held_1, (Int) sum_of_comp,
-                    (Node*) node, (py::shadow::ErasedWide) held, (Int) generation);
+            SNK_ROOTS((list<Node*>) keep, (Int) held_1, (py::shadow::ErasedWide) held,
+                    (Int) generation);
     py::print(snk_u, snk_u_1);  SNK_GC();
-    list<Node*> comp;  SNK_KEEP(comp);
-    for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(54);
+    list<Node*> comp;
+    for (std::int64_t i = 0; i < 100; ) {  SNK_GC_WITH(comp); SNK_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             comp.append(py::init(py::make<Node>(), py::small(i)));
         }
     }
-    list<Node*> keep = comp;  SNK_KEEP(keep); SNK_DROP(comp);
+    list<Node*> keep = comp;  SNK_KEEP(keep);
     // L55: print(held(50000), gc.isenabled())
     Int held_1 = gc_module::held(50000);  SNK_KEEP(held_1); SNK_CHECK(55);
     py::print(held_1, ::snk::gc::isenabled());  SNK_CHECK_GC(55);
@@ -153,9 +151,9 @@ void main()
     ::snk::gc::collect(1);  SNK_CHECK(61);
     // L62: print(isenabled(), sum(node.n for node in keep))
     bool snk_u_2 = ::snk::gc::isenabled();
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Node* node : keep) {  SNK_KEEP(node); SNK_POLL(62);
-        sum_of_comp += node->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+    Int sum_of_comp = 0;
+    for (Node* node : keep) {  SNK_POLL(62);
+        sum_of_comp += node->n;  SNK_GC_BIG_WITH(sum_of_comp, sum_of_comp);
     }
             SNK_DROP(keep);
     py::print(snk_u_2, sum_of_comp);  SNK_CHECK_GC(62);

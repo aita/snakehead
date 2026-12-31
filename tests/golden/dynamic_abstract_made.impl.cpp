@@ -76,8 +76,7 @@ SNK_SMALL str Circle::name()
 // dynamic_abstract_made.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Circle>) circle_obj, (str) describe_1, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Circle>) circle_obj);
 
     py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
     py::dyn::run(py::dyn::Op(49), "abstract",
@@ -94,8 +93,8 @@ void snk_h_top()
             SNK_CHECK_GC(16);
     // L17: print(Circle(2).describe())
     str describe_1 = py::init(circle_obj.make(), 2)->describe();
-            SNK_KEEP(describe_1); SNK_CHECK_GC(17);
-    py::print(describe_1);  SNK_DROP(describe_1); SNK_CHECK_GC(17);
+            SNK_CHECK(17); SNK_GC_WITH(describe_1);
+    py::print(describe_1);  SNK_CHECK_GC(17);
     SNK_TRY {
         // L18: Shape()
         // L18: Shape()
@@ -107,8 +106,8 @@ void snk_h_top()
         Any part_abstract = Any();  SNK_GC();
     } SNK_EXCEPT(TypeError, e) {
         // L19: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(19);
     } SNK_END_TRY
     SNK_TRY {
         // L20: Bad()
@@ -121,8 +120,8 @@ void snk_h_top()
         Any part_abstract_2 = Any();  SNK_GC();
     } SNK_EXCEPT(TypeError, e) {
         // L21: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(21);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(21);
     } SNK_END_TRY
 }
 

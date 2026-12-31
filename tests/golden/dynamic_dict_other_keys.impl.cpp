@@ -35,12 +35,13 @@ SNK_SMALL Any held(Int x)
     SNK_DEF("held", 15, Any);
 
     // L16: return a if x else b"x"
-    Any value_1;  SNK_ROOTS(x, value_1, (Any) tmp_1);
-    if (x != 0) {
-        Any tmp_1 = py::dyn::boxed(dynamic_dict_other_keys::a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+    Any value_1;
+    if (x != 0) {  SNK_ROOTS(x, value_1);
+        Any tmp_1 = py::dyn::boxed(dynamic_dict_other_keys::a);
+                SNK_DROP(x); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = py::box(py::bytes_literal<"x">());  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(py::bytes_literal<"x">());  SNK_GC_WITH(value_1);
     }
     return value_1;
 }
@@ -49,10 +50,10 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
-    static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_get_1{"get"};
     // L29: h.get(3)
     Any tmp_1 = py::dyn::callmethod(site_get_1, dynamic_dict_other_keys::h, {py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -69,20 +70,20 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     // L29: h.pop(4, None)
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_dict_other_keys::h,
-            {py::box(Int(4)), Any()});  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+            {py::box(Int(4)), Any()});  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 29, Any);
 
     // L29: h[5]
     Any tmp_1 = py::dyn::getitem(dynamic_dict_other_keys::h, py::box(Int(5)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -90,10 +91,10 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     // L29: h.pop(6)
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_dict_other_keys::h, {py::box(Int(6))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -101,10 +102,10 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     // L29: h.pop("k")
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_dict_other_keys::h, {py::box(str("k"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -115,11 +116,10 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_get_1{"get"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held_1, (Any) held23, (Any) held_2,
-                    (Any) held23_2, (Any) snk_u, (Any) held_3, (Any) snk_u_1, (Any) held_4,
-                    (Int) snk_u_2, (Cell*) item_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held,
-                    (Any) f_item_1);
+            SNK_ROOTS((Any) tmp_1, (Any) held_1, (Any) held23, (Any) held_2, (Any) held23_2,
+                    (Any) snk_u, (Any) held_3, (Any) snk_u_1, (Any) held_4, (Int) snk_u_2,
+                    (Cell*) item_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (py::shadow::ErasedWide) held, (Any) f_item_1);
 
     dynamic_dict_other_keys::a = py::stored_global<dict<Int, Cell*>>(dict<Int, Cell*>());  SNK_GC();
 
@@ -127,8 +127,8 @@ void snk_h_top()
         // L20: print(a["a"])
         Any tmp_1 = py::dyn::boxed(dynamic_dict_other_keys::a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
         Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("a")));
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(20);
+                SNK_DROP(tmp_1); SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(20);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(22);
     } SNK_END_TRY

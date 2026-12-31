@@ -15,10 +15,10 @@ let starts p s = String.starts_with ~prefix:p s
 let is_ident_char c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_'
 let is_digit c = c >= '0' && c <= '9'
 
-module Names = Set.Make (String)
+module Name_set = Set.Make (String)
 
 let short_types =
-  Names.of_list
+  Name_set.of_list
     [ "Any"; "Int"; "Iterator"; "Generator"; "Object"; "Optional"; "bytearray"; "bytes"; "dict"; "fn"; "frozenset"; "list"; "none"; "set"; "str";
       "tuple_of";
       "ArithmeticError"; "AssertionError"; "AttributeError"; "BaseException"; "BlockingIOError"; "BrokenPipeError"; "BufferError";
@@ -114,6 +114,51 @@ let optionals text =
     Buffer.contents buf
   end
 
+(* -- names for long unions ------------------------------------------------------------------- *)
+
+(* The unions of many members have names in a large module's namespace (Split.parts): std::variant<...> written out is most of
+   its text, a union of 30 classes at each of ten thousand places. By their text in full; empty for another module. *)
+let unions : (string, string) Hashtbl.t = Hashtbl.create 16
+let many = 8
+
+(* The end of the type that starts at [i] with std::variant<, and how many commas are between its members *)
+let union_end text i =
+  let n = String.length text in
+  let rec go i depth commas =
+    if i >= n then None
+    else match text.[i] with
+      | '<' | '(' | '[' | '{' -> go (i + 1) (depth + 1) commas
+      | '>' when text.[i - 1] = '-' -> go (i + 1) depth commas
+      | '>' when depth = 0 -> Some (i + 1, commas)
+      | '>' | ')' | ']' | '}' -> go (i + 1) (depth - 1) commas
+      | ',' when depth = 0 -> go (i + 1) depth (commas + 1)
+      | _ -> go (i + 1) depth commas in
+  go (i + String.length optional_open) 0 0
+
+(* f start stop of each union of many members, the outer ones first; what it says true to is not looked into *)
+let unions_in f text =
+  let n = String.length text and k = String.length optional_open in
+  let rec go i =
+    if i + k <= n then
+      if text.[i] = 's' && String.sub text i k = optional_open then
+        match union_end text i with
+        | Some (stop, commas) when commas >= many && f i stop -> go stop
+        | _ -> go (i + k)
+      else go (i + 1) in
+  go 0
+
+let with_unions text =
+  if Hashtbl.length unions = 0 then text
+  else begin
+    let buf = Buffer.create (String.length text) and last = ref 0 in
+    unions_in (fun i stop -> match Hashtbl.find_opt unions (String.sub text i (stop - i)) with
+        | Some name ->
+          Buffer.add_string buf (String.sub text !last (i - !last)); Buffer.add_string buf name; last := stop; true
+        | None -> false) text;
+    if !last = 0 then text
+    else (Buffer.add_string buf (String.sub text !last (String.length text - !last)); Buffer.contents buf)
+  end
+
 (* -- the short names --------------------------------------------------------------------- *)
 
 (* What is in force: the names of the namespace being printed, and the new names of the locals of the function. *)
@@ -123,20 +168,20 @@ let locals : (string, string) Hashtbl.t = Hashtbl.create 16
 let local name = Option.value (Hashtbl.find_opt locals name) ~default:name
 
 let respell_part text =
-  let text = optionals text in
+  let text = optionals (if !names = None then text else with_unions text) in
   if !names = None && Hashtbl.length locals = 0 then text
   else begin
     let n = String.length text in
     let bare, alias, own = match !names with
-      | Some s -> ((if starts "using snakehead::" text then Names.empty else s.bare), s.alias, if s.own then Some s.ns else None)
-      | None -> (Names.empty, false, None) in
+      | Some s -> ((if starts "using snakehead::" text then Name_set.empty else s.bare), s.alias, if s.own then Some s.ns else None)
+      | None -> (Name_set.empty, false, None) in
     let buf = Buffer.create n and last = ref 0 in
     let put upto text' next = Buffer.add_substring buf text !last (upto - !last); Buffer.add_string buf text'; last := next in
     words (fun i e kind ->
         match kind with
         | Runtime ->
           let x = String.sub text (i + 11) (e - i - 11) in
-          if Names.mem x bare then put i x e else if alias then put i ("py::" ^ x) e
+          if Name_set.mem x bare then put i x e else if alias then put i ("py::" ^ x) e
         | Free -> (match Hashtbl.find_opt locals (String.sub text i (e - i)) with Some name -> put i name e | None -> ())
         | Other -> (
           (* ::snk::shop::total: the word is snk *)
@@ -226,31 +271,57 @@ let rec decl_texts ~bodies f mark d =
   | DFunc fn -> func fn
   | DNamespace (_, _, ds) -> List.iter (decl_texts ~bodies f mark) ds
 
+(* About how many characters the declaration is, its names in full *)
+let text_size d =
+  let n = ref 0 in
+  decl_texts ~bodies:true (fun t -> n := !n + String.length t) ignore d;
+  !n
+
+(* The unions of many members that these declarations write, of the classes of other modules alone, and their definitions: they
+   stand before the module's own classes *)
+let name_unions (files : file list) : decl list =
+  Hashtbl.reset unions;
+  let found = ref [] in
+  let own text = let own = ref false in
+    words (fun i e kind -> if kind = Free && not (List.mem (String.sub text i (e - i)) [ "std"; "const"; "void"; "bool"; "double" ]) then own := true) text; !own in
+  let rec note text =
+    unions_in (fun i stop ->
+        let u = String.sub text i (stop - i) in
+        if not (Hashtbl.mem unions u) && not (own u) then begin
+          let name = Printf.sprintf "snk_union_%d" (Hashtbl.length unions + 1) in
+          Hashtbl.replace unions u name;
+          found := DText (Printf.sprintf "using %s = %c%s%c;" name full_from u full_to) :: !found;
+          note (String.sub u 1 (String.length u - 1))
+        end;
+        Hashtbl.mem unions u) text in
+  List.iter (fun (f : file) -> List.iter (decl_texts ~bodies:true note ignore) f.decls) files;
+  List.rev !found
+
 type found = {
-  mutable free : Names.t;  (** the names it looks up where they stand, those it declares among them *)
-  mutable runtime : Names.t;  (** X of each snakehead::X *)
-  mutable types : Names.t;  (** the types it declares *)
+  mutable free : Name_set.t;  (** the names it looks up where they stand, those it declares among them *)
+  mutable runtime : Name_set.t;  (** X of each snakehead::X *)
+  mutable types : Name_set.t;  (** the types it declares *)
   mutable reads_optional : bool;
 }
 
-let nothing () = { free = Names.empty; runtime = Names.empty; types = Names.empty; reads_optional = false }
+let nothing () = { free = Name_set.empty; runtime = Name_set.empty; types = Name_set.empty; reads_optional = false }
 
 let look (found : found) text =
   let text = optionals text in
   let before = ref "" in
   words (fun i e kind ->
       (match kind with
-       | Runtime -> found.runtime <- Names.add (String.sub text (i + 11) (e - i - 11)) found.runtime
+       | Runtime -> found.runtime <- Name_set.add (String.sub text (i + 11) (e - i - 11)) found.runtime
        | Free ->
          let x = String.sub text i (e - i) in
-         found.free <- Names.add x found.free;
-         if List.mem !before [ "struct"; "class"; "enum"; "using"; "typename"; "concept" ] then found.types <- Names.add x found.types
+         found.free <- Name_set.add x found.free;
+         if List.mem !before [ "struct"; "class"; "enum"; "using"; "typename"; "concept" ] then found.types <- Name_set.add x found.types
        | Other -> ());
       before := String.sub text i (e - i)) text
 
 let mark (found : found) id =
   if id = mark_optional then found.reads_optional <- true;
-  if id = mark_none then found.runtime <- Names.add "none" found.runtime
+  if id = mark_none then found.runtime <- Name_set.add "none" found.runtime
 
 let of_decls ~bodies ds =
   let found = nothing () in
@@ -299,12 +370,12 @@ let hiding (all : module_ list) (m : module_) =
     else
       List.fold_left (fun seen (o : module_) -> if List.exists (fun b -> contains b ("::" ^ o.ns ^ "::")) m.bases then up seen o else seen)
         (m :: seen) all in
-  let own = List.fold_left (fun acc (m : module_) -> Names.union acc m.declared.free) Names.empty (up [] m) in
+  let own = List.fold_left (fun acc (m : module_) -> Name_set.union acc m.declared.free) Name_set.empty (up [] m) in
   List.fold_left (fun acc (o : module_) ->
       let p = m.ns ^ "::" in
       if starts p o.ns then
         let rest = String.sub o.ns (String.length p) (String.length o.ns - String.length p) in
-        Names.add (List.hd (String.split_on_char ':' rest)) acc
+        Name_set.add (List.hd (String.split_on_char ':' rest)) acc
       else acc) own all
 
 (* Neighbouring blocks of one namespace as one (neither exported, or both). *)
@@ -326,7 +397,7 @@ let split_file_constant (header : file) =
     | d :: rest -> d :: without rest
     | [] -> [] in
   let decls = without header.decls in
-  if Names.mem "snk_file_" (of_decls ~bodies:true decls).free then (header, None)
+  if Name_set.mem "snk_file_" (of_decls ~bodies:true decls).free then (header, None)
   else
     let constant = List.find_map (function DNamespace (_, _, ds) -> List.find_opt is_file_constant ds | _ -> None) header.decls in
     ({ header with decls }, match constant with Some (DText t) -> Some (String.sub t 7 (String.length t - 7)) | _ -> None)
@@ -385,27 +456,27 @@ let give (all : module_ list) (m : module_) (header, source) =
   let inside = List.filter_map (fun (o : module_) -> if starts (m.ns ^ "::") o.ns then Some o.ns else None) all in
   let last = match String.rindex_opt m.ns ':' with Some k -> String.sub m.ns (k + 1) (String.length m.ns - k - 1) | None -> m.ns in
   let is_inside n = List.exists (fun ns -> ns = m.ns ^ "::" ^ n || starts (m.ns ^ "::" ^ n ^ "::") ns) inside in
-  let is_type n = Names.mem n m.declared.types || is_inside n in
+  let is_type n = Name_set.mem n m.declared.types || is_inside n in
   let alias = not (is_type "py") in
   let own = last <> "" && last <> m.ns && not (is_type last) in
   let short ~given hidden (f : file) =
     let has = of_decls ~bodies:true f.decls in
-    let bare = Names.diff (Names.inter short_types has.runtime) (Names.union hidden has.free) in
-    let using = Names.elements (Names.diff bare given) in
+    let bare = Name_set.diff (Name_set.inter short_types has.runtime) (Name_set.union hidden has.free) in
+    let using = Name_set.elements (Name_set.diff bare given) in
     let q = if alias then "py::" else "snakehead::" in
     let lines =
       (if using = [] then [] else [ "using " ^ String.concat ", " (List.map (fun x -> q ^ x) using) ^ ";" ])
       @ (if has.reads_optional then [ "using " ^ q ^ "operator*;" ] else []) in
     (lines, bare, { f with names = [ { ns = m.ns; alias; bare; own } ] }) in
   let block ~alias lines = List.map (fun t -> DText t) ((if alias then [ "namespace py = snakehead;" ] else []) @ lines) in
-  let lines, bare, header = short ~given:Names.empty hidden header in
+  let lines, bare, header = short ~given:Name_set.empty hidden header in
   let header = match block ~alias lines with
     | [] -> header
     | ds -> { header with decls = joined (DNamespace (m.ns, false, ds) :: header.decls) } in
   (* an implementation unit has them all itself: MSVC (19.44) does not find there what the interface declares without
      exporting it, if it is an alias of a namespace or a using-declaration *)
   let unit = source.module_name <> None in
-  let lines, _, source = short ~given:(if unit then Names.empty else bare) hidden source in
+  let lines, _, source = short ~given:(if unit then Name_set.empty else bare) hidden source in
   let lines = (if unit && alias then [ "namespace py = snakehead;" ] else []) @ lines @ Option.to_list constant in
   let spaced lines = List.concat_map (fun t -> if starts "constexpr" t && List.length lines > 1 then [ DBlank; DText t ] else [ DText t ]) lines in
   let rec put = function
@@ -438,7 +509,7 @@ let plain_name name =
   | None -> if starts "snk_held_" name then Some "held" else None
 
 (* What no local may be called, whatever the function has: what the macros of snakehead/check.hpp name. *)
-let kept_names = Names.of_list [ "state"; "out"; "py"; "snk"; "snakehead"; "std" ]
+let kept_names = Name_set.of_list [ "state"; "out"; "py"; "snk"; "snakehead"; "std" ]
 
 (* The new names of the locals of [f] (its parameters too), for [locals]. *)
 let name_locals (f : func) =
@@ -474,15 +545,15 @@ let name_locals (f : func) =
   if !hidden <> [] then begin
     let found = nothing () in
     func_texts (look found) ignore f;
-    let taken = ref (Names.union (Names.union found.free found.runtime) (Names.union kept_names short_types)) in
+    let taken = ref (Name_set.union (Name_set.union found.free found.runtime) (Name_set.union kept_names short_types)) in
     List.iter (fun n ->
         match plain_name n with
         | Some base when base <> "" && not (is_digit base.[0]) && not (contains base "__") && not (Semantic.Names.is_cpp_keyword base) ->
           let rec free i =
             let x = if i = 1 then base else Printf.sprintf "%s%s%d" base (if base.[String.length base - 1] = '_' then "" else "_") i in
-            if Names.mem x !taken then free (i + 1) else x in
+            if Name_set.mem x !taken then free (i + 1) else x in
           let x = free 1 in
-          taken := Names.add x !taken;
+          taken := Name_set.add x !taken;
           Hashtbl.replace locals n x
         | _ -> ()) (List.rev !hidden)
   end

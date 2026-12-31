@@ -31,17 +31,17 @@ f 93 120 45 fill
 123 51 def main():
 127 52 got = []
 128 53 total = 0
-131 54 for i in range(4):
-135 55 total += handed(i) + boxed(i)
-140 56 got.append(back(i))
-143 57 total += fill(i + 100)
-148 58 print(total, [o.n for o in KEPT], [o.n for o in got])
-f 124 162 51 main
-165 13 KEPT = []
-171 61 main()
-f 166 172 1 <module>
-176 13 KEPT = []
-g 231
-232 13 KEPT = []
-g 252
-253 13 KEPT = []
+129 54 for i in range(4):
+133 55 total += handed(i) + boxed(i)
+138 56 got.append(back(i))
+141 57 total += fill(i + 100)
+146 58 print(total, [o.n for o in KEPT], [o.n for o in got])
+f 124 159 51 main
+162 13 KEPT = []
+168 61 main()
+f 163 169 1 <module>
+173 13 KEPT = []
+g 228
+229 13 KEPT = []
+g 249
+250 13 KEPT = []

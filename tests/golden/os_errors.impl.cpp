@@ -40,21 +40,20 @@ SNK_SMALL void NamedError::init_(str path)
 // L16: def name(x: object) -> str:
 SNK_SMALL str name(Any x)
 {
-    SNK_DEF("name", 16, str);  SNK_ROOTS(x, (str) tmp_1, (Int) tmp_2, (str) value_1);
+    SNK_DEF("name", 16, str);  SNK_ROOTS(x);
 
     if (py::any_is_str(x)) {
         // L18: return repr(x)
-        str tmp_1 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+        str tmp_1 = py::unbox_str(x, nullptr);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
         return py::repr(tmp_1);
     }
             SNK_GC();
     if (py::any_is_int(x)) {
         // L20: return f"int {x}"
-        Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-        str value_1 = py::format("int ", tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
+        Int tmp_2 = py::unbox_int(x, nullptr);  SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+        str value_1 = py::format("int ", tmp_2);  SNK_CHECK(20); SNK_GC_WITH(value_1);
         return value_1;
     }
-            SNK_GC();
     return x.is_none() ? str("none") : str("?");
 }
 
@@ -85,9 +84,8 @@ void show(OSError* e)
 void main()
 {
     SNK_DEF("main", 29, void);
-    SNK_ROOTS((NamedError*) namederror_1, (py::shadow::ErasedWide) held, (Int) code,
-            (Optional<Int>) tmp_1, (str) snk_u, (str) name_1, (NamedError*) namederror_2,
-            (Optional<Int>) number, (Optional<str>) tmp_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) code, (str) snk_u, (Optional<Int>) number,
+            (Optional<str>) tmp_2);
 
     os_errors::show(py::exception_with<OSError>());  SNK_CHECK_GC(30);
     os_errors::show(py::exception_with<OSError>(py::box(str("only a text"))));  SNK_CHECK_GC(31);
@@ -117,9 +115,8 @@ void main()
     os_errors::show(py::exception_with<DeviceError>(py::box(Int(2)), py::box(str("stays itself")),
             py::box(str("dev"))));  SNK_CHECK_GC(44);
     // L45: show(NamedError("n.txt"))
-    NamedError* namederror_1 = py::init_rooted(py::make<NamedError>(), "n.txt");
-            SNK_KEEP(namederror_1); SNK_CHECK_GC(45);
-    os_errors::show(namederror_1);  SNK_DROP(namederror_1); SNK_CHECK(45);
+    NamedError* namederror_1 = py::init_rooted(py::make<NamedError>(), "n.txt");  SNK_CHECK(45);
+    os_errors::show(namederror_1);  SNK_CHECK(45);
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -150,8 +147,8 @@ void main()
                 py::box(str("No such file or directory")), py::box(str("missing"))), 50);
     } SNK_EXCEPT(FileNotFoundError, e) {
         // L52: print("caught", e, e.errno == 2)
-        Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-        bool print_arg2 = tmp_1 == Optional<Int>{py::some, 2};  SNK_DROP(tmp_1);
+        Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
+        bool print_arg2 = tmp_1 == Optional<Int>{py::some, 2};
         py::print("caught", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
@@ -160,13 +157,12 @@ void main()
     } SNK_EXCEPT_OF(OSError, (NotADirectoryError, FileExistsError), e) {
         // L56: print("caught", type(e).__name__, name(e.filename))
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str name_1 = os_errors::name(py::os_error_filename(e));  SNK_KEEP(name_1); SNK_CHECK_GC(56);
-        py::print("caught", snk_u, name_1);  SNK_DROP(name_1, snk_u); SNK_CHECK_GC(56);
+        str name_1 = os_errors::name(py::os_error_filename(e));  SNK_CHECK(56); SNK_GC_WITH(name_1);
+        py::print("caught", snk_u, name_1);  SNK_DROP(snk_u); SNK_CHECK_GC(56);
     } SNK_END_TRY
     SNK_TRY {
         // L58: raise NamedError("deep")
-        NamedError* namederror_2 = py::init_rooted(py::make<NamedError>(), "deep");
-                SNK_KEEP(namederror_2); SNK_CHECK_GC(58);
+        NamedError* namederror_2 = py::init_rooted(py::make<NamedError>(), "deep");  SNK_CHECK(58);
         SNK_RAISE(namederror_2, 58);
     } SNK_EXCEPT(OSError, e) {
         Optional<Int> number = py::os_error_errno(e);  SNK_KEEP(number); SNK_CHECK_GC(60);
@@ -184,7 +180,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+    ::snk::snakehead_sys::snk_h_init();
 
     os_errors::main();  SNK_CHECK(65);
 }

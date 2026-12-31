@@ -50,20 +50,19 @@ void work(list<Cell*> xs, Int k, Int rounds)
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_ROOTS(xs, k, r_from_1, r_to_1, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
-                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
-                SNK_KEEP(r_range_1); SNK_GC();
-        Int r_big_1;  SNK_KEEP(r_big_1);
+                SNK_GC_WITH(xs, k, rounds, r_from_1, r_to_1, r_range_1);
+        Int r_big_1;
+                SNK_ROOTS(xs, k, r_range_1, r_big_1, (Int) i_from_2, (Int) i_to_2,
+                        (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
         for (; r_range_1.next(r_big_1); ) {
                     SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1); SNK_GC_POLL(15);
             // L16: for i in range(len(xs)):
             //          if i % 4 == k:
             //              xs[i] = Cell(r)
-            Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-            Int i_to_2 = py::len(xs);  SNK_KEEP(i_to_2);
+            Int i_from_2 = Int(0);
+            Int i_to_2 = py::len(xs);
             std::int64_t i_a_2 = 0;
             std::int64_t i_b_2 = 0;
             bool i_cut_2 = false;
@@ -83,16 +82,18 @@ void work(list<Cell*> xs, Int k, Int rounds)
                 }
             }
         }
-                SNK_GC();
+                SNK_DROP(k, xs); SNK_GC();
     } else {
+                SNK_ROOTS(xs, k, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+                        (Int) i_big_1);
         for (std::int64_t r = r_a_1; r < r_b_1; ) {  SNK_GC_POLL(15);
             const std::int64_t r_end_1 = py::range_block_end(r, r_b_1, 1);
             for (; r < r_end_1; r++) {  SNK_GC();
                 // L16: for i in range(len(xs)):
                 //          if i % 4 == k:
                 //              xs[i] = Cell(r)
-                Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                Int i_to_1 = py::len(xs);  SNK_KEEP(i_to_1);
+                Int i_from_1 = Int(0);
+                Int i_to_1 = py::len(xs);
                 std::int64_t i_a_1 = 0;
                 std::int64_t i_b_1 = 0;
                 bool i_cut_1 = false;
@@ -131,13 +132,13 @@ void work(list<Cell*> xs, Int k, Int rounds)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((list<Cell*>) xs, (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (Int) sum_of_comp, (Cell*) c, (Int) sum_of_comp_2, (Cell*) c_2);
 
-    list<Cell*> xs = list<Cell*>::filled(64, nullptr);  SNK_KEEP(xs); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<Cell*> xs = list<Cell*>::filled(64, nullptr);  SNK_GC_WITH(xs);
+    list<::snk::threading::Thread*> comp;
+            SNK_ROOTS(xs, comp, (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) ts,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2, (Int) sum_of_comp, (Cell*) c,
+                    (Int) sum_of_comp_2, (Cell*) c_2);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(23);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -184,7 +185,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     threads_dynamic_list_store::main();  SNK_CHECK(31);
 }

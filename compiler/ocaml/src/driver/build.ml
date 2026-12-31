@@ -13,7 +13,7 @@ type generated = {
   owners : (string * string) list;
       (** each module of an import cycle and its cycle's unit, which its implementation unit (or
           source) belongs to and reads *)
-  headers : (string * string * string option) list;
+  headers : (string * string * (string * string) list) list;
       (** each unit's C++ name, header and source, each after the ones it includes (the header
           form): a module's; an import cycle's header, without a source; a member's forwarding
           header, with the member's source *)
@@ -128,6 +128,8 @@ let check_cycle_reads () =
 (* The file of module [name]'s implementation unit (the module form). Its name cannot be another
    generated file's: a module's interface is `<module>.cppm`, the entry point `<program>_main.cpp`. *)
 let impl_file name = name ^ ".impl.cpp"
+(* the header form's: the module's source, or the parts of it (Cppgen.Split.parts). No module is called 2 *)
+let part_file name i = if i = 0 then name ^ ".cpp" else Printf.sprintf "%s.%d.cpp" name (i + 1)
 
 (* The headers of unit [name]'s import closure in the header form, each after the ones it
    includes ([order]: the program's units, each after the ones it imports). *)
@@ -241,6 +243,14 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   let spelled = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) ->
       (m.mod_name, Cppgen.Spelling.module_of ~ns:(Hir.namespace_of m.mod_name) out.cppm)) lowered in
   let named (m : Hir.module_) files = Cppgen.Spelling.give (List.map snd spelled) (List.assoc m.mod_name spelled) files in
+  (* the header, and the source's files *)
+  let in_parts (m : Hir.module_) (h, c) =
+    let parts = Cppgen.Split.parts c in
+    let unions = if List.length parts > 1 && owner m.mod_name = None then Cppgen.Spelling.name_unions [ h; c ] else [] in
+    let named = List.map (fun c -> named m (h, c)) parts in
+    let h = with_cstdint (fst (List.hd named)) in
+    ((if unions = [] then h else { h with decls = Cppgen.Cpp.DNamespace (Hir.namespace_of m.mod_name, false, unions) :: h.decls }),
+     List.mapi (fun i (_, c) -> let t, r = Cppgen.Emit.file c in (part_file m.mod_name i, t, r)) named) in
   let outs = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), imports) ->
       Syntax.Timing.phase ~m:m.mod_name "emit" @@ fun () ->
       (* the module form, or the header and the source with their own records *)
@@ -263,10 +273,10 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
         | None ->
           let h, c = Cppgen.Split.split ~members:split_members out.cppm ~header_name:(m.mod_name ^ ".hpp")
               ~imports:(List.map (fun i -> i ^ ".hpp") imports) ~closure:(closure m.mod_name) in
-          let h, c = named m (h, c) in
-          let h = with_cstdint h in
-          let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in
-          ([ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ], None)
+          Fun.protect ~finally:(fun () -> Hashtbl.reset Cppgen.Spelling.unions) @@ fun () ->
+          let h, sources = in_parts m (h, c) in
+          let ht, hr = Cppgen.Emit.file h in
+          ((m.mod_name ^ ".hpp", ht, hr) :: sources, None)
         | Some u when modules ->
           (* a module of an import cycle: its declarations go to the cycle's unit, its
              implementation unit belongs to that unit *)
@@ -279,10 +289,8 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
           let ms = members_of u in
           let h, c = Cppgen.Split.split ~members:true out.cppm ~header_name:(u ^ ".hpp")
               ~imports:(List.filter_map (fun i -> if List.mem i ms then None else Some (i ^ ".hpp")) imports) ~closure:(closure u) in
-          let h, c = named m (h, c) in
-          let h = with_cstdint h in
-          let ct, cr = Cppgen.Emit.file c in
-          ([ (m.mod_name ^ ".cpp", ct, cr) ], Some h) in
+          let h, sources = in_parts m (h, c) in
+          (sources, Some h) in
       (m, text, files, imports, out, interface)) lowered in
   (* each cycle's unit: its members' interfaces (or headers) merged (Cppgen.Cycle_unit) *)
   let cycle_units = List.map (fun (u, (ms : Hir.module_ list)) ->
@@ -349,6 +357,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   let header_dirs = List.concat_map (fun (m : Hir.module_) ->
       List.filter_map (function Hir.HostHeader h -> Some (Filename.dirname h) | Hir.HostModule _ -> None) m.host_imports) p.modules in
   let text_of files suffix = List.find_map (fun (n, t, _) -> if Filename.check_suffix n suffix then Some t else None) files in
+  let sources_of files = List.filter_map (fun (n, t, _) -> if Filename.check_suffix n ".cpp" then Some (n, t) else None) files in
   let out_of n = List.find (fun ((m : Hir.module_), _, _, _, _, _) -> m.mod_name = n) outs in
   let files_of n = let _, _, files, _, _, _ = out_of n in files in
   let cycle_text u = let _, _, t, _ = List.find (fun (u', _, _, _) -> u' = u) cycle_units in t in
@@ -368,10 +377,10 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
     owners = List.concat_map (fun (u, ms) -> List.map (fun (m : Hir.module_) -> (m.mod_name, u)) ms) cycles;
     headers = (if modules then []
                else List.map (fun n ->
-                   if List.mem_assoc n cycles then (n, cycle_text n, None)
+                   if List.mem_assoc n cycles then (n, cycle_text n, [])
                    else match owner n with
-                     | Some u -> (n, Cppgen.Cycle_unit.forwarding_header ~member:n ~unit:u ~file:(file_of n), text_of (files_of n) ".cpp")
-                     | None -> (n, interface n, text_of (files_of n) ".cpp")) order);
+                     | Some u -> (n, Cppgen.Cycle_unit.forwarding_header ~member:n ~unit:u ~file:(file_of n), sources_of (files_of n))
+                     | None -> (n, interface n, sources_of (files_of n))) order);
     main_cpp = main_text; register_cpp = register_text; smap;
     header_dirs = List.sort_uniq compare header_dirs;
     summaries = List.map (fun ((m : Hir.module_), _, _, _, _, _) -> (m.mod_name, Summary.make ~interface:(interface m.mod_name) m)) outs;
@@ -403,7 +412,7 @@ let write_generated ?(summaries = false) ?(prune = false) dir (g : generated) =
         (name, put (name ^ ".cppm") text)
         :: (match List.assoc_opt name g.impls with Some t -> [ (name, put (impl_file name) t) ] | None -> [])) g.cppms
     @ List.concat_map (fun (name, h, c) ->
-        (name, put (name ^ ".hpp") h) :: (match c with Some c -> [ (name, put (name ^ ".cpp") c) ] | None -> [])) g.headers in
+        (name, put (name ^ ".hpp") h) :: List.map (fun (file, c) -> (name, put file c)) c) g.headers in
   let main_cpp = Option.map (fun text -> put (g.program ^ "_main.cpp") text) g.main_cpp in
   let register_cpp = Option.map (fun text -> put (g.program ^ "_register.cpp") text) g.register_cpp in
   write_if_changed (p (g.program ^ ".snkmap")) g.smap;
@@ -1295,7 +1304,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         if modules then
           if Filename.check_suffix file ".cppm" then note (o name) ("the interface of module " ^ name)
           else note (o (name ^ "-impl")) ("the implementation of module " ^ name)
-        else if Filename.check_suffix file ".cpp" then note (o name) ("module " ^ name)) module_files;
+        else if Filename.check_suffix file ".cpp" then note (o (Filename.remove_extension (Filename.basename file))) ("module " ^ name)) module_files;
     (match main_cpp, project.main with
      | Some _, _ -> note (o (g.program ^ "_main")) "the entry point"
      | None, Some m -> note (obj_of m) ("the main " ^ m)
@@ -1397,31 +1406,31 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         List.filter_map (fun (name, file) ->
             if not (Filename.check_suffix file ".cpp") then None
             else
-              let h, c = List.find_map (fun (n, h, c) -> if n = name then Option.map (fun c -> (h, c)) c else None) g.headers |> Option.get in
+              let h, c = List.find_map (fun (n, h, c) -> if n = name then Option.map (fun c -> (h, c)) (List.assoc_opt (Filename.basename file) c) else None) g.headers |> Option.get in
               (* (clang takes a precompiled header only at the optimisation it was made with) *)
               let engine = Semantic.Stdmods.is_engine name in
               let pch = if engine && t.profile = Toolchain.Dev then None else pch in
               (* a standard module: its object from the shared cache, or compiled there *)
               let shared = match std_cache_root t ~modules with
                 | Some root when Semantic.Stdmods.is_std_module name ->
-                  let text d = let _, h, c = List.find (fun (n, _, _) -> n = d) g.headers in (d, h, c) in
+                  let text d = let _, h, _ = List.find (fun (n, _, _) -> n = d) g.headers in (d, h) in
                   let hs = List.map text (List.sort_uniq compare (closure name)) in
                   let id = Summary.digest (String.concat "\n"
                       ("std 1" :: object_opts @ runtime_stamps
                        @ [ Printf.sprintf "engine %b" engine; Summary.digest h; Summary.digest c ]
-                       @ List.map (fun (d, h, _) -> d ^ " " ^ Summary.digest h) hs)) in
+                       @ List.map (fun (d, h) -> d ^ " " ^ Summary.digest h) hs)) in
                   let d = Filename.concat root (name ^ "-" ^ String.sub id 0 24) in
                   (try
                      Toolchain.mkdir_p d;
                      let put n text = let f = Filename.concat d n in if not (Sys.file_exists f) then Toolchain.write_file_atomic f text in
                      put (Filename.basename file) c;
-                     List.iter (fun (n, h, _) -> put (n ^ ".hpp") h) ((name, h, None) :: hs);
+                     List.iter (fun (n, h) -> put (n ^ ".hpp") h) ((name, h) :: hs);
                      Some d
                    with Sys_error _ | Unix.Unix_error _ -> None)
                 | _ -> None in
               (* (an object that other programs link has no debug information in this build's precompiled header) *)
               let pch = if shared <> None && Toolchain.pch_object t "" <> None then None else pch in
-              Some (compile ?shared ~engine ~key:(key (Summary.digest h :: Summary.digest c :: Printf.sprintf "engine %b" engine :: deps_of (closure name))) ?pch ~waits:[] file (o name))) module_files in
+              Some (compile ?shared ~engine ~key:(key (Summary.digest h :: Summary.digest c :: Printf.sprintf "engine %b" engine :: deps_of (closure name))) ?pch ~waits:[] file (o (Filename.remove_extension (Filename.basename file))))) module_files in
     let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~generated:false ~waits:all_bmis src (obj_of src)) others in
     (* snakehead.ffi: the C translation unit of each generated module the program imports
        (Semantic.Ffi.c_unit), compiled as C with set_source's include directories and the
@@ -1476,7 +1485,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* a program with files (stdlib/'s functions of the system, snakehead.log's File) has node's own file system, which the
        C library's calls reach through this; it does not start in a browser (docs/design/files.md) *)
     let logs_to_file = lazy (List.exists (fun (n, t) -> n <> Semantic.Log_calls.log_module && contains t (Semantic.Log_calls.log_module ^ "::File"))
-        (g.cppms @ g.impls @ List.concat_map (fun (n, h, c) -> (n, h) :: Option.to_list (Option.map (fun c -> (n, c)) c)) g.headers)) in
+        (g.cppms @ g.impls @ List.concat_map (fun (n, h, c) -> (n, h) :: List.map (fun (_, c) -> (n, c)) c) g.headers)) in
     let libraries = libraries @ (if !Semantic.Ffi.web && (Semantic.Ffi.std_files () <> [] || Lazy.force logs_to_file) then [ "-sNODERAWFS=1" ] else []) in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)

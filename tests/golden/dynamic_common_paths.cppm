@@ -238,7 +238,7 @@ void steps();
 
 // L101: lambda:
 struct lambda_closure_2 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -247,7 +247,7 @@ struct lambda_closure_2 {
 
 // L101: lambda:
 struct lambda_closure_3 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -256,7 +256,7 @@ struct lambda_closure_3 {
 
 // L101: lambda:
 struct lambda_closure_4 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -265,7 +265,7 @@ struct lambda_closure_4 {
 
 // L101: lambda:
 struct lambda_closure_5 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -274,7 +274,7 @@ struct lambda_closure_5 {
 
 // L102: lambda:
 struct lambda_closure_6 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -283,7 +283,7 @@ struct lambda_closure_6 {
 
 // L103: lambda:
 struct lambda_closure_7 {
-    py::Cell<Any>* o;
+    Any o;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -321,7 +321,7 @@ void lookups();
 
 // L144: lambda:
 struct lambda_closure_11 {
-    py::Cell<Any>* s;
+    Any s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

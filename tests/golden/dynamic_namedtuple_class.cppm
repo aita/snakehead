@@ -33,6 +33,11 @@ struct Q : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b = "b");
+    inline void init_fresh_(Int a, str b = "b")
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     // L8: NamedTuple
     SNK_SMALL Any _make(Any iterable);
@@ -52,6 +57,10 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

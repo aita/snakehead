@@ -25,7 +25,7 @@ void leave(Any x)
 
     static constinit const py::dyn::Site site_code_1{"code"};
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(x, (Any) tmp_1, (str) held10, (Any) held10_2);
+            SNK_ROOTS((Any) tmp_1, (str) held10, (Any) held10_2);
     SNK_TRY {
         // L8: sys.exit(x)
         SNK_RAISE(py::system_exit(x), 8);
@@ -44,14 +44,13 @@ void leave(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) v_item_1, (Int) item_1);
 
     // L13: for v in (0, 3, None, "text", True, 2.5, [1]):
     //          leave(v)
-
-    Any tmp_1 = py::box(Int(0));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(Int(3));  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_1 = py::box(Int(0));  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(Int(3));  SNK_GC_WITH(tmp_1, tmp_2);
+            SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (py::shadow::ErasedWide) held, (Any) v_item_1, (Int) item_1);
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(str("text"));  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(true);  SNK_KEEP(tmp_5); SNK_GC();

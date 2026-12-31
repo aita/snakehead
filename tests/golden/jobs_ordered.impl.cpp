@@ -46,8 +46,8 @@ list<Int> count(str name, Int n)
     // L18: for i in range(n):
     //          print(i, end=" " if i < n - 1 else "\n")
     //          out.append(i * i)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -134,7 +134,7 @@ void main()
     //          except Odd as err:
     //              print("odd", err.n)
     Iterator<py::Future<Int>*>* generator_1 = py::reversed_list(cs);
-            SNK_KEEP(generator_1); SNK_DROP(cs); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(cs);
     while (generator_1->next(c)) {  SNK_KEEP(c); SNK_GC_POLL(39);
         SNK_TRY {
             // L41: print("half", c.result())

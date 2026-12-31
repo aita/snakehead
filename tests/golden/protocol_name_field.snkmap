@@ -20,8 +20,8 @@ file protocol_name_field.impl.cpp protocol_name_field.py
 f 47 53 27 Shape_protocol
 56 35 def big(xs: list[Size]) -> int:
 61 36 return max(x.size for x in xs)
-f 57 77 35 big
-80 39 h = Holder(Sq(3))
-91 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
-f 81 101 1 <module>
-105 39 h = Holder(Sq(3))
+f 57 76 35 big
+79 39 h = Holder(Sq(3))
+90 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
+f 80 100 1 <module>
+104 39 h = Holder(Sq(3))

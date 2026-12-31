@@ -6,133 +6,133 @@ file heapq.cppm ../../stdlib/heapq.py
 67 38 def heappop[T: Ordered](heap: list[T], /) -> T:
 71 40 if len(heap) == 0:
 73 41 raise IndexError("index out of range")  # CPython's _heapq message
-75 42 lastelt = heap.pop()
-76 43 if heap:
-77 44 returnitem = heap[0]
-78 45 heap[0] = lastelt
-79 46 _siftup(heap, 0)
-80 47 return returnitem
-82 48 return lastelt
-87 84 def heapify[T: Ordered](heap: list[T], /) -> None:
-91 86 n = len(heap)
-94 87 for i in reversed(range(n // 2)):
-100 88 _siftup(heap, i)
-106 236 def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
-110 238 heap.append(item)
-111 239 _siftdown_max(heap, 0, len(heap) - 1)
-116 242 def heappop_max[T: Ordered](heap: list[T], /) -> T:
-120 244 if len(heap) == 0:
-122 245 raise IndexError("index out of range")  # CPython's _heapq message
-124 246 lastelt = heap.pop()
-125 247 if heap:
-126 248 returnitem = heap[0]
-127 249 heap[0] = lastelt
-128 250 _siftup_max(heap, 0)
-129 251 return returnitem
-131 252 return lastelt
-136 279 def heapify_max[T: Ordered](heap: list[T], /) -> None:
-140 281 n = len(heap)
-143 282 for i in reversed(range(n // 2)):
-149 283 _siftup_max(heap, i)
-158 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-163 290 newitem = heap[pos]
-166 291 while pos > startpos:
-167 292 parentpos = (pos - 1) >> 1
-169 293 parent = heap[parentpos]
-172 294 if newitem < parent:
-173 295 heap[pos] = parent
-174 296 pos = parentpos
-175 297 continue
-177 298 break
-179 299 heap[pos] = newitem
-183 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-187 303 endpos = len(heap)
-188 304 startpos = pos
-190 305 newitem = heap[pos]
-193 306 childpos = 2 * pos + 1
-194 307 while childpos < endpos:
-195 308 rightpos = childpos + 1
-198 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-204 310 childpos = rightpos
-208 311 heap[pos] = heap[childpos]
-211 312 pos = childpos
-212 313 childpos = 2 * pos + 1
-214 314 heap[pos] = newitem
-215 315 _siftdown(heap, startpos, pos)
-219 318 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-224 319 newitem = heap[pos]
-227 320 while pos > startpos:
-228 321 parentpos = (pos - 1) >> 1
-230 322 parent = heap[parentpos]
-233 323 if parent < newitem:
-234 324 heap[pos] = parent
-235 325 pos = parentpos
-236 326 continue
-238 327 break
-240 328 heap[pos] = newitem
-244 331 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
-248 332 endpos = len(heap)
-249 333 startpos = pos
-251 334 newitem = heap[pos]
-254 335 childpos = 2 * pos + 1
-255 336 while childpos < endpos:
-256 337 rightpos = childpos + 1
-259 338 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
-265 339 childpos = rightpos
-269 340 heap[pos] = heap[childpos]
-272 341 pos = childpos
-273 342 childpos = 2 * pos + 1
-275 343 heap[pos] = newitem
-276 344 _siftdown_max(heap, startpos, pos)
-284 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
-288 397 heap.append(item)
-289 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
-294 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
-298 402 if len(heap) == 0:
-300 403 raise IndexError("index out of range")  # CPython's _heapq message
-302 404 lastelt = heap.pop()
-303 405 if heap:
-304 406 returnitem = heap[0]
-305 407 heap[0] = lastelt
-306 408 _siftup_objects(heap, 0, less)
-307 409 return returnitem
-309 410 return lastelt
-313 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
-317 434 n = len(heap)
-320 435 for i in reversed(range(n // 2)):
-326 436 _siftup_objects(heap, i, less)
-332 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
-336 444 size = len(heap)
-338 445 if pos >= size:
-340 446 raise IndexError("index out of range")
-342 447 while pos > startpos:
-343 448 parentpos = (pos - 1) >> 1
-345 449 before = less(heap[pos], heap[parentpos])
-348 450 if len(heap) != size:
-350 451 raise RuntimeError("list changed size during iteration")
-353 452 if not before:
-354 453 break
-356 454 parent = heap[parentpos]
-357 455 heap[parentpos] = heap[pos]
-358 456 heap[pos] = parent
-359 457 pos = parentpos
-364 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
-368 461 endpos = len(heap)
-369 462 startpos = pos
-371 463 if pos >= endpos:
-373 464 raise IndexError("index out of range")
-375 465 while pos < endpos >> 1:
-376 466 childpos = 2 * pos + 1
-377 467 if childpos + 1 < endpos:
-380 468 if not less(heap[childpos], heap[childpos + 1]):
-383 469 childpos += 1
-386 470 if len(heap) != endpos:
-388 471 raise RuntimeError("list changed size during iteration")
-393 472 child = heap[childpos]
-396 473 heap[childpos] = heap[pos]
-397 474 heap[pos] = child
-398 475 pos = childpos
-400 476 _siftdown_objects(heap, startpos, pos, less)
+76 42 lastelt = heap.pop()
+77 43 if heap:
+78 44 returnitem = heap[0]
+79 45 heap[0] = lastelt
+80 46 _siftup(heap, 0)
+81 47 return returnitem
+83 48 return lastelt
+88 84 def heapify[T: Ordered](heap: list[T], /) -> None:
+92 86 n = len(heap)
+95 87 for i in reversed(range(n // 2)):
+101 88 _siftup(heap, i)
+107 236 def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
+111 238 heap.append(item)
+112 239 _siftdown_max(heap, 0, len(heap) - 1)
+117 242 def heappop_max[T: Ordered](heap: list[T], /) -> T:
+121 244 if len(heap) == 0:
+123 245 raise IndexError("index out of range")  # CPython's _heapq message
+126 246 lastelt = heap.pop()
+127 247 if heap:
+128 248 returnitem = heap[0]
+129 249 heap[0] = lastelt
+130 250 _siftup_max(heap, 0)
+131 251 return returnitem
+133 252 return lastelt
+138 279 def heapify_max[T: Ordered](heap: list[T], /) -> None:
+142 281 n = len(heap)
+145 282 for i in reversed(range(n // 2)):
+151 283 _siftup_max(heap, i)
+160 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+165 290 newitem = heap[pos]
+168 291 while pos > startpos:
+169 292 parentpos = (pos - 1) >> 1
+171 293 parent = heap[parentpos]
+174 294 if newitem < parent:
+175 295 heap[pos] = parent
+176 296 pos = parentpos
+177 297 continue
+179 298 break
+181 299 heap[pos] = newitem
+185 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+189 303 endpos = len(heap)
+190 304 startpos = pos
+192 305 newitem = heap[pos]
+195 306 childpos = 2 * pos + 1
+196 307 while childpos < endpos:
+197 308 rightpos = childpos + 1
+200 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+206 310 childpos = rightpos
+210 311 heap[pos] = heap[childpos]
+213 312 pos = childpos
+214 313 childpos = 2 * pos + 1
+216 314 heap[pos] = newitem
+217 315 _siftdown(heap, startpos, pos)
+221 318 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+226 319 newitem = heap[pos]
+229 320 while pos > startpos:
+230 321 parentpos = (pos - 1) >> 1
+232 322 parent = heap[parentpos]
+235 323 if parent < newitem:
+236 324 heap[pos] = parent
+237 325 pos = parentpos
+238 326 continue
+240 327 break
+242 328 heap[pos] = newitem
+246 331 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
+250 332 endpos = len(heap)
+251 333 startpos = pos
+253 334 newitem = heap[pos]
+256 335 childpos = 2 * pos + 1
+257 336 while childpos < endpos:
+258 337 rightpos = childpos + 1
+261 338 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
+267 339 childpos = rightpos
+271 340 heap[pos] = heap[childpos]
+274 341 pos = childpos
+275 342 childpos = 2 * pos + 1
+277 343 heap[pos] = newitem
+278 344 _siftdown_max(heap, startpos, pos)
+286 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
+290 397 heap.append(item)
+291 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
+296 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
+300 402 if len(heap) == 0:
+302 403 raise IndexError("index out of range")  # CPython's _heapq message
+305 404 lastelt = heap.pop()
+306 405 if heap:
+307 406 returnitem = heap[0]
+308 407 heap[0] = lastelt
+309 408 _siftup_objects(heap, 0, less)
+310 409 return returnitem
+312 410 return lastelt
+316 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
+320 434 n = len(heap)
+323 435 for i in reversed(range(n // 2)):
+329 436 _siftup_objects(heap, i, less)
+335 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+339 444 size = len(heap)
+340 445 if pos >= size:
+342 446 raise IndexError("index out of range")
+345 447 while pos > startpos:
+346 448 parentpos = (pos - 1) >> 1
+348 449 before = less(heap[pos], heap[parentpos])
+351 450 if len(heap) != size:
+353 451 raise RuntimeError("list changed size during iteration")
+356 452 if not before:
+357 453 break
+359 454 parent = heap[parentpos]
+360 455 heap[parentpos] = heap[pos]
+361 456 heap[pos] = parent
+362 457 pos = parentpos
+367 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+371 461 endpos = len(heap)
+372 462 startpos = pos
+373 463 if pos >= endpos:
+375 464 raise IndexError("index out of range")
+378 465 while pos < endpos >> 1:
+379 466 childpos = 2 * pos + 1
+380 467 if childpos + 1 < endpos:
+383 468 if not less(heap[childpos], heap[childpos + 1]):
+386 469 childpos += 1
+389 470 if len(heap) != endpos:
+391 471 raise RuntimeError("list changed size during iteration")
+396 472 child = heap[childpos]
+399 473 heap[childpos] = heap[pos]
+400 474 heap[pos] = child
+401 475 pos = childpos
+403 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
@@ -167,114 +167,114 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 180 96 _siftup(x, i)
 190 103 def _siftdown(heap, startpos, pos):
 194 104 if _heap_down(heap, startpos, pos, False):
-206 105 return
-209 106 size = len(heap)
-213 107 if pos >= size:
-216 108 raise IndexError("index out of range")
-227 109 while pos > startpos:
-231 110 parentpos = (pos - 1) >> 1
-254 111 before = heap[pos] < heap[parentpos]
-294 112 if len(heap) != size:
-298 113 raise RuntimeError("list changed size during iteration")
-303 114 if not before:
-305 115 break
-308 116 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-314 117 pos = parentpos
-319 120 def _siftup(heap, pos):
-323 121 if _heap_up(heap, pos, False):
-335 122 return
-338 123 endpos = len(heap)
-340 124 startpos = pos
-343 125 if pos >= endpos:
-346 126 raise IndexError("index out of range")
-348 127 while pos < endpos >> 1:
-363 129 childpos = 2 * pos + 1
-364 130 if childpos + 1 < endpos:
-365 131 if not heap[childpos] < heap[childpos + 1]:
-406 132 childpos += 1
-410 133 if len(heap) != endpos:
-413 134 raise RuntimeError("list changed size during iteration")
-418 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-425 136 pos = childpos
-427 127 while pos < endpos >> 1:
-447 129 childpos = 2 * pos + 1
-478 130 if childpos + 1 < endpos:
-511 131 if not heap[childpos] < heap[childpos + 1]:
-555 132 childpos += 1
-560 133 if len(heap) != endpos:
-564 134 raise RuntimeError("list changed size during iteration")
-569 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-575 136 pos = childpos
-579 137 _siftdown(heap, startpos, pos)
-587 259 def heappop_max(heap, /):
-592 260 """Maxheap version of a heappop."""
-595 261 if not isinstance(heap, list):
-597 262 raise _no_list("heappop_max() argument", heap)
-606 263 if not heap:
-609 264 raise IndexError("index out of range")
-611 265 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
-617 266 if heap:
-619 267 returnitem = heap[0]
-620 268 heap[0] = lastelt
-621 269 _siftup_max(heap, 0)
-622 270 return returnitem
-624 271 return lastelt
-629 286 def heappush_max(heap, item, /):
-635 288 if not isinstance(heap, list):
-637 289 raise _no_list("heappush_max() argument 1", heap)
-644 290 heap.append(item)
-646 291 _siftdown_max(heap, 0, len(heap)-1)
-653 306 def heapify_max(x, /):
-657 307 """Transform list into a maxheap, in-place, in O(len(x)) time."""
-661 308 if not isinstance(x, list):
-663 309 raise _no_list("heapify_max() argument", x)
-671 310 n = len(x)
-673 311 for i in range(n // 2 - 1, -1, -1):
-689 312 _siftup_max(x, i)
-699 315 def _siftdown_max(heap, startpos, pos):
-703 316 if _heap_down(heap, startpos, pos, True):
-715 317 return
-718 318 size = len(heap)
-722 319 if pos >= size:
-725 320 raise IndexError("index out of range")
-736 321 while pos > startpos:
-740 322 parentpos = (pos - 1) >> 1
-763 323 before = heap[parentpos] < heap[pos]
-803 324 if len(heap) != size:
-807 325 raise RuntimeError("list changed size during iteration")
-812 326 if not before:
-814 327 break
-817 328 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-823 329 pos = parentpos
-828 332 def _siftup_max(heap, pos):
-832 333 if _heap_up(heap, pos, True):
-844 334 return
-847 335 endpos = len(heap)
-849 336 startpos = pos
-852 337 if pos >= endpos:
-855 338 raise IndexError("index out of range")
-857 339 while pos < endpos >> 1:
-872 341 childpos = 2 * pos + 1
-873 342 if childpos + 1 < endpos:
-874 343 if not heap[childpos + 1] < heap[childpos]:
-915 344 childpos += 1
-919 345 if len(heap) != endpos:
-922 346 raise RuntimeError("list changed size during iteration")
-927 347 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-934 348 pos = childpos
-936 339 while pos < endpos >> 1:
-956 341 childpos = 2 * pos + 1
-987 342 if childpos + 1 < endpos:
-1020 343 if not heap[childpos + 1] < heap[childpos]:
-1066 344 childpos += 1
-1071 345 if len(heap) != endpos:
-1075 346 raise RuntimeError("list changed size during iteration")
-1080 347 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-1086 348 pos = childpos
-1090 349 _siftdown_max(heap, startpos, pos)
-1098 0 
-1105 352 _done = object()
-1111 0 
+205 105 return
+208 106 size = len(heap)
+212 107 if pos >= size:
+215 108 raise IndexError("index out of range")
+226 109 while pos > startpos:
+230 110 parentpos = (pos - 1) >> 1
+252 111 before = heap[pos] < heap[parentpos]
+291 112 if len(heap) != size:
+295 113 raise RuntimeError("list changed size during iteration")
+300 114 if not before:
+302 115 break
+305 116 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+311 117 pos = parentpos
+316 120 def _siftup(heap, pos):
+320 121 if _heap_up(heap, pos, False):
+332 122 return
+335 123 endpos = len(heap)
+337 124 startpos = pos
+340 125 if pos >= endpos:
+343 126 raise IndexError("index out of range")
+345 127 while pos < endpos >> 1:
+360 129 childpos = 2 * pos + 1
+361 130 if childpos + 1 < endpos:
+362 131 if not heap[childpos] < heap[childpos + 1]:
+403 132 childpos += 1
+407 133 if len(heap) != endpos:
+410 134 raise RuntimeError("list changed size during iteration")
+415 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+422 136 pos = childpos
+424 127 while pos < endpos >> 1:
+444 129 childpos = 2 * pos + 1
+474 130 if childpos + 1 < endpos:
+507 131 if not heap[childpos] < heap[childpos + 1]:
+551 132 childpos += 1
+556 133 if len(heap) != endpos:
+560 134 raise RuntimeError("list changed size during iteration")
+565 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+571 136 pos = childpos
+575 137 _siftdown(heap, startpos, pos)
+583 259 def heappop_max(heap, /):
+588 260 """Maxheap version of a heappop."""
+591 261 if not isinstance(heap, list):
+593 262 raise _no_list("heappop_max() argument", heap)
+602 263 if not heap:
+605 264 raise IndexError("index out of range")
+607 265 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
+613 266 if heap:
+615 267 returnitem = heap[0]
+616 268 heap[0] = lastelt
+617 269 _siftup_max(heap, 0)
+618 270 return returnitem
+620 271 return lastelt
+625 286 def heappush_max(heap, item, /):
+631 288 if not isinstance(heap, list):
+633 289 raise _no_list("heappush_max() argument 1", heap)
+640 290 heap.append(item)
+642 291 _siftdown_max(heap, 0, len(heap)-1)
+649 306 def heapify_max(x, /):
+653 307 """Transform list into a maxheap, in-place, in O(len(x)) time."""
+657 308 if not isinstance(x, list):
+659 309 raise _no_list("heapify_max() argument", x)
+667 310 n = len(x)
+669 311 for i in range(n // 2 - 1, -1, -1):
+685 312 _siftup_max(x, i)
+695 315 def _siftdown_max(heap, startpos, pos):
+699 316 if _heap_down(heap, startpos, pos, True):
+710 317 return
+713 318 size = len(heap)
+717 319 if pos >= size:
+720 320 raise IndexError("index out of range")
+731 321 while pos > startpos:
+735 322 parentpos = (pos - 1) >> 1
+757 323 before = heap[parentpos] < heap[pos]
+796 324 if len(heap) != size:
+800 325 raise RuntimeError("list changed size during iteration")
+805 326 if not before:
+807 327 break
+810 328 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+816 329 pos = parentpos
+821 332 def _siftup_max(heap, pos):
+825 333 if _heap_up(heap, pos, True):
+837 334 return
+840 335 endpos = len(heap)
+842 336 startpos = pos
+845 337 if pos >= endpos:
+848 338 raise IndexError("index out of range")
+850 339 while pos < endpos >> 1:
+865 341 childpos = 2 * pos + 1
+866 342 if childpos + 1 < endpos:
+867 343 if not heap[childpos + 1] < heap[childpos]:
+908 344 childpos += 1
+912 345 if len(heap) != endpos:
+915 346 raise RuntimeError("list changed size during iteration")
+920 347 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+927 348 pos = childpos
+929 339 while pos < endpos >> 1:
+949 341 childpos = 2 * pos + 1
+979 342 if childpos + 1 < endpos:
+1012 343 if not heap[childpos + 1] < heap[childpos]:
+1058 344 childpos += 1
+1063 345 if len(heap) != endpos:
+1067 346 raise RuntimeError("list changed size during iteration")
+1072 347 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+1078 348 pos = childpos
+1082 349 _siftdown_max(heap, startpos, pos)
+1090 0 
+1097 352 _done = object()
+1103 0 
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 51 54 def sqrt(x: float, /) -> float:
@@ -342,8 +342,8 @@ file random.cppm ../../stdlib/random.py
 261 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
 276 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
 282 382 w = None if weights is None else list(weights)
-303 383 c = None if cum_weights is None else list(cum_weights)
-318 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+301 383 c = None if cum_weights is None else list(cum_weights)
+316 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -443,403 +443,403 @@ file random.impl.cpp ../../stdlib/random.py
 356 194 if k < 32:
 357 195 r >>= 32 - k
 359 196 result |= int(r) << shift
-362 197 shift += 32
-363 198 k -= 32
-365 199 return result
-370 201 def randbytes(self, n: int) -> bytes:
-374 203 if n < 0:
-376 204 raise ValueError("negative argument not allowed")
-379 205 if _FIXED:
-381 206 return self._bytes_of_bits(n * 8)
+361 197 shift += 32
+362 198 k -= 32
+364 199 return result
+369 201 def randbytes(self, n: int) -> bytes:
+373 203 if n < 0:
+375 204 raise ValueError("negative argument not allowed")
+378 205 if _FIXED:
+380 206 return self._bytes_of_bits(n * 8)
 385 207 return self.getrandbits(n * 8).to_bytes(n, "little")
 392 209 def _bytes_of_bits(self, k: int) -> bytes:
-398 211 out = bytearray((k + 7) // 8)
-400 212 at = 0
-401 213 while k > 0:
-402 214 r = self._next()
-403 215 if k < 32:
-404 216 r >>= 32 - k
-406 217 for i in range(at, min(at + 4, len(out))):
-413 218 out[i] = int(r & 255)
-417 219 r >>= 8
-420 220 at += 4
-421 221 k -= 32
-424 222 return bytes(out)
-430 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
-434 227 k = 0
-435 228 n = last + 1
-438 229 if n == 0:
-439 230 k = 65
-441 231 while n != 0:
-442 232 n >>= 1
-443 233 k += 1
-445 234 while True:
-446 235 r = u64(0)
-447 236 fits = True
-456 237 for i in range(0, k, 32):
-469 238 w = u64(self._next())
-471 239 if k - i < 32:
-472 240 w >>= 32 - (k - i)
-475 241 if i < 64:
-476 242 r |= w << i
-478 243 elif w != 0:
-479 244 fits = False
-485 238 w = u64(self._next())
-487 239 if k - i < 32:
-488 240 w >>= 32 - (k - i)
-490 241 if i < 64:
-491 242 r |= w << i
-492 243 elif w != 0:
-493 244 fits = False
-497 245 if fits and r <= last:
-498 246 return int(i64(u64(start) + r * step))
-510 248 def _randbelow(self, n: int) -> int:
-514 250 k = n.bit_length()
-515 251 r = self.getrandbits(k)  # 0 <= r < 2**k
-516 252 while r >= n:
-517 253 r = self.getrandbits(k)
-519 254 return r
-524 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
-530 260 if stop is None:
-531 261 if step != 1:
-533 262 raise TypeError("Missing a non-None stop argument")
-536 263 if start > 0:
-538 264 return self._randbelow(start)
-542 265 raise ValueError("empty range for randrange()")
-544 266 width = stop - start
-545 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
-548 269 if step > 0 and stop > start:
-551 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-565 271 if step < 0 and stop < start:
-568 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-584 273 if step == 1:
-585 274 if width > 0:
-587 275 return start + self._randbelow(width)
-591 276 raise ValueError(f"empty range in randrange({start}, {stop})")
-597 277 if step > 0:
-598 278 n = (width + step - 1) // step
-599 279 elif step < 0:
-600 280 n = (width + step + 1) // step
-603 282 raise ValueError("zero step for randrange()")
-605 283 if n <= 0:
-607 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-614 285 return start + step * self._randbelow(n)
-620 287 def randint(self, a: int, b: int) -> int:
-624 289 if b < a:
-626 290 raise ValueError(f"empty range in randint({a}, {b})")
-630 291 n = b - a + 1
-631 292 if n <= 0:  # (past an int of a fixed size)
-633 293 return self._step_below(a, u64(b) - u64(a), u64(1))
-642 294 return a + self._randbelow(n)
-647 298 def _index_below(self, n: int) -> int:
-651 299 if not n:
-653 300 raise IndexError("Cannot choose from an empty sequence")
-657 301 return self._randbelow(n)
-662 303 def _sample_indices(self, n: int, k: int) -> list[int]:
-670 304 if not 0 <= k <= n:
-672 305 raise ValueError("Sample larger than population or is negative")
-675 306 result: list[int] = []
-676 307 setsize = 21  # size of a small set minus size of an empty list
-677 308 if k > 5:
-679 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-690 310 if n <= setsize:
-692 311 pool = list(range(n))
-698 312 for i in range(k):
-710 313 j = self._randbelow(n - i)
-713 314 result.append(pool[j])
-716 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-720 313 j = self._randbelow(n - i)
-722 314 result.append(pool[j])
-725 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-729 317 selected: set[int] = set()
-736 318 for i in range(k):
+396 211 out = bytearray((k + 7) // 8)
+398 212 at = 0
+399 213 while k > 0:
+400 214 r = self._next()
+401 215 if k < 32:
+402 216 r >>= 32 - k
+404 217 for i in range(at, min(at + 4, len(out))):
+410 218 out[i] = int(r & 255)
+414 219 r >>= 8
+417 220 at += 4
+418 221 k -= 32
+420 222 return bytes(out)
+426 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
+430 227 k = 0
+431 228 n = last + 1
+434 229 if n == 0:
+435 230 k = 65
+437 231 while n != 0:
+438 232 n >>= 1
+439 233 k += 1
+441 234 while True:
+442 235 r = u64(0)
+443 236 fits = True
+452 237 for i in range(0, k, 32):
+465 238 w = u64(self._next())
+467 239 if k - i < 32:
+468 240 w >>= 32 - (k - i)
+471 241 if i < 64:
+472 242 r |= w << i
+474 243 elif w != 0:
+475 244 fits = False
+481 238 w = u64(self._next())
+483 239 if k - i < 32:
+484 240 w >>= 32 - (k - i)
+486 241 if i < 64:
+487 242 r |= w << i
+488 243 elif w != 0:
+489 244 fits = False
+493 245 if fits and r <= last:
+494 246 return int(i64(u64(start) + r * step))
+505 248 def _randbelow(self, n: int) -> int:
+509 250 k = n.bit_length()
+510 251 r = self.getrandbits(k)  # 0 <= r < 2**k
+511 252 while r >= n:
+512 253 r = self.getrandbits(k)
+514 254 return r
+519 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+523 260 if stop is None:
+524 261 if step != 1:
+526 262 raise TypeError("Missing a non-None stop argument")
+529 263 if start > 0:
+531 264 return self._randbelow(start)
+536 265 raise ValueError("empty range for randrange()")
+538 266 width = stop - start
+541 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+544 269 if step > 0 and stop > start:
+547 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+561 271 if step < 0 and stop < start:
+564 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+580 273 if step == 1:
+581 274 if width > 0:
+583 275 return start + self._randbelow(width)
+587 276 raise ValueError(f"empty range in randrange({start}, {stop})")
+593 277 if step > 0:
+594 278 n = (width + step - 1) // step
+595 279 elif step < 0:
+596 280 n = (width + step + 1) // step
+599 282 raise ValueError("zero step for randrange()")
+601 283 if n <= 0:
+603 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+610 285 return start + step * self._randbelow(n)
+616 287 def randint(self, a: int, b: int) -> int:
+620 289 if b < a:
+622 290 raise ValueError(f"empty range in randint({a}, {b})")
+625 291 n = b - a + 1
+626 292 if n <= 0:  # (past an int of a fixed size)
+628 293 return self._step_below(a, u64(b) - u64(a), u64(1))
+637 294 return a + self._randbelow(n)
+642 298 def _index_below(self, n: int) -> int:
+646 299 if not n:
+648 300 raise IndexError("Cannot choose from an empty sequence")
+653 301 return self._randbelow(n)
+658 303 def _sample_indices(self, n: int, k: int) -> list[int]:
+662 304 if not 0 <= k <= n:
+664 305 raise ValueError("Sample larger than population or is negative")
+667 306 result: list[int] = []
+668 307 setsize = 21  # size of a small set minus size of an empty list
+669 308 if k > 5:
+671 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+682 310 if n <= setsize:
+686 311 pool = list(range(n))
+692 312 for i in range(k):
+704 313 j = self._randbelow(n - i)
+706 314 result.append(pool[j])
+709 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+713 313 j = self._randbelow(n - i)
+715 314 result.append(pool[j])
+718 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+722 317 selected: set[int] = set()
+729 318 for i in range(k):
+739 319 j = self._randbelow(n)
+740 320 while j in selected:
+741 321 j = self._randbelow(n)
+743 322 selected.add(j)
+744 323 result.append(j)
 748 319 j = self._randbelow(n)
 749 320 while j in selected:
 750 321 j = self._randbelow(n)
 752 322 selected.add(j)
 753 323 result.append(j)
-757 319 j = self._randbelow(n)
-758 320 while j in selected:
-759 321 j = self._randbelow(n)
-761 322 selected.add(j)
-762 323 result.append(j)
-766 324 return result
-771 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-782 328 if cum_weights is None:
-783 329 if weights is None:
-785 330 fn = float(n)
-788 331 return [_math.floor(self.random() * fn) for i in range(k)]
-822 332 cum: list[float] = []
-823 333 total = 0.0
-824 334 for w in weights:
-827 335 total += w
-828 336 cum.append(total)
-831 337 elif weights is not None:
-833 338 raise TypeError("Cannot specify both weights and cumulative weights")
-836 340 cum = cum_weights
-839 341 if len(cum) != n:
-841 342 raise ValueError("The number of weights does not match the population")
-845 343 total = cum[-1] + 0.0
-848 344 if total <= 0.0:
-850 345 raise ValueError("Total of weights must be greater than zero")
-853 346 if not _math.isfinite(total):
-855 347 raise ValueError("Total of weights must be finite")
-858 348 hi = n - 1
-859 349 out: list[int] = []
-871 350 for i in range(k):
-884 351 x = self.random() * total
-886 352 lo = 0
-887 353 top = hi
-888 354 while lo < top:
-889 355 mid = (lo + top) // 2
-890 356 if x < cum[mid]:
-891 357 top = mid
-893 359 lo = mid + 1
-896 360 out.append(lo)
-901 351 x = self.random() * total
-903 352 lo = 0
-904 353 top = hi
-905 354 while lo < top:
-906 355 mid = (lo + top) // 2
-907 356 if x < cum[mid]:
-908 357 top = mid
-910 359 lo = mid + 1
-913 360 out.append(lo)
-916 361 return out
-920 363 def choice[T](self, seq: list[T]) -> T:
-935 367 def shuffle[T](self, x: list[T]) -> None:
-943 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-973 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-1024 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
-1029 388 return start + step * self._index_below(_range_length(start, stop, step))
-1037 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
-1043 392 w = None if weights is None else list(weights)
-1063 393 c = None if cum_weights is None else list(cum_weights)
-1078 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
-1090 398 def uniform(self, a: float, b: float) -> float:
-1095 400 return a + (b - a) * self.random()
-1102 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-1106 404 u = self.random()
-1108 405 if mode is None:
-1109 406 c = 0.5
-1110 407 elif high == low:
-1111 408 return low
-1114 410 c = (mode - low) / (high - low)
-1118 411 if u > c:
-1119 412 u = 1.0 - u
-1120 413 c = 1.0 - c
-1122 414 low, high = high, low
-1127 415 return low + (high - low) * _math.sqrt(u * c)
-1133 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1138 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1144 420 while True:
-1145 421 u1 = self.random()
-1147 422 u2 = 1.0 - self.random()
-1150 423 z = magic * (u1 - 0.5) / u2
-1153 424 zz = z * z / 4.0
-1156 425 if zz <= -_math.log(u2):
-1159 426 break
-1162 427 return mu + z * sigma
-1167 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1171 431 held = self.gauss_next
-1172 432 self.gauss_next = None
-1173 433 if held is not None:
-1175 434 return mu + narrow(float, held) * sigma
-1179 435 x2pi = self.random() * (2.0 * _math.pi)
-1182 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1188 437 self.gauss_next = _math.sin(x2pi) * g2rad
-1191 438 return mu + _math.cos(x2pi) * g2rad * sigma
-1197 440 def lognormvariate(self, mu: float, sigma: float) -> float:
-1202 442 return _math.exp(self.normalvariate(mu, sigma))
-1209 444 def expovariate(self, lambd: float = 1.0) -> float:
-1214 446 return -_math.log(1.0 - self.random()) / lambd
-1225 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1229 450 twopi = 2.0 * _math.pi
-1230 451 if kappa <= 1e-6:
-1232 452 return twopi * self.random()
-1236 453 s = 0.5 / kappa
-1240 454 r = s + _math.sqrt(1.0 + s * s)
-1243 455 while True:
-1244 456 u1 = self.random()
-1245 457 z = _math.cos(_math.pi * u1)
-1247 458 d = z / (r + z)
-1250 459 u2 = self.random()
-1253 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1259 461 break
-1263 462 q = 1.0 / r
-1267 463 f = (q + z) / (1.0 + q * z)
-1270 464 u3 = self.random()
-1272 465 if u3 > 0.5:
-1274 466 theta = (mu + _math.acos(f)) % twopi
-1280 468 theta = (mu - _math.acos(f)) % twopi
-1285 469 return theta
-1290 471 def gammavariate(self, alpha: float, beta: float) -> float:
-1294 473 if alpha <= 0.0 or beta <= 0.0:
-1296 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1301 475 if alpha > 1.0:
-1302 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1304 477 bbb = alpha - _math.log(4.0)
-1307 478 ccc = alpha + ainv
-1308 479 while True:
-1309 480 u1 = self.random()
-1310 481 if not 1e-7 < u1 < 0.9999999:
-1311 482 continue
-1314 483 u2 = 1.0 - self.random()
-1317 484 v = _math.log(u1 / (1.0 - u1)) / ainv
-1327 485 x = alpha * _math.exp(v)
-1329 486 z = u1 * u1 * u2
-1330 487 r = bbb + ccc * v - x
-1333 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1345 489 return x * beta
-1348 490 elif alpha == 1.0:
-1350 491 return -_math.log(1.0 - self.random()) * beta
-1356 493 while True:
-1357 494 u = self.random()
-1358 495 b = (_math.e + alpha) / _math.e
-1359 496 p = b * u
-1360 497 if p <= 1.0:
-1362 498 x = p ** (1.0 / alpha)
-1369 500 x = -_math.log((b - p) / alpha)
-1377 501 u1 = self.random()
-1378 502 if p > 1.0:
-1381 503 if u1 <= x ** (alpha - 1.0):
-1384 504 break
-1389 505 elif u1 <= _math.exp(-x):
-1391 506 break
-1395 507 return x * beta
-1402 509 def betavariate(self, alpha: float, beta: float) -> float:
-1406 511 y = self.gammavariate(alpha, 1.0)
-1407 512 if y:
-1409 513 return y / (y + self.gammavariate(beta, 1.0))
-1414 514 return 0.0
-1419 516 def paretovariate(self, alpha: float) -> float:
-1424 518 u = 1.0 - self.random()
-1427 519 return float(u ** (-1.0 / alpha))
-1436 521 def weibullvariate(self, alpha: float, beta: float) -> float:
-1441 523 u = 1.0 - self.random()
-1444 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1458 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1463 535 if n < 0:
-1465 536 raise ValueError("n must be non-negative")
-1467 537 if p <= 0.0 or p >= 1.0:
-1468 538 if p == 0.0:
-1469 539 return 0
-1471 540 if p == 1.0:
-1472 541 return n
-1475 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1479 545 if n == 1:
-1481 546 return 1 if self.random() < p else 0
-1485 549 if p > 0.5:
-1487 550 return n - self.binomialvariate(n, 1.0 - p)
-1509 552 if n * p < 10.0:
-1512 554 x = 0
-1513 555 y = 0
-1514 556 c = _math.log2(1.0 - p)
-1516 557 if not c:
-1517 558 return x
-1519 559 while True:
-1520 560 u = self.random()
-1521 561 if u == 0.0:
-1522 562 continue  # Reject case where random() returned 0.0
-1525 563 y += _math.floor(_math.log2(u) / c) + 1
-1532 564 if y > n:
-1533 565 return x
-1535 566 x += 1
-1539 569 setup_complete = False
-1541 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1544 571 b = 1.15 + 2.53 * spq
-1545 572 a = -0.0873 + 0.0248 * b + 0.01 * p
-1547 573 c = n * p + 0.5
-1551 574 vr = 0.92 - 4.2 / b
-1554 575 alpha = 0.0
-1555 576 lpq = 0.0
-1556 577 m = 0
-1557 578 h = 0.0
-1559 580 while True:
-1561 581 u = self.random()
-1562 582 u -= 0.5
-1563 583 us = 0.5 - _math.fabs(u)
-1565 584 k = _math.floor((2.0 * a / us + b) * u + c)
-1570 585 if k < 0 or k > n:
-1571 586 continue
-1573 587 v = self.random()
-1575 591 if us >= 0.07 and v <= vr:
-1576 592 return k
-1579 594 if not setup_complete:
-1581 595 alpha = (2.83 + 5.1 / b) * spq
-1585 596 lpq = _math.log(p / (1.0 - p))
-1591 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1596 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1603 599 setup_complete = True  # Only needs to be done once
-1607 602 v *= alpha / (a / (us * us) + b)
-1615 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1627 604 return k
-1639 77 def _seed(n: int, /) -> None: ...
-1650 81 def random() -> float:
-1660 87 def _word() -> int: ...
-1667 91 def _entropy() -> int:
-1673 96 def _range_length(start: int, stop: int, step: int) -> int:
-1677 97 if step == 0:
-1679 98 raise ValueError("range() arg 3 must not be zero")
-1684 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1696 100 return n if n > 0 else 0
-1704 57 import math as _math
-1709 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1713 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1717 623 _inst: _Shared = _Shared()
-1724 57 import math as _math
-g 1801
-1802 57 import math as _math
-g 1807
-1808 57 import math as _math
-g 1813
-1814 57 import math as _math
-g 1816
-1817 57 import math as _math
+757 324 return result
+762 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+769 328 if cum_weights is None:
+770 329 if weights is None:
+772 330 fn = float(n)
+775 331 return [_math.floor(self.random() * fn) for i in range(k)]
+806 332 cum: list[float] = []
+807 333 total = 0.0
+808 334 for w in weights:
+811 335 total += w
+812 336 cum.append(total)
+815 337 elif weights is not None:
+817 338 raise TypeError("Cannot specify both weights and cumulative weights")
+820 340 cum = cum_weights
+822 341 if len(cum) != n:
+824 342 raise ValueError("The number of weights does not match the population")
+828 343 total = cum[-1] + 0.0
+831 344 if total <= 0.0:
+833 345 raise ValueError("Total of weights must be greater than zero")
+837 346 if not _math.isfinite(total):
+839 347 raise ValueError("Total of weights must be finite")
+842 348 hi = n - 1
+843 349 out: list[int] = []
+855 350 for i in range(k):
+866 351 x = self.random() * total
+868 352 lo = 0
+869 353 top = hi
+870 354 while lo < top:
+871 355 mid = (lo + top) // 2
+872 356 if x < cum[mid]:
+873 357 top = mid
+875 359 lo = mid + 1
+878 360 out.append(lo)
+883 351 x = self.random() * total
+885 352 lo = 0
+886 353 top = hi
+887 354 while lo < top:
+888 355 mid = (lo + top) // 2
+889 356 if x < cum[mid]:
+890 357 top = mid
+892 359 lo = mid + 1
+895 360 out.append(lo)
+898 361 return out
+902 363 def choice[T](self, seq: list[T]) -> T:
+917 367 def shuffle[T](self, x: list[T]) -> None:
+925 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+955 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+1005 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+1010 388 return start + step * self._index_below(_range_length(start, stop, step))
+1018 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+1024 392 w = None if weights is None else list(weights)
+1042 393 c = None if cum_weights is None else list(cum_weights)
+1057 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+1069 398 def uniform(self, a: float, b: float) -> float:
+1074 400 return a + (b - a) * self.random()
+1081 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+1085 404 u = self.random()
+1087 405 if mode is None:
+1088 406 c = 0.5
+1089 407 elif high == low:
+1090 408 return low
+1093 410 c = (mode - low) / (high - low)
+1097 411 if u > c:
+1098 412 u = 1.0 - u
+1099 413 c = 1.0 - c
+1101 414 low, high = high, low
+1106 415 return low + (high - low) * _math.sqrt(u * c)
+1112 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1117 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+1123 420 while True:
+1124 421 u1 = self.random()
+1126 422 u2 = 1.0 - self.random()
+1129 423 z = magic * (u1 - 0.5) / u2
+1132 424 zz = z * z / 4.0
+1135 425 if zz <= -_math.log(u2):
+1138 426 break
+1141 427 return mu + z * sigma
+1146 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1150 431 held = self.gauss_next
+1151 432 self.gauss_next = None
+1152 433 if held is not None:
+1154 434 return mu + narrow(float, held) * sigma
+1158 435 x2pi = self.random() * (2.0 * _math.pi)
+1161 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1167 437 self.gauss_next = _math.sin(x2pi) * g2rad
+1170 438 return mu + _math.cos(x2pi) * g2rad * sigma
+1176 440 def lognormvariate(self, mu: float, sigma: float) -> float:
+1181 442 return _math.exp(self.normalvariate(mu, sigma))
+1188 444 def expovariate(self, lambd: float = 1.0) -> float:
+1193 446 return -_math.log(1.0 - self.random()) / lambd
+1204 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1208 450 twopi = 2.0 * _math.pi
+1209 451 if kappa <= 1e-6:
+1211 452 return twopi * self.random()
+1215 453 s = 0.5 / kappa
+1219 454 r = s + _math.sqrt(1.0 + s * s)
+1222 455 while True:
+1223 456 u1 = self.random()
+1224 457 z = _math.cos(_math.pi * u1)
+1226 458 d = z / (r + z)
+1229 459 u2 = self.random()
+1232 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1238 461 break
+1242 462 q = 1.0 / r
+1246 463 f = (q + z) / (1.0 + q * z)
+1249 464 u3 = self.random()
+1251 465 if u3 > 0.5:
+1253 466 theta = (mu + _math.acos(f)) % twopi
+1259 468 theta = (mu - _math.acos(f)) % twopi
+1264 469 return theta
+1269 471 def gammavariate(self, alpha: float, beta: float) -> float:
+1273 473 if alpha <= 0.0 or beta <= 0.0:
+1275 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1280 475 if alpha > 1.0:
+1281 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1283 477 bbb = alpha - _math.log(4.0)
+1286 478 ccc = alpha + ainv
+1287 479 while True:
+1288 480 u1 = self.random()
+1289 481 if not 1e-7 < u1 < 0.9999999:
+1290 482 continue
+1293 483 u2 = 1.0 - self.random()
+1296 484 v = _math.log(u1 / (1.0 - u1)) / ainv
+1306 485 x = alpha * _math.exp(v)
+1308 486 z = u1 * u1 * u2
+1309 487 r = bbb + ccc * v - x
+1312 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1324 489 return x * beta
+1327 490 elif alpha == 1.0:
+1329 491 return -_math.log(1.0 - self.random()) * beta
+1335 493 while True:
+1336 494 u = self.random()
+1337 495 b = (_math.e + alpha) / _math.e
+1338 496 p = b * u
+1339 497 if p <= 1.0:
+1341 498 x = p ** (1.0 / alpha)
+1348 500 x = -_math.log((b - p) / alpha)
+1356 501 u1 = self.random()
+1357 502 if p > 1.0:
+1360 503 if u1 <= x ** (alpha - 1.0):
+1363 504 break
+1368 505 elif u1 <= _math.exp(-x):
+1370 506 break
+1374 507 return x * beta
+1381 509 def betavariate(self, alpha: float, beta: float) -> float:
+1385 511 y = self.gammavariate(alpha, 1.0)
+1386 512 if y:
+1388 513 return y / (y + self.gammavariate(beta, 1.0))
+1393 514 return 0.0
+1398 516 def paretovariate(self, alpha: float) -> float:
+1403 518 u = 1.0 - self.random()
+1406 519 return float(u ** (-1.0 / alpha))
+1415 521 def weibullvariate(self, alpha: float, beta: float) -> float:
+1420 523 u = 1.0 - self.random()
+1423 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1437 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1441 535 if n < 0:
+1443 536 raise ValueError("n must be non-negative")
+1445 537 if p <= 0.0 or p >= 1.0:
+1446 538 if p == 0.0:
+1447 539 return 0
+1449 540 if p == 1.0:
+1450 541 return n
+1453 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1457 545 if n == 1:
+1459 546 return 1 if self.random() < p else 0
+1463 549 if p > 0.5:
+1465 550 return n - self.binomialvariate(n, 1.0 - p)
+1487 552 if n * p < 10.0:
+1491 554 x = 0
+1492 555 y = 0
+1493 556 c = _math.log2(1.0 - p)
+1495 557 if not c:
+1496 558 return x
+1498 559 while True:
+1499 560 u = self.random()
+1500 561 if u == 0.0:
+1501 562 continue  # Reject case where random() returned 0.0
+1504 563 y += _math.floor(_math.log2(u) / c) + 1
+1511 564 if y > n:
+1512 565 return x
+1514 566 x += 1
+1518 569 setup_complete = False
+1520 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1523 571 b = 1.15 + 2.53 * spq
+1524 572 a = -0.0873 + 0.0248 * b + 0.01 * p
+1526 573 c = n * p + 0.5
+1530 574 vr = 0.92 - 4.2 / b
+1533 575 alpha = 0.0
+1534 576 lpq = 0.0
+1535 577 m = 0
+1536 578 h = 0.0
+1538 580 while True:
+1540 581 u = self.random()
+1541 582 u -= 0.5
+1542 583 us = 0.5 - _math.fabs(u)
+1544 584 k = _math.floor((2.0 * a / us + b) * u + c)
+1549 585 if k < 0 or k > n:
+1550 586 continue
+1552 587 v = self.random()
+1554 591 if us >= 0.07 and v <= vr:
+1555 592 return k
+1558 594 if not setup_complete:
+1560 595 alpha = (2.83 + 5.1 / b) * spq
+1564 596 lpq = _math.log(p / (1.0 - p))
+1570 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1575 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1582 599 setup_complete = True  # Only needs to be done once
+1586 602 v *= alpha / (a / (us * us) + b)
+1594 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1606 604 return k
+1617 77 def _seed(n: int, /) -> None: ...
+1628 81 def random() -> float:
+1638 87 def _word() -> int: ...
+1645 91 def _entropy() -> int:
+1651 96 def _range_length(start: int, stop: int, step: int) -> int:
+1655 97 if step == 0:
+1657 98 raise ValueError("range() arg 3 must not be zero")
+1662 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1674 100 return n if n > 0 else 0
+1682 57 import math as _math
+1687 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1691 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1695 623 _inst: _Shared = _Shared()
+1702 57 import math as _math
+g 1779
+1780 57 import math as _math
+g 1785
+1786 57 import math as _math
+g 1791
+1792 57 import math as _math
+g 1794
+1795 57 import math as _math
+g 1798
+1799 57 import math as _math
+g 1802
+1803 57 import math as _math
+g 1806
+1807 57 import math as _math
+g 1815
+1816 57 import math as _math
 g 1820
 1821 57 import math as _math
-g 1824
-1825 57 import math as _math
-g 1828
-1829 57 import math as _math
-g 1837
-1838 57 import math as _math
-g 1842
-1843 57 import math as _math
-g 1845
-1846 57 import math as _math
-g 1849
-1850 57 import math as _math
-g 1853
-1854 57 import math as _math
+g 1823
+1824 57 import math as _math
+g 1827
+1828 57 import math as _math
+g 1831
+1832 57 import math as _math
+g 1839
+1840 57 import math as _math
+g 1844
+1845 57 import math as _math
+g 1854
+1855 57 import math as _math
 g 1861
 1862 57 import math as _math
-g 1866
-1867 57 import math as _math
-g 1876
-1877 57 import math as _math
+g 1868
+1869 57 import math as _math
+g 1873
+1874 57 import math as _math
+g 1878
+1879 57 import math as _math
 g 1883
 1884 57 import math as _math
-g 1890
-1891 57 import math as _math
-g 1895
-1896 57 import math as _math
-g 1900
-1901 57 import math as _math
-g 1905
-1906 57 import math as _math
-g 1910
-1911 57 import math as _math
-g 1915
-1916 57 import math as _math
-g 1919
-1920 57 import math as _math
-g 1924
-1925 57 import math as _math
-g 1944
-1945 57 import math as _math
-g 1950
-1951 57 import math as _math
+g 1888
+1889 57 import math as _math
+g 1893
+1894 57 import math as _math
+g 1897
+1898 57 import math as _math
+g 1902
+1903 57 import math as _math
+g 1922
+1923 57 import math as _math
+g 1928
+1929 57 import math as _math
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 101 def _print_texts(sep, end):
@@ -848,7 +848,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
 57 105 return " " if sep is None else sep, "\n" if end is None else end
 66 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
-80 110 between, last = _print_texts(sep, end)
+77 110 between, last = _print_texts(sep, end)
 91 111 first = True
 103 112 for a in args:
 106 113 if file is None:
@@ -910,154 +910,154 @@ f 42 76 16 __lt__
 f 80 87 21 __repr__
 90 25 def order(items, most=False):
 94 26 h = []
-104 27 for x in items:
-106 28 if most:
-107 29 heapq.heappush_max(h, x)
-109 31 heapq.heappush(h, x)
-113 32 first = list(h)
-115 33 heapify(items, most)
-116 34 out = []
-119 35 while h:
-124 36 out.append(heapq.heappop_max(h) if most else heapq.heappop(h))
-135 37 return first, items, out
-f 91 136 25 order
-139 40 def heapify(h, most):
-143 41 if most:
-144 42 heapq.heapify_max(h)
-146 44 heapq.heapify(h)
-f 140 148 40 heapify
-151 47 def push(h, x):
-155 48 heapq.heappush(h, x)
-f 152 156 47 push
-159 51 def numbers(n):
-163 52 return [r.randrange(40) for _ in range(n)]
-f 160 200 51 numbers
-202 56 lambda n: n,
-207 57 str,
-f 208 215 57 <lambda>
-217 58 lambda n: n / 3,
-f 218 225 58 <lambda>
-227 59 lambda n: n if n % 2 else n / 2,
-f 228 242 59 <lambda>
-244 60 lambda n: (n % 3, str(n)),
-f 245 252 60 <lambda>
-254 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
-f 255 266 61 <lambda>
-268 62 lambda n: (n,) * (n % 4),
-f 269 277 62 <lambda>
-279 63 lambda n: [n % 5, n],
-f 280 286 63 <lambda>
-288 64 lambda n: n + 2**70 if n % 3 else n,
-f 289 309 64 <lambda>
-311 65 lambda n: n % 2 == 0,
-f 312 319 65 <lambda>
-321 66 lambda n: "é" + chr(200 + n * 300),
-f 322 335 66 <lambda>
-337 67 lambda n: bytes([n, 3]),
-f 338 345 67 <lambda>
-347 68 P,
-f 348 352 68 <lambda>
-354 69 lambda n: (n % 2, P(n)),
-f 355 361 69 <lambda>
-363 56 lambda n: n,
-368 58 lambda n: n / 3,
-f 369 376 58 <lambda>
-378 59 lambda n: n if n % 2 else n / 2,
-f 379 393 59 <lambda>
-395 60 lambda n: (n % 3, str(n)),
-f 396 403 60 <lambda>
-405 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
-f 406 417 61 <lambda>
-419 62 lambda n: (n,) * (n % 4),
-f 420 428 62 <lambda>
-430 63 lambda n: [n % 5, n],
-f 431 437 63 <lambda>
-439 64 lambda n: n + 2**70 if n % 3 else n,
-f 440 460 64 <lambda>
-462 65 lambda n: n % 2 == 0,
-f 463 470 65 <lambda>
-472 66 lambda n: "é" + chr(200 + n * 300),
-f 473 486 66 <lambda>
-488 67 lambda n: bytes([n, 3]),
-f 489 496 67 <lambda>
-498 69 lambda n: (n % 2, P(n)),
-f 499 505 69 <lambda>
-507 88 last.act = lambda: h.pop() if len(h) == 11 else None
-f 508 526 88 <lambda>
-528 94 other = P(0, lambda: h.__setitem__(2, 9))
-f 529 539 94 <lambda>
-542 0 
-558 5 import heapq
-559 6 import random
-560 0 
-564 8 r = random.Random(1)
-585 55 kinds = [
-g 589
-590 55 kinds = [
-591 57 str,
-593 55 kinds = [
-g 597
-598 55 kinds = [
-g 603
-604 55 kinds = [
-g 609
-610 55 kinds = [
-g 615
-616 55 kinds = [
-g 621
-622 55 kinds = [
-g 627
-628 55 kinds = [
-g 633
-634 55 kinds = [
-g 639
-640 55 kinds = [
-g 645
-646 55 kinds = [
+102 27 for x in items:
+104 28 if most:
+105 29 heapq.heappush_max(h, x)
+107 31 heapq.heappush(h, x)
+111 32 first = list(h)
+113 33 heapify(items, most)
+114 34 out = []
+117 35 while h:
+122 36 out.append(heapq.heappop_max(h) if most else heapq.heappop(h))
+132 37 return first, items, out
+f 91 133 25 order
+136 40 def heapify(h, most):
+140 41 if most:
+141 42 heapq.heapify_max(h)
+143 44 heapq.heapify(h)
+f 137 145 40 heapify
+148 47 def push(h, x):
+152 48 heapq.heappush(h, x)
+f 149 153 47 push
+156 51 def numbers(n):
+160 52 return [r.randrange(40) for _ in range(n)]
+f 157 195 51 numbers
+197 56 lambda n: n,
+202 57 str,
+f 203 210 57 <lambda>
+212 58 lambda n: n / 3,
+f 213 220 58 <lambda>
+222 59 lambda n: n if n % 2 else n / 2,
+f 223 237 59 <lambda>
+239 60 lambda n: (n % 3, str(n)),
+f 240 247 60 <lambda>
+249 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
+f 250 260 61 <lambda>
+262 62 lambda n: (n,) * (n % 4),
+f 263 271 62 <lambda>
+273 63 lambda n: [n % 5, n],
+f 274 280 63 <lambda>
+282 64 lambda n: n + 2**70 if n % 3 else n,
+f 283 303 64 <lambda>
+305 65 lambda n: n % 2 == 0,
+f 306 313 65 <lambda>
+315 66 lambda n: "é" + chr(200 + n * 300),
+f 316 329 66 <lambda>
+331 67 lambda n: bytes([n, 3]),
+f 332 339 67 <lambda>
+341 68 P,
+f 342 346 68 <lambda>
+348 69 lambda n: (n % 2, P(n)),
+f 349 355 69 <lambda>
+357 56 lambda n: n,
+362 58 lambda n: n / 3,
+f 363 370 58 <lambda>
+372 59 lambda n: n if n % 2 else n / 2,
+f 373 387 59 <lambda>
+389 60 lambda n: (n % 3, str(n)),
+f 390 397 60 <lambda>
+399 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
+f 400 410 61 <lambda>
+412 62 lambda n: (n,) * (n % 4),
+f 413 421 62 <lambda>
+423 63 lambda n: [n % 5, n],
+f 424 430 63 <lambda>
+432 64 lambda n: n + 2**70 if n % 3 else n,
+f 433 453 64 <lambda>
+455 65 lambda n: n % 2 == 0,
+f 456 463 65 <lambda>
+465 66 lambda n: "é" + chr(200 + n * 300),
+f 466 479 66 <lambda>
+481 67 lambda n: bytes([n, 3]),
+f 482 489 67 <lambda>
+491 69 lambda n: (n % 2, P(n)),
+f 492 498 69 <lambda>
+500 88 last.act = lambda: h.pop() if len(h) == 11 else None
+f 501 519 88 <lambda>
+521 94 other = P(0, lambda: h.__setitem__(2, 9))
+f 522 532 94 <lambda>
+535 0 
+551 5 import heapq
+552 6 import random
+553 0 
+557 8 r = random.Random(1)
+578 55 kinds = [
+g 582
+583 55 kinds = [
+584 57 str,
+586 55 kinds = [
+g 590
+591 55 kinds = [
+g 596
+597 55 kinds = [
+g 602
+603 55 kinds = [
+g 608
+609 55 kinds = [
+g 614
+615 55 kinds = [
+g 620
+621 55 kinds = [
+g 626
+627 55 kinds = [
+g 632
+633 55 kinds = [
+g 638
+639 55 kinds = [
+g 644
+645 55 kinds = [
 g 651
 652 55 kinds = [
-g 658
-659 55 kinds = [
-661 57 str,
-663 71 for i, kind in enumerate(kinds):
-678 72 for most in (False, True):
-684 73 print(i, most, *order([kind(n) for n in numbers(17)], most))
-g 696
-697 73 print(i, most, *order([kind(n) for n in numbers(17)], most))
-737 74 print([len(order([kind(n) for n in numbers(300)])[2]) for kind in kinds])
-760 75 nan = float("nan")
-763 76 print(order([3.0, nan, 1.0, nan, 2.0, 0.5]))
-776 77 for bad in ([3, 1, "a", 2], [(1, 2), (1, "x"), (0, 0)], [None, 1], [1, None, 0]):
-796 78 for most in (False, True):
-802 79 h = list(bad)
-807 80 try:
-809 81 heapify(h, most)
-813 82 print(h)
-l 808 815
-818 84 print(h, e)
-l 816 820
-825 85 h = [P(n) for n in range(10)]
-836 86 heapify(h, False)
-838 87 last = P(-1)
-841 88 last.act = lambda: h.pop() if len(h) == 11 else None
-g 844
-845 88 last.act = lambda: h.pop() if len(h) == 11 else None
-847 89 try:
-849 90 push(h, last)
-l 848 852
-854 92 print(e, h)
-l 853 856
-857 93 h = [1, 2, 3, 4, 5]
-862 94 other = P(0, lambda: h.__setitem__(2, 9))
-g 866
-867 94 other = P(0, lambda: h.__setitem__(2, 9))
-873 95 try:
-875 96 push(h, other)
-l 874 878
-880 98 print(type(e).__name__, h[:5])
-l 879 885
-f 543 886 1 <module>
-890 0 
-g 993
-g 997
-g 1000
+654 57 str,
+656 71 for i, kind in enumerate(kinds):
+671 72 for most in (False, True):
+677 73 print(i, most, *order([kind(n) for n in numbers(17)], most))
+g 689
+690 73 print(i, most, *order([kind(n) for n in numbers(17)], most))
+730 74 print([len(order([kind(n) for n in numbers(300)])[2]) for kind in kinds])
+753 75 nan = float("nan")
+756 76 print(order([3.0, nan, 1.0, nan, 2.0, 0.5]))
+769 77 for bad in ([3, 1, "a", 2], [(1, 2), (1, "x"), (0, 0)], [None, 1], [1, None, 0]):
+789 78 for most in (False, True):
+795 79 h = list(bad)
+800 80 try:
+802 81 heapify(h, most)
+806 82 print(h)
+l 801 808
+811 84 print(h, e)
+l 809 813
+818 85 h = [P(n) for n in range(10)]
+829 86 heapify(h, False)
+831 87 last = P(-1)
+834 88 last.act = lambda: h.pop() if len(h) == 11 else None
+g 837
+838 88 last.act = lambda: h.pop() if len(h) == 11 else None
+840 89 try:
+842 90 push(h, last)
+l 841 845
+847 92 print(e, h)
+l 846 849
+850 93 h = [1, 2, 3, 4, 5]
+855 94 other = P(0, lambda: h.__setitem__(2, 9))
+g 859
+860 94 other = P(0, lambda: h.__setitem__(2, 9))
+865 95 try:
+867 96 push(h, other)
+l 866 870
+872 98 print(type(e).__name__, h[:5])
+l 871 877
+f 536 878 1 <module>
+882 0 
+g 985
+g 989
+g 992

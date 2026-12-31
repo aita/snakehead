@@ -72,18 +72,18 @@ Int snk_u_TreeZpNode::total()
 {
     SNK_DEF_RECURSIVE("total", 20, Int);
 
-    Int t = this->value;  SNK_ROOTS(this, t, (Int) total_1, (Int) total_2);
+    Int t = this->value;  SNK_ROOTS(this, t);
     if (this->left != none) {
         // L23: t += self.left.total()
         SNK_REQUIRE(py::not_none_attr_ok(this->left, "total"), 23);
-        Int total_1 = py::not_none(this->left)->total();  SNK_KEEP(total_1); SNK_CHECK_GC(23);
+        Int total_1 = py::not_none(this->left)->total();  SNK_CHECK(23); SNK_GC_WITH(total_1);
         t += total_1;  SNK_KEEP(t);
     }
     if (this->right != none) {
         // L25: t += self.right.total()
         SNK_REQUIRE(py::not_none_attr_ok(this->right, "total"), 25);
-        Int total_2 = py::not_none(this->right)->total();  SNK_KEEP(total_2); SNK_CHECK_GC(25);
-        t += total_2;  SNK_KEEP(t);
+        Int total_2 = py::not_none(this->right)->total();  SNK_CHECK(25); SNK_GC_WITH(total_2);
+        t += total_2;
     }
     return t;
 }
@@ -115,10 +115,10 @@ SNK_SMALL void snk_u_ShapeZpPoint::init_(Int x)
 // L78: def label(self) -> str:
 SNK_SMALL str snk_u_ShapeZpPoint::label()
 {
-    SNK_DEF("label", 78, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("label", 78, str);  SNK_ROOTS(this);
 
     // L79: return f"at {self.x}"
-    str value_1 = py::format("at ", this->x);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
+    str value_1 = py::format("at ", this->x);  SNK_CHECK(79); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -284,15 +284,16 @@ void Tree::init_()
 // L37: def add(self, v: int) -> Node:
 snk_u_TreeZpNode* Tree::add(Int v)
 {
-    SNK_DEF("add", 37, snk_u_TreeZpNode*);  SNK_ROOTS(this, v, (snk_u_TreeZpError*) tree_error_1);
+    SNK_DEF("add", 37, snk_u_TreeZpNode*);
 
-    if (v < 0) {
+    if (v < 0) {  SNK_ROOTS(v);
         // L39: raise self.Error(v)
         snk_u_TreeZpError* tree_error_1 = py::init_rooted(py::make<snk_u_TreeZpError>(), v);
-                SNK_KEEP(tree_error_1); SNK_CHECK_GC(39);
+                SNK_CHECK(39); SNK_GC_WITH(tree_error_1);
         SNK_RAISE(tree_error_1, 39);
     }
-    this->root = this->make(v);  SNK_DROP(v); SNK_GC();
+            SNK_ROOTS(this);
+    this->root = this->make(v);  SNK_GC();
     // L41: return self.root
     SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree'", "Tree.Node"), 41);  SNK_GC();
     return py::not_none(this->root);
@@ -309,17 +310,13 @@ Iterator<Int>* Tree::values()
 // L50: def single(cls, v: int) -> Node:
 snk_u_TreeZpNode* Tree::single(Int v)
 {
-    SNK_ROOTS_IN(py::ctx(), v);
-
-    return py::init_rooted(py::make<snk_u_TreeZpNode>(), v, nullptr, nullptr);
+    return py::init_fresh(py::make<snk_u_TreeZpNode>(), v, nullptr, nullptr);
 }
 
 // L35: lambda v:
 snk_u_TreeZpNode* lambda_closure_0::operator()(Int v)
 {
-    SNK_ROOTS_IN(py::ctx(), v);
-
-    return py::init_rooted(py::make<snk_u_TreeZpNode>(), v, self_->root, nullptr);
+    return py::init_fresh(py::make<snk_u_TreeZpNode>(), v, self_->root, nullptr);
 }
 
 // L131: def main() -> None:
@@ -336,17 +333,13 @@ void main()
             (nested_classes::Tree_values*) Tree_values_1, (list<Int>) print_arg2,
             (Int) print_arg2_2, (str) print_arg3, (str) print_arg4, (str) print_arg5,
             (snk_u_TreeZpNode*) n, (snk_u_TreeZpNode*) print_arg3_2,
-            (const py::Descriptor*) print_arg1_2, (str) print_text0, (str) print_text1,
-            (snk_u_TreeZpNode*) part_left, (Circle*) c, (Int) snk_u_1, (Int) snk_u_3,
+            (const py::Descriptor*) print_arg1_2, (Int) snk_u_1, (Int) snk_u_3,
             (snk_u_ShapeZpPoint*) origin_1, (snk_u_ShapeZpKind) snk_u_4,
             (const py::Descriptor*) print_arg0_3, (const py::Descriptor*) print_arg1_3,
             (const py::Descriptor*) print_arg2_4, (const py::Descriptor*) print_arg3_3,
             (list<Int>) print_arg5_2, (list<snk_u_ShapeZpKind>) comp_2,
-            (py::shadow::ErasedWide) held, (snk_u_ShapeZpKind) k,
-            (list<snk_u_ShapeZpKind>) print_arg6, (str) print_text0_2, (str) print_text1_2,
-            (str) print_text2, (str) print_text3, (str) tmp_1, (snk_u_ShapeZpKind) subject,
-            (snk_u_ShapeZpRow*) row, (snk_u_ShapeZpBox<Int>*) box, (str) label_1,
-            (str) Shape_Kind_label_1, (Conf*) conf, (Int) item_1, (Int) print_arg2_5);
+            (list<snk_u_ShapeZpKind>) print_arg6, (str) label_1, (str) Shape_Kind_label_1,
+            (Int) item_1, (Int) print_arg2_5);
 
     py::stack<snk_u_TreeZpNode> tree_node_obj;  SNK_KEEP(tree_node_obj);
     py::stack<snk_u_TreeZpNode> tree_node_obj_1;  SNK_KEEP(tree_node_obj_1);
@@ -356,7 +349,7 @@ void main()
     py::stack<snk_u_ShapeZpBox<Int>> shape_box_obj;  SNK_KEEP(shape_box_obj);
     py::stack<Conf> conf_obj;  SNK_KEEP(conf_obj);
     py::stack<snk_u_ConfZpDb> conf_db_obj;  SNK_KEEP(conf_db_obj);
-    Tree* t = py::init_rooted(py::make<Tree>());  SNK_KEEP(t); SNK_CHECK_GC(132);
+    Tree* t = py::init_rooted(py::make<Tree>());  SNK_KEEP(t); SNK_CHECK(132);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(133);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -393,13 +386,13 @@ void main()
         py::print("error", py::text_of_exception(e), print_arg2_2, print_arg3, print_arg4,
                 print_arg5);  SNK_DROP(print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(140);
     } SNK_END_GUARD  SNK_DROP(t); SNK_PASS();
-    snk_u_TreeZpNode* n = py::init_rooted(tree_node_obj.make(), 5,
-            py::init_rooted(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr);
+    snk_u_TreeZpNode* n = py::init_fresh(tree_node_obj.make(), 5,
+            py::init_fresh(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr);
             SNK_KEEP(n); SNK_GC();
     // L142: print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
     bool eq_1 =
-            n->eq_(py::init_rooted(tree_node_obj_1.make(), 5,
-            py::init_rooted(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr));
+            n->eq_(py::init_fresh(tree_node_obj_1.make(), 5,
+            py::init_fresh(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr));
             SNK_CHECK_GC(142);
     bool print_arg2_3 = eq_1;
     snk_u_TreeZpNode* print_arg3_2 = py::class_object<Tree>()->single(3);
@@ -410,20 +403,19 @@ void main()
     //         Tree.Node.__module__)
     const py::Descriptor* print_arg0_2 = &snk_u_TreeZpNode::descriptor;
     const py::Descriptor* print_arg1_2 = py::type_of(n);  SNK_KEEP(print_arg1_2);
-    str print_text0 = py::type_repr(print_arg0_2);  SNK_KEEP(print_text0); SNK_GC();
-    py::print_with(" ", " ", print_text0);  SNK_DROP(print_text0); SNK_CHECK_GC(143);
+    str print_text0 = py::type_repr(print_arg0_2);  SNK_GC_WITH(print_text0);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(143);
     str print_text1 = py::type_repr(print_arg1_2);
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1_2); SNK_GC();
-    py::print(print_text1, "Node", "Tree.Node", "__main__");
-            SNK_DROP(print_text1); SNK_CHECK_GC(143);
-    snk_u_TreeZpNode* part_left = n->left;  SNK_KEEP(part_left);
+            SNK_DROP(print_arg1_2); SNK_GC_WITH(print_text1);
+    py::print(print_text1, "Node", "Tree.Node", "__main__");  SNK_CHECK_GC(143);
+    snk_u_TreeZpNode* part_left = n->left;
     if (part_left != none) {
         Int v = n->value;
         Int w = part_left->value;
         py::print(v, w);  SNK_CHECK_GC(146);
     }
-            SNK_DROP(n, part_left);
-    Circle* c = py::init_rooted(circle_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(147);
+            SNK_DROP(n);
+    Circle* c = py::init_rooted(circle_obj.make());  SNK_CHECK_GC(147);
     // L148: print(c.is_round(), c.at.x, isinstance(c.at, Circle.Center), Circle.Point(3).x,
     //         Circle.origin().x, c.at.unit.NAME)
     bool snk_u = c->is_round();
@@ -455,25 +447,25 @@ void main()
     list<Int> print_arg5_2 = nested_classes::snk_h_class_ShapeZd_sizes;  SNK_KEEP(print_arg5_2);
     list<snk_u_ShapeZpKind> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& held = enum_members_(snk_u_ShapeZpKind{});  SNK_KEEP(held); SNK_GC();
-        for (snk_u_ShapeZpKind k : held) {  SNK_KEEP(k); SNK_GC_POLL(150);
+        auto held = enum_members_(snk_u_ShapeZpKind{});  SNK_GC_WITH(held);
+        for (snk_u_ShapeZpKind k : held) {  SNK_GC_WITH(held, k); SNK_POLL(150);
             comp_2.append(k);
         }
     }
     list<snk_u_ShapeZpKind> print_arg6 = comp_2;  SNK_KEEP(print_arg6); SNK_DROP(comp_2);
     str print_text0_2 = py::type_repr(print_arg0_3);
-            SNK_KEEP(print_text0_2); SNK_DROP(print_arg0_3); SNK_GC();
-    py::print_with(" ", " ", print_text0_2);  SNK_DROP(print_text0_2); SNK_CHECK_GC(150);
+            SNK_DROP(print_arg0_3); SNK_GC_WITH(print_text0_2);
+    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(150);
     str print_text1_2 = py::type_repr(print_arg1_3);
-            SNK_KEEP(print_text1_2); SNK_DROP(print_arg1_3); SNK_GC();
-    py::print_with(" ", " ", print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(150);
+            SNK_DROP(print_arg1_3); SNK_GC_WITH(print_text1_2);
+    py::print_with(" ", " ", print_text1_2);  SNK_CHECK_GC(150);
     str print_text2 = py::type_repr(print_arg2_4);
-            SNK_KEEP(print_text2); SNK_DROP(print_arg2_4); SNK_GC();
-    py::print_with(" ", " ", print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(150);
+            SNK_DROP(print_arg2_4); SNK_GC_WITH(print_text2);
+    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(150);
     str print_text3 = py::type_repr(print_arg3_3);
-            SNK_KEEP(print_text3); SNK_DROP(print_arg3_3); SNK_GC();
+            SNK_DROP(print_arg3_3); SNK_GC_WITH(print_text3);
     py::print(print_text3, snk_h_class_ShapeZd_DEFAULT, print_arg5_2, print_arg6);
-            SNK_DROP(print_arg5_2, print_arg6, print_text3); SNK_CHECK_GC(150);
+            SNK_DROP(print_arg5_2, print_arg6); SNK_CHECK_GC(150);
     SNK_TRY {
         // L152: print(Shape.Kind("zz"))
         int member_2 = enum_index_(snk_u_ShapeZpKind{}, "zz");  SNK_GC();
@@ -484,40 +476,38 @@ void main()
         py::print(static_cast<snk_u_ShapeZpKind>(member_2));  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L154: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(154);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(154);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(154); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(154);
     } SNK_END_TRY
-    snk_u_ShapeZpKind subject = c->kind;  SNK_KEEP(subject);
+    snk_u_ShapeZpKind subject = c->kind;
     if (subject == snk_u_ShapeZpKind::ROUND) {
         py::print("round");  SNK_GC();
     } else {
         py::print("square");  SNK_GC();
     }
-            SNK_DROP(subject);
-    snk_u_ShapeZpRow* row = shape_row_obj.make(py::KeyOrder<1>{0}, 1);  SNK_KEEP(row); SNK_GC();
-    snk_u_ShapeZpBox<Int>* box = py::init(shape_box_obj.make(), 3);  SNK_KEEP(box); SNK_GC();
+    snk_u_ShapeZpRow* row = shape_row_obj.make(py::KeyOrder<1>{0}, 1);  SNK_GC();
+    snk_u_ShapeZpBox<Int>* box = py::init(shape_box_obj.make(), 3);  SNK_GC();
     // L162: print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box,
     //         Shape.Box), type(box).__name__)
     str label_1 = nested_classes::label<snk_u_ShapeZpPoint*>(c->at);
-            SNK_KEEP(label_1); SNK_DROP(c); SNK_CHECK(162);
+            SNK_KEEP(label_1); SNK_CHECK(162);
     str Shape_Kind_label_1 = nested_classes::snk_u_ShapeZpKind_label(snk_u_ShapeZpKind::ROUND);
             SNK_KEEP(Shape_Kind_label_1); SNK_CHECK(162);
     py::print(label_1, Shape_Kind_label_1, row, box->item + 1, box != none,
             py::type_attr_name(py::type_of(box)));
-            SNK_DROP(Shape_Kind_label_1, box, label_1, row); SNK_CHECK_GC(162);
-    Conf* conf = py::init_rooted(conf_obj.make(), "a",
-            py::init_rooted(py::make<snk_u_ConfZpDb>(), "h", 3), dict<str, snk_u_ConfZpDb*>());
-            SNK_KEEP(conf); SNK_GC();
-    conf->more.set("x", py::init_rooted(py::make<snk_u_ConfZpDb>(), "h", 1));  SNK_GC();
+            SNK_DROP(Shape_Kind_label_1, label_1); SNK_CHECK_GC(162);
+    Conf* conf = py::init(conf_obj.make(), "a", py::init_fresh(py::make<snk_u_ConfZpDb>(), "h", 3),
+            dict<str, snk_u_ConfZpDb*>());  SNK_GC();
+    conf->more.set("x", py::init_fresh(py::make<snk_u_ConfZpDb>(), "h", 1));
     // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
-    bool print_arg1_4 = conf->db->eq_(py::init_rooted(conf_db_obj.make(), "h", 3));  SNK_GC();
+    bool print_arg1_4 = conf->db->eq_(py::init_fresh(conf_db_obj.make(), "h", 3));  SNK_GC();
     Int item_1{};
     SNK_REQUIRE(
             (dict<snk_u_ConfZpDb*, Int>{{conf->db, 1}}.item(
-            py::init_rooted(py::make<snk_u_ConfZpDb>(), "h", 3), item_1)), 165);
+            py::init_fresh(py::make<snk_u_ConfZpDb>(), "h", 3), item_1)), 165);
             SNK_KEEP(item_1); SNK_GC();
     Int print_arg2_5 = item_1;  SNK_KEEP(print_arg2_5);
-    py::print(py::text_of(conf), print_arg1_4, print_arg2_5);  SNK_DROP(conf); SNK_CHECK_GC(165);
+    py::print(py::text_of(conf), print_arg1_4, print_arg2_5);  SNK_CHECK_GC(165);
 }
 
 // L59: def label(self) -> str:

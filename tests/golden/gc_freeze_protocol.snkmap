@@ -7,11 +7,11 @@ file gc.impl.cpp ../../stdlib/gc.py
 59 57 def collect(generation: int = 2) -> None:
 63 59 if generation < 0 or generation > 2:
 65 60 raise ValueError("invalid generation")
-68 61 _collect()
-75 64 def freeze() -> None:
-79 67 _freeze()
-84 70 def unfreeze() -> None:
-86 72 _unfreeze()
+67 61 _collect()
+74 64 def freeze() -> None:
+78 67 _freeze()
+83 70 def unfreeze() -> None:
+85 72 _unfreeze()
 file gc_freeze_protocol.cppm gc_freeze_protocol.py
 82 14 class Bag:
 98 23 class Rope:
@@ -31,28 +31,28 @@ f 49 57 24 __init__
 62 30 return self.pad + len(self.parts)
 66 33 def rename(xs: list[Named], turn: int) -> None:
 70 34 for i, x in enumerate(xs):
-78 35 x.unit += f" turn {turn}"
-81 36 x.parts = [turn, i, x.size()]
-f 67 84 33 rename
-87 39 def churn() -> int:
-91 40 gc.collect()
-92 41 junk = [[f"junk {i} {j}" for j in range(3)] for i in range(500)]
-104 42 return len(junk)
-f 88 105 39 churn
-108 45 def main() -> None:
-113 46 bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
-138 47 named: list[Named] = [*bags, *ropes]
-150 48 gc.freeze()
-151 49 for turn in range(3):
-154 50 rename(named, turn)
-155 51 churn()
-160 52 print([b.unit for b in bags], [b.parts for b in bags])
-170 53 print([r.unit for r in ropes], [r.parts for r in ropes])
-179 54 gc.unfreeze()
-180 55 churn()
-182 56 print(bags[0].unit, ropes[4].unit, ropes[4].parts)
-f 109 189 45 main
-192 3 import gc
-196 59 main()
-f 193 197 1 <module>
-201 3 import gc
+77 35 x.unit += f" turn {turn}"
+80 36 x.parts = [turn, i, x.size()]
+f 67 83 33 rename
+86 39 def churn() -> int:
+90 40 gc.collect()
+91 41 junk = [[f"junk {i} {j}" for j in range(3)] for i in range(500)]
+103 42 return len(junk)
+f 87 104 39 churn
+107 45 def main() -> None:
+112 46 bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
+134 47 named: list[Named] = [*bags, *ropes]
+146 48 gc.freeze()
+147 49 for turn in range(3):
+150 50 rename(named, turn)
+151 51 churn()
+156 52 print([b.unit for b in bags], [b.parts for b in bags])
+166 53 print([r.unit for r in ropes], [r.parts for r in ropes])
+175 54 gc.unfreeze()
+176 55 churn()
+178 56 print(bags[0].unit, ropes[4].unit, ropes[4].parts)
+f 108 185 45 main
+188 3 import gc
+192 59 main()
+f 189 193 1 <module>
+197 3 import gc

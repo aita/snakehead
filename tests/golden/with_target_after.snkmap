@@ -29,30 +29,30 @@ l 141 145
 148 32 return r.n
 f 135 149 29 plain
 152 35 def swallowed() -> int:
-159 36 with N() as n:
-165 37 raise KeyError("sw")
-l 161 166
-168 36 with N() as n:
-169 38 return n + 10
-f 153 170 35 swallowed
-173 41 def maybe(flag: bool) -> int:
-180 42 with N() as n:
-185 43 if flag:
-187 44 raise KeyError("sw")
-189 45 print("ran", n * 2)
-l 182 190
-192 42 with N() as n:
-193 46 return n + 20
-f 174 194 41 maybe
-196 51 def get() -> int:
-198 52 return r.n * 3
-202 49 def shared() -> int:
+158 36 with N() as n:
+164 37 raise KeyError("sw")
+l 160 165
+167 36 with N() as n:
+168 38 return n + 10
+f 153 169 35 swallowed
+172 41 def maybe(flag: bool) -> int:
+178 42 with N() as n:
+183 43 if flag:
+185 44 raise KeyError("sw")
+187 45 print("ran", n * 2)
+l 180 188
+190 42 with N() as n:
+191 46 return n + 20
+f 173 192 41 maybe
+194 51 def get() -> int:
+196 52 return r.n * 3
+200 49 def shared() -> int:
 209 50 with Res() as r:
 214 51 def get() -> int:
 l 211 215
 217 50 with Res() as r:
 218 53 r.n = 5
 220 54 return get() + r.n
-f 203 222 49 shared
+f 201 222 49 shared
 225 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
 f 226 251 1 <module>

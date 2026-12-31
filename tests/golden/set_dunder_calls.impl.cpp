@@ -63,8 +63,7 @@ void main()
     SNK_DEF("main", 27, void);
     SNK_ROOTS((py::stack<K>) k_obj, (py::stack<K>) k_obj_1, (py::stack<K>) k_obj_2, (set<K*>) s,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (K*) k, (set<K*>) t,
-            (set<K*>) value_1, (Int) tmp_9, (set<K*>) value_2, (Int) tmp_10, (set<K*>) value_3,
-            (Int) tmp_11, (set<K*>) value_4);
+            (Int) tmp_9, (Int) tmp_10, (Int) tmp_11);
 
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
     py::stack<K> k_obj_1;  SNK_KEEP(k_obj_1);
@@ -122,16 +121,16 @@ void main()
     } SNK_END_TRY
     set<K*> t = set<K*>{a, py::init(py::make<K>(), 8, 6)};  SNK_KEEP(t); SNK_CHECK(55);
     // L56: u = s | t
-    set<K*> value_1 = s | t;  SNK_KEEP(value_1); SNK_CHECK_GC(56);
-    set<K*> u = value_1;  SNK_DROP(value_1);
+    set<K*> value_1 = s | t;  SNK_CHECK(56); SNK_GC_WITH(value_1);
+    set<K*> u = value_1;
     // L57: print(len(u), len(s & t), len(t - s), len(s ^ t))
     Int tmp_9 = py::len(u);  SNK_KEEP(tmp_9); SNK_CHECK(57);
-    set<K*> value_2 = s & t;  SNK_KEEP(value_2); SNK_CHECK_GC(57);
-    Int tmp_10 = py::len(value_2);  SNK_KEEP(tmp_10); SNK_DROP(value_2); SNK_CHECK(57);
-    set<K*> value_3 = t - s;  SNK_KEEP(value_3); SNK_CHECK_GC(57);
-    Int tmp_11 = py::len(value_3);  SNK_KEEP(tmp_11); SNK_DROP(value_3); SNK_CHECK(57);
-    set<K*> value_4 = s ^ t;  SNK_KEEP(value_4); SNK_DROP(s, t); SNK_CHECK_GC(57);
-    Int tmp_12 = py::len(value_4);  SNK_DROP(value_4); SNK_CHECK(57);
+    set<K*> value_2 = s & t;  SNK_CHECK(57); SNK_GC_WITH(value_2);
+    Int tmp_10 = py::len(value_2);  SNK_KEEP(tmp_10); SNK_CHECK(57);
+    set<K*> value_3 = t - s;  SNK_CHECK(57); SNK_GC_WITH(value_3);
+    Int tmp_11 = py::len(value_3);  SNK_KEEP(tmp_11); SNK_CHECK(57);
+    set<K*> value_4 = s ^ t;  SNK_DROP(s, t); SNK_CHECK(57); SNK_GC_WITH(value_4);
+    Int tmp_12 = py::len(value_4);  SNK_CHECK(57);
     py::print(tmp_9, tmp_10, tmp_11, tmp_12);  SNK_GC();
 }
 
@@ -140,7 +139,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    set_dunder_calls::main();  SNK_CHECK_GC(60);
+    set_dunder_calls::main();  SNK_CHECK(60);
 }
 
 // The module's initialisation (set_dunder_calls.py's top): it runs once, at the first import of the

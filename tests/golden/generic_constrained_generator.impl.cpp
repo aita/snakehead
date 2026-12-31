@@ -799,7 +799,7 @@ void main()
     while (doubles_1->snk_h_next(a)) {  SNK_KEEP(a); SNK_GC_POLL(38);
         py::print(a);  SNK_CHECK(39);
     }
-            SNK_KEEP(a); SNK_DROP(doubles_1); SNK_CHECK_GC(38);
+            SNK_KEEP(a); SNK_DROP(doubles_1); SNK_CHECK(38);
     double b;
     generic_constrained_generator::doubles<double>* doubles_2 =
             py::make<generic_constrained_generator::doubles<double>>(1.5);  SNK_KEEP(doubles_2);
@@ -877,7 +877,7 @@ void main()
     while (sums_2->snk_h_next(j)) {  SNK_KEEP(j); SNK_GC_POLL(57);
         py::print(j);
     }
-            SNK_KEEP(j); SNK_CHECK(57);
+            SNK_CHECK(57);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

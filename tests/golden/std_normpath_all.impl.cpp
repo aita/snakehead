@@ -33,14 +33,14 @@ constexpr const char* snk_file_ = "std_normpath_all.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Iterator<tuple_of<Int>>*) generator_1, (list<str>) comp, (list<Int>) p_1, (Int) i,
+    SNK_ROOTS((Iterator<tuple_of<Int>>*) generator_1, (list<str>) comp,
             (py::shadow::ErasedWide) held, (str) path_item_1, (str) path_1,
             (py::RangeLoop<true>) i_range_1, (py::shadow::ErasedWide) held_2, (str) c_item_1,
             (::snk::datetime::datetime*) self_1, (str) tmp_2, (str) c_1, (Int) i_2,
             (py::shadow::ErasedWide) held_3, (str) text_item_1, (::snk::datetime::datetime*) self_2,
             (::snk::datetime::datetime*) fromisoformat_1);
 
-    ::snk::posixpath::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::posixpath::snk_h_init();  SNK_CHECK(5);
     ::snk::zlib::snk_h_init();
     ::snk::datetime::snk_h_init();  SNK_CHECK(7);
 
@@ -67,13 +67,12 @@ void snk_h_top()
                     std_normpath_all::snk_h_set_p = true;
                     // L14: text += posixpath.normpath("".join([pieces[i] for i in p])) + "|"
                     list<str> comp;  SNK_KEEP(comp);
-                    list<Int> p_1 = std_normpath_all::p;  SNK_KEEP(p_1);
-                    for (Int i : p_1) {  SNK_KEEP(i); SNK_GC_POLL(14);
+                    list<Int> p_1 = std_normpath_all::p;
+                    for (Int i : p_1) {  SNK_GC_WITH(p_1, i); SNK_POLL(14);
                         str item_1{};
                         SNK_REQUIRE(std_normpath_all::pieces.item(i, item_1), 14);
                         comp.append(item_1);
                     }
-                            SNK_DROP(p_1);
                     std_normpath_all::text += ::snk::posixpath::normpath(
                             std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, str("").join(comp)}) + "|";  SNK_DROP(comp);

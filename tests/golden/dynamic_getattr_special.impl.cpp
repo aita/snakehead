@@ -42,18 +42,17 @@ void Point::init_(Any x, Any y)
 Point* Point::moved(Int by)
 {
     SNK_DEF("moved", 33, Point*);
-    SNK_ROOTS(this, by, (Point*) tcall_value, (const py::Descriptor*) tcall_type, (Any) tcall_arg0,
-            (Any) tcall_arg1);
 
-    Point* tcall_value;
+    Point* tcall_value = nullptr;
     // L34: return self.__class__(self.x + by, y=self.y)
-    const py::Descriptor* tcall_type = py::type_of(this);  SNK_KEEP(tcall_type);
+    const py::Descriptor* tcall_type = py::type_of(this);
+            SNK_ROOTS(this, by, tcall_value, tcall_type, (Any) tcall_arg0, (Any) tcall_arg1);
     Any tcall_arg0 = py::dyn::add(this->x, py::box(by));  SNK_KEEP(tcall_arg0); SNK_CHECK_GC(34);
     Any tcall_arg1 = this->y;  SNK_KEEP(tcall_arg1);
     if (tcall_type == &Named::descriptor) {
-        tcall_value = py::init(py::make<Named>(), tcall_arg0, tcall_arg1);  SNK_KEEP(tcall_value);
+        tcall_value = py::init(py::make<Named>(), tcall_arg0, tcall_arg1);
     } else if (tcall_type == &Point::descriptor) {
-        tcall_value = py::init(py::make<Point>(), tcall_arg0, tcall_arg1);  SNK_KEEP(tcall_value);
+        tcall_value = py::init(py::make<Point>(), tcall_arg0, tcall_arg1);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -70,7 +69,7 @@ Any got(Any o)
     SNK_DEF("got", 15, Any);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(o, (Any) object_dict_or_1, (Any) tmp_2, (Any) object_dict_or_2);
+            SNK_ROOTS(o, (Any) object_dict_or_1, (Any) tmp_2);
     // L16: return getattr(o, "__dict__", None), getattr(o, "__class__", None).__name__, getattr(o,
     //         "__dict__", {})
     Any object_dict_or_1 = ::snk::_dyn_vars::object_dict_or(o, Any());
@@ -78,8 +77,7 @@ Any got(Any o)
     Any tmp_1 = py::dyn::type_of(o);  SNK_CHECK(16);
     Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(16);
     Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(16);
-    Any object_dict_or_2 = ::snk::_dyn_vars::object_dict_or(o, tmp_3);
-            SNK_KEEP(object_dict_or_2); SNK_DROP(o); SNK_CHECK(16);
+    Any object_dict_or_2 = ::snk::_dyn_vars::object_dict_or(o, tmp_3);  SNK_CHECK(16);
     return py::box(std::tuple<Any, Any, Any>{object_dict_or_1, tmp_2, object_dict_or_2});
 }
 
@@ -99,13 +97,12 @@ void snk_h_top()
                     (Any) held25_2, (Any) object_dict_or_2, (Any) tmp_4, (Any) held25_3,
                     (py::shadow::ErasedWide) held_2, (Point*) p_item_1, (Point*) p_1,
                     (Point*) moved_1, (Point*) q_1, (str) held43, (Point*) q_2, (Any) held43_2,
-                    (Point*) q_3, (Any) held43_3, (Point*) tcall_value, (Point*) p_2,
-                    (const py::Descriptor*) tcall_type, (Any) held43_4, (Point*) p_3,
-                    (Any) held43_5);
+                    (Point*) q_3, (Any) held43_3, (Point*) p_2, (const py::Descriptor*) tcall_type,
+                    (Any) held43_4, (Point*) p_3, (Any) held43_5);
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     static constinit const py::dyn::Site site_name_1{"__name__"};
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(3);
     dynamic_getattr_special::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_special::v = py::stored_global<Any>(py::dyn::unbound());
@@ -197,10 +194,8 @@ void snk_h_top()
             std::int64_t tcall_arg0 = 9;
             if (tcall_type == &Named::descriptor) {
                 tcall_value = py::init(named_obj.make(), py::box(Int(tcall_arg0)), py::box(Int(0)));
-                        SNK_KEEP(tcall_value);
             } else if (tcall_type == &Point::descriptor) {
                 tcall_value = py::init(point_obj.make(), py::box(Int(tcall_arg0)), py::box(Int(0)));
-                        SNK_KEEP(tcall_value);
             } else {
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(
@@ -209,7 +204,7 @@ void snk_h_top()
                         43);
             }
                     SNK_DROP(moved_1, p_1, p_2, q_1, q_2, q_3, tcall_type);
-            Any held43_4 = tcall_value->x;  SNK_KEEP(held43_4); SNK_DROP(tcall_value);
+            Any held43_4 = tcall_value->x;  SNK_KEEP(held43_4);
             Point* p_3 = dynamic_getattr_special::p;  SNK_KEEP(p_3);
             Any tmp_5 = py::dyn::type_of(py::box(p_3));  SNK_DROP(p_3); SNK_CHECK(43);
             Any held43_5 = py::dyn::getattr(site_name_1, tmp_5);  SNK_KEEP(held43_5); SNK_CHECK(43);

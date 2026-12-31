@@ -3,21 +3,21 @@ file numeric_class.cppm numeric_class.py
 28 8 class Vec[T: Numeric]:
 g 64
 83 46 class Body[T: Numeric]:
-g 116
-g 132
-151 58 class Grid:
-288 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
-292 64 out = zero
-293 65 for v in vs:
-294 66 out = out + v
-296 67 return out
-f 289 297 63 total
-299 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
-303 64 out = zero
-304 65 for v in vs:
-305 66 out = out + v
-307 67 return out
-f 300 308 63 total
+g 122
+g 138
+157 58 class Grid:
+294 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
+298 64 out = zero
+299 65 for v in vs:
+300 66 out = out + v
+302 67 return out
+f 295 303 63 total
+305 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
+309 64 out = zero
+310 65 for v in vs:
+311 66 out = out + v
+313 67 return out
+f 306 314 63 total
 file numeric_class.impl.cpp numeric_class.py
 22 59 def __init__(self) -> None:
 26 60 self.cells: list[Vec[u8]] = [Vec(u8(1), u8(2))]

@@ -47,28 +47,29 @@ file itertools.cppm ../../stdlib/itertools.py
 504 449 taken += 1
 589 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 593 392 count = len(args)
-596 393 if count < 1:
-598 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-601 395 if count > 3:
-603 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-606 397 start: int | None = None if count == 1 else args[0]
-607 398 stop: int | None = args[0] if count == 1 else args[1]
-608 399 step: int | None = None if count < 3 else args[2]
-609 400 if stop is not None and (stop < 0 or not _fits(stop)):
-610 402 if stop == -1 or not _fits(stop):
-613 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+594 393 if count < 1:
+596 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+599 395 if count > 3:
+601 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+604 397 start: int | None = None if count == 1 else args[0]
+605 398 stop: int | None = args[0] if count == 1 else args[1]
+606 399 step: int | None = None if count < 3 else args[2]
+607 400 if stop is not None and (stop < 0 or not _fits(stop)):
+608 402 if stop == -1 or not _fits(stop):
+612 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 621 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 626 405 first = 0 if start is None else start
 627 406 by = 1 if step is None else step
 628 407 if first < 0 or not _fits(first):
-631 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-636 409 if by < 1 or not _fits(by):
-638 410 raise ValueError("Step for islice() must be a positive integer or None.")
-642 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-650 452 def _advance[T](it: Iterator[T]) -> bool:
-657 453 for _ in it:
-659 454 return True
-662 455 return False
+632 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+637 409 if by < 1 or not _fits(by):
+640 410 raise ValueError("Step for islice() must be a positive integer or None.")
+643 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+651 452 def _advance[T](it: Iterator[T]) -> bool:
+658 453 for _ in it:
+660 454 return True
+662 453 for _ in it:
+663 455 return False
 file itertools.impl.cpp ../../stdlib/itertools.py
 65 71 n = start
 66 72 while True:
@@ -164,25 +165,25 @@ l 458 460
 464 42 n: int = x
 465 43 return n if -sys.maxsize <= n <= sys.maxsize else -1
 474 191 def islice(iterable, /, *args):
-483 192 """islice(iterable, stop) --> islice object
-489 202 count = len(args)
-493 203 if count < 1:
-496 204 raise TypeError("islice expected at least 2 arguments, got 1")
-501 205 if count > 3:
-504 206 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-510 207 first = 0 if count == 1 or args[0] is None else _size(args[0])
-554 208 last = args[0] if count == 1 else args[1]
-598 209 stop = -1 if last is None else _size(last)
-609 210 if stop == -1 and last is not None:
-613 211 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-619 212 if first < 0 or stop < -1:
-657 213 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-662 214 step = 1 if count < 3 or args[2] is None else _size(args[2])
-708 215 if step < 1:
-711 216 raise ValueError("Step for islice() must be a positive integer or None.")
-716 217 return _islice(iter(iterable), first, stop, step)
-726 311 def tee(iterable, n=2, /):
-731 312 """Returns a tuple of n independent iterators."""
+479 192 """islice(iterable, stop) --> islice object
+490 202 count = len(args)
+494 203 if count < 1:
+497 204 raise TypeError("islice expected at least 2 arguments, got 1")
+502 205 if count > 3:
+505 206 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+511 207 first = 0 if count == 1 or args[0] is None else _size(args[0])
+555 208 last = args[0] if count == 1 else args[1]
+599 209 stop = -1 if last is None else _size(last)
+610 210 if stop == -1 and last is not None:
+614 211 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+620 212 if first < 0 or stop < -1:
+658 213 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+663 214 step = 1 if count < 3 or args[2] is None else _size(args[2])
+709 215 if step < 1:
+712 216 raise ValueError("Step for islice() must be a positive integer or None.")
+717 217 return _islice(iter(iterable), first, stop, step)
+727 311 def tee(iterable, n=2, /):
+732 312 """Returns a tuple of n independent iterators."""
 737 313 if not isinstance(n, int):
 741 314 if not hasattr(n, "__index__"):
 747 315 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
@@ -193,15 +194,15 @@ l 458 460
 767 320 return ()
 770 321 first = _tee(iterable)
 773 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
-808 0 
-815 17 _missing = object()
-821 0 
-g 941
-g 944
-g 967
-g 970
-g 973
-g 976
+806 0 
+813 17 _missing = object()
+819 0 
+g 939
+g 942
+g 965
+g 968
+g 971
+g 974
 file dynamic_islice_tee.cppm dynamic_islice_tee.py
 30 7 class Place:
 67 58 def boom():

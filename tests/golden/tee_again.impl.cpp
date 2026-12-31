@@ -178,30 +178,28 @@ bool again::next(Int& out)
 void main()
 {
     SNK_DEF("main", 22, void);
-    SNK_ROOTS((tuple_of<Iterator<str>*>) tee_1, (Iterator<str>*) a, (py::shadow::ErasedWide) held_2,
-            (str) tmp_1, (str) tmp_2, (str) tmp_3, (Iterator<str>*) d, (list<str>) comp, (str) elt,
-            (Iterator<str>*) generator_1, (str) tmp_4, (list<str>) comp_2, (str) elt_2,
-            (Iterator<str>*) generator_2, (list<str>) comp_3, (str) elt_3,
-            (Iterator<str>*) generator_3, (list<str>) comp_4, (str) elt_4,
-            (Iterator<str>*) generator_4, (list<str>) comp_5, (str) elt_5,
+    SNK_ROOTS((Iterator<str>*) a, (py::shadow::ErasedWide) held_2, (str) tmp_1, (str) tmp_2,
+            (Iterator<str>*) d, (list<str>) comp, (str) elt, (Iterator<str>*) generator_1,
+            (str) tmp_4, (list<str>) comp_2, (str) elt_2, (Iterator<str>*) generator_2,
+            (list<str>) comp_3, (str) elt_3, (Iterator<str>*) generator_3, (list<str>) comp_4,
+            (str) elt_4, (Iterator<str>*) generator_4, (list<str>) comp_5, (str) elt_5,
             (Iterator<str>*) generator_5, (list<Int>) log, (tuple_of<Iterator<Int>*>) u,
-            (Int) tmp_5, (Int) tmp_6, (Int) tmp_7, (tuple_of<Iterator<Int>*>) v, (list<Int>) comp_6,
-            (Int) elt_6, (Iterator<Int>*) generator_6, (list<Int>) comp_7, (Int) elt_7,
+            (Int) tmp_5, (Int) tmp_6, (tuple_of<Iterator<Int>*>) v, (list<Int>) comp_6, (Int) elt_6,
+            (Iterator<Int>*) generator_6, (list<Int>) comp_7, (Int) elt_7,
             (Iterator<Int>*) generator_7, (list<Int>) comp_8, (Int) elt_8,
             (Iterator<Int>*) generator_8, (list<Int>) comp_9, (Int) elt_9,
             (Iterator<Int>*) generator_9, (list<Int>) comp_10, (Int) elt_10,
-            (Iterator<Int>*) generator_10, (list<Iterator<str>*>) tee_3, (Int) snk_u, (str) tmp_8,
-            (list<Iterator<Int>*>) held, (tuple_of<Iterator<Int>*>) w, (list<Int>) comp_11,
-            (Int) elt_11, (Iterator<Int>*) generator_11, (list<Int>) comp_12, (Int) elt_12,
-            (Iterator<Int>*) generator_12, (tuple_of<Iterator<double>*>) tee_5,
-            (Iterator<double>*) generator_13);
+            (Iterator<Int>*) generator_10, (Int) snk_u, (list<Iterator<Int>*>) held,
+            (tuple_of<Iterator<Int>*>) w, (list<Int>) comp_11, (Int) elt_11,
+            (Iterator<Int>*) generator_11, (list<Int>) comp_12, (Int) elt_12,
+            (Iterator<Int>*) generator_12, (Iterator<double>*) generator_13);
 
     // L23: a = tee("xyz", 1)[0]
     tuple_of<Iterator<str>*> tee_1 =
             ::snk::itertools::tee<str>(py::iter_list(str("xyz").chars()), 1);
-            SNK_KEEP(tee_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tee_1);
     Iterator<str>* item_1 = nullptr;
-    SNK_REQUIRE(tee_1.item(0, item_1), 23);  SNK_DROP(tee_1);
+    SNK_REQUIRE(tee_1.item(0, item_1), 23);
     Iterator<str>* a = item_1;  SNK_KEEP(a);
     tuple_of<Iterator<str>*> t = ::snk::itertools::tee<str>(a, 2);  SNK_CHECK(24);
     // L25: b, c = t[0], t[1]
@@ -214,8 +212,8 @@ void main()
     // L26: print(next(a), next(b), next(c))
     str tmp_1 = py::next_or_stop(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     str tmp_2 = py::next_or_stop(b);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
-    str tmp_3 = py::next_or_stop(c);  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-    py::print(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(26);
+    str tmp_3 = py::next_or_stop(c);  SNK_CHECK(26); SNK_GC_WITH(tmp_3);
+    py::print(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(26);
     // L27: d = tee(b, 1)[0]
     tuple_of<Iterator<str>*> tee_2 = ::snk::itertools::tee<str>(b, 1);  SNK_CHECK(27);
     Iterator<str>* item_4 = nullptr;
@@ -270,7 +268,7 @@ void main()
     Int tmp_6 = py::next_or_stop(u[0]);  SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
     Iterator<Int>* item_6 = nullptr;
     SNK_REQUIRE(u.item(1, item_6), 31);
-    Int tmp_7 = py::next_or_stop(item_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(31);
+    Int tmp_7 = py::next_or_stop(item_6);  SNK_CHECK(31); SNK_GC_WITH(tmp_7);
     py::print(tmp_5, tmp_6, tmp_7, log);  SNK_CHECK_GC(31);
     tuple_of<Iterator<Int>*> v = ::snk::itertools::tee<Int>(u[1], 2);  SNK_KEEP(v); SNK_CHECK(32);
     // L33: print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
@@ -317,13 +315,13 @@ void main()
             SNK_DROP(log, comp_6, comp_7, comp_8, comp_9, comp_10); SNK_CHECK_GC(33);
     // L34: print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
     list<Iterator<str>*> tee_3 = ::snk::itertools::tee<str>(py::iter_list(str("ab").chars()), 0);
-            SNK_KEEP(tee_3); SNK_CHECK_GC(34);
-    Int snk_u = py::len(tee_3);  SNK_KEEP(snk_u); SNK_DROP(tee_3);
+            SNK_CHECK(34); SNK_GC_WITH(tee_3);
+    Int snk_u = py::len(tee_3);  SNK_KEEP(snk_u);
     tuple_of<Iterator<str>*> tee_4 = ::snk::itertools::tee<str>(a, 1);  SNK_DROP(a); SNK_CHECK(34);
     Iterator<str>* item_9 = nullptr;
     SNK_REQUIRE(tee_4.item(0, item_9), 34);
-    str tmp_8 = py::next_or(item_9, "end");  SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
-    py::print(snk_u, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(34);
+    str tmp_8 = py::next_or(item_9, "end");  SNK_CHECK(34); SNK_GC_WITH(tmp_8);
+    py::print(snk_u, tmp_8);  SNK_CHECK_GC(34);
     list<Iterator<Int>*> held;  SNK_KEEP(held);
     tuple_of<Iterator<Int>*> w = ::snk::itertools::tee<Int>(py::make<tee_again::again>(held), 2);
             SNK_KEEP(w); SNK_CHECK(36);
@@ -352,9 +350,9 @@ void main()
     //          print(x)
     tuple_of<Iterator<double>*> tee_5 =
             ::snk::itertools::tee<double>(py::iter_list(list<double>{1.5, 2.5}), 2);
-            SNK_KEEP(tee_5); SNK_CHECK_GC(39);
+            SNK_CHECK(39); SNK_GC_WITH(tee_5);
     Iterator<double>* item_11 = nullptr;
-    SNK_REQUIRE(tee_5.item(0, item_11), 39);  SNK_DROP(tee_5);
+    SNK_REQUIRE(tee_5.item(0, item_11), 39);
     Iterator<double>* generator_13 = item_11;  SNK_KEEP(generator_13);
     while (generator_13->next(x)) {  SNK_GC_POLL(39);
         py::print(x);
@@ -367,7 +365,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    tee_again::main();  SNK_CHECK_GC(43);
+    tee_again::main();  SNK_CHECK(43);
 }
 
 // The module's initialisation (tee_again.py's top): it runs once, at the first import of the module

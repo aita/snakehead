@@ -35,11 +35,10 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 17, void);
 
-    Shape* one = py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 3));
-            SNK_ROOTS((fn<Int()>) g, (Int) result_1);
+    Shape* one = py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 3));  SNK_ROOTS((fn<Int()>) g);
     fn<Int()> g = py::bind_method(one, &Shape::area);  SNK_KEEP(g); SNK_GC();
     // L20: print(g())
-    Int result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(20);
+    Int result_1 = g();  SNK_DROP(g); SNK_CHECK(20); SNK_GC_WITH(result_1);
     py::print(result_1);  SNK_CHECK_GC(20);
 }
 
@@ -48,7 +47,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) area_of_1);
 
-    protocol_bound_method::main();  SNK_CHECK_GC(23);
+    protocol_bound_method::main();  SNK_CHECK(23);
 
     // L29: print(area_of(Sq(4)))
     Int area_of_1 = protocol_bound_method::area_of<Sq*>(py::init(py::make<Sq>(), 4));

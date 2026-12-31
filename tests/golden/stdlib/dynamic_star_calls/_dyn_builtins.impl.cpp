@@ -28,11 +28,11 @@ using py::Any, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1);
     // L74: return max(*args, **kwds)
     Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_1); SNK_CHECK(74);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
@@ -48,10 +48,10 @@ SNK_SMALL Any pow_(Any base, Any exp, Any mod)
     Any value_1;  SNK_ROOTS_IN(py::ctx(), base, exp, mod, value_1);
     if (mod.is_none()) {
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow", {base, exp});  SNK_CHECK(98);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "pow", {base, exp, mod});  SNK_CHECK(98);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -108,18 +108,18 @@ void print_(tuple_of<Any> _dyn_args, Any sep, Any end, Any file, Any flush)
     static constinit const py::dyn::Site site_write_3{"write"};
     static constinit const py::dyn::Site site_write_4{"write"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-            SNK_ROOTS_IN(py::ctx(), sep, end, file, flush, (Any) args, (Any) between, (Any) last,
-                    (Any) first, (Any) a, (Any) _print_texts_1, (Any) _dyn_a_112_4,
-                    (py::dyn::Loop) loop_1, (Any) tmp_4, (str) tmp_5);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any between = py::dyn::unbound();  SNK_KEEP(between);
-    Any last = py::dyn::unbound();  SNK_KEEP(last);
-    Any first = py::dyn::unbound();  SNK_KEEP(first);
-    Any a = py::dyn::unbound();  SNK_KEEP(a);
+    Any args = py::box(_dyn_args);
+    Any between = py::dyn::unbound();
+    Any last = py::dyn::unbound();
+    Any first = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), file, flush, args, (Any) between, (Any) last, (Any) first, a,
+                    (Any) _print_texts_1, (Any) _dyn_a_112_4, (py::dyn::Loop) loop_1, (Any) tmp_4,
+                    (str) tmp_5);
     // L110: between, last = _print_texts(sep, end)
     Any _print_texts_1 = _dyn_builtins::_print_texts(sep, end);
-            SNK_KEEP(_print_texts_1); SNK_DROP(end, sep); SNK_CHECK(110);
+            SNK_KEEP(_print_texts_1); SNK_CHECK(110);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(_print_texts_1, 2));
             SNK_DROP(_print_texts_1); SNK_CHECK(110);
     between = values_1.first;  SNK_KEEP(between);

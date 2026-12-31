@@ -45,44 +45,44 @@ l 104 109
 110 88 try:
 f 87 113 87 attempt
 115 94 print(attempt(lambda: 1 + "a"))
-f 116 124 94 <lambda>
-127 0 
-149 8 x: int
-152 14 def stop(self) -> int: ...
-155 19 y: int
-158 23 def go(self) -> int: ...
-161 36 x = 2
-164 60 y = 5
-167 64 stop = None
-170 79 protocols = [HasX, Goes, Both]
-175 80 values = [cls() for cls in (Empty, WithX, ClassX, PropX, Late, Runner, RunnerY, NoStop, Nominal)] + [NominalX(1), 5, "x", None, [1]]
-192 81 for p in protocols:
-198 82 print(p.__name__, [isinstance(v, p) for v in values])
-215 83 print([isinstance(v, (p, int)) for v in values for p in protocols].count(True))
-229 84 print([isinstance(Nominal(), c) for c in (Nominal, NominalX, Goes)], NominalX(4).x)
-245 94 print(attempt(lambda: 1 + "a"))
-g 248
-249 94 print(attempt(lambda: 1 + "a"))
-253 95 for p in [Unmarked, HasX]:
-259 96 try:
-261 97 print(isinstance(Empty(), p))
-l 260 267
-269 99 print(e)
-l 268 271
-272 100 try:
-274 101 print(p())
-l 273 277
-279 103 print(e)
-l 278 281
-286 104 print(issubclass(Nominal, protocols[1]), isinstance(WithX(), HasX), isinstance(Empty(), HasX))
-f 128 301 1 <module>
-305 0 
-g 462
-g 465
-g 485
-g 508
-g 547
-g 560
-g 563
-g 589
-g 619
+f 116 123 94 <lambda>
+126 0 
+148 8 x: int
+151 14 def stop(self) -> int: ...
+154 19 y: int
+157 23 def go(self) -> int: ...
+160 36 x = 2
+163 60 y = 5
+166 64 stop = None
+169 79 protocols = [HasX, Goes, Both]
+174 80 values = [cls() for cls in (Empty, WithX, ClassX, PropX, Late, Runner, RunnerY, NoStop, Nominal)] + [NominalX(1), 5, "x", None, [1]]
+191 81 for p in protocols:
+197 82 print(p.__name__, [isinstance(v, p) for v in values])
+214 83 print([isinstance(v, (p, int)) for v in values for p in protocols].count(True))
+228 84 print([isinstance(Nominal(), c) for c in (Nominal, NominalX, Goes)], NominalX(4).x)
+244 94 print(attempt(lambda: 1 + "a"))
+g 247
+248 94 print(attempt(lambda: 1 + "a"))
+252 95 for p in [Unmarked, HasX]:
+258 96 try:
+260 97 print(isinstance(Empty(), p))
+l 259 266
+268 99 print(e)
+l 267 270
+271 100 try:
+273 101 print(p())
+l 272 276
+278 103 print(e)
+l 277 280
+285 104 print(issubclass(Nominal, protocols[1]), isinstance(WithX(), HasX), isinstance(Empty(), HasX))
+f 127 300 1 <module>
+304 0 
+g 461
+g 464
+g 484
+g 507
+g 546
+g 559
+g 562
+g 588
+g 618

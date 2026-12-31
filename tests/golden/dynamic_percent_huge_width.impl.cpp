@@ -32,9 +32,9 @@ str snk_h_ov200_shown(Int w, Int x, str conv)
         Any tmp_1 = py::dyn::mod(py::box("%*" + conv), py::box(std::pair<Int, Int>{w, x}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_CHECK(6);
-        result = tmp_2;  SNK_KEEP(result);
+        result = tmp_2;
     } SNK_EXCEPT(MemoryError) {
-        result = "MemoryError";  SNK_KEEP(result);
+        result = "MemoryError";
     } SNK_END_TRY
     return result;
 }
@@ -50,9 +50,9 @@ str snk_h_ov250_shown(Int w, str x, str conv)
         Any tmp_1 = py::dyn::mod(py::box("%*" + conv), py::box(std::pair<Int, str>{w, x}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_CHECK(6);
-        result = tmp_2;  SNK_KEEP(result);
+        result = tmp_2;
     } SNK_EXCEPT(MemoryError) {
-        result = "MemoryError";  SNK_KEEP(result);
+        result = "MemoryError";
     } SNK_END_TRY
     return result;
 }
@@ -61,14 +61,15 @@ str snk_h_ov250_shown(Int w, str x, str conv)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1, (str) ov200_shown_1,
-            (str) ov250_shown_1);
 
     {
         auto&& held = list<Int>{5, -5, 0, std::int64_t{2305843009213693952},
                 py::int_constant<std::int64_t{4611686018427387904}>(),
                 py::int_constant<std::int64_t{9223372036854775807}>(),
-                -std::int64_t{4611686018427387904}};  SNK_KEEP(held);
+                -std::int64_t{4611686018427387904}};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1,
+                        (str) ov200_shown_1, (str) ov250_shown_1);
+                SNK_KEEP(held);
 
         for (Int w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
             dynamic_percent_huge_width::w = w_item_1;  SNK_POLL(11);

@@ -3,70 +3,70 @@ file collections.cppm ../../stdlib/collections.py
 file collections.impl.cpp ../../stdlib/collections.py
 file dynamic_below_namedtuple.cppm dynamic_below_namedtuple.py
 28 5 Base_0 = namedtuple("Base_0", "x y")
-49 6 class P_0(Base_0):
-61 11 class B_1(NamedTuple):
-82 14 class P_1(B_1):
-94 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-119 28 class Point_3(namedtuple("PointBase", "x y")):
-149 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-169 40 class Q_3(Point_3):
+54 6 class P_0(Base_0):
+66 11 class B_1(NamedTuple):
+92 14 class P_1(B_1):
+104 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+134 28 class Point_3(namedtuple("PointBase", "x y")):
+169 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+193 40 class Q_3(Point_3):
 file dynamic_below_namedtuple.impl.cpp dynamic_below_namedtuple.py
 34 5 Base_0 = namedtuple("Base_0", "x y")
-f 35 46 5 _make
-f 50 59 5 __repr__
-62 7 def norm(self): return self.x + self.y
-f 63 69 7 norm
-79 11 class B_1(NamedTuple):
-f 80 93 11 _make
-96 15 def norm(self): return self.x + self.y
-f 97 101 15 norm
-111 22 def __str__(self): return f"{self.kind}:{self.value}"
-f 112 121 22 __str__
-124 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-f 125 136 20 _make
-f 140 149 20 __repr__
-159 32 def r2(self): return self.x ** 2 + self.y ** 2
-f 160 170 32 r2
-173 33 def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
-f 174 189 33 __add__
-192 35 def at(cls, s):
-197 36 x, y = map(int, s.split(","))
+f 35 47 5 _make
+f 51 60 5 __repr__
+63 7 def norm(self): return self.x + self.y
+f 64 70 7 norm
+80 11 class B_1(NamedTuple):
+f 81 95 11 _make
+98 15 def norm(self): return self.x + self.y
+f 99 103 15 norm
+113 22 def __str__(self): return f"{self.kind}:{self.value}"
+f 114 123 22 __str__
+126 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+f 127 139 20 _make
+f 143 152 20 __repr__
+162 32 def r2(self): return self.x ** 2 + self.y ** 2
+f 163 173 32 r2
+176 33 def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
+f 177 191 33 __add__
+194 35 def at(cls, s):
+199 36 x, y = map(int, s.split(","))
 212 37 return Point_3(x, y)
-f 193 213 35 at
+f 195 213 35 at
 216 28 class Point_3(namedtuple("PointBase", "x y")):
-f 217 228 28 _make
-f 232 241 28 __repr__
-250 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-f 251 262 38 _make
-f 266 274 38 __repr__
-277 41 def __repr__(self): return "Q_3" + super().__repr__()
-f 278 285 41 __repr__
-288 0 
-328 5 Base_0 = namedtuple("Base_0", "x y")
-331 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
-354 11 class B_1(NamedTuple):
-357 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
-370 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-373 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-393 30 origin = "o"
-395 28 class Point_3(namedtuple("PointBase", "x y")):
-398 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-403 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
-437 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
-f 289 458 1 <module>
-462 0 
-g 593
-g 596
-g 622
-g 646
-g 673
-g 695
-g 698
-g 701
-g 735
-g 738
-g 741
-g 744
-g 780
-g 783
-g 807
+f 217 229 28 _make
+f 233 242 28 __repr__
+251 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+f 252 264 38 _make
+f 268 276 38 __repr__
+279 41 def __repr__(self): return "Q_3" + super().__repr__()
+f 280 287 41 __repr__
+290 0 
+330 5 Base_0 = namedtuple("Base_0", "x y")
+333 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
+356 11 class B_1(NamedTuple):
+359 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
+372 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+375 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
+395 30 origin = "o"
+397 28 class Point_3(namedtuple("PointBase", "x y")):
+400 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+405 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
+439 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
+f 291 460 1 <module>
+464 0 
+g 595
+g 598
+g 624
+g 648
+g 675
+g 697
+g 700
+g 703
+g 737
+g 740
+g 743
+g 746
+g 782
+g 785
+g 809

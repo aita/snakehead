@@ -159,10 +159,9 @@ std::variant<double, Int> total(list<Shape*> shapes)
     SNK_DEF("total", 39, std::variant<double, Int>);
 
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
-            SNK_ROOTS(shapes, t, (Shape*) s, (std::variant<double, Int>) value_1);
+            SNK_ROOTS(shapes, t, (Shape*) s);
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(41);
         std::variant<double, Int> value_1 = py::unset<std::variant<double, Int>>();
-                SNK_KEEP(value_1);
         bool quick_1 = false;
         while (!quick_1) {
             const Any t_7 = py::dyn::quick_boxed(t);
@@ -224,13 +223,12 @@ std::variant<double, Int> total(list<Shape*> shapes)
             }
             break;
         }
-                SNK_KEEP(value_1);
         if (!quick_1) {
             std::variant<double, Int> area_1 = s->area();  SNK_CHECK(42);
             std::variant<double, Int> tmp_1 = py::num::add(t, area_1);  SNK_CHECK(42);
-            value_1 = tmp_1;  SNK_KEEP(value_1); SNK_CHECK(42);
+            value_1 = tmp_1;  SNK_CHECK(42);
         }
-        t = value_1;  SNK_KEEP(t); SNK_DROP(value_1);
+        t = value_1;  SNK_KEEP(t);
     }
     return t;
 }
@@ -243,10 +241,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_area_1{"area"};
             SNK_ROOTS((py::stack<Text>) text_obj, (py::stack<Other>) other_obj,
                     (std::variant<double, Int>) total_1, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Shape*) s, (Any) scale_1, (str) tmp_2,
-                    (list<Any>) comp_2, (py::shadow::ErasedWide) held_2, (Node*) n,
-                    (Optional<str>) value_1, (Any) held76, (Int) held76_2, (str) held76_3,
-                    (Any) held76_4);
+                    (py::shadow::ErasedWide) held, (Shape*) s, (Any) scale_1, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held_2, (Node*) n, (Optional<str>) value_1,
+                    (Any) held76, (Int) held76_2, (str) held76_3, (Any) held76_4);
     py::stack<Text> text_obj;  SNK_KEEP(text_obj);
     py::stack<Other> other_obj;  SNK_KEEP(other_obj);
     static constinit const py::dyn::Site site_put_1{"put"};
@@ -290,8 +287,8 @@ void snk_h_top()
         Any part_abstract = Any();  SNK_GC();
     } SNK_EXCEPT(TypeError, e) {
         // L51: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(51);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(51);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(51);
     } SNK_END_TRY
 
     dynamic_method_family_results::nodes =

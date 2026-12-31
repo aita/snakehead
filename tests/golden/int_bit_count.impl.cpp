@@ -62,7 +62,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    int_bit_count::main();  SNK_CHECK_GC(9);
+    int_bit_count::main();  SNK_CHECK(9);
 }
 
 // The module's initialisation (int_bit_count.py's top): it runs once, at the first import of the

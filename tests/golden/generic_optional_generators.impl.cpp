@@ -27,15 +27,13 @@ SNK_SMALL void Ref::init_(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Box<Ref*>*) box_1, (list<Int>) comp, (Ref*) x,
-            (generic_optional_generators::Box_walk<Ref*>*) Box_walk_1, (list<Int>) comp_2,
-            (Ref*) x_2, (generic_optional_generators::latest<Ref*>*) latest_1);
+    SNK_ROOTS((list<Int>) comp, (Ref*) x, (generic_optional_generators::Box_walk<Ref*>*) Box_walk_1,
+            (list<Int>) comp_2, (Ref*) x_2, (generic_optional_generators::latest<Ref*>*) latest_1);
 
     // L27: b: Box[Ref] = Box()
 
-    Box<Ref*>* box_1 = py::init_rooted(py::make<Box<Ref*>>());  SNK_KEEP(box_1); SNK_CHECK_GC(27);
-    generic_optional_generators::b = py::stored_global<Box<Ref*>*>(box_1);
-            SNK_DROP(box_1); SNK_CHECK(27);
+    Box<Ref*>* box_1 = py::init_rooted(py::make<Box<Ref*>>());  SNK_CHECK(27);
+    generic_optional_generators::b = py::stored_global<Box<Ref*>*>(box_1);  SNK_CHECK(27);
     generic_optional_generators::b->items.append(py::init(py::make<Ref>(), 1));
     generic_optional_generators::b->items.append(nullptr);
     // L30: print([0 if x is None else x.n for x in b.walk()])

@@ -177,10 +177,10 @@ SNK_SMALL bool is_even(Int x)
 
 str lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 65, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 65, str);
 
     // L65: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -201,14 +201,14 @@ void generator_values()
                     (Int) max_of_comp, (Int) elt_5, (builtins_more::numbers*) numbers_2,
                     (Int) min_of_comp, (Int) elt_6, (builtins_more::numbers*) numbers_3,
                     (set<Int>) comp_4, (Int) elt_7, (builtins_more::numbers*) numbers_4,
-                    (list<Int>) snk_u_1, (list<str>) comp_5, (str) elt_8, (Iterator<str>*) tmp_2,
+                    (list<Int>) snk_u_1, (list<str>) comp_5, (str) elt_8,
                     (Iterator<str>*) generator_4, (Feed*) feed, (list<Int>) drain_1,
                     (list<Int>) comp_6, (Int) elt_9, (Iterator<Int>*) generator_5,
                     (list<Int>) comp_7, (Int) elt_10, (Iterator<Int>*) generator_6);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(62);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK_GC(62);
+            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(62);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_2 = g;  SNK_KEEP(generator_2); SNK_DROP(g);
@@ -298,13 +298,12 @@ void generator_values()
     str elt_8;  SNK_KEEP(elt_8);
     fn<str(Int)> snk_u = lambda_closure_0{};
     Iterator<Int>* snk_u_2 = py::make<builtins_more::numbers>(2);
-    Iterator<str>* tmp_2 = py::map_iter(snk_u, snk_u_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
-    Iterator<str>* generator_4 = tmp_2;  SNK_KEEP(generator_4); SNK_DROP(tmp_2);
+    Iterator<str>* tmp_2 = py::map_iter(snk_u, snk_u_2);  SNK_CHECK(65); SNK_GC_WITH(tmp_2);
+    Iterator<str>* generator_4 = tmp_2;  SNK_KEEP(generator_4);
     SNK_TRY {
         while (generator_4->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(65);
             comp_5.append(elt_8);
         }
-                SNK_KEEP(elt_8);
     } SNK_FINALLY {
         py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4, elt_8); SNK_CHECK(65);
@@ -392,21 +391,20 @@ void arithmetic()
 {
     SNK_DEF("arithmetic", 81, void);
     SNK_ROOTS((std::pair<Int, Int>) tmp_1, (std::pair<Int, Int>) tmp_2, (std::pair<Int, Int>) tmp_3,
-            (std::pair<Int, Int>) tmp_4, (std::pair<Int, Int>) tmp_5,
-            (std::pair<double, double>) tmp_6, (std::pair<double, double>) tmp_7,
-            (std::pair<double, double>) tmp_8, (std::pair<double, double>) tmp_9,
-            (std::pair<double, double>) tmp_10, (py::shadow::ErasedWide) held, (Int) tmp_11,
-            (Int) tmp_12, (Int) tmp_13, (Int) tmp_14, (Int) tmp_15, (Int) tmp_16, (Int) tmp_17,
-            (Int) tmp_18, (Int) tmp_19, (Int) tmp_20, (Int) tmp_21, (Int) tmp_22);
+            (std::pair<Int, Int>) tmp_4, (std::pair<double, double>) tmp_6,
+            (std::pair<double, double>) tmp_7, (std::pair<double, double>) tmp_8,
+            (std::pair<double, double>) tmp_9, (py::shadow::ErasedWide) held, (Int) tmp_11,
+            (Int) tmp_12, (Int) tmp_13, (Int) tmp_14, (Int) tmp_16, (Int) tmp_17, (Int) tmp_18,
+            (Int) tmp_19, (Int) tmp_21);
 
     // L82: print(divmod(7, 2), divmod(-7, 2), divmod(7, -2), divmod(-7, -2), divmod(0, 5))
     std::pair<Int, Int> tmp_1 = py::divmod_int(7, 2);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
     std::pair<Int, Int> tmp_2 = py::divmod_int(-7, 2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
     std::pair<Int, Int> tmp_3 = py::divmod_int(7, -2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(82);
     std::pair<Int, Int> tmp_4 = py::divmod_int(-7, -2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(82);
-    std::pair<Int, Int> tmp_5 = py::divmod_int(0, 5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(82);
+    std::pair<Int, Int> tmp_5 = py::divmod_int(0, 5);  SNK_CHECK(82); SNK_GC_WITH(tmp_5);
     py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(82);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(82);
     // L83: print(divmod(7.5, 2), divmod(-7.5, 2), divmod(7, 2.5), divmod(-0.0, 1.0), divmod(1e300,
     //         1e-300))
     std::pair<double, double> tmp_6 = py::divmod_float(7.5, 2.0);
@@ -418,9 +416,8 @@ void arithmetic()
     std::pair<double, double> tmp_9 = py::divmod_float(-0.0, 1.0);
             SNK_KEEP(tmp_9); SNK_CHECK_GC(83);
     std::pair<double, double> tmp_10 = py::divmod_float(1e300, 1e-300);
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(83);
-    py::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10);
-            SNK_DROP(tmp_10, tmp_6, tmp_7, tmp_8, tmp_9); SNK_GC();
+            SNK_CHECK(83); SNK_GC_WITH(tmp_10);
+    py::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10);  SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_GC();
     // L84: q, r = divmod(noisy(17), noisy(5))
     Int noisy_1 = builtins_more::noisy(17);  SNK_CHECK(84);
     Int noisy_2 = builtins_more::noisy(5);  SNK_CHECK(84);
@@ -435,7 +432,7 @@ void arithmetic()
     Int tmp_12 = py::pow_mod(-3, 3, 7);  SNK_KEEP(tmp_12); SNK_CHECK_GC(86);
     Int tmp_13 = py::pow_mod(3, 3, -7);  SNK_KEEP(tmp_13); SNK_CHECK_GC(86);
     Int tmp_14 = py::pow_mod(2, 0, 1);  SNK_KEEP(tmp_14); SNK_CHECK_GC(86);
-    Int tmp_15 = py::pow_mod(5, 0, 3);  SNK_KEEP(tmp_15); SNK_CHECK_GC(86);
+    Int tmp_15 = py::pow_mod(5, 0, 3);  SNK_CHECK(86); SNK_GC_WITH(tmp_15);
     py::print(1024, fpow_1, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);  SNK_CHECK_GC(86);
     // L87: print(pow(3, -1, 7), pow(38, -1, 97), pow(2, -3, 9), pow(123456789, 987654321,
     //         1000000007), pow(7, 2, -1))
@@ -443,7 +440,7 @@ void arithmetic()
     Int tmp_17 = py::pow_mod(38, -1, 97);  SNK_KEEP(tmp_17); SNK_CHECK_GC(87);
     Int tmp_18 = py::pow_mod(2, -3, 9);  SNK_KEEP(tmp_18); SNK_CHECK_GC(87);
     Int tmp_19 = py::pow_mod(123456789, 987654321, 1000000007);  SNK_KEEP(tmp_19); SNK_CHECK_GC(87);
-    Int tmp_20 = py::pow_mod(7, 2, -1);  SNK_KEEP(tmp_20); SNK_CHECK_GC(87);
+    Int tmp_20 = py::pow_mod(7, 2, -1);  SNK_CHECK(87); SNK_GC_WITH(tmp_20);
     py::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);  SNK_CHECK_GC(87);
     // L88: print(pow(9223372036854775807, 9223372036854775807, 9223372036854775806), pow(-1, -1,
     //         5))
@@ -451,7 +448,7 @@ void arithmetic()
             py::int_constant<std::int64_t{9223372036854775807}>(),
             py::int_constant<std::int64_t{9223372036854775806}>());
             SNK_KEEP(tmp_21); SNK_CHECK_GC(88);
-    Int tmp_22 = py::pow_mod(-1, -1, 5);  SNK_KEEP(tmp_22); SNK_CHECK_GC(88);
+    Int tmp_22 = py::pow_mod(-1, -1, 5);  SNK_CHECK(88); SNK_GC_WITH(tmp_22);
     py::print(tmp_21, tmp_22);  SNK_CHECK_GC(88);
 }
 
@@ -480,8 +477,8 @@ void text()
 void hashing()
 {
     SNK_DEF("hashing", 98, void);
-    SNK_ROOTS((Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (frozenset<Int>) empty, (Int) snk_u_3,
-            (Int) snk_u_4, (Int) snk_u_5, (Int) tmp_3, (Int) tmp_4);
+    SNK_ROOTS((Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_4,
+            (Int) snk_u_5, (Int) tmp_3, (Int) tmp_4);
 
     py::print(py::hash_int(0), py::hash_int(1), py::hash_int(-1), py::hash_int(-2),
             py::hash_int(std::int64_t{2305843009213693951}),
@@ -514,10 +511,10 @@ void hashing()
             py::hash_frozenset(py::frozenset_of(list<Int>{3, 2, 1})),
             py::hash_frozenset(py::frozenset_of(list<double>{1.5})),
             py::hash_frozenset(py::frozenset_of(list<str>{"a", "b"})));  SNK_CHECK_GC(104);
-    frozenset<Int> empty = py::frozenset_of(set<Int>());  SNK_KEEP(empty); SNK_GC();
+    frozenset<Int> empty = py::frozenset_of(set<Int>());  SNK_GC_WITH(empty);
     // L106: print(hash(empty), hash(Color.RED), hash(Level.HIGH), hash(1) == hash(1.0) ==
     //         hash(True))
-    Int snk_u_3 = py::hash_frozenset(empty);  SNK_KEEP(snk_u_3); SNK_DROP(empty); SNK_GC();
+    Int snk_u_3 = py::hash_frozenset(empty);  SNK_KEEP(snk_u_3); SNK_GC();
     Int snk_u_4 = py::hash_str(str(enum_name_(Color::RED)));  SNK_KEEP(snk_u_4); SNK_GC();
     Int snk_u_5 = py::hash_int(enum_value_(Level::HIGH));  SNK_KEEP(snk_u_5); SNK_GC();
     Int tmp_3 = py::hash_int(1);  SNK_KEEP(tmp_3);
@@ -536,10 +533,10 @@ SNK_SMALL void classes()
 
 str lambda_closure_1::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 132, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 132, str);
 
     // L132: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(132);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(132); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -560,10 +557,10 @@ Int lambda_closure_4::operator()(Int key)
 
 str lambda_closure_5::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 135, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 135, str);
 
     // L135: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(135);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(135); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -606,50 +603,46 @@ void iterators()
     }();
     list<Int> seen;
     Int x;
-            SNK_ROOTS_GROUPS((xs, seen, x, (Iterator<Int>*) generator_1, (Int) i_from_1,
-                    (Int) i_to_1, (Int) i_by_1, (Int) i_from_3, (Int) i_to_3, (Int) i_by_2,
-                    (Int) i_from_5, (Int) i_to_5, (Int) i_by_3, (Int) i_from_7, (Int) i_to_7,
-                    (Int) i_by_4, (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_9,
-                    (Int) i_to_9, (Int) i_by_5, (py::RangeLoop<false>) i_range_2, (Int) i_big_2,
-                    (list<Int>) comp, (Int) i_from_1_2, (Int) i_to_1_2, (Int) i_by_1_2,
-                    (list<Int>) comp_2, (Int) elt, (Iterator<Int>*) generator_2, (list<str>) comp_3,
-                    (str) elt_2, (Iterator<str>*) generator_3, (list<str>) comp_4, (str) c,
-                    (Iterator<str>*) generator_4, (list<Int>) comp_5, (Int) elt_3,
-                    (Iterator<Int>*) generator_5, (list<Int>) comp_6, (Int) elt_4,
+    // L116: for x in reversed(xs):
+    //           seen.append(x)
+    Iterator<Int>* generator_1 = py::reversed_list(xs);
+            SNK_ROOTS_GROUPS((xs, seen, x, generator_1, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
+                    (Int) i_from_3, (Int) i_to_3, (Int) i_by_2, (Int) i_from_5, (Int) i_to_5,
+                    (Int) i_by_3, (Int) i_from_7, (Int) i_to_7, (Int) i_by_4,
+                    (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_9, (Int) i_to_9,
+                    (Int) i_by_5, (list<Int>) comp, (Int) i_from_1_2, (Int) i_to_1_2,
+                    (Int) i_by_1_2, (list<Int>) comp_2, (Int) elt, (Iterator<Int>*) generator_2,
+                    (list<str>) comp_3, (str) elt_2, (Iterator<str>*) generator_3,
+                    (list<str>) comp_4, (str) c, (Iterator<str>*) generator_4, (list<Int>) comp_5,
+                    (Int) elt_3, (Iterator<Int>*) generator_5, (list<Int>) comp_6, (Int) elt_4,
                     (Iterator<Int>*) generator_6, (list<str>) comp_7, (str) elt_5,
-                    (fn<str(Int)>) snk_u, (Iterator<str>*) tmp_1, (Iterator<str>*) generator_7,
-                    (Int) sum_of_comp, (Int) elt_6, (Iterator<Int>*) generator_8,
-                    (list<Int>) comp_8, (Int) elt_7, (fn<Int(Int, Int)>) snk_u_1,
-                    (Iterator<Int>*) generator_9, (list<Int>) comp_9, (Int) elt_8,
-                    (Iterator<Int>*) generator_10, (list<Int>) comp_10, (Int) elt_9,
+                    (fn<str(Int)>) snk_u, (Iterator<str>*) generator_7, (Int) sum_of_comp,
+                    (Int) elt_6, (Iterator<Int>*) generator_8, (list<Int>) comp_8, (Int) elt_7,
+                    (fn<Int(Int, Int)>) snk_u_1, (Iterator<Int>*) generator_9, (list<Int>) comp_9,
+                    (Int) elt_8, (Iterator<Int>*) generator_10, (list<Int>) comp_10, (Int) elt_9,
                     (Iterator<Int>*) generator_11, (list<str>) comp_11, (str) elt_10,
-                    (fn<str(str)>) snk_u_2, (Iterator<str>*) tmp_2),
-                    ((Iterator<str>*) generator_12, (Int) max_of_comp, (Int) elt_11,
-                    (fn<Int(Int)>) snk_u_3, (Iterator<Int>*) generator_13, (Int) min_of_comp,
-                    (Int) elt_12, (Iterator<Int>*) generator_14, (Iterator<bool>*) generator_15,
+                    (fn<str(str)>) snk_u_2, (Iterator<str>*) generator_12, (Int) max_of_comp,
+                    (Int) elt_11, (fn<Int(Int)>) snk_u_3),
+                    ((Iterator<Int>*) generator_13, (Int) min_of_comp, (Int) elt_12,
+                    (Iterator<Int>*) generator_14, (Iterator<bool>*) generator_15,
                     (Iterator<bool>*) generator_16, (list<str>) comp_14, (str) elt_15,
-                    (fn<str(Int)>) snk_u_4, (Iterator<str>*) tmp_3, (Iterator<str>*) generator_17,
-                    (str) snk_u_5, (set<Int>) comp_15, (Int) elt_16, (Iterator<Int>*) generator_18,
+                    (fn<str(Int)>) snk_u_4, (Iterator<str>*) generator_17, (str) snk_u_5,
+                    (set<Int>) comp_15, (Int) elt_16, (Iterator<Int>*) generator_18,
                     (list<Int>) snk_u_6, (list<str>) comp_16, (str) elt_17, (fn<str(str)>) snk_u_7,
-                    (Iterator<str>*) tmp_4, (Iterator<str>*) generator_19, (list<Int>) comp_17,
-                    (Int) y, (fn<Int(Int)>) snk_u_8, (Iterator<Int>*) snk_u_9,
-                    (Iterator<Int>*) generator_20, (list<Int>) comp_18, (Int) elt_18,
-                    (fn<Int(str)>) snk_u_10, (Iterator<Int>*) generator_21, (list<str>) words,
-                    (str) word, (fn<str(str)>) snk_u_11, (Iterator<str>*) tmp_5,
+                    (Iterator<str>*) generator_19, (list<Int>) comp_17, (Int) y,
+                    (fn<Int(Int)>) snk_u_8, (Iterator<Int>*) generator_20, (list<Int>) comp_18,
+                    (Int) elt_18, (fn<Int(str)>) snk_u_10, (Iterator<Int>*) generator_21,
+                    (list<str>) words, (str) word, (fn<str(str)>) snk_u_11,
                     (Iterator<str>*) generator_22, (Int) n, (Iterator<Int>*) generator_23,
                     (Int) x_item_1, (Iterator<Int>*) it, (Int) tmp_8, (Int) tmp_9,
                     (list<Int>) comp_19, (Int) elt_19, (Iterator<Int>*) generator_24,
                     (list<Int>) comp_20, (Int) elt_20, (Iterator<Int>*) generator_25,
-                    (Iterator<Int>*) m, (Int) tmp_10, (Int) tmp_11, (Int) v,
-                    (Iterator<Int>*) generator_26, (Iterator<Int>*) generator_27,
-                    (Iterator<Int>*) g, (Iterator<Int>*) generator_28, (Int) tmp_12,
-                    (list<Int>) comp_21, (Int) elt_21, (Iterator<Int>*) generator_29,
-                    (Iterator<Int>*) rs), ((list<Int>) comp_22, (Int) elt_22,
-                    (Iterator<Int>*) generator_30, (list<Int>) grow, (Int) v_item_1,
+                    (Iterator<Int>*) m, (Int) tmp_10, (Int) v, (Iterator<Int>*) generator_26,
+                    (Iterator<Int>*) generator_27, (Iterator<Int>*) g,
+                    (Iterator<Int>*) generator_28, (Int) tmp_12, (list<Int>) comp_21, (Int) elt_21,
+                    (Iterator<Int>*) generator_29, (Iterator<Int>*) rs, (list<Int>) comp_22,
+                    (Int) elt_22, (Iterator<Int>*) generator_30, (list<Int>) grow,
                     (list<Int>) comp_23, (Int) elt_23, (Iterator<Int>*) generator_31));
-    // L116: for x in reversed(xs):
-    //           seen.append(x)
-    Iterator<Int>* generator_1 = py::reversed_list(xs);  SNK_KEEP(generator_1); SNK_GC();
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(116);
         seen.append(x);
     }
@@ -742,10 +735,9 @@ void iterators()
     if (i_past_2) {
         py::RangeLoop<false> i_range_2 =
                 py::RangeLoop<false>(py::range_last(i_from_9, i_to_9, i_by_5), i_from_9 - i_by_5,
-                -1);  SNK_KEEP(i_range_2); SNK_GC();
-        Int i_big_2;  SNK_KEEP(i_big_2);
-        for (; i_range_2.next(i_big_2); ) {
-                    SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(128);
+                -1);  SNK_GC_WITH(i_range_2);
+        Int i_big_2;
+        for (; i_range_2.next(i_big_2); ) {  SNK_GC_WITH(i_range_2, i_big_2); SNK_POLL(128);
             seen.append(i_big_2);
         }
                 SNK_GC();
@@ -781,7 +773,7 @@ void iterators()
     //         sorted(reversed(xs)))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* generator_2 = py::reversed_list(xs);  SNK_KEEP(generator_2); SNK_GC();
+    Iterator<Int>* generator_2 = py::reversed_list(xs);  SNK_KEEP(generator_2);
     while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(131);
         comp_2.append(elt);
     }
@@ -804,7 +796,7 @@ void iterators()
             SNK_DROP(generator_4, c); SNK_CHECK(131);
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int elt_3;  SNK_KEEP(elt_3);
-    Iterator<Int>* generator_5 = py::reversed_list(xs);  SNK_KEEP(generator_5); SNK_GC();
+    Iterator<Int>* generator_5 = py::reversed_list(xs);  SNK_KEEP(generator_5);
     while (generator_5->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(131);
         comp_5.append(elt_3);
     }
@@ -826,8 +818,8 @@ void iterators()
     str elt_5;  SNK_KEEP(elt_5);
     fn<str(Int)> snk_u = lambda_closure_1{};  SNK_KEEP(snk_u);
     Iterator<str>* tmp_1 = py::map_iter(snk_u, py::iter_list(xs));
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(132);
-    Iterator<str>* generator_7 = tmp_1;  SNK_KEEP(generator_7); SNK_DROP(tmp_1);
+            SNK_DROP(snk_u); SNK_CHECK(132); SNK_GC_WITH(tmp_1);
+    Iterator<str>* generator_7 = tmp_1;  SNK_KEEP(generator_7);
     while (generator_7->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(132);
         comp_7.append(elt_5);
     }
@@ -873,8 +865,8 @@ void iterators()
     str elt_10;  SNK_KEEP(elt_10);
     fn<str(str)> snk_u_2 = lambda_closure_3{};  SNK_KEEP(snk_u_2);
     Iterator<str>* tmp_2 = py::filter_iter(snk_u_2, py::iter_list(list<str>{"", "a", "", "b"}));
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(133);
-    Iterator<str>* generator_12 = tmp_2;  SNK_KEEP(generator_12); SNK_DROP(tmp_2);
+            SNK_DROP(snk_u_2); SNK_CHECK(133); SNK_GC_WITH(tmp_2);
+    Iterator<str>* generator_12 = tmp_2;  SNK_KEEP(generator_12);
     while (generator_12->next(elt_10)) {  SNK_KEEP(elt_10); SNK_GC_POLL(133);
         comp_11.append(elt_10);
     }
@@ -946,8 +938,8 @@ void iterators()
     str elt_15;  SNK_KEEP(elt_15);
     fn<str(Int)> snk_u_4 = lambda_closure_5{};  SNK_KEEP(snk_u_4);
     Iterator<str>* tmp_3 = py::map_iter(snk_u_4, py::iter_list(xs));
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u_4); SNK_CHECK_GC(135);
-    Iterator<str>* generator_17 = tmp_3;  SNK_KEEP(generator_17); SNK_DROP(tmp_3);
+            SNK_DROP(snk_u_4); SNK_CHECK(135); SNK_GC_WITH(tmp_3);
+    Iterator<str>* generator_17 = tmp_3;  SNK_KEEP(generator_17);
     while (generator_17->next(elt_15)) {  SNK_KEEP(elt_15); SNK_GC_POLL(135);
         comp_14.append(elt_15);
     }
@@ -966,8 +958,8 @@ void iterators()
     str elt_17;  SNK_KEEP(elt_17);
     fn<str(str)> snk_u_7 = lambda_closure_6{};  SNK_KEEP(snk_u_7);
     Iterator<str>* tmp_4 = py::map_iter(snk_u_7, py::iter_list(list<str>{"b", "a"}));
-            SNK_KEEP(tmp_4); SNK_DROP(snk_u_7); SNK_CHECK_GC(135);
-    Iterator<str>* generator_19 = tmp_4;  SNK_KEEP(generator_19); SNK_DROP(tmp_4);
+            SNK_DROP(snk_u_7); SNK_CHECK(135); SNK_GC_WITH(tmp_4);
+    Iterator<str>* generator_19 = tmp_4;  SNK_KEEP(generator_19);
     while (generator_19->next(elt_17)) {  SNK_KEEP(elt_17); SNK_GC_POLL(135);
         comp_16.append(elt_17);
     }
@@ -980,9 +972,9 @@ void iterators()
     Int y;  SNK_KEEP(y);
     fn<Int(Int)> snk_u_8 = builtins_more::double_;  SNK_KEEP(snk_u_8);
     Iterator<Int>* snk_u_9 = py::filter_iter(builtins_more::is_even, py::iter_list(xs));
-            SNK_KEEP(snk_u_9); SNK_GC();
+            SNK_GC_WITH(snk_u_9);
     Iterator<Int>* generator_20 = py::map_iter(snk_u_8, snk_u_9);
-            SNK_KEEP(generator_20); SNK_DROP(snk_u_8, snk_u_9); SNK_GC();
+            SNK_KEEP(generator_20); SNK_DROP(snk_u_8); SNK_GC();
     while (generator_20->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(136);
         comp_17.append(y);
     }
@@ -1004,8 +996,8 @@ void iterators()
     //           words.append(word)
     fn<str(str)> snk_u_11 = lambda_closure_8{};  SNK_KEEP(snk_u_11);
     Iterator<str>* tmp_5 = py::map_iter(snk_u_11, py::iter_list(list<str>{"x", "y"}));
-            SNK_KEEP(tmp_5); SNK_DROP(snk_u_11); SNK_CHECK_GC(138);
-    Iterator<str>* generator_22 = tmp_5;  SNK_KEEP(generator_22); SNK_DROP(tmp_5);
+            SNK_DROP(snk_u_11); SNK_CHECK(138); SNK_GC_WITH(tmp_5);
+    Iterator<str>* generator_22 = tmp_5;  SNK_KEEP(generator_22);
     while (generator_22->next(word)) {  SNK_KEEP(word); SNK_GC_POLL(138);
         words.append(word);
     }
@@ -1053,7 +1045,7 @@ void iterators()
     Iterator<Int>* m = py::map_iter(snk_u_12, snk_u_13);  SNK_KEEP(m); SNK_GC();
     // L148: print(next(m), next(m))
     Int tmp_10 = py::next_or_stop(m);  SNK_KEEP(tmp_10); SNK_CHECK_GC(148);
-    Int tmp_11 = py::next_or_stop(m);  SNK_KEEP(tmp_11); SNK_CHECK_GC(148);
+    Int tmp_11 = py::next_or_stop(m);  SNK_CHECK(148); SNK_GC_WITH(tmp_11);
     py::print(tmp_10, tmp_11);  SNK_CHECK_GC(148);
     Int v;  SNK_KEEP(v);
     // L149: for v in m:
@@ -1103,7 +1095,7 @@ void iterators()
     }
             SNK_KEEP(elt_21); SNK_DROP(generator_29); SNK_CHECK(159);
     py::print("still", tmp_12, comp_21);  SNK_DROP(comp_21); SNK_CHECK_GC(159);
-    Iterator<Int>* rs = py::reversed_list(xs);  SNK_KEEP(rs); SNK_GC();
+    Iterator<Int>* rs = py::reversed_list(xs);  SNK_KEEP(rs);
     xs.pop();  SNK_CHECK_GC(161);
     xs.pop();  SNK_DROP(xs); SNK_CHECK_GC(162);
     // L163: print(list(rs))
@@ -1116,7 +1108,7 @@ void iterators()
             SNK_KEEP(elt_22); SNK_DROP(generator_30); SNK_CHECK(163);
     py::print(comp_22);  SNK_DROP(comp_22); SNK_CHECK_GC(163);
     list<Int> grow{1, 2};  SNK_KEEP(grow);
-    for (Int v_item_1 : grow) {  SNK_KEEP(v_item_1);
+    for (Int v_item_1 : grow) {
         v = v_item_1;  SNK_KEEP(v); SNK_POLL(165);
         if (v < 4) {  SNK_GC();
             grow.append(v + 2);
@@ -1139,10 +1131,8 @@ void frozensets()
 {
     SNK_DEF("frozensets", 171, void);
     SNK_ROOTS((frozenset<Int>) a, (frozenset<Int>) b, (dict<frozenset<Int>, str>) d, (str) item_1,
-            (set<frozenset<str>>) s, (Int) snk_u, (list<str>) comp, (py::shadow::ErasedWide) held,
-            (str) c, (frozenset<str>) tmp_1, (list<Int>) comp_2, (Int) elt,
-            (Iterator<Int>*) generator_1, (list<Int>) snk_u_2, (list<Int>) comp_3,
-            (py::shadow::ErasedWide) held_2, (Int) x);
+            (set<frozenset<str>>) s, (Int) snk_u, (list<str>) comp, (frozenset<str>) tmp_1,
+            (list<Int>) comp_2, (Int) elt, (Iterator<Int>*) generator_1, (list<Int>) comp_3);
 
     frozenset<Int> a = py::frozenset_of(list<Int>{1, 2, 3});  SNK_KEEP(a); SNK_GC();
     frozenset<Int> b = py::frozenset_of(set<Int>{3, 4});  SNK_KEEP(b); SNK_GC();
@@ -1169,8 +1159,8 @@ void frozensets()
     Int snk_u = py::len(s);  SNK_KEEP(snk_u); SNK_DROP(s);
     list<str> comp;  SNK_KEEP(comp);
     {
-        auto&& held = str("hello").chars();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(182);
+        auto held = str("hello").chars();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(182);
             comp.append(c);
         }
     }
@@ -1184,15 +1174,14 @@ void frozensets()
         comp_2.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(182);
-    list<Int> snk_u_2 = py::frozenset_of(comp_2).sorted();
-            SNK_KEEP(snk_u_2); SNK_DROP(comp_2); SNK_GC();
-    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_2); SNK_CHECK_GC(182);
+    list<Int> snk_u_2 = py::frozenset_of(comp_2).sorted();  SNK_DROP(comp_2); SNK_GC_WITH(snk_u_2);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(182);
     // L183: if frozenset(x for x in [1] if x > 1):
     //           print("never")
     list<Int> comp_3;  SNK_KEEP(comp_3);
     {
-        auto&& held_2 = list<Int>{1};  SNK_KEEP(held_2);
-        for (Int x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(183);
+        auto held_2 = list<Int>{1};
+        for (Int x : held_2) {  SNK_GC_WITH(held_2, x); SNK_POLL(183);
             if (x > 1) {
                 comp_3.append(x);
             }
@@ -1210,8 +1199,8 @@ void main()
 {
     SNK_DEF("main", 188, void);
 
-    builtins_more::rounding();  SNK_CHECK(189);  SNK_ROOTS((Int) tmp_1);
-    builtins_more::arithmetic();  SNK_CHECK_GC(190);
+    builtins_more::rounding();  SNK_CHECK(189);
+    builtins_more::arithmetic();  SNK_CHECK(190);
     builtins_more::text();  SNK_CHECK(191);
     builtins_more::hashing();  SNK_CHECK(192);
     builtins_more::classes();  SNK_CHECK(193);
@@ -1219,7 +1208,7 @@ void main()
     builtins_more::generator_values();  SNK_CHECK(195);
     builtins_more::frozensets();  SNK_CHECK(196);
     // L197: print(pow(4, -1, 8))
-    Int tmp_1 = py::pow_mod(4, -1, 8);  SNK_KEEP(tmp_1); SNK_CHECK_GC(197);
+    Int tmp_1 = py::pow_mod(4, -1, 8);  SNK_CHECK(197); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(197);
 }
 

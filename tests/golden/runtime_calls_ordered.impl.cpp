@@ -65,10 +65,9 @@ void main()
     SNK_DEF("main", 23, void);
     SNK_ROOTS((py::stack<K>) k_obj, (dict<K*, Int>) d, (dict<K*, Int>) e, (Int) item_1,
             (Int) item_2, (Int) a, (Int) item_3, (Int) item_4, (Int) item_5, (Int) tmp_3,
-            (Int) item_6, (Int) item_9, (dict<K*, Int>) tmp_8, (dict<K*, Int>) value_5,
-            (list<K*>) xs, (Int) item_10, (Int) item_11, (Int) item_12, (Int) item_13, (Int) tmp_11,
-            (Int) item_14, (list<K*>) tmp_13, (set<K*>) tmp_14, (list<K*>) tmp_15,
-            (set<K*>) tmp_16);
+            (Int) item_6, (Int) item_9, (dict<K*, Int>) tmp_8, (list<K*>) xs, (Int) item_10,
+            (Int) item_11, (Int) item_12, (Int) item_13, (Int) tmp_11, (Int) item_14,
+            (set<K*>) tmp_14);
 
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
     dict<K*, Int> d = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
@@ -136,8 +135,8 @@ void main()
     Int item_9{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_9), 42);  SNK_KEEP(item_9);
     dict<K*, Int> tmp_8 = d.copy();  SNK_KEEP(tmp_8); SNK_CHECK_GC(42);
-    dict<K*, Int> value_5 = tmp_8 | e;  SNK_KEEP(value_5); SNK_DROP(tmp_8); SNK_CHECK_GC(42);
-    Int tmp_9 = py::len(value_5);  SNK_DROP(value_5); SNK_CHECK(42);
+    dict<K*, Int> value_5 = tmp_8 | e;  SNK_DROP(tmp_8); SNK_CHECK(42); SNK_GC_WITH(value_5);
+    Int tmp_9 = py::len(value_5);  SNK_CHECK(42);
     SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_9 + tmp_9), 42);
     py::print("j", runtime_calls_ordered::LOG);  SNK_CHECK_GC(43);
     list<K*> xs{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)};  SNK_KEEP(xs);
@@ -173,11 +172,11 @@ void main()
     // L53: LOG[0] += 1 if set(d) == set(e) else 0
     Int item_14{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_14), 53);  SNK_KEEP(item_14);
-    list<K*> tmp_13 = d.keys_view().list();  SNK_KEEP(tmp_13); SNK_DROP(d); SNK_CHECK_GC(53);
-    set<K*> tmp_14 = py::set_of_keys(tmp_13);  SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(53);
-    list<K*> tmp_15 = e.keys_view().list();  SNK_KEEP(tmp_15); SNK_DROP(e); SNK_CHECK_GC(53);
-    set<K*> tmp_16 = py::set_of_keys(tmp_15);  SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK_GC(53);
-    bool value_8 = py::py_eq(tmp_14, tmp_16);  SNK_DROP(tmp_14, tmp_16); SNK_CHECK(53);
+    list<K*> tmp_13 = d.keys_view().list();  SNK_DROP(d); SNK_CHECK(53); SNK_GC_WITH(tmp_13);
+    set<K*> tmp_14 = py::set_of_keys(tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK_GC(53);
+    list<K*> tmp_15 = e.keys_view().list();  SNK_DROP(e); SNK_CHECK(53); SNK_GC_WITH(tmp_15);
+    set<K*> tmp_16 = py::set_of_keys(tmp_15);  SNK_CHECK(53); SNK_GC_WITH(tmp_16);
+    bool value_8 = py::py_eq(tmp_14, tmp_16);  SNK_DROP(tmp_14); SNK_CHECK(53);
     SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_14 + (value_8 ? Int(1) : Int(0))), 53);
             SNK_GC();
     py::print("o", runtime_calls_ordered::LOG);  SNK_CHECK_GC(54);
@@ -190,7 +189,7 @@ void snk_h_top()
 
     runtime_calls_ordered::LOG = py::stored_global<list<Int>>(list<Int>{1});
 
-    runtime_calls_ordered::main();  SNK_CHECK_GC(57);
+    runtime_calls_ordered::main();  SNK_CHECK(57);
 }
 
 // The module's initialisation (runtime_calls_ordered.py's top): it runs once, at the first import

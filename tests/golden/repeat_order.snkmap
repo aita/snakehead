@@ -14,11 +14,11 @@ f 24 30 4 __init__
 40 13 return 2
 f 34 41 9 n
 44 16 b = Box()
-58 17 print(b.n() * b.xs, b.xs * b.n(), b.xs)
-65 18 print(b.n() * b.s, b.s * b.n(), b.s)
-72 19 print(b.n() * b.b, b.b * b.n(), b.b)
-78 20 xs = [5]
-79 21 b.n()
-81 22 print(b.n() * xs, b.n() * "z", b.n() * [b.n()], [b.n()] * b.n(), len(b.xs))
-f 45 94 1 <module>
-98 16 b = Box()
+56 17 print(b.n() * b.xs, b.xs * b.n(), b.xs)
+63 18 print(b.n() * b.s, b.s * b.n(), b.s)
+70 19 print(b.n() * b.b, b.b * b.n(), b.b)
+76 20 xs = [5]
+77 21 b.n()
+79 22 print(b.n() * xs, b.n() * "z", b.n() * [b.n()], [b.n()] * b.n(), len(b.xs))
+f 45 92 1 <module>
+96 16 b = Box()

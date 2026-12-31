@@ -57,7 +57,7 @@ void main()
     fn<void()> _call1_1 = ::snk::threading::_call1<Base<Int>*>(threads_unshared_fixed::go, b);
             SNK_KEEP(_call1_1); SNK_DROP(b);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "go");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(35);
+            Optional<str>{py::nothing}, "go");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK(35);
     t->start();  SNK_CHECK(36);
     t->join(Optional<double>{py::nothing});  SNK_CHECK(37);
 }
@@ -67,7 +67,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     threads_unshared_fixed::main();  SNK_CHECK(40);
 }

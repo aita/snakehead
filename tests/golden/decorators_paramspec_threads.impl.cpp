@@ -96,7 +96,7 @@ namespace snk::decorators_paramspec_threads {
 // L46: @locked def other(k: int, pair: int, total: str) -> str:
 SNK_SMALL str _decorated_other(Int k, Int pair, str total)
 {
-    SNK_DEF_LEAF("other", 46, str);  SNK_ROOTS_IN(py::ctx(), k, pair, total);
+    SNK_DEF_LEAF("other", 46, str);
 
     // L48: return total * (k + pair)
     str value_1 = total * (k + pair);  SNK_CHECK(48);
@@ -212,7 +212,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(64);
     }
             SNK_DROP(t, ts);
-    decorators_paramspec_threads::work(5);  SNK_CHECK_GC(65);
+    decorators_paramspec_threads::work(5);  SNK_CHECK(65);
     // L66: print(other(1, pair=1, total="x"), done)
     str other_1 = decorators_paramspec_threads::other(1, 1, "x");  SNK_CHECK(66);
     py::print(other_1, py::load_global(decorators_paramspec_threads::done));  SNK_CHECK_GC(66);
@@ -223,7 +223,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(decorators_paramspec_threads::STEP, 1);
 

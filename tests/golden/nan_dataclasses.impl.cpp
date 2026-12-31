@@ -108,16 +108,16 @@ void frozen(double n)
     Pair p{k, 1, n};  SNK_KEEP(p);
     py::print(p.eq_(p), py::py_contains(list<Pair>{p}, p), p.eq_(Pair{k, 2, n}),
             Pair{K{1.0}, 1, 0.0}.eq_(Pair{K{1.0}, 1, 0.0}));  SNK_GC();
-    Opt* o = py::init_rooted(py::make<Opt>(), Optional<double>{py::some, n},
-            std::variant<double, str>{std::in_place_index<0>, n});  SNK_KEEP(o); SNK_GC();
+    Opt* o = py::init_fresh(py::make<Opt>(), Optional<double>{py::some, n},
+            std::variant<double, str>{std::in_place_index<0>, n});  SNK_KEEP(o);
     py::print(o->eq_(o), py::py_contains(list<Opt*>{o}, o),
-            o->eq_(py::init_rooted(py::make<Opt>(), Optional<double>{py::nothing},
+            o->eq_(py::init_fresh(py::make<Opt>(), Optional<double>{py::nothing},
             std::variant<double, str>{std::in_place_index<0>, n})),
-            o->eq_(py::init_rooted(py::make<Opt>(), Optional<double>{py::some, 1.0},
+            o->eq_(py::init_fresh(py::make<Opt>(), Optional<double>{py::some, 1.0},
             std::variant<double, str>{std::in_place_index<1>, "n"})),
-            py::init_rooted(py::make<Opt>(), Optional<double>{py::nothing},
+            py::init_fresh(py::make<Opt>(), Optional<double>{py::nothing},
             std::variant<double, str>{std::in_place_index<1>, "a"})->eq_(
-            py::init_rooted(py::make<Opt>(), Optional<double>{py::nothing},
+            py::init_fresh(py::make<Opt>(), Optional<double>{py::nothing},
             std::variant<double, str>{std::in_place_index<1>, "a"})));  SNK_DROP(o); SNK_GC();
     dict<K, Int> d = dict<K, Int>{{k, 1}, {K{2.0}, 2}, {K{-0.0}, 3}};  SNK_KEEP(d);
     d.set(k, 7);
@@ -151,10 +151,10 @@ void others(double n)
 
     py::stack<Ref> ref_obj;  SNK_KEEP(ref_obj);
     py::stack<Ref> ref_obj_1;  SNK_KEEP(ref_obj_1);
-    Ref* r = py::init_rooted(py::make<Ref>(), n);  SNK_KEEP(r); SNK_GC();
+    Ref* r = py::init_fresh(py::make<Ref>(), n);  SNK_KEEP(r);
     py::print(r->eq_(r), py::py_contains(list<Ref*>{r}, r),
-            py::init_rooted(ref_obj.make(), n)->eq_(py::init_rooted(ref_obj_1.make(), n)),
-            py::py_count(list<Ref*>{r}, py::init_rooted(py::make<Ref>(), n)));
+            py::init_fresh(ref_obj.make(), n)->eq_(py::init_fresh(ref_obj_1.make(), n)),
+            py::py_count(list<Ref*>{r}, py::init_fresh(py::make<Ref>(), n)));
             SNK_DROP(r); SNK_CHECK_GC(57);
     dict<Vec, str> v = dict<Vec, str>{{Vec{n, 1}, "v"}, {Vec{0.5, 2}, "w"}};  SNK_KEEP(v);
     // L59: print(v[Vec(n, 1)], v[Vec(0.5, 2)], Vec(n, 2) in v)

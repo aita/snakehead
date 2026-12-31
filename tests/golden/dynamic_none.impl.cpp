@@ -70,12 +70,12 @@ SNK_SMALL Vec* Vec::operator+(Any other)
     static constinit const py::dyn::Site site_x_1{"x"};
     // L21: return Vec(self.x + (0 if other is None else other.x))
     Int tmp_1 = this->x;
-    Int value_1;  SNK_ROOTS(other, tmp_1, value_1, (Int) tmp_2);
+    Int value_1;  SNK_ROOTS(other, tmp_1, value_1);
     if (other.is_none()) {
         value_1 = Int(0);  SNK_KEEP(value_1);
     } else {
         Int tmp_2 = py::dyn::is_exactly<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
-                : py::dyn::attr_as<Int>(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
+                : py::dyn::attr_as<Int>(site_x_1, other);  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(other); SNK_GC();
@@ -230,7 +230,7 @@ void Box::fill()
     this->pt = py::stored<Optional<std::pair<Int, Int>>>(this,
             Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{1, 2}});
     this->f = Optional<double>{py::some, 1.5};
-    this->item = py::init(py::make<Item>(), 4);  SNK_ROOTS(this, (Any) tmp_1);
+    this->item = py::init(py::make<Item>(), 4);  SNK_ROOTS(this);
     // L65: self.call = lambda n: n + 1
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_86{}),
             []() -> const py::dyn::FuncInfo* {
@@ -238,11 +238,11 @@ void Box::fill()
             static constexpr py::dyn::FuncInfo info{"Box.fill.<locals>.<lambda>", ps, 1};
             return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
-    this->call = py::stored<Any>(this, tmp_1);  SNK_DROP(tmp_1);
+            SNK_CHECK(65); SNK_GC_WITH(tmp_1);
+    this->call = py::stored<Any>(this, tmp_1);
     this->vec = py::init(py::make<Vec>(), 5);
     this->b = py::stored<Optional<bytes>>(this,
-            Optional<bytes>{py::some, py::bytes_literal<"xy">()});  SNK_GC();
+            Optional<bytes>{py::some, py::bytes_literal<"xy">()});
 }
 
 // L69: def e0(self):
@@ -352,13 +352,13 @@ void Box::e7()
     // L91: print(self.xs[noisy(0) : 2])
     Optional<list<Int>> part_none_of_91_35 = this->xs;
     Int part_none_index0_91_30 = dynamic_none::noisy(0);  SNK_CHECK(91);
-            SNK_ROOTS(part_none_of_91_35, part_none_index0_91_30, (list<Int>) part_none_item_91_35);
+            SNK_ROOTS(part_none_of_91_35, part_none_index0_91_30);
     SNK_REQUIRE(py::not_none_or(part_none_of_91_35, "'NoneType' object is not subscriptable"), 91);
             SNK_GC();
     list<Int> part_none_item_91_35 =
             py::not_none(part_none_of_91_35).slice(part_none_index0_91_30, 2);
-            SNK_KEEP(part_none_item_91_35); SNK_DROP(part_none_of_91_35); SNK_GC();
-    py::print(part_none_item_91_35);  SNK_DROP(part_none_item_91_35); SNK_CHECK_GC(91);
+            SNK_DROP(part_none_of_91_35); SNK_GC_WITH(part_none_item_91_35);
+    py::print(part_none_item_91_35);  SNK_CHECK_GC(91);
 }
 
 // L93: def e8(self):
@@ -632,7 +632,7 @@ SNK_SMALL void Box::e25()
 // L147: def e26(self):
 SNK_SMALL void Box::e26()
 {
-    SNK_DEF("e26", 147, void);  SNK_ROOTS(this, (str) value_1, (str) value_2);
+    SNK_DEF("e26", 147, void);  SNK_ROOTS(this, (str) value_1);
 
     // L148: print(self.s * 2, 2 * self.s)
     SNK_REQUIRE(py::not_none_or(this->s, "unsupported operand type(s) for *: 'NoneType' and 'int'"),
@@ -640,20 +640,20 @@ SNK_SMALL void Box::e26()
     str value_1 = py::not_none(this->s) * 2;  SNK_KEEP(value_1); SNK_CHECK(148);
     SNK_REQUIRE(py::not_none_or(this->s, "unsupported operand type(s) for *: 'int' and 'NoneType'"),
             148);  SNK_GC(); SNK_GC();
-    str value_2 = 2 * py::not_none(this->s);  SNK_KEEP(value_2); SNK_CHECK_GC(148);
-    py::print(value_1, value_2);  SNK_DROP(value_1, value_2); SNK_CHECK_GC(148);
+    str value_2 = 2 * py::not_none(this->s);  SNK_CHECK(148); SNK_GC_WITH(value_2);
+    py::print(value_1, value_2);  SNK_DROP(value_1); SNK_CHECK_GC(148);
 }
 
 // L150: def e27(self):
 SNK_SMALL void Box::e27()
 {
-    SNK_DEF("e27", 150, void);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("e27", 150, void);  SNK_ROOTS(this);
 
     // L151: print("ab" * self.m)
     SNK_REQUIRE(py::not_none_or(this->m, "can't multiply sequence by non-int of type 'NoneType'"),
             151);  SNK_GC();
-    str value_1 = str("ab") * py::not_none(this->m);  SNK_KEEP(value_1); SNK_CHECK_GC(151);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(151);
+    str value_1 = str("ab") * py::not_none(this->m);  SNK_CHECK(151); SNK_GC_WITH(value_1);
+    py::print(value_1);  SNK_CHECK_GC(151);
 }
 
 // L153: def e28(self):
@@ -691,12 +691,11 @@ SNK_SMALL void Box::e30()
 // L162: def e31(self):
 SNK_SMALL void Box::e31()
 {
-    SNK_DEF("e31", 162, void);  SNK_ROOTS(this, (bytes) tmp_1);
+    SNK_DEF("e31", 162, void);
 
     // L163: print(b"z" + self.b)
-    bytes tmp_1 = py::bytes_literal<"z">();  SNK_KEEP(tmp_1);
-    SNK_REQUIRE(py::not_none_or(this->b, "can't concat NoneType to bytes"), 163);
-            SNK_GC(); SNK_GC();
+    bytes tmp_1 = py::bytes_literal<"z">();  SNK_ROOTS(this, tmp_1);
+    SNK_REQUIRE(py::not_none_or(this->b, "can't concat NoneType to bytes"), 163);  SNK_GC();
     py::print(tmp_1 + py::not_none(this->b));  SNK_DROP(tmp_1); SNK_GC();
 }
 
@@ -707,13 +706,12 @@ void Box::e32()
 
     // L166: print(self.xs + [4])
     Optional<list<Int>> part_none_left = this->xs;
-    list<Int> part_none_right{4};
-            SNK_ROOTS(this, part_none_left, part_none_right, (list<Int>) part_none_right_result);
+    list<Int> part_none_right{4};  SNK_ROOTS(this, part_none_left, part_none_right);
     SNK_REQUIRE(py::not_none_or(part_none_left,
             "unsupported operand type(s) for +: 'NoneType' and 'list'"), 166);  SNK_GC();
     list<Int> part_none_right_result = py::not_none(part_none_left) + part_none_right;
-            SNK_KEEP(part_none_right_result); SNK_DROP(part_none_left, part_none_right); SNK_GC();
-    list<Int> part_none_left_result = part_none_right_result;  SNK_DROP(part_none_right_result);
+            SNK_DROP(part_none_left, part_none_right); SNK_GC_WITH(part_none_right_result);
+    list<Int> part_none_left_result = part_none_right_result;
     py::print(part_none_left_result);  SNK_CHECK_GC(166);
 }
 
@@ -738,7 +736,7 @@ void Box::e34()
     Optional<list<Int>> part_none_left = this->xs;
     Optional<Int> part_none_right = this->m;
     list<Int> value_1 = py::unset<list<Int>>();
-            SNK_ROOTS(this, part_none_left, part_none_right, value_1, (list<Int>) value_2);
+            SNK_ROOTS(this, part_none_left, part_none_right, value_1);
     if (part_none_right == none) {
         SNK_REQUIRE(py::not_none_or(part_none_left,
                 "unsupported operand type(s) for *: 'NoneType' and 'NoneType'"), 172);  SNK_GC();
@@ -752,8 +750,8 @@ void Box::e34()
     SNK_REQUIRE(py::not_none_or(part_none_right,
             "can't multiply sequence by non-int of type 'NoneType'"), 172);  SNK_GC();
     list<Int> value_2 = value_1 * py::not_none(part_none_right);
-            SNK_KEEP(value_2); SNK_DROP(part_none_right, value_1); SNK_CHECK_GC(172);
-    list<Int> part_none_right_result = value_2;  SNK_DROP(value_2);
+            SNK_DROP(part_none_right, value_1); SNK_CHECK(172); SNK_GC_WITH(value_2);
+    list<Int> part_none_right_result = value_2;
     list<Int> part_none_left_result = part_none_right_result;
     py::print(part_none_left_result);  SNK_CHECK_GC(172);
 }
@@ -766,15 +764,13 @@ void Box::e35()
     // L175: print(self.pt + (3,))
     Optional<std::pair<Int, Int>> part_none_left = this->pt;
     std::tuple<Int> part_none_right = std::tuple<Int>{3};
-            SNK_ROOTS(this, part_none_left, part_none_right,
-                    (std::tuple<Int, Int, Int>) part_none_right_result);
+            SNK_ROOTS(this, part_none_left, part_none_right);
     SNK_REQUIRE(py::not_none_or(part_none_left,
             "unsupported operand type(s) for +: 'NoneType' and 'tuple'"), 175);  SNK_GC();
     std::tuple<Int, Int, Int> part_none_right_result =
             py::tuple_concat(py::not_none(part_none_left), part_none_right);
-            SNK_KEEP(part_none_right_result); SNK_DROP(part_none_left, part_none_right); SNK_GC();
+            SNK_DROP(part_none_left, part_none_right); SNK_GC_WITH(part_none_right_result);
     std::tuple<Int, Int, Int> part_none_left_result = part_none_right_result;
-            SNK_DROP(part_none_right_result);
     py::print(part_none_left_result);  SNK_CHECK_GC(175);
 }
 
@@ -1040,11 +1036,11 @@ void Box::e51()
     SNK_DEF("e51", 222, void);
 
     // L223: print([x + 1 for x in self.xs])
-    list<Int> comp;  SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Int) x);
+    list<Int> comp;  SNK_ROOTS(this, comp);
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 223);  SNK_GC();
     {
-        auto&& held = py::not_none(this->xs);  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(223);
+        auto held = py::not_none(this->xs);
+        for (Int x : held) {  SNK_GC_WITH(held, x); SNK_POLL(223);
             comp.append(x + 1);
         }
     }
@@ -1054,11 +1050,11 @@ void Box::e51()
 // L225: def e52(self):
 SNK_SMALL void Box::e52()
 {
-    SNK_DEF("e52", 225, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("e52", 225, void);  SNK_ROOTS(this);
 
     // L226: print(self.call(2))
-    Any tmp_1 = py::dyn::call(this->call, {py::box(Int(2))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(226);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(226);
+    Any tmp_1 = py::dyn::call(this->call, {py::box(Int(2))});  SNK_CHECK(226); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(226);
 }
 
 // L228: def e53(self):
@@ -1068,11 +1064,10 @@ SNK_SMALL void Box::e53()
 
     // L229: print(self.call(noisy(3)))
     Any snk_u = this->call;
-    Int noisy_1 = dynamic_none::noisy(3);  SNK_CHECK(229);
-            SNK_ROOTS(this, snk_u, noisy_1, (Any) tmp_1);
+    Int noisy_1 = dynamic_none::noisy(3);  SNK_CHECK(229);  SNK_ROOTS(this, snk_u, noisy_1);
     Any tmp_1 = py::dyn::call(snk_u, {py::box(noisy_1)});
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(229);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(229);
+            SNK_DROP(snk_u); SNK_CHECK(229); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(229);
 }
 
 // L231: def e54(self):
@@ -1081,12 +1076,11 @@ SNK_SMALL void Box::e54()
     SNK_DEF("e54", 231, void);
 
     static constinit const py::dyn::Site site_x_1{"x"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L232: print((self.vec + Vec(1)).x)
-    Any tmp_1 = py::box(this->vec);  SNK_KEEP(tmp_1); SNK_CHECK_GC(232);
-    Any tmp_2 = py::box(py::init(py::make<Vec>(), 1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(232);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(232);
+    Any tmp_1 = py::box(this->vec);  SNK_CHECK(232); SNK_GC_WITH(this, tmp_1);
+    Any tmp_2 = py::box(py::init(py::make<Vec>(), 1));
+            SNK_CHECK(232); SNK_GC_WITH(this, tmp_1, tmp_2);  SNK_ROOTS((Any) tmp_3);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(232);
     Int tmp_4 = py::dyn::is_exactly<Vec>(tmp_3) ? py::dyn::as_a<Vec>(tmp_3)->x
             : py::dyn::attr_as<Int>(site_x_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(232);
     py::print(tmp_4);  SNK_CHECK_GC(232);
@@ -1098,12 +1092,11 @@ SNK_SMALL void Box::e55()
     SNK_DEF("e55", 234, void);
 
     static constinit const py::dyn::Site site_x_1{"x"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L235: print((Vec(1) + self.vec).x)
-    Any tmp_1 = py::box(py::init(py::make<Vec>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(235);
-    Any tmp_2 = py::box(this->vec);  SNK_KEEP(tmp_2); SNK_CHECK_GC(235);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(235);
+    Any tmp_1 = py::box(py::init(py::make<Vec>(), 1));  SNK_CHECK(235); SNK_GC_WITH(this, tmp_1);
+    Any tmp_2 = py::box(this->vec);  SNK_CHECK(235); SNK_GC_WITH(this, tmp_1, tmp_2);
+            SNK_ROOTS((Any) tmp_3);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(235);
     Int tmp_4 = py::dyn::is_exactly<Vec>(tmp_3) ? py::dyn::as_a<Vec>(tmp_3)->x
             : py::dyn::attr_as<Int>(site_x_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(235);
     py::print(tmp_4);  SNK_CHECK_GC(235);
@@ -1112,15 +1105,16 @@ SNK_SMALL void Box::e55()
 // L237: def e56(self):
 void Box::e56()
 {
-    SNK_DEF("e56", 237, void);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5);
+    SNK_DEF("e56", 237, void);
 
     // L238: print(self.vec < Vec(9), Vec(9) == self.vec)
-    Any tmp_1 = py::box(this->vec);  SNK_KEEP(tmp_1); SNK_CHECK_GC(238);
-    Any tmp_2 = py::box(py::init(py::make<Vec>(), 9));  SNK_KEEP(tmp_2); SNK_CHECK_GC(238);
-    bool tmp_3 = py::dyn::lt(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(238);
-    Any tmp_4 = py::box(py::init(py::make<Vec>(), 9));  SNK_KEEP(tmp_4); SNK_CHECK_GC(238);
-    Any tmp_5 = py::box(this->vec);  SNK_KEEP(tmp_5); SNK_CHECK_GC(238);
-    bool tmp_6 = py::dyn::eq(tmp_4, tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK(238);
+    Any tmp_1 = py::box(this->vec);  SNK_CHECK(238); SNK_GC_WITH(this, tmp_1);
+    Any tmp_2 = py::box(py::init(py::make<Vec>(), 9));
+            SNK_CHECK(238); SNK_GC_WITH(this, tmp_1, tmp_2);  SNK_ROOTS(this);
+    bool tmp_3 = py::dyn::lt(tmp_1, tmp_2);  SNK_CHECK(238);
+    Any tmp_4 = py::box(py::init(py::make<Vec>(), 9));  SNK_CHECK(238); SNK_GC_WITH(tmp_4);
+    Any tmp_5 = py::box(this->vec);  SNK_CHECK(238); SNK_GC_WITH(tmp_4, tmp_5);
+    bool tmp_6 = py::dyn::eq(tmp_4, tmp_5);  SNK_CHECK(238);
     py::print(tmp_3, tmp_6);  SNK_GC();
 }
 
@@ -1168,19 +1162,18 @@ void Box::e59()
     SNK_DEF("e59", 246, void);
 
     // L247: print((self.n or 5) + 1)
-    Optional<Int> part_operand = this->n;  SNK_ROOTS(part_operand, (Int) part_chosen);
-    Int part_chosen = py::truthy(part_operand) ? *part_operand : Int(5);
-            SNK_KEEP(part_chosen); SNK_DROP(part_operand); SNK_GC();
+    Optional<Int> part_operand = this->n;
+    Int part_chosen = py::truthy(part_operand) ? *part_operand : Int(5);  SNK_ROOTS(part_chosen);
     py::print(part_chosen + 1);  SNK_CHECK_GC(247);
 }
 
 // L249: def e60(self):
 void Box::e60()
 {
-    SNK_DEF("e60", 249, void);  SNK_ROOTS(this, (Any) boolop);
+    SNK_DEF("e60", 249, void);
 
     // L250: print(self.item and self.item.w)
-    Any boolop = py::box(this->item);  SNK_KEEP(boolop); SNK_GC();
+    Any boolop = py::box(this->item);  SNK_GC_WITH(this, boolop);  SNK_ROOTS(this, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(250);
     if (tmp_1) {
         SNK_REQUIRE(py::not_none_attr_ok(this->item, "w"), 250);
@@ -1264,16 +1257,14 @@ SNK_SMALL void Box::s3()
 
     Optional<str> part_none_before_265_14 = this->s;
     str part_none_given_265_14 = "d";
-            SNK_ROOTS(this, part_none_before_265_14, part_none_given_265_14,
-                    (str) part_none_after_265_14);
+            SNK_ROOTS(this, part_none_before_265_14, part_none_given_265_14);
     // L265: self.s += "d"
     SNK_REQUIRE(py::not_none_or(part_none_before_265_14,
             "unsupported operand type(s) for +=: 'NoneType' and 'str'"), 265);  SNK_GC();
     str part_none_after_265_14 = py::not_none(part_none_before_265_14) + part_none_given_265_14;
-            SNK_KEEP(part_none_after_265_14);
-            SNK_DROP(part_none_before_265_14, part_none_given_265_14); SNK_GC();
+            SNK_DROP(part_none_before_265_14, part_none_given_265_14);
+            SNK_GC_WITH(part_none_after_265_14);
     this->s = py::stored<Optional<str>>(this, Optional<str>{py::some, part_none_after_265_14});
-            SNK_DROP(part_none_after_265_14);
     py::print(0);  SNK_GC();
 }
 
@@ -1283,18 +1274,15 @@ SNK_SMALL void Box::s4()
     SNK_DEF("s4", 268, void);
 
     Optional<bytes> part_none_before_269_14 = this->b;
-            SNK_ROOTS(this, part_none_before_269_14, (bytes) part_none_given_269_14,
-                    (bytes) part_none_after_269_14);
     bytes part_none_given_269_14 = py::bytes_literal<"z">();
-            SNK_KEEP(part_none_given_269_14); SNK_GC();
+            SNK_ROOTS(this, part_none_before_269_14, part_none_given_269_14);
     // L269: self.b += b"z"
     SNK_REQUIRE(py::not_none_or(part_none_before_269_14,
             "unsupported operand type(s) for +=: 'NoneType' and 'bytes'"), 269);  SNK_GC();
     bytes part_none_after_269_14 = py::not_none(part_none_before_269_14) + part_none_given_269_14;
-            SNK_KEEP(part_none_after_269_14);
-            SNK_DROP(part_none_before_269_14, part_none_given_269_14); SNK_GC();
+            SNK_DROP(part_none_before_269_14, part_none_given_269_14);
+            SNK_GC_WITH(part_none_after_269_14);
     this->b = py::stored<Optional<bytes>>(this, Optional<bytes>{py::some, part_none_after_269_14});
-            SNK_DROP(part_none_after_269_14);
     py::print(0);  SNK_GC();
 }
 
@@ -1590,14 +1578,14 @@ void Box::loop()
 {
     SNK_DEF("loop", 348, void);
 
-    Int t = 0;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Int) x);
+    Int t = 0;  SNK_ROOTS(this, t);
     // L350: for x in self.xs:
     //           t += x
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 350);  SNK_GC();
     {
-        auto&& held = py::not_none(this->xs);  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_POLL(350);
-            t += x;  SNK_KEEP(t); SNK_GC_BIG(t);
+        auto held = py::not_none(this->xs);
+        for (Int x : held) {  SNK_POLL(350);
+            t += x;  SNK_KEEP(t); SNK_GC_BIG_WITH(t, held);
         }
     }
     py::print(t);  SNK_CHECK_GC(352);
@@ -1627,9 +1615,11 @@ void Box::show()
     Optional<std::pair<Int, Int>> held361 = this->pt;
     Optional<double> held362 = this->f;
     Optional<bytes> held363 = this->b;
+    Any boolop = py::box(this->item);
+            SNK_GC_WITH(this, held356, held357, held358, held359, held360, held361, held362,
+                    held363, boolop);
             SNK_ROOTS(this, held356, held357, held358, held359, held360, held361, held362, held363,
-                    (Any) boolop, (Any) held364);
-    Any boolop = py::box(this->item);  SNK_KEEP(boolop); SNK_GC();
+                    boolop, (Any) held364);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(364);
     if (tmp_1) {
         SNK_REQUIRE(py::not_none_attr_ok(this->item, "w"), 364);
@@ -1648,10 +1638,10 @@ void Box::show()
 // L65: lambda n:
 Any lambda_closure_86::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n);
 
     // L65: n + 1
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(65);
+    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1676,7 +1666,7 @@ SNK_SMALL str said(str text)
 // L368: def tried(name, f):
 void tried(str name, fn<void()> f)
 {
-    SNK_DEF("tried", 368, void);  SNK_ROOTS(name, f, (str) print_arg0);
+    SNK_DEF("tried", 368, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         py::print_with(" ", " ", name);  SNK_CHECK_GC(370);
@@ -2293,40 +2283,167 @@ void lambda_closure_85::operator()()
 // L376: def run(box):
 void run(Box* box)
 {
-    SNK_DEF("run", 376, void);  SNK_ROOTS(box);
+    SNK_DEF("run", 376, void);
+    SNK_ROOTS(box, (py::stack<py::fn_object<fn<void()>, lambda_closure_0>>) lambda_frame,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_1>>) lambda_frame_1,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_2>>) lambda_frame_2,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_3>>) lambda_frame_3,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_4>>) lambda_frame_4,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_5>>) lambda_frame_5,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_6>>) lambda_frame_6,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_7>>) lambda_frame_7,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_8>>) lambda_frame_8,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_9>>) lambda_frame_9,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_10>>) lambda_frame_10,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_11>>) lambda_frame_11,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_12>>) lambda_frame_12,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_13>>) lambda_frame_13,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_14>>) lambda_frame_14,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_15>>) lambda_frame_15,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_16>>) lambda_frame_16,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_17>>) lambda_frame_17,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_18>>) lambda_frame_18,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_19>>) lambda_frame_19,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_20>>) lambda_frame_20,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_21>>) lambda_frame_21,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_22>>) lambda_frame_22,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_23>>) lambda_frame_23,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_24>>) lambda_frame_24,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_25>>) lambda_frame_25,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_26>>) lambda_frame_26,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_27>>) lambda_frame_27,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_28>>) lambda_frame_28,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_29>>) lambda_frame_29,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_30>>) lambda_frame_30,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_31>>) lambda_frame_31);
 
-    dynamic_none::tried("e0", lambda_closure_0{box});  SNK_CHECK_GC(377);
-    dynamic_none::tried("e1", lambda_closure_1{box});  SNK_CHECK(378);
-    dynamic_none::tried("e2", lambda_closure_2{box});  SNK_CHECK(379);
-    dynamic_none::tried("e3", lambda_closure_3{box});  SNK_CHECK(380);
-    dynamic_none::tried("e4", lambda_closure_4{box});  SNK_CHECK(381);
-    dynamic_none::tried("e5", lambda_closure_5{box});  SNK_CHECK(382);
-    dynamic_none::tried("e6", lambda_closure_6{box});  SNK_CHECK(383);
-    dynamic_none::tried("e7", lambda_closure_7{box});  SNK_CHECK(384);
-    dynamic_none::tried("e8", lambda_closure_8{box});  SNK_CHECK(385);
-    dynamic_none::tried("e9", lambda_closure_9{box});  SNK_CHECK(386);
-    dynamic_none::tried("e10", lambda_closure_10{box});  SNK_CHECK(387);
-    dynamic_none::tried("e11", lambda_closure_11{box});  SNK_CHECK(388);
-    dynamic_none::tried("e12", lambda_closure_12{box});  SNK_CHECK(389);
-    dynamic_none::tried("e13", lambda_closure_13{box});  SNK_CHECK(390);
-    dynamic_none::tried("e14", lambda_closure_14{box});  SNK_CHECK(391);
-    dynamic_none::tried("e15", lambda_closure_15{box});  SNK_CHECK(392);
-    dynamic_none::tried("e16", lambda_closure_16{box});  SNK_CHECK(393);
-    dynamic_none::tried("e17", lambda_closure_17{box});  SNK_CHECK(394);
-    dynamic_none::tried("e18", lambda_closure_18{box});  SNK_CHECK(395);
-    dynamic_none::tried("e19", lambda_closure_19{box});  SNK_CHECK(396);
-    dynamic_none::tried("e20", lambda_closure_20{box});  SNK_CHECK(397);
-    dynamic_none::tried("e21", lambda_closure_21{box});  SNK_CHECK(398);
-    dynamic_none::tried("e22", lambda_closure_22{box});  SNK_CHECK(399);
-    dynamic_none::tried("e23", lambda_closure_23{box});  SNK_CHECK(400);
-    dynamic_none::tried("e24", lambda_closure_24{box});  SNK_CHECK(401);
-    dynamic_none::tried("e25", lambda_closure_25{box});  SNK_CHECK(402);
-    dynamic_none::tried("e26", lambda_closure_26{box});  SNK_CHECK(403);
-    dynamic_none::tried("e27", lambda_closure_27{box});  SNK_CHECK(404);
-    dynamic_none::tried("e28", lambda_closure_28{box});  SNK_CHECK(405);
-    dynamic_none::tried("e29", lambda_closure_29{box});  SNK_CHECK(406);
-    dynamic_none::tried("e30", lambda_closure_30{box});  SNK_CHECK(407);
-    dynamic_none::tried("e31", lambda_closure_31{box});  SNK_CHECK(408);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_1>> lambda_frame_1;
+            SNK_KEEP(lambda_frame_1);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_2>> lambda_frame_2;
+            SNK_KEEP(lambda_frame_2);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_3>> lambda_frame_3;
+            SNK_KEEP(lambda_frame_3);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_4>> lambda_frame_4;
+            SNK_KEEP(lambda_frame_4);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_5>> lambda_frame_5;
+            SNK_KEEP(lambda_frame_5);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_6>> lambda_frame_6;
+            SNK_KEEP(lambda_frame_6);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_7>> lambda_frame_7;
+            SNK_KEEP(lambda_frame_7);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_8>> lambda_frame_8;
+            SNK_KEEP(lambda_frame_8);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_9>> lambda_frame_9;
+            SNK_KEEP(lambda_frame_9);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_10>> lambda_frame_10;
+            SNK_KEEP(lambda_frame_10);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_11>> lambda_frame_11;
+            SNK_KEEP(lambda_frame_11);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_12>> lambda_frame_12;
+            SNK_KEEP(lambda_frame_12);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_13>> lambda_frame_13;
+            SNK_KEEP(lambda_frame_13);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_14>> lambda_frame_14;
+            SNK_KEEP(lambda_frame_14);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_15>> lambda_frame_15;
+            SNK_KEEP(lambda_frame_15);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_16>> lambda_frame_16;
+            SNK_KEEP(lambda_frame_16);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_17>> lambda_frame_17;
+            SNK_KEEP(lambda_frame_17);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_18>> lambda_frame_18;
+            SNK_KEEP(lambda_frame_18);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_19>> lambda_frame_19;
+            SNK_KEEP(lambda_frame_19);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_20>> lambda_frame_20;
+            SNK_KEEP(lambda_frame_20);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_21>> lambda_frame_21;
+            SNK_KEEP(lambda_frame_21);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_22>> lambda_frame_22;
+            SNK_KEEP(lambda_frame_22);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_23>> lambda_frame_23;
+            SNK_KEEP(lambda_frame_23);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_24>> lambda_frame_24;
+            SNK_KEEP(lambda_frame_24);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_25>> lambda_frame_25;
+            SNK_KEEP(lambda_frame_25);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_26>> lambda_frame_26;
+            SNK_KEEP(lambda_frame_26);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_27>> lambda_frame_27;
+            SNK_KEEP(lambda_frame_27);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_28>> lambda_frame_28;
+            SNK_KEEP(lambda_frame_28);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_29>> lambda_frame_29;
+            SNK_KEEP(lambda_frame_29);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_30>> lambda_frame_30;
+            SNK_KEEP(lambda_frame_30);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_31>> lambda_frame_31;
+            SNK_KEEP(lambda_frame_31);
+    dynamic_none::tried("e0", py::in_frame(lambda_frame.make(lambda_closure_0{box})));
+            SNK_CHECK(377);
+    dynamic_none::tried("e1", py::in_frame(lambda_frame_1.make(lambda_closure_1{box})));
+            SNK_CHECK(378);
+    dynamic_none::tried("e2", py::in_frame(lambda_frame_2.make(lambda_closure_2{box})));
+            SNK_CHECK(379);
+    dynamic_none::tried("e3", py::in_frame(lambda_frame_3.make(lambda_closure_3{box})));
+            SNK_CHECK(380);
+    dynamic_none::tried("e4", py::in_frame(lambda_frame_4.make(lambda_closure_4{box})));
+            SNK_CHECK(381);
+    dynamic_none::tried("e5", py::in_frame(lambda_frame_5.make(lambda_closure_5{box})));
+            SNK_CHECK(382);
+    dynamic_none::tried("e6", py::in_frame(lambda_frame_6.make(lambda_closure_6{box})));
+            SNK_CHECK(383);
+    dynamic_none::tried("e7", py::in_frame(lambda_frame_7.make(lambda_closure_7{box})));
+            SNK_CHECK(384);
+    dynamic_none::tried("e8", py::in_frame(lambda_frame_8.make(lambda_closure_8{box})));
+            SNK_CHECK(385);
+    dynamic_none::tried("e9", py::in_frame(lambda_frame_9.make(lambda_closure_9{box})));
+            SNK_CHECK(386);
+    dynamic_none::tried("e10", py::in_frame(lambda_frame_10.make(lambda_closure_10{box})));
+            SNK_CHECK(387);
+    dynamic_none::tried("e11", py::in_frame(lambda_frame_11.make(lambda_closure_11{box})));
+            SNK_CHECK(388);
+    dynamic_none::tried("e12", py::in_frame(lambda_frame_12.make(lambda_closure_12{box})));
+            SNK_CHECK(389);
+    dynamic_none::tried("e13", py::in_frame(lambda_frame_13.make(lambda_closure_13{box})));
+            SNK_CHECK(390);
+    dynamic_none::tried("e14", py::in_frame(lambda_frame_14.make(lambda_closure_14{box})));
+            SNK_CHECK(391);
+    dynamic_none::tried("e15", py::in_frame(lambda_frame_15.make(lambda_closure_15{box})));
+            SNK_CHECK(392);
+    dynamic_none::tried("e16", py::in_frame(lambda_frame_16.make(lambda_closure_16{box})));
+            SNK_CHECK(393);
+    dynamic_none::tried("e17", py::in_frame(lambda_frame_17.make(lambda_closure_17{box})));
+            SNK_CHECK(394);
+    dynamic_none::tried("e18", py::in_frame(lambda_frame_18.make(lambda_closure_18{box})));
+            SNK_CHECK(395);
+    dynamic_none::tried("e19", py::in_frame(lambda_frame_19.make(lambda_closure_19{box})));
+            SNK_CHECK(396);
+    dynamic_none::tried("e20", py::in_frame(lambda_frame_20.make(lambda_closure_20{box})));
+            SNK_CHECK(397);
+    dynamic_none::tried("e21", py::in_frame(lambda_frame_21.make(lambda_closure_21{box})));
+            SNK_CHECK(398);
+    dynamic_none::tried("e22", py::in_frame(lambda_frame_22.make(lambda_closure_22{box})));
+            SNK_CHECK(399);
+    dynamic_none::tried("e23", py::in_frame(lambda_frame_23.make(lambda_closure_23{box})));
+            SNK_CHECK(400);
+    dynamic_none::tried("e24", py::in_frame(lambda_frame_24.make(lambda_closure_24{box})));
+            SNK_CHECK(401);
+    dynamic_none::tried("e25", py::in_frame(lambda_frame_25.make(lambda_closure_25{box})));
+            SNK_CHECK(402);
+    dynamic_none::tried("e26", py::in_frame(lambda_frame_26.make(lambda_closure_26{box})));
+            SNK_CHECK(403);
+    dynamic_none::tried("e27", py::in_frame(lambda_frame_27.make(lambda_closure_27{box})));
+            SNK_CHECK(404);
+    dynamic_none::tried("e28", py::in_frame(lambda_frame_28.make(lambda_closure_28{box})));
+            SNK_CHECK(405);
+    dynamic_none::tried("e29", py::in_frame(lambda_frame_29.make(lambda_closure_29{box})));
+            SNK_CHECK(406);
+    dynamic_none::tried("e30", py::in_frame(lambda_frame_30.make(lambda_closure_30{box})));
+            SNK_CHECK(407);
+    dynamic_none::tried("e31", py::in_frame(lambda_frame_31.make(lambda_closure_31{box})));
+            SNK_CHECK(408);
     dynamic_none::tried("e32", lambda_closure_32{box});  SNK_CHECK(409);
     dynamic_none::tried("e33", lambda_closure_33{box});  SNK_CHECK(410);
     dynamic_none::tried("e34", lambda_closure_34{box});  SNK_CHECK(411);
@@ -2392,7 +2509,7 @@ void snk_h_top()
     // L466: full = Box()
     Box* box_1 = py::init(py::make<Box>());  SNK_CHECK(466);
     dynamic_none::full = py::stored_global<Box*>(box_1);  SNK_CHECK(466);
-    dynamic_none::full->fill();  SNK_CHECK_GC(467);
+    dynamic_none::full->fill();  SNK_CHECK(467);
     dynamic_none::run(dynamic_none::full);  SNK_CHECK(468);
     // L469: run(Box())
     Box* box_2 = py::init(py::make<Box>());  SNK_CHECK(469);

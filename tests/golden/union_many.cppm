@@ -87,6 +87,21 @@ struct N0 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -121,6 +136,21 @@ struct N1 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -155,6 +185,21 @@ struct N2 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -189,6 +234,21 @@ struct N3 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -223,6 +283,21 @@ struct N4 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -257,6 +332,21 @@ struct N5 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -291,6 +381,21 @@ struct N6 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -325,6 +430,21 @@ struct N7 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -359,6 +479,21 @@ struct N8 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -393,6 +528,21 @@ struct N9 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -427,6 +577,21 @@ struct N10 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -461,6 +626,21 @@ struct N11 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -495,6 +675,21 @@ struct N12 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -529,6 +724,21 @@ struct N13 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -563,6 +773,21 @@ struct N14 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -597,6 +822,21 @@ struct N15 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -631,6 +871,21 @@ struct N16 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -665,6 +920,21 @@ struct N17 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -699,6 +969,21 @@ struct N18 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -733,6 +1018,21 @@ struct N19 : Object {
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right);
+    inline void init_fresh_(
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> left,
+            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
+    {
+        this->left =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, left);
+        this->right =
+                py::stored_fresh<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*,
+                N17*, N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
+                std::monostate>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

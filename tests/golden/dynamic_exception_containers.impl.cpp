@@ -26,9 +26,9 @@ void f(Any v)
 {
     SNK_DEF("f", 6, void);
 
-    Any e = py::dyn::unbound();  SNK_ROOTS(v, e, (str) tmp_1, (str) tmp_3, (str) tmp_5);
+    Any e = py::dyn::unbound();
     e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v))));
-            SNK_KEEP(e); SNK_GC();
+            SNK_GC_WITH(v, e);  SNK_ROOTS(v, e, (str) tmp_1, (str) tmp_3, (str) tmp_5);
     // L8: print(repr(e), str(e), e)
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(e));  SNK_KEEP(tmp_1); SNK_CHECK(8);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(e));  SNK_CHECK(8);
@@ -49,7 +49,7 @@ void f(Any v)
 // dynamic_exception_containers.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     dynamic_exception_containers::f(py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));
             SNK_CHECK_GC(15);
@@ -63,8 +63,8 @@ void snk_h_top()
     dynamic_exception_containers::f(tmp_2);  SNK_CHECK(17);
     // L18: f({1})
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
-    dynamic_exception_containers::f(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(18);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(18); SNK_GC_WITH(tmp_3);
+    dynamic_exception_containers::f(tmp_3);  SNK_CHECK(18);
     dynamic_exception_containers::f(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_CHECK_GC(19);
     dynamic_exception_containers::f(Any());  SNK_CHECK_GC(20);

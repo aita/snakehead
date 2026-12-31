@@ -707,7 +707,7 @@ let () =
         let json = Syntax.Parse.read_file file in
         let source, p = try Hirjson.Read.of_string json with Failure m -> failwith (file ^ ": " ^ m) in
         if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p
-        else Semantic.Relations.program p ~text:Semantic.Ranges.source_text;   (* the ranges, which the writer asks, read them *)
+        else Semantic.Relations.program p ~texts:(Semantic.Ranges.source_texts p);   (* the ranges, which the writer asks, read them *)
         (Some p, source) in
     let builds = cmd = "build" || cmd = "run" in
     if program = None then

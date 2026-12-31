@@ -20,12 +20,12 @@ using py::Int, py::fn, py::list, py::str;
 // L35: def go(self) -> int:
 SNK_SMALL Int After::go()
 {
-    SNK_DEF("go", 35, Int);  SNK_ROOTS((py::stack<Bag>) bag_obj, (Int) measure_1);
+    SNK_DEF("go", 35, Int);  SNK_ROOTS((py::stack<Bag>) bag_obj);
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     // L36: return measure(Bag([1]))
     Int measure_1 = protocol_called_early::measure<Bag*>(py::init(bag_obj.make(), list<Int>{1}));
-            SNK_KEEP(measure_1); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(this, measure_1);
     return measure_1;
 }
 
@@ -34,9 +34,9 @@ Int After::held()
 {
     SNK_DEF("held", 39, Int);
 
-    fn<Int()> f = lambda_closure_0{};  SNK_ROOTS(f, (Int) result_1);
+    fn<Int()> f = lambda_closure_0{};  SNK_ROOTS(f);
     // L41: return f()
-    Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(41);
+    Int result_1 = f();  SNK_DROP(f); SNK_CHECK(41); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -71,40 +71,38 @@ str Bag::name()
 // L26: def go(self) -> str:
 str Before::go()
 {
-    SNK_DEF("go", 26, str);
-    SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1, (str) both_1);
+    SNK_DEF("go", 26, str);  SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1);
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
     // L27: return both(Bag([1, 2]), Bag([3]))
     str both_1 = protocol_called_early::both<Bag*, Bag*>(py::init(bag_obj.make(), list<Int>{1, 2}),
-            py::init(bag_obj_1.make(), list<Int>{3}));  SNK_KEEP(both_1); SNK_CHECK_GC(27);
+            py::init(bag_obj_1.make(), list<Int>{3}));  SNK_CHECK(27); SNK_GC_WITH(both_1);
     return both_1;
 }
 
 // L40: lambda:
 Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 40, Int);  SNK_ROOTS((py::stack<Bag>) bag_obj, (Int) measure_1);
+    SNK_DEF("<lambda>", 40, Int);  SNK_ROOTS((py::stack<Bag>) bag_obj);
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     // L40: measure(Bag([1, 2, 3]))
     Int measure_1 = protocol_called_early::measure<Bag*>(
-            py::init(bag_obj.make(), list<Int>{1, 2, 3}));  SNK_KEEP(measure_1); SNK_CHECK_GC(40);
+            py::init(bag_obj.make(), list<Int>{1, 2, 3}));  SNK_CHECK(40); SNK_GC_WITH(measure_1);
     return measure_1;
 }
 
 // L44: def early() -> str:
 SNK_SMALL str early()
 {
-    SNK_DEF("early", 44, str);
-    SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1, (str) both_1);
+    SNK_DEF("early", 44, str);  SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1);
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
     // L45: return both(Bag([]), Bag([7, 7]))
     str both_1 = protocol_called_early::both<Bag*, Bag*>(py::init(bag_obj.make(), list<Int>()),
-            py::init(bag_obj_1.make(), list<Int>{7, 7}));  SNK_KEEP(both_1); SNK_CHECK_GC(45);
+            py::init(bag_obj_1.make(), list<Int>{7, 7}));  SNK_CHECK(45); SNK_GC_WITH(both_1);
     return both_1;
 }
 

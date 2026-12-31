@@ -86,7 +86,7 @@ void main()
     SNK_REQUIRE(py::not_none_or(g, "expected str, got NoneType"), 30);  SNK_GC();
     str s = py::not_none(g);  SNK_KEEP(s);
     py::print(s);  SNK_CHECK_GC(31);
-    str r = "";  SNK_KEEP(r);
+    str r = "";
     // L33: r = g
     SNK_REQUIRE(py::not_none_or(g, "expected str, got NoneType"), 33);  SNK_GC();
     r = py::not_none(g);  SNK_KEEP(r);
@@ -187,7 +187,7 @@ void main()
     Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_1); SNK_DROP(m); SNK_CHECK(59);
     SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 59);  SNK_GC();
-    s = py::not_none(group_1);  SNK_KEEP(s); SNK_DROP(group_1);
+    s = py::not_none(group_1);  SNK_DROP(group_1);
     py::print(s);  SNK_DROP(s); SNK_CHECK_GC(60);
 }
 
@@ -196,7 +196,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::re::snk_h_init();  SNK_GC();
+    ::snk::re::snk_h_init();
 
     maybe_none_locals::main();  SNK_CHECK(63);
 }

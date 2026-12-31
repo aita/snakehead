@@ -78,17 +78,15 @@ void P::_snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any>
 // L8: def f(i):
 SNK_SMALL str f(Int i)
 {
-    SNK_DEF("f", 8, str);
-    SNK_ROOTS(i, (py::stack<snk_u_fZpZflocalsZgZpA>) a_obj, (Int) tmp_1, (str) value_1);
+    SNK_DEF("f", 8, str);  SNK_ROOTS(i, (py::stack<snk_u_fZpZflocalsZgZpA>) a_obj, (str) value_1);
 
     py::stack<snk_u_fZpZflocalsZgZpA> a_obj;  SNK_KEEP(a_obj);
     // L9: print("before", len(P.seen))
-    Int tmp_1 = py::dyn::len(dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Int tmp_1 = py::dyn::len(dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen);  SNK_CHECK(9);
     py::print("before", tmp_1);  SNK_CHECK_GC(9);
     py::class_object<snk_u_fZpZflocalsZgZpA>()->_snk_init_subclass_dynamic_hook_in_function_of_P(
             py::box(i * 2), dict<str, Any>());  SNK_DROP(i); SNK_CHECK_GC(10);
-    str value_1 = py::unset<str>();  SNK_KEEP(value_1);
+    str value_1 = py::unset<str>();
     bool quick_1 = false;
     while (!quick_1) {
         value_1 = str("hi");
@@ -105,11 +103,12 @@ SNK_SMALL str f(Int i)
 // L14: def g(yes):
 Any g(bool yes)
 {
-    SNK_DEF("g", 14, Any);  SNK_ROOTS((snk_u_gZpZflocalsZgZpC*) self_1, (Any) tag);
+    SNK_DEF("g", 14, Any);
 
     if (yes) {
         return py::box(Int(0));
     }
+            SNK_ROOTS((snk_u_gZpZflocalsZgZpC*) self_1, (Any) tag);
     py::class_object<snk_u_gZpZflocalsZgZpB>()->_snk_init_subclass_dynamic_hook_in_function_of_P(
             py::box(Int(0)), dict<str, Any>());  SNK_CHECK_GC(16);
     // L17: class C(B, tag=len(P.seen)): pass
@@ -146,13 +145,13 @@ SNK_SMALL Any own()
 {
     SNK_DEF("own", 26, Any);
 
-    static constinit const py::dyn::Site site_name_1{"__name__"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"__name__"};
     py::class_object<snk_u_ownZpZflocalsZgZpR>(
             )->snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ();
             SNK_CHECK_GC(29);
     // L30: return R().__class__.__name__
     Any tmp_1 = py::dyn::type_of(py::box(py::make<snk_u_ownZpZflocalsZgZpR>()));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+            SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_CHECK(30);
     return tmp_2;
 }
@@ -162,9 +161,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<H>) h_obj, (py::stack<H>) h_obj_1, (str) f_1, (Any) held19, (Any) held19_2,
-            (Any) held19_3, (fn<const py::Descriptor*(Int)>) deco_1,
-            (const py::Descriptor*) result_1, (str) held25, (Any) held25_2, (Any) held31,
-            (Any) held31_2, (Any) tmp_1);
+            (Any) held19_3, (fn<const py::Descriptor*(Int)>) deco_1, (str) held25, (Any) held25_2,
+            (Any) held31, (Any) held31_2);
 
     py::stack<H> h_obj;  SNK_KEEP(h_obj);
     py::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
@@ -185,8 +183,8 @@ void snk_h_top()
     fn<const py::Descriptor*(Int)> deco_1 = dynamic_hook_in_function::deco();
             SNK_KEEP(deco_1); SNK_CHECK(25);
     const py::Descriptor* result_1 = deco_1(Int(7));
-            SNK_KEEP(result_1); SNK_DROP(deco_1); SNK_CHECK_GC(25);
-    str held25 = py::type_attr_name(result_1);  SNK_KEEP(held25); SNK_DROP(result_1); SNK_GC();
+            SNK_DROP(deco_1); SNK_CHECK(25); SNK_GC_WITH(result_1);
+    str held25 = py::type_attr_name(result_1);  SNK_KEEP(held25); SNK_GC();
     Any held25_2 = py::dyn::getitem(dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen,
             py::box(Int(-1)));  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
     py::print_in_turn(held25, held25_2);  SNK_DROP(held25_2, held25); SNK_CHECK_GC(25);
@@ -198,8 +196,8 @@ void snk_h_top()
     h_obj_1.make()->m("y");  SNK_CHECK_GC(36);
     // L36: print(P.seen[-2:])
     Any tmp_1 = py::dyn::getslice(dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen,
-            py::box(Int(-2)), Any(), Any());  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+            py::box(Int(-2)), Any(), Any());  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(36);
 }
 
 // The module's initialisation (dynamic_hook_in_function.py's top): it runs once, at the first

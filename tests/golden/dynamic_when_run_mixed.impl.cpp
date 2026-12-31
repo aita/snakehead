@@ -29,11 +29,11 @@ constexpr const char* snk_file_ = "dynamic_when_run_mixed.py";
 // L8: def p(a, b):
 SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 {
-    SNK_DEF("p", 8, std::variant<double, Int>);  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_DEF("p", 8, std::variant<double, Int>);  SNK_ROOTS(a, b);
 
     // L9: return a**b
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(9);
+            SNK_DROP(a, b); SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_CHECK(9);
     return tmp_2;
 }
@@ -41,13 +41,13 @@ SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 // L12: def ip(x, e):
 std::variant<double, Int> snk_h_ov200_ip(std::variant<double, Int> x, Int e)
 {
-    SNK_DEF("ip", 12, std::variant<double, Int>);  SNK_ROOTS(x, e, (Any) tmp_1);
+    SNK_DEF("ip", 12, std::variant<double, Int>);  SNK_ROOTS(x, e);
 
     // L13: x **= e
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7),
             std::visit([](const auto& v) { return py::box(v); }, x), py::box(e));
-            SNK_KEEP(tmp_1); SNK_DROP(e); SNK_CHECK_GC(13);
-    x = py::num::read(tmp_1);  SNK_KEEP(x); SNK_CHECK(13);
+            SNK_DROP(e); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
+    x = py::num::read(tmp_1);  SNK_CHECK(13);
     return x;
 }
 
@@ -58,13 +58,13 @@ Any code(fn<void()> f)
 
     static constinit const py::dyn::Site site_code_1{"code"};
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1);
+    bool returning = false;  SNK_ROOTS(f, result);
     SNK_TRY {
         f();  SNK_CHECK_GC(19);
     } SNK_EXCEPT(SystemExit, e) {
         // L21: return e.code
-        Any tmp_1 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::getattr(site_code_1, py::box(e));  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
         returning = true;
     } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
     if (returning)

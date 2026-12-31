@@ -59,10 +59,9 @@ SNK_SMALL void Slot::init_(Any value)
 str describe(Any v)
 {
     SNK_DEF_RECURSIVE("describe", 28, str);
-    SNK_ROOTS(v, (Int) tmp_2, (str) value_1, (str) tmp_4, (list<Any>) tmp_5, (Int) tmp_6,
-            (list<str>) comp, (list<Any>) tmp_7, (Any) x, (str) tmp_8, (list<str>) comp_2,
-            (dict<str, Any>) tmp_9, (str) k, (str) describe_2, (Shape*) tmp_11, (str) tmp_12,
-            (Shape*) tmp_13);
+    SNK_ROOTS(v, (Int) tmp_2, (str) tmp_4, (Int) tmp_6, (list<str>) comp, (list<Any>) tmp_7,
+            (Any) x, (list<str>) comp_2, (dict<str, Any>) tmp_9, (str) k, (str) describe_2,
+            (str) tmp_12);
 
     if (v.is_none()) {
         return "none";
@@ -73,14 +72,12 @@ str describe(Any v)
         bool tmp_1 = py::unbox_bool(v, nullptr);  SNK_CHECK_GC(32);
         return py::format("bool ", tmp_1);
     }
-            SNK_GC();
     if (py::any_is_int(v)) {
         // L34: return f"int {v + 1}"
         Int tmp_2 = py::unbox_int(v, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-        str value_1 = py::format("int ", tmp_2 + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(34);
+        str value_1 = py::format("int ", tmp_2 + 1);  SNK_CHECK(34); SNK_GC_WITH(value_1);
         return value_1;
     }
-            SNK_GC();
     if (py::any_is_float(v)) {
         // L36: return f"float {v * 2.0}"
         double tmp_3 = py::unbox_float(v, nullptr);  SNK_CHECK_GC(36);
@@ -95,8 +92,8 @@ str describe(Any v)
             SNK_GC();
     if (py::any_is_list(v)) {
         // L40: return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
-        list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
-        Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5);
+        list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_CHECK(40); SNK_GC_WITH(tmp_5);
+        Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6);
         list<str> comp;  SNK_KEEP(comp);
         list<Any> tmp_7 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
         for (Any x : tmp_7) {  SNK_KEEP(x); SNK_GC_POLL(40);
@@ -104,7 +101,7 @@ str describe(Any v)
             comp.append(describe_1);
         }
                 SNK_DROP(tmp_7);
-        str tmp_8 = str(", ").join(comp);  SNK_KEEP(tmp_8); SNK_DROP(comp); SNK_GC();
+        str tmp_8 = str(", ").join(comp);  SNK_DROP(comp); SNK_GC_WITH(tmp_8);
         return py::format("list of ", tmp_6, ": ", tmp_8);
     }
             SNK_GC();
@@ -125,10 +122,10 @@ str describe(Any v)
             SNK_GC();
     if (py::any_is_object<Shape>(v)) {
         // L44: return f"{v.name} {v.area()}"
-        Shape* tmp_11 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_11); SNK_CHECK_GC(44);
-        str tmp_12 = tmp_11->name;  SNK_KEEP(tmp_12); SNK_DROP(tmp_11);
-        Shape* tmp_13 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_13); SNK_CHECK_GC(44);
-        double area_1 = tmp_13->area();  SNK_DROP(tmp_13);
+        Shape* tmp_11 = py::unbox_object<Shape>(v, nullptr);  SNK_CHECK(44); SNK_GC_WITH(tmp_11);
+        str tmp_12 = tmp_11->name;  SNK_KEEP(tmp_12);
+        Shape* tmp_13 = py::unbox_object<Shape>(v, nullptr);  SNK_CHECK(44); SNK_GC_WITH(tmp_13);
+        double area_1 = tmp_13->area();
         return py::format(tmp_12, " ", area_1);
     }
             SNK_DROP(v); SNK_GC();
@@ -152,8 +149,8 @@ Int total(list<Any> xs)
     SNK_DEF("total", 52, Int);
 
     Int n = 0;  SNK_ROOTS(xs, n, (Any) x);
-    for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(54);
-        if (py::any_is_int(x) && !py::any_is_bool(x)) {
+    for (Any x : xs) {  SNK_KEEP(x); SNK_POLL(54);
+        if (py::any_is_int(x) && !py::any_is_bool(x)) {  SNK_GC();
             // L56: n += x
             Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(56);
             n = py::own::add<1>(n, tmp_1);  SNK_KEEP(n);
@@ -180,10 +177,9 @@ void main()
 {
     SNK_DEF("main", 66, void);
     SNK_ROOTS((py::stack<Slot>) slot_obj, (Square*) sq, (list<Any>) xs, (Any) x, (Int) snk_u,
-            (dict<str, Any>) config, (Any) w, (Int) tmp_1, (Any) title, (str) tmp_2, (Any) missing,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Slot*) s, (Int) tmp_3,
-            (str) tmp_4, (Square*) tmp_5, (Any) a, (Int) tmp_6, (Any) bump_1, (str) describe_4,
-            (Any) bump_2, (list<Any>) nested, (Int) depth, (Any) cur);
+            (dict<str, Any>) config, (Int) tmp_1, (Any) title, (Any) missing,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) tmp_3,
+            (Square*) tmp_5, (str) describe_4, (Int) depth, (Any) cur);
 
     py::stack<Slot> slot_obj;  SNK_KEEP(slot_obj);
     Square* sq = py::init(py::make<Square>(), 3.0);  SNK_KEEP(sq); SNK_CHECK(67);
@@ -212,18 +208,17 @@ void main()
     // L77: w = config["width"]
     Any item_1{};
     SNK_REQUIRE(config.item("width", item_1), 77);
-    Any w = item_1;  SNK_KEEP(w);
+    Any w = item_1;
     if (py::any_is_int(w)) {
         // L79: print("width", w * 2)
         Int tmp_1 = py::unbox_int(w, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
         py::print("width", tmp_1 * 2);  SNK_CHECK_GC(79);
     }
-            SNK_DROP(w); SNK_GC();
     Any title = config.get("title", py::box(str("untitled")));  SNK_KEEP(title); SNK_GC();
     if (py::any_is_str(title)) {
         // L82: print("title", title)
-        str tmp_2 = py::unbox_str(title, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
-        py::print("title", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(82);
+        str tmp_2 = py::unbox_str(title, nullptr);  SNK_CHECK(82); SNK_GC_WITH(tmp_2);
+        py::print("title", tmp_2);  SNK_CHECK_GC(82);
     }
             SNK_DROP(title); SNK_GC();
     Any missing = config.get("depth", Any());  SNK_KEEP(missing); SNK_GC();
@@ -240,20 +235,19 @@ void main()
     }
             SNK_CHECK(85);
 
-    Slot* s = py::init(slot_obj.make(), py::box(Int(5)));  SNK_KEEP(s); SNK_GC();
+    Slot* s = py::init(slot_obj.make(), py::box(Int(5)));  SNK_GC();
     if (py::any_is_int(s->value)) {
         // L90: print("slot", s.value + 1)
         Int tmp_3 = py::unbox_int(s->value, "field 'value' of 'Slot'");
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(90);
         py::print("slot", tmp_3 + 1);  SNK_CHECK_GC(90);
     }
-            SNK_GC();
     s->value = py::stored<Any>(s, py::box(str("text")));  SNK_GC();
     if (py::any_is_str(s->value)) {
         // L93: print("slot", s.value)
         str tmp_4 = py::unbox_str(s->value, "field 'value' of 'Slot'");
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(93);
-        py::print("slot", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(93);
+                SNK_CHECK(93); SNK_GC_WITH(tmp_4);
+        py::print("slot", tmp_4);  SNK_CHECK_GC(93);
     }
             SNK_GC();
     s->value = py::stored<Any>(s, py::box(sq));  SNK_GC();
@@ -265,29 +259,27 @@ void main()
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(97);
         py::print("side", tmp_5->side);  SNK_DROP(tmp_5); SNK_GC();
     }
-            SNK_DROP(s); SNK_GC();
+            SNK_GC();
 
-    Any a = any_values::first(xs);  SNK_KEEP(a); SNK_DROP(xs); SNK_CHECK(99);
+    Any a = any_values::first(xs);  SNK_DROP(xs); SNK_CHECK(99);
     if (py::any_is_int(a)) {
         // L101: print("first", a)
-        Int tmp_6 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK_GC(101);
+        Int tmp_6 = py::unbox_int(a, nullptr);  SNK_CHECK(101); SNK_GC_WITH(tmp_6);
         py::print("first", tmp_6);  SNK_CHECK_GC(101);
     }
-            SNK_DROP(a); SNK_GC();
     // L102: print(describe(bump(5)), describe(bump("x")))
-    Any bump_1 = any_values::bump(py::box(Int(5)));  SNK_KEEP(bump_1); SNK_CHECK_GC(102);
-    str describe_4 = any_values::describe(bump_1);
-            SNK_KEEP(describe_4); SNK_DROP(bump_1); SNK_CHECK(102);
-    Any bump_2 = any_values::bump(py::box(str("x")));  SNK_KEEP(bump_2); SNK_CHECK_GC(102);
-    str describe_5 = any_values::describe(bump_2);  SNK_DROP(bump_2); SNK_CHECK(102);
+    Any bump_1 = any_values::bump(py::box(Int(5)));  SNK_CHECK(102); SNK_GC_WITH(bump_1);
+    str describe_4 = any_values::describe(bump_1);  SNK_KEEP(describe_4); SNK_CHECK(102);
+    Any bump_2 = any_values::bump(py::box(str("x")));  SNK_CHECK(102); SNK_GC_WITH(bump_2);
+    str describe_5 = any_values::describe(bump_2);  SNK_CHECK(102);
     py::print(describe_4, describe_5);  SNK_DROP(describe_4); SNK_CHECK_GC(102);
 
     list<Any> nested{
             py::box(list<Any>{py::box(Int(1)),
             py::box(list<Any>{py::box(Int(2)), py::box(list<Any>{py::box(Int(3))})})})};
-            SNK_KEEP(nested); SNK_GC();
+            SNK_GC_WITH(nested);
     Int depth = 0;  SNK_KEEP(depth);
-    Any cur = py::box(nested);  SNK_KEEP(cur); SNK_DROP(nested); SNK_GC();
+    Any cur = py::box(nested);  SNK_KEEP(cur); SNK_GC();
     // L107: while isinstance(cur, list) and len(cur) > 0:
     //           depth += 1
     //           cur = cur[-1]

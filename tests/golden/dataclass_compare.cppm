@@ -161,6 +161,12 @@ struct Tag : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, str color = "", Int uses = 0);
+    inline void init_fresh_(str name, str color = "", Int uses = 0)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->color = py::stored_fresh<str>(this, color);
+        this->uses = py::stored_fresh<Int>(this, uses);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -188,6 +194,12 @@ struct Version : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int major, Int minor = 0, str label = "");
+    inline void init_fresh_(Int major, Int minor = 0, str label = "")
+    {
+        this->major = py::stored_fresh<Int>(this, major);
+        this->minor = py::stored_fresh<Int>(this, minor);
+        this->label = py::stored_fresh<str>(this, label);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Version* snk_h_other) const;
@@ -217,6 +229,11 @@ struct Release : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Version* version, double when);
+    inline void init_fresh_(Version* version, double when)
+    {
+        this->version.fresh(version);
+        this->when = when;
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Release* snk_h_other) const;
@@ -270,6 +287,10 @@ struct Handle : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -285,6 +306,12 @@ struct Group : Object {
 
     // (the __init__ @dataclass generates)
     void init_(set<str> members, std::variant<Int, str> owner, Group* parent = nullptr);
+    inline void init_fresh_(set<str> members, std::variant<Int, str> owner, Group* parent = nullptr)
+    {
+        this->members = py::stored_fresh<set<str>>(this, members);
+        this->owner = py::stored_fresh<std::variant<Int, str>>(this, owner);
+        this->parent.fresh(parent);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Group* snk_h_other) const;

@@ -42,6 +42,12 @@ struct Tally : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Int total, list<Int> parts);
+    inline void init_fresh_(str name, Int total, list<Int> parts)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->total = py::stored_fresh<Int>(this, total);
+        this->parts = py::stored_fresh<list<Int>>(this, parts);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

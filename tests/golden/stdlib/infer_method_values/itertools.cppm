@@ -390,10 +390,10 @@ template <class T> list<T> _take(Iterator<T>* it)
     // L459: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x);
+    while (generator_1->next(x)) {
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(459);
+            SNK_CHECK(459);
     return list<T>();
 }
 

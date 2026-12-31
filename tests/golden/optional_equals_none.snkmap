@@ -3,7 +3,7 @@ file optional_equals_none.cppm optional_equals_none.py
 30 8 class C:
 42 13 class Below(C):
 51 18 class Data:
-68 24 class Value:
+73 24 class Value:
 file optional_equals_none.impl.cpp optional_equals_none.py
 28 9 def __init__(self) -> None:
 30 10 self.n = 1

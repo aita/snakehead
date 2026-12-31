@@ -109,6 +109,11 @@ struct Card : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int rank, str suit);
+    inline void init_fresh_(Int rank, str suit)
+    {
+        this->rank = py::stored_fresh<Int>(this, rank);
+        this->suit = py::stored_fresh<str>(this, suit);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -187,9 +192,9 @@ struct Sorted : Object {
 // L111: def __init__(self) -> None:
 template <class T> SNK_SMALL void Sorted<T>::init_()
 {
-    SNK_DEF("__init__", 111, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 111, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
 }
 
 // L114: def add(self, x: T) -> None:
@@ -329,11 +334,10 @@ template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 // L88: def smallest[T: Ordered](xs: list[T]) -> T:
 template <class T> T smallest(list<T> xs)
 {
-    SNK_DEF("smallest", 88, T);  SNK_ROOTS((T) largest_by_1);
+    SNK_DEF("smallest", 88, T);
 
     // L89: return largest_by(xs, lambda a, b: a > b)
-    T largest_by_1 = ordered_objects::largest_by<T>(xs, lambda_closure_0<T>{});
-            SNK_KEEP(largest_by_1); SNK_CHECK_GC(89);
+    T largest_by_1 = ordered_objects::largest_by<T>(xs, lambda_closure_0<T>{});  SNK_CHECK(89);
     return largest_by_1;
 }
 
@@ -345,10 +349,11 @@ template <class T> T largest_by(list<T> xs, fn<bool(T, T)> before)
     // L93: best = xs[0]
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 93);
-    T best = item_1;  SNK_ROOTS(xs, before, best, (py::shadow::ErasedWide) held, (T) x);
+    T best = item_1;
     {
-        auto&& held = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(held); SNK_GC();
+        auto held = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_GC_WITH(xs, before, item_1, best, held);
+                SNK_ROOTS(xs, before, best, (py::shadow::ErasedWide) held, (T) x); SNK_KEEP(held);
         for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(94);
             // L95: if before(best, x):
             //          best = x

@@ -92,11 +92,11 @@ template <class T> SNK_SMALL void Box<T>::apply(fn<T(T)> f)
 // L27: def copy(self) -> "Box[T]":
 template <class T> SNK_SMALL Box<T>* Box<T>::copy()
 {
-    SNK_DEF("copy", 27, Box<T>*);  SNK_ROOTS(this, (Box<T>*) box_1);
+    SNK_DEF("copy", 27, Box<T>*);  SNK_ROOTS(this);
 
     // L28: return Box(self.item)
     Box<T>* box_1 = py::init_rooted(py::make<Box<T>>(), this->item);
-            SNK_KEEP(box_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(box_1);
     return box_1;
 }
 
@@ -137,9 +137,9 @@ struct Stack : Object {
 // L32: def __init__(self) -> None:
 template <class T> SNK_SMALL void Stack<T>::init_()
 {
-    SNK_DEF("__init__", 32, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 32, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
 }
 
 // L35: def push(self, x: T) -> None:
@@ -187,6 +187,12 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(K key, V value, Int count = 0);
+    inline void init_fresh_(K key, V value, Int count = 0)
+    {
+        this->key = py::stored_fresh<K>(this, key);
+        this->value = py::stored_fresh<V>(this, value);
+        this->count = py::stored_fresh<Int>(this, count);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -246,6 +252,10 @@ struct Unit : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name);
+    inline void init_fresh_(str name)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

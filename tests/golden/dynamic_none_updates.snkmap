@@ -18,19 +18,19 @@ f 77 82 20 fill
 85 21 def swap(self): self.xs = [9]; return [3]
 f 86 91 21 swap
 94 22 def go(self): self.xs += self.swap(); return self.xs
-f 95 113 22 go
-116 8 b = B(); b.fill()
-139 9 b.xs += b.swap()
-197 10 print(b.xs)
-200 15 b2 = B2(); b2.fill()
-202 16 b2.xs += b2.swap()
-213 17 print(b2.xs)
-216 23 b = B3(); b.fill()
-220 24 print(b.go())
-223 25 c = B3()
-224 26 try: c.xs += c.swap()
-l 225 238
-240 27 except TypeError as e: print(e, c.xs)
-l 239 244
-f 117 245 1 <module>
-249 8 b = B(); b.fill()
+f 95 112 22 go
+115 8 b = B(); b.fill()
+136 9 b.xs += b.swap()
+186 10 print(b.xs)
+189 15 b2 = B2(); b2.fill()
+191 16 b2.xs += b2.swap()
+202 17 print(b2.xs)
+205 23 b = B3(); b.fill()
+209 24 print(b.go())
+212 25 c = B3()
+213 26 try: c.xs += c.swap()
+l 214 227
+229 27 except TypeError as e: print(e, c.xs)
+l 228 233
+f 116 234 1 <module>
+238 8 b = B(); b.fill()

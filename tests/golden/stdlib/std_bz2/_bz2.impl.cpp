@@ -38,14 +38,15 @@ using py::Any, py::EOFError, py::Int, py::MemoryError, py::OSError, py::Overflow
 // L86: def __init__(self, compresslevel: int = 9, /) -> None:
 void BZ2Compressor::init_(Int compresslevel)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, compresslevel, (Any) reply);
+    SNK_LIB_FRAME(void);
 
     if (!(1 <= compresslevel && compresslevel <= 9)) {
         // L88: raise ValueError("compresslevel must be between 1 and 9")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("compresslevel must be between 1 and 9"))), 88);
     }
-    Any reply = py::bz2::open_compress(compresslevel);  SNK_KEEP(reply); SNK_DROP(compresslevel);
+            SNK_ROOTS_IN(py::ctx(), this, (Any) reply);
+    Any reply = py::bz2::open_compress(compresslevel);  SNK_KEEP(reply);
     _bz2::_check(reply);  SNK_CHECK(90);
     // L91: self._stream: Any = _made(reply)
     Any tmp_1 = py::bz2::made(reply);  SNK_CHECK(91);
@@ -123,8 +124,7 @@ SNK_SMALL void BZ2Decompressor::init_()
 bytes BZ2Decompressor::decompress(bytes data, Int max_length)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), this, data, max_length, (bytes) given, (Any) reply, (Int) left,
-            (bytes) rest);
+    SNK_ROOTS_IN(py::ctx(), this, data, max_length, (bytes) given, (Any) reply, (bytes) rest);
 
     if (max_length > std::int64_t{9223372036854775807} ||
             max_length < (-std::int64_t{9223372036854775807} - 1)) {
@@ -153,7 +153,7 @@ bytes BZ2Decompressor::decompress(bytes data, Int max_length)
         this->needs_input = false;
         _bz2::_check(reply);  SNK_CHECK(162);
     }
-    Int left = py::bz2::left(reply);  SNK_KEEP(left); SNK_CHECK(163);
+    Int left = py::bz2::left(reply);  SNK_CHECK(163);
     bytes rest = left != 0 ? given.slice(py::len(given) - left,
             py::int_constant<std::int64_t{9223372036854775807}>()) : py::bytes_literal<"">();
             SNK_KEEP(rest); SNK_DROP(given);
@@ -312,14 +312,14 @@ bytes compress(bytes data, Int compresslevel)
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), data, compresslevel, (py::stack<BZ2Compressor>) bz2compressor_obj,
-            (BZ2Compressor*) comp, (bytes) compress_1, (bytes) flush_1);
+            (bytes) compress_1);
 
     py::stack<BZ2Compressor> bz2compressor_obj;  SNK_KEEP(bz2compressor_obj);
     BZ2Compressor* comp = py::init_rooted(bz2compressor_obj.make(), compresslevel);
-            SNK_KEEP(comp); SNK_DROP(compresslevel); SNK_CHECK(182);
+            SNK_DROP(compresslevel); SNK_CHECK(182);
     // L183: return comp.compress(data) + comp.flush()
     bytes compress_1 = comp->compress(data);  SNK_KEEP(compress_1); SNK_DROP(data); SNK_CHECK(183);
-    bytes flush_1 = comp->flush();  SNK_KEEP(flush_1); SNK_CHECK(183);
+    bytes flush_1 = comp->flush();  SNK_CHECK(183);
     return compress_1 + flush_1;
 }
 
@@ -331,14 +331,13 @@ bytes decompress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), data, (py::stack<BZ2Decompressor>) bz2decompressor_obj,
-            (list<bytes>) results, (BZ2Decompressor*) decomp, (bytes) res);
+            (list<bytes>) results, (bytes) res);
 
     py::stack<BZ2Decompressor> bz2decompressor_obj;  SNK_KEEP(bz2decompressor_obj);
     list<bytes> results;  SNK_KEEP(results);
     while (py::len(data) != 0) {
         bool breaking = false;
-        BZ2Decompressor* decomp = py::init_rooted(bz2decompressor_obj.make());
-                SNK_KEEP(decomp); SNK_CHECK(193);
+        BZ2Decompressor* decomp = py::init_rooted(bz2decompressor_obj.make());  SNK_CHECK(193);
         bytes res;  SNK_KEEP(res);
         SNK_TRY {
             // L195: res = decomp.decompress(data)

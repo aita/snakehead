@@ -65,8 +65,8 @@ f 184 191 96 through
 202 103 square, fixed = Square(3.0), Fixed()
 206 104 print(total([square, Loud(1.0), Direct()]))
 212 105 print(through(square), through(Loud(2.0)), square.name)
-217 106 fixed.shut()
-219 107 print(fixed.both(), Some(3).get())
-f 195 221 101 main
-224 110 main()
-f 225 229 1 <module>
+216 106 fixed.shut()
+218 107 print(fixed.both(), Some(3).get())
+f 195 220 101 main
+223 110 main()
+f 224 228 1 <module>

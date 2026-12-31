@@ -36,7 +36,7 @@ void main()
             (::snk::score::ticker*) ticker_1, (Int) snk_u);
 
     py::stack<::snk::score::Board> board_obj;  SNK_KEEP(board_obj);
-    ::snk::score::add(3);  SNK_GC();
+    ::snk::score::add(3);
     ::snk::score::add(4);
     ::snk::score::rename("hero");
     py::print(::snk::score::SCORE, globals::SCORE, ::snk::score::HISTORY, globals::HISTORY,
@@ -64,7 +64,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::score::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::score::snk_h_init();  SNK_CHECK(3);
     globals::HISTORY = py::stored_global<list<Int>>(::snk::score::HISTORY);
     globals::NAME = py::stored_global<str>(::snk::score::NAME);
     globals::SCORE = py::stored_global<Int>(::snk::score::SCORE);

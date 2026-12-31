@@ -29,13 +29,12 @@ void load(str name)
     SNK_DEF("load", 9, void);
 
     bool returning = false;
-            SNK_ROOTS(name, (const py::Descriptor*) t, (const py::Descriptor*) ftype_value,
-                    (str) ftype_name, (str) ftype_attr, (::snk::addons::Plugin*) tcall_value,
+    const py::Descriptor* t = nullptr;
+            SNK_ROOTS(name, t, (const py::Descriptor*) ftype_value, (str) ftype_name,
+                    (str) ftype_attr, (::snk::addons::Plugin*) tcall_value,
                     (const py::Descriptor*) tcall_type, (::snk::addons::Plugin*) p, (str) snk_u,
                     (str) snk_u_1, (str) run_1, (fn<str(str)>) rmeth_value,
-                    (::snk::addons::Plugin*) rmeth_obj, (str) rmeth_name, (fn<str(str)>) shout,
-                    (str) result_1);
-    const py::Descriptor* t;
+                    (::snk::addons::Plugin*) rmeth_obj, (str) rmeth_name, (fn<str(str)>) shout);
     SNK_TRY {
         const py::Descriptor* ftype_value;
         // L11: t = reflect.find_type(name, Plugin)
@@ -180,8 +179,8 @@ void load(str name)
                 SNK_DROP(rmeth_name, rmeth_obj);
         fn<str(str)> shout = rmeth_value;  SNK_KEEP(shout); SNK_DROP(rmeth_value);
         // L22: print(shout("hi"))
-        str result_1 = shout("hi");  SNK_KEEP(result_1); SNK_DROP(shout); SNK_CHECK_GC(22);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(22);
+        str result_1 = shout("hi");  SNK_DROP(shout); SNK_CHECK(22); SNK_GC_WITH(result_1);
+        py::print(result_1);  SNK_CHECK_GC(22);
     } SNK_EXCEPT(AttributeError, e) {
         py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK_GC(24);
     } SNK_END_TRY

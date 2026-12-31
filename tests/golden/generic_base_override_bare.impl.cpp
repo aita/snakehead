@@ -40,11 +40,11 @@ SNK_SMALL void Texts::_put(str item)
 // L41: def shown(self, key, value):
 SNK_SMALL str Own::shown(str key, Int value)
 {
-    SNK_DEF("shown", 41, str);  SNK_ROOTS(key, value, (str) value_1);
+    SNK_DEF("shown", 41, str);  SNK_ROOTS(key, value);
 
     // L42: return key.upper() + str(value + 1)
     str value_1 = py::format(key.upper(), value + 1);
-            SNK_KEEP(value_1); SNK_DROP(key, value); SNK_CHECK_GC(42);
+            SNK_DROP(key, value); SNK_CHECK(42); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -52,27 +52,23 @@ SNK_SMALL str Own::shown(str key, Int value)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Own>) own_obj, (Numbers*) numbers_1, (Texts*) texts_1, (list<Int>) snk_u,
-            (list<str>) snk_u_1, (str) text_1);
+    SNK_ROOTS((py::stack<Own>) own_obj, (list<Int>) snk_u, (list<str>) snk_u_1);
 
     py::stack<Own> own_obj;  SNK_KEEP(own_obj);
 
     // L45: n = Numbers()
-    Numbers* numbers_1 = py::init_rooted(py::make<Numbers>());
-            SNK_KEEP(numbers_1); SNK_CHECK_GC(45);
-    generic_base_override_bare::n = py::stored_global<Numbers*>(numbers_1);
-            SNK_DROP(numbers_1); SNK_CHECK(45);
+    Numbers* numbers_1 = py::init_rooted(py::make<Numbers>());  SNK_CHECK(45);
+    generic_base_override_bare::n = py::stored_global<Numbers*>(numbers_1);  SNK_CHECK(45);
     generic_base_override_bare::n->put(1);  SNK_CHECK(46);
     // L47: t = Texts()
-    Texts* texts_1 = py::init_rooted(py::make<Texts>());  SNK_KEEP(texts_1); SNK_CHECK_GC(47);
-    generic_base_override_bare::t = py::stored_global<Texts*>(texts_1);
-            SNK_DROP(texts_1); SNK_CHECK(47);
+    Texts* texts_1 = py::init_rooted(py::make<Texts>());  SNK_CHECK(47);
+    generic_base_override_bare::t = py::stored_global<Texts*>(texts_1);  SNK_CHECK(47);
     generic_base_override_bare::t->put("a");  SNK_CHECK(48);
     // L49: print(n.xs, t.xs, Own().text("k", 1))
     list<Int> snk_u = generic_base_override_bare::n->xs;  SNK_KEEP(snk_u);
     list<str> snk_u_1 = generic_base_override_bare::t->xs;  SNK_KEEP(snk_u_1);
-    str text_1 = own_obj.make()->text("k", 1);  SNK_KEEP(text_1); SNK_CHECK_GC(49);
-    py::print(snk_u, snk_u_1, text_1);  SNK_DROP(snk_u, snk_u_1, text_1); SNK_CHECK_GC(49);
+    str text_1 = own_obj.make()->text("k", 1);  SNK_CHECK(49); SNK_GC_WITH(text_1);
+    py::print(snk_u, snk_u_1, text_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(49);
 }
 
 // The module's initialisation (generic_base_override_bare.py's top): it runs once, at the first

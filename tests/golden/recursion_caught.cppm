@@ -140,7 +140,7 @@ void plain();
 void method();
 
 // L50: def apply(f: Callable[[int], int], n: int) -> int:
-Int apply(fn<Int(Int)> f, Int n);
+SNK_SMALL Int apply(fn<Int(Int)> f, Int n);
 
 // L54: def via(n: int) -> int:
 Int via(Int n);

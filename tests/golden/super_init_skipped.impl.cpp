@@ -33,9 +33,9 @@ SNK_SMALL void Base::init_(Int n)
 
     py::set_field(this, &Base::n, &Base::fields_set_, 0) = py::stored<Int>(this, n);
     py::set_field(this, &Base::label, &Base::fields_set_, 1) = py::stored<str>(this, "");
-            SNK_ROOTS(this, (str) describe_1);
+            SNK_ROOTS(this);
     // L12: self.label = self.describe()
-    str describe_1 = describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(12);
+    str describe_1 = describe();  SNK_CHECK(12); SNK_GC_WITH(describe_1);
     py::set_field(this, &Base::label, &Base::fields_set_, 1) = py::stored<str>(this, describe_1);
 }
 
@@ -45,10 +45,9 @@ str Base::describe()
     SNK_DEF("describe", 14, str);
 
     // L15: return "base " + str(self.n)
-    SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 0, "n"), 15);
-            SNK_ROOTS(this, (str) value_1);
+    SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 0, "n"), 15);  SNK_ROOTS(this);
     str value_1 = py::format("base ", py::get_field(this, &Base::n, &Base::fields_set_, 0, "n"));
-            SNK_KEEP(value_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -57,7 +56,7 @@ SNK_SMALL void Maybe::init_(Int n, bool ready)
 {
     SNK_DEF("__init__", 19, void);
 
-    this->ready = ready;  SNK_ROOTS(this, n);
+    this->ready = ready;
     if (ready) {
         Base::init_(n);  SNK_CHECK_GC(22);
     }
@@ -69,10 +68,9 @@ SNK_SMALL str Maybe::describe()
     SNK_DEF("describe", 24, str);
 
     // L25: return "maybe " + str(self.n) + " " + str(self.ready)
-    SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 0, "n"), 25);
-            SNK_ROOTS(this, (str) value_1);
+    SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 0, "n"), 25);  SNK_ROOTS(this);
     str value_1 = py::format("maybe ", py::get_field(this, &Base::n, &Base::fields_set_, 0, "n"),
-            " ", this->ready);  SNK_KEEP(value_1); SNK_CHECK_GC(25);
+            " ", this->ready);  SNK_CHECK(25); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -90,17 +88,16 @@ void Retry::init_(Int tries)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(this, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(this, tries, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(this, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
             Base::init_(i_big_1 * 10);  SNK_CHECK(32);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(this);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(31);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -116,10 +113,9 @@ SNK_SMALL str Retry::describe()
     SNK_DEF("describe", 34, str);
 
     // L35: return "retry " + str(self.n)
-    SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 0, "n"), 35);
-            SNK_ROOTS(this, (str) value_1);
+    SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 0, "n"), 35);  SNK_ROOTS(this);
     str value_1 = py::format("retry ", py::get_field(this, &Base::n, &Base::fields_set_, 0, "n"));
-            SNK_KEEP(value_1); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -143,10 +139,9 @@ SNK_SMALL str show(Base* b)
     // L49: return b.label + " / " + str(b.n)
     SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 1, "label"), 49);
     str tmp_1 = py::get_field(b, &Base::label, &Base::fields_set_, 1, "label");
-    SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);
-            SNK_ROOTS(b, tmp_1, (str) value_1);
+    SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);  SNK_ROOTS(b, tmp_1);
     str value_1 = py::format(tmp_1, " / ", py::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
-            SNK_KEEP(value_1); SNK_DROP(b, tmp_1); SNK_CHECK_GC(49);
+            SNK_DROP(b, tmp_1); SNK_CHECK(49); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -156,8 +151,7 @@ void main()
     SNK_DEF("main", 52, void);
     SNK_ROOTS((py::stack<Maybe>) maybe_obj, (py::stack<Maybe>) maybe_obj_1,
             (py::stack<Retry>) retry_obj, (py::stack<Base>) base_obj, (py::stack<Bare>) bare_obj,
-            (py::stack<Never>) never_obj, (Maybe*) m, (Maybe*) maybe_1, (Retry*) r, (Base*) base_1,
-            (Bare*) b, (Never*) nv);
+            (py::stack<Never>) never_obj);
 
     py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
     py::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
@@ -165,36 +159,34 @@ void main()
     py::stack<Base> base_obj;  SNK_KEEP(base_obj);
     py::stack<Bare> bare_obj;  SNK_KEEP(bare_obj);
     py::stack<Never> never_obj;  SNK_KEEP(never_obj);
-    Maybe* m = py::init_rooted(maybe_obj.make(), 3, true);  SNK_KEEP(m); SNK_CHECK_GC(53);
+    Maybe* m = py::init_rooted(maybe_obj.make(), 3, true);  SNK_CHECK_GC(53);
     // L54: print(show(m), m.ready)
     str show_1 = super_init_skipped::show(m);  SNK_CHECK(54);
-    py::print(show_1, m->ready);  SNK_DROP(m); SNK_CHECK_GC(54);
+    py::print(show_1, m->ready);  SNK_CHECK_GC(54);
     // L55: print(Maybe(4, False).ready)
-    Maybe* maybe_1 = py::init_rooted(maybe_obj_1.make(), 4, false);
-            SNK_KEEP(maybe_1); SNK_CHECK_GC(55);
-    py::print(maybe_1->ready);  SNK_DROP(maybe_1); SNK_GC();
-    Retry* r = py::init_rooted(retry_obj.make(), 3);  SNK_KEEP(r); SNK_CHECK_GC(56);
+    Maybe* maybe_1 = py::init_rooted(maybe_obj_1.make(), 4, false);  SNK_CHECK_GC(55);
+    py::print(maybe_1->ready);  SNK_GC();
+    Retry* r = py::init_rooted(retry_obj.make(), 3);  SNK_CHECK_GC(56);
     // L57: print(show(r), r.tries)
     str show_2 = super_init_skipped::show(r);  SNK_CHECK(57);
-    py::print(show_2, r->tries);  SNK_DROP(r); SNK_CHECK_GC(57);
+    py::print(show_2, r->tries);  SNK_CHECK_GC(57);
     // L58: print(show(Base(5)))
-    Base* base_1 = py::init_rooted(base_obj.make(), 5);  SNK_KEEP(base_1); SNK_CHECK_GC(58);
-    str show_3 = super_init_skipped::show(base_1);  SNK_DROP(base_1); SNK_CHECK(58);
+    Base* base_1 = py::init_rooted(base_obj.make(), 5);  SNK_CHECK_GC(58);
+    str show_3 = super_init_skipped::show(base_1);  SNK_CHECK(58);
     py::print(show_3);  SNK_CHECK_GC(58);
-    Bare* b = py::init(bare_obj.make());  SNK_KEEP(b); SNK_GC();
+    Bare* b = py::init(bare_obj.make());  SNK_GC();
     // L60: print(b.n)
     SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 0, "n"), 60);
     py::print(py::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));  SNK_CHECK_GC(60);
     py::set_field(b, &Base::label, &Base::fields_set_, 1) = py::stored<str>(b, "set later");
     // L62: print(show(b))
-    str show_4 = super_init_skipped::show(b);  SNK_DROP(b); SNK_CHECK(62);
+    str show_4 = super_init_skipped::show(b);  SNK_CHECK(62);
     py::print(show_4);  SNK_CHECK_GC(62);
-    Never* nv = py::init(never_obj.make());  SNK_KEEP(nv); SNK_GC();
+    Never* nv = py::init(never_obj.make());  SNK_GC();
     py::print(nv->extra);  SNK_CHECK_GC(64);
     // L65: print(nv.n)
     SNK_REQUIRE(py::field_set_ok(nv, &Base::fields_set_, 0, "n"), 65);
-    py::print(py::get_field(nv, &Base::n, &Base::fields_set_, 0, "n"));
-            SNK_DROP(nv); SNK_CHECK_GC(65);
+    py::print(py::get_field(nv, &Base::n, &Base::fields_set_, 0, "n"));  SNK_CHECK_GC(65);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

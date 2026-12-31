@@ -18,10 +18,10 @@ g 57
 58 4 return lambda self: "other"
 f 49 60 3 make
 63 0 
-73 7 other = make()
-76 16 run = other
-80 24 print(C().run())
-f 64 83 1 <module>
-87 0 
-g 149
-g 174
+72 7 other = make()
+74 16 run = other
+78 24 print(C().run())
+f 64 81 1 <module>
+85 0 
+g 147
+g 172

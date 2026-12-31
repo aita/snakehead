@@ -48,7 +48,7 @@ Any Groups_::advance()
 {
     SNK_LIB_FRAME(Any);
 
-    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value, (Any) value_1);
+    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value);
     value = py::dyn::run(py::dyn::Op(42), "", {this->it, _dyn_itertools::_missing});
             SNK_KEEP(value); SNK_CHECK(145);
     // L146: if value is _missing:
@@ -60,15 +60,14 @@ Any Groups_::advance()
     this->value = py::stored<Any>(this, value);
     this->fresh = py::stored<Any>(this, py::box(true));
     // L150: self.now = value if self.key is None else self.key(value)
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (this->key.is_none()) {
-        value_1 = value;  SNK_KEEP(value_1);
+        value_1 = value;
     } else {
         Any tmp_2 = py::dyn::call(this->key, {value});  SNK_CHECK(150);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
-            SNK_DROP(value);
-    this->now = py::stored<Any>(this, value_1);  SNK_DROP(value_1);
+    this->now = py::stored<Any>(this, value_1);
     this->same = py::stored<Any>(this, py::box(false));
     return py::box(true);
 }
@@ -85,7 +84,7 @@ Any Groups_::in_group()
     if (!tmp_1) {
         bool tmp_2 = py::dyn::is_in(this->now, py::box(std::tuple<Any>{this->target}));
                 SNK_CHECK(155);
-        boolop = py::box(tmp_2);  SNK_KEEP(boolop);
+        boolop = py::box(tmp_2);
     }
     return boolop;
 }

@@ -57,18 +57,16 @@ template <class T> T reduce(fn<T(T, T)> function, Iterator<T>* iterable, tuple_o
     // L47: if len(args) > 1:
     //          raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
     Int tmp_1 = py::len(args);  SNK_CHECK(47);
-            SNK_ROOTS_IN(py::ctx(), function, iterable, args, tmp_1, (Int) tmp_2, (Iterator<T>*) it,
-                    (T) value, (Int) tmp_3, (list<T>) first, (Int) tmp_4, (T) element,
-                    (Iterator<T>*) generator_1);
     if (tmp_1 > 1) {
         // L48: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-        Int tmp_2 = py::len(args);  SNK_KEEP(tmp_2); SNK_CHECK(48);
+        Int tmp_2 = py::len(args);  SNK_CHECK(48);
+                SNK_ROOTS_IN(py::ctx(), function, iterable, args, tmp_1, tmp_2);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("reduce() takes at most 3 arguments (", tmp_2.value() + 2,
                 " given)"))), 48);
     }
-    Iterator<T>* it = iterable;  SNK_KEEP(it);
-    T value = py::unset<T>();  SNK_KEEP(value);
+    Iterator<T>* it = iterable;
+    T value = py::unset<T>();
     // L50: if len(args) == 1:
     //          value = args[0]
     //      else:
@@ -76,7 +74,9 @@ template <class T> T reduce(fn<T(T, T)> function, Iterator<T>* iterable, tuple_o
     //          if len(first) == 0:
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //          value = first[0]
-    Int tmp_3 = py::len(args);  SNK_KEEP(tmp_3); SNK_CHECK(50);
+    Int tmp_3 = py::len(args);  SNK_CHECK(50);
+            SNK_ROOTS_IN(py::ctx(), function, iterable, args, tmp_1, it, value, tmp_3,
+                    (list<T>) first, (Int) tmp_4, (T) element, (Iterator<T>*) generator_1);
     if (tmp_3 == 1) {
         value = args[0];  SNK_KEEP(value);
     } else {
@@ -101,7 +101,7 @@ template <class T> T reduce(fn<T(T, T)> function, Iterator<T>* iterable, tuple_o
         T result_1 = function(value, element);  SNK_CHECK(58);
         value = result_1;  SNK_KEEP(value);
     }
-            SNK_KEEP(element); SNK_CHECK(57);
+            SNK_CHECK(57);
     return value;
 }
 
@@ -118,10 +118,10 @@ template <class T> list<T> _take(Iterator<T>* it)
     // L63: for x in it:
     //          return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x);
+    while (generator_1->next(x)) {
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(63);
+            SNK_CHECK(63);
     return list<T>();
 }
 

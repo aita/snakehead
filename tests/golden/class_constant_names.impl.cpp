@@ -70,7 +70,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<IB>) ib_obj, (py::stack<IB>) ib_obj_1, (py::stack<Low>) low_obj,
-            (py::stack<Tag>) tag_obj, (py::stack<Tag>) tag_obj_1, (Int) snk_u, (Int) snk_u_1);
+            (py::stack<Tag>) tag_obj, (py::stack<Tag>) tag_obj_1);
 
     py::stack<IB> ib_obj;  SNK_KEEP(ib_obj);
     py::stack<IB> ib_obj_1;  SNK_KEEP(ib_obj_1);
@@ -87,12 +87,12 @@ void snk_h_top()
 
     py::print(class_constant_names::b->x, B::snk_h_value_x);  SNK_CHECK_GC(36);
 
-    py::print(py::init_rooted(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);  SNK_CHECK_GC(49);
+    py::print(py::init_fresh(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);  SNK_CHECK_GC(49);
     class_constant_names::snk_h_class_TagZd_made = 0;
 
     // L64: print(Tag().id, Tag().id)
-    Int snk_u = py::init(tag_obj.make())->id;  SNK_KEEP(snk_u); SNK_GC();
-    Int snk_u_1 = py::init(tag_obj_1.make())->id;  SNK_KEEP(snk_u_1); SNK_GC();
+    Int snk_u = py::init(tag_obj.make())->id;  SNK_GC_WITH(snk_u);
+    Int snk_u_1 = py::init(tag_obj_1.make())->id;  SNK_GC_WITH(snk_u, snk_u_1);
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(64);
 
     py::print(snk_h_type_Own::snk_h_value_Own);  SNK_GC();

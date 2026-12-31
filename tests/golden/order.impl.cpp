@@ -72,7 +72,7 @@ void main()
 {
     SNK_DEF("main", 40, void);
     SNK_ROOTS((py::stack<Counter>) counter_obj, (Int) trace_1, (Int) trace_2, (Int) trace_3,
-            (Int) trace_4, (Int) trace_5, (Int) trace_6, (Int) trace_7, (Counter*) c);
+            (Int) trace_4, (Int) trace_5, (Int) trace_6, (Int) trace_7);
 
     py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
     // L41: print(pair(trace("a", 1), trace("b", 2)))
@@ -88,7 +88,7 @@ void main()
     Int trace_6 = order::trace("f", 6);  SNK_KEEP(trace_6); SNK_CHECK(43);
     Int trace_7 = order::trace("g", 7);  SNK_KEEP(trace_7); SNK_CHECK(43);
     py::print(py::own::sub<2>(trace_5, trace_6 * trace_7));  SNK_CHECK_GC(43);
-    Counter* c = py::init(counter_obj.make());  SNK_KEEP(c); SNK_GC();
+    Counter* c = py::init(counter_obj.make());  SNK_GC();
     // L45: c.n += c.bump(5)
     Int old_1 = c->n;
     Int bump_1 = c->bump(5);
@@ -102,7 +102,7 @@ void main()
     if (chain_1) {
         chain_1 = tmp_1 < 20;
     }
-    py::print(chain_1, c->n);  SNK_DROP(c); SNK_CHECK_GC(47);
+    py::print(chain_1, c->n);  SNK_CHECK_GC(47);
     SNK_TRY {
         // L49: ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
         Int trace_8 = order::trace("h", 1);  SNK_CHECK(49);

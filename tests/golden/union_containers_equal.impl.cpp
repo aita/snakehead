@@ -233,19 +233,19 @@ void main()
     //      )
     bool of_class_1 = union_containers_equal::of_class(
             std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
-            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 1)}}},
+            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 1)}}},
             std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
-            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 1)}}});  SNK_CHECK_GC(70);
+            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 1)}}});  SNK_CHECK(70);
     bool of_class_2 = union_containers_equal::of_class(
             std::variant<A*, dict<str, A*>>{std::in_place_index<0>,
-            py::init_rooted(a_obj.make(), 1)},
+            py::init_fresh(a_obj.make(), 1)},
             std::variant<A*, dict<str, A*>>{std::in_place_index<0>,
-            py::init_rooted(a_obj_1.make(), 1)});  SNK_CHECK_GC(71);
+            py::init_fresh(a_obj_1.make(), 1)});  SNK_CHECK_GC(71);
     bool of_class_3 = union_containers_equal::of_class(
             std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
-            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 1)}}},
+            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 1)}}},
             std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
-            dict<str, A*>{{"a", py::init_rooted(py::make<A>(), 2)}}});  SNK_CHECK_GC(72);
+            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 2)}}});  SNK_CHECK(72);
     py::print(
             py::line_arg(of_class_1),
             py::line_arg(of_class_2),
@@ -253,15 +253,15 @@ void main()
     list<std::variant<A*, dict<str, Int>>> xs{
             std::variant<A*, dict<str, Int>>{std::in_place_index<1>, dict<str, Int>{{"a", 1}}},
             std::variant<A*, dict<str, Int>>{std::in_place_index<0>,
-            py::init_rooted(py::make<A>(), 1)}};  SNK_KEEP(xs); SNK_GC();
+            py::init_fresh(py::make<A>(), 1)}};  SNK_KEEP(xs);
     list<std::variant<A*, dict<str, Int>>> ys{
             std::variant<A*, dict<str, Int>>{std::in_place_index<1>, dict<str, Int>{{"a", 1}}},
             std::variant<A*, dict<str, Int>>{std::in_place_index<0>,
-            py::init_rooted(py::make<A>(), 1)}};  SNK_KEEP(ys); SNK_GC();
+            py::init_fresh(py::make<A>(), 1)}};  SNK_KEEP(ys);
     py::print(py::py_eq(xs, ys), py::py_contains(xs,
             std::variant<A*, dict<str, Int>>{std::in_place_index<1>, dict<str, Int>{{"a", 1}}}),
             py::py_contains(xs, std::variant<A*, dict<str, Int>>{std::in_place_index<0>,
-            py::init_rooted(py::make<A>(), 2)}));  SNK_DROP(ys); SNK_GC();
+            py::init_fresh(py::make<A>(), 2)}));  SNK_DROP(ys); SNK_GC();
     // L77: print(tuples((1, "a"), (1, "a")), tuples((1, "a"), 1))
     bool tuples_1 = union_containers_equal::tuples(
             std::variant<Int, std::pair<Int, str>>{std::in_place_index<1>,
@@ -307,13 +307,13 @@ void main()
             union_containers_equal::union_text_(nn));  SNK_DROP(d, nn, xs, zs); SNK_CHECK_GC(84);
     // L85: print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
     bool partial_1 = union_containers_equal::partial(
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(a_obj_2.make(), 1)},
-            py::init_rooted(a_obj_3.make(), 1));  SNK_CHECK_GC(85);
+            std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(a_obj_2.make(), 1)},
+            py::init_fresh(a_obj_3.make(), 1));  SNK_CHECK_GC(85);
     bool partial_2 = union_containers_equal::partial(
-            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(b_obj.make(), 1)},
-            py::init_rooted(a_obj_4.make(), 1));  SNK_CHECK_GC(85);
+            std::variant<A*, B*>{std::in_place_index<1>, py::init_fresh(b_obj.make(), 1)},
+            py::init_fresh(a_obj_4.make(), 1));  SNK_CHECK_GC(85);
     bool partial_3 = union_containers_equal::partial(
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(a_obj_5.make(), 1)},
+            std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(a_obj_5.make(), 1)},
             nullptr);  SNK_CHECK_GC(85);
     py::print(partial_1, partial_2, partial_3);  SNK_GC();
     // L86: print(
@@ -323,18 +323,18 @@ void main()
     //          one_shared(A(1), A(1)),
     //      )
     bool differ_1 = union_containers_equal::differ(nullptr,
-            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(b_obj_1.make(), 1)});
+            std::variant<A*, B*>{std::in_place_index<1>, py::init_fresh(b_obj_1.make(), 1)});
             SNK_CHECK_GC(87);
-    bool differ_2 = union_containers_equal::differ(py::init_rooted(a_obj_6.make(), 2),
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(a_obj_7.make(), 2)});
+    bool differ_2 = union_containers_equal::differ(py::init_fresh(a_obj_6.make(), 2),
+            std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(a_obj_7.make(), 2)});
             SNK_CHECK_GC(88);
     bool one_shared_1 = union_containers_equal::one_shared(
             std::variant<A*, Int>{std::in_place_index<1>, 1},
             std::variant<A*, str, std::monostate>{std::in_place_index<1>, "a"});  SNK_CHECK(89);
     bool one_shared_2 = union_containers_equal::one_shared(
-            std::variant<A*, Int>{std::in_place_index<0>, py::init_rooted(a_obj_8.make(), 1)},
+            std::variant<A*, Int>{std::in_place_index<0>, py::init_fresh(a_obj_8.make(), 1)},
             std::variant<A*, str, std::monostate>{std::in_place_index<0>,
-            py::init_rooted(a_obj_9.make(), 1)});  SNK_CHECK_GC(90);
+            py::init_fresh(a_obj_9.make(), 1)});  SNK_CHECK_GC(90);
     py::print(
             py::line_arg(differ_1),
             py::line_arg(differ_2),

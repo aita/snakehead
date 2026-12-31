@@ -4,10 +4,10 @@ file eq_other_types.cppm eq_other_types.py
 45 18 class B:
 60 26 class C:
 72 34 class D:
-87 38 def say[T](text: str, x: T) -> T:
-91 39 print(text)
-92 40 return x
-f 88 93 38 say
+91 38 def say[T](text: str, x: T) -> T:
+95 39 print(text)
+96 40 return x
+f 92 97 38 say
 file eq_other_types.impl.cpp eq_other_types.py
 24 9 def __init__(self, n: int) -> None:
 26 10 self.n = n

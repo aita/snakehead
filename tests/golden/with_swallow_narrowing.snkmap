@@ -23,23 +23,23 @@ l 61 67
 73 30 print("none", v)
 f 56 75 22 raised
 78 33 def asserted(v: int | None) -> str:
-84 34 with Guard(True), Guard(False):
-90 35 assert v is not None
-l 89 93
-95 34 with Guard(True), Guard(False):
-l 86 96
-100 36 return "none" if v is None else str(v)
-f 79 108 33 asserted
-111 39 def field(x: Node) -> str:
-116 40 with Guard(True):
-119 41 if x.n is None:
-121 42 raise ValueError("field")
-l 118 123
-125 40 with Guard(True):
-127 43 return "none" if x.n is None else str(x.n)
-f 112 136 39 field
-139 46 raised(None)
-144 47 raised(3)
-146 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
-f 140 157 1 <module>
-161 46 raised(None)
+83 34 with Guard(True), Guard(False):
+89 35 assert v is not None
+l 88 92
+94 34 with Guard(True), Guard(False):
+l 85 95
+99 36 return "none" if v is None else str(v)
+f 79 107 33 asserted
+110 39 def field(x: Node) -> str:
+114 40 with Guard(True):
+117 41 if x.n is None:
+119 42 raise ValueError("field")
+l 116 121
+123 40 with Guard(True):
+125 43 return "none" if x.n is None else str(x.n)
+f 111 134 39 field
+137 46 raised(None)
+142 47 raised(3)
+144 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
+f 138 155 1 <module>
+159 46 raised(None)

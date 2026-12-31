@@ -70,40 +70,32 @@ void scoped()
     SNK_DEF("scoped", 26, void);
 
     std::int64_t n = 100;
-    list<double> comp;
-            SNK_ROOTS(comp, (list<std::pair<Int, std::pair<str, double>>>) pairs_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) label,
-                    (list<str>) comp_2, (list<std::pair<Int, std::pair<str, double>>>) pairs_2,
-                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4);
+    list<double> comp;  SNK_ROOTS(comp, (str) label, (list<str>) comp_2);
     // L29: [n * f for n, (s, f) in pairs()]
-    list<std::pair<Int, std::pair<str, double>>> pairs_1 = assign_targets::pairs();
-            SNK_KEEP(pairs_1); SNK_CHECK_GC(29);
-    for (auto held : pairs_1) {  SNK_KEEP(held); SNK_GC();
+    list<std::pair<Int, std::pair<str, double>>> pairs_1 = assign_targets::pairs();  SNK_CHECK(29);
+    for (auto held : pairs_1) {  SNK_GC_WITH(pairs_1, held);
         auto& [unpacked29_21_0, unpacked29_24_1] = held;  SNK_POLL(29);
         Int n_2 = unpacked29_21_0;
-        auto held_2 = unpacked29_24_1;  SNK_KEEP(held_2);
+        auto held_2 = unpacked29_24_1;
         auto& [s, f] = held_2;
         // L29: [n * f for n, (s, f) in pairs()]
         double value_1{};
         SNK_REQUIRE(py::to_float(n_2, value_1), 29);
         comp.append(value_1 * f);
     }
-            SNK_DROP(pairs_1);
     list<double> out_ = comp;  SNK_DROP(comp);
     py::print("outer", out_, n);  SNK_GC();
     str label = "outer";  SNK_KEEP(label);
     // L32: print([s for label, (s, _) in pairs()], label)
     list<str> comp_2;  SNK_KEEP(comp_2);
-    list<std::pair<Int, std::pair<str, double>>> pairs_2 = assign_targets::pairs();
-            SNK_KEEP(pairs_2); SNK_CHECK(32);
-    for (auto held_3 : pairs_2) {  SNK_KEEP(held_3); SNK_GC();
+    list<std::pair<Int, std::pair<str, double>>> pairs_2 = assign_targets::pairs();  SNK_CHECK(32);
+    for (auto held_3 : pairs_2) {  SNK_GC_WITH(pairs_2, held_3);
         auto& [unpacked32_17_0, unpacked32_24_1] = held_3;  SNK_POLL(32);
         Int label_2 = unpacked32_17_0;
-        auto held_4 = unpacked32_24_1;  SNK_KEEP(held_4);
+        auto held_4 = unpacked32_24_1;
         auto& [s_2, ZuZu32_10] = held_4;
         comp_2.append(s_2);
     }
-            SNK_DROP(pairs_2);
     py::print(comp_2, label);  SNK_DROP(label, comp_2); SNK_CHECK_GC(32);
 }
 
@@ -111,41 +103,32 @@ void scoped()
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((py::stack<Body>) body_obj, (Body*) b, (list<Int>) xs, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-            (py::shadow::ErasedWide) held_4, (Int) a, (py::shadow::ErasedWide) held_5,
-            (py::shadow::ErasedWide) held_6, (py::shadow::ErasedWide) held_7,
-            (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9,
-            (py::shadow::ErasedWide) held_10, (Int) n,
+    SNK_ROOTS((py::stack<Body>) body_obj, (list<Int>) xs, (Int) a, (py::shadow::ErasedWide) held_5,
+            (py::shadow::ErasedWide) held_9, (Int) n,
             (list<std::pair<Int, std::pair<str, double>>>) pairs_1,
             (py::shadow::ErasedWide) held_11,
             (list<std::pair<Int, std::pair<str, double>>>) pairs_2,
-            (py::shadow::ErasedWide) held_12, (list<double>) comp,
-            (list<std::pair<Int, std::pair<str, double>>>) pairs_3,
-            (py::shadow::ErasedWide) held_13, (py::shadow::ErasedWide) held_14,
-            (dict<str, Int>) comp_2, (list<std::pair<Int, std::pair<str, double>>>) pairs_4,
-            (py::shadow::ErasedWide) held_15, (py::shadow::ErasedWide) held_16, (list<str>) calls);
+            (py::shadow::ErasedWide) held_12, (list<double>) comp, (dict<str, Int>) comp_2,
+            (list<str>) calls);
 
     py::stack<Body> body_obj;  SNK_KEEP(body_obj);
-    Body* b = py::init(body_obj.make(), 1.0, 2.0);  SNK_KEEP(b); SNK_GC();
+    Body* b = py::init(body_obj.make(), 1.0, 2.0);  SNK_GC();
     b->push(std::pair<double, double>{0.5, -0.5});
     py::print(b->x, b->y, b->vx, b->vy);  SNK_GC();
     list<Int> xs{3, 1, 2};  SNK_KEEP(xs);
-    auto held = std::pair<Int, Int>{0, 2};  SNK_KEEP(held);
+    auto held = std::pair<Int, Int>{0, 2};
     auto& [i, j] = held;
     auto held_2 = std::pair<Int, Int>{xs.unchecked(j.value()), xs.unchecked(i.value())};
-            SNK_KEEP(held_2);
     auto& [unpacked42, unpacked42_2] = held_2;
     xs.set_unchecked(i.value(), unpacked42);
     xs.set_unchecked(j.value(), unpacked42_2);
     py::print(xs);  SNK_CHECK_GC(43);
-    auto held_3 = std::pair<Int, Int>{9, 1};  SNK_KEEP(held_3);
+    auto held_3 = std::pair<Int, Int>{9, 1};
     auto& [unpacked45, unpacked45_2] = held_3;
     SNK_REQUIRE(xs.put(xs.unchecked(0) - 1, unpacked45), 45);
     xs.set_unchecked(0, unpacked45_2);
     py::print(xs);  SNK_CHECK_GC(46);
     auto held_4 = std::pair<Int, std::pair<str, double>>{1, std::pair<str, double>{"s", 2.5}};
-            SNK_KEEP(held_4);
     auto& [unpacked47, unpacked47_2] = held_4;
     Int a = unpacked47;  SNK_KEEP(a);
     auto held_5 = unpacked47_2;  SNK_KEEP(held_5);
@@ -153,13 +136,12 @@ void main()
     py::print(a, s, f);  SNK_CHECK_GC(48);
     auto held_6 = std::pair<Int, std::pair<Int, std::pair<Int, double>>>{2,
             std::pair<Int, std::pair<Int, double>>{3, std::pair<Int, double>{4, 0.25}}};
-            SNK_KEEP(held_6);
     auto& [unpacked49, unpacked49_2] = held_6;
     a = unpacked49;  SNK_KEEP(a);
-    auto held_7 = unpacked49_2;  SNK_KEEP(held_7);
+    auto held_7 = unpacked49_2;
     auto& [unpacked49_3, unpacked49_4] = held_7;
     b->hits = py::stored<Int>(b, unpacked49_3);
-    auto held_8 = unpacked49_4;  SNK_KEEP(held_8);
+    auto held_8 = unpacked49_4;
     auto& [unpacked49_5, unpacked49_6] = held_8;
     xs.set_unchecked(2, unpacked49_5);
     f = unpacked49_6;  SNK_KEEP(held_5);
@@ -171,7 +153,7 @@ void main()
     // L54: d["k"], u = u, d["k"]
     Int item_1{};
     SNK_REQUIRE(d.item("k", item_1), 54);
-    auto held_10 = std::pair<Int, Int>{u, item_1};  SNK_KEEP(held_10);
+    auto held_10 = std::pair<Int, Int>{u, item_1};
     auto& [unpacked54, unpacked54_2] = held_10;
     d.set("k", unpacked54);
     u = unpacked54_2;  SNK_KEEP(held_9);
@@ -186,7 +168,7 @@ void main()
         n = unpacked56;  SNK_KEEP(n);
         // L56: for n, (s, f) in pairs():
         std::pair<str, double> values_1 = unpacked56_2;
-        s = values_1.first;  SNK_KEEP(held_5);
+        s = values_1.first;
         f = values_1.second;  SNK_KEEP(held_5);
         py::print(n, s, f);  SNK_CHECK(57);
     }
@@ -200,38 +182,34 @@ void main()
         n = unpacked58;  SNK_KEEP(n);
         // L58: for [n, (s, f)] in pairs():
         std::pair<str, double> values_2 = unpacked58_2;
-        s = values_2.first;  SNK_KEEP(held_5);
+        s = values_2.first;
         f = values_2.second;  SNK_KEEP(held_5);
         py::print(n + 1, s);  SNK_CHECK(59);
     }
             SNK_DROP(pairs_2);
     // L60: print([n * f for n, (s, f) in pairs()])
     list<double> comp;  SNK_KEEP(comp);
-    list<std::pair<Int, std::pair<str, double>>> pairs_3 = assign_targets::pairs();
-            SNK_KEEP(pairs_3); SNK_CHECK(60);
-    for (auto held_13 : pairs_3) {  SNK_KEEP(held_13); SNK_GC();
+    list<std::pair<Int, std::pair<str, double>>> pairs_3 = assign_targets::pairs();  SNK_CHECK(60);
+    for (auto held_13 : pairs_3) {  SNK_GC_WITH(pairs_3, held_13);
         auto& [unpacked60_21_0, unpacked60_24_1] = held_13;  SNK_POLL(60);
         Int n_2 = unpacked60_21_0;
-        auto held_14 = unpacked60_24_1;  SNK_KEEP(held_14);
+        auto held_14 = unpacked60_24_1;
         auto& [s_2, f_2] = held_14;
         double value_1{};
         SNK_REQUIRE(py::to_float(n_2, value_1), 60);
         comp.append(value_1 * f_2);
     }
-            SNK_DROP(pairs_3);
     py::print(comp);  SNK_DROP(comp); SNK_GC();
     // L61: print({s: n for n, (s, _) in pairs()})
     dict<str, Int> comp_2;  SNK_KEEP(comp_2);
-    list<std::pair<Int, std::pair<str, double>>> pairs_4 = assign_targets::pairs();
-            SNK_KEEP(pairs_4); SNK_CHECK(61);
-    for (auto held_15 : pairs_4) {  SNK_KEEP(held_15); SNK_GC();
+    list<std::pair<Int, std::pair<str, double>>> pairs_4 = assign_targets::pairs();  SNK_CHECK(61);
+    for (auto held_15 : pairs_4) {  SNK_GC_WITH(pairs_4, held_15);
         auto& [unpacked61_20_0, unpacked61_23_1] = held_15;  SNK_POLL(61);
         Int n_3 = unpacked61_20_0;
-        auto held_16 = unpacked61_23_1;  SNK_KEEP(held_16);
+        auto held_16 = unpacked61_23_1;
         auto& [s_3, ZuZu61_10] = held_16;
         comp_2.set(s_3, n_3);
     }
-            SNK_DROP(pairs_4);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(61);
     list<str> calls;  SNK_KEEP(calls);
     str q = "same";
@@ -244,7 +222,7 @@ void main()
     Int chained68_4 = assign_targets::noted(calls, "again", 7);
     b->hits = py::stored<Int>(b, chained68_4);
     SNK_REQUIRE(xs.put(1, chained68_4), 68);
-    py::print(b->hits, xs, calls);  SNK_DROP(b, calls, xs); SNK_CHECK_GC(69);
+    py::print(b->hits, xs, calls);  SNK_DROP(calls, xs); SNK_CHECK_GC(69);
     std::pair<Int, Int> chained70_4 = std::pair<Int, Int>{1, 2};
     std::pair<Int, Int> t1 = chained70_4;
     std::pair<Int, Int> t2 = chained70_4;

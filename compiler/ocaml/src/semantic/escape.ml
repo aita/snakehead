@@ -74,11 +74,21 @@ let self_escapes (m : meth) = m.mcls.chost <> None || get (Callgraph.M m) 0
 (* The methods [names] the runtime calls on the objects [x] may hold, itself or inside: of the
    class, or where it has none of those below it (a method's overrides are what arg_escapes looks
    at). An Any may hold an object of any class of the program. *)
-let methods_of names (x : expr) =
+let methods_made names (x : expr) =
   let classes = if Types.mentions_any x.ty then List.filter (fun (c : cls) -> not c.cbuiltin) !all_classes else Runtime_calls.classes_in x.ty in
   List.concat_map (fun c ->
       List.concat_map (fun n -> List.filter_map (function Callgraph.V m | M m -> Some m | F _ | S _ -> None) (Runtime_calls.runtime_dunder c n)) names)
     classes
+
+(* ... kept by the type while [run] asks them of every expression again and again: no class changes then *)
+let made : (string * int, ty * meth list) Hashtbl.t option ref = ref None
+let methods_of names (x : expr) = match !made with
+  | None -> methods_made names x
+  | Some table ->
+    let key = (List.hd names, Types.shape 3 x.ty) in
+    match List.find_opt (fun (t, _) -> t == x.ty || equal_ty t x.ty) (Hashtbl.find_all table key) with
+    | Some (_, l) -> l
+    | None -> let l = methods_made names x in Hashtbl.add table key (x.ty, l); l
 
 (* An object printed through a user __str__ / __repr__ that keeps self. *)
 let text_methods = methods_of [ "__str__"; "__repr__"; "__format__" ]
@@ -398,6 +408,8 @@ let class_problem (c : cls) =
 (* -- the analysis ----------------------------------------------------------------- *)
 
 let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) ~(may_raise : expr -> bool) =
+  made := Some (Hashtbl.create 256);
+  Fun.protect ~finally:(fun () -> made := None) @@ fun () ->
   Hashtbl.reset frame_sites;
   Hashtbl.reset heap_reasons;
   Hashtbl.reset summaries;

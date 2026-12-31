@@ -20,21 +20,21 @@ f 44 51 10 describe
 f 61 68 13 area
 71 15 def name(self): return "circle"
 77 4 class Shape(abc.ABC):
-89 16 class Bad(Shape): pass
-96 17 print(Circle(2).describe())
-99 18 try: Shape()
-l 100 108
-110 19 except TypeError as e: print(e)
-l 109 112
-113 20 try: Bad()
-l 114 122
-124 21 except TypeError as e: print(e)
-l 123 126
-f 78 127 1 <module>
-131 4 class Shape(abc.ABC):
-g 192
-193 4 class Shape(abc.ABC):
-g 215
-216 4 class Shape(abc.ABC):
-g 219
-220 4 class Shape(abc.ABC):
+88 16 class Bad(Shape): pass
+95 17 print(Circle(2).describe())
+98 18 try: Shape()
+l 99 107
+109 19 except TypeError as e: print(e)
+l 108 111
+112 20 try: Bad()
+l 113 121
+123 21 except TypeError as e: print(e)
+l 122 125
+f 78 126 1 <module>
+130 4 class Shape(abc.ABC):
+g 191
+192 4 class Shape(abc.ABC):
+g 214
+215 4 class Shape(abc.ABC):
+g 218
+219 4 class Shape(abc.ABC):

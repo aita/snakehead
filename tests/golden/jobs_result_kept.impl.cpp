@@ -66,10 +66,10 @@ Tally* tally(str name, Int n)
 // L17: def label(name: str, n: int) -> str:
 SNK_SMALL str label(str name, Int n)
 {
-    SNK_DEF("label", 17, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("label", 17, str);
 
     // L18: return f"{name}:{n}"
-    str value_1 = py::format(name, ":", n);  SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    str value_1 = py::format(name, ":", n);  SNK_CHECK(18); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -96,8 +96,8 @@ Int churn(Int n)
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             list<list<str>> comp;  SNK_KEEP(comp);
             // L28: [[str(i), str(i * turn)] for i in range(n)]
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = n;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = n;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;

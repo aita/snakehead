@@ -1357,18 +1357,18 @@ void main()
     SNK_DEF("main", 144, void);
 
     Generator<Int, py::NoneType, py::NoneType>* g = py::make<generator_values::count>(4);
-            SNK_ROOTS(g, (Int) tmp_1, (Int) tmp_2, (Int) x,
-                    (Generator<Int, py::NoneType, py::NoneType>*) generator_1, (Int) tmp_3,
+            SNK_ROOTS(g, (Int) tmp_1, (Int) x,
+                    (Generator<Int, py::NoneType, py::NoneType>*) generator_1,
                     (Generator<double, double, Int>*) avg,
-                    (Generator<str, py::NoneType, py::NoneType>*) gd, (str) tmp_7, (str) tmp_8,
-                    (Generator<str, py::NoneType, py::NoneType>*) fresh, (str) tmp_9,
+                    (Generator<str, py::NoneType, py::NoneType>*) gd,
+                    (Generator<str, py::NoneType, py::NoneType>*) fresh,
                     (Generator<Int, py::NoneType, py::NoneType>*) done, (Int) _,
                     (Generator<Int, py::NoneType, py::NoneType>*) generator_2,
-                    (Generator<Int, py::NoneType, py::NoneType>*) s, (Int) tmp_10,
+                    (Generator<Int, py::NoneType, py::NoneType>*) s,
                     (Generator<double, double, py::NoneType>*) d,
-                    (Generator<Int, py::NoneType, py::NoneType>*) o, (Int) tmp_14, (Int) tmp_15,
-                    (Int) tmp_16, (Generator<Int, py::NoneType, py::NoneType>*) oc, (Int) tmp_17,
-                    (Int) v, (generator_values::chain*) chain_1, (Int) c,
+                    (Generator<Int, py::NoneType, py::NoneType>*) o,
+                    (Generator<Int, py::NoneType, py::NoneType>*) oc, (Int) v,
+                    (generator_values::chain*) chain_1, (Int) c,
                     (generator_values::countdown*) countdown_1, (str) leaf,
                     (generator_values::leaves*) leaves_1, (Tree*) t,
                     (generator_values::Tree_walk*) Tree_walk_1, (str) line,
@@ -1377,7 +1377,7 @@ void main()
                     (list<Int>) comp, (Iterator<Int>*) generator_4);
     // L146: print(next(g), next(g))
     Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(146);
-    Int tmp_2 = py::next_or_stop(g);  SNK_KEEP(tmp_2); SNK_CHECK_GC(146);
+    Int tmp_2 = py::next_or_stop(g);  SNK_CHECK(146); SNK_GC_WITH(tmp_2);
     py::print(tmp_1, tmp_2);  SNK_CHECK_GC(146);
     Int x;  SNK_KEEP(x);
     // L147: for x in g:
@@ -1388,7 +1388,7 @@ void main()
     }
             SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK(147);
     // L149: print(next(g, -1))
-    Int tmp_3 = py::next_or(g, -1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(149);
+    Int tmp_3 = py::next_or(g, -1);  SNK_CHECK(149); SNK_GC_WITH(tmp_3);
     py::print(tmp_3);  SNK_CHECK_GC(149);
     SNK_TRY {
         py::next_or_stop(g);  SNK_CHECK_GC(151);
@@ -1415,12 +1415,12 @@ void main()
     Generator<str, py::NoneType, py::NoneType>* gd = py::make<generator_values::guarded>();
             SNK_KEEP(gd);
     // L165: print(next(gd))
-    str tmp_7 = py::next_or_stop(gd);  SNK_KEEP(tmp_7); SNK_CHECK_GC(165);
-    py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(165);
+    str tmp_7 = py::next_or_stop(gd);  SNK_CHECK(165); SNK_GC_WITH(tmp_7);
+    py::print(tmp_7);  SNK_CHECK_GC(165);
     // L166: print(gd.throw(Stop(7)))
     Stop* stop_1 = py::init(py::make<Stop>(), 7);  SNK_CHECK(166);
-    str tmp_8 = py::throw_into(gd, stop_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(166);
-    py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(166);
+    str tmp_8 = py::throw_into(gd, stop_1);  SNK_CHECK(166); SNK_GC_WITH(tmp_8);
+    py::print(tmp_8);  SNK_CHECK_GC(166);
     py::close_by_hand(gd);  SNK_CHECK_GC(167);
     py::close_by_hand(gd);  SNK_DROP(gd); SNK_CHECK_GC(168);
     SNK_TRY {
@@ -1435,8 +1435,8 @@ void main()
             SNK_KEEP(fresh);
     py::close_by_hand(fresh);  SNK_CHECK_GC(174);
     // L175: print(next(fresh, "nothing"))
-    str tmp_9 = py::next_or(fresh, "nothing");  SNK_KEEP(tmp_9); SNK_DROP(fresh); SNK_CHECK_GC(175);
-    py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(175);
+    str tmp_9 = py::next_or(fresh, "nothing");  SNK_DROP(fresh); SNK_CHECK(175); SNK_GC_WITH(tmp_9);
+    py::print(tmp_9);  SNK_CHECK_GC(175);
     Generator<Int, py::NoneType, py::NoneType>* done = py::make<generator_values::count>(1);
             SNK_KEEP(done);
     Int _;  SNK_KEEP(_);
@@ -1457,7 +1457,7 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* s = py::make<generator_values::stubborn>();
             SNK_KEEP(s);
     // L185: print(next(s))
-    Int tmp_10 = py::next_or_stop(s);  SNK_KEEP(tmp_10); SNK_CHECK_GC(185);
+    Int tmp_10 = py::next_or_stop(s);  SNK_CHECK(185); SNK_GC_WITH(tmp_10);
     py::print(tmp_10);  SNK_CHECK_GC(185);
     py::close_by_hand(s);  SNK_CHECK_GC(186);
     py::close_by_hand(s);  SNK_DROP(s); SNK_CHECK_GC(187);
@@ -1477,19 +1477,19 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* o = py::make<generator_values::outer_catch>();
             SNK_KEEP(o);
     // L195: print(next(o))
-    Int tmp_14 = py::next_or_stop(o);  SNK_KEEP(tmp_14); SNK_CHECK_GC(195);
+    Int tmp_14 = py::next_or_stop(o);  SNK_CHECK(195); SNK_GC_WITH(tmp_14);
     py::print(tmp_14);  SNK_CHECK_GC(195);
     // L196: print(o.throw(Stop(2)))
     Stop* stop_4 = py::init(py::make<Stop>(), 2);  SNK_CHECK(196);
-    Int tmp_15 = py::throw_into(o, stop_4);  SNK_KEEP(tmp_15); SNK_CHECK_GC(196);
+    Int tmp_15 = py::throw_into(o, stop_4);  SNK_CHECK(196); SNK_GC_WITH(tmp_15);
     py::print(tmp_15);  SNK_CHECK_GC(196);
     // L197: print(next(o))
-    Int tmp_16 = py::next_or_stop(o);  SNK_KEEP(tmp_16); SNK_DROP(o); SNK_CHECK_GC(197);
+    Int tmp_16 = py::next_or_stop(o);  SNK_DROP(o); SNK_CHECK(197); SNK_GC_WITH(tmp_16);
     py::print(tmp_16);  SNK_CHECK_GC(197);
     Generator<Int, py::NoneType, py::NoneType>* oc = py::make<generator_values::outer_close>();
             SNK_KEEP(oc);
     // L199: print(next(oc))
-    Int tmp_17 = py::next_or_stop(oc);  SNK_KEEP(tmp_17); SNK_CHECK_GC(199);
+    Int tmp_17 = py::next_or_stop(oc);  SNK_CHECK(199); SNK_GC_WITH(tmp_17);
     py::print(tmp_17);  SNK_CHECK_GC(199);
     py::close_by_hand(oc);  SNK_DROP(oc); SNK_CHECK_GC(200);
     Int v;  SNK_KEEP(v);
@@ -1564,7 +1564,7 @@ void main()
     while (generator_4->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(221);
         py::print("squares", v);  SNK_CHECK(222);
     }
-            SNK_KEEP(v); SNK_CHECK(221);
+            SNK_CHECK(221);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

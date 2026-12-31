@@ -40,7 +40,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::state_::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::state_::snk_h_init();  SNK_CHECK(3);
 
     // L13: VALUE = check()
     Int check_1 = flaky::check();  SNK_CHECK(13);

@@ -39,7 +39,7 @@ void main()
                     sets.unchecked(py::mod64(i + 1, n))};  SNK_KEEP(held);
             auto& [a, b] = held;
             a |= b;  SNK_KEEP(held);
-            b -= set<Int>{i};  SNK_KEEP(held);
+            b -= set<Int>{i};
         }
     }
     // L12: print([sorted(s) for s in sets])
@@ -56,7 +56,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    unpack_changed_twice::main();  SNK_CHECK_GC(15);
+    unpack_changed_twice::main();  SNK_CHECK(15);
 }
 
 // The module's initialisation (unpack_changed_twice.py's top): it runs once, at the first import of

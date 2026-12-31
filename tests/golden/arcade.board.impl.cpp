@@ -25,10 +25,11 @@ constexpr const char* snk_file_ = "arcade/board.py";
 // L6: def __init__(self) -> None:
 void Board::init_()
 {
-    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 6, void);
 
-    this->cells = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
-    for (std::int64_t _ = 0; _ < ::snk::arcade::SIZE * ::snk::arcade::SIZE; _++) {  SNK_GC();
+    this->cells = py::stored<list<Int>>(this, list<Int>());  SNK_GC_WITH(this);
+    for (std::int64_t _ = 0; _ < ::snk::arcade::SIZE * ::snk::arcade::SIZE; _++) {
+                SNK_GC_WITH(this);
         this->cells.append(0);
     }
 }

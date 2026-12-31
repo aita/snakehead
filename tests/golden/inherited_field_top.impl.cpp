@@ -31,10 +31,10 @@ SNK_SMALL void B::init_(Int n)
 // L13: def label(self) -> str:
 SNK_SMALL str D::label()
 {
-    SNK_DEF("label", 13, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("label", 13, str);  SNK_ROOTS(this);
 
     // L14: return "d" + str(self.n)
-    str value_1 = py::format("d", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("d", this->n);  SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 

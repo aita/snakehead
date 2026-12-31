@@ -28,12 +28,12 @@ Int f(list<Int> xs)
 {
     SNK_DEF("f", 8, Int);
 
-    list<Int> h;  SNK_ROOTS(xs, h, (Int) x, (Int) t);
+    list<Int> h;  SNK_ROOTS(xs, h, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
         ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(11);
     }
             SNK_DROP(xs);
-    Int t = ::snk::heapq::heappop<Int>(h);  SNK_KEEP(t); SNK_DROP(h); SNK_CHECK_GC(12);
+    Int t = ::snk::heapq::heappop<Int>(h);  SNK_CHECK(12);
     return t;
 }
 
@@ -47,7 +47,7 @@ dict<str, Int> dijkstra(dict<str, list<std::pair<str, Int>>> graph, str start)
             SNK_ROOTS(graph, start, dist, heap, (py::shadow::ErasedWide) held,
                     (list<std::pair<str, Int>>) item_2, (py::shadow::ErasedWide) held_2, (Int) nd);
     ::snk::heapq::heappush<std::pair<Int, str>>(heap, std::pair<Int, str>{0, start});
-            SNK_DROP(start); SNK_CHECK_GC(19);
+            SNK_DROP(start); SNK_CHECK(19);
     while (py::len(heap) != 0) {  SNK_GC_POLL(20);
         auto held = ::snk::heapq::heappop<std::pair<Int, str>>(heap);  SNK_KEEP(held);
         auto& [d, v] = held;  SNK_CHECK(21);
@@ -91,11 +91,10 @@ dict<str, Int> dijkstra(dict<str, list<std::pair<str, Int>>> graph, str start)
 // dynamic_heap_lists.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) f_1, (dict<str, Int>) dijkstra_1);
+    SNK_DEF("<module>", 1, void);
 
     // L32: print(f([3, 1, 2]))
-
-    Int f_1 = dynamic_heap_lists::f(list<Int>{3, 1, 2});  SNK_KEEP(f_1); SNK_CHECK_GC(32);
+    Int f_1 = dynamic_heap_lists::f(list<Int>{3, 1, 2});  SNK_CHECK(32);
     py::print(f_1);  SNK_CHECK_GC(32);
     // L33: print(dijkstra({"a": [("b", 1), ("c", 5)], "b": [("c", 2)], "c": []}, "a"))
     dict<str, Int> dijkstra_1 = dynamic_heap_lists::dijkstra(
@@ -103,8 +102,8 @@ void snk_h_top()
             {"a", list<std::pair<str, Int>>{std::pair<str, Int>{"b", 1},
             std::pair<str, Int>{"c", 5}}},
             {"b", list<std::pair<str, Int>>{std::pair<str, Int>{"c", 2}}},
-            {"c", list<std::pair<str, Int>>()}}, "a");  SNK_KEEP(dijkstra_1); SNK_CHECK_GC(33);
-    py::print(dijkstra_1);  SNK_DROP(dijkstra_1); SNK_CHECK_GC(33);
+            {"c", list<std::pair<str, Int>>()}}, "a");  SNK_CHECK(33); SNK_GC_WITH(dijkstra_1);
+    py::print(dijkstra_1);  SNK_CHECK_GC(33);
 }
 
 // The module's initialisation (dynamic_heap_lists.py's top): it runs once, at the first import of

@@ -42,9 +42,9 @@ SNK_SMALL str Box::str_()
 {
     SNK_DEF("__str__", 7, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L8: return f"Box{self.n}"
-    str value_1 = py::format("Box", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(8);
+    str value_1 = py::format("Box", this->n);  SNK_CHECK(8); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -95,8 +95,7 @@ void snk_h_top()
             (str) tmp_6, (str) _format_6, (str) tmp_7, (str) _format_7, (str) tmp_8, (str) tmp_9,
             (str) _format_8, (str) tmp_10, (str) _format_9, (str) _format_10, (str) _format_11,
             (str) _format_12, (str) tmp_11, (Int) tmp_12, (str) _format_13, (str) tmp_13,
-            (str) _str_1, (str) tmp_14, (str) tmp_15, (str) value_1, (str) tmp_16, (Int) grow_2,
-            (str) tmp_17, (str) tmp_18);
+            (str) tmp_14, (str) tmp_15, (str) tmp_16, (str) tmp_17, (str) tmp_18);
 
     py::stack<Pop> pop_obj;  SNK_KEEP(pop_obj);
     py::stack<Pop> pop_obj_1;  SNK_KEEP(pop_obj_1);
@@ -180,8 +179,8 @@ void snk_h_top()
     // L49: print(f"{xs!r:>40} {Pop()!s:>3} {xs}")
     str tmp_13 = py::format_str(str(repr_text(text_order_later::xs)), ">40");
             SNK_KEEP(tmp_13); SNK_GC();
-    str _str_1 = pop_obj_11.make()->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(49);
-    str tmp_14 = py::format_str(_str_1, ">3");  SNK_KEEP(tmp_14); SNK_DROP(_str_1); SNK_GC();
+    str _str_1 = pop_obj_11.make()->str_();  SNK_CHECK(49); SNK_GC_WITH(_str_1);
+    str tmp_14 = py::format_str(_str_1, ">3");  SNK_KEEP(tmp_14); SNK_GC();
     py::print(py::format(tmp_13, " ", tmp_14, " ", text_order_later::xs));
             SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(49);
 
@@ -190,11 +189,11 @@ void snk_h_top()
     str tmp_15 = py::format(text_order_later::xs);  SNK_KEEP(tmp_15); SNK_GC();
     Int grow_1 = text_order_later::grow();
     str value_1 = py::format(tmp_15, " ", grow_1);
-            SNK_KEEP(value_1); SNK_DROP(tmp_15); SNK_CHECK_GC(58);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(58);
+            SNK_DROP(tmp_15); SNK_CHECK(58); SNK_GC_WITH(value_1);
+    py::print(value_1);  SNK_CHECK_GC(58);
     // L59: print(f"{xs} {grow() + 1:>4} {xs}")
     str tmp_16 = py::format(text_order_later::xs);  SNK_KEEP(tmp_16); SNK_GC();
-    Int grow_2 = text_order_later::grow();  SNK_KEEP(grow_2);
+    Int grow_2 = text_order_later::grow();
     str tmp_17 = py::format_int(grow_2 + 1, ">4");  SNK_KEEP(tmp_17); SNK_CHECK_GC(59);
     py::print(py::format(tmp_16, " ", tmp_17, " ", text_order_later::xs));
             SNK_DROP(tmp_16, tmp_17); SNK_CHECK_GC(59);

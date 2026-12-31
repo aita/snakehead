@@ -32,14 +32,14 @@ str Loud::str_()
 {
     SNK_DEF("__str__", 9, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     py::print_with(" ", ">", "<making", this->n);  SNK_CHECK_GC(10);
     if (this->n < 0) {
         // L12: raise ValueError("no text")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no text"))), 12);
     }
     // L13: return "loud" + str(self.n)
-    str value_1 = py::format("loud", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    str value_1 = py::format("loud", this->n);  SNK_CHECK(13); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -48,8 +48,7 @@ str Own::str_()
 {
     SNK_DEF("__str__", 17, str);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (list<str>) comp, (str) value_1, (list<str>) xs, (str) item_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (list<str>) comp, (str) value_1, (list<str>) xs);
     py::print_with(" ", "", "[own]");  SNK_GC();
     list<str> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
@@ -65,7 +64,7 @@ str Own::str_()
             SNK_GC();
     // L22: return "own" + xs[7]
     str item_1{};
-    SNK_REQUIRE(xs.item(7, item_1), 22);  SNK_KEEP(item_1); SNK_DROP(xs);
+    SNK_REQUIRE(xs.item(7, item_1), 22);
     return "own" + item_1;
 }
 
@@ -74,9 +73,7 @@ void show(Loud* a)
 {
     SNK_DEF("show", 25, void);
 
-    Int n = a->n;
-            SNK_ROOTS(a, n, (list<Int>) print_arg0, (str) value_1, (str) tmp_1, (str) value_2,
-                    (str) tmp_2, (str) value_3, (str) tmp_3);
+    Int n = a->n;  SNK_ROOTS(a, n, (list<Int>) print_arg0);
     SNK_TRY {
         py::print("a", n, py::text_of(a));  SNK_CHECK_GC(28);
         // L29: print([n, 2], a)
@@ -88,44 +85,44 @@ void show(Loud* a)
         // L33: print("caught", e)
         py::print_with(" ", " ", "caught");  SNK_GC();
         // L33: print("caught", e)
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (py::is<Own>(e)) {
             SNK_REQUIRE((py::narrowed_ok<Own, ValueError>(e, nullptr)), 33);
             str _str_1 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(33);
-            value_1 = _str_1;  SNK_KEEP(value_1);
+            value_1 = _str_1;
         } else {
-            str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-            value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
+            value_1 = tmp_1;
         }
-        str print_text1 = value_1;  SNK_DROP(value_1);
+        str print_text1 = value_1;
         py::print(print_text1);  SNK_CHECK_GC(33);
         // L34: print("caught", e, file=sys.stderr)
         py::print_stderr_with(" ", " ", "caught");  SNK_GC();
         // L34: print("caught", e, file=sys.stderr)
-        str value_2;  SNK_KEEP(value_2);
+        str value_2;
         if (py::is<Own>(e)) {
             SNK_REQUIRE((py::narrowed_ok<Own, ValueError>(e, nullptr)), 34);
             str _str_2 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(34);
-            value_2 = _str_2;  SNK_KEEP(value_2);
+            value_2 = _str_2;
         } else {
-            str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-            value_2 = tmp_2;  SNK_KEEP(value_2); SNK_DROP(tmp_2);
+            str tmp_2 = py::exception_own_str(e);  SNK_CHECK(34); SNK_GC_WITH(tmp_2);
+            value_2 = tmp_2;
         }
-        str print_text1_2 = value_2;  SNK_DROP(value_2);
+        str print_text1_2 = value_2;
         py::print_stderr(print_text1_2);  SNK_GC();
         // L35: print("caught", e, sep="-")
         py::print_with("-", "-", "caught");  SNK_GC();
         // L35: print("caught", e, sep="-")
-        str value_3;  SNK_KEEP(value_3);
+        str value_3;
         if (py::is<Own>(e)) {
             SNK_REQUIRE((py::narrowed_ok<Own, ValueError>(e, nullptr)), 35);
             str _str_3 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(35);
-            value_3 = _str_3;  SNK_KEEP(value_3);
+            value_3 = _str_3;
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
-            value_3 = tmp_3;  SNK_KEEP(value_3); SNK_DROP(tmp_3);
+            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(35); SNK_GC_WITH(tmp_3);
+            value_3 = tmp_3;
         }
-        str print_text1_3 = value_3;  SNK_DROP(value_3);
+        str print_text1_3 = value_3;
         py::print_with("-", "\n", print_text1_3);  SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
@@ -133,7 +130,7 @@ void show(Loud* a)
 // L38: def own(two: bool) -> None:
 void own(bool two)
 {
-    SNK_DEF("own", 38, void);  SNK_ROOTS((str) value_1, (str) tmp_1);
+    SNK_DEF("own", 38, void);
 
     SNK_TRY {
         // L40: raise Own(1, 2) if two else Own(1)
@@ -143,16 +140,16 @@ void own(bool two)
         // L42: print("v", e)
         py::print_with(" ", " ", "v");  SNK_GC();
         // L42: print("v", e)
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (py::is<Own>(e)) {
             SNK_REQUIRE((py::narrowed_ok<Own, ValueError>(e, nullptr)), 42);
             str _str_1 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(42);
-            value_1 = _str_1;  SNK_KEEP(value_1);
+            value_1 = _str_1;
         } else {
-            str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-            value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
+            value_1 = tmp_1;
         }
-        str print_text1 = value_1;  SNK_DROP(value_1);
+        str print_text1 = value_1;
         py::print(print_text1);  SNK_CHECK_GC(42);
     } SNK_END_TRY
 }
@@ -162,8 +159,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Loud>) loud_obj, (py::stack<Loud>) loud_obj_1,
-            (py::stack<Loud>) loud_obj_2, (Loud*) print_arg1, (py::shadow::ErasedWide) held,
-            (Loud*) counted54_15, (Int) print_arg0, (list<str>) comp, (Loud*) one_1);
+            (py::stack<Loud>) loud_obj_2, (py::shadow::ErasedWide) held, (Loud*) counted54_15,
+            (Int) print_arg0, (list<str>) comp, (Loud*) one_1);
 
     py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
     py::stack<Loud> loud_obj_1;  SNK_KEEP(loud_obj_1);
@@ -178,8 +175,8 @@ void snk_h_top()
         py::print("key", py::text_of_exception(k));  SNK_CHECK_GC(51);
     } SNK_END_TRY
     // L52: print("s", Loud(3))
-    Loud* print_arg1 = py::init(loud_obj_2.make(), 3);  SNK_KEEP(print_arg1); SNK_GC();
-    py::print("s", py::text_of(print_arg1));  SNK_DROP(print_arg1); SNK_CHECK_GC(52);
+    Loud* print_arg1 = py::init(loud_obj_2.make(), 3);  SNK_GC();
+    py::print("s", py::text_of(print_arg1));  SNK_CHECK_GC(52);
     print_late_texts::kept = py::stored_global<list<Loud*>>(
             list<Loud*>{py::init(py::make<Loud>(), 5), py::init(py::make<Loud>(), 6)});
     std::int64_t count54_15 = 0;

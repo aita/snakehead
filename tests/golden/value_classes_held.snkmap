@@ -2,32 +2,32 @@ snakehead-sourcemap 1
 file value_classes_held.cppm value_classes_held.py
 59 9 class V1:
 80 21 class B1:
-96 33 class V2:
-117 45 class B2:
-133 57 class V3:
-154 69 class B3:
-170 81 class V4:
-190 92 class B4(NamedTuple):
-207 104 class V5:
-228 116 class B5:
-244 128 class V6:
-265 140 class B6:
-287 152 class V7:
-308 164 class B7:
-324 176 class V8:
-345 188 class B8:
-361 200 class Plain:
-377 209 class Is:
-390 214 class NotEqual:
-408 225 class Hashed:
-426 234 class Key:
-447 238 class Hashed2:
-465 247 class OwnKey:
-482 254 class Setter:
-501 267 class Wide:
-517 278 class Wider:
-531 283 class Good:
-541 289 class Turned:
+101 33 class V2:
+122 45 class B2:
+143 57 class V3:
+164 69 class B3:
+185 81 class V4:
+205 92 class B4(NamedTuple):
+227 104 class V5:
+248 116 class B5:
+269 128 class V6:
+290 140 class B6:
+317 152 class V7:
+338 164 class B7:
+359 176 class V8:
+380 188 class B8:
+401 200 class Plain:
+417 209 class Is:
+435 214 class NotEqual:
+453 225 class Hashed:
+471 234 class Key:
+496 238 class Hashed2:
+514 247 class OwnKey:
+535 254 class Setter:
+554 267 class Wide:
+570 278 class Wider:
+589 283 class Good:
+599 289 class Turned:
 file value_classes_held.impl.cpp value_classes_held.py
 33 10 def __init__(self, x: int) -> None:
 35 11 self.x = x
@@ -122,80 +122,80 @@ f 379 383 263 y
 409 27 v = V1(1)
 410 28 b = B1([v], 1)
 411 29 same = B1([v], 1)
-413 30 print(b == same)
-f 403 414 26 use1
-417 50 def use2() -> None:
-421 51 v = V2(1)
-422 52 b = B2((v, 2), 1)
-423 53 same = B2((v, 2), 1)
-425 54 print(b == same)
-f 418 426 50 use2
-429 74 def use3() -> None:
-436 75 v = V3(1)
-437 76 b = B3({"a": v}, 1)
-438 77 same = B3({"a": v}, 1)
-440 78 print(b == same)
-f 430 441 74 use3
-444 97 def use4() -> None:
-451 98 v = V4(1)
-452 99 b = B4([v], 1)
-453 100 same = B4([v], 1)
-455 101 print(b == same, b == b)
-f 445 456 97 use4
-459 121 def use5() -> None:
-463 122 v = V5(1)
-465 123 b = B5(v, 1)
-466 124 same = B5(v, 1)
-468 125 print(b in [b], [b].count(b), [b].index(b), same in [b])
-f 460 473 121 use5
-476 145 def use6() -> None:
-481 146 v = V6(1)
-482 147 b = B6(v, 1)
-483 148 same = B6(v, 1)
-484 149 print(len({b, b}), {b: 1}.get(b), same.n)
-f 477 487 145 use6
-490 169 def use7() -> None:
-495 170 v = V7(1)
-496 171 b = B7(v, 1)
-497 172 same = B7(v, 1)
-498 173 print((b, 1) == (b, 1), [b] == [b], same.n)
-f 491 500 169 use7
-503 193 def use8() -> None:
-510 194 v = V8(1)
-511 195 b = B8(v, 1)
-512 196 same = B8(v, 1)
-513 197 print(b == b, b == same)
-f 504 514 193 use8
-517 296 def others() -> None:
-530 297 p = Is(Plain(1), 2)
-532 298 q = p
-533 299 print(p is q, p is Is(Plain(1), 2), p.v.get())
-536 300 v = NotEqual(1)
-537 301 print(v != v)
-538 302 h = Hashed(3)
-539 303 k = Key(h)
-541 304 print({k: 1}[k])
-545 305 o = OwnKey(Hashed2(3))
-548 306 print({o: 2}[o], OwnKey(Hashed2(3)) in {o: 2})
-554 307 s = Setter(1)
-555 308 s.y = 5
-556 309 print(s.y)
-557 310 ws = [Wider(Wide(1.0, 2.0, 3.0, 4.0), i) for i in range(3)]
-566 311 print(ws[1].v.d, ws[2].n)
-567 312 t = Turned(Good(4), 5)
-568 313 ts = [t, Turned(Good(6), 7)]
-569 314 print(ts[1].v.x, t.v.x + t.n)
-f 518 570 296 others
-573 317 def main() -> None:
-577 318 use1()
-578 319 use2()
-579 320 use3()
-580 321 use4()
-581 322 use5()
-582 323 use6()
-583 324 use7()
-584 325 use8()
-585 326 others()
-f 574 586 317 main
-589 329 main()
-f 590 594 1 <module>
+412 30 print(b == same)
+f 403 413 26 use1
+416 50 def use2() -> None:
+420 51 v = V2(1)
+421 52 b = B2((v, 2), 1)
+422 53 same = B2((v, 2), 1)
+423 54 print(b == same)
+f 417 424 50 use2
+427 74 def use3() -> None:
+434 75 v = V3(1)
+435 76 b = B3({"a": v}, 1)
+437 77 same = B3({"a": v}, 1)
+439 78 print(b == same)
+f 428 440 74 use3
+443 97 def use4() -> None:
+450 98 v = V4(1)
+451 99 b = B4([v], 1)
+452 100 same = B4([v], 1)
+453 101 print(b == same, b == b)
+f 444 454 97 use4
+457 121 def use5() -> None:
+461 122 v = V5(1)
+462 123 b = B5(v, 1)
+463 124 same = B5(v, 1)
+466 125 print(b in [b], [b].count(b), [b].index(b), same in [b])
+f 458 471 121 use5
+474 145 def use6() -> None:
+479 146 v = V6(1)
+480 147 b = B6(v, 1)
+481 148 same = B6(v, 1)
+482 149 print(len({b, b}), {b: 1}.get(b), same.n)
+f 475 485 145 use6
+488 169 def use7() -> None:
+493 170 v = V7(1)
+494 171 b = B7(v, 1)
+495 172 same = B7(v, 1)
+496 173 print((b, 1) == (b, 1), [b] == [b], same.n)
+f 489 498 169 use7
+501 193 def use8() -> None:
+508 194 v = V8(1)
+509 195 b = B8(v, 1)
+510 196 same = B8(v, 1)
+511 197 print(b == b, b == same)
+f 502 512 193 use8
+515 296 def others() -> None:
+528 297 p = Is(Plain(1), 2)
+530 298 q = p
+531 299 print(p is q, p is Is(Plain(1), 2), p.v.get())
+534 300 v = NotEqual(1)
+535 301 print(v != v)
+536 302 h = Hashed(3)
+537 303 k = Key(h)
+539 304 print({k: 1}[k])
+542 305 o = OwnKey(Hashed2(3))
+544 306 print({o: 2}[o], OwnKey(Hashed2(3)) in {o: 2})
+550 307 s = Setter(1)
+551 308 s.y = 5
+552 309 print(s.y)
+553 310 ws = [Wider(Wide(1.0, 2.0, 3.0, 4.0), i) for i in range(3)]
+562 311 print(ws[1].v.d, ws[2].n)
+563 312 t = Turned(Good(4), 5)
+564 313 ts = [t, Turned(Good(6), 7)]
+565 314 print(ts[1].v.x, t.v.x + t.n)
+f 516 566 296 others
+569 317 def main() -> None:
+573 318 use1()
+574 319 use2()
+575 320 use3()
+576 321 use4()
+577 322 use5()
+578 323 use6()
+579 324 use7()
+580 325 use8()
+581 326 others()
+f 570 582 317 main
+585 329 main()
+f 586 590 1 <module>

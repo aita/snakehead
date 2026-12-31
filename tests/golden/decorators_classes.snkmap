@@ -4,16 +4,16 @@ file decorators_classes.cppm decorators_classes.py
 42 37 @register
 53 44 @register
 62 54 @named
-80 60 @tagged("t")
-94 17 def register[T: Base](cls: type[T]) -> type[T]:
-98 18 registry[cls.__name__] = cls
-99 19 return cls
-f 95 100 17 register
-103 25 def deco(cls: type[Base]) -> type[Base]:
-117 49 def named[T](cls: type[T]) -> type[T]:
-121 50 order.append(cls.__name__)
-122 51 return cls
-f 118 123 49 named
+84 60 @tagged("t")
+98 17 def register[T: Base](cls: type[T]) -> type[T]:
+102 18 registry[cls.__name__] = cls
+103 19 return cls
+f 99 104 17 register
+107 25 def deco(cls: type[Base]) -> type[Base]:
+121 49 def named[T](cls: type[T]) -> type[T]:
+125 50 order.append(cls.__name__)
+126 51 return cls
+f 122 127 49 named
 file decorators_classes.impl.cpp decorators_classes.py
 25 9 def hi(self) -> str:
 27 10 return "base"

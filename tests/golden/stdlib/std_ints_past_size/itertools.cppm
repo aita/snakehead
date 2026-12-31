@@ -1468,8 +1468,6 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
     SNK_LIB_FRAME(Iterator<T>*);
 
     std::int64_t count = py::len(args).value();
-            SNK_ROOTS_IN(py::ctx(), iterable, args, (Optional<Int>) start, (Optional<Int>) stop,
-                    (Optional<Int>) step, (Int) first, (Int) by);
     if (count < 1) {
         // L394: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
         SNK_RAISE(py::exception_with<TypeError>(
@@ -1480,11 +1478,12 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("islice expected at most 4 arguments, got ", count + 1))), 396);
     }
-    Optional<Int> start = count == 1 ? Optional<Int>{py::nothing} : args[0];  SNK_KEEP(start);
-    Optional<Int> stop = count == 1 ? args[0] : args[1];  SNK_KEEP(stop);
-    Optional<Int> step = count < 3 ? Optional<Int>{py::nothing} : args[2];  SNK_KEEP(step);
+    Optional<Int> start = count == 1 ? Optional<Int>{py::nothing} : args[0];
+    Optional<Int> stop = count == 1 ? args[0] : args[1];
+    Optional<Int> step = count < 3 ? Optional<Int>{py::nothing} : args[2];
     if (stop != none && (*stop < 0 || !itertools::_fits(*stop))) {
         if (*stop == -1 || !itertools::_fits(*stop)) {
+                    SNK_ROOTS_IN(py::ctx(), iterable, args, start, stop, step);
             // L403: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
             //         <= sys.maxsize.")
             SNK_RAISE(py::exception_with<ValueError>(
@@ -1493,6 +1492,7 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
                     "Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                     403);
         }
+                SNK_ROOTS_IN(py::ctx(), iterable, args, start, stop, step);
         // L404: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -1500,9 +1500,10 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                 404);
     }
-    Int first = start == none ? Int(0) : *start;  SNK_KEEP(first);
-    Int by = step == none ? Int(1) : *step;  SNK_KEEP(by);
+    Int first = start == none ? Int(0) : *start;
+    Int by = step == none ? Int(1) : *step;
     if (first < 0 || !itertools::_fits(first)) {
+                SNK_ROOTS_IN(py::ctx(), iterable, args, start, stop, step, first, by);
         // L408: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -1511,11 +1512,11 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
                 408);
     }
     if (by < 1 || !itertools::_fits(by)) {
+                SNK_ROOTS_IN(py::ctx(), iterable, args, start, stop, step, first, by);
         // L410: raise ValueError("Step for islice() must be a positive integer or None.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Step for islice() must be a positive integer or None."))), 410);
     }
-            SNK_DROP(args, start, step);
     return py::make<itertools::_islice<T>>(iterable, first, stop == none ? Int(-1) : *stop, by);
 }
 
@@ -1532,10 +1533,10 @@ template <class T> bool _advance(Iterator<T>* it)
     // L453: for _ in it:
     //           return True
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), _, generator_1);
-    while (generator_1->next(_)) {  SNK_KEEP(_);
+    while (generator_1->next(_)) {
         return true;
     }
-            SNK_KEEP(_); SNK_CHECK(453);
+            SNK_CHECK(453);
     return false;
 }
 
@@ -1552,23 +1553,21 @@ template <class T> Iterator<tuple_of<T>>* permutations(Iterator<T>* iterable,
         Optional<Int> r = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(Iterator<tuple_of<T>>*);
-    SNK_ROOTS_IN(py::ctx(), iterable, r, (list<T>) comp, (T) x, (Iterator<T>*) generator_1,
-            (list<T>) pool, (Int) k);
 
     if (r != none) {
         itertools::_size(*r);  SNK_CHECK(670);
     }
-    list<T> comp;  SNK_KEEP(comp);
-    T x = py::unset<T>();  SNK_KEEP(x);
+    list<T> comp;
+    T x = py::unset<T>();
     // L671: [x for x in iterable]
-    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
+    Iterator<T>* generator_1 = iterable;  SNK_ROOTS_IN(py::ctx(), r, comp, x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(671);
-    list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
+            SNK_CHECK(671);
+    list<T> pool = comp;
     std::int64_t n = py::len(pool).value();
-    Int k = r == none ? py::small(n) : *r;  SNK_KEEP(k);
+    Int k = r == none ? py::small(n) : *r;
     if (k < 0) {
         // L675: raise ValueError("r must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 675);
@@ -1587,20 +1586,18 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
     // L718: if _size(r) < 0:
     //           raise ValueError("r must be non-negative")
     Int _size_1 = itertools::_size(r);  SNK_CHECK(718);
-            SNK_ROOTS_IN(py::ctx(), iterable, r, _size_1, (list<T>) comp, (T) x,
-                    (Iterator<T>*) generator_1);
     if (_size_1 < 0) {
         // L719: raise ValueError("r must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 719);
     }
     // L720: return _combinations([x for x in iterable], r)
-    list<T> comp;  SNK_KEEP(comp);
-    T x = py::unset<T>();  SNK_KEEP(x);
-    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
+    list<T> comp;
+    T x = py::unset<T>();
+    Iterator<T>* generator_1 = iterable;  SNK_ROOTS_IN(py::ctx(), r, comp, x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);
     }
-            SNK_KEEP(x); SNK_CHECK(720);
+            SNK_CHECK(720);
     return py::make<itertools::_combinations<T>>(comp, r);
 }
 
@@ -1619,20 +1616,18 @@ template <class T> Iterator<tuple_of<T>>* combinations_with_replacement(Iterator
     // L751: if _size(r) < 0:
     //           raise ValueError("r must be non-negative")
     Int _size_1 = itertools::_size(r);  SNK_CHECK(751);
-            SNK_ROOTS_IN(py::ctx(), iterable, r, _size_1, (list<T>) comp, (T) x,
-                    (Iterator<T>*) generator_1);
     if (_size_1 < 0) {
         // L752: raise ValueError("r must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 752);
     }
     // L753: return _combinations_with_replacement([x for x in iterable], r)
-    list<T> comp;  SNK_KEEP(comp);
-    T x = py::unset<T>();  SNK_KEEP(x);
-    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
+    list<T> comp;
+    T x = py::unset<T>();
+    Iterator<T>* generator_1 = iterable;  SNK_ROOTS_IN(py::ctx(), r, comp, x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);
     }
-            SNK_KEEP(x); SNK_CHECK(753);
+            SNK_CHECK(753);
     return py::make<itertools::_combinations_with_replacement<T>>(comp, r);
 }
 

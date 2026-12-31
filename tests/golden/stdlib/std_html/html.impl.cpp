@@ -43,7 +43,7 @@ str escape(str s, bool quote)
     s = s.replace(">", "&gt;");  SNK_KEEP(s);
     if (quote) {
         s = s.replace("\"", "&quot;");  SNK_KEEP(s);
-        s = s.replace("'", "&#x27;");  SNK_KEEP(s);
+        s = s.replace("'", "&#x27;");
     }
     return s;
 }
@@ -79,7 +79,7 @@ SNK_SMALL str _number(Int num)
 // What &s stands for
 str _name(str s)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), s, (str) item_2);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), s);
 
     if (html::entities::html5.contains(s)) {
         // L112: return _html5[s]
@@ -91,7 +91,7 @@ str _name(str s)
         if (html::entities::html5.contains(s.slice(0, x))) {
             // L116: return _html5[s[:x]] + s[x:]
             str item_2{};
-            SNK_REQUIRE(html::entities::html5.item(s.slice(0, x), item_2), 116);  SNK_KEEP(item_2);
+            SNK_REQUIRE(html::entities::html5.item(s.slice(0, x), item_2), 116);
             return item_2 + s.slice(x, py::len(s));
         }
     }
@@ -161,7 +161,7 @@ str unescape(str s)
             if (end == digits) {
                 end = start;  SNK_KEEP(end);
             } else {
-                text = html::_number(num);  SNK_KEEP(text); SNK_CHECK(163);
+                text = html::_number(num);  SNK_CHECK(163);
                 if (s.slice(end, end + 1) == ";") {
                     end += 1;  SNK_KEEP(end);
                 }
@@ -175,7 +175,7 @@ str unescape(str s)
                 if (s.slice(end, end + 1) == ";") {
                     end += 1;  SNK_KEEP(end);
                 }
-                text = html::_name(s.slice(start, end));  SNK_KEEP(text); SNK_CHECK(172);
+                text = html::_name(s.slice(start, end));  SNK_CHECK(172);
             }
         }
         if (end > start) {

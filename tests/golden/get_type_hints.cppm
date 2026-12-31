@@ -107,6 +107,11 @@ struct Shape : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Int sides = 0);
+    inline void init_fresh_(str name, Int sides = 0)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->sides = py::stored_fresh<Int>(this, sides);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -253,6 +258,11 @@ struct Base : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b = "");
+    inline void init_fresh_(Int a, str b = "")
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -288,6 +298,12 @@ struct Derived : Base {
 
     // (the __init__ @dataclass generates)
     void init_(Int a = 1, str b = "", double c = 0.0);
+    inline void init_fresh_(Int a = 1, str b = "", double c = 0.0)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+        this->c = c;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

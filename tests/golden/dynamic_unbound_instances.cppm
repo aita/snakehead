@@ -58,21 +58,20 @@ template <> inline Any last<Int>(list<Int> xs)
 
     Any result = {};
     bool returning = false;
-    Any found = py::dyn::unbound();  SNK_ROOTS(xs, result, found, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
-        found = py::box(x);  SNK_KEEP(found);
+    Any found = py::dyn::unbound();
+    for (Int x : xs) {  SNK_GC_WITH(xs, result, found, x); SNK_POLL(15);
+        found = py::box(x);
     }
-            SNK_DROP(xs);
     SNK_TRY {
         // L18: return found
         Any tmp_1 = py::dyn::bound(found, "found");  SNK_CHECK(18);
-        result = tmp_1;  SNK_KEEP(result);
+        result = tmp_1;
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
-        result = py::box(str("none"));  SNK_KEEP(result); SNK_GC();
+        result = py::box(str("none"));  SNK_GC_WITH(xs, result, found);
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(found); py::expect_none_left();
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left();
     if (returning)
         return result;  SNK_DROP(result); SNK_GC();
     return Any();
@@ -84,21 +83,20 @@ template <> inline Any last<str>(list<str> xs)
 
     Any result = {};
     bool returning = false;
-    Any found = py::dyn::unbound();  SNK_ROOTS(xs, result, found, (str) x);
-    for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
-        found = py::box(x);  SNK_KEEP(found);
+    Any found = py::dyn::unbound();
+    for (str x : xs) {  SNK_GC_WITH(xs, result, found, x); SNK_POLL(15);
+        found = py::box(x);
     }
-            SNK_DROP(xs);
     SNK_TRY {
         // L18: return found
         Any tmp_1 = py::dyn::bound(found, "found");  SNK_CHECK(18);
-        result = tmp_1;  SNK_KEEP(result);
+        result = tmp_1;
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
-        result = py::box(str("none"));  SNK_KEEP(result); SNK_GC();
+        result = py::box(str("none"));  SNK_GC_WITH(xs, result, found);
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(found); py::expect_none_left();
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left();
     if (returning)
         return result;  SNK_DROP(result); SNK_GC();
     return Any();

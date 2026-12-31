@@ -59,28 +59,28 @@ l 444 446
 450 42 n: int = x
 451 43 return n if -sys.maxsize <= n <= sys.maxsize else -1
 460 191 def islice(iterable, /, *args):
-469 192 """islice(iterable, stop) --> islice object
-475 202 count = len(args)
-479 203 if count < 1:
-482 204 raise TypeError("islice expected at least 2 arguments, got 1")
-487 205 if count > 3:
-490 206 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-496 207 first = 0 if count == 1 or args[0] is None else _size(args[0])
-540 208 last = args[0] if count == 1 else args[1]
-584 209 stop = -1 if last is None else _size(last)
-595 210 if stop == -1 and last is not None:
-599 211 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-605 212 if first < 0 or stop < -1:
-643 213 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-648 214 step = 1 if count < 3 or args[2] is None else _size(args[2])
-694 215 if step < 1:
-697 216 raise ValueError("Step for islice() must be a positive integer or None.")
-702 217 return _islice(iter(iterable), first, stop, step)
-713 396 def pairwise(iterable, /):
-718 398 return _pairs(iter(iterable))
-723 0 
-730 17 _missing = object()
-736 0 
+465 192 """islice(iterable, stop) --> islice object
+476 202 count = len(args)
+480 203 if count < 1:
+483 204 raise TypeError("islice expected at least 2 arguments, got 1")
+488 205 if count > 3:
+491 206 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+497 207 first = 0 if count == 1 or args[0] is None else _size(args[0])
+541 208 last = args[0] if count == 1 else args[1]
+585 209 stop = -1 if last is None else _size(last)
+596 210 if stop == -1 and last is not None:
+600 211 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+606 212 if first < 0 or stop < -1:
+644 213 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+649 214 step = 1 if count < 3 or args[2] is None else _size(args[2])
+695 215 if step < 1:
+698 216 raise ValueError("Step for islice() must be a positive integer or None.")
+703 217 return _islice(iter(iterable), first, stop, step)
+714 396 def pairwise(iterable, /):
+719 398 return _pairs(iter(iterable))
+724 0 
+731 17 _missing = object()
+737 0 
 file dynamic_itertools_given.cppm dynamic_itertools_given.py
 26 5 class Bag:
 42 13 class Row:
@@ -112,36 +112,36 @@ f 142 159 20 take
 173 33 xs = xs if len(xs) else None
 175 34 out = []
 181 35 for x in itertools.islice(xs, 6):
-186 36 out.append(x)
-189 37 if len(xs) < 5:
-192 38 xs.append(x * 10)
-198 39 print(out)
-f 163 199 31 changed
-201 52 for x in itertools.takewhile(lambda x: True, g):
-f 202 206 52 <lambda>
-209 50 def raising(g):
-214 51 try:
-218 52 for x in itertools.takewhile(lambda x: True, g):
-g 223
-224 52 for x in itertools.takewhile(lambda x: True, g):
-230 53 print(x)
-l 229 233
-l 234 235
-l 215 236
-237 55 print("ValueError", e)
-l 237 238
-f 210 239 50 raising
-242 2 import itertools
-253 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
-274 28 take(v, 2)
-279 42 changed()
-281 58 raising(bad())
-283 59 raising(bad() if len("a") else None)
-f 243 286 1 <module>
-290 2 import itertools
-g 356
-357 2 import itertools
-g 361
-362 2 import itertools
-g 379
-380 2 import itertools
+185 36 out.append(x)
+188 37 if len(xs) < 5:
+191 38 xs.append(x * 10)
+197 39 print(out)
+f 163 198 31 changed
+200 52 for x in itertools.takewhile(lambda x: True, g):
+f 201 205 52 <lambda>
+208 50 def raising(g):
+213 51 try:
+217 52 for x in itertools.takewhile(lambda x: True, g):
+g 222
+223 52 for x in itertools.takewhile(lambda x: True, g):
+228 53 print(x)
+l 227 231
+l 232 233
+l 214 234
+235 55 print("ValueError", e)
+l 235 236
+f 209 237 50 raising
+240 2 import itertools
+251 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
+272 28 take(v, 2)
+277 42 changed()
+279 58 raising(bad())
+281 59 raising(bad() if len("a") else None)
+f 241 284 1 <module>
+288 2 import itertools
+g 354
+355 2 import itertools
+g 359
+360 2 import itertools
+g 377
+378 2 import itertools

@@ -56,13 +56,13 @@ SNK_SMALL str commonpath(Iterator<str>* paths)
     SNK_LIB_FRAME(str);
 
     // L143: return ntpath.commonpath(paths) if on_windows else posixpath.commonpath(paths)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), paths, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
+    str value_1;
+    if (::snk::snakehead_osbase::on_windows) {  SNK_ROOTS_IN(py::ctx(), paths);
         str commonpath_1 = ::snk::ntpath::commonpath(paths);  SNK_CHECK(143);
-        value_1 = commonpath_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = commonpath_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), paths);
         str commonpath_2 = ::snk::posixpath::commonpath(paths);  SNK_CHECK(143);
-        value_1 = commonpath_2;  SNK_KEEP(value_1);
+        value_1 = commonpath_2;
     }
     return value_1;
 }

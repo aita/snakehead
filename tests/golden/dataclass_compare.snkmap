@@ -5,11 +5,11 @@ file dataclass_compare.cppm dataclass_compare.py
 114 21 class Cell:
 135 28 class Move:
 155 34 class Tag:
-182 41 class Version:
-212 48 class Release:
-241 54 class Stamp:
-266 60 class Handle:
-279 65 class Group:
+188 41 class Version:
+224 48 class Release:
+258 54 class Stamp:
+283 60 class Handle:
+300 65 class Group:
 file dataclass_compare.impl.cpp dataclass_compare.py
 0 109 main()
 g 32

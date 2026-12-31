@@ -109,6 +109,11 @@ struct Shape_ : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int type_, Int _side);
+    inline void init_fresh_(Int type_, Int _side)
+    {
+        this->type_ = py::stored_fresh<Int>(this, type_);
+        this->_side = py::stored_fresh<Int>(this, _side);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

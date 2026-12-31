@@ -44,12 +44,10 @@ void Rows::init_(Int w, Int h)
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_ROOTS(this, w, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
-                    (Int) y_big_1, (py::array<double>) tmp_1, (py::array<double>) tmp_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
-                SNK_KEEP(y_range_1); SNK_GC();
-        Int y_big_1;  SNK_KEEP(y_big_1);
+                SNK_GC_WITH(this, w, h, comp, y_from_1, y_to_1, y_range_1);
+        Int y_big_1;  SNK_ROOTS(this, w, comp, y_range_1, y_big_1, (py::array<double>) tmp_1);
         for (; y_range_1.next(y_big_1); ) {
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(34);
             // L34: [array("d", [0]) * w for y in range(h)]
@@ -58,8 +56,8 @@ void Rows::init_(Int w, Int h)
             py::array<double> value_1 = tmp_1 * w;  SNK_DROP(tmp_1); SNK_CHECK(34);
             comp.append(value_1);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(w); SNK_GC();
+    } else {  SNK_ROOTS(this, w, comp, (py::array<double>) tmp_2);
         for (std::int64_t y = y_a_1; y < y_b_1; ) {  SNK_GC_POLL(34);
             const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
             for (; y < y_end_1; y++) {  SNK_GC();
@@ -78,13 +76,12 @@ void Rows::init_(Int w, Int h)
 double Rows::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_DEF("__getitem__", 36, double);
-    SNK_ROOTS(this, i, (Any) part_sliced, (Any) value_2, (Any) tmp_1, (Any) part_sliced_result,
-            (Any) tmp_3);
+    SNK_ROOTS(this, i, (Any) part_sliced, (Any) value_2, (Any) part_sliced_result);
 
     // L38: return self.data[i[1]][i[0]]
     Any part_sliced = py::dyn::box_list(data, "list[array[float]]");
             SNK_KEEP(part_sliced); SNK_CHECK_GC(38);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     bool quick_2 = false;
     while (!quick_2) {
         std::int64_t size_1 = 0;
@@ -110,16 +107,16 @@ double Rows::snk_u_ZuZugetitem_Zu(Any i)
     }
             SNK_KEEP(value_2); SNK_GC();
     if (!quick_2) {
-        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        Any tmp_2 = py::dyn::getitem(part_sliced, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(38);
-        value_2 = tmp_2;  SNK_KEEP(value_2); SNK_CHECK(38);
+        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
+        Any tmp_2 = py::dyn::getitem(part_sliced, tmp_1);  SNK_CHECK(38);
+        value_2 = tmp_2;  SNK_CHECK(38);
     }
             SNK_DROP(part_sliced);
     Any part_sliced_result = value_2;  SNK_KEEP(part_sliced_result); SNK_DROP(value_2);
     Any tmp_3 = py::dyn::getitem(i, py::box(Int(0)));
-            SNK_KEEP(tmp_3); SNK_DROP(i); SNK_CHECK_GC(38);
+            SNK_DROP(i); SNK_CHECK(38); SNK_GC_WITH(tmp_3);
     Any tmp_4 = py::dyn::getitem(part_sliced_result, tmp_3);
-            SNK_DROP(part_sliced_result, tmp_3); SNK_CHECK(38);
+            SNK_DROP(part_sliced_result); SNK_CHECK(38);
     double tmp_5 = py::unbox_float(tmp_4, nullptr);  SNK_CHECK_GC(38);
     return tmp_5;
 }
@@ -139,13 +136,12 @@ SNK_SMALL py::array<double> Rows::snk_h_ov240_ZuZugetitem_Zu(Int i)
 void Rows::snk_u_ZuZusetitem_Zu(Any i, Any val)
 {
     SNK_DEF("__setitem__", 42, void);
-    SNK_ROOTS(this, i, val, (Any) part_sliced6, (Any) value_1, (Any) tmp_1,
-            (Any) part_sliced6_result, (Any) tmp_3);
+    SNK_ROOTS(this, i, val, (Any) part_sliced6, (Any) value_1, (Any) part_sliced6_result);
 
     // L44: self.data[i[1]][i[0]] = val
     Any part_sliced6 = py::dyn::box_list(data, "list[array[float]]");
             SNK_KEEP(part_sliced6); SNK_CHECK_GC(44);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     while (!quick_1) {
         std::int64_t size_1 = 0;
@@ -171,14 +167,14 @@ void Rows::snk_u_ZuZusetitem_Zu(Any i, Any val)
     }
             SNK_KEEP(value_1); SNK_GC();
     if (!quick_1) {
-        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-        Any tmp_2 = py::dyn::getitem(part_sliced6, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(44);
-        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_CHECK(44);
+        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
+        Any tmp_2 = py::dyn::getitem(part_sliced6, tmp_1);  SNK_CHECK(44);
+        value_1 = tmp_2;  SNK_CHECK(44);
     }
             SNK_DROP(part_sliced6);
     Any part_sliced6_result = value_1;  SNK_KEEP(part_sliced6_result); SNK_DROP(value_1);
     Any tmp_3 = py::dyn::getitem(i, py::box(Int(0)));
-            SNK_KEEP(tmp_3); SNK_DROP(i); SNK_CHECK_GC(44);
+            SNK_DROP(i); SNK_CHECK(44); SNK_GC_WITH(tmp_3);
     py::dyn::setitem(part_sliced6_result, tmp_3, val);  SNK_CHECK(44);
 }
 
@@ -210,7 +206,7 @@ void Rows::copy_from(Rows* other)
         auto& [a, b] = held;
         py::array_set_slice(a, nullptr, nullptr, b);  SNK_CHECK(50);
     }
-            SNK_KEEP(item49_12); SNK_CHECK(49);
+            SNK_CHECK(49);
 }
 
 // L54: def __init__(self, n):
@@ -231,10 +227,10 @@ std::variant<double, Int> Shape::area()
 // L60: def name(self):
 str Shape::name()
 {
-    SNK_DEF("name", 60, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("name", 60, str);  SNK_ROOTS(this);
 
     // L61: return "shape " + str(self.n)
-    str value_1 = py::format("shape ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(61);
+    str value_1 = py::format("shape ", this->n);  SNK_CHECK(61); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -253,10 +249,10 @@ SNK_SMALL std::variant<double, Int> Square::area()
 // L71: def name(self):
 SNK_SMALL str Square::name()
 {
-    SNK_DEF("name", 71, str);  SNK_ROOTS(this, (str) name_1);
+    SNK_DEF("name", 71, str);  SNK_ROOTS(this);
 
     // L72: return "square of " + super().name()
-    str name_1 = Shape::name();  SNK_KEEP(name_1); SNK_CHECK_GC(72);
+    str name_1 = Shape::name();  SNK_CHECK(72); SNK_GC_WITH(name_1);
     return "square of " + name_1;
 }
 
@@ -288,10 +284,10 @@ Int Kept::value()
 {
     SNK_DEF("value", 89, Int);
 
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, (Int) tmp_1);
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this);
     // L90: return self.n
     Int tmp_1 = py::dyn::is_exactly<Half>(py::box(this)) ? py::dyn::as_a<Half>(py::box(this))->n
-            : py::dyn::attr_as<Int>(site_n_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
+            : py::dyn::attr_as<Int>(site_n_1, py::box(this));  SNK_CHECK(90); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -300,10 +296,10 @@ SNK_SMALL Int Kept::other()
 {
     SNK_DEF("other", 92, Int);
 
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, (Int) tmp_1);
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this);
     // L93: return self.n + 1
     Int tmp_1 = py::dyn::is_exactly<Half>(py::box(this)) ? py::dyn::as_a<Half>(py::box(this))->n
-            : py::dyn::attr_as<Int>(site_n_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
+            : py::dyn::attr_as<Int>(site_n_1, py::box(this));  SNK_CHECK(93); SNK_GC_WITH(tmp_1);
     return tmp_1 + 1;
 }
 
@@ -333,9 +329,9 @@ SNK_SMALL Int Half::value()
     }
     static constexpr py::Function fn_{"value", snk_file_, 100};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(this, (Int) other_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L101: return Kept.other(self) * 2
-    Int other_1 = Kept::other();  SNK_KEEP(other_1); SNK_CHECK_GC(101);
+    Int other_1 = Kept::other();  SNK_CHECK(101); SNK_GC_WITH(other_1);
     return other_1 * 2;
 }
 
@@ -402,7 +398,7 @@ void Flat::init_(Any w, Any h)
 {
     SNK_DEF("__init__", 8, void);
     SNK_ROOTS(this, w, h, (Int) tmp_1, (Int) tmp_2, (py::array<double>) tmp_3, (Any) snk_u,
-            (Any) tmp_4, (Any) tmp_5, (list<py::array<double>>) tmp_6);
+            (Any) tmp_4, (Any) tmp_5);
 
     // L9: self.width = w
     Int tmp_1 = py::unbox_int(w, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
@@ -420,7 +416,7 @@ void Flat::init_(Any w, Any h)
             [](const Any& v) -> list<py::array<double>> {
              return py::dyn::to_list_by<py::array<double>>(v, "list[array[float]]",
             [](const Any& x) -> py::array<double> { return py::dyn::to_array<double>(x); }); });
-            SNK_KEEP(tmp_6); SNK_DROP(h, snk_u, tmp_3, tmp_4, tmp_5, w); SNK_CHECK_GC(11);
+            SNK_DROP(h, snk_u, tmp_3, tmp_4, tmp_5, w); SNK_CHECK(11); SNK_GC_WITH(tmp_6);
     this->data = py::stored<list<py::array<double>>>(this, tmp_6);
 }
 
@@ -465,15 +461,14 @@ void main()
     SNK_DEF("main", 104, void);
     SNK_ROOTS((py::stack<Rows>) rows_obj, (Any) n, (Rows*) a, (std::pair<Int, Int>) item107_8,
             (dynamic_replaced_methods_of_base::Flat_places*) Flat_places_1,
-            (py::shadow::ErasedWide) held, (Rows*) b, (py::array<double>) put1,
-            (py::array<double>) put2, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
-            (py::array<double>) r, (Any) snk_u, (py::shadow::ErasedWide) held_3, (Any) item117_8,
-            (Shape*) s, (std::variant<double, Int>) area_1, (str) name_1, (Int) sides_1,
-            (Int) value_2);
+            (py::shadow::ErasedWide) held, (py::array<double>) put1, (py::array<double>) put2,
+            (list<Any>) comp, (py::shadow::ErasedWide) held_2, (py::array<double>) r, (Any) snk_u,
+            (py::shadow::ErasedWide) held_3, (Any) item117_8, (Shape*) s,
+            (std::variant<double, Int>) area_1, (str) name_1, (Int) sides_1, (Int) value_2);
 
     py::stack<Rows> rows_obj;  SNK_KEEP(rows_obj);
-    Any n = py::dyn::unbound();  SNK_KEEP(n);
-    Rows* a = py::init_rooted(py::make<Rows>(), 3, 3);  SNK_KEEP(a); SNK_CHECK_GC(105);
+    Any n = py::dyn::unbound();
+    Rows* a = py::init_rooted(py::make<Rows>(), 3, 3);  SNK_KEEP(a); SNK_CHECK(105);
     n = py::box(0.5);  SNK_KEEP(n); SNK_GC();
     std::pair<Int, Int> item107_8;  SNK_KEEP(item107_8);
     dynamic_replaced_methods_of_base::Flat_places* Flat_places_1 =
@@ -486,7 +481,7 @@ void main()
         n = py::dyn::iadd(n, py::box(1.25));  SNK_KEEP(n); SNK_CHECK(109);
     }
             SNK_KEEP(item107_8); SNK_CHECK(107);
-    Rows* b = py::init_rooted(rows_obj.make(), 3, 3);  SNK_KEEP(b); SNK_CHECK_GC(110);
+    Rows* b = py::init_rooted(rows_obj.make(), 3, 3);  SNK_CHECK_GC(110);
     b->copy_from(a);  SNK_CHECK(111);
     py::array<double> put1 = b->snk_h_ov240_ZuZugetitem_Zu(2);  SNK_KEEP(put1); SNK_CHECK(112);
     py::array<double> put2 = b->snk_h_ov240_ZuZugetitem_Zu(0);  SNK_KEEP(put2); SNK_CHECK(112);
@@ -594,7 +589,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
 
     dynamic_replaced_methods_of_base::main();  SNK_CHECK(122);
     // L3: """A class that is only a base, whose methods every class below has anew

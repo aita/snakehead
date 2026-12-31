@@ -34,31 +34,32 @@ str after_test(std::variant<Int, str> x)
         }
         break;
     }
-            SNK_ROOTS(x, (str) tmp_1);
+            SNK_ROOTS(x);
     // L13: return str(x) + "!"
     str tmp_1 = str(break_in_loop_else::union_text_(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(13);
+            SNK_DROP(x); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1 + "!";
 }
 
 // L16: def after_assignment(x: int | str) -> str:
 str after_assignment(std::variant<Int, str> x)
 {
-    SNK_DEF("after_assignment", 16, str);  SNK_ROOTS(x, (str) value_1, (str) tmp_1);
+    SNK_DEF("after_assignment", 16, str);
 
-    while (x.index() == 1) {  SNK_GC_POLL(17);
+    while (x.index() == 1) {  SNK_GC_WITH(x); SNK_POLL(17);
         if (py::len(*std::get_if<1>(&x)) > 1) {
             break;
         }
-        x = std::variant<Int, str>{std::in_place_index<0>, 1};  SNK_KEEP(x);
+        x = std::variant<Int, str>{std::in_place_index<0>, 1};
     }
     // L24: return "str" if isinstance(x, str) else str(x + 1)
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (x.index() == 1) {
-        value_1 = "str";  SNK_KEEP(value_1);
-    } else {
-        str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = "str";
+    } else {  SNK_ROOTS(x);
+        str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);
+                SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -74,12 +75,12 @@ str after_none(Optional<Int> x)
         break;
     }
     // L34: return "none" if x is None else str(x + 1)
-    str value_1;  SNK_ROOTS(x, value_1, (str) tmp_1);
+    str value_1;
     if (x == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
-    } else {
-        str tmp_1 = py::to_str(*x + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = "none";
+    } else {  SNK_ROOTS(x);
+        str tmp_1 = py::to_str(*x + 1);  SNK_DROP(x); SNK_CHECK(34); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -98,12 +99,12 @@ str two_deep(Optional<Int> x)
         break;
     }
     // L47: return "none" if x is None else str(x + 1)
-    str value_1;  SNK_ROOTS(x, value_1, (str) tmp_1);
+    str value_1;
     if (x == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
-    } else {
-        str tmp_1 = py::to_str(*x + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = "none";
+    } else {  SNK_ROOTS(x);
+        str tmp_1 = py::to_str(*x + 1);  SNK_DROP(x); SNK_CHECK(47); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -128,28 +129,24 @@ Int inner_only(Optional<Int> x)
 Int reached(Int n)
 {
     SNK_DEF("reached", 59, Int);
-    SNK_ROOTS(n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    while (true) {  SNK_GC_POLL(60);
+    while (true) {  SNK_GC_WITH(n); SNK_POLL(60);
         bool broke61_8 = false;
         // L61: for i in range(n):
         //          if i == 2:
         //              break
         //      else:
         //          break
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = n;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1);
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(61);
+            Int i_big_1;
+            for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(n, i_range_1, i_big_1); SNK_POLL(61);
                 if (i_big_1 == 2) {
                     broke61_8 = true;
                     break;
@@ -166,8 +163,9 @@ Int reached(Int n)
         if (!broke61_8) {
             break;
         }
-        n -= 1;  SNK_KEEP(n);
+        n -= 1;
     }
+            SNK_ROOTS(n);
     py::print("left", n);  SNK_CHECK_GC(67);
     return n;
 }
@@ -197,9 +195,7 @@ str with_else(Int n)
     out_room = 0;
     str out_ = "";
     bool broke83_4 = false;
-            SNK_ROOTS(n, out_, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
-    while (n > 0) {  SNK_GC_POLL(83);
+    while (n > 0) {  SNK_GC_WITH(n, out_); SNK_POLL(83);
         bool broke84_8 = false;
         // L84: for i in range(n):
         //          if i == 3:
@@ -207,19 +203,17 @@ str with_else(Int n)
         //      else:
         //          out += "b"
         //          break
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = n;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1);
-            Int i_big_1;  SNK_KEEP(i_big_1);
+            Int i_big_1;
             for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(84);
+                        SNK_GC_WITH(n, out_, i_range_1, i_big_1); SNK_POLL(84);
                 if (i_big_1 == 3) {
                     broke84_8 = true;
                     break;
@@ -234,15 +228,14 @@ str with_else(Int n)
             }
         }
         if (!broke84_8) {
-            out_ = py::own::append(out_, out_room, "b");  SNK_KEEP(out_);
+            out_ = py::own::append(out_, out_room, "b");
             broke83_4 = true;
             break;
         }
-        n -= 5;  SNK_KEEP(n);
+        n -= 5;
     }
-            SNK_DROP(n);
     if (!broke83_4) {
-        out_ = py::own::append(out_, out_room, "e");  SNK_KEEP(out_); SNK_GC();
+        out_ = py::own::append(out_, out_room, "e");  SNK_GC_WITH(out_);
     }
     return py::own::share(out_, out_room);
 }
@@ -259,7 +252,7 @@ void snk_h_top()
 
     str after_test_1 = break_in_loop_else::after_test(
             std::variant<Int, str>{std::in_place_index<1>, "abc"});
-            SNK_KEEP(after_test_1); SNK_CHECK_GC(96);
+            SNK_KEEP(after_test_1); SNK_CHECK(96);
     str after_test_2 = break_in_loop_else::after_test(
             std::variant<Int, str>{std::in_place_index<0>, 4});
             SNK_KEEP(after_test_2); SNK_CHECK(96);

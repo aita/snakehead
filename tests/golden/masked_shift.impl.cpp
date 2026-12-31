@@ -110,8 +110,8 @@ void main()
     SNK_DEF("main", 46, void);
     SNK_ROOTS((py::stack<Rng>) rng_obj, (py::stack<Rng>) rng_obj_1, (py::shadow::ErasedWide) held,
             (Int) x, (py::shadow::ErasedWide) held_2, (Int) n, (list<Int>) log, (Int) calls_1,
-            (Int) lshift_masked_1, (Int) calls_3, (Rng*) rng, (list<Int>) comp, (list<Int>) comp_2,
-            (Int) b, (py::shadow::ErasedWide) held_3, (Int) a, (py::shadow::ErasedWide) held_4,
+            (Int) lshift_masked_1, (Int) calls_3, (Rng*) rng, (Int) b,
+            (py::shadow::ErasedWide) held_3, (Int) a, (py::shadow::ErasedWide) held_4,
             (Int) b_item_1, (py::shadow::ErasedWide) held_5, (Int) b_item_2, (list<Int>) lowest_1);
 
     py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
@@ -168,27 +168,27 @@ void main()
     py::print(101130240 & mask);  SNK_GC();
     Rng* rng = py::init(rng_obj.make(), std::int64_t{2463534242});  SNK_KEEP(rng); SNK_GC();
     // L61: print([rng.next() for _ in range(8)], rng.state)
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t ZuZu61_10 = 0; ZuZu61_10 < 8; ) {  SNK_GC_POLL(61);
+    list<Int> comp;
+    for (std::int64_t ZuZu61_10 = 0; ZuZu61_10 < 8; ) {  SNK_GC_WITH(comp); SNK_POLL(61);
         const std::int64_t ZuZu61_10_end_1 = py::range_block_end(ZuZu61_10, 8, 1);
-        for (; ZuZu61_10 < ZuZu61_10_end_1; ZuZu61_10++) {  SNK_GC();
+        for (; ZuZu61_10 < ZuZu61_10_end_1; ZuZu61_10++) {  SNK_GC_WITH(comp);
             Int next_1 = rng->next();
             comp.append(next_1);
         }
     }
-    py::print(comp, rng->state_);  SNK_DROP(comp); SNK_CHECK_GC(61);
+    py::print(comp, rng->state_);  SNK_CHECK_GC(61);
     rng = py::init(rng_obj_1.make(), py::int_constant<BIG>());  SNK_KEEP(rng); SNK_GC();
     // L63: print([rng.next() for _ in range(4)])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t ZuZu63_10 = 0; ZuZu63_10 < 4; ) {  SNK_GC_POLL(63);
+    list<Int> comp_2;
+    for (std::int64_t ZuZu63_10 = 0; ZuZu63_10 < 4; ) {  SNK_GC_WITH(comp_2); SNK_POLL(63);
         const std::int64_t ZuZu63_10_end_1 = py::range_block_end(ZuZu63_10, 4, 1);
-        for (; ZuZu63_10 < ZuZu63_10_end_1; ZuZu63_10++) {  SNK_GC();
+        for (; ZuZu63_10 < ZuZu63_10_end_1; ZuZu63_10++) {  SNK_GC_WITH(comp_2);
             Int next_2 = rng->next();
             comp_2.append(next_2);
         }
     }
             SNK_DROP(rng);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(63);
+    py::print(comp_2);  SNK_CHECK_GC(63);
     Int b;  SNK_KEEP(b);
     {
         auto&& held_3 = list<Int>{0, 1, 7, 8, 12345, py::int_constant<BIG>(),

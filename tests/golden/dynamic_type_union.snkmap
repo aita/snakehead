@@ -14,8 +14,8 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 27 59 def isinstance_(obj, class_or_tuple, /):
 33 60 if isinstance(class_or_tuple, tuple):
-38 61 return any([isinstance_(obj, c) for c in class_or_tuple])
-51 62 return isinstance(obj, class_or_tuple)
+36 61 return any([isinstance_(obj, c) for c in class_or_tuple])
+50 62 return isinstance(obj, class_or_tuple)
 file dynamic_type_union.cppm dynamic_type_union.py
 28 9 class P:
 file dynamic_type_union.impl.cpp dynamic_type_union.py
@@ -23,15 +23,15 @@ file dynamic_type_union.impl.cpp dynamic_type_union.py
 47 14 return a | b
 f 29 49 13 either
 52 17 def of(t, *args):
-58 18 return t[args if len(args) != 1 else args[0]]
-f 53 114 17 of
-117 21 def says(f, *args):
+57 18 return t[args if len(args) != 1 else args[0]]
+f 53 113 17 of
+116 21 def says(f, *args):
 122 22 try:
 124 23 print(f(*args))
 l 123 129
 130 25 print("TypeError:", e)
 l 130 131
-f 118 132 21 says
+f 117 132 21 says
 135 4 from typing import TypeVar
 139 0 
 173 6 T = TypeVar("T")

@@ -46,11 +46,11 @@ SNK_SMALL Any abs_(Any x)
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1);
     // L74: return max(*args, **kwds)
     Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_1); SNK_CHECK(74);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
@@ -66,10 +66,10 @@ SNK_SMALL Any pow_(Any base, Any exp, Any mod)
     Any value_1;  SNK_ROOTS_IN(py::ctx(), base, exp, mod, value_1);
     if (mod.is_none()) {
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow", {base, exp});  SNK_CHECK(98);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "pow", {base, exp, mod});  SNK_CHECK(98);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }

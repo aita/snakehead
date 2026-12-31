@@ -78,9 +78,7 @@ Int C::snk_h_dflt_go(Int mask, Int x, Int y)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2, (Int) run_1,
-            (Int) run_2, (Int) bound_1, (Int) bound_2, (list<Int>) comp,
-            (py::shadow::ErasedWide) held, (Pr*) x, (Int) dflt_go_1, (Int) dflt_go_2);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
@@ -92,25 +90,24 @@ void snk_h_top()
             py::make<Pr_of<A*>>(py::make<A>())});
     // L34: print(run(ac), run(A()), bound(ac), bound(A()), [x.go(3, 1) for x in xs], ac.go(1),
     //         A().go(1))
-    Int run_1 = protocol_defaults::run<A*>(protocol_defaults::ac);  SNK_KEEP(run_1); SNK_CHECK(34);
-    Int run_2 = protocol_defaults::run<A*>(a_obj.make());  SNK_KEEP(run_2); SNK_CHECK_GC(34);
-    Int bound_1 = protocol_defaults::bound<A*>(protocol_defaults::ac);
-            SNK_KEEP(bound_1); SNK_CHECK(34);
+    Int run_1 = protocol_defaults::run<A*>(protocol_defaults::ac);  SNK_CHECK(34);
+    Int run_2 = protocol_defaults::run<A*>(a_obj.make());  SNK_CHECK(34); SNK_GC_WITH(run_1, run_2);
+    Int bound_1 = protocol_defaults::bound<A*>(protocol_defaults::ac);  SNK_CHECK(34);
     Int bound_2 = protocol_defaults::bound<A*>(a_obj_1.make());
-            SNK_KEEP(bound_2); SNK_CHECK_GC(34);
-    list<Int> comp = list<Int>::with_room(py::room_of(protocol_defaults::xs));  SNK_KEEP(comp);
+            SNK_CHECK(34); SNK_GC_WITH(run_1, run_2, bound_1, bound_2);
+    list<Int> comp = list<Int>::with_room(py::room_of(protocol_defaults::xs));
     {
-        auto&& held = protocol_defaults::xs;  SNK_KEEP(held);
-        for (Pr* x : held) {  SNK_KEEP(x); SNK_GC_POLL(34);
+        auto held = protocol_defaults::xs;
+        for (Pr* x : held) {
+                    SNK_GC_WITH(run_1, run_2, bound_1, bound_2, comp, held, x); SNK_POLL(34);
             Int go_1 = x->go(3, 1);  SNK_CHECK(34);
             comp.append(go_1);
         }
     }
-    Int dflt_go_1 = protocol_defaults::ac->snk_h_dflt_go(2, 1, 5);
-            SNK_KEEP(dflt_go_1); SNK_CHECK(34);
-    Int dflt_go_2 = a_obj_2.make()->snk_h_dflt_go(2, 1, 5);  SNK_KEEP(dflt_go_2); SNK_CHECK_GC(34);
-    py::print(run_1, run_2, bound_1, bound_2, comp, dflt_go_1, dflt_go_2);
-            SNK_DROP(comp); SNK_CHECK_GC(34);
+    Int dflt_go_1 = protocol_defaults::ac->snk_h_dflt_go(2, 1, 5);  SNK_CHECK(34);
+    Int dflt_go_2 = a_obj_2.make()->snk_h_dflt_go(2, 1, 5);
+            SNK_CHECK(34); SNK_GC_WITH(run_1, run_2, bound_1, bound_2, comp, dflt_go_1, dflt_go_2);
+    py::print(run_1, run_2, bound_1, bound_2, comp, dflt_go_1, dflt_go_2);  SNK_CHECK_GC(34);
 }
 
 // The module's initialisation (protocol_defaults.py's top): it runs once, at the first import of

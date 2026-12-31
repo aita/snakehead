@@ -64,10 +64,10 @@ Int total(list<std::tuple<str, Int, bytes>> xs)
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 28, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 28, Any);
 
     // L28: len
-    Int tmp_1 = py::dyn::len(_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    Int tmp_1 = py::dyn::len(_value);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
@@ -80,48 +80,45 @@ void snk_h_top()
     static constinit const py::dyn::Site site_sort_1{"sort"};
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
-            SNK_ROOTS((Int) total_1, (Any) value_1, (Any) tmp_1,
-                    (list<std::tuple<str, Int, bytes>>) own27, (Any) part_union_none1, (Any) tmp_2,
-                    (Int) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7, (Any) held30, (Any) tmp_8,
-                    (Any) tmp_9, (Any) held30_2, (Any) tmp_10, (Any) held30_3, (Int) held30_4,
-                    (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) t_1, (Any) held32, (Any) t_2,
-                    (Any) tmp_12, (Any) held32_2, (Any) snk_u, (Any) tmp_13, (Any) tmp_14,
-                    (list<std::tuple<str, Int, bytes>>) held35, (Any) snk_u_1, (Any) tmp_15,
-                    (Any) value_2, (Any) tmp_16, (Int) tmp_17, (Any) value_3, (Any) tmp_18,
-                    (list<std::tuple<str, Int, bytes>>) own36,
-                    (std::tuple<str, Int, bytes>) tmp_19);
 
     dynamic_lists_of_tuples_held::table =
             py::stored_global<list<std::tuple<str, Int, bytes>>>(
             list<std::tuple<str, Int, bytes>>{
             std::tuple<str, Int, bytes>{"a", 1, py::bytes_literal<"x">()},
-            std::tuple<str, Int, bytes>{"bc", 2, py::bytes_literal<"">()}});  SNK_GC();
+            std::tuple<str, Int, bytes>{"bc", 2, py::bytes_literal<"">()}});
     dynamic_lists_of_tuples_held::r =
             py::stored_global<std::variant<Int, list<std::tuple<str, Int, bytes>>>>(
             dynamic_lists_of_tuples_held::rows(1));
+            SNK_ROOTS((Int) total_1, (Any) value_1, (list<std::tuple<str, Int, bytes>>) own27,
+                    (Any) tmp_2, (Int) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7, (Any) held30,
+                    (Any) tmp_8, (Any) tmp_9, (Any) held30_2, (Any) tmp_10, (Any) held30_3,
+                    (Int) held30_4, (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) t_1, (Any) held32,
+                    (Any) t_2, (Any) tmp_12, (Any) held32_2, (Any) snk_u, (Any) tmp_13,
+                    (Any) tmp_14, (list<std::tuple<str, Int, bytes>>) held35, (Any) snk_u_1,
+                    (Any) value_2, (list<std::tuple<str, Int, bytes>>) own36);
     // L26: print(r, total(table))
     Int total_1 = dynamic_lists_of_tuples_held::total(dynamic_lists_of_tuples_held::table);
             SNK_KEEP(total_1); SNK_CHECK(26);
     py::print(dynamic_lists_of_tuples_held::union_text_(dynamic_lists_of_tuples_held::r), total_1);
             SNK_CHECK_GC(26);
     // L27: r.append(("d", 4, b"zz"))
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (dynamic_lists_of_tuples_held::r.index() == 0) {
         Any tmp_1 = py::dyn::callmethod(site_append_1,
                 py::box(*std::get_if<0>(&dynamic_lists_of_tuples_held::r)),
                 {
                 py::box(std::tuple<Any, Any, Any>{py::box(str("d")), py::box(Int(4)),
-                py::box(py::bytes_literal<"zz">())})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+                py::box(py::bytes_literal<"zz">())})});  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         // L27: r.append(("d", 4, b"zz"))
         list<std::tuple<str, Int, bytes>> own27 = *std::get_if<1>(&dynamic_lists_of_tuples_held::r);
-                SNK_KEEP(own27); SNK_GC();
+                SNK_KEEP(own27);
         py::dyn::own_list(own27);  SNK_CHECK_GC(27);
         own27.append(std::tuple<str, Int, bytes>{"d", 4, py::bytes_literal<"zz">()});
-                SNK_DROP(own27); SNK_GC();
-        Any part_union_none1 = Any();  SNK_KEEP(part_union_none1); SNK_GC();
-        value_1 = part_union_none1;  SNK_KEEP(value_1); SNK_DROP(part_union_none1);
+                SNK_DROP(own27);
+        Any part_union_none1 = Any();  SNK_GC_WITH(part_union_none1);
+        value_1 = part_union_none1;  SNK_KEEP(value_1);
     }
     // L28: print(table, len(r), r == table, r is table)
     Any tmp_2 = py::dyn::boxed(dynamic_lists_of_tuples_held::r);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
@@ -135,7 +132,7 @@ void snk_h_top()
             std::variant<Int, list<std::tuple<str, Int, bytes>>>{std::in_place_index<1>,
             dynamic_lists_of_tuples_held::table}), tmp_6);  SNK_CHECK_GC(28);
     dynamic_lists_of_tuples_held::add(dynamic_lists_of_tuples_held::table,
-            std::tuple<str, Int, bytes>{"e", 5, py::bytes_literal<"">()});  SNK_CHECK_GC(29);
+            std::tuple<str, Int, bytes>{"e", 5, py::bytes_literal<"">()});  SNK_CHECK(29);
     // L30: print(r[-1], r[0][0], r[1:3], total(table))
     Any tmp_7 = py::dyn::boxed(dynamic_lists_of_tuples_held::r);  SNK_KEEP(tmp_7); SNK_CHECK_GC(30);
     Any held30 = py::dyn::getitem(tmp_7, py::box(Int(-1)));  SNK_KEEP(held30); SNK_CHECK_GC(30);
@@ -185,41 +182,40 @@ void snk_h_top()
     Any snk_u_1 = py::box(std::tuple<str, Int, bytes>{"q", 9, py::bytes_literal<"">()});
             SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_15 = py::dyn::boxed(dynamic_lists_of_tuples_held::r);
-            SNK_KEEP(tmp_15);
             SNK_DROP(loop_1, held30_2, held30_3, held30, snk_u, tmp_10, tmp_11, tmp_13);
-            SNK_DROP(tmp_14, tmp_2, tmp_4, tmp_5, tmp_7, tmp_8, tmp_9, value_1); SNK_CHECK_GC(35);
-    bool held35_2 = py::dyn::is_in(snk_u_1, tmp_15);  SNK_DROP(snk_u_1, tmp_15); SNK_CHECK(35);
-    Any value_2;  SNK_KEEP(value_2);
+            SNK_DROP(tmp_14, tmp_2, tmp_4, tmp_5, tmp_7, tmp_8, tmp_9, value_1); SNK_CHECK(35);
+            SNK_GC_WITH(tmp_15);
+    bool held35_2 = py::dyn::is_in(snk_u_1, tmp_15);  SNK_DROP(snk_u_1); SNK_CHECK(35);
+    Any value_2;
     if (dynamic_lists_of_tuples_held::r.index() == 0) {
         Any tmp_16 = py::dyn::callmethod(site_index_1,
                 py::box(*std::get_if<0>(&dynamic_lists_of_tuples_held::r)),
                 {
                 py::box(std::tuple<Any, Any, Any>{py::box(str("bc")), py::box(Int(2)),
-                py::box(py::bytes_literal<"">())})});  SNK_KEEP(tmp_16); SNK_CHECK_GC(35);
-        value_2 = tmp_16;  SNK_KEEP(value_2); SNK_DROP(tmp_16);
+                py::box(py::bytes_literal<"">())})});  SNK_CHECK(35); SNK_GC_WITH(tmp_16);
+        value_2 = tmp_16;  SNK_KEEP(value_2);
     } else {
         Int tmp_17 = (*std::get_if<1>(&dynamic_lists_of_tuples_held::r)).index(
                 std::tuple<str, Int, bytes>{"bc", 2, py::bytes_literal<"">()});
-                SNK_KEEP(tmp_17); SNK_CHECK_GC(35);
+                SNK_CHECK(35); SNK_GC_WITH(tmp_17);
         value_2 = py::box(tmp_17);  SNK_KEEP(value_2); SNK_GC();
     }
     py::print_in_turn(held35, held35_2, value_2);  SNK_DROP(held35, value_2); SNK_CHECK_GC(35);
     // L36: r.pop()
-    Any value_3;  SNK_KEEP(value_3);
+    Any value_3;
     if (dynamic_lists_of_tuples_held::r.index() == 0) {
         Any tmp_18 = py::dyn::callmethod(site_pop_1,
                 py::box(*std::get_if<0>(&dynamic_lists_of_tuples_held::r)), {});
-                SNK_KEEP(tmp_18); SNK_CHECK_GC(36);
-        value_3 = tmp_18;  SNK_KEEP(value_3); SNK_DROP(tmp_18);
+                SNK_CHECK(36); SNK_GC_WITH(tmp_18);
+        value_3 = tmp_18;
     } else {
         list<std::tuple<str, Int, bytes>> own36 = *std::get_if<1>(&dynamic_lists_of_tuples_held::r);
-                SNK_KEEP(own36); SNK_GC();
+                SNK_KEEP(own36);
         py::dyn::own_list(own36);  SNK_CHECK_GC(36);
         std::tuple<str, Int, bytes> tmp_19 = own36.pop();
-                SNK_KEEP(tmp_19); SNK_DROP(own36); SNK_CHECK_GC(36);
-        value_3 = py::box(tmp_19);  SNK_KEEP(value_3); SNK_DROP(tmp_19); SNK_GC();
+                SNK_DROP(own36); SNK_CHECK(36); SNK_GC_WITH(tmp_19);
+        value_3 = py::box(tmp_19);  SNK_GC();
     }
-            SNK_DROP(value_3);
     py::print(py::len(dynamic_lists_of_tuples_held::table),
             dynamic_lists_of_tuples_held::union_text_(dynamic_lists_of_tuples_held::rows(0)));
             SNK_CHECK_GC(37);

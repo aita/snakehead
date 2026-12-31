@@ -120,10 +120,8 @@ void look(Neg* x)
                     (Any) tmp_6, (Any) tmp_7, (std::variant<Neg*, Num*>) item_1, (Any) tmp_9,
                     (Any) tmp_10, (Any) snk_u, (std::variant<Neg*, Num*>) item_2, (Any) tmp_12,
                     (std::variant<Neg*, Num*>) item_3, (std::variant<Neg*, Num*>) part_union_object,
-                    (Neg*) part_union_member0, (Any) tmp_15, (Any) aug_item30_4, (Any) tmp_16,
-                    (Num*) part_union_member1,
-                    (std::variant<Neg*, Num*, std::monostate>) part_union_object_2,
-                    (Neg*) part_union_member0_2, (Any) tmp_17, (Num*) part_union_member1_2,
+                    (Neg*) part_union_member0, (Any) tmp_15, (Any) aug_item30_4,
+                    (std::variant<Neg*, Num*, std::monostate>) part_union_object_2, (Any) tmp_17,
                     (py::shadow::ErasedWide) held, (std::variant<Neg*, Num*>) m);
     // L24: print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
     Any print_arg0 = std::visit([](const auto& v) { return py::box(v); }, x->of);
@@ -189,7 +187,7 @@ void look(Neg* x)
     std::variant<Neg*, Num*> part_union_object = item_3;  SNK_KEEP(part_union_object);
     if (part_union_object.index() == 0) {
         Neg* part_union_member0 = *std::get_if<0>(&part_union_object);
-                SNK_KEEP(part_union_member0); SNK_GC();
+                SNK_KEEP(part_union_member0);
         // L30: x.more[0].value += 10
         Any tmp_15 = py::box(part_union_member0);  SNK_KEEP(tmp_15); SNK_CHECK_GC(30);
         Any aug_item30_4 = py::dyn::is_exactly<Num>(tmp_15)
@@ -200,25 +198,22 @@ void look(Neg* x)
                 SNK_KEEP(aug_item30_4); SNK_CHECK_GC(30);
         // L30: x.more[0].value += 10
         Any tmp_16 = py::box(part_union_member0);
-                SNK_KEEP(tmp_16); SNK_DROP(part_union_member0); SNK_CHECK_GC(30);
+                SNK_DROP(part_union_member0); SNK_CHECK(30); SNK_GC_WITH(tmp_16);
         py::dyn::setattr(site_value_2, tmp_16, aug_item30_4);
-                SNK_DROP(aug_item30_4, tmp_16); SNK_CHECK(30);
+                SNK_DROP(aug_item30_4); SNK_CHECK(30);
     } else {
         Num* part_union_member1 = *std::get_if<1>(&part_union_object);
-                SNK_KEEP(part_union_member1); SNK_GC();
-        part_union_member1->value += 10;  SNK_DROP(part_union_member1);
+        part_union_member1->value += 10;
     }
-    std::get<0>(x->pair)->value += 5;  SNK_GC();
+    std::get<0>(x->pair)->value += 5;
     if (x->of != none) {
         std::int64_t held_value33_21 = 99;
         std::variant<Neg*, Num*, std::monostate> part_union_object_2 = x->of;
                 SNK_KEEP(part_union_object_2);
         if (part_union_object_2.index() == 0) {
             Neg* part_union_member0_2 = *std::get_if<0>(&part_union_object_2);
-                    SNK_KEEP(part_union_member0_2); SNK_GC();
             // L33: x.of.value = 99
-            Any tmp_17 = py::box(part_union_member0_2);
-                    SNK_KEEP(tmp_17); SNK_DROP(part_union_member0_2); SNK_CHECK_GC(33);
+            Any tmp_17 = py::box(part_union_member0_2);  SNK_KEEP(tmp_17); SNK_CHECK_GC(33);
             static_cast<void>(py::dyn::is_exactly<Num>(tmp_17)
                     ? static_cast<void>(py::dyn::as_a<Num>(tmp_17)->value =
                     py::stored<Int>(py::dyn::as_a<Num>(tmp_17), Int(held_value33_21)))
@@ -226,9 +221,7 @@ void look(Neg* x)
                     SNK_DROP(tmp_17); SNK_CHECK_GC(33);
         } else {
             Num* part_union_member1_2 = *std::get_if<1>(&part_union_object_2);
-                    SNK_KEEP(part_union_member1_2); SNK_GC();
             part_union_member1_2->value = py::small(held_value33_21);
-                    SNK_DROP(part_union_member1_2);
         }
                 SNK_DROP(part_union_object_2);
     }
@@ -258,17 +251,16 @@ SNK_SMALL void put(Any x, Any v)
     static constinit const py::dyn::Site site_of_1{"of"};
     static constinit const py::dyn::Site site_mixed_1{"mixed"};
     static constinit const py::dyn::Site site_of_2{"of"};
-    static constinit const py::dyn::Site site_mixed_2{"mixed"};
-            SNK_ROOTS(x, v, (Any) tmp_1, (Any) tmp_3);
-    py::dyn::setattr(site_of_1, x, v);  SNK_CHECK_GC(40);
+    static constinit const py::dyn::Site site_mixed_2{"mixed"};  SNK_ROOTS(x, v);
+    py::dyn::setattr(site_of_1, x, v);  SNK_CHECK(40);
     py::dyn::setattr(site_mixed_1, x, v);  SNK_CHECK(41);
     // L42: print(x.of is v, x.mixed is v, x)
     Any tmp_1 = py::dyn::is_exactly<Neg>(x) ? py::dyn::boxed(py::dyn::as_a<Neg>(x)->of)
-            : py::dyn::getattr(site_of_2, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-    bool tmp_2 = py::dyn::is_same(tmp_1, v);  SNK_DROP(tmp_1); SNK_CHECK_GC(42);
+            : py::dyn::getattr(site_of_2, x);  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::is_same(tmp_1, v);  SNK_CHECK_GC(42);
     Any tmp_3 = py::dyn::is_exactly<Neg>(x) ? py::dyn::boxed(py::dyn::as_a<Neg>(x)->mixed)
-            : py::dyn::getattr(site_mixed_2, x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    bool tmp_4 = py::dyn::is_same(tmp_3, v);  SNK_DROP(tmp_3, v); SNK_CHECK_GC(42);
+            : py::dyn::getattr(site_mixed_2, x);  SNK_CHECK(42); SNK_GC_WITH(tmp_3);
+    bool tmp_4 = py::dyn::is_same(tmp_3, v);  SNK_DROP(v); SNK_CHECK_GC(42);
     py::print(tmp_2, tmp_4, x);  SNK_DROP(x); SNK_CHECK_GC(42);
 }
 
@@ -276,21 +268,20 @@ SNK_SMALL void put(Any x, Any v)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Neg*) print_arg1, (str) print_text0, (Any) tmp_1, (Any) tmp_2);
 
-    dynamic_union_fields::n = py::stored_global<Num*>(py::init_rooted(py::make<Num>(), 1));
-            SNK_GC();
+    dynamic_union_fields::n = py::stored_global<Num*>(py::init_fresh(py::make<Num>(), 1));
     dynamic_union_fields::g = py::stored_global<Neg*>(
-            py::init_rooted(py::make<Neg>(),
+            py::init_fresh(py::make<Neg>(),
             std::variant<Neg*, Num*, std::monostate>{std::in_place_index<1>,
             dynamic_union_fields::n},
             tuple_of<std::variant<Neg*, Num*>>{
             std::variant<Neg*, Num*>{std::in_place_index<1>, dynamic_union_fields::n},
-            std::variant<Neg*, Num*>{std::in_place_index<1>, py::init_rooted(py::make<Num>(), 2)}},
+            std::variant<Neg*, Num*>{std::in_place_index<1>, py::init_fresh(py::make<Num>(), 2)}},
             std::pair<Num*, Int>{dynamic_union_fields::n, 7}, tuple_of<Int>{1, 2},
             Optional<tuple_of<Num*>>{py::some, tuple_of<Num*>{dynamic_union_fields::n}},
             std::variant<Num*, Int, str, std::monostate>{std::in_place_index<0>,
-            dynamic_union_fields::n}));  SNK_GC();
+            dynamic_union_fields::n}));
+            SNK_ROOTS((Neg*) print_arg1, (str) print_text0, (Any) tmp_1, (Any) tmp_2);
     dynamic_union_fields::look(dynamic_union_fields::g);  SNK_CHECK(47);
     // L48: print(n, g)
     Neg* print_arg1 = dynamic_union_fields::g;  SNK_KEEP(print_arg1);
@@ -304,7 +295,7 @@ void snk_h_top()
     dynamic_union_fields::put(tmp_1, Any());  SNK_DROP(tmp_1); SNK_CHECK_GC(51);
     // L52: put(g, Num(5))
     Any tmp_2 = py::box(dynamic_union_fields::g);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
-    dynamic_union_fields::put(tmp_2, py::box(py::init_rooted(py::make<Num>(), 5)));
+    dynamic_union_fields::put(tmp_2, py::box(py::init_fresh(py::make<Num>(), 5)));
             SNK_DROP(tmp_2); SNK_CHECK_GC(52);
 }
 

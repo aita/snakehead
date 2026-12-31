@@ -67,13 +67,11 @@ dict<str, Int> count(list<str> words)
 // dynamic_bare_hints_inferred.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Bag*) bag_1, (Int) total_1, (list<Int>) double_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) total_1, (list<Int>) double_1);
 
     // L21: b = Bag([1, 2])
-    Bag* bag_1 = py::init_rooted(py::make<Bag>(), list<Int>{1, 2});
-            SNK_KEEP(bag_1); SNK_CHECK_GC(21);
-    dynamic_bare_hints_inferred::b = py::stored_global<Bag*>(bag_1);
-            SNK_DROP(bag_1); SNK_CHECK(21);
+    Bag* bag_1 = py::init_rooted(py::make<Bag>(), list<Int>{1, 2});  SNK_CHECK(21);
+    dynamic_bare_hints_inferred::b = py::stored_global<Bag*>(bag_1);  SNK_CHECK(21);
     dynamic_bare_hints_inferred::b->seen.set("a", 1);
     // L23: print(total([1, 2, 3]), double([1, 2]), count(["a", "b", "a"]), b.items, b.seen)
     Int total_1 = dynamic_bare_hints_inferred::total(list<Int>{1, 2, 3});

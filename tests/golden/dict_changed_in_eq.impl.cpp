@@ -35,9 +35,9 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 12, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L13: return f"K{self.x}"
-    str value_1 = py::format("K", this->x);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    str value_1 = py::format("K", this->x);  SNK_CHECK(13); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -158,13 +158,15 @@ void garbage()
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (fn<void()>) act, (py::shadow::ErasedWide) held_2,
-            (Int) x, (dict<K*, Int>) d, (Optional<Int>) tmp_1);
 
     {
         auto&& held = list<fn<void()>>{dict_changed_in_eq::pop, dict_changed_in_eq::pop_all,
                 dict_changed_in_eq::add, dict_changed_in_eq::pop_add, dict_changed_in_eq::pops_adds,
-                dict_changed_in_eq::drop_first, dict_changed_in_eq::garbage};  SNK_KEEP(held);
+                dict_changed_in_eq::drop_first, dict_changed_in_eq::garbage};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (fn<void()>) act,
+                        (py::shadow::ErasedWide) held_2, (Int) x, (dict<K*, Int>) d,
+                        (Optional<Int>) tmp_1);
+                SNK_KEEP(held);
         for (fn<void()> act : held) {  SNK_KEEP(act); SNK_GC_POLL(61);
             {
                 auto&& held_2 = list<Int>{1, 3, 9};  SNK_KEEP(held_2);

@@ -64,7 +64,7 @@ SNK_SMALL Box* find(str name, bool missing_ok)
         return nullptr;
     }
             SNK_ROOTS(name);
-    return py::init_rooted(py::make<Box>(), name.upper());
+    return py::init_fresh(py::make<Box>(), name.upper());
 }
 
 // L39: def scale(x: int | float, by: int = 3) -> int | float:

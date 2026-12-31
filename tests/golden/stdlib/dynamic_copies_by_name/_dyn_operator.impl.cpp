@@ -70,8 +70,8 @@ str methodcaller::repr_()
     static constinit const py::dyn::Site site_extend_4{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
     Any args = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) a,
-                    (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (list<Any>) comp_2,
+            SNK_ROOTS_IN(py::ctx(), this, (Any) args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp,
+                    (Any) a, (py::dyn::Loop) loop_1, (Any) tmp_4, (list<Any>) comp_2,
                     (Any) item365_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
     // L363: args = [repr(self._snk_name)]
@@ -84,8 +84,8 @@ str methodcaller::repr_()
     Any a;  SNK_KEEP(a);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_args);  SNK_KEEP(loop_1); SNK_CHECK(364);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_KEEP(tmp_3); SNK_CHECK(364);
-        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(364);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_CHECK(364);
+        comp.append(py::box(tmp_3));  SNK_CHECK(364);
     }
             SNK_KEEP(a); SNK_CHECK(364);
     py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(364);

@@ -33,6 +33,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::int64_t n, str s);
+    inline void init_fresh_(std::int64_t n, str s)
+    {
+        this->n = n;
+        this->s = py::stored_fresh<str>(this, s);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

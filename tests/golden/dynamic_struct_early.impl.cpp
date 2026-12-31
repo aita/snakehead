@@ -28,9 +28,7 @@ constexpr const char* snk_file_ = "dynamic_struct_early.py";
 // L9: def field():
 SNK_SMALL Any field()
 {
-    SNK_DEF("field", 9, Any);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (::snk::struct_::Struct*) struct_1,
-            (tuple_of<Any>) unpack_from_1);
+    SNK_DEF("field", 9, Any);  SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj);
 
     py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
     // L10: return struct.Struct(LAST).unpack_from(D)
@@ -39,10 +37,10 @@ SNK_SMALL Any field()
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(struct_obj.make(),
             std::variant<bytes, str>{std::in_place_index<1>, dynamic_struct_early::LAST});
-            SNK_KEEP(struct_1); SNK_CHECK_GC(10);
+            SNK_CHECK_GC(10);
     tuple_of<Any> unpack_from_1 = struct_1->unpack_from(
             std::variant<bytearray, bytes>{std::in_place_index<1>, dynamic_struct_early::D},
-            py::box(Int(0)));  SNK_KEEP(unpack_from_1); SNK_DROP(struct_1); SNK_CHECK_GC(10);
+            py::box(Int(0)));  SNK_CHECK(10); SNK_GC_WITH(unpack_from_1);
     return py::box(unpack_from_1);
 }
 
@@ -51,15 +49,15 @@ Any tried(fn<Any()> f)
 {
     SNK_DEF("tried", 13, Any);
 
-    Any result = {};  SNK_ROOTS(f, result, (Any) result_1, (str) tmp_1);
+    Any result = {};  SNK_ROOTS(f, result);
     SNK_TRY {
         // L15: return f()
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(15);
+        Any result_1 = f();  SNK_CHECK(15); SNK_GC_WITH(result_1);
         result = result_1;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError, e) {
         // L17: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -69,9 +67,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();  SNK_GC();
+    ::snk::struct_::snk_h_init();
 
-    dynamic_struct_early::D = py::stored_global<bytes>(py::bytes_literal<"\001\000">());  SNK_GC();
+    dynamic_struct_early::D = py::stored_global<bytes>(py::bytes_literal<"\001\000">());
 
     // L20: print(tried(field))
     Any tried_1 = dynamic_struct_early::tried(dynamic_struct_early::field);  SNK_CHECK(20);

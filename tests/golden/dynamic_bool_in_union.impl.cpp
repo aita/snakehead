@@ -40,13 +40,13 @@ SNK_SMALL str kind(std::variant<double, Int, std::monostate> v)
     if (v == none) {
         return "None";
     }
-            SNK_ROOTS(v, (str) value_1);
-    if (v.index() == 1) {
+    if (v.index() == 1) {  SNK_ROOTS(v);
         // L15: return f"int {v * 2}"
         str value_1 = py::format("int ", *std::get_if<1>(&v) * 2);
-                SNK_KEEP(value_1); SNK_CHECK_GC(15);
+                SNK_CHECK(15); SNK_GC_WITH(value_1);
         return value_1;
     }
+            SNK_ROOTS(v);
     return py::format("float ", *std::get_if<0>(&v));
 }
 
@@ -65,12 +65,10 @@ Int many(list<Any> vs, Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(vs, total, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Any) v);
     {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(vs, n, total, _from_1, _to_1, _range_1);
+        Int _big_1;  SNK_ROOTS(vs, total, _range_1, _big_1, (Any) v);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(21);
             for (Any v : vs) {  SNK_KEEP(v); SNK_GC_POLL(22);
@@ -81,7 +79,7 @@ Int many(list<Any> vs, Int n)
                         SNK_KEEP(total);
             }
         }
-                SNK_GC();
+                SNK_DROP(vs); SNK_GC();
     }
     return total;
 }
@@ -92,7 +90,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1,
             (std::variant<Int, str>) tmp_1, (Int) snk_u, (Any) x_2, (Int) snk_u_1, (str) kind_2,
-            (str) kind_3, (Int) many_1);
+            (str) kind_3);
 
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(true), py::box(false)};
@@ -132,7 +130,7 @@ void snk_h_top()
             SNK_KEEP(kind_3); SNK_CHECK(29);
     Int many_1 = dynamic_bool_in_union::many(
             list<Any>{py::box(true), py::box(Int(2)), py::box(str("a")), py::box(false)}, 3000);
-            SNK_KEEP(many_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(many_1);
     py::print(snk_u_1, kind_2, kind_3, many_1);  SNK_DROP(kind_2, kind_3); SNK_CHECK_GC(29);
 }
 

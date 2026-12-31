@@ -216,15 +216,14 @@ SNK_SMALL bool RLock::_is_owned()
 SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock)
 {
     py::store(this, this->_lock, nullptr);
-    py::store(this, this->_rlock, nullptr);  SNK_ROOTS_IN(py::ctx(), this, lock);
-    if (lock == none) {
+    py::store(this, this->_rlock, nullptr);
+    if (lock == none) {  SNK_ROOTS_IN(py::ctx(), this);
         py::store(this, this->_rlock, py::init_rooted(py::make<RLock>()));
     } else if (lock.index() == 0) {
         py::store(this, this->_lock, *std::get_if<0>(&lock));
     } else {
         py::store(this, this->_rlock, *std::get_if<1>(&lock));
     }
-            SNK_DROP(lock);
     py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>()));
 }
 
@@ -234,14 +233,13 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
-    if (lock != none) {
+    Lock* lock = py::load(this->_lock);
+    if (lock != none) {  SNK_ROOTS_IN(py::ctx(), lock);
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
         return acquire_1;
     }
-            SNK_DROP(lock);
-    RLock* rlock = py::load(this->_rlock);  SNK_KEEP(rlock);
+    RLock* rlock = py::load(this->_rlock);  SNK_ROOTS_IN(py::ctx(), rlock);
     if (!(rlock != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(221);
     }
@@ -310,8 +308,8 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
-    if (lock != none) {
+    Lock* lock = py::load(this->_lock);
+    if (lock != none) {  SNK_ROOTS_IN(py::ctx(), lock);
         // L253: if lock.acquire(False):
         //           lock.release()
         //           return False
@@ -322,9 +320,8 @@ bool Condition::_is_owned()
         }
         return true;
     }
-            SNK_DROP(lock);
-    RLock* rlock = py::load(this->_rlock);  SNK_KEEP(rlock);
-    if (!(rlock != none)) {
+    RLock* rlock = py::load(this->_rlock);
+    if (!(rlock != none)) {  SNK_ROOTS_IN(py::ctx(), rlock);
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(258);
     }
     return rlock->_is_owned();
@@ -487,10 +484,11 @@ SNK_SMALL bool Event::is_set()
 // that call wait() once the flag is true will not block at all.
 void Event::set()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 371, bool) {
             py::store(this->_flag, true);
             py::load(this->_cond)->notify_all();  SNK_CHECK(373);
@@ -506,10 +504,11 @@ void Event::set()
 // set the internal flag to true again.
 void Event::clear()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 381, bool) {
             py::store(this->_flag, false);
         } SNK_END_WITH
@@ -529,9 +528,10 @@ bool Event::wait(Optional<double> timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    bool result = false;
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 393, bool) {
             bool signaled = py::load(this->_flag);
             if (!signaled) {
@@ -556,12 +556,13 @@ bool Event::wait(Optional<double> timeout)
 // default for all subsequent 'wait()' calls.
 void Barrier::init_(Int parties, fn<void()> action, Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, parties, action);
+    SNK_LIB_FRAME(void);
 
     if (parties < 1) {
         // L425: raise ValueError("parties must be >= 1")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("parties must be >= 1"))), 425);
     }
+            SNK_ROOTS_IN(py::ctx(), this, parties, action);
     py::store(this, this->_cond, py::init_rooted(py::make<Condition>(),
             std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<0>,
             py::init(py::make<Lock>())}));
@@ -579,11 +580,11 @@ str Barrier::repr_()
 
     py::Unrooted unrooted_;
     const py::Descriptor* cls = py::type_of(this);
-            SNK_ROOTS_IN(py::ctx(), this, cls, (str) tmp_1, (str) tmp_2, (str) tmp_3, (Int) tmp_4);
-    if (broken()) {
+    if (broken()) {  SNK_ROOTS_IN(py::ctx(), this, cls);
         return py::format("<", py::type_attr_module(cls), ".", py::type_attr_name(cls), " at ",
                 py::format_int(py::id_of(this), "#x"), ": broken>");
     }
+            SNK_ROOTS_IN(py::ctx(), this, cls, (str) tmp_1, (str) tmp_2, (str) tmp_3, (Int) tmp_4);
     // L437: return (f"<{cls.__module__}.{cls.__qualname__} at {id(self):#x}:"
     //               f" waiters={self.n_waiting}/{self.parties}>")
     str tmp_1 = py::type_attr_module(cls);  SNK_KEEP(tmp_1);
@@ -611,9 +612,9 @@ Int Barrier::wait(Optional<double> timeout)
     if (timeout == none) {
         timeout = py::load(this->_timeout);
     }
-            SNK_ROOTS(this, result, (py::shadow::ErasedWide) held, (Int) index);
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS(this, result, (py::shadow::ErasedWide) held, (Int) index); SNK_KEEP(held);
         SNK_WITH(held, 450, bool) {
             _enter();  SNK_CHECK_GC(451);
             Int index = py::load(this->_count);  SNK_KEEP(index);
@@ -705,12 +706,12 @@ void Barrier::_wait(Optional<double> timeout)
 // L506: def _exit(self) -> None:
 SNK_SMALL void Barrier::_exit()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     if (py::load(this->_count) == 0) {
         py::kept_t<decltype(_state)> snk_kept_1 = py::load(this->_state);
         if (snk_kept_1 == -1 || snk_kept_1 == 1) {
-            py::store(this, this->_state, 0);
+            py::store(this, this->_state, 0);  SNK_ROOTS_IN(py::ctx(), this);
             py::load(this->_cond)->notify_all();  SNK_CHECK(511);
         }
     }
@@ -723,10 +724,11 @@ SNK_SMALL void Barrier::_exit()
 // raised.
 void Barrier::reset()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 519, bool) {
             if (py::load(this->_count) > 0) {
                 if (py::load(this->_state) == 0) {
@@ -750,10 +752,11 @@ void Barrier::reset()
 // attempting to 'wait()' will have BrokenBarrierError raised.
 void Barrier::abort()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 538, bool) {
             _break();  SNK_CHECK(539);
         } SNK_END_WITH
@@ -807,12 +810,12 @@ SNK_SMALL void Thread::init_(fn<void()> target, Optional<str> name, str _target_
 
     py::store(this, this->_target, py::stored<fn<void()>>(this, target));
     // L595: self.name = _newname(_target_name) if name is None or name == "" else name
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, name, _target_name, value_1);
-    if (name == none || *name == "") {
+    str value_1;
+    if (name == none || *name == "") {  SNK_ROOTS_IN(py::ctx(), this);
         str _newname_1 = threading::_newname(_target_name);  SNK_CHECK(595);
-        value_1 = _newname_1;  SNK_KEEP(value_1);
+        value_1 = _newname_1;
     } else {
-        value_1 = *name;  SNK_KEEP(value_1);
+        value_1 = *name;
     }
     py::store(this, this->name, py::stored<str>(this, value_1));
     py::store(this, this->_ident, 0);
@@ -843,9 +846,9 @@ void Thread::run()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    fn<void()> target = py::load(this->_target);  SNK_ROOTS(target);
-    if (target != none) {
-        target();  SNK_CHECK_GC(617);
+    fn<void()> target = py::load(this->_target);
+    if (target != none) {  SNK_ROOTS(target);
+        target();  SNK_DROP(target); SNK_CHECK_GC(617);
     }
 }
 
@@ -857,13 +860,14 @@ void Thread::run()
 // or until the optional timeout occurs.
 void Thread::join(Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     if (py::load(this->_started) == 0) {
         // L627: raise RuntimeError("cannot join thread before it is started")
         SNK_RAISE(py::exception_with<RuntimeError>(
                 py::box(str("cannot join thread before it is started"))), 627);
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     if (py::load(this->_ident) == py::threading::get_ident()) {
         // L629: raise RuntimeError("cannot join current thread")
         SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("cannot join current thread"))),

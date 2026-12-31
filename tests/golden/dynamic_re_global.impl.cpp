@@ -38,13 +38,12 @@ SNK_SMALL Any get()
     }
     static constexpr py::Function fn_{"get", snk_file_, 5};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) compile_1);
+    SNK_ENTER();
     if (dynamic_re_global::rx.is_none()) {
         // L8: rx = re.compile("a+")
         Any compile_1 = ::snk::_dyn_re::compile(py::box(str("a+")), 0);
-                SNK_KEEP(compile_1); SNK_CHECK_GC(8);
-        dynamic_re_global::rx = py::stored_global<Any>(compile_1);
-                SNK_DROP(compile_1); SNK_CHECK(8);
+                SNK_CHECK(8); SNK_GC_WITH(compile_1);
+        dynamic_re_global::rx = py::stored_global<Any>(compile_1);  SNK_CHECK(8);
     }
             SNK_GC();
     return dynamic_re_global::rx;
@@ -60,8 +59,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_search_1{"search"};
     static constinit const py::dyn::Site site_group_1{"group"};
             SNK_ROOTS((Any) get_1, (Any) held10, (Any) get_2, (Any) held10_2, (Any) get_3,
-                    (Any) tmp_1, (Any) held12, (Any) held12_2);
-    ::snk::re::snk_h_init();  SNK_GC();
+                    (Any) held12, (Any) held12_2);
+    ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_re_global::rx = py::stored_global<Any>(py::dyn::unbound());
     dynamic_re_global::rx = py::stored_global<Any>(Any());  SNK_GC();
@@ -77,8 +76,8 @@ void snk_h_top()
     // L11: m = get().search("bbaa")
     Any get_3 = dynamic_re_global::get();  SNK_KEEP(get_3); SNK_CHECK(11);
     Any tmp_1 = py::dyn::callmethod(site_search_1, get_3, {py::box(str("bbaa"))});
-            SNK_KEEP(tmp_1); SNK_DROP(get_3); SNK_CHECK_GC(11);
-    dynamic_re_global::m = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(11);
+            SNK_DROP(get_3); SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+    dynamic_re_global::m = py::stored_global<Any>(tmp_1);  SNK_CHECK(11);
     // L12: print(m.group(), m[0], m is None, bool(m))
     Any held12 = py::dyn::callmethod(site_group_1, dynamic_re_global::m, {});
             SNK_KEEP(held12); SNK_CHECK(12);

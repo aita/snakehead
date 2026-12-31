@@ -107,7 +107,7 @@ list<str> _exception_only(BaseException* exc)
         return list<str>{"NoneType: None\n"};
     }
             SNK_ROOTS_IN(py::ctx(), exc, (str) text, (list<str>) lines, (list<str>) notes,
-                    (str) note, (list<str>) tmp_2, (str) part);
+                    (str) note);
     str text = py::exception_report_str(exc);  SNK_KEEP(text);
     list<str> lines{text != "" ? py::format(py::exception_type_name(exc), ": ", text, "\n")
             : py::format(py::exception_type_name(exc), "\n")};  SNK_KEEP(lines); SNK_DROP(text);
@@ -122,11 +122,10 @@ list<str> _exception_only(BaseException* exc)
     for (str note : notes) {  SNK_KEEP(note);
         // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")
-        list<str> tmp_2 = note.split("\n");  SNK_KEEP(tmp_2); SNK_CHECK(242);
-        for (str part : tmp_2) {  SNK_KEEP(part);
+        list<str> tmp_2 = note.split("\n");  SNK_CHECK(242);
+        for (str part : tmp_2) {
             lines.append(part + "\n");
         }
-                SNK_DROP(tmp_2);
     }
     return lines;
 }

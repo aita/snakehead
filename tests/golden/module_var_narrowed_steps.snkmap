@@ -42,7 +42,7 @@ f 317 321 34 steps
 348 51 return 0
 f 334 349 46 resumed
 352 62 def after_with() -> int:
-358 63 if isinstance(value, int):
+356 63 if isinstance(value, int):
 359 64 with Putting():
 363 65 print("inside", value + 1)
 l 361 367
@@ -66,25 +66,25 @@ f 403 407 77 advance
 417 12 current: Node | None = Node(5)
 419 81 one = steps()
 421 82 two = forever()
-427 83 three = Reader().steps()
-430 84 for g in [one, two, three]:
-437 85 advance(g)
-441 86 value = 7
-444 87 advance(two)
-445 88 value = "text"
-448 89 for g in [one, two, three]:
-456 90 advance(g)
-461 92 four = numbers()
-464 93 print(next(four))
-467 94 current = None
-468 95 try:
-470 96 print(next(four))
-l 469 473
-475 98 print(e)
-l 474 477
-479 100 value = 1
-482 101 attempt(resumed)
-483 102 value = 1
-486 103 attempt(after_with)
-f 411 487 1 <module>
-491 11 value: int | str = 1
+426 83 three = Reader().steps()
+428 84 for g in [one, two, three]:
+435 85 advance(g)
+439 86 value = 7
+442 87 advance(two)
+443 88 value = "text"
+446 89 for g in [one, two, three]:
+454 90 advance(g)
+459 92 four = numbers()
+462 93 print(next(four))
+465 94 current = None
+466 95 try:
+468 96 print(next(four))
+l 467 471
+473 98 print(e)
+l 472 475
+477 100 value = 1
+480 101 attempt(resumed)
+481 102 value = 1
+484 103 attempt(after_with)
+f 411 485 1 <module>
+489 11 value: int | str = 1

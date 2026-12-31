@@ -74,15 +74,36 @@ let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
    Box[list[int]]). *)
 let as_base = ref false
 
+(* A number that types of equal_ty have in common, from their outside alone *)
+let rec shape depth = function
+  | TMaybe t -> shape depth (or_none t)
+  | TClass c -> Hashtbl.hash c.cname
+  | _ when depth = 0 -> 0
+  | TList t -> 3 + 31 * shape (depth - 1) t
+  | TOptional t -> 5 + 31 * shape (depth - 1) t
+  | TTuple ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 7 ts
+  | TUnion ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 11 ts
+  | TFunc (ts, r) -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) (13 + shape (depth - 1) r) ts
+  | TVar n -> Hashtbl.hash n
+  | TInt -> 17 | TBool -> 19 | TStr -> 23 | TBytes -> 29 | TNone -> 37 | TAny -> 41
+  | _ -> 1
+
+(* pctx.instances by what they are of. What is found here counts where it is among those still: a check that is given up
+   puts back those there were. *)
+let instance_table : (string * int, cls) Hashtbl.t = Hashtbl.create 256
+
 let rec instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
   else
-    match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args) pctx.instances with
+    let key = (g.cname, List.fold_left (fun h t -> (31 * h + shape 3 t) land max_int) 0 args) in
+    match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args && List.memq i pctx.instances)
+            (Hashtbl.find_all instance_table key) with
     | Some i -> i
     | None ->
       let i = { g with targs = args; origin = Some g; selfty = None; base = instance_base g args; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
+      Hashtbl.add instance_table key i;
       Type_args.note args;
       i
 

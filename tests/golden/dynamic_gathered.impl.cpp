@@ -71,11 +71,11 @@ Int g(dict<str, Int> kw)
 {
     SNK_DEF("g", 11, Int);
 
-    Int t = 0;  SNK_ROOTS(kw, t, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    Int t = 0;  SNK_ROOTS(kw, t);
     // L13: for k, v in kw.items():
     {
-        auto&& held = kw.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = kw.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(13);
             t = py::own::add<1>(t, v);  SNK_KEEP(t);
         }
@@ -95,17 +95,17 @@ SNK_SMALL void h(Int a, tuple_of<str> rest, str sep, dict<str, Int> kw)
 // dynamic_gathered.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) f_1, (Int) f_2, (Int) g_1, (Int) g_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) f_1, (Int) g_1);
 
     // L23: print(f(1, 2, 3), f())
 
-    Int f_1 = dynamic_gathered::f(tuple_of<Int>{1, 2, 3});  SNK_KEEP(f_1); SNK_CHECK_GC(23);
-    Int f_2 = dynamic_gathered::f(tuple_of<Int>());  SNK_KEEP(f_2); SNK_CHECK_GC(23);
+    Int f_1 = dynamic_gathered::f(tuple_of<Int>{1, 2, 3});  SNK_KEEP(f_1); SNK_CHECK(23);
+    Int f_2 = dynamic_gathered::f(tuple_of<Int>());  SNK_CHECK(23); SNK_GC_WITH(f_2);
     py::print(f_1, f_2);  SNK_CHECK_GC(23);
     // L24: print(g(a=1, b=2), g())
     Int g_1 = dynamic_gathered::g(dict<str, Int>{{"a", 1}, {"b", 2}});
             SNK_KEEP(g_1); SNK_CHECK(24);
-    Int g_2 = dynamic_gathered::g(dict<str, Int>());  SNK_KEEP(g_2); SNK_CHECK_GC(24);
+    Int g_2 = dynamic_gathered::g(dict<str, Int>());  SNK_CHECK(24); SNK_GC_WITH(g_2);
     py::print(g_1, g_2);  SNK_CHECK_GC(24);
     dynamic_gathered::h(1, tuple_of<str>{"x", "y"}, "+", dict<str, Int>{{"q", 2}});  SNK_CHECK(25);
     dynamic_gathered::h(2, tuple_of<str>(), "-", dict<str, Int>());  SNK_CHECK_GC(26);

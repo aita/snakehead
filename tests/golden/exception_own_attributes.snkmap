@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file exception_own_attributes.cppm exception_own_attributes.py
 54 8 class Point:
-69 12 class Shown:
-80 17 class Field(Exception):
-92 24 class Early(ValueError):
-104 31 class Code(SystemExit):
-115 37 class Failed(OSError):
-126 46 class Done(StopIteration):
-138 52 class Coded(Exception):
+73 12 class Shown:
+84 17 class Field(Exception):
+96 24 class Early(ValueError):
+108 31 class Code(SystemExit):
+119 37 class Failed(OSError):
+130 46 class Done(StopIteration):
+142 52 class Coded(Exception):
 file exception_own_attributes.impl.cpp exception_own_attributes.py
 g 34
 40 13 def __repr__(self) -> str:

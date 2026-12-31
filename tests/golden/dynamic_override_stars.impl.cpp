@@ -33,7 +33,7 @@ SNK_SMALL str D::label(str end, tuple_of<Any> _dyn_more)
 {
     SNK_DEF("label", 12, str);
 
-    Any more = py::box(_dyn_more);  SNK_GC_WITH(end);
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(this, end);
     return "D" + end;
 }
 
@@ -42,11 +42,11 @@ SNK_SMALL void show(A* s)
 {
     SNK_DEF("show", 16, void);
 
-    static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s);
     // L17: print(s.label())
     Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(17);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(17);
+            SNK_DROP(s); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(17);
 }
 
 // dynamic_override_stars.py's top, which the initialisation runs.
@@ -54,7 +54,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_override_stars::show(py::make<A>());  SNK_CHECK_GC(20);
+    dynamic_override_stars::show(py::make<A>());  SNK_CHECK(20);
     dynamic_override_stars::show(py::make<D>());  SNK_CHECK(21);
 }
 

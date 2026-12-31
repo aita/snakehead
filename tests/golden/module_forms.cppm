@@ -151,6 +151,11 @@ struct Q : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Optional<Int> b);
+    inline void init_fresh_(Int a, Optional<Int> b)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Optional<Int>>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -301,9 +306,9 @@ template <R_protocol R_r> SNK_SMALL str go(R_r r, Int u, str m)
     SNK_DEF("go", 83, str);
 
     // L84: return f"{r.run()} {u} {m} {u + 1}"
-    Int run_1 = r->run();  SNK_CHECK(84);  SNK_ROOTS((str) value_1);
+    Int run_1 = r->run();  SNK_CHECK(84);
     str value_1 = py::format(run_1, " ", u, " ", m, " ", u + 1);
-            SNK_KEEP(value_1); SNK_CHECK_GC(84);
+            SNK_CHECK(84); SNK_GC_WITH(value_1);
     return value_1;
 }
 

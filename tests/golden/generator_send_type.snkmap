@@ -53,6 +53,7 @@ l 297 298
 313 62 print(m.send(None))
 317 64 for v in plain():
 321 65 print("value", v)
+323 64 for v in plain():
 f 252 324 35 main
 327 68 main()
 f 328 332 1 <module>

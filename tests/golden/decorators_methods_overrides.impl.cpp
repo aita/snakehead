@@ -56,10 +56,10 @@ str Base::n()
 // L26: def m(self, x: int) -> str:
 SNK_SMALL str Impl::m(Int x)
 {
-    SNK_DEF("m", 26, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("m", 26, str);
 
     // L27: return str(x)
-    str tmp_1 = py::to_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    str tmp_1 = py::to_str(x);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -103,10 +103,10 @@ SNK_SMALL Int C::m(Int x)
 
 Int w_closure_1::operator()(A* a, Int x)
 {
-    SNK_DEF_RECURSIVE("w", 38, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("w", 38, Int);
 
     // L39: return f(a, x) + 1
-    Int result_1 = f(a, x);  SNK_KEEP(result_1); SNK_CHECK_GC(39);
+    Int result_1 = f(a, x);  SNK_CHECK(39); SNK_GC_WITH(result_1);
     return result_1 + 1;
 }
 

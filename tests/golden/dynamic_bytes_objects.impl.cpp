@@ -82,12 +82,12 @@ SNK_SMALL Int Sh::snk_u_ZuZuindex_Zu()
 // L40: def t(f):
 void t(fn<Any()> f)
 {
-    SNK_DEF("t", 40, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
+    SNK_DEF("t", 40, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         // L42: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(42);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(42);
+        Any result_1 = f();  SNK_CHECK(42); SNK_GC_WITH(result_1);
+        py::print(result_1);  SNK_CHECK_GC(42);
     } SNK_EXCEPT(Exception, e) {
         // L44: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -106,39 +106,39 @@ SNK_SMALL Any iadd(Any x, R* y)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 60, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 60, Any);
 
     // L60: x + R()
-    Any tmp_1 = py::dyn::add(x->value, py::box(py::make<R>()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+    Any tmp_1 = py::dyn::add(x->value, py::box(py::make<R>()));  SNK_CHECK(60); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS((Any) iadd_1);
+    SNK_DEF("<lambda>", 61, Any);
 
     // L61: iadd(x, R())
     Any iadd_1 = dynamic_bytes_objects::iadd(x->value, py::make<R>());
-            SNK_KEEP(iadd_1); SNK_CHECK_GC(61);
+            SNK_CHECK(61); SNK_GC_WITH(iadd_1);
     return iadd_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 62, Any);
 
     // L62: x * R()
-    Any tmp_1 = py::dyn::mul(x->value, py::box(py::make<R>()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
+    Any tmp_1 = py::dyn::mul(x->value, py::box(py::make<R>()));  SNK_CHECK(62); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 63, Any);  SNK_ROOTS((Any) imul_1);
+    SNK_DEF("<lambda>", 63, Any);
 
     // L63: imul(x, R())
     Any imul_1 = dynamic_bytes_objects::imul<R*>(x->value, py::make<R>());
-            SNK_KEEP(imul_1); SNK_CHECK_GC(63);
+            SNK_CHECK(63); SNK_GC_WITH(imul_1);
     return imul_1;
 }
 
@@ -153,51 +153,51 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);
 
     // L65: x * Ix(2)
     Any tmp_1 = py::dyn::mul(x->value, py::box(py::init(py::make<Ix>(), 2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
+            SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 66, Any);
 
     // L66: Ix(2) * x
     Any tmp_1 = py::dyn::mul(py::box(py::init(py::make<Ix>(), 2)), x->value);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
+            SNK_CHECK(66); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) imul_1);
+    SNK_DEF("<lambda>", 67, Any);
 
     // L67: imul(x, Ix(2))
     Any imul_1 = dynamic_bytes_objects::imul<Ix*>(x->value, py::init(py::make<Ix>(), 2));
-            SNK_KEEP(imul_1); SNK_CHECK_GC(67);
+            SNK_CHECK(67); SNK_GC_WITH(imul_1);
     return imul_1;
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 68, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 68, Any);
 
     // L68: x * Ix(-1)
     Any tmp_1 = py::dyn::mul(x->value, py::box(py::init(py::make<Ix>(), -1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
+            SNK_CHECK(68); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 69, Any);
 
     // L69: x[Ix(0)]
     Any tmp_1 = py::dyn::getitem(x->value, py::box(py::init(py::make<Ix>(), 0)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
+            SNK_CHECK(69); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -233,111 +233,111 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 74, Any);
 
-    static constinit const py::dyn::Site site_fromhex_1{"fromhex"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_fromhex_1{"fromhex"};
     // L74: x.fromhex("6162")
     Any tmp_1 = py::dyn::callmethod(site_fromhex_1, x->value, {py::box(str("6162"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
+            SNK_CHECK(74); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 75, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 75, Any);
 
     // L75: dict([b"kv", b"ab"])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict",
             {
             py::box(list<Any>{py::box(py::bytes_literal<"kv">()),
-            py::box(py::bytes_literal<"ab">())})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+            py::box(py::bytes_literal<"ab">())})});  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 76, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 76, Any);
 
     // L76: dict([bytearray(b"kv")])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict",
             {py::box(list<Any>{py::box(bytearray::of_view(py::bytes_literal<"kv">()))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
+            SNK_CHECK(76); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 77, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 77, Any);
 
     // L77: dict(["kv"])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(list<Any>{py::box(str("kv"))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
+            SNK_CHECK(77); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 78, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 78, Any);
 
     // L78: dict([b"kvx"])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict",
             {py::box(list<Any>{py::box(py::bytes_literal<"kvx">())})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+            SNK_CHECK(78); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 79, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 79, Any);
 
     // L79: dict([3])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(list<Any>{py::box(Int(3))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
+            SNK_CHECK(79); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_19::operator()()
 {
-    SNK_DEF("<lambda>", 80, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 80, Any);
 
     // L80: sum([b"a", b"b"], b"")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum",
             {
             py::box(list<Any>{py::box(py::bytes_literal<"a">()),
             py::box(py::bytes_literal<"b">())}), py::box(py::bytes_literal<"">())});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+            SNK_CHECK(80); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 81, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 81, Any);
 
     // L81: sum([bytearray(b"a")], bytearray())
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum",
             {py::box(list<Any>{py::box(bytearray::of_view(py::bytes_literal<"a">()))}),
-            py::box(bytearray())});  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+            py::box(bytearray())});  SNK_CHECK(81); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 82, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 82, Any);
 
     // L82: sum([b"a", b"b"])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum",
             {
             py::box(list<Any>{py::box(py::bytes_literal<"a">()),
-            py::box(py::bytes_literal<"b">())})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
+            py::box(py::bytes_literal<"b">())})});  SNK_CHECK(82); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 83, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 83, Any);
 
     // L83: sum(["a"], "")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum",
             {py::box(list<Any>{py::box(str("a"))}), py::box(str(""))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+            SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -346,12 +346,12 @@ Any lambda_closure_23::operator()()
     SNK_DEF("<lambda>", 85, Any);
 
     static constinit const py::dyn::Site site_find_1{"find"};
-    static constinit const py::dyn::Site site_find_2{"find"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_find_2{"find"};  SNK_ROOTS((Any) tmp_1);
     // L85: b.find(b"c", Sh(b, 0))
     Any tmp_1 = py::dyn::method_there(site_find_1, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
     Any tmp_2 = py::dyn::callmethod(site_find_2, tmp_1,
             {py::box(py::bytes_literal<"c">()), py::box(py::init(py::make<Sh>(), b->value, 0))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(85);
+            SNK_DROP(tmp_1); SNK_CHECK(85); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -360,14 +360,13 @@ Any lambda_closure_24::operator()()
     SNK_DEF("<lambda>", 87, Any);
 
     static constinit const py::dyn::Site site_count_1{"count"};
-    static constinit const py::dyn::Site site_count_2{"count"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_count_2{"count"};  SNK_ROOTS((Any) tmp_1);
     // L87: b.count(b"c", 0, Sh(b, 6))
     Any tmp_1 = py::dyn::method_there(site_count_1, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     Any tmp_2 = py::dyn::callmethod(site_count_2, tmp_1,
             {py::box(py::bytes_literal<"c">()), py::box(Int(0)),
             py::box(py::init(py::make<Sh>(), b->value, 6))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(87);
+            SNK_DROP(tmp_1); SNK_CHECK(87); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -376,14 +375,13 @@ Any lambda_closure_25::operator()()
     SNK_DEF("<lambda>", 89, Any);
 
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
-    static constinit const py::dyn::Site site_startswith_2{"startswith"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_startswith_2{"startswith"};  SNK_ROOTS((Any) tmp_1);
     // L89: b.startswith(b"abc", Sh(b, 0))
     Any tmp_1 = py::dyn::method_there(site_startswith_1, b->value);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
     Any tmp_2 = py::dyn::callmethod(site_startswith_2, tmp_1,
             {py::box(py::bytes_literal<"abc">()), py::box(py::init(py::make<Sh>(), b->value, 0))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(89);
+            SNK_DROP(tmp_1); SNK_CHECK(89); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -392,13 +390,12 @@ Any lambda_closure_26::operator()()
     SNK_DEF("<lambda>", 91, Any);
 
     static constinit const py::dyn::Site site_split_1{"split"};
-    static constinit const py::dyn::Site site_split_2{"split"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_split_2{"split"};  SNK_ROOTS((Any) tmp_1);
     // L91: b.split(b"c", Sh(b, 3))
     Any tmp_1 = py::dyn::method_there(site_split_1, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(91);
     Any tmp_2 = py::dyn::callmethod(site_split_2, tmp_1,
             {py::box(py::bytes_literal<"c">()), py::box(py::init(py::make<Sh>(), b->value, 3))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(91);
+            SNK_DROP(tmp_1); SNK_CHECK(91); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -407,14 +404,13 @@ Any lambda_closure_27::operator()()
     SNK_DEF("<lambda>", 93, Any);
 
     static constinit const py::dyn::Site site_replace_1{"replace"};
-    static constinit const py::dyn::Site site_replace_2{"replace"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_replace_2{"replace"};  SNK_ROOTS((Any) tmp_1);
     // L93: b.replace(b"c", b"d", Sh(b, 3))
     Any tmp_1 = py::dyn::method_there(site_replace_1, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
     Any tmp_2 = py::dyn::callmethod(site_replace_2, tmp_1,
             {py::box(py::bytes_literal<"c">()), py::box(py::bytes_literal<"d">()),
             py::box(py::init(py::make<Sh>(), b->value, 3))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(93);
+            SNK_DROP(tmp_1); SNK_CHECK(93); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -423,13 +419,12 @@ Any lambda_closure_28::operator()()
     SNK_DEF("<lambda>", 95, Any);
 
     static constinit const py::dyn::Site site_center_1{"center"};
-    static constinit const py::dyn::Site site_center_2{"center"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_center_2{"center"};  SNK_ROOTS((Any) tmp_1);
     // L95: b.center(Sh(b, 10))
     Any tmp_1 = py::dyn::method_there(site_center_1, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
     Any tmp_2 = py::dyn::callmethod(site_center_2, tmp_1,
             {py::box(py::init(py::make<Sh>(), b->value, 10))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(95);
+            SNK_DROP(tmp_1); SNK_CHECK(95); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -438,13 +433,12 @@ Any lambda_closure_29::operator()()
     SNK_DEF("<lambda>", 97, Any);
 
     static constinit const py::dyn::Site site_zfill_1{"zfill"};
-    static constinit const py::dyn::Site site_zfill_2{"zfill"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_zfill_2{"zfill"};  SNK_ROOTS((Any) tmp_1);
     // L97: b.zfill(Sh(b, 10))
     Any tmp_1 = py::dyn::method_there(site_zfill_1, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
     Any tmp_2 = py::dyn::callmethod(site_zfill_2, tmp_1,
             {py::box(py::init(py::make<Sh>(), b->value, 10))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(97);
+            SNK_DROP(tmp_1); SNK_CHECK(97); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -453,14 +447,13 @@ Any lambda_closure_30::operator()()
     SNK_DEF("<lambda>", 99, Any);
 
     static constinit const py::dyn::Site site_expandtabs_1{"expandtabs"};
-    static constinit const py::dyn::Site site_expandtabs_2{"expandtabs"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_expandtabs_2{"expandtabs"};  SNK_ROOTS((Any) tmp_1);
     // L99: b.expandtabs(Sh(b, 4))
     Any tmp_1 = py::dyn::method_there(site_expandtabs_1, b->value);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
     Any tmp_2 = py::dyn::callmethod(site_expandtabs_2, tmp_1,
             {py::box(py::init(py::make<Sh>(), b->value, 4))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(99);
+            SNK_DROP(tmp_1); SNK_CHECK(99); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -469,32 +462,32 @@ Any lambda_closure_31::operator()()
     SNK_DEF("<lambda>", 101, Any);
 
     static constinit const py::dyn::Site site_hex_1{"hex"};
-    static constinit const py::dyn::Site site_hex_2{"hex"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_hex_2{"hex"};  SNK_ROOTS((Any) tmp_1);
     // L101: b.hex(":", Sh(b, 2))
     Any tmp_1 = py::dyn::method_there(site_hex_1, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
     Any tmp_2 = py::dyn::callmethod(site_hex_2, tmp_1,
             {py::box(str(":")), py::box(py::init(py::make<Sh>(), b->value, 2))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(101);
+            SNK_DROP(tmp_1); SNK_CHECK(101); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_32::operator()()
 {
-    SNK_DEF("<lambda>", 103, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 103, Any);
 
     // L103: b[Sh(b, 0):]
     Any tmp_1 = py::dyn::getslice(b->value, py::box(py::init(py::make<Sh>(), b->value, 0)), Any(),
-            Any());  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+            Any());  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_33::operator()()
 {
-    SNK_DEF("<lambda>", 105, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 105, Any);
 
     // L105: b[Sh(b, 0)]
     Any tmp_1 = py::dyn::getitem(b->value, py::box(py::init(py::make<Sh>(), b->value, 0)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
+            SNK_CHECK(105); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -505,11 +498,76 @@ void main()
 
     py::Cell<Any>* x = py::make<py::Cell<Any>>();
     py::Cell<Any>* b = py::make<py::Cell<Any>>();
-    x->value = py::stored<Any>(x, py::dyn::unbound());
-    b->value = py::stored<Any>(b, py::dyn::unbound());
-            SNK_ROOTS(x, b, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+            SNK_ROOTS(x, b, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_4,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_5,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_6,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame_7,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_8>>) lambda_frame_8,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_9>>) lambda_frame_9,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_10>>) lambda_frame_10,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_11>>) lambda_frame_11,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_12>>) lambda_frame_12,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_13>>) lambda_frame_13,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_23>>) lambda_frame_14,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_24>>) lambda_frame_15,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_25>>) lambda_frame_16,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_26>>) lambda_frame_17,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_27>>) lambda_frame_18,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_28>>) lambda_frame_19,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_29>>) lambda_frame_20,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_30>>) lambda_frame_21,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_31>>) lambda_frame_22,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_32>>) lambda_frame_23,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_33>>) lambda_frame_24,
+                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_x_58_4,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_x_70_4);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_4;  SNK_KEEP(lambda_frame_4);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_5;  SNK_KEEP(lambda_frame_5);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_6;  SNK_KEEP(lambda_frame_6);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_7;  SNK_KEEP(lambda_frame_7);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_8;  SNK_KEEP(lambda_frame_8);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_9>> lambda_frame_9;  SNK_KEEP(lambda_frame_9);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_10>> lambda_frame_10;
+            SNK_KEEP(lambda_frame_10);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_11>> lambda_frame_11;
+            SNK_KEEP(lambda_frame_11);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_12>> lambda_frame_12;
+            SNK_KEEP(lambda_frame_12);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_13>> lambda_frame_13;
+            SNK_KEEP(lambda_frame_13);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_23>> lambda_frame_14;
+            SNK_KEEP(lambda_frame_14);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_24>> lambda_frame_15;
+            SNK_KEEP(lambda_frame_15);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_25>> lambda_frame_16;
+            SNK_KEEP(lambda_frame_16);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_26>> lambda_frame_17;
+            SNK_KEEP(lambda_frame_17);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_27>> lambda_frame_18;
+            SNK_KEEP(lambda_frame_18);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_28>> lambda_frame_19;
+            SNK_KEEP(lambda_frame_19);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_29>> lambda_frame_20;
+            SNK_KEEP(lambda_frame_20);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_30>> lambda_frame_21;
+            SNK_KEEP(lambda_frame_21);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_31>> lambda_frame_22;
+            SNK_KEEP(lambda_frame_22);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_32>> lambda_frame_23;
+            SNK_KEEP(lambda_frame_23);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_33>> lambda_frame_24;
+            SNK_KEEP(lambda_frame_24);
+    x->value = py::stored<Any>(x, py::dyn::unbound());
+    b->value = py::stored<Any>(b, py::dyn::unbound());
     // L58: for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
     //          print(type(x).__name__)
     //          t(lambda: x + R())
@@ -535,16 +593,26 @@ void main()
             str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x->value}));
                     SNK_CHECK(59);
             py::print(tmp_5);  SNK_CHECK(59);
-            dynamic_bytes_objects::t(lambda_closure_0{x});  SNK_CHECK(60);
-            dynamic_bytes_objects::t(lambda_closure_1{x});  SNK_CHECK(61);
-            dynamic_bytes_objects::t(lambda_closure_2{x});  SNK_CHECK(62);
-            dynamic_bytes_objects::t(lambda_closure_3{x});  SNK_CHECK(63);
-            dynamic_bytes_objects::t(lambda_closure_4{x});  SNK_CHECK(64);
-            dynamic_bytes_objects::t(lambda_closure_5{x});  SNK_CHECK(65);
-            dynamic_bytes_objects::t(lambda_closure_6{x});  SNK_CHECK(66);
-            dynamic_bytes_objects::t(lambda_closure_7{x});  SNK_CHECK(67);
-            dynamic_bytes_objects::t(lambda_closure_8{x});  SNK_CHECK(68);
-            dynamic_bytes_objects::t(lambda_closure_9{x});  SNK_CHECK(69);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame.make(lambda_closure_0{x})));
+                    SNK_CHECK(60);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_1.make(lambda_closure_1{x})));
+                    SNK_CHECK(61);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_2.make(lambda_closure_2{x})));
+                    SNK_CHECK(62);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_3.make(lambda_closure_3{x})));
+                    SNK_CHECK(63);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_4.make(lambda_closure_4{x})));
+                    SNK_CHECK(64);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_5.make(lambda_closure_5{x})));
+                    SNK_CHECK(65);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_6.make(lambda_closure_6{x})));
+                    SNK_CHECK(66);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_7.make(lambda_closure_7{x})));
+                    SNK_CHECK(67);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_8.make(lambda_closure_8{x})));
+                    SNK_CHECK(68);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_9.make(lambda_closure_9{x})));
+                    SNK_CHECK(69);
         }
     }
     {
@@ -553,10 +621,14 @@ void main()
                 SNK_KEEP(held_2); SNK_GC();
         for (Any _dyn_x_70_4 : held_2) {  SNK_KEEP(_dyn_x_70_4); SNK_GC_POLL(70);
             x->value = py::stored<Any>(x, _dyn_x_70_4);
-            dynamic_bytes_objects::t(lambda_closure_10{x});  SNK_CHECK(71);
-            dynamic_bytes_objects::t(lambda_closure_11{x});  SNK_CHECK(72);
-            dynamic_bytes_objects::t(lambda_closure_12{x});  SNK_CHECK(73);
-            dynamic_bytes_objects::t(lambda_closure_13{x});  SNK_CHECK(74);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_10.make(lambda_closure_10{x})));
+                    SNK_CHECK(71);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_11.make(lambda_closure_11{x})));
+                    SNK_CHECK(72);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_12.make(lambda_closure_12{x})));
+                    SNK_CHECK(73);
+            dynamic_bytes_objects::t(py::in_frame(lambda_frame_13.make(lambda_closure_13{x})));
+                    SNK_CHECK(74);
             dynamic_bytes_objects::t(lambda_closure_14{});  SNK_CHECK(75);
             dynamic_bytes_objects::t(lambda_closure_15{});  SNK_CHECK(76);
         }
@@ -571,37 +643,48 @@ void main()
     dynamic_bytes_objects::t(lambda_closure_22{});  SNK_CHECK(83);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_23{b});  SNK_CHECK(85);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_14.make(lambda_closure_23{b})));
+            SNK_CHECK(85);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_24{b});  SNK_CHECK(87);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_15.make(lambda_closure_24{b})));
+            SNK_CHECK(87);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_25{b});  SNK_CHECK(89);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_16.make(lambda_closure_25{b})));
+            SNK_CHECK(89);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_26{b});  SNK_CHECK(91);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_17.make(lambda_closure_26{b})));
+            SNK_CHECK(91);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_27{b});  SNK_CHECK(93);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_18.make(lambda_closure_27{b})));
+            SNK_CHECK(93);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_28{b});  SNK_CHECK(95);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_19.make(lambda_closure_28{b})));
+            SNK_CHECK(95);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_29{b});  SNK_CHECK(97);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_20.make(lambda_closure_29{b})));
+            SNK_CHECK(97);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"ab\011cabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_30{b});  SNK_CHECK(99);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_21.make(lambda_closure_30{b})));
+            SNK_CHECK(99);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_31{b});  SNK_CHECK(101);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_22.make(lambda_closure_31{b})));
+            SNK_CHECK(101);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_32{b});  SNK_CHECK(103);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_23.make(lambda_closure_32{b})));
+            SNK_CHECK(103);
     b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    dynamic_bytes_objects::t(lambda_closure_33{b});  SNK_CHECK(105);
+    dynamic_bytes_objects::t(py::in_frame(lambda_frame_24.make(lambda_closure_33{b})));
+            SNK_CHECK(105);
 }
 
 // dynamic_bytes_objects.py's top, which the initialisation runs.
@@ -609,7 +692,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_bytes_objects::main();  SNK_CHECK_GC(108);
+    dynamic_bytes_objects::main();  SNK_CHECK(108);
 }
 
 // The module's initialisation (dynamic_bytes_objects.py's top): it runs once, at the first import

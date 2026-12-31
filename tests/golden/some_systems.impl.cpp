@@ -44,16 +44,16 @@ str caught()
     SNK_DEF("caught", 16, str);
 
     str result = {};
-    bool returning = false;  SNK_ROOTS(result, (str) tmp_1);
-    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(18);
+    bool returning = false;  SNK_ROOTS(result);
+    ::snk::subprocess::snk_h_init();  SNK_CHECK(18);
     ::snk::subprocess::snk_h_init();  SNK_CHECK(19);
     SNK_TRY {
         ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(18);
         ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(19);
     } SNK_EXCEPT(ImportError, e) {
         // L21: return str(e)
-        str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        str tmp_1 = py::exception_own_str(e);  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -65,9 +65,9 @@ str caught()
 // L25: def lazy() -> int:
 Int lazy()
 {
-    SNK_DEF("lazy", 25, Int);  SNK_ROOTS((Int) call_1);
+    SNK_DEF("lazy", 25, Int);
 
-    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(26);
+    ::snk::subprocess::snk_h_init();  SNK_CHECK(26);
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(26);
 
     // L28: return call([])
@@ -87,26 +87,25 @@ Int lazy()
             std::variant<double, Int, std::monostate>{std::in_place_index<2>},
             Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
-            -1, Optional<Int>{py::nothing});  SNK_KEEP(call_1); SNK_CHECK_GC(28);
+            -1, Optional<Int>{py::nothing});  SNK_CHECK(28); SNK_GC_WITH(call_1);
     return call_1;
 }
 
 // L38: def told() -> str:
 str told()
 {
-    SNK_DEF("told", 38, str);
-    SNK_ROOTS((py::stack<Runner>) runner_obj, (str) result, (Int) start_1, (str) tmp_1);
+    SNK_DEF("told", 38, str);  SNK_ROOTS((py::stack<Runner>) runner_obj, (str) result);
 
     py::stack<Runner> runner_obj;  SNK_KEEP(runner_obj);
     str result = {};  SNK_KEEP(result);
     SNK_TRY {
         // L40: return "" if Runner().start() == -1 else "?"
-        Int start_1 = runner_obj.make()->start();  SNK_KEEP(start_1); SNK_CHECK_GC(40);
+        Int start_1 = runner_obj.make()->start();  SNK_CHECK(40); SNK_GC_WITH(start_1);
         result = start_1 == -1 ? str("") : str("?");  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ImportError, e) {
         // L42: return str(e)
-        str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-        result = tmp_1;  SNK_KEEP(result);
+        str tmp_1 = py::exception_own_str(e);  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
     } SNK_END_TRY
     return result;
 }
@@ -141,9 +140,9 @@ void main()
 // some_systems.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(1);
+    ::snk::subprocess::snk_h_init();  SNK_CHECK(1);
 
     SNK_TRY {
         ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(5);
@@ -151,8 +150,8 @@ void snk_h_top()
         some_systems::missing = py::stored_global<str>("");
     } SNK_EXCEPT(ImportError, e) {
         // L9: missing = str(e)
-        str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        some_systems::missing = py::stored_global<str>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(9);
+        str tmp_1 = py::exception_own_str(e);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
+        some_systems::missing = py::stored_global<str>(tmp_1);  SNK_CHECK(9);
     } SNK_FINALLY {
         py::print("imported");  SNK_GC();
     } SNK_END_TRY

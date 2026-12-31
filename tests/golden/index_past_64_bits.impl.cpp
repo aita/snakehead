@@ -33,20 +33,17 @@ void go(Int k)
     std::tuple<Int, Int, Int> tup = std::tuple<Int, Int, Int>{1, 2, 3};
     list<Int> xs{1, 2, 3};
     str s = "abc";
-            SNK_ROOTS(k, tup, xs, s, (bytes) b, (bytearray) ba, (tuple_of<Int>) tv, (Int) tmp_1,
-                    (str) print_arg1, (str) print_arg1_2, (list<Int>) snk_u, (list<Int>) snk_u_1,
-                    (list<Int>) tmp_2, (tuple_of<Int>) snk_u_2, (tuple_of<Int>) snk_u_3,
-                    (str) snk_u_4, (str) snk_u_5, (str) tmp_3, (bytes) snk_u_6, (bytes) snk_u_7,
-                    (bytes) tmp_4, (tuple_of<Int>) tmp_5, (str) print_arg1_3, (str) value_1,
-                    (str) print_arg1_4, (list<Int>) value_2, (str) print_arg1_5, (Int) snk_u_8,
-                    (Int) snk_u_9, (Int) tmp_6, (str) print_arg1_6, (str) tmp_7,
-                    (str) print_arg1_7);
-    bytes b = py::bytes_literal<"abc">();  SNK_KEEP(b); SNK_GC();
+    bytes b = py::bytes_literal<"abc">();
+            SNK_ROOTS(k, tup, xs, s, b, (bytearray) ba, (tuple_of<Int>) tv, (str) print_arg1,
+                    (str) print_arg1_2, (list<Int>) tmp_2, (str) tmp_3, (bytes) tmp_4,
+                    (tuple_of<Int>) tmp_5, (str) print_arg1_3, (str) print_arg1_4,
+                    (str) print_arg1_5, (Int) snk_u_8, (Int) snk_u_9, (Int) tmp_6,
+                    (str) print_arg1_6, (str) tmp_7, (str) print_arg1_7);
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     tuple_of<Int> tv = tuple_of<Int>{1, 2, 3};  SNK_KEEP(tv);
     SNK_TRY {
         // L13: print(tup[k])
-        Int tmp_1 = py::tuple_index(tup, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+        Int tmp_1 = py::tuple_index(tup, k);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(13);
     } SNK_EXCEPT(IndexError, e) {
         py::print("tup", py::text_of_exception(e));  SNK_CHECK_GC(15);
@@ -138,28 +135,35 @@ void go(Int k)
         //          b[::k],
         //          tv[::k],
         //      )
-        list<Int> snk_u = xs.slice(0, k);  SNK_KEEP(snk_u); SNK_GC();
+        list<Int> snk_u = xs.slice(0, k);  SNK_GC_WITH(snk_u);
         list<Int> snk_u_1 = xs.slice(k, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(snk_u_1); SNK_GC();
-        list<Int> tmp_2 = xs.slice(nullptr, nullptr, k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
-        tuple_of<Int> snk_u_2 = tv.slice(0, k);  SNK_KEEP(snk_u_2); SNK_GC();
+                SNK_GC_WITH(snk_u, snk_u_1);
+        list<Int> tmp_2 = xs.slice(nullptr, nullptr, k);
+                SNK_KEEP(tmp_2); SNK_CHECK(61); SNK_GC_WITH(snk_u, snk_u_1);
+        tuple_of<Int> snk_u_2 = tv.slice(0, k);  SNK_GC_WITH(snk_u, snk_u_1, snk_u_2);
         tuple_of<Int> snk_u_3 = tv.slice(k, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(snk_u_3); SNK_GC();
-        str snk_u_4 = s.slice(0, k);  SNK_KEEP(snk_u_4); SNK_GC();
-        str snk_u_5 = s.slice(k, py::len(s));  SNK_KEEP(snk_u_5); SNK_GC();
-        str tmp_3 = s.slice(nullptr, nullptr, k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(66);
-        bytes snk_u_6 = b.slice(0, k);  SNK_KEEP(snk_u_6); SNK_GC();
+                SNK_GC_WITH(snk_u, snk_u_1, snk_u_2, snk_u_3);
+        str snk_u_4 = s.slice(0, k);  SNK_GC_WITH(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+        str snk_u_5 = s.slice(k, py::len(s));
+                SNK_GC_WITH(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
+        str tmp_3 = s.slice(nullptr, nullptr, k);
+                SNK_KEEP(tmp_3); SNK_CHECK(66);
+                SNK_GC_WITH(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
+        bytes snk_u_6 = b.slice(0, k);
+                SNK_GC_WITH(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
         bytes snk_u_7 = b.slice(k, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(snk_u_7); SNK_GC();
-        bytes tmp_4 = b.slice(nullptr, nullptr, k);  SNK_KEEP(tmp_4); SNK_CHECK_GC(69);
-        tuple_of<Int> tmp_5 = tv.slice(nullptr, nullptr, k);  SNK_KEEP(tmp_5); SNK_CHECK_GC(70);
+                SNK_GC_WITH(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
+        bytes tmp_4 = b.slice(nullptr, nullptr, k);
+                SNK_KEEP(tmp_4); SNK_CHECK(69);
+                SNK_GC_WITH(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
+        tuple_of<Int> tmp_5 = tv.slice(nullptr, nullptr, k);
+                SNK_KEEP(tmp_5); SNK_CHECK(70);
+                SNK_GC_WITH(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
         py::print(snk_u, snk_u_1,
                 py::line_arg(tmp_2), snk_u_2, snk_u_3, snk_u_4, snk_u_5,
                 py::line_arg(tmp_3), snk_u_6, snk_u_7,
                 py::line_arg(tmp_4),
-                py::line_arg(tmp_5));
-                SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
-                SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(70);
+                py::line_arg(tmp_5));  SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(70);
     } SNK_EXCEPT_OF(Exception, (IndexError, OverflowError, ValueError), e) {
         // L73: print("slice", type(e).__name__, e)
         str print_arg1_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1_3); SNK_GC();
@@ -168,8 +172,8 @@ void go(Int k)
     } SNK_END_GUARD  SNK_DROP(b, tv); SNK_PASS();
     SNK_TRY {
         // L75: print(s * k)
-        str value_1 = s * k;  SNK_KEEP(value_1); SNK_CHECK_GC(75);
-        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(75);
+        str value_1 = s * k;  SNK_CHECK(75); SNK_GC_WITH(value_1);
+        py::print(value_1);  SNK_CHECK_GC(75);
     } SNK_EXCEPT_OF(Exception, (MemoryError, OverflowError), e) {
         // L77: print("mul", type(e).__name__, e)
         str print_arg1_4 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1_4); SNK_GC();
@@ -178,8 +182,8 @@ void go(Int k)
     } SNK_END_TRY
     SNK_TRY {
         // L79: print(xs * k)
-        list<Int> value_2 = xs * k;  SNK_KEEP(value_2); SNK_CHECK_GC(79);
-        py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(79);
+        list<Int> value_2 = xs * k;  SNK_CHECK(79); SNK_GC_WITH(value_2);
+        py::print(value_2);  SNK_CHECK_GC(79);
     } SNK_EXCEPT_OF(Exception, (MemoryError, OverflowError), e) {
         // L81: print("lmul", type(e).__name__, e)
         str print_arg1_5 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1_5); SNK_GC();
@@ -229,7 +233,7 @@ void snk_h_top()
     index_past_64_bits::go(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK_GC(98);
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(98);
     index_past_64_bits::go(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,

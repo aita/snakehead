@@ -7,40 +7,40 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 75 105 self.lineno = lineno
 76 106 self.name = name
 77 109 text: str | None = None
-79 110 if line is not None:
-81 111 text = line.split("\n", 1)[0].strip()
-83 112 elif lineno is not None:
-84 113 text = ""
-86 114 self.line = text
-92 116 def __eq__(self, other: object) -> bool:
-94 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-99 123 def __repr__(self) -> str:
-105 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-116 49 def _tb_name(tb: TracebackType, /) -> str:
-123 55 def _tb_filename(tb: TracebackType, /) -> str:
-130 61 def _tb_source(tb: TracebackType, /) -> str:
-152 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-156 143 frames: list[FrameSummary] = []
-159 144 while tb is not None:
-162 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-169 146 tb = tb.tb_next
-172 147 if limit is not None:
-173 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-177 149 return frames
-181 45 _RECURSIVE_CUTOFF = 3
-185 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-193 45 _RECURSIVE_CUTOFF = 3
+78 110 if line is not None:
+80 111 text = line.split("\n", 1)[0].strip()
+82 112 elif lineno is not None:
+83 113 text = ""
+85 114 self.line = text
+91 116 def __eq__(self, other: object) -> bool:
+93 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 123 def __repr__(self) -> str:
+104 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+115 49 def _tb_name(tb: TracebackType, /) -> str:
+122 55 def _tb_filename(tb: TracebackType, /) -> str:
+129 61 def _tb_source(tb: TracebackType, /) -> str:
+151 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 143 frames: list[FrameSummary] = []
+158 144 while tb is not None:
+161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+168 146 tb = tb.tb_next
+170 147 if limit is not None:
+171 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+174 149 return frames
+178 45 _RECURSIVE_CUTOFF = 3
+182 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+184 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+190 45 _RECURSIVE_CUTOFF = 3
 file lines_of_operations.cppm lines_of_operations.py
 file lines_of_operations.impl.cpp lines_of_operations.py
 32 6 def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:
-38 7 if k == 0:
-42 9 str(big) +
-43 8 print("a" + s +
-44 9 str(big) +
-45 8 print("a" + s +
-46 11 elif k == 1:
-50 13 repr([big]),
+36 7 if k == 0:
+40 9 str(big) +
+42 8 print("a" + s +
+43 9 str(big) +
+44 8 print("a" + s +
+45 11 elif k == 1:
+49 13 repr([big]),
 51 12 print("a", s,
 52 13 repr([big]),
 53 15 elif k == 2:

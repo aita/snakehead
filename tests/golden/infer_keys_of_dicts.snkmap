@@ -16,72 +16,72 @@ file infer_keys_of_dicts.impl.cpp infer_keys_of_dicts.py
 36 56 def score(self, x):
 38 57 return x * self.w
 42 59 def best(self, xs):
-48 60 return sorted(xs, key=self.score), max(xs, key=self.score)
-f 43 53 59 best
-f 57 61 60 <lambda>
-f 65 69 60 <lambda>
-72 6 def text_f(s):
-77 7 return s.translate({ord("a"): None, 98: None})
-f 73 82 6 text_f
-85 10 def text_k(w):
-89 11 return "".join(sorted(w))
-f 86 90 10 text_k
-92 15 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
-f 93 97 15 <lambda>
-f 100 104 15 <lambda>
-107 14 def text_g(w):
-115 15 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
-f 108 125 14 text_g
-128 18 def text_h(ws):
-132 19 s = set(ws)
-133 20 return sorted(s, reverse=True), sorted(s, reverse=False), sorted(s)
-f 129 134 18 text_h
-136 29 return max(c, key=lambda k: c[k])
-f 137 144 29 <lambda>
-147 28 def keys_f(c):
-152 29 return max(c, key=lambda k: c[k])
-f 148 157 28 keys_f
-159 33 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
-f 160 167 33 <lambda>
-f 170 177 33 <lambda>
-180 32 def keys_g(c):
-186 33 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
-f 181 195 32 keys_g
-197 37 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
-f 198 205 37 <lambda>
-f 208 212 37 <lambda>
-215 36 def keys_h(c):
-223 37 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
-f 216 234 36 keys_h
-236 41 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
-f 237 243 41 <lambda>
-f 246 250 41 <lambda>
-253 40 def keys_i(s):
-260 41 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
-f 254 272 40 keys_i
-274 45 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
-f 275 282 45 <lambda>
-f 285 292 45 <lambda>
-295 44 def keys_j(c):
-303 45 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
-f 296 313 44 keys_j
-315 71 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
-f 316 323 71 <lambda>
-326 67 def keys_m(ws):
-330 68 freq = {}
-331 69 for w in ws:
-332 70 freq[w] = freq.get(w, 0) + 1
-336 71 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
-f 327 341 67 keys_m
-343 64 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
-f 344 348 64 <lambda>
-351 23 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-366 24 print(text_g("bAc"))
-370 25 print(text_h(["bb", "a"]))
-374 48 keys_d = {"a": 2, "b": 5}
-377 49 print(keys_f(keys_d), keys_g(keys_d), keys_h(keys_d), keys_i("hello"), keys_j(keys_d))
-391 63 keys_a = KeysA(-1)
-393 64 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
-401 74 print(keys_m("a b b c c c".split()))
-f 352 404 1 <module>
-408 23 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+47 60 return sorted(xs, key=self.score), max(xs, key=self.score)
+f 43 52 59 best
+f 56 60 60 <lambda>
+f 64 68 60 <lambda>
+71 6 def text_f(s):
+76 7 return s.translate({ord("a"): None, 98: None})
+f 72 81 6 text_f
+84 10 def text_k(w):
+88 11 return "".join(sorted(w))
+f 85 89 10 text_k
+91 15 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
+f 92 96 15 <lambda>
+f 99 103 15 <lambda>
+106 14 def text_g(w):
+113 15 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
+f 107 121 14 text_g
+124 18 def text_h(ws):
+128 19 s = set(ws)
+129 20 return sorted(s, reverse=True), sorted(s, reverse=False), sorted(s)
+f 125 130 18 text_h
+132 29 return max(c, key=lambda k: c[k])
+f 133 140 29 <lambda>
+143 28 def keys_f(c):
+148 29 return max(c, key=lambda k: c[k])
+f 144 152 28 keys_f
+154 33 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
+f 155 162 33 <lambda>
+f 165 172 33 <lambda>
+175 32 def keys_g(c):
+180 33 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
+f 176 187 32 keys_g
+189 37 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
+f 190 197 37 <lambda>
+f 200 204 37 <lambda>
+207 36 def keys_h(c):
+214 37 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
+f 208 224 36 keys_h
+226 41 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
+f 227 233 41 <lambda>
+f 236 240 41 <lambda>
+243 40 def keys_i(s):
+249 41 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
+f 244 259 40 keys_i
+261 45 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
+f 262 269 45 <lambda>
+f 272 279 45 <lambda>
+282 44 def keys_j(c):
+288 45 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
+f 283 296 44 keys_j
+298 71 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
+f 299 306 71 <lambda>
+309 67 def keys_m(ws):
+313 68 freq = {}
+314 69 for w in ws:
+315 70 freq[w] = freq.get(w, 0) + 1
+319 71 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
+f 310 323 67 keys_m
+325 64 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
+f 326 330 64 <lambda>
+333 23 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+347 24 print(text_g("bAc"))
+351 25 print(text_h(["bb", "a"]))
+355 48 keys_d = {"a": 2, "b": 5}
+358 49 print(keys_f(keys_d), keys_g(keys_d), keys_h(keys_d), keys_i("hello"), keys_j(keys_d))
+372 63 keys_a = KeysA(-1)
+374 64 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
+382 74 print(keys_m("a b b c c c".split()))
+f 334 385 1 <module>
+389 23 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))

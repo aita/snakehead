@@ -34,13 +34,9 @@ void main()
     //         [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
     //     )
     list<Int> comp;
-            SNK_ROOTS(comp, (list<Int>) comp_2, (list<Int>) comp_3, (list<Int>) comp_4,
-                    (list<Int>) comp_5, (list<Int>) comp_6, (list<Int>) comp_7, (list<Int>) comp_8,
-                    (list<Int>) comp_9, (list<Int>) comp_10, (list<Int>) comp_11,
-                    (list<Int>) comp_12, (list<Int>) comp_13);
-    for (std::int64_t a17 = 0; a17 < 1; ) {  SNK_GC_POLL(9);
+    for (std::int64_t a17 = 0; a17 < 1; ) {  SNK_GC_WITH(comp); SNK_POLL(9);
         const std::int64_t a17_end_1 = py::range_block_end(a17, 1, 1);
-        for (; a17 < a17_end_1; a17++) {  SNK_GC();
+        for (; a17 < a17_end_1; a17++) {  SNK_GC_WITH(comp);
             // L9: [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
             std::int64_t len_of_comp = 0;
             for (std::int64_t a16 = 0; a16 < 1; ) {  SNK_POLL(9);
@@ -232,7 +228,11 @@ void main()
             comp.append(py::small(len_of_comp));
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(8);
+            SNK_ROOTS((list<Int>) comp_2, (list<Int>) comp_3, (list<Int>) comp_4,
+                    (list<Int>) comp_5, (list<Int>) comp_6, (list<Int>) comp_7, (list<Int>) comp_8,
+                    (list<Int>) comp_9, (list<Int>) comp_10, (list<Int>) comp_11,
+                    (list<Int>) comp_12, (list<Int>) comp_13);
+    py::print(comp);  SNK_CHECK_GC(8);
     // L11: print(
     //          sum(g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 +
     //         sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 +
@@ -474,7 +474,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    comp_nested::main();  SNK_CHECK_GC(19);
+    comp_nested::main();  SNK_CHECK(19);
 }
 
 // The module's initialisation (comp_nested.py's top): it runs once, at the first import of the

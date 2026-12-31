@@ -51,511 +51,511 @@ g 32
 429 151 return self._value_ + plain(other) if number(other) else NotImplemented
 445 153 def __radd__(self, other):
 476 154 return other + self._value_ if number(other) else NotImplemented
-491 156 def __sub__(self, other):
-497 157 return self._value_ - plain(other) if number(other) else NotImplemented
-513 159 def __rsub__(self, other):
-544 160 return other - self._value_ if number(other) else NotImplemented
-559 162 def __mul__(self, other):
-567 163 if other is None or own(other) and hasattr(other, "__rmul__"):
-583 164 return NotImplemented
-586 165 return self._value_ * plain(other)
+492 156 def __sub__(self, other):
+498 157 return self._value_ - plain(other) if number(other) else NotImplemented
+514 159 def __rsub__(self, other):
+545 160 return other - self._value_ if number(other) else NotImplemented
+561 162 def __mul__(self, other):
+568 163 if other is None or own(other) and hasattr(other, "__rmul__"):
+584 164 return NotImplemented
+587 165 return self._value_ * plain(other)
 633 167 def __rmul__(self, other):
 658 168 return other * self._value_
 667 170 def __truediv__(self, other):
 673 171 return self._value_ / plain(other) if number(other) else NotImplemented
 689 173 def __rtruediv__(self, other):
 712 174 return other / self._value_ if number(other) else NotImplemented
-727 176 def __floordiv__(self, other):
-732 177 return self._value_ // plain(other) if number(other) else NotImplemented
-748 179 def __rfloordiv__(self, other):
-771 180 return other // self._value_ if number(other) else NotImplemented
-786 182 def __mod__(self, other):
-791 183 return self._value_ % plain(other) if number(other) else NotImplemented
-807 185 def __rmod__(self, other):
-830 186 return other % self._value_ if number(other) else NotImplemented
-845 188 def __pow__(self, other):
-850 189 return self._value_ ** plain(other) if number(other) else NotImplemented
-866 191 def __rpow__(self, other):
-871 192 return other**self._value_ if number(other) else NotImplemented
-886 194 def __lshift__(self, other):
-891 195 return self._value_ << plain(other) if number(other) else NotImplemented
-907 197 def __rlshift__(self, other):
-930 198 return other << self._value_ if number(other) else NotImplemented
-945 200 def __rshift__(self, other):
-950 201 return self._value_ >> plain(other) if number(other) else NotImplemented
-966 203 def __rrshift__(self, other):
-989 204 return other >> self._value_ if number(other) else NotImplemented
-1004 206 def __and__(self, other):
-1009 207 return self._value_ & plain(other) if number(other) else NotImplemented
-1025 209 def __rand__(self, other):
-1046 210 return other & self._value_ if number(other) else NotImplemented
-1061 212 def __or__(self, other):
-1066 213 return self._value_ | plain(other) if number(other) else NotImplemented
-1082 215 def __ror__(self, other):
-1103 216 return other | self._value_ if number(other) else NotImplemented
-1118 218 def __xor__(self, other):
-1123 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
-1139 221 def __rxor__(self, other):
-1160 222 return other ^ self._value_ if number(other) else NotImplemented
-1175 224 def __divmod__(self, other):
-1180 225 return divmod(self._value_, plain(other))
-1189 227 def __rdivmod__(self, other):
-1194 228 return divmod(other, self._value_)
-1203 231 def real(self):
-1208 232 return self._value_
-1213 235 def imag(self):
-1215 236 return 0
-1219 239 def numerator(self):
-1224 240 return self._value_
-1229 243 def denominator(self):
-1231 244 return 1
-1235 246 def conjugate(self):
-1241 247 return self._value_.conjugate()
-1250 249 def is_integer(self):
-1256 250 return self._value_.is_integer()
-1265 252 def as_integer_ratio(self):
-1271 253 return self._value_.as_integer_ratio()
-1280 255 def bit_length(self):
-1286 256 return self._value_.bit_length()
-1295 258 def bit_count(self):
-1301 259 return self._value_.bit_count()
-1310 261 def to_bytes(self, *args, **kwds):
-1322 262 return self._value_.to_bytes(*args, **kwds)
-1333 269 def _auto_(members, name, start):
-1339 271 return name.lower()
-1344 273 def __str__(self):
-1349 274 return self._value_
-1357 276 def __format__(self, spec):
-1363 277 return format(self._value_, spec)
-1373 279 def __hash__(self):
-1379 280 return hash(self._value_)
-1389 282 def __len__(self):
-1403 283 return len(self._value_)
-1411 285 def __iter__(self):
-1416 286 return iter(self._value_)
-1424 288 def __contains__(self, part):
-1442 289 return plain(part) in self._value_
-1450 291 def __getitem__(self, key):
-1471 292 return self._value_[key]
-1480 294 def __eq__(self, other):
-1499 295 return self._value_ == plain(other)
-1508 297 def __ne__(self, other):
-1526 298 return self._value_ != plain(other)
-1535 300 def __lt__(self, other):
-1541 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
-1558 303 def __le__(self, other):
-1565 304 return (
-1567 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
-1579 304 return (
-1583 308 def __gt__(self, other):
-1588 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
-1605 311 def __ge__(self, other):
-1612 312 return (
-1614 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
-1626 312 return (
-1630 316 def __add__(self, other):
-1672 317 if own(other) and hasattr(other, "__radd__"):
-1680 318 return NotImplemented
-1687 319 return self._value_ + plain(other)
-1696 321 def __radd__(self, other):
-1701 322 return other + self._value_ if isinstance(other, str) else NotImplemented
-1716 324 def __mul__(self, n):
-1749 325 if own(n) and hasattr(n, "__rmul__"):
-1757 326 return NotImplemented
-1764 327 return self._value_ * n
-1771 329 def __rmul__(self, n):
-1796 330 return n * self._value_
-1805 332 def __mod__(self, args):
-1825 333 return self._value_ % args
-1833 335 def capitalize(self, *args, **kwds):
-1845 336 return self._value_.capitalize(*args, **kwds)
-1856 338 def casefold(self, *args, **kwds):
-1868 339 return self._value_.casefold(*args, **kwds)
-1878 341 def center(self, *args, **kwds):
-1890 342 return self._value_.center(*args, **kwds)
-1900 344 def count(self, *args, **kwds):
-1912 345 return self._value_.count(*args, **kwds)
-1922 347 def encode(self, *args, **kwds):
-1934 348 return self._value_.encode(*args, **kwds)
-1944 350 def endswith(self, *args, **kwds):
-1956 351 return self._value_.endswith(*args, **kwds)
-1966 353 def expandtabs(self, *args, **kwds):
-1978 354 return self._value_.expandtabs(*args, **kwds)
-1989 356 def find(self, *args, **kwds):
-2001 357 return self._value_.find(*args, **kwds)
-2011 359 def format(self, *args, **kwds):
-2023 360 return self._value_.format(*args, **kwds)
-2033 362 def format_map(self, *args, **kwds):
-2045 363 return self._value_.format_map(*args, **kwds)
-2056 365 def index(self, *args, **kwds):
-2068 366 return self._value_.index(*args, **kwds)
-2078 368 def isalnum(self, *args, **kwds):
-2090 369 return self._value_.isalnum(*args, **kwds)
-2100 371 def isalpha(self, *args, **kwds):
-2112 372 return self._value_.isalpha(*args, **kwds)
-2122 374 def isascii(self, *args, **kwds):
-2134 375 return self._value_.isascii(*args, **kwds)
-2144 377 def isdecimal(self, *args, **kwds):
-2156 378 return self._value_.isdecimal(*args, **kwds)
-2166 380 def isdigit(self, *args, **kwds):
-2178 381 return self._value_.isdigit(*args, **kwds)
-2188 383 def isidentifier(self, *args, **kwds):
-2200 384 return self._value_.isidentifier(*args, **kwds)
-2211 386 def islower(self, *args, **kwds):
-2223 387 return self._value_.islower(*args, **kwds)
-2233 389 def isnumeric(self, *args, **kwds):
-2245 390 return self._value_.isnumeric(*args, **kwds)
-2255 392 def isprintable(self, *args, **kwds):
-2267 393 return self._value_.isprintable(*args, **kwds)
-2278 395 def isspace(self, *args, **kwds):
-2290 396 return self._value_.isspace(*args, **kwds)
-2300 398 def istitle(self, *args, **kwds):
-2312 399 return self._value_.istitle(*args, **kwds)
-2322 401 def isupper(self, *args, **kwds):
-2334 402 return self._value_.isupper(*args, **kwds)
-2344 404 def join(self, *args, **kwds):
-2356 405 return self._value_.join(*args, **kwds)
-2366 407 def ljust(self, *args, **kwds):
-2378 408 return self._value_.ljust(*args, **kwds)
-2388 410 def lower(self, *args, **kwds):
-2400 411 return self._value_.lower(*args, **kwds)
-2410 413 def lstrip(self, *args, **kwds):
-2422 414 return self._value_.lstrip(*args, **kwds)
-2432 416 def partition(self, *args, **kwds):
-2444 417 return self._value_.partition(*args, **kwds)
-2454 419 def removeprefix(self, *args, **kwds):
-2466 420 return self._value_.removeprefix(*args, **kwds)
-2477 422 def removesuffix(self, *args, **kwds):
-2489 423 return self._value_.removesuffix(*args, **kwds)
-2500 425 def replace(self, *args, **kwds):
-2512 426 return self._value_.replace(*args, **kwds)
-2522 428 def rfind(self, *args, **kwds):
-2534 429 return self._value_.rfind(*args, **kwds)
-2544 431 def rindex(self, *args, **kwds):
-2556 432 return self._value_.rindex(*args, **kwds)
-2566 434 def rjust(self, *args, **kwds):
-2578 435 return self._value_.rjust(*args, **kwds)
-2588 437 def rpartition(self, *args, **kwds):
-2600 438 return self._value_.rpartition(*args, **kwds)
-2611 440 def rsplit(self, *args, **kwds):
-2623 441 return self._value_.rsplit(*args, **kwds)
-2633 443 def rstrip(self, *args, **kwds):
-2645 444 return self._value_.rstrip(*args, **kwds)
-2655 446 def split(self, *args, **kwds):
-2667 447 return self._value_.split(*args, **kwds)
-2677 449 def splitlines(self, *args, **kwds):
-2689 450 return self._value_.splitlines(*args, **kwds)
-2700 452 def startswith(self, *args, **kwds):
-2712 453 return self._value_.startswith(*args, **kwds)
-2723 455 def strip(self, *args, **kwds):
-2735 456 return self._value_.strip(*args, **kwds)
-2745 458 def swapcase(self, *args, **kwds):
-2757 459 return self._value_.swapcase(*args, **kwds)
-2767 461 def title(self, *args, **kwds):
-2779 462 return self._value_.title(*args, **kwds)
-2789 464 def translate(self, *args, **kwds):
-2801 465 return self._value_.translate(*args, **kwds)
-2811 467 def upper(self, *args, **kwds):
-2823 468 return self._value_.upper(*args, **kwds)
-2833 470 def zfill(self, *args, **kwds):
-2845 471 return self._value_.zfill(*args, **kwds)
-2855 13 def __init__(self, member_name_, member_value_):
-2864 14 if type(self) in (Enum, IntEnum, StrEnum):
-2872 15 raise TypeError(
-2878 18 self._name_ = member_name_
-2880 19 self._value_ = member_value_
-2882 20 self._sort_order_ = 0
-2887 23 def name(self) -> str:
-2892 24 return self._name_
-2900 27 def value(self):
-2905 28 return self._value_
-2910 30 def __repr__(self):
-2916 31 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
-2930 33 def __str__(self):
-2936 34 return f"{type(self).__name__}.{self._name_}"
-2945 36 def __hash__(self):
-2951 37 return hash(self._name_)
-2960 39 def __copy__(self):
-2965 40 return self
-2970 42 def __deepcopy__(self, memo):
-2975 43 return self
-2980 46 def _add_(members, member):
-2991 47 """A new member: the earlier one of its value, where it only gives that another name."""
-3002 48 for m in members.values():
-3009 49 if m._value_ == member._value_:
-3014 50 members[member._name_] = m
-3016 51 return m
-3021 53 m._sort_order_ + 1
-3024 52 member._sort_order_ = (
-3025 53 m._sort_order_ + 1
-3029 55 members[member._name_] = member
-3031 56 return member
-3035 59 def _auto_(members, name, start):
-3044 60 """auto(): one more than the largest value so far, `start` for the first."""
-3049 61 values = []
-3055 62 for m in members.values():
-3061 63 if not isinstance(m._value_, (int, float)):
-3066 64 raise TypeError("unable to sort non-numeric values")
-3070 65 values.append(m._value_)
-3076 66 return max(values) + 1 if values else start
-3091 69 def own(x):
-3097 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
-3146 74 def plain(v):
-3159 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-3170 79 def number(v) -> bool:
-3172 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3238
-3239 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3241
-3242 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3244
-3245 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3247
-3248 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3250
-3251 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3253
-3254 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3256
-3257 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3259
-3260 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3317
-3318 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3320
-3321 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+728 176 def __floordiv__(self, other):
+733 177 return self._value_ // plain(other) if number(other) else NotImplemented
+749 179 def __rfloordiv__(self, other):
+772 180 return other // self._value_ if number(other) else NotImplemented
+788 182 def __mod__(self, other):
+793 183 return self._value_ % plain(other) if number(other) else NotImplemented
+809 185 def __rmod__(self, other):
+832 186 return other % self._value_ if number(other) else NotImplemented
+848 188 def __pow__(self, other):
+853 189 return self._value_ ** plain(other) if number(other) else NotImplemented
+869 191 def __rpow__(self, other):
+874 192 return other**self._value_ if number(other) else NotImplemented
+890 194 def __lshift__(self, other):
+895 195 return self._value_ << plain(other) if number(other) else NotImplemented
+911 197 def __rlshift__(self, other):
+934 198 return other << self._value_ if number(other) else NotImplemented
+950 200 def __rshift__(self, other):
+955 201 return self._value_ >> plain(other) if number(other) else NotImplemented
+971 203 def __rrshift__(self, other):
+994 204 return other >> self._value_ if number(other) else NotImplemented
+1010 206 def __and__(self, other):
+1015 207 return self._value_ & plain(other) if number(other) else NotImplemented
+1031 209 def __rand__(self, other):
+1052 210 return other & self._value_ if number(other) else NotImplemented
+1068 212 def __or__(self, other):
+1073 213 return self._value_ | plain(other) if number(other) else NotImplemented
+1089 215 def __ror__(self, other):
+1110 216 return other | self._value_ if number(other) else NotImplemented
+1126 218 def __xor__(self, other):
+1131 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
+1147 221 def __rxor__(self, other):
+1168 222 return other ^ self._value_ if number(other) else NotImplemented
+1184 224 def __divmod__(self, other):
+1189 225 return divmod(self._value_, plain(other))
+1198 227 def __rdivmod__(self, other):
+1203 228 return divmod(other, self._value_)
+1212 231 def real(self):
+1217 232 return self._value_
+1222 235 def imag(self):
+1224 236 return 0
+1228 239 def numerator(self):
+1233 240 return self._value_
+1238 243 def denominator(self):
+1240 244 return 1
+1244 246 def conjugate(self):
+1250 247 return self._value_.conjugate()
+1259 249 def is_integer(self):
+1265 250 return self._value_.is_integer()
+1274 252 def as_integer_ratio(self):
+1280 253 return self._value_.as_integer_ratio()
+1289 255 def bit_length(self):
+1295 256 return self._value_.bit_length()
+1304 258 def bit_count(self):
+1310 259 return self._value_.bit_count()
+1319 261 def to_bytes(self, *args, **kwds):
+1329 262 return self._value_.to_bytes(*args, **kwds)
+1342 269 def _auto_(members, name, start):
+1348 271 return name.lower()
+1353 273 def __str__(self):
+1358 274 return self._value_
+1366 276 def __format__(self, spec):
+1372 277 return format(self._value_, spec)
+1382 279 def __hash__(self):
+1388 280 return hash(self._value_)
+1398 282 def __len__(self):
+1412 283 return len(self._value_)
+1420 285 def __iter__(self):
+1425 286 return iter(self._value_)
+1433 288 def __contains__(self, part):
+1451 289 return plain(part) in self._value_
+1459 291 def __getitem__(self, key):
+1480 292 return self._value_[key]
+1489 294 def __eq__(self, other):
+1508 295 return self._value_ == plain(other)
+1517 297 def __ne__(self, other):
+1535 298 return self._value_ != plain(other)
+1544 300 def __lt__(self, other):
+1550 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
+1567 303 def __le__(self, other):
+1574 304 return (
+1576 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
+1588 304 return (
+1592 308 def __gt__(self, other):
+1597 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
+1614 311 def __ge__(self, other):
+1621 312 return (
+1623 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
+1635 312 return (
+1639 316 def __add__(self, other):
+1681 317 if own(other) and hasattr(other, "__radd__"):
+1689 318 return NotImplemented
+1696 319 return self._value_ + plain(other)
+1705 321 def __radd__(self, other):
+1710 322 return other + self._value_ if isinstance(other, str) else NotImplemented
+1725 324 def __mul__(self, n):
+1758 325 if own(n) and hasattr(n, "__rmul__"):
+1766 326 return NotImplemented
+1773 327 return self._value_ * n
+1780 329 def __rmul__(self, n):
+1805 330 return n * self._value_
+1814 332 def __mod__(self, args):
+1834 333 return self._value_ % args
+1842 335 def capitalize(self, *args, **kwds):
+1852 336 return self._value_.capitalize(*args, **kwds)
+1865 338 def casefold(self, *args, **kwds):
+1875 339 return self._value_.casefold(*args, **kwds)
+1887 341 def center(self, *args, **kwds):
+1897 342 return self._value_.center(*args, **kwds)
+1909 344 def count(self, *args, **kwds):
+1919 345 return self._value_.count(*args, **kwds)
+1931 347 def encode(self, *args, **kwds):
+1941 348 return self._value_.encode(*args, **kwds)
+1953 350 def endswith(self, *args, **kwds):
+1963 351 return self._value_.endswith(*args, **kwds)
+1975 353 def expandtabs(self, *args, **kwds):
+1985 354 return self._value_.expandtabs(*args, **kwds)
+1998 356 def find(self, *args, **kwds):
+2008 357 return self._value_.find(*args, **kwds)
+2020 359 def format(self, *args, **kwds):
+2030 360 return self._value_.format(*args, **kwds)
+2042 362 def format_map(self, *args, **kwds):
+2052 363 return self._value_.format_map(*args, **kwds)
+2065 365 def index(self, *args, **kwds):
+2075 366 return self._value_.index(*args, **kwds)
+2087 368 def isalnum(self, *args, **kwds):
+2097 369 return self._value_.isalnum(*args, **kwds)
+2109 371 def isalpha(self, *args, **kwds):
+2119 372 return self._value_.isalpha(*args, **kwds)
+2131 374 def isascii(self, *args, **kwds):
+2141 375 return self._value_.isascii(*args, **kwds)
+2153 377 def isdecimal(self, *args, **kwds):
+2163 378 return self._value_.isdecimal(*args, **kwds)
+2175 380 def isdigit(self, *args, **kwds):
+2185 381 return self._value_.isdigit(*args, **kwds)
+2197 383 def isidentifier(self, *args, **kwds):
+2207 384 return self._value_.isidentifier(*args, **kwds)
+2220 386 def islower(self, *args, **kwds):
+2230 387 return self._value_.islower(*args, **kwds)
+2242 389 def isnumeric(self, *args, **kwds):
+2252 390 return self._value_.isnumeric(*args, **kwds)
+2264 392 def isprintable(self, *args, **kwds):
+2274 393 return self._value_.isprintable(*args, **kwds)
+2287 395 def isspace(self, *args, **kwds):
+2297 396 return self._value_.isspace(*args, **kwds)
+2309 398 def istitle(self, *args, **kwds):
+2319 399 return self._value_.istitle(*args, **kwds)
+2331 401 def isupper(self, *args, **kwds):
+2341 402 return self._value_.isupper(*args, **kwds)
+2353 404 def join(self, *args, **kwds):
+2363 405 return self._value_.join(*args, **kwds)
+2375 407 def ljust(self, *args, **kwds):
+2385 408 return self._value_.ljust(*args, **kwds)
+2397 410 def lower(self, *args, **kwds):
+2407 411 return self._value_.lower(*args, **kwds)
+2419 413 def lstrip(self, *args, **kwds):
+2429 414 return self._value_.lstrip(*args, **kwds)
+2441 416 def partition(self, *args, **kwds):
+2451 417 return self._value_.partition(*args, **kwds)
+2463 419 def removeprefix(self, *args, **kwds):
+2473 420 return self._value_.removeprefix(*args, **kwds)
+2486 422 def removesuffix(self, *args, **kwds):
+2496 423 return self._value_.removesuffix(*args, **kwds)
+2509 425 def replace(self, *args, **kwds):
+2519 426 return self._value_.replace(*args, **kwds)
+2531 428 def rfind(self, *args, **kwds):
+2541 429 return self._value_.rfind(*args, **kwds)
+2553 431 def rindex(self, *args, **kwds):
+2563 432 return self._value_.rindex(*args, **kwds)
+2575 434 def rjust(self, *args, **kwds):
+2585 435 return self._value_.rjust(*args, **kwds)
+2597 437 def rpartition(self, *args, **kwds):
+2607 438 return self._value_.rpartition(*args, **kwds)
+2620 440 def rsplit(self, *args, **kwds):
+2630 441 return self._value_.rsplit(*args, **kwds)
+2642 443 def rstrip(self, *args, **kwds):
+2652 444 return self._value_.rstrip(*args, **kwds)
+2664 446 def split(self, *args, **kwds):
+2674 447 return self._value_.split(*args, **kwds)
+2686 449 def splitlines(self, *args, **kwds):
+2696 450 return self._value_.splitlines(*args, **kwds)
+2709 452 def startswith(self, *args, **kwds):
+2719 453 return self._value_.startswith(*args, **kwds)
+2732 455 def strip(self, *args, **kwds):
+2742 456 return self._value_.strip(*args, **kwds)
+2754 458 def swapcase(self, *args, **kwds):
+2764 459 return self._value_.swapcase(*args, **kwds)
+2776 461 def title(self, *args, **kwds):
+2786 462 return self._value_.title(*args, **kwds)
+2798 464 def translate(self, *args, **kwds):
+2808 465 return self._value_.translate(*args, **kwds)
+2820 467 def upper(self, *args, **kwds):
+2830 468 return self._value_.upper(*args, **kwds)
+2842 470 def zfill(self, *args, **kwds):
+2852 471 return self._value_.zfill(*args, **kwds)
+2864 13 def __init__(self, member_name_, member_value_):
+2873 14 if type(self) in (Enum, IntEnum, StrEnum):
+2881 15 raise TypeError(
+2887 18 self._name_ = member_name_
+2888 19 self._value_ = member_value_
+2890 20 self._sort_order_ = 0
+2895 23 def name(self) -> str:
+2900 24 return self._name_
+2908 27 def value(self):
+2913 28 return self._value_
+2918 30 def __repr__(self):
+2924 31 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
+2938 33 def __str__(self):
+2944 34 return f"{type(self).__name__}.{self._name_}"
+2953 36 def __hash__(self):
+2959 37 return hash(self._name_)
+2968 39 def __copy__(self):
+2973 40 return self
+2978 42 def __deepcopy__(self, memo):
+2983 43 return self
+2988 46 def _add_(members, member):
+2999 47 """A new member: the earlier one of its value, where it only gives that another name."""
+3010 48 for m in members.values():
+3017 49 if m._value_ == member._value_:
+3022 50 members[member._name_] = m
+3024 51 return m
+3029 53 m._sort_order_ + 1
+3032 52 member._sort_order_ = (
+3033 53 m._sort_order_ + 1
+3037 55 members[member._name_] = member
+3039 56 return member
+3043 59 def _auto_(members, name, start):
+3052 60 """auto(): one more than the largest value so far, `start` for the first."""
+3054 61 values = []
+3063 62 for m in members.values():
+3069 63 if not isinstance(m._value_, (int, float)):
+3074 64 raise TypeError("unable to sort non-numeric values")
+3078 65 values.append(m._value_)
+3084 66 return max(values) + 1 if values else start
+3099 69 def own(x):
+3105 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+3153 74 def plain(v):
+3166 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+3177 79 def number(v) -> bool:
+3179 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3245
+3246 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3248
+3249 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3251
+3252 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3254
+3255 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3257
+3258 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3260
+3261 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3263
+3264 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3266
+3267 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 g 3324
 3325 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 g 3327
 3328 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3330
-3331 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3333
-3334 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3336
-3337 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3339
-3340 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3342
-3343 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3345
-3346 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3348
-3349 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3351
-3352 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3354
-3355 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3357
-3358 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3360
-3361 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3365
-3366 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3368
-3369 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3371
-3372 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3374
-3375 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3377
-3378 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3380
-3381 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3383
-3384 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3386
-3387 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3389
-3390 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3392
-3393 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3395
-3396 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3398
-3399 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3401
-3402 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3404
-3405 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3407
-3408 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3410
-3411 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3413
-3414 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3416
-3417 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3419
-3420 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3422
-3423 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3425
-3426 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3428
-3429 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3431
-3432 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3434
-3435 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3437
-3438 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3440
-3441 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3443
-3444 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3446
-3447 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3449
-3450 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3452
-3453 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3455
-3456 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3458
-3459 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3461
-3462 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3464
-3465 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3467
-3468 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3470
-3471 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3473
-3474 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3476
-3477 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3610
-3611 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3613
-3614 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3616
-3617 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3331
+3332 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3334
+3335 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3337
+3338 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3340
+3341 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3343
+3344 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3346
+3347 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3349
+3350 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3352
+3353 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3355
+3356 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3358
+3359 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3361
+3362 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3364
+3365 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3367
+3368 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3372
+3373 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3375
+3376 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3378
+3379 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3381
+3382 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3384
+3385 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3387
+3388 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3390
+3391 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3393
+3394 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3396
+3397 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3399
+3400 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3402
+3403 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3405
+3406 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3408
+3409 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3411
+3412 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3414
+3415 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3417
+3418 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3420
+3421 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3423
+3424 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3426
+3427 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3429
+3430 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3432
+3433 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3435
+3436 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3438
+3439 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3441
+3442 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3444
+3445 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3447
+3448 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3450
+3451 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3453
+3454 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3456
+3457 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3459
+3460 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3462
+3463 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3465
+3466 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3468
+3469 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3471
+3472 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3474
+3475 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3477
+3478 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3480
+3481 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3483
+3484 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3617
+3618 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 g 3620
 3621 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 g 3623
 3624 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3626
-3627 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3629
-3630 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3632
-3633 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3635
-3636 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3638
-3639 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3641
-3642 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3644
-3645 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3647
-3648 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3650
-3651 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3653
-3654 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3656
-3657 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3659
-3660 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3662
-3663 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3665
-3666 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3668
-3669 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3627
+3628 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3630
+3631 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3633
+3634 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3636
+3637 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3639
+3640 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3642
+3643 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3645
+3646 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3648
+3649 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3651
+3652 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3654
+3655 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3657
+3658 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3660
+3661 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3663
+3664 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3666
+3667 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3669
+3670 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 g 3672
 3673 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3676
-3677 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3680
-3681 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3684
-3685 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3688
-3689 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3692
-3693 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3696
-3697 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3700
-3701 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3704
-3705 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3708
-3709 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3712
-3713 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3716
-3717 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3720
-3721 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3724
-3725 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3728
-3729 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3732
-3733 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3736
-3737 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3740
-3741 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3744
-3745 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3748
-3749 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3752
-3753 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3756
-3757 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3760
-3761 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3764
-3765 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3768
-3769 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3772
-3773 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3776
-3777 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3780
-3781 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3784
-3785 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3788
-3789 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3792
-3793 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3796
-3797 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3800
-3801 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3804
-3805 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3808
-3809 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3812
-3813 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3816
-3817 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3820
-3821 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3824
-3825 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3828
-3829 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3832
-3833 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3836
-3837 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3840
-3841 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3844
-3845 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3848
-3849 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3675
+3676 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3679
+3680 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3683
+3684 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3687
+3688 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3691
+3692 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3695
+3696 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3699
+3700 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3703
+3704 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3707
+3708 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3711
+3712 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3715
+3716 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3719
+3720 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3723
+3724 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3727
+3728 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3731
+3732 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3735
+3736 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3739
+3740 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3743
+3744 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3747
+3748 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3751
+3752 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3755
+3756 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3759
+3760 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3763
+3764 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3767
+3768 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3771
+3772 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3775
+3776 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3779
+3780 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3783
+3784 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3787
+3788 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3791
+3792 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3795
+3796 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3799
+3800 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3803
+3804 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3807
+3808 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3811
+3812 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3815
+3816 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3819
+3820 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3823
+3824 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3827
+3828 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3831
+3832 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3835
+3836 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3839
+3840 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3843
+3844 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3847
+3848 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3851
+3852 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3855
+3856 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file dyn_typed_none.cppm dyn_typed_none.py
 0 192 main()
 33 10 class Animal:
@@ -838,399 +838,427 @@ f 285 289 107 anys
 f 293 311 111 ior
 314 183 def main() -> None:
 327 184 for name, f in CASES.items():
-334 185 try:
-336 186 print(name, f(Zoo()))
-l 335 340
-341 188 print(name, "refused")
-l 341 342
-f 315 345 183 main
-347 116 "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
-f 348 363 116 <lambda>
-365 117 "many of a list": lambda z: put(z.many, "k", [1]),
-f 366 377 117 <lambda>
-379 118 "many of another": lambda z: put(z.many, "k", ("s",)),
-f 380 392 118 <lambda>
-394 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
-f 395 405 119 <lambda>
-407 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
-f 408 424 120 <lambda>
-426 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
-f 427 442 121 <lambda>
-444 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
-f 445 458 122 <lambda>
-460 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
-f 461 479 123 <lambda>
-481 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
-f 482 502 124 <lambda>
-504 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
-f 505 520 125 <lambda>
-522 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
-f 523 540 126 <lambda>
-542 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
-f 543 565 127 <lambda>
-567 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
-f 568 590 128 <lambda>
-592 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
-f 593 609 129 <lambda>
-611 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
-f 612 629 130 <lambda>
-631 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
-f 632 649 131 <lambda>
-651 132 "list append": lambda z: (z.l.append(None), len(z.l)),
-f 652 666 132 <lambda>
-668 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
-f 669 690 133 <lambda>
-692 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
-f 693 713 134 <lambda>
-715 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
-f 716 734 135 <lambda>
-736 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
-f 737 758 136 <lambda>
-760 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
-f 761 779 137 <lambda>
-781 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
-f 782 803 138 <lambda>
-805 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
-f 806 828 139 <lambda>
-830 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
-f 831 849 140 <lambda>
-851 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
-f 852 867 141 <lambda>
-869 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
-f 870 889 142 <lambda>
-891 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
-f 892 910 143 <lambda>
-912 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
-f 913 930 144 <lambda>
-932 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
-f 933 948 145 <lambda>
-950 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
-f 951 986 146 <lambda>
-988 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
-f 989 1029 147 <lambda>
-1031 148 "o wrong": lambda z: put(z.o, "k", 1),
-f 1032 1043 148 <lambda>
-1045 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
-f 1046 1076 149 <lambda>
-1078 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
-f 1079 1105 150 <lambda>
-1107 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
-f 1108 1135 151 <lambda>
-1137 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
-f 1138 1159 152 <lambda>
-1161 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
-f 1162 1203 153 <lambda>
-1205 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
-f 1206 1221 154 <lambda>
-1223 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
-f 1224 1252 155 <lambda>
-1254 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
-f 1255 1274 156 <lambda>
-1276 157 "i wrong": lambda z: put(z.i, "k", "x"),
-f 1277 1287 157 <lambda>
-1289 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
-f 1290 1305 158 <lambda>
-1307 159 "i wrong update kw": lambda z: z.i.update(k="x"),
-f 1308 1318 159 <lambda>
-1320 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
-f 1321 1335 160 <lambda>
-1337 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
-f 1338 1351 161 <lambda>
-1353 162 "i float": lambda z: put(z.i, "k", 1.5),
-f 1354 1364 162 <lambda>
-1366 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
-f 1367 1395 163 <lambda>
-1397 164 "s wrong": lambda z: put(z.s, "k", 1),
-f 1398 1408 164 <lambda>
-1410 165 "di wrong": lambda z: put(z.di, "k", 5),
-f 1411 1421 165 <lambda>
-1423 166 "di wrong str": lambda z: put(z.di, "k", "s"),
-f 1424 1434 166 <lambda>
-1436 167 "di wrong none": lambda z: put(z.di, "k", None),
-f 1437 1447 167 <lambda>
-1449 168 "di wrong list": lambda z: put(z.di, "k", [1]),
-f 1450 1460 168 <lambda>
-1462 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
-f 1463 1482 169 <lambda>
-1484 170 "given o as d": lambda z: take(anys(z.o)),
-f 1485 1502 170 <lambda>
-1504 171 "kept o as d": lambda z: keep(z, anys(z.o)),
-f 1505 1523 171 <lambda>
-1525 172 "given d as o": lambda z: take_o(anys(z.d)),
-f 1526 1542 172 <lambda>
-1544 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
-f 1545 1570 173 <lambda>
-1572 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
-f 1573 1602 174 <lambda>
-1604 175 "given ol as l": lambda z: take_l(anys(z.ol)),
-f 1605 1618 175 <lambda>
-1620 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
-f 1621 1637 176 <lambda>
-1639 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
-f 1640 1655 177 <lambda>
-1657 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
-f 1658 1684 178 <lambda>
-1686 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-f 1687 1715 179 <lambda>
-1717 117 "many of a list": lambda z: put(z.many, "k", [1]),
-f 1718 1729 117 <lambda>
-1731 118 "many of another": lambda z: put(z.many, "k", ("s",)),
-f 1732 1744 118 <lambda>
-1746 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
-f 1747 1757 119 <lambda>
-1759 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
-f 1760 1776 120 <lambda>
-1778 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
-f 1779 1794 121 <lambda>
-1796 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
-f 1797 1810 122 <lambda>
-1812 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
-f 1813 1831 123 <lambda>
-1833 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
-f 1834 1854 124 <lambda>
-1856 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
-f 1857 1872 125 <lambda>
-1874 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
-f 1875 1892 126 <lambda>
-1894 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
-f 1895 1917 127 <lambda>
-1919 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
-f 1920 1942 128 <lambda>
-1944 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
-f 1945 1961 129 <lambda>
-1963 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
-f 1964 1981 130 <lambda>
-1983 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
-f 1984 2001 131 <lambda>
-2003 132 "list append": lambda z: (z.l.append(None), len(z.l)),
-f 2004 2018 132 <lambda>
-2020 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
-f 2021 2042 133 <lambda>
-2044 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
-f 2045 2065 134 <lambda>
-2067 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
-f 2068 2086 135 <lambda>
-2088 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
-f 2089 2110 136 <lambda>
-2112 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
-f 2113 2131 137 <lambda>
-2133 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
-f 2134 2155 138 <lambda>
-2157 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
-f 2158 2180 139 <lambda>
-2182 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
-f 2183 2201 140 <lambda>
-2203 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
-f 2204 2219 141 <lambda>
-2221 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
-f 2222 2241 142 <lambda>
-2243 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
-f 2244 2262 143 <lambda>
-2264 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
-f 2265 2282 144 <lambda>
-2284 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
-f 2285 2300 145 <lambda>
-2302 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
-f 2303 2338 146 <lambda>
-2340 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
-f 2341 2381 147 <lambda>
-2383 148 "o wrong": lambda z: put(z.o, "k", 1),
-f 2384 2395 148 <lambda>
-2397 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
-f 2398 2428 149 <lambda>
-2430 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
-f 2431 2457 150 <lambda>
-2459 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
-f 2460 2487 151 <lambda>
-2489 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
-f 2490 2511 152 <lambda>
-2513 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
-f 2514 2555 153 <lambda>
-2557 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
-f 2558 2573 154 <lambda>
-2575 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
-f 2576 2604 155 <lambda>
-2606 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
-f 2607 2626 156 <lambda>
-2628 157 "i wrong": lambda z: put(z.i, "k", "x"),
-f 2629 2639 157 <lambda>
-2641 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
-f 2642 2657 158 <lambda>
-2659 159 "i wrong update kw": lambda z: z.i.update(k="x"),
-f 2660 2670 159 <lambda>
-2672 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
-f 2673 2687 160 <lambda>
-2689 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
-f 2690 2703 161 <lambda>
-2705 162 "i float": lambda z: put(z.i, "k", 1.5),
-f 2706 2716 162 <lambda>
-2718 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
-f 2719 2747 163 <lambda>
-2749 164 "s wrong": lambda z: put(z.s, "k", 1),
-f 2750 2760 164 <lambda>
-2762 165 "di wrong": lambda z: put(z.di, "k", 5),
-f 2763 2773 165 <lambda>
-2775 166 "di wrong str": lambda z: put(z.di, "k", "s"),
-f 2776 2786 166 <lambda>
-2788 167 "di wrong none": lambda z: put(z.di, "k", None),
-f 2789 2799 167 <lambda>
-2801 168 "di wrong list": lambda z: put(z.di, "k", [1]),
-f 2802 2812 168 <lambda>
-2814 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
-f 2815 2834 169 <lambda>
-2836 170 "given o as d": lambda z: take(anys(z.o)),
-f 2837 2854 170 <lambda>
-2856 171 "kept o as d": lambda z: keep(z, anys(z.o)),
-f 2857 2875 171 <lambda>
-2877 172 "given d as o": lambda z: take_o(anys(z.d)),
-f 2878 2894 172 <lambda>
-2896 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
-f 2897 2922 173 <lambda>
-2924 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
-f 2925 2954 174 <lambda>
-2956 175 "given ol as l": lambda z: take_l(anys(z.ol)),
-f 2957 2970 175 <lambda>
-2972 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
-f 2973 2989 176 <lambda>
-2991 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
-f 2992 3007 177 <lambda>
-3009 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
-f 3010 3036 178 <lambda>
-3038 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-f 3039 3067 179 <lambda>
-3069 116 "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
-f 3070 3085 116 <lambda>
-3087 117 "many of a list": lambda z: put(z.many, "k", [1]),
-f 3088 3099 117 <lambda>
-3101 118 "many of another": lambda z: put(z.many, "k", ("s",)),
-f 3102 3114 118 <lambda>
-3116 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
-f 3117 3127 119 <lambda>
-3129 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
-f 3130 3146 120 <lambda>
-3148 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
-f 3149 3164 121 <lambda>
-3166 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
-f 3167 3180 122 <lambda>
-3182 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
-f 3183 3201 123 <lambda>
-3203 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
-f 3204 3224 124 <lambda>
-3226 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
-f 3227 3242 125 <lambda>
-3244 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
-f 3245 3262 126 <lambda>
-3264 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
-f 3265 3287 127 <lambda>
-3289 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
-f 3290 3312 128 <lambda>
-3314 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
-f 3315 3331 129 <lambda>
-3333 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
-f 3334 3351 130 <lambda>
-3353 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
-f 3354 3371 131 <lambda>
-3373 132 "list append": lambda z: (z.l.append(None), len(z.l)),
-f 3374 3388 132 <lambda>
-3390 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
-f 3391 3412 133 <lambda>
-3414 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
-f 3415 3435 134 <lambda>
-3437 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
-f 3438 3456 135 <lambda>
-3458 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
-f 3459 3480 136 <lambda>
-3482 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
-f 3483 3501 137 <lambda>
-3503 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
-f 3504 3525 138 <lambda>
-3527 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
-f 3528 3550 139 <lambda>
-3552 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
-f 3553 3571 140 <lambda>
-3573 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
-f 3574 3589 141 <lambda>
-3591 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
-f 3592 3611 142 <lambda>
-3613 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
-f 3614 3632 143 <lambda>
-3634 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
-f 3635 3652 144 <lambda>
-3654 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
-f 3655 3670 145 <lambda>
-3672 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
-f 3673 3708 146 <lambda>
-3710 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
-f 3711 3751 147 <lambda>
-3753 148 "o wrong": lambda z: put(z.o, "k", 1),
-f 3754 3765 148 <lambda>
-3767 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
-f 3768 3798 149 <lambda>
-3800 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
-f 3801 3827 150 <lambda>
-3829 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
-f 3830 3857 151 <lambda>
-3859 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
-f 3860 3881 152 <lambda>
-3883 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
-f 3884 3925 153 <lambda>
-3927 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
-f 3928 3943 154 <lambda>
-3945 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
-f 3946 3974 155 <lambda>
-3976 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
-f 3977 3996 156 <lambda>
-3998 157 "i wrong": lambda z: put(z.i, "k", "x"),
-f 3999 4009 157 <lambda>
-4011 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
-f 4012 4027 158 <lambda>
-4029 159 "i wrong update kw": lambda z: z.i.update(k="x"),
-f 4030 4040 159 <lambda>
-4042 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
-f 4043 4057 160 <lambda>
-4059 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
-f 4060 4073 161 <lambda>
-4075 162 "i float": lambda z: put(z.i, "k", 1.5),
-f 4076 4086 162 <lambda>
-4088 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
-f 4089 4117 163 <lambda>
-4119 164 "s wrong": lambda z: put(z.s, "k", 1),
-f 4120 4130 164 <lambda>
-4132 165 "di wrong": lambda z: put(z.di, "k", 5),
-f 4133 4143 165 <lambda>
-4145 166 "di wrong str": lambda z: put(z.di, "k", "s"),
-f 4146 4156 166 <lambda>
-4158 167 "di wrong none": lambda z: put(z.di, "k", None),
-f 4159 4169 167 <lambda>
-4171 168 "di wrong list": lambda z: put(z.di, "k", [1]),
-f 4172 4182 168 <lambda>
-4184 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
-f 4185 4204 169 <lambda>
-4206 170 "given o as d": lambda z: take(anys(z.o)),
-f 4207 4224 170 <lambda>
-4226 171 "kept o as d": lambda z: keep(z, anys(z.o)),
-f 4227 4245 171 <lambda>
-4247 172 "given d as o": lambda z: take_o(anys(z.d)),
-f 4248 4264 172 <lambda>
-4266 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
-f 4267 4292 173 <lambda>
-4294 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
-f 4295 4324 174 <lambda>
-4326 175 "given ol as l": lambda z: take_l(anys(z.ol)),
-f 4327 4340 175 <lambda>
-4342 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
-f 4343 4359 176 <lambda>
-4361 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
-f 4362 4377 177 <lambda>
-4379 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
-f 4380 4406 178 <lambda>
-4408 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-f 4409 4437 179 <lambda>
-4440 7 from enum import IntEnum
-4444 0 
-4450 18 class Level(IntEnum):
-4484 19 HIGH = 3
-4565 115 CASES = {
+332 185 try:
+334 186 print(name, f(Zoo()))
+l 333 338
+339 188 print(name, "refused")
+l 339 340
+f 315 343 183 main
+345 116 "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
+f 346 361 116 <lambda>
+363 117 "many of a list": lambda z: put(z.many, "k", [1]),
+f 364 374 117 <lambda>
+376 118 "many of another": lambda z: put(z.many, "k", ("s",)),
+f 377 388 118 <lambda>
+390 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
+f 391 400 119 <lambda>
+402 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
+f 403 418 120 <lambda>
+420 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
+f 421 435 121 <lambda>
+437 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
+f 438 450 122 <lambda>
+452 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
+f 453 471 123 <lambda>
+473 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
+f 474 494 124 <lambda>
+496 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
+f 497 512 125 <lambda>
+514 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
+f 515 532 126 <lambda>
+534 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
+f 535 556 127 <lambda>
+558 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
+f 559 580 128 <lambda>
+582 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
+f 583 599 129 <lambda>
+601 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
+f 602 619 130 <lambda>
+621 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
+f 622 639 131 <lambda>
+641 132 "list append": lambda z: (z.l.append(None), len(z.l)),
+f 642 655 132 <lambda>
+657 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
+f 658 678 133 <lambda>
+680 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
+f 681 700 134 <lambda>
+702 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
+f 703 721 135 <lambda>
+723 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
+f 724 743 136 <lambda>
+745 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
+f 746 764 137 <lambda>
+766 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
+f 767 787 138 <lambda>
+789 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
+f 790 811 139 <lambda>
+813 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
+f 814 832 140 <lambda>
+834 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
+f 835 849 141 <lambda>
+851 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
+f 852 870 142 <lambda>
+872 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
+f 873 890 143 <lambda>
+892 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
+f 893 910 144 <lambda>
+912 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
+f 913 927 145 <lambda>
+929 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
+f 930 965 146 <lambda>
+967 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
+f 968 1008 147 <lambda>
+1010 148 "o wrong": lambda z: put(z.o, "k", 1),
+f 1011 1022 148 <lambda>
+1024 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
+f 1025 1054 149 <lambda>
+1056 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
+f 1057 1082 150 <lambda>
+1084 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
+f 1085 1111 151 <lambda>
+1113 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
+f 1114 1135 152 <lambda>
+1137 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
+f 1138 1178 153 <lambda>
+1180 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
+f 1181 1195 154 <lambda>
+1197 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
+f 1198 1225 155 <lambda>
+1227 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
+f 1228 1247 156 <lambda>
+1249 157 "i wrong": lambda z: put(z.i, "k", "x"),
+f 1250 1260 157 <lambda>
+1262 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
+f 1263 1278 158 <lambda>
+1280 159 "i wrong update kw": lambda z: z.i.update(k="x"),
+f 1281 1291 159 <lambda>
+1293 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
+f 1294 1307 160 <lambda>
+1309 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
+f 1310 1323 161 <lambda>
+1325 162 "i float": lambda z: put(z.i, "k", 1.5),
+f 1326 1336 162 <lambda>
+1338 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
+f 1339 1366 163 <lambda>
+1368 164 "s wrong": lambda z: put(z.s, "k", 1),
+f 1369 1379 164 <lambda>
+1381 165 "di wrong": lambda z: put(z.di, "k", 5),
+f 1382 1392 165 <lambda>
+1394 166 "di wrong str": lambda z: put(z.di, "k", "s"),
+f 1395 1405 166 <lambda>
+1407 167 "di wrong none": lambda z: put(z.di, "k", None),
+f 1408 1418 167 <lambda>
+1420 168 "di wrong list": lambda z: put(z.di, "k", [1]),
+f 1421 1431 168 <lambda>
+1433 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
+f 1434 1453 169 <lambda>
+1455 170 "given o as d": lambda z: take(anys(z.o)),
+f 1456 1472 170 <lambda>
+1474 171 "kept o as d": lambda z: keep(z, anys(z.o)),
+f 1475 1493 171 <lambda>
+1495 172 "given d as o": lambda z: take_o(anys(z.d)),
+f 1496 1511 172 <lambda>
+1513 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
+f 1514 1538 173 <lambda>
+1540 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
+f 1541 1570 174 <lambda>
+1572 175 "given ol as l": lambda z: take_l(anys(z.ol)),
+f 1573 1585 175 <lambda>
+1587 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
+f 1588 1604 176 <lambda>
+1606 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
+f 1607 1622 177 <lambda>
+1624 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
+f 1625 1650 178 <lambda>
+1652 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
+f 1653 1681 179 <lambda>
+1683 117 "many of a list": lambda z: put(z.many, "k", [1]),
+f 1684 1694 117 <lambda>
+1696 118 "many of another": lambda z: put(z.many, "k", ("s",)),
+f 1697 1708 118 <lambda>
+1710 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
+f 1711 1720 119 <lambda>
+1722 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
+f 1723 1738 120 <lambda>
+1740 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
+f 1741 1755 121 <lambda>
+1757 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
+f 1758 1770 122 <lambda>
+1772 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
+f 1773 1791 123 <lambda>
+1793 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
+f 1794 1814 124 <lambda>
+1816 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
+f 1817 1832 125 <lambda>
+1834 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
+f 1835 1852 126 <lambda>
+1854 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
+f 1855 1876 127 <lambda>
+1878 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
+f 1879 1900 128 <lambda>
+1902 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
+f 1903 1919 129 <lambda>
+1921 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
+f 1922 1939 130 <lambda>
+1941 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
+f 1942 1959 131 <lambda>
+1961 132 "list append": lambda z: (z.l.append(None), len(z.l)),
+f 1962 1975 132 <lambda>
+1977 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
+f 1978 1998 133 <lambda>
+2000 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
+f 2001 2020 134 <lambda>
+2022 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
+f 2023 2041 135 <lambda>
+2043 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
+f 2044 2063 136 <lambda>
+2065 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
+f 2066 2084 137 <lambda>
+2086 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
+f 2087 2107 138 <lambda>
+2109 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
+f 2110 2131 139 <lambda>
+2133 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
+f 2134 2152 140 <lambda>
+2154 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
+f 2155 2169 141 <lambda>
+2171 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
+f 2172 2190 142 <lambda>
+2192 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
+f 2193 2210 143 <lambda>
+2212 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
+f 2213 2230 144 <lambda>
+2232 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
+f 2233 2247 145 <lambda>
+2249 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
+f 2250 2285 146 <lambda>
+2287 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
+f 2288 2328 147 <lambda>
+2330 148 "o wrong": lambda z: put(z.o, "k", 1),
+f 2331 2342 148 <lambda>
+2344 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
+f 2345 2374 149 <lambda>
+2376 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
+f 2377 2402 150 <lambda>
+2404 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
+f 2405 2431 151 <lambda>
+2433 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
+f 2434 2455 152 <lambda>
+2457 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
+f 2458 2498 153 <lambda>
+2500 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
+f 2501 2515 154 <lambda>
+2517 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
+f 2518 2545 155 <lambda>
+2547 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
+f 2548 2567 156 <lambda>
+2569 157 "i wrong": lambda z: put(z.i, "k", "x"),
+f 2570 2580 157 <lambda>
+2582 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
+f 2583 2598 158 <lambda>
+2600 159 "i wrong update kw": lambda z: z.i.update(k="x"),
+f 2601 2611 159 <lambda>
+2613 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
+f 2614 2627 160 <lambda>
+2629 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
+f 2630 2643 161 <lambda>
+2645 162 "i float": lambda z: put(z.i, "k", 1.5),
+f 2646 2656 162 <lambda>
+2658 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
+f 2659 2686 163 <lambda>
+2688 164 "s wrong": lambda z: put(z.s, "k", 1),
+f 2689 2699 164 <lambda>
+2701 165 "di wrong": lambda z: put(z.di, "k", 5),
+f 2702 2712 165 <lambda>
+2714 166 "di wrong str": lambda z: put(z.di, "k", "s"),
+f 2715 2725 166 <lambda>
+2727 167 "di wrong none": lambda z: put(z.di, "k", None),
+f 2728 2738 167 <lambda>
+2740 168 "di wrong list": lambda z: put(z.di, "k", [1]),
+f 2741 2751 168 <lambda>
+2753 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
+f 2754 2773 169 <lambda>
+2775 170 "given o as d": lambda z: take(anys(z.o)),
+f 2776 2792 170 <lambda>
+2794 171 "kept o as d": lambda z: keep(z, anys(z.o)),
+f 2795 2813 171 <lambda>
+2815 172 "given d as o": lambda z: take_o(anys(z.d)),
+f 2816 2831 172 <lambda>
+2833 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
+f 2834 2858 173 <lambda>
+2860 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
+f 2861 2890 174 <lambda>
+2892 175 "given ol as l": lambda z: take_l(anys(z.ol)),
+f 2893 2905 175 <lambda>
+2907 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
+f 2908 2924 176 <lambda>
+2926 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
+f 2927 2942 177 <lambda>
+2944 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
+f 2945 2970 178 <lambda>
+2972 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
+f 2973 3001 179 <lambda>
+3003 116 "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
+f 3004 3019 116 <lambda>
+3021 117 "many of a list": lambda z: put(z.many, "k", [1]),
+f 3022 3032 117 <lambda>
+3034 118 "many of another": lambda z: put(z.many, "k", ("s",)),
+f 3035 3046 118 <lambda>
+3048 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
+f 3049 3058 119 <lambda>
+3060 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
+f 3061 3076 120 <lambda>
+3078 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
+f 3079 3093 121 <lambda>
+3095 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
+f 3096 3108 122 <lambda>
+3110 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
+f 3111 3129 123 <lambda>
+3131 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
+f 3132 3152 124 <lambda>
+3154 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
+f 3155 3170 125 <lambda>
+3172 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
+f 3173 3190 126 <lambda>
+3192 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
+f 3193 3214 127 <lambda>
+3216 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
+f 3217 3238 128 <lambda>
+3240 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
+f 3241 3257 129 <lambda>
+3259 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
+f 3260 3277 130 <lambda>
+3279 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
+f 3280 3297 131 <lambda>
+3299 132 "list append": lambda z: (z.l.append(None), len(z.l)),
+f 3300 3313 132 <lambda>
+3315 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
+f 3316 3336 133 <lambda>
+3338 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
+f 3339 3358 134 <lambda>
+3360 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
+f 3361 3379 135 <lambda>
+3381 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
+f 3382 3401 136 <lambda>
+3403 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
+f 3404 3422 137 <lambda>
+3424 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
+f 3425 3445 138 <lambda>
+3447 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
+f 3448 3469 139 <lambda>
+3471 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
+f 3472 3490 140 <lambda>
+3492 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
+f 3493 3507 141 <lambda>
+3509 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
+f 3510 3528 142 <lambda>
+3530 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
+f 3531 3548 143 <lambda>
+3550 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
+f 3551 3568 144 <lambda>
+3570 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
+f 3571 3585 145 <lambda>
+3587 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
+f 3588 3623 146 <lambda>
+3625 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
+f 3626 3666 147 <lambda>
+3668 148 "o wrong": lambda z: put(z.o, "k", 1),
+f 3669 3680 148 <lambda>
+3682 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
+f 3683 3712 149 <lambda>
+3714 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
+f 3715 3740 150 <lambda>
+3742 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
+f 3743 3769 151 <lambda>
+3771 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
+f 3772 3793 152 <lambda>
+3795 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
+f 3796 3836 153 <lambda>
+3838 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
+f 3839 3853 154 <lambda>
+3855 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
+f 3856 3883 155 <lambda>
+3885 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
+f 3886 3905 156 <lambda>
+3907 157 "i wrong": lambda z: put(z.i, "k", "x"),
+f 3908 3918 157 <lambda>
+3920 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
+f 3921 3936 158 <lambda>
+3938 159 "i wrong update kw": lambda z: z.i.update(k="x"),
+f 3939 3949 159 <lambda>
+3951 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
+f 3952 3965 160 <lambda>
+3967 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
+f 3968 3981 161 <lambda>
+3983 162 "i float": lambda z: put(z.i, "k", 1.5),
+f 3984 3994 162 <lambda>
+3996 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
+f 3997 4024 163 <lambda>
+4026 164 "s wrong": lambda z: put(z.s, "k", 1),
+f 4027 4037 164 <lambda>
+4039 165 "di wrong": lambda z: put(z.di, "k", 5),
+f 4040 4050 165 <lambda>
+4052 166 "di wrong str": lambda z: put(z.di, "k", "s"),
+f 4053 4063 166 <lambda>
+4065 167 "di wrong none": lambda z: put(z.di, "k", None),
+f 4066 4076 167 <lambda>
+4078 168 "di wrong list": lambda z: put(z.di, "k", [1]),
+f 4079 4089 168 <lambda>
+4091 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
+f 4092 4111 169 <lambda>
+4113 170 "given o as d": lambda z: take(anys(z.o)),
+f 4114 4130 170 <lambda>
+4132 171 "kept o as d": lambda z: keep(z, anys(z.o)),
+f 4133 4151 171 <lambda>
+4153 172 "given d as o": lambda z: take_o(anys(z.d)),
+f 4154 4169 172 <lambda>
+4171 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
+f 4172 4196 173 <lambda>
+4198 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
+f 4199 4228 174 <lambda>
+4230 175 "given ol as l": lambda z: take_l(anys(z.ol)),
+f 4231 4243 175 <lambda>
+4245 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
+f 4246 4262 176 <lambda>
+4264 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
+f 4265 4280 177 <lambda>
+4282 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
+f 4283 4308 178 <lambda>
+4310 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
+f 4311 4339 179 <lambda>
+4342 7 from enum import IntEnum
+4346 0 
+4352 18 class Level(IntEnum):
+4386 19 HIGH = 3
+4467 115 CASES = {
+g 4472
+4473 115 CASES = {
+g 4479
+4480 115 CASES = {
+g 4486
+4487 115 CASES = {
+g 4493
+4494 115 CASES = {
+g 4500
+4501 115 CASES = {
+g 4507
+4508 115 CASES = {
+g 4514
+4515 115 CASES = {
+g 4521
+4522 115 CASES = {
+g 4528
+4529 115 CASES = {
+g 4535
+4536 115 CASES = {
+g 4542
+4543 115 CASES = {
+g 4549
+4550 115 CASES = {
+g 4556
+4557 115 CASES = {
+g 4563
+4564 115 CASES = {
 g 4570
 4571 115 CASES = {
 g 4577
@@ -1331,55 +1359,27 @@ g 4906
 4907 115 CASES = {
 g 4913
 4914 115 CASES = {
-g 4920
-4921 115 CASES = {
-g 4927
-4928 115 CASES = {
-g 4934
-4935 115 CASES = {
-g 4941
-4942 115 CASES = {
-g 4948
-4949 115 CASES = {
-g 4955
-4956 115 CASES = {
-g 4962
-4963 115 CASES = {
-g 4969
-4970 115 CASES = {
-g 4976
-4977 115 CASES = {
-g 4983
-4984 115 CASES = {
-g 4990
-4991 115 CASES = {
-g 4997
-4998 115 CASES = {
-g 5004
-5005 115 CASES = {
-g 5011
-5012 115 CASES = {
-f 4441 5048 1 <module>
-5052 7 from enum import IntEnum
-5071 183 def main() -> None:
-5076 192 main()
-g 5517
-5518 192 main()
-g 5521
-5522 192 main()
-g 5731
-5732 192 main()
-g 5734
-5735 192 main()
-g 5737
-5738 192 main()
-g 5740
-5741 192 main()
-g 5743
-5744 192 main()
-g 5746
-5747 192 main()
-g 5749
-5750 192 main()
-g 5752
-5753 192 main()
+f 4343 4949 1 <module>
+4953 7 from enum import IntEnum
+4972 183 def main() -> None:
+4977 192 main()
+g 5418
+5419 192 main()
+g 5422
+5423 192 main()
+g 5632
+5633 192 main()
+g 5635
+5636 192 main()
+g 5638
+5639 192 main()
+g 5641
+5642 192 main()
+g 5644
+5645 192 main()
+g 5647
+5648 192 main()
+g 5650
+5651 192 main()
+g 5653
+5654 192 main()

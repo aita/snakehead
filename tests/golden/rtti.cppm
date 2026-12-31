@@ -190,6 +190,10 @@ struct Unit : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name);
+    inline void init_fresh_(str name)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;
@@ -212,6 +216,11 @@ struct Tank : Unit {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Int armor = 5);
+    inline void init_fresh_(str name, Int armor = 5)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->armor = py::stored_fresh<Int>(this, armor);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const override;

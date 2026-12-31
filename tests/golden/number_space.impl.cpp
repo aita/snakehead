@@ -27,16 +27,16 @@ str as_int(str s)
 {
     SNK_DEF("as_int", 5, str);
 
-    str result = {};  SNK_ROOTS(s, result, (Int) tmp_1, (str) tmp_2, (str) tmp_3);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L7: return str(int(s))
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
+        Int tmp_1 = py::parse_int(s);  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+        str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(7); SNK_GC_WITH(tmp_2);
         result = tmp_2;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, e) {
         // L9: return str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
-        result = tmp_3;  SNK_KEEP(result);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(9); SNK_GC_WITH(tmp_3);
+        result = tmp_3;
     } SNK_END_TRY
     return result;
 }
@@ -46,16 +46,16 @@ str as_base(str s, Int base)
 {
     SNK_DEF("as_base", 12, str);
 
-    str result = {};  SNK_ROOTS(s, base, result, (Int) tmp_1, (str) tmp_2, (str) tmp_3);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L14: return str(int(s, base))
-        Int tmp_1 = py::parse_int_base(s, base);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
+        Int tmp_1 = py::parse_int_base(s, base);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
+        str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(14); SNK_GC_WITH(tmp_2);
         result = tmp_2;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, e) {
         // L16: return str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        result = tmp_3;  SNK_KEEP(result);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(16); SNK_GC_WITH(tmp_3);
+        result = tmp_3;
     } SNK_END_TRY
     return result;
 }
@@ -65,15 +65,15 @@ str as_float(str s)
 {
     SNK_DEF("as_float", 19, str);
 
-    str result = {};  SNK_ROOTS(s, result, (str) tmp_2);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L21: return str(float(s))
         double tmp_1 = py::parse_float(s);  SNK_CHECK_GC(21);
         result = py::to_str(tmp_1);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L23: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-        result = tmp_2;  SNK_KEEP(result);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(23); SNK_GC_WITH(tmp_2);
+        result = tmp_2;
     } SNK_END_TRY
     return result;
 }
@@ -83,7 +83,7 @@ void show(str c)
 {
     SNK_DEF("show", 26, void);
     SNK_ROOTS(c, (py::shadow::ErasedWide) held, (str) s, (str) as_int_1, (str) as_base_1,
-            (str) as_base_2, (str) big, (str) as_int_2, (str) as_base_3);
+            (str) as_base_2, (str) big, (str) as_int_2);
 
     py::print(py::repr(c), c.isspace_(), py::len(py::format(c, "5", c).strip()));  SNK_CHECK_GC(27);
     {
@@ -104,14 +104,14 @@ void show(str c)
     // L31: print("  ", as_int(c + big), "|", as_base(big + c, 16))
     str as_int_2 = number_space::as_int(c + big);  SNK_KEEP(as_int_2); SNK_CHECK_GC(31);
     str as_base_3 = number_space::as_base(big + c, 16);
-            SNK_KEEP(as_base_3); SNK_DROP(big); SNK_CHECK_GC(31);
-    py::print("  ", as_int_2, "|", as_base_3);  SNK_DROP(as_base_3, as_int_2); SNK_CHECK_GC(31);
+            SNK_DROP(big); SNK_CHECK(31); SNK_GC_WITH(as_base_3);
+    py::print("  ", as_int_2, "|", as_base_3);  SNK_DROP(as_int_2); SNK_CHECK_GC(31);
 }
 
 // L34: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 34, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) code);
+    SNK_DEF("main", 34, void);
 
     {
         auto&& held = [] {
@@ -139,7 +139,7 @@ void main()
                 12288,
             };
             return py::of_rows<list<Int>>(snk_rows_);
-        }();  SNK_KEEP(held);
+        }();  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) code); SNK_KEEP(held);
         for (Int code : held) {  SNK_KEEP(code); SNK_GC_POLL(35);
             // L37: show(chr(code))
             str tmp_1 = py::chr(code);  SNK_CHECK(37);
@@ -153,7 +153,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    number_space::main();  SNK_CHECK_GC(40);
+    number_space::main();  SNK_CHECK(40);
 }
 
 // The module's initialisation (number_space.py's top): it runs once, at the first import of the

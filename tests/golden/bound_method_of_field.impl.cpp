@@ -91,11 +91,10 @@ void main()
 {
     SNK_DEF("main", 42, void);
     SNK_ROOTS((py::stack<Around>) around_obj, (Inner*) inner_1, (Quiet*) quiet_1,
-            (py::shadow::ErasedWide) held, (Inner*) inner, (Around*) around, (fn<bool(Int)>) ask,
-            (fn<bool(Int)>) test_1, (Inner*) inner_3, (Quiet*) quiet_2, (list<Inner*>) inners,
-            (Inner*) inner_4, (dict<str, Inner*>) named, (fn<bool(Int)>) tmp_1, (Inner*) item_1,
-            (py::shadow::ErasedWide) held_2, (list<bool>) comp, (Iterator<bool>*) tmp_2,
-            (Iterator<bool>*) generator_1);
+            (py::shadow::ErasedWide) held, (Inner*) inner, (fn<bool(Int)>) ask,
+            (fn<bool(Int)>) test_1, (Inner*) inner_3, (list<Inner*>) inners,
+            (dict<str, Inner*>) named, (fn<bool(Int)>) tmp_1, (Inner*) item_1,
+            (py::shadow::ErasedWide) held_2, (list<bool>) comp, (Iterator<bool>*) generator_1);
 
     py::stack<Around> around_obj;  SNK_KEEP(around_obj);
     // L43: for inner in (Inner(2), Quiet(2)):
@@ -105,13 +104,12 @@ void main()
     //          # the object is read when the value is made
     //          around.outer.inner = Inner(100)
     //          print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
-    Inner* inner_1 = py::init_rooted(py::make<Inner>(), 2);  SNK_KEEP(inner_1); SNK_CHECK_GC(43);
-    Quiet* quiet_1 = py::init_rooted(py::make<Quiet>(), 2);  SNK_KEEP(quiet_1); SNK_CHECK_GC(43);
+    Inner* inner_1 = py::init_rooted(py::make<Inner>(), 2);  SNK_KEEP(inner_1); SNK_CHECK(43);
+    Quiet* quiet_1 = py::init_rooted(py::make<Quiet>(), 2);  SNK_KEEP(quiet_1); SNK_CHECK(43);
     {
         auto&& held = list<Inner*>{inner_1, quiet_1};  SNK_KEEP(held);
         for (Inner* inner : held) {  SNK_KEEP(inner); SNK_GC_POLL(43);
             Around* around = py::init(around_obj.make(), py::init(py::make<Outer>(), inner));
-                    SNK_KEEP(around);
             // L45: print(around.outer.count([1, 3, 4, 3]))
             Int count_1 = around->outer->count(list<Int>{1, 3, 4, 3});  SNK_CHECK(45);
             py::print(count_1);  SNK_CHECK(45);
@@ -123,18 +121,17 @@ void main()
             bool result_1 = ask(Int(9));  SNK_DROP(ask); SNK_CHECK(49);
             fn<bool(Int)> test_1 = around->outer->test();  SNK_KEEP(test_1); SNK_CHECK(49);
             bool result_2 = test_1(Int(9));  SNK_DROP(test_1); SNK_CHECK(49);
-            bool ask_1 = around->outer->inner->ask(101);  SNK_DROP(around); SNK_CHECK(49);
+            bool ask_1 = around->outer->inner->ask(101);  SNK_CHECK(49);
             py::print(result_1, result_2, ask_1);
         }
     }
     // L50: inners = [Inner(0), Quiet(0)]
-    Inner* inner_3 = py::init_rooted(py::make<Inner>(), 0);  SNK_KEEP(inner_3); SNK_CHECK_GC(50);
-    Quiet* quiet_2 = py::init_rooted(py::make<Quiet>(), 0);  SNK_KEEP(quiet_2); SNK_CHECK_GC(50);
-    list<Inner*> inners{inner_3, quiet_2};  SNK_KEEP(inners); SNK_DROP(inner_3, quiet_2);
+    Inner* inner_3 = py::init_rooted(py::make<Inner>(), 0);  SNK_KEEP(inner_3); SNK_CHECK(50);
+    Quiet* quiet_2 = py::init_rooted(py::make<Quiet>(), 0);  SNK_CHECK(50);
+    list<Inner*> inners{inner_3, quiet_2};  SNK_KEEP(inners); SNK_DROP(inner_3);
     // L51: named = {"a": Inner(1)}
-    Inner* inner_4 = py::init_rooted(py::make<Inner>(), 1);  SNK_KEEP(inner_4); SNK_CHECK_GC(51);
-    dict<str, Inner*> named = dict<str, Inner*>{{"a", inner_4}};
-            SNK_KEEP(named); SNK_DROP(inner_4);
+    Inner* inner_4 = py::init_rooted(py::make<Inner>(), 1);  SNK_CHECK(51);
+    dict<str, Inner*> named = dict<str, Inner*>{{"a", inner_4}};  SNK_KEEP(named);
     // L52: of_item, of_value = inners[1].ask, named["a"].ask
     fn<bool(Int)> tmp_1 = py::bind_method(inners.unchecked(1), &Inner::ask);
             SNK_KEEP(tmp_1); SNK_GC();
@@ -151,8 +148,8 @@ void main()
     bool elt;
     Iterator<bool>* tmp_2 = py::map_iter(py::bind_method(inners.unchecked(0), &Inner::ask),
             py::iter_list(list<Int>{0, 1, 1}));
-            SNK_KEEP(tmp_2); SNK_DROP(inners); SNK_CHECK_GC(53);
-    Iterator<bool>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
+            SNK_DROP(inners); SNK_CHECK(53); SNK_GC_WITH(tmp_2);
+    Iterator<bool>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_GC_POLL(53);
         comp.append(elt);
     }
@@ -165,7 +162,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    bound_method_of_field::main();  SNK_CHECK_GC(56);
+    bound_method_of_field::main();  SNK_CHECK(56);
 }
 
 // The module's initialisation (bound_method_of_field.py's top): it runs once, at the first import

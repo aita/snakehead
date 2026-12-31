@@ -30,11 +30,11 @@ void Seq::init_()
     this->items = py::stored<list<Int>>(this, list<Int>{1, 2});
     this->total = 0;
     this->n = 0;
-    Int x;  SNK_ROOTS(this, x, (Iterator<Int>*) _iter_1, (Iterator<Int>*) generator_1, (Int) tmp_1);
+    Int x;  SNK_ROOTS(this, x, (Iterator<Int>*) generator_1);
     // L12: for x in self:
     //          self.total += x
-    Iterator<Int>* _iter_1 = snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_CHECK_GC(12);
-    Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
+    Iterator<Int>* _iter_1 = snk_u_ZuZuiter_Zu();  SNK_CHECK(12); SNK_GC_WITH(_iter_1);
+    Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(12);
             this->total += x;
@@ -45,7 +45,7 @@ void Seq::init_()
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(12);
     // L14: self.n = len(self)
     Int _len_1 = snk_u_ZuZulen_Zu();
-    Int tmp_1 = py::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Int tmp_1 = py::len_result(_len_1);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     this->n = py::stored<Int>(this, tmp_1);
 }
 
@@ -83,9 +83,8 @@ SNK_SMALL void main()
     SNK_DEF("main", 33, void);
     SNK_ROOTS((py::stack<Seq>) seq_obj, (py::stack<Other>) other_obj,
             (py::stack<Longer>) longer_obj, (py::stack<Seq>) seq_obj_1,
-            (py::stack<Other>) other_obj_1, (py::stack<Longer>) longer_obj_1, (Seq*) seq_1,
-            (Int) snk_u, (Other*) other_1, (Int) snk_u_1, (Longer*) longer_1, (Seq*) seq_2,
-            (Int) snk_u_3, (Other*) other_2, (Int) snk_u_4, (Longer*) longer_2);
+            (py::stack<Other>) other_obj_1, (py::stack<Longer>) longer_obj_1, (Int) snk_u,
+            (Int) snk_u_1, (Int) snk_u_3, (Int) snk_u_4);
 
     py::stack<Seq> seq_obj;  SNK_KEEP(seq_obj);
     py::stack<Other> other_obj;  SNK_KEEP(other_obj);
@@ -94,20 +93,20 @@ SNK_SMALL void main()
     py::stack<Other> other_obj_1;  SNK_KEEP(other_obj_1);
     py::stack<Longer> longer_obj_1;  SNK_KEEP(longer_obj_1);
     // L34: print(Seq().total, Other().total, Longer().total)
-    Seq* seq_1 = py::init_rooted(seq_obj.make());  SNK_KEEP(seq_1); SNK_CHECK_GC(34);
-    Int snk_u = seq_1->total;  SNK_KEEP(snk_u); SNK_DROP(seq_1);
-    Other* other_1 = py::init_rooted(other_obj.make());  SNK_KEEP(other_1); SNK_CHECK_GC(34);
-    Int snk_u_1 = other_1->total;  SNK_KEEP(snk_u_1); SNK_DROP(other_1);
-    Longer* longer_1 = py::init_rooted(longer_obj.make());  SNK_KEEP(longer_1); SNK_CHECK_GC(34);
-    Int snk_u_2 = longer_1->total;  SNK_DROP(longer_1);
+    Seq* seq_1 = py::init_rooted(seq_obj.make());  SNK_CHECK_GC(34);
+    Int snk_u = seq_1->total;  SNK_KEEP(snk_u);
+    Other* other_1 = py::init_rooted(other_obj.make());  SNK_CHECK_GC(34);
+    Int snk_u_1 = other_1->total;  SNK_KEEP(snk_u_1);
+    Longer* longer_1 = py::init_rooted(longer_obj.make());  SNK_CHECK_GC(34);
+    Int snk_u_2 = longer_1->total;
     py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(34);
     // L35: print(Seq().n, Other().n, Longer().n)
-    Seq* seq_2 = py::init_rooted(seq_obj_1.make());  SNK_KEEP(seq_2); SNK_CHECK_GC(35);
-    Int snk_u_3 = seq_2->n;  SNK_KEEP(snk_u_3); SNK_DROP(seq_2);
-    Other* other_2 = py::init_rooted(other_obj_1.make());  SNK_KEEP(other_2); SNK_CHECK_GC(35);
-    Int snk_u_4 = other_2->n;  SNK_KEEP(snk_u_4); SNK_DROP(other_2);
-    Longer* longer_2 = py::init_rooted(longer_obj_1.make());  SNK_KEEP(longer_2); SNK_CHECK_GC(35);
-    Int snk_u_5 = longer_2->n;  SNK_DROP(longer_2);
+    Seq* seq_2 = py::init_rooted(seq_obj_1.make());  SNK_CHECK_GC(35);
+    Int snk_u_3 = seq_2->n;  SNK_KEEP(snk_u_3);
+    Other* other_2 = py::init_rooted(other_obj_1.make());  SNK_CHECK_GC(35);
+    Int snk_u_4 = other_2->n;  SNK_KEEP(snk_u_4);
+    Longer* longer_2 = py::init_rooted(longer_obj_1.make());  SNK_CHECK_GC(35);
+    Int snk_u_5 = longer_2->n;
     py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_CHECK_GC(35);
 }
 
@@ -116,7 +115,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    init_dispatch_special::main();  SNK_CHECK_GC(38);
+    init_dispatch_special::main();  SNK_CHECK(38);
 }
 
 // The module's initialisation (init_dispatch_special.py's top): it runs once, at the first import

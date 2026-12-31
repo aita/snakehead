@@ -35,12 +35,12 @@ SNK_SMALL str told(Optional<Int> a)
     SNK_DEF("told", 59, str);
 
     // L60: return "none" if a is None else str(a)
-    str value_1;  SNK_ROOTS(a, value_1, (str) tmp_1);
+    str value_1;
     if (a == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
-    } else {
-        str tmp_1 = py::to_str(*a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = "none";
+    } else {  SNK_ROOTS(a);
+        str tmp_1 = py::to_str(*a);  SNK_DROP(a); SNK_CHECK(60); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -49,22 +49,21 @@ SNK_SMALL str told(Optional<Int> a)
 void read_back(Optional<Int> n, C* c)
 {
     SNK_DEF("read_back", 92, void);
-    SNK_ROOTS(n, c, (py::stack<Lazy<C*>>) lazy_obj, (str) told_1, (str) told_2, (C*) get_2,
-            (str) handed_on_1);
+    SNK_ROOTS(n, c, (py::stack<Lazy<C*>>) lazy_obj, (str) told_1, (str) handed_on_1);
 
     py::stack<Lazy<C*>> lazy_obj;  SNK_KEEP(lazy_obj);
     // L93: print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()),
     //         Lazy(C(3)).get().n)
     str told_1 = generic_optional_none::told(
             generic_optional_none::through_local<Optional<Int>>(n));
-            SNK_KEEP(told_1); SNK_CHECK_GC(93);
+            SNK_KEEP(told_1); SNK_CHECK(93);
     bool snk_u = generic_optional_none::through_local<C*>(c) == none;
     Optional<Int> get_1 = py::init(py::make<Lazy<Optional<Int>>>(), n)->get();  SNK_CHECK(93);
-    str told_2 = generic_optional_none::told(get_1);  SNK_KEEP(told_2); SNK_CHECK(93);
+    str told_2 = generic_optional_none::told(get_1);  SNK_CHECK(93);
     C* get_2 = py::init(lazy_obj.make(), py::init(py::make<C>(), 3))->get();
-            SNK_KEEP(get_2); SNK_CHECK_GC(93);
-    Int snk_u_1 = get_2->n;  SNK_DROP(get_2);
-    py::print(told_1, snk_u, told_2, snk_u_1);  SNK_DROP(told_1, told_2); SNK_CHECK_GC(93);
+            SNK_CHECK(93); SNK_GC_WITH(told_2, get_2);
+    Int snk_u_1 = get_2->n;
+    py::print(told_1, snk_u, told_2, snk_u_1);  SNK_DROP(told_1); SNK_CHECK_GC(93);
     // L94: print(handed_on(n), handed_on(c))
     str handed_on_1 = generic_optional_none::handed_on<Optional<Int>>(n);
             SNK_KEEP(handed_on_1); SNK_DROP(n); SNK_CHECK(94);
@@ -78,8 +77,8 @@ void main()
     SNK_DEF("main", 96, void);
     SNK_ROOTS((py::stack<Cell<Any>>) cell_obj, (Cell<Optional<Int>>*) c, (Optional<Int>) get_1,
             (Optional<Int>) swap_1, (Optional<Int>) swap_2, (Optional<Int>) get_or_1,
-            (Int) walrus_1, (Optional<Int>) get_or_2, (Int) walrus_2, (Cell<Any>*) a, (Any) swap_3,
-            (Any) swap_4, (Any) get_or_3);
+            (Int) walrus_1, (Optional<Int>) get_or_2, (Int) walrus_2, (Any) swap_3, (Any) swap_4,
+            (Any) get_or_3);
 
     py::stack<Cell<Any>> cell_obj;  SNK_KEEP(cell_obj);
     Optional<Int> n = Optional<Int>{py::nothing};
@@ -113,7 +112,7 @@ void main()
     Int walrus_2 = c->walrus();  SNK_KEEP(walrus_2); SNK_CHECK(103);
     py::print(generic_optional_none::union_text_(get_or_2), walrus_2);
             SNK_DROP(get_or_2); SNK_CHECK_GC(103);
-    Cell<Any>* a = py::init(cell_obj.make());  SNK_KEEP(a); SNK_GC();
+    Cell<Any>* a = py::init(cell_obj.make());  SNK_GC();
     // L105: print(a.put(None), a.put("q"), a.swap(None) is None, a.swap(3) is None, a.get_or(9) is
     //         None, a.walrus(), f(a.v), f(a.get()))
     bool put_3 = a->put(Any());  SNK_GC();
@@ -126,7 +125,7 @@ void main()
     bool snk_u_6 = get_or_3.is_none();  SNK_DROP(get_or_3); SNK_GC();
     Int walrus_3 = a->walrus();  SNK_CHECK(105);
     bool snk_u_7 = generic_optional_none::f<Any>(a->v);
-    Any get_2 = a->get();  SNK_DROP(a); SNK_CHECK(105);
+    Any get_2 = a->get();  SNK_CHECK(105);
     bool snk_u_8 = generic_optional_none::f<Any>(get_2);
     py::print(put_3, put_4, snk_u_4, snk_u_5, snk_u_6, walrus_3, snk_u_7, snk_u_8);
             SNK_CHECK_GC(105);
@@ -145,7 +144,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generic_optional_none::main();  SNK_CHECK_GC(114);
+    generic_optional_none::main();  SNK_CHECK(114);
 }
 
 // The module's initialisation (generic_optional_none.py's top): it runs once, at the first import

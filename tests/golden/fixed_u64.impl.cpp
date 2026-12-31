@@ -65,7 +65,7 @@ void main()
             (Int) print_arg2, (list<std::uint64_t>) xs);
 
     py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
-    Counter* c = py::init_rooted(counter_obj.make(), static_cast<std::uint64_t>(5),
+    Counter* c = py::init_fresh(counter_obj.make(), static_cast<std::uint64_t>(5),
             static_cast<std::uint64_t>(0));  SNK_KEEP(c); SNK_GC();
     fixed_u64::bump(c, 10);  SNK_CHECK(25);
     c->misses = static_cast<std::uint64_t>(1099511627776);

@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file union_containers_equal.cppm union_containers_equal.py
 0 95 main()
 57 8 class A:
-76 13 class B:
+80 13 class B:
 file union_containers_equal.impl.cpp union_containers_equal.py
 0 95 main()
 g 36

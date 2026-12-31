@@ -48,54 +48,54 @@ f 184 247 36 fill
 312 44 return t
 f 251 313 41 table
 316 45 def early(n):
-323 46 xs = [None] * n
-326 47 try: print(xs[0] + 1)
-l 327 333
-335 48 except TypeError as e: print(e)
-l 334 337
-338 49 xs[0] = 1
-340 50 print(xs[0] + 1, xs)
-f 317 344 45 early
-347 51 def leaf(n): return [None] * n
-f 348 355 51 leaf
-358 62 def build(depth):
-363 63 if depth == 1:
-364 64 return [None] * 3
-366 65 arr = [None] * 4
-367 66 for i in range(4):
-371 67 arr[i] = build(depth - 1)
-376 68 return arr
-f 359 377 62 build
-380 24 print(Piles().go())
-393 31 print(Late().go())
-396 52 c = Cells(4)
-399 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
-409 54 g = Cells(2)
-411 55 print(g.cells, g.rows)
-413 56 try: g.rows["x"]
-l 414 419
-421 57 except TypeError as e: print(e)
-l 420 423
-424 58 early(2)
-427 71 tree = build(3)
-430 72 print(tree, len(tree[0]), tree[1][2] is None)
-f 381 440 1 <module>
-444 24 print(Piles().go())
-g 518
-519 24 print(Piles().go())
-g 553
-554 24 print(Piles().go())
-g 556
-557 24 print(Piles().go())
+321 46 xs = [None] * n
+325 47 try: print(xs[0] + 1)
+l 326 332
+334 48 except TypeError as e: print(e)
+l 333 336
+337 49 xs[0] = 1
+339 50 print(xs[0] + 1, xs)
+f 317 343 45 early
+346 51 def leaf(n): return [None] * n
+f 347 354 51 leaf
+357 62 def build(depth):
+361 63 if depth == 1:
+362 64 return [None] * 3
+365 65 arr = [None] * 4
+366 66 for i in range(4):
+370 67 arr[i] = build(depth - 1)
+374 68 return arr
+f 358 375 62 build
+378 24 print(Piles().go())
+389 31 print(Late().go())
+392 52 c = Cells(4)
+395 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+405 54 g = Cells(2)
+407 55 print(g.cells, g.rows)
+409 56 try: g.rows["x"]
+l 410 415
+417 57 except TypeError as e: print(e)
+l 416 419
+420 58 early(2)
+423 71 tree = build(3)
+426 72 print(tree, len(tree[0]), tree[1][2] is None)
+f 379 436 1 <module>
+440 24 print(Piles().go())
+g 514
+515 24 print(Piles().go())
+g 549
+550 24 print(Piles().go())
+g 552
+553 24 print(Piles().go())
+g 557
+558 24 print(Piles().go())
 g 561
 562 24 print(Piles().go())
-g 565
-566 24 print(Piles().go())
-g 591
-592 24 print(Piles().go())
-g 594
-595 24 print(Piles().go())
+g 587
+588 24 print(Piles().go())
+g 590
+591 24 print(Piles().go())
+g 627
+628 24 print(Piles().go())
 g 631
 632 24 print(Piles().go())
-g 635
-636 24 print(Piles().go())

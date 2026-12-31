@@ -12,54 +12,54 @@ f 26 30 6 keep
 f 34 38 10 grow
 41 14 def show(it):
 48 15 out = []
-53 16 try:
-57 17 for x in it:
-60 18 out.append(x)
-l 54 63
-65 20 out.append(str(e))
-l 64 69
-70 21 print(out)
-f 42 71 14 show
-73 31 it = iter(e)
-f 74 80 31 <lambda>
-82 35 it = iter(s)
-f 83 89 35 <lambda>
-91 40 it = iter(t)
-f 92 98 40 <lambda>
-101 24 def main():
-108 25 d = {"a": 1, "b": 2}
-116 26 it = iter(d)
-118 27 print(next(it))
-121 28 keep(d)
-127 29 show(it)
-128 30 e = {}
-130 31 it = iter(e)
-132 32 keep(e)
-133 33 show(it)
-134 34 s = {1, 2, 3}
-136 35 it = iter(s)
-139 36 print(next(it))
-141 37 grow(s)
-142 38 show(it)
-143 39 t = set()
-145 40 it = iter(t)
-147 41 grow(t)
-148 42 show(it)
-149 43 d = {1: 2, 3: 4}
-153 44 show(d.items())
-156 45 show(d.values())
-159 46 show(reversed(d))
-161 47 it = iter(d)
-162 48 next(it)
-163 49 del d[1]
-164 50 d[5] = 6
-165 51 show(it)
-166 52 it = iter(d)
-167 53 d.clear()
-168 54 show(it)
-170 55 show(frozenset({4}))
-178 56 for k in {"p": 1, 2: 3}:
-185 57 print(k)
-f 102 188 24 main
-191 60 main()
-f 192 196 1 <module>
+52 16 try:
+56 17 for x in it:
+59 18 out.append(x)
+l 53 62
+64 20 out.append(str(e))
+l 63 68
+69 21 print(out)
+f 42 70 14 show
+72 31 it = iter(e)
+f 73 79 31 <lambda>
+81 35 it = iter(s)
+f 82 88 35 <lambda>
+90 40 it = iter(t)
+f 91 97 40 <lambda>
+100 24 def main():
+107 25 d = {"a": 1, "b": 2}
+115 26 it = iter(d)
+117 27 print(next(it))
+120 28 keep(d)
+126 29 show(it)
+127 30 e = {}
+129 31 it = iter(e)
+131 32 keep(e)
+132 33 show(it)
+133 34 s = {1, 2, 3}
+135 35 it = iter(s)
+138 36 print(next(it))
+140 37 grow(s)
+141 38 show(it)
+142 39 t = set()
+144 40 it = iter(t)
+146 41 grow(t)
+147 42 show(it)
+148 43 d = {1: 2, 3: 4}
+152 44 show(d.items())
+155 45 show(d.values())
+158 46 show(reversed(d))
+160 47 it = iter(d)
+161 48 next(it)
+162 49 del d[1]
+163 50 d[5] = 6
+164 51 show(it)
+165 52 it = iter(d)
+166 53 d.clear()
+167 54 show(it)
+169 55 show(frozenset({4}))
+177 56 for k in {"p": 1, 2: 3}:
+184 57 print(k)
+f 101 187 24 main
+190 60 main()
+f 191 195 1 <module>

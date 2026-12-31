@@ -109,9 +109,7 @@ SNK_SMALL Int tick(str label, Int n)
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
 SNK_SMALL Item* make(Int n, double weight, Int tag)
 {
-    SNK_ROOTS_IN(py::ctx(), n, tag);
-
-    return py::init_rooted(py::make<Item>(), n, weight, tag);
+    return py::init_fresh(py::make<Item>(), n, weight, tag);
 }
 
 // L35: def chain(n: int) -> Node:
@@ -197,7 +195,7 @@ void main()
             (Int) length_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) x,
             (Int) v, (mixed::evens*) evens_1, (list<Item*>) items, (Item*) print_arg3);
 
-    Item* a = mixed::make(3, 2.5, 7);  SNK_KEEP(a); SNK_GC();
+    Item* a = mixed::make(3, 2.5, 7);  SNK_KEEP(a);
     Item* b = mixed::make(4, 2.5, 9);  SNK_KEEP(b);
     Item* c = mixed::make(5, 0.25, 7);  SNK_KEEP(c);
     py::print(py::text_of(a), py::text_of(b), py::text_of(c));  SNK_DROP(a, b, c); SNK_CHECK_GC(76);
@@ -239,7 +237,7 @@ void main()
         if (py::mod64(i, 4) == 1) {
             continue;
         }
-        items.append(py::init_rooted(py::make<Item>(), py::small(i), static_cast<double>(i) * SCALE,
+        items.append(py::init_fresh(py::make<Item>(), py::small(i), static_cast<double>(i) * SCALE,
                 -1));
         if (py::len(items) > 6) {
             break;
@@ -265,7 +263,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::random::snk_h_init();  SNK_CHECK(4);
 }
 
 // The module's initialisation (mixed.py's top): it runs once, at the first import of the module

@@ -31,24 +31,23 @@ Any attempt(Any f, tuple_of<Any> _dyn_args)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(f, _dyn_args, result, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4,
-                    (str) tmp_5);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, result, args);
+            SNK_ROOTS(f, _dyn_args, result, args, (Any) tmp_1, (Any) tmp_4);
     SNK_TRY {
         // L8: return f(*args)
         Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(8);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(8);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(8); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(8);
         result = tmp_3;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(Exception, e) {
         returning = false;
         // L10: return type(e).__name__, str(e)
         Any tmp_4 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_4); SNK_GC();
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(10); SNK_GC_WITH(tmp_5);
         result = py::box(std::pair<Any, Any>{tmp_4, py::box(tmp_5)});
-                SNK_KEEP(result); SNK_DROP(tmp_4, tmp_5); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_4); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(_dyn_args, args, f); SNK_PASS();
     if (returning)
@@ -70,7 +69,7 @@ void snk_h_top()
             (Any) tmp_16, (Any) held19, (Any) held19_2, (Any) tmp_17, (Any) held19_3, (Any) tmp_18,
             (Any) held19_4, (Any) held22, (Any) held22_2, (Any) held22_3, (Any) held22_4);
 
-    ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(3);
 
     // L13: for bad in (None, 5, (3, 1), "ba", {1: 2}):
     //          print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace,

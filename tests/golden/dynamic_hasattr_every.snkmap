@@ -6,43 +6,43 @@ file dynamic_hasattr_every.cppm dynamic_hasattr_every.py
 66 19 def numbers():
 89 23 def shown(o, names):
 96 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 92 136 23 shown
-138 23 def shown(o, names):
-144 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 140 178 23 shown
-180 23 def shown(o, names):
-186 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 182 218 23 shown
-220 23 def shown(o, names):
-226 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 222 260 23 shown
-262 23 def shown(o, names):
-268 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 264 300 23 shown
-302 23 def shown(o, names):
-307 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 303 336 23 shown
+f 92 134 23 shown
+136 23 def shown(o, names):
+142 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 138 175 23 shown
+177 23 def shown(o, names):
+183 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 179 214 23 shown
+216 23 def shown(o, names):
+222 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 218 253 23 shown
+255 23 def shown(o, names):
+261 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 257 291 23 shown
+293 23 def shown(o, names):
+298 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 294 327 23 shown
 file dynamic_hasattr_every.impl.cpp dynamic_hasattr_every.py
 25 7 def m(self):
 27 8 return 1
 44 20 yield 1
 c 34 56 19 numbers
 83 0 
-92 12 x = 3
-94 16 __slots__ = ("a",)
-97 27 ALL = ("__class__", "__doc__", "__module__", "__eq__", "__hash__", "__init__", "__repr__", "__dict__", "__call__", "__len__", "__iter__", "m", "x")
-102 28 shown(Plain(), ALL)
-104 29 shown(Below(), ALL)
-106 30 shown(Slots(), ALL)
-108 31 shown(Plain, ("__name__", "__mro__", "__bases__", "__init__", "m", "x", "__dict__", "__nothing__"))
-112 32 shown(Below, ("__name__", "__qualname__", "__base__", "m", "x", "y"))
-117 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
-g 121
-122 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
-127 34 shown(Plain().m, ("__self__", "__func__", "__name__", "__call__", "__len__"))
-133 35 shown(numbers(), ("send", "__next__", "__iter__", "__name__", "__len__"))
-140 36 shown(ValueError("a"), ("args", "__cause__", "__context__", "__traceback__", "__class__", "code"))
-144 37 shown(None, ("__class__", "__bool__", "x"))
-f 84 146 1 <module>
-150 0 
-g 213
+91 12 x = 3
+93 16 __slots__ = ("a",)
+96 27 ALL = ("__class__", "__doc__", "__module__", "__eq__", "__hash__", "__init__", "__repr__", "__dict__", "__call__", "__len__", "__iter__", "m", "x")
+101 28 shown(Plain(), ALL)
+103 29 shown(Below(), ALL)
+105 30 shown(Slots(), ALL)
+107 31 shown(Plain, ("__name__", "__mro__", "__bases__", "__init__", "m", "x", "__dict__", "__nothing__"))
+111 32 shown(Below, ("__name__", "__qualname__", "__base__", "m", "x", "y"))
+116 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
+g 120
+121 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
+126 34 shown(Plain().m, ("__self__", "__func__", "__name__", "__call__", "__len__"))
+132 35 shown(numbers(), ("send", "__next__", "__iter__", "__name__", "__len__"))
+138 36 shown(ValueError("a"), ("args", "__cause__", "__context__", "__traceback__", "__class__", "code"))
+142 37 shown(None, ("__class__", "__bool__", "x"))
+f 84 144 1 <module>
+148 0 
+g 211

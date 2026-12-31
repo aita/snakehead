@@ -26,7 +26,7 @@ constexpr const char* snk_file_ = "fixed_abs_int.py";
 // fixed_abs_int.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
+    SNK_DEF("<module>", 1, void);
 
     py::print(py::abs64(static_cast<std::int64_t>(static_cast<std::int8_t>(-128))),
             py::abs64(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
@@ -38,15 +38,15 @@ void snk_h_top()
         py::print(Int::from_u64(fixed_abs_int::big));  SNK_GC();
     } SNK_EXCEPT(OverflowError, e) {
         // L13: print("int", str(e))
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        py::print("int", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(13);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
+        py::print("int", tmp_1);  SNK_CHECK_GC(13);
     } SNK_END_TRY
     SNK_TRY {
         py::print(py::abs_int(Int::from_u64(fixed_abs_int::big)));  SNK_CHECK_GC(15);
     } SNK_EXCEPT(OverflowError, e) {
         // L17: print("abs", str(e))
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-        py::print("abs", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+        py::print("abs", tmp_2);  SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

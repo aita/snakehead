@@ -61,7 +61,7 @@ void main()
     bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
     list<Int> xs;  SNK_KEEP(xs);
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(start); SNK_GC();
+            SNK_KEEP(start);
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu24_9 = 0; ZuZu24_9 < 2; ) {  SNK_GC_POLL(24);
         const std::int64_t ZuZu24_9_end_1 = py::range_block_end(ZuZu24_9, 2, 1);
@@ -118,7 +118,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_repeat.py's top): it runs once, at the first import of the

@@ -34,53 +34,53 @@ void flags(std::variant<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Ad
     //         a.is_link_local, a.is_unspecified)
     bool value_1;  SNK_ROOTS(a);
     if (a.index() == 0) {
-        bool is_private_1 = (*std::get_if<0>(&a))->is_private();  SNK_CHECK_GC(12);
+        bool is_private_1 = (*std::get_if<0>(&a))->is_private();  SNK_CHECK(12);
         value_1 = is_private_1;
     } else {
-        bool is_private_2 = (*std::get_if<1>(&a))->is_private();  SNK_CHECK_GC(12);
+        bool is_private_2 = (*std::get_if<1>(&a))->is_private();  SNK_CHECK(12);
         value_1 = is_private_2;
     }
     bool value_2;
     if (a.index() == 0) {
-        bool is_global_1 = (*std::get_if<0>(&a))->is_global();  SNK_CHECK_GC(12);
+        bool is_global_1 = (*std::get_if<0>(&a))->is_global();  SNK_CHECK(12);
         value_2 = is_global_1;
     } else {
-        bool is_global_2 = (*std::get_if<1>(&a))->is_global();  SNK_CHECK_GC(12);
+        bool is_global_2 = (*std::get_if<1>(&a))->is_global();  SNK_CHECK(12);
         value_2 = is_global_2;
     }
     bool value_3;
     if (a.index() == 0) {
-        value_3 = (*std::get_if<0>(&a))->is_multicast();  SNK_GC();
+        value_3 = (*std::get_if<0>(&a))->is_multicast();
     } else {
-        bool is_multicast_1 = (*std::get_if<1>(&a))->is_multicast();  SNK_CHECK_GC(12);
+        bool is_multicast_1 = (*std::get_if<1>(&a))->is_multicast();  SNK_CHECK(12);
         value_3 = is_multicast_1;
     }
     bool value_4;
     if (a.index() == 0) {
-        value_4 = (*std::get_if<0>(&a))->is_reserved();  SNK_GC();
+        value_4 = (*std::get_if<0>(&a))->is_reserved();
     } else {
-        bool is_reserved_1 = (*std::get_if<1>(&a))->is_reserved();  SNK_CHECK_GC(12);
+        bool is_reserved_1 = (*std::get_if<1>(&a))->is_reserved();  SNK_CHECK(12);
         value_4 = is_reserved_1;
     }
     bool value_5;
     if (a.index() == 0) {
-        value_5 = (*std::get_if<0>(&a))->is_loopback();  SNK_GC();
+        value_5 = (*std::get_if<0>(&a))->is_loopback();
     } else {
-        bool is_loopback_1 = (*std::get_if<1>(&a))->is_loopback();  SNK_CHECK_GC(12);
+        bool is_loopback_1 = (*std::get_if<1>(&a))->is_loopback();  SNK_CHECK(12);
         value_5 = is_loopback_1;
     }
     bool value_6;
     if (a.index() == 0) {
-        value_6 = (*std::get_if<0>(&a))->is_link_local();  SNK_GC();
+        value_6 = (*std::get_if<0>(&a))->is_link_local();
     } else {
-        bool is_link_local_1 = (*std::get_if<1>(&a))->is_link_local();  SNK_CHECK_GC(12);
+        bool is_link_local_1 = (*std::get_if<1>(&a))->is_link_local();  SNK_CHECK(12);
         value_6 = is_link_local_1;
     }
     bool value_7;
     if (a.index() == 0) {
-        value_7 = (*std::get_if<0>(&a))->is_unspecified();  SNK_GC();
+        value_7 = (*std::get_if<0>(&a))->is_unspecified();
     } else {
-        bool is_unspecified_1 = (*std::get_if<1>(&a))->is_unspecified();  SNK_CHECK_GC(12);
+        bool is_unspecified_1 = (*std::get_if<1>(&a))->is_unspecified();  SNK_CHECK(12);
         value_7 = is_unspecified_1;
     }
             SNK_DROP(a);
@@ -120,31 +120,23 @@ void snk_h_top()
             (::snk::ipaddress::IPv6Address*) six_10,
             (
             Optional<std::pair<::snk::ipaddress::IPv4Address*,
-            ::snk::ipaddress::IPv4Address*>>) print_arg2_3, (::snk::ipaddress::IPv6Address*) six_12,
-            (::snk::ipaddress::IPv6Address*) six_13, (str) exploded_1,
-            (::snk::ipaddress::IPv6Address*) six_14, (::snk::ipaddress::IPv4Address*) print_arg0_4,
-            (::snk::ipaddress::IPv4Address*) ipv4address_3,
+            ::snk::ipaddress::IPv4Address*>>) print_arg2_3, (::snk::ipaddress::IPv6Address*) six_13,
+            (str) exploded_1, (::snk::ipaddress::IPv6Address*) six_14,
             (::snk::ipaddress::BaseAddress_*) print_arg1_4,
-            (::snk::ipaddress::IPv4Address*) ipv4address_4,
             (::snk::ipaddress::BaseAddress_*) print_arg2_4,
             (::snk::ipaddress::IPv6Address*) print_arg3_4,
             (::snk::ipaddress::IPv6Address*) ipv6address_2,
             (::snk::ipaddress::BaseAddress_*) print_arg4_3,
             (::snk::ipaddress::IPv4Address*) ipv4address_5,
-            (::snk::ipaddress::IPv4Address*) ipv4address_6,
-            (::snk::ipaddress::IPv4Address*) ipv4address_7),
-            ((Int) tmp_2, (::snk::ipaddress::IPv4Address*) ipv4address_8,
-            (::snk::ipaddress::IPv6Address*) ipv6address_3,
-            (dict<::snk::ipaddress::IPv6Address*, str>) tmp_4,
-            (::snk::ipaddress::IPv6Address*) ipv6address_4, (str) item_1,
-            (py::shadow::ErasedWide) held_3, (str) text_item_3, (py::shadow::ErasedWide) held_4,
-            (Int) which_item_1, (Int) which_1, (str) value_4, (str) text_3,
-            (::snk::ipaddress::IPv4Address*) ipv4address_9, (str) text_4,
-            (::snk::ipaddress::IPv6Address*) ipv6address_5, (str) text_5,
+            (::snk::ipaddress::IPv4Address*) ipv4address_6, (Int) tmp_2,
+            (dict<::snk::ipaddress::IPv6Address*, str>) tmp_4, (str) item_1,
+            (py::shadow::ErasedWide) held_3, (str) text_item_3),
+            ((py::shadow::ErasedWide) held_4, (Int) which_item_1, (Int) which_1, (str) text_3,
+            (str) text_4, (::snk::ipaddress::IPv6Address*) ipv6address_5, (str) text_5,
             (
             std::variant<::snk::ipaddress::IPv4Address*,
             ::snk::ipaddress::IPv6Address*>) ip_address_1, (py::shadow::ErasedWide) held_5,
-            (Int) n_item_1, (Int) n_1, (::snk::ipaddress::IPv4Address*) ipv4address_10));
+            (Int) n_item_1, (Int) n_1));
 
     py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj;  SNK_KEEP(ipv4address_obj);
     py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_1;  SNK_KEEP(ipv4address_obj_1);
@@ -155,7 +147,7 @@ void snk_h_top()
     py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_6;  SNK_KEEP(ipv4address_obj_6);
     py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_7;  SNK_KEEP(ipv4address_obj_7);
     py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_8;  SNK_KEEP(ipv4address_obj_8);
-    ::snk::ipaddress::snk_h_init();  SNK_GC();
+    ::snk::ipaddress::snk_h_init();
 
     std_ipaddress::FOURS = py::stored_global<list<str>>([] {
         static constexpr py::TextRow snk_rows_[] = {
@@ -335,7 +327,7 @@ void snk_h_top()
             py::print(print_text2, print_arg3_3);  SNK_CHECK(24);
             // L25: if six.scope_id is None:
             //          print(six.exploded, six.reverse_pointer)
-            ::snk::ipaddress::IPv6Address* six_12 = std_ipaddress::six;  SNK_KEEP(six_12);
+            ::snk::ipaddress::IPv6Address* six_12 = std_ipaddress::six;
             if (six_12->scope_id == none) {
                 // L26: print(six.exploded, six.reverse_pointer)
                 ::snk::ipaddress::IPv6Address* six_13 = std_ipaddress::six;  SNK_KEEP(six_13);
@@ -345,60 +337,54 @@ void snk_h_top()
                 str reverse_pointer_1 = six_14->reverse_pointer();  SNK_DROP(six_14); SNK_CHECK(26);
                 py::print(exploded_1, reverse_pointer_1);  SNK_DROP(exploded_1); SNK_CHECK(26);
             }
-                    SNK_DROP(six_12);
         }
     }
     // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1,
     //         IPv6Address(2**127), IPv6Address("::") + 5)
     ::snk::ipaddress::IPv4Address* print_arg0_4 =
             py::init_rooted(ipv4address_obj_3.make(),
-            std::variant<bytes, Int, str>{std::in_place_index<1>, 1});
-            SNK_KEEP(print_arg0_4); SNK_CHECK_GC(27);
+            std::variant<bytes, Int, str>{std::in_place_index<1>, 1});  SNK_CHECK_GC(27);
     ::snk::ipaddress::IPv4Address* ipv4address_3 =
             py::init_rooted(ipv4address_obj_4.make(),
-            std::variant<bytes, Int, str>{std::in_place_index<2>, "10.0.0.255"});
-            SNK_KEEP(ipv4address_3); SNK_CHECK_GC(27);
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "10.0.0.255"});  SNK_CHECK_GC(27);
     ::snk::ipaddress::BaseAddress_* print_arg1_4 = ipv4address_3->operator+(1);
-            SNK_KEEP(print_arg1_4); SNK_DROP(ipv4address_3); SNK_CHECK(27);
+            SNK_KEEP(print_arg1_4); SNK_CHECK(27);
     ::snk::ipaddress::IPv4Address* ipv4address_4 =
             py::init_rooted(ipv4address_obj_5.make(),
-            std::variant<bytes, Int, str>{std::in_place_index<2>, "10.0.0.0"});
-            SNK_KEEP(ipv4address_4); SNK_CHECK_GC(27);
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "10.0.0.0"});  SNK_CHECK_GC(27);
     ::snk::ipaddress::BaseAddress_* print_arg2_4 = ipv4address_4->operator-(1);
-            SNK_KEEP(print_arg2_4); SNK_DROP(ipv4address_4); SNK_CHECK(27);
+            SNK_KEEP(print_arg2_4); SNK_CHECK(27);
     ::snk::ipaddress::IPv6Address* print_arg3_4 =
             py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
             std::variant<bytes, Int, str>{std::in_place_index<1>,
             (
             []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
             5, {0u, 0u, 0u, 0u, 128u}}; return py::bigint::constant_int(k); }())});
-            SNK_KEEP(print_arg3_4); SNK_CHECK_GC(27);
+            SNK_KEEP(print_arg3_4); SNK_CHECK(27);
     ::snk::ipaddress::IPv6Address* ipv6address_2 =
             py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
             std::variant<bytes, Int, str>{std::in_place_index<2>, "::"});
-            SNK_KEEP(ipv6address_2); SNK_CHECK_GC(27);
+            SNK_KEEP(ipv6address_2); SNK_CHECK(27);
     ::snk::ipaddress::BaseAddress_* print_arg4_3 = ipv6address_2->operator+(5);
             SNK_KEEP(print_arg4_3); SNK_DROP(ipv6address_2); SNK_CHECK(27);
     py::print(py::text_of(print_arg0_4), py::text_of(print_arg1_4), py::text_of(print_arg2_4),
             py::text_of(print_arg3_4), py::text_of(print_arg4_3));
-            SNK_DROP(print_arg0_4, print_arg1_4, print_arg2_4, print_arg3_4, print_arg4_3);
-            SNK_CHECK_GC(27);
+            SNK_DROP(print_arg1_4, print_arg2_4, print_arg3_4, print_arg4_3); SNK_CHECK_GC(27);
     // L28: seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
     ::snk::ipaddress::IPv4Address* ipv4address_5 =
             py::init_rooted(py::make<::snk::ipaddress::IPv4Address>(),
             std::variant<bytes, Int, str>{std::in_place_index<2>, "1.2.3.4"});
-            SNK_KEEP(ipv4address_5); SNK_CHECK_GC(28);
+            SNK_KEEP(ipv4address_5); SNK_CHECK(28);
     ::snk::ipaddress::IPv4Address* ipv4address_6 =
             py::init_rooted(py::make<::snk::ipaddress::IPv4Address>(),
             std::variant<bytes, Int, str>{std::in_place_index<2>, "1.2.3.4"});
-            SNK_KEEP(ipv4address_6); SNK_CHECK_GC(28);
+            SNK_KEEP(ipv4address_6); SNK_CHECK(28);
     ::snk::ipaddress::IPv4Address* ipv4address_7 =
             py::init_rooted(py::make<::snk::ipaddress::IPv4Address>(),
-            std::variant<bytes, Int, str>{std::in_place_index<2>, "4.3.2.1"});
-            SNK_KEEP(ipv4address_7); SNK_CHECK_GC(28);
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "4.3.2.1"});  SNK_CHECK(28);
     set<::snk::ipaddress::IPv4Address*> tmp_1 =
             set<::snk::ipaddress::IPv4Address*>{ipv4address_5, ipv4address_6, ipv4address_7};
-            SNK_DROP(ipv4address_5, ipv4address_6, ipv4address_7); SNK_CHECK(28);
+            SNK_DROP(ipv4address_5, ipv4address_6); SNK_CHECK(28);
     std_ipaddress::seen = py::stored_global<set<::snk::ipaddress::IPv4Address*>>(tmp_1);
             SNK_CHECK(28);
     // L29: print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"):
@@ -406,24 +392,20 @@ void snk_h_top()
     Int tmp_2 = py::len(std_ipaddress::seen);  SNK_KEEP(tmp_2); SNK_CHECK(29);
     ::snk::ipaddress::IPv4Address* ipv4address_8 =
             py::init_rooted(ipv4address_obj_6.make(),
-            std::variant<bytes, Int, str>{std::in_place_index<2>, "1.2.3.4"});
-            SNK_KEEP(ipv4address_8); SNK_CHECK_GC(29);
-    bool tmp_3 = std_ipaddress::seen.contains(ipv4address_8);
-            SNK_DROP(ipv4address_8); SNK_CHECK_GC(29);
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "1.2.3.4"});  SNK_CHECK_GC(29);
+    bool tmp_3 = std_ipaddress::seen.contains(ipv4address_8);  SNK_CHECK_GC(29);
     ::snk::ipaddress::IPv6Address* ipv6address_3 =
             py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
-            std::variant<bytes, Int, str>{std::in_place_index<2>, "::1"});
-            SNK_KEEP(ipv6address_3); SNK_CHECK_GC(29);
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "::1"});  SNK_CHECK(29);
     dict<::snk::ipaddress::IPv6Address*, str> tmp_4 =
             dict<::snk::ipaddress::IPv6Address*, str>{{ipv6address_3, "a"}};
-            SNK_KEEP(tmp_4); SNK_DROP(ipv6address_3); SNK_CHECK(29);
+            SNK_KEEP(tmp_4); SNK_CHECK(29);
     ::snk::ipaddress::IPv6Address* ipv6address_4 =
             py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
-            std::variant<bytes, Int, str>{std::in_place_index<2>, "::1"});
-            SNK_KEEP(ipv6address_4); SNK_CHECK_GC(29);
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "::1"});  SNK_CHECK(29);
     str item_1{};
     SNK_REQUIRE(tmp_4.item(ipv6address_4, item_1), 29);
-            SNK_KEEP(item_1); SNK_DROP(ipv6address_4, tmp_4); SNK_GC();
+            SNK_KEEP(item_1); SNK_DROP(tmp_4); SNK_GC();
     py::print(tmp_2, tmp_3, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(29);
     std_ipaddress::bad = py::stored_global<list<str>>([] {
         static constexpr py::TextRow snk_rows_[] = {
@@ -457,16 +439,15 @@ void snk_h_top()
                         // L35: print(str(IPv4Address(text)) if which == 4 else
                         //         str(IPv6Address(text)))
                         Int which_1 = std_ipaddress::which;  SNK_KEEP(which_1);
-                        str value_4;  SNK_KEEP(value_4);
+                        str value_4;
                         if (which_1 == 4) {
                             str text_3 = std_ipaddress::text;  SNK_KEEP(text_3);
                             ::snk::ipaddress::IPv4Address* ipv4address_9 =
                                     py::init_rooted(ipv4address_obj_7.make(),
                                     std::variant<bytes, Int, str>{std::in_place_index<2>, text_3});
-                                    SNK_KEEP(ipv4address_9); SNK_DROP(text_3); SNK_CHECK(35);
-                            str _str_1 = ipv4address_9->str_();
-                                    SNK_DROP(ipv4address_9); SNK_CHECK(35);
-                            value_4 = _str_1;  SNK_KEEP(value_4);
+                                    SNK_DROP(text_3); SNK_CHECK(35);
+                            str _str_1 = ipv4address_9->str_();  SNK_CHECK(35);
+                            value_4 = _str_1;
                         } else {
                             str text_4 = std_ipaddress::text;  SNK_KEEP(text_4);
                             ::snk::ipaddress::IPv6Address* ipv6address_5 =
@@ -475,9 +456,9 @@ void snk_h_top()
                                     SNK_KEEP(ipv6address_5); SNK_DROP(text_4); SNK_CHECK(35);
                             str _str_2 = ipv6address_5->str_();
                                     SNK_DROP(ipv6address_5); SNK_CHECK(35);
-                            value_4 = _str_2;  SNK_KEEP(value_4);
+                            value_4 = _str_2;
                         }
-                        py::print(value_4);  SNK_DROP(value_4); SNK_CHECK(35);
+                        py::print(value_4);  SNK_CHECK(35);
                     } SNK_EXCEPT(::snk::ipaddress::AddressValueError, e) {
                         // L37: print(e)
                         str tmp_5 = py::exception_str(e);  SNK_CHECK(37);
@@ -516,9 +497,8 @@ void snk_h_top()
                 Int n_1 = std_ipaddress::n;  SNK_KEEP(n_1);
                 ::snk::ipaddress::IPv4Address* ipv4address_10 =
                         py::init_rooted(ipv4address_obj_8.make(),
-                        std::variant<bytes, Int, str>{std::in_place_index<1>, n_1});
-                        SNK_KEEP(ipv4address_10); SNK_CHECK(44);
-                str _str_3 = ipv4address_10->str_();  SNK_DROP(ipv4address_10); SNK_CHECK(44);
+                        std::variant<bytes, Int, str>{std::in_place_index<1>, n_1});  SNK_CHECK(44);
+                str _str_3 = ipv4address_10->str_();  SNK_CHECK(44);
                 py::print(_str_3);  SNK_CHECK(44);
             } SNK_EXCEPT(::snk::ipaddress::AddressValueError, e) {
                 // L46: print(e)

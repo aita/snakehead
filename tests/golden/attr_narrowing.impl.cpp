@@ -169,12 +169,12 @@ SNK_SMALL Int Top::deep_speed()
 // L90: def gear_name(self) -> str:
 SNK_SMALL str Top::gear_name()
 {
-    SNK_DEF("gear_name", 90, str);  SNK_ROOTS(this, (str) low_name_1);
+    SNK_DEF("gear_name", 90, str);
 
-    if (this->cfg->gear == Gear::LOW) {
+    if (this->cfg->gear == Gear::LOW) {  SNK_ROOTS(this);
         // L92: return low_name(self.cfg.gear)
         str low_name_1 = attr_narrowing::low_name(this->cfg->gear);
-                SNK_KEEP(low_name_1); SNK_CHECK_GC(92);
+                SNK_CHECK(92); SNK_GC_WITH(low_name_1);
         return low_name_1;
     }
     return "high";
@@ -183,12 +183,12 @@ SNK_SMALL str Top::gear_name()
 // L95: def not_swimming(self) -> str:
 SNK_SMALL str Top::not_swimming()
 {
-    SNK_DEF("not_swimming", 95, str);  SNK_ROOTS(this, (str) land_name_1);
+    SNK_DEF("not_swimming", 95, str);
 
-    if (this->mode != "swim") {
+    if (this->mode != "swim") {  SNK_ROOTS(this);
         // L97: return land_name(self.mode)
         str land_name_1 = attr_narrowing::land_name(this->mode);
-                SNK_KEEP(land_name_1); SNK_CHECK_GC(97);
+                SNK_CHECK(97); SNK_GC_WITH(land_name_1);
         return land_name_1;
     }
     return "wet";
@@ -256,10 +256,9 @@ SNK_SMALL str early(Top* t)
     if (t->mode == "swim") {
         return "swim";
     }
-            SNK_ROOTS(t, (str) land_name_1);
+            SNK_ROOTS(t);
     // L120: return land_name(t.mode)
-    str land_name_1 = attr_narrowing::land_name(t->mode);
-            SNK_KEEP(land_name_1); SNK_DROP(t); SNK_CHECK_GC(120);
+    str land_name_1 = attr_narrowing::land_name(t->mode);  SNK_CHECK(120);
     return land_name_1;
 }
 
@@ -326,14 +325,14 @@ SNK_SMALL Int assigned_path(Top* t)
 // L169: def survives_plain_code(t: Top, xs: list[int]) -> str:
 str survives_plain_code(Top* t, list<Int> xs)
 {
-    SNK_DEF("survives_plain_code", 169, str);  SNK_ROOTS(t, xs);
+    SNK_DEF("survives_plain_code", 169, str);
 
-    if (t->mode == "walk") {
+    if (t->mode == "walk") {  SNK_ROOTS(t, xs);
         py::print("walking");  SNK_GC();
         std::int64_t n = py::len(xs).value() + 1;
-        py::print(py::to_str(Int(n)), py::len(xs));  SNK_GC();
+        py::print(py::to_str(Int(n)), py::len(xs));  SNK_DROP(xs); SNK_GC();
         // L175: return land_name(t.mode) + str(n)
-        str land_name_1 = attr_narrowing::land_name(t->mode);  SNK_CHECK(175);
+        str land_name_1 = attr_narrowing::land_name(t->mode);  SNK_DROP(t); SNK_CHECK(175);
         return py::format(land_name_1, n);
     }
     return "-";
@@ -351,7 +350,7 @@ SNK_SMALL Int one_constant(Top* t)
 // L185: def leaving_branch_runs_code(t: Top) -> str:
 SNK_SMALL str leaving_branch_runs_code(Top* t)
 {
-    SNK_DEF("leaving_branch_runs_code", 185, str);  SNK_ROOTS(t, (str) land_name_1);
+    SNK_DEF("leaving_branch_runs_code", 185, str);
 
     if (t->mode == "swim") {
         // L188: print("swimming", t.leaf_value())
@@ -359,9 +358,9 @@ SNK_SMALL str leaving_branch_runs_code(Top* t)
         py::print("swimming", leaf_value_1);  SNK_CHECK_GC(188);
         return "s";
     }
+            SNK_ROOTS(t);
     // L190: return land_name(t.mode)
-    str land_name_1 = attr_narrowing::land_name(t->mode);
-            SNK_KEEP(land_name_1); SNK_DROP(t); SNK_CHECK_GC(190);
+    str land_name_1 = attr_narrowing::land_name(t->mode);  SNK_CHECK(190);
     return land_name_1;
 }
 
@@ -428,7 +427,7 @@ void more(Top* t)
             SNK_ROOTS(t, leaf_else_1, (str) survives_plain_code_1, (str) leaving_branch_runs_code_1,
                     (Int) elif_after_call_1);
     str survives_plain_code_1 = attr_narrowing::survives_plain_code(t, list<Int>{1, 2});
-            SNK_KEEP(survives_plain_code_1); SNK_CHECK_GC(214);
+            SNK_KEEP(survives_plain_code_1); SNK_CHECK(214);
     py::print(leaf_else_1, survives_plain_code_1, attr_narrowing::one_constant(t));
             SNK_DROP(survives_plain_code_1); SNK_CHECK_GC(214);
     // L215: print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
@@ -446,18 +445,17 @@ void main()
 {
     SNK_DEF("main", 218, void);
     SNK_ROOTS((py::stack<Cursor>) cursor_obj, (Top*) top_1, (Top*) top_2, (Top*) top_3,
-            (py::shadow::ErasedWide) held, (Top*) t, (Int) walk_to_end_1);
+            (py::shadow::ErasedWide) held, (Top*) t);
 
     py::stack<Cursor> cursor_obj;  SNK_KEEP(cursor_obj);
     // L219: for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
     //           show(t)
     //           more(t)
     Top* top_1 = py::init_rooted(py::make<Top>(), py::init(py::make<Leaf>(), 3), "walk");
-            SNK_KEEP(top_1); SNK_CHECK_GC(219);
-    Top* top_2 = py::init_rooted(py::make<Top>(), nullptr, "run");
-            SNK_KEEP(top_2); SNK_CHECK_GC(219);
+            SNK_KEEP(top_1); SNK_CHECK(219);
+    Top* top_2 = py::init_rooted(py::make<Top>(), nullptr, "run");  SNK_KEEP(top_2); SNK_CHECK(219);
     Top* top_3 = py::init_rooted(py::make<Top>(), py::init(py::make<Leaf>(), 7), "swim");
-            SNK_KEEP(top_3); SNK_CHECK_GC(219);
+            SNK_KEEP(top_3); SNK_CHECK(219);
     {
         auto&& held = list<Top*>{top_1, top_2, top_3};  SNK_KEEP(held);
         for (Top* t : held) {  SNK_KEEP(t); SNK_GC_POLL(219);
@@ -469,7 +467,7 @@ void main()
     Int walk_to_end_1 = py::init(cursor_obj.make(),
             py::init(py::make<Node>(), 1, py::init(py::make<Node>(), 2,
             py::init(py::make<Node>(), 3, nullptr))))->walk_to_end();
-            SNK_KEEP(walk_to_end_1); SNK_CHECK_GC(222);
+            SNK_CHECK(222); SNK_GC_WITH(walk_to_end_1);
     py::print(walk_to_end_1);  SNK_CHECK_GC(222);
 }
 

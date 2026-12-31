@@ -42,9 +42,9 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 13, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L14: return f"Point({self.x})"
-    str value_1 = py::format("Point(", this->x, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("Point(", this->x, ")");  SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -134,12 +134,12 @@ void main()
                     (generator_generic::tagged<Int>*) tagged_1, (std::pair<str, double>) item73_8,
                     (generator_generic::pairs<str, double>*) pairs_1, (py::shadow::ErasedWide) held,
                     (str) w, (generator_generic::Bag_twice<str>*) Bag_twice_1, (Bag<Int>*) bag,
-                    (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Iterator<Int>*) g,
-                    (Int) tmp_4, (Int) tmp_5, (Int) tmp_6);
+                    (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2, (Iterator<Int>*) g, (Int) tmp_4,
+                    (Int) tmp_5);
     while (each_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(61);
         py::print(n);  SNK_CHECK(62);
     }
-            SNK_KEEP(n); SNK_DROP(each_1); SNK_CHECK_GC(61);
+            SNK_KEEP(n); SNK_DROP(each_1); SNK_CHECK(61);
     str s;  SNK_KEEP(s);
     generator_generic::each<str>* each_2 =
             py::make<generator_generic::each<str>>(list<str>{"a", "b"});  SNK_KEEP(each_2);
@@ -203,13 +203,13 @@ void main()
     // L79: print("bag next", next(it), next(it), next(it, 0))
     Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
     Int tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
-    Int tmp_3 = py::next_or(it, 0);  SNK_KEEP(tmp_3); SNK_DROP(it); SNK_CHECK_GC(79);
+    Int tmp_3 = py::next_or(it, 0);  SNK_DROP(it); SNK_CHECK(79); SNK_GC_WITH(tmp_3);
     py::print("bag next", tmp_1, tmp_2, tmp_3);  SNK_DROP(bag); SNK_CHECK_GC(79);
     Iterator<Int>* g = py::make<generator_generic::each<Int>>(list<Int>{10, 20});  SNK_KEEP(g);
     // L81: print(next(g), next(g), next(g, -1))
     Int tmp_4 = py::next_or_stop(g);  SNK_KEEP(tmp_4); SNK_CHECK_GC(81);
     Int tmp_5 = py::next_or_stop(g);  SNK_KEEP(tmp_5); SNK_CHECK_GC(81);
-    Int tmp_6 = py::next_or(g, -1);  SNK_KEEP(tmp_6); SNK_DROP(g); SNK_CHECK_GC(81);
+    Int tmp_6 = py::next_or(g, -1);  SNK_DROP(g); SNK_CHECK(81); SNK_GC_WITH(tmp_6);
     py::print(tmp_4, tmp_5, tmp_6);  SNK_CHECK_GC(81);
 }
 

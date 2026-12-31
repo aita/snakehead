@@ -33,9 +33,9 @@ SNK_SMALL str K::repr_()
 {
     SNK_DEF("__repr__", 10, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L11: return f"K{self.x}"
-    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     return py::format("K", tmp_1);
 }
 
@@ -44,10 +44,10 @@ SNK_SMALL Int K::hash_()
 {
     SNK_DEF("__hash__", 13, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L14: return hash(self.x)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->x});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(14);
     return tmp_2;
 }
@@ -81,10 +81,10 @@ SNK_SMALL bool K::eq_(Any other)
     py::Unrooted unrooted_;
     // L17: return self.x == (other.x if isinstance(other, K) else other)
     Any snk_u = this->x;
-    Any value_1;  SNK_ROOTS(other, snk_u, value_1, (K*) tmp_1);
+    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
     if (py::any_is_object<K>(other)) {
-        K* tmp_1 = py::unbox_object<K>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-        value_1 = tmp_1->x;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+        K* tmp_1 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1->x;  SNK_KEEP(value_1);
     } else {
         value_1 = other;  SNK_KEEP(value_1);
     }
@@ -145,7 +145,7 @@ void main()
                     (Never*) n, (Int) tmp_15, (Any) snk_u_5, (Any) snk_u_6, (Any) snk_u_7,
                     (Any) snk_u_8, (Any) snk_u_9, (Any) snk_u_10, (Any) snk_u_11, (Any) snk_u_12,
                     (Any) snk_u_13, (Any) snk_u_14, (Any) tmp_21, (Any) tmp_22, (Any) snk_u_15,
-                    (Any) snk_u_16, (Any) tmp_24, (dict<Int, Int>) x);
+                    (Any) snk_u_16, (dict<Int, Int>) x);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(2.5), py::box(true), Any(),
                 py::box(str("a")), py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})};
@@ -348,10 +348,10 @@ void main()
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
             SNK_KEEP(snk_u_16); SNK_GC();
     Any tmp_24 = py::dyn::run(py::dyn::Op(49), "set_of", {snk_u_15, snk_u_16});
-            SNK_KEEP(tmp_24); SNK_DROP(k, n, s, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_14);
+            SNK_DROP(k, n, s, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_14);
             SNK_DROP(snk_u_15, snk_u_16, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_21);
-            SNK_DROP(tmp_22, v); SNK_CHECK_GC(55);
-    Int tmp_25 = py::dyn::len(tmp_24);  SNK_DROP(tmp_24); SNK_CHECK(55);
+            SNK_DROP(tmp_22, v); SNK_CHECK(55); SNK_GC_WITH(tmp_24);
+    Int tmp_25 = py::dyn::len(tmp_24);  SNK_CHECK(55);
     py::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_23, tmp_25);  SNK_CHECK_GC(55);
     dict<Int, Int> x = dict<Int, Int>{{1, 2}, {3, 4}};  SNK_KEEP(x);
     // L57: print(x == x, (1, 2) in x.items(), 2 in x.values())
@@ -364,7 +364,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_item_equality::main();  SNK_CHECK_GC(60);
+    dynamic_item_equality::main();  SNK_CHECK(60);
 }
 
 // The module's initialisation (dynamic_item_equality.py's top): it runs once, at the first import

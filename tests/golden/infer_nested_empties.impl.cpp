@@ -34,11 +34,11 @@ constexpr const char* snk_file_ = "infer_nested_empties.py";
 // L112: def __init__(self):
 void G::init_()
 {
-    SNK_DEF("__init__", 112, void);  SNK_ROOTS(this, (list<list<str>>) comp);
+    SNK_DEF("__init__", 112, void);  SNK_ROOTS(this);
 
     this->edges = py::stored<dict<Int, list<str>>>(this, dict<Int, list<str>>());  SNK_GC();
-    list<list<str>> comp;  SNK_KEEP(comp);
-    for (std::int64_t ZuZu115_12 = 0; ZuZu115_12 < 3; ZuZu115_12++) {  SNK_GC();
+    list<list<str>> comp;
+    for (std::int64_t ZuZu115_12 = 0; ZuZu115_12 < 3; ZuZu115_12++) {  SNK_GC_WITH(comp);
         comp.append(list<str>());
     }
     this->grid = py::stored<list<list<str>>>(this, comp);
@@ -66,7 +66,7 @@ SNK_SMALL void G::add(Int a, str b)
 // L6: def f(n):
 SNK_SMALL list<Int> f(Int n)
 {
-    SNK_DEF("f", 6, list<Int>);  SNK_ROOTS(n);
+    SNK_DEF("f", 6, list<Int>);
 
     if (!(n != 0)) {
         return list<Int>();
@@ -119,29 +119,27 @@ list<list<Int>> buckets(list<Int> xs, Int n)
     bool ZuZu40_8_cut_1 = false;
     py::range_bounds(ZuZu40_8_from_1, ZuZu40_8_to_1, 1, ZuZu40_8_a_1, ZuZu40_8_b_1, nullptr,
             &ZuZu40_8_cut_1);
-            SNK_ROOTS(xs, n, comp, ZuZu40_8_from_1, ZuZu40_8_to_1,
-                    (py::RangeLoop<true>) ZuZu40_8_range_1, (Int) ZuZu40_8_big_1,
-                    (list<list<Int>>) g, (Int) x);
     if (ZuZu40_8_cut_1) {
         py::RangeLoop<true> ZuZu40_8_range_1 =
                 py::RangeLoop<true>(ZuZu40_8_from_1, ZuZu40_8_to_1, 1);
-                SNK_KEEP(ZuZu40_8_range_1); SNK_GC();
-        Int ZuZu40_8_big_1;  SNK_KEEP(ZuZu40_8_big_1);
+                SNK_GC_WITH(xs, n, comp, ZuZu40_8_range_1);
+        Int ZuZu40_8_big_1;
         for (; ZuZu40_8_range_1.next(ZuZu40_8_big_1); ) {
-                    SNK_KEEP(ZuZu40_8_big_1); SNK_KEEP_MOVED(ZuZu40_8_range_1); SNK_GC_POLL(40);
+                    SNK_GC_WITH(xs, n, comp, ZuZu40_8_range_1, ZuZu40_8_big_1); SNK_POLL(40);
             comp.append(list<Int>());
         }
-                SNK_GC();
+                SNK_GC_WITH(xs, n, comp);
     } else {
-        for (std::int64_t ZuZu40_8 = ZuZu40_8_a_1; ZuZu40_8 < ZuZu40_8_b_1; ) {  SNK_GC_POLL(40);
+        for (std::int64_t ZuZu40_8 = ZuZu40_8_a_1; ZuZu40_8 < ZuZu40_8_b_1; ) {
+                    SNK_GC_WITH(xs, n, comp); SNK_POLL(40);
             const std::int64_t ZuZu40_8_end_1 = py::range_block_end(ZuZu40_8, ZuZu40_8_b_1, 1);
-            for (; ZuZu40_8 < ZuZu40_8_end_1; ZuZu40_8++) {  SNK_GC();
+            for (; ZuZu40_8 < ZuZu40_8_end_1; ZuZu40_8++) {  SNK_GC_WITH(xs, n, comp);
                 comp.append(list<Int>());
             }
         }
     }
-    list<list<Int>> g = comp;  SNK_KEEP(g); SNK_DROP(comp);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
+    list<list<Int>> g = comp;
+    for (Int x : xs) {  SNK_GC_WITH(xs, n, g, x); SNK_POLL(41);
         // L42: g[x % n].append(x)
         Int mod_1{};
         SNK_REQUIRE(py::mod(x, n, mod_1), 42);
@@ -186,43 +184,38 @@ list<list<Int>> rows(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(m, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) j_from_2, (Int) j_to_2, (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(59);
+                SNK_GC_WITH(m, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(m, i_range_1, i_big_1); SNK_POLL(59);
             m.append(list<Int>());
             // L61: for j in range(i):
             //          m[i].append(j)
-            Int j_from_2 = Int(0);  SNK_KEEP(j_from_2);
-            Int j_to_2 = i_big_1;  SNK_KEEP(j_to_2);
+            Int j_from_2 = Int(0);
+            Int j_to_2 = i_big_1;
             std::int64_t j_a_1 = 0;
             std::int64_t j_b_1 = 0;
             bool j_cut_1 = false;
             py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                    SNK_KEEP(j_from_2, j_to_2);
             {
                 py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
-                        SNK_KEEP(j_range_1);
-                Int j_big_1;  SNK_KEEP(j_big_1);
+                Int j_big_1;
                 for (; j_range_1.next(j_big_1); ) {
-                            SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(61);
+                            SNK_GC_WITH(m, i_range_1, i_big_1, j_range_1, j_big_1); SNK_POLL(61);
                     m.unchecked(i_big_1.value()).append(j_big_1);
                 }
             }
         }
-                SNK_GC();
+                SNK_GC_WITH(m);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(59);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(m); SNK_POLL(59);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(m);
                 m.append(list<Int>());
-                for (std::int64_t j = 0; j < i; ) {  SNK_GC_POLL(61);
+                for (std::int64_t j = 0; j < i; ) {  SNK_GC_WITH(m); SNK_POLL(61);
                     const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
-                    for (; j < j_end_1; j++) {  SNK_GC();
+                    for (; j < j_end_1; j++) {  SNK_GC_WITH(m);
                         m.unchecked(i).append(py::small(j));
                     }
                 }
@@ -236,35 +229,35 @@ list<list<Int>> rows(Int n)
 list<Int> countdown(Int n)
 {
     SNK_DEF_RECURSIVE("countdown", 69, list<Int>);
-    SNK_ROOTS(n, (list<Int>) tmp_1, (list<Int>) countdown_1);
 
     if (n == 0) {
         return list<Int>();
     }
     // L72: return [n] + countdown(n - 1)
-    list<Int> tmp_1 = list<Int>{n};  SNK_KEEP(tmp_1);
+    list<Int> tmp_1 = list<Int>{n};  SNK_ROOTS(n, tmp_1);
     list<Int> countdown_1 = infer_nested_empties::countdown(n - 1);
-            SNK_KEEP(countdown_1); SNK_DROP(n); SNK_CHECK_GC(72);
+            SNK_DROP(n); SNK_CHECK(72); SNK_GC_WITH(countdown_1);
     return tmp_1 + countdown_1;
 }
 
 // L75: def pair(n):
 SNK_SMALL std::pair<Int, list<str>> pair(Int n)
 {
-    SNK_DEF("pair", 75, std::pair<Int, list<str>>);  SNK_ROOTS(n, (str) tmp_1);
+    SNK_DEF("pair", 75, std::pair<Int, list<str>>);
 
     if (n == 0) {
         return {0, list<str>()};
     }
+            SNK_ROOTS(n);
     // L78: return (n, [str(n)])
-    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+    str tmp_1 = py::to_str(n);  SNK_CHECK(78); SNK_GC_WITH(tmp_1);
     return {n, list<str>{tmp_1}};
 }
 
 // L81: def table(n):
 SNK_SMALL dict<Int, str> table(Int n)
 {
-    SNK_DEF("table", 81, dict<Int, str>);  SNK_ROOTS(n);
+    SNK_DEF("table", 81, dict<Int, str>);
 
     if (n < 0) {
         return dict<Int, str>();
@@ -277,10 +270,10 @@ Optional<list<Int>> h(list<Int> xs)
 {
     SNK_DEF("h", 90, Optional<list<Int>>);
 
-    Optional<list<Int>> out_ = Optional<list<Int>>{py::nothing};  SNK_ROOTS(xs, out_, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(92);
+    Optional<list<Int>> out_ = Optional<list<Int>>{py::nothing};
+    for (Int x : xs) {  SNK_GC_WITH(xs, out_, x); SNK_POLL(92);
         if (out_ == none) {
-            out_ = Optional<list<Int>>{py::some, list<Int>()};  SNK_KEEP(out_);
+            out_ = Optional<list<Int>>{py::some, list<Int>()};
         }
         (*out_).append(x);
     }
@@ -334,41 +327,39 @@ std::pair<dict<Int, list<str>>, dict<Int, set<double>>> comp(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, comp_2, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (dict<Int, list<str>>) d, (dict<Int, set<double>>) comp_3, (Int) i_from_1_2,
-                    (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
-                    (dict<Int, set<double>>) e, (set<double>) item_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, comp_2, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(131);
+                    SNK_GC_WITH(n, comp_2, i_from_1, i_to_1, i_range_1, i_big_1); SNK_POLL(131);
             comp_2.set(i_big_1, list<str>());
         }
-                SNK_GC();
+                SNK_GC_WITH(n, comp_2, i_from_1, i_to_1);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(131);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+                    SNK_GC_WITH(n, comp_2, i_from_1, i_to_1); SNK_POLL(131);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(n, comp_2, i_from_1, i_to_1);
                 comp_2.set(i, list<str>());
             }
         }
     }
-    dict<Int, list<str>> d = comp_2;  SNK_KEEP(d); SNK_DROP(comp_2);
+    dict<Int, list<str>> d = comp_2;
     // L132: d[0].append("s")
     list<str> item_1 = py::unfilled<list<str>>();
     SNK_REQUIRE(d.item(0, item_1), 132);
     item_1.append("s");
-    dict<Int, set<double>> comp_3;  SNK_KEEP(comp_3);
+    dict<Int, set<double>> comp_3;
     // L134: {i: set() for i in range(n)}
-    Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-    Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2); SNK_DROP(n);
+    Int i_from_1_2 = Int(0);
+    Int i_to_1_2 = n;
     std::int64_t i_a_1_2 = 0;
     std::int64_t i_b_1_2 = 0;
     bool i_cut_1_2 = false;
     py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-            SNK_KEEP(i_from_1_2, i_to_1_2);
+            SNK_ROOTS(d, comp_3, i_from_1_2, i_to_1_2, (py::RangeLoop<true>) i_range_1_2,
+                    (Int) i_big_1_2, (dict<Int, set<double>>) e, (set<double>) item_2);
     if (i_cut_1_2) {
         py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                 SNK_KEEP(i_range_1_2); SNK_GC();
@@ -419,12 +410,12 @@ void snk_h_top()
     SNK_ROOTS((list<Int>) f_1, (dict<str, dict<str, double>>) graph_1, (list<Int>) countdown_1,
             (std::pair<Int, list<str>>) pair_1, (std::pair<Int, list<str>>) pair_2,
             (dict<Int, str>) table_1, (Optional<list<Int>>) h_1, (Optional<list<Int>>) h_2,
-            (dict<Int, list<Int>>) adj_1, (G*) g_1,
+            (dict<Int, list<Int>>) adj_1,
             (std::pair<dict<Int, list<str>>, dict<Int, set<double>>>) comp_1);
 
     // L12: print(f(3), f(0))
 
-    list<Int> f_1 = infer_nested_empties::f(3);  SNK_KEEP(f_1); SNK_CHECK_GC(12);
+    list<Int> f_1 = infer_nested_empties::f(3);  SNK_KEEP(f_1); SNK_CHECK(12);
     list<Int> f_2 = infer_nested_empties::f(0);  SNK_CHECK(12);
     py::print(f_1, f_2);  SNK_DROP(f_1); SNK_CHECK_GC(12);
 
@@ -473,8 +464,8 @@ void snk_h_top()
             adj_1);  SNK_DROP(adj_1, h_1, h_2); SNK_CHECK_GC(108);
 
     // L124: g = G()
-    G* g_1 = py::init_rooted(py::make<G>());  SNK_KEEP(g_1); SNK_CHECK_GC(124);
-    infer_nested_empties::g = py::stored_global<G*>(g_1);  SNK_DROP(g_1); SNK_CHECK(124);
+    G* g_1 = py::init_rooted(py::make<G>());  SNK_CHECK(124);
+    infer_nested_empties::g = py::stored_global<G*>(g_1);  SNK_CHECK(124);
     infer_nested_empties::g->add(1, "x");  SNK_CHECK(125);
     py::print(infer_nested_empties::g->edges, infer_nested_empties::g->grid);  SNK_CHECK_GC(126);
 

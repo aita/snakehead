@@ -8,91 +8,91 @@ file aug_narrowed_container.impl.cpp aug_narrowed_container.py
 34 10 self.d = d
 35 11 self.u = u
 39 14 def opt(y: bytearray | None) -> None:
-44 15 if y is not None:
-45 16 y += b"n"
-48 17 y *= 2
-51 18 print(y)
-f 40 53 14 opt
-56 21 def uni(y: bytearray | int) -> None:
-61 22 if isinstance(y, bytearray):
-62 23 y += b"n"
-66 24 y *= 2
-70 25 print(y)
-72 27 y += 1
-74 28 print(y)
-f 57 76 21 uni
-79 31 def oset(y: set[int] | None) -> None:
-85 32 if y is not None:
-86 33 y |= {5}
-89 34 y -= {1}
-92 35 y ^= {9}
-95 36 y &= {5, 9, 2}
-98 37 print(sorted(y))
-f 80 100 31 oset
-103 40 def odict(y: dict[str, int] | None) -> None:
-107 41 if y is not None:
-108 42 y |= {"z": 5}
-112 43 print(y)
-f 104 114 40 odict
-117 46 def field(h: H) -> None:
-124 47 if h.b is not None:
-126 48 h.b += b"f"
-133 49 h.b *= 2
-140 50 if h.s is not None:
-142 51 h.s |= {7}
-148 52 if h.d is not None:
-150 53 h.d |= {"q": 1}
-156 54 if isinstance(h.u, bytearray):
-158 55 h.u += b"u"
-f 118 165 46 field
-168 58 def olist(y: list[int] | None) -> None:
-173 59 if y is not None:
-174 60 y += [7]
-177 61 y *= 2
-f 169 181 58 olist
-184 64 def anys(x: Any) -> None:
-190 65 if isinstance(x, list):
-191 66 x += [1]
-196 67 elif isinstance(x, dict):
-197 68 more: dict[str, Any] = {"n": 2}
-198 69 x |= more
-203 70 elif isinstance(x, bytearray):
-204 71 x += b"n"
-f 185 214 64 anys
-217 74 def rebound(y: bytearray | None) -> bytearray | None:
-222 75 if y is not None:
-223 76 y += b"1"
-226 77 y = y + b"2"
-227 78 y += b"3"
-231 79 return y
-f 218 232 74 rebound
-235 82 def main() -> None:
-241 83 x = bytearray(b"m")
-242 84 opt(x)
-243 85 print(x)
-244 86 uni(x)
-246 87 uni(3)
-248 88 print(x)
-249 89 s = {1, 2}
-250 90 oset(s)
-251 91 print(sorted(s))
-252 92 d = {"a": 1}
-253 93 odict(d)
-254 94 print(d)
-255 95 h = H(x, s, d, x)
-258 96 field(h)
-259 97 xs = [1]
-260 98 olist(xs)
-262 99 ys: list[Any] = [xs[0]]
-265 100 anys(ys)
-266 101 ds: dict[str, Any] = {}
-267 102 anys(ds)
-268 103 bs = bytearray(b"m")
-269 104 anys(bs)
-270 105 print(xs, len(ys), len(ds), bs)
-271 106 b = bytearray(b"0")
-273 107 print(rebound(b), b)
-277 108 print(x, sorted(s), d)
-f 236 278 82 main
-281 111 main()
-f 282 286 1 <module>
+43 15 if y is not None:
+44 16 y += b"n"
+47 17 y *= 2
+50 18 print(y)
+f 40 52 14 opt
+55 21 def uni(y: bytearray | int) -> None:
+59 22 if isinstance(y, bytearray):
+60 23 y += b"n"
+63 24 y *= 2
+66 25 print(y)
+68 27 y += 1
+70 28 print(y)
+f 56 72 21 uni
+75 31 def oset(y: set[int] | None) -> None:
+79 32 if y is not None:
+80 33 y |= {5}
+85 34 y -= {1}
+88 35 y ^= {9}
+91 36 y &= {5, 9, 2}
+94 37 print(sorted(y))
+f 76 96 31 oset
+99 40 def odict(y: dict[str, int] | None) -> None:
+103 41 if y is not None:
+104 42 y |= {"z": 5}
+108 43 print(y)
+f 100 110 40 odict
+113 46 def field(h: H) -> None:
+117 47 if h.b is not None:
+119 48 h.b += b"f"
+125 49 h.b *= 2
+132 50 if h.s is not None:
+134 51 h.s |= {7}
+140 52 if h.d is not None:
+142 53 h.d |= {"q": 1}
+148 54 if isinstance(h.u, bytearray):
+150 55 h.u += b"u"
+f 114 157 46 field
+160 58 def olist(y: list[int] | None) -> None:
+164 59 if y is not None:
+165 60 y += [7]
+168 61 y *= 2
+f 161 172 58 olist
+175 64 def anys(x: Any) -> None:
+180 65 if isinstance(x, list):
+181 66 x += [1]
+186 67 elif isinstance(x, dict):
+187 68 more: dict[str, Any] = {"n": 2}
+188 69 x |= more
+193 70 elif isinstance(x, bytearray):
+194 71 x += b"n"
+f 176 204 64 anys
+207 74 def rebound(y: bytearray | None) -> bytearray | None:
+211 75 if y is not None:
+212 76 y += b"1"
+215 77 y = y + b"2"
+216 78 y += b"3"
+220 79 return y
+f 208 221 74 rebound
+224 82 def main() -> None:
+230 83 x = bytearray(b"m")
+231 84 opt(x)
+232 85 print(x)
+233 86 uni(x)
+235 87 uni(3)
+237 88 print(x)
+238 89 s = {1, 2}
+239 90 oset(s)
+240 91 print(sorted(s))
+241 92 d = {"a": 1}
+242 93 odict(d)
+243 94 print(d)
+244 95 h = H(x, s, d, x)
+247 96 field(h)
+248 97 xs = [1]
+249 98 olist(xs)
+251 99 ys: list[Any] = [xs[0]]
+254 100 anys(ys)
+255 101 ds: dict[str, Any] = {}
+256 102 anys(ds)
+257 103 bs = bytearray(b"m")
+258 104 anys(bs)
+259 105 print(xs, len(ys), len(ds), bs)
+260 106 b = bytearray(b"0")
+262 107 print(rebound(b), b)
+266 108 print(x, sorted(s), d)
+f 225 267 82 main
+270 111 main()
+f 271 275 1 <module>

@@ -42,10 +42,10 @@ SNK_SMALL void Held::turn()
 // L18: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 18, void);  SNK_ROOTS((py::stack<Held>) held_obj, (Held*) h);
+    SNK_DEF("main", 18, void);  SNK_ROOTS((py::stack<Held>) held_obj);
 
     py::stack<Held> held_obj;  SNK_KEEP(held_obj);
-    Held* h = py::init_rooted(held_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(19);
+    Held* h = py::init_rooted(held_obj.make());  SNK_CHECK_GC(19);
     std::int64_t local = 0;
     for (std::int64_t _ = 0; _ < 1000; ) {  SNK_POLL(21);
         const std::int64_t _end_1 = py::range_block_end(_, 1000, 1);
@@ -56,7 +56,7 @@ void main()
     }
     py::print(h->n, h->xs, local, int_constant_computed::TOP, int_constant_computed::LOW,
             int_constant_computed::TOP + 1, h->n == int_constant_computed::TOP,
-            py::int_constant<std::int64_t{9223372036854775806}>());  SNK_DROP(h); SNK_CHECK_GC(24);
+            py::int_constant<std::int64_t{9223372036854775806}>());  SNK_CHECK_GC(24);
 }
 
 // int_constant_computed.py's top, which the initialisation runs.
@@ -69,7 +69,7 @@ void snk_h_top()
     int_constant_computed::LOW = py::stored_global<Int>(
             py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
 
-    int_constant_computed::main();  SNK_CHECK_GC(27);
+    int_constant_computed::main();  SNK_CHECK(27);
 }
 
 // The module's initialisation (int_constant_computed.py's top): it runs once, at the first import

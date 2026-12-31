@@ -52,4 +52,4 @@ def $ov250_deep(x: str) -> Any: may raise RecursionError, KeyboardInterrupt; noa
 def main() -> None: may raise KeyboardInterrupt, RecursionError, TypeError, OverflowError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 213a30dc246bb0bad55c0a544e7cc474
+cpp-interface 25cc6c2379c8e5873a25ff0ba1acf95d

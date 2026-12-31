@@ -92,7 +92,7 @@ void go(Any a, Int k)
     SNK_DEF("go", 16, void);
 
     static constinit const py::dyn::Site site_insert_1{"insert"};
-            SNK_ROOTS(a, k, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1, (str) print_arg0);
+            SNK_ROOTS(a, (Any) snk_u, (Any) snk_u_1, (str) print_arg0);
     SNK_TRY {
         if (k == 0) {
             // L19: a[1:3] = g()
@@ -114,8 +114,8 @@ void go(Any a, Int k)
             Any tmp_1 =
                     py::dyn::iadd(a,
                     py::dyn::from_iterator(py::make<dynamic_typed_list_raises::g>()));
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-            a = tmp_1;  SNK_KEEP(a);
+                    SNK_CHECK(25); SNK_GC_WITH(tmp_1);
+            a = tmp_1;
         }
     } SNK_EXCEPT(Exception, e) {
         // L27: print(type(e).__name__, e)
@@ -132,7 +132,7 @@ void snk_h_top()
 
     // L30: t = T()
 
-    T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK_GC(30);
+    T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK(30);
     dynamic_typed_list_raises::t = py::stored_global<T*>(t_1);  SNK_CHECK(30);
     {
         auto&& held = list<Int>{0, 1, 3};  SNK_KEEP(held);

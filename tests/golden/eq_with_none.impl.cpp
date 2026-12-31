@@ -34,9 +34,7 @@ bool A::eq_(const A* other) const
 // L13: def get(k: int) -> A | None:
 SNK_SMALL A* get(Int k)
 {
-    SNK_ROOTS_IN(py::ctx(), k);
-
-    return k != 0 ? py::init_rooted(py::make<A>(), 1) : nullptr;
+    return k != 0 ? py::init_fresh(py::make<A>(), 1) : nullptr;
 }
 
 // L17: def getp(k: int) -> P | None:
@@ -49,11 +47,11 @@ SNK_SMALL P* getp(Int k)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (A*) a, (P*) p, (A*) o, (P*) q, (list<A*>) xs, (Int) snk_u_1);
+    SNK_ROOTS((py::stack<P>) p_obj, (A*) a, (A*) o, (P*) q, (list<A*>) xs, (Int) snk_u_1);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    A* a = py::init_rooted(py::make<A>(), 1);  SNK_KEEP(a); SNK_GC();
-    P* p = p_obj.make();  SNK_KEEP(p); SNK_GC();
+    A* a = py::init_fresh(py::make<A>(), 1);  SNK_KEEP(a);
+    P* p = p_obj.make();  SNK_GC();
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(24);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -78,7 +76,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_with_none::main();  SNK_CHECK_GC(33);
+    eq_with_none::main();  SNK_CHECK(33);
 }
 
 // The module's initialisation (eq_with_none.py's top): it runs once, at the first import of the

@@ -28,15 +28,16 @@ constexpr const char* snk_file_ = "functools_cache_depth.py";
 // L7: @cache def deep(n: int) -> int:
 Int _decorated_deep(Int n)
 {
-    SNK_DEF_RECURSIVE("deep", 7, Int);  SNK_ROOTS(n, (Int) cached_deep_1);
+    SNK_DEF_RECURSIVE("deep", 7, Int);
 
     if (n == 0) {
         // L10: raise KeyError("bottom")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("bottom"))), 10);
     }
+            SNK_ROOTS(n);
     // L11: return 1 + deep(n - 1)
     Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n - 1);
-            SNK_KEEP(cached_deep_1); SNK_DROP(n); SNK_CHECK_GC(11);
+            SNK_DROP(n); SNK_CHECK(11); SNK_GC_WITH(cached_deep_1);
     return 1 + cached_deep_1;
 }
 
@@ -86,19 +87,17 @@ Int snk_h_value_deep(Int n)
 // L7: def deep(n: int) -> int:
 SNK_SMALL Int deep(Int n)
 {
-    SNK_DEF("deep", 7, Int);  SNK_ROOTS((Int) cached_deep_1);
+    SNK_DEF("deep", 7, Int);
 
     // L7: cache
-
-    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);
-            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(7);
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);  SNK_CHECK(7);
     return cached_deep_1;
 }
 
 // L7: def deep(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_deep()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             functools_cache_depth::snk_h_hits_deep, functools_cache_depth::snk_h_misses_deep,
             Optional<Int>{py::nothing}, py::len(functools_cache_depth::snk_h_cache_deep));
 }

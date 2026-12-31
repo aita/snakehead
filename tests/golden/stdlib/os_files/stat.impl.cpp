@@ -70,8 +70,8 @@ str filemode(Int mode)
     out_room = 0;
             SNK_ROOTS_IN(py::ctx(), mode, kinds, (str) out_, (Int) bits,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
-    str out_ = kinds.get(stat::S_IFMT_(mode), "?");  SNK_KEEP(out_); SNK_DROP(kinds);
-    Int bits;  SNK_KEEP(bits);
+    str out_ = kinds.get(stat::S_IFMT_(mode), "?");  SNK_DROP(kinds);
+    Int bits;
     // L105: for shift, special, letter in [(6, S_ISUID, "s"), (3, S_ISGID, "s"), (0, S_ISVTX,
     //         "t")]:
     {
@@ -86,18 +86,17 @@ str filemode(Int mode)
             py::replace(bits, rshift_1);  SNK_KEEP(bits);
             out_ = py::own::append(out_, out_room,
                     static_cast<std::int64_t>(bits.low_bits() & 4ULL) != 0 ? str("r") : str("-"));
-                    SNK_KEEP(out_);
             out_ = py::own::append(out_, out_room,
                     static_cast<std::int64_t>(bits.low_bits() & 2ULL) != 0 ? str("w") : str("-"));
                     SNK_KEEP(out_);
             if ((mode & special) != 0) {
                 out_ = py::own::append(out_, out_room,
                         static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? letter
-                        : letter.upper());  SNK_KEEP(out_);
+                        : letter.upper());
             } else {
                 out_ = py::own::append(out_, out_room,
                         static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? str("x")
-                        : str("-"));  SNK_KEEP(out_);
+                        : str("-"));
             }
         }
     }

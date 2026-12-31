@@ -103,6 +103,7 @@ f 408 428 109 by_sorted
 435 117 t = 0
 436 118 for k in d:
 438 119 t += len(str(w))
+441 118 for k in d:
 442 120 print("after text", t)
 f 432 443 116 by_text
 446 123 def by_shown(d: dict[int, str], w: Writer) -> None:
@@ -133,6 +134,7 @@ f 492 503 144 by_listed
 510 152 t = 0
 511 153 for k in d:
 513 154 t += len({w: 1})
+517 153 for k in d:
 518 155 print("after keyed", t)
 f 507 519 151 by_keyed
 522 158 def by_length(d: dict[int, str], w: Writer) -> None:

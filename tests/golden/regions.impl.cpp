@@ -36,13 +36,13 @@ void Payload::init_(Int seed)
 {
     SNK_DEF("__init__", 18, void);
 
-    list<Int> comp;  SNK_ROOTS(this, seed, comp, (str) value_1);
-    for (std::int64_t k = 0; k < 6; k++) {  SNK_GC();
+    list<Int> comp;
+    for (std::int64_t k = 0; k < 6; k++) {  SNK_GC_WITH(this, seed, comp);
         comp.append(py::own::add<1>(seed * py::small(k), Int(1)));
     }
-    this->values = py::stored<list<Int>>(this, comp);  SNK_DROP(comp);
+    this->values = py::stored<list<Int>>(this, comp);  SNK_ROOTS(this);
     // L20: self.name = f"payload{seed}"
-    str value_1 = py::format("payload", seed);  SNK_KEEP(value_1); SNK_DROP(seed); SNK_CHECK_GC(20);
+    str value_1 = py::format("payload", seed);  SNK_CHECK(20); SNK_GC_WITH(value_1);
     this->name = py::stored<str>(this, value_1);
 }
 
@@ -95,9 +95,9 @@ SNK_SMALL bool Scope::exit_(BaseException*)
 // L92: def __init__(self) -> None:
 SNK_SMALL void Saved::init_()
 {
-    SNK_DEF("__init__", 92, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 92, void);
 
-    this->payloads = py::stored<list<Payload*>>(this, list<Payload*>());  SNK_GC();
+    this->payloads = py::stored<list<Payload*>>(this, list<Payload*>());  SNK_GC_WITH(this);
 }
 
 held::held(Int seed) : seed(seed) {}
@@ -976,10 +976,10 @@ void faulty::snk_h_release()
 // L96: def new_saved() -> Saved:
 SNK_SMALL Saved* new_saved()
 {
-    SNK_DEF("new_saved", 96, Saved*);  SNK_ROOTS((Saved*) saved_1);
+    SNK_DEF("new_saved", 96, Saved*);
 
     // L97: return Saved()
-    Saved* saved_1 = py::init_rooted(py::make<Saved>());  SNK_KEEP(saved_1); SNK_CHECK_GC(97);
+    Saved* saved_1 = py::init_rooted(py::make<Saved>());  SNK_CHECK(97);
     return saved_1;
 }
 
@@ -1004,11 +1004,10 @@ Int saved_total(Saved* sink)
 // Heap garbage for the driver (churn's stays in its frame).
 SNK_SMALL Payload* garbage(Int seed)
 {
-    SNK_DEF("garbage", 141, Payload*);  SNK_ROOTS(seed, (Payload*) payload_1);
+    SNK_DEF("garbage", 141, Payload*);  SNK_ROOTS(seed);
 
     // L143: return Payload(seed)
-    Payload* payload_1 = py::init_rooted(py::make<Payload>(), seed);
-            SNK_KEEP(payload_1); SNK_DROP(seed); SNK_CHECK_GC(143);
+    Payload* payload_1 = py::init_rooted(py::make<Payload>(), seed);  SNK_CHECK(143);
     return payload_1;
 }
 
@@ -1018,16 +1017,16 @@ Int churn(Int r)
 {
     SNK_DEF("churn", 146, Int);
 
-    list<str> junk;  SNK_ROOTS(r, junk, (Int) total, (str) s);
+    list<str> junk;  SNK_ROOTS(r, junk);
     for (std::int64_t k = 0; k < 200; k++) {  SNK_GC();
         // L150: junk.append(f"j{r}-{k}")
         str value_1 = py::format("j", r, "-", k);  SNK_CHECK(150);
         junk.append(value_1);
     }
             SNK_DROP(r);
-    Int total = 0;  SNK_KEEP(total);
-    for (str s : junk) {  SNK_KEEP(s); SNK_GC_POLL(152);
-        total = py::own::add<1>(total, py::len(s));  SNK_KEEP(total);
+    Int total = 0;
+    for (str s : junk) {  SNK_GC_WITH(total, s); SNK_POLL(152);
+        total = py::own::add<1>(total, py::len(s));
     }
     return total;
 }

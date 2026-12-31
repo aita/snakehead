@@ -36,18 +36,15 @@ SNK_SMALL Tee* Tee::enter_()
 {
     SNK_DEF("__enter__", 35, Tee*);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (::snk::io::TextIOBase*) _now_sys_stdout_1,
-                    (::snk::io::StringIO*) stringio_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L35: self.old = sys.stdout; self.buf = io.StringIO(); sys.stdout = self.buf; return self
     ::snk::io::TextIOBase* _now_sys_stdout_1 = ::snk::io::_now_sys_stdout();
-            SNK_KEEP(_now_sys_stdout_1); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(_now_sys_stdout_1);
     py::set_field(this, &Tee::old, &Tee::fields_set_, 1) = _now_sys_stdout_1;
-            SNK_DROP(_now_sys_stdout_1);
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(35);
-    py::set_field(this, &Tee::buf, &Tee::fields_set_, 0) = stringio_1;  SNK_DROP(stringio_1);
+            Optional<str>{py::some, "\n"});  SNK_CHECK(35);
+    py::set_field(this, &Tee::buf, &Tee::fields_set_, 0) = stringio_1;
     SNK_REQUIRE(py::field_set_ok(this, &Tee::fields_set_, 0, "buf"), 35);
     ::snk::io::_set_sys_stdout(py::get_field(this, &Tee::buf, &Tee::fields_set_, 0, "buf"));
             SNK_CHECK(35);
@@ -59,10 +56,11 @@ SNK_SMALL void Tee::exit_(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("__exit__", 36, void);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, _dyn_a, (Any) a);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    py::Unrooted unrooted_;
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);
     // L36: sys.stdout = self.old
     SNK_REQUIRE(py::field_set_ok(this, &Tee::fields_set_, 1, "old"), 36);
+            SNK_ROOTS(this, _dyn_a, a);
     ::snk::io::_set_sys_stdout(py::get_field(this, &Tee::old, &Tee::fields_set_, 1, "old"));
             SNK_CHECK(36);
 }
@@ -71,21 +69,21 @@ SNK_SMALL void Tee::exit_(tuple_of<Any> _dyn_a)
 str capture(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("capture", 13, str);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (::snk::io::TextIOBase*) saved, (::snk::io::StringIO*) buf,
-            (Any) tmp_1, (Any) tmp_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
+            SNK_ROOTS(f, _dyn_a, a, (::snk::io::TextIOBase*) saved, (::snk::io::StringIO*) buf,
+                    (Any) tmp_1);
     ::snk::io::TextIOBase* saved = ::snk::io::_now_sys_stdout();  SNK_KEEP(saved); SNK_CHECK(14);
     ::snk::io::StringIO* buf = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, ""}, Optional<str>{py::some, "\n"});
-            SNK_KEEP(buf); SNK_CHECK_GC(15);
+            SNK_KEEP(buf); SNK_CHECK(15);
     ::snk::io::_set_sys_stdout(buf);  SNK_CHECK(15);
     SNK_TRY {
         // L16: f(*a)
         Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(16);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-        py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(16);
+                SNK_CHECK(16); SNK_GC_WITH(tmp_2);
+        py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(16);
     } SNK_FINALLY {
         ::snk::io::_set_sys_stdout(saved);  SNK_CHECK(17);
     } SNK_END_TRY
@@ -101,7 +99,7 @@ Any lambda_closure_0::operator()()
     // L19: sys.stdout.write("w")
     ::snk::io::TextIOBase* _now_sys_stdout_1 = ::snk::io::_now_sys_stdout();
             SNK_KEEP(_now_sys_stdout_1); SNK_CHECK_GC(19);
-    Int write_1 = _now_sys_stdout_1->write("w");  SNK_DROP(_now_sys_stdout_1); SNK_CHECK(19);
+    Int write_1 = _now_sys_stdout_1->write("w");  SNK_CHECK(19);
     return py::box(write_1);
 }
 
@@ -121,21 +119,19 @@ void snk_h_top()
     dynamic_stdout_assigned::t = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((::snk::io::TextIOBase*) _now_sys_stdout_1, (::snk::io::StringIO*) stringio_1,
                     (::snk::io::TextIOBase*) _now_sys_stdout_2, (Any) tmp_1, (str) tmp_2,
-                    (Any) tmp_3, (str) capture_1, (Any) tmp_4, (Any) tmp_5, (str) capture_2,
-                    (Any) tmp_6, (::snk::io::StringIO*) stringio_2,
+                    (Any) tmp_3, (str) capture_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (::snk::io::TextIOBase*) _now_sys_stderr_1,
-                    (::snk::io::TextIOBase*) _now_sys_stderr_2, (Any) tmp_7, (str) tmp_8,
-                    (Any) _dyn_with_mgr_37_5, (Any) _dyn_with_got_37_5, (Any) tmp_10, (Any) tmp_11,
-                    (::snk::io::StringIO*) tmp_13);
+                    (::snk::io::TextIOBase*) _now_sys_stderr_2, (Any) _dyn_with_mgr_37_5,
+                    (Any) _dyn_with_got_37_5, (Any) tmp_10, (::snk::io::StringIO*) tmp_13);
     // L4: old = sys.stdout
     ::snk::io::TextIOBase* _now_sys_stdout_1 = ::snk::io::_now_sys_stdout();
-            SNK_KEEP(_now_sys_stdout_1); SNK_CHECK_GC(4);
+            SNK_KEEP(_now_sys_stdout_1); SNK_CHECK(4);
     dynamic_stdout_assigned::old = py::stored_global<::snk::io::TextIOBase*>(_now_sys_stdout_1);
             SNK_CHECK(4);
     // L5: sys.stdout = io.StringIO()
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(5);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK(5);
     ::snk::io::_set_sys_stdout(stringio_1);  SNK_CHECK(5);
     py::print("captured");  SNK_GC();
     // L7: s = sys.stdout.getvalue()
@@ -180,14 +176,14 @@ void snk_h_top()
             SNK_DROP(_now_sys_stdout_1, _now_sys_stdout_2, capture_1, stringio_1, tmp_1, tmp_2);
             SNK_DROP(tmp_3); SNK_CHECK_GC(19);
     str capture_2 = dynamic_stdout_assigned::capture(tmp_5, tuple_of<Any>());
-            SNK_KEEP(capture_2); SNK_DROP(tmp_5); SNK_CHECK_GC(19);
-    Any tmp_6 = py::box(capture_2);  SNK_KEEP(tmp_6); SNK_DROP(capture_2); SNK_GC();
+            SNK_DROP(tmp_5); SNK_CHECK(19); SNK_GC_WITH(capture_2);
+    Any tmp_6 = py::box(capture_2);  SNK_KEEP(tmp_6); SNK_GC();
     py::print(py::box(list<Any>{tmp_4, tmp_6}));  SNK_DROP(tmp_4, tmp_6); SNK_CHECK_GC(19);
     // L23: sys.stderr = io.StringIO()
     ::snk::io::StringIO* stringio_2 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_2); SNK_CHECK_GC(23);
-    ::snk::io::_set_sys_stderr(stringio_2);  SNK_DROP(stringio_2); SNK_CHECK(23);
+            Optional<str>{py::some, "\n"});  SNK_CHECK(23);
+    ::snk::io::_set_sys_stderr(stringio_2);  SNK_CHECK(23);
     py::print_stderr("e");  SNK_GC();
     // L24: sys.stderr.write("f")
     ::snk::io::TextIOBase* _now_sys_stderr_1 = ::snk::io::_now_sys_stderr();
@@ -199,9 +195,9 @@ void snk_h_top()
     Any tmp_7 = py::dyn::is_exactly_plainly<::snk::io::StringIO>(py::box(_now_sys_stderr_2))
             ? py::box(static_cast<::snk::io::StringIO*>(_now_sys_stderr_2)->getvalue())
             : py::dyn::callmethod(site_getvalue_2, py::box(_now_sys_stderr_2), {});
-            SNK_KEEP(tmp_7); SNK_DROP(_now_sys_stderr_2); SNK_CHECK_GC(25);
-    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(25);
-    dynamic_stdout_assigned::t = py::stored_global<Any>(py::box(tmp_8));  SNK_DROP(tmp_8); SNK_GC();
+            SNK_DROP(_now_sys_stderr_2); SNK_CHECK(25); SNK_GC_WITH(tmp_7);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_CHECK(25);
+    dynamic_stdout_assigned::t = py::stored_global<Any>(py::box(tmp_8));  SNK_GC();
     ::snk::io::TextIOWrapper* _own_sys_stderr_1 = ::snk::io::_own_sys_stderr();  SNK_CHECK(25);
     ::snk::io::_set_sys_stderr(_own_sys_stderr_1);  SNK_CHECK(25);
     // L26: print(repr(t)); print("back", file=sys.stderr)
@@ -232,8 +228,8 @@ void snk_h_top()
                     SNK_KEEP(tmp_10); SNK_CHECK(37);
             Any tmp_11 = py::dyn::callmethod(site_exit_2, tmp_10,
                     {py::box(py::type_of(_dyn_with_e_37_5)), py::box(_dyn_with_e_37_5), Any()});
-                    SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK_GC(37);
-            bool tmp_12 = py::dyn::truth(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(37);
+                    SNK_DROP(tmp_10); SNK_CHECK(37); SNK_GC_WITH(tmp_11);
+            bool tmp_12 = py::dyn::truth(tmp_11);  SNK_CHECK(37);
             if (!tmp_12) {
                 // L37: with Tee() as t: print("in")
                 py::raise(_dyn_with_e_37_5);  SNK_PASS(); SNK_GC();

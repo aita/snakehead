@@ -47,7 +47,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    del_module_top::a = py::stored_global<list<Int>>(list<Int>{1, 2, 3, 4});  SNK_ROOTS((C*) c_1);
+    del_module_top::a = py::stored_global<list<Int>>(list<Int>{1, 2, 3, 4});
     del_module_top::a.erase_slice(1, nullptr);  SNK_CHECK_GC(7);
     py::print(del_module_top::a);  SNK_CHECK_GC(8);
     del_module_top::b = py::stored_global<list<Int>>(list<Int>{1, 2, 3, 4, 5, 6, 7});
@@ -58,8 +58,8 @@ void snk_h_top()
     del_module_top::b.erase(0);  SNK_CHECK_GC(13);
     py::print(del_module_top::b);  SNK_CHECK_GC(14);
     // L15: c = C()
-    C* c_1 = py::init_rooted(py::make<C>());  SNK_KEEP(c_1); SNK_CHECK_GC(15);
-    del_module_top::c = py::stored_global<C*>(c_1);  SNK_DROP(c_1); SNK_CHECK(15);
+    C* c_1 = py::init_rooted(py::make<C>());  SNK_CHECK(15);
+    del_module_top::c = py::stored_global<C*>(c_1);  SNK_CHECK(15);
     del_module_top::c->d.erase("a");  SNK_CHECK_GC(16);
     py::print(del_module_top::c->d);  SNK_CHECK_GC(17);
     del_module_top::ba = py::stored_global<bytearray>(

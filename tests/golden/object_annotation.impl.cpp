@@ -38,18 +38,18 @@ SNK_SMALL bool N::exit_(BaseException*)
 // L14: def f(x: object) -> str:
 SNK_SMALL str f(Any x)
 {
-    SNK_DEF("f", 14, str);  SNK_ROOTS(x, (Int) tmp_1, (str) value_1, (str) tmp_2);
+    SNK_DEF("f", 14, str);
 
-    if (py::any_is_int(x)) {
+    if (py::any_is_int(x)) {  SNK_ROOTS((Int) tmp_1);
         // L16: return "int " + str(x + 1)
         Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-        str value_1 = py::format("int ", tmp_1 + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
+        str value_1 = py::format("int ", tmp_1 + 1);  SNK_CHECK(16); SNK_GC_WITH(value_1);
         return value_1;
     }
-            SNK_GC();
+            SNK_ROOTS(x);
     if (py::any_is_str(x)) {
         // L18: return "str " + x
-        str tmp_2 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
+        str tmp_2 = py::unbox_str(x, nullptr);  SNK_CHECK(18); SNK_GC_WITH(tmp_2);
         return "str " + tmp_2;
     }
             SNK_DROP(x); SNK_GC();
@@ -72,14 +72,14 @@ SNK_SMALL Any h(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<N>) n_obj, (py::shadow::ErasedWide) held, (Int) n_1, (str) f_1, (str) f_2,
-            (str) f_3, (Int) snk_u, (str) f_4);
+    SNK_ROOTS((py::stack<N>) n_obj, (Int) n_1, (str) f_1, (str) f_2, (str) f_3, (Int) snk_u,
+            (str) f_4);
 
     py::stack<N> n_obj;  SNK_KEEP(n_obj);
 
     object_annotation::y = py::stored_global<Any>(py::box(Int(3)));  SNK_GC();
     {
-        auto&& held = n_obj.make();  SNK_KEEP(held); SNK_GC();
+        auto&& held = n_obj.make();  SNK_GC();
         SNK_WITH(held, 31, Int n_1) {
                     SNK_KEEP(n_1);
             object_annotation::n = py::stored_global<Int>(n_1);

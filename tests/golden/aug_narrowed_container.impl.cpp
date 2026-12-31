@@ -39,16 +39,15 @@ SNK_SMALL void H::init_(Optional<bytearray> b, Optional<set<Int>> s, Optional<di
 SNK_SMALL void opt(Optional<bytearray> y)
 {
     SNK_DEF("opt", 14, void);
-    SNK_ROOTS(y, (bytearray) held_object16_8, (bytearray) held_object17_8);
 
     if (y != none) {
-        bytearray held_object16_8 = *y;  SNK_KEEP(held_object16_8); SNK_GC();
-        held_object16_8 += py::bytes_literal<"n">();  SNK_KEEP(held_object16_8); SNK_GC();
-        y = Optional<bytearray>{py::some, held_object16_8};  SNK_KEEP(y); SNK_DROP(held_object16_8);
-        bytearray held_object17_8 = *y;  SNK_KEEP(held_object17_8); SNK_GC();
-        held_object17_8 *= 2;  SNK_KEEP(held_object17_8); SNK_CHECK_GC(17);
-        y = Optional<bytearray>{py::some, held_object17_8};  SNK_KEEP(y); SNK_DROP(held_object17_8);
-        py::print(*y);  SNK_GC();
+        bytearray held_object16_8 = *y;
+        held_object16_8 += py::bytes_literal<"n">();  SNK_GC_WITH(y, held_object16_8);
+        y = Optional<bytearray>{py::some, held_object16_8};
+        bytearray held_object17_8 = *y;
+        held_object17_8 *= 2;  SNK_CHECK(17); SNK_GC_WITH(y, held_object16_8, held_object17_8);
+        y = Optional<bytearray>{py::some, held_object17_8};  SNK_ROOTS(y);
+        py::print(*y);  SNK_DROP(y); SNK_GC();
     }
 }
 
@@ -56,22 +55,19 @@ SNK_SMALL void opt(Optional<bytearray> y)
 SNK_SMALL void uni(std::variant<bytearray, Int> y)
 {
     SNK_DEF("uni", 21, void);
-    SNK_ROOTS(y, (bytearray) held_object23_8, (bytearray) held_object24_8);
 
     if (y.index() == 0) {
-        bytearray held_object23_8 = *std::get_if<0>(&y);  SNK_KEEP(held_object23_8); SNK_GC();
-        held_object23_8 += py::bytes_literal<"n">();  SNK_KEEP(held_object23_8); SNK_GC();
+        bytearray held_object23_8 = *std::get_if<0>(&y);
+        held_object23_8 += py::bytes_literal<"n">();  SNK_GC_WITH(y, held_object23_8);
         y = std::variant<bytearray, Int>{std::in_place_index<0>, held_object23_8};
-                SNK_KEEP(y); SNK_DROP(held_object23_8);
-        bytearray held_object24_8 = *std::get_if<0>(&y);  SNK_KEEP(held_object24_8); SNK_GC();
-        held_object24_8 *= 2;  SNK_KEEP(held_object24_8); SNK_CHECK_GC(24);
-        y = std::variant<bytearray, Int>{std::in_place_index<0>, held_object24_8};
-                SNK_KEEP(y); SNK_DROP(held_object24_8);
-        py::print(*std::get_if<0>(&y));  SNK_GC();
+        bytearray held_object24_8 = *std::get_if<0>(&y);
+        held_object24_8 *= 2;  SNK_CHECK(24); SNK_GC_WITH(y, held_object23_8, held_object24_8);
+        y = std::variant<bytearray, Int>{std::in_place_index<0>, held_object24_8};  SNK_ROOTS(y);
+        py::print(*std::get_if<0>(&y));  SNK_DROP(y); SNK_GC();
     } else {
         y = std::variant<bytearray, Int>{std::in_place_index<1>, *std::get_if<1>(&y) + 1};
-                SNK_KEEP(y); SNK_GC();
-        py::print(*std::get_if<1>(&y));  SNK_CHECK_GC(28);
+                SNK_ROOTS(y);
+        py::print(*std::get_if<1>(&y));  SNK_DROP(y); SNK_CHECK_GC(28);
     }
 }
 
@@ -79,37 +75,37 @@ SNK_SMALL void uni(std::variant<bytearray, Int> y)
 void oset(Optional<set<Int>> y)
 {
     SNK_DEF("oset", 31, void);
-    SNK_ROOTS(y, (set<Int>) held_object33_8, (set<Int>) held_object34_8, (set<Int>) held_object35_8,
-            (set<Int>) held_object36_8);
 
     if (y != none) {
-        set<Int> held_object33_8 = *y;  SNK_KEEP(held_object33_8); SNK_GC();
+        set<Int> held_object33_8 = *y;
+                SNK_ROOTS((decltype(y)) y, held_object33_8, (set<Int>) held_object34_8,
+                        (set<Int>) held_object35_8, (set<Int>) held_object36_8);
         held_object33_8 |= set<Int>{5};  SNK_KEEP(held_object33_8); SNK_GC();
-        y = Optional<set<Int>>{py::some, held_object33_8};  SNK_KEEP(y); SNK_DROP(held_object33_8);
-        set<Int> held_object34_8 = *y;  SNK_KEEP(held_object34_8); SNK_GC();
+        y = Optional<set<Int>>{py::some, held_object33_8};  SNK_DROP(held_object33_8);
+        set<Int> held_object34_8 = *y;  SNK_KEEP(held_object34_8);
         held_object34_8 -= set<Int>{1};  SNK_KEEP(held_object34_8); SNK_GC();
-        y = Optional<set<Int>>{py::some, held_object34_8};  SNK_KEEP(y); SNK_DROP(held_object34_8);
-        set<Int> held_object35_8 = *y;  SNK_KEEP(held_object35_8); SNK_GC();
+        y = Optional<set<Int>>{py::some, held_object34_8};  SNK_DROP(held_object34_8);
+        set<Int> held_object35_8 = *y;  SNK_KEEP(held_object35_8);
         held_object35_8 ^= set<Int>{9};  SNK_KEEP(held_object35_8); SNK_GC();
-        y = Optional<set<Int>>{py::some, held_object35_8};  SNK_KEEP(y); SNK_DROP(held_object35_8);
-        set<Int> held_object36_8 = *y;  SNK_KEEP(held_object36_8); SNK_GC();
+        y = Optional<set<Int>>{py::some, held_object35_8};  SNK_DROP(held_object35_8);
+        set<Int> held_object36_8 = *y;  SNK_KEEP(held_object36_8);
         held_object36_8 &= py::set_constant<Int>({5, 9, 2});  SNK_KEEP(held_object36_8); SNK_GC();
         y = Optional<set<Int>>{py::some, held_object36_8};  SNK_KEEP(y); SNK_DROP(held_object36_8);
-        py::print((*y).sorted());  SNK_CHECK_GC(37);
+        py::print((*y).sorted());  SNK_DROP(y); SNK_CHECK_GC(37);
     }
 }
 
 // L40: def odict(y: dict[str, int] | None) -> None:
 SNK_SMALL void odict(Optional<dict<str, Int>> y)
 {
-    SNK_DEF("odict", 40, void);  SNK_ROOTS(y, (dict<str, Int>) held_object42_8);
+    SNK_DEF("odict", 40, void);
 
     if (y != none) {
-        dict<str, Int> held_object42_8 = *y;  SNK_KEEP(held_object42_8); SNK_GC();
+        dict<str, Int> held_object42_8 = *y;  SNK_ROOTS((decltype(y)) y, held_object42_8);
         held_object42_8 |= dict<str, Int>{{"z", 5}};  SNK_KEEP(held_object42_8); SNK_GC();
         y = Optional<dict<str, Int>>{py::some, held_object42_8};
                 SNK_KEEP(y); SNK_DROP(held_object42_8);
-        py::print(*y);  SNK_CHECK_GC(43);
+        py::print(*y);  SNK_DROP(y); SNK_CHECK_GC(43);
     }
 }
 
@@ -117,30 +113,26 @@ SNK_SMALL void odict(Optional<dict<str, Int>> y)
 void field(H* h)
 {
     SNK_DEF("field", 46, void);
-    SNK_ROOTS(h, (bytearray) held_object48_8, (bytearray) held_object49_8,
-            (set<Int>) held_object51_8, (dict<str, Int>) held_object53_8,
-            (bytearray) held_object55_8);
 
     if (h->b != none) {
         // L48: h.b += b"f"
         SNK_REQUIRE(py::holds_member<0>(h->b, "field 'b' of 'H'", "bytearray",
                 "bytearray|NoneType"), 48);
-        bytearray held_object48_8 = *h->b;  SNK_KEEP(held_object48_8); SNK_GC();
-        held_object48_8 += py::bytes_literal<"f">();  SNK_KEEP(held_object48_8); SNK_GC();
+        bytearray held_object48_8 = *h->b;
+        held_object48_8 += py::bytes_literal<"f">();  SNK_GC_WITH(h, held_object48_8);
         h->b = py::stored<Optional<bytearray>>(h, Optional<bytearray>{py::some, held_object48_8});
-                SNK_DROP(held_object48_8);
         // L49: h.b *= 2
         SNK_REQUIRE(py::holds_member<0>(h->b, "field 'b' of 'H'", "bytearray",
                 "bytearray|NoneType"), 49);
-        bytearray held_object49_8 = *h->b;  SNK_KEEP(held_object49_8); SNK_GC();
-        held_object49_8 *= 2;  SNK_KEEP(held_object49_8); SNK_CHECK_GC(49);
+        bytearray held_object49_8 = *h->b;
+        held_object49_8 *= 2;  SNK_CHECK(49); SNK_GC_WITH(h, held_object49_8);
         h->b = py::stored<Optional<bytearray>>(h, Optional<bytearray>{py::some, held_object49_8});
-                SNK_DROP(held_object49_8);
     }
+            SNK_ROOTS(h, (set<Int>) held_object51_8, (dict<str, Int>) held_object53_8);
     if (h->s != none) {
         // L51: h.s |= {7}
         SNK_REQUIRE(py::holds_member<0>(h->s, "field 's' of 'H'", "set", "set|NoneType"), 51);
-        set<Int> held_object51_8 = *h->s;  SNK_KEEP(held_object51_8); SNK_GC();
+        set<Int> held_object51_8 = *h->s;  SNK_KEEP(held_object51_8);
         held_object51_8 |= set<Int>{7};  SNK_KEEP(held_object51_8); SNK_GC();
         h->s = py::stored<Optional<set<Int>>>(h, Optional<set<Int>>{py::some, held_object51_8});
                 SNK_DROP(held_object51_8);
@@ -148,7 +140,7 @@ void field(H* h)
     if (h->d != none) {
         // L53: h.d |= {"q": 1}
         SNK_REQUIRE(py::holds_member<0>(h->d, "field 'd' of 'H'", "dict", "dict|NoneType"), 53);
-        dict<str, Int> held_object53_8 = *h->d;  SNK_KEEP(held_object53_8); SNK_GC();
+        dict<str, Int> held_object53_8 = *h->d;  SNK_KEEP(held_object53_8);
         held_object53_8 |= dict<str, Int>{{"q", 1}};  SNK_KEEP(held_object53_8); SNK_GC();
         h->d = py::stored<Optional<dict<str, Int>>>(h,
                 Optional<dict<str, Int>>{py::some, held_object53_8});  SNK_DROP(held_object53_8);
@@ -157,8 +149,8 @@ void field(H* h)
         // L55: h.u += b"u"
         SNK_REQUIRE(py::holds_member<0>(h->u, "field 'u' of 'H'", "bytearray", "bytearray|int"),
                 55);
-        bytearray held_object55_8 = *std::get_if<0>(&h->u);  SNK_KEEP(held_object55_8); SNK_GC();
-        held_object55_8 += py::bytes_literal<"u">();  SNK_KEEP(held_object55_8); SNK_GC();
+        bytearray held_object55_8 = *std::get_if<0>(&h->u);
+        held_object55_8 += py::bytes_literal<"u">();  SNK_GC_WITH(held_object55_8);
         h->u = py::stored<std::variant<bytearray, Int>>(h,
                 std::variant<bytearray, Int>{std::in_place_index<0>, held_object55_8});
     }
@@ -168,15 +160,14 @@ void field(H* h)
 SNK_SMALL void olist(Optional<list<Int>> y)
 {
     SNK_DEF("olist", 58, void);
-    SNK_ROOTS(y, (list<Int>) held_object60_8, (list<Int>) held_object61_8);
 
     if (y != none) {
-        list<Int> held_object60_8 = *y;  SNK_KEEP(held_object60_8); SNK_GC();
-        held_object60_8 += list<Int>{7};  SNK_KEEP(held_object60_8); SNK_GC();
-        y = Optional<list<Int>>{py::some, held_object60_8};  SNK_KEEP(y); SNK_DROP(held_object60_8);
-        list<Int> held_object61_8 = *y;  SNK_KEEP(held_object61_8); SNK_GC();
-        held_object61_8 *= 2;  SNK_KEEP(held_object61_8); SNK_CHECK_GC(61);
-        y = Optional<list<Int>>{py::some, held_object61_8};  SNK_KEEP(y);
+        list<Int> held_object60_8 = *y;
+        held_object60_8 += list<Int>{7};  SNK_GC_WITH(y, held_object60_8);
+        y = Optional<list<Int>>{py::some, held_object60_8};
+        list<Int> held_object61_8 = *y;
+        held_object61_8 *= 2;  SNK_CHECK(61); SNK_GC_WITH(y, held_object61_8);
+        y = Optional<list<Int>>{py::some, held_object61_8};
     }
 }
 
@@ -184,27 +175,26 @@ SNK_SMALL void olist(Optional<list<Int>> y)
 void anys(Any x)
 {
     SNK_DEF("anys", 64, void);
-    SNK_ROOTS(x, (list<Any>) held_object66_8, (dict<str, Any>) more,
-            (dict<str, Any>) held_object69_8, (bytearray) held_object71_8);
+    SNK_ROOTS(x, (dict<str, Any>) more, (dict<str, Any>) held_object69_8);
 
     if (py::any_is_list(x)) {
         list<Any> held_object66_8 = py::unbox_list(x, nullptr);
-                SNK_KEEP(held_object66_8); SNK_CHECK_GC(66);
-        held_object66_8 += list<Any>{py::box(Int(1))};  SNK_KEEP(held_object66_8); SNK_GC();
-        x = py::box(held_object66_8);  SNK_KEEP(x); SNK_DROP(held_object66_8); SNK_GC();
+                SNK_CHECK(66); SNK_GC_WITH(held_object66_8);
+        held_object66_8 += list<Any>{py::box(Int(1))};  SNK_GC_WITH(held_object66_8);
+        x = py::box(held_object66_8);  SNK_GC();
     } else {
         if (py::any_is_dict(x)) {
             dict<str, Any> more = dict<str, Any>{{"n", py::box(Int(2))}};  SNK_KEEP(more); SNK_GC();
             dict<str, Any> held_object69_8 = py::unbox_dict(x, nullptr);
                     SNK_KEEP(held_object69_8); SNK_CHECK_GC(69);
             held_object69_8 |= more;  SNK_KEEP(held_object69_8); SNK_DROP(more); SNK_GC();
-            x = py::box(held_object69_8);  SNK_KEEP(x); SNK_DROP(held_object69_8); SNK_GC();
+            x = py::box(held_object69_8);  SNK_DROP(held_object69_8); SNK_GC();
         } else {
             if (py::any_is_bytearray(x)) {
                 bytearray held_object71_8 = py::unbox_bytearray(x, nullptr);
-                        SNK_KEEP(held_object71_8); SNK_CHECK_GC(71);
-                held_object71_8 += py::bytes_literal<"n">();  SNK_KEEP(held_object71_8); SNK_GC();
-                x = py::box(held_object71_8);  SNK_KEEP(x); SNK_DROP(held_object71_8); SNK_GC();
+                        SNK_CHECK(71); SNK_GC_WITH(held_object71_8);
+                held_object71_8 += py::bytes_literal<"n">();  SNK_GC_WITH(held_object71_8);
+                x = py::box(held_object71_8);  SNK_GC();
             }
                     SNK_GC();
         }
@@ -217,16 +207,15 @@ void anys(Any x)
 SNK_SMALL Optional<bytearray> rebound(Optional<bytearray> y)
 {
     SNK_DEF("rebound", 74, Optional<bytearray>);
-    SNK_ROOTS(y, (bytearray) held_object76_8, (bytearray) held_object78_8);
 
     if (y != none) {
-        bytearray held_object76_8 = *y;  SNK_KEEP(held_object76_8); SNK_GC();
-        held_object76_8 += py::bytes_literal<"1">();  SNK_KEEP(held_object76_8); SNK_GC();
-        y = Optional<bytearray>{py::some, held_object76_8};  SNK_KEEP(y); SNK_DROP(held_object76_8);
-        y = Optional<bytearray>{py::some, *y + py::bytes_literal<"2">()};  SNK_KEEP(y); SNK_GC();
-        bytearray held_object78_8 = *y;  SNK_KEEP(held_object78_8); SNK_GC();
-        held_object78_8 += py::bytes_literal<"3">();  SNK_KEEP(held_object78_8); SNK_GC();
-        y = Optional<bytearray>{py::some, held_object78_8};  SNK_KEEP(y);
+        bytearray held_object76_8 = *y;
+        held_object76_8 += py::bytes_literal<"1">();  SNK_GC_WITH(y, held_object76_8);
+        y = Optional<bytearray>{py::some, held_object76_8};
+        y = Optional<bytearray>{py::some, *y + py::bytes_literal<"2">()};  SNK_GC_WITH(y);
+        bytearray held_object78_8 = *y;
+        held_object78_8 += py::bytes_literal<"3">();  SNK_GC_WITH(y, held_object78_8);
+        y = Optional<bytearray>{py::some, held_object78_8};
     }
     return y;
 }
@@ -282,7 +271,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    aug_narrowed_container::main();  SNK_CHECK_GC(111);
+    aug_narrowed_container::main();  SNK_CHECK(111);
 }
 
 // The module's initialisation (aug_narrowed_container.py's top): it runs once, at the first import

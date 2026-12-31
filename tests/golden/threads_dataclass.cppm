@@ -70,6 +70,12 @@ struct Q : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<list<Int>> a, dict<str, list<Int>> b, P* p);
+    inline void init_fresh_(list<list<Int>> a, dict<str, list<Int>> b, P* p)
+    {
+        this->a = py::stored_fresh<list<list<Int>>>(this, a);
+        this->b = py::stored_fresh<dict<str, list<Int>>>(this, b);
+        this->p.fresh(p);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

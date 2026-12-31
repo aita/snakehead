@@ -29,10 +29,10 @@ SNK_SMALL void Task::init_(fn<Int()> work)
 // L20: def run(self) -> int:
 SNK_SMALL Int Task::run()
 {
-    SNK_DEF("run", 20, Int);  SNK_ROOTS((Int) result_2);
+    SNK_DEF("run", 20, Int);
 
     // L21: return self.work()
-    Int result_2 = this->work();  SNK_KEEP(result_2); SNK_CHECK_GC(21);
+    Int result_2 = this->work();  SNK_CHECK(21); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -62,16 +62,16 @@ str result(Task* task)
 {
     SNK_DEF("result", 24, str);
 
-    str result_1 = {};  SNK_ROOTS(task, result_1, (Int) run_1, (str) tmp_1);
+    str result_1 = {};  SNK_ROOTS(task, result_1);
     SNK_TRY {
         // L26: return str(task.run())
-        Int run_1 = task->run();  SNK_KEEP(run_1); SNK_CHECK_GC(26);
-        str tmp_1 = py::to_str(run_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        result_1 = tmp_1;  SNK_KEEP(result_1);
+        Int run_1 = task->run();  SNK_CHECK(26);
+        str tmp_1 = py::to_str(run_1);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+        result_1 = tmp_1;
     } SNK_EXCEPT(LookupError) {
-        result_1 = "no item";  SNK_KEEP(result_1);
+        result_1 = "no item";
     } SNK_EXCEPT(ValueError) {
-        result_1 = "no number";  SNK_KEEP(result_1);
+        result_1 = "no number";
     } SNK_END_TRY
     return result_1;
 }
@@ -122,21 +122,18 @@ void main()
     // L36: tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")),
     //         Task(lambda: parse("x"))]
     list<Task*> comp;
-            SNK_ROOTS(xs, tasks, comp, (Task*) task_1, (Task*) task_2, (list<str>) comp_2,
-                    (Task*) t);
-    for (std::int64_t ZuZu36_13 = 0; ZuZu36_13 < 2; ) {  SNK_GC_POLL(36);
+    for (std::int64_t ZuZu36_13 = 0; ZuZu36_13 < 2; ) {  SNK_GC_WITH(xs, tasks, comp); SNK_POLL(36);
         const std::int64_t ZuZu36_13_end_1 = py::range_block_end(ZuZu36_13, 2, 1);
-        for (; ZuZu36_13 < ZuZu36_13_end_1; ZuZu36_13++) {  SNK_GC();
+        for (; ZuZu36_13 < ZuZu36_13_end_1; ZuZu36_13++) {  SNK_GC_WITH(xs, tasks, comp);
             comp.append(py::init(py::make<Task>(), lambda_closure_1{xs}));
         }
     }
-            SNK_DROP(xs);
-    Task* task_1 = py::init(py::make<Task>(), lambda_closure_2{});  SNK_KEEP(task_1);
-    Task* task_2 = py::init(py::make<Task>(), lambda_closure_3{});  SNK_KEEP(task_2);
-    tasks += comp + list<Task*>{task_1, task_2};
-            SNK_KEEP(tasks); SNK_DROP(comp, task_1, task_2); SNK_GC();
+    Task* task_1 = py::init(py::make<Task>(), lambda_closure_2{});
+    Task* task_2 = py::init(py::make<Task>(), lambda_closure_3{});
+    tasks += comp + list<Task*>{task_1, task_2};  SNK_GC_WITH(xs, tasks, comp, task_1, task_2);
     // L37: print([result(t) for t in tasks])
-    list<str> comp_2 = list<str>::with_room(py::room_of(tasks));  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(tasks));
+            SNK_ROOTS(tasks, comp_2, (Task*) t);
     for (Task* t : tasks) {  SNK_KEEP(t); SNK_GC_POLL(37);
         str result_2 = function_values_in_comprehension::result(t);  SNK_CHECK(37);
         comp_2.append(result_2);
@@ -150,7 +147,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    function_values_in_comprehension::main();  SNK_CHECK_GC(40);
+    function_values_in_comprehension::main();  SNK_CHECK(40);
 }
 
 // The module's initialisation (function_values_in_comprehension.py's top): it runs once, at the

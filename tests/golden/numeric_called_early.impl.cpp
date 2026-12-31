@@ -76,8 +76,7 @@ template <> double V<double>::b()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<V<Int>>) v_obj, (py::stack<V<double>>) v_obj_1, (Int) go_1, (Int) lo_1,
-            (Int) snk_u);
+    SNK_ROOTS((py::stack<V<Int>>) v_obj, (py::stack<V<double>>) v_obj_1);
 
     py::stack<V<Int>> v_obj;  SNK_KEEP(v_obj);
     py::stack<V<double>> v_obj_1;  SNK_KEEP(v_obj_1);
@@ -88,12 +87,12 @@ void snk_h_top()
     // L57: print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1),
     //         f(0.5))
     double plain_1 = numeric_called_early::k->plain();  SNK_CHECK(57);
-    Int go_1 = numeric_called_early::k->go<Int>(1);  SNK_KEEP(go_1); SNK_CHECK(57);
+    Int go_1 = numeric_called_early::k->go<Int>(1);  SNK_CHECK(57);
     double go_2 = numeric_called_early::k->go<double>(1.5);  SNK_CHECK(57);
-    Int lo_1 = numeric_called_early::k->lo<Int>(2);  SNK_KEEP(lo_1); SNK_CHECK(57);
+    Int lo_1 = numeric_called_early::k->lo<Int>(2);  SNK_CHECK(57);
     double lo_2 = numeric_called_early::k->lo<double>(2.5);  SNK_CHECK(57);
-    Int snk_u = py::init(v_obj.make(), 3)->a();  SNK_KEEP(snk_u); SNK_GC();
-    double snk_u_1 = py::init(v_obj_1.make(), 1.5)->a();  SNK_GC();
+    Int snk_u = py::init(v_obj.make(), 3)->a();  SNK_GC_WITH(go_1, lo_1, snk_u);
+    double snk_u_1 = py::init(v_obj_1.make(), 1.5)->a();  SNK_GC_WITH(go_1, lo_1, snk_u);
     Int f_1 = numeric_called_early::f<Int>(1);  SNK_CHECK(57);
     double f_2 = numeric_called_early::f<double>(0.5);  SNK_CHECK(57);
     py::print(plain_1, go_1, go_2, lo_1, lo_2, snk_u, snk_u_1, f_1, f_2);  SNK_CHECK_GC(57);

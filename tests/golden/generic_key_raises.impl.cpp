@@ -58,7 +58,7 @@ bool quiet(Key* k)
 {
     SNK_DEF("quiet", 32, bool);
 
-    bool r = false;  SNK_ROOTS(k);
+    bool r = false;
     SNK_TRY {
         // L36: r = holds({Key(3): 1}, k)
         dict<Key*, Int> tmp_1 = dict<Key*, Int>{{py::init(py::make<Key>(), 3), 1}};  SNK_CHECK(36);
@@ -66,7 +66,7 @@ bool quiet(Key* k)
         r = holds_1;
     } SNK_EXCEPT(ValueError) {
         py::print("value");  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
+    } SNK_END_TRY
     py::print("done");  SNK_GC();
     return r;
 }

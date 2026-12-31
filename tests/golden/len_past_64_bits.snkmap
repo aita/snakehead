@@ -7,22 +7,22 @@ file len_past_64_bits.impl.cpp len_past_64_bits.py
 32 11 def __len__(self) -> int:
 34 12 return self.n
 38 15 def show(x: Sized) -> None:
-43 16 try:
-45 17 print(len(x))
-l 44 47
-49 19 print(type(e).__name__, e)
-l 48 51
-52 20 try:
-53 21 len(x)
-55 22 print(bool(x))
-l 53 57
-59 24 print(type(e).__name__, e)
-l 58 62
-f 39 63 15 show
-66 27 show(Sized(3))
-80 28 show(Sized(sys.maxsize))
-82 29 show(Sized(sys.maxsize + 1))
-86 30 show(Sized(-1))
-87 31 show(Sized(-sys.maxsize * 4))
-f 67 92 1 <module>
-96 27 show(Sized(3))
+42 16 try:
+44 17 print(len(x))
+l 43 46
+48 19 print(type(e).__name__, e)
+l 47 50
+51 20 try:
+52 21 len(x)
+54 22 print(bool(x))
+l 52 56
+58 24 print(type(e).__name__, e)
+l 57 61
+f 39 62 15 show
+65 27 show(Sized(3))
+79 28 show(Sized(sys.maxsize))
+81 29 show(Sized(sys.maxsize + 1))
+85 30 show(Sized(-1))
+86 31 show(Sized(-sys.maxsize * 4))
+f 66 91 1 <module>
+95 27 show(Sized(3))

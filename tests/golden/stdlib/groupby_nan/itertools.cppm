@@ -631,7 +631,7 @@ namespace snk::itertools {
 template <class T> void GroupBy_<T>::init_(Iterator<T>* it, fn<T(T)> key)
 {
     this->it = py::stored<Iterator<T>*>(this, it);
-    this->key = py::stored<fn<T(T)>>(this, key);  SNK_ROOTS_IN(py::ctx(), this);
+    this->key = py::stored<fn<T(T)>>(this, key);
     this->value = py::stored<list<T>>(this, list<T>());
     this->fresh = false;
     this->currkey = py::stored<list<T>>(this, list<T>());
@@ -670,7 +670,7 @@ template <class T> bool GroupBy_<T>::advance()
         }
         this->fresh = true;
         fn<T(T)> k = this->key;  SNK_KEEP(k);
-        T now = k == none ? v : k(v);  SNK_DROP(k);
+        T now = k == none ? v : k(v);
         if (py::len(this->currkey) != 0) {
             this->currkey.set_unchecked(0, now);
         } else {
@@ -679,7 +679,7 @@ template <class T> bool GroupBy_<T>::advance()
         this->same = false;
         return true;
     }
-            SNK_KEEP(v); SNK_CHECK(247);
+            SNK_CHECK(247);
     return false;
 }
 
@@ -707,7 +707,7 @@ template <class T> Iterator<T>* GroupBy_<T>::grouper(Int id)
 template <class T, class K> void GroupByKey_<T, K>::init_(Iterator<T>* it, fn<K(T)> key)
 {
     this->it = py::stored<Iterator<T>*>(this, it);
-    this->key = py::stored<fn<K(T)>>(this, key);  SNK_ROOTS_IN(py::ctx(), this);
+    this->key = py::stored<fn<K(T)>>(this, key);
     this->value = py::stored<list<T>>(this, list<T>());
     this->currkey = py::stored<list<K>>(this, list<K>());
     this->tgtkey = py::stored<list<K>>(this, list<K>());
@@ -797,10 +797,10 @@ template <class T> list<T> _take(Iterator<T>* it)
     // L459: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x);
+    while (generator_1->next(x)) {
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(459);
+            SNK_CHECK(459);
     return list<T>();
 }
 

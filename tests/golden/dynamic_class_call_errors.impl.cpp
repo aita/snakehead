@@ -74,14 +74,14 @@ SNK_SMALL str N::repr_()
 {
     SNK_DEF("__repr__", 52, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3);
     // L52: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::int_text(this->a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
     str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->b));  SNK_KEEP(tmp_3); SNK_CHECK(52);
     str value_1 = py::format(tmp_1, "(a=", tmp_2, ", b=", tmp_3, ")");
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(52);
+            SNK_DROP(tmp_1, tmp_3); SNK_CHECK(52); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -101,15 +101,16 @@ void main()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) c, (py::shadow::ErasedWide) held_2,
-                    (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held_3, (Any) kw, (Any) held73, (Any) print_arg0);
     {
-        auto&& held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
+        auto held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
                 py::box(&C::descriptor), py::box(&D::descriptor), py::box(&E::descriptor),
                 py::box(&F::descriptor), py::box(&G::descriptor), py::box(&H::descriptor),
                 py::box(&I::descriptor), py::box(&N::descriptor), py::box(&X::descriptor),
-                py::box(&Y::descriptor)};  SNK_KEEP(held); SNK_GC();
+                py::box(&Y::descriptor)};  SNK_GC_WITH(held);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Any) c, (py::shadow::ErasedWide) held_2,
+                        (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                        (py::shadow::ErasedWide) held_3, (Any) kw, (Any) held73, (Any) print_arg0);
+                SNK_KEEP(held);
         for (Any c : held) {  SNK_KEEP(c); SNK_GC_POLL(68);
             {
                 auto&& held_2 = list<Any>{py::box(std::tuple<>{}), py::box(std::tuple<Int>{1}),

@@ -36,7 +36,7 @@ void snk_h_ov200_power(double x, double y)
     static constinit const py::dyn::Site site_args_6{"args"};
             SNK_ROOTS((str) held11, (Any) tmp_1, (Int) held11_2, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) held11_4, (Any) tmp_5, (Any) tmp_6, (str) held11_5,
-                    (str) tmp_7, (Any) tmp_8, (str) tmp_10, (Any) tmp_11, (str) tmp_12);
+                    (str) tmp_7, (Any) tmp_8, (str) tmp_10, (Any) tmp_11);
     SNK_TRY {
         // L9: print(x**y)
         double fpow_1{};
@@ -66,9 +66,8 @@ void snk_h_ov200_power(double x, double y)
         bool held11_6 = tmp_7 == tmp_9;  SNK_DROP(tmp_7);
         str tmp_10 = py::exception_repr(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(11);
         Any tmp_11 = py::dyn::getattr(site_args_6, py::box(e));  SNK_KEEP(tmp_11); SNK_CHECK_GC(11);
-        str tmp_12 = py::dyn::as_str(py::dyn::repr_text(tmp_11));
-                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK(11);
-        bool held11_7 = tmp_10 == "OverflowError" + tmp_12;  SNK_DROP(tmp_10, tmp_12); SNK_GC();
+        str tmp_12 = py::dyn::as_str(py::dyn::repr_text(tmp_11));  SNK_DROP(tmp_11); SNK_CHECK(11);
+        bool held11_7 = tmp_10 == "OverflowError" + tmp_12;  SNK_DROP(tmp_10); SNK_GC();
         py::print_in_turn(held11, held11_2, held11_3, held11_4, held11_5, held11_6, held11_7);
                 SNK_DROP(held11, held11_4, held11_5); SNK_CHECK_GC(11);
     } SNK_END_TRY
@@ -87,7 +86,7 @@ void snk_h_ov250_power(double x, Int y)
     static constinit const py::dyn::Site site_args_6{"args"};
             SNK_ROOTS(y, (str) held11, (Any) tmp_1, (Int) held11_2, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) held11_4, (Any) tmp_5, (Any) tmp_6, (str) held11_5,
-                    (str) tmp_7, (Any) tmp_8, (str) tmp_10, (Any) tmp_11, (str) tmp_12);
+                    (str) tmp_7, (Any) tmp_8, (str) tmp_10, (Any) tmp_11);
     SNK_TRY {
         // L9: print(x**y)
         double value_1{};
@@ -119,9 +118,8 @@ void snk_h_ov250_power(double x, Int y)
         bool held11_6 = tmp_7 == tmp_9;  SNK_DROP(tmp_7);
         str tmp_10 = py::exception_repr(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(11);
         Any tmp_11 = py::dyn::getattr(site_args_6, py::box(e));  SNK_KEEP(tmp_11); SNK_CHECK_GC(11);
-        str tmp_12 = py::dyn::as_str(py::dyn::repr_text(tmp_11));
-                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK(11);
-        bool held11_7 = tmp_10 == "OverflowError" + tmp_12;  SNK_DROP(tmp_10, tmp_12); SNK_GC();
+        str tmp_12 = py::dyn::as_str(py::dyn::repr_text(tmp_11));  SNK_DROP(tmp_11); SNK_CHECK(11);
+        bool held11_7 = tmp_10 == "OverflowError" + tmp_12;  SNK_DROP(tmp_10); SNK_GC();
         py::print_in_turn(held11, held11_2, held11_3, held11_4, held11_5, held11_6, held11_7);
                 SNK_DROP(held11, held11_4, held11_5); SNK_CHECK_GC(11);
     } SNK_END_TRY
@@ -132,7 +130,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::errno_::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::errno_::snk_h_init();  SNK_CHECK(4);
 
     dynamic_float_power_args::snk_h_ov200_power(2.0, 0.5);  SNK_CHECK(14);
     dynamic_float_power_args::snk_h_ov200_power(2.0, 1e9);  SNK_CHECK(15);

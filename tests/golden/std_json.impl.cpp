@@ -28,21 +28,19 @@ constexpr const char* snk_file_ = "std_json.py";
 double total(Any x)
 {
     SNK_DEF_RECURSIVE("total", 9, double);
-    SNK_ROOTS(x, (Int) tmp_1, (list<Any>) tmp_3, (Any) y, (dict<str, Any>) tmp_4,
-            (py::shadow::ErasedWide) held, (Any) y_2);
 
     if (py::any_is_bool(x)) {
         return 0.0;
     }
-            SNK_GC();
     if (py::any_is_int(x)) {
         // L13: return float(x)
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
         double value_1{};
         SNK_REQUIRE(py::to_float(tmp_1, value_1), 13);
         return value_1;
     }
-            SNK_GC();
+            SNK_ROOTS(x, (list<Any>) tmp_3, (Any) y, (dict<str, Any>) tmp_4,
+                    (py::shadow::ErasedWide) held, (Any) y_2);
     if (py::any_is_float(x)) {
         // L15: return x
         double tmp_2 = py::unbox_float(x, nullptr);  SNK_CHECK_GC(15);
@@ -64,7 +62,6 @@ double total(Any x)
             }
             sum_of_comp = next_of_comp;
         }
-                SNK_DROP(tmp_3);
         if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
             sum_of_comp += low_of_comp;
         }
@@ -106,15 +103,14 @@ void main()
 
     str text =
             "{\"name\": \"caf\\u00e9 \\ud83d\\ude00\", \"n\": [1, -2.5, 1e3, true, null], \"o\": {\"big\": 123456789012345678901234567890}}";
-            SNK_ROOTS(text, (Any) v, (str) dumps_1, (str) dumps_2, (str) dumps_3, (Any) snk_u,
-                    (dict<str, Any>) tmp_1, (dict<str, Any>) tmp_2, (Any) item_1, (str) dumps_4,
-                    (str) dumps_5, (str) dumps_6, (Any) loads_1, (str) dumps_7, (str) bad,
+            SNK_ROOTS(text, (Any) v, (Any) snk_u, (Any) item_1, (str) dumps_4, (str) dumps_5,
+                    (str) dumps_6, (Any) loads_1, (str) dumps_7, (str) bad,
                     (py::shadow::ErasedWide) held, (str) bad_item_1, (str) print_arg0,
                     (str) print_arg4, (Int) print_arg5, (Int) print_arg6, (Int) print_arg7,
-                    (str) wide, (Any) loads_2, (str) dumps_8, (Any) loads_3, (str) dumps_9,
+                    (str) wide, (Any) loads_2, (str) dumps_8, (Any) loads_3,
                     (py::shadow::ErasedWide) held_2, (str) bad_item_2, (str) print_arg0_2,
-                    (Int) print_arg4_2, (list<Any>) loop, (str) tmp_3, (str) tmp_5, (Any) tmp_7,
-                    (str) dumps_10, (str) dumps_11, (str) dumps_12);
+                    (Int) print_arg4_2, (list<Any>) loop, (Any) tmp_7, (str) dumps_10,
+                    (str) dumps_11);
     Any v = ::snk::json::loads(text, Any(), Any(), Any(), Any(), Any(), Any(), dict<str, Any>());
             SNK_KEEP(v); SNK_DROP(text); SNK_CHECK_GC(25);
     // L26: print(total(v))
@@ -122,30 +118,30 @@ void main()
     py::print(total_1);  SNK_GC();
     // L27: print(json.dumps(v))
     str dumps_1 = ::snk::json::dumps(v, false, true, true, true, Any(), Any(), Any(), Any(), false,
-            dict<str, Any>());  SNK_KEEP(dumps_1); SNK_CHECK_GC(27);
-    py::print(dumps_1);  SNK_DROP(dumps_1); SNK_CHECK_GC(27);
+            dict<str, Any>());  SNK_CHECK(27); SNK_GC_WITH(dumps_1);
+    py::print(dumps_1);  SNK_CHECK_GC(27);
     // L28: print(json.dumps(v, ensure_ascii=False, sort_keys=True))
     str dumps_2 = ::snk::json::dumps(v, false, false, true, true, Any(), Any(), Any(), Any(), true,
-            dict<str, Any>());  SNK_KEEP(dumps_2); SNK_CHECK_GC(28);
-    py::print(dumps_2);  SNK_DROP(dumps_2); SNK_CHECK_GC(28);
+            dict<str, Any>());  SNK_CHECK(28); SNK_GC_WITH(dumps_2);
+    py::print(dumps_2);  SNK_CHECK_GC(28);
     // L29: print(json.dumps(v, indent=2, separators=(",", ": ")))
     str dumps_3 = ::snk::json::dumps(v, false, true, true, true, Any(), py::box(Int(2)),
             py::box(std::pair<str, str>{",", ": "}), Any(), false, dict<str, Any>());
-            SNK_KEEP(dumps_3); SNK_CHECK_GC(29);
-    py::print(dumps_3);  SNK_DROP(dumps_3); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(dumps_3);
+    py::print(dumps_3);  SNK_CHECK_GC(29);
     if (py::any_is_dict(v)) {
         // L31: v["extra"] = ["a\tb", '"q"', 0.1, {}, []]
         Any snk_u =
                 py::box(list<Any>{py::box(str("a\tb")), py::box(str("\"q\"")), py::box(0.1),
                 py::box(dict<str, Any>()), py::box(list<Any>::to_fill())});
                 SNK_KEEP(snk_u); SNK_GC();
-        dict<str, Any> tmp_1 = py::unbox_dict(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        tmp_1.set("extra", snk_u);  SNK_DROP(snk_u, tmp_1);
+        dict<str, Any> tmp_1 = py::unbox_dict(v, nullptr);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
+        tmp_1.set("extra", snk_u);  SNK_DROP(snk_u);
         // L32: print(json.dumps(v["extra"]), json.dumps(v, indent="\t") ==
         //         json.dumps(json.loads(json.dumps(v)), indent="\t"))
-        dict<str, Any> tmp_2 = py::unbox_dict(v, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
+        dict<str, Any> tmp_2 = py::unbox_dict(v, nullptr);  SNK_CHECK(32); SNK_GC_WITH(tmp_2);
         Any item_1{};
-        SNK_REQUIRE(tmp_2.item("extra", item_1), 32);  SNK_KEEP(item_1); SNK_DROP(tmp_2);
+        SNK_REQUIRE(tmp_2.item("extra", item_1), 32);  SNK_KEEP(item_1);
         str dumps_4 = ::snk::json::dumps(item_1, false, true, true, true, Any(), Any(), Any(),
                 Any(), false, dict<str, Any>());
                 SNK_KEEP(dumps_4); SNK_DROP(item_1); SNK_CHECK_GC(32);
@@ -211,8 +207,8 @@ void main()
     Any loads_3 = ::snk::json::loads(wide, Any(), Any(), Any(), Any(), Any(), Any(),
             dict<str, Any>());  SNK_KEEP(loads_3); SNK_DROP(wide); SNK_CHECK_GC(41);
     str dumps_9 = ::snk::json::dumps(loads_3, false, true, true, true, Any(), Any(), Any(), Any(),
-            false, dict<str, Any>());  SNK_KEEP(dumps_9); SNK_DROP(loads_3); SNK_CHECK_GC(41);
-    py::print(dumps_8, dumps_9);  SNK_DROP(dumps_8, dumps_9); SNK_CHECK_GC(41);
+            false, dict<str, Any>());  SNK_DROP(loads_3); SNK_CHECK(41); SNK_GC_WITH(dumps_9);
+    py::print(dumps_8, dumps_9);  SNK_DROP(dumps_8); SNK_CHECK_GC(41);
     {
         auto&& held_2 = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -250,8 +246,8 @@ void main()
                 false, dict<str, Any>());  SNK_CHECK_GC(51);
     } SNK_EXCEPT(ValueError, e) {
         // L53: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(53);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(53); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(53);
     } SNK_END_GUARD  SNK_DROP(loop); SNK_PASS();
     SNK_TRY {
         // L55: json.dumps(float("nan"), allow_nan=False)
@@ -260,8 +256,8 @@ void main()
                 false, dict<str, Any>());  SNK_CHECK_GC(55);
     } SNK_EXCEPT(ValueError, e) {
         // L57: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(57);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(57); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(57);
     } SNK_END_TRY
     // L58: print(json.dumps([float("inf"), float("nan")]), json.dumps("\u2028\x7f"),
     //         json.dumps("\u2028\x7f", ensure_ascii=False))
@@ -274,9 +270,8 @@ void main()
     str dumps_11 = ::snk::json::dumps(py::box(str(" \177")), false, true, true, true, Any(),
             Any(), Any(), Any(), false, dict<str, Any>());  SNK_KEEP(dumps_11); SNK_CHECK_GC(58);
     str dumps_12 = ::snk::json::dumps(py::box(str(" \177")), false, false, true, true, Any(),
-            Any(), Any(), Any(), false, dict<str, Any>());  SNK_KEEP(dumps_12); SNK_CHECK_GC(58);
-    py::print(dumps_10, dumps_11, dumps_12);
-            SNK_DROP(dumps_10, dumps_11, dumps_12); SNK_CHECK_GC(58);
+            Any(), Any(), Any(), false, dict<str, Any>());  SNK_CHECK(58); SNK_GC_WITH(dumps_12);
+    py::print(dumps_10, dumps_11, dumps_12);  SNK_DROP(dumps_10, dumps_11); SNK_CHECK_GC(58);
 }
 
 // std_json.py's top, which the initialisation runs.
@@ -284,7 +279,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::json::snk_h_init();  SNK_CHECK(4);
 }
 
 // The module's initialisation (std_json.py's top): it runs once, at the first import of the module

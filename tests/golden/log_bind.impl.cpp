@@ -53,7 +53,6 @@ void Server::serve(Int n)
     ::snk::_snakehead_log::Logger* logger_19_37_ = this->log;
             SNK_ROOTS(this, n, logger_19_37_, (Optional<dict<str, Any>>) made_19_37_,
                     (::snk::_snakehead_log::Logger*) logger_20_26_,
-                    (::snk::_snakehead_log::Logger*) part_log_made,
                     (::snk::_snakehead_log::Logger*) logger_20_46_,
                     (Optional<dict<str, Any>>) made_20_46_);
     if (py::log::on<"", 20>() && py::log::wanted(logger_19_37_->_name, 20)) {
@@ -62,7 +61,7 @@ void Server::serve(Int n)
                 "n", "log_bind.py", 19, "Server.serve", n);  SNK_KEEP(made_19_37_); SNK_GC();
         if (made_19_37_ != none) {
             ::snk::_snakehead_log::_deliver(*made_19_37_, logger_19_37_->_name, 20, "serving",
-                    "log_bind.py", 19, "Server.serve");  SNK_GC();
+                    "log_bind.py", 19, "Server.serve");
         }
                 SNK_DROP(made_19_37_);
     }
@@ -70,16 +69,15 @@ void Server::serve(Int n)
     // L20: self.log.bind(n=n).debug("not wanted")
     ::snk::_snakehead_log::Logger* logger_20_26_ = this->log;  SNK_KEEP(logger_20_26_);
     ::snk::_snakehead_log::Logger* part_log_made = logger_20_26_->_bind(py::log::converted("n", n));
-            SNK_KEEP(part_log_made); SNK_DROP(logger_20_26_, n); SNK_CHECK_GC(20);
-    ::snk::_snakehead_log::Logger* logger_20_46_ = part_log_made;
-            SNK_KEEP(logger_20_46_); SNK_DROP(part_log_made);
+            SNK_DROP(logger_20_26_, n); SNK_CHECK(20); SNK_GC_WITH(part_log_made);
+    ::snk::_snakehead_log::Logger* logger_20_46_ = part_log_made;  SNK_KEEP(logger_20_46_);
     if (py::log::on<"", 10>() && py::log::wanted(logger_20_46_->_name, 10)) {
         Optional<dict<str, Any>> made_20_46_ =
                 py::log::emit_bound(logger_20_46_->_values, logger_20_46_->_name, 10, "not wanted",
                 "", "log_bind.py", 20, "Server.serve");  SNK_KEEP(made_20_46_); SNK_GC();
         if (made_20_46_ != none) {
             ::snk::_snakehead_log::_deliver(*made_20_46_, logger_20_46_->_name, 10, "not wanted",
-                    "log_bind.py", 20, "Server.serve");  SNK_GC();
+                    "log_bind.py", 20, "Server.serve");
         }
                 SNK_DROP(made_20_46_);
     }
@@ -169,7 +167,7 @@ void order()
                 SNK_KEEP(made_27_15_); SNK_GC();
         if (made_27_15_ != none) {
             ::snk::_snakehead_log::_deliver(*made_27_15_, a->_name, 20, "a", "log_bind.py", 27,
-                    "order");  SNK_GC();
+                    "order");
         }
                 SNK_DROP(made_27_15_);
     }
@@ -180,7 +178,7 @@ void order()
                 SNK_KEEP(made_28_15_); SNK_GC();
         if (made_28_15_ != none) {
             ::snk::_snakehead_log::_deliver(*made_28_15_, b->_name, 20, "b", "log_bind.py", 28,
-                    "order");  SNK_GC();
+                    "order");
         }
                 SNK_DROP(made_28_15_);
     }
@@ -191,7 +189,7 @@ void order()
                 "log_bind.py", 29, "order", 5, 6, 7);  SNK_KEEP(made_29_49_); SNK_GC();
         if (made_29_49_ != none) {
             ::snk::_snakehead_log::_deliver(*made_29_49_, b->_name, 20, "the call's own first",
-                    "log_bind.py", 29, "order");  SNK_GC();
+                    "log_bind.py", 29, "order");
         }
                 SNK_DROP(made_29_49_);
     }
@@ -206,7 +204,7 @@ void order()
                 SNK_KEEP(made_30_64_); SNK_GC();
         if (made_30_64_ != none) {
             ::snk::_snakehead_log::_deliver(*made_30_64_, logger_30_64_->_name, 30, "another name",
-                    "log_bind.py", 30, "order");  SNK_GC();
+                    "log_bind.py", 30, "order");
         }
                 SNK_DROP(made_30_64_);
     }
@@ -220,7 +218,7 @@ void order()
                 "", "log_bind.py", 31, "order");  SNK_KEEP(made_31_44_); SNK_GC();
         if (made_31_44_ != none) {
             ::snk::_snakehead_log::_deliver(*made_31_44_, logger_31_44_->_name, 40, "an odd name",
-                    "log_bind.py", 31, "order");  SNK_GC();
+                    "log_bind.py", 31, "order");
         }
                 SNK_DROP(made_31_44_);
     }
@@ -256,7 +254,7 @@ void evaluated()
                 a_41_44_, b_41_44_);  SNK_KEEP(made_41_44_); SNK_GC();
         if (made_41_44_ != none) {
             ::snk::_snakehead_log::_deliver(*made_41_44_, "log_bind", 10, "off", "log_bind.py", 41,
-                    "evaluated");  SNK_GC();
+                    "evaluated");
         }
                 SNK_DROP(made_41_44_);
     }
@@ -269,7 +267,7 @@ void evaluated()
                 b_42_42_);  SNK_KEEP(made_42_42_); SNK_GC();
         if (made_42_42_ != none) {
             ::snk::_snakehead_log::_deliver(*made_42_42_, "log_bind", 20, "on", "log_bind.py", 42,
-                    "evaluated");  SNK_GC();
+                    "evaluated");
         }
                 SNK_DROP(made_42_42_);
     }
@@ -284,7 +282,7 @@ void evaluated()
                 "a", "log_bind.py", 43, "evaluated", a_43_51_);  SNK_KEEP(made_43_51_); SNK_GC();
         if (made_43_51_ != none) {
             ::snk::_snakehead_log::_deliver(*made_43_51_, logger_43_51_->_name, 20, "off too",
-                    "log_bind.py", 43, "evaluated");  SNK_GC();
+                    "log_bind.py", 43, "evaluated");
         }
                 SNK_DROP(made_43_51_);
     }
@@ -297,7 +295,7 @@ void evaluated()
                 "evaluated", a_44_45_);  SNK_KEEP(made_44_45_); SNK_GC();
         if (made_44_45_ != none) {
             ::snk::_snakehead_log::_deliver(*made_44_45_, "log_bind", level_44_45_, "a level",
-                    "log_bind.py", 44, "evaluated");  SNK_GC();
+                    "log_bind.py", 44, "evaluated");
         }
                 SNK_DROP(made_44_45_);
     }
@@ -310,7 +308,7 @@ void evaluated()
                 "evaluated", a_45_50_);  SNK_KEEP(made_45_50_); SNK_GC();
         if (made_45_50_ != none) {
             ::snk::_snakehead_log::_deliver(*made_45_50_, "log_bind", level_45_50_, "a level below",
-                    "log_bind.py", 45, "evaluated");  SNK_GC();
+                    "log_bind.py", 45, "evaluated");
         }
                 SNK_DROP(made_45_50_);
     }
@@ -322,7 +320,7 @@ void evaluated()
                 "evaluated");  SNK_KEEP(made_46_43_); SNK_GC();
         if (made_46_43_ != none) {
             ::snk::_snakehead_log::_deliver(*made_46_43_, "log_bind", py::small(level_46_43_),
-                    "between two", "log_bind.py", 46, "evaluated");  SNK_GC();
+                    "between two", "log_bind.py", 46, "evaluated");
         }
                 SNK_DROP(made_46_43_);
     }
@@ -333,7 +331,7 @@ void evaluated()
                 SNK_KEEP(made_47_28_); SNK_GC();
         if (made_47_28_ != none) {
             ::snk::_snakehead_log::_deliver(*made_47_28_, "log_bind", 60, "above all",
-                    "log_bind.py", 47, "evaluated");  SNK_GC();
+                    "log_bind.py", 47, "evaluated");
         }
                 SNK_DROP(made_47_28_);
     }
@@ -350,7 +348,7 @@ void inner_closure_0::operator()()
                 "places.<locals>.inner");  SNK_KEEP(made_58_26_); SNK_GC();
         if (made_58_26_ != none) {
             ::snk::_snakehead_log::_deliver(*made_58_26_, "log_bind", 20, "nested", "log_bind.py",
-                    58, "places.<locals>.inner");  SNK_GC();
+                    58, "places.<locals>.inner");
         }
                 SNK_DROP(made_58_26_);
     }
@@ -367,7 +365,7 @@ void lambda_closure_1::operator()(str m)
                 "places.<locals>.<lambda>", "a lambda");  SNK_KEEP(made_61_67_); SNK_GC();
         if (made_61_67_ != none) {
             ::snk::_snakehead_log::_deliver(*made_61_67_, "log_bind", 20, m, "log_bind.py", 61,
-                    "places.<locals>.<lambda>");  SNK_GC();
+                    "places.<locals>.<lambda>");
         }
                 SNK_DROP(made_61_67_);
     }
@@ -381,8 +379,7 @@ void places()
 
     fn<void()> inner = inner_closure_0{};
             SNK_ROOTS(inner, (fn<void(str)>) f, (Int) sum_of_comp, (Int) elt,
-                    (log_bind::numbers*) numbers_1, (list<Int>) comp,
-                    (Optional<dict<str, Any>>) made_67_18_);
+                    (log_bind::numbers*) numbers_1, (Optional<dict<str, Any>>) made_67_18_);
 
     inner();  SNK_DROP(inner); SNK_CHECK_GC(60);
     fn<void(str)> f = lambda_closure_1{};  SNK_KEEP(f);
@@ -397,22 +394,22 @@ void places()
             SNK_KEEP(elt); SNK_DROP(numbers_1); SNK_CHECK(63);
     py::print(sum_of_comp);  SNK_CHECK_GC(63);
     // L64: print([calls(i) for i in range(2)])
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(64);
+    list<Int> comp;
+    for (std::int64_t i = 0; i < 2; ) {  SNK_GC_WITH(comp); SNK_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             Int calls_1 = log_bind::calls(py::small(i));  SNK_CHECK(64);
             comp.append(calls_1);
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(64);
+    py::print(comp);  SNK_CHECK_GC(64);
     if (py::log::on<"log_bind", 20>()) {
         Optional<dict<str, Any>> made_67_18_ =
                 py::log::emit("log_bind", 20, "over", "a b", "log_bind.py", 65, "places", 1, 2);
                 SNK_KEEP(made_67_18_); SNK_GC();
         if (made_67_18_ != none) {
             ::snk::_snakehead_log::_deliver(*made_67_18_, "log_bind", 20, "over", "log_bind.py", 65,
-                    "places");  SNK_GC();
+                    "places");
         }
                 SNK_DROP(made_67_18_);
     }
@@ -422,8 +419,7 @@ void places()
 // L70: def tested() -> None:
 void tested()
 {
-    SNK_DEF("tested", 70, void);
-    SNK_ROOTS((::snk::_snakehead_log::Logger*) q, (Optional<dict<str, Any>>) made_75_27_);
+    SNK_DEF("tested", 70, void);  SNK_ROOTS((Optional<dict<str, Any>>) made_75_27_);
 
     // L71: print(log.enabled(log.DEBUG), log.enabled(log.INFO), log.enabled(25))
     bool snk_u = py::log::wanted("log_bind", ::snk::_snakehead_log::DEBUG);  SNK_GC();
@@ -431,11 +427,11 @@ void tested()
     bool snk_u_2 = py::log::on<"log_bind", 25>();  SNK_GC();
     py::print(snk_u, snk_u_1, snk_u_2);  SNK_GC();
     ::snk::_snakehead_log::Logger* q =
-            ::snk::_snakehead_log::_logger("quiet", py::log::converted(""));  SNK_KEEP(q); SNK_GC();
+            ::snk::_snakehead_log::_logger("quiet", py::log::converted(""));  SNK_GC_WITH(q);
     // L73: print(q.enabled(log.INFO), q.enabled(log.ERROR), log.logger("quiet.er").enabled(30),
     //         log.logger("quieter").enabled(20))
     bool snk_u_3 = q->enabled(::snk::_snakehead_log::INFO);
-    bool snk_u_4 = q->enabled(::snk::_snakehead_log::ERROR_);  SNK_DROP(q);
+    bool snk_u_4 = q->enabled(::snk::_snakehead_log::ERROR_);
     bool snk_u_5 = ::snk::_snakehead_log::_logger("quiet.er", py::log::converted(""))->enabled(30);
             SNK_GC();
     bool snk_u_6 = ::snk::_snakehead_log::_logger("quieter", py::log::converted(""))->enabled(20);
@@ -448,7 +444,7 @@ void tested()
                     SNK_KEEP(made_75_27_); SNK_GC();
             if (made_75_27_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_75_27_, "log_bind", 20, "guarded",
-                        "log_bind.py", 75, "tested");  SNK_GC();
+                        "log_bind.py", 75, "tested");
             }
                     SNK_DROP(made_75_27_);
         }
@@ -461,15 +457,14 @@ void tested()
 void main()
 {
     SNK_DEF("main", 78, void);
-    SNK_ROOTS((py::stack<Server>) server_obj, (fn<void(::snk::_snakehead_log::Record*)>) Json_1,
-            (Server*) server_1);
+    SNK_ROOTS((py::stack<Server>) server_obj, (fn<void(::snk::_snakehead_log::Record*)>) Json_1);
 
     py::stack<Server> server_obj;  SNK_KEEP(server_obj);
     // L79: log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service":
     //         "shop", "x": 0})
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            py::make<Out>()));  SNK_KEEP(Json_1); SNK_CHECK_GC(79);
+            py::make<Out>()));  SNK_KEEP(Json_1); SNK_CHECK(79);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::some,
             dict<str, Int>{{"quiet", ::snk::_snakehead_log::ERROR_}}}, Json_1,
@@ -478,9 +473,8 @@ void main()
             dict<str, Any>{{"service", py::box(str("shop"))}, {"x", py::box(Int(0))}}});
             SNK_DROP(Json_1); SNK_CHECK_GC(79);
     // L80: Server("one").serve(1)
-    Server* server_1 = py::init_rooted(server_obj.make(), "one");
-            SNK_KEEP(server_1); SNK_CHECK_GC(80);
-    server_1->serve(1);  SNK_DROP(server_1); SNK_CHECK(80);
+    Server* server_1 = py::init_rooted(server_obj.make(), "one");  SNK_CHECK_GC(80);
+    server_1->serve(1);  SNK_CHECK(80);
     log_bind::order();  SNK_CHECK(81);
     log_bind::evaluated();  SNK_CHECK(82);
     log_bind::places();  SNK_CHECK(83);
@@ -492,7 +486,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((Optional<dict<str, Any>>) made_89_35_);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(5);
     log_bind::main();  SNK_CHECK(88);
     if (py::log::on<"log_bind", 20>()) {
         Optional<dict<str, Any>> made_89_35_ =
@@ -500,7 +494,7 @@ void snk_h_top()
                 "<module>");  SNK_KEEP(made_89_35_); SNK_GC();
         if (made_89_35_ != none) {
             ::snk::_snakehead_log::_deliver(*made_89_35_, "log_bind", 20, "at the module's top",
-                    "log_bind.py", 89, "<module>");  SNK_GC();
+                    "log_bind.py", 89, "<module>");
         }
                 SNK_DROP(made_89_35_);
     }

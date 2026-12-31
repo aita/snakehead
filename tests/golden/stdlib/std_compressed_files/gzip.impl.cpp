@@ -123,33 +123,34 @@ SNK_SMALL void GzipReader_::init_(::snk::io::BinaryBase_* fp)
 // At most n bytes of the file.
 bytes GzipReader_::_take(Int n)
 {
-    SNK_LIB_DEF_RECURSIVE(bytes);  SNK_ROOTS(this, n, (bytes) out_, (bytes) read_1);
+    SNK_LIB_DEF_RECURSIVE(bytes);
 
     if (this->_from < py::len(this->_held)) {
-        bytes out_ = this->_held.slice(this->_from, this->_from + n);  SNK_KEEP(out_); SNK_GC();
+        bytes out_ = this->_held.slice(this->_from, this->_from + n);  SNK_GC_WITH(this, n, out_);
         this->_from += py::len(out_);
         return out_;
     }
+            SNK_ROOTS(this, n);
     // L78: return self._fp.read(n)
     bytes read_1 = this->_fp->read(Optional<Int>{py::some, n});
-            SNK_KEEP(read_1); SNK_DROP(n); SNK_CHECK_GC(78);
+            SNK_DROP(n); SNK_CHECK(78); SNK_GC_WITH(read_1);
     return read_1;
 }
 
 // L80: def _exactly(self, n: int) -> bytes:
 bytes GzipReader_::_exactly(Int n)
 {
-    SNK_LIB_DEF_RECURSIVE(bytes);  SNK_ROOTS(this, n, (bytes) data, (bytes) more);
+    SNK_LIB_DEF_RECURSIVE(bytes);  SNK_ROOTS(this, n, (bytes) data);
 
     bytes data = _take(n);  SNK_KEEP(data); SNK_CHECK_GC(81);
     while (py::len(data) < n) {  SNK_GC_POLL(82);
-        bytes more = _take(n - py::len(data));  SNK_KEEP(more); SNK_CHECK(83);
+        bytes more = _take(n - py::len(data));  SNK_CHECK(83);
         if (py::len(more) == 0) {
             // L85: raise end_of_file()
             EOFError* end_of_file_1 = ::snk::compression::_streams::end_of_file();
             SNK_RAISE(end_of_file_1, 85);
         }
-        data += more;  SNK_KEEP(data); SNK_DROP(more);
+        data += more;  SNK_KEEP(data);
     }
     return data;
 }
@@ -158,14 +159,13 @@ bytes GzipReader_::_exactly(Int n)
 // past a null-terminated string
 void GzipReader_::_skip_text()
 {
-    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, (bytes) c);
+    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this);
 
     while (true) {  SNK_GC_POLL(91);
-        bytes c = _take(1);  SNK_KEEP(c); SNK_CHECK(92);
+        bytes c = _take(1);  SNK_CHECK(92);
         if (py::len(c) == 0 || c == py::bytes_literal<"\000">()) {
             return;
         }
-                SNK_DROP(c);
     }
 }
 
@@ -173,8 +173,7 @@ void GzipReader_::_skip_text()
 // Read a gzip header, to its end; False where the file ends before it.
 bool GzipReader_::_read_header()
 {
-    SNK_LIB_DEF_RECURSIVE(bool);
-    SNK_ROOTS(this, (bytes) magic, (bytes) head, (Int) item_1, (Int) flag, (Int) _number_2);
+    SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(this, (bytes) magic, (bytes) head, (Int) flag);
 
     bytes magic = _take(2);  SNK_KEEP(magic); SNK_CHECK_GC(98);
     if (py::len(magic) == 0) {
@@ -185,12 +184,12 @@ bool GzipReader_::_read_header()
         SNK_RAISE(py::exception_with<::snk::_gzip::BadGzipFile>(
                 py::box(py::format("Not a gzipped file (", magic, ")"))), 102);
     }
-            SNK_DROP(magic); SNK_GC();
+            SNK_DROP(magic);
     bytes head = _exactly(8);  SNK_KEEP(head); SNK_CHECK(103);
     // L104: if head[0] != 8:
     //           raise BadGzipFile("Unknown compression method")
     Int item_1{};
-    SNK_REQUIRE(head.item(0, item_1), 104);  SNK_KEEP(item_1);
+    SNK_REQUIRE(head.item(0, item_1), 104);
     if (item_1 != 8) {
         // L105: raise BadGzipFile("Unknown compression method")
         SNK_RAISE(py::exception_with<::snk::_gzip::BadGzipFile>(
@@ -217,7 +216,7 @@ bool GzipReader_::_read_header()
     }
     // L116: self.last_mtime = _number(head[2:6])
     Int _number_2 = gzip::_number(head.slice(2, 6));
-            SNK_KEEP(_number_2); SNK_DROP(head); SNK_CHECK_GC(116);
+            SNK_DROP(head); SNK_CHECK(116); SNK_GC_WITH(_number_2);
     this->last_mtime = py::stored<Optional<Int>>(this, Optional<Int>{py::some, _number_2});
     return true;
 }
@@ -225,12 +224,11 @@ bool GzipReader_::_read_header()
 // L119: def _read_eof(self) -> None:
 void GzipReader_::_read_eof()
 {
-    SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, (bytes) _exactly_1, (Int) crc, (Int) length, (bytes) c);
+    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, (Int) crc, (Int) length, (bytes) c);
 
     // L124: crc = _number(self._exactly(4))
-    bytes _exactly_1 = _exactly(4);  SNK_KEEP(_exactly_1); SNK_CHECK_GC(124);
-    Int crc = gzip::_number(_exactly_1);  SNK_KEEP(crc); SNK_DROP(_exactly_1); SNK_CHECK(124);
+    bytes _exactly_1 = _exactly(4);  SNK_CHECK(124); SNK_GC_WITH(_exactly_1);
+    Int crc = gzip::_number(_exactly_1);  SNK_KEEP(crc); SNK_CHECK(124);
     // L125: length = _number(self._exactly(4))
     bytes _exactly_2 = _exactly(4);  SNK_CHECK(125);
     Int length = gzip::_number(_exactly_2);  SNK_KEEP(length); SNK_CHECK(125);
@@ -245,11 +243,10 @@ void GzipReader_::_read_eof()
         SNK_RAISE(py::exception_with<::snk::_gzip::BadGzipFile>(
                 py::box(str("Incorrect length of data produced"))), 129);
     }
-    bytes c = py::bytes_literal<"\000">();  SNK_KEEP(c); SNK_GC();
+    bytes c = py::bytes_literal<"\000">();  SNK_KEEP(c);
     while (c == py::bytes_literal<"\000">()) {  SNK_GC_POLL(134);
         c = _take(1);  SNK_KEEP(c); SNK_CHECK(135);
     }
-            SNK_GC();
     if (py::len(c) != 0) {
         this->_held = py::stored<bytes>(this,
                 c + this->_held.slice(this->_from,
@@ -263,7 +260,7 @@ bytes GzipReader_::more(Int size)
 {
     SNK_LIB_DEF_RECURSIVE(bytes);
 
-    bytes data;  SNK_ROOTS(this, size, data, (bytes) value_1, (bytes) raw, (bytes) unused);
+    bytes data;  SNK_ROOTS(this, size, data, (bytes) raw);
     while (true) {  SNK_GC_POLL(141);
         // L142: if self._decoder.ended():
         //           # Ending case: we've come to the end of a member in the file,
@@ -295,23 +292,22 @@ bytes GzipReader_::more(Int size)
         }
         // L157: raw = self._take(io.DEFAULT_BUFFER_SIZE) if self._decoder.needs_input() else b""
         bool needs_input_1 = this->_decoder->needs_input();  SNK_CHECK(157);
-        bytes value_1;  SNK_KEEP(value_1);
+        bytes value_1;
         if (needs_input_1) {
             bytes _take_1 = _take(::snk::io::DEFAULT_BUFFER_SIZE);  SNK_CHECK(157);
-            value_1 = _take_1;  SNK_KEEP(value_1);
+            value_1 = _take_1;
         } else {
-            value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+            value_1 = py::bytes_literal<"">();
         }
-        bytes raw = value_1;  SNK_KEEP(raw); SNK_DROP(value_1);
+        bytes raw = value_1;  SNK_KEEP(raw);
         data = this->_decoder->decompress(raw, size);  SNK_KEEP(data); SNK_CHECK(158);
-        bytes unused = this->_decoder->unused_data();  SNK_KEEP(unused); SNK_CHECK(159);
+        bytes unused = this->_decoder->unused_data();  SNK_CHECK(159);
         if (py::len(unused) != 0) {
             this->_held = py::stored<bytes>(this,
                     unused + this->_held.slice(this->_from,
                     py::int_constant<std::int64_t{9223372036854775807}>()));
             this->_from = 0;
         }
-                SNK_DROP(unused);
         if (py::len(data) != 0) {
             break;
         }
@@ -335,7 +331,7 @@ void GzipReader_::rewind()
     SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this);
 
     ::snk::compression::_streams::DecompressReader::rewind();  SNK_CHECK_GC(173);
-    this->_held = py::stored<bytes>(this, py::bytes_literal<"">());  SNK_GC();
+    this->_held = py::stored<bytes>(this, py::bytes_literal<"">());
     this->_from = 0;
     this->_new_member = true;
 }
@@ -386,8 +382,7 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, str, std::m
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, filename, mode, compresslevel, fileobj, (str) kind, (str) name,
-            (char32_t) code_1, (::snk::zlib::Compress_*) deflate, (::snk::io::BinaryBase_*) value_1,
-            (GzipReader_*) value_2);
+            (::snk::zlib::Compress_*) deflate);
 
     if (mode != none && ((*mode).contains("t") || (*mode).contains("U"))) {
         // L227: raise ValueError(f"Invalid mode: {mode!r}")
@@ -416,14 +411,14 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, str, std::m
     }
     // L240: if kind[0] not in "rwax":
     //           raise ValueError(f"invalid mode: {kind!r}")
-    char32_t code_1{};  SNK_KEEP(code_1);
+    char32_t code_1{};
     SNK_REQUIRE(kind.code(0, code_1), 240);
     if (!py::text_has("rwax", code_1)) {
         // L241: raise ValueError(f"invalid mode: {kind!r}")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("invalid mode: ", py::repr(kind)))), 241);
     }
-            SNK_DROP(code_1, mode);
+            SNK_DROP(mode);
     ::snk::zlib::Compress_* deflate = nullptr;  SNK_KEEP(deflate);
     if (kind.code_unchecked(0) != U'r') {
         deflate = ::snk::zlib::compressobj(compresslevel, ::snk::zlib::DEFLATED,
@@ -438,12 +433,11 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, str, std::m
                 ::snk::compression::_streams::underlying(
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
                 std::in_place_index<2>, name}, kind);  SNK_CHECK(245);
-        value_1 = underlying_1;  SNK_KEEP(value_1);
+        value_1 = underlying_1;
     } else {
-        value_1 = fileobj;  SNK_KEEP(value_1);
+        value_1 = fileobj;
     }
     ::snk::compression::_streams::CompressedFile::init_(value_1, fileobj == none);
-            SNK_DROP(value_1);
     this->_name = py::stored<str>(this, name);  SNK_DROP(name);
     this->_writes = !kind.startswith("r");  SNK_DROP(kind);
     this->_crc = 0;
@@ -453,13 +447,13 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, str, std::m
     // L252: self._gzip: _GzipReader | None = None if self._writes else _GzipReader(self._fp)
     GzipReader_* value_2;
     if (this->_writes) {
-        value_2 = nullptr;  SNK_KEEP(value_2);
+        value_2 = nullptr;
     } else {
         GzipReader_* _gzipreader_1 = py::init_rooted(py::make<GzipReader_>(), this->_fp);
                 SNK_CHECK(252);
-        value_2 = _gzipreader_1;  SNK_KEEP(value_2);
+        value_2 = _gzipreader_1;
     }
-    this->_gzip = value_2;  SNK_DROP(value_2);
+    this->_gzip = value_2;
     this->_snk_reader = this->_gzip;
     if (this->_writes) {
         SNK_TRY {
@@ -532,8 +526,8 @@ void GzipFile::_write_header(Int compresslevel, Optional<double> mtime)
 
     bytes name;
             SNK_ROOTS_IN(py::ctx(), this, compresslevel, name, (str) basename_1, (Int) value_1,
-                    (Int) seconds, (bytes) effort, (::snk::io::BinaryBase_*) self_1, (bytes) snk_u,
-                    (bytes) tmp_4, (bytes) tmp_5, (bytes) tmp_6);
+                    (bytes) effort, (::snk::io::BinaryBase_*) self_1, (bytes) snk_u, (bytes) tmp_4,
+                    (bytes) tmp_5, (bytes) tmp_6);
     SNK_TRY {
         // L290: name = os.path.basename(self._name).removesuffix(".gz").encode("latin-1")
         str basename_1 = ::snk::os::path::basename(
@@ -554,7 +548,7 @@ void GzipFile::_write_header(Int compresslevel, Optional<double> mtime)
         Int tmp_3 = py::to_int(*mtime);  SNK_CHECK(293);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
-    Int seconds = value_1;  SNK_KEEP(seconds);
+    Int seconds = value_1;
     if (!(0 <= seconds && seconds <= std::int64_t{4294967295})) {
         // L295: raise struct.error("'L' format requires 0 <= number <= 4294967295")
         SNK_RAISE(py::exception_with<::snk::struct_::error>(
@@ -586,12 +580,12 @@ SNK_SMALL bytes GzipFile::_snk_packed(bytes data)
     this->_waiting.append(data);
     this->_waits += py::len(data);
     // L303: return self._pack_waiting() if self._waits >= GzipFile._ENOUGH else b""
-    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
-    if (this->_waits >= GzipFile::ENOUGH_) {
+    bytes value_1;
+    if (this->_waits >= GzipFile::ENOUGH_) {  SNK_ROOTS_IN(py::ctx(), this);
         bytes _pack_waiting_1 = _pack_waiting();  SNK_CHECK(303);
-        value_1 = _pack_waiting_1;  SNK_KEEP(value_1);
+        value_1 = _pack_waiting_1;
     } else {
-        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+        value_1 = py::bytes_literal<"">();
     }
     return value_1;
 }
@@ -599,11 +593,12 @@ SNK_SMALL bytes GzipFile::_snk_packed(bytes data)
 // L305: def _pack_waiting(self) -> bytes:
 bytes GzipFile::_pack_waiting()
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, (bytes) data);
+    SNK_LIB_FRAME(bytes);
 
     if (this->_deflate == none || !(this->_waits != 0)) {
         return py::bytes_literal<"">();
     }
+            SNK_ROOTS_IN(py::ctx(), this, (bytes) data);
     bytes data = py::bytes_literal<"">().join(this->_waiting);  SNK_KEEP(data);
     this->_waiting = py::stored<list<bytes>>(this, list<bytes>());
     this->_waits = 0;
@@ -618,20 +613,20 @@ bytes GzipFile::_pack_waiting()
 bytes GzipFile::_snk_rest()
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), this, (bytes) packed, (bytes) value_1, (bytes) end, (bytes) snk_u,
-            (bytes) tmp_1, (bytes) tmp_2);
+    SNK_ROOTS_IN(py::ctx(), this, (bytes) packed, (bytes) end, (bytes) snk_u, (bytes) tmp_1,
+            (bytes) tmp_2);
 
     bytes packed = _pack_waiting();  SNK_KEEP(packed); SNK_CHECK(315);
     // L316: end = b"" if self._deflate is None else self._deflate.flush()
-    bytes value_1;  SNK_KEEP(value_1);
+    bytes value_1;
     if (this->_deflate == none) {
-        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+        value_1 = py::bytes_literal<"">();
     } else {
         SNK_REQUIRE(py::not_none_attr_ok(this->_deflate, "flush"), 316);
         bytes flush_1 = py::not_none(this->_deflate)->flush(4);  SNK_CHECK(316);
-        value_1 = flush_1;  SNK_KEEP(value_1);
+        value_1 = flush_1;
     }
-    bytes end = value_1;  SNK_KEEP(end); SNK_DROP(value_1);
+    bytes end = value_1;  SNK_KEEP(end);
     // L317: return b"".join([packed, end, self._crc.to_bytes(4, "little"), (self._written &
     //         0xFFFFFFFF).to_bytes(4, "little")])
     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
@@ -661,15 +656,16 @@ Int GzipFile::write(bytes data)
 {
     SNK_LIB_DEF_RECURSIVE(Int);
 
-    _check_not_closed();  SNK_CHECK(325);  SNK_ROOTS(this, data, (Int) write_1);
-    if (!this->_writes) {
+    _check_not_closed();  SNK_CHECK(325);
+    if (!this->_writes) {  SNK_ROOTS(this, data);
         // L327: raise OSError(EBADF, "write() on read-only GzipFile object")
         SNK_RAISE(py::exception_with<OSError>(py::box(::snk::errno_::EBADF_),
                 py::box(str("write() on read-only GzipFile object"))), 327);
     }
+            SNK_ROOTS(this);
     // L328: return super().write(data)
     Int write_1 = ::snk::compression::_streams::CompressedFile::write(data);
-            SNK_KEEP(write_1); SNK_DROP(data); SNK_CHECK_GC(328);
+            SNK_CHECK(328); SNK_GC_WITH(write_1);
     return write_1;
 }
 
@@ -678,10 +674,10 @@ bytes GzipFile::read(Optional<Int> size)
 {
     SNK_LIB_DEF_RECURSIVE(bytes);
 
-    _check_read("read");  SNK_CHECK(331);  SNK_ROOTS(this, (bytes) read_1);
+    _check_read("read");  SNK_CHECK(331);  SNK_ROOTS(this);
     // L332: return super().read(size)
     bytes read_1 = ::snk::compression::_streams::CompressedFile::read(size);
-            SNK_KEEP(read_1); SNK_CHECK_GC(332);
+            SNK_CHECK(332); SNK_GC_WITH(read_1);
     return read_1;
 }
 
@@ -724,15 +720,14 @@ void GzipFile::snk_h_own_5_flush_GzipFile(Int zlib_mode)
     SNK_LIB_DEF_RECURSIVE(void);
 
     _check_not_closed();  SNK_CHECK(346);
-            SNK_ROOTS(this, zlib_mode, (::snk::io::BinaryBase_*) self_1, (bytes) _pack_waiting_1,
-                    (bytes) flush_1);
     if (this->_deflate != none) {
         // L349: self._fp.write(self._pack_waiting() + self._deflate.flush(zlib_mode))
-        ::snk::io::BinaryBase_* self_1 = this->_fp;  SNK_KEEP(self_1);
+        ::snk::io::BinaryBase_* self_1 = this->_fp;
+                SNK_ROOTS(this, zlib_mode, self_1, (bytes) _pack_waiting_1, (bytes) flush_1);
         bytes _pack_waiting_1 = _pack_waiting();  SNK_KEEP(_pack_waiting_1); SNK_CHECK(349);
         SNK_REQUIRE(py::not_none_attr_ok(this->_deflate, "flush"), 349);  SNK_GC();
         bytes flush_1 = py::not_none(this->_deflate)->flush(zlib_mode);
-                SNK_KEEP(flush_1); SNK_CHECK(349);
+                SNK_KEEP(flush_1); SNK_DROP(zlib_mode); SNK_CHECK(349);
         self_1->write(_pack_waiting_1 + flush_1);
                 SNK_DROP(_pack_waiting_1, flush_1, self_1); SNK_CHECK_GC(349);
         this->_fp->flush();  SNK_CHECK(350);
@@ -763,12 +758,13 @@ Int GzipFile::fileno()
 // beginning of the file
 void GzipFile::rewind()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     if (this->_writes) {
         // L366: raise OSError("Can't rewind in write mode")
         SNK_RAISE(py::exception_with<OSError>(py::box(str("Can't rewind in write mode"))), 366);
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     seek(0, 0);  SNK_CHECK(367);
 }
 
@@ -795,25 +791,26 @@ Int GzipFile::seek(Int offset, Int whence)
 {
     SNK_LIB_DEF_RECURSIVE(Int);
 
-    _check_not_closed();  SNK_CHECK(379);  SNK_ROOTS(this, offset, whence, (Int) seek_1);
+    _check_not_closed();  SNK_CHECK(379);
     if (this->_gzip != none) {
         // L381: return self._gzip.seek(offset, whence)
         SNK_REQUIRE(py::not_none_attr_ok(this->_gzip, "seek"), 381);
+                SNK_ROOTS(this, offset, whence);
         Int seek_1 = py::not_none(this->_gzip)->seek(offset, whence);
-                SNK_KEEP(seek_1); SNK_CHECK_GC(381);
+                SNK_CHECK(381); SNK_GC_WITH(seek_1);
         return seek_1;
     }
     if (whence == 1) {
-        offset += this->_written;  SNK_KEEP(offset);
+        offset += this->_written;
     } else if (whence != 0) {
         // L385: raise ValueError("Seek from end not supported")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Seek from end not supported"))), 385);
     }
-            SNK_DROP(whence);
     if (offset < this->_written) {
         // L387: raise OSError("Negative seek in write mode")
         SNK_RAISE(py::exception_with<OSError>(py::box(str("Negative seek in write mode"))), 387);
     }
+            SNK_ROOTS(this, offset);
     while (this->_written < offset) {  SNK_GC_POLL(388);
         // L389: self.write(b"\0" * min(offset - self._written, GzipFile._ENOUGH))
         bytes value_1 = py::bytes_literal<"\000">() *

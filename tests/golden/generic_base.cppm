@@ -209,10 +209,10 @@ template <class K, class V> SNK_SMALL K Pairs<K, V>::key()
 // L104: def value(self) -> V:
 template <class K, class V> SNK_SMALL V Pairs<K, V>::value()
 {
-    SNK_DEF("value", 104, V);  SNK_ROOTS(this, (std::pair<K, V>) get_1);
+    SNK_DEF("value", 104, V);  SNK_ROOTS(this);
 
     // L105: return self.get()[1]
-    std::pair<K, V> get_1 = this->get();  SNK_KEEP(get_1); SNK_CHECK_GC(105);
+    std::pair<K, V> get_1 = this->get();  SNK_CHECK(105); SNK_GC_WITH(get_1);
     return std::get<1>(get_1);
 }
 
@@ -370,10 +370,10 @@ template <class T> void Box<T>::swap(Box<T>* other)
 {
     SNK_DEF("swap", 21, void);
 
-    T mine = this->item;  SNK_ROOTS(this, other, mine, (T) get_1);
+    T mine = this->item;  SNK_ROOTS(this, other, mine);
     // L23: self.put(other.get())
-    T get_1 = other->get();  SNK_KEEP(get_1); SNK_CHECK_GC(23);
-    put(get_1);  SNK_DROP(get_1); SNK_CHECK(23);
+    T get_1 = other->get();  SNK_CHECK(23); SNK_GC_WITH(get_1);
+    put(get_1);  SNK_CHECK(23);
     other->put(mine);  SNK_CHECK(24);
 }
 
@@ -401,31 +401,30 @@ template <class T> str Box<T>::kind()
 // L38: def show(self) -> str:
 template <class T> str Box<T>::show()
 {
-    SNK_DEF("show", 38, str);  SNK_ROOTS(this, (str) tmp_1, (str) kind_1, (str) value_1);
+    SNK_DEF("show", 38, str);  SNK_ROOTS(this, (str) tmp_1, (str) kind_1);
 
     // L39: return f"{type(self).__name__}:{self.kind()}:{self.size}"
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     str kind_1 = kind();  SNK_KEEP(kind_1);
     str value_1 = py::format(tmp_1, ":", kind_1, ":", size());
-            SNK_KEEP(value_1); SNK_DROP(kind_1, tmp_1); SNK_CHECK_GC(39);
+            SNK_DROP(kind_1, tmp_1); SNK_CHECK(39); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L42: def info(cls) -> str:
 template <class T> str Box<T>::info()
 {
-    SNK_DEF("info", 42, str);
-    SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
+    SNK_DEF("info", 42, str);  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2);
 
     // L43: return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int get0_cap_1 = snk_h_get0_cap();
     Int tmp_2 = py::int_text(get0_cap_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
     list<str> get0_tags_1 = snk_h_get0_tags();
-    str tmp_3 = py::format(get0_tags_1);  SNK_KEEP(tmp_3); SNK_GC();
+    str tmp_3 = py::format(get0_tags_1);  SNK_GC_WITH(tmp_3);
     str kind_1 = kind();
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", kind_1);
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(43);
+            SNK_DROP(tmp_1); SNK_CHECK(43); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -461,10 +460,10 @@ Int total(list<Box<Int>*> boxes);
 // L145: def first[T](b: Box[T]) -> T:
 template <class T> SNK_SMALL T first(Box<T>* b)
 {
-    SNK_DEF("first", 145, T);  SNK_ROOTS(b, (T) get_1);
+    SNK_DEF("first", 145, T);  SNK_ROOTS(b);
 
     // L146: return b.get()
-    T get_1 = b->get();  SNK_KEEP(get_1); SNK_DROP(b); SNK_CHECK_GC(146);
+    T get_1 = b->get();  SNK_CHECK(146);
     return get_1;
 }
 

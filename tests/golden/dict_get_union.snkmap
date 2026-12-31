@@ -7,12 +7,12 @@ file dict_get_union.impl.cpp dict_get_union.py
 34 13 def show(v: Value | None) -> str:
 38 14 if v is None:
 39 15 return "None"
-42 16 if isinstance(v, P):
-44 17 return f"P{v.n}"
-48 18 if isinstance(v, str):
-49 19 return "str " + v
-51 20 if isinstance(v, list):
-53 21 return f"list {v}"
+41 16 if isinstance(v, P):
+43 17 return f"P{v.n}"
+47 18 if isinstance(v, str):
+48 19 return "str " + v
+50 20 if isinstance(v, list):
+52 21 return f"list {v}"
 58 22 return f"int {v}"
 f 35 61 13 show
 64 25 def main() -> None:

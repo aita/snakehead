@@ -43,9 +43,9 @@ SNK_SMALL str Span::repr_()
 {
     SNK_DEF("__repr__", 12, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L13: return f"{self.name}{self.days}"
-    str value_1 = py::format(this->name, this->days);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    str value_1 = py::format(this->name, this->days);  SNK_CHECK(13); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -78,21 +78,20 @@ SNK_SMALL double Span::snk_u_ZuZufloat_Zu()
 // L25: def __round__(self, ndigits: int | None = None) -> str:
 SNK_SMALL str Span::snk_u_ZuZuround_Zu(Optional<Int> ndigits)
 {
-    SNK_DEF("__round__", 25, str);  SNK_ROOTS(this, ndigits, (str) value_1);
+    SNK_DEF("__round__", 25, str);  SNK_ROOTS(this, ndigits);
 
     // L26: return f"rounded {self.days} {ndigits}"
     str value_1 = py::format("rounded ", this->days, " ", number_methods::union_text_(ndigits));
-            SNK_KEEP(value_1); SNK_DROP(ndigits); SNK_CHECK_GC(26);
+            SNK_DROP(ndigits); SNK_CHECK(26); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L28: def __divmod__(self, other: "Span") -> "tuple[int, Span]":
 SNK_SMALL std::pair<Int, Span*> Span::snk_u_ZuZudivmod_Zu(Span* other)
 {
-    SNK_DEF("__divmod__", 28, std::pair<Int, Span*>);
-    SNK_ROOTS(this, other, (py::shadow::ErasedWide) held);
+    SNK_DEF("__divmod__", 28, std::pair<Int, Span*>);  SNK_ROOTS(this, other);
 
-    auto held = py::divmod_int(this->days, other->days);  SNK_KEEP(held); SNK_DROP(other); SNK_GC();
+    auto held = py::divmod_int(this->days, other->days);  SNK_DROP(other); SNK_GC_WITH(held);
     auto& [q, r] = held;  SNK_CHECK(29);
     return {q, py::init(py::make<Span>(), r, "s")};
 }
@@ -118,15 +117,16 @@ SNK_SMALL void Money::init_(Int cents)
 // L49: def __round__(self, ndigits: int | None = None) -> "int | Money":
 SNK_SMALL std::variant<Money*, Int> Money::snk_u_ZuZuround_Zu(Optional<Int> ndigits)
 {
-    SNK_DEF("__round__", 49, std::variant<Money*, Int>);  SNK_ROOTS(this, ndigits, (Int) tmp_1);
+    SNK_DEF("__round__", 49, std::variant<Money*, Int>);
 
     if (ndigits == none) {
         // L51: return round(self.cents / 100)
         double truediv_1{};
         SNK_REQUIRE(py::truediv(this->cents, 100, truediv_1), 51);
-        Int tmp_1 = py::round_float(truediv_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+        Int tmp_1 = py::round_float(truediv_1);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
         return std::variant<Money*, Int>{std::in_place_index<1>, tmp_1};
     }
+            SNK_ROOTS(this, ndigits);
     return std::variant<Money*, Int>{std::in_place_index<0>,
             py::init(py::make<Money>(), py::round_int_digits(this->cents, *ndigits - 2))};
 }
@@ -142,15 +142,15 @@ SNK_SMALL Money* Money::snk_u_ZuZuneg_Zu()
 // L57: def __abs__(self) -> "Money":
 Money* Money::snk_u_ZuZuabs_Zu()
 {
-    SNK_DEF("__abs__", 57, Money*);  SNK_ROOTS(this, (Money*) value_1, (Money*) _neg_1);
+    SNK_DEF("__abs__", 57, Money*);
 
     // L58: return self if self.cents >= 0 else -self
-    Money* value_1;
+    Money* value_1 = nullptr;
     if (this->cents >= 0) {
-        value_1 = this;  SNK_KEEP(value_1);
-    } else {
-        Money* _neg_1 = snk_u_ZuZuneg_Zu();  SNK_KEEP(_neg_1); SNK_CHECK_GC(58);
-        value_1 = _neg_1;  SNK_KEEP(value_1);
+        value_1 = this;
+    } else {  SNK_ROOTS(this);
+        Money* _neg_1 = snk_u_ZuZuneg_Zu();  SNK_CHECK(58); SNK_GC_WITH(_neg_1);
+        value_1 = _neg_1;
     }
     return value_1;
 }
@@ -166,10 +166,10 @@ SNK_SMALL Money* Debt::snk_u_ZuZuabs_Zu()
 // L66: def total(m: Money) -> int:
 SNK_SMALL Int total(Money* m)
 {
-    SNK_DEF("total", 66, Int);  SNK_ROOTS(m, (Money*) _abs_1);
+    SNK_DEF("total", 66, Int);  SNK_ROOTS(m);
 
     // L67: return abs(m).cents
-    Money* _abs_1 = m->snk_u_ZuZuabs_Zu();  SNK_KEEP(_abs_1); SNK_DROP(m); SNK_CHECK_GC(67);
+    Money* _abs_1 = m->snk_u_ZuZuabs_Zu();  SNK_CHECK(67);
     return _abs_1->cents;
 }
 
@@ -181,9 +181,9 @@ void snk_h_top()
             (py::stack<Span>) span_obj_2, (py::stack<Span>) span_obj_3,
             (py::stack<Index>) index_obj, (py::stack<Index>) index_obj_1, (Span*) print_arg0,
             (Span*) print_arg1, (Int) print_arg2, (Int) print_arg4, (str) _round_1, (str) _round_2,
-            (str) _round_3, (std::pair<Int, Span*>) values_1, (Int) print_arg0_2,
-            (Span*) print_arg1_2, (std::pair<Int, Span*>) print_arg2_2, (Int) snk_u, (Int) tmp_1,
-            (Money*) tmp_2, (Int) snk_u_1, (Money*) _neg_1, (Int) snk_u_2, (Int) total_1);
+            (str) _round_3, (Int) print_arg0_2, (Span*) print_arg1_2,
+            (std::pair<Int, Span*>) print_arg2_2, (Int) tmp_1, (Int) snk_u_1, (Money*) _neg_1,
+            (Int) snk_u_2, (Int) total_1);
 
     py::stack<Span> span_obj;  SNK_KEEP(span_obj);
     py::stack<Span> span_obj_1;  SNK_KEEP(span_obj_1);
@@ -194,8 +194,7 @@ void snk_h_top()
 
     number_methods::s = py::stored_global<Span*>(py::init(py::make<Span>(), -3, "s"));
     // L71: print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
-    Span* print_arg0 = number_methods::s->snk_u_ZuZuabs_Zu();
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(71);
+    Span* print_arg0 = number_methods::s->snk_u_ZuZuabs_Zu();  SNK_KEEP(print_arg0); SNK_CHECK(71);
     Span* print_arg1 = py::init(py::make<Span>(), 4, "s")->snk_u_ZuZuabs_Zu();
             SNK_KEEP(print_arg1); SNK_CHECK(71);
     Int print_arg2 = number_methods::s->snk_u_ZuZuint_Zu() + 1;  SNK_KEEP(print_arg2);
@@ -219,9 +218,9 @@ void snk_h_top()
     std::pair<Int, Span*> values_1 =
             py::init(span_obj_1.make(), 17,
             "s")->snk_u_ZuZudivmod_Zu(py::init(span_obj.make(), 5, "s"));
-            SNK_KEEP(values_1); SNK_CHECK_GC(73);
+            SNK_CHECK(73); SNK_GC_WITH(values_1);
     number_methods::q = py::stored_global<Int>(values_1.first);
-    number_methods::r = py::stored_global<Span*>(values_1.second);  SNK_DROP(values_1);
+    number_methods::r = py::stored_global<Span*>(values_1.second);
     // L74: print(q, r, divmod(Span(9), Span(4)))
     Int print_arg0_2 = number_methods::q;  SNK_KEEP(print_arg0_2);
     Span* print_arg1_2 = number_methods::r;  SNK_KEEP(print_arg1_2);
@@ -232,10 +231,10 @@ void snk_h_top()
     py::print_in_turn(print_arg0_2, py::text_of(print_arg1_2), print_arg2_2);
             SNK_DROP(print_arg1_2, print_arg2_2); SNK_CHECK_GC(74);
     // L75: print(int(Index(7)), float(Index(7)))
-    Int snk_u = py::init(index_obj.make(), 7)->snk_u_ZuZuindex_Zu();  SNK_KEEP(snk_u); SNK_GC();
+    Int snk_u = py::init(index_obj.make(), 7)->snk_u_ZuZuindex_Zu();  SNK_GC_WITH(snk_u);
     double value_1{};
     SNK_REQUIRE(py::to_float(py::init(index_obj_1.make(), 7)->snk_u_ZuZuindex_Zu(), value_1), 75);
-            SNK_GC();
+            SNK_GC_WITH(snk_u);
     py::print(snk_u, value_1);  SNK_CHECK_GC(75);
     number_methods::m = py::stored_global<Money*>(py::init(py::make<Money>(), 1257));
     // L77: print(round(m), round(m, 1).cents, abs(-m).cents, total(m), total(Debt(-5)))
@@ -246,8 +245,8 @@ void snk_h_top()
     std::variant<Money*, Int> _round_6 =
             number_methods::m->snk_u_ZuZuround_Zu(Optional<Int>{py::some, 1});  SNK_CHECK(77);
     Money* tmp_2 = py::overload_member<0>(_round_6, "Money.__round__", "Money", "Money|int");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
-    Int snk_u_1 = tmp_2->cents;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2);
+            SNK_CHECK(77); SNK_GC_WITH(tmp_2);
+    Int snk_u_1 = tmp_2->cents;  SNK_KEEP(snk_u_1);
     Money* _neg_1 = number_methods::m->snk_u_ZuZuneg_Zu();  SNK_KEEP(_neg_1); SNK_CHECK(77);
     Money* _abs_2 = _neg_1->snk_u_ZuZuabs_Zu();  SNK_DROP(_neg_1); SNK_CHECK(77);
     Int snk_u_2 = _abs_2->cents;  SNK_KEEP(snk_u_2);

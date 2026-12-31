@@ -31,35 +31,32 @@ void ascii85()
     SNK_DEF("ascii85", 8, void);
     SNK_ROOTS((bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
             (bytes) tmp_6, (bytes) tmp_7, (bytes) tmp_8, (bytes) tmp_9, (bytes) tmp_10,
-            (bytes) tmp_11, (bytes) tmp_12, (list<Int>) comp, (bytes) tmp_13, (bytes) tmp_14,
-            (list<bytes>) samples, (bytes) data, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-            (py::shadow::ErasedWide) held_4, (Int) wrap, (bytes) text, (bytes) back,
-            (bytes) b85encode_1, (bytes) z85encode_1, (bytes) b85encode_3, (bytes) z85encode_2,
-            (str) tmp_15, (bytes) a85decode_1, (bytes) a85decode_2, (bytes) a85decode_3,
-            (bytes) a85decode_4);
+            (bytes) tmp_11, (bytes) tmp_12, (bytes) tmp_13, (bytes) tmp_14, (list<bytes>) samples,
+            (bytes) data, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) wrap,
+            (bytes) text, (bytes) b85encode_1, (bytes) z85encode_1, (bytes) b85encode_3,
+            (bytes) z85encode_2, (str) tmp_15, (bytes) a85decode_1, (bytes) a85decode_3);
 
-    ::snk::random::seed(Optional<Int>{py::some, 5});  SNK_GC();
+    ::snk::random::seed(Optional<Int>{py::some, 5});
     // L10: samples = [b"", b"a", b"ab", b"abc", b"abcd", b"\0" * 4, b"\0" * 5, b"\0" * 3, b"    ",
     //         b"      ", b"\xff" * 9,
     //                 b"www.python.org", bytes(range(255)), b"\0\0\0\0    \0\0\0\0x",
     //         random.randbytes(100)]
-    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
-    bytes tmp_2 = py::bytes_literal<"a">();  SNK_KEEP(tmp_2); SNK_GC();
-    bytes tmp_3 = py::bytes_literal<"ab">();  SNK_KEEP(tmp_3); SNK_GC();
-    bytes tmp_4 = py::bytes_literal<"abc">();  SNK_KEEP(tmp_4); SNK_GC();
-    bytes tmp_5 = py::bytes_literal<"abcd">();  SNK_KEEP(tmp_5); SNK_GC();
+    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1);
+    bytes tmp_2 = py::bytes_literal<"a">();  SNK_KEEP(tmp_2);
+    bytes tmp_3 = py::bytes_literal<"ab">();  SNK_KEEP(tmp_3);
+    bytes tmp_4 = py::bytes_literal<"abc">();  SNK_KEEP(tmp_4);
+    bytes tmp_5 = py::bytes_literal<"abcd">();  SNK_KEEP(tmp_5);
     bytes tmp_6 = py::bytes_literal<"\000">() * 4;  SNK_KEEP(tmp_6); SNK_GC();
     bytes tmp_7 = py::bytes_literal<"\000">() * 5;  SNK_KEEP(tmp_7); SNK_GC();
     bytes tmp_8 = py::bytes_literal<"\000">() * 3;  SNK_KEEP(tmp_8); SNK_GC();
-    bytes tmp_9 = py::bytes_literal<"    ">();  SNK_KEEP(tmp_9); SNK_GC();
-    bytes tmp_10 = py::bytes_literal<"      ">();  SNK_KEEP(tmp_10); SNK_GC();
+    bytes tmp_9 = py::bytes_literal<"    ">();  SNK_KEEP(tmp_9);
+    bytes tmp_10 = py::bytes_literal<"      ">();  SNK_KEEP(tmp_10);
     bytes tmp_11 = py::bytes_literal<"\377">() * 9;  SNK_KEEP(tmp_11); SNK_GC();
-    bytes tmp_12 = py::bytes_literal<"www.python.org">();  SNK_KEEP(tmp_12); SNK_GC();
-    list<Int> comp = py::range_list(0, 255, 1);  SNK_KEEP(comp); SNK_GC();
-    bytes tmp_13 = bytes::of_ints(comp);  SNK_KEEP(tmp_13); SNK_DROP(comp); SNK_CHECK_GC(11);
-    bytes tmp_14 = py::bytes_literal<"\000\000\000\000    \000\000\000\000x">();
-            SNK_KEEP(tmp_14); SNK_GC();
+    bytes tmp_12 = py::bytes_literal<"www.python.org">();  SNK_KEEP(tmp_12);
+    list<Int> comp = py::range_list(0, 255, 1);  SNK_GC_WITH(comp);
+    bytes tmp_13 = bytes::of_ints(comp);  SNK_KEEP(tmp_13); SNK_CHECK_GC(11);
+    bytes tmp_14 = py::bytes_literal<"\000\000\000\000    \000\000\000\000x">();  SNK_KEEP(tmp_14);
     bytes randbytes_1 = ::snk::random::randbytes(100);  SNK_CHECK(11);
     list<bytes> samples{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
             tmp_11, tmp_12,
@@ -88,7 +85,7 @@ void ascii85()
                                                 std::variant<bytearray, bytes, str>{
                                                 std::in_place_index<1>, text}, spaces, adobe,
                                                 ::snk::base64::snk_h_default_a85decodeZd_ignorechars);
-                                                SNK_KEEP(back); SNK_CHECK(18);
+                                                SNK_CHECK(18);
                                         if (back.slice(0, py::len(data)) != data ||
                                                 py::small(py::len(back).value() -
                                                 py::len(data).value()) !=
@@ -97,7 +94,7 @@ void ascii85()
                                                 : Int(0))) {
                                             py::print("wrong", data, text, back);
                                         }
-                                                SNK_DROP(back, text);
+                                                SNK_DROP(text);
                                     }
                                 }
                             }
@@ -158,22 +155,20 @@ void ascii85()
     bytes a85decode_2 = ::snk::base64::a85decode(
             std::variant<bytearray, bytes, str>{std::in_place_index<1>,
             py::bytes_literal<"GB\\6`E- ZP=Df.\0121GEb>">()}, false, false,
-            ::snk::base64::snk_h_default_a85decodeZd_ignorechars);
-            SNK_KEEP(a85decode_2); SNK_CHECK_GC(25);
-    py::print(a85decode_1, a85decode_2);  SNK_DROP(a85decode_1, a85decode_2); SNK_GC();
+            ::snk::base64::snk_h_default_a85decodeZd_ignorechars);  SNK_CHECK(25);
+    py::print(a85decode_1, a85decode_2);  SNK_DROP(a85decode_1); SNK_GC();
     // L26: print(base64.a85decode(b"GB\\6`.E.-ZP=Df.1GEb>", ignorechars=b"."),
     //         base64.a85decode(b"y+<U", foldspaces=True))
     bytes a85decode_3 = ::snk::base64::a85decode(
             std::variant<bytearray, bytes, str>{std::in_place_index<1>,
             py::bytes_literal<"GB\\6`.E.-ZP=Df.1GEb>">()}, false, false,
             std::variant<bytearray, bytes>{std::in_place_index<1>, py::bytes_literal<".">()});
-            SNK_KEEP(a85decode_3); SNK_CHECK_GC(26);
+            SNK_KEEP(a85decode_3); SNK_CHECK(26);
     bytes a85decode_4 = ::snk::base64::a85decode(
             std::variant<bytearray, bytes, str>{std::in_place_index<1>,
             py::bytes_literal<"y+<U">()}, true, false,
-            ::snk::base64::snk_h_default_a85decodeZd_ignorechars);
-            SNK_KEEP(a85decode_4); SNK_CHECK_GC(26);
-    py::print(a85decode_3, a85decode_4);  SNK_DROP(a85decode_3, a85decode_4); SNK_GC();
+            ::snk::base64::snk_h_default_a85decodeZd_ignorechars);  SNK_CHECK(26);
+    py::print(a85decode_3, a85decode_4);  SNK_DROP(a85decode_3); SNK_GC();
 }
 
 // L29: def errors() -> None:
@@ -285,10 +280,8 @@ void arguments()
     SNK_DEF("arguments", 47, void);
     SNK_ROOTS((bytearray) data, (bytes) b64encode_1, (bytes) b64encode_2, (bytes) b64encode_3,
             (bytes) b64decode_1, (bytes) b64decode_2, (bytes) urlsafe_b64decode_1,
-            (bytes) b64decode_3, (bytes) b32encode_1, (bytes) b32encode_2, (str) tmp_1,
-            (bytes) b32hexdecode_1, (bytes) b16encode_1, (bytes) encodebytes_1,
-            (bytes) decodebytes_1, (py::shadow::ErasedWide) held, (bytes) bad, (str) tmp_2,
-            (str) tmp_3);
+            (bytes) b32encode_1, (bytes) b32encode_2, (str) tmp_1, (bytes) b32hexdecode_1,
+            (bytes) b16encode_1, (bytes) encodebytes_1, (py::shadow::ErasedWide) held, (bytes) bad);
 
     bytearray data = bytearray::of_view(py::bytes_literal<"\373\357\276\377 snakehead">());
             SNK_KEEP(data); SNK_GC();
@@ -320,7 +313,7 @@ void arguments()
     bytes b64decode_2 = ::snk::base64::b64decode(
             std::variant<bytearray, bytes, str>{std::in_place_index<2>, "****"},
             std::variant<bytearray, bytes, str, std::monostate>{std::in_place_index<1>,
-            py::bytes_literal<"**">()}, false);  SNK_KEEP(b64decode_2); SNK_CHECK_GC(50);
+            py::bytes_literal<"**">()}, false);  SNK_KEEP(b64decode_2); SNK_CHECK(50);
     bytes standard_b64decode_1 = ::snk::base64::standard_b64decode(
             std::variant<bytearray, bytes, str>{std::in_place_index<2>, "++//"});  SNK_CHECK(50);
     py::print(b64decode_1, b64decode_2, standard_b64decode_1);
@@ -334,9 +327,8 @@ void arguments()
             std::variant<bytearray, bytes, str>{std::in_place_index<0>,
             bytearray::of_view(py::bytes_literal<"++//">())},
             std::variant<bytearray, bytes, str, std::monostate>{std::in_place_index<3>}, true);
-            SNK_KEEP(b64decode_3); SNK_CHECK_GC(51);
-    py::print(urlsafe_b64decode_1, b64decode_3);
-            SNK_DROP(b64decode_3, urlsafe_b64decode_1); SNK_GC();
+            SNK_CHECK(51); SNK_GC_WITH(b64decode_3);
+    py::print(urlsafe_b64decode_1, b64decode_3);  SNK_DROP(urlsafe_b64decode_1); SNK_GC();
     // L52: print(base64.b32encode(data), base64.b32decode(base64.b32encode(data).decode()) == data,
     //         base64.b32decode("M1023456", map01="L"))
     bytes b32encode_1 = ::snk::base64::b32encode(
@@ -377,11 +369,11 @@ void arguments()
     bytes decodebytes_1 = ::snk::base64::decodebytes(
             std::variant<bytearray, bytes>{std::in_place_index<0>,
             bytearray::of_view(py::bytes_literal<"QUJD\012">())});
-            SNK_KEEP(decodebytes_1); SNK_CHECK_GC(54);
-    py::print(encodebytes_1, decodebytes_1);  SNK_DROP(decodebytes_1, encodebytes_1); SNK_GC();
+            SNK_CHECK(54); SNK_GC_WITH(decodebytes_1);
+    py::print(encodebytes_1, decodebytes_1);  SNK_DROP(encodebytes_1); SNK_GC();
     {
         auto&& held = list<bytes>{py::bytes_literal<"">(), py::bytes_literal<"a">(),
-                py::bytes_literal<"abc">()};  SNK_KEEP(held); SNK_GC();
+                py::bytes_literal<"abc">()};  SNK_KEEP(held);
         for (bytes bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(55);
             SNK_TRY {
                 // L57: print(base64.b64encode(b"x", bad))
@@ -416,8 +408,8 @@ void arguments()
         py::print(b64decode_5);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L67: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(67);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(67); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(67);
     } SNK_END_TRY
     SNK_TRY {
         // L69: print(base64.b16decode("xy"))
@@ -427,8 +419,8 @@ void arguments()
         py::print(b16decode_2);  SNK_GC();
     } SNK_EXCEPT(::snk::binascii::Error, e) {
         // L71: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(71);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(71);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(71); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(71);
     } SNK_END_TRY
 }
 
@@ -437,7 +429,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::base64::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::base64::snk_h_init();  SNK_CHECK(2);
     ::snk::binascii::snk_h_init();
     ::snk::random::snk_h_init();  SNK_CHECK(4);
 

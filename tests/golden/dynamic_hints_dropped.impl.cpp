@@ -38,11 +38,11 @@ void Row::init_(str name, Any spans, Any seen, list<Any> notes)
 // L21: def __init__(self, xs: list[int]) -> None:
 SNK_SMALL void Tray::init_(list<Int> xs)
 {
-    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, xs, (Any) tmp_1);
+    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, xs);
 
     // L22: self.span: range = range(len(xs))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(py::len(xs))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     this->span = py::stored<Any>(this, tmp_1);
     this->xs = py::stored<list<Int>>(this, xs);
 }
@@ -54,7 +54,7 @@ bool Tray::any_big(Any xs)
 
     // L26: return any(x > 3 for x in xs if x)
     bool comp = false;
-    bool part_running = false;  SNK_ROOTS(this, xs, (Any) x, (py::dyn::Loop) loop_1);
+    bool part_running = false;  SNK_ROOTS(this, (Any) x, (py::dyn::Loop) loop_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
         py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(26);
@@ -138,14 +138,14 @@ bool gen::next(Optional<Int>& out)
 // L8: def half(xs: range) -> range:
 SNK_SMALL Any half(Any xs)
 {
-    SNK_DEF("half", 8, Any);  SNK_ROOTS(xs, (Any) snk_u, (Int) tmp_1, (Any) snk_u_1, (Any) tmp_2);
+    SNK_DEF("half", 8, Any);  SNK_ROOTS(xs, (Any) snk_u, (Any) snk_u_1);
 
     // L9: return xs[: len(xs) // 2]
     Any snk_u = Any();  SNK_KEEP(snk_u); SNK_GC();
-    Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK(9);
+    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(9);
     Any snk_u_1 = py::box(py::floordiv(tmp_1, Int(2)));  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_2 = py::dyn::getslice(xs, snk_u, snk_u_1, Any());
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u, snk_u_1, xs); SNK_CHECK_GC(9);
+            SNK_DROP(snk_u, snk_u_1, xs); SNK_CHECK(9); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -166,14 +166,14 @@ Any grouped(list<Int> xs)
     Any more = py::dyn::unbound();
     Any ys = py::dyn::unbound();
     list<Any> comp = list<Any>::with_room(py::room_of(xs));
-            SNK_ROOTS(xs, out_, more, ys, comp, (Int) x, (bytes) tmp_1, (Any) _dyn_ys_42_8,
-                    (py::dyn::Loop) loop_1, (Any) tmp_4, (Int) item_1);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(39);
+    for (Int x : xs) {  SNK_GC_WITH(xs, out_, more, ys, comp, x); SNK_POLL(39);
         // L39: [[bytes([x])] for x in xs]
-        bytes tmp_1 = bytes::of_ints(list<Int>{x});  SNK_KEEP(tmp_1); SNK_CHECK(39);
-        comp.append(py::box(list<Any>{py::box(tmp_1)}));  SNK_DROP(tmp_1); SNK_CHECK(39);
+        bytes tmp_1 = bytes::of_ints(list<Int>{x});  SNK_CHECK(39);
+        comp.append(py::box(list<Any>{py::box(tmp_1)}));  SNK_CHECK(39);
     }
-    out_ = py::box(comp);  SNK_KEEP(out_); SNK_DROP(comp); SNK_GC();
+    out_ = py::box(comp);  SNK_GC_WITH(xs, out_, more, ys, comp);
+            SNK_ROOTS(xs, out_, more, ys, (Any) _dyn_ys_42_8, (py::dyn::Loop) loop_1, (Any) tmp_4,
+                    (Int) item_1);
     // L40: while len(out) > 2:
     //          more = []
     //          for ys in out[1:]:
@@ -218,15 +218,13 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) held48, (Any) held48_2, (Any) tmp_1, (Any) half_1, (Any) tmp_2, (Any) snk_u_1,
-            (Any) snk_u, (Any) tmp_3, (Any) snk_u_2, (Tray*) tray_1, (Any) snk_u_3, (Any) tmp_5,
-            (Any) tmp_6, (list<Optional<Int>>) comp, (Optional<Int>) elt,
-            (dynamic_hints_dropped::gen*) gen_1, (Optional<Int>) tmp_7, (Any) again_1,
-            (Any) again_2);
+            (Any) snk_u, (Any) tmp_3, (Any) snk_u_2, (Tray*) tray_1, (Any) snk_u_3,
+            (list<Optional<Int>>) comp, (Optional<Int>) elt, (dynamic_hints_dropped::gen*) gen_1,
+            (Optional<Int>) tmp_7, (Any) again_1);
 
     // L48: print(grouped([1, 2]), grouped([1, 2, 3, 4]))
 
-    Any held48 = dynamic_hints_dropped::grouped(list<Int>{1, 2});
-            SNK_KEEP(held48); SNK_CHECK_GC(48);
+    Any held48 = dynamic_hints_dropped::grouped(list<Int>{1, 2});  SNK_KEEP(held48); SNK_CHECK(48);
 
     Any held48_2 = dynamic_hints_dropped::grouped(list<Int>{1, 2, 3, 4});
             SNK_KEEP(held48_2); SNK_CHECK(48);
@@ -241,8 +239,8 @@ void snk_h_top()
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(2))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
     dynamic_hints_dropped::r = py::stored_global<Row*>(
-            py::init_rooted(py::make<Row>(), "a", tmp_2,
-            py::box(list<Any>{py::box(str("x")), Any()}), list<Any>::to_fill()));  SNK_GC();
+            py::init(py::make<Row>(), "a", tmp_2, py::box(list<Any>{py::box(str("x")), Any()}),
+            list<Any>::to_fill()));  SNK_GC();
     dynamic_hints_dropped::r->notes.append(py::box(Int(1)));  SNK_CHECK_GC(51);
     // L52: print(r, r == Row("a", range(2), ["x", None], [1]))
     Any snk_u_1 = py::box(dynamic_hints_dropped::r);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -250,27 +248,26 @@ void snk_h_top()
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(2))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
     Any snk_u_2 =
-            py::box(py::init_rooted(py::make<Row>(), "a", tmp_3,
+            py::box(py::init(py::make<Row>(), "a", tmp_3,
             py::box(list<Any>{py::box(str("x")), Any()}), list<Any>{py::box(Int(1))}));
             SNK_KEEP(snk_u_2); SNK_GC();
     bool tmp_4 = py::dyn::eq(snk_u, snk_u_2);  SNK_CHECK(52);
     py::print(snk_u_1, tmp_4);  SNK_CHECK_GC(52);
     // L53: t = Tray([1, 5])
     Tray* tray_1 = py::init_rooted(py::make<Tray>(), list<Int>{1, 5});
-            SNK_KEEP(tray_1); SNK_CHECK_GC(53);
+            SNK_KEEP(tray_1); SNK_CHECK(53);
     dynamic_hints_dropped::t = py::stored_global<Tray*>(tray_1);  SNK_CHECK(53);
     // L54: print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
     Any snk_u_3 = dynamic_hints_dropped::t->span;  SNK_KEEP(snk_u_3);
     Any tmp_5 = py::dyn::box_list(dynamic_hints_dropped::t->xs, "list[int]");
-            SNK_KEEP(tmp_5);
             SNK_DROP(half_1, held48_2, held48, snk_u, snk_u_1, snk_u_2, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tray_1); SNK_CHECK_GC(54);
-    bool any_big_1 = dynamic_hints_dropped::t->any_big(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(54);
+            SNK_DROP(tmp_3, tray_1); SNK_CHECK(54); SNK_GC_WITH(tmp_5);
+    bool any_big_1 = dynamic_hints_dropped::t->any_big(tmp_5);  SNK_CHECK(54);
     bool any_big_2 = dynamic_hints_dropped::t->any_big(py::box(list<Any>{Any(), py::box(Int(1))}));
             SNK_CHECK_GC(54);
     Any tmp_6 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(4))}));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
-    bool any_big_3 = dynamic_hints_dropped::t->any_big(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(54);
+            SNK_CHECK(54); SNK_GC_WITH(tmp_6);
+    bool any_big_3 = dynamic_hints_dropped::t->any_big(tmp_6);  SNK_CHECK(54);
     py::print(snk_u_3, any_big_1, any_big_2, any_big_3);  SNK_DROP(snk_u_3); SNK_CHECK_GC(54);
     // L55: print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
     double snk_u_4 = dynamic_hints_dropped::kept(2.5, 1);
@@ -291,8 +288,8 @@ void snk_h_top()
     Any again_1 = dynamic_hints_dropped::again(py::box(Int(5)), tuple_of<Any>(), py::box(Int(2)));
             SNK_KEEP(again_1); SNK_CHECK_GC(66);
     Any again_2 = dynamic_hints_dropped::again(py::box(Int(6)), tuple_of<Any>{py::box(Int(7))},
-            py::box(Int(8)));  SNK_KEEP(again_2); SNK_CHECK_GC(66);
-    py::print(again_1, again_2);  SNK_DROP(again_1, again_2); SNK_CHECK_GC(66);
+            py::box(Int(8)));  SNK_CHECK(66); SNK_GC_WITH(again_2);
+    py::print(again_1, again_2);  SNK_DROP(again_1); SNK_CHECK_GC(66);
 }
 
 // The module's initialisation (dynamic_hints_dropped.py's top): it runs once, at the first import

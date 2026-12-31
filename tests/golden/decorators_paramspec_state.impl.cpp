@@ -55,10 +55,10 @@ Int Shape::area()
 // L129: @property @once def label(self) -> str:
 str Shape::_decorated_decorators_paramspec_state_5_Shape_label()
 {
-    SNK_DEF("label", 129, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("label", 129, str);  SNK_ROOTS(this);
 
     // L132: return f"side {self.side}"
-    str value_1 = py::format("side ", this->side);  SNK_KEEP(value_1); SNK_CHECK_GC(132);
+    str value_1 = py::format("side ", this->side);  SNK_CHECK(132); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -66,17 +66,16 @@ str Shape::_decorated_decorators_paramspec_state_5_Shape_label()
 str Shape::label()
 {
     SNK_DEF("wrapper", 130, str);
-    SNK_ROOTS(this, (str) _decorated_decorators_paramspec_state_5_Shape_label_1);
 
     if (decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last == none) {
+                SNK_ROOTS(this);
         // L40: last = f(*args, **kwargs)
         str _decorated_decorators_paramspec_state_5_Shape_label_1 =
                 _decorated_decorators_paramspec_state_5_Shape_label();
-                SNK_KEEP(_decorated_decorators_paramspec_state_5_Shape_label_1); SNK_CHECK_GC(40);
+                SNK_CHECK(40); SNK_GC_WITH(_decorated_decorators_paramspec_state_5_Shape_label_1);
         decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last =
                 py::stored_global<Optional<str>>(
                 Optional<str>{py::some, _decorated_decorators_paramspec_state_5_Shape_label_1});
-                SNK_DROP(_decorated_decorators_paramspec_state_5_Shape_label_1);
     }
     // L41: return last
     SNK_REQUIRE(py::holds_member<0>(
@@ -192,11 +191,11 @@ namespace snk::decorators_paramspec_state {
 // L79: register @count def shout(s: str) -> str:
 SNK_SMALL str shout(str s)
 {
-    SNK_DEF("wrapper", 79, str);  SNK_ROOTS((str) _decorated_shout_2_1);
+    SNK_DEF("wrapper", 79, str);
 
     // L29: return f(*args, **kwargs)
     str _decorated_shout_2_1 = decorators_paramspec_state::snk_u_Zudecorated_shoutZd_2(s);
-            SNK_KEEP(_decorated_shout_2_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29);
     return _decorated_shout_2_1;
 }
 
@@ -328,7 +327,7 @@ str name(str first, Int results)
     fn<Int(str)> note = note_closure_2{};  SNK_ROOTS(note, (str) r, (Int) left);
 
     str r = decorators_paramspec_state::snk_u_Zudecorated_nameZd_2(first, results);
-            SNK_KEEP(r); SNK_CHECK_GC(63);
+            SNK_KEEP(r); SNK_CHECK(63);
     Int left = note(r);  SNK_KEEP(left); SNK_DROP(note); SNK_GC();
     py::print(decorators_paramspec_state::snk_u_Zudecorated_nameZd_first,
             decorators_paramspec_state::snk_u_Zudecorated_nameZd_results.slice(
@@ -346,10 +345,10 @@ namespace snk::decorators_paramspec_state {
 // L102: @count def nothing(n: int) -> None:
 void _decorated_nothing(Int n)
 {
-    SNK_DEF_RECURSIVE("nothing", 102, void);  SNK_ROOTS(n);
+    SNK_DEF_RECURSIVE("nothing", 102, void);
 
-    if (n > 0) {
-        decorators_paramspec_state::nothing(n - 1);  SNK_CHECK_GC(105);
+    if (n > 0) {  SNK_ROOTS(n);
+        decorators_paramspec_state::nothing(n - 1);  SNK_DROP(n); SNK_CHECK_GC(105);
     }
 }
 
@@ -378,9 +377,9 @@ Int wrapper_closure_3::operator()(Shape* s, Int k)
     if (left->value == 0) {
         return -1;
     }
-    left->value -= 1;  SNK_ROOTS((Int) result_1);
+    left->value -= 1;
     // L116: return f(s, k)
-    Int result_1 = f(s, k);  SNK_KEEP(result_1); SNK_CHECK_GC(116);
+    Int result_1 = f(s, k);  SNK_CHECK(116); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -460,7 +459,7 @@ Int lambda_closure_0::operator()(Shape* a0, Int a1)
 // decorators_paramspec_state.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) value_1, (str) value_2);
+    SNK_DEF("<module>", 1, void);
 
     decorators_paramspec_state::order = py::stored_global<list<str>>(list<str>());  SNK_GC();
 
@@ -484,9 +483,8 @@ void snk_h_top()
     // L91:
     str value_1 = py::format(decorators_paramspec_state::snk_u_Zudecorated_halfZd_label, ":",
             decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit);
-            SNK_KEEP(value_1); SNK_CHECK_GC(91);
+            SNK_CHECK(91); SNK_GC_WITH(value_1);
     decorators_paramspec_state::snk_u_Zudecorated_halfZd_first = py::stored_global<str>(value_1);
-            SNK_DROP(value_1);
 
     decorators_paramspec_state::snk_u_Zudecorated_halfZd_room =
             py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit * 2);
@@ -502,9 +500,8 @@ void snk_h_top()
     // L96:
     str value_2 = py::format(decorators_paramspec_state::snk_u_Zudecorated_nameZd_label, ":",
             decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit);
-            SNK_KEEP(value_2); SNK_CHECK_GC(96);
+            SNK_CHECK(96); SNK_GC_WITH(value_2);
     decorators_paramspec_state::snk_u_Zudecorated_nameZd_first = py::stored_global<str>(value_2);
-            SNK_DROP(value_2);
 
     decorators_paramspec_state::snk_u_Zudecorated_nameZd_room =
             py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit * 2);

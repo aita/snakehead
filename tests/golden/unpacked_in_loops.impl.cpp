@@ -68,15 +68,13 @@ Int run(Int steps)
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
     py::range_bounds(step_from_1, step_to_1, 1, step_a_1, step_b_1, nullptr, &step_cut_1);
-            SNK_ROOTS(boxes, sets, total, step_from_1, step_to_1,
-                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1,
-                    (py::shadow::ErasedWide) held, (Box*) pick_1, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Box*) pick_3,
-                    (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);
     if (step_cut_1) {
         py::RangeLoop<true> step_range_1 = py::RangeLoop<true>(step_from_1, step_to_1, 1);
-                SNK_KEEP(step_range_1); SNK_GC();
-        Int step_big_1;  SNK_KEEP(step_big_1);
+                SNK_GC_WITH(steps, boxes, sets, total, step_from_1, step_to_1, step_range_1);
+        Int step_big_1;
+                SNK_ROOTS(boxes, sets, total, step_range_1, step_big_1,
+                        (py::shadow::ErasedWide) held, (Box*) pick_1,
+                        (py::shadow::ErasedWide) held_2);
         for (; step_range_1.next(step_big_1); ) {
                     SNK_KEEP(step_big_1); SNK_KEEP_MOVED(step_range_1); SNK_GC_POLL(18);
             auto held = std::pair<set<Int>, set<Int>>{sets.unchecked((step_big_1 % 3).value()),
@@ -104,9 +102,9 @@ Int run(Int steps)
                         static_cast<std::int64_t>(step_big_1.low_bits() & 3ULL), 1);
                 for (; k < k_end_2; k++) {  SNK_GC();
                     auto held_3 = std::pair<Box*, Box*>{py::init(py::make<Box>(), py::small(k)),
-                            py::init(py::make<Box>(), step_big_1)};  SNK_KEEP(held_3);
+                            py::init(py::make<Box>(), step_big_1)};
                     auto& [x, y] = held_3;
-                    x = py::init(py::make<Box>(), x->n + y->n);  SNK_KEEP(held_3);
+                    x = py::init(py::make<Box>(), x->n + y->n);
                     total = py::own::add<1>(total, x->n);  SNK_KEEP(total);
                 }
             }
@@ -114,8 +112,10 @@ Int run(Int steps)
                     SNK_KEEP(total);
             SNK_REQUIRE(boxes.put(step_big_1 % 3, p), 32);
         }
-                SNK_GC();
+                SNK_DROP(boxes, sets); SNK_GC();
     } else {
+                SNK_ROOTS(boxes, sets, total, (py::shadow::ErasedWide) held_4, (Box*) pick_3,
+                        (py::shadow::ErasedWide) held_5);
         for (std::int64_t step = step_a_1; step < step_b_1; ) {  SNK_GC_POLL(18);
             const std::int64_t step_end_1 = py::range_block_end(step, step_b_1, 1);
             for (; step < step_end_1; step++) {  SNK_GC();
@@ -145,9 +145,9 @@ Int run(Int steps)
                             static_cast<std::int64_t>(static_cast<std::uint64_t>(step) & 3ULL), 1);
                     for (; k < k_end_1; k++) {  SNK_GC();
                         auto held_6 = std::pair<Box*, Box*>{py::init(py::make<Box>(), py::small(k)),
-                                py::init(py::make<Box>(), step)};  SNK_KEEP(held_6);
+                                py::init(py::make<Box>(), step)};
                         auto& [x, y] = held_6;
-                        x = py::init(py::make<Box>(), x->n + y->n);  SNK_KEEP(held_6);
+                        x = py::init(py::make<Box>(), x->n + y->n);
                         total = py::own::add<1>(total, x->n);  SNK_KEEP(total);
                     }
                 }
@@ -163,10 +163,10 @@ Int run(Int steps)
 // L36: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 36, void);  SNK_ROOTS((Int) run_1);
+    SNK_DEF("main", 36, void);
 
     // L37: print(run(7))
-    Int run_1 = unpacked_in_loops::run(7);  SNK_KEEP(run_1); SNK_CHECK_GC(37);
+    Int run_1 = unpacked_in_loops::run(7);  SNK_CHECK(37);
     py::print(run_1);  SNK_CHECK_GC(37);
     // L38: print(run(40))
     Int run_2 = unpacked_in_loops::run(40);  SNK_CHECK(38);

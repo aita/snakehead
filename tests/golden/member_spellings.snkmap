@@ -39,7 +39,7 @@ g 100
 129 55 w = W()
 130 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
 131 57 print(repr(w), str(w), w.repr_(), w.str_())
-134 58 print(NoInit().init_(), K().make()())
-138 59 p = P(1, 2)
-139 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
-f 120 141 54 run
+133 58 print(NoInit().init_(), K().make()())
+137 59 p = P(1, 2)
+138 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+f 120 140 54 run

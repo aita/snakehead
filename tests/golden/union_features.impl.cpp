@@ -41,12 +41,12 @@ SNK_SMALL void Node::init_(str name)
 // L21: def describe(self) -> str:
 SNK_SMALL str Node::describe()
 {
-    SNK_DEF("describe", 21, str);  SNK_ROOTS(this, (str) tmp_1);
+    SNK_DEF("describe", 21, str);
 
     if (this->next != none) {
         // L23: return self.name + "->" + self.next.name
-        str tmp_1 = this->name;  SNK_KEEP(tmp_1);
-        SNK_REQUIRE(py::not_none_attr_ok(this->next, "name"), 23);
+        str tmp_1 = this->name;
+        SNK_REQUIRE(py::not_none_attr_ok(this->next, "name"), 23);  SNK_ROOTS(this, tmp_1);
         return py::format(tmp_1, "->", py::not_none(this->next)->name);
     }
     return this->name + "->end";
@@ -55,19 +55,19 @@ SNK_SMALL str Node::describe()
 // L26: def value_text(self) -> str:
 SNK_SMALL str Node::value_text()
 {
-    SNK_DEF("value_text", 26, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("value_text", 26, str);
 
     if (this->value.index() == 0) {
         // L28: return "int " + str(self.value + 1)
         SNK_REQUIRE(py::holds_member<0>(this->value, "field 'value' of 'Node'", "int",
-                "int|str|NoneType"), 28);
+                "int|str|NoneType"), 28);  SNK_ROOTS(this);
         str value_1 = py::format("int ", *std::get_if<0>(&this->value) + 1);
-                SNK_KEEP(value_1); SNK_CHECK_GC(28);
+                SNK_CHECK(28); SNK_GC_WITH(value_1);
         return value_1;
     } else if (this->value.index() == 1) {
         // L30: return "str " + self.value.upper()
         SNK_REQUIRE(py::holds_member<1>(this->value, "field 'value' of 'Node'", "str",
-                "int|str|NoneType"), 30);
+                "int|str|NoneType"), 30);  SNK_ROOTS(this);
         return "str " + (*std::get_if<1>(&this->value)).upper();
     }
     return "nothing";
@@ -94,12 +94,12 @@ SNK_SMALL void Holder::init_(std::variant<Spot, Int> p)
 // L37: def show(x: int | str) -> str:
 SNK_SMALL str show(std::variant<Int, str> x)
 {
-    SNK_DEF("show", 37, str);  SNK_ROOTS(x, (str) value_1);
+    SNK_DEF("show", 37, str);
 
-    if (x.index() == 0) {
+    if (x.index() == 0) {  SNK_ROOTS(x);
         // L39: return "number " + str(x)
         str value_1 = py::format("number ", *std::get_if<0>(&x));
-                SNK_KEEP(value_1); SNK_CHECK_GC(39);
+                SNK_CHECK(39); SNK_GC_WITH(value_1);
         return value_1;
     }
     return "text " + *std::get_if<1>(&x);
@@ -113,16 +113,15 @@ SNK_SMALL str kind(std::variant<double, Int, str, std::monostate> x)
     if (x == none) {
         return "none";
     }
-            SNK_ROOTS(x, (str) tmp_1, (str) show_1);
-    if (x.index() == 1 || x.index() == 0) {
+    if (x.index() == 1 || x.index() == 0) {  SNK_ROOTS(x);
         // L47: return "numeric " + str(x)
-        str tmp_1 = str(union_features::union_text_(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+        str tmp_1 = str(union_features::union_text_(x));  SNK_CHECK(47); SNK_GC_WITH(tmp_1);
         return "numeric " + tmp_1;
     }
+            SNK_ROOTS(x);
     // L48: return show(x)
     str show_1 = union_features::show(
-            std::variant<Int, str>{std::in_place_index<1>, *std::get_if<2>(&x)});
-            SNK_KEEP(show_1); SNK_DROP(x); SNK_CHECK_GC(48);
+            std::variant<Int, str>{std::in_place_index<1>, *std::get_if<2>(&x)});  SNK_CHECK(48);
     return show_1;
 }
 
@@ -145,11 +144,11 @@ SNK_SMALL str first_word(Node* n)
 {
     SNK_DEF("first_word", 59, str);
 
-    std::variant<Int, str, std::monostate> v = n->value;  SNK_ROOTS(v, (str) show_1);
-    if (v != none) {
+    std::variant<Int, str, std::monostate> v = n->value;
+    if (v != none) {  SNK_ROOTS(v);
         // L62: return show(v)
         str show_1 = union_features::show(py::union_cast<std::variant<Int, str>>(v));
-                SNK_KEEP(show_1); SNK_CHECK_GC(62);
+                SNK_DROP(v); SNK_CHECK(62); SNK_GC_WITH(show_1);
         return show_1;
     }
     return "-";
@@ -168,7 +167,7 @@ void main()
                     (dict<std::variant<Int, str>, Color>) tags, (Color) item_1, (Color) item_2,
                     (set<std::variant<Int, str, std::monostate>>) seen, (Holder*) h);
     // L69: print(a.describe(), b.describe())
-    str describe_1 = a->describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(69);
+    str describe_1 = a->describe();  SNK_KEEP(describe_1); SNK_CHECK(69);
     str describe_2 = b->describe();  SNK_CHECK(69);
     py::print(describe_1, describe_2);  SNK_DROP(describe_1); SNK_CHECK_GC(69);
     a->next = b;

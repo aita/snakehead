@@ -29,7 +29,7 @@ inline bool snk_h_set_Zudyndef_Zusnk_lambda_7_4Zd_k{};
 
 // L4: lambda *a
 struct _snk_lambda_4_8_closure_0 {
-    py::Cell<Any>* snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k;
+    Any snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k;
     Any operator()(tuple_of<Any> _dyn_a, Any k = Any::of_type(&py::dyn::omitted));
 
     void trace_fields(py::Tracer& t) const;

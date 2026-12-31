@@ -16,140 +16,140 @@ file dynamic_unbound_closures.impl.cpp dynamic_unbound_closures.py
 29 10 return n + 1
 f 25 33 9 g
 36 8 def f():
-41 9 def g():
-43 11 r = []
-44 12 for i in range(3):
-47 13 n = i
-49 14 r.append(g())
-54 15 return r
-f 37 55 8 f
-57 19 k = lambda: n
-f 58 64 19 <lambda>
-67 18 def g(q):
-72 19 k = lambda: n
-74 20 if q:
-75 21 n = 2
-79 22 return k()
-f 68 83 18 g
-85 26 fs = [lambda: len(z) for _ in range(2)]
-f 86 94 26 <lambda>
-97 25 def h():
-103 26 fs = [lambda: len(z) for _ in range(2)]
-113 27 len = str
-116 28 z = [1]
-118 29 return fs[0]()
-f 98 122 25 h
-124 34 def b():
-129 35 return n
-f 125 131 34 b
-133 33 def a():
-137 34 def b():
-139 36 return b()
-f 134 141 33 a
-144 32 def nested():
-150 33 def a():
-151 37 n = "own"
-154 38 return a()
-f 145 156 32 nested
-159 41 def comp():
-164 42 return [n for i in range(2)], [n for n in range(2)]
-f 160 170 41 comp
-172 55 def n(k):
-179 56 if k == 0:
-182 57 raise ValueError(k)
-185 58 return n(k - 1)
-f 173 196 55 n
-199 53 def counted(i):
-207 54 if i > 1:
-211 55 def n(k):
-214 59 print(n.__name__, n.__qualname__)
-g 219
-220 59 print(n.__name__, n.__qualname__)
-g 227
-228 59 print(n.__name__, n.__qualname__)
-235 60 return n(2)
-f 200 245 53 counted
-247 65 def n():
-249 66 return 1
-252 68 def n():
-254 69 return 2
-258 63 def either(i):
-263 64 if i:
-264 65 def n():
-265 66 return 1
-267 68 def n():
-268 69 return 2
-272 70 return n()
-f 259 274 63 either
-276 74 def a():
-281 75 return b()
-f 277 285 74 a
-287 77 def b():
-289 78 return 3
-293 73 def mutual(i):
-299 74 def a():
-301 77 def b():
-305 79 return a()
-f 294 307 73 mutual
-310 82 def loop(xs):
-315 83 for v in xs:
-326 84 t: int = v * 2
-329 85 if t > 4:
-330 86 u: int = t
-336 87 return t, u
-f 311 351 82 loop
-353 94 def show():
-358 95 return t
-f 354 367 94 show
-370 90 def cl(i):
-375 91 if i:
-377 92 t: int = 4
-381 94 def show():
-383 96 return show()
-f 371 385 90 cl
-388 99 def bare(i):
-393 100 t: int
-394 101 if i:
-395 102 t = 5
-399 103 return t
-f 389 407 99 bare
-410 106 def redo(i):
-412 107 t = 3
-413 109 return t
-417 5 n = 7
-432 45 print(f(), nested(), comp(), h())
-442 46 for q in (1, 0):
-447 47 try:
-449 48 print(g(q))
-l 448 452
-454 50 print(type(e).__name__, e)
-l 453 457
-461 112 for a in (0, 5):
-476 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 482
-483 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 491
-492 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 500
-501 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 509
-510 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 518
-519 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 527
-528 113 for fn in (counted, either, mutual, cl, bare, redo):
-536 114 try:
-538 115 print(fn(a))
-l 537 543
-545 117 print(type(e).__name__, e)
-l 544 549
-551 119 print(e, 'raised')
-l 550 553
-564 120 for xs in ([], [1], [3, 4]):
-572 121 try:
-574 122 print(loop(xs))
-l 573 577
-579 124 print(e)
-l 578 581
-f 418 584 1 <module>
-588 5 n = 7
+44 9 def g():
+46 11 r = []
+47 12 for i in range(3):
+50 13 n = i
+52 14 r.append(g())
+57 15 return r
+f 37 58 8 f
+60 19 k = lambda: n
+f 61 67 19 <lambda>
+70 18 def g(q):
+77 19 k = lambda: n
+79 20 if q:
+80 21 n = 2
+83 22 return k()
+f 71 86 18 g
+88 26 fs = [lambda: len(z) for _ in range(2)]
+f 89 97 26 <lambda>
+100 25 def h():
+106 26 fs = [lambda: len(z) for _ in range(2)]
+114 27 len = str
+117 28 z = [1]
+119 29 return fs[0]()
+f 101 123 25 h
+125 34 def b():
+130 35 return n
+f 126 132 34 b
+134 33 def a():
+140 34 def b():
+142 36 return b()
+f 135 144 33 a
+147 32 def nested():
+155 33 def a():
+156 37 n = "own"
+159 38 return a()
+f 148 161 32 nested
+164 41 def comp():
+169 42 return [n for i in range(2)], [n for n in range(2)]
+f 165 176 41 comp
+178 55 def n(k):
+184 56 if k == 0:
+187 57 raise ValueError(k)
+190 58 return n(k - 1)
+f 179 201 55 n
+204 53 def counted(i):
+212 54 if i > 1:
+216 55 def n(k):
+219 59 print(n.__name__, n.__qualname__)
+g 224
+225 59 print(n.__name__, n.__qualname__)
+g 232
+233 59 print(n.__name__, n.__qualname__)
+239 60 return n(2)
+f 205 249 53 counted
+251 65 def n():
+253 66 return 1
+256 68 def n():
+258 69 return 2
+262 63 def either(i):
+267 64 if i:
+268 65 def n():
+269 66 return 1
+271 68 def n():
+272 69 return 2
+276 70 return n()
+f 263 278 63 either
+280 74 def a():
+285 75 return b()
+f 281 289 74 a
+291 77 def b():
+293 78 return 3
+297 73 def mutual(i):
+305 74 def a():
+307 77 def b():
+311 79 return a()
+f 298 313 73 mutual
+316 82 def loop(xs):
+321 83 for v in xs:
+332 84 t: int = v * 2
+335 85 if t > 4:
+336 86 u: int = t
+342 87 return t, u
+f 317 357 82 loop
+359 94 def show():
+364 95 return t
+f 360 373 94 show
+376 90 def cl(i):
+383 91 if i:
+385 92 t: int = 4
+389 94 def show():
+391 96 return show()
+f 377 393 90 cl
+396 99 def bare(i):
+401 100 t: int
+402 101 if i:
+403 102 t = 5
+407 103 return t
+f 397 415 99 bare
+418 106 def redo(i):
+420 107 t = 3
+421 109 return t
+425 5 n = 7
+440 45 print(f(), nested(), comp(), h())
+450 46 for q in (1, 0):
+455 47 try:
+457 48 print(g(q))
+l 456 460
+462 50 print(type(e).__name__, e)
+l 461 465
+469 112 for a in (0, 5):
+484 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 490
+491 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 499
+500 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 508
+509 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 517
+518 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 526
+527 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 535
+536 113 for fn in (counted, either, mutual, cl, bare, redo):
+544 114 try:
+546 115 print(fn(a))
+l 545 551
+553 117 print(type(e).__name__, e)
+l 552 557
+559 119 print(e, 'raised')
+l 558 561
+572 120 for xs in ([], [1], [3, 4]):
+580 121 try:
+582 122 print(loop(xs))
+l 581 585
+587 124 print(e)
+l 586 589
+f 426 592 1 <module>
+596 5 n = 7

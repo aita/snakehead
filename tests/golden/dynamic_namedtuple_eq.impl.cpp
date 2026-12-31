@@ -38,10 +38,11 @@ SNK_SMALL bool R::eq_(Any o)
     py::Unrooted unrooted_;
     // L12: return isinstance(o, tuple) and self[0] == o[0]
     bool tmp_1 = py::dyn::is_tuple_value(o);  SNK_CHECK(12);
-    bool and_1 = tmp_1;  SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
+    bool and_1 = tmp_1;
     if (and_1) {
-        Any snk_u = py::box(this->a);  SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_2 = py::dyn::getitem(o, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+        Any snk_u = py::box(this->a);  SNK_GC_WITH(this, o, snk_u);  SNK_ROOTS(o, snk_u);
+        Any tmp_2 = py::dyn::getitem(o, py::box(Int(0)));
+                SNK_DROP(o); SNK_CHECK(12); SNK_GC_WITH(tmp_2);
         bool tmp_3 = py::dyn::eq(snk_u, tmp_2);  SNK_CHECK(12);
         and_1 = tmp_3;
     }
@@ -51,10 +52,10 @@ SNK_SMALL bool R::eq_(Any o)
 // L14: def __ne__(self, o):
 SNK_SMALL bool R::ne_(Any o)
 {
-    SNK_DEF("__ne__", 14, bool);  SNK_ROOTS(o, (Any) tmp_1);
+    SNK_DEF("__ne__", 14, bool);
 
     // L15: return not self == o
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any tmp_1 = py::box(this);  SNK_CHECK(15); SNK_GC_WITH(o, tmp_1);
     bool tmp_2 = py::dyn::eq(tmp_1, o);  SNK_CHECK(15);
     return !tmp_2;
 }
@@ -82,12 +83,12 @@ SNK_SMALL bool U::eq_(Any o)
 // L28: def show(f):
 void show(fn<Any()> f)
 {
-    SNK_DEF("show", 28, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
+    SNK_DEF("show", 28, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         // L30: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(30);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(30);
+        Any result_1 = f();  SNK_CHECK(30); SNK_GC_WITH(result_1);
+        py::print(result_1);  SNK_CHECK_GC(30);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError), e) {
         // L32: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -97,19 +98,19 @@ void show(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: r[2]
-    Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 44, Any);
 
     // L44: mk()
-    Any tmp_1 = py::dyn::call(mk, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+    Any tmp_1 = py::dyn::call(mk, {});  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -120,7 +121,9 @@ void main()
 
     static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2,
+            SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
+                    (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2,
                     (py::shadow::ErasedWide) held_2, (Any) held38, (Int) held38_3, (Any) held38_4,
                     (Any) held38_5, (Any) held38_6, (Any) held38_7, (Any) held38_9, (Any) held38_10,
                     (Any) held38_11, (Any) held38_12, (py::shadow::ErasedWide) held_3, (Any) held40,
@@ -129,6 +132,8 @@ void main()
                     (Any) tmp_12, (Any) held41_2, (Any) tmp_13, (Any) tmp_14, (Any) held41_3,
                     (Any) held41_4, (Any) held41_5, (Any) held41_6, (Any) tmp_15, (Any) tmp_16,
                     (Int) held42_3, (Any) held42_4);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
     auto held =
             py::dyn::as_pair(py::dyn::unpacked(
             py::box(list<Any>{py::box(&R::descriptor), py::box(&U::descriptor)}), 2));
@@ -219,8 +224,10 @@ void main()
             SNK_DROP(tmp_15, tmp_16, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
             SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(42);
     py::print_in_turn(held42, held42_2, held42_3, held42_4);  SNK_DROP(held42_4); SNK_CHECK_GC(42);
-    dynamic_namedtuple_eq::show(lambda_closure_0{r});  SNK_CHECK(43);
-    dynamic_namedtuple_eq::show(lambda_closure_1{mk});  SNK_CHECK(44);
+    dynamic_namedtuple_eq::show(py::in_frame(lambda_frame.make(lambda_closure_0{r})));
+            SNK_CHECK(43);
+    dynamic_namedtuple_eq::show(py::in_frame(lambda_frame_1.make(lambda_closure_1{mk})));
+            SNK_CHECK(44);
 }
 
 // dynamic_namedtuple_eq.py's top, which the initialisation runs.

@@ -2,10 +2,10 @@ snakehead-sourcemap 1
 file frame_reuse_loop.cppm frame_reuse_loop.py
 31 8 class Acc:
 45 15 class D:
-58 24 class Peek:
-74 34 class Base:
-86 39 class Sub(Base):
-98 82 class Even:
+63 24 class Peek:
+79 34 class Base:
+91 39 class Sub(Base):
+103 82 class Even:
 file frame_reuse_loop.impl.cpp frame_reuse_loop.py
 30 9 def __init__(self, n: int, name: str) -> None:
 32 10 self.name = name

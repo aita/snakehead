@@ -51,155 +51,155 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 72 91 def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
 76 92 self._sep = sep     # a character * and ? do not match
 77 93 self._fold = fold   # without regard to case
-81 94 self._pieces: list[Piece] = []
-82 95 if fold:
-83 96 pattern = pattern.lower()
-85 98 self._ends = sep == "" and pattern.count("*") == 1 and "?" not in pattern and "[" not in pattern
-87 99 before, _, after = pattern.partition("*")
-89 100 self._before = before
-90 101 self._after = after
-91 102 none: list[tuple[str, str]] = []
-92 103 i = 0
-93 104 n = len(pattern)
-94 105 while i < n:
-95 106 c = pattern[i]
-96 107 i += 1
-97 108 if c == "*":
-98 109 while i < n and pattern[i] == "*":
-99 110 i += 1
-101 111 self._pieces.append(Piece(STAR, "", none))
-102 112 elif c == "?":
-103 113 self._pieces.append(Piece(ANY, "", none))
-104 114 elif c == "[":
-105 115 j = i
-106 116 if j < n and pattern[j] == "!":
-107 117 j += 1
-109 118 if j < n and pattern[j] == "]":
-110 119 j += 1
-112 120 while j < n and pattern[j] != "]":
-113 121 j += 1
-115 122 if j >= n:
-116 123 self._pieces.append(Piece(LITERAL, "[", none))
-120 125 self._pieces.append(_set(pattern[i:j]))
-123 126 i = j + 1
-126 128 self._pieces.append(Piece(LITERAL, c, none))
-131 130 self._star = -1
-132 131 if sep == "":
-139 132 for k in range(len(self._pieces)):
-151 133 if self._pieces[k].kind == STAR:
-152 134 if self._star >= 0:
-153 135 self._star = -1
-154 136 break
-156 137 self._star = k
-161 133 if self._pieces[k].kind == STAR:
-162 134 if self._star >= 0:
-163 135 self._star = -1
-164 136 break
-166 137 self._star = k
-174 139 def matches(self, name: str) -> bool:
-180 140 if self._fold:
-181 141 name = name.lower()
-183 142 if self._ends:
-184 143 return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
-188 144 pieces = self._pieces
-189 145 n = len(name)
-190 146 m = len(pieces)
-191 147 one = self._star
-193 148 if one >= 0:
-194 149 if n < m - 1:
-195 150 return False
-197 151 for k in range(m - 1, one, -1):
-202 152 if not pieces[k].takes(name[n - m + k]):
-203 153 return False
-206 154 for k in range(one):
-213 155 if not pieces[k].takes(name[k]):
-219 156 return False
-222 157 return True
-224 158 i = 0
-225 159 k = 0
-226 160 star = -1     # the last * met, and where in name what follows it is tried
-227 161 tried = 0
-228 162 while i < n:
-229 163 if k < m and pieces[k].kind == STAR:
-230 164 star = k
-231 165 tried = i
-232 166 k += 1
-233 167 elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
-237 168 i += 1
-238 169 k += 1
-246 170 elif star >= 0 and name[tried] != self._sep:
-253 171 tried += 1
-254 172 i = tried
-255 173 k = star + 1
-257 175 return False
-261 176 while k < m and pieces[k].kind == STAR:
-262 177 k += 1
-264 178 return k == m
-273 47 def _set(stuff: str) -> Piece:
-281 49 negated = stuff[:1] == "!"
-282 50 if negated:
-283 51 stuff = stuff[1:]
-285 52 chars = ""
-287 53 ranges: list[tuple[str, str]] = []
-288 54 if "-" not in stuff:
-289 55 chars = stuff
-292 58 chunks: list[str] = []
-293 59 i = 0
-294 60 n = len(stuff)
-295 61 k = stuff.find("-", 1, n)
-296 62 while k >= 0:
-297 63 chunks.append(stuff[i:k])
-298 64 i = k + 1
-299 65 k = stuff.find("-", k + 3, n)
-301 66 if i < n:
-302 67 chunks.append(stuff[i:])
-305 69 chunks[-1] += "-"
-309 71 for k in range(len(chunks) - 1, 0, -1):
-314 72 if chunks[k - 1][-1] > chunks[k][0]:
-319 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
-323 74 del chunks[k]
-327 75 for k in range(len(chunks)):
-332 76 chunk = chunks[k]
-333 77 start = 1 if k > 0 else 0
-334 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
-336 79 if start < end:
-337 80 chars += chunk[start:end]
-340 81 if k > 0:
-342 82 ranges.append((chunks[k - 1][-1], chunk[0]))
-351 83 if not chars and not ranges:
-352 84 return Piece(ANY if negated else NEVER, "", ranges)
-355 85 return Piece(NOT if negated else SET, chars, ranges)
-364 14 ANY = 0       # ?
-367 15 STAR = 1      # *
-368 16 LITERAL = 2   # a character
-369 17 SET = 3       # [seq]
-370 18 NOT = 4       # [!seq]
-371 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-373 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-378 14 ANY = 0       # ?
+78 94 self._pieces: list[Piece] = []
+81 95 if fold:
+82 96 pattern = pattern.lower()
+84 98 self._ends = sep == "" and pattern.count("*") == 1 and "?" not in pattern and "[" not in pattern
+86 99 before, _, after = pattern.partition("*")
+88 100 self._before = before
+89 101 self._after = after
+90 102 none: list[tuple[str, str]] = []
+91 103 i = 0
+92 104 n = len(pattern)
+93 105 while i < n:
+94 106 c = pattern[i]
+95 107 i += 1
+96 108 if c == "*":
+97 109 while i < n and pattern[i] == "*":
+98 110 i += 1
+100 111 self._pieces.append(Piece(STAR, "", none))
+101 112 elif c == "?":
+102 113 self._pieces.append(Piece(ANY, "", none))
+103 114 elif c == "[":
+104 115 j = i
+105 116 if j < n and pattern[j] == "!":
+106 117 j += 1
+108 118 if j < n and pattern[j] == "]":
+109 119 j += 1
+111 120 while j < n and pattern[j] != "]":
+112 121 j += 1
+114 122 if j >= n:
+115 123 self._pieces.append(Piece(LITERAL, "[", none))
+119 125 self._pieces.append(_set(pattern[i:j]))
+122 126 i = j + 1
+125 128 self._pieces.append(Piece(LITERAL, c, none))
+128 130 self._star = -1
+129 131 if sep == "":
+136 132 for k in range(len(self._pieces)):
+146 133 if self._pieces[k].kind == STAR:
+147 134 if self._star >= 0:
+148 135 self._star = -1
+149 136 break
+151 137 self._star = k
+156 133 if self._pieces[k].kind == STAR:
+157 134 if self._star >= 0:
+158 135 self._star = -1
+159 136 break
+161 137 self._star = k
+169 139 def matches(self, name: str) -> bool:
+173 140 if self._fold:
+174 141 name = name.lower()
+176 142 if self._ends:
+177 143 return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
+181 144 pieces = self._pieces
+182 145 n = len(name)
+183 146 m = len(pieces)
+184 147 one = self._star
+186 148 if one >= 0:
+187 149 if n < m - 1:
+188 150 return False
+190 151 for k in range(m - 1, one, -1):
+194 152 if not pieces[k].takes(name[n - m + k]):
+195 153 return False
+198 154 for k in range(one):
+204 155 if not pieces[k].takes(name[k]):
+210 156 return False
+213 157 return True
+215 158 i = 0
+216 159 k = 0
+217 160 star = -1     # the last * met, and where in name what follows it is tried
+218 161 tried = 0
+219 162 while i < n:
+220 163 if k < m and pieces[k].kind == STAR:
+221 164 star = k
+222 165 tried = i
+223 166 k += 1
+224 167 elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
+228 168 i += 1
+229 169 k += 1
+237 170 elif star >= 0 and name[tried] != self._sep:
+244 171 tried += 1
+245 172 i = tried
+246 173 k = star + 1
+248 175 return False
+252 176 while k < m and pieces[k].kind == STAR:
+253 177 k += 1
+255 178 return k == m
+264 47 def _set(stuff: str) -> Piece:
+269 49 negated = stuff[:1] == "!"
+270 50 if negated:
+271 51 stuff = stuff[1:]
+273 52 chars = ""
+275 53 ranges: list[tuple[str, str]] = []
+277 54 if "-" not in stuff:
+278 55 chars = stuff
+281 58 chunks: list[str] = []
+282 59 i = 0
+283 60 n = len(stuff)
+284 61 k = stuff.find("-", 1, n)
+285 62 while k >= 0:
+286 63 chunks.append(stuff[i:k])
+287 64 i = k + 1
+288 65 k = stuff.find("-", k + 3, n)
+290 66 if i < n:
+291 67 chunks.append(stuff[i:])
+294 69 chunks[-1] += "-"
+298 71 for k in range(len(chunks) - 1, 0, -1):
+303 72 if chunks[k - 1][-1] > chunks[k][0]:
+308 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+312 74 del chunks[k]
+315 75 for k in range(len(chunks)):
+319 76 chunk = chunks[k]
+320 77 start = 1 if k > 0 else 0
+321 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
+323 79 if start < end:
+324 80 chars += chunk[start:end]
+326 81 if k > 0:
+328 82 ranges.append((chunks[k - 1][-1], chunk[0]))
+336 83 if not chars and not ranges:
+337 84 return Piece(ANY if negated else NEVER, "", ranges)
+340 85 return Piece(NOT if negated else SET, chars, ranges)
+349 14 ANY = 0       # ?
+352 15 STAR = 1      # *
+353 16 LITERAL = 2   # a character
+354 17 SET = 3       # [seq]
+355 18 NOT = 4       # [!seq]
+356 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+358 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+363 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 37 24 def _normcase(s: str) -> str:
-41 26 if sys.platform == "win32":
-42 27 return s.replace("/", "\\").lower()
-44 28 return s
-48 35 def _pattern(pat: str) -> Pattern:
-53 36 pattern = _kept.get(pat)
-55 37 if pattern is None:
-56 38 pattern = Pattern(pat, False)
-58 39 if len(_kept) >= 256:
-59 40 _kept.clear()
-61 41 _kept[pat] = pattern
-63 42 return pattern
-72 63 def filter(names: Iterable[str], pat: str) -> list[str]:
-78 65 pattern = _pattern(_normcase(pat))
-80 66 return [name for name in names if pattern.matches(_normcase(name))]
-100 75 def fnmatchcase(name: str, pat: str) -> bool:
-106 81 return _pattern(pat).matches(name)
-113 2 """Filename matching with shell patterns.
-117 19 from snakehead_pattern import Pattern, join_translated_parts, translate_part
-119 32 _kept: dict[str, Pattern] = {}
-125 2 """Filename matching with shell patterns.
+39 26 if sys.platform == "win32":
+40 27 return s.replace("/", "\\").lower()
+42 28 return s
+46 35 def _pattern(pat: str) -> Pattern:
+51 36 pattern = _kept.get(pat)
+52 37 if pattern is None:
+53 38 pattern = Pattern(pat, False)
+55 39 if len(_kept) >= 256:
+56 40 _kept.clear()
+58 41 _kept[pat] = pattern
+60 42 return pattern
+69 63 def filter(names: Iterable[str], pat: str) -> list[str]:
+75 65 pattern = _pattern(_normcase(pat))
+77 66 return [name for name in names if pattern.matches(_normcase(name))]
+97 75 def fnmatchcase(name: str, pat: str) -> bool:
+103 81 return _pattern(pat).matches(name)
+110 2 """Filename matching with shell patterns.
+114 19 from snakehead_pattern import Pattern, join_translated_parts, translate_part
+116 32 _kept: dict[str, Pattern] = {}
+122 2 """Filename matching with shell patterns.
 file itertools.cppm ../../stdlib/itertools.py
 70 88 def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
 115 93 if times is None:
@@ -257,8 +257,8 @@ file itertools.cppm ../../stdlib/itertools.py
 822 44 return items
 850 573 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
 856 588 if _size(repeat) < 0:
-861 589 raise ValueError("repeat argument cannot be negative")
-864 590 pools: list[list[T]] = []
+859 589 raise ValueError("repeat argument cannot be negative")
+862 590 pools: list[list[T]] = []
 865 591 for it in iterables:
 867 592 pools.append([x for x in it])
 876 593 return _product(pools, repeat)
@@ -278,19 +278,19 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 file std_fnmatch_all.cppm std_fnmatch_all.py
 file std_fnmatch_all.impl.cpp std_fnmatch_all.py
 28 4 import fnmatch
-38 7 names = ["".join(p) for n in range(5) for p in itertools.product("ab.", repeat=n)]
-l 53 59
-l 60 61
-66 8 total = 0
-67 9 for n in range(5):
-78 10 for p in itertools.product(["*", "?", "a", "[ab]", "[!a]", "."], repeat=n):
-89 11 pattern = "".join(p)
-94 12 found = fnmatch.filter(names, pattern)
-100 13 places = sum([len(x) * i for i, x in enumerate(found)])
-113 14 total = (total * 31 + len(found) + places) % 1000000007
-119 15 assert all([fnmatch.fnmatchcase(x, pattern) for x in found])
-l 86 140
-l 141 142
-144 16 print(n, total)
-f 29 148 1 <module>
-152 4 import fnmatch
+37 7 names = ["".join(p) for n in range(5) for p in itertools.product("ab.", repeat=n)]
+l 52 57
+l 58 59
+64 8 total = 0
+65 9 for n in range(5):
+76 10 for p in itertools.product(["*", "?", "a", "[ab]", "[!a]", "."], repeat=n):
+87 11 pattern = "".join(p)
+92 12 found = fnmatch.filter(names, pattern)
+98 13 places = sum([len(x) * i for i, x in enumerate(found)])
+112 14 total = (total * 31 + len(found) + places) % 1000000007
+118 15 assert all([fnmatch.fnmatchcase(x, pattern) for x in found])
+l 84 139
+l 140 141
+143 16 print(n, total)
+f 29 147 1 <module>
+151 4 import fnmatch

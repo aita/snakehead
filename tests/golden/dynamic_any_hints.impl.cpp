@@ -78,12 +78,12 @@ SNK_SMALL Any Vec::dot(Vec* o)
     }
     static constexpr py::Function fn_{"dot", snk_file_, 17};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, o, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3);
+    SNK_ENTER();  SNK_ROOTS(this, o, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
     // L18: return self.x * o.x + self.y * o.y
     Any tmp_1 = py::dyn::mul(this->x, o->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
     std::variant<double, Int> tmp_2 = py::num::mul(this->y, o->y);  SNK_KEEP(tmp_2); SNK_CHECK(18);
     Any tmp_3 = py::dyn::add(tmp_1, std::visit([](const auto& v) { return py::box(v); }, tmp_2));
-            SNK_KEEP(tmp_3); SNK_DROP(o, tmp_1, tmp_2); SNK_CHECK_GC(18);
+            SNK_DROP(o, tmp_1, tmp_2); SNK_CHECK(18); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -178,16 +178,16 @@ std::variant<double, Int> total(Any xs)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((Vec*) v, (Any) held42, (Any) value_1, (Vec*) vec_1, (Any) held42_2, (Vec*) vec_2,
-            (Any) held42_3, (Any) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6,
-            (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
-            (std::variant<double, Int>) total_3, (Int) k);
 
     Vec* v = py::init(py::make<Vec>(), py::box(Int(1)),
-            std::variant<double, Int>{std::in_place_index<0>, 2.5});  SNK_KEEP(v); SNK_CHECK_GC(41);
+            std::variant<double, Int>{std::in_place_index<0>, 2.5});  SNK_CHECK(41); SNK_GC_WITH(v);
+            SNK_ROOTS(v, (Any) held42, (Any) value_1, (Any) held42_2, (Any) held42_3,
+                    (Any) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6,
+                    (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
+                    (std::variant<double, Int>) total_3, (Int) k);
     // L42: print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
     Any held42 = v->dot(v);  SNK_KEEP(held42); SNK_CHECK(42);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     if (py::quick_room(1)) {
         while (!quick_1) {
@@ -229,15 +229,15 @@ void main()
     if (!quick_1) {
         Vec* vec_1 = py::init(py::make<Vec>(), py::box(Int(2)),
                 std::variant<double, Int>{std::in_place_index<1>, 0});
-                SNK_KEEP(vec_1); SNK_CHECK_GC(42);
-        Any dot_1 = v->dot(vec_1);  SNK_DROP(vec_1); SNK_CHECK(42);
-        value_1 = dot_1;  SNK_KEEP(value_1); SNK_CHECK(42);
+                SNK_CHECK(42); SNK_GC_WITH(vec_1);
+        Any dot_1 = v->dot(vec_1);  SNK_CHECK(42);
+        value_1 = dot_1;  SNK_CHECK(42);
     }
     Any held42_2 = value_1;  SNK_KEEP(held42_2); SNK_DROP(value_1);
     Vec* vec_2 = py::init(py::make<Vec>(), py::box(true),
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(vec_2); SNK_CHECK_GC(42);
-    Any held42_3 = vec_2->x;  SNK_KEEP(held42_3); SNK_DROP(vec_2);
+            SNK_CHECK(42); SNK_GC_WITH(vec_2);
+    Any held42_3 = vec_2->x;  SNK_KEEP(held42_3);
     Vec* scaled_1 = v->scaled(0);  SNK_CHECK(42);
     Any held42_4 = py::box(scaled_1);  SNK_KEEP(held42_4); SNK_GC();
     Vec* scaled_2 = v->scaled(2);  SNK_CHECK(42);
@@ -274,7 +274,7 @@ void main()
     py::print(dynamic_any_hints::union_text_(total_1), dynamic_any_hints::union_text_(total_2),
             dynamic_any_hints::union_text_(total_3), value_2 + 0.5);
             SNK_DROP(total_1, total_2, total_3); SNK_CHECK_GC(46);
-    Int k = 1;  SNK_KEEP(k);
+    Int k = 1;
     k = k + 1;  SNK_KEEP(k);
     py::print(k, py::type_attr_name(&py::int_type));  SNK_CHECK_GC(49);
 }
@@ -286,7 +286,7 @@ void snk_h_top()
 
     dynamic_any_hints::LIMIT = 3;
 
-    dynamic_any_hints::main();  SNK_CHECK_GC(52);
+    dynamic_any_hints::main();  SNK_CHECK(52);
 }
 
 // The module's initialisation (dynamic_any_hints.py's top): it runs once, at the first import of

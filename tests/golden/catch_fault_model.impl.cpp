@@ -72,11 +72,11 @@ Int first(list<Int> xs)
 // L35: def double(d: dict[int, int]) -> None:
 void double_(dict<Int, Int> d)
 {
-    SNK_DEF("double", 35, void);  SNK_ROOTS(d, (Int) k);
+    SNK_DEF("double", 35, void);  SNK_ROOTS(d);
 
     SNK_TRY {
-        for (Int k : d) {  SNK_KEEP(k); SNK_POLL(38);
-            if (k < 10) {  SNK_GC();
+        for (Int k : d) {  SNK_POLL(38);
+            if (k < 10) {  SNK_GC_WITH(k);
                 d.set(k * 10, 0);
             }
         }
@@ -154,16 +154,16 @@ Int sign(Int n)
     SNK_DEF("sign", 72, Int);
 
     Int result = 0;
-    bool returning = false;  SNK_ROOTS(n, result);
+    bool returning = false;
     SNK_TRY {
         if (n < 0) {
             // L75: raise ValueError("negative")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 75);
         }
     } SNK_EXCEPT(ValueError) {
-        result = 0;  SNK_KEEP(result);
+        result = 0;
         returning = true;
-    } SNK_END_GUARD  py::expect_none_left();
+    } SNK_END_GUARD  SNK_ROOTS(n, result); py::expect_none_left();
     if (returning)
         return result;  SNK_GC();
     return n;
@@ -174,13 +174,13 @@ Int typed()
 {
     SNK_DEF("typed", 81, Int);
 
-    Int result = 0;  SNK_ROOTS(result);
+    Int result = 0;
     SNK_TRY {
         // L83: raise TypeError("no")
         SNK_RAISE(py::exception_with<TypeError>(py::box(str("no"))), 83);
     } SNK_EXCEPT(TypeError) {
-        result = 0;  SNK_KEEP(result);
-    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+        result = 0;
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -189,13 +189,13 @@ str lookup_error()
 {
     SNK_DEF("lookup_error", 88, str);
 
-    str result = {};  SNK_ROOTS(result);
+    str result = {};
     SNK_TRY {
         // L90: raise LookupError("bad")
         SNK_RAISE(py::exception_with<LookupError>(py::box(str("bad"))), 90);
     } SNK_EXCEPT(LookupError) {
-        result = "lookup";  SNK_KEEP(result);
-    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+        result = "lookup";
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -204,13 +204,13 @@ str not_str(Int n)
 {
     SNK_DEF("not_str", 95, str);
 
-    str result = {};  SNK_ROOTS(n, result);
+    str result = {};
     SNK_TRY {
         // L97: raise ValueError(n)
         SNK_RAISE(py::exception_with<ValueError>(py::box(n)), 97);
     } SNK_EXCEPT(ValueError) {
-        result = "int argument";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+        result = "int argument";
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -219,13 +219,13 @@ str two_args(Int n)
 {
     SNK_DEF("two_args", 102, str);
 
-    str result = {};  SNK_ROOTS(n, result);
+    str result = {};
     SNK_TRY {
         // L104: raise ValueError("bad", n)
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad")), py::box(n)), 104);
     } SNK_EXCEPT(ValueError) {
-        result = "two arguments";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+        result = "two arguments";
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -250,14 +250,14 @@ void attribute(A* a, str name)
 {
     SNK_DEF("attribute", 116, void);
 
-    Any v;  SNK_ROOTS(a, name, v, (Any) tmp_1);
+    Any v;  SNK_ROOTS(v);
     SNK_TRY {
         // L118: v: Any = getattr(a, name)
-        Any tmp_1 = py::reflect::getattr(a, name);  SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
-        v = tmp_1;  SNK_KEEP(v); SNK_DROP(tmp_1);
+        Any tmp_1 = py::reflect::getattr(a, name);  SNK_CHECK(118); SNK_GC_WITH(tmp_1);
+        v = tmp_1;  SNK_KEEP(v);
     } SNK_EXCEPT(AttributeError) {
         v = Any();  SNK_KEEP(v); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(a, name); SNK_PASS();
+    } SNK_END_TRY
     py::print(v.is_none());  SNK_DROP(v); SNK_GC();
 }
 
@@ -266,8 +266,7 @@ void main()
 {
     SNK_DEF("main", 124, void);
     SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (list<Int>) empty, (Int) first_1,
-            (Int) third_1, (Int) guarded_1, (Int) sign_1, (str) not_str_1, (Int) call_val_1,
-            (Int) call_val_2);
+            (Int) third_1, (Int) guarded_1, (Int) sign_1, (str) not_str_1, (Int) call_val_1);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
@@ -309,7 +308,7 @@ void main()
     Int call_val_1 = catch_fault_model::call_val(py::init(a_obj.make()));
             SNK_KEEP(call_val_1); SNK_CHECK_GC(136);
     Int call_val_2 = catch_fault_model::call_val(py::init(b_obj.make()));
-            SNK_KEEP(call_val_2); SNK_CHECK_GC(136);
+            SNK_CHECK(136); SNK_GC_WITH(call_val_2);
     py::print(call_val_1, call_val_2);  SNK_CHECK_GC(136);
     catch_fault_model::attribute(py::init(py::make<A>()), "n");  SNK_CHECK(137);
     catch_fault_model::attribute(py::init(py::make<A>()), "m");  SNK_CHECK(138);

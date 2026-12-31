@@ -47,16 +47,18 @@ bool K::eq_(K* o)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2, (Int) m,
-            (py::shadow::ErasedWide) held_3, (Int) spread, (set<K*>) comp, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) mod_1, (Int) mod_2,
-            (set<K*>) s, (set<K*>) comp_2, (Int) i_from_1_2, (Int) i_to_1_2,
-            (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (Int) mod_3, (Int) mod_4,
-            (set<K*>) t, (set<K*>) comp_3, (Int) i_from_1_3, (Int) i_to_1_3,
-            (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3, (Int) mod_5, (Int) mod_6);
 
     {
-        auto&& held = list<Int>{15, 16, 17, 24, 33};  SNK_KEEP(held);
+        auto&& held = list<Int>{15, 16, 17, 24, 33};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2,
+                        (Int) m, (py::shadow::ErasedWide) held_3, (Int) spread, (set<K*>) comp,
+                        (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+                        (Int) i_big_1, (Int) mod_1, (Int) mod_2, (set<K*>) s, (set<K*>) comp_2,
+                        (Int) i_from_1_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2,
+                        (Int) i_big_1_2, (Int) mod_3, (Int) mod_4, (set<K*>) t, (set<K*>) comp_3,
+                        (Int) i_from_1_3, (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3,
+                        (Int) i_big_1_3, (Int) mod_5, (Int) mod_6);
+                SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(22);
             {
                 auto&& held_2 = list<Int>{2, 3, 4};  SNK_KEEP(held_2);
@@ -66,8 +68,8 @@ void main()
                         for (Int spread : held_3) {  SNK_KEEP(spread); SNK_GC_POLL(24);
                             set<K*> comp;  SNK_KEEP(comp);
                             // L25: {K(i, i % spread) for i in range(m)}
-                            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                            Int i_to_1 = m;  SNK_KEEP(i_to_1);
+                            Int i_from_1 = Int(0);
+                            Int i_to_1 = m;
                             std::int64_t i_a_1 = 0;
                             std::int64_t i_b_1 = 0;
                             bool i_cut_1 = false;
@@ -102,8 +104,8 @@ void main()
                             set<K*> s = comp;  SNK_KEEP(s); SNK_DROP(comp);
                             set<K*> comp_2;  SNK_KEEP(comp_2);
                             // L26: {K(i, i % spread) for i in range(1, n)}
-                            Int i_from_1_2 = Int(1);  SNK_KEEP(i_from_1_2);
-                            Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
+                            Int i_from_1_2 = Int(1);
+                            Int i_to_1_2 = n;
                             std::int64_t i_a_1_2 = 0;
                             std::int64_t i_b_1_2 = 0;
                             bool i_cut_1_2 = false;
@@ -144,8 +146,8 @@ void main()
                             set_difference_sizes::LOG.clear();
                             set<K*> comp_3;  SNK_KEEP(comp_3);
                             // L31: {K(i, i % spread) for i in range(m)}
-                            Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
-                            Int i_to_1_3 = m;  SNK_KEEP(i_to_1_3);
+                            Int i_from_1_3 = Int(0);
+                            Int i_to_1_3 = m;
                             std::int64_t i_a_1_3 = 0;
                             std::int64_t i_b_1_3 = 0;
                             bool i_cut_1_3 = false;

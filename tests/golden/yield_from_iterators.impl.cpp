@@ -99,17 +99,17 @@ Int looped(Iterator<Int>* g)
 
     Int x;
     yield_from_iterators::outer<Int>* outer_1 = py::make<yield_from_iterators::outer<Int>>(g);
-            SNK_ROOTS(g, x, outer_1, (Int) tmp_1);
+            SNK_ROOTS(g, x, outer_1);
     SNK_TRY {
         while (outer_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(15);
             break;
         }
-                SNK_KEEP(x); SNK_CHECK_GC(15);
+                SNK_KEEP(x); SNK_CHECK(15);
     } SNK_FINALLY {
         py::close_generator(outer_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(outer_1); SNK_PASS();
     // L17: return next(g, -1)
-    Int tmp_1 = py::next_or(g, -1);  SNK_KEEP(tmp_1); SNK_DROP(g); SNK_CHECK_GC(17);
+    Int tmp_1 = py::next_or(g, -1);  SNK_DROP(g); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -119,11 +119,11 @@ SNK_SMALL Int closed(Iterator<Int>* g)
     SNK_DEF("closed", 20, Int);
 
     Generator<Int, py::NoneType, py::NoneType>* o = py::make<yield_from_iterators::outer<Int>>(g);
-            SNK_ROOTS(g, o, (Int) tmp_1);
+            SNK_ROOTS(g, o);
     py::next_or_stop(o);  SNK_CHECK_GC(22);
     py::close_by_hand(o);  SNK_DROP(o); SNK_CHECK_GC(23);
     // L24: return next(g, -1)
-    Int tmp_1 = py::next_or(g, -1);  SNK_KEEP(tmp_1); SNK_DROP(g); SNK_CHECK_GC(24);
+    Int tmp_1 = py::next_or(g, -1);  SNK_DROP(g); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -133,7 +133,7 @@ Int thrown(Iterator<Int>* g)
     SNK_DEF("thrown", 27, Int);
 
     Generator<Int, py::NoneType, py::NoneType>* o = py::make<yield_from_iterators::outer<Int>>(g);
-            SNK_ROOTS(g, o, (Int) tmp_1);
+            SNK_ROOTS(g, o);
     py::next_or_stop(o);  SNK_CHECK_GC(29);
     SNK_TRY {
         py::throw_into(o, py::exception_with<ValueError>(py::box(str("v"))));  SNK_CHECK_GC(31);
@@ -141,7 +141,7 @@ Int thrown(Iterator<Int>* g)
         py::print_with(" ", " ", "ValueError", py::text_of_exception(e));  SNK_CHECK_GC(33);
     } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
     // L34: return next(g, -1)
-    Int tmp_1 = py::next_or(g, -1);  SNK_KEEP(tmp_1); SNK_DROP(g); SNK_CHECK_GC(34);
+    Int tmp_1 = py::next_or(g, -1);  SNK_DROP(g); SNK_CHECK(34); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -158,13 +158,13 @@ Int lambda_closure_2::operator()(Int x)
 // L37: def one(k: int) -> Iterator[int]:
 Iterator<Int>* one(Int k)
 {
-    SNK_DEF("one", 37, Iterator<Int>*);  SNK_ROOTS(k, (fn<Int(Int)>) snk_u);
+    SNK_DEF("one", 37, Iterator<Int>*);
 
     if (k == 0) {
         return py::iter_list(list<Int>{1, 2, 3});
     } else if (k == 1) {
         // L42: return map(lambda x: x * 2, [1, 2, 3])
-        fn<Int(Int)> snk_u = lambda_closure_1{};  SNK_KEEP(snk_u);
+        fn<Int(Int)> snk_u = lambda_closure_1{};  SNK_ROOTS(snk_u);
         return py::map_iter(snk_u, py::iter_list(list<Int>{1, 2, 3}));
     } else if (k == 2) {
         // L44: return map(lambda x: x * 2, gen())
@@ -193,11 +193,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Int) k_1, (Int) looped_1, (Int) closed_1,
             (yield_from_iterators::outer<std::pair<Int, str>>*) outer_1,
-            (std::pair<Int, str>) tmp_1,
-            (yield_from_iterators::outer<std::pair<Int, str>>*) outer_2,
-            (std::pair<Int, str>) tmp_2, (fn<Int(Int)>) snk_u,
-            (yield_from_iterators::outer<Int>*) outer_3, (Int) tmp_3, (Int) tmp_4,
-            (yield_from_iterators::outer<Int>*) outer_4, (Int) x_1);
+            (yield_from_iterators::outer<std::pair<Int, str>>*) outer_2, (fn<Int(Int)>) snk_u,
+            (yield_from_iterators::outer<Int>*) outer_3, (Int) tmp_3,
+            (yield_from_iterators::outer<Int>*) outer_4);
 
     for (std::int64_t k_i_1 = 0; k_i_1 < 7; ) {  SNK_GC_POLL(55);
 
@@ -237,8 +235,8 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(outer_1); SNK_PASS();
     // L60: print(next(pairs))
     std::pair<Int, str> tmp_1 = py::next_or_stop(yield_from_iterators::pairs);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(60);
     yield_from_iterators::numbered =
             py::stored_global<Iterator<std::pair<Int, str>>*>(
             py::enumerate_iter(py::iter_list(list<str>{"a", "b"}), 0));  SNK_GC();
@@ -256,8 +254,8 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(outer_2); SNK_PASS();
     // L64: print(next(numbered))
     std::pair<Int, str> tmp_2 = py::next_or_stop(yield_from_iterators::numbered);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(64);
+            SNK_CHECK(64); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(64);
     yield_from_iterators::source = py::stored_global<Iterator<Int>*>(
             py::make<yield_from_iterators::gen>());
     // L66: doubled = map(lambda x: x * 2, source)
@@ -279,7 +277,7 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(outer_3); SNK_PASS();
     // L69: print(next(doubled), next(source))
     Int tmp_3 = py::next_or_stop(yield_from_iterators::doubled);  SNK_KEEP(tmp_3); SNK_CHECK_GC(69);
-    Int tmp_4 = py::next_or_stop(yield_from_iterators::source);  SNK_KEEP(tmp_4); SNK_CHECK_GC(69);
+    Int tmp_4 = py::next_or_stop(yield_from_iterators::source);  SNK_CHECK(69); SNK_GC_WITH(tmp_4);
     py::print(tmp_3, tmp_4);  SNK_CHECK_GC(69);
     SNK_TRY {
         // L71: for x in outer(one(0)):
@@ -291,7 +289,7 @@ void snk_h_top()
             while (outer_4->snk_h_next(yield_from_iterators::x)) {  SNK_GC_POLL(71);
                 yield_from_iterators::snk_h_set_x = true;
                 // L72: raise KeyError(x)
-                Int x_1 = yield_from_iterators::x;  SNK_KEEP(x_1);
+                Int x_1 = yield_from_iterators::x;
                 SNK_RAISE(py::exception_with<KeyError>(py::box(x_1)), 72);
             }
                     SNK_CHECK(71);

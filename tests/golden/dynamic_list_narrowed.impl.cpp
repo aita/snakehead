@@ -38,7 +38,7 @@ void change(Any xs, Int v)
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_sort_1{"sort"};
             SNK_ROOTS(xs, v, (Any) tmp_1, (Any) tmp_2, (Int) held21, (Any) held21_2, (Any) held21_3,
-                    (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held21_5, (Any) tmp_4);
+                    (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held21_5);
     if (py::any_is_list(xs)) {
         py::dyn::callmethod(site_append_1, xs, {py::box(v)});  SNK_CHECK_GC(13);
         py::dyn::setitem(xs, py::box(Int(0)), py::box(Int(9)));  SNK_CHECK_GC(14);
@@ -72,8 +72,8 @@ void change(Any xs, Int v)
         }
                 SNK_DROP(loop_1, x); SNK_CHECK_GC(21);
         Any held21_5 = py::box(comp);  SNK_KEEP(held21_5); SNK_DROP(comp); SNK_GC();
-        Any tmp_4 = py::dyn::getslice(xs, Any(), Any(), Any());  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-        bool held21_6 = py::dyn::eq(xs, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(21);
+        Any tmp_4 = py::dyn::getslice(xs, Any(), Any(), Any());  SNK_CHECK(21); SNK_GC_WITH(tmp_4);
+        bool held21_6 = py::dyn::eq(xs, tmp_4);  SNK_CHECK(21);
         py::print_in_turn(held21, held21_2, held21_3, held21_4, held21_5, held21_6);
                 SNK_DROP(held21_2, held21_3, held21_5); SNK_CHECK_GC(21);
     }
@@ -120,7 +120,7 @@ void heaps()
     }
     // L35: print(h, heapq.heappushpop(h, 0), heapq.heapreplace(h, 8), h)
     Int heappushpop_1 = ::snk::heapq::heappushpop<Int>(h, 0);
-            SNK_KEEP(heappushpop_1); SNK_CHECK_GC(35);
+            SNK_KEEP(heappushpop_1); SNK_CHECK(35);
     Int heapreplace_1 = ::snk::heapq::heapreplace<Int>(h, 8);  SNK_CHECK(35);
     py::print(h, heappushpop_1, heapreplace_1, h);  SNK_CHECK_GC(35);
     Int t = 0;  SNK_KEEP(t);
@@ -150,8 +150,7 @@ void main()
     SNK_DEF("main", 48, void);
 
     Any of_any = py::dyn::unbound();
-    list<Int> typed{1, 2};
-            SNK_ROOTS(of_any, typed, (Any) tmp_1, (Int) ov200_refuses_1, (Any) tmp_2, (str) tmp_3);
+    list<Int> typed{1, 2};  SNK_ROOTS(of_any, typed, (Any) tmp_1, (Int) ov200_refuses_1);
     // L50: change(typed, 3)
     Any tmp_1 = py::dyn::box_list(typed, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
     dynamic_list_narrowed::change(tmp_1, 3);  SNK_CHECK(50);
@@ -162,17 +161,17 @@ void main()
     Int ov200_refuses_1 = dynamic_list_narrowed::snk_h_ov200_refuses(of_any,
             Optional<Int>{py::nothing});  SNK_KEEP(ov200_refuses_1); SNK_CHECK(54);
     Any tmp_2 = py::dyn::box_list(typed, "list[int]");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+            SNK_DROP(tmp_1); SNK_CHECK(54); SNK_GC_WITH(tmp_2);
     Int ov200_refuses_2 = dynamic_list_narrowed::snk_h_ov200_refuses(tmp_2,
-            Optional<Int>{py::some, 6});  SNK_DROP(tmp_2); SNK_CHECK(54);
+            Optional<Int>{py::some, 6});  SNK_CHECK(54);
     py::print(of_any, ov200_refuses_1, ov200_refuses_2, typed);
             SNK_DROP(of_any, typed); SNK_CHECK_GC(54);
     SNK_TRY {
         dynamic_list_narrowed::snk_h_ov250_refuses(std::pair<Int, Int>{1, 2}, 3);  SNK_CHECK(56);
     } SNK_EXCEPT(TypeError, e) {
         // L58: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(58);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(58); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(58);
     } SNK_END_TRY
     dynamic_list_narrowed::heaps();  SNK_CHECK(59);
 }
@@ -182,7 +181,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK_GC(7);
+    ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(7);
 
     dynamic_list_narrowed::main();  SNK_CHECK(62);
 }

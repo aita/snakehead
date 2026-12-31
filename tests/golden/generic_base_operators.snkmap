@@ -25,35 +25,35 @@ f 134 139 30 __iadd__
 file generic_base_operators.impl.cpp generic_base_operators.py
 27 38 def total(self) -> int:
 32 39 more = self.default if self.default is not None else 0
-61 40 return sum([x for x in self]) + more
-l 66 70
-l 71 72
-f 28 74 38 total
-77 9 made = 0
-82 36 default: int | None = None
-85 43 a = Ints([1, 2])
-92 44 a += Ints([5])
-97 45 a.default = 10
-109 47 len(a),
-111 48 a[0],
-113 46 print(
-114 50 [x for x in a],
-115 46 print(
-116 50 [x for x in a],
-l 119 123
-l 124 125
-126 51 a.total(),
-127 52 len(a + a),
+56 40 return sum([x for x in self]) + more
+l 61 65
+l 66 67
+f 28 69 38 total
+72 9 made = 0
+77 36 default: int | None = None
+80 43 a = Ints([1, 2])
+86 44 a += Ints([5])
+90 45 a.default = 10
+102 47 len(a),
+104 48 a[0],
+106 46 print(
+107 50 [x for x in a],
+108 46 print(
+109 50 [x for x in a],
+l 112 116
+l 117 118
+119 51 a.total(),
+120 52 len(a + a),
+124 53 bool(Ints([])),
+126 46 print(
+127 47 len(a),
+128 48 a[0],
+129 51 a.total(),
+130 52 len(a + a),
 131 53 bool(Ints([])),
-133 46 print(
-134 47 len(a),
-135 48 a[0],
-136 51 a.total(),
-137 52 len(a + a),
-138 53 bool(Ints([])),
-140 56 b = a
-142 57 b += a
-146 58 b.default = None
-149 59 print(b.total(), a.total(), b is a)
-f 78 153 1 <module>
-157 9 made = 0
+133 56 b = a
+135 57 b += a
+139 58 b.default = None
+142 59 print(b.total(), a.total(), b is a)
+f 73 146 1 <module>
+150 9 made = 0

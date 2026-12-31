@@ -28,8 +28,8 @@ void read(bytes data, Int i)
 {
     SNK_DEF("read", 6, void);
     SNK_ROOTS(data, i, (Int) part_struct_at, (Int) part_struct_at_2, (Int) part_struct_at_3,
-            (Int) part_struct_at_4, (Int) part_struct_at_5, (Int) part_struct_at_6, (Int) tmp_3,
-            (Int) part_bytes_word_2, (Int) tmp_4, (Int) part_bytes_word_4);
+            (Int) part_struct_at_4, (Int) part_struct_at_5, (Int) part_struct_at_6,
+            (Int) part_bytes_word_2, (Int) part_bytes_word_4);
 
     SNK_TRY {
         // L8: print(i, struct.unpack_from("<H", data, i)[0], struct.unpack_from(">h", data, i)[0],
@@ -117,7 +117,7 @@ void read(bytes data, Int i)
         part_bytes_word = py::structs::read_uint(data, i, 2, true).value();
     } else {
         Int tmp_3 = py::int_from_bytes(data.slice(i, i + 2), "little", false);
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+                SNK_CHECK(12); SNK_GC_WITH(tmp_3);
         part_bytes_word = static_cast<std::int64_t>(tmp_3.low_bits() & 65535ULL);
     }
     Int part_bytes_word_2;  SNK_KEEP(part_bytes_word_2);
@@ -132,7 +132,7 @@ void read(bytes data, Int i)
         part_bytes_word_3 = py::structs::read_uint(data, i, 3, false).value();
     } else {
         Int tmp_4 = py::int_from_bytes(data.slice(i, i + 3), "big", false);
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
+                SNK_CHECK(13); SNK_GC_WITH(tmp_4);
         part_bytes_word_3 = static_cast<std::int64_t>(tmp_4.low_bits() & 16777215ULL);
     }
     Int part_bytes_word_4;  SNK_KEEP(part_bytes_word_4);
@@ -263,15 +263,14 @@ void main()
 
     // L35: data = bytes(i * 29 % 128 for i in range(24))
     list<Int> comp;
-            SNK_ROOTS(comp, (bytes) data, (Int) i, (py::shadow::ErasedWide) held, (Int) i_item_1,
-                    (py::shadow::ErasedWide) held_2, (Int) i_item_2,
-                    (py::shadow::ErasedWide) held_3, (Int) v, (Int) total_1, (Int) total_2,
-                    (Int) total_3);
-    for (std::int64_t i_2 = 0; i_2 < 24; i_2++) {  SNK_GC();
+    for (std::int64_t i_2 = 0; i_2 < 24; i_2++) {  SNK_GC_WITH(comp);
         comp.append(py::small(py::mod64(i_2 * 29, 128)));
     }
-    bytes data = bytes::of_ints(comp);  SNK_KEEP(data); SNK_DROP(comp); SNK_CHECK_GC(35);
-    Int i;  SNK_KEEP(i);
+    bytes data = bytes::of_ints(comp);  SNK_CHECK(35); SNK_GC_WITH(comp, data);
+    Int i;
+            SNK_ROOTS(data, i, (py::shadow::ErasedWide) held, (Int) i_item_1,
+                    (py::shadow::ErasedWide) held_2, (Int) i_item_2,
+                    (py::shadow::ErasedWide) held_3, (Int) v, (Int) total_1, (Int) total_2);
     {
         auto&& held = [] {
             static constexpr std::int64_t snk_rows_[] = {
@@ -339,9 +338,9 @@ void main()
     // L41: print(total(data), total(b""), total(data[:7]))
     Int total_1 = bytes_words_small::total(data);  SNK_KEEP(total_1); SNK_CHECK(41);
     Int total_2 = bytes_words_small::total(py::bytes_literal<"">());
-            SNK_KEEP(total_2); SNK_CHECK_GC(41);
+            SNK_KEEP(total_2); SNK_CHECK(41);
     Int total_3 = bytes_words_small::total(data.slice(0, 7));
-            SNK_KEEP(total_3); SNK_DROP(data); SNK_CHECK_GC(41);
+            SNK_DROP(data); SNK_CHECK(41); SNK_GC_WITH(total_3);
     py::print(total_1, total_2, total_3);  SNK_CHECK_GC(41);
 }
 
@@ -350,7 +349,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();  SNK_GC();
+    ::snk::struct_::snk_h_init();
 
     bytes_words_small::main();  SNK_CHECK(44);
 }

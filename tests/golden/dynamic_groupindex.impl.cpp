@@ -30,21 +30,21 @@ Any attempt(Any f)
     SNK_DEF("attempt", 7, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1, (Any) tmp_2, (str) tmp_3);
+    bool returning = false;  SNK_ROOTS(result, (Any) tmp_2);
     SNK_TRY {
         // L9: return f()
-        Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::call(f, {});  SNK_CHECK(9);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(Exception, e) {
         returning = false;
         // L11: return type(e).__name__, str(e)
         Any tmp_2 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_2); SNK_GC();
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_2, py::box(tmp_3)});
-                SNK_KEEP(result); SNK_DROP(tmp_2, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -78,11 +78,11 @@ SNK_SMALL Any f(dict<str, Any> _dyn_k)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 14, Any);
 
     // L14: g['q']
     Any tmp_1 = py::dyn::getitem(dynamic_groupindex::g, py::box(str("q")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -90,10 +90,10 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     // L14: g.pop('a')
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_groupindex::g, {py::box(str("a"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -101,20 +101,20 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
     // L14: g.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, dynamic_groupindex::g, {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 14, Any);
 
     // L14: hash(g)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_groupindex::g});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -138,21 +138,21 @@ void snk_h_top()
     static constinit const py::dyn::Site site_groupindex_4{"groupindex"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_group_1{"group"};
-            SNK_ROOTS_GROUPS(((Any) compile_1, (Any) tmp_1, (Any) held6, (str) held6_2,
-                    (Any) held6_3, (Any) held6_4, (Int) held6_5, (Any) held6_6, (str) held6_9,
-                    (Any) tmp_2, (Any) held14, (Any) tmp_3, (Any) held14_2, (Any) tmp_4,
-                    (Any) held14_3, (Any) tmp_5, (Any) held14_4, (Any) tmp_6, (Any) held14_5,
-                    (Any) tmp_7, (Any) held14_6, (Any) held15, (Any) held15_2, (Any) tmp_8,
-                    (Any) held15_3, (Any) tmp_9, (Any) held15_4, (Any) tmp_10, (Any) held15_5,
-                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) compile_2, (Any) tmp_14,
-                    (Any) tmp_15, (Any) held16, (Any) tmp_16, (Any) held16_2, (Any) held16_3,
-                    (Any) held16_5, (Any) tmp_18, (Any) held16_6, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) held20, (Any) held20_2,
-                    (Any) held20_3, (list<Any>) comp, (Any) k, (py::dyn::Loop) loop_1,
-                    (Any) held20_4, (Any) tmp_24, (Any) held20_5, (Any) tmp_25, (Any) finditer_1,
-                    (py::dyn::Loop) loop_2, (Any) comp_2, (Any) item23_29, (Any) m_1, (Any) tmp_28,
-                    (py::dyn::Loop) loop_3), ((py::shadow::ErasedWide) held));
-    ::snk::re::snk_h_init();  SNK_GC();
+            SNK_ROOTS((Any) compile_1, (Any) tmp_1, (Any) held6, (str) held6_2, (Any) held6_3,
+                    (Any) held6_4, (Int) held6_5, (Any) held6_6, (str) held6_9, (Any) tmp_2,
+                    (Any) held14, (Any) tmp_3, (Any) held14_2, (Any) tmp_4, (Any) held14_3,
+                    (Any) tmp_5, (Any) held14_4, (Any) tmp_6, (Any) held14_5, (Any) tmp_7,
+                    (Any) held14_6, (Any) held15, (Any) held15_2, (Any) tmp_8, (Any) held15_3,
+                    (Any) tmp_9, (Any) held15_4, (Any) tmp_10, (Any) held15_5, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (Any) compile_2, (Any) tmp_14, (Any) tmp_15,
+                    (Any) held16, (Any) tmp_16, (Any) held16_2, (Any) held16_3, (Any) held16_5,
+                    (Any) tmp_18, (Any) held16_6, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
+                    (Any) tmp_22, (Any) tmp_23, (Any) held20, (Any) held20_2, (Any) held20_3,
+                    (list<Any>) comp, (Any) k, (py::dyn::Loop) loop_1, (Any) held20_4, (Any) tmp_24,
+                    (Any) held20_5, (Any) tmp_25, (py::dyn::Loop) loop_2, (Any) comp_2,
+                    (Any) item23_29, (Any) m_1, (Any) tmp_28, (py::dyn::Loop) loop_3,
+                    (py::shadow::ErasedWide) held);
+    ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_groupindex::g = py::stored_global<Any>(py::dyn::unbound());
     // L4: p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
@@ -347,16 +347,15 @@ void snk_h_top()
     //          print({n: m.group(i) for n, i in m.re.groupindex.items()})
     Any finditer_1 = ::snk::_dyn_re::finditer(py::box(str("(?P<k>\\w)=(?P<v>\\w)")),
             py::box(str("a=1 b=2")), 0);
-            SNK_KEEP(finditer_1);
             SNK_DROP(compile_1, compile_2, loop_1, comp, held14_6, held14_2, held14_3, held14_4);
             SNK_DROP(held14, held14_5, held15_2, held15_3, held15_4, held15_5, held15, held16_2);
             SNK_DROP(held16_3, held16, held16_5, held16_6, held20_3, held20_4, held20_5, held20);
             SNK_DROP(held20_2, held6_3, held6_4, held6_6, held6, held6_9, held6_2, k);
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
             SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
-            SNK_DROP(tmp_25, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(22);
-    py::dyn::Loop loop_2 = py::dyn::loop(finditer_1);
-            SNK_KEEP(loop_2); SNK_DROP(finditer_1); SNK_CHECK_GC(22);
+            SNK_DROP(tmp_25, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(22);
+            SNK_GC_WITH(finditer_1);
+    py::dyn::Loop loop_2 = py::dyn::loop(finditer_1);  SNK_KEEP(loop_2); SNK_CHECK_GC(22);
     while (loop_2.next(m)) {  SNK_GC_POLL(22);
         dynamic_groupindex::snk_h_set_m = true;
         // L23: print({n: m.group(i) for n, i in m.re.groupindex.items()})

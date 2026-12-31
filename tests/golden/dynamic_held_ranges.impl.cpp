@@ -35,38 +35,34 @@ SNK_SMALL Int I::snk_u_ZuZuindex_Zu()
 // L5: def a(n):
 Int a(Any n)
 {
-    SNK_DEF("a", 5, Int);
-    SNK_ROOTS(n, (Any) tmp_1, (Int) r, (Int) k, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_DEF("a", 5, Int);  SNK_ROOTS(n, (Int) r);
 
     // L6: r = range(n)
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(6);
-    Int r = py::dyn::to_int(tmp_1);  SNK_KEEP(r); SNK_DROP(tmp_1); SNK_CHECK(6);
+    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_DROP(n); SNK_CHECK(6); SNK_GC_WITH(tmp_1);
+    Int r = py::dyn::to_int(tmp_1);  SNK_KEEP(r); SNK_CHECK(6);
     double t = py::time::perf_counter();  SNK_GC();
-    Int k = 0;  SNK_KEEP(k);
+    Int k = 0;
     // L9: for i in r:
     //         k += i
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = r;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = r;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(9);
-            k = py::own::add<1>(k, i_big_1);  SNK_KEEP(k);
+                SNK_GC_WITH(k, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(k, i_range_1, i_big_1); SNK_POLL(9);
+            k = py::own::add<1>(k, i_big_1);
         }
-                SNK_GC();
+                SNK_GC_WITH(k);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(9);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(k); SNK_POLL(9);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                k = py::own::add<1>(k, Int(i));  SNK_KEEP(k);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(k);
+                k = py::own::add<1>(k, Int(i));
             }
         }
     }
@@ -77,7 +73,7 @@ Int a(Any n)
 Any b(Int n)
 {
     SNK_DEF("b", 12, Any);
-    SNK_ROOTS(n, (Any) r, (list<Int>) k, (Any) i, (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_ROOTS(n, (Any) r, (list<Int>) k, (Any) i, (py::dyn::Loop) loop_1, (Any) tmp_2);
 
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(0)), py::box(n)});
             SNK_KEEP(r); SNK_CHECK_GC(13);
@@ -95,7 +91,7 @@ Any b(Int n)
     // L17: return k, list(r)
     Any tmp_2 = py::dyn::box_list(k, "list[int]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {r});
-            SNK_KEEP(tmp_3); SNK_DROP(i, k, loop_1, n, r); SNK_CHECK_GC(17);
+            SNK_DROP(i, k, loop_1, n, r); SNK_CHECK(17); SNK_GC_WITH(tmp_3);
     return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
 }
 
@@ -104,9 +100,7 @@ Int snk_h_ov200_c(std::variant<Int, str> n)
 {
     SNK_DEF("c", 18, Int);
 
-    Int t = 0;
-            SNK_ROOTS(n, t, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+    Int t = 0;  SNK_ROOTS(n, t);
     for (std::int64_t j = 0; j < 2; ) {  SNK_GC_POLL(20);
         const std::int64_t j_end_1 = py::range_block_end(j, 2, 1);
         for (; j < j_end_1; j++) {  SNK_GC();
@@ -119,19 +113,16 @@ Int snk_h_ov200_c(std::variant<Int, str> n)
                     : std::variant<Int, str>{std::in_place_index<0>, 5};  SNK_KEEP(n);
             // L23: for i in r:
             //          t += i
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = r;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = r;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1);
-                Int i_big_1;  SNK_KEEP(i_big_1);
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(23);
+                Int i_big_1;
+                for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(23);
                     t = py::own::add<1>(t, i_big_1);  SNK_KEEP(t);
                 }
             } else {
@@ -153,7 +144,7 @@ Any shown(Int n)
     SNK_DEF("shown", 35, Any);
 
     Any i = py::dyn::unbound();
-            SNK_ROOTS(n, i, (Any) r, (Any) _dyn_i_37_4, (py::dyn::Loop) loop_1, (Any) tmp_1);
+            SNK_ROOTS(n, i, (Any) r, (Any) _dyn_i_37_4, (py::dyn::Loop) loop_1);
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
             SNK_KEEP(r); SNK_DROP(n); SNK_CHECK_GC(36);
     Any _dyn_i_37_4;  SNK_KEEP(_dyn_i_37_4);
@@ -165,7 +156,7 @@ Any shown(Int n)
     }
             SNK_DROP(_dyn_i_37_4, loop_1); SNK_CHECK_GC(37);
     // L39: return r, i
-    Any tmp_1 = py::dyn::bound(i, "i");  SNK_KEEP(tmp_1); SNK_DROP(i); SNK_CHECK(39);
+    Any tmp_1 = py::dyn::bound(i, "i");  SNK_CHECK(39);
     return py::box(std::pair<Any, Any>{r, tmp_1});
 }
 
@@ -201,10 +192,10 @@ std::pair<list<Int>, list<Int>> twice(Int n)
 
 Int inner_closure_0::operator()()
 {
-    SNK_DEF("inner", 50, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("inner", 50, Int);
 
     // L51: return len(r)
-    Int tmp_1 = py::dyn::len(r);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Int tmp_1 = py::dyn::len(r);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -212,21 +203,23 @@ Int inner_closure_0::operator()()
 Int closed(Int n)
 {
     SNK_DEF("closed", 47, Int);
-    SNK_ROOTS(n, (Any) r, (fn<Int()>) inner, (Any) i, (py::dyn::Loop) loop_1, (Int) result_1);
+    SNK_ROOTS(n, (py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame, (Any) i,
+            (py::dyn::Loop) loop_1);
 
+    py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
-            SNK_KEEP(r); SNK_DROP(n); SNK_CHECK_GC(48);
+            SNK_DROP(n); SNK_CHECK(48); SNK_GC_WITH(r);
 
-    fn<Int()> inner = inner_closure_0{r};  SNK_KEEP(inner);
+    fn<Int()> inner = py::in_frame(inner_frame.make(inner_closure_0{r}));
     Any i;  SNK_KEEP(i);
     // L52: for i in r:
     //          pass
-    py::dyn::Loop loop_1 = py::dyn::loop(r);  SNK_KEEP(loop_1); SNK_DROP(r); SNK_CHECK_GC(52);
+    py::dyn::Loop loop_1 = py::dyn::loop(r);  SNK_KEEP(loop_1); SNK_CHECK_GC(52);
     while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(52);
     }
             SNK_DROP(i, loop_1); SNK_CHECK_GC(52);
     // L54: return inner()
-    Int result_1 = inner();  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(54);
+    Int result_1 = inner();  SNK_CHECK(54); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -274,8 +267,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Int) held28, (Any) held28_2, (Int) held28_3, (Int) held28_4, (Int) held28_5,
             (Int) held28_6, (py::shadow::ErasedWide) held, (Any) x_item_1, (Int) print_arg1,
-            (Int) a_1, (Any) shown_1, (std::pair<list<Int>, list<Int>>) twice_1, (Int) closed_1,
-            (list<std::pair<Int, Int>>) later_1, (Int) a_2);
+            (Any) shown_1, (std::pair<list<Int>, list<Int>>) twice_1, (Int) closed_1,
+            (list<std::pair<Int, Int>>) later_1);
 
     // L28: print(a(5), b(3), c(4), a(I()), a(True), a(-2))
     Int held28 = dynamic_held_ranges::a(py::box(Int(5)));  SNK_KEEP(held28); SNK_CHECK_GC(28);
@@ -309,7 +302,7 @@ void snk_h_top()
         }
     }
     // L32: print(a(10**6))
-    Int a_1 = dynamic_held_ranges::a(py::box(Int(1000000)));  SNK_KEEP(a_1); SNK_CHECK_GC(32);
+    Int a_1 = dynamic_held_ranges::a(py::box(Int(1000000)));  SNK_CHECK(32); SNK_GC_WITH(a_1);
     py::print(a_1);  SNK_CHECK_GC(32);
 
     // L67: print(shown(3), twice(3), closed(4), later(3), a(2 ** 3))
@@ -319,7 +312,7 @@ void snk_h_top()
     Int closed_1 = dynamic_held_ranges::closed(4);  SNK_KEEP(closed_1); SNK_CHECK(67);
     list<std::pair<Int, Int>> later_1 = dynamic_held_ranges::later(3);
             SNK_KEEP(later_1); SNK_CHECK(67);
-    Int a_2 = dynamic_held_ranges::a(py::box(Int(8)));  SNK_KEEP(a_2); SNK_CHECK_GC(67);
+    Int a_2 = dynamic_held_ranges::a(py::box(Int(8)));  SNK_CHECK(67); SNK_GC_WITH(a_2);
     py::print(shown_1, twice_1, closed_1, later_1, a_2);
             SNK_DROP(later_1, shown_1, twice_1); SNK_CHECK_GC(67);
 }

@@ -130,7 +130,7 @@ void trigonometry()
     double tmp_3 = py::math::tan(0.0);  SNK_CHECK(24);
     double tmp_4 = py::math::sin(::snk::math::pi / 6.0);  SNK_CHECK(24);
             SNK_ROOTS((str) show_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
-    str show_1 = std_math::show(tmp_4);  SNK_KEEP(show_1); SNK_CHECK_GC(24);
+    str show_1 = std_math::show(tmp_4);  SNK_KEEP(show_1); SNK_CHECK(24);
     double tmp_5 = py::math::cos(::snk::math::pi / 3.0);  SNK_CHECK(24);
     str show_2 = std_math::show(tmp_5);  SNK_CHECK(24);
     py::print(tmp_1, tmp_2, tmp_3, show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(24);
@@ -339,7 +339,7 @@ void sums()
 {
     SNK_DEF("sums", 61, void);
 
-    list<double> empty;  SNK_ROOTS(empty, (list<double>) comp, (py::shadow::ErasedWide) held);
+    list<double> empty;  SNK_ROOTS(empty, (list<double>) comp);
     // L63: print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50,
     //         -1.0, -1e50]))
     double fsum_1 = ::snk::math::fsum(py::iter_list(list<double>::filled(10, 0.1)));
@@ -374,8 +374,8 @@ void sums()
             SNK_CHECK_GC(65);
     list<double> comp;  SNK_KEEP(comp);
     {
-        auto&& held = list<double>{1.0, 2.0, 3.0};  SNK_KEEP(held);
-        for (double x : held) {  SNK_GC_POLL(65);
+        auto held = list<double>{1.0, 2.0, 3.0};
+        for (double x : held) {  SNK_GC_WITH(held); SNK_POLL(65);
             comp.append(x * 0.1);
         }
     }
@@ -399,7 +399,7 @@ void integers()
             (Int) perm_1, (Int) perm_2, (Int) perm_3, (Int) perm_4);
 
     // L70: print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
-    Int factorial_1 = ::snk::math::factorial(0);  SNK_KEEP(factorial_1); SNK_CHECK_GC(70);
+    Int factorial_1 = ::snk::math::factorial(0);  SNK_KEEP(factorial_1); SNK_CHECK(70);
     Int factorial_2 = ::snk::math::factorial(1);  SNK_KEEP(factorial_2); SNK_CHECK(70);
     Int factorial_3 = ::snk::math::factorial(10);  SNK_KEEP(factorial_3); SNK_CHECK(70);
     Int factorial_4 = ::snk::math::factorial(20);  SNK_CHECK(70);
@@ -537,8 +537,7 @@ void arguments()
 void values()
 {
     SNK_DEF("values", 95, void);
-    SNK_ROOTS((fn<double(double)>) f, (list<double>) comp, (Iterator<double>*) tmp_1,
-            (Iterator<double>*) generator_1, (list<double>) tmp_2);
+    SNK_ROOTS((fn<double(double)>) f, (list<double>) comp, (Iterator<double>*) generator_1);
 
     py::print(::snk::math::pi, ::snk::math::e, ::snk::math::tau, ::snk::math::inf,
             -::snk::math::inf, ::snk::math::nan, ::snk::math::inf > 1e308);  SNK_GC();
@@ -548,15 +547,15 @@ void values()
     list<double> comp;  SNK_KEEP(comp);
     double elt;
     Iterator<double>* tmp_1 = py::map_iter(::snk::math::fabs,
-            py::iter_list(list<double>{1.5, -2.5}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
-    Iterator<double>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
+            py::iter_list(list<double>{1.5, -2.5}));  SNK_CHECK(98); SNK_GC_WITH(tmp_1);
+    Iterator<double>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_GC_POLL(98);
         comp.append(elt);
     }
             SNK_DROP(generator_1); SNK_CHECK(98);
     list<double> tmp_2 = py::sorted_by(list<double>{3.7, -1.2}, ::snk::math::fabs, false);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(98);
-    py::print(result_1, comp, tmp_2);  SNK_DROP(comp, tmp_2); SNK_GC();
+            SNK_CHECK(98); SNK_GC_WITH(tmp_2);
+    py::print(result_1, comp, tmp_2);  SNK_DROP(comp); SNK_GC();
 }
 
 // L101: def main() -> None:
@@ -564,7 +563,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 101, void);
 
-    std_math::powers();  SNK_CHECK_GC(102);
+    std_math::powers();  SNK_CHECK(102);
     std_math::trigonometry();  SNK_CHECK(103);
     std_math::special();  SNK_CHECK(104);
     std_math::parts();  SNK_CHECK(105);

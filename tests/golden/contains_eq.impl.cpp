@@ -47,8 +47,7 @@ void main()
     Tag* a = py::init(py::make<Tag>(), "a", log);
     Tag* b = py::init(py::make<Tag>(), "b", log);
     Tag* c = py::init(py::make<Tag>(), "c", log);
-    list<Tag*> tags{a, b, c};
-            SNK_ROOTS(log, c, tags, (Int) tmp_4, (Int) tmp_5, (list<str>) comp, (Tag*) t);
+    list<Tag*> tags{a, b, c};  SNK_ROOTS(log, c, tags, (Int) tmp_4);
     // L24: print(Tag("B", log) in tags, log)
     bool tmp_1 = py::py_contains(tags, py::init(py::make<Tag>(), "B", log));  SNK_CHECK_GC(24);
     py::print(tmp_1, log);  SNK_CHECK_GC(24);
@@ -65,17 +64,17 @@ void main()
     Int tmp_4 = py::py_index(tags, py::init(py::make<Tag>(), "C", log));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
     Int tmp_5 = py::py_count(tags, py::init(py::make<Tag>(), "A", log));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(30);
+            SNK_CHECK(30); SNK_GC_WITH(tmp_5);
     py::print(tmp_4, tmp_5, log);  SNK_CHECK_GC(30);
     log.clear();  SNK_GC();
     py::py_remove(tags, py::init(py::make<Tag>(), "B", log));  SNK_CHECK_GC(32);
     // L33: print([t.name for t in tags], log)
-    list<str> comp = list<str>::with_room(py::room_of(tags));  SNK_KEEP(comp);
-    for (Tag* t : tags) {  SNK_KEEP(t); SNK_GC_POLL(33);
+    list<str> comp = list<str>::with_room(py::room_of(tags));
+    for (Tag* t : tags) {  SNK_GC_WITH(comp, t); SNK_POLL(33);
         comp.append(t->name);
     }
             SNK_DROP(tags);
-    py::print(comp, log);  SNK_DROP(log, comp); SNK_CHECK_GC(33);
+    py::print(comp, log);  SNK_DROP(log); SNK_CHECK_GC(33);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

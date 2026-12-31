@@ -42,11 +42,11 @@ SNK_SMALL void Table_::init_(dict<str, str> names, dict<str, str> modules)
 std::pair<str, str> Table_::find(str module_, str name)
 {
     SNK_LIB_FRAME(std::pair<str, str>);
-    SNK_ROOTS_IN(py::ctx(), this, module_, name, (Optional<str>) found, (Int) at);
+    SNK_ROOTS_IN(py::ctx(), this, module_, name, (Optional<str>) found);
 
     Optional<str> found = this->names.get_or_none(py::format(module_, " ", name));  SNK_KEEP(found);
     if (found != none) {
-        Int at = (*found).index(" ");  SNK_KEEP(at); SNK_CHECK(236);
+        Int at = (*found).index(" ");  SNK_CHECK(236);
         return {(*found).slice(0, at), (*found).slice(at + 1,
                 py::int_constant<std::int64_t{9223372036854775807}>())};
     }
@@ -293,12 +293,10 @@ dict<str, str> _turned(dict<str, str> table)
     SNK_LIB_FRAME(dict<str, str>);
 
     dict<str, str> comp;
-            SNK_ROOTS_IN(py::ctx(), table, comp, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
     // L242: {new: old for old, new in table.items()}
-    {
-        auto&& held = table.items();  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+    {  SNK_ROOTS_IN(py::ctx(), table, comp);
+        auto&& held = table.items();
+        for (auto held_2 : held) {
             auto& [old, new_Zu242_11] = held_2;
             comp.set(new_Zu242_11, old);
         }

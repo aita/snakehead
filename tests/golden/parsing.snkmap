@@ -19,12 +19,12 @@ f 33 43 12 biggest
 55 23 return "box " + str(b.v)
 f 47 57 20 describe
 60 26 def main() -> None:
-70 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
-89 28 print(repr(s), int(s))
-94 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
-100 30 print(repr(s), float(s))
-106 31 b = biggest([Box(3), Box(9), Box(4)])
-110 32 print(describe(b), describe(None), describe(Box(-1)))
-116 33 words = ["12", "x", "34"]
-118 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
-f 61 124 26 main
+69 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
+88 28 print(repr(s), int(s))
+93 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
+99 30 print(repr(s), float(s))
+105 31 b = biggest([Box(3), Box(9), Box(4)])
+109 32 print(describe(b), describe(None), describe(Box(-1)))
+115 33 words = ["12", "x", "34"]
+117 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+f 61 125 26 main

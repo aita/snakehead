@@ -93,7 +93,7 @@ SNK_SMALL Int load()
 {
     SNK_DEF("load", 79, Int);
 
-    ::snk::flaky::snk_h_init();  SNK_CHECK_GC(80);
+    ::snk::flaky::snk_h_init();  SNK_CHECK(80);
 
     return ::snk::flaky::VALUE;
 }
@@ -103,7 +103,7 @@ SNK_SMALL Int late_count()
 {
     SNK_DEF("late_count", 85, Int);
 
-    ::snk::late::snk_h_init();  SNK_CHECK_GC(86);
+    ::snk::late::snk_h_init();  SNK_CHECK(86);
 
     // L88: return late.count()
     Int count_1 = ::snk::late::count();  SNK_CHECK(88);
@@ -123,14 +123,13 @@ SNK_SMALL Int log(str what)
 void main()
 {
     SNK_DEF("main", 99, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (Box*) box, (str) show_1, (Point*) item_1, (list<Int>) comp,
-            (py::shadow::ErasedWide) held, (Point*) p, (Int) load_1);
+    SNK_ROOTS((py::stack<Box>) box_obj, (str) show_1, (Point*) item_1, (Int) load_1);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    Box* box = py::init(box_obj.make(), "field");  SNK_KEEP(box); SNK_GC();
+    Box* box = py::init(box_obj.make(), "field");  SNK_GC();
     // L101: print(box.show(), box.count())
     str show_1 = box->show();  SNK_KEEP(show_1); SNK_CHECK(101);
-    py::print(show_1, box->count());  SNK_DROP(box, show_1); SNK_CHECK_GC(101);
+    py::print(show_1, box->count());  SNK_DROP(show_1); SNK_CHECK_GC(101);
     py::print(initorder::NEXT, initorder::PICK(initorder::NEXT));  SNK_CHECK_GC(102);
     py::print(initorder::DOUBLE, initorder::TRIPLE, initorder::union_text_(initorder::NOTHING),
             initorder::KINDS.sorted());  SNK_CHECK_GC(103);
@@ -139,15 +138,15 @@ void main()
     Point* item_1 = nullptr;
     SNK_REQUIRE(initorder::BY_NAME.item("one", item_1), 104);  SNK_KEEP(item_1);
     bool snk_u = item_1->eq_(initorder::ONE);  SNK_DROP(item_1);
-    list<Int> comp = list<Int>::with_room(py::room_of(initorder::SORTED));  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(initorder::SORTED));
     {
-        auto&& held = initorder::SORTED;  SNK_KEEP(held);
-        for (Point* p : held) {  SNK_KEEP(p); SNK_GC_POLL(104);
+        auto held = initorder::SORTED;
+        for (Point* p : held) {  SNK_GC_WITH(comp, held, p); SNK_POLL(104);
             comp.append(p->v);
         }
     }
     py::print(initorder::FROM_HANDLER, initorder::FROM_CALLBACK, snk_u, comp, initorder::NO_LATER);
-            SNK_DROP(comp); SNK_CHECK_GC(104);
+            SNK_CHECK_GC(104);
     SNK_TRY {
         initorder::load();  SNK_CHECK(106);
     } SNK_EXCEPT(::snk::state_::Flaky) {
@@ -182,9 +181,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::sizes::snk_h_init();
-            SNK_ROOTS((list<Point*>) tmp_1, (fn<Int()>) item_1, (fn<Int()>) item_2);
-    ::snk::state_::snk_h_init();  SNK_CHECK_GC(16);
+    ::snk::sizes::snk_h_init();  SNK_ROOTS((fn<Int()>) item_1, (fn<Int()>) item_2);
+    ::snk::state_::snk_h_init();  SNK_CHECK(16);
 
     initorder::name = py::stored_global<str>("module");
     initorder::count = py::stored_global<list<Int>>(list<Int>{1, 2, 3});
@@ -206,8 +204,8 @@ void snk_h_top()
     // L59: SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
     list<Point*> snk_u = list<Point*>{py::init(py::make<Point>(), 2), initorder::ONE};
     fn<Int(Point*)> snk_u_1 = lambda_closure_2{};
-    list<Point*> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-    initorder::SORTED = py::stored_global<list<Point*>>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(59);
+    list<Point*> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_CHECK(59); SNK_GC_WITH(tmp_1);
+    initorder::SORTED = py::stored_global<list<Point*>>(tmp_1);  SNK_CHECK(59);
     initorder::STATE = py::stored_global<list<Int>>(list<Int>{1, 2});
     initorder::LATE = py::stored_global<list<Int>>(list<Int>{3, 4, 5});
     initorder::ORIGIN = py::stored_global<list<Int>>(list<Int>{0});

@@ -22,12 +22,12 @@ f 42 70 15 adv
 78 26 raise NotImplementedError
 f 74 79 25 loop
 82 30 def loop(self, n):
-89 31 s = Sys()
-92 32 for _ in range(n):
-104 33 s.adv(0.5)
-116 34 return self._ok(s.bodies[1].x, n)
-f 83 119 30 loop
-122 36 def _ok(self, r, n):
-124 37 return n != 1 and r != 0.0
-128 40 print(NB().loop(3))
-f 129 137 1 <module>
+87 31 s = Sys()
+90 32 for _ in range(n):
+101 33 s.adv(0.5)
+113 34 return self._ok(s.bodies[1].x, n)
+f 83 116 30 loop
+119 36 def _ok(self, r, n):
+121 37 return n != 1 and r != 0.0
+125 40 print(NB().loop(3))
+f 126 134 1 <module>

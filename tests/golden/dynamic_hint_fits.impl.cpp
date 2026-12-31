@@ -67,9 +67,9 @@ SNK_SMALL Any Own::send(Any n)
     }
     static constexpr py::Function fn_{"send", snk_file_, 81};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(n);
     // L82: return n * 2
-    Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(82);
+    Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(82); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -106,10 +106,10 @@ SNK_SMALL Any go(Own* o, str w)
 {
     SNK_DEF("go", 89, Any);
 
-    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS(o, w, (Any) tmp_1);
+    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS(o, w);
     // L90: return o.send(w)
     Any tmp_1 = py::dyn::callmethod(site_send_1, py::box(o), {py::box(w)});
-            SNK_KEEP(tmp_1); SNK_DROP(o, w); SNK_CHECK_GC(90);
+            SNK_DROP(o, w); SNK_CHECK(90); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -162,7 +162,6 @@ void snk_h_top()
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
         py::print(dynamic_hint_fits::f(tmp_2));  SNK_CHECK_GC(48);
     }
-            SNK_GC();
 
     dynamic_hint_fits::a = 3;
     py::print(dynamic_hint_fits::f(dynamic_hint_fits::a));  SNK_CHECK_GC(52);
@@ -171,10 +170,9 @@ void snk_h_top()
     py::print(dynamic_hint_fits::of(dynamic_hint_fits::p), dynamic_hint_fits::of(nullptr));
             SNK_CHECK_GC(56);
     dynamic_hint_fits::p->x = py::stored<Int>(dynamic_hint_fits::p,
-            *std::get_if<0>(&dynamic_hint_fits::v));  SNK_GC();
+            *std::get_if<0>(&dynamic_hint_fits::v));
     // L58: print(p.add(v), p.x)
-    Int add_1 = dynamic_hint_fits::p->add(*std::get_if<0>(&dynamic_hint_fits::v));
-            SNK_KEEP(add_1); SNK_GC();
+    Int add_1 = dynamic_hint_fits::p->add(*std::get_if<0>(&dynamic_hint_fits::v));  SNK_KEEP(add_1);
     py::print(add_1, dynamic_hint_fits::p->x);  SNK_CHECK_GC(58);
     {
         auto&& held_2 = list<P*>{py::init(py::make<P>(), 1), py::init(py::make<Near>(), 2)};

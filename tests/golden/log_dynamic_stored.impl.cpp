@@ -38,9 +38,9 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 12, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L13: return f"P({self.x})"
-    str value_1 = py::format("P(", this->x, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    str value_1 = py::format("P(", this->x, ")");  SNK_CHECK(13); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -57,9 +57,8 @@ SNK_SMALL void keep(::snk::_snakehead_log::Record* r)
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (P*) who_22_38_, (::snk::_snakehead_log::Logger*) part_log_made,
-            (::snk::_snakehead_log::Logger*) x, (dict<str, list<P*>>) more_23_42_,
-            (Optional<dict<str, Any>>) made_23_42_);
+    SNK_ROOTS((py::stack<P>) p_obj, (::snk::_snakehead_log::Logger*) x,
+            (dict<str, list<P*>>) more_23_42_, (Optional<dict<str, Any>>) made_23_42_);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
@@ -68,12 +67,11 @@ void main()
             Optional<dict<str, Any>>{py::some,
             dict<str, Any>{{"v", py::box(py::init(py::make<P>(), 9))}}});  SNK_CHECK_GC(21);
     // L22: x: log.Logger = log.bind(who=P(1))
-    P* who_22_38_ = py::init(p_obj.make(), 1);  SNK_KEEP(who_22_38_); SNK_GC();
+    P* who_22_38_ = py::init(p_obj.make(), 1);  SNK_GC();
     ::snk::_snakehead_log::Logger* part_log_made =
             ::snk::_snakehead_log::_logger("log_dynamic_stored",
-            py::log::converted("who", who_22_38_));
-            SNK_KEEP(part_log_made); SNK_DROP(who_22_38_); SNK_GC();
-    ::snk::_snakehead_log::Logger* x = part_log_made;  SNK_KEEP(x); SNK_DROP(part_log_made);
+            py::log::converted("who", who_22_38_));  SNK_GC_WITH(part_log_made);
+    ::snk::_snakehead_log::Logger* x = part_log_made;  SNK_KEEP(x);
     dict<str, list<P*>> more_23_42_ =
             dict<str, list<P*>>{{"a", list<P*>{py::init(py::make<P>(), 2)}}};
             SNK_KEEP(more_23_42_);
@@ -83,7 +81,7 @@ void main()
                 "log_dynamic_stored.py", 23, "main", more_23_42_);  SNK_KEEP(made_23_42_); SNK_GC();
         if (made_23_42_ != none) {
             ::snk::_snakehead_log::_deliver(*made_23_42_, x->_name, 30, "bound",
-                    "log_dynamic_stored.py", 23, "main");  SNK_GC();
+                    "log_dynamic_stored.py", 23, "main");
         }
                 SNK_DROP(made_23_42_);
     }
@@ -95,7 +93,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(4);
 
     log_dynamic_stored::main();  SNK_CHECK(26);
 }

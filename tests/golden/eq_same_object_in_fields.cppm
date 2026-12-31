@@ -52,6 +52,11 @@ struct N : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Never* v, Int n);
+    inline void init_fresh_(Never* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const N* snk_h_other) const;
@@ -70,6 +75,12 @@ struct Deep : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::pair<Never*, Int> t, list<Never*> xs, N* n);
+    inline void init_fresh_(std::pair<Never*, Int> t, list<Never*> xs, N* n)
+    {
+        this->t = py::stored_fresh<std::pair<Never*, Int>>(this, t);
+        this->xs = py::stored_fresh<list<Never*>>(this, xs);
+        this->n.fresh(n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Deep* snk_h_other) const;
@@ -102,6 +113,11 @@ struct M : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Never* v, str s);
+    inline void init_fresh_(Never* v, str s)
+    {
+        this->v.fresh(v);
+        this->s = py::stored_fresh<str>(this, s);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const M* snk_h_other) const;
@@ -120,6 +136,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Never* v, Int n);
+    inline void init_fresh_(Never* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const D* snk_h_other) const;
@@ -136,6 +157,10 @@ struct G : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Never* v);
+    inline void init_fresh_(Never* v)
+    {
+        this->v.fresh(v);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const G* snk_h_other) const;
@@ -153,6 +178,11 @@ struct T : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::pair<Never*, Int> t, N* m);
+    inline void init_fresh_(std::pair<Never*, Int> t, N* m)
+    {
+        this->t = py::stored_fresh<std::pair<Never*, Int>>(this, t);
+        this->m.fresh(m);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const T* snk_h_other) const;
@@ -170,6 +200,11 @@ struct Maybe : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Never* v, Int n);
+    inline void init_fresh_(Never* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Maybe* snk_h_other) const;
@@ -203,6 +238,11 @@ struct DD : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Declines* v, Declines* o);
+    inline void init_fresh_(Declines* v, Declines* o)
+    {
+        this->v.fresh(v);
+        this->o.fresh(o);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const DD* snk_h_other) const;
@@ -219,6 +259,11 @@ struct ND : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Declines* v, Declines* o);
+    inline void init_fresh_(Declines* v, Declines* o)
+    {
+        this->v.fresh(v);
+        this->o.fresh(o);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const ND* snk_h_other) const;

@@ -51,16 +51,15 @@ SNK_SMALL bool Scope::exit_(const py::Descriptor* exc_type, BaseException* exc, 
 {
     SNK_DEF("__exit__", 22, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) snk_u, (str) snk_u_1, (str) tmp_1);
-    if (exc_type == none) {
+    py::Unrooted unrooted_;
+    if (exc_type == none) {  SNK_ROOTS(this);
         py::print("exit", this->name);  SNK_CHECK_GC(25);
     } else {
         // L27: print("exit", self.name, exc_type.__name__, repr(exc))
-        str snk_u = this->name;  SNK_KEEP(snk_u);
+        str snk_u = this->name;  SNK_ROOTS(snk_u, (str) snk_u_1);
         str snk_u_1 = py::type_attr_name(exc_type);  SNK_KEEP(snk_u_1); SNK_GC();
-        str tmp_1 = py::exception_repr_or_none(exc);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-        py::print("exit", snk_u, snk_u_1, tmp_1);
-                SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(27);
+        str tmp_1 = py::exception_repr_or_none(exc);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
+        py::print("exit", snk_u, snk_u_1, tmp_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(27);
     }
     return false;
 }
@@ -1193,7 +1192,7 @@ void main()
                     (generator_finally_suspends::with_error*) with_error_1,
                     (generator_finally_suspends::looping*) looping_1,
                     (generator_finally_suspends::delegating_finally*) delegating_finally_1,
-                    (Generator<Int, py::NoneType, py::NoneType>*) g, (Int) tmp_1);
+                    (Generator<Int, py::NoneType, py::NoneType>*) g);
     SNK_TRY {
         generator_finally_suspends::index_through_finally* index_through_finally_1 =
                 py::make<generator_finally_suspends::index_through_finally>(list<Int>{7});
@@ -1202,7 +1201,7 @@ void main()
             while (index_through_finally_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(115);
                 py::print("got", v);  SNK_CHECK(116);
             }
-                    SNK_KEEP(v); SNK_CHECK_GC(115);
+                    SNK_KEEP(v); SNK_CHECK(115);
         } SNK_FINALLY {
             py::close_generator(index_through_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(index_through_finally_1); SNK_PASS();
@@ -1218,7 +1217,7 @@ void main()
             while (raise_through_finally_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(121);
                 py::print("got", v);  SNK_CHECK(122);
             }
-                    SNK_KEEP(v); SNK_CHECK_GC(121);
+                    SNK_KEEP(v); SNK_CHECK(121);
         } SNK_FINALLY {
             py::close_generator(raise_through_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(raise_through_finally_1); SNK_PASS();
@@ -1233,7 +1232,7 @@ void main()
             while (nested_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(127);
                 py::print("got", v);  SNK_CHECK(128);
             }
-                    SNK_KEEP(v); SNK_CHECK_GC(127);
+                    SNK_KEEP(v); SNK_CHECK(127);
         } SNK_FINALLY {
             py::close_generator(nested_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(nested_1); SNK_PASS();
@@ -1247,7 +1246,7 @@ void main()
 
         py::print("got", v);  SNK_CHECK(133);
     }
-            SNK_KEEP(v); SNK_DROP(caught_1); SNK_CHECK_GC(132);
+            SNK_KEEP(v); SNK_DROP(caught_1); SNK_CHECK(132);
 
     SNK_TRY {
         generator_finally_suspends::with_error* with_error_1 =
@@ -1296,7 +1295,7 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* g =
             py::make<generator_finally_suspends::finished_after>(list<Int>{3});  SNK_KEEP(g);
     // L151: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(151);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(151); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(151);
     SNK_TRY {
         py::next_or_stop(g);  SNK_CHECK_GC(153);

@@ -59,13 +59,12 @@ SNK_SMALL Int Two::snk_u_ZuZuindex_Zu()
 // L78: class Bag(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* Bag::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((Bag*) bag_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L78: class Bag(dict):
     //          pass
-
     Bag* bag_1 = py::init_rooted(py::make<Bag>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(bag_1); SNK_CHECK_GC(78);
+            SNK_CHECK(78); SNK_GC_WITH(bag_1);
     return bag_1;
 }
 
@@ -106,9 +105,9 @@ SNK_SMALL Any Counts::snk_u_ZuZumissing_Zu(Any key)
 // L99: def __init__(self, *a):
 SNK_SMALL void Kept::init_(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("__init__", 99, void);  SNK_ROOTS(this, (Any) a, (Any) tmp_2);
+    SNK_DEF("__init__", 99, void);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);  SNK_ROOTS(this, a);
     _snk_start();  SNK_CHECK(99);
     py::set_field(this, &Kept::tag, &Kept::fields_set_, 0) = py::stored<str>(this, "t");
     // L101: if a:
@@ -116,7 +115,7 @@ SNK_SMALL void Kept::init_(tuple_of<Any> _dyn_a)
     bool tmp_1 = py::dyn::truth(a);  SNK_CHECK(101);
     if (tmp_1) {
         // L102: super().__init__(a[0])
-        Any tmp_2 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(102);
+        Any tmp_2 = py::dyn::getitem(a, py::box(Int(0)));  SNK_CHECK(102); SNK_GC_WITH(tmp_2);
         ::snk::_dyn_bases::ListObject::init_(tmp_2);  SNK_CHECK(102);
     }
 }
@@ -125,13 +124,13 @@ SNK_SMALL void Kept::init_(tuple_of<Any> _dyn_a)
 void KeptDict::init_(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("__init__", 106, void);
-    SNK_ROOTS(this, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) name, (Any) names, (Any) kinds,
-            (Any) given, (Any) defaults, (Any) tmp_1, (Any) tmp_2, (Any) keywords,
-            (Any) _super_args_107_8, (list<Any>) held107, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (dict<str, Any>) held107_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(this, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(this, _dyn_a, _dyn_k, a, k, (Any) name, (Any) names, (Any) kinds, (Any) given,
+                    (Any) defaults, (Any) tmp_1, (Any) tmp_2, (Any) keywords,
+                    (Any) _super_args_107_8, (list<Any>) held107, (Any) tmp_3,
+                    (dict<str, Any>) held107_2);
     _snk_start();  SNK_CHECK(106);
     // L107: super().__init__(*a, **k)
     Any name = py::box(str("DictObject.__init__"));  SNK_KEEP(name); SNK_GC();
@@ -151,14 +150,13 @@ void KeptDict::init_(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     Any tmp_3 = py::dyn::getitem(_super_args_107_8, py::box(Int(0)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(107);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*1", {tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, defaults, given, k, keywords, kinds);
-            SNK_DROP(name, names, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(107);
-    held107 = py::dyn::to_list(tmp_4);  SNK_KEEP(held107); SNK_DROP(tmp_4); SNK_CHECK_GC(107);
+            SNK_DROP(_dyn_a, _dyn_k, a, defaults, given, k, keywords, kinds);
+            SNK_DROP(name, names, tmp_1, tmp_2, tmp_3); SNK_CHECK(107); SNK_GC_WITH(tmp_4);
+    held107 = py::dyn::to_list(tmp_4);  SNK_KEEP(held107); SNK_CHECK_GC(107);
     // L107: super().__init__(*a, **k)
     Any tmp_5 = py::dyn::getitem(_super_args_107_8, py::box(Int(1)));
-            SNK_KEEP(tmp_5); SNK_DROP(_super_args_107_8); SNK_CHECK_GC(107);
-    dict<str, Any> held107_2 = py::dyn::to_dict(tmp_5);
-            SNK_KEEP(held107_2); SNK_DROP(tmp_5); SNK_CHECK_GC(107);
+            SNK_DROP(_super_args_107_8); SNK_CHECK(107); SNK_GC_WITH(tmp_5);
+    dict<str, Any> held107_2 = py::dyn::to_dict(tmp_5);  SNK_KEEP(held107_2); SNK_CHECK_GC(107);
     ::snk::_dyn_bases::DictObject::init_(tuple_of<Any>::of(py::spread(held107)), held107_2);
             SNK_DROP(held107, held107_2); SNK_CHECK_GC(107);
     py::set_field(this, &KeptDict::z, &KeptDict::fields_set_, 0) = py::stored<str>(this, "z");
@@ -167,15 +165,14 @@ void KeptDict::init_(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 // L105: class KeptDict(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* KeptDict::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((KeptDict*) keptdict_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L105: class KeptDict(dict):
     //           def __init__(self, *a, **k):
     //               super().__init__(*a, **k)
     //               self.z = "z"
-
     KeptDict* keptdict_1 = py::init_rooted(py::make<KeptDict>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(keptdict_1); SNK_CHECK_GC(105);
+            SNK_CHECK(105); SNK_GC_WITH(keptdict_1);
     return keptdict_1;
 }
 
@@ -424,26 +421,25 @@ Any tried(Any f, tuple_of<Any> _dyn_args)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(f, _dyn_args, result, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4,
-                    (str) tmp_5, (Any) tmp_6);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, result, args);
+            SNK_ROOTS(f, _dyn_args, result, args, (Any) tmp_1, (Any) tmp_4);
     SNK_TRY {
         // L27: return f(*args)
         Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(27);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(27);
+                SNK_CHECK(27); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(27);
         result = tmp_3;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(Exception, e) {
         returning = false;
         // L29: return type(e).__name__, str(e)
         Any tmp_4 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_4); SNK_GC();
-        str tmp_5 = py::exception_own_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-        Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_GC();
+        str tmp_5 = py::exception_own_str(e);  SNK_CHECK(29); SNK_GC_WITH(tmp_5);
+        Any tmp_6 = py::box(tmp_5);  SNK_GC_WITH(tmp_6);
         result = py::box(std::pair<Any, Any>{tmp_4, tmp_6});
-                SNK_KEEP(result); SNK_DROP(tmp_4, tmp_6); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_4); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(_dyn_args, args, f); SNK_PASS();
     if (returning)
@@ -467,11 +463,11 @@ Iterator<Any>* _genexpr_36_8_closure_1::operator()(Any _gen_iter)
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) pop_1);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: r.pop("a")
     Any pop_1 = dynamic_below_list_field::r->pop(py::box(str("a")));
-            SNK_KEEP(pop_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(pop_1);
     return pop_1;
 }
 
@@ -489,103 +485,100 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: r.insert(None, 1)
     dynamic_below_list_field::r->insert(Any(), py::box(Int(1)));  SNK_CHECK_GC(47);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: r.extend(5)
     dynamic_below_list_field::r->extend(py::box(Int(5)));  SNK_CHECK_GC(47);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Row*) row_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: Row(5)
     Row* row_1 = py::init_rooted(py::make<Row>(), py::box(Int(5)));
-            SNK_KEEP(row_1); SNK_CHECK_GC(47);
-    Any tmp_1 = py::box(row_1);  SNK_KEEP(tmp_1); SNK_DROP(row_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(row_1);
+    Any tmp_1 = py::box(row_1);  SNK_CHECK(47); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: r["a"]
     Any _getitem_1 = dynamic_below_list_field::r->snk_u_ZuZugetitem_Zu(py::box(str("a")));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) index_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: r.index(1000)
     Any index_1 = dynamic_below_list_field::r->index(py::box(Int(1000)), tuple_of<Any>());
-            SNK_KEEP(index_1); SNK_CHECK_GC(48);
+            SNK_CHECK(48); SNK_GC_WITH(index_1);
     return index_1;
 }
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: r.remove(1000)
     dynamic_below_list_field::r->remove(py::box(Int(1000)));  SNK_CHECK_GC(48);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((py::stack<Row>) row_obj, (Row*) row_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((py::stack<Row>) row_obj);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     // L48: Row().pop()
-    Row* row_1 = py::init_rooted(row_obj.make(), py::dyn::omitted_value());
-            SNK_KEEP(row_1); SNK_CHECK(48);
+    Row* row_1 = py::init_rooted(row_obj.make(), py::dyn::omitted_value());  SNK_CHECK(48);
     SNK_REQUIRE(py::field_set_ok(row_1, &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l"),
             48);  SNK_GC();
     Any tmp_1 = py::get_field(row_1, &::snk::_dyn_bases::ListObject::_snk_l,
             &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l").pop();
-            SNK_KEEP(tmp_1); SNK_DROP(row_1); SNK_CHECK_GC(48);
+            SNK_CHECK(48); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_11::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 59, Any);
 
     // L59: -x
-    Any tmp_1 = py::dyn::neg(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+    Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 61, Any);
-    SNK_ROOTS((py::stack<Row>) row_obj, (Row*) row_1, (Any) shorter_value);
+    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS((py::stack<Row>) row_obj);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     // L61: Row([1, "a"]).sort()
     // L61: Row([1, "a"]).sort()
     Row* row_1 = py::init_rooted(row_obj.make(),
-            py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));
-            SNK_KEEP(row_1); SNK_CHECK_GC(61);
-    row_1->sort(Any(), py::box(false));  SNK_DROP(row_1); SNK_CHECK_GC(61);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+            py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));  SNK_CHECK_GC(61);
+    row_1->sort(Any(), py::box(false));  SNK_CHECK_GC(61);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -597,10 +590,9 @@ void snk_h_top()
             (py::stack<Row>) row_obj_2, (py::stack<Row>) row_obj_3, (py::stack<Row>) row_obj_4,
             (py::stack<Row>) row_obj_5, (py::stack<Named>) named_obj,
             (py::stack<Named>) named_obj_1, (py::stack<Named>) named_obj_2, (Row*) row_1,
-            (Row*) print_arg0, (Int) _len_1, (Int) print_arg1, (Row*) print_arg2, (Row*) print_arg3,
-            (Any) tmp_1, (Row*) print_arg4, (fn<Iterator<Any>*(Any)>) _genexpr_33_57, (Any) tmp_2,
-            (Any) tmp_3, (Iterator<Any>*) result_1, (Any) genexpr_33_57, (Row*) print_arg5,
-            (Any) tmp_4, (Row*) print_arg6, (Row*) row_2, (Any) tmp_5, (Row*) print_arg7,
+            (Row*) print_arg0, (Int) _len_1, (Int) print_arg1, (Any) tmp_1,
+            (fn<Iterator<Any>*(Any)>) _genexpr_33_57, (Any) tmp_2, (Any) tmp_3,
+            (Iterator<Any>*) result_1, (Any) genexpr_33_57, (Any) tmp_4, (Row*) row_2, (Any) tmp_5,
             (fn<Iterator<Any>*(Any)>) _genexpr_36_8, (Any) tmp_6, (Iterator<Any>*) result_2,
             (Any) genexpr_36_8, (Any) shorter_value, (Any) tmp_7, (Any) _iadd_1, (Row*) tmp_8,
             (Any) tmp_9, (Any) _iadd_2, (Row*) tmp_10, (list<Any>) snk_u, (Any) tmp_11,
@@ -608,16 +600,15 @@ void snk_h_top()
             (Any) print_arg0_2, (Any) print_arg1_2, (Any) print_arg2_2, (Row*) print_arg3_2,
             (Row*) print_arg0_3, (Any) print_arg1_3, (Any) print_arg2_3, (Any) print_arg3_3,
             (Any) print_arg4_2, (Any) print_arg5_2, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
-            (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20),
-            ((Any) tmp_21, (py::shadow::ErasedWide) held, (Any) bad_item_1, (Any) bad_1,
-            (Row*) row_3, (Any) tmp_22, (Any) tmp_23, (Any) held53_2, (Any) held53_3, (Any) snk_u_2,
+            (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
+            (py::shadow::ErasedWide) held, (Any) bad_item_1, (Any) bad_1, (Row*) row_3,
+            (Any) tmp_22), ((Any) tmp_23, (Any) held53_2, (Any) held53_3, (Any) snk_u_2,
             (Row*) row_4, (Any) tmp_24, (Any) held53_4, (Any) tmp_25, (Any) tmp_27, (Any) tmp_28,
-            (Any) tried_2, (Named*) print_arg0_4, (Named*) named_1, (Any) print_arg1_4,
-            (Named*) print_arg2_4, (Named*) named_2, (Int) print_arg3_4, (Named*) named_3,
-            (Any) tmp_31, (Any) held71, (Any) held71_2, (Any) held71_3, (Any) tmp_32, (Int) held75,
-            (Any) tmp_33, (Any) tmp_34, (Any) held75_2, (Any) held75_3, (Bag*) bag_1, (Any) tmp_35,
-            (Any) tmp_36, (Any) tmp_37, (Any) held92, (Int) held92_2, (Any) held92_3,
-            (Any) held92_4, (Counts*) counts_1, (Any) _getitem_1, (Any) tmp_38,
+            (Any) tried_2, (Any) print_arg1_4, (Named*) named_2, (Int) print_arg3_4,
+            (Named*) named_3, (Any) tmp_31, (Any) held71, (Any) held71_2, (Any) held71_3,
+            (Any) tmp_32, (Int) held75, (Any) tmp_33, (Any) tmp_34, (Any) held75_2, (Any) held75_3,
+            (Bag*) bag_1, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) held92, (Int) held92_2,
+            (Any) held92_3, (Any) held92_4, (Counts*) counts_1, (Any) _getitem_1, (Any) tmp_38,
             (Counts*) print_arg0_5, (Any) print_arg1_5, (Any) print_arg2_5, (Kept*) kept_1,
             (Any) tmp_39, (Int) tmp_40, (KeptDict*) keptdict_1, (Any) tmp_41, (Any) held119,
             (Any) held119_2));
@@ -642,7 +633,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_init_5{"__init__"};
     static constinit const py::dyn::Site site_init_6{"__init__"};
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();
     dynamic_below_list_field::snk_u_Zudyndef_NamedZd_ZuZuinit_ZuZd_items =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list_field::m = py::stored_global<Any>(py::dyn::unbound());
@@ -662,31 +653,25 @@ void snk_h_top()
     Int _len_1 = dynamic_below_list_field::r->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(33);
     Int print_arg1 = py::len_result(_len_1);  SNK_KEEP(print_arg1); SNK_CHECK_GC(33);
     Row* print_arg2 = py::init_rooted(row_obj.make(),
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(33);
-    Row* print_arg3 = py::init_rooted(row_obj_1.make(), py::box(str("ab")));
-            SNK_KEEP(print_arg3); SNK_CHECK_GC(33);
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(33);
+    Row* print_arg3 = py::init_rooted(row_obj_1.make(), py::box(str("ab")));  SNK_CHECK_GC(33);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(3)), py::box(Int(4))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    Row* print_arg4 = py::init_rooted(row_obj_2.make(), tmp_1);
-            SNK_KEEP(print_arg4); SNK_CHECK_GC(33);
+    Row* print_arg4 = py::init_rooted(row_obj_2.make(), tmp_1);  SNK_CHECK_GC(33);
     fn<Iterator<Any>*(Any)> _genexpr_33_57 = _genexpr_33_57_closure_0{};  SNK_KEEP(_genexpr_33_57);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
     Any tmp_3 = py::dyn::iterator_of(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
     Iterator<Any>* result_1 = _genexpr_33_57(tmp_3);  SNK_KEEP(result_1); SNK_CHECK_GC(33);
     Any genexpr_33_57 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_33_57); SNK_GC();
-    Row* print_arg5 = py::init_rooted(row_obj_3.make(), genexpr_33_57);
-            SNK_KEEP(print_arg5); SNK_CHECK_GC(33);
+    Row* print_arg5 = py::init_rooted(row_obj_3.make(), genexpr_33_57);  SNK_CHECK_GC(33);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
-    Row* print_arg6 = py::init_rooted(row_obj_4.make(), tmp_4);
-            SNK_KEEP(print_arg6); SNK_CHECK_GC(33);
+    Row* print_arg6 = py::init_rooted(row_obj_4.make(), tmp_4);  SNK_CHECK_GC(33);
     Row* row_2 = py::init_rooted(py::make<Row>(), py::box(list<Any>{py::box(Int(5))}));
             SNK_KEEP(row_2); SNK_CHECK_GC(33);
     Any tmp_5 = py::box(row_2);  SNK_KEEP(tmp_5); SNK_CHECK_GC(33);
-    Row* print_arg7 = py::init_rooted(row_obj_5.make(), tmp_5);
-            SNK_KEEP(print_arg7); SNK_CHECK_GC(33);
+    Row* print_arg7 = py::init_rooted(row_obj_5.make(), tmp_5);  SNK_CHECK_GC(33);
     py::print(py::text_of(print_arg0), print_arg1, py::text_of(print_arg2), py::text_of(print_arg3),
             py::text_of(print_arg4), py::text_of(print_arg5), py::text_of(print_arg6),
             py::text_of(print_arg7));  SNK_CHECK_GC(33);
@@ -915,15 +900,14 @@ void snk_h_top()
     py::print(dynamic_below_list_field::m);  SNK_CHECK_GC(67);
     // L68: print(Named("n"), Named("n").name, Named("n", [1, 2]), len(Named("e", "")))
     Named* print_arg0_4 = py::init_rooted(named_obj.make(), py::box(str("n")),
-            py::dyn::omitted_value());  SNK_KEEP(print_arg0_4); SNK_CHECK_GC(68);
+            py::dyn::omitted_value());  SNK_CHECK_GC(68);
     Named* named_1 = py::init_rooted(named_obj_1.make(), py::box(str("n")),
-            py::dyn::omitted_value());  SNK_KEEP(named_1); SNK_CHECK(68);
+            py::dyn::omitted_value());  SNK_CHECK(68);
     SNK_REQUIRE(py::field_set_ok(named_1, &Named::fields_set_, 0, "name"), 68);  SNK_GC();
     Any print_arg1_4 = py::get_field(named_1, &Named::name, &Named::fields_set_, 0, "name");
             SNK_KEEP(print_arg1_4);
     Named* print_arg2_4 = py::init_rooted(named_obj_2.make(), py::box(str("n")),
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(print_arg2_4); SNK_CHECK_GC(68);
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(68);
     Named* named_2 = py::init_rooted(py::make<Named>(), py::box(str("e")), py::box(str("")));
             SNK_KEEP(named_2); SNK_CHECK_GC(68);
     Int print_arg3_4 = py::len(named_2->_snk_held());  SNK_KEEP(print_arg3_4); SNK_CHECK(68);
@@ -1045,18 +1029,17 @@ void snk_h_top()
     Any held119_2 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_below_list_field::kept});
             SNK_KEEP(held119_2);
             SNK_DROP(_genexpr_33_57, _genexpr_36_8, _getitem_1, _iadd_1, _iadd_2, bag_1, counts_1);
-            SNK_DROP(genexpr_33_57, genexpr_36_8, item_1, kept_1, keptdict_1, named_1, named_2);
-            SNK_DROP(named_3, result_1, result_2, row_1, row_2, row_3, row_4, held53_2);
-            SNK_DROP(held53_3, held53_4, held71_2, held71_3, held71, held75_2, held75_3, held92_3);
-            SNK_DROP(held92_4, held92, print_arg0, print_arg0_2, print_arg0_3, print_arg0_4);
-            SNK_DROP(print_arg0_5, print_arg1_2, print_arg1_3, print_arg1_4, print_arg1_5);
-            SNK_DROP(print_arg2, print_arg2_2, print_arg2_3, print_arg2_4, print_arg2_5);
-            SNK_DROP(print_arg3, print_arg3_2, print_arg3_3, print_arg4, print_arg4_2, print_arg5);
-            SNK_DROP(print_arg5_2, print_arg6, print_arg7, shorter_value, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_2, tmp_22, tmp_23, tmp_24);
-            SNK_DROP(tmp_25, tmp_27, tmp_28, tmp_3, tmp_31, tmp_32, tmp_33, tmp_34);
-            SNK_DROP(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_41, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, tried_2); SNK_CHECK_GC(119);
+            SNK_DROP(genexpr_33_57, genexpr_36_8, item_1, kept_1, keptdict_1, named_2, named_3);
+            SNK_DROP(result_1, result_2, row_1, row_2, row_3, row_4, held53_2, held53_3);
+            SNK_DROP(held53_4, held71_2, held71_3, held71, held75_2, held75_3, held92_3, held92_4);
+            SNK_DROP(held92, print_arg0, print_arg0_2, print_arg0_3, print_arg0_5, print_arg1_2);
+            SNK_DROP(print_arg1_3, print_arg1_4, print_arg1_5, print_arg2_2, print_arg2_3);
+            SNK_DROP(print_arg2_5, print_arg3_2, print_arg3_3, print_arg4_2, print_arg5_2);
+            SNK_DROP(shorter_value, snk_u, snk_u_1, snk_u_2, tmp_1, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_2, tmp_22, tmp_23, tmp_24, tmp_25, tmp_27, tmp_28, tmp_3);
+            SNK_DROP(tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38);
+            SNK_DROP(tmp_39, tmp_4, tmp_41, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_DROP(tried_2);
+            SNK_CHECK_GC(119);
     py::print_in_turn(held119, held119_2);  SNK_DROP(held119_2, held119); SNK_CHECK_GC(119);
 }
 

@@ -51,12 +51,11 @@ void show()
             (::snk::collections::ChainMap<str, Int>*) copy, (Int) _getitem_5, (Int) _getitem_6,
             (dict<str, Int>) item_1, (Int) print_arg0_3, (Int) print_arg1_5, (str) tmp_1,
             (list<str>) tmp_2, (Int) print_arg0_4, (Int) print_arg1_6,
-            (std::pair<str, Int>) print_arg0_5, (Int) print_arg1_7, (str) tmp_3,
-            (dict<str, Int>) _as_dict_1, (dict<str, Int>) snk_u, (dict<str, Int>) _as_dict_2,
-            (dict<str, Int>) tmp_4, (::snk::collections::ChainMap<str, Int>*) merged,
-            (::snk::collections::ChainMap<Int, str>*) empty, (Int) print_arg2_4),
-            ((list<Int>) comp_6, (Int) elt_6, (Iterator<Int>*) generator_8,
-            (list<Int>) print_arg3_3, (::snk::collections::ChainMap<Int, Int>*) print_arg1_9));
+            (std::pair<str, Int>) print_arg0_5, (Int) print_arg1_7, (dict<str, Int>) _as_dict_1,
+            (dict<str, Int>) snk_u, (dict<str, Int>) _as_dict_2,
+            (::snk::collections::ChainMap<str, Int>*) merged, (Int) print_arg2_4,
+            (list<Int>) comp_6, (Int) elt_6, (Iterator<Int>*) generator_8),
+            ((list<Int>) print_arg3_3));
 
     py::stack<::snk::collections::ChainMap<str, Int>> chainmap_obj;  SNK_KEEP(chainmap_obj);
     py::stack<::snk::collections::ChainMap<Int, str>> chainmap_obj_1;  SNK_KEEP(chainmap_obj_1);
@@ -65,7 +64,7 @@ void show()
     dict<str, Int> high = dict<str, Int>{{"b", 20}, {"c", 30}};  SNK_KEEP(high);
     ::snk::collections::ChainMap<str, Int>* cm =
             py::init_rooted(py::make<::snk::collections::ChainMap<str, Int>>(),
-            tuple_of<dict<str, Int>>{low, high});  SNK_KEEP(cm); SNK_GC();
+            tuple_of<dict<str, Int>>{low, high});  SNK_KEEP(cm);
     // L10: print(cm, len(cm), bool(cm))
     Int print_arg1 = cm->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg1); SNK_CHECK(10);
     bool print_arg2 = cm->snk_u_ZuZubool_Zu();
@@ -91,7 +90,6 @@ void show()
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(12);
             comp.append(elt);
         }
-                SNK_KEEP(elt);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(12);
@@ -103,7 +101,6 @@ void show()
         while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(12);
             comp_2.append(elt_2);
         }
-                SNK_KEEP(elt_2);
     } SNK_FINALLY {
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(12);
@@ -127,7 +124,6 @@ void show()
         while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(12);
             comp_4.append(elt_4);
         }
-                SNK_KEEP(elt_4);
     } SNK_FINALLY {
         py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4, elt_4); SNK_CHECK(12);
@@ -162,7 +158,6 @@ void show()
             Int v = values_1.second;
             py::print(k, v);  SNK_CHECK(15);
         }
-                SNK_KEEP(item14_8);
     } SNK_FINALLY {
         py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_5, item14_8); SNK_CHECK(14);
@@ -174,7 +169,6 @@ void show()
         while (generator_6->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(16);
             py::print_with(" ", " ", k);  SNK_CHECK(17);
         }
-                SNK_KEEP(k);
     } SNK_FINALLY {
         py::close_generator(generator_6);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_6, k); SNK_CHECK(16);
@@ -194,7 +188,6 @@ void show()
         while (generator_7->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(22);
             comp_5.append(elt_5);
         }
-                SNK_KEEP(elt_5);
     } SNK_FINALLY {
         py::close_generator(generator_7);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_7, elt_5); SNK_CHECK(22);
@@ -277,17 +270,16 @@ void show()
         cm->popitem();  SNK_CHECK(49);
     } SNK_EXCEPT(KeyError, e) {
         // L51: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(51);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(51);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(51);
     } SNK_END_TRY
     // L52: print(dict(cm), dict(cm) == {"b": 20, "c": 30, "d": 4}, cm == {"b": 20, "c": 30, "d":
     //         4})
     dict<str, Int> _as_dict_1 = cm->_as_dict();  SNK_KEEP(_as_dict_1); SNK_CHECK(52);
     dict<str, Int> snk_u = _as_dict_1.copy();  SNK_KEEP(snk_u); SNK_DROP(_as_dict_1); SNK_GC();
     dict<str, Int> _as_dict_2 = cm->_as_dict();  SNK_KEEP(_as_dict_2); SNK_CHECK(52);
-    dict<str, Int> tmp_4 = _as_dict_2.copy();  SNK_KEEP(tmp_4); SNK_DROP(_as_dict_2); SNK_GC();
-    bool snk_u_1 = py::py_eq(tmp_4, dict<str, Int>{{"b", 20}, {"c", 30}, {"d", 4}});
-            SNK_DROP(tmp_4); SNK_GC();
+    dict<str, Int> tmp_4 = _as_dict_2.copy();  SNK_DROP(_as_dict_2); SNK_GC_WITH(tmp_4);
+    bool snk_u_1 = py::py_eq(tmp_4, dict<str, Int>{{"b", 20}, {"c", 30}, {"d", 4}});  SNK_GC();
     dict<str, Int> _as_dict_3 = cm->_as_dict();  SNK_CHECK(52);
     bool snk_u_2 = py::py_eq(_as_dict_3, dict<str, Int>{{"b", 20}, {"c", 30}, {"d", 4}});  SNK_GC();
     py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u); SNK_CHECK_GC(52);
@@ -296,8 +288,7 @@ void show()
     cm = cm->snk_u_ZuZuior_Zu(dict<str, Int>{{"h", 8}});  SNK_KEEP(cm); SNK_CHECK(54);
     py::print(py::text_of(merged), py::text_of(cm));  SNK_DROP(cm, merged); SNK_CHECK_GC(55);
     ::snk::collections::ChainMap<Int, str>* empty =
-            py::init_rooted(chainmap_obj_1.make(), tuple_of<dict<Int, str>>());
-            SNK_KEEP(empty); SNK_GC();
+            py::init_rooted(chainmap_obj_1.make(), tuple_of<dict<Int, str>>());  SNK_GC();
     // L57: print(empty, bool(empty), len(empty), list(empty))
     bool print_arg1_8 = empty->snk_u_ZuZubool_Zu();
     Int print_arg2_4 = empty->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg2_4); SNK_CHECK(57);
@@ -320,9 +311,8 @@ void show()
     // L59: print(empty, collections.ChainMap({1: 2}))
     ::snk::collections::ChainMap<Int, Int>* print_arg1_9 =
             py::init_rooted(chainmap_obj_2.make(),
-            tuple_of<dict<Int, Int>>{dict<Int, Int>{{1, 2}}});  SNK_KEEP(print_arg1_9); SNK_GC();
-    py::print(py::text_of(empty), py::text_of(print_arg1_9));
-            SNK_DROP(empty, print_arg1_9); SNK_CHECK_GC(59);
+            tuple_of<dict<Int, Int>>{dict<Int, Int>{{1, 2}}});  SNK_GC();
+    py::print(py::text_of(empty), py::text_of(print_arg1_9));  SNK_CHECK_GC(59);
 }
 
 // std_chainmap.py's top, which the initialisation runs.
@@ -330,7 +320,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    std_chainmap::show();  SNK_CHECK_GC(62);
+    std_chainmap::show();  SNK_CHECK(62);
 }
 
 // The module's initialisation (std_chainmap.py's top): it runs once, at the first import of the

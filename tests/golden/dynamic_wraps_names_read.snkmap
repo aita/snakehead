@@ -22,7 +22,7 @@ g 99
 115 15 _missing = object()
 118 18 def reduce(function, iterable, initial=_missing, /):
 122 35 _kwd_mark = (object(),)
-129 0 
+128 0 
 file dynamic_wraps_names_read.cppm dynamic_wraps_names_read.py
 26 11 class C: pass
 37 6 @functools.wraps(f)
@@ -39,23 +39,23 @@ g 53
 58 10 return inner
 f 39 59 5 log
 61 13 @functools.wraps(f)
-67 14 def w(*a): return f.__name__, f(*a)
-f 62 76 13 w
-79 12 def pr(f):
-83 13 @functools.wraps(f)
-g 93
-94 13 @functools.wraps(f)
-97 15 return w
-f 80 98 12 pr
-105 16 @pr
-107 17 def one(x): return x
-115 4 import functools
-125 0 
-127 16 @pr
-g 133
-134 16 @pr
-139 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-g 151
-152 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-f 116 168 1 <module>
-172 4 import functools
+66 14 def w(*a): return f.__name__, f(*a)
+f 62 75 13 w
+78 12 def pr(f):
+82 13 @functools.wraps(f)
+g 92
+93 13 @functools.wraps(f)
+96 15 return w
+f 79 97 12 pr
+104 16 @pr
+106 17 def one(x): return x
+114 4 import functools
+124 0 
+126 16 @pr
+g 132
+133 16 @pr
+138 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+g 150
+151 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+f 115 167 1 <module>
+171 4 import functools

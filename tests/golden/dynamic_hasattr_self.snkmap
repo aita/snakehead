@@ -33,33 +33,33 @@ f 97 104 35 __init__
 131 42 raise AttributeError(name)
 f 108 132 39 __getattr__
 135 44 def has(self):
-143 45 return hasattr(self, "value"), hasattr(self, "nothing")
-f 136 148 44 has
-151 51 def __init__(self, go):
-156 52 if go:
-157 53 self.size = 4
-f 152 159 51 __init__
-162 55 def has(self):
-170 56 return hasattr(self, "size"), self.size
-f 163 174 55 has
-177 0 
-206 22 value = 9
-208 49 size = 3
-212 59 a, b = Lazy(True), Lazy(False)
-218 60 print(a.has(), b.has(), a.fill(), b.fill(), b.fill(), b.has())
-245 61 print(Below(False).has(), Below(False).fill(), Late().has(), Late().other, Late().fill())
-264 62 print(Answers(True).has(), Answers(False).has(), Shared(True).has(), Shared(False).has())
-290 63 c = Lazy(False)
-292 64 setattr(c, "val" + "ue", 5)
-299 65 print(c.has(), c.fill())
-f 178 308 1 <module>
-312 0 
+142 45 return hasattr(self, "value"), hasattr(self, "nothing")
+f 136 147 44 has
+150 51 def __init__(self, go):
+155 52 if go:
+156 53 self.size = 4
+f 151 158 51 __init__
+161 55 def has(self):
+168 56 return hasattr(self, "size"), self.size
+f 162 172 55 has
+175 0 
+197 22 value = 9
+199 49 size = 3
+210 59 a, b = Lazy(True), Lazy(False)
+216 60 print(a.has(), b.has(), a.fill(), b.fill(), b.fill(), b.has())
+243 61 print(Below(False).has(), Below(False).fill(), Late().has(), Late().other, Late().fill())
+260 62 print(Answers(True).has(), Answers(False).has(), Shared(True).has(), Shared(False).has())
+286 63 c = Lazy(False)
+288 64 setattr(c, "val" + "ue", 5)
+295 65 print(c.has(), c.fill())
+f 176 304 1 <module>
+308 0 
+g 383
 g 387
-g 391
-g 394
-g 424
+g 390
+g 420
+g 438
 g 442
-g 446
-g 449
+g 445
+g 462
 g 466
-g 470

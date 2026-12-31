@@ -43,10 +43,10 @@ SNK_SMALL double Player::update(double dt)
 // L55: def describe(self) -> str:
 SNK_SMALL str Player::describe()
 {
-    SNK_DEF("describe", 55, str);  SNK_ROOTS(this, (str) describe_1);
+    SNK_DEF("describe", 55, str);  SNK_ROOTS(this);
 
     // L57: return "player, " + super().describe()
-    str describe_1 = Entity::describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(57);
+    str describe_1 = Entity::describe();  SNK_CHECK(57); SNK_GC_WITH(describe_1);
     return "player, " + describe_1;
 }
 
@@ -57,7 +57,7 @@ list<str> Player::lines()
 
     list<str> comp;
             SNK_ROOTS(this, comp, (str) describe_1, (list<str>) a, (list<str>) comp_2, (str) p,
-                    (Iterator<str>*) parts_1, (Iterator<str>*) generator_1, (list<str>) b);
+                    (Iterator<str>*) generator_1);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(62);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -70,18 +70,17 @@ list<str> Player::lines()
     // L63: b = sorted(p for p in super().parts())
     list<str> comp_2;  SNK_KEEP(comp_2);
     str p;  SNK_KEEP(p);
-    Iterator<str>* parts_1 = Mover::parts();  SNK_KEEP(parts_1); SNK_CHECK_GC(63);
-    Iterator<str>* generator_1 = parts_1;  SNK_KEEP(generator_1); SNK_DROP(parts_1);
+    Iterator<str>* parts_1 = Mover::parts();  SNK_CHECK(63); SNK_GC_WITH(parts_1);
+    Iterator<str>* generator_1 = parts_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(p)) {  SNK_KEEP(p); SNK_GC_POLL(63);
             comp_2.append(p);
         }
-                SNK_KEEP(p);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, p); SNK_CHECK(63);
     comp_2.sort(false);  SNK_GC();
-    list<str> b = comp_2;  SNK_KEEP(b); SNK_DROP(comp_2);
+    list<str> b = comp_2;
     return a + b;
 }
 
@@ -207,8 +206,8 @@ void Entity::init_(str name)
 {
     SNK_DEF("__init__", 9, void);
 
-    this->name = py::stored<str>(this, name);  SNK_ROOTS(this);
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->name = py::stored<str>(this, name);
+    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
 }
 
 // L13: def update(self, dt: float) -> float:
@@ -277,9 +276,9 @@ str Mover::str_()
 {
     SNK_DEF("__str__", 41, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) _str_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L42: return "mover " + super().__str__()
-    str _str_1 = Entity::str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(42);
+    str _str_1 = Entity::str_();  SNK_CHECK(42); SNK_GC_WITH(_str_1);
     return "mover " + _str_1;
 }
 
@@ -296,15 +295,15 @@ void main()
 {
     SNK_DEF("main", 67, void);
     SNK_ROOTS((py::stack<Mover>) mover_obj, (Player*) player_1, (Player*) p, (str) _str_1,
-            (str) _format_1, (str) part, (super_calls::Mover_parts*) Mover_parts_1, (Entity*) m);
+            (str) _format_1, (str) part, (super_calls::Mover_parts*) Mover_parts_1);
 
     py::stack<Mover> mover_obj;  SNK_KEEP(mover_obj);
     // L68: print(Player("p", 1.0).lines())
     Player* player_1 = py::init_rooted(py::make<Player>(), "p", 1.0);
-            SNK_KEEP(player_1); SNK_CHECK_GC(68);
+            SNK_KEEP(player_1); SNK_CHECK(68);
     list<str> lines_1 = player_1->lines();  SNK_DROP(player_1); SNK_CHECK(68);
     py::print(lines_1);  SNK_CHECK_GC(68);
-    Player* p = py::init_rooted(py::make<Player>(), "ann", 3.0);  SNK_KEEP(p); SNK_CHECK_GC(69);
+    Player* p = py::init_rooted(py::make<Player>(), "ann", 3.0);  SNK_KEEP(p); SNK_CHECK(69);
     // L70: print(p.update(1.0))
     double update_1 = p->update(1.0);  SNK_CHECK(70);
     py::print(update_1);  SNK_GC();
@@ -324,14 +323,14 @@ void main()
         while (Mover_parts_1->snk_h_next(part)) {  SNK_KEEP(part); SNK_GC_POLL(75);
             py::print(part);  SNK_CHECK(76);
         }
-                SNK_KEEP(part); SNK_CHECK(75);
+                SNK_CHECK(75);
     } SNK_FINALLY {
         py::close_generator(Mover_parts_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(Mover_parts_1, part); SNK_PASS();
-    Entity* m = py::init_rooted(mover_obj.make(), "bob", 2.0);  SNK_KEEP(m); SNK_CHECK_GC(77);
+    Entity* m = py::init_rooted(mover_obj.make(), "bob", 2.0);  SNK_CHECK_GC(77);
     // L78: print(m.update(0.25), m.log)
     double update_2 = m->update(0.25);  SNK_CHECK(78);
-    py::print(update_2, m->log);  SNK_DROP(m); SNK_CHECK_GC(78);
+    py::print(update_2, m->log);  SNK_CHECK_GC(78);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

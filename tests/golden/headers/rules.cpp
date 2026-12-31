@@ -23,7 +23,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::registry::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::registry::snk_h_init();  SNK_CHECK(2);
 
     rules::RULES = py::stored_global<dict<str, Int>>(
             dict<str, Int>{{"levels", py::len(::snk::registry::LEVELS)},

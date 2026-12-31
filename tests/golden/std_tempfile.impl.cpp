@@ -41,7 +41,7 @@ SNK_SMALL std::tuple<bool, Int, bool, bool> shown(str path)
 
     str name = ::snk::os::path::basename(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, path});
-            SNK_KEEP(name); SNK_GC();
+            SNK_KEEP(name);
     // L11: return os.path.isabs(path), len(name), name.startswith("tmp"), os.path.exists(path)
     bool isabs_1 = ::snk::os::path::isabs(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, path});
@@ -69,20 +69,15 @@ void main()
             (bytes) read_2, (bytes) line,
             (::snk::io::BufferedRandom_ZuZuiter_Zu*) BufferedRandom_iter_1,
             (::snk::tempfile::NamedTextFile*) tmp_4, (::snk::io::TextIOWrapper*) t, (str) name_2,
-            (Int) snk_u, (str) name_3, (::snk::tempfile::NamedTextFile*) tmp_5,
-            (::snk::io::TextIOWrapper*) only, (::snk::tempfile::NamedBinaryFile*) tmp_6,
-            (::snk::io::BufferedRandom*) bytes_only, (str) print_arg0, (str) print_arg0_2,
-            (list<str>) print_arg1, (::snk::tempfile::NamedTextFile*) kept,
-            (::snk::tempfile::NamedBinaryFile*) late, (::snk::tempfile::NamedBinaryFile*) closed,
-            (::snk::io::BufferedRandom*) tmp_7, (::snk::io::BufferedRandom*) g,
-            (::snk::io::TextIOWrapper*) tmp_8, (::snk::io::TextIOWrapper*) h, (str) d,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d_1, (str) snk_u_2,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_3,
-            (::snk::io::TextIOWrapper*) tmp_9, (::snk::io::TextIOWrapper*) out_2,
-            (::snk::tempfile::TemporaryDirectory*) td, (::snk::tempfile::TemporaryDirectory*) stay,
-            (str) d_2, (str) mktemp_1, (Optional<Int>) tmp_10);
+            (::snk::tempfile::NamedTextFile*) tmp_5, (::snk::io::TextIOWrapper*) only,
+            (::snk::tempfile::NamedBinaryFile*) tmp_6, (::snk::io::BufferedRandom*) bytes_only,
+            (str) print_arg0, (str) print_arg0_2, (list<str>) print_arg1,
+            (::snk::tempfile::NamedTextFile*) kept, (::snk::tempfile::NamedBinaryFile*) late,
+            (::snk::tempfile::NamedBinaryFile*) closed, (::snk::io::BufferedRandom*) tmp_7,
+            (::snk::io::BufferedRandom*) g, (::snk::io::TextIOWrapper*) tmp_8,
+            (::snk::io::TextIOWrapper*) h, (str) d, (str) d_1, (str) snk_u_2,
+            (::snk::io::TextIOWrapper*) tmp_9, (::snk::io::TextIOWrapper*) out_2, (str) d_2,
+            (str) mktemp_1, (Optional<Int>) tmp_10);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
@@ -91,7 +86,7 @@ void main()
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj_2;
             SNK_KEEP(temporarydirectory_obj_2);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_tempfile::ROOT}, 511, true);  SNK_CHECK_GC(15);
+            std_tempfile::ROOT}, 511, true);  SNK_CHECK(15);
     // L16: print(os.path.isdir(tempfile.gettempdir()), tempfile.gettempprefix())
     str gettempdir_1 = ::snk::tempfile::gettempdir();  SNK_KEEP(gettempdir_1); SNK_CHECK(16);
     bool isdir_1 = ::snk::posixpath::isdir(
@@ -154,7 +149,7 @@ void main()
             Optional<str>{py::some, "pre"},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, std_tempfile::ROOT}, false);  SNK_CHECK(24);
-    fd = values_1.first;  SNK_KEEP(held);
+    fd = values_1.first;
     path = values_1.second;  SNK_KEEP(held);
     ::snk::os::close(fd);  SNK_CHECK(25);
     py::print(::snk::os::path::basename(
@@ -196,7 +191,7 @@ void main()
         // L31: print(shown(name))
         std::tuple<bool, Int, bool, bool> shown_2 = std_tempfile::shown(name);  SNK_CHECK(31);
         py::print(shown_2);  SNK_CHECK_GC(31);
-        f->write(py::bytes_literal<"one\012two\012">());  SNK_CHECK_GC(32);
+        f->write(py::bytes_literal<"one\012two\012">());  SNK_CHECK(32);
         f->seek(0, 0);  SNK_CHECK(33);
         // L34: print(f.read(), f.tell())
         bytes read_2 = f->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_2); SNK_CHECK(34);
@@ -243,9 +238,9 @@ void main()
         Int getsize_1 = ::snk::posixpath::getsize(
                 std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
                 name_2});  SNK_DROP(name_2); SNK_CHECK(42);
-        Int snk_u = getsize_1 - py::len(::snk::os::linesep);  SNK_KEEP(snk_u);
-        str name_3 = t->name();  SNK_KEEP(name_3); SNK_CHECK(42);
-        bool snk_u_1 = name_3.endswith(".txt");  SNK_DROP(name_3); SNK_GC();
+        Int snk_u = getsize_1 - py::len(::snk::os::linesep);
+        str name_3 = t->name();  SNK_CHECK(42);
+        bool snk_u_1 = name_3.endswith(".txt");  SNK_GC_WITH(snk_u);
         py::print(snk_u, snk_u_1);  SNK_CHECK_GC(42);
         t->seek(0, 0);  SNK_CHECK(43);
         // L44: print(t.readlines())
@@ -381,7 +376,7 @@ void main()
             py::overload_member<0>(NamedTemporaryFile_7, "NamedTemporaryFile", "NamedBinaryFile",
             "NamedBinaryFile|NamedTextFile");  SNK_KEEP(late); SNK_CHECK_GC(67);
     SNK_WITH(late, 68, ::snk::io::BufferedRandom*) {
-        late->write(py::bytes_literal<"x">());  SNK_CHECK_GC(69);
+        late->write(py::bytes_literal<"x">());  SNK_CHECK(69);
         late->close();  SNK_CHECK(70);
         // L71: print(os.path.exists(late.name))
         bool exists_3 = ::snk::posixpath::exists(
@@ -427,7 +422,7 @@ void main()
             "BufferedRandom|TextIOWrapper");  SNK_KEEP(tmp_7); SNK_CHECK_GC(78);
     SNK_WITH(tmp_7, 78, ::snk::io::BufferedRandom* g) {
                 SNK_KEEP(g);
-        g->write(py::bytes_literal<"bytes">());  SNK_CHECK_GC(79);
+        g->write(py::bytes_literal<"bytes">());  SNK_CHECK(79);
         g->seek(1, 0);  SNK_CHECK(80);
         // L81: print(g.read())
         bytes read_3 = g->read(Optional<Int>{py::some, -1});  SNK_CHECK(81);
@@ -465,8 +460,7 @@ void main()
             py::init_rooted(temporarydirectory_obj.make(), Optional<str>{py::nothing},
             Optional<str>{py::some, "d-"},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<1>, std_tempfile::ROOT}, false, true);
-            SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(87);
+            std::in_place_index<1>, std_tempfile::ROOT}, false, true);  SNK_CHECK_GC(87);
     SNK_WITH(temporarydirectory_1, 87, str d_1) {
                 SNK_KEEP(d_1);
         d = d_1;  SNK_KEEP(d);
@@ -488,11 +482,11 @@ void main()
                 ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                 std::in_place_index<2>, d + "/a/b/c"}, "w", -1, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-                SNK_KEEP(open_3); SNK_CHECK_GC(90);
+                SNK_CHECK(90); SNK_GC_WITH(open_3);
         ::snk::io::TextIOWrapper* tmp_9 =
                 py::overload_member<4>(open_3, "open", "TextIOWrapper",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_KEEP(tmp_9); SNK_DROP(open_3); SNK_CHECK_GC(90);
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(90);
         SNK_WITH(tmp_9, 90, ::snk::io::TextIOWrapper* out_2) {
                     SNK_KEEP(out_2);
             out_ = out_2;  SNK_KEEP(out_);
@@ -508,8 +502,7 @@ void main()
             py::init_rooted(temporarydirectory_obj_1.make(), Optional<str>{py::nothing},
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<1>, std_tempfile::ROOT}, false, true);
-            SNK_KEEP(td); SNK_CHECK_GC(93);
+            std::in_place_index<1>, std_tempfile::ROOT}, false, true);  SNK_CHECK_GC(93);
     td->cleanup();  SNK_CHECK(94);
     td->cleanup();  SNK_CHECK(95);
     // L96: print(os.path.exists(td.name))
@@ -521,8 +514,7 @@ void main()
             py::init_rooted(temporarydirectory_obj_2.make(), Optional<str>{py::nothing},
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<1>, std_tempfile::ROOT}, false, false);
-            SNK_KEEP(stay); SNK_CHECK_GC(97);
+            std::in_place_index<1>, std_tempfile::ROOT}, false, false);  SNK_CHECK_GC(97);
     SNK_WITH(stay, 98, str d_2) {
                 SNK_KEEP(d_2);
         d = d_2;  SNK_KEEP(d);
@@ -566,7 +558,7 @@ void snk_h_top()
 
     ::snk::io::snk_h_init();
 
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::os::snk_h_init();  SNK_CHECK(3);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(4);
 
     std_tempfile::ROOT = py::stored_global<str>("build/std_tempfile.tmp");

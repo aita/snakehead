@@ -27,7 +27,7 @@ str f(Int k, Int v)
 
     std::uint64_t c = static_cast<std::uint64_t>(
             static_cast<std::int64_t>(v.low_bits() & 18446744073709551615ULL));
-    std::uint64_t d = static_cast<std::uint64_t>(7);  SNK_ROOTS(k, v, (str) tmp_1);
+    std::uint64_t d = static_cast<std::uint64_t>(7);
     if (k == 0) {
         return py::to_str(Int::from_u64(c) + 1);
     }
@@ -66,7 +66,7 @@ str f(Int k, Int v)
     if (k == 11) {
         return str(repr_text(dict<std::uint64_t, std::uint64_t>{{c, c}}));
     }
-    if (k == 12) {
+    if (k == 12) {  SNK_ROOTS(v);
         return py::to_str(py::cmp_eq(c, Int::from_u64(v.low_bits())));
     }
     if (k == 13) {
@@ -80,26 +80,25 @@ str f(Int k, Int v)
     if (k == 15) {
         return py::format_u64(c, "d");
     }
-    if (k == 16) {
+    if (k == 16) {  SNK_ROOTS(v);
         return py::format(static_cast<std::int64_t>(
                 static_cast<std::uint8_t>(static_cast<std::int64_t>(v.low_bits() & 255ULL))),
                 static_cast<std::int64_t>(v.low_bits() & 9223372036854775807ULL));
     }
-    if (k == 17) {
+    if (k == 17) {  SNK_ROOTS(v);
         return py::to_str(static_cast<std::uint64_t>(
                 static_cast<std::int64_t>(py::own::low_bits(Int::from_u64(v.low_bits())))));
     }
-    if (k == 18) {
+    if (k == 18) {  SNK_ROOTS(k, v);
         return py::format(py::cmp_lt(c,
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }())), py::cmp_eq(v, c));
     }
-            SNK_DROP(k, v);
     // L30: return str(max(int(c), 3))
     str tmp_1 = py::to_str(py::max_of<Int>(Int::from_u64(c), 3));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+            SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -139,7 +138,7 @@ void main()
 // L45: def widths() -> None:
 void widths()
 {
-    SNK_DEF("widths", 45, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) v);
+    SNK_DEF("widths", 45, void);
 
     {
         auto&& held =
@@ -160,7 +159,7 @@ void widths()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }()), 255, -129, py::int_constant<std::int64_t{4611686018427387904}>()};
-                SNK_KEEP(held);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) v); SNK_KEEP(held);
 
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(47);
 
@@ -188,9 +187,7 @@ void widths()
 // L51: def shifts(n: int) -> None:
 void shifts(Int n)
 {
-    SNK_DEF("shifts", 51, void);
-    SNK_ROOTS(n, (list<std::uint8_t>) comp, (py::shadow::ErasedWide) held, (Int) x_2,
-            (str) print_arg1);
+    SNK_DEF("shifts", 51, void);  SNK_ROOTS(n, (list<std::uint8_t>) comp, (str) print_arg1);
 
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(52);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
@@ -238,8 +235,8 @@ void shifts(Int n)
                     // L59: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
                     list<std::uint8_t> comp;  SNK_KEEP(comp);
                     {
-                        auto&& held = list<Int>{n, n + 1, -n};  SNK_KEEP(held);
-                        for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(59);
+                        auto held = list<Int>{n, n + 1, -n};
+                        for (Int x_2 : held) {  SNK_GC_WITH(held, x_2); SNK_POLL(59);
                             comp.append(static_cast<std::uint8_t>(
                                     static_cast<std::int64_t>(x_2.low_bits())));
                         }
@@ -279,7 +276,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) count_item_1);
 
-    fixed_from_big_int::main();  SNK_CHECK_GC(42);
+    fixed_from_big_int::main();  SNK_CHECK(42);
 
     fixed_from_big_int::widths();  SNK_CHECK(73);
     {

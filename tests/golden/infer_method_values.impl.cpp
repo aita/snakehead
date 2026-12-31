@@ -76,9 +76,10 @@ SNK_SMALL Int Double::go(Int n)
 // L60: def __init__(self):
 SNK_SMALL void Bus::init_()
 {
-    SNK_DEF("__init__", 60, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 60, void);
 
-    this->listeners = py::stored<list<fn<void(str)>>>(this, list<fn<void(str)>>());  SNK_GC();
+    this->listeners = py::stored<list<fn<void(str)>>>(this, list<fn<void(str)>>());
+            SNK_GC_WITH(this);
 }
 
 // L63: def on(self, listener):
@@ -104,8 +105,8 @@ SNK_SMALL void Log::init_(str tag)
 {
     SNK_DEF("__init__", 72, void);
 
-    this->tag = py::stored<str>(this, tag);  SNK_ROOTS(this);
-    this->lines = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->tag = py::stored<str>(this, tag);
+    this->lines = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
 }
 
 // L76: def write(self, line):
@@ -153,9 +154,8 @@ void Emitter::on(str name, fn<void(Int)> f)
 void Emitter::emit(str name, Int x)
 {
     SNK_DEF("emit", 128, void);
-    SNK_ROOTS(this, name, x, (py::shadow::ErasedWide) held, (fn<void(Int)>) f);
 
-    {
+    {  SNK_ROOTS(this, name, x, (py::shadow::ErasedWide) held, (fn<void(Int)>) f);
         auto&& held = infer_method_values::snk_h_class_EmitterZd_handlers.get(name,
                 list<fn<void(Int)>>());  SNK_KEEP(held); SNK_GC();
         for (fn<void(Int)> f : held) {  SNK_KEEP(f); SNK_GC_POLL(129);
@@ -342,10 +342,10 @@ void snk_h_top()
     py::print(comp_3, comp_4);  SNK_CHECK_GC(56);
 
     // L84: bus = Bus()
-    Bus* bus_1 = py::init_rooted(py::make<Bus>());  SNK_KEEP(bus_1); SNK_CHECK_GC(84);
+    Bus* bus_1 = py::init_rooted(py::make<Bus>());  SNK_KEEP(bus_1); SNK_CHECK(84);
     infer_method_values::bus = py::stored_global<Bus*>(bus_1);  SNK_CHECK(84);
     // L85: log = Log("> ")
-    Log* log_1 = py::init_rooted(py::make<Log>(), "> ");  SNK_KEEP(log_1); SNK_CHECK_GC(85);
+    Log* log_1 = py::init_rooted(py::make<Log>(), "> ");  SNK_KEEP(log_1); SNK_CHECK(85);
     infer_method_values::log = py::stored_global<Log*>(log_1);  SNK_CHECK(85);
     infer_method_values::bus->on(py::bind_method(infer_method_values::log, &Log::write));
             SNK_CHECK_GC(86);

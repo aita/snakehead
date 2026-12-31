@@ -70,7 +70,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Plain>) plain_obj, (py::shadow::ErasedWide) held, (Named*) p_item_1,
-            (str) f_1, (str) g_2, (str) g_3, (str) f_2);
+            (str) f_1, (str) g_2);
 
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
 
@@ -96,11 +96,11 @@ void snk_h_top()
         }
     }
     // L45: print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
-    str g_2 = protocol_in_union::g<A*>(py::make<A>());  SNK_KEEP(g_2); SNK_CHECK_GC(45);
-    str g_3 = protocol_in_union::g<B*>(py::make<B>());  SNK_KEEP(g_3); SNK_CHECK(45);
+    str g_2 = protocol_in_union::g<A*>(py::make<A>());  SNK_KEEP(g_2); SNK_CHECK(45);
+    str g_3 = protocol_in_union::g<B*>(py::make<B>());  SNK_CHECK(45);
     str f_2 =
             protocol_in_union::f(std::variant<Named*, Plain*, Int, std::monostate>{
-            std::in_place_index<1>, plain_obj.make()});  SNK_KEEP(f_2); SNK_CHECK_GC(45);
+            std::in_place_index<1>, plain_obj.make()});  SNK_CHECK(45); SNK_GC_WITH(g_3, f_2);
     str f_3 =
             protocol_in_union::f(std::variant<Named*, Plain*, Int, std::monostate>{
             std::in_place_index<2>, 1});  SNK_CHECK(45);
@@ -109,7 +109,7 @@ void snk_h_top()
             std::in_place_index<3>});  SNK_CHECK(45);
     str h_2 = protocol_in_union::h(std::variant<Named*, Int>{std::in_place_index<1>, 2});
             SNK_CHECK(45);
-    py::print(g_2, g_3, f_2, f_3, f_4, h_2);  SNK_DROP(f_2, g_2, g_3); SNK_CHECK_GC(45);
+    py::print(g_2, g_3, f_2, f_3, f_4, h_2);  SNK_DROP(g_2); SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (protocol_in_union.py's top): it runs once, at the first import of

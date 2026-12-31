@@ -16,4 +16,4 @@ def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T: may r
 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None: may raise IndexError, RuntimeError, TypeError; may allocate
 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, RuntimeError, TypeError; may allocate
 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, RuntimeError, TypeError; may allocate
-cpp-interface 5e36e89abf362282143aa4715edae420
+cpp-interface 74cc84fa3bd106a1e3f2f1a3d672dcc7

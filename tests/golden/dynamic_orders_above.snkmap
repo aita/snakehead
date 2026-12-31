@@ -18,42 +18,42 @@ f 34 60 7 __eq__
 f 64 89 9 __le__
 92 11 class A(M):
 f 93 126 11 __ge__
-f 130 167 11 __lt__
-f 171 198 11 __gt__
-201 14 def __lt__(self, o): print("B.lt"); return self.v < o.v
-f 202 213 14 __lt__
-222 20 def __ge__(self, o): return self.x >= o.x
-f 223 250 20 __ge__
-253 18 class P:
-f 254 288 18 __le__
-f 292 329 18 __gt__
-f 333 363 18 __lt__
-366 3 import functools, dataclasses
-374 0 
-376 12 __slots__ = ()
-379 15 print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
-401 21 print(P(1) < P(2), P(2) <= P(2))
-f 367 406 1 <module>
-410 3 import functools, dataclasses
-g 503
-504 3 import functools, dataclasses
-g 507
-508 3 import functools, dataclasses
-g 523
-524 3 import functools, dataclasses
+f 130 166 11 __lt__
+f 170 197 11 __gt__
+200 14 def __lt__(self, o): print("B.lt"); return self.v < o.v
+f 201 212 14 __lt__
+221 20 def __ge__(self, o): return self.x >= o.x
+f 222 248 20 __ge__
+251 18 class P:
+f 252 286 18 __le__
+f 290 327 18 __gt__
+f 331 361 18 __lt__
+364 3 import functools, dataclasses
+369 0 
+371 12 __slots__ = ()
+374 15 print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
+395 21 print(P(1) < P(2), P(2) <= P(2))
+f 365 400 1 <module>
+404 3 import functools, dataclasses
+g 497
+498 3 import functools, dataclasses
+g 501
+502 3 import functools, dataclasses
+g 517
+518 3 import functools, dataclasses
+g 534
+535 3 import functools, dataclasses
+g 537
+538 3 import functools, dataclasses
 g 540
 541 3 import functools, dataclasses
-g 543
-544 3 import functools, dataclasses
-g 546
-547 3 import functools, dataclasses
-g 568
-569 3 import functools, dataclasses
+g 562
+563 3 import functools, dataclasses
+g 585
+586 3 import functools, dataclasses
+g 588
+589 3 import functools, dataclasses
 g 591
 592 3 import functools, dataclasses
 g 594
 595 3 import functools, dataclasses
-g 597
-598 3 import functools, dataclasses
-g 600
-601 3 import functools, dataclasses

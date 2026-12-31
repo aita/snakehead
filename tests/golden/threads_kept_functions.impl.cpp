@@ -39,8 +39,7 @@ void Holder::init_(fn<void()> then, list<fn<void()>> more)
 void Work::init_()
 {
     SNK_DEF("__init__", 77, void);
-    SNK_ROOTS(this, (::snk::threading::Barrier*) barrier_1, (fn<void()>) keeps_1,
-            (::snk::queue::Queue<fn<void()>>*) queue_1);
+    SNK_ROOTS(this, (::snk::threading::Barrier*) barrier_1, (fn<void()>) keeps_1);
 
     // L78: self.barrier = Barrier(2, action=tick)
     ::snk::threading::Barrier* barrier_1 =
@@ -49,20 +48,18 @@ void Work::init_()
     py::store(this, this->barrier, barrier_1);
     py::store(this, this->cond, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<2>}));  SNK_GC();
+            std::in_place_index<2>}));
     py::store(this, this->predicate,
             py::stored<fn<bool()>>(this, threads_kept_functions::is_ready));
-    py::store(this, this->holder, py::init_rooted(py::make<Holder>(),
-            threads_kept_functions::by_field,
-            list<fn<void()>>{threads_kept_functions::by_default}));  SNK_GC();
+    py::store(this, this->holder, py::init(py::make<Holder>(), threads_kept_functions::by_field,
+            list<fn<void()>>{threads_kept_functions::by_default}));
     // L82: self.closure = keeps(by_closure)
     fn<void()> keeps_1 = threads_kept_functions::keeps(threads_kept_functions::by_closure);
             SNK_KEEP(keeps_1); SNK_CHECK(82);
     py::store(this, this->closure, py::stored<fn<void()>>(this, keeps_1));
     // L83: self.queue: queue.Queue[Callable[[], None]] = queue.Queue()
     ::snk::queue::Queue<fn<void()>>* queue_1 =
-            py::init_rooted(py::make<::snk::queue::Queue<fn<void()>>>(), 0);
-            SNK_KEEP(queue_1); SNK_CHECK_GC(83);
+            py::init_rooted(py::make<::snk::queue::Queue<fn<void()>>>(), 0);  SNK_CHECK(83);
     py::store(this, this->queue, queue_1);
     py::store(this, this->calls, py::stored<list<fn<void()>>>(this,
             list<fn<void()>>{threads_kept_functions::by_list, threads_kept_functions::by_list}));
@@ -108,10 +105,11 @@ SNK_SMALL void by_default()
 
 void run_closure_0::operator()()
 {
-    SNK_DEF_RECURSIVE("run", 52, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF_RECURSIVE("run", 52, void);
 
     {
-        auto held = py::load_global(threads_kept_functions::lock);  SNK_KEEP(held);
+        auto held = py::load_global(threads_kept_functions::lock);
+                SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 53, bool) {
             f();  SNK_CHECK_GC(54);
         } SNK_END_WITH  SNK_GC();
@@ -178,7 +176,7 @@ void work(Work* w)
                 "threads_kept_functions.py", 92, "work");  SNK_KEEP(made_92_32_); SNK_GC();
         if (made_92_32_ != none) {
             ::snk::_snakehead_log::_deliver(*made_92_32_, "threads_kept_functions", 30,
-                    "from a thread", "threads_kept_functions.py", 92, "work");  SNK_GC();
+                    "from a thread", "threads_kept_functions.py", 92, "work");
         }
                 SNK_DROP(made_92_32_);
     }
@@ -227,8 +225,8 @@ void main()
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, threads_kept_functions::sink,
             Optional<list<str>>{py::nothing}, Optional<dict<str, Any>>{py::nothing});
-            SNK_CHECK_GC(105);
-    Work* w = py::init_rooted(py::make<Work>());  SNK_KEEP(w); SNK_CHECK_GC(106);
+            SNK_CHECK(105);
+    Work* w = py::init_rooted(py::make<Work>());  SNK_KEEP(w); SNK_CHECK(106);
     for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_POLL(107);
         const std::int64_t _end_1 = py::range_block_end(_, 2, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -290,7 +288,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     ::snk::queue::snk_h_init();
 

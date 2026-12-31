@@ -26,7 +26,7 @@ void main()
     SNK_DEF("main", 3, void);
     SNK_ROOTS((bytearray) a, (list<Int>) seen, (Int) x, (py::shadow::ErasedWide) held,
             (Int) x_item_1, (Int) x_item_2, (bytearray) b, (py::shadow::ErasedWide) held_2,
-            (Int) x_item_3, (list<Int>) comp, (Int) y, (list<Int>) comp_2, (Int) y_2);
+            (Int) x_item_3);
 
     bytearray a = bytearray::of_view(py::bytes_literal<"abcdef">());  SNK_KEEP(a); SNK_GC();
     list<Int> seen;  SNK_KEEP(seen);
@@ -59,17 +59,17 @@ void main()
         }
     }
     // L20: print(b, [y + 1 for y in b], [y for y in b if y > 110])
-    list<Int> comp;  SNK_KEEP(comp);
-    for (Int y : b) {  SNK_KEEP(y); SNK_GC_POLL(20);
+    list<Int> comp;
+    for (Int y : b) {  SNK_GC_WITH(comp, y); SNK_POLL(20);
         comp.append(py::small(y.value() + 1));
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (Int y_2 : b) {  SNK_KEEP(y_2); SNK_POLL(20);
-        if (y_2 > 110) {  SNK_GC();
+    list<Int> comp_2;
+    for (Int y_2 : b) {  SNK_POLL(20);
+        if (y_2 > 110) {  SNK_GC_WITH(comp, comp_2, y_2);
             comp_2.append(y_2);
         }
     }
-    py::print(b, comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(20);
+    py::print(b, comp, comp_2);  SNK_CHECK_GC(20);
 }
 
 // bytearray_loop_changes.py's top, which the initialisation runs.
@@ -77,7 +77,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    bytearray_loop_changes::main();  SNK_CHECK_GC(23);
+    bytearray_loop_changes::main();  SNK_CHECK(23);
 }
 
 // The module's initialisation (bytearray_loop_changes.py's top): it runs once, at the first import

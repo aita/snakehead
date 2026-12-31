@@ -26,12 +26,12 @@ SNK_SMALL Int Base::go()
 {
     SNK_DEF("go", 12, Int);
 
-    static constinit const py::dyn::Site site_step_1{"step"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_step_1{"step"};  SNK_ROOTS(this);
     // L13: return self.step() + 1
     Any tmp_1 = py::dyn::is_exactly_plainly<Deep>(py::box(this))
             ? py::box(py::dyn::as_a<Deep>(py::box(this))->step())
             : py::dyn::callmethod(site_step_1, py::box(this), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+            SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(13);
     return tmp_2 + 1;
 }
@@ -275,14 +275,14 @@ Int Prop::snk_u_ZuZucall_Zu(Any x)
 // L4: def tried(f, *a):
 void tried(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("tried", 4, void);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("tried", 4, void);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);  SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1);
     SNK_TRY {
         // L6: print(f(*a))
         Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(6);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(6);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(6);
         py::print(tmp_3);  SNK_CHECK_GC(6);
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError", py::text_of_exception(e));  SNK_CHECK_GC(8);
@@ -305,12 +305,12 @@ SNK_SMALL Any through(Any o)
 {
     SNK_DEF("through", 25, Any);
 
-    static constinit const py::dyn::Site site_go_1{"go"};  SNK_ROOTS(o, (Any) tmp_1);
+    static constinit const py::dyn::Site site_go_1{"go"};  SNK_ROOTS(o);
     // L26: return o.go()
     Any tmp_1 = py::dyn::is_a_plainly<Base>(o) ? py::box(py::dyn::as_a<Base>(o)->go())
             : py::dyn::callmethod(site_go_1, o, {});
-            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(26);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(26);
+            SNK_DROP(o); SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(26);
     return py::box(tmp_2);
 }
 
@@ -345,10 +345,11 @@ namespace snk::dynamic_early_calls {
 // L42: def runs():
 void runs()
 {
-    SNK_DEF("runs", 42, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Any) f);
+    SNK_DEF("runs", 42, void);
 
     {
-        auto&& held = dynamic_early_calls::registry;  SNK_KEEP(held);
+        auto&& held = dynamic_early_calls::registry;
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Any) f); SNK_KEEP(held);
         for (Any f : held) {  SNK_KEEP(f); SNK_GC_POLL(43);
             dynamic_early_calls::tried(f, tuple_of<Any>());  SNK_CHECK(44);
         }
@@ -359,12 +360,12 @@ Any lambda_closure_0::operator()(Any o)
 {
     SNK_DEF("<lambda>", 69, Any);
 
-    static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, (Any) tmp_1);
+    static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o);
     // L69: o.zz()
     Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
             : py::dyn::callmethod(site_zz_1, o, {});
-            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(69);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(69);
+            SNK_DROP(o); SNK_CHECK(69); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(69);
     return py::box(tmp_2);
 }
 
@@ -408,12 +409,12 @@ Any lambda_closure_5::operator()(Any o)
 {
     SNK_DEF("<lambda>", 89, Any);
 
-    static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, (Any) tmp_1);
+    static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o);
     // L89: o.zz()
     Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
             : py::dyn::callmethod(site_zz_1, o, {});
-            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(89);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(89);
+            SNK_DROP(o); SNK_CHECK(89); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(89);
     return py::box(tmp_2);
 }
 
@@ -443,8 +444,7 @@ void snk_h_top()
                     (Any) tmp_11, (fn<Iterator<Any>*(Any)>) _genexpr_73_6, (Any) tmp_12,
                     (Iterator<Any>*) result_1, (Any) genexpr_73_6, (Any) tmp_13, (Any) tmp_14,
                     (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
-                    (Any) item_1);
+                    (Any) tmp_21, (Any) tmp_23, (Any) tmp_24, (Any) item_1);
     // L37: register
 
     Any tmp_1 =
@@ -592,18 +592,18 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_20);
             SNK_DROP(_genexpr_73_6, genexpr_73_6, register_1, result_1, tmp_1, tmp_10, tmp_11);
             SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(90);
-    Any tmp_21 = py::box(dynamic_early_calls::q);  SNK_KEEP(tmp_21); SNK_CHECK_GC(90);
-    dynamic_early_calls::tried(tmp_20, tuple_of<Any>{tmp_21});
-            SNK_DROP(tmp_20, tmp_21); SNK_CHECK(90);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(90);
+            SNK_GC_WITH(tmp_20);
+    Any tmp_21 = py::box(dynamic_early_calls::q);
+            SNK_KEEP(tmp_21); SNK_CHECK(90); SNK_GC_WITH(tmp_20);
+    dynamic_early_calls::tried(tmp_20, tuple_of<Any>{tmp_21});  SNK_DROP(tmp_21); SNK_CHECK(90);
     // L91: tried(list, q)
-    Any tmp_22 = py::box(&py::list_type);  SNK_KEEP(tmp_22); SNK_CHECK_GC(91);
-    Any tmp_23 = py::box(dynamic_early_calls::q);  SNK_KEEP(tmp_23); SNK_CHECK_GC(91);
-    dynamic_early_calls::tried(tmp_22, tuple_of<Any>{tmp_23});
-            SNK_DROP(tmp_22, tmp_23); SNK_CHECK(91);
+    Any tmp_22 = py::box(&py::list_type);  SNK_CHECK(91); SNK_GC_WITH(tmp_22);
+    Any tmp_23 = py::box(dynamic_early_calls::q);
+            SNK_KEEP(tmp_23); SNK_CHECK(91); SNK_GC_WITH(tmp_22);
+    dynamic_early_calls::tried(tmp_22, tuple_of<Any>{tmp_23});  SNK_DROP(tmp_23); SNK_CHECK(91);
     // L92: tried(q)
     Any tmp_24 = py::box(dynamic_early_calls::q);  SNK_KEEP(tmp_24); SNK_CHECK_GC(92);
     dynamic_early_calls::tried(tmp_24, tuple_of<Any>());  SNK_DROP(tmp_24); SNK_CHECK_GC(92);

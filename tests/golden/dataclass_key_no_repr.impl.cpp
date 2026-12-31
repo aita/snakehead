@@ -55,15 +55,15 @@ bool P::eq_(const P* other) const
 // L22: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 22, void);  SNK_ROOTS((dict<P*, Int>) d, (Int) item_1, (Int) item_2);
+    SNK_DEF("main", 22, void);
 
     dict<P*, Int> d = dict<P*, Int>{
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1), 1), 1}};
-            SNK_KEEP(d); SNK_GC();
+            {py::init_fresh(py::make<P>(), py::init(py::make<K>(), 1), 1), 1}};
+            SNK_ROOTS(d, (Int) item_1, (Int) item_2);
     SNK_TRY {
         // L25: print(d[P(K(2), 1)])
         Int item_1{};
-        SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 2), 1), item_1),
+        SNK_REQUIRE(d.item(py::init_fresh(py::make<P>(), py::init(py::make<K>(), 2), 1), item_1),
                 25);  SNK_KEEP(item_1); SNK_GC();
         py::print(item_1);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(KeyError, e) {
@@ -71,7 +71,7 @@ void main()
     } SNK_END_TRY
     // L28: print(d[P(K(1), 1)])
     Int item_2{};
-    SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1), 1), item_2), 28);
+    SNK_REQUIRE(d.item(py::init_fresh(py::make<P>(), py::init(py::make<K>(), 1), 1), item_2), 28);
             SNK_KEEP(item_2); SNK_DROP(d); SNK_GC();
     py::print(item_2);  SNK_CHECK_GC(28);
 }
@@ -81,7 +81,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dataclass_key_no_repr::main();  SNK_CHECK_GC(31);
+    dataclass_key_no_repr::main();  SNK_CHECK(31);
 }
 
 // The module's initialisation (dataclass_key_no_repr.py's top): it runs once, at the first import

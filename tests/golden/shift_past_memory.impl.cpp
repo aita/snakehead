@@ -68,7 +68,6 @@ Int f(Int n, Int k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_3, (Int) k_5);
 
     {
         auto&& held = list<Int>{py::int_constant<std::int64_t{4611686018427387904}>(),
@@ -80,6 +79,7 @@ void snk_h_top()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }()), std::int64_t{35184372088832}};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_3, (Int) k_5);
                 SNK_KEEP(held);
 
         for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();

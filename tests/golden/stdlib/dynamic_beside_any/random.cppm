@@ -232,8 +232,7 @@ template <class T> void Random::shuffle(list<T> x)
     //           # pick an element in x[:i+1] with which to exchange x[i]
     //           j = self._randbelow(i + 1)
     //           x[i], x[j] = x[j], x[i]
-    Int tmp_1 = py::len(x);  SNK_CHECK(369);
-            SNK_ROOTS_IN(py::ctx(), this, x, tmp_1, (py::shadow::ErasedWide) held);
+    Int tmp_1 = py::len(x);  SNK_CHECK(369);  SNK_ROOTS_IN(py::ctx(), this, x, tmp_1);
     for (std::int64_t i = tmp_1.value() - 1; i > 0; i--) {
         Int j = _randbelow(py::small(i + 1));  SNK_CHECK(371);
         // L372: x[i], x[j] = x[j], x[i]
@@ -241,7 +240,7 @@ template <class T> void Random::shuffle(list<T> x)
         SNK_REQUIRE(x.item(j, item_1), 372);
         T item_2 = py::unfilled<T>();
         SNK_REQUIRE(x.item(i, item_2), 372);
-        auto held = std::pair<T, T>{item_1, item_2};  SNK_KEEP(held);
+        auto held = std::pair<T, T>{item_1, item_2};
         auto& [unpacked372, unpacked372_2] = held;
         x.set_unchecked(i, unpacked372);  SNK_CHECK(369);
         x.set(j, unpacked372_2);  SNK_CHECK(369);
@@ -288,12 +287,11 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
 
     // L382: w = None if weights is None else list(weights)
     Optional<list<double>> value_1 = py::unset<Optional<list<double>>>();
-            SNK_ROOTS_IN(py::ctx(), this, population, weights, cum_weights, k, value_1,
-                    (list<double>) comp, (Iterator<double>*) generator_1,
-                    (Optional<list<double>>) w, (Optional<list<double>>) value_2,
+            SNK_ROOTS_IN(py::ctx(), this, population, cum_weights, k, (list<double>) comp,
+                    (Iterator<double>*) generator_1, (Optional<list<double>>) w,
                     (list<double>) comp_2, (Iterator<double>*) generator_2, (list<T>) comp_3);
     if (weights == none) {
-        value_1 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<list<double>>{py::nothing};
     } else {
         list<double> comp;  SNK_KEEP(comp);
         double elt;
@@ -302,14 +300,13 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
             comp.append(elt);
         }
                 SNK_DROP(generator_1); SNK_CHECK(382);
-        value_1 = Optional<list<double>>{py::some, comp};  SNK_KEEP(value_1); SNK_DROP(comp);
+        value_1 = Optional<list<double>>{py::some, comp};  SNK_DROP(comp);
     }
-            SNK_DROP(weights);
-    Optional<list<double>> w = value_1;  SNK_KEEP(w); SNK_DROP(value_1);
+    Optional<list<double>> w = value_1;  SNK_KEEP(w);
     // L383: c = None if cum_weights is None else list(cum_weights)
-    Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();  SNK_KEEP(value_2);
+    Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();
     if (cum_weights == none) {
-        value_2 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_2);
+        value_2 = Optional<list<double>>{py::nothing};
     } else {
         list<double> comp_2;  SNK_KEEP(comp_2);
         double elt_2;
@@ -318,10 +315,10 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
             comp_2.append(elt_2);
         }
                 SNK_DROP(generator_2); SNK_CHECK(383);
-        value_2 = Optional<list<double>>{py::some, comp_2};  SNK_KEEP(value_2); SNK_DROP(comp_2);
+        value_2 = Optional<list<double>>{py::some, comp_2};  SNK_DROP(comp_2);
     }
             SNK_DROP(cum_weights);
-    Optional<list<double>> c = value_2;  SNK_DROP(value_2);
+    Optional<list<double>> c = value_2;
     list<T> comp_3;  SNK_KEEP(comp_3);
     // L384: [population[j] for j in self._weighted(len(population), w, c, k)]
     Int tmp_1 = py::len(population);  SNK_CHECK(384);

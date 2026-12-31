@@ -54,15 +54,14 @@ str kept()
     global_narrowed_again::LAST = py::stored_global<C*>(py::init(py::make<C>(), 1));
     global_narrowed_again::U = py::stored_global<std::variant<Int, str, std::monostate>>(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5});
-            SNK_ROOTS(result, (Int) n, (str) tmp_1);
     if (global_narrowed_again::LAST != none) {
-        Int n = global_narrowed_again::LAST->n;  SNK_KEEP(n);
-        global_narrowed_again::clear();
+        Int n = global_narrowed_again::LAST->n;
+        global_narrowed_again::clear();  SNK_ROOTS(result, n);
         SNK_TRY {
             // L33: return str(LAST.n)
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_again::LAST, "n"), 33);
             str tmp_1 = py::to_str(py::not_none(global_narrowed_again::LAST)->n);
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+                    SNK_CHECK(33); SNK_GC_WITH(tmp_1);
             result = tmp_1;  SNK_KEEP(result);
             returning = true;
         } SNK_EXCEPT(AttributeError, e) {
@@ -83,13 +82,12 @@ Int sub()
     Int result = 0;
     bool returning = false;
     global_narrowed_again::LAST = py::stored_global<C*>(py::init(py::make<D>(), 4));
-            SNK_ROOTS(result, (Int) k);
     if (py::is<D>(global_narrowed_again::LAST)) {
         // L43: k = LAST.low()
         SNK_REQUIRE((py::narrowed_ok<D, C>(global_narrowed_again::LAST, nullptr, "low", false)),
                 43);
-        Int k = py::narrowed_cast<D, C>(global_narrowed_again::LAST)->low();  SNK_KEEP(k);
-        global_narrowed_again::clear();
+        Int k = py::narrowed_cast<D, C>(global_narrowed_again::LAST)->low();
+        global_narrowed_again::clear();  SNK_ROOTS(result, k);
         SNK_TRY {
             // L46: return LAST.low()
             SNK_REQUIRE((py::narrowed_ok<D, C>(global_narrowed_again::LAST, nullptr, "low", false)),
@@ -119,14 +117,14 @@ Int member()
     SNK_DEF("member", 73, Int);
 
     Int result = 0;
-    bool returning = false;  SNK_ROOTS(result);
+    bool returning = false;
     if (global_narrowed_again::V.index() == 0) {
-        global_narrowed_again::other();
+        global_narrowed_again::other();  SNK_ROOTS(result);
         SNK_TRY {
             // L78: return V + 1
             SNK_REQUIRE(py::holds_member<0>(global_narrowed_again::V, nullptr, "int", "int|str"),
                     78);
-            result = *std::get_if<0>(&global_narrowed_again::V) + 1;  SNK_KEEP(result); SNK_GC();
+            result = *std::get_if<0>(&global_narrowed_again::V) + 1;  SNK_KEEP(result);
             returning = true;
         } SNK_EXCEPT(TypeError, e) {
             returning = false;

@@ -5,17 +5,17 @@ file class_constants.cppm class_constants.py
 187 66 class Right(Triangle):
 199 71 class Plain(Shape):
 208 76 class Item:
-233 88 class Stack[T]:
-249 92 def __init__(self) -> None:
-253 93 self.items: list[T] = []
-f 250 254 92 __init__
-257 95 def push(self, x: T) -> bool:
-259 96 if len(self.items) >= self.LIMIT:
-260 97 return False
-262 98 self.items.append(x)
-263 99 return True
-278 102 class AppError(Exception):
-293 107 class NotFound(AppError):
+238 88 class Stack[T]:
+254 92 def __init__(self) -> None:
+258 93 self.items: list[T] = []
+f 255 259 92 __init__
+262 95 def push(self, x: T) -> bool:
+264 96 if len(self.items) >= self.LIMIT:
+265 97 return False
+267 98 self.items.append(x)
+268 99 return True
+283 102 class AppError(Exception):
+298 107 class NotFound(AppError):
 file class_constants.impl.cpp class_constants.py
 g 37
 g 43
@@ -49,39 +49,39 @@ f 232 237 15 noisy
 246 114 return Right() if n else Plain()
 f 241 255 112 make
 258 117 def main() -> None:
-277 118 print(Shape.sides, Shape.area_unit, Shape.names, Shape.SCALE, Shape.MASK, Shape.LABEL, Shape.made)
-279 119 print(Shape.weights, Shape.note, Shape.pair, Shape.big, Shape.double_sides, Shape.all_names, Shape.squares)
-285 120 shapes: list[Shape] = [Shape(), Triangle(), Right(), Plain()]
-290 121 for s in shapes:
-292 122 print(s.describe(), s.count, s.seen, s.info(), type(s).names, type(s).sides)
-304 123 print(Triangle.sides, Right.names, Right.sides, Right.area_unit, Triangle().note, Shape.static())
-308 124 Shape.names.append("more")
-310 125 print(Plain.names, len(Plain().names), Triangle.names)
-317 126 Triangle().weights["b"] = 2.0
-320 127 print(Shape.weights)
-322 128 print(make(1).names, make(0).sides, make(1).SCALE)
-329 129 i = Item("a")
-331 130 print(i, i.ok(), Item("c", 2).ok(), Item.rate, i.names, Item.KINDS)
-337 131 st: Stack[int] = Stack()
-339 132 print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
-349 133 errors: list[AppError] = [AppError("x"), NotFound("y")]
-351 134 for e in errors:
-353 135 print(type(e).__name__, e, e.code, e.text)
-f 259 359 117 main
-362 20 print("before")
-372 26 names = ["shape"]
-374 30 made = noisy("Shape")
-377 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
-379 32 note: ClassVar[str | None] = None
-381 33 pair = (1, "x")
-383 37 all_names = names + [area_unit]
-386 38 squares = [i * i for i in range(big // 5)]
-393 56 print("after")
-394 61 names = ["triangle", "tri"]
-396 67 names = Triangle.names + ["right"]
-399 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
-401 80 names = ["item"]
-403 138 main()
-405 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
-f 363 418 1 <module>
-422 20 print("before")
+276 118 print(Shape.sides, Shape.area_unit, Shape.names, Shape.SCALE, Shape.MASK, Shape.LABEL, Shape.made)
+278 119 print(Shape.weights, Shape.note, Shape.pair, Shape.big, Shape.double_sides, Shape.all_names, Shape.squares)
+284 120 shapes: list[Shape] = [Shape(), Triangle(), Right(), Plain()]
+289 121 for s in shapes:
+291 122 print(s.describe(), s.count, s.seen, s.info(), type(s).names, type(s).sides)
+303 123 print(Triangle.sides, Right.names, Right.sides, Right.area_unit, Triangle().note, Shape.static())
+307 124 Shape.names.append("more")
+309 125 print(Plain.names, len(Plain().names), Triangle.names)
+315 126 Triangle().weights["b"] = 2.0
+317 127 print(Shape.weights)
+319 128 print(make(1).names, make(0).sides, make(1).SCALE)
+326 129 i = Item("a")
+328 130 print(i, i.ok(), Item("c", 2).ok(), Item.rate, i.names, Item.KINDS)
+334 131 st: Stack[int] = Stack()
+336 132 print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
+346 133 errors: list[AppError] = [AppError("x"), NotFound("y")]
+348 134 for e in errors:
+350 135 print(type(e).__name__, e, e.code, e.text)
+f 259 356 117 main
+359 20 print("before")
+367 26 names = ["shape"]
+369 30 made = noisy("Shape")
+372 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
+374 32 note: ClassVar[str | None] = None
+376 33 pair = (1, "x")
+378 37 all_names = names + [area_unit]
+381 38 squares = [i * i for i in range(big // 5)]
+387 56 print("after")
+388 61 names = ["triangle", "tri"]
+390 67 names = Triangle.names + ["right"]
+393 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
+395 80 names = ["item"]
+397 138 main()
+399 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
+f 360 412 1 <module>
+416 20 print("before")

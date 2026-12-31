@@ -101,6 +101,22 @@ struct Record : Object {
     // (the __init__ @dataclass generates)
     void init_(Int time_ns, Int level, str logger, str msg, dict<str, Any> values, str file,
             Int line, str func, Int thread, str span, str trace_id, str span_id);
+    inline void init_fresh_(Int time_ns, Int level, str logger, str msg, dict<str, Any> values,
+            str file, Int line, str func, Int thread, str span, str trace_id, str span_id)
+    {
+        this->time_ns = py::stored_fresh<Int>(this, time_ns);
+        this->level = py::stored_fresh<Int>(this, level);
+        this->logger = py::stored_fresh<str>(this, logger);
+        this->msg = py::stored_fresh<str>(this, msg);
+        this->values = py::stored_fresh<dict<str, Any>>(this, values);
+        this->file = py::stored_fresh<str>(this, file);
+        this->line = py::stored_fresh<Int>(this, line);
+        this->func = py::stored_fresh<str>(this, func);
+        this->thread = py::stored_fresh<Int>(this, thread);
+        this->span = py::stored_fresh<str>(this, span);
+        this->trace_id = py::stored_fresh<str>(this, trace_id);
+        this->span_id = py::stored_fresh<str>(this, span_id);
+    }
 
     // L145: def with_values(self) -> Record:
     // r.with_values(key=value, ...): a copy with these values, which win over the ones it has.

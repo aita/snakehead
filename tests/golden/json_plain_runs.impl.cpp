@@ -30,20 +30,20 @@ str read(str text, bool strict)
 {
     SNK_DEF("read", 6, str);
 
-    str result = {};  SNK_ROOTS(text, result, (Any) loads_1, (str) dumps_1, (str) value_1);
+    str result = {};  SNK_ROOTS(text, result, (Any) loads_1);
     SNK_TRY {
         // L8: return json.dumps(json.loads(text, strict=strict), ensure_ascii=False)
         Any loads_1 = ::snk::json::loads(text, Any(), Any(), Any(), Any(), Any(), Any(),
                 dict<str, Any>{{"strict", py::box(strict)}});  SNK_KEEP(loads_1); SNK_CHECK_GC(8);
         str dumps_1 = ::snk::json::dumps(loads_1, false, false, true, true, Any(), Any(), Any(),
                 Any(), false, dict<str, Any>());
-                SNK_KEEP(dumps_1); SNK_DROP(loads_1); SNK_CHECK_GC(8);
+                SNK_DROP(loads_1); SNK_CHECK(8); SNK_GC_WITH(dumps_1);
         result = dumps_1;  SNK_KEEP(result);
     } SNK_EXCEPT(::snk::json::decoder::JSONDecodeError, e) {
         // L10: return f"{e.msg} {e.pos} {e.lineno} {e.colno}"
         str value_1 = py::format(e->msg, " ", e->pos, " ", e->lineno, " ", e->colno);
-                SNK_KEEP(value_1); SNK_CHECK_GC(10);
-        result = value_1;  SNK_KEEP(result);
+                SNK_CHECK(10); SNK_GC_WITH(value_1);
+        result = value_1;
     } SNK_END_TRY
     return result;
 }
@@ -53,8 +53,7 @@ void main()
 {
     SNK_DEF("main", 13, void);
     SNK_ROOTS((str) run, (py::shadow::ErasedWide) held, (str) end, (py::shadow::ErasedWide) held_2,
-            (str) after, (str) text, (str) read_1, (py::shadow::ErasedWide) held_3, (str) read_3,
-            (str) read_4, (str) long_);
+            (str) after, (str) text, (str) read_1, (py::shadow::ErasedWide) held_3, (str) long_);
 
     for (std::int64_t before = 0; before < 18; ) {  SNK_GC_POLL(14);
         const std::int64_t before_end_1 = py::range_block_end(before, 18, 1);
@@ -88,13 +87,13 @@ void main()
     }
     // L22: print(read('"' + "\xa0\xa2\xdc\u0122\u015c" * 5 + '"'))
     str read_3 = json_plain_runs::read(py::format("\"", str(" ¢ÜĢŜ") * 5, "\""), true);
-            SNK_KEEP(read_3); SNK_CHECK_GC(22);
-    py::print(read_3);  SNK_DROP(read_3); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(read_3);
+    py::print(read_3);  SNK_CHECK_GC(22);
     // L23: print(read('["' + "!#[]" * 9 + '", "' + " " * 40 + '", ""]'))
     str read_4 = json_plain_runs::read(
             py::format("[\"", str("!#[]") * 9, "\", \"", str(" ") * 40, "\", \"\"]"), true);
-            SNK_KEEP(read_4); SNK_CHECK_GC(23);
-    py::print(read_4);  SNK_DROP(read_4); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(read_4);
+    py::print(read_4);  SNK_CHECK_GC(23);
     str long_ = json_plain_runs::read(py::format("\"", str("v") * 1000, "\""), true);
             SNK_KEEP(long_); SNK_CHECK_GC(24);
     py::print(py::len(long_), long_.count("v"));  SNK_DROP(long_); SNK_CHECK_GC(25);
@@ -105,7 +104,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::json::snk_h_init();  SNK_CHECK(3);
 
     json_plain_runs::main();  SNK_CHECK(28);
 }

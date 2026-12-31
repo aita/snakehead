@@ -18,11 +18,11 @@ l 120 121
 122 241 for note in notes:
 125 242 for part in note.split("\n"):
 127 243 lines.append(part + "\n")
-131 244 return lines
-139 45 _RECURSIVE_CUTOFF = 3
-143 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-145 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-151 45 _RECURSIVE_CUTOFF = 3
+130 244 return lines
+138 45 _RECURSIVE_CUTOFF = 3
+142 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+144 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+150 45 _RECURSIVE_CUTOFF = 3
 file exception_in_args_text.cppm exception_in_args_text.py
 25 4 class Loud(Exception):
 39 12 class Bad(Exception):
@@ -40,20 +40,20 @@ f 38 43 13 __repr__
 51 20 self.n = n
 f 47 52 18 __init__
 55 23 def show(e: Exception) -> None:
-61 24 try:
-63 25 print(str(e), "|", repr(e), "|", f"{e}")
-l 62 97
-98 27 print("KeyError", k)
-l 98 99
-f 56 100 23 show
-103 1 import traceback
-119 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-143 33 for x in errors:
-149 34 show(x)
-153 35 try:
-155 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 154 160
-162 38 print("".join(traceback.format_exception_only(v)), end="")
-l 161 166
-f 104 167 1 <module>
-171 1 import traceback
+59 24 try:
+61 25 print(str(e), "|", repr(e), "|", f"{e}")
+l 60 95
+96 27 print("KeyError", k)
+l 96 97
+f 56 98 23 show
+101 1 import traceback
+112 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+140 33 for x in errors:
+146 34 show(x)
+150 35 try:
+152 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 151 157
+159 38 print("".join(traceback.format_exception_only(v)), end="")
+l 158 163
+f 102 164 1 <module>
+168 1 import traceback

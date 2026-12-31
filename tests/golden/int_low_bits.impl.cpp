@@ -131,9 +131,7 @@ void main()
     SNK_DEF("main", 58, void);
     SNK_ROOTS((py::stack<Rng>) rng_obj, (py::shadow::ErasedWide) held, (Int) a,
             (py::shadow::ErasedWide) held_2, (Int) b, (list<Int>) masked_1,
-            (std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t>) widths_1,
-            (list<Int>) comp, (py::shadow::ErasedWide) held_3, (Int) n, (Rng*) rng, (list<Int>) xs,
-            (Int) sum_of_comp, (list<Int>) comp_2, (py::shadow::ErasedWide) held_4, (Int) n_2);
+            (std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t>) widths_1);
 
     py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
     {
@@ -162,10 +160,10 @@ void main()
         }
     }
     // L63: print([shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp;
     {
-        auto&& held_3 = list<Int>{0, 1, 31, 32, 63, 64, 200};  SNK_KEEP(held_3);
-        for (Int n : held_3) {  SNK_KEEP(n); SNK_GC_POLL(63);
+        auto held_3 = list<Int>{0, 1, 31, 32, 63, 64, 200};
+        for (Int n : held_3) {  SNK_GC_WITH(comp, held_3, n); SNK_POLL(63);
             Int shifted_1 = int_low_bits::shifted(5, n);  SNK_CHECK(63);
             comp.append(shifted_1);
         }
@@ -174,7 +172,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {1u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 3);  SNK_CHECK(63);
-    py::print(comp, shifted_2);  SNK_DROP(comp); SNK_CHECK_GC(63);
+    py::print(comp, shifted_2);  SNK_CHECK_GC(63);
     SNK_TRY {
         // L65: print(shifted(1, -1))
         Int shifted_3 = int_low_bits::shifted(1, -1);  SNK_CHECK(65);
@@ -185,26 +183,25 @@ void main()
     Rng* rng = py::init(rng_obj.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {99u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(rng); SNK_GC();
-    list<Int> xs{3, 1, 4, 1, 5};  SNK_KEEP(xs);
+            3, {99u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));  SNK_GC();
+    list<Int> xs{3, 1, 4, 1, 5};
     // L70: print(sum(xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (std::int64_t ZuZu70_13 = 0; ZuZu70_13 < 1000; ) {  SNK_GC_POLL(70);
+    Int sum_of_comp = 0;
+    for (std::int64_t ZuZu70_13 = 0; ZuZu70_13 < 1000; ) {
+                SNK_GC_WITH(xs, sum_of_comp); SNK_POLL(70);
         const std::int64_t ZuZu70_13_end_1 = py::range_block_end(ZuZu70_13, 1000, 1);
-        for (; ZuZu70_13 < ZuZu70_13_end_1; ZuZu70_13++) {  SNK_GC();
+        for (; ZuZu70_13 < ZuZu70_13_end_1; ZuZu70_13++) {  SNK_GC_WITH(xs, sum_of_comp);
             Int below_1 = rng->below(py::len(xs));  SNK_CHECK(70);
             Int item_1{};
             SNK_REQUIRE(xs.item(below_1, item_1), 70);
-            sum_of_comp += item_1;  SNK_KEEP(sum_of_comp);
+            sum_of_comp += item_1;
         }
     }
-            SNK_DROP(xs);
     py::print(sum_of_comp, rng->state_);  SNK_CHECK_GC(70);
     // L71: print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2;
     {
-        auto&& held_4 = list<Int>{1, -7, std::int64_t{1099511627776},
+        auto held_4 = list<Int>{1, -7, std::int64_t{1099511627776},
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}}; return py::bigint::constant_int(k);
@@ -212,18 +209,18 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
-                return py::bigint::constant_int(k); }())};  SNK_KEEP(held_4);
-        for (Int n_2 : held_4) {  SNK_KEEP(n_2); SNK_GC_POLL(71);
+                return py::bigint::constant_int(k); }())};
+        for (Int n_2 : held_4) {  SNK_GC_WITH(comp_2, held_4, n_2); SNK_POLL(71);
             Int below_2 = rng->below(n_2);  SNK_CHECK(71);
             comp_2.append(below_2);
         }
     }
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(71);
+    py::print(comp_2);  SNK_CHECK_GC(71);
     SNK_TRY {
         rng->below(0);  SNK_CHECK(73);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         py::print("ZeroDivisionError:", rng->state_);  SNK_CHECK_GC(75);
-    } SNK_END_GUARD  SNK_DROP(rng); SNK_PASS();
+    } SNK_END_TRY
     py::print(7,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,

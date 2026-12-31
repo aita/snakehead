@@ -183,13 +183,14 @@ void Runs::run()
 // L40: def say(text: str) -> None:
 void say(str text)
 {
-    SNK_DEF("say", 40, void);  SNK_ROOTS(text, (py::shadow::ErasedWide) held);
+    SNK_DEF("say", 40, void);
 
     {
-        auto held = py::load_global(threads_vars::LOCK);  SNK_KEEP(held);
+        auto held = py::load_global(threads_vars::LOCK);
+                SNK_ROOTS(text, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 41, bool) {
             py::load_global(threads_vars::OUT_).append(text);
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_PASS();
 }
@@ -202,7 +203,7 @@ SNK_SMALL void called()
     // L46: say(BY_CALL[0].text)
     Note* item_1 = nullptr;
     SNK_REQUIRE(py::load_global(threads_vars::BY_CALL).item(0, item_1), 46);  SNK_ROOTS(item_1);
-    threads_vars::say(py::load(item_1->text));  SNK_DROP(item_1); SNK_CHECK_GC(46);
+    threads_vars::say(py::load(item_1->text));  SNK_CHECK(46);
 }
 
 // L117: def by_field() -> str:
@@ -252,10 +253,10 @@ SNK_SMALL str by_held()
 // L133: def held(h: Holder) -> None:
 SNK_SMALL void held(Holder* h)
 {
-    SNK_DEF("held", 133, void);  SNK_ROOTS(h, (str) result_1);
+    SNK_DEF("held", 133, void);  SNK_ROOTS(h);
 
     // L134: say(h.act())
-    str result_1 = py::load(h->act)();  SNK_KEEP(result_1); SNK_DROP(h); SNK_CHECK_GC(134);
+    str result_1 = py::load(h->act)();  SNK_DROP(h); SNK_CHECK(134); SNK_GC_WITH(result_1);
     threads_vars::say(result_1);  SNK_CHECK(134);
 }
 
@@ -274,17 +275,16 @@ SNK_SMALL void direct()
 // L142: def objects(b: Base, d: dict[Key, int], k: Key) -> None:
 void objects(Base* b, dict<Key*, Int> d, Key* k)
 {
-    SNK_DEF("objects", 142, void);
-    SNK_ROOTS(b, d, k, (str) act_1, (Int) tmp_1, (str) tmp_2, (str) _format_1);
+    SNK_DEF("objects", 142, void);  SNK_ROOTS(b, d, k, (str) _format_1);
 
     // L143: say(b.act())
-    str act_1 = b->act();  SNK_KEEP(act_1); SNK_DROP(b); SNK_CHECK_GC(143);
-    threads_vars::say(act_1);  SNK_DROP(act_1); SNK_CHECK(143);
+    str act_1 = b->act();  SNK_DROP(b); SNK_CHECK(143); SNK_GC_WITH(act_1);
+    threads_vars::say(act_1);  SNK_CHECK(143);
     d.set(py::init(py::make<Key>(), 2), 5);  SNK_CHECK(144);
     // L145: say(str(d.get(k, 0)))
-    Int tmp_1 = d.get(k, 0);  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(145);
-    str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(145);
-    threads_vars::say(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(145);
+    Int tmp_1 = d.get(k, 0);  SNK_DROP(d); SNK_CHECK(145); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(145); SNK_GC_WITH(tmp_2);
+    threads_vars::say(tmp_2);  SNK_CHECK(145);
     // L146: say(f"{k}")
     str _format_1 = k->format_("");  SNK_KEEP(_format_1); SNK_CHECK(146);
     threads_vars::say(py::format(_format_1));  SNK_DROP(_format_1); SNK_CHECK_GC(146);
@@ -298,15 +298,14 @@ void objects(Base* b, dict<Key*, Int> d, Key* k)
 // L152: def callbacks(h: Holder, f: Callable[[], str], fs: list[Callable[[], str]]) -> None:
 void callbacks(Holder* h, fn<str()> f, list<fn<str()>> fs)
 {
-    SNK_DEF("callbacks", 152, void);
-    SNK_ROOTS(h, f, fs, (str) result_1, (str) result_2, (fn<str()>) g);
+    SNK_DEF("callbacks", 152, void);  SNK_ROOTS(h, f, fs, (fn<str()>) g);
 
     // L153: say(h.act())
-    str result_1 = py::load(h->act)();  SNK_KEEP(result_1); SNK_DROP(h); SNK_CHECK_GC(153);
-    threads_vars::say(result_1);  SNK_DROP(result_1); SNK_CHECK(153);
+    str result_1 = py::load(h->act)();  SNK_DROP(h); SNK_CHECK(153); SNK_GC_WITH(result_1);
+    threads_vars::say(result_1);  SNK_CHECK(153);
     // L154: say(f())
-    str result_2 = f();  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(154);
-    threads_vars::say(result_2);  SNK_DROP(result_2); SNK_CHECK(154);
+    str result_2 = f();  SNK_DROP(f); SNK_CHECK(154); SNK_GC_WITH(result_2);
+    threads_vars::say(result_2);  SNK_CHECK(154);
     for (fn<str()> g : fs) {  SNK_KEEP(g); SNK_GC_POLL(155);
         // L156: say(g())
         str result_3 = g();  SNK_CHECK(156);
@@ -325,15 +324,16 @@ Int counted()
     list<Note*> comp = list<Note*>::with_room(
             py::room_of(py::load_global(threads_vars::BY_GENERATOR)));
     py::ListNote comp_own_1 = comp.look();
-            SNK_ROOTS(n, comp, (py::shadow::ErasedWide) held, (Note*) x, (Note*) note);
     {
-        auto held = py::load_global(threads_vars::BY_GENERATOR);  SNK_KEEP(held);
-        for (Note* x : held) {  SNK_KEEP(x); SNK_GC_POLL(165);
+        auto held = py::load_global(threads_vars::BY_GENERATOR);
+        for (Note* x : held) {  SNK_GC_WITH(n, comp, held, x);
+            SNK_REQUIRE(SNK_POLLED_WITH(n, comp, held, x), 165);
             comp.append(x, py::Asked{comp_own_1});
         }
     }
-    for (Note* note : comp) {  SNK_KEEP(note); SNK_GC_POLL(165);
-        n = py::own::add<1>(n, py::len(py::load(note->text)));  SNK_KEEP(n);
+    for (Note* note : comp) {  SNK_GC_WITH(n, comp, note);
+        SNK_REQUIRE(SNK_POLLED_WITH(n, comp, note), 165);
+        n = py::own::add<1>(n, py::len(py::load(note->text)));
     }
     return n;
 }
@@ -348,7 +348,7 @@ void sorts()
 {
     SNK_DEF("sorts", 170, void);
 
-    list<Int> xs{3, 1, 2};  SNK_ROOTS(xs, (str) tmp_1, (str) tmp_2, (str) value_1);
+    list<Int> xs{3, 1, 2};  SNK_ROOTS(xs, (str) tmp_1, (str) tmp_2);
     xs.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(172);
     // L173: say(f"{BY_KEY[0].text} {xs} {counted()}")
     Note* item_1 = nullptr;
@@ -357,7 +357,7 @@ void sorts()
     str tmp_2 = str(repr_text(xs));  SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(173);
     Int counted_1 = threads_vars::counted();  SNK_CHECK(173);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", counted_1);
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(173);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(173); SNK_GC_WITH(value_1);
     threads_vars::say(value_1);  SNK_CHECK(173);
 }
 
@@ -365,11 +365,11 @@ void sorts()
 void tick()
 {
     SNK_DEF("tick", 176, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Note*) note, (str) tmp_1);
 
     {
-        auto held = py::load_own_global(threads_vars::WORLD);  SNK_KEEP(held);
-        for (Note* note : held) {  SNK_KEEP(note); SNK_GC_POLL(178);
+        auto held = py::load_own_global(threads_vars::WORLD);
+        for (Note* note : held) {  SNK_GC_WITH(held, note);
+            SNK_REQUIRE(SNK_POLLED_WITH(held, note), 178);
             py::store_global(threads_vars::TICKS,
                     py::stored_own_global<Int>(py::load_own_global(threads_vars::TICKS) +
                     py::len(py::load(note->text))));
@@ -378,7 +378,7 @@ void tick()
     }
     // L181: WORLD.append(Note(str(TICKS)))
     str tmp_1 = py::to_str(py::load_own_global(threads_vars::TICKS));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(181);
+            SNK_CHECK(181); SNK_GC_WITH(tmp_1);
     py::load_own_global(threads_vars::WORLD).append(py::init(py::make<Note>(), tmp_1));
 }
 
@@ -541,7 +541,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<Note*>) comp);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_vars::DIRECT,
             py::stored_global<list<Note*>>(list<Note*>{py::init(py::make<Note>(), "direct")}));

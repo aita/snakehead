@@ -145,7 +145,7 @@ template <class K, class V> void defaultdict<K, V>::init_(fn<V()> default_factor
     this->_shown = py::stored<str>(this, _shown);
     this->_in_repr = false;
             SNK_ROOTS_IN(py::ctx(), this, iterable, _mapping, (std::pair<K, V>) item393_16,
-                    (Iterator<std::pair<K, V>>*) generator_1, (py::shadow::ErasedWide) held);
+                    (Iterator<std::pair<K, V>>*) generator_1);
     this->_d = py::stored<dict<K, V>>(this, dict<K, V>());
     if (iterable != none) {
         std::pair<K, V> item393_16 = py::unset<std::pair<K, V>>();  SNK_KEEP(item393_16);
@@ -153,7 +153,7 @@ template <class K, class V> void defaultdict<K, V>::init_(fn<V()> default_factor
         //           self._d[k] = v
         Iterator<std::pair<K, V>>* generator_1 = iterable;  SNK_KEEP(generator_1);
         while (generator_1->next(item393_16)) {  SNK_KEEP(item393_16);
-            auto held = item393_16;  SNK_KEEP(held);
+            auto held = item393_16;
             auto& [k, v] = held;
             this->_d.set(k, v);
         }
@@ -246,15 +246,14 @@ template <class K, class V> str defaultdict<K, V>::repr_()
     py::Unrooted unrooted_;
     str result = {};
     str shown = this->default_factory == none ? "None" : this->_shown;
-            SNK_ROOTS_IN(py::ctx(), this, result, shown);
-    if (this->_in_repr) {
+    if (this->_in_repr) {  SNK_ROOTS_IN(py::ctx(), this, result, shown);
         return py::format("defaultdict(", shown, ", {...})");
     }
-    this->_in_repr = true;
+    this->_in_repr = true;  SNK_ROOTS_IN(py::ctx(), this, result, shown);
     SNK_TRY {
         // L435: return f"defaultdict({shown}, {self._d!r})"
         str value_1 = py::format("defaultdict(", shown, ", ", this->_d, ")");  SNK_CHECK(435);
-        result = value_1;  SNK_KEEP(result);
+        result = value_1;
     } SNK_FINALLY {
         this->_in_repr = false;
     } SNK_END_TRY

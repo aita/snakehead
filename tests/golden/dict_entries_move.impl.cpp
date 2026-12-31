@@ -29,7 +29,7 @@ void churn(dict<Int, Int> d, Int n)
 {
     SNK_DEF("churn", 5, void);
 
-    list<Int> seen;  SNK_ROOTS(d, n, seen, (Int) k, (str) tmp_1);
+    list<Int> seen;  SNK_ROOTS(d, n, seen, (Int) k);
     SNK_TRY {
         for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(8);
             seen.append(k);
@@ -42,8 +42,8 @@ void churn(dict<Int, Int> d, Int n)
                 SNK_CHECK(8);
     } SNK_EXCEPT(RuntimeError, e) {
         // L15: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(15);
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     py::print(seen, d);  SNK_DROP(d, seen); SNK_CHECK_GC(16);
 }
@@ -109,10 +109,8 @@ void again(dict<str, Int> d, Int times)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) size_item_1, (dict<Int, Int>) comp,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (dict<str, Int>) d, (dict<Int, Int>) comp_2, (dict<Int, Int>) snk_u,
-            (py::shadow::ErasedWide) held_2, (Int) k_item_1);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) size_item_1, (dict<str, Int>) d,
+            (dict<Int, Int>) snk_u, (py::shadow::ErasedWide) held_2, (Int) k_item_1);
 
     {
         auto&& held = list<Int>{1, 2, 4, 5, 6, 10, 11};  SNK_KEEP(held);
@@ -123,36 +121,34 @@ void snk_h_top()
 
             dict_entries_move::snk_h_set_size = true;
             // L35: churn({i: i for i in range(size)}, 100)
-            dict<Int, Int> comp;  SNK_KEEP(comp);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+            dict<Int, Int> comp;
+            Int i_from_1 = Int(0);
             Int size_1 = dict_entries_move::size;
-            Int i_to_1 = size_1;  SNK_KEEP(i_to_1);
+            Int i_to_1 = size_1;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1);
-                Int i_big_1;  SNK_KEEP(i_big_1);
+                Int i_big_1;
                 for (; i_range_1.next(i_big_1); ) {
-                            SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(35);
+                            SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(35);
                     comp.set(i_big_1, i_big_1);
                 }
             } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(35);
+                for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(35);
                     const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC();
+                    for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
                         comp.set(i, i);
                     }
                 }
             }
-            dict_entries_move::churn(comp, 100);  SNK_DROP(comp); SNK_CHECK(35);
+            dict_entries_move::churn(comp, 100);  SNK_CHECK(35);
         }
     }
     dict_entries_move::churn(dict<Int, Int>{{1, 1}, {2, 2}, {3, 3}, {4, 4}, {5, 5}, {1, 6}}, 10);
-            SNK_CHECK_GC(36);
+            SNK_CHECK(36);
     dict_entries_move::churn(dict<Int, Int>{{1, 1}, {2, 2}, {3, 3}, {4, 4}, {5, 5}}, 10);
             SNK_CHECK(37);
     for (std::int64_t times_i_1 = 1; times_i_1 < 7; ) {  SNK_GC_POLL(38);
@@ -171,11 +167,11 @@ void snk_h_top()
             dict_entries_move::again(d_1, times_2);  SNK_CHECK(40);
         }
     }
-    dict<Int, Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t i_2 = 0; i_2 < 7; i_2++) {  SNK_GC();
+    dict<Int, Int> comp_2;
+    for (std::int64_t i_2 = 0; i_2 < 7; i_2++) {  SNK_GC_WITH(comp_2);
         comp_2.set(i_2, i_2);
     }
-    dict_entries_move::base = py::stored_global<dict<Int, Int>>(comp_2);  SNK_DROP(comp_2);
+    dict_entries_move::base = py::stored_global<dict<Int, Int>>(comp_2);
     dict_entries_move::churn(dict_entries_move::base.copy(), 50);  SNK_CHECK_GC(42);
     dict_entries_move::churn(dict_entries_move::base | dict<Int, Int>{{3, 1}, {9, 2}}, 50);
             SNK_CHECK_GC(43);

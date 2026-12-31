@@ -83,10 +83,10 @@ str lambda_closure_4::operator()()
 
 str lambda_closure_5::operator()(Int shorter_arg0)
 {
-    SNK_DEF("<lambda>", 99, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 99, str);
 
     // L99: str
-    str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
+    str tmp_1 = py::to_str(shorter_arg0);  SNK_CHECK(99); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -102,15 +102,12 @@ void main()
             (py::stack<Table<str, list<Int>>>) table_obj_2, (Box<P*>*) ps, (Int) index_1,
             (Int) count_1, (Int) tmp_1, (Int) snk_u, (Box<D*>*) ds, (Int) print_arg2,
             (list<Int>) comp, (D*) d, (special_methods_generic::Box_ZuZuiter_Zu<D*>*) Box_iter_1,
-            (list<Int>) print_arg4, (Box<str>*) print_arg0, (Box<Box<Int>*>*) print_arg1_2,
-            (Box<std::pair<Int, double>>*) print_arg2_2, (Box<Int>*) ns, (Int) sum_of_comp,
-            (Int) elt, (special_methods_generic::Box_ZuZuiter_Zu<Int>*) Box_iter_2,
-            (Int) print_arg1_3, (list<Int>) comp_2, (Int) elt_2, (Box<Int>*) part_sized,
+            (list<Int>) print_arg4, (Box<Int>*) ns, (Int) sum_of_comp, (Int) elt,
+            (special_methods_generic::Box_ZuZuiter_Zu<Int>*) Box_iter_2, (Int) print_arg1_3,
+            (list<Int>) comp_2, (Int) elt_2, (Box<Int>*) part_sized,
             (Iterator<Int>*) part_sized_iter, (Iterator<Int>*) generator_1,
-            (list<Int>) print_arg2_3, (Table<str, fn<Int(Int)>>*) fs, (fn<Int(Int)>) _getitem_2,
-            (Int) snk_u_2, (Table<str, Int>*) counts, (Table<str, list<Int>>*) lists,
-            (list<Int>) alias, (list<Int>) aug_item96_4, (fn<str()>) make, (fn<str(Int)>) convert,
-            (str) snk_u_3, (str) result_1);
+            (list<Int>) print_arg2_3, (fn<Int(Int)>) _getitem_2, (Int) snk_u_2, (list<Int>) alias,
+            (fn<str()>) make, (fn<str(Int)>) convert, (str) snk_u_3);
 
     py::stack<Box<D*>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -135,18 +132,18 @@ void main()
     Int snk_u_1 = first_1->n;
     py::print(_contains_1, _contains_2, index_1, count_1, tmp_1, snk_u, snk_u_1);  SNK_CHECK_GC(82);
     Box<D*>* ds = py::init(py::make<Box<D*>>(),
-            list<D*>{py::init_rooted(py::make<D>(), 1, "a"),
-            py::init_rooted(py::make<D>(), 2, "b")});  SNK_KEEP(ds); SNK_GC();
+            list<D*>{py::init_fresh(py::make<D>(), 1, "a"), py::init_fresh(py::make<D>(), 2, "b")});
+            SNK_KEEP(ds);
     // L84: print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])),
     //         [d.n for d in ds])
-    bool print_arg1 = ds->snk_u_ZuZucontains_Zu(py::init_rooted(py::make<D>(), 2, "b"));
-            SNK_CHECK_GC(84);
-    Int print_arg2 = ds->index(py::init_rooted(py::make<D>(), 2, "b"));
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(84);
+    bool print_arg1 = ds->snk_u_ZuZucontains_Zu(py::init_fresh(py::make<D>(), 2, "b"));
+            SNK_CHECK(84);
+    Int print_arg2 = ds->index(py::init_fresh(py::make<D>(), 2, "b"));
+            SNK_KEEP(print_arg2); SNK_CHECK(84);
     bool print_arg3 =
             ds->same(py::init(box_obj.make(),
-            list<D*>{py::init_rooted(py::make<D>(), 1, "a"),
-            py::init_rooted(py::make<D>(), 2, "b")}));  SNK_CHECK_GC(84);
+            list<D*>{py::init_fresh(py::make<D>(), 1, "a"),
+            py::init_fresh(py::make<D>(), 2, "b")}));  SNK_CHECK_GC(84);
     list<Int> comp;  SNK_KEEP(comp);
     D* d = nullptr;
     special_methods_generic::Box_ZuZuiter_Zu<D*>* Box_iter_1 =
@@ -159,17 +156,15 @@ void main()
     py::print(py::text_of(ds), print_arg1, print_arg2, print_arg3, print_arg4);
             SNK_DROP(ds, print_arg4); SNK_CHECK_GC(84);
     // L85: print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
-    Box<str>* print_arg0 = py::init(box_obj_1.make(), list<str>{"x", "y"});
-            SNK_KEEP(print_arg0); SNK_GC();
+    Box<str>* print_arg0 = py::init(box_obj_1.make(), list<str>{"x", "y"});  SNK_GC();
     Box<Box<Int>*>* print_arg1_2 = py::init(box_obj_2.make(),
             list<Box<Int>*>{py::init(py::make<Box<Int>>(), list<Int>{1}),
-            py::init(py::make<Box<Int>>(), list<Int>{2, 3})});  SNK_KEEP(print_arg1_2); SNK_GC();
+            py::init(py::make<Box<Int>>(), list<Int>{2, 3})});  SNK_GC();
     Box<std::pair<Int, double>>* print_arg2_2 =
             py::init(box_obj_3.make(),
-            list<std::pair<Int, double>>{std::pair<Int, double>{1, 2.5}});
-            SNK_KEEP(print_arg2_2); SNK_GC();
+            list<std::pair<Int, double>>{std::pair<Int, double>{1, 2.5}});  SNK_GC();
     py::print(py::text_of(print_arg0), py::text_of(print_arg1_2), py::text_of(print_arg2_2));
-            SNK_DROP(print_arg0, print_arg1_2, print_arg2_2); SNK_CHECK_GC(85);
+            SNK_CHECK_GC(85);
     Box<Int>* ns = py::init(py::make<Box<Int>>(), list<Int>{1, 2});  SNK_KEEP(ns);
     Int aug_item87_4 = ns->snk_u_ZuZugetitem_Zu(0);  SNK_CHECK(87);
     aug_item87_4 += 10;
@@ -199,34 +194,32 @@ void main()
     py::print(py::text_of(ns), print_arg1_3, print_arg2_3);
             SNK_DROP(ns, print_arg2_3); SNK_CHECK_GC(88);
     Table<str, fn<Int(Int)>>* fs = py::init_rooted(table_obj.make(), lambda_closure_1{});
-            SNK_KEEP(fs); SNK_CHECK_GC(89);
+            SNK_CHECK_GC(89);
     // L90: print(fs["a"](1), len(fs.d))
     fn<Int(Int)> _getitem_2 = fs->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(_getitem_2); SNK_CHECK(90);
     Int snk_u_2 = _getitem_2(Int(1));  SNK_KEEP(snk_u_2); SNK_DROP(_getitem_2); SNK_GC();
-    py::print(snk_u_2, py::len(fs->d));  SNK_DROP(fs); SNK_CHECK_GC(90);
+    py::print(snk_u_2, py::len(fs->d));  SNK_CHECK_GC(90);
     Table<str, Int>* counts = py::init_rooted(table_obj_1.make(), lambda_closure_2{});
-            SNK_KEEP(counts); SNK_CHECK_GC(91);
+            SNK_CHECK_GC(91);
     Int aug_item92_4 = counts->snk_u_ZuZugetitem_Zu("a");  SNK_CHECK(92);
     aug_item92_4 += 2;
     counts->snk_u_ZuZusetitem_Zu("a", aug_item92_4);  SNK_CHECK(92);
     Table<str, list<Int>>* lists = py::init_rooted(table_obj_2.make(), lambda_closure_3{});
-            SNK_KEEP(lists); SNK_CHECK_GC(93);
+            SNK_CHECK_GC(93);
     // L94: lists["a"].append(1)
     list<Int> _getitem_3 = lists->snk_u_ZuZugetitem_Zu("a");  SNK_CHECK(94);
     _getitem_3.append(1);
     list<Int> alias = lists->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(alias); SNK_CHECK(95);
-    list<Int> aug_item96_4 = lists->snk_u_ZuZugetitem_Zu("a");
-            SNK_KEEP(aug_item96_4); SNK_CHECK(96);
-    aug_item96_4 += list<Int>{2, 3};  SNK_KEEP(aug_item96_4); SNK_GC();
-    lists->snk_u_ZuZusetitem_Zu("a", aug_item96_4);  SNK_DROP(aug_item96_4); SNK_CHECK(96);
-    py::print(py::text_of(counts), py::text_of(lists), alias);
-            SNK_DROP(alias, counts, lists); SNK_CHECK_GC(97);
+    list<Int> aug_item96_4 = lists->snk_u_ZuZugetitem_Zu("a");  SNK_CHECK(96);
+    aug_item96_4 += list<Int>{2, 3};  SNK_GC_WITH(aug_item96_4);
+    lists->snk_u_ZuZusetitem_Zu("a", aug_item96_4);  SNK_CHECK(96);
+    py::print(py::text_of(counts), py::text_of(lists), alias);  SNK_DROP(alias); SNK_CHECK_GC(97);
     fn<str()> make = lambda_closure_4{};  SNK_KEEP(make);
     fn<str(Int)> convert = lambda_closure_5{};  SNK_KEEP(convert);
     // L100: print(repr(make()), convert(5))
     str snk_u_3 = py::repr(make());  SNK_KEEP(snk_u_3); SNK_DROP(make); SNK_GC();
-    str result_1 = convert(Int(5));  SNK_KEEP(result_1); SNK_DROP(convert); SNK_CHECK_GC(100);
-    py::print(snk_u_3, result_1);  SNK_DROP(result_1, snk_u_3); SNK_CHECK_GC(100);
+    str result_1 = convert(Int(5));  SNK_DROP(convert); SNK_CHECK(100); SNK_GC_WITH(result_1);
+    py::print(snk_u_3, result_1);  SNK_DROP(snk_u_3); SNK_CHECK_GC(100);
 }
 
 // special_methods_generic.py's top, which the initialisation runs.
@@ -234,7 +227,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    special_methods_generic::main();  SNK_CHECK_GC(103);
+    special_methods_generic::main();  SNK_CHECK(103);
 }
 
 // The module's initialisation (special_methods_generic.py's top): it runs once, at the first import

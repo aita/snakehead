@@ -36,16 +36,16 @@ void again()
 // L11: def handled() -> str:
 SNK_SMALL str handled()
 {
-    SNK_DEF("handled", 11, str);  SNK_ROOTS((BaseException*) e, (str) value_1, (str) tmp_1);
+    SNK_DEF("handled", 11, str);  SNK_ROOTS((BaseException*) e, (str) value_1);
 
     BaseException* e = py::handling();  SNK_KEEP(e); SNK_GC();
     // L13: return "nothing" if e is None else "handling " + repr(e)
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (e == none) {
-        value_1 = "nothing";  SNK_KEEP(value_1);
+        value_1 = "nothing";
     } else {
-        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        value_1 = "handling " + tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
+        value_1 = "handling " + tmp_1;  SNK_KEEP(value_1); SNK_GC();
     }
     return value_1;
 }
@@ -54,9 +54,7 @@ SNK_SMALL str handled()
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((str) tmp_1, (str) handled_1, (str) print_arg2, (str) handled_2, (str) tmp_2,
-            (list<str>) tmp_3, (Note*) n, (list<str>) tmp_4, (list<str>) tmp_5, (list<str>) tmp_6,
-            (list<str>) tmp_7);
+    SNK_ROOTS((str) print_arg2, (str) tmp_2, (Note*) n, (list<str>) tmp_5, (list<str>) tmp_6);
 
     SNK_TRY {
         SNK_TRY {
@@ -67,8 +65,8 @@ void main()
         } SNK_END_TRY
     } SNK_EXCEPT(KeyError, e) {
         // L27: print("got", repr(e))
-        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-        py::print("got", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(27);
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
+        py::print("got", tmp_1);  SNK_CHECK_GC(27);
     } SNK_END_TRY
     SNK_TRY {
         exception_reraise::again();  SNK_CHECK(29);
@@ -81,20 +79,20 @@ void main()
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("v"))), 34);
         } SNK_EXCEPT(ValueError) {
             // L36: print(handled())
-            str handled_1 = exception_reraise::handled();  SNK_KEEP(handled_1); SNK_CHECK_GC(36);
-            py::print(handled_1);  SNK_DROP(handled_1); SNK_CHECK_GC(36);
+            str handled_1 = exception_reraise::handled();  SNK_CHECK(36);
+            py::print(handled_1);  SNK_CHECK_GC(36);
             // L37: raise
             SNK_REQUIRE(py::reraise(), 37);  SNK_PASS(); SNK_GC();
         } SNK_END_TRY
     } SNK_EXCEPT(ValueError, e) {
         // L39: print("again", e, handled())
-        str print_arg2 = exception_reraise::handled();  SNK_KEEP(print_arg2); SNK_CHECK_GC(39);
+        str print_arg2 = exception_reraise::handled();  SNK_KEEP(print_arg2); SNK_CHECK(39);
         py::print("again", py::text_of_exception(e), print_arg2);
                 SNK_DROP(print_arg2); SNK_CHECK_GC(39);
     } SNK_END_TRY
     // L40: print(handled())
-    str handled_2 = exception_reraise::handled();  SNK_KEEP(handled_2); SNK_CHECK_GC(40);
-    py::print(handled_2);  SNK_DROP(handled_2); SNK_CHECK_GC(40);
+    str handled_2 = exception_reraise::handled();  SNK_CHECK(40);
+    py::print(handled_2);  SNK_CHECK_GC(40);
     SNK_TRY {
         // L42: raise KeyError("outer")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("outer"))), 42);
@@ -137,14 +135,14 @@ void main()
     } SNK_EXCEPT(LookupError, e) {
         // L63: print(repr(e), e.__notes__)
         str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
-        list<str> tmp_3 = py::exception_notes(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(63);
-        py::print(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(63);
+        list<str> tmp_3 = py::exception_notes(e);  SNK_CHECK(63); SNK_GC_WITH(tmp_3);
+        py::print(tmp_2, tmp_3);  SNK_DROP(tmp_2); SNK_CHECK_GC(63);
     } SNK_END_TRY
     Note* n = py::exception_with<Note>(py::box(str("with notes")));  SNK_KEEP(n); SNK_GC();
     SNK_TRY {
         // L66: print(n.__notes__)
-        list<str> tmp_4 = py::exception_notes(n);  SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(66);
+        list<str> tmp_4 = py::exception_notes(n);  SNK_CHECK(66); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(66);
     } SNK_EXCEPT(AttributeError, a) {
         py::print("AttributeError:", py::text_of_exception(a));  SNK_CHECK_GC(68);
     } SNK_END_TRY
@@ -160,8 +158,8 @@ void main()
     } SNK_EXCEPT(Note, caught) {
         // L75: print(caught is n, caught.__notes__)
         bool snk_u = py::same_object(caught, n);
-        list<str> tmp_7 = py::exception_notes(caught);  SNK_KEEP(tmp_7); SNK_CHECK_GC(75);
-        py::print(snk_u, tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(75);
+        list<str> tmp_7 = py::exception_notes(caught);  SNK_CHECK(75); SNK_GC_WITH(tmp_7);
+        py::print(snk_u, tmp_7);  SNK_CHECK_GC(75);
     } SNK_END_TRY
 }
 
@@ -170,7 +168,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exception_reraise::main();  SNK_CHECK_GC(78);
+    exception_reraise::main();  SNK_CHECK(78);
 }
 
 // The module's initialisation (exception_reraise.py's top): it runs once, at the first import of

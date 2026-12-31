@@ -30,9 +30,9 @@ void snk_h_top()
             (str) prefix_5, (list<Int>) comp_3, (str) codes_3, (py::shadow::ErasedWide) held_4,
             (str) c_3, (str) prefix_6, (py::shadow::ErasedWide) held_5, (str) f_item_1,
             (str) snk_u_1, (str) f_2, (py::shadow::ErasedWide) held_6, (str) f_item_2, (str) f_3,
-            (::snk::struct_::Struct*) struct_1, (Int) attribute_value_7);
+            (Int) attribute_value_7);
 
-    ::snk::struct_::snk_h_init();  SNK_GC();
+    ::snk::struct_::snk_h_init();
 
     {
         auto&& held = list<str>{"", "@", "=", "<", ">", "!"};  SNK_KEEP(held);
@@ -178,12 +178,10 @@ void snk_h_top()
     // L21: s = struct.Struct("<IHH")
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
-            std::variant<bytes, str>{std::in_place_index<1>, "<IHH"});
-            SNK_KEEP(struct_1); SNK_CHECK_GC(21);
-    std_struct::s = py::stored_global<::snk::struct_::Struct*>(struct_1);
-            SNK_DROP(struct_1); SNK_CHECK(21);
+            std::variant<bytes, str>{std::in_place_index<1>, "<IHH"});  SNK_CHECK(21);
+    std_struct::s = py::stored_global<::snk::struct_::Struct*>(struct_1);  SNK_CHECK(21);
     // L22: print(s.size, s.format)
-    Int attribute_value_7;  SNK_KEEP(attribute_value_7);
+    Int attribute_value_7;
     if (py::field_is_set(std_struct::s, &::snk::struct_::Struct::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(std_struct::s, &::snk::struct_::Struct::fields_set_, 0,
                 "size"), 22);

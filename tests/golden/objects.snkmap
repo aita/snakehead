@@ -5,9 +5,9 @@ file objects.cppm objects.py
 47 18 class Square(Shape):
 62 27 class Labelled(Square):
 84 40 class Point:
-107 46 class Segment:
-131 56 class Team:
-151 62 class Vec:
+112 46 class Segment:
+142 56 class Team:
+167 62 class Vec:
 file objects.impl.cpp objects.py
 0 90 main()
 29 10 def __init__(self, name: str, sides: int) -> None:

@@ -290,7 +290,7 @@ list<str> glob(str pathname,
     while (iglob_1->snk_h_next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(45);
+            SNK_CHECK(45);
     return comp;
 }
 
@@ -306,8 +306,7 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
     SNK_LIB_FRAME(list<str>);
     SNK_ROOTS_IN(py::ctx(), dirname, basename,
             (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (list<str>) found,
-            (::snk::snakehead_pattern::Pattern*) pattern, (list<str>) comp, (list<str>) _names_1,
-            (str) name);
+            (list<str>) comp, (list<str>) _names_1, (str) name);
 
     py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
     if (!::snk::snakehead_pattern::has_magic(basename)) {
@@ -356,8 +355,7 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
     ::snk::snakehead_pattern::Pattern* pattern =
             py::init_rooted(pattern_obj.make(),
             ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, str>{
-            std::in_place_index<1>, basename}), false, "");
-            SNK_KEEP(pattern); SNK_DROP(basename); SNK_CHECK(122);
+            std::in_place_index<1>, basename}), false, "");  SNK_DROP(basename); SNK_CHECK(122);
     list<str> comp;  SNK_KEEP(comp);
     // L123: [name for name in _names(dirname, dironly)
     //        if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
@@ -418,10 +416,10 @@ list<str> _names(str dirname, bool dironly)
                 comp.append(entry->name);
             }
         }
-                SNK_KEEP(entry); SNK_CHECK(130);
-        result = comp;  SNK_KEEP(result);
+                SNK_CHECK(130);
+        result = comp;
     } SNK_EXCEPT(OSError) {
-        result = list<str>();  SNK_KEEP(result);
+        result = list<str>();
     } SNK_END_TRY
     return result;
 }
@@ -522,20 +520,19 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
 
     // L175: used = [os.sep] if seps is None else [c for c in seps]
     list<str> value_1 = py::unset<list<str>>();
-            SNK_ROOTS_IN(py::ctx(), pat, seps, value_1, (list<str>) comp,
-                    (py::shadow::ErasedWide) held, (list<str>) used, (Optional<str>) altsep,
-                    (list<str>) comp_2, (str) s_2, (str) escaped_seps, (str) any_sep, (str) not_sep,
-                    (str) one_last_segment, (str) one_segment, (str) any_segments,
-                    (str) any_last_segments, (list<str>) results, (py::shadow::ErasedWide) held_2,
-                    (str) s, (str) item_1, (list<str>) parts, (str) counted198_21,
-                    (py::shadow::ErasedWide) held_3,
+            SNK_ROOTS_IN(py::ctx(), pat, seps, (list<str>) value_1, (list<str>) comp,
+                    (list<str>) used, (Optional<str>) altsep, (list<str>) comp_2, (str) s_2,
+                    (str) escaped_seps, (str) any_sep, (str) not_sep, (str) one_last_segment,
+                    (str) one_segment, (str) any_segments, (str) any_last_segments,
+                    (list<str>) results, (py::shadow::ErasedWide) held_2, (str) s, (str) item_1,
+                    (list<str>) parts, (str) counted198_21, (py::shadow::ErasedWide) held_3,
                     (std::pair<list<str>, list<Int>>) translate_part_1, (str) res);
     if (seps == none) {
         value_1 = list<str>{::snk::os::path::sep};  SNK_KEEP(value_1);
     } else {
         list<str> comp;  SNK_KEEP(comp);
         {
-            auto&& held = (*seps).chars();  SNK_KEEP(held);
+            auto&& held = (*seps).chars();
             for (str c : held) {
                 comp.append(c);
             }
@@ -556,8 +553,8 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
     str any_sep = py::len(used) > 1 ? py::format("[", escaped_seps, "]") : escaped_seps;
             SNK_KEEP(any_sep);
     str not_sep = py::format("[^", escaped_seps, "]");  SNK_KEEP(not_sep);
-    str one_last_segment;  SNK_KEEP(one_last_segment);
-    str one_segment;  SNK_KEEP(one_segment);
+    str one_last_segment;
+    str one_segment;
     str any_segments;  SNK_KEEP(any_segments);
     str any_last_segments;  SNK_KEEP(any_last_segments);
     if (include_hidden) {

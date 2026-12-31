@@ -4,23 +4,23 @@ file dynamic_unbound_instances.cppm dynamic_unbound_instances.py
 55 14 def last(xs):
 61 15 for x in xs:
 63 16 found = x
-66 17 try:
-68 18 return found
-l 67 71
-73 20 return "none"
-l 72 75
-76 17 try:
-f 56 79 14 last
-81 14 def last(xs):
-87 15 for x in xs:
-89 16 found = x
-92 17 try:
-94 18 return found
-l 93 97
-99 20 return "none"
-l 98 101
-102 17 try:
-f 82 105 14 last
+65 17 try:
+67 18 return found
+l 66 70
+72 20 return "none"
+l 71 74
+75 17 try:
+f 56 78 14 last
+80 14 def last(xs):
+86 15 for x in xs:
+88 16 found = x
+90 17 try:
+92 18 return found
+l 91 95
+97 20 return "none"
+l 96 99
+100 17 try:
+f 81 103 14 last
 file dynamic_unbound_instances.impl.cpp dynamic_unbound_instances.py
 25 24 def pick(self, x, bind):
 32 25 if bind:
@@ -75,19 +75,19 @@ f 178 212 5 maybe
 215 33 def alone(bind):
 222 34 if bind:
 224 35 y = 1
-228 36 try:
-229 37 y
-l 229 238
-239 39 return "a name alone is read"
-l 239 241
-242 36 try:
-244 40 return "bound"
-f 216 245 33 alone
-248 43 print(alone(False), alone(True))
-268 44 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
-279 45 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
-291 46 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
-f 249 300 1 <module>
-304 43 print(alone(False), alone(True))
-g 340
-341 43 print(alone(False), alone(True))
+227 36 try:
+228 37 y
+l 228 237
+238 39 return "a name alone is read"
+l 238 240
+241 36 try:
+243 40 return "bound"
+f 216 244 33 alone
+247 43 print(alone(False), alone(True))
+267 44 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
+278 45 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
+290 46 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
+f 248 299 1 <module>
+303 43 print(alone(False), alone(True))
+g 339
+340 43 print(alone(False), alone(True))

@@ -149,25 +149,23 @@ template <class W> list<W> nested(W x)
 {
     SNK_DEF("nested", 46, list<W>);
 
-    fn<Int(Int)> add = add_closure_0<W>{};
-            SNK_ROOTS(x, add, (Int) snk_u, (list<Int>) comp, (py::shadow::ErasedWide) held,
-                    (Int) T);
+    fn<Int(Int)> add = add_closure_0<W>{};  SNK_ROOTS(x, add);
     // L50: print(add(1), [T for T in [1, 2]])
 
-    Int snk_u = add(Int(1));  SNK_KEEP(snk_u); SNK_DROP(add); SNK_GC();
+    Int snk_u = add(Int(1));  SNK_DROP(add); SNK_GC_WITH(snk_u);
 
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp;
 
     {
-        auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
+        auto held = list<Int>{1, 2};
 
-        for (Int T : held) {  SNK_KEEP(T); SNK_GC_POLL(50);
+        for (Int T : held) {  SNK_GC_WITH(snk_u, comp, held, T); SNK_POLL(50);
 
 
             comp.append(T);
         }
     }
-    py::print(snk_u, comp);  SNK_DROP(comp); SNK_CHECK_GC(50);
+    py::print(snk_u, comp);  SNK_CHECK_GC(50);
     return list<W>{x};
 }
 
