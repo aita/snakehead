@@ -10396,7 +10396,7 @@ and overload_args fs (args : A.expr list) kws =
 
 (* The signatures of a method's overloads (Decl.declare_method_overloads), as class [c] sees them *)
 and method_overloads (c : cls) (m : meth) =
-  if implicit_meth m then None
+  if implicit_meth m || (Hashtbl.mem dynamic_mods m.mcls.cmod && (dynamic_now () || Decl.by_name m)) then None
   else
     Option.map (List.map (fun ((sg : signature), _) ->
         { params = List.map (fun p -> { p with pty = member_ty c p.pty }) sg.params; ret = member_ty c sg.ret }))
@@ -10451,6 +10451,7 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
       let k = Option.get (List.find_index (equal_ty r) ts) in
       call_rt (runtime ~allocates:nothing ~fails:true (CFunc (Printf.sprintf "snakehead::overload_member<%d>" k))) r loc [ call ]
     | TOptional _, r -> call_rt (runtime ~allocates:nothing ~fails:true (CFunc "snakehead::overload_not_none")) r loc [ call ]
+    | TAny, r when not (any_reads_as r) -> dyn_to loc ~target:r call   (* (a dynamic standard module's) *)
     | TAny, r -> any_get call r   (* the box read as the overload's type, its tag checked *)
     | _ -> assert false
 

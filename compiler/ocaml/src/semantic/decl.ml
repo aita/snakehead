@@ -1334,7 +1334,7 @@ let overload_signature menv ~const ~is_method (s : A.stmt) (f : A.funcdef) (impl
                    | TOptional t -> equal_ty t sg.ret
                    (* an implementation giving Any: its box read as the overload's type,
                       its tag checked (a TypeError if it holds another) *)
-                   | TAny -> any_reads_as sg.ret
+                   | TAny -> any_reads_as sg.ret || (Hashtbl.mem Types.dynamic_mods !cur_mod && dyn_reads_as sg.ret)
                    | _ -> false) in
   if not ok_ret && impl.ret = TAny then
     error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);
@@ -1464,7 +1464,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let of_self = not (is_class_level m) && signature_names_self msig in
   if is_class_method m || of_self then Hashtbl.replace class_method_calls (meth_key m) (cls_calls ~of_self whole);
   cls.methods <- cls.methods @ [ m ];
-  if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
+  (* (a standard module's of dynamic code: for the typed code that calls it, Check.method_overloads) *)
+  if not (Hashtbl.mem Types.dynamic_mods cls.cmod) || Stdmods.is_std_module cls.cmod then
     Option.iter (declare_method_overloads menv ~const m whole) (Option.map Lower.of_body (Hashtbl.find_opt Syntax.Overloads.of_methods (cls.cmod, s.sloc)));
   !gen
 

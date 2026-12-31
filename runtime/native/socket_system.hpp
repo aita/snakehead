@@ -125,6 +125,8 @@ inline std::int64_t wait_ready(Handle fd, bool writing, bool connecting, const U
     const int n = ::select(0, writing ? nullptr : &set, writing ? &set : nullptr, connecting ? &failing : nullptr, ms < 0 ? nullptr : &tv);
     return n < 0 ? failed(last_error()) : n > 0 ? 1 : 0;
 #else
+    if (fd < 0)   // (closed: poll() would pass over it)
+        return failed(EBADF);
     pollfd p{fd, static_cast<short>(writing ? POLLOUT : POLLIN), 0};
     (void)connecting;
     const int n = ::poll(&p, 1, until.left());

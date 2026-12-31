@@ -14,7 +14,7 @@ License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in
 from collections.abc import Iterator
 from datetime import date
 from time import time
-from typing import Any
+from typing import Any, overload
 
 __all__ = ["Message", "formatdate", "parse"]
 
@@ -130,18 +130,24 @@ class Message:
         for k, _ in self._headers:
             yield k
 
-    def keys(self) -> list[Any]:
+    def keys(self) -> list[str]:
         """Return a list of all the message's header field names."""
         return [k for k, v in self._headers]
 
-    def values(self) -> list[Any]:
+    def values(self) -> list[str]:
         """Return a list of all the message's header values."""
         return [v for k, v in self._headers]
 
-    def items(self) -> list[Any]:
+    def items(self) -> list[tuple[str, str]]:
         """Get all the message's header fields and values."""
         return [(k, v) for k, v in self._headers]
 
+    @overload
+    def get(self, name: str) -> str | None: ...
+    @overload
+    def get(self, name: str, failobj: str) -> str: ...
+    @overload
+    def get(self, name: str, failobj: Any) -> Any: ...
     def get(self, name: str, failobj: Any = None) -> Any:
         """Get a header value.
 

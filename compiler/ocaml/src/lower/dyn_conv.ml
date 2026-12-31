@@ -250,6 +250,12 @@ let lent_text (l : lent) (t : ty) (v : string) =
     Option.map (Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s>(%s, [](const snakehead::Any& v) -> %s { return %s; })" how v (cty t))
       (to_text t "v")
 
+(* The argument [v] of a call from dynamic code: a function of its own too where a Callable is taken, as one that calls it by what it holds *)
+let argument_text (l : lent) (t : ty) (v : string) =
+  match t with
+  | TFunc _ | TOptional (TFunc _) -> callable_text t v
+  | _ -> lent_text l t v
+
 let thunk_end = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {"
 
 (* The lines of a generated file that hold a function value's thunk, from 1 *)
@@ -273,7 +279,7 @@ let thunk_lines (text : string) =
 let args_text ~lents ~(params : param option list) ~default_of (tys : ty list) =
   List.mapi (fun i t ->
       let a = Printf.sprintf "a[%d]" i in
-      match lent_text (match List.nth_opt lents i with Some l -> l | None -> LRefuse) t a with
+      match argument_text (match List.nth_opt lents i with Some l -> l | None -> LRefuse) t a with
       | None -> None
       | Some x ->
         match List.nth_opt params i with

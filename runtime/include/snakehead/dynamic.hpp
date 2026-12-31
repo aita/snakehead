@@ -2259,10 +2259,9 @@ SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
 }
 Any iterator_of(const Any& v);   // iter(v)
 
-#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules)
 Any steps_over(const Any& v);                  // iter(v), of any iterable, for step_iterator
 bool step_iterator(const Any& it, Any& out);   // its next value; false: it has none, or raised
-// What a loaded module gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
+// What dynamic code gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
 template <class T>
 struct AnySteps final : Iterator<T> {
     static const GcType gc_type;
@@ -2296,7 +2295,6 @@ Iterator<T>* to_steps(const Any& a, T (*as)(const Any& x))
     const Any it = steps_over(a);
     return raised() ? nullptr : make<AnySteps<T>>(it, as);
 }
-#endif
 
 // -- the operations as compiled code calls them ------------------------------------------------
 //

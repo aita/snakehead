@@ -169,6 +169,9 @@ let names = [
   (("html.parser", "HTMLParser"),
    ("",
     "_starttag_text"));
+  (("http.client", "HTTPResponse"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
   (("io", "BufferedFile"),
    ("_check_closed _drop _end_buffer _enter _enter_open _own_repr _piece _settle _shown _shut",
     "_at _closed _data _held _holder _pos _size"));
@@ -318,6 +321,9 @@ let names = [
   (("socket", "_Pair"),
    ("_check_closed _enter _own_repr _piece",
     "_closed _held _holder"));
+  (("socketserver", "_SocketWriter"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
   (("string", "Template"),
    ("_match _substitute",
     ""));
@@ -362,6 +368,18 @@ let names = [
   (("threading", "Thread"),
    ("",
     "_done"));
+  (("urllib.response", "addbase"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
+  (("urllib.response", "addclosehook"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
+  (("urllib.response", "addinfo"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
+  (("urllib.response", "addinfourl"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
   (("zlib", "_Compress"),
    ("",
     "_stream"));

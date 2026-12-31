@@ -8671,6 +8671,8 @@ bool is_namedtuple_method(std::string_view name)
 void no_generator(const Any& a) { return type_error(std::string("expected a generator, got ") + tp_name(a)); }
 
 Any iterator_of(const Any& v) { return make_iter(v, false); }
+bool step_iterator(const Any& it, Any& out) { return next_of(it, out); }
+Any steps_over(const Any& v) { return is_iter(v) ? v : make_iter(v, true); }
 
 bool has_builtin_method(std::string_view type, std::string_view name)
 {

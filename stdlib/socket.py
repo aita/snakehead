@@ -45,7 +45,7 @@ over functions of the runtime's that make one call each; SocketIO below FileIO, 
 
 import io
 import sys
-from typing import Any, Final
+from typing import Any, Final, Self
 
 from snakehead_sockets import (AF_INET, AF_INET6, AF_UNIX, AF_UNSPEC, SOCK_CLOEXEC, SOCK_DGRAM, SOCK_NONBLOCK, SOCK_RAW, SOCK_RDM,
                            SOCK_SEQPACKET, SOCK_STREAM, TIMED_OUT, AddressFamily, Endpoint, SocketIO, SocketKind,
@@ -920,7 +920,7 @@ class socket(Endpoint):
         """the socket timeout"""
         return self.gettimeout()
 
-    def __enter__(self) -> "socket":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
@@ -1419,6 +1419,11 @@ class _Pair(io.BufferedIOBase):
 
     def __repr__(self) -> str:
         return "<_io.BufferedRWPair object>"
+
+    def __enter__(self) -> Self:
+        if self.closed:
+            raise ValueError("I/O operation on closed file.")
+        return self
 
     @property
     def closed(self) -> bool:

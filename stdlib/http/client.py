@@ -82,7 +82,7 @@ import io
 import socket
 from collections.abc import Iterator
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Self, overload
 from urllib.parse import urlsplit
 
 from _http_codes import member_of, phrase_of
@@ -393,6 +393,9 @@ class HTTPResponse(io.BufferedIOBase):
         self.chunk_left: Any = _UNKNOWN      # bytes left to read in current chunk
         self.length: Any = _UNKNOWN          # number of bytes left in response
         self.will_close: Any = _UNKNOWN      # conn will close at end of response
+
+    def __enter__(self) -> Self:
+        return self
 
     def _read_status(self):
         line = self.fp.readline(_MAXLINE + 1).decode("iso-8859-1")
@@ -809,6 +812,12 @@ class HTTPResponse(io.BufferedIOBase):
     def fileno(self) -> int:
         return self.fp.fileno()
 
+    @overload
+    def getheader(self, name: str) -> str | None: ...
+    @overload
+    def getheader(self, name: str, default: str) -> str: ...
+    @overload
+    def getheader(self, name: str, default: Any) -> Any: ...
     def getheader(self, name: str, default: Any = None) -> Any:
         '''Returns the value of the header matching *name*.
 
@@ -828,7 +837,7 @@ class HTTPResponse(io.BufferedIOBase):
             return ', '.join(headers)
         return headers
 
-    def getheaders(self) -> list[Any]:
+    def getheaders(self) -> list[tuple[str, str]]:
         """Return list of (header, value) tuples."""
         if self.headers is None:
             raise ResponseNotReady()

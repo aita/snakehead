@@ -165,6 +165,34 @@ let names = [
     interesting_normal locatestarttagend_tolerant locatetagend piclose re starttagopen tagfind_tolerant unescape");
   ("http", "HTTPMethod HTTPStatus IntEnum StrEnum __all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ \
     __path__ __spec__ _simple_enum");
+  ("http.client", "ACCEPTED ALREADY_REPORTED BAD_GATEWAY BAD_REQUEST BadStatusLine CONFLICT CONTENT_TOO_LARGE CONTINUE CREATED \
+    CannotSendHeader CannotSendRequest EARLY_HINTS EXPECTATION_FAILED FAILED_DEPENDENCY FORBIDDEN FOUND \
+    GATEWAY_TIMEOUT GONE HTTPConnection HTTPException HTTPMessage HTTPResponse HTTPSConnection HTTPS_PORT \
+    HTTP_PORT HTTP_VERSION_NOT_SUPPORTED IM_A_TEAPOT IM_USED INSUFFICIENT_STORAGE INTERNAL_SERVER_ERROR \
+    ImproperConnectionState IncompleteRead InvalidURL LENGTH_REQUIRED LOCKED LOOP_DETECTED LineTooLong \
+    METHOD_NOT_ALLOWED MISDIRECTED_REQUEST MOVED_PERMANENTLY MULTIPLE_CHOICES MULTI_STATUS \
+    NETWORK_AUTHENTICATION_REQUIRED NON_AUTHORITATIVE_INFORMATION NOT_ACCEPTABLE NOT_EXTENDED NOT_FOUND \
+    NOT_IMPLEMENTED NOT_MODIFIED NO_CONTENT NotConnected OK PARTIAL_CONTENT PAYMENT_REQUIRED PERMANENT_REDIRECT \
+    PRECONDITION_FAILED PRECONDITION_REQUIRED PROCESSING PROXY_AUTHENTICATION_REQUIRED RANGE_NOT_SATISFIABLE \
+    REQUESTED_RANGE_NOT_SATISFIABLE REQUEST_ENTITY_TOO_LARGE REQUEST_HEADER_FIELDS_TOO_LARGE REQUEST_TIMEOUT \
+    REQUEST_URI_TOO_LONG RESET_CONTENT RemoteDisconnected ResponseNotReady SEE_OTHER SERVICE_UNAVAILABLE \
+    SWITCHING_PROTOCOLS TEMPORARY_REDIRECT TOO_EARLY TOO_MANY_REQUESTS UNAUTHORIZED UNAVAILABLE_FOR_LEGAL_REASONS \
+    UNPROCESSABLE_CONTENT UNPROCESSABLE_ENTITY UNSUPPORTED_MEDIA_TYPE UPGRADE_REQUIRED URI_TOO_LONG USE_PROXY \
+    UnimplementedFileMode UnknownProtocol UnknownTransferEncoding VARIANT_ALSO_NEGOTIATES _CS_IDLE _CS_REQ_SENT \
+    _CS_REQ_STARTED _MAXHEADERS _MAXLINE _METHODS_EXPECTING_BODY _MIN_READ_BUF_SIZE _UNKNOWN __all__ __builtins__ \
+    __doc__ __file__ __loader__ __name__ __package__ __spec__ _contains_disallowed_method_pchar_re \
+    _contains_disallowed_url_pchar_re _create_https_context _encode _is_illegal_header_value _is_legal_header_name \
+    _parse_header_lines _read_headers _strip_ipv6_iface collections email errno error http io parse_headers re \
+    responses socket ssl sys urlsplit");
+  ("http.cookies", "BaseCookie CookieError Morsel SimpleCookie _CookiePattern _LegalChars _LegalKeyChars _LegalValueChars \
+    _Translator _UnescapedChars __all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ \
+    _control_character_re _getdate _has_control_character _is_legal_key _monthname _nulljoin _quote _semispacejoin \
+    _spacejoin _unquote _unquote_replace _unquote_sub _weekdayname re string types");
+  ("http.server", "BaseHTTPRequestHandler CGIHTTPRequestHandler DEFAULT_ERROR_CONTENT_TYPE DEFAULT_ERROR_MESSAGE HTTPSServer \
+    HTTPServer HTTPStatus SimpleHTTPRequestHandler ThreadingHTTPSServer ThreadingHTTPServer _MIN_READ_BUF_SIZE \
+    __all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ __version__ _get_best_family \
+    _url_collapse_path copy datetime email executable html http io itertools mimetypes nobody nobody_uid os \
+    posixpath select shutil socket socketserver sys test time urllib");
   ("importlib", "_RELOADING __all__ __builtins__ __doc__ __file__ __import__ __loader__ __name__ __package__ __path__ __spec__ \
     _imp _pack_uint32 _unpack_uint32 import_module invalidate_caches reload sys");
   ("io", "BlockingIOError BufferedIOBase BufferedRWPair BufferedRandom BufferedReader BufferedWriter BytesIO \
@@ -404,6 +432,12 @@ let names = [
     gethostname getnameinfo getprotobyname getservbyname getservbyport has_dualstack_ipv6 has_ipv6 herror htonl \
     htons if_indextoname if_nameindex if_nametoindex inet_aton inet_ntoa inet_ntop inet_pton io ntohl ntohs os \
     recv_fds send_fds setdefaulttimeout sethostname socket socketpair sys timeout");
+  ("socketserver", "BaseRequestHandler BaseServer BufferedIOBase DatagramRequestHandler ForkingMixIn ForkingTCPServer \
+    ForkingUDPServer ForkingUnixDatagramServer ForkingUnixStreamServer StreamRequestHandler TCPServer \
+    ThreadingMixIn ThreadingTCPServer ThreadingUDPServer ThreadingUnixDatagramServer ThreadingUnixStreamServer \
+    UDPServer UnixDatagramServer UnixStreamServer _NoThreads _ServerSelector _SocketWriter _Threads __all__ \
+    __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ __version__ os selectors socket sys \
+    threading time");
   ("sqlite3", "Binary Blob Connection Cursor DataError DatabaseError Date DateFromTicks Error IntegrityError InterfaceError \
     InternalError LEGACY_TRANSACTION_CONTROL NotSupportedError OperationalError PARSE_COLNAMES PARSE_DECLTYPES \
     PrepareProtocol ProgrammingError Row SQLITE_ABORT SQLITE_ABORT_ROLLBACK SQLITE_ALTER_TABLE SQLITE_ANALYZE \
@@ -445,6 +479,37 @@ let names = [
     TimestampFromTicks Warning __builtins__ __doc__ __file__ __loader__ __name__ __package__ __path__ __spec__ \
     adapt adapters apilevel collections complete_statement connect converters datetime enable_callback_tracebacks \
     paramstyle register_adapter register_converter sqlite_version sqlite_version_info threadsafety time");
+  ("ssl", "ALERT_DESCRIPTION_ACCESS_DENIED ALERT_DESCRIPTION_BAD_CERTIFICATE ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE \
+    ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE ALERT_DESCRIPTION_BAD_RECORD_MAC \
+    ALERT_DESCRIPTION_CERTIFICATE_EXPIRED ALERT_DESCRIPTION_CERTIFICATE_REVOKED \
+    ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE \
+    ALERT_DESCRIPTION_CLOSE_NOTIFY ALERT_DESCRIPTION_DECODE_ERROR ALERT_DESCRIPTION_DECOMPRESSION_FAILURE \
+    ALERT_DESCRIPTION_DECRYPT_ERROR ALERT_DESCRIPTION_HANDSHAKE_FAILURE ALERT_DESCRIPTION_ILLEGAL_PARAMETER \
+    ALERT_DESCRIPTION_INSUFFICIENT_SECURITY ALERT_DESCRIPTION_INTERNAL_ERROR ALERT_DESCRIPTION_NO_RENEGOTIATION \
+    ALERT_DESCRIPTION_PROTOCOL_VERSION ALERT_DESCRIPTION_RECORD_OVERFLOW ALERT_DESCRIPTION_UNEXPECTED_MESSAGE \
+    ALERT_DESCRIPTION_UNKNOWN_CA ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY ALERT_DESCRIPTION_UNRECOGNIZED_NAME \
+    ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION \
+    ALERT_DESCRIPTION_USER_CANCELLED AlertDescription CERT_NONE CERT_OPTIONAL CERT_REQUIRED CHANNEL_BINDING_TYPES \
+    CertificateError DER_cert_to_PEM_cert DefaultVerifyPaths HAS_ALPN HAS_ECDH HAS_NEVER_CHECK_COMMON_NAME HAS_NPN \
+    HAS_PHA HAS_PSK HAS_SNI HAS_SSLv2 HAS_SSLv3 HAS_TLSv1 HAS_TLSv1_1 HAS_TLSv1_2 HAS_TLSv1_3 MemoryBIO \
+    OPENSSL_VERSION OPENSSL_VERSION_INFO OPENSSL_VERSION_NUMBER OP_ALL OP_CIPHER_SERVER_PREFERENCE OP_ENABLE_KTLS \
+    OP_ENABLE_MIDDLEBOX_COMPAT OP_IGNORE_UNEXPECTED_EOF OP_LEGACY_SERVER_CONNECT OP_NO_COMPRESSION \
+    OP_NO_RENEGOTIATION OP_NO_SSLv2 OP_NO_SSLv3 OP_NO_TICKET OP_NO_TLSv1 OP_NO_TLSv1_1 OP_NO_TLSv1_2 OP_NO_TLSv1_3 \
+    OP_SINGLE_DH_USE OP_SINGLE_ECDH_USE Options PEM_FOOTER PEM_HEADER PEM_cert_to_DER_cert PROTOCOL_SSLv23 \
+    PROTOCOL_TLS PROTOCOL_TLS_CLIENT PROTOCOL_TLS_SERVER PROTOCOL_TLSv1 PROTOCOL_TLSv1_1 PROTOCOL_TLSv1_2 Purpose \
+    RAND_add RAND_bytes RAND_status SOCK_STREAM SOL_SOCKET SO_TYPE SSLCertVerificationError SSLContext SSLEOFError \
+    SSLError SSLErrorNumber SSLObject SSLSession SSLSocket SSLSyscallError SSLWantReadError SSLWantWriteError \
+    SSLZeroReturnError SSL_ERROR_EOF SSL_ERROR_INVALID_ERROR_CODE SSL_ERROR_SSL SSL_ERROR_SYSCALL \
+    SSL_ERROR_WANT_CONNECT SSL_ERROR_WANT_READ SSL_ERROR_WANT_WRITE SSL_ERROR_WANT_X509_LOOKUP \
+    SSL_ERROR_ZERO_RETURN TLSVersion VERIFY_ALLOW_PROXY_CERTS VERIFY_CRL_CHECK_CHAIN VERIFY_CRL_CHECK_LEAF \
+    VERIFY_DEFAULT VERIFY_X509_PARTIAL_CHAIN VERIFY_X509_STRICT VERIFY_X509_TRUSTED_FIRST VerifyFlags VerifyMode \
+    _ASN1Object _DEFAULT_CIPHERS _Enum _GLOBAL_DEFAULT_TIMEOUT _IntEnum _IntFlag _OPENSSL_API_VERSION \
+    _PROTOCOL_NAMES _RESTRICTED_SERVER_CIPHERS _SSLContext _SSLMethod _SSLv2_IF_EXISTS _TLSAlertType \
+    _TLSContentType _TLSMessageType __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ \
+    _create_default_https_context _create_stdlib_context _create_unverified_context _dnsname_match _inet_paton \
+    _ipaddress_match _nid2obj _simple_enum _socket _ssl _sslcopydoc _txt2obj base64 cert_time_to_seconds \
+    create_connection create_default_context errno get_default_verify_paths get_protocol_name \
+    get_server_certificate namedtuple os socket socket_error sys warnings");
   ("stat", "FILE_ATTRIBUTE_ARCHIVE FILE_ATTRIBUTE_COMPRESSED FILE_ATTRIBUTE_DEVICE FILE_ATTRIBUTE_DIRECTORY \
     FILE_ATTRIBUTE_ENCRYPTED FILE_ATTRIBUTE_HIDDEN FILE_ATTRIBUTE_INTEGRITY_STREAM FILE_ATTRIBUTE_NORMAL \
     FILE_ATTRIBUTE_NOT_CONTENT_INDEXED FILE_ATTRIBUTE_NO_SCRUB_DATA FILE_ATTRIBUTE_OFFLINE FILE_ATTRIBUTE_READONLY \
@@ -564,6 +629,8 @@ let names = [
     get_type_hints is_protocol is_typeddict no_type_check no_type_check_decorator operator overload override \
     reveal_type runtime_checkable sys types");
   ("urllib", "__builtins__ __doc__ __file__ __loader__ __name__ __package__ __path__ __spec__");
+  ("urllib.error", "ContentTooShortError HTTPError URLError __all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ \
+    __spec__ io urllib");
   ("urllib.parse", "DefragResult DefragResultBytes ParseResult ParseResultBytes ResultBase SplitResult SplitResultBytes \
     _ALWAYS_SAFE _ALWAYS_SAFE_BYTES _DefragResultBase _NetlocResultMixinBase _NetlocResultMixinBytes \
     _NetlocResultMixinStr _ParseResultBase _Quoter _ResultMixinBytes _ResultMixinStr _SplitResultBase \
@@ -577,6 +644,39 @@ let names = [
     splitnport splitpasswd splitport splitquery splittag splittype splituser splitvalue to_bytes types unquote \
     unquote_plus unquote_to_bytes unwrap urldefrag urlencode urljoin urlparse urlsplit urlunparse urlunsplit \
     uses_fragment uses_netloc uses_params uses_query uses_relative warnings");
+  ("urllib.request", "AbstractBasicAuthHandler AbstractDigestAuthHandler AbstractHTTPHandler BaseHandler CacheFTPHandler \
+    ContentTooShortError DataHandler FTPHandler FileHandler HTTPBasicAuthHandler HTTPCookieProcessor \
+    HTTPDefaultErrorHandler HTTPDigestAuthHandler HTTPError HTTPErrorProcessor HTTPHandler HTTPPasswordMgr \
+    HTTPPasswordMgrWithDefaultRealm HTTPPasswordMgrWithPriorAuth HTTPRedirectHandler HTTPSHandler OpenerDirector \
+    ProxyBasicAuthHandler ProxyDigestAuthHandler ProxyHandler Request URLError UnknownHandler __all__ __builtins__ \
+    __doc__ __file__ __loader__ __name__ __package__ __spec__ __version__ _cut_port_re _ftperrors _have_ssl \
+    _is_local_authority _localhost _noheaders _opener _parse_proxy _proxy_bypass_macosx_sysconf \
+    _proxy_bypass_winreg_override _randombytes _splitattr _splithost _splitpasswd _splitport _splittag _splittype \
+    _splituser _splitvalue _thishost _url_tempfiles addclosehook addinfourl base64 bisect build_opener contextlib \
+    email ftperrors ftpwrapper getproxies getproxies_environment hashlib http install_opener io localhost \
+    noheaders os parse_http_list parse_keqv_list pathname2url proxy_bypass proxy_bypass_environment quote re \
+    request_host socket ssl string sys tempfile thishost time unquote unquote_to_bytes unwrap url2pathname \
+    urlcleanup urljoin urlopen urlparse urlretrieve urlsplit urlunparse");
+  ("urllib.response", "__all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ addbase addclosehook addinfo \
+    addinfourl tempfile");
+  ("wsgiref", "__builtins__ __doc__ __file__ __loader__ __name__ __package__ __path__ __spec__");
+  ("wsgiref.handlers", "BaseCGIHandler BaseHandler CGIHandler FileWrapper Headers IISCGIHandler SimpleHandler __all__ __builtins__ \
+    __doc__ __file__ __loader__ __name__ __package__ __spec__ _is_request _monthname _name_disallowed_re \
+    _needs_transcode _weekdayname format_date_time guess_scheme is_hop_by_hop os read_environ sys time");
+  ("wsgiref.headers", "Headers __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ _formatparam \
+    _name_disallowed_re _value_disallowed_re re tspecials");
+  ("wsgiref.simple_server", "BaseHTTPRequestHandler HTTPServer ServerHandler SimpleHandler WSGIRequestHandler WSGIServer __all__ \
+    __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ __version__ demo_app make_server \
+    python_implementation server_version software_version sys sys_version urllib");
+  ("wsgiref.types", "Any Callable ErrorStream FileWrapper InputStream Iterable Iterator Protocol StartResponse TracebackType \
+    TypeAlias WSGIApplication WSGIEnvironment _ExcInfo _OptExcInfo _Readable __all__ __annotate__ __builtins__ \
+    __conditional_annotations__ __doc__ __file__ __loader__ __name__ __package__ __spec__");
+  ("wsgiref.util", "FileWrapper __all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ _hoppish \
+    application_uri guess_scheme is_hop_by_hop posixpath request_uri setup_testing_defaults shift_path_info");
+  ("wsgiref.validate", "ErrorWrapper InputWrapper IteratorWrapper PartialIteratorWrapper WSGIWarning WriteWrapper __all__ __builtins__ \
+    __doc__ __file__ __loader__ __name__ __package__ __spec__ assert_ bad_header_value_re check_content_type \
+    check_environ check_errors check_exc_info check_headers check_input check_iterator check_status \
+    check_string_type header_re re sys validator warnings");
   ("xml", "__all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ __path__ __spec__");
   ("xml.etree", "__builtins__ __doc__ __file__ __loader__ __name__ __package__ __path__ __spec__");
   ("xml.etree.ElementPath", "_SelectorContext __builtins__ __doc__ __file__ __loader__ __name__ __package__ __spec__ _cache \
