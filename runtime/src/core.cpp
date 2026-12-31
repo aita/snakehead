@@ -97,6 +97,17 @@ void detail::unseen_type(const snakehead::gc::Type* t)
 }
 
 
+#if defined(SNAKEHEAD_GC_MINI)
+void* detail::new_cell_of(snakehead::gc::Heap& heap, const GcType* type, std::size_t bytes, std::size_t offset)
+{
+    void* p = allocate(heap, bytes);
+    char* at = static_cast<char*>(p) + offset;
+    std::memcpy(at, &type, sizeof type);
+    adopt(heap, p, reinterpret_cast<Object*>(at));
+    return p;
+}
+#endif
+
 const GcType detail::Buffer::gc_type = heap_type<detail::Buffer>();
 const Descriptor detail::Buffer::descriptor = detail::runtime_descriptor<detail::Buffer>("buffer");
 

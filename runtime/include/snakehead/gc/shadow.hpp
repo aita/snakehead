@@ -60,6 +60,13 @@ struct copied_as_bytes<std::pair<T, U>> : std::conjunction<copied_as_bytes<T>, c
 template <class... Ts>
 struct copied_as_bytes<std::variant<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
 
+// A union's or a tuple's trace, in one function for all the frames that have such a slot, not a copy in each.
+template <class T>
+SNAKEHEAD_NOINLINE void trace_apart(Tracer& t, const T& v) noexcept
+{
+    trace(t, v);
+}
+
 // A slot of a C++ type: what the collector needs of a local of that type.
 template <class T>
 struct Slot {   // a type that refers to nothing: no storage
@@ -89,7 +96,14 @@ struct Slot<T> {
         std::memcpy(bytes, static_cast<const void*>(&x), sizeof(T));
     }
     SNAKEHEAD_INLINE void clear() noexcept { std::memset(bytes, 0, sizeof(T)); }
-    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { trace(t, *std::launder(reinterpret_cast<const T*>(bytes))); }
+    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept
+    {
+        const T& v = *std::launder(reinterpret_cast<const T*>(bytes));
+        if constexpr (sizeof(T) > sizeof(void*))
+            trace_apart(t, v);
+        else
+            trace(t, v);
+    }
 };
 
 // An object in its function's frame (SPEC.md 5.1, snakehead::stack<T>): the storage's address,
