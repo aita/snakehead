@@ -425,14 +425,14 @@ TEST(gc_mark_is_due_at_twice_what_is_live)
     CHECK(snakehead::gc::collect() == Status::ok);
     CHECK(near(until_due(), std::max<std::uint64_t>(2 << 20, 2 * snakehead::gc::stats().live_bytes)));
     CHECK(snakehead::gc::collect() == Status::ok);
-    /* (the program's own heap, with little live: eight times that, up to 32 MiB; then twice) */
+    /* (the program's own heap, with little live: eight times that, up to 64 MiB; then twice) */
     for (const int chains : {3, 9, 30}) {
         Node *few = nullptr;
         CHECK(snakehead::gc::add_root_tracer(&trace_head, &few) == Status::ok);
         CHECK(make_chain(&few, chains * CHAIN));
         CHECK(snakehead::gc::collect() == Status::ok);
         const std::uint64_t held = snakehead::gc::stats().live_bytes;
-        CHECK(near(until_due(), std::max(2 * held, std::min<std::uint64_t>(8 * held, 32 << 20))));
+        CHECK(near(until_due(), std::max(2 * held, std::min<std::uint64_t>(8 * held, 64 << 20))));
         snakehead::gc::remove_root_tracer(&trace_head, &few);
         CHECK(snakehead::gc::collect() == Status::ok);
     }

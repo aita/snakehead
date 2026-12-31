@@ -874,14 +874,14 @@ host that calls `collect_step()` are the same within the noise.
 
 **When a mark starts.** The incremental collector starts one once twice as much was allocated as was live after the last: the
 heap grows to three times what lives, and a program that keeps much has fewer marks of it. While little is live in the program's own
-heap it waits longer, for eight times what is live but no more than 32 MiB (from 16 MiB live on that is the twice above): so this costs less than
-32 MiB of memory, whatever the program. A heap with next to nothing in it waits for 2 MiB; a
+heap it waits longer, for eight times what is live but no more than 64 MiB (from 32 MiB live on that is the twice above): so the wait
+adds less than 64 MiB, whatever the program. A heap with next to nothing in it waits for 2 MiB; a
 thread's or a job's own for twice what is live and at least 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
 `SNAKEHEAD_GC_PACE=1`, an environment variable the program reads when it starts, gives the pace of 0.3 back: a mark after as
 much as is live, at least 1 MiB. It takes any number from 0.25 to 16, the times what is live and the MiB of a small heap; less
 is less memory and more marks. The mini collector has another way (a full arena) and does not read it.
 
-| release, clang, x86-64; time and peak memory | `SNAKEHEAD_GC_PACE=1` | 2, the default |
+| release, clang, x86-64; time and peak memory | `SNAKEHEAD_GC_PACE=1` | 2 (without the longer wait of a small heap) |
 |---|---|---|
 | a graph's loops found, much of it kept | 2.91 s, 58 MB | 2.34 s, 90 MB |
 | the same without hints | 137 ms, 34 MB | 128 ms, 48 MB |
@@ -894,7 +894,18 @@ is less memory and more marks. The mini collector has another way (a full arena)
 | the register VM: the graph; `bintrees.py` 14 | 5.65 s, 58 MB; 143 ms | 5.24 s, 87 MB; 117 ms |
 
 The pauses stay what they were: at a safe point of `bench/threads/pauses.py` 0.11 ms in the middle and 0.16 to 0.18 at the 99th
-percentile with both, and 2.07 ms at the longest of `collect_within(2 ms)`. A floor alone was worse: with 16 MiB and once what is live, the small
+percentile with both, and 2.07 ms at the longest of `collect_within(2 ms)`. The longer wait of a small heap, measured beside the twice of before (2026-12-31, x86-64, 4 cores; the graph and the constraints are
+are-we-fast-yet's Havlak and DeltaBlue without hints, the nodes 20 million replaced in a list of so many):
+
+| time and peak memory | twice | up to 32 MiB | up to 64 MiB, the default | eight times, no bound |
+|---|---|---|---|---|
+| the graph | 525 ms, 41 MB | 477 ms, 55 MB | 459 ms, 90 MB | 454 ms, 102 MB |
+| the graph, the register VM | 1357 ms, 49 MB | 1073 ms, 59 MB | 1000 ms, 94 MB | |
+| the constraints | 45 ms, 24 MB | 42 ms, 49 MB | 42 ms, 55 MB | |
+| 100,000 nodes | 0.50 s, 24 MB | 0.37 s, 55 MB | 0.36 s, 60 MB | |
+| 400,000 nodes | 0.67 s, 84 MB | 0.71 s, 85 MB | 0.56 s, 121 MB | |
+
+The longest pause of the nodes was 0.14 to 0.20 ms with twice and 0.16 to 0.21 ms with 64 MiB. A floor alone was worse: with 16 MiB and once what is live, the small
 programs no longer fit the processor's cache and took up to a quarter longer.
 
 A host that has a part of a frame to give calls `snakehead::collect_within(ns)` between frames: the same

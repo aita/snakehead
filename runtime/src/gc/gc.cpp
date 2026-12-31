@@ -728,7 +728,7 @@ const Pace &pace() noexcept
 /* While little is live a mark waits longer, for this many times it, but for no more than small_heap_wait bytes: the marks of
  * a small heap are what a program that allocates much spends its time on, and the memory this costs has a bound. */
 constexpr double small_heap_pace = 8.0;
-constexpr double small_heap_wait = 32.0 * (1 << 20);
+constexpr double small_heap_wait = 64.0 * (1 << 20);
 
 /* A spare of `bytes` bytes, zeroed (null: none). */
 void *take_spare(Records &r, std::size_t bytes) noexcept
