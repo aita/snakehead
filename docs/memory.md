@@ -980,6 +980,8 @@ instructions are callgrind's at depth 14, which repeat from run to run.
   4 cells go to the class's free list, as every cell did. `SNAKEHEAD_GC_NO_RUNS` builds it without. The measurements are in
   the branch claude/05-gc-experiment (docs/design/gc-experiment.md there): are-we-fast-yet's Storage -7%, Havlak -1%, DeltaBlue the same; the
   checker compiled from Python (python_of_ocaml), whose heap is in the hundreds of MB, -3 to -14%, its sweeps a tenth.
+- **Small cells in steps of 8 bytes** (`cell_step`), not 16: an object of 24 bytes (a list's link of a value and the next) has a cell
+  of 24, where it had one of 32. The checker compiled from Python: 427 to 372 MB and 385 to 336 MB, the time within the noise.
 - **The grey objects are asked of memory 8 ahead** (`Ahead`). In 0.2 a queue of 8 cost bintrees 28% and was
   rejected: the stack visits a tree in the order it was allocated. A heap of many kinds of object, most of them in no cache, is
   different: the checker's marks take 20 to 40% less.

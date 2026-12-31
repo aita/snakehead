@@ -120,3 +120,20 @@ round at the end), which the port does not.
 
 The table is from before small local functions were written where they are called. On another machine that took specs
 from 1.67 to 0.95 to the OCaml and `bigint` from 1.97 to 1.79; templates, percent formats and the lexer are no slower.
+
+### How the checker's time was brought down, and where it is
+
+From 2.8 times the OCaml's to about 1.45 in all (`SNAKEHEAD_GC_PACE=8`), most of it by what the compiler writes for any program:
+closures that take values for cells, slots of the shadow stack only where a collection may run under them and only in the branch
+that fills them, bodies of small functions in the headers, one loop for a `range()` with a small bound, frames of closures and
+`Some`s; and by the collector: large pages, runs of free cells, marks that look ahead. Here: no text of a table's key, integers
+known to stay in 63 bits with Python's operators, constants `Final`, sorts and searches of integers and strings without a function.
+
+- **To measure**: callgrind's instructions, function by function against the OCaml's (`tests/questions/check_q_main.exe` asks the
+  same questions); the times of a shared machine move by a fifth. In instructions a large program is at 1.45 times the OCaml's; the runtime functions and the
+  collector are then level with OCaml's `List`, `Hashtbl`, `compare` and collector. What is left is in the modules' own
+  code (a function's entry counts its depth, 4.3, and tests the stack; a call is followed by a test for an exception) and in
+  allocation (20 instructions an object to OCaml's 4).
+- **Tried, and no gain**: a `dict` beside the buckets of a table of strings (small programs a tenth slower); the thread's state read by
+  its segment, not a register; the depth put back by a store; the order of functions; `-O3` with LTO (1 to 2%).
+- **Not adopted, a gain**: clang's profile-guided optimisation, trained on 119 programs: 7 to 9% (1.44 to 1.36 in all), text +20%.
