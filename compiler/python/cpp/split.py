@@ -12,9 +12,22 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from cpp.cpp import DBlank, DComment, Decl, DFunc, DNamespace, DStruct, DText, File, Func, Member, MFunc, MText
+from cpp.cpp import (
+    DBlank,
+    DComment,
+    Decl,
+    DFunc,
+    DNamespace,
+    DStruct,
+    DText,
+    File,
+    Func,
+    Member,
+    MFunc,
+    MText,
+)
 from cpp.emit import comment_line, signature
-from cpp.spelling import TwoFiles
+from cpp.spelling import TwoFiles, of_decls
 
 
 class SplitError(Exception):
@@ -35,7 +48,10 @@ COPIED_WORDS = ["inline", "constexpr", "consteval", "template"]
 def copied(f: Func) -> bool:
     """A namespace-scope function a file using it compiles a copy of: it stays in the header (and,
     with modules, in the interface an importer reads)."""
-    return any(w in COPIED_WORDS or w.startswith("template<") for w in words(f.prefix) + words(f.ret))
+    return any(
+        w in COPIED_WORDS or w.startswith("template<")
+        for w in words(f.prefix) + words(f.ret)
+    )
 
 
 def strip_default(p: str) -> str:
@@ -68,7 +84,9 @@ def is_class_template_member_specialization(f: Func) -> bool:
     template parameter left) of a member function of a class template, named with the class's type
     arguments (`Box<snakehead::Int>::twice`)."""
     ws = nonempty_words(f.prefix)
-    if "<>" not in ws or not all(w == "template" or w == "<>" or w == "inline" for w in ws):
+    if "<>" not in ws or not all(
+        w == "template" or w == "<>" or w == "inline" for w in ws
+    ):
         return False
     # the last `::` outside angle brackets (`double_<snakehead::Int>` has none)
     name = f.name
@@ -113,11 +131,21 @@ def is_str_registration(t: str) -> bool:
 def is_dynamic_table(t: str) -> bool:
     """The names of a class for dynamic code (Lowering.Dyn_tables), which start with this comment and end with their
     registration: nothing else names them, so they are the source's, and no importer compiles them again."""
-    return t.startswith("// the names of class ") and " for dynamic code (snakehead::dyn::ClassTable)" in t
+    return (
+        t.startswith("// the names of class ")
+        and " for dynamic code (snakehead::dyn::ClassTable)" in t
+    )
 
 
 def own_table(t: str) -> str:
-    return "\n".join(["static" + ln[6:] if ln.startswith(("inline const ", "inline snakehead::dyn::PickledClass ")) else ln for ln in t.split("\n")])
+    return "\n".join(
+        [
+            "static" + ln[6:]
+            if ln.startswith(("inline const ", "inline snakehead::dyn::PickledClass "))
+            else ln
+            for ln in t.split("\n")
+        ]
+    )
 
 
 def goes_to_source(t: str) -> bool:
@@ -128,7 +156,9 @@ def goes_to_source(t: str) -> bool:
         is_gc_type_definition(t)
         or is_descriptor_definition(t)
         or t.startswith("void* const ffi_")
-        or t.startswith("// The module's public functions and classes by name, for a host")
+        or t.startswith(
+            "// The module's public functions and classes by name, for a host"
+        )
         or (t.startswith('extern "C" ') and "(*const snakehead_ffi_" in t)
         or is_str_registration(t)
     )
@@ -248,7 +278,12 @@ def split_template_struct(d: DStruct) -> Parts:
     # never emitted; were one emitted, the split must not misread it.
     inner = head[:-1]
     after = d.name[k + 1 :].strip()
-    if "=" in inner or "(" in inner or inner.count("<") > 1 or words(after)[0] == "requires":
+    if (
+        "=" in inner
+        or "(" in inner
+        or inner.count("<") > 1
+        or words(after)[0] == "requires"
+    ):
         raise SplitError("internal error: a template head split cannot read: " + d.name)
     cls = words(after)[0]
     # a partial specialisation (`template <class U> struct C<Int, U>`) names its class with its own
@@ -294,7 +329,10 @@ def out_of_class(d: Decl) -> Parts:
                 parts = out_of_class(x)
                 header.extend(parts.header)
                 moved.extend(parts.source)
-            return Parts([DNamespace(name, exported, header)], [DNamespace(name, exported, trim(moved))] if moved else [])
+            return Parts(
+                [DNamespace(name, exported, header)],
+                [DNamespace(name, exported, trim(moved))] if moved else [],
+            )
         case _:
             return Parts([d])
 
@@ -322,7 +360,9 @@ def inline_members(decls: list[Decl]) -> list[Decl]:
                 case DNamespace(name, exported, ds):
                     if blocks and blocks[-1].name == name:
                         last = blocks[-1]
-                        blocks[-1] = DNamespace(name, last.exported, last.decls + [DBlank()] + ds)
+                        blocks[-1] = DNamespace(
+                            name, last.exported, last.decls + [DBlank()] + ds
+                        )
                     else:
                         blocks.append(m)
                 case _:
@@ -347,7 +387,10 @@ def split_decl(d: Decl, members: bool, templates: bool) -> Parts:
             # the declaration keeps the comment (the Python line and signature) and the defaults
             return Parts(
                 [DComment(f.comment), DText(f.prefix + signature(f) + ";")],
-                [DBlank(), DFunc(replace(f, params=[strip_default(p) for p in f.params]))],
+                [
+                    DBlank(),
+                    DFunc(replace(f, params=[strip_default(p) for p in f.params])),
+                ],
             )
         case DText(t):
             if is_gc_type_definition(t):
@@ -368,7 +411,9 @@ def split_decl(d: Decl, members: bool, templates: bool) -> Parts:
                 return split_template_struct(d)
             return Parts([d])
         case DNamespace(name, _, ds):
-            return in_namespace(name, False, [split_decl(x, members, templates) for x in ds])
+            return in_namespace(
+                name, False, [split_decl(x, members, templates) for x in ds]
+            )
         case _:
             return Parts([d])
 
@@ -399,7 +444,12 @@ def is_table(d: Decl) -> bool:
     has it at its end."""
     match d:
         case DText(t):
-            return not t.startswith("template") and (is_gc_type_definition(t) or is_descriptor_definition(t) or is_str_registration(t) or is_dynamic_table(t))
+            return not t.startswith("template") and (
+                is_gc_type_definition(t)
+                or is_descriptor_definition(t)
+                or is_str_registration(t)
+                or is_dynamic_table(t)
+            )
         case DFunc(f):
             return f.prefix == "" and f.name.endswith("::trace_fields")
         case _:
@@ -424,7 +474,13 @@ def tables_last(ds: list[Decl]) -> list[Decl]:
                 pass
     if not tables:
         return ds
-    title: list[Decl] = [DBlank(), DComment(["---- The classes' tables: for the collector and for reflection ----"]), DBlank()]
+    title: list[Decl] = [
+        DBlank(),
+        DComment(
+            ["---- The classes' tables: for the collector and for reflection ----"]
+        ),
+        DBlank(),
+    ]
     out: list[Decl] = []
     for i, d in enumerate(ds):
         match d:
@@ -438,12 +494,19 @@ def tables_last(ds: list[Decl]) -> list[Decl]:
     return out
 
 
-def split(f: File, members: bool, header_name: str, imports: list[str], closure: list[str]) -> TwoFiles:
+def split(
+    f: File, members: bool, header_name: str, imports: list[str], closure: list[str]
+) -> TwoFiles:
     """f, a module's C++ (its module form), as its header and its source. header_name is the header's
     file name; imports are the headers of the program's modules it imports, and closure those of its
     whole import closure, each after the ones it includes: the source includes them all before its
     own header, so that includes nest two deep, not as deep as the chain of imports."""
-    parts = join([split_decl(d, members, members) for d in (f.decls if members else inline_members(f.decls))])
+    parts = join(
+        [
+            split_decl(d, members, members)
+            for d in (f.decls if members else inline_members(f.decls))
+        ]
+    )
     header = replace(
         f,
         pragma_once=True,
@@ -452,7 +515,16 @@ def split(f: File, members: bool, header_name: str, imports: list[str], closure:
         local_includes=["snakehead/snakehead.hpp"] + f.local_includes + imports,
         decls=parts.header,
     )
-    source = File(f.header, False, [], closure + [header_name], None, [], tables_last(parts.source), [])
+    source = File(
+        f.header,
+        False,
+        [],
+        closure + [header_name],
+        None,
+        [],
+        tables_last(parts.source),
+        [],
+    )
     return TwoFiles(header, source)
 
 
@@ -476,7 +548,9 @@ def split_module_decl(d: Decl, templates: bool) -> Parts:
                 [DBlank(), DFunc(replace(f, prefix=prefix))],
             )
         case DNamespace(name, exported, ds):
-            return in_namespace(name, exported, [split_module_decl(x, templates) for x in ds])
+            return in_namespace(
+                name, exported, [split_module_decl(x, templates) for x in ds]
+            )
         case _:
             return split_decl(d, True, templates)
 
@@ -486,7 +560,9 @@ def split_module(f: File, templates: bool) -> TwoFiles:
     declarations, what importers read from its BMI) and its implementation unit (`module m;`: the
     bodies, which no importer reads), which repeats the interface's headers and imports."""
     parts = join([split_module_decl(d, templates) for d in f.decls])
-    return TwoFiles(replace(f, decls=parts.header), replace(f, decls=tables_last(parts.source)))
+    return TwoFiles(
+        replace(f, decls=parts.header), replace(f, decls=tables_last(parts.source))
+    )
 
 
 def entry_point(f: File, header_name: str, closure: list[str]) -> File:
@@ -496,4 +572,126 @@ def entry_point(f: File, header_name: str, closure: list[str]) -> File:
     k = first.find(")")
     if k >= 0:
         first = first[: k + 1] + "."
-    return replace(f, header=[first], imports=[], local_includes=closure + [header_name])
+    return replace(
+        f, header=[first], imports=[], local_includes=closure + [header_name]
+    )
+
+
+# -- what a header need not say -----------------------------------------------------------------
+
+
+def is_closure_name(name: str) -> bool:
+    """A closure's struct: <function>_closure_<n>."""
+    k = name.rfind("_")
+    if k < 0 or k + 1 == len(name) or not name[:k].endswith("_closure"):
+        return False
+    if not all("0" <= c <= "9" for c in name[k + 1 :]):
+        return False
+    return all(
+        "a" <= c <= "z" or "A" <= c <= "Z" or "0" <= c <= "9" or c == "_" for c in name
+    )
+
+
+def is_closure_struct(d: Decl) -> bool:
+    match d:
+        case DStruct(name=name):
+            return is_closure_name(name)
+        case _:
+            return False
+
+
+@dataclass
+class Closure:
+    ns: str
+    name: str
+    decl: Decl
+    words: set[str]
+
+
+def reached_name(w: str, closures: dict[str, Closure], got: set[str]) -> None:
+    if w in closures and w not in got:
+        got.add(w)
+        for x in closures[w].words:
+            reached_name(x, closures, got)
+
+
+def reached(ds: list[Decl], closures: dict[str, Closure], got: set[str]) -> None:
+    """The closures that these declarations name, and those that these name."""
+    for d in ds:
+        match d:
+            case DNamespace(_, _, inner):
+                reached(inner, closures, got)
+            case _:
+                if not is_closure_struct(d):
+                    for w in of_decls([d], True).free:
+                        reached_name(w, closures, got)
+
+
+def without(ds: list[Decl], hidden: set[str]) -> list[Decl]:
+    """The declarations but for the hidden closures' structs, and no two blank lines after each other."""
+    out: list[Decl] = []
+    blank = False
+    for d in ds:
+        match d:
+            case DNamespace(n, e, inner):
+                out.append(DNamespace(n, e, without(inner, hidden)))
+                blank = False
+            case DStruct(name=name) if name in hidden:
+                pass
+            case DBlank():
+                if not blank:
+                    out.append(d)
+                blank = True
+            case _:
+                out.append(d)
+                blank = False
+    return out
+
+
+def hide_closures(two: TwoFiles) -> TwoFiles:
+    """The structs of the closures that nothing else in the header names go to the source, where it names them (or names one
+    that does): only the functions that make a closure know it, and every module that imports this one read them all, half
+    of the text of a large program's headers."""
+    closures: dict[str, Closure] = {}
+    for d in two.header.decls:
+        match d:
+            case DNamespace(ns, _, inner):
+                for x in inner:
+                    match x:
+                        case DStruct(name=name) if is_closure_name(name):
+                            closures[name] = Closure(
+                                ns, name, x, of_decls([x], True).free
+                            )
+                        case _:
+                            pass
+            case _:
+                pass
+    if len(closures) == 0:
+        return two
+    public: set[str] = set()
+    reached(two.header.decls, closures, public)
+    named: set[str] = set()
+    reached(two.source.decls, closures, named)
+    header = replace(two.header, decls=[])
+    outside: list[Decl] = []
+    hidden = {n for n in closures if n not in public}
+    # (what stands outside the namespaces stays as it is)
+    for d in two.header.decls:
+        match d:
+            case DNamespace(n, e, inner):
+                outside.append(DNamespace(n, e, without(inner, hidden)))
+            case _:
+                outside.append(d)
+    header = replace(header, decls=outside)
+    mine: list[Decl] = []
+    of = ""
+    for c in closures.values():
+        if c.name in named and c.name in hidden:
+            if len(mine) == 0:
+                of = c.ns
+            mine.append(c.decl)
+            mine.append(DBlank())
+    if len(mine) == 0:
+        return TwoFiles(header, two.source)
+    first: list[Decl] = [DNamespace(of, False, mine)]
+    return TwoFiles(header, replace(two.source, decls=first + two.source.decls))

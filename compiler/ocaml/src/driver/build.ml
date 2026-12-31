@@ -264,6 +264,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
         | None ->
           let h, c = Cppgen.Split.split ~members:split_members out.cppm ~header_name:(m.mod_name ^ ".hpp")
               ~imports:(List.map (fun i -> i ^ ".hpp") imports) ~closure:(closure m.mod_name) in
+          let h, c = match Cppgen.Split.hide_closures h [ c ] with h, [ c ] -> (h, c) | _ -> (h, c) in
           let h, c = named m (h, c) in
           let h = with_cstdint h in
           let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in

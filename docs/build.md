@@ -231,7 +231,8 @@ a host with a build of its own that includes a generated header needs the option
   release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
   MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error
   texts and tracebacks included. On x86-64 Linux `print("hi")`, stripped, is 228 KB instead of 279; aobench
-  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
+  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. With lld and without debug information a
+  release links with `--icf=safe`: functions of the same code are one where nothing takes their address. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
 - **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
