@@ -9803,6 +9803,10 @@ void check_copies()
 }
 const Object* list_behind(const Object* typed)
 {
+#if SNAKEHEAD_VM_BORDER
+    if (border::hooks.behind != nullptr)
+        typed = border::hooks.behind(typed);
+#endif
     if (watching_lists)
         if (const auto i = kept_pairs().of_typed.find(typed); i != kept_pairs().of_typed.end())
             return kept_pairs().all[i->second].list;

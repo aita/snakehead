@@ -56,6 +56,7 @@ are right without further work. Two rules make it so:
 | a function of the VM's, a bound method, a built-in's method | a `FuncObj` at each crossing, told apart by the function it holds, as the runtime's `is` compares functions |
 | an object of a loaded class | the same object. Its class gets a `ClassTable` when the first one crosses: fields, methods and properties by name, those of its bases too, and what a dataclass or a NamedTuple has without writing it. Attributes given later, and a class's own, are asked of the VM (`border::hooks`) |
 | a loaded class as a value | the type; calling it makes an object |
+| a list that typed code of the VM's holds | a `FieldList`, one a crossing, whose table of functions (`typed_kind`) reads and changes that same list; `is` and `id()` ask for it (`Hooks::behind`) |
 | a generator or an iterator of the VM's | a `DynIterator`, one for each |
 
 A `ClassTable`'s functions are given the object alone, and one C++ function would serve all methods. So there is a function for each of 128
@@ -131,7 +132,7 @@ frames stays its own limit (50,001 after a higher `sys.setrecursionlimit()`), an
 
 **Tracebacks** need nothing: the entries of both sides are the runtime's, and a return with an exception pending adds its own.
 
-**Not yet**, by an error or an AttributeError: a typed list that dynamic code of the module holds, a class's attribute read from the class itself (`Shape.limit`), `throw()` and
+**Not yet**, by an error or an AttributeError: a class's attribute read from the class itself (`Shape.limit`), `throw()` and
 `close()` of a generator, a call of the program's with more than 15 arguments.
 
 **Differences that stay.** A tuple in an exception's args is a copy, as any that crosses, so the repr of one that leads back to itself through it goes one turn further. The repr of an `enumerate` names an iterator; `type(len).__name__` is

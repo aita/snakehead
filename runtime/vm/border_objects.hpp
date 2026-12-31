@@ -38,6 +38,7 @@ bool is_frozenset(const Any& a);
 struct Hooks {
     bool (*get)(const Any& v, std::string_view name, Any& out) = nullptr;
     bool (*set)(const Any& v, std::string_view name, const Any& x) = nullptr;
+    const Object* (*behind)(const Object* of) = nullptr;   // the list that a FieldList's `of` stands for, where that is the VM's (typed_over)
 };
 extern Hooks hooks;
 

@@ -51,7 +51,7 @@ import system  # noqa: E402 (runtime/vm/system.py)
 HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
-STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
+STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "held", "refused", "library")
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
@@ -60,9 +60,9 @@ DERIVES = "derives from one of a module imported while the program runs, which a
 # With --native: the plugins that are loaded as bytecode all the same, and what the compiler says of them
 BYTECODE = {**{f"derive_{n}.py": DERIVES for n in DERIVE}, "given_iterables.py": DERIVES,
             "derive_base.py": "Mixin has no base class with a method area",
-            # (super().area() of a class that another has beside the program's. These compile, but the VM's csv.reader has rows, lists that it holds, that do not go to compiled code,
-            # and its pickle does not know a compiled class)
-            "std_text.py": "", "std_data.py": ""}
+            # (super().area() of a class that another has beside the program's. These compile, but not all that they ask of the VM's library goes to compiled code: a dict of
+            # lists of typed code's, an object of a compiled class for pickle, a generic method of a Random)
+            "std_text.py": "", "std_data.py": "", "std_calls.py": ""}
 
 # what tests/loading/plugins/derive_refused.py prints
 # What given_wrong.py prints: a dict that typed code holds takes no key and no value of another type

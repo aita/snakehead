@@ -146,7 +146,7 @@ CPython runs the same files, from `greet.py`.
   - What it does otherwise than the same module as bytecode: its functions and classes are there from the start of its top, also for a module that it imports and that imports it back; `memoryview()`
     and what else dynamic code compiled to C++ does not have is a `TypeError`; and the standard modules that it imports, but for the small ones that are copies in it, are the VM's. So a generic method of an object
     of theirs is not found (`random.Random(1).choice(xs)`, an `AttributeError`; `random.choice(xs)` is there); a tuple that one of their functions gives back is a copy (`copy.deepcopy(t) is t` is False);
-    a list that an object of theirs holds (a row of `csv.reader`) is a `TypeError`, and so is `pickle` of an object of a class of the module's; and `json.dumps()` asks the `__len__` of an object whose class derives from `dict` or `list`.
+    a dict with values of one type that they give (`urllib.parse.parse_qs()`) and `pickle` of an object of a class of the module's are a `TypeError`; and `json.dumps()` asks the `__len__` of an object whose class derives from `dict` or `list`.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
   `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
   of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.

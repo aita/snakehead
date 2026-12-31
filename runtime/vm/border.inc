@@ -99,6 +99,7 @@ const std::vector<snakehead::dyn::Param>& params_of(const Func* f, std::uint32_t
 
 Any over(Word w);
 Word back(const Any& a);
+const Object* list_behind_typed(const Object* of);
 // ... of any callable: what the VM's own call binds
 const std::vector<snakehead::dyn::Param> any_params{{"args", 3, false}, {"kwargs", 4, false}};
 
@@ -515,7 +516,7 @@ void file_class(const VClass* c)
     k->table.asks = true;   // (own_attribute knows them)
     classes_over.push_back(k);
     (void)snakehead::dyn::register_class(&k->table);
-    snakehead::dyn::border::hooks = {&own_attribute, &set_own_attribute};
+    snakehead::dyn::border::hooks = {&own_attribute, &set_own_attribute, &list_behind_typed};
 }
 
 // -- values ----------------------------------------------------------------------------------
@@ -556,7 +557,7 @@ bool can_go(Word w)
             continue;
         }
         if (!l && !d && !s && !set && !is_tuple_object(o)) {
-            if (is_own_object(o) && script_class(x) == nullptr && !is_module_object(x))
+            if (is_own_object(o) && !is_field_list(x) && script_class(x) == nullptr && !is_module_object(x))
                 return throw_refused<TypeError>(std::string("a ") + any_type_name(x) + " of a loaded module does not go to the program yet"), false;
             continue;
         }
@@ -592,6 +593,63 @@ bool can_go(Word w)
     }
     return true;
 }
+
+// A list that typed code of the VM's holds (FieldListW, a list by reference) is one of the runtime's for the program, the same list: what is
+// done with that one goes through this table, whose `of` is the VM's object
+FieldListW* typed_behind(Object* of) { return static_cast<FieldListW*>(of); }
+bool typed_fits(const Any&) { return true; }   // (any item goes on, and the VM looks at it: item_for)
+const snakehead::ListKind typed_kind{
+    &FieldListW::descriptor,   // (no list of the program's: typed code of its own that takes one has a copy)
+    [](Object* of) { return static_cast<std::size_t>(list_size(typed_behind(of)->of)); },
+    [](Object* of, std::size_t i, Any& out) {
+        if (i >= static_cast<std::size_t>(list_size(typed_behind(of)->of)))
+            return false;
+        const Entered entered;
+        const Word x = typed_ref_item(of, static_cast<std::int64_t>(i));
+        out = raised() ? Any() : over(x);
+        return true;
+    },
+    [](Object* of, snakehead::Bound lo, snakehead::Bound hi, Int step) {
+        const Entered entered;
+        const FieldListW* const f = typed_behind(of);
+        Object* const part = visit_list(f->of, [&](auto l) -> Object* { return l.slice(lo, hi, step).object(); });
+        return raised() ? Any() : over(wp(any_list_of(box_field(wp(part), f->im, f->t).p)));
+    },
+    [](Object* of, snakehead::Bound lo, snakehead::Bound hi, Int step) {
+        const Entered entered;
+        erase_typed(wp(of), lo, hi, step);
+    },
+    &typed_fits,
+    [](Object* of, std::size_t i, const Any& x) {
+        const Entered entered;
+        if (const Word made = item_for(typed_behind(of), back(x)); !raised())
+            list_set_checked(typed_behind(of)->of, Int(static_cast<std::int64_t>(i)), made);
+    },
+    [](Object* of, const Any& x) {
+        const Entered entered;
+        if (const Word made = item_for(typed_behind(of), back(x)); !raised())
+            list_append(typed_behind(of)->of, made);
+    },
+    [](Object* of, snakehead::Bound lo, snakehead::Bound hi, Int step, const list<Any>& xs) {
+        const Entered entered;
+        list<Word> items;
+        for (const Any& x : xs)
+            items.append(back(x));
+        if (!raised())
+            splice_typed(wp(of), lo, hi, step, items);
+    },
+};
+Any typed_over(Word w)
+{
+    static std::unordered_set<std::string> texts;   // (a FieldList has the text alone; there are as many as types)
+    const FieldListW* const typed = typed_behind(w.p);
+    auto* const f = snakehead::make<snakehead::FieldList>();
+    f->of = snakehead::stored_new(f, w.p);
+    f->kind = &typed_kind;
+    f->text = texts.insert(type_text(typed->im, typed->t)).first->c_str();
+    return Any::of_object(&snakehead::FieldList::descriptor, f);
+}
+const Object* list_behind_typed(const Object* of) { return of->type == &FieldListW::gc_type ? static_cast<const FieldListW*>(of)->of : of; }
 
 static_assert(sizeof(ListObject<Word>) == sizeof(ListObject<Any>));
 // A list of the VM's becomes the runtime's list[Any]. What it held is in a list of the VM's meanwhile.
@@ -790,6 +848,8 @@ Any over(Word w, Crossing& c)
         file_class(k);
         return to_any(w);
     }
+    if (is_field_list(w))
+        return typed_over(w);
     if (is_own_object(o) || is_gen(w) || is_dyniter(w))
         return throw_refused<TypeError>(std::string("a ") + any_type_name(w) + " of a loaded module does not go to the program yet"), Any();
     return to_any(w);   // (a str, bytes, an exception, whose args have the runtime's form always: argument_over)
@@ -816,6 +876,8 @@ Word back(const Any& a)
         return wp(static_cast<VmIterator*>(static_cast<snakehead::dyn::DynIterator*>(a.object()))->of);
     if (a.kind() == Kind::None || a.object() == nullptr)
         return from_any(a);
+    if (a.type() == &snakehead::FieldList::descriptor && static_cast<const snakehead::FieldList*>(a.object())->kind == &typed_kind)
+        return wp(static_cast<const snakehead::FieldList*>(a.object())->of);
     if (a.type() == &snakehead::tuple_type) {
         if (nested_check())
             return Word();
