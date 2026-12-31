@@ -417,6 +417,9 @@ class Emitter:
         """The same as a value, 1 or 0."""
         asm = self.asm
         conds = self.test(n, -1)
+        if len(conds) == 1 and to >= 0:
+            asm.setcc(conds[0], RAX, to)
+            return
         asm.setcc(conds[0], RAX)
         if len(conds) == 2:
             asm.setcc(conds[1], RDX)

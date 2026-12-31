@@ -204,9 +204,10 @@ class Asm:
         self.byte(0x99)
         self.op(0, 8, 0xF7, 7, rm)
 
-    def setcc(self, cond: int, to: int) -> None:
+    def setcc(self, cond: int, to: int, wide: int = -1) -> None:
+        """1 or 0 in the register, by its byte; or in `wide` in the end."""
         self.op(0, 0, TWO | 0x90 | cond, 0, to, 0, True)
-        self.op(0, 0, TWO | 0xB6, to, to, 0, True)
+        self.op(0, 0, TWO | 0xB6, wide if wide >= 0 else to, to, 0, True)
 
     def cmov(self, cond: int, to: int, rm: int) -> None:
         self.op(0, 8, TWO | 0x40 | cond, to, rm)

@@ -59,7 +59,7 @@ inline bool mir_same_text(const Object* a, const Object* b)
     return x->size == 0 || (*p == *q && (x->size == 1 || std::memcmp(p, q, x->size) == 0));
 }
 // EQS and NES, and EQT where an object's own __eq__ might be asked: 2, with nothing done, if that could be; else 0, or 1 if it raised
-extern "C" std::int64_t mir_eqt(Word* R, const std::uint32_t* ip, const Func* f)
+extern "C" std::int64_t mir_eqt(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell)
 {
     const std::uint32_t ins = *ip;
     const Word x = R[opB(ins)], y = R[opC(ins)];
@@ -74,7 +74,7 @@ extern "C" std::int64_t mir_eqt(Word* R, const std::uint32_t* ip, const Func* f)
         R[opA(ins)] = wi(same != ((ip[1] >> 31) != 0) ? 1 : 0);
         return 0;
     }
-    if (equal_fast((ip[1] >> 31) != 0 ? DOp::Ne : DOp::Eq, x, y, &R[opA(ins)], nullptr))
+    if (equal_fast((ip[1] >> 31) != 0 ? DOp::Ne : DOp::Eq, x, y, &R[opA(ins)], cell))
         return 0;
     const auto quiet = [](Word w) { return any_kind(w) != A_OBJ || w.p->type == &StrObject::gc_type; };
     if (!f->image->types[ip[1] & 0x3fffffffu].any_value() || !quiet(x) || !quiet(y))

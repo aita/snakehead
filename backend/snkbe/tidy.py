@@ -4,8 +4,7 @@ instructions."""
 
 from __future__ import annotations
 
-from snkbe.flat import Flat
-
+from snkbe.flat import INT, Flat
 
 
 def ways_in(f: Flat) -> list[list[int]]:
@@ -148,6 +147,65 @@ def drop_unused(f: Flat) -> None:
             kept.append(n)
         kept.reverse()
         f.insts[b] = kept
+
+
+def go_past(f: Flat) -> bool:
+    """A block that only asks which way to go, of a value that each way in brings: who brings a number goes where that leads, and who has
+    nothing else to go to asks itself. Only where nothing else reads what the block was given. Not at a loop's head."""
+    g = f.graph()
+    brif = f.shapes.brif
+    asks: list[int] = []
+    for b in f.order:
+        last = f.insts[b][-1]
+        if len(f.insts[b]) == 1 and f.shape[last] == brif and f.args[last][0] in f.takes[b] and not any([g.back_edge(p, b) for p in g.preds[b]]):
+            asks.append(b)
+    if not asks:
+        return False
+    # (by parameter of these: the block where it may be read)
+    home = {p: b for b in asks for p in f.takes[b]}
+    good = {b: True for b in asks}
+    for b in f.order:
+        for n in f.insts[b]:
+            for v in f.args[n]:
+                if v in home and home[v] != b:
+                    good[home[v]] = False
+        for e in f.out(b):
+            for v in f.given[e]:
+                if v in home and home[v] != b:
+                    good[home[v]] = False
+    ways = ways_in(f)
+    changed = False
+    for b in asks:
+        last = f.insts[b][-1]
+        if not good[b]:
+            continue
+        k = f.takes[b].index(f.args[last][0])
+        first = f.edges[last]
+        for e in ways[b]:
+            if f.to[e] != b:
+                continue
+            given = f.given[e]
+            v = given[k]
+            brought = {f.takes[b][i]: given[i] for i in range(len(given))}
+            if f.what[v] == INT:
+                x = first if f.num[v] else first + 1
+                f.to[e] = f.to[x]
+                f.given[e] = [brought.get(w, w) for w in f.given[x]]
+                changed = True
+                continue
+            p = f.source[e]
+            end = f.insts[p][-1]
+            if f.shape[end] != f.shapes.br or p == b:
+                continue
+            f.here = p
+            f.shape[end] = brif
+            f.args[end] = [v]
+            f.edges[end] = f.edge(f.to[first], [brought.get(w, w) for w in f.given[first]])
+            f.edge(f.to[first + 1], [brought.get(w, w) for w in f.given[first + 1]])
+            changed = True
+    if changed:
+        f.drop_unreached()
+    return changed
 
 
 def tidy(f: Flat) -> None:

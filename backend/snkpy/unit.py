@@ -25,7 +25,7 @@ from snkbe.loads import forward_loads
 from snkbe.ranges import find_ranges
 from snkbe.shape import T_F64, T_I8, T_I64, T_PTR
 from snkbe.table import core_table
-from snkbe.tidy import reduce_params, tidy
+from snkbe.tidy import go_past, reduce_params, tidy
 from snkpy import image as im
 from snkpy.flow import Flow
 from snkpy.front import D_BUILTIN, D_EQ, D_GE, D_IADD, D_ITEM, D_LEN, D_MOD, VERSIONS, WRITES, Front, Refused
@@ -1177,9 +1177,11 @@ class Unit(Front):
             m = self.b
             no: list[int] = []
             slow: list[int] = []
-            done = self.compared_texts(pc, slow, op == NES or op == EQT and self.f.code[pc + 1] >> 31 == 1)
+            turned = op == NES or op == EQT and self.f.code[pc + 1] >> 31 == 1
+            done = self.compared_objects(pc, slow, turned) if op == EQT and self.of_classes(pc) else self.compared_texts(pc, slow, turned)
             m.enter(slow, no, 0)
-            said = self.by_vm(pc, EQUAL)
+            self.hand_over(pc)
+            said = self.runtime(f"vm {EQUAL}", [*self.where(pc), self.place(CELL + pc)], [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
             if op == EQT:
                 self.guard(self.core("none of", [said, m.number(T_I64, 2)]))
                 self.raises_if(pc, said)
@@ -1423,6 +1425,31 @@ class Unit(Front):
         m.enter([e for e in done if e >= 0], no, 0)
         return True
 
+    def of_classes(self, pc: int) -> bool:
+        """Whether an EQT is of objects of classes of the program's, or None."""
+        t = self.image.types[self.f.code[pc + 1] & 0x3FFFFFFF]
+        if t[0] == im.OPT:
+            t = self.image.types[t[1]]
+        return t[0] == im.CLASS
+
+    def compared_objects(self, pc: int, slow: list[int], turned: bool) -> list[int]:
+        """Objects of types that were met here, which are equal to themselves alone, and None: the ways on with the answer."""
+        m = self.b
+        _, _, b, c = self.parts(pc)
+        no: list[int] = []
+        x, y = self.as_word(b), self.as_word(c)
+        for w in [x, y]:
+            none, on = m.branch(self.core("none of", [w, m.number(T_I64, 0)]), -1, no, -1, no)
+            if on >= 0:
+                m.enter([on], no, 0)
+                of = self.core("load word", [w])
+                good, other = m.branch(self.core("none of", [of, self.core("load word", [self.place(CELL + pc)])]), -1, no, -1, no)
+                m.enter([other], no, 0)
+                second, far = m.branch(self.core("none of", [of, self.core("load word", [self.offset(self.place(CELL + pc), 8)])]), -1, no, -1, no)
+                slow.append(far)
+                m.enter([e for e in [none, good, second] if e >= 0], no, 0)
+        return [m.go(-1, [self.core("is set" if turned else "none of", [x, y])])]
+
     def compared_texts(self, pc: int, slow: list[int], turned: bool) -> list[int]:
         """Two strs of at most 8 bytes, or of different lengths: the ways on with the answer. `slow` gets the ways for all else."""
         m = self.b
@@ -1617,10 +1644,23 @@ class Unit(Front):
         """What a function value holds of the function around it goes behind its arguments, whose registers are from `window` on."""
         m = self.b
         no: list[int] = []
-        holds, on = m.branch(self.core("set", [self.core("and", [self.core("load word", [self.offset(o, 24)]), m.number(T_I64, 0xFFFFFFFF)]), m.number(T_I64, 0)]), -1, no, -1, no)
+        n = self.core("and", [self.core("load word", [self.offset(o, 24)]), m.number(T_I64, 0xFFFFFFFF)])
+        holds, on = m.branch(self.core("set", [n, m.number(T_I64, 0)]), -1, no, -1, no)
         m.enter([holds], no, 0)
-        self.runtime(f"vm {CLOSED}", [self.offset(self.file, 8 * window), o], [T_PTR, T_I64], [], ["writes(vm)"])
-        m.enter([m.go(-1, no), on], no, 0)
+        first, args = self.offset(self.file, 8 * window), self.parts(self.pc)[2] if self.f.code[self.pc] & 255 == CALLF else self.parts(self.pc)[3] - 1
+        ways = [on]
+        for i in range(3):
+            if i:
+                more, on = m.branch(self.core("above", [n, m.number(T_I64, i)]), -1, no, -1, no)
+                ways.append(on)
+                m.enter([more], no, 0)
+            self.core("store word in vm", [self.core("load word", [self.offset(o, 56 + 8 * i)]), self.offset(first, 8 * (args + i))])
+        more, on = m.branch(self.core("above", [n, m.number(T_I64, 3)]), -1, no, -1, no)
+        ways.append(on)
+        m.enter([more], no, 0)
+        self.runtime(f"vm {CLOSED}", [first, o], [T_PTR, T_I64], [], ["writes(vm)"])
+        ways.append(m.go(-1, no))
+        m.enter(ways, no, 0)
 
     def meets_value(self, pc: int) -> None:
         """A CALLF of which nothing is known: how the function's unit takes its arguments is recorded, and it is left."""
@@ -1803,11 +1843,6 @@ class Unit(Front):
         m.enter([marks], no, 0)
         self.runtime(f"!vm {SHADE}", [x], [T_I64], [], ["writes(vm)"])
         m.enter([m.go(-1, no), on], no, 0)
-
-    def by_vm(self, pc: int, which: int) -> int:
-        """What a function of the VM's says to the instruction, whose registers get what it reads."""
-        self.hand_over(pc)
-        return self.runtime(f"vm {which}", self.where(pc), [T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
 
     def hand_over(self, pc: int) -> None:
         m = self.b
@@ -2349,6 +2384,8 @@ class Unit(Front):
         self.write_ways()
         assert r.now >= -1
         tidy(f)
+        while go_past(f):
+            tidy(f)
         g = f.graph()
         if self.whole:
             if not self.recorded and not self.returns:
