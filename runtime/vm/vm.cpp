@@ -802,6 +802,20 @@ void update_strs(Object* o, Object* other)
     else
         with_strs(o, [&](auto d) { each_strs(other, [&](const str& k, Word v) { d.set(k, v); }); });
 }
+// APPEND and SHARE: the str local's word and its room (snakehead::own)
+inline Word str_append(Word s, Word piece, Word& room)
+{
+    std::uint64_t held = room.u;
+    const Word r = of_str(snakehead::own::append(as_str(s), held, as_str(piece)));
+    room.u = held;
+    return r;
+}
+inline void str_share(Word s, Word& room)
+{
+    std::uint64_t held = room.u;
+    snakehead::own::share(as_str(s), held);
+    room.u = held;
+}
 inline std::string as_str_text(Word w) { return w.p == nullptr ? std::string("None") : as_str(w).text(); }
 
 // -- the image (image_format.hpp has its numbers) ------------------------------------------
@@ -6193,7 +6207,7 @@ RegKind result_kind(Op op) noexcept
     case PARSEF: case ABSF:
         return RK_FLOAT;
     case NEW: case NEWLIST: case LSLICE: case NEWDICT: case DKEYS: case DVALUES: case DITEMS: case NEWTUP:
-    case SGET: case CONCAT: case STRMUL: case SLICE: case JOIN: case TOSTR: case REPR: case FIXED: case NEWEXC:
+    case SGET: case CONCAT: case APPEND: case STRMUL: case SLICE: case JOIN: case TOSTR: case REPR: case FIXED: case NEWEXC:
     case EXCSTR: case FUNC: case BIND: case BINDV:
         return RK_REF;
     case BOX:
@@ -8756,6 +8770,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             VM_NEXT;
         }
         VM_CASE(CONCAT) R[a] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); VM_NEXT;
+        VM_CASE(APPEND) { const Word v_ = str_append(R[a], R[opB(ins)], R[opC(ins)]); R[a] = v_; } VM_NEXT;
+        VM_CASE(SHARE) str_share(R[a], R[opB(ins)]); VM_NEXT;
         VM_CASE(STRMUL) { const Word v_ = of_str(as_str(R[opB(ins)]) * iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(SLICE) R[a] = of_str(as_str(R[opB(ins)]).slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1]))); VM_NEXT;
         VM_CASE(SIN) R[a] = wi(as_str(R[opC(ins)]).contains(as_str(R[opB(ins)]))); VM_NEXT;

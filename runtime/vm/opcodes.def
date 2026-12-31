@@ -146,4 +146,7 @@ OP(LSETV)    /* W kind: R[A][R[B]] = R[C], the same */
 OP(LAPPENDV) /* W kind: R[A].append(R[B]), the same */
 OP(FIX)      /* W op * 16 + width: R[A] = R[B] op R[C] cut to a width, as the native fixed.op does it (an experiment:
                 docs/design/typed-ops.md; only with SNAKEHEAD_VM_TYPED set when the image is made) */
+OP(APPEND)   /* R[A] = R[A] + R[B] (strs), into R[A]'s own object where its room, R[C], has place: the bytes the object may
+                hold, 0 where another may hold it too (snakehead::own::append; image version 35) */
+OP(SHARE)    /* R[A] (a str that APPEND makes longer) is about to be held elsewhere too: its room, R[B] = 0 */
 OP(HALT)
