@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: stages 1 to 3 are done on the branch `claude/05-hir-check`, for 0.5** (2026-12-30): the checker, its declarations (`check.ml`, `narrow.ml`, `decl.ml` and what they ask) and the records
+**Status: stages 1 to 3 are done, for 0.5** (2026-12-30): the checker, its declarations (`check.ml`, `narrow.ml`, `decl.ml` and what they ask) and the records
 of the HIR (`fast`, `mast`, `ffactory`) have H1, the HIR without types, and give the HIR they gave from the syntax tree. 0.4 is not touched.
 
 ## The form
@@ -114,7 +114,7 @@ what the form in stage 1 must not shut out. **The HIR is H1 and H2** (the owner,
 | **H2**, typed, in the language's terms | the greater part of `Hir` | the checker; a tool; a rewrite | Python text, the VM, the lowering to C++ |
 
 What is for C++ alone, and is mixed into `Hir` now, is no layer of the HIR. It is **CppIR**, data of the way out to C++, between H2 and the C++ tree: the compiler alone makes it, and nothing else reads it.
-Whether it is a tree or tables is that part's own choice. The layers of the whole compiler are in `docs/design/ir-layers.md`, on the branch `claude/05-bytecode-design`.
+Whether it is a tree or tables is that part's own choice. The layers of the whole compiler are in [ir-layers.md](ir-layers.md).
 
 **1. It can be made from outside.** `--from-hir` reads `Hir` as JSON already ([hir-json.md](hir-json.md)), but the reader checks the form alone: keys, nodes, indexes. That the types fit is not
 looked at. So:
