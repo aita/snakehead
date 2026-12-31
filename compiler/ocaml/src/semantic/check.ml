@@ -5781,6 +5781,12 @@ and call_builtin_fn_ fs loc n args kws =
   | _, [ x; t ] when n = Names.protocol_instance -> dyn "builtin:isinstance" TBool loc [ check_any fs x; check_any fs t ]
   | _, p :: what when n = Names.protocol ->
     dyn "builtin:protocol" TAny loc (check_any fs p :: List.map (fun x -> to_any loc (check_expr fs x)) what)
+  | _, [ { desc = A.Name c; _ }; { desc = A.Name k; _ } ] when n = Names.copied ->
+    (match global_of fs c, global_of fs k with
+     | Some (GClass c), Some (GClass k) ->
+       let value c = Anys.unreached (fun () -> to_any loc (mk (TypeRef (TClass c)) (TType (TClass c)) loc)) in
+       dyn "builtin:copied" TAny loc [ value c; value k ]
+     | _ -> mk None_ TNone loc)
   | _, [ { desc = A.Name c; _ } ] when n = Names.abstract ->
     (match global_of fs c with
      | Some (GClass c) ->

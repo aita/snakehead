@@ -4360,19 +4360,24 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         dict<str, Word>::of_object(static_cast<VDictS*>(f->attrs)).set(str(name), x);
         return;
     }
-    if (is_typebox(v)) {   // C.n = x: C's own variable
-        const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
-        for (auto& [n, c] : linker.classes)
-            if (c->descp == d)
-                if (const int g = class_attr_place(c, name, nullptr, true); g >= 0) {
-                    if (find_method(c, "_snk_compute_" + std::string(name)) != nullptr)
-                        return snakehead::dyn::over_cached(d, name);
-                    if (const Word* const slot = linker.globals[static_cast<std::size_t>(g)].second; std::ranges::find(linker.members, slot) != linker.members.end())
-                        return snakehead::dyn::over_member(name);
-                    *linker.globals[static_cast<std::size_t>(g)].second = x;
-                    shade_word(x);
-                    return;
-                }
+    if (is_typebox(v)) {   // C.n = x: C's own variable, and that of its copies
+        const Descriptor* const own = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
+        bool there = false;
+        for (const Descriptor* d = own; d != nullptr; d = snakehead::dyn::next_copy(own, d == own ? nullptr : d))
+            for (auto& [n, c] : linker.classes)
+                if (c->descp == d)
+                    if (const int g = class_attr_place(c, name, nullptr, true); g >= 0) {
+                        if (find_method(c, "_snk_compute_" + std::string(name)) != nullptr)
+                            return snakehead::dyn::over_cached(d, name);
+                        Word* const slot = linker.globals[static_cast<std::size_t>(g)].second;
+                        if (std::ranges::find(linker.members, slot) != linker.members.end())
+                            return snakehead::dyn::over_member(name);
+                        *slot = x;
+                        shade_word(x);
+                        there = true;
+                    }
+        if (there)
+            return;
     }
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
@@ -7233,6 +7238,11 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>("an abstract class must be a class"), Word();
         return snakehead::dyn::note_abstract(reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p), as_str(x[1]).view()), Word();
     }
+    if (name == "copied") {   // (a class, a copy of it)
+        if (!is_typebox(x[0]) || !is_typebox(x[1]))   // (a loaded module's image may say anything)
+            return throw_text<TypeError>("a copied class must be a class"), Word();
+        return snakehead::dyn::note_copy(reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p), reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p)), Word();
+    }
     if (name == "protocol") {   // (P, its methods, its other members, whether it is @runtime_checkable)
         if (!is_typebox(x[0]))   // (a loaded module's image may say anything)
             return throw_text<TypeError>("a protocol must be a class"), Word();
@@ -7819,6 +7829,10 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                     if (!snakehead::dyn::instance_of(to_any(x[1]), t))
                         return throw_refused<TypeError>(std::string(snakehead::type_attr_qualname(t).view()) + "." + std::string(name) + "() of a '" + any_tp_name(x[1])
                                                      + "', which is no object of the class, is not supported in dynamic code yet"), Word();
+                    if (const Descriptor* const k = any_kind(x[1]) == A_OBJ && script_class(x[1]) != nullptr ? snakehead::dyn::seen_as(script_class(x[1])->descp, t) : t; k != t)   // (its copy's method: the objects are laid out otherwise)
+                        for (const auto& [_, copy] : linker.classes)
+                            if (copy->descp == k)
+                                own = find_method(copy, name);
                     return dyn_call(own, x + 1, n - 1, 1, kws);
                 }
             if (name == "_make") {   // a NamedTuple's
