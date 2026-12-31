@@ -458,8 +458,11 @@ SNAKEHEAD_GC_INLINE void clear_cell(void *p, std::size_t bytes, std::size_t cell
     } while (at != end);
 }
 
-/* One size class: the unused cells at the end of its current page, and the
- * cells the last sweep freed. */
+/* One size class: the run of cells next to each other that allocation is in, from the cursor to the limit (equal: none),
+ * and cells that are free by themselves (gc.cpp, "runs of free cells"). */
+/* A run is this many bytes at most (or a few cells). Its cells are counted as allocated when it is taken: a step comes due
+ * by as much too early at most, and asks for itself again (decline_step()) with the next run, not with the next object. */
+inline constexpr std::size_t run_most = 4096;
 struct SizeClass {
     char *cursor = nullptr;
     char *limit = nullptr;
@@ -529,7 +532,7 @@ using ThreadAtomic = std::atomic<T>;
 /* What a safe point tests (step_wanted()): a step of the thread's current heap may
  * be due. Raised by the allocation that makes one due and by set_step_at(), lowered by
  * settle_step() and decline_step(). A hint: raised for a heap whose step is not due it costs a
- * call, and while a step is due every allocation raises it. */
+ * call, and while a step is due every run of cells that allocation takes raises it. */
 #if defined(SNAKEHEAD_THREADS)
 /* (A thread that asks all others to stop raises theirs, ask_to_stop(): so a safe point is one test. Who
  * lowers its own looks at the request after, and the one who asks writes that before the flags: one of
@@ -985,28 +988,45 @@ inline constinit thread_local std::uint64_t allocations = 0;
 }
 #endif
 
+#if !defined(SNAKEHEAD_GC_MINI)
 namespace detail {
-/* What PageHeader::inverse is for the cells of each size class: 2**32 / the size, rounded up */
-struct CellInverses {
-    std::uint32_t of[size_classes];
-    constexpr CellInverses() noexcept : of{}
-    {
-        for (std::size_t k = 0; k < size_classes; ++k) {
-            const std::uint64_t cell = (k + 1) * alignment;
-            of[k] = static_cast<std::uint32_t>(((std::uint64_t{1} << 32) + cell - 1) / cell);
-        }
-    }
-    constexpr std::uint32_t operator[](std::size_t k) const noexcept { return of[k]; }
-};
-inline constexpr CellInverses cell_inverses;
+/* The common case of allocate(): the next cell of the run that the class of `bytes` (1 to small_max) allocates from, its
+ * contents what they were; null where allocate_slow() has to find a run. The run's cells were marked taken, and their bytes
+ * counted, as it was found: nothing else is written here. */
+SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
+{
+    const std::size_t k = (bytes - 1) / alignment;
+    SizeClass &c = heap.state.classes[k];
+    char *const p = c.cursor;
+    if (p == c.limit) [[unlikely]]
+        return nullptr;
+#if defined(__clang__)
+    __builtin_assume(p != nullptr);  /* (with no run both are null: the caller's test is this one) */
+#endif
+    c.cursor = p + (k + 1) * alignment;
+    return p;
 }
+
+/* Whether a mark or a sweep is under way, in one test. */
+SNAKEHEAD_GC_INLINE bool collecting(const State &s) noexcept
+{
+    static_assert(offsetof(State, sweeping) == offsetof(State, marking) + 1);
+    std::uint16_t both;
+    std::memcpy(&both, reinterpret_cast<const char *>(&s) + offsetof(State, marking), sizeof both);
+    return both != 0;
+}
+}  // namespace detail
+#endif
 
 /* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
  * `alignment`; out_of_memory when the heap cannot grow, in_finalizer while a
  * finalizer runs (checked when SNAKEHEAD_GC_DEBUG is defined). Inline: for a constant
  * size the class is chosen at compile time, and the common case takes a freed
- * cell or bumps a pointer. The object built in it is then given to adopt(). */
-[[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
+ * cell or bumps a pointer. The object built in it is then given to adopt().
+ * Zeroed false: only its first `head` bytes are, and the caller writes the rest, before the collector can
+ * read it. */
+template <bool Zeroed = true>
+[[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out, [[maybe_unused]] std::size_t head = 0) noexcept
 {
 #if defined(SNAKEHEAD_GC_STRESS)
     detail::allocations += 1;
@@ -1014,37 +1034,21 @@ inline constexpr CellInverses cell_inverses;
 #if defined(SNAKEHEAD_GC_MINI)
     return detail::mini_allocate(heap, bytes, out);
 #else
-    detail::State &s = heap.state;
 #if defined(SNAKEHEAD_GC_DEBUG)
-    if (s.in_finalizer) [[unlikely]]
+    if (heap.state.in_finalizer) [[unlikely]]
         return Status::in_finalizer;
 #endif
     if (bytes == 0)
         bytes = 1;
     if (bytes > small_max)
         return detail::allocate_slow(heap, bytes, out);
-    const std::size_t k = (bytes - 1) / alignment;
-    const std::size_t cell = (k + 1) * alignment;
-    detail::SizeClass &h = s.classes[k];
-    void *p;
-    if (h.free != nullptr) {
-        p = h.free;
-        h.free = *static_cast<void **>(p);
-    } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
-        p = h.cursor;
-        h.cursor += cell;
-    } else {
+    void *p = detail::take_cell(heap, bytes);
+    if (p == nullptr) [[unlikely]]
         return detail::allocate_slow(heap, bytes, out);
-    }
-    detail::PageHeader *pg = detail::page_of(p);
-    /* (a division by the cell's size, as cell_index() has it) */
-    const auto at = static_cast<std::uint64_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header);
-    const std::size_t i = static_cast<std::size_t>((at * detail::cell_inverses[k]) >> 32);
-    pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
-    if (s.sweeping) [[unlikely]]
-        detail::taken_while_sweeping(heap, pg, i);
-    detail::clear_cell(p, bytes, cell);
-    detail::count_allocated(heap, bytes);
+    if constexpr (Zeroed)
+        detail::clear_cell(p, bytes, ((bytes - 1) / alignment + 1) * alignment);
+    else
+        std::memset(p, 0, head);
     *out = p;
     return Status::ok;
 #endif
@@ -1452,7 +1456,7 @@ inline bool sweeping() noexcept { return detail::current->state.sweeping; }
 Stats stats() noexcept;
 
 /* Bytes allocated so far (what paces the collector). */
-inline std::uint64_t allocated_bytes() noexcept { return detail::allocated(detail::current->state); }
+std::uint64_t allocated_bytes() noexcept;
 
 /* Bytes allocated since the last mark ended (what over_heap_limit() adds to
  * what was live then). */

@@ -105,11 +105,16 @@ void detail::unseen_type(const snakehead::gc::Type* t)
 const GcType detail::Buffer::gc_type = heap_type<detail::Buffer>();
 const Descriptor detail::Buffer::descriptor = detail::runtime_descriptor<detail::Buffer>("buffer");
 
-void* detail::new_buffer(std::size_t bytes)
+void* detail::new_buffer(std::size_t bytes, [[maybe_unused]] bool zeroed)
 {
     if (bytes > max_own_bytes) [[unlikely]]   // (buffer_header + bytes would wrap on a 32-bit target)
         gc_failed(snakehead::gc::Status::out_of_memory);
-    void* p = allocate(buffer_header + bytes);   // zeroed
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY)
+    void* p = allocate(buffer_header + bytes);   // zeroed (a reader beside may meet an element not written yet)
+#else
+    // (else its owner writes an element before it counts it)
+    void* p = zeroed ? allocate(buffer_header + bytes) : allocate_headed(buffer_header + bytes, buffer_header);
+#endif
     Object* b = detail::typed_cell<Buffer>(p);
     detail::adopt(p, b);
     detail::construct_typed<Buffer>(p);

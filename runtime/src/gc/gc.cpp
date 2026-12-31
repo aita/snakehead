@@ -355,9 +355,17 @@ struct Records {
     std::vector<PageHeader *> pages;        /* of small cells */
     std::vector<PageHeader *> block_pages;  /* of medium cells (large objects up to medium_max bytes) */
     BlockClass blocks[medium_classes];
-    /* Pages of small cells the sweep found with no object left, by class: their cells are in no
-     * free list, and allocate_slow() makes one its class's current page before it takes a new one. */
-    std::vector<PageHeader *> vacant[size_classes];
+    /* Pages of small cells the sweep found with no object left, whatever their class was: a class with no
+     * free cell takes one before it asks for a new page. (listed is 2: no other list, no run and no free list
+     * names them.) */
+    std::vector<PageHeader *> vacant;
+    /* Pages of small cells with free ones, by class (PageHeader::listed: a page is here once), and
+     * the page allocation is taking runs of, from which cell on. */
+    std::vector<PageHeader *> partial_pages[size_classes];
+    struct RunsAt {
+        PageHeader *page = nullptr;
+        std::size_t next = 0;
+    } runs_at[size_classes];
     std::map<std::uintptr_t, Large> larges;
     std::vector<std::map<std::uintptr_t, Large>::node_type> spare_nodes;  /* of ones freed: the next ones' */
     Stack grey;
@@ -1012,6 +1020,169 @@ Records &make_records(Heap &h) noexcept
     return *h.records;
 }
 
+/* -- runs of free cells -----------------------------------------------------------
+ *
+ * The sweep of a page of small cells writes its bitmaps alone and lists the page if it has
+ * free cells. Allocation takes from it runs of cells next to each other: their bits in the
+ * bitmap are set and their bytes counted as the run is taken, so the common allocation is an
+ * addition to the cursor and nothing else.
+ * Cells from the cursor to the limit thus have their bits set and hold no object: no exact
+ * reference is to one, and what follows a word of no known kind asks unused(). Runs shorter
+ * than run_least go to the class's free list. A cell in that list has its bit clear until it is
+ * taken; runs are looked for only when it is empty, so no cell is in both. */
+constexpr std::size_t run_least = 4;
+
+/* n bits from `at` on set. */
+void set_cells(std::uint64_t *map, std::size_t at, std::size_t n) noexcept
+{
+    while (n != 0) {
+        const std::size_t b = at & 63, some = std::min<std::size_t>(64 - b, n);
+        map[at >> 6] |= (some == 64 ? ~std::uint64_t{0} : (std::uint64_t{1} << some) - 1) << b;
+        at += some;
+        n -= some;
+    }
+}
+
+/* The first cell from `at` on whose bit is `taken`, or `end`. */
+std::size_t find_cell(const std::uint64_t *map, std::size_t at, std::size_t end, bool taken) noexcept
+{
+    while (at < end) {
+        const std::uint64_t w = (taken ? map[at >> 6] : ~map[at >> 6]) >> (at & 63);
+        if (w != 0)
+            return std::min(end, at + static_cast<std::size_t>(std::countr_zero(w)));
+        at = (at | 63) + 1;
+    }
+    return end;
+}
+
+void list_page(Records &r, PageHeader *pg) noexcept
+{
+    if (pg->listed)
+        return;
+    pg->listed = 1;
+    r.partial_pages[pg->cell / alignment - 1].push_back(pg);
+}
+
+/* Room for class k: a run, or cells in its free list. False: no page has a free cell. */
+bool next_run(Heap &h, Records &r, std::size_t k) noexcept
+{
+    detail::SizeClass &c = h.state.classes[k];
+    auto &at = r.runs_at[k];
+    for (;;) {
+        PageHeader *pg = at.page;
+        if (pg != nullptr) {
+            char *cells = reinterpret_cast<char *>(pg) + page_header;
+            void **tail = &c.free;
+            bool found = false;
+            while (at.next < pg->cells) {
+                const std::size_t from = find_cell(pg->alloc, at.next, pg->cells, false);
+                const std::size_t to = find_cell(pg->alloc, from, std::min<std::size_t>(pg->cells, from + std::max(run_least, detail::run_most / pg->cell)), true);
+                at.next = to;
+                if (from == to)
+                    break;
+                found = true;
+                if (to - from >= run_least) {
+                    c.cursor = cells + from * pg->cell;
+                    c.limit = cells + to * pg->cell;
+                    set_cells(pg->alloc, from, to - from);
+                    detail::count_allocated(h, (to - from) * pg->cell);
+                    /* (the sweep under way has still to come to it) */
+                    if (h.state.sweeping && pg->swept != r.sweep_number)
+                        set_cells(pg->mark, from, to - from);
+                    break;
+                }
+                for (std::size_t i = from; i < to; ++i) {
+                    void *cell = cells + i * pg->cell;
+                    *static_cast<void **>(cell) = nullptr;
+                    *tail = cell;
+                    tail = static_cast<void **>(cell);
+                }
+            }
+            if (found)
+                return true;
+        }
+        auto &pages = r.partial_pages[k];
+        if (pages.empty()) {
+            at = {};
+            return false;
+        }
+        at = {pages.back(), 0};
+        at.page->listed = 0;
+        pages.pop_back();
+    }
+}
+
+/* Whether a, in a cell of pg, is in one of a run that allocation has not come to: no object's. */
+bool unused(const Heap &h, const PageHeader *pg, std::uintptr_t a) noexcept
+{
+    if (pg->kind != detail::PageKind::small)
+        return false;
+    const detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
+    return a >= reinterpret_cast<std::uintptr_t>(c.cursor) && a < reinterpret_cast<std::uintptr_t>(c.limit);
+}
+
+/* The rest of each class's run marked, for the sweep that starts to leave it. */
+void keep_runs(Heap &h) noexcept
+{
+    for (const detail::SizeClass &c : h.state.classes)
+        if (c.cursor != c.limit) {
+            const Cell at = cell_of(c.cursor);
+            set_cells(at.page->mark, at.index, static_cast<std::size_t>(c.limit - c.cursor) / at.page->cell);
+        }
+}
+
+/* The rest of each class's run given up: its cells free in their pages, which are listed. */
+void retire_runs(Heap &h, Records &r) noexcept
+{
+    for (std::size_t k = 0; k < size_classes; ++k) {
+        detail::SizeClass &c = h.state.classes[k];
+        if (c.cursor != c.limit) {
+            const Cell at = cell_of(c.cursor);
+            const std::size_t end = at.index + static_cast<std::size_t>(c.limit - c.cursor) / at.page->cell;
+            for (std::size_t i = at.index; i < end; ++i)
+                at.page->alloc[i >> 6] &= ~(std::uint64_t{1} << (i & 63));
+            list_page(r, at.page);
+        }
+        c.cursor = c.limit = nullptr;
+        if (PageHeader *pg = r.runs_at[k].page; pg != nullptr && r.runs_at[k].next < pg->cells)
+            list_page(r, pg);
+        r.runs_at[k] = {};
+    }
+}
+
+/* A page with no promoted object: its dead cells free in the bitmap, none of them touched. */
+void sweep_bits(Heap &h, Records &r, PageHeader *pg) noexcept
+{
+    std::uint64_t taken = 0;
+    for (std::size_t w = 0; w < bitmap_words; ++w) {
+        const std::uint64_t live = pg->alloc[w] & pg->mark[w];
+#if SNAKEHEAD_GC_POISON || defined(SNAKEHEAD_GC_ASAN)
+        for (std::uint64_t dead = pg->alloc[w] & ~live; dead != 0; dead &= dead - 1) {
+            char *cell = reinterpret_cast<char *>(pg) + page_header +
+                         (w * 64 + static_cast<std::size_t>(std::countr_zero(dead))) * pg->cell;
+            unpoison(cell, pg->cell);
+            fill_freed(cell, pg->cell);
+        }
+#endif
+        pg->alloc[w] = live;
+        pg->shifted[w] &= live;
+        pg->mark[w] = 0;
+        taken += static_cast<std::uint64_t>(std::popcount(live));
+    }
+    pg->swept = r.sweep_number;
+    const std::size_t k = pg->cell / alignment - 1;
+    const detail::SizeClass &c = h.state.classes[k];
+    if (taken == 0 && pg->listed == 0 && c.free == nullptr && r.runs_at[k].page != pg) {
+        pg->listed = 2;
+        r.vacant.push_back(pg);
+    } else if (taken < pg->cells)
+        list_page(r, pg);
+    if (c.cursor != c.limit && detail::page_of(c.cursor) == pg)
+        taken -= static_cast<std::uint64_t>(c.limit - c.cursor) / pg->cell;
+    r.sweep_objects += taken;
+    r.sweep_bytes += taken * pg->cell;
+}
+
 }  // namespace
 
 namespace detail {
@@ -1050,31 +1221,41 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         return Status::out_of_memory;  /* (no id left: more heaps than the side table names) */
     if (bytes > small_max)
         return allocate_large(h, bytes, 0, 0, out);
-    /* The class's page is full and nothing is free: a vacant page, else a new one. */
     const std::size_t k = (bytes - 1) / alignment;
     const std::size_t cell = (k + 1) * alignment;
-    PageHeader *pg;
-    if (!r.vacant[k].empty()) {
-        pg = r.vacant[k].back();  /* (its bitmaps are clear) */
-        r.vacant[k].pop_back();
-        /* (vacant since an earlier sweep: the one under way has still to come to it) */
-        if (h.state.sweeping)
-            taken_while_sweeping(h, pg, 0);
-    } else {
-        pg = take_page(h.state.id);
-        if (pg == nullptr)
-            return Status::out_of_memory;
-        init_page(pg, PageKind::small, cell, 1, r.sweep_number);
-        r.pages.push_back(pg);
-    }
-    owner(h.state.id).content.store(true, std::memory_order_relaxed);
     SizeClass &c = h.state.classes[k];
-    char *p = reinterpret_cast<char *>(pg) + page_header;
-    c.cursor = p + cell;
-    c.limit = p + pg->cells * cell;
-    pg->alloc[0] |= 1;  /* the first cell, taken now */
+    if (c.free == nullptr && !next_run(h, r, k)) {
+        /* No page of the class has a free cell: a vacant page, else a new one, and the first run of it. */
+        PageHeader *pg;
+        if (!r.vacant.empty()) {
+            pg = r.vacant.back();
+            r.vacant.pop_back();
+            /* (the sweep under way may have still to come to it, by its place among the heap's pages: next_run()) */
+            init_page(pg, PageKind::small, cell, 1, pg->swept);
+        } else {
+            pg = take_page(h.state.id);
+            if (pg == nullptr)
+                return Status::out_of_memory;
+            init_page(pg, PageKind::small, cell, 1, r.sweep_number);
+            r.pages.push_back(pg);
+        }
+        owner(h.state.id).content.store(true, std::memory_order_relaxed);
+        r.runs_at[k] = {pg, 0};
+        (void)next_run(h, r, k);
+    }
+    void *p = c.free;
+    if (p != nullptr) {
+        c.free = *static_cast<void **>(p);
+        const Cell at = cell_of(p);
+        at.page->alloc[at.word()] |= at.bit();
+        if (h.state.sweeping)
+            taken_while_sweeping(h, at.page, at.index);
+        count_allocated(h, cell);
+    } else {
+        p = c.cursor;
+        c.cursor += cell;
+    }
     std::memset(p, 0, bytes);
-    count_allocated(h, bytes);
     *out = p;
     return Status::ok;
 }
@@ -1180,6 +1361,8 @@ void Tracer::mark_as(const Object *o, const Type *t) noexcept
         /* (another heap's bits are for its own thread to read) */
         if (id == heap_->state.id && (c.page->alloc[c.word()] & c.bit()) == 0)
             return;
+        if (id == heap_->state.id && unused(*heap_, c.page, a))
+            return;
         if (o->type != t)
             return;
     }
@@ -1216,7 +1399,7 @@ Taken taken_at(Heap &h, std::uintptr_t a) noexcept
         if (a < base + page_header)
             return {};
         const std::size_t i = detail::cell_index(pg, a - base - page_header);
-        if (i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0)
+        if (i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0 || unused(h, pg, a))
             return {};
         const std::uintptr_t cell = base + page_header + i * pg->cell;
         const bool shifted = (pg->shifted[i >> 6] >> (i & 63) & 1) != 0;
@@ -1354,14 +1537,21 @@ void release(const void *p) noexcept
         r.ids.erase(reinterpret_cast<std::uintptr_t>(cell));
         r.ids.erase(reinterpret_cast<std::uintptr_t>(cell + header_after_vtable));
     }
-    pg->alloc[c.word()] &= ~c.bit();
     pg->mark[c.word()] &= ~c.bit();
     pg->shifted[c.word()] &= ~c.bit();
+    r.sealed = false;
     detail::SizeClass &k = s.classes[pg->cell / alignment - 1];
+    if (k.cursor == cell + pg->cell) {
+        /* the last object made: the run begins with its cell again (whose bit stays set and whose bytes stay counted, as the
+         * rest of a run's) */
+        k.cursor = cell;
+        fill_freed(cell, pg->cell);
+        return;
+    }
+    pg->alloc[c.word()] &= ~c.bit();
     *reinterpret_cast<void **>(cell) = k.free;
     k.free = cell;
     fill_freed(cell + sizeof(void *), pg->cell - sizeof(void *));
-    r.sealed = false;
     /* the pacing count goes back, never below what the last step or mark's end recorded */
     const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
     const std::uint64_t n = detail::allocated(s);
@@ -1405,28 +1595,6 @@ Status identity(const Object *o, std::uint64_t *out) noexcept
 
 namespace {
 
-/* A page the mark reached nothing in, whose every cell was taken: vacant as a whole, without a
- * write to each of its cells. (One with a free cell has it in its class's free list, or behind
- * its class's cursor, and is swept cell by cell.) False: not such a page. */
-bool vacate_page(Records &r, const detail::SizeClass &c, PageHeader *pg) noexcept
-{
-    std::uint64_t taken = 0;
-    for (std::size_t w = 0; w < bitmap_words; ++w) {
-        if (pg->mark[w] != 0)
-            return false;
-        taken += static_cast<std::uint64_t>(std::popcount(pg->alloc[w]));
-    }
-    if (taken != pg->cells || (c.limit != nullptr && detail::page_of(c.limit - 1) == pg))
-        return false;
-    std::memset(pg->alloc, 0, sizeof pg->alloc);
-    std::memset(pg->shifted, 0, sizeof pg->shifted);
-    unpoison(reinterpret_cast<char *>(pg) + page_header, pg->cells * std::size_t{pg->cell});
-    fill_freed(reinterpret_cast<char *>(pg) + page_header, pg->cells * std::size_t{pg->cell});
-    pg->swept = r.sweep_number;
-    r.vacant[pg->cell / alignment - 1].push_back(pg);
-    return true;
-}
-
 /* One page: its unreached cells into its class's free list, its marks cleared. */
 void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
 {
@@ -1434,8 +1602,10 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
     detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
     /* a promoted object is the shared cycle's to free, not this sweep's */
     Bits *bits = bits_of(pg);
-    if (bits == nullptr && vacate_page(r, c, pg))
+    if (bits == nullptr) {
+        sweep_bits(h, r, pg);
         return;
+    }
     for (std::size_t w = 0; w < bitmap_words; w++) {
         std::uint64_t dead = pg->alloc[w] & ~pg->mark[w];
         if (bits != nullptr) [[unlikely]] {
@@ -1484,6 +1654,7 @@ std::uint64_t room_base(const Records &r) noexcept
  * the last cycle and the pages are swept over the next steps. */
 void start_sweep(Heap &h, Records &r) noexcept
 {
+    keep_runs(h);
     r.room = room_base(r) / 2;
     r.room_end = detail::allocated(h.state) + r.room;
     r.sweep_number += 1;
@@ -2603,6 +2774,7 @@ void mark_all(PageHeader *pg) noexcept
  * with no object. Called once the sweep is done. */
 void trim_sealed(Heap &h, Records &r) noexcept
 {
+    retire_runs(h, r);
     for (auto &[size, blocks] : r.spares)
         for (void *p : blocks) {
             r.stale.push_back({p, size});
@@ -2638,6 +2810,8 @@ void trim_sealed(Heap &h, Records &r) noexcept
         if (c.limit != nullptr && empty(detail::page_of(c.limit - 1)))
             c.cursor = c.limit = nullptr;
     }
+    for (auto &v : r.partial_pages)
+        v.erase(std::remove_if(v.begin(), v.end(), empty), v.end());
     std::size_t kept = 0;
     for (PageHeader *pg : r.pages) {
         if (empty(pg))
@@ -2646,8 +2820,7 @@ void trim_sealed(Heap &h, Records &r) noexcept
             r.pages[kept++] = pg;
     }
     r.pages.resize(kept);
-    for (auto &v : r.vacant)  /* (all of them empty: gone) */
-        v.clear();
+    r.vacant.clear();  /* (all of them empty: gone) */
     r.sweep_next = r.sweep_end = kept;
     r.totals.pages = kept;
 }
@@ -2696,6 +2869,7 @@ Status adopt_heap(Heap &from) noexcept
     if (s.id == 0 || fs.id == 0)
         return Status::out_of_memory;  /* (no id: a heap the side table cannot name) */
     const bool sealed = f.sealed;
+    retire_runs(from, f);  /* (sealed: again, as it may have allocated since) */
     if (!sealed) {
         for (std::size_t k = 0; k < size_classes; ++k)
             free_rest(fs.classes[k], (k + 1) * alignment);
@@ -2730,12 +2904,14 @@ Status adopt_heap(Heap &from) noexcept
     }
     r.pages.insert(r.pages.end(), f.pages.begin(), f.pages.end());
     r.block_pages.insert(r.block_pages.end(), f.block_pages.begin(), f.block_pages.end());
+    r.vacant.insert(r.vacant.end(), f.vacant.begin(), f.vacant.end());
+    f.vacant.clear();
     /* the free cells: each list in front of this heap's */
     for (std::size_t k = 0; k < size_classes; ++k) {
         splice(&s.classes[k].free, fs.classes[k].free, sealed ? f.free_tail[k] : nullptr);
         fs.classes[k] = detail::SizeClass{};
-        r.vacant[k].insert(r.vacant[k].end(), f.vacant[k].begin(), f.vacant[k].end());
-        f.vacant[k].clear();
+        r.partial_pages[k].insert(r.partial_pages[k].end(), f.partial_pages[k].begin(), f.partial_pages[k].end());
+        f.partial_pages[k].clear();
     }
     for (std::size_t k = 0; k < medium_classes; ++k) {
         splice(&r.blocks[k].free, f.blocks[k].free, sealed ? f.block_tail[k] : nullptr);
@@ -2982,6 +3158,15 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     if (report != nullptr)
         *report = rep;
     return st;
+}
+
+std::uint64_t allocated_bytes() noexcept
+{
+    const detail::State &s = detail::current->state;
+    std::uint64_t ahead = 0;   /* (what the runs count of cells that no object was made in yet) */
+    for (const detail::SizeClass &c : s.classes)
+        ahead += static_cast<std::uint64_t>(c.limit - c.cursor);
+    return detail::allocated(s) - ahead;
 }
 
 std::uint64_t allocated_since_mark() noexcept

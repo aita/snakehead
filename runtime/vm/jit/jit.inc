@@ -1313,10 +1313,8 @@ std::uint64_t h_new(VClass* c) { return wp(new_object(c)).u; }
 #define SNAKEHEAD_VM_STORES(piece, how) static_cast<void>(piece)
 #else
 #define SNAKEHEAD_VM_STORES(piece, how) (piece).slow = how
-static_assert(gc_page_header == snakehead::gc::detail::page_header && gc_page_alloc == offsetof(snakehead::gc::detail::PageHeader, alloc)
-              && snakehead::gc::page_size == 0x10000);
 static_assert(offsetof(snakehead::gc::detail::State, sweeping) == offsetof(snakehead::gc::detail::State, marking) + 1);
-static_assert(offsetof(snakehead::gc::detail::SizeClass, limit) == 8 && offsetof(snakehead::gc::detail::SizeClass, free) == 16);
+static_assert(offsetof(snakehead::gc::detail::SizeClass, cursor) == 0 && offsetof(snakehead::gc::detail::SizeClass, limit) == 8);
 static_assert(sizeof(VObj) == 16 && offsetof(VObj, nfields) == 8 && sizeof(VTuple) == 16 && offsetof(VTuple, tref) == 12);
 // The stores while the collector marks (the stencils' BARRIER): the VM's own, which tell it. 1: the interpreter does
 // the instruction (an index out of range, a list with no room)
@@ -1460,8 +1458,6 @@ struct Compiler {
         p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[pairs]);
         p.v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
         p.v[H_N] = cell;
-        p.v[H_M] = bytes;
-        p.v[H_SH] = ((std::uint64_t{1} << 32) + cell - 1) / cell;   // (init_page's)
 #endif
         return p;
     }

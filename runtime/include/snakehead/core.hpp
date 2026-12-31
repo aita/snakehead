@@ -403,6 +403,16 @@ SNAKEHEAD_INLINE void* allocate_text(std::size_t bytes, std::size_t from, std::s
 }
 // (on the current heap: a caller making an object reaches it once and passes it on)
 SNAKEHEAD_INLINE void* allocate(std::size_t bytes) { return allocate(snakehead::gc::current_heap(), bytes); }
+// The same with only its first `head` bytes zeroed: for text and elements, which the caller writes after them.
+SNAKEHEAD_INLINE void* allocate_headed(std::size_t bytes, std::size_t head)
+{
+    void* p;
+    const snakehead::gc::Status status = snakehead::gc::allocate<false>(snakehead::gc::current_heap(), bytes, &p, head);
+    if (status != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(status);
+    ctx().allocations += 1;
+    return p;
+}
 
 namespace detail {
 
@@ -572,7 +582,45 @@ SNAKEHEAD_COLD BaseException* make_plain_exception(const GcType* type);
 // gives the storage no value once a constructor starts (stack<T>::make).
 // So every member the program or the collector reads zeroes itself: the set and order words,
 // and every field of a script class (its own initializer, {}).
+//
+// make_in_place is the common case of a class whose construction only writes its fields' first values: they are
+// the zeroing, once, and the type is written last; nothing is called, so the function needs no frame of its own.
+// (Not where the tests fill cells with a pattern, nor where another thread may read the type.)
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_POISON_FRAMES) \
+    && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+#define SNAKEHEAD_MAKE_IN_PLACE 1
+namespace detail {
+template <class T>
+concept made_plainly = requires { requires T::made_plainly; };
+template <class T>
+concept in_place = (has_init<T> || made_plainly<T>) && sizeof(T) <= snakehead::gc::small_max && !std::is_polymorphic_v<T>;
+template <class T>
+SNAKEHEAD_NOINLINE T* make_aside(snakehead::gc::Heap& heap)
+{
+    void* p = allocate(heap, sizeof(T));
+    adopt(heap, p, typed_cell<T>(p));
+    return construct_typed<T>(heap, p);
+}
+template <class T>
+T* make_in_place()
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (snakehead::gc::detail::collecting(heap.state) || T::gc_type.rescan || T::gc_type.finalize != nullptr) [[unlikely]]
+        return make_aside<T>(heap);
+    void* p = snakehead::gc::detail::take_cell(heap, sizeof(T));
+    if (p == nullptr) [[unlikely]]
+        return make_aside<T>(heap);
+    ctx().allocations += 1;
+    T* o = ::new (p) T();
+    snakehead::gc::replace_type(o->type, &T::gc_type);
+    return o;
+}
+}  // namespace detail
+#endif
 template <class T, class... Args>
+#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+    requires(!(detail::in_place<T> && sizeof...(Args) == 0))
+#endif
 std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 {
     static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
@@ -599,6 +647,18 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
     else
         return o;
 }
+
+#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+template <class T>
+    requires(detail::in_place<T>)
+SNAKEHEAD_INLINE std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make()
+{
+    if constexpr (detail::has_init<T>)
+        return unbuilt<T>{detail::make_in_place<T>()};
+    else
+        return detail::make_in_place<T>();
+}
+#endif
 
 // An object with `more` bytes after it in its cell, for what it holds (list<T>::with_room): zeroed as it is
 #if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_MCU)
@@ -1846,7 +1906,8 @@ struct Buffer : Object {
     static const Descriptor descriptor;
 };
 inline constexpr std::size_t buffer_header = 16;
-void* new_buffer(std::size_t bytes);
+// Its bytes are the caller's to write before the collector reads them; `zeroed`: all 0.
+void* new_buffer(std::size_t bytes, bool zeroed = false);
 
 // The most bytes the runtime asks for in one request: the collector's reserved range, and at most
 // half of size_t's range, so that a header added to it, and a capacity doubled, still fit (on a
@@ -2141,12 +2202,12 @@ public:
         write_size(n);
     }
 
-    // n elements whose bytes are all 0 (they refer to nothing): a new block is so already
+    // n elements whose bytes are all 0 (they refer to nothing)
     void assign_zero(std::size_t n)
     {
         write_size(0);
         if (n > capacity()) {
-            grow(n);
+            grow(n, true);
         } else {
             const T none{};
             for (std::size_t k = 0; k < n; k++)
@@ -2363,13 +2424,13 @@ private:
             return false;
     }
 
-    void grow(std::size_t need)
+    void grow(std::size_t need, bool zeroed = false)
     {
         // (overflow-safe: past max_own_bytes the heap could never hold it, the fatal error)
         const auto room = static_cast<std::size_t>(grown_capacity(capacity(), need, sizeof(T), max_own_bytes));
         if (room == 0) [[unlikely]]
             gc_failed(snakehead::gc::Status::out_of_memory);
-        auto* block = static_cast<char*>(new_buffer(room * sizeof(T)));
+        auto* block = static_cast<char*>(new_buffer(room * sizeof(T), zeroed));   // (what is past the elements is never read)
         auto* data = reinterpret_cast<T*>(block + buffer_header);
         publish_block(reinterpret_cast<Object*>(block));  // (its elements are published already)
         if constexpr (by_bytes)

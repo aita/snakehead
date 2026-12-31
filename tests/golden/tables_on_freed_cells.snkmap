@@ -1,0 +1,55 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+32 19 def _collect() -> None: ...
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
+file tables_on_freed_cells.cppm tables_on_freed_cells.py
+file tables_on_freed_cells.impl.cpp tables_on_freed_cells.py
+29 7 def fill(n: int) -> int:
+33 8 total = 0
+37 9 for i in range(n):
+48 10 junk = [7 + i + k for k in range(4 + i % 60)]
+57 11 total += len(junk)
+64 10 junk = [7 + i + k for k in range(4 + i % 60)]
+74 11 total += len(junk)
+78 12 return total
+f 30 79 7 fill
+82 15 def tables(n: int) -> tuple[int, int, int]:
+86 16 found = 0
+87 17 held = 0
+88 18 looked = 0
+99 19 for i in range(n):
+120 20 some = {i, i + 1, i + 2}
+122 21 names = {str(i), "x"}
+124 22 by: dict[int, str] = {i: "a", i + 5: "b"}
+126 23 more = set(range(i % 40))
+144 24 found += (i + 1 in some) + ("x" in names) + (i + 5 in by) + (i + 9 in some) + (i + 9 in by)
+148 25 held += len(some) + len(names) + len(by) + len(more)
+152 26 for held_one in (more, some, set(by)):
+158 27 looked += sum([k for k in sorted(held_one)])
+174 20 some = {i, i + 1, i + 2}
+175 21 names = {str(i), "x"}
+176 22 by: dict[int, str] = {i: "a", i + 5: "b"}
+178 23 more = set(range(i % 40))
+203 24 found += (i + 1 in some) + ("x" in names) + (i + 5 in by) + (i + 9 in some) + (i + 9 in by)
+207 25 held += len(some) + len(names) + len(by) + len(more)
+211 26 for held_one in (more, some, set(by)):
+217 27 looked += sum([k for k in sorted(held_one)])
+231 28 return found, held, looked
+f 83 232 15 tables
+235 31 def zeros(n: int) -> int:
+240 32 return sum(sum([b for b in bytearray(k)]) for k in range(n))
+f 236 279 31 zeros
+282 35 def main() -> None:
+286 36 for _ in range(3):
+290 37 print(fill(3000))
+292 38 gc.collect()
+294 39 print(tables(300), zeros(300))
+f 283 300 35 main
+303 4 import gc
+307 42 main()
+f 304 308 1 <module>
+312 4 import gc
