@@ -138,7 +138,7 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
     Any _dyn_attr_261_4;  SNK_KEEP(_dyn_attr_261_4);
     // L261: for attr in ("__dict__",) if updated is None else updated:
     //           if attr == "__dict__":
-    //               copy_attributes(wrapper, wrapped)
+    //               _copy_attributes(wrapper, wrapped)
     //           else:
     //               getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
     py::dyn::Loop loop_2 = py::dyn::loop(updated.is_none()
@@ -147,12 +147,12 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
     while (loop_2.next(_dyn_attr_261_4)) {  SNK_KEEP(_dyn_attr_261_4);
         attr = _dyn_attr_261_4;  SNK_KEEP(attr);
         // L262: if attr == "__dict__":
-        //           copy_attributes(wrapper, wrapped)
+        //           _copy_attributes(wrapper, wrapped)
         //       else:
         //           getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
         bool tmp_8 = py::dyn::eq(attr, py::box(str("__dict__")));  SNK_CHECK(262);
         if (tmp_8) {
-            _dyn_functools::copy_attributes(wrapper, wrapped);  SNK_CHECK(263);
+            _dyn_functools::_copy_attributes(wrapper, wrapped);  SNK_CHECK(263);
         } else {
             // L265: getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
             Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapper, attr});
@@ -170,8 +170,12 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
     return wrapper;
 }
 
-// L269: def copy_attributes(wrapper, wrapped):
-void copy_attributes(Any wrapper, Any wrapped)
+}  // namespace snk::_dyn_functools
+
+namespace snk::_dyn_functools {
+
+// L269: def _copy_attributes(wrapper, wrapped):
+void _copy_attributes(Any wrapper, Any wrapped)
 {
     SNK_LIB_FRAME(void);
 
@@ -195,6 +199,10 @@ void copy_attributes(Any wrapper, Any wrapped)
                 SNK_KEEP(_dyn_name_273_8); SNK_CHECK(273);
     }
 }
+
+}  // namespace snk::_dyn_functools
+
+namespace snk::_dyn_functools {
 
 Any lambda_closure_0::operator()(Any wrapper)
 {

@@ -6,29 +6,31 @@ file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 28 11 def note(module, docs):
 35 12 for name in docs:
-45 13 _noted.setdefault(name, []).append((module, docs[name]))
-56 45 def module_of(x):
-63 46 """x.__module__, x maybe a function"""
-70 47 if isinstance(x, type):
-75 48 return x.__module__
-78 49 name = getattr(x, "__qualname__", None)
-80 50 if name is None:
-82 51 return type(x).__module__
-86 52 own = attributes(x)
-89 53 if own is not None and "__module__" in own:
-93 54 return own["__module__"]
-98 55 found = _noted.get(name)
-100 56 if found is None:
-102 57 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
-112 58 if len(found) > 1:
-118 60 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
-119 59 raise TypeError(
-120 60 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
-126 62 return found[0][0]
-133 6 from _dyn_class_parts import attributes
-137 0 
-140 8 _noted = {}
-146 6 from _dyn_class_parts import attributes
+47 13 held = _noted.setdefault(name, [])
+51 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+56 15 held.append((module, docs[name]))
+67 47 def module_of(x):
+74 48 """x.__module__, x maybe a function"""
+81 49 if isinstance(x, type):
+86 50 return x.__module__
+89 51 name = getattr(x, "__qualname__", None)
+91 52 if name is None:
+93 53 return type(x).__module__
+97 54 own = attributes(x)
+100 55 if own is not None and "__module__" in own:
+104 56 return own["__module__"]
+109 57 found = _noted.get(name)
+111 58 if found is None:
+113 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+123 60 if len(found) > 1:
+129 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+130 61 raise TypeError(
+131 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+137 64 return found[0][0]
+144 6 from _dyn_class_parts import attributes
+148 0 
+151 8 _noted = {}
+157 6 from _dyn_class_parts import attributes
 file copy.cppm ../../stdlib/copy.py
 98 66 class Error(Exception):
 121 130 class _Nothing:

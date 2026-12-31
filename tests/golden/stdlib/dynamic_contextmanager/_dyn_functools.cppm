@@ -33,11 +33,11 @@ namespace snk::_dyn_functools {
 namespace py = snakehead;
 using py::Any;
 
+void _copy_attributes(Any wrapper, Any wrapped);
+
 }  // namespace snk::_dyn_functools
 
 export namespace snk::_dyn_functools {
-
-void copy_attributes(Any wrapper, Any wrapped);
 
 inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
@@ -47,8 +47,16 @@ inline Any ASSIGNED_{};
 // L238: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned = Any(), Any updated = Any());
 
-// L269: def copy_attributes(wrapper, wrapped):
-void copy_attributes(Any wrapper, Any wrapped);
+}  // namespace snk::_dyn_functools
+
+namespace snk::_dyn_functools {
+
+// L269: def _copy_attributes(wrapper, wrapped):
+void _copy_attributes(Any wrapper, Any wrapped);
+
+}  // namespace snk::_dyn_functools
+
+export namespace snk::_dyn_functools {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -89,7 +89,7 @@ void _lru_cache_wrapper::init_(Any function, Any maxsize, Any typed)
     this->_snk_results = py::stored<Any>(this, tmp_2);
     this->_snk_hits = py::stored<Any>(this, py::box(Int(0)));
     this->_snk_misses = py::stored<Any>(this, py::box(Int(0)));
-    _dyn_functools::copy_attributes(py::box(this), function);  SNK_CHECK(61);
+    _dyn_functools::_copy_attributes(py::box(this), function);  SNK_CHECK(61);
 }
 
 // L63: def __call__(self, *args, **kwds):
@@ -384,8 +384,12 @@ SNK_SMALL Any cache(Any user_function)
     return py::box(_lru_cache_wrapper_1);
 }
 
-// L269: def copy_attributes(wrapper, wrapped):
-void copy_attributes(Any wrapper, Any wrapped)
+}  // namespace snk::_dyn_functools
+
+namespace snk::_dyn_functools {
+
+// L269: def _copy_attributes(wrapper, wrapped):
+void _copy_attributes(Any wrapper, Any wrapped)
 {
     SNK_LIB_FRAME(void);
 
@@ -409,6 +413,10 @@ void copy_attributes(Any wrapper, Any wrapped)
                 SNK_KEEP(_dyn_name_273_8); SNK_CHECK(273);
     }
 }
+
+}  // namespace snk::_dyn_functools
+
+namespace snk::_dyn_functools {
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()

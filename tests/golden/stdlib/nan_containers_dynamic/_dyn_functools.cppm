@@ -33,11 +33,11 @@ namespace snk::_dyn_functools {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
+void _copy_attributes(Any wrapper, Any wrapped);
+
 }  // namespace snk::_dyn_functools
 
 export namespace snk::_dyn_functools {
-
-void copy_attributes(Any wrapper, Any wrapped);
 
 // L41: class CacheInfo:
 struct CacheInfo : Object {
@@ -117,8 +117,16 @@ Any lru_cache(Any maxsize_arg = py::box(Int(128)), Any typed = py::box(false));
 // Simple lightweight unbounded cache.  Sometimes called "memoize".
 SNK_SMALL Any cache(Any user_function);
 
-// L269: def copy_attributes(wrapper, wrapped):
-void copy_attributes(Any wrapper, Any wrapped);
+}  // namespace snk::_dyn_functools
+
+namespace snk::_dyn_functools {
+
+// L269: def _copy_attributes(wrapper, wrapped):
+void _copy_attributes(Any wrapper, Any wrapped);
+
+}  // namespace snk::_dyn_functools
+
+export namespace snk::_dyn_functools {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

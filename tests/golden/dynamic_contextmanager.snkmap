@@ -4,33 +4,33 @@ file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 25 18 def attributes(f: Any, /) -> Any:
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
-28 16 def doc_of(x):
-37 17 if isinstance(x, type):
-59 18 name = x.__qualname__
-64 19 for module, doc in _noted.get(name, []):
-75 20 if module == x.__module__:
-78 21 return doc
-85 23 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-86 22 raise TypeError(
-87 23 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-89 25 own = attributes(x)
-92 26 if own is not None and "__doc__" in own:
-96 27 return own["__doc__"]
-102 28 name = getattr(x, "__qualname__", None)
-104 29 if name is None:
-106 30 return doc_of(type(x))
-113 31 if name.endswith("<lambda>"):
-117 32 return None
-119 33 docs = _noted.get(name)
-121 34 if docs is None:
-123 35 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
-130 36 doc = docs[0][1]
-140 37 for other in docs:
-148 38 if other[1] != doc:
-155 40 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-157 39 raise TypeError(
-158 40 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-164 42 return doc
+28 18 def doc_of(x):
+37 19 if isinstance(x, type):
+59 20 name = x.__qualname__
+64 21 for module, doc in _noted.get(name, []):
+75 22 if module == x.__module__:
+78 23 return doc
+85 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+86 24 raise TypeError(
+87 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+89 27 own = attributes(x)
+92 28 if own is not None and "__doc__" in own:
+96 29 return own["__doc__"]
+102 30 name = getattr(x, "__qualname__", None)
+104 31 if name is None:
+106 32 return doc_of(type(x))
+113 33 if name.endswith("<lambda>"):
+117 34 return None
+119 35 docs = _noted.get(name)
+121 36 if docs is None:
+123 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+130 38 doc = docs[0][1]
+140 39 for other in docs:
+148 40 if other[1] != doc:
+155 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+157 41 raise TypeError(
+158 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+164 44 return doc
 168 6 from _dyn_class_parts import attributes
 172 0 
 175 8 _noted = {}
@@ -58,23 +58,23 @@ l 118 118
 136 260 wrapper.__wrapped__ = wrapped
 144 261 for attr in ("__dict__",) if updated is None else updated:
 153 262 if attr == "__dict__":
-155 263 copy_attributes(wrapper, wrapped)
+155 263 _copy_attributes(wrapper, wrapped)
 158 265 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
 170 266 return wrapper
-174 269 def copy_attributes(wrapper, wrapped):
-178 270 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
-182 271 theirs = _attributes(wrapped)
-183 272 if theirs is not None:
-187 273 for name in theirs:
-191 274 setattr(wrapper, name, theirs[name])
-200 15 from _dyn_class_parts import attributes as _attributes
-204 16 from _dyn_docs import doc_of as _doc_of
-205 0 
-211 18 _missing = object()
-214 21 def reduce(function, iterable, initial=_missing, /):
-218 38 _kwd_mark = (object(),)
-223 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-230 15 from _dyn_class_parts import attributes as _attributes
+178 269 def _copy_attributes(wrapper, wrapped):
+182 270 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+186 271 theirs = _attributes(wrapped)
+187 272 if theirs is not None:
+191 273 for name in theirs:
+195 274 setattr(wrapper, name, theirs[name])
+208 15 from _dyn_class_parts import attributes as _attributes
+212 16 from _dyn_docs import doc_of as _doc_of
+213 0 
+219 18 _missing = object()
+222 21 def reduce(function, iterable, initial=_missing, /):
+226 38 _kwd_mark = (object(),)
+231 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+238 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
 38 24 def inner(*args, **kwds):
 47 14 class GeneratorContextManager:

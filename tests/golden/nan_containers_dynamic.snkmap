@@ -28,7 +28,7 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 87 58 self._snk_results = {}
 90 59 self._snk_hits = 0
 91 60 self._snk_misses = 0
-92 61 copy_attributes(self, function)
+92 61 _copy_attributes(self, function)
 96 63 def __call__(self, *args, **kwds):
 115 65 key = args
 124 66 if kwds:
@@ -80,34 +80,34 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 g 369
 376 127 def cache(user_function, /):
 381 129 return _lru_cache_wrapper(user_function, None, False)
-388 269 def copy_attributes(wrapper, wrapped):
-392 270 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
-396 271 theirs = _attributes(wrapped)
-397 272 if theirs is not None:
-401 273 for name in theirs:
-405 274 setattr(wrapper, name, theirs[name])
-414 15 from _dyn_class_parts import attributes as _attributes
-418 16 from _dyn_docs import doc_of as _doc_of
-419 0 
-425 18 _missing = object()
-428 21 def reduce(function, iterable, initial=_missing, /):
-432 38 _kwd_mark = (object(),)
-437 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-444 15 from _dyn_class_parts import attributes as _attributes
-g 517
-518 15 from _dyn_class_parts import attributes as _attributes
-g 520
-521 15 from _dyn_class_parts import attributes as _attributes
-g 558
-559 15 from _dyn_class_parts import attributes as _attributes
-g 561
-562 15 from _dyn_class_parts import attributes as _attributes
+392 269 def _copy_attributes(wrapper, wrapped):
+396 270 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+400 271 theirs = _attributes(wrapped)
+401 272 if theirs is not None:
+405 273 for name in theirs:
+409 274 setattr(wrapper, name, theirs[name])
+422 15 from _dyn_class_parts import attributes as _attributes
+426 16 from _dyn_docs import doc_of as _doc_of
+427 0 
+433 18 _missing = object()
+436 21 def reduce(function, iterable, initial=_missing, /):
+440 38 _kwd_mark = (object(),)
+445 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+452 15 from _dyn_class_parts import attributes as _attributes
+g 525
+526 15 from _dyn_class_parts import attributes as _attributes
+g 528
+529 15 from _dyn_class_parts import attributes as _attributes
 g 566
 567 15 from _dyn_class_parts import attributes as _attributes
 g 569
 570 15 from _dyn_class_parts import attributes as _attributes
-g 572
-573 15 from _dyn_class_parts import attributes as _attributes
+g 574
+575 15 from _dyn_class_parts import attributes as _attributes
+g 577
+578 15 from _dyn_class_parts import attributes as _attributes
+g 580
+581 15 from _dyn_class_parts import attributes as _attributes
 file nan_containers_dynamic.cppm nan_containers_dynamic.py
 0 98 main()
 58 9 class Vec(NamedTuple):

@@ -246,11 +246,7 @@ void coroutine::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType coroutine::gc_type{sizeof(coroutine), &py::trace_object<coroutine>, nullptr, false,
-        0, &coroutine::descriptor};
-const py::Descriptor coroutine::descriptor{"_dyn_coroutines.coroutine", nullptr,
-        &coroutine::gc_type, "_dyn_coroutines", py::type_id("_dyn_coroutines", "coroutine"),
-        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<coroutine>};
+SNK_CLASS_TABLES(coroutine, "coroutine", "builtins");
 // the names of class coroutine for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_coroutine_fields_[] = {
     py::dyn::any_field("_snk_gen",

@@ -57,22 +57,22 @@ l 136 140
 224 66 if not hasattr(it, "__next__"):
 229 67 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
 235 68 return it
-g 270
-271 68 return it
-g 273
-274 68 return it
-g 276
-277 68 return it
-g 279
-280 68 return it
-g 282
-283 68 return it
-g 285
-286 68 return it
-g 288
-289 68 return it
-g 291
-292 68 return it
+g 266
+267 68 return it
+g 269
+270 68 return it
+g 272
+273 68 return it
+g 275
+276 68 return it
+g 278
+279 68 return it
+g 281
+282 68 return it
+g 284
+285 68 return it
+g 287
+288 68 return it
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py

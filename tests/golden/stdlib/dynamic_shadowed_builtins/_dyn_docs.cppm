@@ -29,7 +29,7 @@ export namespace snk::_dyn_docs {
 
 inline Any _noted{};
 
-// L16: def doc_of(x):
+// L18: def doc_of(x):
 Any doc_of(Any x);
 
 // The module variables that hold references: roots of the collector.

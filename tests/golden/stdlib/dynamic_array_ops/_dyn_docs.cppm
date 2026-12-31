@@ -32,7 +32,7 @@ inline Any _noted{};
 // L11: def note(module, docs):
 void note(Any module_, Any docs);
 
-// L45: def module_of(x):
+// L47: def module_of(x):
 Any module_of(Any x);
 
 // The module variables that hold references: roots of the collector.

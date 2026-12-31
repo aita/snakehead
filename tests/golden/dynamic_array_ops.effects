@@ -2,7 +2,7 @@
 attributes: noraise; may allocate: line 18 a dict
 [../../stdlib/_dyn_docs.py]
 note: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, ScanError, JSONDecodeError, _Other; may allocate: line 12 runs a dynamic operation, which may do anything
-module_of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, ScanError, JSONDecodeError, _Other; may allocate: line 47 runs a dynamic operation, which may do anything
+module_of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, ScanError, JSONDecodeError, _Other; may allocate: line 49 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, ScanError, JSONDecodeError, _Other; may allocate: line 8 runs a dynamic operation, which may do anything
 [../../stdlib/copy.py]
 copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, ScanError, JSONDecodeError, _Other; may allocate: line 78 runs a dynamic operation, which may do anything

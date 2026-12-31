@@ -33,26 +33,37 @@ void note(Any module_, Any docs)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any name = py::dyn::unbound();
+    Any held = py::dyn::unbound();
     Any _dyn_name_12_4;
-            SNK_ROOTS_IN(py::ctx(), module_, docs, name, _dyn_name_12_4, (py::dyn::Loop) loop_1,
-                    (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), module_, docs, name, held, _dyn_name_12_4,
+                    (py::dyn::Loop) loop_1, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4);
     // L12: for name in docs:
-    //          _noted.setdefault(name, []).append((module, docs[name]))
+    //          held = _noted.setdefault(name, [])
+    //          if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+    //              held.append((module, docs[name]))
     py::dyn::Loop loop_1 = py::dyn::loop(docs);  SNK_KEEP(loop_1); SNK_CHECK(12);
     while (loop_1.next(_dyn_name_12_4)) {  SNK_KEEP(_dyn_name_12_4);
         name = _dyn_name_12_4;  SNK_KEEP(name);
-        // L13: _noted.setdefault(name, []).append((module, docs[name]))
-        Any tmp_1 = py::dyn::callmethod(site_setdefault_1, _dyn_docs::_noted,
-                {name, py::box(list<Any>())});  SNK_CHECK(13);
-        Any tmp_2 = py::dyn::method_there(site_append_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(13);
-        Any tmp_3 = py::dyn::getitem(docs, name);  SNK_KEEP(tmp_3); SNK_CHECK(13);
-        py::dyn::callmethod(site_append_2, tmp_2, {py::box(std::pair<Any, Any>{module_, tmp_3})});
-                SNK_DROP(tmp_2, tmp_3); SNK_CHECK(13);
+        held = py::dyn::callmethod(site_setdefault_1, _dyn_docs::_noted,
+                {name, py::box(list<Any>())});  SNK_KEEP(held); SNK_CHECK(13);
+        // L14: if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+        //          held.append((module, docs[name]))
+        Any tmp_1 = py::dyn::getitem(docs, name);  SNK_KEEP(tmp_1); SNK_CHECK(14);
+        bool tmp_2 = py::dyn::is_not_in(py::box(std::pair<Any, Any>{module_, tmp_1}), held);
+                SNK_DROP(tmp_1); SNK_CHECK(14);
+        if (tmp_2) {
+            // L15: held.append((module, docs[name]))
+            Any tmp_3 = py::dyn::method_there(site_append_1, held);  SNK_KEEP(tmp_3); SNK_CHECK(15);
+            Any tmp_4 = py::dyn::getitem(docs, name);  SNK_KEEP(tmp_4); SNK_CHECK(15);
+            py::dyn::callmethod(site_append_2, tmp_3,
+                    {py::box(std::pair<Any, Any>{module_, tmp_4})});
+                    SNK_DROP(tmp_3, tmp_4); SNK_CHECK(15);
+        }
     }
             SNK_KEEP(_dyn_name_12_4); SNK_CHECK(12);
 }
 
-// L45: def module_of(x):
+// L47: def module_of(x):
 Any module_of(Any x)
 {
     SNK_LIB_FRAME(Any);
@@ -65,67 +76,67 @@ Any module_of(Any x)
     Any found = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, name, own, found, (str) tmp_7, (Int) tmp_8, (str) tmp_9,
                     (Any) tmp_10);
-    // L47: if isinstance(x, type):
+    // L49: if isinstance(x, type):
     //          return x.__module__
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {x, py::box(str("type"))}));  SNK_CHECK(47);
+            {x, py::box(str("type"))}));  SNK_CHECK(49);
     if (tmp_1) {
-        // L48: return x.__module__
-        Any tmp_2 = py::dyn::getattr(site_module_1, x);  SNK_CHECK(48);
+        // L50: return x.__module__
+        Any tmp_2 = py::dyn::getattr(site_module_1, x);  SNK_CHECK(50);
         return tmp_2;
     }
     name = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__qualname__")), Any()});
-            SNK_KEEP(name); SNK_CHECK(49);
+            SNK_KEEP(name); SNK_CHECK(51);
     if (name.is_none()) {
-        // L51: return type(x).__module__
-        Any tmp_3 = py::dyn::type_of(x);  SNK_CHECK(51);
-        Any tmp_4 = py::dyn::getattr(site_module_2, tmp_3);  SNK_CHECK(51);
+        // L53: return type(x).__module__
+        Any tmp_3 = py::dyn::type_of(x);  SNK_CHECK(53);
+        Any tmp_4 = py::dyn::getattr(site_module_2, tmp_3);  SNK_CHECK(53);
         return tmp_4;
     }
     own = py::dyn::function_attributes(x);  SNK_KEEP(own); SNK_DROP(x);
-    // L53: if own is not None and "__module__" in own:
+    // L55: if own is not None and "__module__" in own:
     //          return own["__module__"]
     if (!own.is_none()) {
-        bool tmp_5 = py::dyn::is_in(py::box(str("__module__")), own);  SNK_CHECK(53);
+        bool tmp_5 = py::dyn::is_in(py::box(str("__module__")), own);  SNK_CHECK(55);
         if (tmp_5) {
-            // L54: return own["__module__"]
-            Any tmp_6 = py::dyn::getitem(own, py::box(str("__module__")));  SNK_CHECK(54);
+            // L56: return own["__module__"]
+            Any tmp_6 = py::dyn::getitem(own, py::box(str("__module__")));  SNK_CHECK(56);
             return tmp_6;
         }
     }
             SNK_DROP(own);
     found = py::dyn::callmethod(site_get_1, _dyn_docs::_noted, {name});
-            SNK_KEEP(found); SNK_CHECK(55);
+            SNK_KEEP(found); SNK_CHECK(57);
     if (found.is_none()) {
-        // L57: raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
-        str tmp_7 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_7); SNK_CHECK(57);
+        // L59: raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+        str tmp_7 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_7); SNK_CHECK(59);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("the __module__ of '", tmp_7,
-                "' is not supported by Snakehead yet"))), 57);
+                "' is not supported by Snakehead yet"))), 59);
     }
-    // L58: if len(found) > 1:
+    // L60: if len(found) > 1:
     //          raise TypeError(
     //              f"the __module__ of '{name}', which several modules define, is not supported by
     //         Snakehead yet"
     //          )
-    Int tmp_8 = py::dyn::len(found);  SNK_KEEP(tmp_8); SNK_CHECK(58);
+    Int tmp_8 = py::dyn::len(found);  SNK_KEEP(tmp_8); SNK_CHECK(60);
     if (tmp_8 > 1) {
-        // L59: raise TypeError(
+        // L61: raise TypeError(
         //          f"the __module__ of '{name}', which several modules define, is not supported by
         //         Snakehead yet"
         //      )
-        str tmp_9 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_9); SNK_CHECK(60);
+        str tmp_9 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_9); SNK_CHECK(62);
         SNK_RAISE(py::exception_with<TypeError>(py::box(py::format("the __module__ of '",
                 py::line_arg(tmp_9),
                         "', which several modules define, is not supported by Snakehead yet"))),
-                        59);
+                        61);
     }
             SNK_DROP(name);
-    // L62: return found[0][0]
+    // L64: return found[0][0]
     Any tmp_10 = py::dyn::getitem(found, py::box(Int(0)));
-            SNK_KEEP(tmp_10); SNK_DROP(found); SNK_CHECK(62);
-    Any tmp_11 = py::dyn::getitem(tmp_10, py::box(Int(0)));  SNK_CHECK(62);
+            SNK_KEEP(tmp_10); SNK_DROP(found); SNK_CHECK(64);
+    Any tmp_11 = py::dyn::getitem(tmp_10, py::box(Int(0)));  SNK_CHECK(64);
     return tmp_11;
 }
 
