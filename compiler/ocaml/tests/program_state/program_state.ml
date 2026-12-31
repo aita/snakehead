@@ -37,6 +37,13 @@ let bindings v =
     done
   done; !out
 
+(* (the bytes of a Buffer past its length are whatever was in the memory) *)
+let is_buffer v =
+  Obj.tag v = 0 && Obj.size v = 3 && Obj.is_int (Obj.field v 1) && Obj.is_block (Obj.field v 2) && Obj.tag (Obj.field v 2) = Obj.string_tag
+  && (let i = Obj.field v 0 in
+      Obj.is_block i && Obj.tag i = 0 && Obj.size i = 2 && Obj.is_block (Obj.field i 0) && Obj.tag (Obj.field i 0) = Obj.string_tag && Obj.is_int (Obj.field i 1)
+      && (Obj.obj (Obj.field i 1) : int) = String.length (Obj.obj (Obj.field i 0) : string))
+
 let digests : (int, int) Hashtbl.t = Hashtbl.create 100_000
 
 let rec digest v =
@@ -54,7 +61,8 @@ let rec digest v =
       | None ->
         Hashtbl.replace digests a 13;   (* (met again below itself) *)
         let h =
-          if is_table v then List.fold_left (fun h (k, x) -> (h + mix (digest k) (digest x)) land max_int) 17 (bindings v)
+          if is_buffer v then Hashtbl.hash (Digest.string (Buffer.contents (Obj.obj v : Buffer.t)))
+          else if is_table v then List.fold_left (fun h (k, x) -> (h + mix (digest k) (digest x)) land max_int) 17 (bindings v)
           else begin
             let h = ref (mix t (Obj.size v)) in
             for i = 0 to Obj.size v - 1 do h := mix !h (digest (Obj.field v i)) done;

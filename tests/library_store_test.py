@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -36,6 +37,8 @@ FORMS = ["as-is", "unhinted", "dynamic"]
 TIMEOUT = 300
 # (whose check does not end, with the store or without: check_again_test.py)
 ENDLESS = {("rejects/class_attribute_classvar.py", "dynamic"), ("rejects/class_default_too_many_bits.py", "dynamic")}
+# (names that the compiler knows itself: an import of one alone loads no file)
+NO_FILE = {"concurrent", "concurrent.futures._base", "concurrent.futures.thread"}
 # (what a build reads and no program imports)
 NO_MODULE = {"snakehead_system_build"}
 
@@ -72,7 +75,7 @@ def state(jobs: int, shown: shard.Shard, tmp: Path) -> list[str]:
         program = tmp / "state" / f"use_{key}.py"
         program.write_text(f"{marker}import {name}\n", encoding="utf-8")
         subprocess.run([str(STATE), "--make", str(store), name], capture_output=True, cwd=ROOT, env=away, timeout=TIMEOUT, check=True)
-        if not list(store.rglob("*.unit")):
+        if name not in NO_FILE and not list(store.rglob("*.unit")):
             return f"import {name}: no file was made"
         alone, stored = (subprocess.run([str(STATE), str(program), *extra], capture_output=True, text=True, cwd=ROOT, timeout=TIMEOUT, check=True).stdout
                          for extra in ([], ["--store", str(store)]))
@@ -194,6 +197,22 @@ def files(snakehead: Path, tmp: Path) -> list[str]:
     return wrong
 
 
+def numbered_otherwise(snakehead: Path, cmd: list[str], cache: Path) -> bool:
+    """Whether the two differ in the numbers of variables alone, and the C++ is the same. The class of a C type is made once for a program, in whichever run of the
+    inference comes to it first, and its __eq__ has a parameter with a number of that moment (Cdata_check)."""
+    docs, cpp = [], []
+    for mode in ("", "0"):
+        env = {**os.environ, "SNAKEHEAD_CACHE_DIR": str(cache), "SNAKEHEAD_LIBRARY_STORE": mode}
+        doc = json.loads(subprocess.run([str(snakehead), *cmd], capture_output=True, cwd=ROOT, env=env, timeout=TIMEOUT, check=True).stdout)
+        for v in doc["variables"]:
+            del v["id"]
+        docs.append(doc)
+        with tempfile.TemporaryDirectory() as out:
+            subprocess.run([str(snakehead), "cpp", *cmd[1:], "-o", out], capture_output=True, cwd=ROOT, env=env, timeout=TIMEOUT, check=True)
+            cpp.append({p.name: p.read_bytes() for p in Path(out).iterdir()})
+    return docs[0] == docs[1] and cpp[0] == cpp[1]
+
+
 def programs(snakehead: Path, names: list[str], forms: list[str], part: shard.Shard, jobs: int, tmp: Path) -> tuple[list[str], int]:
     found = [(p, p) for d in DIRS for p in sorted((ROOT / "tests" / d).glob("*.py"))]
     # a program of several modules: tests/modules/NAME/NAME.py
@@ -220,7 +239,7 @@ def programs(snakehead: Path, names: list[str], forms: list[str], part: shard.Sh
         name = f"{p.relative_to(ROOT)} ({form})"
         if now_said != ref_said:
             return f"{name}: what is said differs\n--- with the store\n{now_said[-1500:]}\n--- without\n{ref_said[-1500:]}"
-        if now != ref:
+        if now != ref and not numbered_otherwise(snakehead, cmd, cache):
             return f"{name}: the checked program differs"
         _, told = run(snakehead, cmd, "verify", cache)
         errors = sorted({x for x in told.splitlines() if "internal error" in x and x not in ref_said})
