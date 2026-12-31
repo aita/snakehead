@@ -947,7 +947,7 @@ and load_unit ?(again = false) st (u : unit_) =
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else
             let dynamic = is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path in
-            Syntax.Complex_forms.module_ ~dynamic (Syntax.Except_star.module_ ~dynamic parsed) in
+            Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
         let parsed = if in_loaded u.path then
             Syntax.Loaded.module_ ~own:own_of_loaded ~standard:Stdmods.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true (Syntax.Singledispatch.module_ parsed)) else parsed in   (* (it leaves hints out) *)

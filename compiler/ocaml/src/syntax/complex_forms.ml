@@ -212,8 +212,10 @@ let both (s : A.stmt) (f : A.funcdef) =
   [ { A.sloc = A.copied copy at; s = A.FunctionDef { f with fname = name; fargs = bare; body; returns = None } };
     { s with s = A.FunctionDef { f with body = doc @ (first :: rest) } } ]
 
-let module_ ~dynamic (m : A.module_) : A.module_ =
-  let powers = note_powers ~dynamic m.body in
+(* [loaded]: a module that is loaded while the program runs, whose image has no module of its own but the package's
+   (Syntax.Loaded): a power there is a complex number where the program that loads it has them, and an error that says so elsewhere *)
+let module_ ~dynamic ?(loaded = false) (m : A.module_) : A.module_ =
+  let powers = note_powers ~dynamic m.body && not loaded in
   let own = Implicit_import.binds "complex" m.body in
   let literal = ref false and made = ref false in
   let expr (e : A.expr) = match e.desc with
