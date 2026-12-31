@@ -16,8 +16,8 @@ def maybe(f: Callable[[str], None] | None) -> str:
 
 
 class Box:
-    def __init__(self, f: Callable[[int], str]) -> None:
-        self.text = f(4)
+    def __init__(self, text: str) -> None:
+        self.text = text
 
     def show(self, g: Callable[[str], str]) -> str:
         return g(self.text)
@@ -33,7 +33,7 @@ def main() -> None:
     for r in (t(double, 5), m(None), m(say)):
         if isinstance(r, (int, str)):
             print(r)
-    x: Any = b(show)
+    x: Any = b('box')
     r2: Any = x.show(show)
     if isinstance(r2, str):
         print(r2)

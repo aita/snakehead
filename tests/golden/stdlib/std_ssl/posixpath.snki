@@ -1,0 +1,17 @@
+snakehead-interface 1
+module posixpath (../../stdlib/posixpath.py)
+imports errno_ snakehead_files snakehead_osbase
+def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
+def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def basename(p: PathLike | str) -> str: may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
+def expanduser(path: PathLike | str) -> str: may allocate; escapes path
+def _is_word(c: str) -> bool: noalloc
+def expandvars(path: PathLike | str) -> str: may allocate; escapes path
+def _normal(name: str) -> str: may allocate
+def normpath(path: PathLike | str) -> str: may allocate; escapes path
+def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes path
+def isfile(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
+def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes s
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
+cpp-interface 72c1d8b43f01ae14d53787b731ed4671

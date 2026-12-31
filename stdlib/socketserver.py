@@ -119,7 +119,7 @@ BaseServer:
   entry is processed by a RequestHandlerClass.
 
 Snakehead: a program waits for its threads at its end, also for those of a server whose daemon_threads is true. The forking servers are not
-there, as there is no os.fork(). `class S(ThreadingMixIn, Server)` is taken as it is written (Syntax.Server_mixins).
+there, as there is no os.fork(). `class S(ThreadingMixIn, Server)` is taken as it is written (Syntax.Network_names).
 
 The classes are those of CPython 3.14's Lib/socketserver.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF
 License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; no selectors:

@@ -217,10 +217,12 @@ g 755
 756 30 TIMEOUT_MAX: float = 9223372036.0
 g 758
 759 30 TIMEOUT_MAX: float = 9223372036.0
-g 765
-766 30 TIMEOUT_MAX: float = 9223372036.0
-g 769
-770 30 TIMEOUT_MAX: float = 9223372036.0
+g 764
+765 30 TIMEOUT_MAX: float = 9223372036.0
+g 774
+775 30 TIMEOUT_MAX: float = 9223372036.0
+g 778
+779 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 36 41 def monotonic() -> float:

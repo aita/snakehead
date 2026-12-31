@@ -148,28 +148,30 @@ l 568 569
 634 185 _made: Final[list[_BuiltIn]] = []
 g 764
 765 185 _made: Final[list[_BuiltIn]] = []
-g 833
-834 185 _made: Final[list[_BuiltIn]] = []
-g 837
-838 185 _made: Final[list[_BuiltIn]] = []
-g 861
-862 185 _made: Final[list[_BuiltIn]] = []
-g 880
-881 185 _made: Final[list[_BuiltIn]] = []
-g 884
-885 185 _made: Final[list[_BuiltIn]] = []
-g 888
-889 185 _made: Final[list[_BuiltIn]] = []
-g 892
-893 185 _made: Final[list[_BuiltIn]] = []
-g 896
-897 185 _made: Final[list[_BuiltIn]] = []
-g 900
-901 185 _made: Final[list[_BuiltIn]] = []
-g 904
-905 185 _made: Final[list[_BuiltIn]] = []
-g 908
-909 185 _made: Final[list[_BuiltIn]] = []
+g 815
+816 185 _made: Final[list[_BuiltIn]] = []
+g 846
+847 185 _made: Final[list[_BuiltIn]] = []
+g 850
+851 185 _made: Final[list[_BuiltIn]] = []
+g 874
+875 185 _made: Final[list[_BuiltIn]] = []
+g 893
+894 185 _made: Final[list[_BuiltIn]] = []
+g 897
+898 185 _made: Final[list[_BuiltIn]] = []
+g 901
+902 185 _made: Final[list[_BuiltIn]] = []
+g 905
+906 185 _made: Final[list[_BuiltIn]] = []
+g 909
+910 185 _made: Final[list[_BuiltIn]] = []
+g 913
+914 185 _made: Final[list[_BuiltIn]] = []
+g 917
+918 185 _made: Final[list[_BuiltIn]] = []
+g 921
+922 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic_stored.cppm log_dynamic_stored.py
 31 7 class P:
 file log_dynamic_stored.impl.cpp log_dynamic_stored.py

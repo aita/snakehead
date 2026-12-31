@@ -136,7 +136,7 @@ let libraries = [
   (* (the system's alone: its security updates must be the system's) *)
   { name = "ssl"; modules = [ "ssl" ]; header = "ssl.h";
     test = "#include <openssl/ssl.h>\n#if OPENSSL_VERSION_MAJOR < 3\n#error OpenSSL 3 is needed\n#endif\nint main(void) { return TLS_method() == 0 || OpenSSL_version_num() == 0; }\n";
-    pkg = "openssl"; link = "ssl crypto"; windows = "libssl libcrypto"; port = []; sources = none;
+    pkg = "openssl"; link = "ssl crypto"; windows = "libssl libcrypto crypt32 ws2_32"; port = []; sources = none;
     install = "OpenSSL 3; Debian, Ubuntu: apt install libssl-dev; Fedora: dnf install openssl-devel" } ]
 
 let in_repository l = l.sources.urls = [] && l.sources.files <> []

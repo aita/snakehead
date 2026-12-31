@@ -925,14 +925,27 @@ static const py::dyn::Field snk_dyn_BuiltIn_p_fields_[] = {
 static const py::dyn::Param snk_dyn_BuiltIn_p_params0_[] =
         {{"sink", 0, false}, {"plan", 0, false}, {"low", 0, false}};
 static const py::dyn::Method snk_dyn_BuiltIn_p_methods_[] = {
-    {"__init__", snk_dyn_BuiltIn_p_params0_, 3, nullptr},
+    {"__init__", snk_dyn_BuiltIn_p_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_callable<void, Record*>(a[0], "Callable[[Record], None]",
+        [](const Any& f, Record* a0) -> void { static_cast<void>(py::dyn::call(f, {py::box(a0)}));
+        }); const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any(); static_cast<BuiltIn_*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
 };
 static const py::dyn::Param snk_dyn_BuiltIn_p_init_[] =
         {{"sink", 0, false}, {"plan", 0, false}, {"low", 0, false}};
 static const py::dyn::ClassTable snk_dyn_BuiltIn_p_{&BuiltIn_::descriptor,
         snk_dyn_BuiltIn_p_fields_, 3, snk_dyn_BuiltIn_p_methods_, 1, nullptr, 0, nullptr,
-        snk_dyn_BuiltIn_p_init_, 3, nullptr, "_BuiltIn.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<BuiltIn_>};
+        snk_dyn_BuiltIn_p_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_callable<void, Record*>(a[0], "Callable[[Record], None]",
+        [](const Any& f, Record* a0) -> void { static_cast<void>(py::dyn::call(f, {py::box(a0)}));
+        }); const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<BuiltIn_>(), a0_, a1_, a2_))); }, "_BuiltIn.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<BuiltIn_>};
 static const bool snk_dyn_BuiltIn_p_registered_ = py::dyn::register_class(&snk_dyn_BuiltIn_p_);
 // the names of class _Planned for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Planned_p_fields_[] = {

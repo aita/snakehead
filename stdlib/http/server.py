@@ -33,7 +33,7 @@ XXX To do:
 - send error log to separate file
 
 Snakehead: HTTPSServer and ThreadingHTTPSServer are in _http_tls, so that a program that names one of them is the one that is linked with
-OpenSSL (Syntax.Tls_names; docs/design/socket.md). A program waits at its end for the threads of a ThreadingHTTPServer. Not there: CGIHTTPRequestHandler, which
+OpenSSL (Syntax.Network_names; docs/design/socket.md). A program waits at its end for the threads of a ThreadingHTTPServer. Not there: CGIHTTPRequestHandler, which
 CPython 3.15 drops, and the module as a command. server_version names Python 3.14, as sys.version does.
 
 The classes are those of CPython 3.14's Lib/http/server.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF

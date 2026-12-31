@@ -726,34 +726,36 @@ l 646 647
 715 185 _made: Final[list[_BuiltIn]] = []
 g 870
 871 185 _made: Final[list[_BuiltIn]] = []
-g 939
-940 185 _made: Final[list[_BuiltIn]] = []
-g 943
-944 185 _made: Final[list[_BuiltIn]] = []
-g 977
-978 185 _made: Final[list[_BuiltIn]] = []
-g 998
-999 185 _made: Final[list[_BuiltIn]] = []
-g 1002
-1003 185 _made: Final[list[_BuiltIn]] = []
-g 1025
-1026 185 _made: Final[list[_BuiltIn]] = []
-g 1044
-1045 185 _made: Final[list[_BuiltIn]] = []
-g 1048
-1049 185 _made: Final[list[_BuiltIn]] = []
-g 1052
-1053 185 _made: Final[list[_BuiltIn]] = []
-g 1056
-1057 185 _made: Final[list[_BuiltIn]] = []
-g 1060
-1061 185 _made: Final[list[_BuiltIn]] = []
-g 1064
-1065 185 _made: Final[list[_BuiltIn]] = []
-g 1068
-1069 185 _made: Final[list[_BuiltIn]] = []
-g 1072
-1073 185 _made: Final[list[_BuiltIn]] = []
+g 921
+922 185 _made: Final[list[_BuiltIn]] = []
+g 952
+953 185 _made: Final[list[_BuiltIn]] = []
+g 956
+957 185 _made: Final[list[_BuiltIn]] = []
+g 990
+991 185 _made: Final[list[_BuiltIn]] = []
+g 1011
+1012 185 _made: Final[list[_BuiltIn]] = []
+g 1015
+1016 185 _made: Final[list[_BuiltIn]] = []
+g 1038
+1039 185 _made: Final[list[_BuiltIn]] = []
+g 1057
+1058 185 _made: Final[list[_BuiltIn]] = []
+g 1061
+1062 185 _made: Final[list[_BuiltIn]] = []
+g 1065
+1066 185 _made: Final[list[_BuiltIn]] = []
+g 1069
+1070 185 _made: Final[list[_BuiltIn]] = []
+g 1073
+1074 185 _made: Final[list[_BuiltIn]] = []
+g 1077
+1078 185 _made: Final[list[_BuiltIn]] = []
+g 1081
+1082 185 _made: Final[list[_BuiltIn]] = []
+g 1085
+1086 185 _made: Final[list[_BuiltIn]] = []
 file dynamic_log_enums.cppm dynamic_log_enums.py
 27 10 class Color(Enum):
 35 15 class Level(IntEnum):

@@ -151,6 +151,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Typed dicts and sets in dynamic code, by reference | built in part (not the VM's dicts) | [docs/design/typed-tables.md](docs/design/typed-tables.md) |
 | `snakehead test`: tests on the register VM, against the release build's C++ with `--native` | built in part | [docs/design/test-native.md](docs/design/test-native.md) |
 | Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |
+| Sockets, TLS and HTTP: `socket`, `ssl`, `http`, `wsgiref` | built (Windows and macOS: not tested) | [docs/design/socket.md](docs/design/socket.md) |
 | Files and the operating system | built | [docs/design/files.md](docs/design/files.md) |
 | subprocess (Windows: not built) | built in part | [docs/design/subprocess.md](docs/design/subprocess.md) |
 | The module `re`: its sources, its engine, its types | built | [docs/design/re.md](docs/design/re.md) |

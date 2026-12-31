@@ -70,7 +70,7 @@ Req-started-unread-response    _CS_REQ_STARTED    <response_class>
 Req-sent-unread-response       _CS_REQ_SENT       <response_class>
 
 Snakehead: HTTPSConnection is in _http_tls, so that a program that names it, or imports urllib.request, is the one that is linked with
-OpenSSL (Syntax.Tls_names; docs/design/socket.md). The headers (HTTPMessage) are a mapping without a body (_http_message.py).
+OpenSSL (Syntax.Network_names; docs/design/socket.md). The headers (HTTPMessage) are a mapping without a body (_http_message.py).
 RemoteDisconnected is no BadStatusLine, as an exception class here has one base.
 
 The classes are those of CPython 3.14's Lib/http/client.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF
