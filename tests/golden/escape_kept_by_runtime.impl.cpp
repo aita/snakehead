@@ -118,38 +118,38 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     if (how == 4) {  SNK_ROOTS(n, xs);
         return py::to_str(py::py_contains(xs, py::init(py::make<K>(), n)));
     }
-    if (how == 5) {
+    if (how == 5) {  SNK_ROOTS(n);
         // L46: return str(R(n))
         str _str_1 = py::init(py::make<R>(), n)->str_();  SNK_CHECK(46);
         return _str_1;
     }
-    if (how == 6) {
+    if (how == 6) {  SNK_ROOTS(n);
         // L47: return f"{R(n)}"
         str _format_1 = py::init(py::make<R>(), n)->format_("");  SNK_CHECK(47);
         return py::format(_format_1);
     }
-    if (how == 7) {
+    if (how == 7) {  SNK_ROOTS(n);
         // L48: return "%s" % R(n)
         str _str_2 = py::init(py::make<R>(), n)->str_();  SNK_CHECK(48);
         return py::format(_str_2);
     }
-    if (how == 8) {
+    if (how == 8) {  SNK_ROOTS(n);
         // L49: return format(R(n))
         str _format_2 = py::init(py::make<R>(), n)->format_("");  SNK_CHECK(49);
         return py::format(_format_2);
     }
-    if (how == 9) {
+    if (how == 9) {  SNK_ROOTS(n);
         // L51: print(R(n))
         str _str_3 = py::init(py::make<R>(), n)->str_();  SNK_CHECK(51);
         py::print(_str_3);  SNK_CHECK(51); SNK_GC_WITH(fs);
         return "";
     }
-    if (how == 10) {
+    if (how == 10) {  SNK_ROOTS(n);
         // L53: return f"{T(n)}"
         str _format_3 = py::init(py::make<T>(), n)->format_("");  SNK_CHECK(53);
         return py::format(_format_3);
     }
-    if (how == 11) {
+    if (how == 11) {  SNK_ROOTS(n);
         // L54: return format(T(n))
         str _format_4 = py::init(py::make<T>(), n)->format_("");  SNK_CHECK(54);
         return py::format(_format_4);
@@ -162,8 +162,8 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     }
     if (how == 13) {
         // L56: return "{}".format(R(n))
-        R* arg0 = py::init(py::make<R>(), n);
-        str _format_5 = arg0->format_("");  SNK_CHECK(56);
+        R* arg0 = py::init(py::make<R>(), n);  SNK_ROOTS(arg0);
+        str _format_5 = arg0->format_("");  SNK_DROP(arg0); SNK_CHECK(56);
         str formatted = py::format(_format_5);  SNK_GC_WITH(fs, formatted);
         return formatted;
     }

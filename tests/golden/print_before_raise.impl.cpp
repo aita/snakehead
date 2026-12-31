@@ -81,7 +81,7 @@ void snk_h_top()
                         (Int) k_1, (X*) print_arg3, (X*) a_1, (Int) k_2, (X*) print_arg3_2,
                         (X*) a_2, (Int) k_3, (X*) print_arg0, (Int) print_arg1, (X*) print_arg2,
                         (str) print_sep, (str) print_end, (Int) k_4, (X*) print_arg1_2, (X*) a_4,
-                        (X*) b_6);
+                        (X*) a_5, (str) _format_1, (X*) b_5, (X*) b_6);
                 SNK_KEEP(held);
 
         for (std::pair<Int, Int> args_item_1 : held) {  SNK_KEEP(args_item_1); SNK_GC();
@@ -187,11 +187,14 @@ void snk_h_top()
                                                 SNK_DROP(a_4, print_arg1_2); SNK_CHECK(38);
                                     } else {
                                         // L40: print(f"{a}{b}", b)
-                                        X* a_5 = print_before_raise::a;
-                                        str _format_1 = a_5->format_("");  SNK_CHECK(40);
-                                        X* b_5 = print_before_raise::b;
-                                        str _format_2 = b_5->format_("");  SNK_CHECK(40);
+                                        X* a_5 = print_before_raise::a;  SNK_KEEP(a_5);
+                                        str _format_1 = a_5->format_("");
+                                                SNK_KEEP(_format_1); SNK_DROP(a_5); SNK_CHECK(40);
+                                        X* b_5 = print_before_raise::b;  SNK_KEEP(b_5);
+                                        str _format_2 = b_5->format_("");
+                                                SNK_DROP(b_5); SNK_CHECK(40);
                                         str print_arg0_2 = py::format(_format_1, _format_2);
+                                                SNK_DROP(_format_1);
                                         py::print_with(" ", " ", print_arg0_2);  SNK_CHECK(40);
                                         // L40: print(f"{a}{b}", b)
                                         X* b_6 = print_before_raise::b;  SNK_KEEP(b_6);

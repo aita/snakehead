@@ -1576,8 +1576,15 @@ let for_steps = ref false
 let func_steps (f : func) =
   let r = Hashtbl.mem step_keys (func_key f) || may_stop_func f in
   Facts.note "steps" (fact_func_key f) (fun () -> fact_bool r); r
-let meth_steps (m : meth) =
-  let r = Hashtbl.mem step_keys (meth_key m) || may_stop_meth m in
+(* (a default __str__ or __format__ has no body that says what it runs: the __repr__ or __str__ of the program's, its
+   overrides, and those of what a generated one shows) *)
+let rec meth_steps (m : meth) =
+  let all (r : meth) = List.exists meth_steps (r :: all_overrides r) in
+  let r = Hashtbl.mem step_keys (meth_key m) || may_stop_meth m
+          || is_default_text m
+             && (List.exists (function Callgraph.V r -> r != m && all r | Callgraph.F f -> func_steps f | _ -> false) (Runtime_calls.default_runs m)
+                 || List.exists (fun r -> r != m && all r) (generated_text_runs m.mcls)
+                 || List.exists func_steps (enum_texts ~repr:true (TClass m.mcls))) in
   Facts.note "steps" (meth_key m) (fun () -> fact_bool r); r
 let func_site (f : func) = if !for_steps && f.extern = None && not (func_steps f) then None else f.unsafe
 (* What a method the compiler writes, which has no body here, makes: a __str__, __repr__ or __format__ its text. *)

@@ -488,8 +488,8 @@ void snk_h_top()
             (Int) n_2, (Int) snk_u_4, (list<Int>) comp, (list<Int>) comp_2,
             (list<Loud*>) print_arg0_3, (Loud*) print_arg1_3, (Loud*) print_arg2_2,
             (str) print_text0_2, (list<Int>) comp_3, (Int) snk_u_6, (list<Picky*>) tmp_5,
-            (Picky*) tmp_6, (list<V*>) fresh_4, (fn<bool(V*, V*)>) snk_u_12, (V*) print_arg0_4,
-            (list<V*>) fresh_5, (fn<bool(V*, V*)>) snk_u_13, (V*) print_arg1_4,
+            (Picky*) tmp_6, (V*) tmp_7, (list<V*>) fresh_4, (fn<bool(V*, V*)>) snk_u_12,
+            (V*) print_arg0_4, (list<V*>) fresh_5, (fn<bool(V*, V*)>) snk_u_13, (V*) print_arg1_4,
             (list<Card*>) print_arg0_5, (Card*) print_arg1_5, (fn<bool(Card*, Card*)>) snk_u_14,
             (Card*) print_arg2_3, (str) print_text0_3, (list<Point>) held94, (Point) held95);
 
@@ -646,8 +646,8 @@ void snk_h_top()
         // L87: print(min(fresh(0)))
         list<V*> fresh_3 = sorting_objects::fresh(0);  SNK_CHECK(87);
         V* tmp_7 = py::list_min_less(fresh_3, lambda_closure_17{});
-                SNK_CHECK(87); SNK_GC_WITH(tmp_7);
-        str _str_1 = tmp_7->str_();  SNK_CHECK(87);
+                SNK_KEEP(tmp_7); SNK_CHECK_GC(87);
+        str _str_1 = tmp_7->str_();  SNK_DROP(tmp_7); SNK_CHECK(87);
         py::print(_str_1);  SNK_CHECK_GC(87);
     } SNK_EXCEPT(ValueError, e) {
         // L89: print(e)

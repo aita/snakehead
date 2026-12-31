@@ -38,17 +38,17 @@ SNK_SMALL str Value::show()
     SNK_DEF("show", 6, str);
 
     // L7: return str(self)
-    str _str_1 = str_();  SNK_CHECK(7);
+    str _str_1 = str_();  SNK_CHECK(7); SNK_GC_WITH(_str_1);
     return _str_1;
 }
 
 // L9: def both(self) -> tuple[str, str]:
 SNK_SMALL std::pair<str, str> Value::both()
 {
-    SNK_DEF("both", 9, std::pair<str, str>);
+    SNK_DEF("both", 9, std::pair<str, str>);  SNK_ROOTS(this, (str) tmp_1);
 
     // L10: return f"{self}", repr(self)
-    str _format_1 = format_("");  SNK_CHECK(10);  SNK_ROOTS(this, (str) tmp_1);
+    str _format_1 = format_("");  SNK_CHECK(10); SNK_GC_WITH(_format_1);
     str tmp_1 = py::format(_format_1);  SNK_KEEP(tmp_1); SNK_GC();
     str tmp_2 = str(repr_text(this));  SNK_CHECK(10); SNK_GC_WITH(tmp_2);
     return {tmp_1, tmp_2};
