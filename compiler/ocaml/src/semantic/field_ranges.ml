@@ -214,6 +214,9 @@ let parameters (p : program) bodies : ([ `Param of var | `Result of stmt list ] 
   List.iter (fun ((ps : param list), b) ->
       List.iter (fun (q : param) -> Option.iter (iter_expr expr) q.pdefault) ps;
       List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
+  (* (a nested generator is a function of its own that has the variables it reads as parameters: one variable, in two bodies) *)
+  let shared = Hashtbl.create 16 in
+  List.iter (fun (f : func) -> if f.generator <> None then List.iter (fun (q : param) -> Hashtbl.add shared q.pvar.vid q.pvar) f.fsig.params) (program_funcs p);
   let classes = program_classes p in
   List.iter (fun (c : cls) -> if is_protocol c then List.iter (fun (m : meth) -> Hashtbl.replace names m.mname ()) c.methods) classes;
   let of_body fkey key result ret (ps : param list) body =
@@ -226,7 +229,7 @@ let parameters (p : program) bodies : ([ `Param of var | `Result of stmt list ] 
           | None -> Some None
           | Some d -> (match Types.const_big d with Some n when B.bit_length n < 31 -> Some (Some (R.point n)) | _ -> None) in
         if q.pty <> TInt || v.vty <> TInt || v.boxed || v.vglobal <> None || v.vforward <> None || q.pkind = VarArgs || q.pkind = KwArgs
-           || List.mem v.vid (Lazy.force assigned) then None
+           || List.mem v.vid (Lazy.force assigned) || List.memq v (Hashtbl.find_all shared v.vid) then None
         else Option.map (fun r -> (`Param v, key q, r)) small) ps in
   let once = Hashtbl.create 64 in   (* (functions made at one place have one key) *)
   let alone places = List.filter (fun (_, k, _) -> Hashtbl.find once k = 1) places in

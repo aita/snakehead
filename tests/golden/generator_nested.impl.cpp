@@ -25,7 +25,7 @@ using py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_nested.py";
 
-each_gen::each_gen(list<Int> xs, Int offset, std::int64_t k, Int extra)
+each_gen::each_gen(list<Int> xs, Int offset, Int k, Int extra)
     : xs(xs),
       offset(offset),
       k(k),
@@ -50,7 +50,7 @@ bool each_gen::snk_h_step(Int& out)
             x = *x_it_1;
             ++x_it_1;  SNK_LEAVE_POLL();
             // L13: yield x * k + offset + extra
-            out = py::own::add<1>(py::own::add<1>(x * py::small(k), offset), extra);  SNK_KEEP(out);
+            out = py::own::add<1>(py::own::add<1>(x * k, offset), extra);  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(13);
@@ -185,7 +185,7 @@ void walk_gen::snk_h_release()
     fprev_1 = nullptr;
 }
 
-count_gen::count_gen(std::int64_t start, Int n) : start(start), n(n) {}
+count_gen::count_gen(Int start, Int n) : start(start), n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool count_gen::snk_h_step(Int& out)
@@ -203,7 +203,7 @@ bool count_gen::snk_h_step(Int& out)
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L39: yield start + i
-            out = py::small(start) + i;  SNK_KEEP(out);
+            out = start + i;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(39);
@@ -361,15 +361,15 @@ Iterator<Int>* each_closure_0::operator()(Int extra)
 {
     SNK_DEF("each", 11, Iterator<Int>*);
 
-    return py::make<generator_nested::each_gen>(xs, offset, py::small(k), extra);
+    return py::make<generator_nested::each_gen>(xs, offset, k, extra);
 }
 
 // L8: def scaled(xs: list[int], k: int) -> list[int]:
-list<Int> scaled(list<Int> xs, std::int64_t k)
+list<Int> scaled(list<Int> xs, Int k)
 {
     SNK_DEF("scaled", 8, list<Int>);
 
-    std::int64_t offset = k * 100;
+    Int offset = k * 100;
 
     fn<Iterator<Int>*(Int)> each = each_closure_0{xs, offset, k};
 
@@ -436,11 +436,11 @@ Iterator<Int>* count_closure_2::operator()(Int n)
 {
     SNK_DEF("count", 37, Iterator<Int>*);
 
-    return py::make<generator_nested::count_gen>(py::small(start), n);
+    return py::make<generator_nested::count_gen>(start, n);
 }
 
 // L36: def make_counter(start: int) -> Callable[[int], Iterator[int]]:
-fn<Iterator<Int>*(Int)> make_counter(std::int64_t start)
+fn<Iterator<Int>*(Int)> make_counter(Int start)
 {
     SNK_DEF("make_counter", 36, fn<Iterator<Int>*(Int)>);
 

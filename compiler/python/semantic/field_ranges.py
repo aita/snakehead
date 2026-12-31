@@ -933,6 +933,7 @@ class FieldRanges:
         self.first: dict[Key, Kept] = {}
         # the parameters that have no value before a call gives them one, and those that still wait for it
         self.awaited: dict[Key, bool] = {}
+        self.shared: dict[int, list[Var]] = {}  # the parameters of generators, by id
         self.waiting: dict[Key, bool] = {}
         self.zeros: dict[Key, Kept] = {}  # what is given to those that no call that runs gives one
         self.limits: dict[Key, list[int]] = {}
@@ -1016,6 +1017,8 @@ class FieldRanges:
                 first = q.of(n, n)
             if p.ty != TInt() or v.ty != TInt() or v.boxed or v.is_global or v.forward_flag is not None or v.id in assigned:
                 continue
+            if any(w is v for w in self.shared.get(v.id, [])):
+                continue
             if p.kind != "var_args" and p.kind != "kw_args":
                 out.append(((module, func, p.name), first, v, b))
 
@@ -1037,6 +1040,12 @@ class FieldRanges:
             if c.kind == "protocol":
                 for m in c.methods:
                     uses.names[m.name] = True
+        # (a nested generator is a function of its own that has the variables it reads as parameters: one variable, in two bodies)
+        for mod in self.p.modules:
+            for f in mod.funcs:
+                if f.generator:
+                    for p in f.params:
+                        self.shared.setdefault(p.var.id, []).append(p.var)
         by_body = {id(b.body): b for b in bodies}
         out: list[tuple[Key, Range | None, Var | None, Body]] = []
         for mod in self.p.modules:

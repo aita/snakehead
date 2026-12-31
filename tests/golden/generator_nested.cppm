@@ -11,7 +11,6 @@
 // deep, and one with send().
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_nested;
@@ -38,7 +37,7 @@ struct each_gen final : Generator<Int, py::NoneType, py::NoneType> {
     list<Int> x_seq_1;
     py::iterator_of<list<Int>> x_it_1;
 
-    each_gen(list<Int> xs, Int offset, std::int64_t k, Int extra);
+    each_gen(list<Int> xs, Int offset, Int k, Int extra);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Int& out);
@@ -106,7 +105,7 @@ struct count_gen final : Generator<Int, py::NoneType, py::NoneType> {
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
 
-    count_gen(std::int64_t start, Int n);
+    count_gen(Int start, Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Int& out);
@@ -186,14 +185,14 @@ export namespace snk::generator_nested {
 struct each_closure_0 {
     list<Int> xs;
     Int offset;
-    std::int64_t k;
+    Int k;
     Iterator<Int>* operator()(Int extra);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def scaled(xs: list[int], k: int) -> list[int]:
-list<Int> scaled(list<Int> xs, std::int64_t k);
+list<Int> scaled(list<Int> xs, Int k);
 
 // L21: def walk() -> Iterator[str]:
 struct walk_closure_1 {
@@ -209,14 +208,14 @@ void first_two(list<str> xs);
 
 // L37: def count(n: int) -> Iterator[int]:
 struct count_closure_2 {
-    std::int64_t start;
+    Int start;
     Iterator<Int>* operator()(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L36: def make_counter(start: int) -> Callable[[int], Iterator[int]]:
-fn<Iterator<Int>*(Int)> make_counter(std::int64_t start);
+fn<Iterator<Int>*(Int)> make_counter(Int start);
 
 // L48: def inner() -> Iterator[str]:
 struct inner_closure_3 {

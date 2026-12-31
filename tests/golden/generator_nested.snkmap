@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file generator_nested.cppm generator_nested.py
 0 86 main()
-28 11 def each(extra: int) -> Iterator[int]:
-58 21 def walk() -> Iterator[str]:
-97 37 def count(n: int) -> Iterator[int]:
-126 48 def inner() -> Iterator[str]:
-154 61 def avg() -> Generator[float, float, None]:
-186 11 def each(extra: int) -> Iterator[int]:
-199 21 def walk() -> Iterator[str]:
-211 37 def count(n: int) -> Iterator[int]:
-222 48 def inner() -> Iterator[str]:
-231 47 def middle() -> None:
-243 61 def avg() -> Generator[float, float, None]:
+27 11 def each(extra: int) -> Iterator[int]:
+57 21 def walk() -> Iterator[str]:
+96 37 def count(n: int) -> Iterator[int]:
+125 48 def inner() -> Iterator[str]:
+153 61 def avg() -> Generator[float, float, None]:
+185 11 def each(extra: int) -> Iterator[int]:
+198 21 def walk() -> Iterator[str]:
+210 37 def count(n: int) -> Iterator[int]:
+221 48 def inner() -> Iterator[str]:
+230 47 def middle() -> None:
+242 61 def avg() -> Generator[float, float, None]:
 file generator_nested.impl.cpp generator_nested.py
 0 86 main()
 47 12 for x in xs:
