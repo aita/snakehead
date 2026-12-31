@@ -2301,10 +2301,15 @@ def raising(n: int) -> Iterator[int]:
         yield 100 // (17 - i)
 
 
+def six(a: int) -> int:
+    b, c, d, e = a + 1, a + 2, a + 3, a + 4
+    return b * c - d * e + a
+
+
 def guarded(n: int, log: list[str]) -> Iterator[int]:
     try:
         for i in range(n):
-            yield i
+            yield i + six(i) * 0
     finally:
         log.append("closed " + str(n))
 
@@ -2375,7 +2380,7 @@ def many(n: int) -> str:
             m += z
             if z == 2:
                 break
-    return str(out) + " " + str(m) + " " + str(len(log)) + log[-1]
+    return str(out) + " " + str(m) + " " + str(len(log)) + log[-1] + str(sum(len(x) for x in log))
 
 
 def sent(n: int) -> str:
@@ -2662,6 +2667,7 @@ def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
 
 
 def corpus(t: Runner, d: Path, images: Path | None) -> int:
+    t.patience = 30  # (compiling a large module takes seconds)
     programs = [p for where in ("tests/corpus", "tests/cases", "tests/vm/cases") for p in sorted((ROOT / where).glob("*.py"))]
     modes = ["1", "1,fail=-2,every=4", "1,regs=4"]
 

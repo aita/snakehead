@@ -804,9 +804,14 @@ void mir_step(Word* R, std::uint32_t ins, std::uint32_t how, Cell* cell)
     const bool raw = (how & 0x7f) == M_FOR && !iterates;
     if (g->fn->gen_unit != nullptr && (raw || yields_anys(o)))
         cell->place[0] = reinterpret_cast<std::uint64_t>(g->fn);
-    const bool more = gen_next(g, &x, nullptr, nullptr, raw);
-    if (raised())
-        return;
+    bool more = gen_next(g, &x, nullptr, nullptr, raw);
+    if (raised()) {
+        if (!g->fn->file.empty() || !snakehead::raised_is<StopIteration>())
+            return;
+        (void)snakehead::take_raised();   // (map()'s or filter()'s function raised it: the iterator's end to a loop)
+        x.u = 0;
+        more = false;
+    }
     R[a] = x;   // (at its end: what it returned)
     R[a + 1] = wi(more ? 0 : 1);
 }

@@ -1161,12 +1161,17 @@ class Unit(Front):
         _, a, b, c = self.parts(pc)
         nxt = self.at[pc]
         self.fails()
-        some = [(r, self.vm_word(r, self.known[nxt][r])) for r in range(self.f.nregs) if self.live[nxt] >> r & 1 and not (c and r == b)]
+        # (and what the handlers around it read, of an exception that is thrown in here)
+        caught = 0
+        for h in self.f.handlers:
+            if h.start <= pc < h.end:
+                caught |= self.wanted_by(h)
+        some = [(r, self.vm_word(r, self.known[nxt if self.live[nxt] >> r & 1 else pc][r])) for r in range(self.f.nregs) if (self.live[nxt] | caught) >> r & 1 and not (c and r == b)]
         value = self.vm_word(a, self.known[pc][a])
         for r, x in some:
             if self.held_there.get(m.find(self.env[r]), -1) != r or self.env[r] < 0:
                 self.core("store word in vm", [x, self.offset(self.registers(), 8 * r)])
-        self.core("store word in vm", [m.number(T_I64, nxt | self.f.nregs << 32 | (b if c else 0xFFFF) << 48), self.offset(self.own, G_PC)])
+        self.core("store word in vm", [m.number(T_I64, nxt | self.image.functions[self.f.name].nregs << 32 | (b if c else -1) << 48), self.offset(self.own, G_PC)])
         self.core("store word in vm", [m.number(T_I64, 1), self.offset(self.own, G_STATE)])
         self.core("store word in vm", [m.number(T_I64, 0), self.offset(self.own, G_CALLER)])
         self.returns = True

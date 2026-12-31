@@ -155,6 +155,8 @@ def read_type(r: Reader) -> list[int]:
         return [kind, r.u32()] + r.words()
     if kind in [19, 20]:
         return [kind, r.u8()]
+    if kind == 23:  # a generator, with the type of what it yields
+        return [11, r.u32()]
     return [kind]
 
 
