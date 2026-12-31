@@ -39,8 +39,8 @@
 //
 // Snakehead: HTTPSServer and ThreadingHTTPSServer are in _http_tls, so that a program that names
 //         one of them is the one that is linked with
-// OpenSSL (Syntax.Tls_names; docs/design/socket.md). A program waits at its end for the threads of
-//         a ThreadingHTTPServer. Not there: CGIHTTPRequestHandler, which
+// OpenSSL (Syntax.Network_names; docs/design/socket.md). A program waits at its end for the threads
+//         of a ThreadingHTTPServer. Not there: CGIHTTPRequestHandler, which
 // CPython 3.15 drops, and the module as a command. server_version names Python 3.14, as sys.version
 //         does.
 //

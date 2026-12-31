@@ -63,9 +63,10 @@ void show(Any f, tuple_of<Any> _dyn_args);
 // L21: def echo(conn):
 void echo(::snk::socket::socket* conn);
 
-// L38: def serve():
+// L40: def serve():
 struct serve_closure_0 {
     ::snk::socket::socket* srv;
+    py::Cell<Any>* seen;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -74,13 +75,13 @@ struct serve_closure_0 {
 // L30: def tcp(family, host):
 void tcp(Any family, str host);
 
-// L86: def udp(family, host):
+// L89: def udp(family, host):
 void udp(Any family, str host);
 
-// L107: def unix():
+// L110: def unix():
 void unix();
 
-// L161: def bad():
+// L164: def bad():
 void bad();
 
 // The module variables that hold references: roots of the collector.

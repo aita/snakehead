@@ -7,7 +7,7 @@
 //
 // HTTPSConnection of http.client, and the servers of http.server over TLS: apart from those
 //         modules, so that only a program that names one of them
-// is linked with OpenSSL (Syntax.Tls_names). Not a module of CPython's.
+// is linked with OpenSSL (Syntax.Network_names). Not a module of CPython's.
 //
 // The class is CPython 3.14's Lib/http/client.py. Copyright (c) 2001 Python Software Foundation;
 //         All Rights Reserved. Used under the PSF
