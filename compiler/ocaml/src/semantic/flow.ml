@@ -4376,6 +4376,17 @@ let candidate (k : Anys.key) =
     !any
   | k -> hint_of k <> None
 
+(* The hints that the name is given in the turned order, as the sets are now: a field's in each class that sets it *)
+let texts_of (k : Anys.key) =
+  let was = !all_names in
+  all_names := true;
+  Fun.protect ~finally:(fun () -> all_names := was) (fun () ->
+      match k with
+      | Anys.Field x ->
+        let s = s () in
+        List.filter_map (fun c -> if List.mem_assoc x (field_sites s.classes.(c)) then field_hint c x else None) (List.init s.ncls Fun.id)
+      | k -> Option.to_list (hint_of k))
+
 (* The parameters of the operators' methods, and of the __init__ of the program's classes that are no Anys and have no hint: tried with the
    others, so that the checker knows a class's fields where it meets an object of it before a call that makes one
    ("the type of C.x is not known yet here"). One that is not taken loses its hint, and is what it was. *)

@@ -64,7 +64,13 @@ let unreached f =
 (* The expressions and statements that this load checked as an ordinary module has them (Check.as_ordinary), by the file. An error
    in one after that, that its value would be copied into an Any or one of a later pass, makes it dynamic code's from the start
    (Display) before any name becomes an Any for it *)
-let ordinary : (string, A.loc) Hashtbl.t = Hashtbl.create 64
+let ordinary : (string, (A.loc, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 4
+let note_ordinary file l =
+  let ls = match Hashtbl.find_opt ordinary file with
+    | Some ls -> ls
+    | None -> let ls = Hashtbl.create 256 in Hashtbl.replace ordinary file ls; ls in
+  Hashtbl.replace ls l ()
+let ordinary_of file = match Hashtbl.find_opt ordinary file with Some ls -> Hashtbl.fold (fun l () acc -> l :: acc) ls [] | None -> []
 
 (* What stopped the checker in the last run, in order: the file, the place, the text *)
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
@@ -172,9 +178,12 @@ let coarse = ref false
 
 (* the modules whose names of [start] are in the set *)
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* The names that [start] put there; and those that it leaves out, as they are typed in the program before (Front.go_on_from) *)
+let from_start : (key, unit) Hashtbl.t = Hashtbl.create 4
+let not_at_start : (key, unit) Hashtbl.t = Hashtbl.create 4
 
 let flow_of = ref (-1)   (* of how many trees find_flow knows the flow *)
-let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; List.iter Hashtbl.reset [ names; from_start; not_at_start ]; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
 
 (* A class that a type of a marked module names and that the module does not import (a parameter whose
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
@@ -711,7 +720,7 @@ let rec widen (file, (l : A.loc), (msg : string), blamed) =
   let inside (o : A.loc) = at o <= at l && at l <= (o.end_line, o.end_col) in
   let checked_so = if !upgrading then [] else
       List.filter (fun k -> not (Hashtbl.mem names k))
-        (List.sort_uniq compare (List.filter_map (fun (o : A.loc) -> if A.constant_copy o = A.constant_copy l && inside o then Some (Display (file, at (A.written_there o))) else None) (Hashtbl.find_all ordinary file))) in
+        (List.sort_uniq compare (List.filter_map (fun (o : A.loc) -> if A.constant_copy o = A.constant_copy l && inside o then Some (Display (file, at (A.written_there o))) else None) (ordinary_of file))) in
   (checked_so <> [] && add checked_so) || add of_blamed || widen_at (file, l, msg)
 
 and no_result = "cannot infer the result of "
@@ -890,11 +899,14 @@ let start path =
       @ Hashtbl.fold (fun n () acc -> if Hashtbl.mem bound n || List.mem n inner then key n :: acc else acc) clauses []
       @ (if captured_too then Hashtbl.fold (fun n () acc -> if List.mem n inner && not (plainly n) then key n :: acc else acc) bound [] else []) in
     let fns = List.filter (fun fn -> fn.path = path) (functions ()) in
-    cause := Unbound;
-    add (scope (fun n -> Global (path, n)) ~captured_too:false m.body
+    let ks = scope (fun n -> Global (path, n)) ~captured_too:false m.body
          @ List.map (fun n -> Global (path, n)) (Syntax.Early_names.built_ins_first ~known:!first_values m.body)
          @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body
-                                       @ List.map (fun n -> Local (path, at fn.sloc, n)) (Syntax.Early_names.S.elements (Syntax.Early_names.of_function fn.f))) fns)
+                                       @ List.map (fun n -> Local (path, at fn.sloc, n)) (Syntax.Early_names.S.elements (Syntax.Early_names.of_function fn.f))) fns in
+    let ks = List.filter (fun k -> not (Hashtbl.mem not_at_start k)) ks in
+    List.iter (fun k -> Hashtbl.replace from_start k ()) ks;
+    cause := Unbound;
+    add ks
 
 (* An error that others may be the cause of: no call was seen, since the statement with it failed *)
 let caused m = List.exists (fun p -> String.starts_with ~prefix:p m) [ "the type of "; "is never called"; "local variable "; cascade ]

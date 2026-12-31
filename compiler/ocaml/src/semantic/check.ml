@@ -680,7 +680,7 @@ and with_typed_functions_ fs (e : A.expr) : A.expr =
         | Some _ -> e
         | None -> Anys.ask_typed_function m n; e) e
 
-and note_ordinary loc = let file = !Syntax.Diag.file in if not (List.mem loc (Hashtbl.find_all Anys.ordinary file)) then Hashtbl.add Anys.ordinary file loc
+and note_ordinary loc = Anys.note_ordinary !Syntax.Diag.file loc
 
 (* [f ()] by the rules of an ordinary module; None, and nothing is narrowed by it, where that stops *)
 and as_ordinary : 'a. fscope -> (unit -> 'a) -> 'a option = fun fs f ->

@@ -223,9 +223,11 @@ and a branch that it rules out is left out. A call that may pass several types, 
 At most four copies of a function, 64 of a program with those for constants.
 
 - The program is then loaded from the start with the copies, so the solver sees them: what a copy passes on has the types of its own
-  parameters, and its locals and result have theirs. That is about twice the loads for a program with such a function and such a call, and
-  nothing for any other. One that does not pass with the copies, or where a name
-  outside them is an `Any` that was none, is loaded once more without them. What is warned of is of the program as it is written.
+  parameters, and its locals and result have theirs. The loads go on from what the program without the copies came to (`Front.settled`): its
+  `Any`s, the names without the solver's hint and the declared attributes are the same again, as long as the solver has the same hint for the name, so only
+  what the copies change is looked for. (Found again from nothing, they took as many loads as the first time: duum 61 in all, now 33.) That is for a program
+  that took 16 loads and more, with the solver first: looked for anew, a few names more may lose their `Any` with the copies, so another takes about twice the loads, and one without such a function and such a call no more than before. One that does not
+  pass with the copies, or where a name outside them is an `Any` that was none, is loaded once more without them (one that went on is first looked at anew). What is warned of is of the program as it is written.
 - Which functions: one of a module's top, called by its name, and a method whose name one class alone defines. Not one that is
   used as a value (a str that is its name counts where the program looks something up by name or lists names: `getattr`, `vars()`, ...), bound twice, decorated (but `staticmethod` and `classmethod`), async or a generator; nor one with a def, a class, a lambda, an import,
   `global` or `nonlocal` in it, or that has a default that is neither a literal nor a name.
