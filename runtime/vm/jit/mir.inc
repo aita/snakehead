@@ -203,6 +203,19 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
                 cell->place[3] = 0;
             }
         }
+        // (a method as a value; the cell has the last one's class and function, while no class's objects were given their own)
+        if (!known && op == DOp::GetAttr && !raised()) {
+            const std::uint64_t key = cls | (mir_epoch & 0xffff) << 48;
+            const std::string_view name = const_name(im, w >> 8);
+            const auto* f = cell->place[2] == key ? reinterpret_cast<const Func*>(cell->place[3]) : nullptr;
+            if (f == nullptr && field_of(c, name) < 0 && class_value(c, name) == nullptr && !c->namedtuple && !is_property(c, name))
+                f = seen_method(c, name);
+            if (f != nullptr && (c->attrs_slot < 0 || extra_attr(c, x[0].p, name) == nullptr)) {
+                cell->place[2] = key;
+                cell->place[3] = reinterpret_cast<std::uint64_t>(f);
+                return answer(true, wp(new_fn(f, x[0].p, 0)));
+            }
+        }
         return answer(known, v);
     }
     case DOp::Is:
@@ -229,6 +242,24 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         if (const_name(im, w >> 8) == "exact") {
             known = as_str(x[1]).view() == "int" ? any_kind(x[0]) == A_INT : anyw::is_ref(x[0]) && x[0].p->type == &StrObject::gc_type;
             return answer(known, x[0]);
+        }
+        if (const_name(im, w >> 8) == "union") {   // (as dyn_builtin_kw: what is plainly of a member's type)
+            const Word* const all = R + b;
+            const AnyKind k = any_kind(x[0]);
+            const bool object = anyw::is_ref(x[0]);
+            const VClass* const own = script_class(x[0]);
+            for (std::uint32_t i = 2; i < opC(ins); i++) {
+                const auto* const t = reinterpret_cast<const Descriptor*>(fields_of(all[i].p)[0].p);
+                if (k == A_NONE ? t == &snakehead::none_type : k == A_INT ? !object && t == &snakehead::int_type : k == A_FLOAT ? t == &snakehead::float_type
+                    : k == A_OBJ && (x[0].p->type == &StrObject::gc_type ? t == &StrObject::descriptor : own != nullptr && !is_typebox(x[0]) && own->descp == t)) {
+                    if (object)
+                        cell->place[0] = reinterpret_cast<std::uint64_t>(x[0].p->type);
+                    else
+                        cell->place[1] |= k == A_INT ? 1u : k == A_NONE ? 2u : 0u;
+                    return answer(true, x[0]);
+                }
+            }
+            return 2;
         }
         const VClass* const c = const_name(im, w >> 8) == "method_there" ? script_class(x[0]) : nullptr;
         if (c == nullptr || seen_method(c, as_str(x[1]).view()) == nullptr)
@@ -442,6 +473,21 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
     }
     return status;
 }
+// A type as an Any: one object for all the code that names it
+const void* mir_type_box(const Descriptor* d)
+{
+    static std::unordered_map<const Descriptor*, Object*> made;
+    if (made.empty() && snakehead::gc::add_root_tracer([](Tracer& t, void*) noexcept {
+            for (const auto& [of, o] : made)
+                t.edge(o);
+        }, nullptr) != snakehead::gc::Status::ok)
+        vm_fatal("the JIT could not add its types' trace");
+    Object*& o = made[d];
+    if (o == nullptr)
+        o = box_type(d).p;
+    return o;
+}
+static_assert(align8(sizeof(FnObj)) == 56 && offsetof(VTuple, tref) == 12 && TREF_UNKNOWN <= 0xFFFFFFFFu);   // (unit.py, makes_other)
 // What the code needs to make an object itself, as new_object() and new_list() do (unit.py, cell and makes)
 const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
 {
@@ -462,6 +508,14 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     case 0: return &im->classrefs[n].vc->gctype;
     case 2: return list_type_of(static_cast<int>(n));
     case 3: return &snakehead::detail::Buffer::gc_type;
+    case 5: case 6: {
+        const auto of = static_cast<std::int32_t>(n);
+        const Descriptor* const d = of < 0 ? type_ref(of) : im->classrefs[n].desc;
+        return what == 5 ? static_cast<const void*>(d) : mir_type_box(d);
+    }
+    case 7: return function_value(im->funcrefs[n]);
+    case 8: return reinterpret_cast<const void*>(std::uint64_t{tref_of(im, n)} << 32);
+    case 9: init_tuple_class(); return &tuple_class.gctype;
     default: break;
     }
     if constexpr (makes) {

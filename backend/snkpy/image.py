@@ -12,6 +12,7 @@ VERSION = 33
 # a type's tag (runtime/vm/image_format.hpp)
 INT, FLOAT, BOOL, NONE, STR, LIST, DICT, CLASS, OPT, TUPLE = range(10)
 ENUM = 15
+TYPE = 17
 
 
 @dataclass

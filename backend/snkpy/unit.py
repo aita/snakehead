@@ -19,7 +19,7 @@ What the VM enters is `entry`, which reads the arguments from the registers.  An
 
 from __future__ import annotations
 
-from snkbe.flat import INT, Flat
+from snkbe.flat import INT, SYM, Flat
 from snkbe.layout import MirError
 from snkbe.loads import forward_loads
 from snkbe.ranges import find_ranges
@@ -70,7 +70,9 @@ GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
 FUNCTION = 1 << 40  # and up: its functions' records, and
 MADE = 1 << 44  # and up: what new objects need: 1 << 40 times which of these
-MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS = range(5)  # a class's type, the free cells for its objects, a list's type by its kind, that of a list's items' block, the free cells of a size
+# a class's type, the free cells for its objects, a list's type by its kind, that of a list's items' block, the free cells of a size; type.ref(n)
+# and that as an Any; a function as a value; what a tuple of a type has behind its number of fields, and a tuple's type
+MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE = range(10)
 CELL = 1 << 43  # and up: by pc, the types that an UNBOX met
 UNIT = 1 << 42  # ... the place that says where a function's own unit is
 WORD = 1 << 41  # ... a word of the code of one, 1 << 20 times the function and the word's place
@@ -462,6 +464,9 @@ class Unit(Front):
         if op == BOX:
             of = self.image.types[self.f.code[pc + 1]]
             of = self.image.types[of[1]] if of[0] == im.OPT else of
+            if of[0] == im.TYPE and self.get(b) > K_BOOL and self.type_as_any(b) >= 0:
+                self.env[a] = self.core("word of", [self.type_as_any(b)])
+                return
             if of[0] in [im.CLASS, im.STR] and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
                 self.env[a] = self.as_word(b)  # (an object's word is what an Any of it is)
                 return
@@ -550,6 +555,26 @@ class Unit(Front):
                     self.op("py::list::set<any>", [x, k, y])
                     self.shade(b + 2, y)
                     ways.append(m.go(-1, [m.number(T_I64, 0)]))
+        elif op == DYN and what == D_BUILTIN and x >= 0 and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "union":
+            # (what passes is given as it is: an int or a None, if one did before, and an object of the type that did)
+            passes = self.core("load word", [self.offset(self.place(CELL + pc), 8)])
+            left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+            m.enter([on] if on >= 0 else no, no, 0)
+            far, same = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [self.place(CELL + pc)])]), -1, no, -1, [x])
+            ways.append(same)
+            slow.append(far)
+            m.enter([left] if left >= 0 else no, no, 0)
+            number, other = m.branch(self.core("above", [x, m.number(T_I64, 0xFFFFFFFFFFFF)]), -1, no, -1, no)
+            for e, bit in [(number, 1), (other, 2)]:
+                if e < 0:
+                    continue
+                m.enter([e], no, 0)
+                far, on = m.branch(self.core("none of", [x if bit == 2 else self.core("lshr", [x, m.number(T_I64, 48)]), m.number(T_I64, 0 if bit == 2 else 0xFFFF)]), -1, no, -1, no)
+                slow.append(on)
+                m.enter([far] if far >= 0 else no, no, 0)
+                far, on = m.branch(self.core("none of", [self.core("and", [passes, m.number(T_I64, bit)]), m.number(T_I64, 0)]), -1, no, -1, [x])
+                slow.append(far)
+                ways.append(on)
         elif op == DYN2 and D_EQ <= what <= D_GE and all([self.get(q) == K_ANY or self.get(q) == K_SMALL for q in [b, c]]):
             two: list[int] = []
             for q in [b, c]:
@@ -1162,7 +1187,9 @@ class Unit(Front):
             self.env[a] = m.enter([e for e in done if e >= 0], [T_I8], 1)[0]
         elif (op == NEW or op == NEWLIST) and self.makes(pc):
             pass
-        elif op == CALLN and self.fills(pc):
+        elif op == CALLN and (self.fills(pc) or self.known_native(pc)):
+            pass
+        elif op in [FUNC, BIND, BINDV, NEWTUP] and self.makes_other(pc):
             pass
         elif HELPED[op] or op == EQT:
             self.do(pc)
@@ -1283,6 +1310,82 @@ class Unit(Front):
         self.dirty |= 1 << a
         self.env[a] = m.enter([e for e in done if e >= 0], [self.k.ref], 1)[0]
         return True
+
+    def makes_other(self, pc: int) -> bool:
+        """A function value or a tuple."""
+        op, a, b, c = self.parts(pc)
+        m = self.b
+        word = self.f.code[pc + 1]
+        if self.header != 16 or self.mir(self.regs_after[a]) != self.k.ref or op in [FUNC, NEWTUP] and c > MOST_ITEMS:
+            return False
+        if op == FUNC and c == 0 and b == 1:  # (a function of a module: one value for all)
+            self.env[a] = self.need(FUNCTION_VALUE, word)
+            return True
+        zero = m.number(T_I64, 0)
+        slow: list[int] = []
+        if op == NEWTUP:
+            head = [self.core("word of", [self.need(TUPLE_TYPE, 0)]), self.core("either", [self.core("word of", [self.need(TUPLE_SHAPE, word)]), m.number(T_I64, c)])]
+        elif op == BINDV:
+            table = self.core("load ptr in fixed", [self.offset(self.core("load ptr in fixed", [self.read(b, self.k.ref)]), self.vtable)])
+            head = [self.core("word of", [self.place(FN_TYPE)]), self.core("load word in fixed", [self.offset(table, 8 * word)]), self.as_word(b)]
+        else:
+            name = self.image.funcrefs[word]
+            if name not in self.image.places:
+                return False
+            head = [self.core("word of", [self.place(FN_TYPE)]), self.core("word of", [self.place(FUNCTION + self.image.places[name])]), self.as_word(b) if op == BIND else zero]
+        n = 0 if op in [BIND, BINDV] else c
+        if op != NEWTUP:
+            head += [m.number(T_I64, n), zero, zero, zero]
+        start = 8 * len(head)
+        size = (start + 8 * n + 15) // 16 * 16
+        self.may_make(start + 8 * n, slow)
+        p = self.cell(self.need(MADE_CLASS, size // 16 - 1), size, slow)
+        self.put_made(head + [zero] * (size // 8 - len(head)), p, 0)
+        for i in range(n):
+            if self.get(b + i) != K_NONE:
+                self.write(self.have(b + i), self.regs[b + i], self.known[pc][b + i], self.offset(p, start + 8 * i))
+        done = [m.go(-1, [p])]
+        self.by_vm_else(pc, slow, done)
+        self.dirty |= 1 << a
+        self.env[a] = m.enter([e for e in done if e >= 0], [self.k.ref], 1)[0]
+        return True
+
+    def known_native(self, pc: int) -> bool:
+        """One whose arguments say already what it does."""
+        name = self.image.natives[self.f.code[pc + 1]]
+        a = self.f.code[pc] >> 8 & 255
+        m = self.b
+        t = self.get(a)
+        if name == "type.ref" and t == K_SMALL:
+            x = m.find(self.have(a))
+            if m.what[x] != INT:
+                return False
+            self.env[a] = self.need(TYPE_OF, m.num[x] // 2 & 0xFFFFFFFF)
+            return True
+        no: list[int] = []
+        slow: list[int] = []
+        if name == "free_var" and t in [K_SMALL, K_BOOL]:  # (a variable that is set)
+            far, on = m.branch(self.core("not", [self.have(a), m.number(T_I8, 0)]) if t == K_BOOL else self.core("none of", [self.have(a), m.number(T_I64, 0)]), -1, no, -1, no)
+        elif name == "list.own" and self.type_of(a)[0] == im.LIST and self.type_of(a)[2] in [0, 1, 2, 4]:  # (no copy, by its type)
+            kind = self.core("word of", [self.need(MADE_LIST, self.type_of(a)[2])])
+            far, on = m.branch(self.core("is set", [self.core("load word", [self.read(a, self.k.ref)]), kind]), -1, no, -1, no)
+        else:
+            return False
+        slow.append(far)
+        m.enter([on] if on >= 0 else no, no, 0)
+        done = [m.go(-1, no)]
+        self.by_vm_else(pc, slow, done)
+        m.enter([e for e in done if e >= 0], no, 0)
+        return True
+
+    def type_as_any(self, r: int) -> int:
+        """The object that dynamic code has for the type in register r, if that is known; or -1."""
+        m = self.b
+        x = m.find(self.have(r))
+        if m.what[x] != SYM or not m.symbols[m.num[x]].startswith("vm "):
+            return -1
+        n = int(m.symbols[m.num[x]][3:])
+        return self.need(TYPE_AS_ANY, n & 0xFFFFFFFF) if n >= MADE and n - MADE >> 40 == TYPE_OF else -1
 
     def by_vm_else(self, pc: int, slow: list[int], done: list[int]) -> None:
         """What the code could not do itself the VM does."""
