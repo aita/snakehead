@@ -102,7 +102,7 @@ struct Rec : Object {
     Any dyn_attrs_{};
 
     // L17: def __init__(self, **k):
-    void init_(dict<str, Any> _dyn_k);
+    SNK_SMALL void init_(dict<str, Any> _dyn_k);
 
     // L18: def __getattr__(self, name):
     Any snk_u_ZuZugetattr_Zu(Any name);

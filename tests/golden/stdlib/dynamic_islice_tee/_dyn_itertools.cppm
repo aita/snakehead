@@ -30,7 +30,7 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::tuple_of;
 
-// L251: class _Read:
+// L255: class _Read:
 // The elements that tee()'s iterators have read (kept; CPython frees them in links of 57).
 struct Read_ : Object {
     static const py::GcType gc_type;
@@ -48,7 +48,7 @@ struct Read_ : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L279: class _tee:
+// L283: class _tee:
 // Iterator wrapped to make it copyable.
 struct _tee : Object {
     static const py::GcType gc_type;
@@ -57,16 +57,16 @@ struct _tee : Object {
     Any _snk_at{};
     Any dyn_attrs_{};
 
-    // L282: def __init__(self, iterable):
+    // L286: def __init__(self, iterable):
     void init_(Any iterable);
 
-    // L291: def __iter__(self):
+    // L295: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L294: def __next__(self):
+    // L298: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
-    // L302: def __copy__(self):
+    // L306: def __copy__(self):
     // Returns an independent iterator.
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
@@ -207,7 +207,7 @@ export namespace snk::_dyn_itertools {
 // L191: def islice(iterable, /, *args):
 Any islice(Any iterable, tuple_of<Any> _dyn_args);
 
-// L307: def tee(iterable, n=2, /):
+// L311: def tee(iterable, n=2, /):
 Any tee(Any iterable, Any n = py::box(Int(2)));
 
 // The module variables that hold references: roots of the collector.

@@ -31,7 +31,7 @@ namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list,
         py::tuple_of;
 
-// L251: class _Read:
+// L255: class _Read:
 // The elements that tee()'s iterators have read (kept; CPython frees them in links of 57).
 struct Read_ : Object {
     static const py::GcType gc_type;
@@ -49,7 +49,7 @@ struct Read_ : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L279: class _tee:
+// L283: class _tee:
 // Iterator wrapped to make it copyable.
 struct _tee : Object {
     static const py::GcType gc_type;
@@ -58,16 +58,16 @@ struct _tee : Object {
     Any _snk_at{};
     Any dyn_attrs_{};
 
-    // L282: def __init__(self, iterable):
+    // L286: def __init__(self, iterable):
     void init_(Any iterable);
 
-    // L291: def __iter__(self):
+    // L295: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L294: def __next__(self):
+    // L298: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
-    // L302: def __copy__(self):
+    // L306: def __copy__(self):
     // Returns an independent iterator.
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
@@ -332,7 +332,7 @@ struct _islice final : Generator<Any, Any, Any> {
 
 export namespace snk::_dyn_itertools {
 
-// L361: def cycle(iterable, /):
+// L365: def cycle(iterable, /):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct cycle final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -344,8 +344,8 @@ struct cycle final : Generator<Any, Any, Any> {
     Any iterable;
     Any saved;
     Any element;
-    Any _dyn_element_364_4;
-    Any _dyn_element_368_8;
+    Any _dyn_element_368_4;
+    Any _dyn_element_372_8;
     Iterator<Any>* tmp_1 = nullptr;
     bool tmp_2;
     Iterator<Any>* tmp_3 = nullptr;
@@ -358,10 +358,10 @@ struct cycle final : Generator<Any, Any, Any> {
 
     explicit cycle(Any iterable);
 
-    // L364: for: the body, to its next yield (false when it ends)
+    // L368: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L368: for: the body, to its next yield (false when it ends)
+    // L372: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -380,7 +380,7 @@ struct cycle final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L372: def repeat(object, times=None):
+// L376: def repeat(object, times=None):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct repeat final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -390,12 +390,12 @@ struct repeat final : Generator<Any, Any, Any> {
     Any object;
     Any times;
     Any _;
-    Int snk_u_Zudyn_ZuZu379_4;
-    Int snk_u_Zudyn_ZuZu379_4_from_1;
+    Int snk_u_Zudyn_ZuZu383_4;
+    Int snk_u_Zudyn_ZuZu383_4_from_1;
     Any tmp_1;
     Int tmp_2;
-    Int snk_u_Zudyn_ZuZu379_4_to_1;
-    py::RangeLoop<true> snk_u_Zudyn_ZuZu379_4_range_1;
+    Int snk_u_Zudyn_ZuZu383_4_to_1;
+    py::RangeLoop<true> snk_u_Zudyn_ZuZu383_4_range_1;
 
     repeat(Any object, Any times = Any());
 
@@ -416,7 +416,7 @@ struct repeat final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_itertools {
 
-// L383: def _pairs(iterator):
+// L387: def _pairs(iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _pairs final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -427,7 +427,7 @@ struct _pairs final : Generator<Any, Any, Any> {
     Any iterator;
     Any a;
     Any b;
-    Any _dyn_b_387_4;
+    Any _dyn_b_391_4;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -439,7 +439,7 @@ struct _pairs final : Generator<Any, Any, Any> {
 
     explicit _pairs(Any iterator);
 
-    // L387: for: the body, to its next yield (false when it ends)
+    // L391: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -458,7 +458,7 @@ struct _pairs final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L397: def _products(pools):
+// L401: def _products(pools):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _products final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -471,12 +471,12 @@ struct _products final : Generator<Any, Any, Any> {
     Any pool;
     Any x;
     Any y;
-    Any _dyn_pool_399_4;
-    Any snk_h_v_x_400_17;
-    Any snk_h_v_y_400_17;
-    list<Any> snk_h_comp_400_17;
-    Any _dyn_x_401_4;
-    Any _dyn_y_402_8;
+    Any _dyn_pool_403_4;
+    Any snk_h_v_x_404_17;
+    Any snk_h_v_y_404_17;
+    list<Any> snk_h_comp_404_17;
+    Any _dyn_x_405_4;
+    Any _dyn_y_406_8;
     Any tmp_1;
     py::dyn::Loop loop_1;
     py::dyn::Loop loop_2;
@@ -496,10 +496,10 @@ struct _products final : Generator<Any, Any, Any> {
 
     explicit _products(Any pools);
 
-    // L401: for: the body, to its next yield (false when it ends)
+    // L405: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L402: for: the body, to its next yield (false when it ends)
+    // L406: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -529,14 +529,14 @@ export namespace snk::_dyn_itertools {
 // L191: def islice(iterable, /, *args):
 Any islice(Any iterable, tuple_of<Any> _dyn_args);
 
-// L307: def tee(iterable, n=2, /):
+// L311: def tee(iterable, n=2, /):
 Any tee(Any iterable, Any n = py::box(Int(2)));
 
-// L392: def pairwise(iterable, /):
+// L396: def pairwise(iterable, /):
 // Return an iterator of overlapping pairs taken from the input iterator.
 SNK_SMALL Any pairwise(Any iterable);
 
-// L406: def product(*iterables, repeat=1):
+// L410: def product(*iterables, repeat=1):
 Any product(tuple_of<Any> _dyn_iterables, Any repeat = py::box(Int(1)));
 
 // The module variables that hold references: roots of the collector.

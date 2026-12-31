@@ -19,26 +19,32 @@ file functools.cppm ../../stdlib/functools.py
 109 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
-63 104 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
-124 117 total = total + element if func is None else func(total, element)
-137 118 yield total
-164 107 it = iter(iterable)
-165 108 if initial is not None:
-166 109 total = initial
-169 111 first = _take(it)
-171 112 if len(first) == 0:
-172 113 return
-175 114 total = first[0]
-178 115 yield total
-183 116 for element in it:
-252 778 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-308 783 for a, b in iterable:
-312 784 yield function(a, b)
-345 783 for a, b in iterable:
-410 458 def _take[T](it: Iterator[T]) -> list[T]:
-417 459 for x in it:
-419 460 return [x]
-422 461 return []
+64 104 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
+125 117 total = total + element if func is None else func(total, element)
+138 118 yield total
+165 107 it = iter(iterable)
+166 108 if initial is not None:
+167 109 total = initial
+170 111 first = _take(it)
+172 112 if len(first) == 0:
+173 113 return
+176 114 total = first[0]
+179 115 yield total
+184 116 for element in it:
+253 778 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+310 783 for a, b in iterable:
+313 784 try:
+314 785 made = function(a, b)
+l 314 321
+322 787 return
+l 322 323
+324 784 try:
+333 788 yield made
+361 783 for a, b in iterable:
+431 458 def _take[T](it: Iterator[T]) -> list[T]:
+438 459 for x in it:
+440 460 return [x]
+443 461 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file math.cppm ../../stdlib/math.py
 63 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
@@ -48,7 +54,7 @@ file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 49 46 inf: Final = float("inf")
 57 47 nan: Final = float("nan")
-60 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 65 46 inf: Final = float("inf")
 file operator_.cppm ../../stdlib/operator.py
 41 56 def add[T: (int, float, str)](a: T, b: T, /) -> T:
@@ -96,14 +102,20 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 114 54 yield total
 120 55 for element in it:
 170 247 for args in iterable:
-172 248 yield function(*args)
-215 247 for args in iterable:
-256 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
-272 241 def starmap(function, iterable, /):
-277 243 return _starmap(function, iterable) or _starred(function, iterable)
-287 0 
-294 17 _missing = object()
-300 0 
+171 248 try:
+172 249 value = function(*args)
+l 172 185
+187 251 return
+l 186 189
+190 248 try:
+199 252 yield value
+227 247 for args in iterable:
+273 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
+289 241 def starmap(function, iterable, /):
+294 243 return _starmap(function, iterable) or _starred(function, iterable)
+304 0 
+311 17 _missing = object()
+317 0 
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 23 6 def prod(iterable, /, *, start=1):

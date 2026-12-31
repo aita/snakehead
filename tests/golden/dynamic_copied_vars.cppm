@@ -42,7 +42,7 @@ struct C : Object {
     SNK_SMALL void init_();
 
     // L12: def __reduce__(self):
-    Any snk_u_ZuZureduce_Zu();
+    SNK_SMALL Any snk_u_ZuZureduce_Zu();
 
     // L15: def __setstate__(self, state):
     SNK_SMALL void snk_u_ZuZusetstate_Zu(Any state_);

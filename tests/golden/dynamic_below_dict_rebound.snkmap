@@ -116,7 +116,7 @@ l 595 596
 736 121 return cls(*args)
 748 0 
 754 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-756 822 def update(self, other=(), /, **kwds):
+756 826 def update(self, other=(), /, **kwds):
 762 0 
 g 854
 g 857

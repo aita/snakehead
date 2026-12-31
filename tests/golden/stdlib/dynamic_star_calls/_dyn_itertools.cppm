@@ -49,11 +49,10 @@ struct _starred final : Generator<Any, Any, Any> {
     Any function;
     Any iterable;
     Any args;
+    Any value;
     Any _dyn_args_247_4;
     Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
+    bool returning = false;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

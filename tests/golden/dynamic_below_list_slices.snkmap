@@ -4,7 +4,7 @@ file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 34 0 
 40 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-42 822 def update(self, other=(), /, **kwds):
+42 826 def update(self, other=(), /, **kwds):
 48 0 
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
 39 94 class ListObject:

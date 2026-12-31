@@ -26,7 +26,7 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::Generator;
+using py::Any, py::Generator, py::StopIteration;
 
 _starred::_starred(Any function, Any iterable) : function(function), iterable(iterable) {}
 
@@ -37,23 +37,35 @@ bool _starred::body_1(Any& out)
     case 0:
         while (generator_1->next(_dyn_args_247_4)) {
             args = _dyn_args_247_4;
-            // L248: yield function(*args)
-            tmp_2 = py::dyn::positional_of(args);
+            SNK_TRY {
+                {
+                    // L249: value = function(*args)
+                    Any tmp_2 = py::dyn::positional_of(args);
+                    if (py::raised())
+                        return;
+                    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+                    if (py::raised())
+                        return;
+                    Any tmp_4 = py::dyn::call_spread(function, tmp_2, tmp_3);
+                    if (py::raised())
+                        return;
+                    value = tmp_4;
+                }
+            } SNK_EXCEPT(StopIteration) {
+                // L251: return
+                returned = Any();
+                returning = true;
+            } SNK_END_GUARD
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            if (py::raised()) {
+            if (returning) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_4 = py::dyn::call_spread(function, tmp_2, tmp_3);
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            out = tmp_4;
+            // L252: yield value
+            out = value;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -82,6 +94,7 @@ bool _starred::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         args = py::dyn::unbound();
+        value = py::dyn::unbound();
         // L247: for args in iterable:
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
@@ -91,6 +104,10 @@ bool _starred::snk_h_step(Any& out)
             return true;
         }
                 SNK_LEAVE_PASS();
+        if (returning) {
+            state = -1;
+            return false;
+        }
     }
     state = -1;
     return false;
@@ -192,11 +209,10 @@ void _starred::trace_fields(py::Tracer& t) const
     py::trace(t, this->function);
     py::trace(t, this->iterable);
     py::trace(t, this->args);
+    py::trace(t, this->value);
     py::trace(t, this->_dyn_args_247_4);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
+    py::trace(t, this->returning);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

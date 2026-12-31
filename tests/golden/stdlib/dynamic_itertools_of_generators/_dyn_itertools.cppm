@@ -82,7 +82,7 @@ struct Groups_ : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L251: class _Read:
+// L255: class _Read:
 // The elements that tee()'s iterators have read (kept; CPython frees them in links of 57).
 struct Read_ : Object {
     static const py::GcType gc_type;
@@ -100,7 +100,7 @@ struct Read_ : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L279: class _tee:
+// L283: class _tee:
 // Iterator wrapped to make it copyable.
 struct _tee : Object {
     static const py::GcType gc_type;
@@ -109,16 +109,16 @@ struct _tee : Object {
     Any _snk_at{};
     Any dyn_attrs_{};
 
-    // L282: def __init__(self, iterable):
+    // L286: def __init__(self, iterable):
     void init_(Any iterable);
 
-    // L291: def __iter__(self):
+    // L295: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L294: def __next__(self):
+    // L298: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
-    // L302: def __copy__(self):
+    // L306: def __copy__(self):
     // Returns an independent iterator.
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
@@ -550,11 +550,10 @@ struct _starred final : Generator<Any, Any, Any> {
     Any function;
     Any iterable;
     Any args;
+    Any value;
     Any _dyn_args_247_4;
     Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
+    bool returning = false;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -580,7 +579,7 @@ struct _starred final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L328: def _longest(its, fillvalue):
+// L332: def _longest(its, fillvalue):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _longest final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -600,9 +599,9 @@ struct _longest final : Generator<Any, Any, Any> {
     Any values;
     Any i;
     Any value;
-    Any _dyn_y_334_16;
-    Any _dyn_x_340_16;
-    Int _dyn_i_348_8;
+    Any _dyn_y_338_16;
+    Any _dyn_x_344_16;
+    Int _dyn_i_352_8;
     Int tmp_1;
     std::pair<Any, Any> values_1;
     Any tmp_2;
@@ -614,10 +613,10 @@ struct _longest final : Generator<Any, Any, Any> {
     Int tmp_8;
     Any tmp_9;
     bool tmp_10;
-    Int _dyn_i_348_8_from_1;
+    Int _dyn_i_352_8_from_1;
     Int tmp_11;
-    Int _dyn_i_348_8_to_1;
-    py::RangeLoop<true> _dyn_i_348_8_range_1;
+    Int _dyn_i_352_8_to_1;
+    py::RangeLoop<true> _dyn_i_352_8_range_1;
     Any tmp_12;
     bool tmp_13;
     Any tmp_14;
@@ -635,10 +634,10 @@ struct _longest final : Generator<Any, Any, Any> {
 
     _longest(Any its, Any fillvalue);
 
-    // L334: for: the body, to its next yield (false when it ends)
+    // L338: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L340: for: the body, to its next yield (false when it ends)
+    // L344: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -661,7 +660,7 @@ struct _longest final : Generator<Any, Any, Any> {
 
 export namespace snk::_dyn_itertools {
 
-// L361: def cycle(iterable, /):
+// L365: def cycle(iterable, /):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct cycle final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -673,8 +672,8 @@ struct cycle final : Generator<Any, Any, Any> {
     Any iterable;
     Any saved;
     Any element;
-    Any _dyn_element_364_4;
-    Any _dyn_element_368_8;
+    Any _dyn_element_368_4;
+    Any _dyn_element_372_8;
     Iterator<Any>* tmp_1 = nullptr;
     bool tmp_2;
     Iterator<Any>* tmp_3 = nullptr;
@@ -687,10 +686,10 @@ struct cycle final : Generator<Any, Any, Any> {
 
     explicit cycle(Any iterable);
 
-    // L364: for: the body, to its next yield (false when it ends)
+    // L368: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L368: for: the body, to its next yield (false when it ends)
+    // L372: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -713,7 +712,7 @@ struct cycle final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_itertools {
 
-// L383: def _pairs(iterator):
+// L387: def _pairs(iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _pairs final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -724,7 +723,7 @@ struct _pairs final : Generator<Any, Any, Any> {
     Any iterator;
     Any a;
     Any b;
-    Any _dyn_b_387_4;
+    Any _dyn_b_391_4;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -736,7 +735,7 @@ struct _pairs final : Generator<Any, Any, Any> {
 
     explicit _pairs(Any iterator);
 
-    // L387: for: the body, to its next yield (false when it ends)
+    // L391: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -780,13 +779,13 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args);
 //         taken from the given sequence.
 Any starmap(Any function, Any iterable);
 
-// L307: def tee(iterable, n=2, /):
+// L311: def tee(iterable, n=2, /):
 Any tee(Any iterable, Any n = py::box(Int(2)));
 
-// L321: def zip_longest(*iterables, fillvalue=None):
+// L325: def zip_longest(*iterables, fillvalue=None):
 Any zip_longest(tuple_of<Any> _dyn_iterables, Any fillvalue = Any());
 
-// L392: def pairwise(iterable, /):
+// L396: def pairwise(iterable, /):
 // Return an iterator of overlapping pairs taken from the input iterator.
 SNK_SMALL Any pairwise(Any iterable);
 

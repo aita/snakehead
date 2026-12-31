@@ -37,7 +37,7 @@ SNK_SMALL void C::init_()
 }
 
 // L12: def __reduce__(self):
-Any C::snk_u_ZuZureduce_Zu()
+SNK_SMALL Any C::snk_u_ZuZureduce_Zu()
 {
     SNK_DEF("__reduce__", 12, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) object_dict_1);
 

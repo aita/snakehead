@@ -42,7 +42,7 @@ str Bag::str_()
 }
 
 // L17: def __init__(self, **kw):
-void Bag::init_(dict<str, Any> _dyn_kw)
+SNK_SMALL void Bag::init_(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("__init__", 17, void);
 
@@ -125,7 +125,7 @@ bool Bag::eq_(Any o)
 }
 
 // L5: def f(o):
-Any f(Any o)
+SNK_SMALL Any f(Any o)
 {
     SNK_DEF("f", 5, Any);  SNK_ROOTS(o, (Any) object_dict_1, (Any) object_dict_2);
 

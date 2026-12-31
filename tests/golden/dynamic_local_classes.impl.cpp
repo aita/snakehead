@@ -141,7 +141,7 @@ SNK_SMALL void snk_u_reducesZpZflocalsZgZpC::init_()
 }
 
 // L42: def __reduce__(self):
-Any snk_u_reducesZpZflocalsZgZpC::snk_u_ZuZureduce_Zu()
+SNK_SMALL Any snk_u_reducesZpZflocalsZgZpC::snk_u_ZuZureduce_Zu()
 {
     SNK_DEF("__reduce__", 42, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) object_dict_1);
 

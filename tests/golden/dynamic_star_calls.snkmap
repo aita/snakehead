@@ -1,9 +1,15 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
 64 778 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-120 783 for a, b in iterable:
-124 784 yield function(a, b)
-157 783 for a, b in iterable:
+121 783 for a, b in iterable:
+124 784 try:
+125 785 made = function(a, b)
+l 125 132
+133 787 return
+l 133 134
+135 784 try:
+144 788 yield made
+172 783 for a, b in iterable:
 file itertools.impl.cpp ../../stdlib/itertools.py
 file operator_.cppm ../../stdlib/operator.py
 41 66 def mul[T: (int, float)](a: T, b: T, /) -> T:
@@ -53,14 +59,20 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 43 246 def _starred(function, iterable):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 39 247 for args in iterable:
-41 248 yield function(*args)
-84 247 for args in iterable:
-125 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
-141 241 def starmap(function, iterable, /):
-146 243 return _starmap(function, iterable) or _starred(function, iterable)
-156 0 
-163 17 _missing = object()
-169 0 
+40 248 try:
+41 249 value = function(*args)
+l 41 54
+56 251 return
+l 55 58
+59 248 try:
+68 252 yield value
+96 247 for args in iterable:
+142 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
+158 241 def starmap(function, iterable, /):
+163 243 return _starmap(function, iterable) or _starred(function, iterable)
+173 0 
+180 17 _missing = object()
+186 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 73 def max_(*args, **kwds):

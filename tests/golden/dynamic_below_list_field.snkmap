@@ -65,7 +65,7 @@ g 35
 469 116 d.update(other)
 478 0 
 484 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-486 822 def update(self, other=(), /, **kwds):
+486 826 def update(self, other=(), /, **kwds):
 492 0 
 g 568
 g 571

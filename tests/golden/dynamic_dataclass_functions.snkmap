@@ -270,7 +270,7 @@ l 1569 1570
 1729 214 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
 1762 0 
 1768 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-1770 822 def update(self, other=(), /, **kwds):
+1770 826 def update(self, other=(), /, **kwds):
 1776 0 
 g 1950
 g 1953

@@ -295,18 +295,18 @@ bool _islice::next(Any& out)
 
 _pairs::_pairs(Any iterator) : iterator(iterator) {}
 
-// L387: for: the body, to its next yield (false when it ends)
+// L391: for: the body, to its next yield (false when it ends)
 bool _pairs::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_b_387_4)) {
+        while (generator_1->next(_dyn_b_391_4)) {
             if (!SNK_POLLED()) {
                 tstate_1 = 0;
                 return false;
             }
-            b = _dyn_b_387_4;
-            // L388: yield a, b
+            b = _dyn_b_391_4;
+            // L392: yield a, b
             out = py::box(std::pair<Any, Any>{a, b});
             tstate_1 = 1;
             return true;
@@ -338,7 +338,7 @@ bool _pairs::snk_h_step(Any& out)
     case 0:
         a = py::dyn::unbound();
         b = py::dyn::unbound();
-        // L384: a = next(iterator, _pairs)
+        // L388: a = next(iterator, _pairs)
         tmp_1 =
                 py::dyn::module_function<_dyn_itertools::_pairs,
                 fn<Generator<Any, Any, Any>*(Any)>>(
@@ -352,7 +352,7 @@ bool _pairs::snk_h_step(Any& out)
                  return py::dyn::from_generator(f(a[0])); });  SNK_GC(); SNK_LEAVE_PASS();
         tmp_2 = py::dyn::run(py::dyn::Op(42), "", {iterator, tmp_1});  SNK_GC(); SNK_LEAVE_PASS();
         a = tmp_2;
-        // L385: if a is _pairs:
+        // L389: if a is _pairs:
         //           return
         tmp_3 =
                 py::dyn::module_function<_dyn_itertools::_pairs,
@@ -367,12 +367,12 @@ bool _pairs::snk_h_step(Any& out)
                  return py::dyn::from_generator(f(a[0])); });  SNK_GC(); SNK_LEAVE_PASS();
         tmp_4 = py::dyn::is_same(a, tmp_3);  SNK_GC(); SNK_LEAVE_PASS();
         if (tmp_4) {
-            // L386: return
+            // L390: return
             returned = Any();  SNK_GC();
             state = -1;
             return false;
         }
-        // L387: for b in iterator:
+        // L391: for b in iterator:
         tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterator}));
                 SNK_GC(); SNK_LEAVE_PASS();
         generator_1 = tmp_5;
@@ -708,14 +708,14 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
             tmp_22));
 }
 
-// L392: def pairwise(iterable, /):
+// L396: def pairwise(iterable, /):
 // Return an iterator of overlapping pairs taken from the input iterator.
 SNK_SMALL Any pairwise(Any iterable)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
 
-    // L394: return _pairs(iter(iterable))
-    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(394);
+    // L398: return _pairs(iter(iterable))
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(398);
     return py::dyn::from_generator(py::make<_dyn_itertools::_pairs>(tmp_1));
 }
 
@@ -816,7 +816,7 @@ void _pairs::trace_fields(py::Tracer& t) const
     py::trace(t, this->iterator);
     py::trace(t, this->a);
     py::trace(t, this->b);
-    py::trace(t, this->_dyn_b_387_4);
+    py::trace(t, this->_dyn_b_391_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);

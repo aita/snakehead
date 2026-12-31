@@ -286,60 +286,60 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 117 54 raise OverflowError("Python int too large to convert to C ssize_t")
 120 55 return n
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-36 251 class _Read:
-54 279 class _tee:
+36 255 class _Read:
+54 283 class _tee:
 85 89 def count(start=0, step=1):
 112 97 def compress(data, selectors):
 156 104 def takewhile(predicate, iterable, /):
 196 112 def dropwhile(predicate, iterable, /):
 246 124 def filterfalse(function, iterable, /):
 291 220 def _islice(it, start: int, stop: int, step: int):
-337 361 def cycle(iterable, /):
-385 372 def repeat(object, times=None):
-421 383 def _pairs(iterator):
-463 397 def _products(pools):
+337 365 def cycle(iterable, /):
+385 376 def repeat(object, times=None):
+421 387 def _pairs(iterator):
+463 401 def _products(pools):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-36 282 def __init__(self, iterable):
-40 283 it = iter(iterable)
-42 284 if isinstance(it, _tee):
-46 285 self._snk_read = it._snk_read
-49 286 self._snk_at = it._snk_at
-52 288 self._snk_read = _Read(it)
-53 289 self._snk_at = 0
-58 291 def __iter__(self):
-60 292 return self
-64 294 def __next__(self):
-70 295 read = self._snk_read
-73 296 at = self._snk_at
-76 297 if not read.fill(at):
-80 298 raise StopIteration
-83 299 self._snk_at = at + 1
-86 300 return read.values[at]
-94 302 def __copy__(self):
-99 304 return _tee(self)
-108 254 def __init__(self, it):
-110 255 self.it = it
-111 256 self.values = []
-112 257 self.done = False
-113 258 self.running = False
-117 260 def fill(self, i: int) -> bool:
-122 261 if i < len(self.values):
-127 262 return True
-131 263 if self.done:
-133 264 return False
-137 265 if self.running:
-140 266 raise RuntimeError("cannot re-enter the tee iterator")
-143 267 self.running = True
-144 268 try:
-146 269 value = next(self.it, _missing)
+36 286 def __init__(self, iterable):
+40 287 it = iter(iterable)
+42 288 if isinstance(it, _tee):
+46 289 self._snk_read = it._snk_read
+49 290 self._snk_at = it._snk_at
+52 292 self._snk_read = _Read(it)
+53 293 self._snk_at = 0
+58 295 def __iter__(self):
+60 296 return self
+64 298 def __next__(self):
+70 299 read = self._snk_read
+73 300 at = self._snk_at
+76 301 if not read.fill(at):
+80 302 raise StopIteration
+83 303 self._snk_at = at + 1
+86 304 return read.values[at]
+94 306 def __copy__(self):
+99 308 return _tee(self)
+108 258 def __init__(self, it):
+110 259 self.it = it
+111 260 self.values = []
+112 261 self.done = False
+113 262 self.running = False
+117 264 def fill(self, i: int) -> bool:
+122 265 if i < len(self.values):
+127 266 return True
+131 267 if self.done:
+133 268 return False
+137 269 if self.running:
+140 270 raise RuntimeError("cannot re-enter the tee iterator")
+143 271 self.running = True
+144 272 try:
+146 273 value = next(self.it, _missing)
 l 145 149
-150 271 self.running = False
+150 275 self.running = False
 l 150 151
-155 272 if value is _missing:
-157 273 self.done = True
-158 274 return False
-160 275 self.values.append(value)
-161 276 return True
+155 276 if value is _missing:
+157 277 self.done = True
+158 278 return False
+160 279 self.values.append(value)
+161 280 return True
 179 90 """Return a count object whose .__next__() method returns consecutive values."""
 180 91 n = start
 181 92 while True:
@@ -388,41 +388,41 @@ l 150 151
 722 236 if stop != -1 and at > stop:
 728 237 at = stop
 731 238 yield found
-772 364 for element in iterable:
-774 365 yield element
-783 366 saved.append(element)
-804 368 for element in saved:
-806 369 yield element
-834 362 """Return elements from the iterable until it is exhausted. Then repeat the sequence indefinitely."""
-836 363 saved = []
-838 364 for element in iterable:
-849 367 while saved:
-854 368 for element in saved:
-905 373 """repeat(object [,times]) -> create an iterator which returns the object
-906 376 if times is None:
-907 377 while True:
-909 378 yield object
-916 379 for _ in range(times):
-925 380 yield object
-966 387 for b in iterator:
-972 388 yield a, b
-981 389 a = b
-1001 384 a = next(iterator, _pairs)
+772 368 for element in iterable:
+774 369 yield element
+783 370 saved.append(element)
+804 372 for element in saved:
+806 373 yield element
+834 366 """Return elements from the iterable until it is exhausted. Then repeat the sequence indefinitely."""
+836 367 saved = []
+838 368 for element in iterable:
+849 371 while saved:
+854 372 for element in saved:
+905 377 """repeat(object [,times]) -> create an iterator which returns the object
+906 380 if times is None:
+907 381 while True:
+909 382 yield object
+916 383 for _ in range(times):
+925 384 yield object
+966 391 for b in iterator:
+972 392 yield a, b
+981 393 a = b
+1001 388 a = next(iterator, _pairs)
 g 1013
-1014 384 a = next(iterator, _pairs)
-1019 385 if a is _pairs:
+1014 388 a = next(iterator, _pairs)
+1019 389 if a is _pairs:
 g 1028
-1029 385 if a is _pairs:
-1033 386 return
-1038 387 for b in iterator:
-1091 401 for x in result:
-1093 402 for y in pools[-1]:
-1131 403 yield tuple(x + [y])
-1169 398 result = [[]]
-1176 399 for pool in pools[:-1]:
-1180 400 result = [x + [y] for x in result for y in pool]
-1194 399 for pool in pools[:-1]:
-1196 401 for x in result:
+1029 389 if a is _pairs:
+1033 390 return
+1038 391 for b in iterator:
+1091 405 for x in result:
+1093 406 for y in pools[-1]:
+1131 407 yield tuple(x + [y])
+1169 402 result = [[]]
+1176 403 for pool in pools[:-1]:
+1180 404 result = [x + [y] for x in result for y in pool]
+1194 403 for pool in pools[:-1]:
+1196 405 for x in result:
 1237 33 def _size(x) -> int:
 1244 35 if not isinstance(x, int):
 1247 36 if not hasattr(x, "__index__"):
@@ -453,28 +453,28 @@ l 1258 1260
 1508 215 if step < 1:
 1511 216 raise ValueError("Step for islice() must be a positive integer or None.")
 1516 217 return _islice(iter(iterable), first, stop, step)
-1526 307 def tee(iterable, n=2, /):
-1531 308 """Returns a tuple of n independent iterators."""
-1537 309 if not isinstance(n, int):
-1541 310 if not hasattr(n, "__index__"):
-1547 311 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
-1554 312 n = n.__index__()
-1558 313 if n < 0:
-1561 314 raise ValueError("n must be >= 0")
-1565 315 if n == 0:
-1567 316 return ()
-1570 317 first = _tee(iterable)
-1573 318 return tuple([first] + [_tee(first) for _ in range(n - 1)])
-1609 392 def pairwise(iterable, /):
-1614 394 return _pairs(iter(iterable))
-1619 406 def product(*iterables, repeat=1):
-1626 407 """Cartesian product of input iterables.  Equivalent to nested for-loops."""
-1629 408 if repeat < 0:
-1632 409 raise ValueError("repeat argument cannot be negative")
-1636 410 pools = [tuple(pool) for pool in iterables] * repeat
-1648 411 if not pools:
-1651 412 return iter([()])
-1655 413 return _products(pools)
+1526 311 def tee(iterable, n=2, /):
+1531 312 """Returns a tuple of n independent iterators."""
+1537 313 if not isinstance(n, int):
+1541 314 if not hasattr(n, "__index__"):
+1547 315 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
+1554 316 n = n.__index__()
+1558 317 if n < 0:
+1561 318 raise ValueError("n must be >= 0")
+1565 319 if n == 0:
+1567 320 return ()
+1570 321 first = _tee(iterable)
+1573 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
+1609 396 def pairwise(iterable, /):
+1614 398 return _pairs(iter(iterable))
+1619 410 def product(*iterables, repeat=1):
+1626 411 """Cartesian product of input iterables.  Equivalent to nested for-loops."""
+1629 412 if repeat < 0:
+1632 413 raise ValueError("repeat argument cannot be negative")
+1636 414 pools = [tuple(pool) for pool in iterables] * repeat
+1648 415 if not pools:
+1651 416 return iter([()])
+1655 417 return _products(pools)
 1659 0 
 1666 17 _missing = object()
 1672 0 
