@@ -198,17 +198,31 @@ let give_beside project =
     Vmgen.beside := { image = Driver.Standard.image (); names; refused }
   end
 
+let building_vm () = prerr_endline "note: building the register VM with runtime/vm/build.py, once"
+
+(* The library of standard modules compiled to C++ that the image just made calls *)
+let std_file : string option ref = ref None
+
+(* That library for the program just loaded, where it has one of those modules, and there is one made of the same sources for the VM that will run it.
+   SNAKEHEAD_VM_STD=0: their bytecode, as everywhere else *)
+let std_library ?runtime ~(project : Semantic.Project.t) ~libs () =
+  if Sys.getenv_opt "SNAKEHEAD_VM_STD" = Some "0" || Vmgen.loads_modules () || Semantic.Project.has_host project || Driver.Std_library.sources () = [] then None
+  else Option.bind (std_toolchain ~project) (fun t ->
+      let exe = shvm ?runtime ~project ~libs ~building:building_vm () in
+      let key = std_key_file (Filename.dirname exe) in
+      if Sys.file_exists key then Driver.Std_library.find t ~key:(Syntax.Parse.read_file key) else None)
+
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
    [program]: [file]'s program, read back from its HIR's JSON. [loaded]: called when the program is read, before it is
    compiled. *)
-let compile_file ?program ?(loaded = ignore) ?(std = false) ~(project : Semantic.Project.t) file =
+let compile_file ?program ?(loaded = ignore) ?(std = false) ?runtime ?(libs = Driver.Native.Auto) ~(project : Semantic.Project.t) file =
   let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; Vmgen.offer := Driver.Exports.offer; p in
   loaded ();
   ignore (Opt.run ~vm:true p);
   give_beside project;
-  (* (SNAKEHEAD_VM_STD=0: their bytecode, as everywhere else) *)
-  Vmgen.Std_so.active := std && Sys.getenv_opt "SNAKEHEAD_VM_STD" <> Some "0" && not (Vmgen.loads_modules ()) && std_toolchain ~project <> None;
+  std_file := if std then std_library ?runtime ~project ~libs () else None;
+  Vmgen.Std_so.active := !std_file <> None;
   let image = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
@@ -390,16 +404,14 @@ let write_glue ~(project : Semantic.Project.t) ~out glue =
 (* The program's image [out] run on shvm, or on one with its host's glue: the exit status *)
 let run ?runtime ~libs ~(project : Semantic.Project.t) ~out ~args glue =
   let loading = Vmgen.loads_modules () in
-  let building () = prerr_endline "note: building the register VM with runtime/vm/build.py, once" in
+  let building = building_vm in
   let exe = match glue, write_glue ~project ~out glue with
     | Some ((_, modules), program), host :: entry ->
       let entry = match entry with e :: _ -> Some (absolute e) | [] -> None in
       shvm_with_host ?runtime ?entry ~loading ~libs ~project ~program ~glue:(absolute host) ~modules (Filename.remove_extension out ^ ".shvm")
     | _ -> shvm ?runtime ~project ~libs ~loading ~building () in
   (* (the host's driver runs the image linked into it: no image argument) *)
-  let std = match std_toolchain ~project with
-    | Some t when Vmgen.uses_std () -> [ "--std"; Driver.Std_library.path t ~key:(Syntax.Parse.read_file (std_key_file (Filename.dirname exe))) ]
-    | _ -> [] in
+  let std = match !std_file with Some f when Vmgen.uses_std () -> [ "--std"; f ] | _ -> [] in
   Driver.Toolchain.run ~program:true exe (if project.main <> None then args else std @ out :: args)
 
 (* The REPL (Repl), after the program [program] (a file and its arguments, or []), on shvm, or on another device: a command that speaks its protocol. *)

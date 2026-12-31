@@ -46,6 +46,7 @@ std::string differs(std::string_view theirs, std::string_view ours)
 struct Library {
     std::unordered_map<std::string_view, Native> natives;
     std::string error;
+    std::string_view sources;   // a line "MODULE DIGEST" for each of its modules
 
     Library()
     {
@@ -70,6 +71,8 @@ struct Library {
         void (*start)() = nullptr;
         std::memcpy(&start, &found, sizeof start);
         start();   // (the tops of its modules)
+        if (const auto* const made = static_cast<const char*>(dlsym(library, "snakehead_std_sources")); made != nullptr)
+            sources = made;
         for (const Entry* e = entries; e->name != nullptr; e++)
             natives.emplace(e->name, e->fn);
     }
@@ -84,6 +87,15 @@ Native std_native(const std::string& name, std::string* error)
     static const Library library;
     if (const auto it = library.natives.find(name); it != library.natives.end())
         return it->second;
+    // (no call of the image's: the digest of the sources that it takes the module to have, "std:MODULE#DIGEST")
+    if (const std::size_t at = name.find('#'); at != std::string::npos && library.error.empty()) {
+        const std::string line = "\n" + name.substr(4, at - 4) + " " + name.substr(at + 1);
+        if (const std::size_t found = library.sources.find(line);
+            found != std::string_view::npos && (found + line.size() == library.sources.size() || library.sources[found + line.size()] == '\n'))
+            return [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = 0; };
+        *error = "the library of standard modules was made of another source of " + name.substr(4, at - 4) + " than this image";
+        return nullptr;
+    }
     *error = library.error.empty() ? "the library of standard modules has no " + name.substr(4) : library.error;
     return nullptr;
 }

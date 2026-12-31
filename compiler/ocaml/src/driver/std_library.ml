@@ -99,6 +99,37 @@ let text () =
   line "_ready = [0]";
   (Buffer.contents b, List.rev !entries)
 
+(* The digest of the sources of each of the modules that the program just loaded has: its own and those of all standard modules that it imports, made
+   as a loaded module's is (Syntax.Loaded.source) *)
+let sources () =
+  let units = !Semantic.Front.all_units in
+  List.filter_map (fun md ->
+      if not (Hashtbl.mem units md) then None
+      else begin
+        let seen = Hashtbl.create 16 in
+        let rec visit n = match Hashtbl.find_opt units n with
+          | Some (u : Semantic.Front.unit_) when not (Hashtbl.mem seen n) && Semantic.Stdmods.in_dir u.path ->
+            Hashtbl.replace seen n (Syntax.Parse.read_file u.path);
+            List.iter visit u.deps
+          | _ -> () in
+        visit md;
+        let all = List.sort compare (List.of_seq (Hashtbl.to_seq seen)) in
+        Some (md, Digest.to_hex (Digest.string (String.concat "\000" (List.concat_map (fun (n, text) -> [ n; text ]) all))))
+      end) Vmgen.Std_so.modules
+
+(* What stands before the digests in the library, a line "MODULE DIGEST" for each *)
+let sources_mark = "\nsnakehead-std-sources\n"
+
+(* Whether the library in [file] was made of the sources of the program just loaded, as far as it uses it *)
+let fits file =
+  let text = In_channel.with_open_bin file In_channel.input_all in
+  match Str.search_forward (Str.regexp_string sources_mark) text 0 with
+  | exception Not_found -> false
+  | at ->
+    let from = at + String.length sources_mark in
+    let lines = String.split_on_char '\n' (String.sub text from (String.index_from text from '\000' - from)) in
+    List.for_all (fun (md, d) -> List.mem (md ^ " " ^ d) lines) (sources ())
+
 (* The unit beside the modules': the key, the entries and the start *)
 let unit ~key ~root entries =
   let space = Hir.namespace_of root in
@@ -110,6 +141,9 @@ extern "C" {
 extern const char snakehead_std_key[];
 const char snakehead_std_key[] =
 %s;
+extern const char snakehead_std_sources[];
+const char snakehead_std_sources[] =
+%s;
 extern const snakehead::vm::host::Entry snakehead_std_entries[];
 const snakehead::vm::host::Entry snakehead_std_entries[] = {
 %s    {nullptr, nullptr},
@@ -117,6 +151,7 @@ const snakehead::vm::host::Entry snakehead_std_entries[] = {
 void snakehead_std_start() { %s::snk_h_start(); }
 }
 |} root (Loadable.literal key)
+    (Loadable.literal ~blank:true (String.sub sources_mark 0 (String.length sources_mark - 1) ^ String.concat "" (List.map (fun (md, d) -> "\n" ^ md ^ " " ^ d) (sources ()))))
     (String.concat "" (List.map (fun (f, n) -> Printf.sprintf "    {\"%s\", snakehead::vm::host::std_entry<&%s::%s>},\n" n space f) entries)) space
 
 (* The VM's unit with the key (runtime/vm/build.py --std-key) *)
@@ -133,17 +168,17 @@ let key (t : Toolchain.t) ~runtime =
   String.concat "\n" (List.filter (fun l -> l <> "" && not (String.starts_with ~prefix:"snakehead " l)) lines) ^ "\n"
 
 (* The files of stdlib/ that the modules' code may come from *)
-let rec sources d =
+let rec files_of d =
   List.concat_map (fun f ->
       let p = Filename.concat d f in
-      if f = "__pycache__" then [] else if Sys.is_directory p then sources p else if Filename.check_suffix f ".py" then [ p ] else [])
+      if f = "__pycache__" then [] else if Sys.is_directory p then files_of p else if Filename.check_suffix f ".py" then [ p ] else [])
     (List.sort compare (Array.to_list (Sys.readdir d)))
 
 (* The library's file: made by this compiler, in a process of its own, where the cache has none for [key] *)
 let path (t : Toolchain.t) ~key =
   (* (by their times: each run of a program that uses the library asks) *)
   let stamp f = let s = Unix.stat f in Printf.sprintf "%s %d %.6f" f s.st_size s.st_mtime in
-  let source = String.concat "\n" (List.map stamp (match Lazy.force Semantic.Stdmods.dir with Some d -> sources d | None -> [])) in
+  let source = String.concat "\n" (List.map stamp (match Lazy.force Semantic.Stdmods.dir with Some d -> files_of d | None -> [])) in
   let compiler = stamp Sys.executable_name in
   let dir = Filename.concat (Filename.concat (match Cache.root () with Some d -> d | None -> Filename.get_temp_dir_name ()) "vm-std")
       (String.sub (Digest.to_hex (Digest.string (String.concat "\n" [ compiler; key; source ]))) 0 24) in
@@ -164,3 +199,13 @@ let path (t : Toolchain.t) ~key =
       end);
   Cache.mark_used dir;
   file
+
+(* The library for the program just loaded, whose image then calls it, or None: the modules' bytecode is used. SNAKEHEAD_LOAD_LOG=1 says why *)
+let find t ~key =
+  let log why = match Sys.getenv_opt "SNAKEHEAD_LOAD_LOG" with
+    | None | Some ("" | "0") -> ()
+    | Some _ -> prerr_endline ("snakehead: the standard modules' bytecode is used, not their library: " ^ why) in
+  match path t ~key with
+  | file when fits file -> Vmgen.Std_so.sources := sources (); Some file
+  | file -> log (file ^ " was made of other sources"); None
+  | exception (Failure why | Sys_error why) -> log why; None

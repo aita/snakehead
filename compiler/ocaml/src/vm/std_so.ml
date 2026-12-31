@@ -14,9 +14,16 @@ let modules = [ "re._engine"; "json._scan" ]
 (* Whether the image being made is for a VM that has the library (Cli.Vm_cmd) *)
 let active = ref false
 
+(* The digest of the sources of each that the program has (Driver.Std_library.sources), which the library has too: an image and a library of
+   different sources do not go together. "std:MODULE#DIGEST" is among the image's natives, where runtime/vm/std_so.cpp compares it *)
+let sources : (string * string) list ref = ref []
+
 let prefix = "std:"
+let source_name (md, digest) = prefix ^ md ^ "#" ^ digest
 let is_name n = String.starts_with ~prefix n
 let is_class (c : cls) = match c.chost with Some n -> is_name n | None -> false
+
+let module_of n = List.find_opt (fun m -> String.starts_with ~prefix:(prefix ^ m ^ ".") n) modules
 
 (* What a value of type [t] is in both: its word, or the same object. A list of others is the VM's own form *)
 let crosses (t : ty) =

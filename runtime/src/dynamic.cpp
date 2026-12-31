@@ -33,6 +33,7 @@
 #endif
 
 #include "few.hpp"
+#include "pickle_text.hpp"
 #include "message.hpp"
 
 namespace snakehead {
@@ -12824,25 +12825,6 @@ Any facts(const Any& type)
 // -- plain values (stdlib/pickle.py's _Writer and _Reader do the same for every value, and say what is wrong) --
 
 namespace {
-constexpr std::size_t frame_target = 64 * 1024;
-constexpr std::int64_t batch = 1000;
-constexpr int deepest = 200;   // (deeper values are left to pickle.py, whose stack is its own)
-
-void put_number(std::string& out, std::uint64_t v, int bytes)
-{
-    for (int i = 0; i < bytes; i++)
-        out += static_cast<char>(v >> (8 * i) & 0xFF);
-}
-SNK_AT_ONCE std::uint64_t number_at(const char* p, int bytes)
-{
-    if (bytes == 1)
-        return static_cast<unsigned char>(*p);
-    std::uint64_t v = 0;
-    for (int i = 0; i < bytes; i++)
-        v |= static_cast<std::uint64_t>(static_cast<unsigned char>(p[i])) << (8 * i);
-    return v;
-}
-
 // The library's datetime.date, where the program has it
 const Descriptor* date_type()
 {
@@ -12915,9 +12897,9 @@ private:
 // A stream of protocol 4 or 5 of a value made of None, bools, ints, floats, strs, bytes, dates, lists, tuples, dicts, sets and objects of
 // the program's plain classes. No code of the program's runs, and nothing is collected, so that every object stays where it is and is
 // known by its address.
-class PlainWriter {
+class PlainWriter : public PlainText {
 public:
-    PlainWriter(int protocol, std::string_view modules) : out_{'\x80', static_cast<char>(protocol)}, places_(64), modules_(modules), date_(date_type()) {}
+    PlainWriter(int protocol, std::string_view modules) : PlainText(protocol), modules_(modules), date_(date_type()) {}
     bool value(const Any& a, int depth)   // false: a value that it does not take
     {
         if (buf_.size() >= frame_target)
@@ -13008,92 +12990,7 @@ public:
         }
         return false;
     }
-    std::string finish()
-    {
-        buf_ += '.';
-        commit_frame();
-        return std::move(out_);
-    }
-
 private:
-    void commit_frame()
-    {
-        if (buf_.size() >= 4) {
-            out_ += '\x95';
-            put_number(out_, buf_.size(), 8);
-        }
-        out_ += buf_;
-        buf_.clear();
-    }
-    void sized(std::string_view t, char small, char large, char huge)
-    {
-        const std::size_t n = t.size();
-        std::string& to = n >= frame_target ? (commit_frame(), out_) : buf_;
-        if (n <= 0xFF) {
-            to += small;
-            to += static_cast<char>(n);
-        } else if (n <= 0xFFFFFFFF) {
-            to += large;
-            put_number(to, n, 4);
-        } else {
-            to += huge;
-            put_number(to, n, 8);
-        }
-        to += t;
-    }
-    void integer(const Int& x)
-    {
-        if (x.is_small()) {
-            const std::int64_t v = x.value();
-            if (v >= 0 && v <= 0xFFFF) {
-                buf_ += v <= 0xFF ? 'K' : 'M';
-                return put_number(buf_, static_cast<std::uint64_t>(v), v <= 0xFF ? 1 : 2);
-            }
-            if (v >= INT32_MIN && v <= INT32_MAX) {
-                buf_ += 'J';
-                return put_number(buf_, static_cast<std::uint64_t>(v), 4);
-            }
-            const int n = std::bit_width(static_cast<std::uint64_t>(v < 0 ? ~v : v)) / 8 + 1;
-            buf_ += '\x8a';
-            buf_ += static_cast<char>(n);
-            return put_number(buf_, static_cast<std::uint64_t>(v), n);
-        }
-        const Int bits = int_bit_length(x < 0 ? -x - 1 : x);
-        const std::size_t n = static_cast<std::size_t>(bits.value()) / 8 + 1;
-        if (n < 256) {
-            buf_ += '\x8a';
-            buf_ += static_cast<char>(n);
-        } else {
-            buf_ += '\x8b';
-            put_number(buf_, n, 4);
-        }
-        buf_ += int_to_bytes(x, Int(static_cast<std::int64_t>(n)), "little", true).view();
-    }
-    // n values, `size` items each, as CPython's batches: one alone without a mark
-    template <class F>
-    bool batches(std::int64_t n, int size, char one, char many, F each)
-    {
-        if (n == 0)
-            return true;
-        if (n == 1) {
-            if (!each(0))
-                return false;
-            buf_ += one;
-            return true;
-        }
-        for (std::int64_t i = 0; i < n;) {
-            buf_ += '(';
-            const std::int64_t end = std::min(i + batch, n);
-            const bool full = end - i == batch;
-            for (; i < end; i++)
-                if (!each(i))
-                    return false;
-            buf_ += many;
-            if (i == n && full && size == 2)   // (a dict ends with a batch that is not full: one of none)
-                (buf_ += '(') += many;
-        }
-        return true;
-    }
     bool tuple(const Any& a, int depth)
     {
         const auto& items = static_cast<const ListObject<Any>*>(a.object())->items;
@@ -13258,53 +13155,6 @@ private:
         return true;
     }
 
-    // -- the memo: the objects' addresses, by open addressing --
-    struct Slot {
-        const Object* object = nullptr;
-        std::int64_t index = -1;   // -1: free
-    };
-    // (the empty str's address and the empty bytes', one of each)
-    static const Object* empty(int which)
-    {
-        alignas(16) static constexpr char at[2][16] = {};
-        return reinterpret_cast<const Object*>(at[which]);
-    }
-    std::size_t slot_of(const Object* o) const
-    {
-        std::size_t i = static_cast<std::size_t>((reinterpret_cast<std::uintptr_t>(o) >> 4) * 0x9E3779B97F4A7C15u >> 20) & (places_.size() - 1);
-        while (places_[i].index >= 0 && places_[i].object != o)
-            i = (i + 1) & (places_.size() - 1);
-        return i;
-    }
-    std::int64_t find(const Object* o) const { return places_[slot_of(o)].index; }
-    bool known(const Object* o)
-    {
-        const std::int64_t at = find(o);
-        if (at < 0)
-            return false;
-        buf_ += at < 256 ? 'h' : 'j';
-        put_number(buf_, static_cast<std::uint64_t>(at), at < 256 ? 1 : 4);
-        return true;
-    }
-    void memoize(const Object* o)   // (null: of nothing that comes again)
-    {
-        buf_ += '\x94';
-        if (o == nullptr) {
-            count_++;
-            return;
-        }
-        if (static_cast<std::size_t>(count_ + 1) * 2 > places_.size()) {
-            const std::vector<Slot> before = std::exchange(places_, std::vector<Slot>(places_.size() * 4));
-            for (const Slot& s : before)
-                if (s.index >= 0)
-                    places_[slot_of(s.object)] = s;
-        }
-        places_[slot_of(o)] = {o, count_++};
-    }
-
-    std::string out_, buf_;   // what is written; the frame under way
-    std::vector<Slot> places_;
-    std::int64_t count_ = 0;
     struct alignas(16) Name {
         std::string text;
     };
@@ -13313,33 +13163,6 @@ private:
     std::string_view modules_;
     const Descriptor* date_;
 };
-
-// Whether t is UTF-8, a surrogate allowed as "surrogatepass" does
-bool utf8_or_surrogates(std::string_view t)
-{
-    for (std::size_t i = 0; i < t.size();) {
-        if (std::uint64_t eight; i + 8 <= t.size() && (std::memcpy(&eight, t.data() + i, 8), (eight & 0x8080808080808080u) == 0)) {
-            i += 8;
-            continue;
-        }
-        const auto b = static_cast<unsigned char>(t[i]);
-        if (b < 0x80) {
-            i++;
-            continue;
-        }
-        const std::size_t n = b < 0xC2 ? 0 : b < 0xE0 ? 2 : b < 0xF0 ? 3 : b < 0xF5 ? 4 : 0;
-        if (n == 0 || i + n > t.size())
-            return false;
-        for (std::size_t k = 1; k < n; k++)
-            if ((static_cast<unsigned char>(t[i + k]) & 0xC0) != 0x80)
-                return false;
-        const auto c = static_cast<unsigned char>(t[i + 1]);
-        if ((b == 0xE0 && c < 0xA0) || (b == 0xF0 && c < 0x90) || (b == 0xF4 && c > 0x8F))
-            return false;
-        i += n;
-    }
-    return true;
-}
 
 // The value of such a stream (and of protocols 2 and 3), with the opcodes that CPython writes for it; an empty optional where
 // it has another opcode or is not well formed, which pickle.py then reads from the start

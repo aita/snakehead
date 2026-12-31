@@ -5333,6 +5333,9 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
   List.iter emit_class (ordered_classes (List.map snd classes));
   if entry_of () = None && loads_modules () then request_offered ();
   compile_instances ();
+  (* (what the image's part of the standard library that is compiled to C++ was made of) *)
+  List.iter (fun md -> Option.iter (fun d -> ignore (native (Std_so.source_name (md, d)))) (List.assoc_opt md !Std_so.sources))
+    (List.sort_uniq String.compare (List.filter_map (fun n -> if Std_so.is_name n then Std_so.module_of n else None) (items !img.natives)));
   (* reflect.FieldInfo and dataclasses.Field, where reflection lists fields *)
   if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   (* (of a loaded module: Compile_loaded) *)

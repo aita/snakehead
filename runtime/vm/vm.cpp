@@ -81,6 +81,7 @@ import snakehead;
 #endif
 
 #include "../src/few.hpp"
+#include "../src/pickle_text.hpp"
 #include "vm_host.hpp"
 #if SNAKEHEAD_VM_STD
 #include "std_so.hpp"
@@ -420,6 +421,10 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = f
 Word pickle_classes();   // (dynamic.inc)
 Word pickle_blank(Word type);
 Word pickle_facts(Word type);
+namespace {
+Word pickle_plain_dumps(Word v, Int protocol, str modules);   // (pickle.inc)
+Word pickle_plain_loads(bytes data, str modules);
+}
 std::string set_text(Object* s);
 void throw_key(Word key);
 bool sets_equal(Object* a, Object* b);
@@ -3149,8 +3154,8 @@ constexpr NativeEntry native_table[] = {
     {"pickle.classes", NV(x) *r = pickle_classes(); NE},
     {"pickle.blank", NV(x) *r = pickle_blank(a[0]); NE},
     {"pickle.facts", NV(x) *r = pickle_facts(a[0]); NE},
-    {"pickle.plain_dumps", NV(x) *r = wp(nullptr); NE},   // (stdlib/pickle.py does it)
-    {"pickle.plain_loads", NV(x) *r = wp(nullptr); NE},
+    {"pickle.plain_dumps", NV(x) *r = pickle_plain_dumps(a[0], iv(a[1]), as_str(a[2])); NE},
+    {"pickle.plain_loads", NV(x) *r = pickle_plain_loads(as_bytes(a[0]), as_str(a[1])); NE},
 #if SNAKEHEAD_VM_LOADING
     {"import.module", NV(x) *r = import_module(as_str(a[0]).text(), false); NE},
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},
@@ -7112,6 +7117,7 @@ void reflect_vars(Object* o, Word* r);
 #if SNAKEHEAD_VM_BORDER
 #include "border.inc"
 #endif
+#include "pickle.inc"
 
 // The last value the prompt showed, in the variable the host reads as `_` ("repl.$last")
 void keep_shown(Word v, const Image* im, std::uint32_t t)

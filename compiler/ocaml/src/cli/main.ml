@@ -639,7 +639,7 @@ let run o ?program ~libs ~(project : Semantic.Project.t) file =
      | [] -> ());
     use_shvm o;
     let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
-    let image, glue = Kinds.image ?program ~std:true ~host:true ~board:false ~without:(Printf.sprintf "`snakehead run --native %s` compiles it to C++" file) ~project file in
+    let image, glue = Kinds.image ?program ~std:true ?runtime:o.runtime ~libs ~host:true ~board:false ~without:(Printf.sprintf "`snakehead run --native %s` compiles it to C++" file) ~project file in
     let out = Kinds.image_path ~build_dir file in
     Kinds.write_image ?runtime:o.runtime ~project ~out image;
     exit (Vm_cmd.run ?runtime:o.runtime ~libs ~project ~out ~args:o.args glue)
