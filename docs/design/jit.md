@@ -77,7 +77,7 @@ browsers, and jit.inc refuses to compile for them.
 - **Generators.** `RESUME`, `YIELD`, `GEN` and a generator's end go from compiled code to compiled code
   as calls and returns do, their work done by two helpers (`h_resume`, `h_suspend`). Closing one,
   throwing into one and `StopIteration` are the interpreter's.
-- **Heavier instructions** (dicts, natives, strs, `NEW`, function values) call a helper, which does
+- **Heavier instructions** (dicts, strs, large objects, function values) call a helper, which does
   what the interpreter's case does with the same runtime functions, and says whether an exception is
   pending; the frame's `ip` is written before each helper.
 - **Dynamic code.** Arithmetic and comparisons test for two 48-bit ints, then for floats. An
@@ -282,7 +282,8 @@ each byte read or written was a call of a native.
 | `UNBOX`, `ANYIS` | the int of 48 bits, the float, the bool; an object of the very type (`sure_type`: a class of the program, str, a list of Anys, bytes, a bytearray); the rest (a subclass, an enum's member, the error) `h_unbox` and `h_more` |
 | `GETFC`, `SETFS` | the field's bit in the word of the object that says which are set; the cell knows the class and the word's place |
 | `CALLN` of `b.get` and `b.set` | `BGET`, `BSET` (`typed_byte`) |
-| `POWF`, `LAPPENDV`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
+| `LGETV`, `LSETV`, `LAPPENDV` | a stencil for the kind of list that the instruction names (`LGET_U8` and its like), which asks the object's type too; another kind, an error, a list that grows: a helper |
+| `POWF`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
 | `NOTNONE`, `CHECK` | one test (`NOTZERO`); the error is the interpreter's |
 
 Not all of it was the JIT's. `set(x for x in xs)` with items of no known type was an error to the checker, which then took every name of
@@ -411,8 +412,79 @@ Each against the JIT without it, the fastest of 21 runs or more.
   programs that call through a vtable; and clang gives a stencil's hot path the saves of registers that
   only its slow call needs, so a slow call goes in a stencil of its own, reached by a tail call.
 
-Not tried: joining a comparison with the jump after it for dynamic code, inlining allocation, inlining
-small callees.
+Not tried: inlining small callees.
+
+### The same JIT, faster (2026-12-30)
+
+What was left to gain without another tier: measured against 0.4's JIT on one machine (4 CPUs, shared), the VMs taking turns, the fastest of
+14 runs or more in milliseconds. Every other part of `bench/vm_jit` is within 5% (`float_loop` too, whose code is the same: it takes 4% longer or not by where in
+the cache it is, and 1.00 of the time at the place it had). CPython is 3.14.6 without its JIT.
+
+| ms | before | now | | CPython |
+|---|---|---|---|---|
+| operators: `a + b`, a class with `__add__` | 25.1 | 7.6 | 3.3 | 20.2 |
+| called_objects: `f(i)`, a class with `__call__` | 22.8 | 8.6 | 2.7 | 28.4 |
+| digits: `x % 10`, `x // 10` | 4.3 | 2.1 | 2.1 | 30.2 |
+| tuples: `return a, b` | 8.9 | 5.6 | 1.6 | 38.3 |
+| chain: lists of new nodes | 6.6 | 4.6 | 1.4 | 31.4 |
+| objects, bintrees, aobench | 11.4, 34.9, 20.8 | 8.7, 28.3, 18.2 | 1.31, 1.23, 1.14 | |
+| fibonacci: `a, b = b, a + b` of big ints | 6.8 | 5.8 | 1.17 | 6.2 |
+| generators, comprehensions | 7.5, 6.4 | 6.9, 5.7 | 1.09, 1.12 | |
+| strings, walks (a dict's) | 9.0, 9.2 | 8.4, 8.4 | 1.07, 1.10 | |
+| pyperformance's chaos, richards | 12.0, 3.66 | 8.7, 2.93 | 1.37, 1.25 | |
+| its deltablue, nqueens, fannkuch, nbody | 1.12, 35.4, 126, 8.4 | 1.05, 33.7, 124, 8.4 | 1.06, 1.05, 1.02, 1.01 | |
+
+- **An operator's method** ran in a dispatch loop of its own, under a host entry: 126 ns for a `a + b` that was 16 ns as `a.plus(b)`. `OPER`, the
+  cold code of the arithmetic of dynamic code, pushes the method's frame (`h_oper`), above the caller's registers, so that the operands are still
+  there when it returns `NotImplemented` (`operator_result`: the reflected method, then what the runtime does). What a class has for an operation is remembered by the class and the operation
+  (`Found`). Left to the runtime: two objects of two classes, enums, dicts, sets, the modules whose methods decline by an exception, generators. A
+  `__call__` is pushed as a method is (`call_method`).
+- **Shared stencils.** `OPERS`, `OPERATED` and `LEAVES` are in the cache once, after the constants; an instruction's cold code is 15 bytes that lead there, for
+  the 116 of `KEEP`. With one for each instruction the check of "functions defined anew" had failed (6,773 bytes of the cache for 5,714; now 5,325).
+- **Cells of the heap.** `NEW_0` to `NEW_4` (objects of up to 80 bytes) and `TUPLE_1` to `TUPLE_4` do what `gc::allocate` does in it, while no mark and no sweep is under way and no step comes
+  due; else, and with the mini collector, the function. `gc::allocate` itself divided by the cell's size where that is not a constant, the
+  hottest place of `new_tuple` and `snk_rt_big_new`: it multiplies by the inverse that each page has. An object made so is not in the count that
+  `host_call` compares to report a host's function that made objects of the program: one that calls the program back, which makes nothing else, is not reported.
+- **`//` and `%` by a constant** below 2**31: the upper half of a product with 2**64 / K, exact for a word below 2**32; above, a division.
+- **`DYNTO`** of a class, a str, a bool, or one of the first two and None has `UNBOX`'s stencils: 13% of richards's time was `dyn_to`.
+- **A `for` over a generator** resumes and suspends it by two functions that call none and so save no registers.
+- **`CALLN`** calls the native with no helper between; `a, b = b, a + b` makes no tuple (the compiler's; the interpreter gains too).
+
+- **Lists of fixed-width items** (`list[u8]` to `list[f32]`). `LGETV`, `LSETV` and `LAPPENDV` did not say the kind of the list, and each was a call of a helper that looked for it by
+  a row of comparisons. A word after the instruction names it now (image version 34). It is a hint: the stencil compares the object's type, so that a wrong word costs a call of the
+  helper and nothing else. `bench/vm_jit/narrow.py`, the fastest of 15 runs, against the JIT above without it:
+
+| ms | before | now | |
+|---|---|---|---|
+| bytes_blur: three reads and a store of `u8` | 44.4 | 16.0 | 2.8 |
+| total32: reads of `i32` | 17.3 | 5.2 | 3.3 |
+| scaled32: reads of `f32` | 18.2 | 6.4 | 2.9 |
+| appended: appends of `u8` | 15.7 | 5.8 | 2.7 |
+
+  It costs 3 KB of the VM's text, 15 stencils and 4 bytes of an image for each such instruction. The interpreter, which finds the kind from the object as before, takes the same time. Modules that are loaded
+  have none of these instructions: their lists are lists of Anys.
+- **Arithmetic of fixed widths.** `a * b` of two `u32` is a call of the native `fixed.op`, whose last argument, a constant, says the operation and the width. Where the JIT knows it, `+ - * & | ^` and the
+  conversion (`u8(x)`), of 8, 16 and 32 bits, are two stencils: the operation with no test for overflow, as its low bits are right in any case, and the cut to the width. A big int is the native's, as are `//`,
+  `%`, shifts and 64 bits. `f32(x)` is one stencil.
+- **`==` and `!=` of strs** (`EQS`, `NES`): one object, another length, another hash where both are known, else up to 32 bytes of text; a longer one is the helper's.
+
+`bench/vm_jit/fixed.py --scale 4`, the fastest of 15 runs, against the JIT above without these and without the kinds of lists; the rest of `bench/vm_jit` takes the same time, and the VM's text is 4 KB larger:
+
+| ms | before | now | |
+|---|---|---|---|
+| fnv: `^` and `*` of `u32` | 14.7 | 3.5 | 4.2 |
+| xorshift: `^`, `+` and shifts of `u32` | 13.3 | 8.0 | 1.7 |
+| blur: `u8(x)`, and lists of them | 18.0 | 4.5 | 4.0 |
+| dot: `*` and `+` of `i32`, and lists of them | 12.8 | 2.6 | 5.0 |
+| mix: `f32(x)`, and lists of them | 9.8 | 2.3 | 4.3 |
+| kinds: words compared | 8.1 | 2.6 | 3.1 |
+
+| tried | gain | |
+|---|---|---|
+| a comparison of dynamic code and the `JF` after it as one stencil | 1.00 | not kept: 38 stencils more, 9 KB |
+| `RET` leaves for the collector where a step is due, and every 1,024th time for the rest | fib 1.05 to 1.08, bintrees and aobench 1.02 to 1.04 | not kept: dropped generators are closed later than by the interpreter |
+| ... every 64th time as now, asking first whether anything waits | 1.00 | not kept |
+| each function's code at the start of a cache line | 1.00 | not kept |
 
 ## 6. Tests
 
@@ -666,7 +738,7 @@ order of gain for the work. The order is an estimate; none is measured. No furth
 
 1. **VM and JIT: small functions inlined** (0.5, with the work on the JIT). `semantic/small.ml` picks them already, for C++ alone. A traceback's
    lines and the recursion's depth stay as they are.
-2. **JIT: `//` and `%` by a constant** as a multiplication and a shift (0.5; small).
+2. **JIT: `//` and `%` by a constant** as a multiplication and a shift: done (section 5).
 3. **VM and JIT: a jump by a table** for a chain of `if`/`elif` or a `match` over int constants (0.5).
 4. **VM and JIT: `len()`, globals and fields read once before a loop** that calls nothing (with the JIT). `semantic/touches.ml` knows what may
    change them. In a build with threads they are still read again at each round, as now.

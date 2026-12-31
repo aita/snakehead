@@ -79,7 +79,7 @@ type img = {
   classrefs : string table;
   globals : (string * int) table;
   natives : string table;
-  mutable funcs : (Buffer.t * Buffer.t) list;  (* reversed: each record's head, then its code and tables *)
+  mutable funcs : (Buffer.t * int * Inline.raw) list;  (* reversed: each record's head, where in it the number of its registers stands, and the function *)
   mutable nfuncs : int;
   mutable classes : (string * string * Buffer.t) list;  (* reversed: each class's link, its base's and its record *)
   mutable nclasses : int;
@@ -473,7 +473,7 @@ let rec narrow_kind (t : ty) =
 (* the kind a new list of elements of type t is made with (NEWLIST) *)
 let storage_kind t = match narrow_kind t with Some k -> k | None -> list_kind t
 
-(* get, set and append for a list of elements of type t (of a narrow one: found from the list) *)
+(* get, set and append for a list of elements of type t (of a narrow one: its kind is the word that follows, list_abc) *)
 let list_op name t = if narrow_kind t <> None then name ^ "V" else name ^ [| ""; "I"; "F"; "B"; "R" |].(list_kind t)
 let elt_of loc t =
   match base_ty t with
@@ -907,6 +907,11 @@ let reg_check loc r = if r > 255 then unsupported loc "a function that needs mor
    too, as the collector may run where the call returns) *)
 let abc fc o a b c = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
 let abx fc o a bx = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
+
+(* a list's get, set or append (list_op), with its registers *)
+let list_abc fc name t a b c =
+  abc fc (list_op name t) a b c;
+  Option.iter (word fc) (narrow_kind t)
 
 (* a jump to patch: its position *)
 let jump fc o a =
@@ -1543,7 +1548,7 @@ and into fc (x : expr) d =
      List.iter (fun (p : expr) ->
          let saved = fc.top in
          let r = expr fc p in
-         abc fc (list_op "LAPPEND" elt) l r 0;
+         list_abc fc "LAPPEND" elt l r 0;
          fc.top <- saved) xs;
      abc fc "MOV" d l 0
    | ListLit xs ->
@@ -1566,11 +1571,11 @@ and into fc (x : expr) d =
      typed fc loc l x.ty;
      List.iter (fun ((p : expr), spread) ->
          let saved = fc.top in
-         if not spread then (let r = expr fc p in abc fc (list_op "LAPPEND" elt) l r 0)
+         if not spread then (let r = expr fc p in list_abc fc "LAPPEND" elt l r 0)
          else (match base_ty p.ty with
              | TTuple ts ->
                let r = expr fc p in
-               List.iteri (fun i _ -> let t = temp loc fc in abc fc "TGET" t r i; abc fc (list_op "LAPPEND" elt) l t 0) ts
+               List.iteri (fun i _ -> let t = temp loc fc in abc fc "TGET" t r i; list_abc fc "LAPPEND" elt l t 0) ts
              | _ ->
                let base = temps loc fc 2 in
                abc fc "MOV" base l 0;
@@ -2044,7 +2049,7 @@ and index fc loc (a : expr) (i : expr) d =
     into fc (Semantic.Builtin_facts.call (Dyn "getitem") TAny loc [ x; any_box i ]) d
   | _ ->
   match base_ty a.ty with
-  | TList e -> let ra = expr fc a in let ri = expr fc i in abc fc (list_op "LGET" e) d ra ri
+  | TList e -> let ra = expr fc a in let ri = expr fc i in list_abc fc "LGET" e d ra ri
   | TTupleOf _ ->
     let base = temps loc fc 2 in
     into fc a base;
@@ -2776,7 +2781,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | StoreFixed _ -> into fc (arg 0) d
   | Ord -> native_call "ord"
   | Chr -> native_call "chr"
-  | Append -> let rl = expr fc (arg 0) in let rx = expr fc (arg 1) in abc fc (list_op "LAPPEND" (elt_of loc (arg 0).ty)) rl rx 0
+  | Append -> let rl = expr fc (arg 0) in let rx = expr fc (arg 1) in list_abc fc "LAPPEND" (elt_of loc (arg 0).ty) rl rx 0
   | Contains neg -> compare fc loc (if neg then A.NotIn else A.In) (arg 1) (arg 0) d
   | DictLit ->
     let key_kind = match base_ty ty with TDict (k, _) when base_ty k = TStr -> 1 | TDict (k, _) when kind_of k = KI -> 0
@@ -3480,7 +3485,7 @@ and stmt fc (s : stmt) =
      let rc = expr fc c in
      let ri = expr fc i in
      match base_ty c.ty with
-     | TList e -> abc fc (list_op "LSET" e) rc ri rv
+     | TList e -> list_abc fc "LSET" e rc ri rv
      | TDict _ -> abc fc "DSET" rc ri rv
      | t -> unsupported loc "storing into a %s in the VM" (ty_name t))
    | AugIndex (c, i, op, v) ->
@@ -3489,12 +3494,20 @@ and stmt fc (s : stmt) =
      let elt = match base_ty c.ty with TList t -> t | TDict (_, t) -> t | t -> unsupported loc "%s[...] op= in the VM" (ty_name t) in
      key_there fc loc c.ty rc ri;
      let t = temp loc fc in
-     abc fc (match base_ty c.ty with TList e -> list_op "LGET" e | _ -> "DGET") t rc ri;
+     (match base_ty c.ty with TList e -> list_abc fc "LGET" e t rc ri | _ -> abc fc "DGET" t rc ri);
      let tv = { vname = "$t"; vty = elt; vid = -1000 - t; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
      Hashtbl.replace fc.vars tv.vid t;
      let r = temp loc fc in
      aug_value fc loc op { e = Local tv; ty = elt; loc } v t r;
-     abc fc (match base_ty c.ty with TList e -> list_op "LSET" e | _ -> "DSET") rc ri r
+     (match base_ty c.ty with TList e -> list_abc fc "LSET" e rc ri r | _ -> abc fc "DSET" rc ri r)
+   | Unpack (vs, { e = TupleLit xs; _ }) when List.length xs = List.length vs ->
+     (* a, b = b, a + b: the values in registers, and no tuple made *)
+     let base = temps loc fc (List.length xs) in
+     List.iteri (fun i e -> into fc e (base + i)) xs;
+     List.iteri (fun i (v : var) ->
+         match v.vglobal with
+         | None -> abc fc "MOV" (reg_of loc fc v) (base + i) 0
+         | Some _ -> abx fc "SETG" (base + i) (global_index loc v)) vs
    | Unpack (vs, e) ->
      let r = expr fc e in
      let tmp = temp loc fc in
@@ -3503,7 +3516,7 @@ and stmt fc (s : stmt) =
          let t = temp loc fc in
          (match base_ty e.ty with
           | TTuple _ -> abc fc "TGET" t tmp i
-          | TList el | TTupleOf el -> let k = temp loc fc in abx fc "LOADI" k (i + 32768); abc fc (list_op "LGET" el) t tmp k
+          | TList el | TTupleOf el -> let k = temp loc fc in abx fc "LOADI" k (i + 32768); list_abc fc "LGET" el t tmp k
           | ty -> unsupported loc "unpacking a %s in the VM" (ty_name ty));
          match v.vglobal with
          | None -> abc fc "MOV" (reg_of loc fc v) t 0
@@ -3659,9 +3672,9 @@ and stmt fc (s : stmt) =
       | TDictView _ -> into fc (view_list e) seq
       | ty -> unsupported loc "a for loop over a %s in the VM" (ty_name ty));
      let is_str = base_ty e.ty = TStr in
-     let get = if is_str then "SGET"
-       else if is_adict e.ty then list_op "LGET" (fst (adict_kv e.ty))
-       else match base_ty e.ty with TDict (k, _) -> list_op "LGET" k | _ -> list_op "LGET" (elt_of loc e.ty) in
+     let get d = if is_str then abc fc "SGET" d seq
+       else if is_adict e.ty then list_abc fc "LGET" (fst (adict_kv e.ty)) d seq
+       else list_abc fc "LGET" (match base_ty e.ty with TDict (k, _) -> k | _ -> elt_of loc e.ty) d seq in
      let i = temp loc fc in
      abx fc "LOADI" i 32768;
      let one = temp loc fc in
@@ -3679,8 +3692,8 @@ and stmt fc (s : stmt) =
      abc fc "JFLTI" i n 0;
      word fc 0;
      (match v.vglobal with
-      | None -> abc fc get (reg_of loc fc v) seq i
-      | Some _ -> abc fc get t seq i; abx fc "SETG" t (global_index loc v));
+      | None -> get (reg_of loc fc v) i
+      | Some _ -> get t i; abx fc "SETG" t (global_index loc v));
      loop_body fc body ~cont:(fun () -> abc fc "ADDI" i i one) ~top;
      patch fc jf (here fc);
      patch_breaks fc)
@@ -4107,6 +4120,7 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
   zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
   u32 b (max 0 (image_line !here_mod defloc.line));
   u16 b nparams;
+  let regs_at = Buffer.length b in
   u16 b (max fc.maxreg (max nparams 1));
   (* the parameters' and the result's types, for dynamic code's calls (each 1 + its index; 0:
      none, a method's self or a type dynamic code cannot pass) *)
@@ -4136,28 +4150,21 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
         u32 b (String.length p.pname); Buffer.add_string b p.pname;
         Buffer.add_uint8 b ((match p.pkind with Positional -> 0 | PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4) lor (lent lsl 4));
         default_word b p.pdefault) lents params;
-  u32 b fc.pc;
-  (* the code starts on a 4-byte boundary of the image (write_image pads before it): the VM reads
+  (* the code, which follows, starts on a 4-byte boundary of the image (write_image pads before it): the VM reads
      it in place, and a Cortex-M0+ has no unaligned loads *)
-  let hd = b in
-  let b = Buffer.create 256 in
-  for i = 0 to fc.pc - 1 do u32 b fc.code.(i) done;
   let lines = List.rev fc.lines in
   List.iter (fun (_, l) ->
       if file <> "" && not (Hashtbl.mem src_lines (file, l)) then
         (match source_line file l with "" -> () | t -> Hashtbl.replace src_lines (file, l) t)) lines;
-  u32 b (List.length lines);
-  List.iter (fun (pc, l) -> u32 b pc; u32 b l) lines;
-  u32 b (List.length fc.handlers);
-  List.iter (fun h -> u32 b h.hstart; u32 b h.hend; u32 b h.htarget; u32 b h.hcls; u16 b h.hreg; u16 b 0) fc.handlers;
   (* the typed registers: each its number and 1 + its type's index (a type the table cannot
      hold: left out, the register traced conservatively) *)
-  let typed = List.filter_map (fun (r, t) -> match type_index defloc t with
+  let types = List.filter_map (fun (r, t) -> match type_index defloc t with
       | i -> Some (r, i + 1)
       | exception Unsupported _ -> None) (List.sort (fun (a, _) (b, _) -> Int.compare a b) fc.rtypes) in
-  u32 b (List.length typed);
-  List.iter (fun (r, i) -> u16 b r; u16 b 0; u32 b i) typed;
-  !img.funcs <- (hd, b) :: !img.funcs;
+  let raw = { Inline.name = !private_link link; params = nparams; count = max fc.maxreg (max nparams 1); def_line = max 0 (image_line !here_mod defloc.line);
+              words = Array.sub fc.code 0 fc.pc; lines; types;
+              catches = List.map (fun h -> (h.hstart, h.hend, h.htarget, h.hcls, h.hreg)) fc.handlers } in
+  !img.funcs <- (b, regs_at, raw) :: !img.funcs;
   !img.nfuncs <- !img.nfuncs + 1
 
 (* A function body: its parameters in registers 0.. (self first for a method). *)
@@ -4491,7 +4498,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      let j = here fc in
      abc fc "JFLTI" i len 0; word fc 0;
      ends := j :: !ends;
-     abc fc (list_op "LGET" e) x (p 0) i;
+     list_abc fc "LGET" e x (p 0) i;
      abc fc "ADDI" i i one;
      abc fc "YIELD" x 0 0;
      jump_to fc "LOOP" 0 top
@@ -4509,7 +4516,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      let j = here fc in
      abc fc "JFLTI" i len 0; word fc 0;
      ends := j :: !ends;
-     abc fc (list_op "LGET" e) x (p 0) i;
+     list_abc fc "LGET" e x (p 0) i;
      abc fc "SUBI" i i one;
      abc fc "YIELD" x 0 0;
      jump_to fc "LOOP" 0 top
@@ -4947,11 +4954,49 @@ let exports_table ~name (p : program) =
                   Option.value found ~default:(5, 0, 0))) e.binds) shown;
   b
 
+(* A function's code and tables, after its record's head *)
+let put_code b (r : Inline.raw) =
+  u32 b (Array.length r.words);
+  while Buffer.length b land 3 <> 0 do Buffer.add_uint8 b 0 done;
+  Array.iter (u32 b) r.words;
+  u32 b (List.length r.lines);
+  List.iter (fun (pc, l) -> u32 b pc; u32 b l) r.lines;
+  u32 b (List.length r.catches);
+  List.iter (fun (s, e, t, c, reg) -> u32 b s; u32 b e; u32 b t; u32 b c; u16 b reg; u16 b 0) r.catches;
+  u32 b (List.length r.types);
+  List.iter (fun (r, i) -> u16 b r; u16 b 0; u32 b i) r.types
+
+(* The image is for a board's firmware (--uses): its flash is small *)
+let for_board = ref false
+
+(* Small functions in the place of their calls (inline.ml), but where SNAKEHEAD_VM_INLINE is 0. `small`, and on a board: only
+   those that take about as much room as their call *)
+let inline_small how =
+  let im = !img in
+  let call = List.assoc "call" dyn_ops and meth = List.assoc "callmethod" dyn_ops in
+  Inline.dyn_call := (fun w -> w land 255 = call || w land 255 = meth);
+  let types = Array.of_list (items im.types) in
+  Inline.plain_type := (fun t -> match types.(t) with DInt | DFloat | DBool | DStr -> true | _ -> false);
+  let natives = Array.of_list (items im.natives) in
+  let calm = [ "math."; "str."; "int."; "float."; "random."; "b."; "arr."; "time." ] in
+  let plain t = t < Array.length types && !Inline.plain_type t in
+  Inline.quiet := (fun o words ->
+      let w = match words with w :: _ -> w | [] -> 0 in
+      match o with
+      | "CALLN" -> List.exists (fun p -> String.starts_with ~prefix:p natives.(w)) calm || List.mem natives.(w) [ "exc.setargs"; "dict.get"; "dict.len"; "list.pop"; "chr"; "ord"; "round"; "divmod_f"; "max2_i"; "min2_i"; "max2_f"; "min2_f" ]
+      | "EQT" | "ORD" | "LIN" | "LFIND" -> plain (w land 0x3fffffff)
+      | _ -> false);
+  Inline.limit := (if how = "small" || !for_board then 6 else 60);
+  let funcs = Inline.run ~ops ~op_of:op ~refs:(Array.of_list (items im.funcrefs)) (List.map (fun (_, _, r) -> r) im.funcs) in
+  im.funcs <- List.map2 (fun (hd, at, _) r -> (hd, at, r)) im.funcs funcs
+
 let write_image ?exports ~entry () =
+  let how = Option.value (Sys.getenv_opt "SNAKEHEAD_VM_INLINE") ~default:"" in
+  if how <> "0" && exports = None && not (loads_modules ()) then inline_small how;   (* (a module loaded can put another function in one's place) *)
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 33;
+  u16 b 34;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -4986,10 +5031,11 @@ let write_image ?exports ~entry () =
       | DEnum (n, k, ms, sf, rf, tw) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf; u32 b tw) types;
   u32 b im.nfuncs;
-  List.iter (fun (hd, rest) ->
-      Buffer.add_buffer b hd;
-      while Buffer.length b land 3 <> 0 do Buffer.add_uint8 b 0 done;
-      Buffer.add_buffer b rest) (List.rev im.funcs);
+  List.iter (fun (hd, regs_at, (r : Inline.raw)) ->
+      let hd = Buffer.to_bytes hd in
+      Bytes.set_uint16_le hd regs_at r.count;
+      Buffer.add_bytes b hd;
+      put_code b r) (List.rev im.funcs);
   u32 b im.nclasses;
   (* each class after its base (a generic class's instance is made when something names it) *)
   let classes = List.rev im.classes in

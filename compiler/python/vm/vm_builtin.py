@@ -388,7 +388,7 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
         case "append":
             rl = expr(g, code, args[0])
             rx = expr(g, code, args[1])
-            code.abc(lappend(elt_of(line, args[0].ty)), rl, rx, 0)
+            lappend(code, elt_of(line, args[0].ty), rl, rx)
         case "contains":
             compare(g, code, line, "not_in" if b.flag else "in", args[1], args[0], d)
         case "dict":

@@ -967,6 +967,23 @@ struct Func {
         }
         return lo == 0 ? static_cast<std::uint32_t>(tb.line) : lines.p[lo - 1].line;
     }
+    // Where the compiler put a function in the place of its call (compiler/ocaml/src/vm/inline.ml), line_at() answers
+    // `taken_in` and the place in `lines` of two entries at their end: (`taken_in` and the function's reference, the line in it) and
+    // (all bits, the call's line, or such an answer again, whose place is before this one)
+    static constexpr std::uint32_t taken_in = 0x80000000;
+    // the line in this function itself
+    std::uint32_t own_line_at(std::uint32_t pc) const
+    {
+        std::uint32_t line = line_at(pc);
+        for (std::uint32_t before = lines.n; (line & taken_in) != 0;) {
+            const std::uint32_t k = line & ~taken_in;
+            if (k + 1 >= before)
+                return static_cast<std::uint32_t>(tb.line);
+            before = k;
+            line = lines.p[k + 1].line;
+        }
+        return line;
+    }
 };
 
 // The length of the method's name in the hidden name of one behind a bridge (`$own_4_plus_B`: 4), 0 for another name
@@ -8125,6 +8142,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             im = fr->fn->image;
             VM_JIT_HERE();
             if (g == nullptr || mode == M_FOR || mode == M_FORANY) {
+#if SNAKEHEAD_VM_JIT
+                if (mode == M_OPER || mode == M_OPERIN) [[unlikely]] {   // (a frame of compiled code's: h_oper)
+                    fr->ip = ip - 2;   // the DYN or the DYN2
+                    jit::operated(R, fr->ip, frames[done].fn, mode, v);
+                    if (raised())
+                        return {false, {}};
+                } else
+#endif
                 R[ret] = mode == M_BOXRET ? box_dynamic(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
                 if (raised()) [[unlikely]] {   // (a typed dict that no Any holds)
                     fr->ip = ip - 2;   // the DYN
@@ -8427,9 +8452,9 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #undef SH_LIST_OPS
 #undef SH_SHARED_LIST
         // a list of any kind, found from its object (a fixed-width type's at its width)
-        VM_CASE(LGETV) { const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
-        VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); VM_NEXT;
-        VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); VM_RAISED(); VM_NEXT;
+        VM_CASE(LGETV) { const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; ip++; } VM_NEXT;
+        VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); ip++; VM_NEXT;
+        VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); VM_RAISED(); ip++; VM_NEXT;
         VM_CASE(LLEN) R[a] = wi(own_list_size(R[opB(ins)].p)); VM_NEXT;
         VM_CASE(LIN)
             if (!op_lin(R, ins, ip, im)) [[unlikely]]
@@ -8800,6 +8825,24 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
     }
 }
 
+// The traceback's entries of an instruction: of the functions taken in, the innermost first, then of its own
+void entries_at(const Func& f, std::uint32_t pc)
+{
+    std::uint32_t line = f.line_at(pc);
+    for (std::uint32_t before = f.lines.n; (line & Func::taken_in) != 0;) {
+        const std::uint32_t k = line & ~Func::taken_in;
+        if (k + 1 >= before || (f.lines.p[k].pc & ~Func::taken_in) >= f.image->funcrefs.size())
+            return;
+        const Func* const in = f.image->funcrefs[f.lines.p[k].pc & ~Func::taken_in];
+        if (in != nullptr && !in->file.empty())
+            snakehead::tb_here(&in->tb, static_cast<std::int32_t>(f.lines.p[k].line));
+        before = k;
+        line = f.lines.p[k + 1].line;
+    }
+    if (!f.file.empty())
+        snakehead::tb_here(&f.tb, static_cast<std::int32_t>(line));
+}
+
 // The innermost handler for the pending exception in the frames above `stop`: the frames it
 // leaves get their traceback entries and are dropped. True: the top frame resumes there (the
 // exception taken into the handler's register).
@@ -8830,15 +8873,15 @@ bool unwind(int stop)
             const Image* im = f.fn->image;
             if (h.cls >= 0 && !is_instance(e, im->classrefs[static_cast<std::size_t>(h.cls)].desc))
                 continue;
-            if (!again && !f.fn->file.empty())
-                snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+            if (!again)
+                entries_at(*f.fn, pc);
             take_raised();
             f.base[h.reg] = wp(e);
             f.ip = f.fn->code + h.target;
             return true;
         }
-        if (!again && !f.fn->file.empty())   // (an iterator built-in's generator: none)
-            snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
+        if (!again)   // (an iterator built-in's generator: none)
+            entries_at(*f.fn, pc);
         if (f.gen != nullptr) {
             // an exception leaving a generator finishes it; a StopIteration becomes
             // RuntimeError (PEP 479), a GeneratorExit close() raised ends close()

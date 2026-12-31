@@ -27,6 +27,8 @@ extern "C" {
 extern char J_A[], J_B[], J_C[], J_KI[], J_PC[], J_N[], J_N2[], J_M[], J_SH[];
 extern char J_OFS[];          // a field's place, in bytes
 extern char J_FIELD_OFFSET[]; // VClass::field_offset's place in a VClass
+extern char J_IM2[];          // a tuple's word after its class (TUPLE_1 and its like)
+extern char J_CLS[];          // a class (NEW)
 extern char J_SET_SLOT[];     // ... and VClass::set_slot's
 extern char J_VTABLE[], J_SLOT[], J_FN_NREGS[], J_FN_NPARAMS[], J_FN_JIT[], J_FN_BOXES[];
 u64 J_CONT(W*, F*, i64, double);     // the next instruction's code
@@ -37,12 +39,16 @@ extern int J_nframes;
 extern u32 J_interrupt;
 extern u32 J_return_count;
 extern W* J_regs_used;
+extern const void* J_native_image;
+void J_native(W* a, u32 n, W* r);
 extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[];
 extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the instruction's first
 u64 J_BOXED(W*, F*, i64, double);    // this instruction's third, BOXED
 u64 J_fill(W* R, u32 ins, const u32* ip, CallCell* cell, void* cont, void* boxed);
+u64 J_OPERS_AT(W*, F*, i64, double);   // OPERS' code
+extern char J_frames[];
 u64 J_boxed(const void* callee, W* at);
 u64 J_convert(W* base, const Target* to);
 u64 J_new(void* cls);
@@ -54,6 +60,7 @@ extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
 #if SNAKEHEAD_VM_GC_INCREMENTAL
 extern bool J_marking;        // the collector marks: what is stored into the heap is told to it (J_SLOW, STORE)
 extern i64 J_to_step;         // not negative: a step of the collector is due
+extern std::uint16_t J_phases;   // State::marking and State::sweeping, side by side
 u64 J_store(W* R, u32 ins);
 #endif
 }
@@ -123,6 +130,63 @@ STENCIL(LOADI) { __asm__ volatile("movq $J_KI, J_A(%0)" : : "r"(R) : "memory"); 
 STENCIL(SETG_M) { *reinterpret_cast<i64*>(H64(J_P)) = REG(A).i; NEXT; }
 STENCIL(SETG_T) { *reinterpret_cast<i64*>(H64(J_P)) = t; NEXT; }
 
+// -- fixed widths, and strs compared --------------------------------------------------------------
+
+// Two ints' sum and its like, whose low bits CUT keeps: no overflow is asked for, as those bits are right after one
+#define FIXED(NAME, B_, EXPR) STENCIL(NAME) { const u64 b = static_cast<u64>(I_##B_(B)), c = REG(C).u; if (unlikely(((b | c) & 1) != 0)) SLOW; t = static_cast<i64>(EXPR); NEXT; }
+#define FIXED_2(NAME, EXPR) FIXED(NAME##_M, M, EXPR) FIXED(NAME##_T, T, EXPR)
+FIXED_2(FIX_ADD, b + c) FIXED_2(FIX_SUB, b - c) FIXED_2(FIX_MUL, (b >> 1) * c) FIXED_2(FIX_AND, b & c) FIXED_2(FIX_OR, b | c) FIXED_2(FIX_XOR, b ^ c)
+STENCIL(FIX_IS_M) { t = REG(B).i; if (unlikely((t & 1) != 0)) SLOW; NEXT; }
+STENCIL(FIX_IS_T) { if (unlikely((t & 1) != 0)) SLOW; NEXT; }
+STENCIL(CUT_I8) { t = i64{static_cast<signed char>(t >> 1)} * 2; REG(A).i = t; NEXT; }
+STENCIL(CUT_I16) { t = i64{static_cast<short>(t >> 1)} * 2; REG(A).i = t; NEXT; }
+STENCIL(CUT_I32) { t = i64{static_cast<int>(t >> 1)} * 2; REG(A).i = t; NEXT; }
+STENCIL(CUT_U8) { t &= 0x1fe; REG(A).i = t; NEXT; }
+STENCIL(CUT_U16) { t &= 0x1fffe; REG(A).i = t; NEXT; }
+STENCIL(CUT_U32) { t &= 0x1fffffffe; REG(A).i = t; NEXT; }
+// f32(x); past its range the helper's
+#define TO_F32(NAME, X) \
+    STENCIL(NAME) \
+    { \
+        const double x = X; \
+        const float r = static_cast<float>(x); \
+        if (unlikely(__builtin_fabsf(r) == __builtin_inff())) \
+            SLOW; \
+        f = static_cast<double>(r); \
+        REG(A).f = f; \
+        NEXT; \
+    }
+TO_F32(F32_M, REG(B).f)
+TO_F32(F32_F, f)
+// Two strs, by what their heads say: one object, another length, or another hash where both are known; else their text, up to 32 bytes
+struct S { const void* type; u64 size; u64 hash; };   // (jit.inc checks the layout)
+AI int same_text(const S* x, const S* y)   // 1, 0, or -1 for the helper
+{
+    if (x == y)
+        return 1;
+    if (((x->size ^ y->size) << 2) != 0)
+        return 0;
+    if (x->hash != y->hash && x->hash != 0 && y->hash != 0)
+        return 0;
+    const u64 n = x->size << 2 >> 2;
+    const char* const p = reinterpret_cast<const char*>(x + 1);
+    const char* const q = reinterpret_cast<const char*>(y + 1);
+    if (n > 32)
+        return -1;
+    if (n >= 8) {
+        u64 other = *reinterpret_cast<const u64*>(p + n - 8) ^ *reinterpret_cast<const u64*>(q + n - 8);
+        for (u64 i = 0; i + 8 < n; i += 8)
+            other |= *reinterpret_cast<const u64*>(p + i) ^ *reinterpret_cast<const u64*>(q + i);
+        return other == 0;
+    }
+    if (n >= 4)
+        return ((*reinterpret_cast<const u32*>(p) ^ *reinterpret_cast<const u32*>(q)) | (*reinterpret_cast<const u32*>(p + n - 4) ^ *reinterpret_cast<const u32*>(q + n - 4))) == 0;
+    return n == 0 || (p[0] == q[0] && p[n >> 1] == q[n >> 1] && p[n - 1] == q[n - 1]);
+}
+#define SAME_TEXT(NAME, IS) STENCIL(NAME) { const int same = same_text(static_cast<const S*>(REG(B).p), static_cast<const S*>(REG(C).p)); if (unlikely(same < 0)) SLOW; t = i64{same IS 0} * 2; REG(A).i = t; NEXT; }
+SAME_TEXT(EQS_MM, !=)
+SAME_TEXT(NES_MM, ==)
+
 // -- integers: small words (twice the value) ----------------------------------------------------
 
 // (what the fast path does not take, a big int's part above all, is ARITH's: a loop of big ints stays in
@@ -158,6 +222,19 @@ VARIANTS_BC(BINARY, FDIVI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m)))
     STENCIL(MODI_P32_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H(M)); REG(A).i = t; NEXT; } \
     STENCIL(MODI_P64_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H64(J_P)); REG(A).i = t; NEXT; }
 BY_POWER(M) BY_POWER(T)
+// by any other constant, its word K (J_KI, below 2**31): below 2**32 a multiplication with 2**64 / K, rounded up (J_P), whose
+// upper half is the quotient exactly: what the rounding adds, at most K in 2**64 for each unit, stays below 1 / K. A word is twice its
+// value, so the remainder of the words is the remainder's word
+AI u64 over_const(u64 x, u64 k)
+{
+    if (likely((x >> 32) == 0))
+        return static_cast<u64>((static_cast<unsigned __int128>(x) * H64(J_P)) >> 64);
+    return x / k;
+}
+#define BY_CONST(B_) \
+    STENCIL(MODI_C_##B_) { const i64 b = I_##B_(B); if (unlikely((b & 1) != 0 || b < 0)) SLOW; const u64 x = static_cast<u64>(b); t = static_cast<i64>(x - over_const(x, H(KI)) * H(KI)); REG(A).i = t; NEXT; } \
+    STENCIL(FDIVI_C_##B_) { const i64 b = I_##B_(B); if (unlikely((b & 1) != 0 || b < 0)) SLOW; t = static_cast<i64>(over_const(static_cast<u64>(b), H(KI)) << 1); REG(A).i = t; NEXT; }
+BY_CONST(M) BY_CONST(T)
 VARIANTS_BC(BINARY, SHR, if (unlikely(static_cast<u64>(c) > 126)) SLOW; r = (b >> (c >> 1)) & ~i64{1})
 VARIANTS_BC(BINARY, SHL, if (unlikely(static_cast<u64>(c) > 122)) SLOW; r = static_cast<i64>(static_cast<u64>(b) << (c >> 1)); if (unlikely((r >> (c >> 1)) != b)) SLOW)
 
@@ -391,6 +468,23 @@ STENCIL(HELPER)
     t = REG(A).i;
     NEXT;
 }
+// a native (CALLN) called with no helper between, as h_calln does it: its arguments from A on, J_N of them
+STENCIL(NATIVE)
+{
+    fr->ip = reinterpret_cast<const u32*>(H64(J_IP));
+    const void* const outer = J_native_image;
+    J_native_image = reinterpret_cast<const void*>(H64(J_IM));
+    W out;
+    out.u = 0;
+    J_native(&REG(A), static_cast<u32>(H(N)), &out);
+    J_native_image = outer;
+    if (unlikely(*reinterpret_cast<void* const*>(H64(J_P)) != nullptr))   // (raised(): the VM's thread's)
+        return H64(J_RAISED);
+    __asm__("" : "=x"(f));
+    t = out.i;
+    REG(A).i = t;
+    NEXT;
+}
 // ... in the cold code of an instruction whose fast path did not take it: what f holds stays
 STENCIL(KEEP)
 {
@@ -505,11 +599,75 @@ STENCIL(SUSPEND)
 STENCIL(NEW)
 {
     fr->ip = reinterpret_cast<const u32*>(H64(J_IP));
-    t = static_cast<i64>(J_new(reinterpret_cast<void*>(H64(J_P))));
+    t = static_cast<i64>(J_new(reinterpret_cast<void*>(H64(J_CLS))));
     REG(A).i = t;
     __asm__("" : "=x"(f));
     NEXT;
 }
+#if SNAKEHEAD_VM_GC_INCREMENTAL
+// An object of a class whose size is known (new_object, and gc::allocate in it): a freed cell of its size class (J_P) or
+// the next of the page, J_N the cell's bytes, J_M the object's, J_SH the page header's inverse. While the collector marks
+// or sweeps, where a step is due or comes due, and where the page is full: NEW, in the cold code. WORDS: two at a time after the first two
+struct SizeClass {
+    char* cursor;
+    char* limit;
+    char* free;
+};
+// (p: the cell, still to be cleared)
+#define TAKE_CELL \
+    SizeClass* const c = reinterpret_cast<SizeClass*>(NEAR(J_P)); \
+    const i64 step = J_to_step + static_cast<i64>(H(M)); \
+    if (unlikely(J_phases != 0)) \
+        SLOW; \
+    if (unlikely(step >= 0)) \
+        SLOW; \
+    char* p = c->free; \
+    if (p != nullptr) { \
+        c->free = *reinterpret_cast<char**>(p); \
+    } else { \
+        p = c->cursor; \
+        if (unlikely(static_cast<u64>(c->limit - p) < H(N))) \
+            SLOW; \
+        c->cursor = p + H(N); \
+    } \
+    J_to_step = step; \
+    const u64 at = reinterpret_cast<u64>(p); \
+    u64 k = (at & 0xffff) - gc_page_header; \
+    __asm__("" : "+r"(k)); \
+    k = k * H(SH) >> 32; \
+    reinterpret_cast<u64*>((at & ~u64{0xffff}) + gc_page_alloc)[k >> 6] |= u64{1} << (k & 63); \
+    reinterpret_cast<u64*>(p)[0] = H64(J_CLS)
+#define NEW_CELL(NAME, PAIRS) \
+    STENCIL(NAME) \
+    { \
+        TAKE_CELL; \
+        reinterpret_cast<u64*>(p)[1] = H(OFS); \
+        for (int i = 1; i <= PAIRS; i++) \
+            __asm__("movups %1, %0" : "=m"(*reinterpret_cast<Pair*>(p + 16 * i)) : "x"(Pair{})); \
+        t = static_cast<i64>(at); \
+        REG(A).i = t; \
+        NEXT; \
+    }
+// a tuple of the N registers from B on; J_IM2 its count and its type (VTuple). An odd one's cell has a word more
+#define NEW_TUPLE(NAME, N) \
+    STENCIL(NAME) \
+    { \
+        TAKE_CELL; \
+        reinterpret_cast<u64*>(p)[1] = H64(J_IM2); \
+        for (int i = 0; i < N; i++) { \
+            reinterpret_cast<u64*>(p)[2 + i] = (&REG(B))[i].u; \
+            __asm__("" : : : "memory"); \
+        } \
+        if (N % 2 != 0) \
+            reinterpret_cast<u64*>(p)[2 + N] = 0; \
+        t = static_cast<i64>(at); \
+        REG(A).i = t; \
+        NEXT; \
+    }
+using Pair = u64 __attribute__((vector_size(16)));
+NEW_CELL(NEW_0, 0) NEW_CELL(NEW_1, 1) NEW_CELL(NEW_2, 2) NEW_CELL(NEW_3, 3) NEW_CELL(NEW_4, 4)
+NEW_TUPLE(TUPLE_1, 1) NEW_TUPLE(TUPLE_2, 2) NEW_TUPLE(TUPLE_3, 3) NEW_TUPLE(TUPLE_4, 4)
+#endif
 
 // -- objects and lists ----------------------------------------------------------------------------
 
@@ -675,6 +833,41 @@ LISTAPPEND(LAPPENDB_M, d[n] = REG(B).i != 0)
 LISTAPPEND_IF(LAPPENDW_M, ANY_CHANGE, BARRIER; reinterpret_cast<i64*>(d)[n] = REG(B).i)
 LISTAPPEND_IF(LAPPENDW_T, ANY_CHANGE, BARRIER; reinterpret_cast<i64*>(d)[n] = t)
 LISTAPPEND_IF(LAPPENDW_F, ANY_CHANGE, reinterpret_cast<double*>(d)[n] = f)
+// A list of fixed-width items, whose kind the instruction names: the object's type is asked as well. What the stencil does not
+// take (another kind, an index out of range, a list that grows) is the helper's
+#define OTHER_KIND unlikely(reinterpret_cast<u64>(l->type) != H64(J_P))
+#define NARROW_GET(NAME, T, AT, ...) \
+    STENCIL(NAME) \
+    { \
+        const L* const l = static_cast<const L*>(REG(B).p); \
+        i64 at; \
+        if (OTHER_KIND || unlikely(!place(l, REG(C).i, &at))) \
+            SLOW; \
+        const T v = *reinterpret_cast<const T*>(static_cast<const char*>(l->data) + (AT)); \
+        __VA_ARGS__; \
+        NEXT; \
+    }
+#define NARROW_INT t = static_cast<i64>(v) * 2; REG(A).i = t
+NARROW_GET(LGET_I8, signed char, at >> 1, NARROW_INT) NARROW_GET(LGET_U8, unsigned char, at >> 1, NARROW_INT)
+NARROW_GET(LGET_I16, short, at, NARROW_INT) NARROW_GET(LGET_U16, unsigned short, at, NARROW_INT)
+NARROW_GET(LGET_I32, int, at * 2, NARROW_INT) NARROW_GET(LGET_U32, unsigned, at * 2, NARROW_INT)
+NARROW_GET(LGET_F32, float, at * 2, f = static_cast<double>(v); REG(A).f = f)
+#define NARROW_SET(NAME, T, AT, V) \
+    STENCIL(NAME) \
+    { \
+        const L* const l = static_cast<const L*>(REG(A).p); \
+        i64 at; \
+        if (OTHER_KIND || unlikely(!place(l, REG(B).i, &at))) \
+            SLOW; \
+        *reinterpret_cast<T*>(static_cast<char*>(l->data) + (AT)) = static_cast<T>(V); \
+        NEXT; \
+    }
+NARROW_SET(LSET_8, unsigned char, at >> 1, REG(C).i >> 1) NARROW_SET(LSET_16, unsigned short, at, REG(C).i >> 1)
+NARROW_SET(LSET_32, unsigned, at * 2, REG(C).i >> 1) NARROW_SET(LSET_F32, float, at * 2, REG(C).f)
+LISTAPPEND_IF(LAPPEND_8, OTHER_KIND, reinterpret_cast<unsigned char*>(d)[n] = static_cast<unsigned char>(REG(B).i >> 1))
+LISTAPPEND_IF(LAPPEND_16, OTHER_KIND, reinterpret_cast<unsigned short*>(d)[n] = static_cast<unsigned short>(REG(B).i >> 1))
+LISTAPPEND_IF(LAPPEND_32, OTHER_KIND, reinterpret_cast<unsigned*>(d)[n] = static_cast<unsigned>(REG(B).i >> 1))
+LISTAPPEND_IF(LAPPEND_F32, OTHER_KIND, reinterpret_cast<float*>(d)[n] = static_cast<float>(REG(B).f))
 STENCIL(LLEN_M) { t = static_cast<i64>(static_cast<const L*>(REG(B).p)->size) * 2; REG(A).i = t; NEXT; }
 STENCIL(LLEN_T) { t = static_cast<i64>(reinterpret_cast<const L*>(t)->size) * 2; REG(A).i = t; NEXT; }
 
@@ -783,6 +976,11 @@ DYN2(DTRUEDIV, if (unlikely(y == 0)) SLOW; r = float_word(to_double(x >> 16) / t
     else r = int_tag | (p WHAT q)
 DYN2(DMOD, DDIVIDE(%), (void)x; (void)y; SLOW)
 DYN2(DFLOORDIV, DDIVIDE(/), (void)x; (void)y; SLOW)
+// an Any's int by a constant from 2 on (J_KI, and J_P as over_const's)
+#define DBY_CONST(B_) \
+    STENCIL(DMOD_C_##B_) { const u64 b = U_##B_(B), x = b & 0xffffffffffff; if (unlikely(!is_int48(b) || (x >> 47) != 0)) SLOW; t = static_cast<i64>(int_tag | (x - over_const(x, H(KI)) * H(KI))); REG(A).i = t; NEXT; } \
+    STENCIL(DFLOORDIV_C_##B_) { const u64 b = U_##B_(B), x = b & 0xffffffffffff; if (unlikely(!is_int48(b) || (x >> 47) != 0)) SLOW; t = static_cast<i64>(int_tag | over_const(x, H(KI))); REG(A).i = t; NEXT; }
+DBY_CONST(M) DBY_CONST(T)
 // == and != of what is no number: 1 or 0 for None and the bools, None beside a number, objects of the class the cell holds
 // (one whose == is `is`: h_dyn) and None, and strs, but for long ones that begin alike; -1: h_dyn's
 AI int same_value(u64 b, u64 c)
@@ -1299,6 +1497,30 @@ STENCIL(BOXED)
     REG(A).i = t;
     NEXT;
 }
+// An operation that an operand's class may have a method for, in the cold code of its stencil or alone: OPERS, which is in the
+// cache once, does it (t: its ip). J_oper pushes the method's frame, or has done the operation, and says where to go on
+struct Going {
+    u64 code, t;
+};
+extern "C" Going J_oper(W* R, const u32* ip);
+extern "C" Going J_operated(u64 v);
+STENCIL(OPER)
+{
+    t = static_cast<i64>(H64(J_IP));
+    [[clang::musttail]] return J_OPERS_AT(R, fr, t, f);
+}
+#define GO_ON(going) \
+    const Going g = going; \
+    fr = reinterpret_cast<F*>(NEAR(J_frames)) + (J_nframes - 1); \
+    R = fr->base; \
+    t = static_cast<i64>(g.t); \
+    __asm__("" : "=x"(f)); \
+    [[clang::musttail]] return reinterpret_cast<Code>(g.code)(R, fr, t, f)
+STENCIL(OPERS) { GO_ON(J_oper(R, reinterpret_cast<const u32*>(t))); }
+// ... where the method returns to, its result in t
+STENCIL(OPERATED) { GO_ON(J_operated(static_cast<u64>(t))); }
+// ... and out of compiled code, with t as the answer
+STENCIL(LEAVES) { return static_cast<u64>(t); }
 // o.m(args) of an object of the first class the cell holds, or of another (DCALL_MORE), a method that takes its
 // arguments as they are (J_fill says so and fills the cell; else it makes the call itself)
 #define CALL_TO(to) \
@@ -1442,6 +1664,16 @@ STENCIL(DCALLF_MORE)
     { \
         const u64 b = U_##B_(B); \
         if (unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != reinterpret_cast<const Cell*>(H64(J_CELL))->place[0])) \
+            SLOW; \
+        t = static_cast<i64>(b); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    /* ... or None */ \
+    STENCIL(UNBOX_OPT_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (b != 0 && unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != reinterpret_cast<const Cell*>(H64(J_CELL))->place[0])) \
             SLOW; \
         t = static_cast<i64>(b); \
         REG(A).i = t; \

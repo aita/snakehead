@@ -139,7 +139,7 @@ bool not_bound_yet(const ModuleEntry* m, const ModuleEntry::Name& n)
         return false;
     for (int i = nframes - 1; i >= 0; i--)
         if (frames[i].fn == m->init)
-            return frames[i].fn->line_at(static_cast<std::uint32_t>(frames[i].ip - frames[i].fn->code) - 1) <= n.line;
+            return frames[i].fn->own_line_at(static_cast<std::uint32_t>(frames[i].ip - frames[i].fn->code) - 1) <= n.line;
     return false;
 }
 

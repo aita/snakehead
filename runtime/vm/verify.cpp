@@ -781,7 +781,12 @@ struct Verifier {
             f.code = r.p;
             r.p += std::size_t{f.ncode} * 4;
             const std::uint32_t lines = count(8);
-            r.p += std::size_t{lines} * 8;
+            for (std::uint32_t j = 0; j < lines; j++) {
+                (void)r.u32();
+                // (vm.cpp, Func::taken_in: the compiler takes no function into another in what is loaded)
+                if ((r.u32() >> 31) != 0)
+                    refuse(std::string(f.name) + ": a line out of range");
+            }
             const std::uint32_t nh = count(20);
             for (std::uint32_t j = 0; j < nh; j++) {
                 Fn::Catch h;
@@ -1214,6 +1219,13 @@ struct Verifier {
         const std::uint32_t e = of(at(reg).t).a;
         if (kind != nothing && list_kind(at(reg).t) != kind)
             bad("a list of another kind");
+        return e;
+    }
+    // ... of one of a fixed width, whose kind the instruction names (a tuple's type says none)
+    std::uint32_t narrow_elements(std::uint32_t reg, std::uint32_t kind) const
+    {
+        const std::uint32_t e = elements(reg, nothing);
+        need(kind >= K_I8 && kind <= K_F32 && (of(at(reg).t).tag == T_TUPOF || list_kind(at(reg).t) == kind), "a list of another kind than its type's");
         return e;
     }
     const Cls& class_at(std::uint32_t reg) const
@@ -2131,13 +2143,13 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
     }
     case LGETV:
         want(c, T_INT);
-        write(a, value_of(elements(b, nothing)));
+        write(a, value_of(narrow_elements(b, w)));
         return true;
     case LSETV:
         want(b, T_INT);
-        want_type(c, elements(a, nothing));
+        want_type(c, narrow_elements(a, w));
         return true;
-    case LAPPENDV: want_type(b, elements(a, nothing)); return true;
+    case LAPPENDV: want_type(b, narrow_elements(a, w)); return true;
     case LSET: case LSETI: case LSETF: case LSETB: case LSETR: {
         const std::uint32_t e = elements(a, op == LSET ? K_W : op == LSETI ? K_I : op == LSETF ? K_F : op == LSETB ? K_B : K_R);
         want(b, T_INT);

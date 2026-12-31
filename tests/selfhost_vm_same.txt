@@ -280,6 +280,7 @@ dynamic_below_list_direct
 dynamic_below_list_field
 dynamic_below_list_slices
 dynamic_below_namedtuple
+dynamic_beside_any
 dynamic_bool_in_union
 dynamic_built_ins_rebound
 dynamic_bytes
@@ -463,6 +464,12 @@ dynamic_issubclass
 dynamic_item_equality
 dynamic_iterator_classes
 dynamic_itertools_steps
+dynamic_iterator_any
+dynamic_iterator_parameter
+dynamic_itertools_any
+dynamic_itertools_given
+dynamic_itertools_held
+dynamic_itertools_of_generators
 dynamic_json_raw_index
 dynamic_json_shared_keys
 dynamic_lambda_defaults
@@ -539,6 +546,8 @@ dynamic_pow_last_digit
 dynamic_pprint_formats
 dynamic_print_stderr
 dynamic_program_graph
+dynamic_program_parser
+dynamic_program_template
 dynamic_program_vector
 dynamic_properties
 dynamic_property_called
@@ -605,6 +614,8 @@ dynamic_sum_start
 dynamic_super_class_attr
 dynamic_tables_held
 dynamic_target_types
+dynamic_target_types
+dynamic_tee_again
 dynamic_text_in_order
 dynamic_throw_value
 dynamic_top_lambdas
@@ -640,6 +651,9 @@ dynamic_union_texts
 dynamic_unpack_texts
 dynamic_unreached_attribute
 dynamic_unread_table
+dynamic_unpack_texts
+dynamic_unreached_attribute
+dynamic_unset_typed
 dynamic_vars_order
 dynamic_vars_order_quick
 dynamic_vars_updated
@@ -1731,6 +1745,7 @@ vm_dynamic_compat_protocols
 vm_dynamic_compat_raising
 vm_dynamic_compat_sequences
 vm_dynamic_compat_targets
+vm_dynamic_csv_dictwriter
 vm_dynamic_cycles
 vm_dynamic_dataclass
 vm_dynamic_dataclass_hash
@@ -1807,6 +1822,7 @@ vm_dynamic_none_item_store
 vm_dynamic_numbers
 vm_dynamic_objects
 vm_dynamic_one_tuple
+vm_dynamic_operator_methods
 vm_dynamic_order
 vm_dynamic_oserror
 vm_dynamic_pickle_batches

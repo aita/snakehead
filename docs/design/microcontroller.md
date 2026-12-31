@@ -700,7 +700,7 @@ the like, the C++ path's own lists of those types. The image's type of a list na
 kind (`i8` ... `u32`, `f32`, or 0 for the five kinds above), and `NEWLIST` makes the list of
 that kind. A register still holds such an element as an int or a float, wrapped by the
 arithmetic already, so only the list's own instructions change: `LGETV`, `LSETV` and `LAPPENDV`
-read and write an element at its width through `visit_list`, as the rest of the list operations
+read and write an element at its width (from image version 34 on a word after each names the kind, for the JIT alone: [jit.md](jit.md), 5) through `visit_list`, as the rest of the list operations
 (slices, `in`, `index()`, `count()`, `*`, `+`, `reverse()`, `==`, printing, iteration) do;
 `bytes()` and `bytearray()` of a list of ints, `bytearray.extend()` and the `math` functions of a list take one of each width.
 

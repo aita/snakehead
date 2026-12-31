@@ -8731,9 +8731,17 @@ bool instance_of(const Any& a, const Descriptor* t)
     return false;
 }
 
-bool operand_declined(const Descriptor* t, std::string_view name)
+bool of_declining_module(const Descriptor* t)
 {
     static constexpr std::string_view modules[] = {"datetime", "decimal", "fractions", "ipaddress", "pathlib", "statistics"};
+    for (; t != nullptr; t = t->base)
+        if (t->module != nullptr && std::find(std::begin(modules), std::end(modules), std::string_view(t->module)) != std::end(modules))
+            return true;
+    return false;
+}
+
+bool operand_declined(const Descriptor* t, std::string_view name)
+{
     static constexpr std::string_view orders[] = {"__lt__", "__le__", "__gt__", "__ge__", "__divmod__", "__rdivmod__"};
     const BaseException* const e = ctx().raised;
     if (descriptor_of(e) != &TypeError::descriptor || e->args_ == nullptr)
@@ -8742,13 +8750,10 @@ bool operand_declined(const Descriptor* t, std::string_view name)
     // (raise_narrowed_type's text)
     if (args.size() != 1 || !is_str(args[0]) || !str_of(args[0]).view().starts_with("expected "))
         return false;
-    bool standard = false;
-    for (; t != nullptr && !standard; t = t->base)
-        standard = t->module != nullptr && std::find(std::begin(modules), std::end(modules), std::string_view(t->module)) != std::end(modules);
     bool of_operator = std::find(std::begin(orders), std::end(orders), name) != std::end(orders);
     for (const auto& both : binary_sites)
         of_operator = of_operator || name == both[0].name || name == both[1].name;
-    if (!standard || !of_operator)
+    if (!of_operator || !of_declining_module(t))
         return false;
     (void)take_raised();
     return true;
