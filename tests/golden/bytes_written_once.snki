@@ -1,0 +1,16 @@
+snakehead-interface 1
+module bytes_written_once (bytes_written_once.py)
+imports base64 binascii
+def shown(s: str) -> str: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, RecursionError; may allocate; escapes s
+def bytes_edges() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError, ValueError, RecursionError; may allocate
+def bytearray_edges() -> None: may raise UnicodeEncodeError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def codecs() -> None: may raise KeyboardInterrupt, ValueError, AssertionError, UnicodeEncodeError, binascii.Error, IndexError, RecursionError, LookupError, UnicodeDecodeError; may allocate
+def reprs() -> None: may raise MemoryError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, RecursionError; may allocate
+class Named: heap
+  field name: str
+  def __init__(name: str) -> None: noalloc; escapes name
+  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
+def objects() -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, KeyboardInterrupt, MemoryError, OverflowError, RecursionError, AssertionError, UnicodeEncodeError, binascii.Error, IndexError, LookupError, UnicodeDecodeError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, MemoryError, OverflowError, RecursionError, AssertionError, UnicodeEncodeError, binascii.Error, IndexError, LookupError, UnicodeDecodeError; may allocate
+cpp-interface e78d1c43d2148770bcb9c8af4f09418f
