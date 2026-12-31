@@ -78,11 +78,11 @@ let enum_texts ?(repr = false) (t : ty) : func list =
     | TTuple xs -> List.iter (go true) xs
     | _ -> () in
   go repr t;
-  let seen = ref [] in
+  let seen : (string, cls) Hashtbl.t = Hashtbl.create 8 in
   let rec fields (c : cls) =
     let g = generic_of c in
-    if not (List.memq g !seen) then begin
-      seen := g :: !seen;
+    if not (List.memq g (Hashtbl.find_all seen g.cname)) then begin
+      Hashtbl.add seen g.cname g;
       List.iter (fun (f : field) -> if f.fopts.frepr then go true f.fty) (generated_fields g);
       List.iter fields g.subclasses
     end in
