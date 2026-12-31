@@ -9,7 +9,6 @@
 //         are a union of them too.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_enum_isinstance;
@@ -72,42 +71,65 @@ SNK_SMALL str i(Any n)
 }
 
 // L22: def s(n):
-SNK_SMALL str s(std::variant<S*, Int, str> n)
+SNK_SMALL str s(S* n)
 {
-    if (n.index() == 0 || n.index() == 2) {
+    SNK_DEF("s", 22, str);
+
+    // L23: if isinstance(n, str):
+    //          return "str"
+    Any tmp_1 = py::box(n);  SNK_CHECK(23);
+    if (py::dyn::is_str(tmp_1)) {
         return "str";
     }
     return "no";
 }
 
-// L28: def l(n):
-SNK_SMALL bool l(Any n)
+// L22: def s(n):
+str snk_h_ov200_s(str n)
 {
-    SNK_DEF("l", 28, bool);
+    return "str";
+}
 
-    return py::any_is_list(n);
+// L22: def s(n):
+str snk_h_ov250_s(Int n)
+{
+    return "no";
+}
+
+// L28: def l(n):
+bool snk_h_ov200_l(Any n)
+{
+    return true;
+}
+
+// L28: def l(n):
+bool snk_h_ov250_l(Int n)
+{
+    return false;
 }
 
 // L32: def d(n):
-SNK_SMALL bool d(Any n)
+bool snk_h_ov200_d(Any n)
 {
-    SNK_DEF("d", 32, bool);  SNK_ROOTS(n);
+    return true;
+}
 
-    // L33: return isinstance(n, dict)
-    bool or_1 = py::any_is_dict(n);  SNK_GC();
-    if (!or_1) {
-        bool tmp_1 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {n, py::box(str("dict"))}));  SNK_CHECK_GC(33);
-        or_1 = tmp_1;
-    }
-    return or_1;
+// L32: def d(n):
+bool snk_h_ov250_d(Int n)
+{
+    return false;
 }
 
 // L36: def f(n):
-SNK_SMALL bool f(std::variant<double, Int> n)
+bool snk_h_ov200_f(double n)
 {
-    return n.index() == 0;
+    return true;
+}
+
+// L36: def f(n):
+bool snk_h_ov250_f(Int n)
+{
+    return false;
 }
 
 // L44: def e(n):
@@ -141,8 +163,8 @@ void snk_h_top()
                     (Any) _add_1, (S*) tmp_3, (Any) tmp_4, (I*) self_2, (Any) _dyncls_I_members_1,
                     (I*) i_1, (Any) tmp_5, (Any) _add_2, (I*) tmp_6, (str) i_2, (str) i_3,
                     (str) i_4, (I*) _dyncls_I_A_1, (Any) tmp_7, (str) i_5, (S*) _dyncls_S_A_1,
-                    (Any) tmp_8, (std::variant<S*, Int, str>) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13);
+                    (Any) tmp_8, (S*) tmp_9, (str) s_2, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (Any) tmp_13);
     // L9: A = "a"
     S* self_1 = py::class_object<S>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_S_members_1 = dynamic_enum_isinstance::snk_u_Zudyncls_SZd_ZuZumembers_Zu;
@@ -184,37 +206,32 @@ void snk_h_top()
     Any tmp_7 = py::box(_dyncls_I_A_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(49);
     str i_5 = dynamic_enum_isinstance::i(tmp_7);  SNK_KEEP(i_5); SNK_CHECK(49);
     py::print(i_5);  SNK_CHECK_GC(49);
-    py::print(dynamic_enum_isinstance::s(std::variant<S*, Int, str>{std::in_place_index<2>, "q"}),
-            dynamic_enum_isinstance::s(std::variant<S*, Int, str>{std::in_place_index<1>, 1}),
-            dynamic_enum_isinstance::s(std::variant<S*, Int, str>{std::in_place_index<2>, "x"}));
+    py::print(dynamic_enum_isinstance::snk_h_ov200_s("q"),
+            dynamic_enum_isinstance::snk_h_ov250_s(1), dynamic_enum_isinstance::snk_h_ov200_s("x"));
             SNK_CHECK_GC(50);
     // L51: print(s(S.A))
     S* _dyncls_S_A_1 = dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A;  SNK_KEEP(_dyncls_S_A_1);
     Any tmp_8 = py::box(_dyncls_S_A_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(51);
-    std::variant<S*, Int, str> tmp_9 =
-            py::dyn::to_union<std::variant<S*, Int, str>>(tmp_8, "S | int | str");
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(51);
-    py::print(dynamic_enum_isinstance::s(tmp_9));  SNK_CHECK_GC(51);
-    // L52: print(l([]), l(1), l([1]))
-    bool l_1 = dynamic_enum_isinstance::l(py::box(list<Any>::to_fill()));  SNK_CHECK_GC(52);
-    bool l_2 = dynamic_enum_isinstance::l(py::box(Int(1)));  SNK_CHECK_GC(52);
-    bool l_3 = dynamic_enum_isinstance::l(py::box(list<Any>{py::box(Int(1))}));  SNK_CHECK_GC(52);
-    py::print(l_1, l_2, l_3);  SNK_GC();
+    S* tmp_9 = py::dyn::to_object<S>(tmp_8, false);  SNK_KEEP(tmp_9); SNK_CHECK_GC(51);
+    str s_2 = dynamic_enum_isinstance::s(tmp_9);  SNK_KEEP(s_2); SNK_CHECK(51);
+    py::print(s_2);  SNK_CHECK_GC(51);
+    py::print(dynamic_enum_isinstance::snk_h_ov200_l(py::box(list<Any>::to_fill())),
+            dynamic_enum_isinstance::snk_h_ov250_l(1),
+            dynamic_enum_isinstance::snk_h_ov200_l(py::box(list<Any>{py::box(Int(1))})));  SNK_GC();
     // L53: print(d({}), d(1), d({1: 2}))
     Any tmp_10 = py::dyn::empty_dict();  SNK_KEEP(tmp_10); SNK_CHECK(53);
-    bool d_1 = dynamic_enum_isinstance::d(tmp_10);  SNK_CHECK(53);
-    bool d_2 = dynamic_enum_isinstance::d(py::box(Int(1)));  SNK_CHECK_GC(53);
+    bool snk_u = dynamic_enum_isinstance::snk_h_ov200_d(tmp_10);
+    bool snk_u_1 = dynamic_enum_isinstance::snk_h_ov250_d(1);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_11);
             SNK_DROP(_add_1, _add_2, _dyncls_I_A_1, _dyncls_I_members_1, _dyncls_S_A_1);
-            SNK_DROP(_dyncls_S_members_1, i_1, i_2, i_3, i_4, i_5, s_1, self_1);
-            SNK_DROP(self_2, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(53);
-    bool d_3 = dynamic_enum_isinstance::d(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(53);
-    py::print(d_1, d_2, d_3);  SNK_GC();
-    py::print(dynamic_enum_isinstance::f(std::variant<double, Int>{std::in_place_index<0>, 2.0}),
-            dynamic_enum_isinstance::f(std::variant<double, Int>{std::in_place_index<1>, 1}),
-            dynamic_enum_isinstance::f(std::variant<double, Int>{std::in_place_index<0>, 1.0}));
+            SNK_DROP(_dyncls_S_members_1, i_1, i_2, i_3, i_4, i_5, s_1, s_2);
+            SNK_DROP(self_1, self_2, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(53);
+    bool snk_u_2 = dynamic_enum_isinstance::snk_h_ov200_d(tmp_11);  SNK_DROP(tmp_11);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_GC();
+    py::print(dynamic_enum_isinstance::snk_h_ov200_f(2.0),
+            dynamic_enum_isinstance::snk_h_ov250_f(1), dynamic_enum_isinstance::snk_h_ov200_f(1.0));
             SNK_GC();
     // L55: print(b(True), b("x"), b(1))
     bool b_1 = dynamic_enum_isinstance::b<bool>(true);  SNK_CHECK(55);

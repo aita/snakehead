@@ -81,22 +81,26 @@ void change(Any xs, Int v)
 }
 
 // L24: def refuses(xs, v):
-Int refuses(Any xs, Optional<Int> v)
+Int snk_h_ov200_refuses(Any xs, Optional<Int> v)
 {
     SNK_DEF("refuses", 24, Int);
 
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(xs, v);
-    if (!py::any_is_list(xs)) {
-        // L26: raise TypeError("no list")
-        SNK_RAISE(py::exception_with<TypeError>(py::box(str("no list"))), 26);
-    }
-            SNK_GC();
     py::dyn::callmethod(site_append_1, xs,
             {std::visit([](const auto& v) { return py::box(v); }, v)});
             SNK_DROP(v); SNK_CHECK_GC(27);
     // L28: return len(xs)
     Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(28);
     return tmp_1;
+}
+
+// L24: def refuses(xs, v):
+void snk_h_ov250_refuses(std::pair<Int, Int> xs, Int v)
+{
+    SNK_DEF("refuses", 24, void);
+
+    // L26: raise TypeError("no list")
+    SNK_RAISE(py::exception_with<TypeError>(py::box(str("no list"))), 26);
 }
 
 // L31: def heaps():
@@ -147,7 +151,7 @@ void main()
 
     Any of_any = py::dyn::unbound();
     list<Int> typed{1, 2};
-            SNK_ROOTS(of_any, typed, (Any) tmp_1, (Int) refuses_1, (Any) tmp_2, (str) tmp_3);
+            SNK_ROOTS(of_any, typed, (Any) tmp_1, (Int) ov200_refuses_1, (Any) tmp_2, (str) tmp_3);
     // L50: change(typed, 3)
     Any tmp_1 = py::dyn::box_list(typed, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
     dynamic_list_narrowed::change(tmp_1, 3);  SNK_CHECK(50);
@@ -155,17 +159,16 @@ void main()
     of_any = py::box(list<Any>{py::box(Int(1)), py::box(2.5)});  SNK_KEEP(of_any); SNK_GC();
     dynamic_list_narrowed::change(of_any, 3);  SNK_CHECK(53);
     // L54: print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
-    Int refuses_1 = dynamic_list_narrowed::refuses(of_any, Optional<Int>{py::nothing});
-            SNK_KEEP(refuses_1); SNK_CHECK(54);
+    Int ov200_refuses_1 = dynamic_list_narrowed::snk_h_ov200_refuses(of_any,
+            Optional<Int>{py::nothing});  SNK_KEEP(ov200_refuses_1); SNK_CHECK(54);
     Any tmp_2 = py::dyn::box_list(typed, "list[int]");
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
-    Int refuses_2 = dynamic_list_narrowed::refuses(tmp_2, Optional<Int>{py::some, 6});
-            SNK_DROP(tmp_2); SNK_CHECK(54);
-    py::print(of_any, refuses_1, refuses_2, typed);  SNK_DROP(of_any, typed); SNK_CHECK_GC(54);
+    Int ov200_refuses_2 = dynamic_list_narrowed::snk_h_ov200_refuses(tmp_2,
+            Optional<Int>{py::some, 6});  SNK_DROP(tmp_2); SNK_CHECK(54);
+    py::print(of_any, ov200_refuses_1, ov200_refuses_2, typed);
+            SNK_DROP(of_any, typed); SNK_CHECK_GC(54);
     SNK_TRY {
-        dynamic_list_narrowed::refuses(
-                py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
-                Optional<Int>{py::some, 3});  SNK_CHECK_GC(56);
+        dynamic_list_narrowed::snk_h_ov250_refuses(std::pair<Int, Int>{1, 2}, 3);  SNK_CHECK(56);
     } SNK_EXCEPT(TypeError, e) {
         // L58: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);

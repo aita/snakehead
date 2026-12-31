@@ -61,7 +61,7 @@ inline bool snk_h_set_Zudyn_m_41_0{};
 SNK_SMALL std::variant<double, Int> p(Int a, Int b);
 
 // L12: def ip(x, e):
-SNK_SMALL std::variant<double, Int> ip(std::variant<double, Int> x, Int e);
+std::variant<double, Int> snk_h_ov200_ip(std::variant<double, Int> x, Int e);
 
 // L17: def code(f):
 Any code(fn<void()> f);

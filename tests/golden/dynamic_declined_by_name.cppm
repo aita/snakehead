@@ -129,7 +129,10 @@ inline M* o{};
 inline bool snk_h_set_o{};
 
 // L35: def div(a, b):
-SNK_SMALL Int div(A* a, std::variant<A*, Int> b);
+SNK_SMALL Int div(A* a, A* b);
+
+// L35: def div(a, b):
+Int snk_h_ov200_div(A* a, Int b);
 
 // L39: def add(a, b):
 SNK_SMALL bool add(A* a, Int b);

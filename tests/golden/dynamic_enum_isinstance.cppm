@@ -9,7 +9,6 @@
 //         are a union of them too.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_enum_isinstance;
@@ -63,16 +62,31 @@ inline bool snk_h_set_Zudyncls_IZd_A{};
 SNK_SMALL str i(Any n);
 
 // L22: def s(n):
-SNK_SMALL str s(std::variant<S*, Int, str> n);
+SNK_SMALL str s(S* n);
+
+// L22: def s(n):
+str snk_h_ov200_s(str n);
+
+// L22: def s(n):
+str snk_h_ov250_s(Int n);
 
 // L28: def l(n):
-SNK_SMALL bool l(Any n);
+bool snk_h_ov200_l(Any n);
+
+// L28: def l(n):
+bool snk_h_ov250_l(Int n);
 
 // L32: def d(n):
-SNK_SMALL bool d(Any n);
+bool snk_h_ov200_d(Any n);
+
+// L32: def d(n):
+bool snk_h_ov250_d(Int n);
 
 // L36: def f(n):
-SNK_SMALL bool f(std::variant<double, Int> n);
+bool snk_h_ov200_f(double n);
+
+// L36: def f(n):
+bool snk_h_ov250_f(Int n);
 
 template <class T> SNK_SMALL bool b(T n);
 

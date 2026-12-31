@@ -35,6 +35,6 @@ f 105 110 36 d
 143 43 print(m)
 146 44 m = None
 148 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-173 46 print(code(a), code(b), code(c), code(d))
-f 114 183 1 <module>
-187 0 
+175 46 print(code(a), code(b), code(c), code(d))
+f 114 185 1 <module>
+189 0 

@@ -68,7 +68,13 @@ inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
 
 // L23: def g(x, y):
-SNK_SMALL bool g(std::variant<Never*, double, str> x, std::variant<Never*, double, Int> y);
+SNK_SMALL bool g(Never* x, Never* y);
+
+// L23: def g(x, y):
+bool snk_h_ov200_g(double x, double y);
+
+// L23: def g(x, y):
+bool snk_h_ov250_g(str x, Int y);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

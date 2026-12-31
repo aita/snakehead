@@ -113,7 +113,7 @@ double Row::total()
 }
 
 // L32: def grow(a, x):
-Any grow(Any a, std::variant<double, Int> x)
+Any snk_h_ov200_grow(Any a, Any x)
 {
     SNK_DEF("grow", 32, Any);
 
@@ -127,28 +127,19 @@ Any grow(Any a, std::variant<double, Int> x)
     static constinit const py::dyn::Site site_tolist_1{"tolist"};
             SNK_ROOTS(a, x, (Any) tmp_1, (std::variant<double, Int>) last, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
-    py::dyn::callmethod(site_append_1, a,
-            {std::visit([](const auto& v) { return py::box(v); }, x)});  SNK_CHECK_GC(33);
-    py::dyn::callmethod(site_extend_1, a,
-            {
-            py::box(list<Any>{std::visit([](const auto& v) { return py::box(v); }, x),
-            std::visit([](const auto& v) { return py::box(v); }, x)})});  SNK_CHECK_GC(34);
-    py::dyn::callmethod(site_insert_1, a,
-            {py::box(Int(0)), std::visit([](const auto& v) { return py::box(v); }, x)});
-            SNK_CHECK_GC(35);
+    py::dyn::callmethod(site_append_1, a, {x});  SNK_CHECK_GC(33);
+    py::dyn::callmethod(site_extend_1, a, {py::box(list<Any>{x, x})});  SNK_CHECK_GC(34);
+    py::dyn::callmethod(site_insert_1, a, {py::box(Int(0)), x});  SNK_CHECK_GC(35);
     // L36: last = a.pop()
     Any tmp_1 = py::dyn::callmethod(site_pop_1, a, {});  SNK_KEEP(tmp_1); SNK_CHECK(36);
     std::variant<double, Int> last = py::num::read(tmp_1);  SNK_KEEP(last); SNK_CHECK(36);
     py::dyn::callmethod(site_reverse_1, a, {});  SNK_CHECK(37);
     // L38: return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
     Any tmp_2 = std::visit([](const auto& v) { return py::box(v); }, last);
-            SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::dyn::callmethod(site_index_1, a,
-            {std::visit([](const auto& v) { return py::box(v); }, x)});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
-    Any tmp_4 = py::dyn::callmethod(site_count_1, a,
-            {std::visit([](const auto& v) { return py::box(v); }, x)});
-            SNK_KEEP(tmp_4); SNK_DROP(last, tmp_1, x); SNK_CHECK_GC(38);
+            SNK_KEEP(tmp_2); SNK_DROP(last, tmp_1); SNK_GC();
+    Any tmp_3 = py::dyn::callmethod(site_index_1, a, {x});  SNK_KEEP(tmp_3); SNK_CHECK(38);
+    Any tmp_4 = py::dyn::callmethod(site_count_1, a, {x});
+            SNK_KEEP(tmp_4); SNK_DROP(x); SNK_CHECK(38);
     Any tmp_5 = py::dyn::callmethod(site_tolist_1, a, {});  SNK_KEEP(tmp_5); SNK_CHECK(38);
     Any tmp_6 = py::dyn::getslice(a, py::box(Int(1)), Any(), Any());
             SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
@@ -157,6 +148,32 @@ Any grow(Any a, std::variant<double, Int> x)
     Any tmp_9 = py::dyn::mul(py::box(Int(2)), a);  SNK_KEEP(tmp_9); SNK_CHECK_GC(38);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any>{a, tmp_2, tmp_3, tmp_4,
             tmp_5, tmp_6, tmp_7, tmp_8, tmp_9});
+}
+
+// L32: def grow(a, x):
+std::tuple<py::array<double>, double, Int, Int, list<double>, py::array<double>, py::array<double>,
+        py::array<double>, py::array<double>> snk_h_ov250_grow(py::array<double> a, double x)
+{
+    SNK_DEF("grow", 32,
+            std::tuple<py::array<double>, double, Int, Int, list<double>, py::array<double>,
+            py::array<double>, py::array<double>, py::array<double>>);
+    SNK_ROOTS(a, (Int) tmp_1, (Int) tmp_2, (list<double>) tmp_3, (py::array<double>) tmp_4,
+            (py::array<double>) value_1, (py::array<double>) value_2, (py::array<double>) value_3);
+
+    py::array_append(a, x);  SNK_CHECK_GC(33);
+    py::array_extend(a, list<double>{x, x});  SNK_CHECK_GC(34);
+    py::array_insert(a, 0, x);  SNK_CHECK_GC(35);
+    double last = py::array_pop(a);  SNK_CHECK_GC(36);
+    py::array_reverse(a);  SNK_GC();
+    // L38: return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
+    Int tmp_1 = py::array_index(a, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
+    Int tmp_2 = py::array_count(a, x);  SNK_KEEP(tmp_2); SNK_GC();
+    list<double> tmp_3 = py::array_tolist(a);  SNK_KEEP(tmp_3); SNK_GC();
+    py::array<double> tmp_4 = py::array_slice(a, 1, nullptr);  SNK_KEEP(tmp_4); SNK_GC();
+    py::array<double> value_1 = a + a;  SNK_KEEP(value_1); SNK_CHECK_GC(38);
+    py::array<double> value_2 = a * 2;  SNK_KEEP(value_2); SNK_CHECK_GC(38);
+    py::array<double> value_3 = 2 * a;  SNK_KEEP(value_3); SNK_CHECK_GC(38);
+    return {a, last, tmp_1, tmp_2, tmp_3, tmp_4, value_1, value_2, value_3};
 }
 
 // L41: def through(xs):
@@ -321,10 +338,14 @@ void snk_h_top()
     dynamic_array_types::snk_u_Zudyncls_RowZd_HALF = py::stored_global<Any>(py::dyn::unbound());
     dynamic_array_types::snk_u_Zudyncls_RowZd_PART = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Row*) row_1, (Any) tmp_3, (Any) held71_2, (Any) held71_3,
-                    (Any) held71_4, (Any) held71_5, (py::array<double>) tmp_4, (Any) held72,
-                    (py::array<Int>) tmp_5, (Any) held72_2, (Any) held72_3, (Any) held72_4,
-                    (Any) held73, (Any) held73_2, (str) held73_3, (py::array<Int>) tmp_6,
-                    (Int) held73_4, (py::array<double>) tmp_7, (bytes) held73_5, (str) held73_6);
+                    (Any) held71_4,
+                    (
+                    std::tuple<py::array<double>, double, Int, Int, list<double>, py::array<double>,
+                    py::array<double>, py::array<double>, py::array<double>>) held71_5,
+                    (py::array<double>) tmp_4, (Any) held72, (py::array<Int>) tmp_5, (Any) held72_2,
+                    (Any) held72_3, (Any) held72_4, (Any) held73, (Any) held73_2, (str) held73_3,
+                    (py::array<Int>) tmp_6, (Int) held73_4, (py::array<double>) tmp_7,
+                    (bytes) held73_5, (str) held73_6);
     dynamic_array_types::snk_u_Zudyncls_RowZd_KIND = py::stored_global<Any>(py::box(str("d")));
             SNK_GC();
     dynamic_array_types::snk_u_Zudyncls_RowZd_WIDE = py::stored_global<Any>(py::box(Int(4)));
@@ -358,15 +379,14 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(71);
     Any held71_2 = py::dyn::getitem(tmp_3, py::box(Int(0)));
             SNK_KEEP(held71_2); SNK_DROP(tmp_3); SNK_CHECK_GC(71);
-    Any held71_3 = dynamic_array_types::grow(py::box(py::array_new<double, 'd'>()),
-            std::variant<double, Int>{std::in_place_index<1>, 1});
-            SNK_KEEP(held71_3); SNK_CHECK_GC(71);
-    Any held71_4 = dynamic_array_types::grow(py::box(py::array_new<Int, 'B'>()),
-            std::variant<double, Int>{std::in_place_index<1>, 1});
-            SNK_KEEP(held71_4); SNK_CHECK_GC(71);
-    Any held71_5 = dynamic_array_types::grow(py::box(py::array_new<double, 'f'>()),
-            std::variant<double, Int>{std::in_place_index<0>, 2.5});
-            SNK_KEEP(held71_5); SNK_CHECK_GC(71);
+    Any held71_3 = dynamic_array_types::snk_h_ov200_grow(py::box(py::array_new<double, 'd'>()),
+            py::box(Int(1)));  SNK_KEEP(held71_3); SNK_CHECK_GC(71);
+    Any held71_4 = dynamic_array_types::snk_h_ov200_grow(py::box(py::array_new<Int, 'B'>()),
+            py::box(Int(1)));  SNK_KEEP(held71_4); SNK_CHECK_GC(71);
+    std::tuple<py::array<double>, double, Int, Int, list<double>, py::array<double>,
+            py::array<double>, py::array<double>,
+            py::array<double>> held71_5 = dynamic_array_types::snk_h_ov250_grow(
+            py::array_new<double, 'f'>(), 2.5);  SNK_KEEP(held71_5); SNK_CHECK_GC(71);
     py::print_in_turn(held71, held71_2, held71_3, held71_4, held71_5);
             SNK_DROP(held71_2, held71_3, held71_4, held71_5); SNK_CHECK_GC(71);
     // L72: print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True),

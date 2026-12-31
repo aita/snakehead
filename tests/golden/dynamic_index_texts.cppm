@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_index_texts;
@@ -101,7 +100,13 @@ inline Shown* s{};
 inline Any made{};
 
 // L40: def put(text, o):
-SNK_SMALL Any put(str text, std::variant<Later*, Int, list<Int>> o);
+SNK_SMALL str put(str text, Later* o);
+
+// L40: def put(text, o):
+str snk_h_ov200_put(str text, Int o);
+
+// L40: def put(text, o):
+str snk_h_ov250_put(str text, list<Int> o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

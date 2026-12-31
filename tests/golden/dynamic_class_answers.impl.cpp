@@ -218,7 +218,7 @@ SNK_SMALL void Ray::init_(Point* start, Point* end)
 }
 
 // L50: def at(self, t):
-SNK_SMALL Vec* Ray::at(std::variant<double, Int, std::monostate> t)
+SNK_SMALL Vec* Ray::at(Optional<double> t)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2) && !py::shadow::step_due()) {
@@ -269,6 +269,28 @@ SNK_SMALL Vec* Ray::at(std::variant<double, Int, std::monostate> t)
     // L51: return self.way.scale(t)
     Vec* scale_1 = this->way->scale(t);  SNK_KEEP(scale_1); SNK_CHECK_GC(51);
     return scale_1;
+}
+
+// L50: def at(self, t):
+SNK_SMALL Vec* Ray::snk_h_ov200_at(Int t)
+{
+    SNK_DEF("at", 50, Vec*);  SNK_ROOTS(this, (Vec*) ov200_scale_1);
+
+    // L51: return self.way.scale(t)
+    Vec* ov200_scale_1 = this->way->snk_h_ov200_scale(t);
+            SNK_KEEP(ov200_scale_1); SNK_CHECK_GC(51);
+    return ov200_scale_1;
+}
+
+// L50: def at(self, t):
+SNK_SMALL Vec* Ray::snk_h_ov250_at(double t)
+{
+    SNK_DEF("at", 50, Vec*);  SNK_ROOTS(this, (Vec*) ov250_scale_1);
+
+    // L51: return self.way.scale(t)
+    Vec* ov250_scale_1 = this->way->snk_h_ov250_scale(t);
+            SNK_KEEP(ov250_scale_1); SNK_CHECK_GC(51);
+    return ov250_scale_1;
 }
 
 // L57: def is_point(self):
@@ -470,7 +492,25 @@ bool Vec::is_point()
 }
 
 // L20: def scale(self, k):
-Vec* Vec::scale(std::variant<double, Int, std::monostate> k)
+Vec* Vec::scale(Optional<double> k)
+{
+    SNK_DEF("scale", 20, Vec*);
+    SNK_ROOTS(this, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3);
+
+    // L21: return Vec(k * self.x, k * self.y)
+    Any tmp_1 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, k),
+            std::visit([](const auto& v) { return py::box(v); }, this->x));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(21);
+    Any tmp_3 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, k),
+            std::visit([](const auto& v) { return py::box(v); }, this->y));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
+    std::variant<double, Int> tmp_4 = py::num::read(tmp_3);  SNK_CHECK(21);
+    return py::init(py::make<Vec>(), tmp_2, tmp_4);
+}
+
+// L20: def scale(self, k):
+Vec* Vec::snk_h_ov200_scale(Int k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1) && !py::shadow::step_due()) {
@@ -516,6 +556,20 @@ Vec* Vec::scale(std::variant<double, Int, std::monostate> k)
     std::variant<double, Int> tmp_1 = py::num::mul(k, this->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     std::variant<double, Int> tmp_2 = py::num::mul(k, this->y);  SNK_CHECK(21);
     return py::init(py::make<Vec>(), tmp_1, tmp_2);
+}
+
+// L20: def scale(self, k):
+Vec* Vec::snk_h_ov250_scale(double k)
+{
+    SNK_DEF("scale", 20, Vec*);  SNK_ROOTS(this, (std::variant<double, Int>) x_1);
+
+    // L21: return Vec(k * self.x, k * self.y)
+    double tmp_1 = py::num::to_float(this->x);  SNK_CHECK_GC(21);
+    std::variant<double, Int> x_1 = std::variant<double, Int>{std::in_place_index<0>, k * tmp_1};
+            SNK_KEEP(x_1);
+    double tmp_2 = py::num::to_float(this->y);  SNK_CHECK(21);
+    return py::init(py::make<Vec>(), x_1,
+            std::variant<double, Int>{std::in_place_index<0>, k * tmp_2});
 }
 
 // L23: def __repr__(self):
@@ -620,16 +674,12 @@ void tried(fn<Vec*()> f)
 
 Vec* lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 96, Vec*);  SNK_ROOTS((Optional<double>) first_time_1, (Vec*) at_1);
+    SNK_DEF("<lambda>", 96, Vec*);  SNK_ROOTS((Optional<double>) first_time_1);
 
     // L96: r.at(first_time([None]))
     Optional<double> first_time_1 = dynamic_class_answers::first_time(py::box(list<Any>{Any()}));
             SNK_KEEP(first_time_1); SNK_CHECK_GC(96);
-    Vec* at_1 = dynamic_class_answers::r->at(
-            std::visit([](const auto& x) {
-             return std::variant<double, Int, std::monostate>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, first_time_1));
-            SNK_KEEP(at_1); SNK_DROP(first_time_1); SNK_CHECK_GC(96);
+    Vec* at_1 = dynamic_class_answers::r->at(first_time_1);  SNK_CHECK(96);
     return at_1;
 }
 
@@ -672,22 +722,17 @@ void snk_h_top()
             py::init(py::make<Point>(), 1, std::variant<double, Int>{std::in_place_index<0>, 2.5}),
             py::init(py::make<Point>(), 4, std::variant<double, Int>{std::in_place_index<1>, 8}));
             SNK_KEEP(ray_1); SNK_CHECK_GC(94);
-    dynamic_class_answers::r = py::stored_global<Ray*>(ray_1);  SNK_CHECK(94);
+    dynamic_class_answers::r = py::stored_global<Ray*>(ray_1);  SNK_DROP(ray_1); SNK_CHECK(94);
     // L95: print(r.way, r.at(2), r.at(0.5), r.at(first_time([None, 1.5])))
     Vec* print_arg0 = dynamic_class_answers::r->way;  SNK_KEEP(print_arg0);
-    Vec* print_arg1 = dynamic_class_answers::r->at(
-            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 2});
+    Vec* print_arg1 = dynamic_class_answers::r->snk_h_ov200_at(2);
             SNK_KEEP(print_arg1); SNK_CHECK(95);
-    Vec* print_arg2 = dynamic_class_answers::r->at(
-            std::variant<double, Int, std::monostate>{std::in_place_index<0>, 0.5});
+    Vec* print_arg2 = dynamic_class_answers::r->snk_h_ov250_at(0.5);
             SNK_KEEP(print_arg2); SNK_CHECK(95);
     Optional<double> first_time_1 = dynamic_class_answers::first_time(
             py::box(list<Any>{Any(), py::box(1.5)}));  SNK_KEEP(first_time_1); SNK_CHECK_GC(95);
-    Vec* print_arg3 = dynamic_class_answers::r->at(
-            std::visit([](const auto& x) {
-             return std::variant<double, Int, std::monostate>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, first_time_1));
-            SNK_KEEP(print_arg3); SNK_DROP(first_time_1, ray_1); SNK_CHECK_GC(95);
+    Vec* print_arg3 = dynamic_class_answers::r->at(first_time_1);
+            SNK_KEEP(print_arg3); SNK_DROP(first_time_1); SNK_CHECK(95);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
             py::text_of(print_arg3));
             SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(95);
@@ -866,9 +911,8 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
          return py::box(static_cast<Vec*>(o)->Vec::is_point()); }},
     {"scale", snk_dyn_Vec_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<double, Int, std::monostate>>(a[0],
-        "float | int | None"); if (py::raised()) return Any();
-        return py::box(static_cast<Vec*>(o)->scale(a0_)); }},
+         const auto a0_ = py::dyn::to_union<Optional<double>>(a[0], "float | None");
+        if (py::raised()) return Any(); return py::box(static_cast<Vec*>(o)->scale(a0_)); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Vec*>(o)->repr_()); }},
@@ -943,9 +987,8 @@ static const py::dyn::Method snk_dyn_Ray_methods_[] = {
         static_cast<Ray*>(o)->init_(a0_, a1_); return Any(); }},
     {"at", snk_dyn_Ray_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<double, Int, std::monostate>>(a[0],
-        "float | int | None"); if (py::raised()) return Any();
-        return py::box(static_cast<Ray*>(o)->at(a0_)); }},
+         const auto a0_ = py::dyn::to_union<Optional<double>>(a[0], "float | None");
+        if (py::raised()) return Any(); return py::box(static_cast<Ray*>(o)->at(a0_)); }},
 };
 static const py::dyn::Param snk_dyn_Ray_init_[] = {{"start", 0, false}, {"end", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Ray_{&Ray::descriptor, snk_dyn_Ray_fields_, 2,

@@ -15,19 +15,25 @@ file dynamic_in_tuple_of_values.impl.cpp dynamic_in_tuple_of_values.py
 f 48 58 19 one
 61 23 def g(x, y):
 66 24 return x in (y, None)
-f 62 70 23 g
-73 27 n = float("nan")
-84 28 o = Never()
-85 29 for a, b in [(n, n), (o, o), ("a", "a"), (1, "a")]:
-104 30 print(H(a, b).one())
-126 31 print(g(n, n), g(o, o), g("a", 1))
-f 74 140 1 <module>
-144 27 n = float("nan")
-g 194
-195 27 n = float("nan")
-g 197
-198 27 n = float("nan")
-g 223
-224 27 n = float("nan")
-g 229
-230 27 n = float("nan")
+f 62 69 23 g
+72 23 def g(x, y):
+77 24 return x in (y, None)
+f 73 80 23 g
+83 23 def g(x, y):
+88 24 return x in (y, None)
+f 84 91 23 g
+94 27 n = float("nan")
+105 28 o = Never()
+106 29 for a, b in [(n, n), (o, o), ("a", "a"), (1, "a")]:
+125 30 print(H(a, b).one())
+147 31 print(g(n, n), g(o, o), g("a", 1))
+f 95 153 1 <module>
+157 27 n = float("nan")
+g 207
+208 27 n = float("nan")
+g 210
+211 27 n = float("nan")
+g 236
+237 27 n = float("nan")
+g 242
+243 27 n = float("nan")

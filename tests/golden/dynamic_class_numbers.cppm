@@ -11,7 +11,6 @@ module;
 
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_class_numbers;
@@ -35,7 +34,9 @@ struct Numbers : Object {
 
     Any all();
 
-    std::tuple<double, double, Int, Int, Int, double> used(std::variant<double, Int> k);
+    SNK_SMALL std::tuple<double, double, Int, Int, Int, double> snk_h_ov200_used(Int k);
+
+    SNK_SMALL std::tuple<double, double, Int, Int, Int, double> snk_h_ov250_used(double k);
 
     void trace_fields(py::Tracer& t) const;
 };

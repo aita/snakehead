@@ -10,7 +10,6 @@ module;
 
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_typed_list_changes;
@@ -65,7 +64,7 @@ namespace snk::dynamic_typed_list_changes {
 //         -99) tries(l.pop, "a") tries(l.insert, None, 1) l.clear() print(l) tries(l.pop) def
 //         steps(l):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_47_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
+struct _genexpr_47_20000012_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -78,7 +77,45 @@ struct _genexpr_47_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
-    explicit _genexpr_47_12_gen(Any _gen_iter);
+    explicit _genexpr_47_20000012_gen(Any _gen_iter);
+
+    // L47: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L47: (x for x in [n]) l.extend({n: 1}) l += l l += (n,) print(l) tries(l.pop, 99) tries(l.pop,
+//         -99) tries(l.pop, "a") tries(l.insert, None, 1) l.clear() print(l) tries(l.pop) def
+//         steps(l):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_47_25000012_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _genexpr_47_25000012_gen(Any _gen_iter);
 
     // L47: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
@@ -109,14 +146,26 @@ void tries(Any f, tuple_of<Any> _dyn_a);
 // L47: (x for x in [n]) l.extend({n: 1}) l += l l += (n,) print(l) tries(l.pop, 99) tries(l.pop,
 //         -99) tries(l.pop, "a") tries(l.insert, None, 1) l.clear() print(l) tries(l.pop) def
 //         steps(l):
-struct _genexpr_47_12_closure_0 {
+struct _genexpr_47_20000012_closure_0 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L25: def change(l, n):
-void change(Any l, std::variant<double, Int> n);
+void snk_h_ov200_change(Any l, Int n);
+
+// L47: (x for x in [n]) l.extend({n: 1}) l += l l += (n,) print(l) tries(l.pop, 99) tries(l.pop,
+//         -99) tries(l.pop, "a") tries(l.insert, None, 1) l.clear() print(l) tries(l.pop) def
+//         steps(l):
+struct _genexpr_47_25000012_closure_1 {
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L25: def change(l, n):
+void snk_h_ov250_change(Any l, double n);
 
 // L61: def steps(l):
 SNK_SMALL void steps(Any l);

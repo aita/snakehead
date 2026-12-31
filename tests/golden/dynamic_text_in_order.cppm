@@ -9,9 +9,6 @@
 //         str.
 module;
 
-#include <string>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_text_in_order;
@@ -23,30 +20,6 @@ namespace snk::dynamic_text_in_order {
 namespace py = snakehead;
 using py::Any, py::Int, py::str;
 
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
-
 }  // namespace snk::dynamic_text_in_order
 
 export namespace snk::dynamic_text_in_order {
@@ -57,7 +30,10 @@ inline Int n{};
 void boom();
 
 // L7: def g(m):
-void g(std::variant<double, Int> m);
+void snk_h_ov200_g(Int m);
+
+// L7: def g(m):
+void snk_h_ov250_g(double m);
 
 // L19: def f(x, s="a red ball"):
 SNK_SMALL void f(Any x, str s = "a red ball");

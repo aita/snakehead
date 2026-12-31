@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_int_base {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytes, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_int_base
 
@@ -40,8 +40,16 @@ inline Any a{};
 inline bool snk_h_set_a{};
 
 // L3: def number(s, b):
-SNK_SMALL Int number(std::variant<bytes, Int, str, std::monostate> s,
-        std::variant<Two*, Int, str> b);
+SNK_SMALL Int number(std::variant<Int, str, std::monostate> s, std::variant<Int, str> b);
+
+// L3: def number(s, b):
+Int snk_h_ov200_number(str s, Int b);
+
+// L3: def number(s, b):
+Any snk_h_ov250_number(Any s, Any b);
+
+// L3: def number(s, b):
+Int snk_h_ov300_number(str s, Any b);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
