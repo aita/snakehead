@@ -196,7 +196,9 @@ def tried(f, *a):
     try:
         r = f(a[0], a[1]) if len(a) == 2 else f(*a)
         return repr(show(r))
-    except (TypeError, ValueError, ZeroDivisionError, AttributeError, OverflowError) as e:
+    except OverflowError as e:
+        return type(e).__name__   # (its text is the C library's)
+    except (TypeError, ValueError, ZeroDivisionError, AttributeError) as e:
         return f"{type(e).__name__}: {e}"
 
 

@@ -309,15 +309,15 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
     ]),
     Job("threads-clang-builds", TURN[1], FFI, [
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", sharded=True),
         # the optimiser with the runtime's debug checks, which a release build leaves out
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
-    ]),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True, SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
+    ], 3),
     Job("threads-gcc", TURN[0], GCC, [
         py("tests/runtime_test.py", "--cc", "gcc", "--tsan", "--only", "threads"),
         py("tests/corpus_test.py", "--cc", "gcc", "--threads", "--sanitize", "thread"),

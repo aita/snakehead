@@ -633,6 +633,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_re.py::callbacks.double": FUNCTION_VALUES,
     "tests/cases/std_re_types.py::shout": BY_DESIGN_ANY,
     "tests/cases/std_re_types.py::parse": BY_DESIGN_ANY,
+    "tests/cases/std_re_types.py::notes:out": BY_DESIGN_ANY,
     "tests/cases/std_re_types.py::number": FUNCTION_VALUE_ONLY,
     "tests/cases/optional_truth.py::Node.__init__": PLACEHOLDER_USE,
     "tests/cases/optional_truth.py::give": NONE_CONDITION,

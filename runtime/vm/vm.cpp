@@ -50,13 +50,14 @@
 #include <memory>
 #include <mutex>
 #include <tuple>
+#endif
 #if SNAKEHEAD_VM_THREADS
 #include <chrono>
 #include <condition_variable>
+#include <mutex>
 #include <thread>
 #if !defined(_WIN32)
 #include <pthread.h>
-#endif
 #endif
 #endif
 
