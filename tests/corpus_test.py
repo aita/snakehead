@@ -630,10 +630,10 @@ RACY_MARK = "also built with --threads=racy"
 
 
 def uses_threads(py_file: str) -> bool:
-    """Whether a program imports threading, or a pool of threads."""
+    """Whether a program imports threading, or what stands on it: a pool of threads, queue."""
     path = ROOT / py_file
     files = [path] if path.is_file() else sorted(path.rglob("*.py"))
-    return any(re.search(r"^\s*(import threading|from threading import|from concurrent\.futures import .*ThreadPoolExecutor)", f.read_text(encoding="utf-8"), re.M) for f in files)
+    return any(re.search(r"^\s*(import (?:threading|queue)\b|from (?:threading|queue) import|from concurrent\.futures import .*ThreadPoolExecutor)", f.read_text(encoding="utf-8"), re.M) for f in files)
 
 
 def threaded(program: tuple[str, str, str, list[str]]) -> bool:
