@@ -1888,44 +1888,43 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1742 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
-40 46 def join(a: StrPath, *p: StrPath) -> str:
-44 51 path = fspath(a)
-48 52 for part in p:
-49 53 b = fspath(part)
-50 54 if b.startswith("/") or not path:
-51 55 path = b
-53 56 elif path.endswith("/"):
-54 57 path += b
-56 59 path += "/" + b
-60 60 return path
-66 63 def split(p: StrPath) -> tuple[str, str]:
-70 66 name = fspath(p)
-72 67 i = name.rfind("/") + 1
-73 68 head = name[:i]
-76 69 if head and head != "/" * len(head):
-79 70 head = head.rstrip("/")
-83 71 return head, name[i:]
-88 116 def dirname(p: StrPath) -> str:
-93 118 return split(p)[0]
-99 306 def exists(path: StrPath | int) -> bool:
-105 308 try:
-106 309 stat(path)
-l 106 107
-108 311 return False
-l 108 110
-111 308 try:
-113 312 return True
-117 13 from errno import ELOOP, ENOENT, ENOTDIR
-122 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-124 26 curdir = "."
-125 27 pardir = ".."
-126 28 extsep = "."
-127 29 sep = "/"
-128 30 pathsep = ":"
-129 31 defpath = "/bin:/usr/bin"
-130 32 altsep: str | None = None
-131 33 devnull = "/dev/null"
-136 13 from errno import ELOOP, ENOENT, ENOTDIR
+39 46 def join(a: StrPath, *p: StrPath) -> str:
+43 51 path = fspath(a)
+47 52 for part in p:
+48 53 b = fspath(part)
+49 54 if b.startswith("/") or not path:
+50 55 path = b
+52 56 elif path.endswith("/"):
+53 57 path += b
+55 59 path += "/" + b
+59 60 return path
+69 71 def _head_end(name: str, i: int) -> int:
+73 73 end = i
+76 74 while end > 0 and name[end - 1] == "/":
+85 75 end -= 1
+87 76 return end if end > 0 else i
+96 121 def dirname(p: StrPath) -> str:
+100 123 name = fspath(p)
+102 124 return name[: _head_end(name, name.rfind("/") + 1)]
+108 312 def exists(path: StrPath | int) -> bool:
+114 314 try:
+115 315 stat(path)
+l 115 116
+117 317 return False
+l 117 119
+120 314 try:
+122 318 return True
+126 13 from errno import ELOOP, ENOENT, ENOTDIR
+131 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+133 26 curdir = "."
+134 27 pardir = ".."
+135 28 extsep = "."
+136 29 sep = "/"
+137 30 pathsep = ":"
+138 31 defpath = "/bin:/usr/bin"
+139 32 altsep: str | None = None
+140 33 devnull = "/dev/null"
+145 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 43 55 def join(a: StrPath, *p: StrPath) -> str:

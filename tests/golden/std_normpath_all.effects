@@ -39,8 +39,8 @@ remove: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexE
 Environ___iter__: noraise; may allocate: line 178 is a generator, whose call allocates its frame
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 19 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
 [../../stdlib/posixpath.py]
-_normal: noraise; may allocate: line 189 allocates a str
-normpath: noraise; may allocate: line 194 allocates a str
+_normal: noraise; may allocate: line 195 allocates a str
+normpath: noraise; may allocate: line 200 allocates a str
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/zlib.py]
 _crc32: noraise; may allocate: line 96 makes an int that has no range (`def _crc32(data: bytes, value: int) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

@@ -3730,9 +3730,9 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1699 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
-35 110 def basename(p: StrPath) -> str:
-37 112 name = fspath(p)
-38 113 return name[name.rfind("/") + 1 :]
+35 115 def basename(p: StrPath) -> str:
+37 117 name = fspath(p)
+38 118 return name[name.rfind("/") + 1 :]
 42 13 from errno import ELOOP, ENOENT, ENOTDIR
 47 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
 49 26 curdir = "."

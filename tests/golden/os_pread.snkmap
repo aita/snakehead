@@ -1546,37 +1546,39 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 66 63 def split(p: StrPath) -> tuple[str, str]:
 70 66 name = fspath(p)
 72 67 i = name.rfind("/") + 1
-73 68 head = name[:i]
-76 69 if head and head != "/" * len(head):
-79 70 head = head.rstrip("/")
-83 71 return head, name[i:]
-88 306 def exists(path: StrPath | int) -> bool:
-94 308 try:
-95 309 stat(path)
-l 95 96
-97 311 return False
-l 97 99
-100 308 try:
-102 312 return True
-107 333 def isdir(s: StrPath | int) -> bool:
-114 335 try:
-116 336 st = stat(s)
-l 115 119
-120 338 return False
-l 120 122
-123 335 try:
-125 339 return st.st_mode & 0o170000 == 0o040000
-129 13 from errno import ELOOP, ENOENT, ENOTDIR
-134 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-136 26 curdir = "."
-137 27 pardir = ".."
-138 28 extsep = "."
-139 29 sep = "/"
-140 30 pathsep = ":"
-141 31 defpath = "/bin:/usr/bin"
-142 32 altsep: str | None = None
-143 33 devnull = "/dev/null"
-148 13 from errno import ELOOP, ENOENT, ENOTDIR
+74 68 return name[: _head_end(name, i)], name[i:]
+85 71 def _head_end(name: str, i: int) -> int:
+89 73 end = i
+92 74 while end > 0 and name[end - 1] == "/":
+101 75 end -= 1
+103 76 return end if end > 0 else i
+112 312 def exists(path: StrPath | int) -> bool:
+118 314 try:
+119 315 stat(path)
+l 119 120
+121 317 return False
+l 121 123
+124 314 try:
+126 318 return True
+131 339 def isdir(s: StrPath | int) -> bool:
+138 341 try:
+140 342 st = stat(s)
+l 139 143
+144 344 return False
+l 144 146
+147 341 try:
+149 345 return st.st_mode & 0o170000 == 0o040000
+153 13 from errno import ELOOP, ENOENT, ENOTDIR
+158 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+160 26 curdir = "."
+161 27 pardir = ".."
+162 28 extsep = "."
+163 29 sep = "/"
+164 30 pathsep = ":"
+165 31 defpath = "/bin:/usr/bin"
+166 32 altsep: str | None = None
+167 33 devnull = "/dev/null"
+172 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 44 55 def join(a: StrPath, *p: StrPath) -> str:

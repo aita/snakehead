@@ -2359,37 +2359,39 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 38 63 def split(p: StrPath) -> tuple[str, str]:
 42 66 name = fspath(p)
 44 67 i = name.rfind("/") + 1
-45 68 head = name[:i]
-48 69 if head and head != "/" * len(head):
-51 70 head = head.rstrip("/")
-55 71 return head, name[i:]
-60 306 def exists(path: StrPath | int) -> bool:
-66 308 try:
-67 309 stat(path)
-l 67 68
-69 311 return False
-l 69 71
-72 308 try:
-74 312 return True
-79 333 def isdir(s: StrPath | int) -> bool:
-86 335 try:
-88 336 st = stat(s)
-l 87 91
-92 338 return False
-l 92 94
-95 335 try:
-97 339 return st.st_mode & 0o170000 == 0o040000
-101 13 from errno import ELOOP, ENOENT, ENOTDIR
-106 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-108 26 curdir = "."
-109 27 pardir = ".."
-110 28 extsep = "."
-111 29 sep = "/"
-112 30 pathsep = ":"
-113 31 defpath = "/bin:/usr/bin"
-114 32 altsep: str | None = None
-115 33 devnull = "/dev/null"
-120 13 from errno import ELOOP, ENOENT, ENOTDIR
+46 68 return name[: _head_end(name, i)], name[i:]
+57 71 def _head_end(name: str, i: int) -> int:
+61 73 end = i
+64 74 while end > 0 and name[end - 1] == "/":
+73 75 end -= 1
+75 76 return end if end > 0 else i
+84 312 def exists(path: StrPath | int) -> bool:
+90 314 try:
+91 315 stat(path)
+l 91 92
+93 317 return False
+l 93 95
+96 314 try:
+98 318 return True
+103 339 def isdir(s: StrPath | int) -> bool:
+110 341 try:
+112 342 st = stat(s)
+l 111 115
+116 344 return False
+l 116 118
+119 341 try:
+121 345 return st.st_mode & 0o170000 == 0o040000
+125 13 from errno import ELOOP, ENOENT, ENOTDIR
+130 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+132 26 curdir = "."
+133 27 pardir = ".."
+134 28 extsep = "."
+135 29 sep = "/"
+136 30 pathsep = ":"
+137 31 defpath = "/bin:/usr/bin"
+138 32 altsep: str | None = None
+139 33 devnull = "/dev/null"
+144 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 42 63 def split(p: StrPath) -> tuple[str, str]:

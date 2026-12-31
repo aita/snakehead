@@ -2355,65 +2355,68 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 73 63 def split(p: StrPath) -> tuple[str, str]:
 77 66 name = fspath(p)
 79 67 i = name.rfind("/") + 1
-80 68 head = name[:i]
-83 69 if head and head != "/" * len(head):
-86 70 head = head.rstrip("/")
-90 71 return head, name[i:]
-96 92 def splitdrive(p: StrPath) -> tuple[str, str]:
-98 95 return "", fspath(p)
-103 116 def dirname(p: StrPath) -> str:
-108 118 return split(p)[0]
-114 306 def exists(path: StrPath | int) -> bool:
-120 308 try:
-121 309 stat(path)
-l 121 122
-123 311 return False
-l 123 125
-126 308 try:
-128 312 return True
-133 315 def lexists(path: StrPath) -> bool:
-139 317 try:
-140 318 lstat(path)
-l 140 141
-142 320 return False
-l 142 144
-145 317 try:
-147 321 return True
-152 324 def isfile(path: StrPath | int) -> bool:
-160 326 try:
-162 327 st = stat(path)
-l 161 165
-166 329 return False
-l 166 168
-169 326 try:
-171 330 return st.st_mode & 0o170000 == 0o100000
-176 333 def isdir(s: StrPath | int) -> bool:
-183 335 try:
-185 336 st = stat(s)
-l 184 188
-189 338 return False
-l 189 191
-192 335 try:
-194 339 return st.st_mode & 0o170000 == 0o040000
-199 349 def islink(path: StrPath) -> bool:
-207 351 try:
-209 352 st = lstat(path)
-l 208 212
-213 354 return False
-l 213 215
-216 351 try:
-218 355 return st.st_mode & 0o170000 == 0o120000
-222 13 from errno import ELOOP, ENOENT, ENOTDIR
-227 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-229 26 curdir = "."
-230 27 pardir = ".."
-231 28 extsep = "."
-232 29 sep = "/"
-233 30 pathsep = ":"
-234 31 defpath = "/bin:/usr/bin"
-235 32 altsep: str | None = None
-236 33 devnull = "/dev/null"
-241 13 from errno import ELOOP, ENOENT, ENOTDIR
+81 68 return name[: _head_end(name, i)], name[i:]
+92 71 def _head_end(name: str, i: int) -> int:
+96 73 end = i
+99 74 while end > 0 and name[end - 1] == "/":
+108 75 end -= 1
+110 76 return end if end > 0 else i
+120 97 def splitdrive(p: StrPath) -> tuple[str, str]:
+122 100 return "", fspath(p)
+127 121 def dirname(p: StrPath) -> str:
+131 123 name = fspath(p)
+133 124 return name[: _head_end(name, name.rfind("/") + 1)]
+139 312 def exists(path: StrPath | int) -> bool:
+145 314 try:
+146 315 stat(path)
+l 146 147
+148 317 return False
+l 148 150
+151 314 try:
+153 318 return True
+158 321 def lexists(path: StrPath) -> bool:
+164 323 try:
+165 324 lstat(path)
+l 165 166
+167 326 return False
+l 167 169
+170 323 try:
+172 327 return True
+177 330 def isfile(path: StrPath | int) -> bool:
+185 332 try:
+187 333 st = stat(path)
+l 186 190
+191 335 return False
+l 191 193
+194 332 try:
+196 336 return st.st_mode & 0o170000 == 0o100000
+201 339 def isdir(s: StrPath | int) -> bool:
+208 341 try:
+210 342 st = stat(s)
+l 209 213
+214 344 return False
+l 214 216
+217 341 try:
+219 345 return st.st_mode & 0o170000 == 0o040000
+224 355 def islink(path: StrPath) -> bool:
+232 357 try:
+234 358 st = lstat(path)
+l 233 237
+238 360 return False
+l 238 240
+241 357 try:
+243 361 return st.st_mode & 0o170000 == 0o120000
+247 13 from errno import ELOOP, ENOENT, ENOTDIR
+252 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+254 26 curdir = "."
+255 27 pardir = ".."
+256 28 extsep = "."
+257 29 sep = "/"
+258 30 pathsep = ":"
+259 31 defpath = "/bin:/usr/bin"
+260 32 altsep: str | None = None
+261 33 devnull = "/dev/null"
+266 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 41 45 def normcase(s: StrPath) -> str:

@@ -1494,9 +1494,9 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 53 57 path += b
 55 59 path += "/" + b
 59 60 return path
-64 110 def basename(p: StrPath) -> str:
-66 112 name = fspath(p)
-67 113 return name[name.rfind("/") + 1 :]
+64 115 def basename(p: StrPath) -> str:
+66 117 name = fspath(p)
+67 118 return name[name.rfind("/") + 1 :]
 71 13 from errno import ELOOP, ENOENT, ENOTDIR
 76 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
 78 26 curdir = "."

@@ -30,6 +30,8 @@ namespace snk::posixpath {
 namespace py = snakehead;
 using py::Int, py::Iterator, py::Optional, py::list, py::str, py::tuple_of;
 
+Int _head_end(str name, Int i);
+
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
@@ -64,29 +66,42 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
 // everything after the final slash.  Either part may be empty.
 std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L74: def splitext(p: StrPath) -> tuple[str, str]:
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L79: def splitext(p: StrPath) -> tuple[str, str]:
 // Split the extension from a pathname.
 //
 // Extension is everything from the last dot to the end, ignoring
 // leading dots.  Returns "(root, ext)"; ext may be empty.
 std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L92: def splitdrive(p: StrPath) -> tuple[str, str]:
+// L97: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
 SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L98: def splitroot(p: StrPath) -> tuple[str, str, str]:
+// L103: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
 // The tail contains anything after the root.
 std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L110: def basename(p: StrPath) -> str:
+// L115: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L116: def dirname(p: StrPath) -> str:
+// L121: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
@@ -94,14 +109,14 @@ SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 namespace snk::posixpath {
 
-// L189: def _normal(name: str, /) -> str:
+// L195: def _normal(name: str, /) -> str:
 SNK_SMALL str _normal(str name);
 
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
 
-// L192: def normpath(path: StrPath) -> str:
+// L198: def normpath(path: StrPath) -> str:
 // Normalize path, eliminating double slashes, etc.
 SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
@@ -109,7 +124,7 @@ SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path
 
 namespace snk::posixpath {
 
-// L280: def _common(a: list[str], b: list[str]) -> int:
+// L286: def _common(a: list[str], b: list[str]) -> int:
 // How many parts two paths start with in common.
 Int _common(list<str> a, list<str> b);
 
@@ -117,11 +132,11 @@ Int _common(list<str> a, list<str> b);
 
 export namespace snk::posixpath {
 
-// L288: def commonpath(paths: Iterable[str]) -> str:
+// L294: def commonpath(paths: Iterable[str]) -> str:
 // Given a sequence of path names, returns the longest common sub-path.
 str commonpath(Iterator<str>* paths);
 
-// L397: def commonprefix(m: Iterable[str]) -> str:
+// L403: def commonprefix(m: Iterable[str]) -> str:
 // Given a list of pathnames, returns the longest common leading component
 str commonprefix(Iterator<str>* m);
 

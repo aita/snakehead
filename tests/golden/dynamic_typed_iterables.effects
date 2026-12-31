@@ -263,8 +263,8 @@ $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 [../../stdlib/posixpath.py]
 join: noraise; may allocate: line 57 allocates a str
 _common: noraise; noalloc
-commonpath: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError; may allocate: line 290 allocates a list
-commonprefix: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError; may allocate: line 399 allocates a list
+commonpath: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError; may allocate: line 296 allocates a list
+commonprefix: may raise ValueError, UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError; may allocate: line 405 allocates a list
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
 join: noraise; may allocate: line 60 calls join, which allocates a str (line 64)

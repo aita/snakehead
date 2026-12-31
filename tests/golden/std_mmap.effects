@@ -444,23 +444,23 @@ abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/posixpath.py]
 join: noraise; may allocate: line 57 allocates a str
-split: may raise MemoryError, OverflowError; may allocate: line 67 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-basename: noraise; may allocate: line 113 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-dirname: may raise MemoryError, OverflowError; may allocate: line 118 calls split, which makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 67)
-expanduser: noraise; may allocate: line 145 calls Environ.get, which calls Environ._key, which allocates a str (line 152)
+_head_end: may raise IndexError; may allocate: line 74 makes an int that has no range (`end` has no range), which may be a big int, which allocates
+basename: noraise; may allocate: line 118 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+dirname: may raise IndexError; may allocate: line 124 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+expanduser: noraise; may allocate: line 151 calls Environ.get, which calls Environ._key, which allocates a str (line 152)
 _is_word: noraise; noalloc
-expandvars: noraise; may allocate: line 162 allocates a list
-_normal: noraise; may allocate: line 189 allocates a str
-normpath: noraise; may allocate: line 194 allocates a str
-abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 201 calls getcwd, which makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates (line 34)
-lexists: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate: line 318 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-isdir: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate: line 336 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-islink: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate: line 352 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+expandvars: noraise; may allocate: line 168 allocates a list
+_normal: noraise; may allocate: line 195 allocates a str
+normpath: noraise; may allocate: line 200 allocates a str
+abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 207 calls getcwd, which makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates (line 34)
+lexists: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate: line 324 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+isdir: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate: line 342 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+islink: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate: line 358 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
 join: noraise; may allocate: line 60 calls join, which allocates a str (line 64)
 basename: noraise; may allocate: line 92 calls basename, which calls split, which calls splitroot, which allocates a str (line 94)
-dirname: may raise MemoryError, OverflowError; may allocate: line 97 calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
+dirname: may raise IndexError; may allocate: line 97 calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
 expanduser: noraise; may allocate: line 108 calls expanduser, which allocates a str (line 217)
 expandvars: noraise; may allocate: line 114 calls expandvars, which allocates a list (line 246)
 abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 124 calls abspath, which calls isabs, which allocates a str (line 46)
@@ -494,29 +494,29 @@ _native_long: noraise; may allocate: line 103 makes an int that has no range (`d
 _native_pointer: noraise; may allocate: line 107 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _number: may raise Exception; may allocate: line 111 runs an object's __index__, __float__ or __bool__
 _int: may raise ValueError, error, IndexError; may allocate: line 126 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
-_limits: may raise IndexError; may allocate: line 143 allocates a str
+_limits: may raise IndexError; may allocate: line 145 allocates a str
 _char: may raise error; noalloc
 _count: may raise error; noalloc
-_name: may raise Exception, TypeError, AttributeError; may allocate: line 166 runs an object's __index__, __float__ or __bool__
-_index: may raise Exception, TypeError, AttributeError; may allocate: line 171 runs an object's __index__, __float__ or __bool__
-_start: may raise error; may allocate: line 182 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
-_into_start: may raise error; may allocate: line 196 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
-_item_size: noraise; may allocate: line 232 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 246 calls _read_groups, which allocates a list (line 254)
-_read_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 254 allocates a list
-_text: may raise UnicodeEncodeError, error; may allocate: line 295 allocates a str
-_items: may raise TypeError, error, ZeroDivisionError; may allocate: line 316 allocates a list
-_as_int: may raise TypeError, AttributeError, Exception, error; may allocate: line 343 runs an object's __index__, __float__ or __bool__
-_as_float: may raise TypeError, AttributeError, error; may allocate: line 356 runs an object's __index__, __float__ or __bool__
-_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 370 allocates a bytes
-_truth: may raise TypeError, AttributeError, Exception, error; may allocate: line 395 runs an object's __index__, __float__ or __bool__
+_name: may raise Exception, TypeError, AttributeError; may allocate: line 168 runs an object's __index__, __float__ or __bool__
+_index: may raise Exception, TypeError, AttributeError; may allocate: line 173 runs an object's __index__, __float__ or __bool__
+_start: may raise error; may allocate: line 184 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_into_start: may raise error; may allocate: line 198 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_item_size: noraise; may allocate: line 234 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 248 calls _read_groups, which allocates a list (line 256)
+_read_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 256 allocates a list
+_text: may raise UnicodeEncodeError, error; may allocate: line 297 allocates a str
+_items: may raise TypeError, error, ZeroDivisionError; may allocate: line 318 allocates a list
+_as_int: may raise TypeError, AttributeError, Exception, error; may allocate: line 345 runs an object's __index__, __float__ or __bool__
+_as_float: may raise TypeError, AttributeError, error; may allocate: line 358 runs an object's __index__, __float__ or __bool__
+_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 372 allocates a bytes
+_truth: may raise TypeError, AttributeError, Exception, error; may allocate: line 397 runs an object's __index__, __float__ or __bool__
 _unchanged: may raise BufferError; noalloc
-_fill: may raise TypeError, error, ZeroDivisionError, IndexError, AttributeError, Exception, BufferError, ValueError; may allocate: line 411 calls _groups, which stores into a dict, which can allocate (line 249)
-_expected: may raise TypeError, error, ZeroDivisionError; may allocate: line 442 calls _groups, which stores into a dict, which can allocate (line 249)
-_held: noraise; may allocate: line 451 allocates a bytearray
-unpack_from: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 464 calls _text, which allocates a str (line 295)
-pack_into: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate: line 497 calls _text, which allocates a str (line 295)
-$init: noraise; may allocate: line 239 allocates a dict
+_fill: may raise TypeError, error, ZeroDivisionError, IndexError, AttributeError, Exception, BufferError, ValueError; may allocate: line 413 calls _groups, which stores into a dict, which can allocate (line 251)
+_expected: may raise TypeError, error, ZeroDivisionError; may allocate: line 444 calls _groups, which stores into a dict, which can allocate (line 251)
+_held: noraise; may allocate: line 453 allocates a bytearray
+unpack_from: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 466 calls _text, which allocates a str (line 297)
+pack_into: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate: line 499 calls _text, which allocates a str (line 297)
+$init: noraise; may allocate: line 241 allocates a dict
 [../../stdlib/snakehead_pattern.py]
 Piece.__init__: noraise; noalloc
 Piece.takes: noraise; noalloc
@@ -550,7 +550,7 @@ TemporaryDirectory.cleanup: may raise Exception, LookupError, IndexError, Runtim
 _clear: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate: line 479 makes a function value, which allocates
 _resetperms: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate: line 503 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 19 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
-onexc (line 479): may raise BaseException, MemoryError, OverflowError, Exception, LookupError, IndexError, RuntimeError, TypeError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 488 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
+onexc (line 479): may raise BaseException, IndexError, Exception, LookupError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 488 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
 [std_mmap.py]
 error: may raise Exception, RuntimeError, MemoryError, LookupError, ZeroDivisionError, NotImplementedError; may allocate: line 12 calls a function value, which may do anything
 put: may raise ValueError, TypeError, IndexError, Exception, NotImplementedError; may allocate: line 19 calls mmap.__setitem__, which calls mmap._place, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 161)

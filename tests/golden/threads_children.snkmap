@@ -1837,36 +1837,35 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1801 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
-40 46 def join(a: StrPath, *p: StrPath) -> str:
-44 51 path = fspath(a)
-46 52 for part in p:
-51 53 b = fspath(part)
-52 54 if b.startswith("/") or not path:
-53 55 path = b
-55 56 elif path.endswith("/"):
-56 57 path += b
-58 59 path += "/" + b
-62 60 return path
-68 63 def split(p: StrPath) -> tuple[str, str]:
-72 66 name = fspath(p)
-74 67 i = name.rfind("/") + 1
-75 68 head = name[:i]
-78 69 if head and head != "/" * len(head):
-81 70 head = head.rstrip("/")
-85 71 return head, name[i:]
-90 116 def dirname(p: StrPath) -> str:
-95 118 return split(p)[0]
-100 13 from errno import ELOOP, ENOENT, ENOTDIR
-105 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-107 26 curdir = "."
-108 27 pardir = ".."
-109 28 extsep = "."
-110 29 sep = "/"
-111 30 pathsep = ":"
-112 31 defpath = "/bin:/usr/bin"
-113 32 altsep: str | None = None
-115 33 devnull = "/dev/null"
-120 13 from errno import ELOOP, ENOENT, ENOTDIR
+39 46 def join(a: StrPath, *p: StrPath) -> str:
+43 51 path = fspath(a)
+45 52 for part in p:
+50 53 b = fspath(part)
+51 54 if b.startswith("/") or not path:
+52 55 path = b
+54 56 elif path.endswith("/"):
+55 57 path += b
+57 59 path += "/" + b
+61 60 return path
+71 71 def _head_end(name: str, i: int) -> int:
+75 73 end = i
+78 74 while end > 0 and name[end - 1] == "/":
+87 75 end -= 1
+89 76 return end if end > 0 else i
+98 121 def dirname(p: StrPath) -> str:
+102 123 name = fspath(p)
+104 124 return name[: _head_end(name, name.rfind("/") + 1)]
+109 13 from errno import ELOOP, ENOENT, ENOTDIR
+114 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+116 26 curdir = "."
+117 27 pardir = ".."
+118 28 extsep = "."
+119 29 sep = "/"
+120 30 pathsep = ":"
+121 31 defpath = "/bin:/usr/bin"
+122 32 altsep: str | None = None
+124 33 devnull = "/dev/null"
+129 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 43 55 def join(a: StrPath, *p: StrPath) -> str:

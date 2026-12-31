@@ -1903,33 +1903,33 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 54 57 path += b
 56 59 path += "/" + b
 60 60 return path
-69 280 def _common(a: list[str], b: list[str]) -> int:
-71 282 i = 0
-72 283 while i < len(a) and i < len(b) and a[i] == b[i]:
-74 284 i += 1
-76 285 return i
-85 288 def commonpath(paths: Iterable[str]) -> str:
-90 290 names = list(paths)
-101 291 if not names:
-103 292 raise ValueError("commonpath() arg is an empty sequence")
-107 293 absolute = names[0].startswith("/")
-109 294 for path in names:
-111 295 if path.startswith("/") != absolute:
-113 296 raise ValueError("Can't mix absolute and relative paths")
-117 297 common = [c for c in names[0].split("/") if c and c != "."]
-126 298 for path in names[1:]:
-133 299 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
-145 300 return ("/" if absolute else "") + "/".join(common)
-150 397 def commonprefix(m: Iterable[str]) -> str:
-155 399 names = list(m)
-166 400 if not names:
-167 401 return ""
-169 402 s1 = min(names)
-170 403 s2 = max(names)
-171 404 for i, c in enumerate(s1):
-178 405 if i >= len(s2) or c != s2[i]:
-179 406 return s1[:i]
-183 407 return s1
+69 286 def _common(a: list[str], b: list[str]) -> int:
+71 288 i = 0
+72 289 while i < len(a) and i < len(b) and a[i] == b[i]:
+74 290 i += 1
+76 291 return i
+85 294 def commonpath(paths: Iterable[str]) -> str:
+90 296 names = list(paths)
+101 297 if not names:
+103 298 raise ValueError("commonpath() arg is an empty sequence")
+107 299 absolute = names[0].startswith("/")
+109 300 for path in names:
+111 301 if path.startswith("/") != absolute:
+113 302 raise ValueError("Can't mix absolute and relative paths")
+117 303 common = [c for c in names[0].split("/") if c and c != "."]
+126 304 for path in names[1:]:
+133 305 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
+145 306 return ("/" if absolute else "") + "/".join(common)
+150 403 def commonprefix(m: Iterable[str]) -> str:
+155 405 names = list(m)
+166 406 if not names:
+167 407 return ""
+169 408 s1 = min(names)
+170 409 s2 = max(names)
+171 410 for i, c in enumerate(s1):
+178 411 if i >= len(s2) or c != s2[i]:
+179 412 return s1[:i]
+183 413 return s1
 187 13 from errno import ELOOP, ENOENT, ENOTDIR
 192 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
 194 26 curdir = "."

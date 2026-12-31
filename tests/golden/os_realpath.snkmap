@@ -2147,107 +2147,110 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 67 63 def split(p: StrPath) -> tuple[str, str]:
 71 66 name = fspath(p)
 73 67 i = name.rfind("/") + 1
-74 68 head = name[:i]
-77 69 if head and head != "/" * len(head):
-80 70 head = head.rstrip("/")
-84 71 return head, name[i:]
-89 110 def basename(p: StrPath) -> str:
-91 112 name = fspath(p)
-92 113 return name[name.rfind("/") + 1 :]
-97 116 def dirname(p: StrPath) -> str:
-102 118 return split(p)[0]
-111 189 def _normal(name: str, /) -> str: ...
-122 192 def normpath(path: StrPath) -> str:
-126 194 return _normal(fspath(path))
-131 197 def abspath(path: StrPath) -> str:
-135 199 name = fspath(path)
-136 200 if not name.startswith("/"):
-138 201 name = join(getcwd(), name)
-148 202 return normpath(name)
-155 205 def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
-160 208 name = fspath(filename)
-161 209 missing = isinstance(strict, AllowMissing)
-165 210 strictly = strict if isinstance(strict, bool) else True
-166 213 rest = name.split("/")
-167 214 rest.reverse()
-168 215 count = len(rest)
-170 216 path = "/" if name.startswith("/") else getcwd()
-179 217 resolved: dict[str, str] = {}
-180 218 pending: set[str] = set()
-181 219 while count > 0:
-183 220 part = rest.pop()
-184 221 if part == "/":
-185 222 link = rest.pop()
-186 223 resolved[link] = path
-187 224 pending.discard(link)
-188 225 continue
-190 226 count -= 1
-191 227 if part == "" or part == ".":
-192 228 continue
-194 229 if part == "..":
-195 230 path = path[: max(1, path.rfind("/"))]
-196 231 continue
-198 232 newpath = path + part if path == "/" else path + "/" + part
-201 233 try:
-203 234 mode = lstat(newpath).st_mode & 0o170000
-208 235 if mode != 0o120000:
-209 236 if strictly and count > 0 and mode != 0o040000:
-211 237 raise path_error(-ENOTDIR, newpath)
-215 238 path = newpath
-216 239 continue
-219 240 if newpath in resolved:
-221 241 path = resolved[newpath]
-224 242 continue
-227 243 if newpath in pending:
-228 245 if strictly:
-230 246 raise path_error(-ELOOP, newpath)
-234 247 path = newpath
-235 248 continue
-239 249 target = readlink(newpath)
-l 202 243
-247 251 if strictly and not (missing and e.errno == ENOENT):
-255 252 raise
-258 253 path = newpath
-259 254 continue
-l 244 260
-261 233 try:
-263 255 if target.startswith("/"):
-264 256 path = "/"
-266 257 pending.add(newpath)
-267 258 rest.append(newpath)
-268 259 rest.append("/")
-269 260 parts = target.split("/")
-270 261 parts.reverse()
-271 262 rest.extend(parts)
-272 263 count += len(parts)
-274 264 return path
-279 306 def exists(path: StrPath | int) -> bool:
-285 308 try:
-286 309 stat(path)
-l 286 287
-288 311 return False
-l 288 290
-291 308 try:
-293 312 return True
-298 333 def isdir(s: StrPath | int) -> bool:
-305 335 try:
-307 336 st = stat(s)
-l 306 310
-311 338 return False
-l 311 313
-314 335 try:
-316 339 return st.st_mode & 0o170000 == 0o040000
-320 13 from errno import ELOOP, ENOENT, ENOTDIR
-325 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-327 26 curdir = "."
-328 27 pardir = ".."
-329 28 extsep = "."
-330 29 sep = "/"
-331 30 pathsep = ":"
-332 31 defpath = "/bin:/usr/bin"
-333 32 altsep: str | None = None
-334 33 devnull = "/dev/null"
-339 13 from errno import ELOOP, ENOENT, ENOTDIR
+75 68 return name[: _head_end(name, i)], name[i:]
+86 71 def _head_end(name: str, i: int) -> int:
+90 73 end = i
+93 74 while end > 0 and name[end - 1] == "/":
+102 75 end -= 1
+104 76 return end if end > 0 else i
+113 115 def basename(p: StrPath) -> str:
+115 117 name = fspath(p)
+116 118 return name[name.rfind("/") + 1 :]
+121 121 def dirname(p: StrPath) -> str:
+125 123 name = fspath(p)
+127 124 return name[: _head_end(name, name.rfind("/") + 1)]
+136 195 def _normal(name: str, /) -> str: ...
+147 198 def normpath(path: StrPath) -> str:
+151 200 return _normal(fspath(path))
+156 203 def abspath(path: StrPath) -> str:
+160 205 name = fspath(path)
+161 206 if not name.startswith("/"):
+163 207 name = join(getcwd(), name)
+173 208 return normpath(name)
+180 211 def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
+185 214 name = fspath(filename)
+186 215 missing = isinstance(strict, AllowMissing)
+190 216 strictly = strict if isinstance(strict, bool) else True
+191 219 rest = name.split("/")
+192 220 rest.reverse()
+193 221 count = len(rest)
+195 222 path = "/" if name.startswith("/") else getcwd()
+204 223 resolved: dict[str, str] = {}
+205 224 pending: set[str] = set()
+206 225 while count > 0:
+208 226 part = rest.pop()
+209 227 if part == "/":
+210 228 link = rest.pop()
+211 229 resolved[link] = path
+212 230 pending.discard(link)
+213 231 continue
+215 232 count -= 1
+216 233 if part == "" or part == ".":
+217 234 continue
+219 235 if part == "..":
+220 236 path = path[: max(1, path.rfind("/"))]
+221 237 continue
+223 238 newpath = path + part if path == "/" else path + "/" + part
+226 239 try:
+228 240 mode = lstat(newpath).st_mode & 0o170000
+233 241 if mode != 0o120000:
+234 242 if strictly and count > 0 and mode != 0o040000:
+236 243 raise path_error(-ENOTDIR, newpath)
+240 244 path = newpath
+241 245 continue
+244 246 if newpath in resolved:
+246 247 path = resolved[newpath]
+249 248 continue
+252 249 if newpath in pending:
+253 251 if strictly:
+255 252 raise path_error(-ELOOP, newpath)
+259 253 path = newpath
+260 254 continue
+264 255 target = readlink(newpath)
+l 227 268
+272 257 if strictly and not (missing and e.errno == ENOENT):
+280 258 raise
+283 259 path = newpath
+284 260 continue
+l 269 285
+286 239 try:
+288 261 if target.startswith("/"):
+289 262 path = "/"
+291 263 pending.add(newpath)
+292 264 rest.append(newpath)
+293 265 rest.append("/")
+294 266 parts = target.split("/")
+295 267 parts.reverse()
+296 268 rest.extend(parts)
+297 269 count += len(parts)
+299 270 return path
+304 312 def exists(path: StrPath | int) -> bool:
+310 314 try:
+311 315 stat(path)
+l 311 312
+313 317 return False
+l 313 315
+316 314 try:
+318 318 return True
+323 339 def isdir(s: StrPath | int) -> bool:
+330 341 try:
+332 342 st = stat(s)
+l 331 335
+336 344 return False
+l 336 338
+339 341 try:
+341 345 return st.st_mode & 0o170000 == 0o040000
+345 13 from errno import ELOOP, ENOENT, ENOTDIR
+350 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+352 26 curdir = "."
+353 27 pardir = ".."
+354 28 extsep = "."
+355 29 sep = "/"
+356 30 pathsep = ":"
+357 31 defpath = "/bin:/usr/bin"
+358 32 altsep: str | None = None
+359 33 devnull = "/dev/null"
+364 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 44 55 def join(a: StrPath, *p: StrPath) -> str:

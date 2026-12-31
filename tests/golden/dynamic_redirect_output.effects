@@ -327,12 +327,12 @@ abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/posixpath.py]
 join: noraise; may allocate: line 57 allocates a str
-expanduser: noraise; may allocate: line 145 calls Environ.get, which calls Environ._key, which allocates a str (line 152)
+expanduser: noraise; may allocate: line 151 calls Environ.get, which calls Environ._key, which allocates a str (line 152)
 _is_word: noraise; noalloc
-expandvars: noraise; may allocate: line 162 allocates a list
-_normal: noraise; may allocate: line 189 allocates a str
-normpath: noraise; may allocate: line 194 allocates a str
-abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 201 calls getcwd, which makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates (line 34)
+expandvars: noraise; may allocate: line 168 allocates a list
+_normal: noraise; may allocate: line 195 allocates a str
+normpath: noraise; may allocate: line 200 allocates a str
+abspath: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 207 calls getcwd, which makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates (line 34)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
 join: noraise; may allocate: line 60 calls join, which allocates a str (line 64)

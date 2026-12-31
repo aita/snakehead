@@ -296,12 +296,12 @@ dirname: noraise; may allocate: line 157 calls split, which calls splitroot, whi
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/posixpath.py]
 join: noraise; may allocate: line 57 allocates a str
-split: may raise MemoryError, OverflowError; may allocate: line 67 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-dirname: may raise MemoryError, OverflowError; may allocate: line 118 calls split, which makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 67)
+_head_end: may raise IndexError; may allocate: line 74 makes an int that has no range (`end` has no range), which may be a big int, which allocates
+dirname: may raise IndexError; may allocate: line 124 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
 join: noraise; may allocate: line 60 calls join, which allocates a str (line 64)
-dirname: may raise MemoryError, OverflowError; may allocate: line 97 calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
+dirname: may raise IndexError; may allocate: line 97 calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 2 calls $init, which allocates a str (line 24)
 [../../stdlib/os/__init__.py]
 fstat: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 498 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
@@ -340,7 +340,7 @@ _part: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 _joined: may raise ValueError; may allocate: line 392 allocates a bytes
 _exec_path: may raise ValueError; may allocate: line 396 calls Environ.get, which calls Environ._key, which allocates a str (line 152)
 Popen.__init__: may raise Exception; may allocate: line 458 calls the host function file_new, which allocates (@allocates)
-Popen._execute: may raise IndexError, RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, MemoryError, OverflowError, TypeError, UnicodeDecodeError, OSError; may allocate: line 472 allocates a list
+Popen._execute: may raise IndexError, RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 472 allocates a list
 Popen._failed: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, BaseException; may allocate: line 516 allocates a list
 Popen.__repr__: noraise; may allocate: line 525 allocates a str
 Popen.poll: may raise Exception; may allocate: line 536 makes an int that has no range (`lib.child_poll(self._record)` is a call's result of plain int), which may be a big int, which allocates

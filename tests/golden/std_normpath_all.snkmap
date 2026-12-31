@@ -242,9 +242,9 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1919 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
-34 189 def _normal(name: str, /) -> str: ...
-45 192 def normpath(path: StrPath) -> str:
-49 194 return _normal(fspath(path))
+34 195 def _normal(name: str, /) -> str: ...
+45 198 def normpath(path: StrPath) -> str:
+49 200 return _normal(fspath(path))
 53 13 from errno import ELOOP, ENOENT, ENOTDIR
 58 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
 60 26 curdir = "."

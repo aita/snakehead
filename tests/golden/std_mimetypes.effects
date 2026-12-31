@@ -299,21 +299,22 @@ split: noraise; may allocate: line 124 calls splitroot, which allocates a str (l
 splitext: may raise IndexError; may allocate: line 144 allocates a str
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/posixpath.py]
-split: may raise MemoryError, OverflowError; may allocate: line 67 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-splitext: may raise IndexError; may allocate: line 86 allocates a str
+split: may raise IndexError; may allocate: line 67 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_head_end: may raise IndexError; may allocate: line 74 makes an int that has no range (`end` has no range), which may be a big int, which allocates
+splitext: may raise IndexError; may allocate: line 91 allocates a str
 splitdrive: noraise; noalloc
-exists: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate: line 309 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-isfile: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate: line 327 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-isdir: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate: line 336 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+exists: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate: line 315 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+isfile: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate: line 333 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+isdir: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate: line 342 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
-split: may raise MemoryError, OverflowError; may allocate: line 66 calls split, which calls splitroot, which allocates a str (line 94)
+split: may raise IndexError; may allocate: line 66 calls split, which calls splitroot, which allocates a str (line 94)
 splitext: may raise IndexError; may allocate: line 74 calls splitext, which allocates a str (line 144)
 splitdrive: noraise; may allocate: line 80 calls splitdrive, which allocates a str (line 86)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 2 calls $init, which allocates a str (line 24)
 [../../stdlib/os/__init__.py]
 mkdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 94 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-makedirs: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
+makedirs: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
 unlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 372 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 remove: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 379 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 20 calls $init, which calls $init, which allocates a str (line 24)
@@ -362,7 +363,7 @@ init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, M
 _database: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, UnsupportedOperation, ZeroDivisionError, AssertionError; may allocate: line 605 calls init, which allocates a MimeTypes object (it escapes: stored in a module variable at line 600) (line 583)
 read_mime_types: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, OSError, UnsupportedOperation, ZeroDivisionError; may allocate: line 613 calls open, which calls open_dynamic, which calls open_as, which allocates a list (line 2872)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 34 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
-lambda (line 399): may raise IndexError; may allocate: line 399 calls splitext, which allocates a str (line 86)
+lambda (line 399): may raise IndexError; may allocate: line 399 calls splitext, which allocates a str (line 91)
 lambda (line 407): may raise IndexError; may allocate: line 407 calls splitext, which calls splitext, which allocates a str (line 144)
 [std_mimetypes.py]
 main: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, BaseException, KeyError, AssertionError, UnicodeEncodeError, UnicodeDecodeError, OSError, UnsupportedOperation, ZeroDivisionError; may allocate: line 8 allocates a list

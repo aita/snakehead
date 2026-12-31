@@ -2057,58 +2057,60 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 38 63 def split(p: StrPath) -> tuple[str, str]:
 42 66 name = fspath(p)
 44 67 i = name.rfind("/") + 1
-45 68 head = name[:i]
-48 69 if head and head != "/" * len(head):
-51 70 head = head.rstrip("/")
-55 71 return head, name[i:]
-63 74 def splitext(p: StrPath) -> tuple[str, str]:
-67 79 name = fspath(p)
-69 80 start = name.rfind("/") + 1
-70 81 dot = name.rfind(".")
-71 82 if dot >= start:
-72 84 i = start
-73 85 while i < dot:
-76 86 if name[i] != ".":
-79 87 return name[:dot], name[dot:]
-82 88 i += 1
-85 89 return name, ""
-91 92 def splitdrive(p: StrPath) -> tuple[str, str]:
-93 95 return "", fspath(p)
-98 306 def exists(path: StrPath | int) -> bool:
-104 308 try:
-105 309 stat(path)
-l 105 106
-107 311 return False
-l 107 109
-110 308 try:
-112 312 return True
-117 324 def isfile(path: StrPath | int) -> bool:
-125 326 try:
-127 327 st = stat(path)
-l 126 130
-131 329 return False
+46 68 return name[: _head_end(name, i)], name[i:]
+57 71 def _head_end(name: str, i: int) -> int:
+61 73 end = i
+64 74 while end > 0 and name[end - 1] == "/":
+73 75 end -= 1
+75 76 return end if end > 0 else i
+87 79 def splitext(p: StrPath) -> tuple[str, str]:
+91 84 name = fspath(p)
+93 85 start = name.rfind("/") + 1
+94 86 dot = name.rfind(".")
+95 87 if dot >= start:
+96 89 i = start
+97 90 while i < dot:
+100 91 if name[i] != ".":
+103 92 return name[:dot], name[dot:]
+106 93 i += 1
+109 94 return name, ""
+115 97 def splitdrive(p: StrPath) -> tuple[str, str]:
+117 100 return "", fspath(p)
+122 312 def exists(path: StrPath | int) -> bool:
+128 314 try:
+129 315 stat(path)
+l 129 130
+131 317 return False
 l 131 133
-134 326 try:
-136 330 return st.st_mode & 0o170000 == 0o100000
-141 333 def isdir(s: StrPath | int) -> bool:
-148 335 try:
-150 336 st = stat(s)
-l 149 153
-154 338 return False
-l 154 156
-157 335 try:
-159 339 return st.st_mode & 0o170000 == 0o040000
-163 13 from errno import ELOOP, ENOENT, ENOTDIR
-168 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-170 26 curdir = "."
-171 27 pardir = ".."
-172 28 extsep = "."
-173 29 sep = "/"
-174 30 pathsep = ":"
-175 31 defpath = "/bin:/usr/bin"
-176 32 altsep: str | None = None
-177 33 devnull = "/dev/null"
-182 13 from errno import ELOOP, ENOENT, ENOTDIR
+134 314 try:
+136 318 return True
+141 330 def isfile(path: StrPath | int) -> bool:
+149 332 try:
+151 333 st = stat(path)
+l 150 154
+155 335 return False
+l 155 157
+158 332 try:
+160 336 return st.st_mode & 0o170000 == 0o100000
+165 339 def isdir(s: StrPath | int) -> bool:
+172 341 try:
+174 342 st = stat(s)
+l 173 177
+178 344 return False
+l 178 180
+181 341 try:
+183 345 return st.st_mode & 0o170000 == 0o040000
+187 13 from errno import ELOOP, ENOENT, ENOTDIR
+192 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+194 26 curdir = "."
+195 27 pardir = ".."
+196 28 extsep = "."
+197 29 sep = "/"
+198 30 pathsep = ":"
+199 31 defpath = "/bin:/usr/bin"
+200 32 altsep: str | None = None
+201 33 devnull = "/dev/null"
+206 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 42 63 def split(p: StrPath) -> tuple[str, str]:

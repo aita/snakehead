@@ -3135,66 +3135,66 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 55 57 path += b
 57 59 path += "/" + b
 61 60 return path
-66 110 def basename(p: StrPath) -> str:
-68 112 name = fspath(p)
-69 113 return name[name.rfind("/") + 1 :]
-75 136 def expanduser(path: StrPath) -> str:
-77 139 name = fspath(path)
-79 140 if not name.startswith("~"):
-80 141 return name
-82 142 i = name.find("/", 1)
-83 143 if i < 0:
-84 144 i = len(name)
-86 145 home = environ.get("HOME")
-88 146 if i != 1 or home is None:
-89 147 return name
-91 148 expanded = home.rstrip("/") + name[i:]
-92 149 return expanded if expanded else "/"
-100 152 def _is_word(c: str) -> bool:
-102 153 return c == "_" or (c.isascii() and c.isalnum())
-112 156 def expandvars(path: StrPath) -> str:
-114 159 name = fspath(path)
-117 160 if "$" not in name:
-118 161 return name
-120 162 parts: list[str] = []
-121 163 i = 0
-122 164 n = len(name)
-123 165 while i < n:
-124 166 if name[i] != "$":
-125 167 parts.append(name[i])
-126 168 i += 1
-127 169 continue
-131 170 if i + 1 < n and name[i + 1] == "{":
-132 171 end = name.find("}", i + 2)
-133 172 if end < 0:
-134 173 parts.append(name[i:])
-135 174 break
-137 175 variable = name[i + 2 : end]
-138 176 end += 1
-140 178 end = i + 1
-141 179 while end < n and _is_word(name[end]):
-142 180 end += 1
-144 181 variable = name[i + 1 : end]
-146 182 value = environ.get(variable)
-148 183 parts.append(name[i:end] if value is None else value)
-149 184 i = end
-152 185 return "".join(parts)
-160 189 def _normal(name: str, /) -> str: ...
-171 192 def normpath(path: StrPath) -> str:
-175 194 return _normal(fspath(path))
-180 197 def abspath(path: StrPath) -> str:
-184 199 name = fspath(path)
-185 200 if not name.startswith("/"):
-187 201 name = join(getcwd(), name)
-197 202 return normpath(name)
-203 333 def isdir(s: StrPath | int) -> bool:
-210 335 try:
-212 336 st = stat(s)
+66 115 def basename(p: StrPath) -> str:
+68 117 name = fspath(p)
+69 118 return name[name.rfind("/") + 1 :]
+75 142 def expanduser(path: StrPath) -> str:
+77 145 name = fspath(path)
+79 146 if not name.startswith("~"):
+80 147 return name
+82 148 i = name.find("/", 1)
+83 149 if i < 0:
+84 150 i = len(name)
+86 151 home = environ.get("HOME")
+88 152 if i != 1 or home is None:
+89 153 return name
+91 154 expanded = home.rstrip("/") + name[i:]
+92 155 return expanded if expanded else "/"
+100 158 def _is_word(c: str) -> bool:
+102 159 return c == "_" or (c.isascii() and c.isalnum())
+112 162 def expandvars(path: StrPath) -> str:
+114 165 name = fspath(path)
+117 166 if "$" not in name:
+118 167 return name
+120 168 parts: list[str] = []
+121 169 i = 0
+122 170 n = len(name)
+123 171 while i < n:
+124 172 if name[i] != "$":
+125 173 parts.append(name[i])
+126 174 i += 1
+127 175 continue
+131 176 if i + 1 < n and name[i + 1] == "{":
+132 177 end = name.find("}", i + 2)
+133 178 if end < 0:
+134 179 parts.append(name[i:])
+135 180 break
+137 181 variable = name[i + 2 : end]
+138 182 end += 1
+140 184 end = i + 1
+141 185 while end < n and _is_word(name[end]):
+142 186 end += 1
+144 187 variable = name[i + 1 : end]
+146 188 value = environ.get(variable)
+148 189 parts.append(name[i:end] if value is None else value)
+149 190 i = end
+152 191 return "".join(parts)
+160 195 def _normal(name: str, /) -> str: ...
+171 198 def normpath(path: StrPath) -> str:
+175 200 return _normal(fspath(path))
+180 203 def abspath(path: StrPath) -> str:
+184 205 name = fspath(path)
+185 206 if not name.startswith("/"):
+187 207 name = join(getcwd(), name)
+197 208 return normpath(name)
+203 339 def isdir(s: StrPath | int) -> bool:
+210 341 try:
+212 342 st = stat(s)
 l 211 215
-216 338 return False
+216 344 return False
 l 216 218
-219 335 try:
-221 339 return st.st_mode & 0o170000 == 0o040000
+219 341 try:
+221 345 return st.st_mode & 0o170000 == 0o040000
 225 13 from errno import ELOOP, ENOENT, ENOTDIR
 230 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
 232 26 curdir = "."
@@ -3301,7 +3301,7 @@ file struct_.impl.cpp ../../stdlib/struct.py
 60 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
 61 117 _AS_BOOL = 2  # bool() of it, and of any value
 62 118 _TYPE_NAME = 3  # the name of any value's type
-64 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+64 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
 71 115 _AS_INT = 0  # its __index__()
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py

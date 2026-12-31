@@ -2260,63 +2260,63 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 57 57 path += b
 59 59 path += "/" + b
 63 60 return path
-69 136 def expanduser(path: StrPath) -> str:
-71 139 name = fspath(path)
-73 140 if not name.startswith("~"):
-74 141 return name
-76 142 i = name.find("/", 1)
-77 143 if i < 0:
-78 144 i = len(name)
-80 145 home = environ.get("HOME")
-82 146 if i != 1 or home is None:
-83 147 return name
-85 148 expanded = home.rstrip("/") + name[i:]
-86 149 return expanded if expanded else "/"
-94 152 def _is_word(c: str) -> bool:
-96 153 return c == "_" or (c.isascii() and c.isalnum())
-106 156 def expandvars(path: StrPath) -> str:
-108 159 name = fspath(path)
-111 160 if "$" not in name:
-112 161 return name
-114 162 parts: list[str] = []
-115 163 i = 0
-116 164 n = len(name)
-117 165 while i < n:
-119 166 if name[i] != "$":
-120 167 parts.append(name[i])
-121 168 i += 1
-122 169 continue
-126 170 if i + 1 < n and name[i + 1] == "{":
-127 171 end = name.find("}", i + 2)
-128 172 if end < 0:
-129 173 parts.append(name[i:])
-130 174 break
-132 175 variable = name[i + 2 : end]
-133 176 end += 1
-135 178 end = i + 1
-136 179 while end < n and _is_word(name[end]):
-137 180 end += 1
-139 181 variable = name[i + 1 : end]
-141 182 value = environ.get(variable)
-143 183 parts.append(name[i:end] if value is None else value)
-145 184 i = end
-148 185 return "".join(parts)
-156 189 def _normal(name: str, /) -> str: ...
-167 192 def normpath(path: StrPath) -> str:
-171 194 return _normal(fspath(path))
-176 197 def abspath(path: StrPath) -> str:
-180 199 name = fspath(path)
-181 200 if not name.startswith("/"):
-183 201 name = join(getcwd(), name)
-193 202 return normpath(name)
-199 333 def isdir(s: StrPath | int) -> bool:
-206 335 try:
-208 336 st = stat(s)
+69 142 def expanduser(path: StrPath) -> str:
+71 145 name = fspath(path)
+73 146 if not name.startswith("~"):
+74 147 return name
+76 148 i = name.find("/", 1)
+77 149 if i < 0:
+78 150 i = len(name)
+80 151 home = environ.get("HOME")
+82 152 if i != 1 or home is None:
+83 153 return name
+85 154 expanded = home.rstrip("/") + name[i:]
+86 155 return expanded if expanded else "/"
+94 158 def _is_word(c: str) -> bool:
+96 159 return c == "_" or (c.isascii() and c.isalnum())
+106 162 def expandvars(path: StrPath) -> str:
+108 165 name = fspath(path)
+111 166 if "$" not in name:
+112 167 return name
+114 168 parts: list[str] = []
+115 169 i = 0
+116 170 n = len(name)
+117 171 while i < n:
+119 172 if name[i] != "$":
+120 173 parts.append(name[i])
+121 174 i += 1
+122 175 continue
+126 176 if i + 1 < n and name[i + 1] == "{":
+127 177 end = name.find("}", i + 2)
+128 178 if end < 0:
+129 179 parts.append(name[i:])
+130 180 break
+132 181 variable = name[i + 2 : end]
+133 182 end += 1
+135 184 end = i + 1
+136 185 while end < n and _is_word(name[end]):
+137 186 end += 1
+139 187 variable = name[i + 1 : end]
+141 188 value = environ.get(variable)
+143 189 parts.append(name[i:end] if value is None else value)
+145 190 i = end
+148 191 return "".join(parts)
+156 195 def _normal(name: str, /) -> str: ...
+167 198 def normpath(path: StrPath) -> str:
+171 200 return _normal(fspath(path))
+176 203 def abspath(path: StrPath) -> str:
+180 205 name = fspath(path)
+181 206 if not name.startswith("/"):
+183 207 name = join(getcwd(), name)
+193 208 return normpath(name)
+199 339 def isdir(s: StrPath | int) -> bool:
+206 341 try:
+208 342 st = stat(s)
 l 207 211
-212 338 return False
+212 344 return False
 l 212 214
-215 335 try:
-217 339 return st.st_mode & 0o170000 == 0o040000
+215 341 try:
+217 345 return st.st_mode & 0o170000 == 0o040000
 221 13 from errno import ELOOP, ENOENT, ENOTDIR
 226 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
 228 26 curdir = "."

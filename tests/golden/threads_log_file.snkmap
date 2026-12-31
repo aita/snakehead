@@ -2252,114 +2252,113 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 2067 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
-42 46 def join(a: StrPath, *p: StrPath) -> str:
-46 51 path = fspath(a)
-48 52 for part in p:
-53 53 b = fspath(part)
-54 54 if b.startswith("/") or not path:
-55 55 path = b
-57 56 elif path.endswith("/"):
-58 57 path += b
-60 59 path += "/" + b
-64 60 return path
-70 63 def split(p: StrPath) -> tuple[str, str]:
-74 66 name = fspath(p)
-76 67 i = name.rfind("/") + 1
-77 68 head = name[:i]
-80 69 if head and head != "/" * len(head):
-83 70 head = head.rstrip("/")
-87 71 return head, name[i:]
-92 110 def basename(p: StrPath) -> str:
-94 112 name = fspath(p)
-95 113 return name[name.rfind("/") + 1 :]
-100 116 def dirname(p: StrPath) -> str:
-105 118 return split(p)[0]
-112 136 def expanduser(path: StrPath) -> str:
-114 139 name = fspath(path)
-116 140 if not name.startswith("~"):
-117 141 return name
-119 142 i = name.find("/", 1)
-120 143 if i < 0:
-121 144 i = len(name)
-123 145 home = environ.get("HOME")
-125 146 if i != 1 or home is None:
+41 46 def join(a: StrPath, *p: StrPath) -> str:
+45 51 path = fspath(a)
+47 52 for part in p:
+52 53 b = fspath(part)
+53 54 if b.startswith("/") or not path:
+54 55 path = b
+56 56 elif path.endswith("/"):
+57 57 path += b
+59 59 path += "/" + b
+63 60 return path
+73 71 def _head_end(name: str, i: int) -> int:
+77 73 end = i
+80 74 while end > 0 and name[end - 1] == "/":
+89 75 end -= 1
+91 76 return end if end > 0 else i
+100 115 def basename(p: StrPath) -> str:
+102 117 name = fspath(p)
+103 118 return name[name.rfind("/") + 1 :]
+108 121 def dirname(p: StrPath) -> str:
+112 123 name = fspath(p)
+114 124 return name[: _head_end(name, name.rfind("/") + 1)]
+121 142 def expanduser(path: StrPath) -> str:
+123 145 name = fspath(path)
+125 146 if not name.startswith("~"):
 126 147 return name
-128 148 expanded = home.rstrip("/") + name[i:]
-129 149 return expanded if expanded else "/"
-137 152 def _is_word(c: str) -> bool:
-139 153 return c == "_" or (c.isascii() and c.isalnum())
-149 156 def expandvars(path: StrPath) -> str:
-151 159 name = fspath(path)
-154 160 if "$" not in name:
-155 161 return name
-157 162 parts: list[str] = []
-158 163 i = 0
-159 164 n = len(name)
-160 165 while i < n:
-162 166 if name[i] != "$":
-163 167 parts.append(name[i])
-164 168 i += 1
-165 169 continue
-169 170 if i + 1 < n and name[i + 1] == "{":
-170 171 end = name.find("}", i + 2)
-171 172 if end < 0:
-172 173 parts.append(name[i:])
-173 174 break
-175 175 variable = name[i + 2 : end]
-176 176 end += 1
-178 178 end = i + 1
-179 179 while end < n and _is_word(name[end]):
-180 180 end += 1
-182 181 variable = name[i + 1 : end]
-184 182 value = environ.get(variable)
-186 183 parts.append(name[i:end] if value is None else value)
-188 184 i = end
-191 185 return "".join(parts)
-199 189 def _normal(name: str, /) -> str: ...
-210 192 def normpath(path: StrPath) -> str:
-214 194 return _normal(fspath(path))
-219 197 def abspath(path: StrPath) -> str:
-223 199 name = fspath(path)
-224 200 if not name.startswith("/"):
-226 201 name = join(getcwd(), name)
-236 202 return normpath(name)
-242 315 def lexists(path: StrPath) -> bool:
-248 317 try:
-249 318 lstat(path)
-l 249 250
-251 320 return False
-l 251 253
-254 317 try:
-256 321 return True
-261 333 def isdir(s: StrPath | int) -> bool:
-268 335 try:
-270 336 st = stat(s)
-l 269 273
-274 338 return False
-l 274 276
-277 335 try:
-279 339 return st.st_mode & 0o170000 == 0o040000
-284 349 def islink(path: StrPath) -> bool:
-292 351 try:
-294 352 st = lstat(path)
-l 293 297
-298 354 return False
-l 298 300
-301 351 try:
-303 355 return st.st_mode & 0o170000 == 0o120000
-308 358 def getsize(filename: StrPath | int) -> int:
-313 360 return stat(filename).st_size
-319 13 from errno import ELOOP, ENOENT, ENOTDIR
-324 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-326 26 curdir = "."
-327 27 pardir = ".."
-328 28 extsep = "."
-329 29 sep = "/"
-330 30 pathsep = ":"
-331 31 defpath = "/bin:/usr/bin"
-332 32 altsep: str | None = None
-334 33 devnull = "/dev/null"
-339 13 from errno import ELOOP, ENOENT, ENOTDIR
+128 148 i = name.find("/", 1)
+129 149 if i < 0:
+130 150 i = len(name)
+132 151 home = environ.get("HOME")
+134 152 if i != 1 or home is None:
+135 153 return name
+137 154 expanded = home.rstrip("/") + name[i:]
+138 155 return expanded if expanded else "/"
+146 158 def _is_word(c: str) -> bool:
+148 159 return c == "_" or (c.isascii() and c.isalnum())
+158 162 def expandvars(path: StrPath) -> str:
+160 165 name = fspath(path)
+163 166 if "$" not in name:
+164 167 return name
+166 168 parts: list[str] = []
+167 169 i = 0
+168 170 n = len(name)
+169 171 while i < n:
+171 172 if name[i] != "$":
+172 173 parts.append(name[i])
+173 174 i += 1
+174 175 continue
+178 176 if i + 1 < n and name[i + 1] == "{":
+179 177 end = name.find("}", i + 2)
+180 178 if end < 0:
+181 179 parts.append(name[i:])
+182 180 break
+184 181 variable = name[i + 2 : end]
+185 182 end += 1
+187 184 end = i + 1
+188 185 while end < n and _is_word(name[end]):
+189 186 end += 1
+191 187 variable = name[i + 1 : end]
+193 188 value = environ.get(variable)
+195 189 parts.append(name[i:end] if value is None else value)
+197 190 i = end
+200 191 return "".join(parts)
+208 195 def _normal(name: str, /) -> str: ...
+219 198 def normpath(path: StrPath) -> str:
+223 200 return _normal(fspath(path))
+228 203 def abspath(path: StrPath) -> str:
+232 205 name = fspath(path)
+233 206 if not name.startswith("/"):
+235 207 name = join(getcwd(), name)
+245 208 return normpath(name)
+251 321 def lexists(path: StrPath) -> bool:
+257 323 try:
+258 324 lstat(path)
+l 258 259
+260 326 return False
+l 260 262
+263 323 try:
+265 327 return True
+270 339 def isdir(s: StrPath | int) -> bool:
+277 341 try:
+279 342 st = stat(s)
+l 278 282
+283 344 return False
+l 283 285
+286 341 try:
+288 345 return st.st_mode & 0o170000 == 0o040000
+293 355 def islink(path: StrPath) -> bool:
+301 357 try:
+303 358 st = lstat(path)
+l 302 306
+307 360 return False
+l 307 309
+310 357 try:
+312 361 return st.st_mode & 0o170000 == 0o120000
+317 364 def getsize(filename: StrPath | int) -> int:
+322 366 return stat(filename).st_size
+328 13 from errno import ELOOP, ENOENT, ENOTDIR
+333 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+335 26 curdir = "."
+336 27 pardir = ".."
+337 28 extsep = "."
+338 29 sep = "/"
+339 30 pathsep = ":"
+340 31 defpath = "/bin:/usr/bin"
+341 32 altsep: str | None = None
+343 33 devnull = "/dev/null"
+348 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 43 55 def join(a: StrPath, *p: StrPath) -> str:
