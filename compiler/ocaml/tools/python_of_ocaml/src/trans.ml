@@ -65,6 +65,8 @@ let rec absolute (d : T.type_desc) : T.type_desc =
   | T.Ttuple l -> let l' = parts l in if l' == l then d else T.Ttuple l'
   | d -> d
 
+let () = everywhere := (fun m t -> within m (fun () -> let d = T.get_desc t in let d' = absolute d in if d' == d then t else Btype.newgenty d'))
+
 (* the type with the program's abbreviations of its head undone *)
 let rec desc t = match T.get_desc t with
   | T.Tconstr (p, _, _) as d ->
