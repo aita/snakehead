@@ -3,14 +3,14 @@ file dynamic_star_of_failed.cppm dynamic_star_of_failed.py
 file dynamic_star_of_failed.impl.cpp dynamic_star_of_failed.py
 27 6 def parts(s):
 31 7 out = []
-33 8 n = 1
-34 9 n = "|"
+32 8 n = 1
+33 9 n = "|"
 42 10 for piece in s.split(n) + [n]:
 46 11 word, *rest = piece[1:-1].split()
-58 12 out.append([word, rest])
-59 13 if len(out) == 2:
-60 14 break
-64 15 return out
-f 28 65 6 parts
-68 18 print(parts("{a b c}|{d}|"))
-f 69 77 1 <module>
+57 12 out.append([word, rest])
+61 13 if len(out) == 2:
+62 14 break
+66 15 return out
+f 28 67 6 parts
+70 18 print(parts("{a b c}|{d}|"))
+f 71 79 1 <module>

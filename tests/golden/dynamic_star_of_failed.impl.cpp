@@ -28,12 +28,12 @@ list<Any> parts(str s)
 {
     SNK_DEF("parts", 6, list<Any>);
 
-    Any rest = py::dyn::unbound();
     list<Any> out_ = list<Any>::to_fill();
     std::variant<Int, str> n = std::variant<Int, str>{std::in_place_index<0>, 1};
     n = std::variant<Int, str>{std::in_place_index<1>, "|"};
-            SNK_ROOTS(s, rest, out_, n, (list<str>) tmp_1, (py::shadow::ErasedWide) held,
-                    (str) piece, (list<str>) unpacked11_8, (str) word);
+            SNK_ROOTS(s, out_, n, (list<str>) tmp_1, (py::shadow::ErasedWide) held, (str) piece,
+                    (list<str>) unpacked11_8, (str) word, (list<str>) rest, (Any) tmp_2,
+                    (Any) tmp_3);
     // L10: for piece in s.split(n) + [n]:
     //          word, *rest = piece[1:-1].split()
     //          out.append([word, rest])
@@ -51,11 +51,13 @@ list<Any> parts(str s)
                         py::len(unpacked11_8), ")"))), 11);
             }
             str word = unpacked11_8.unchecked(0);  SNK_KEEP(word);
-            rest =
-                    py::dyn::box_copy(unpacked11_8.slice(1,
-                    py::int_constant<std::int64_t{9223372036854775807}>()));
-                    SNK_KEEP(rest); SNK_DROP(unpacked11_8); SNK_CHECK(11);
-            out_.append(py::box(list<Any>{py::box(word), rest}));  SNK_DROP(word); SNK_CHECK(12);
+            list<str> rest = unpacked11_8.slice(1,
+                    py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(rest);
+            // L12: out.append([word, rest])
+            Any tmp_2 = py::box(word);  SNK_KEEP(tmp_2);
+            Any tmp_3 = py::dyn::box_list(rest, "list[str]");
+                    SNK_KEEP(tmp_3); SNK_DROP(rest, unpacked11_8, word); SNK_CHECK(12);
+            out_.append(py::box(list<Any>{tmp_2, tmp_3}));  SNK_DROP(tmp_2, tmp_3); SNK_CHECK(12);
             if (py::len(out_) == 2) {
                 break;
             }

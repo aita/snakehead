@@ -626,6 +626,26 @@ what was put apart. A traceback, an error and `--show-inferred` have the names a
   an array, `self.data[j][i] = v` of the class below it) would give the field two types. A class whose name is anywhere but among bases, a method that `super()` calls and
   `__init__` stay as they are.
 
+**What no call comes to by the sets** (`Semantic.Apart.idle_defs`, after the first solving). `Unreached` goes by names, and a program may say the name of a method
+that it never calls: `lu.copy_data_from(A)` of another class, `if data is not None: self.setup(data)` where no call gives any data. Such a body was checked as one that
+anything may call: what it stores was an `Any`, and with it the field or the parameter that it stores to. That alone made every loop of scimark's sor and lu dynamic code's
+where the file's benchmarks are called by their names. A function or method of dynamic code that the solver has not reached, in neither of its two states, and that stores into an
+attribute or an item raises now, as the methods above do; its docstring and parameters stay. Not a special method, a generator, one with a decorator or a `global`, or one that is a value
+somewhere. For the solver a side of `if x is None` or `if x is not None` that none of the values of the local x goes to is not come to (`Flow.settled`).
+
+**`f, *args = TABLE[name]`, then `f(n, *args)`** (`Flow.only_spread`). A starred target takes a list, whose items were anything, and what it was given had left. The list has the items of what it is made of
+now. Where nothing sees it but calls that spread it, and one statement binds it, it is followed as the tuple of the items it was made of, each with its own type, and `f`, bound by the
+same statement, is the function of the same entry (the rule for `args = TABLE[name]; f(*args)`). No hint and no proof is made of that tuple: the program has a list.
+
+Scimark with pyperformance's arguments, ms a call, the fastest (2026-12-31, clang 18, `--release`; the ways to call: by name, `run(name, *TABLE[key])`, `f, *args = TABLE[key]` in a function, the same at the module's top):
+
+| | by name, before | by name | `*TABLE[key]` | `f, *args` before | `f, *args` | at the top | PyPy 7.3.23 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| sor | 5.64 | 0.29 | 0.30 | 17.5 | 0.28 | 0.32 | 0.43 to 0.49 |
+| lu | 5.25 | 0.25 | 0.23 | 9.96 | 0.27 | 0.29 | 0.58 to 0.70 |
+
+`tests/table_calls_test.py` looks for the quick copies in the C++ of each way; `tests/cases/dynamic_idle_methods.py`, `dynamic_star_targets.py`, `tests/flow/shape_star_targets.py`.
+
 `tests/index_apart_random_test.py` runs random families of such classes against CPython; `tests/cases/dynamic_unread_table.py`, `dynamic_replaced_methods_of_base.py`.
 
 ## 13. A name that holds an int or a float

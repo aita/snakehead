@@ -43,9 +43,11 @@ let refused : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 4
 let failed : (string * A.loc) option ref = ref None   (* the last of them that a load met *)
 let fails file loc = failed := Some (file, A.written_there loc); raise Class_consts.Together
 let retries = 3   (* (each is a load from the start) *)
-let forget () = Hashtbl.reset methods; Hashtbl.reset calls; Hashtbl.reset fields
+(* The defs that the solver came to from nowhere (idle_defs) *)
+let idle : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+let forget () = Hashtbl.reset methods; Hashtbl.reset calls; Hashtbl.reset fields; Hashtbl.reset idle
 let reset () = forget (); decided := false
-let any () = Hashtbl.length methods + Hashtbl.length fields > 0
+let any () = Hashtbl.length methods + Hashtbl.length fields + Hashtbl.length idle > 0
 
 (* `isinstance(p, tuple)` *)
 let asks p (e : A.expr) = match e.desc with
@@ -123,9 +125,17 @@ let same_scope p yes (body : A.stmt list) =
              && not (List.exists (fun (e : A.expr) -> match e.desc with A.Yield _ | A.YieldFrom _ | A.Await _ -> true | _ -> false) (exprs s))) (stmts body)
   && Hashtbl.fold (fun n () ok -> ok && not (Hashtbl.mem was n && not (Hashtbl.mem bound n))) read true
 
+(* What a def that no call reaches is: one that raises, with its text and its parameters *)
+let never_called (f : A.funcdef) =
+  let raises (s : A.stmt) = { s with s = A.Raise (Some (A.mk (A.Name "NotImplementedError") s.sloc), None) } in
+  match f.body with
+  | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as text) :: s :: _ -> { f with body = [ text; raises s ] }
+  | s :: _ -> { f with body = [ raises s ] }
+  | [] -> f
+
 let module_ ~file (m : A.module_) : A.module_ =
   let here t = Hashtbl.fold (fun (f, _) _ any -> any || f = file) t false in
-  if not (here methods || here calls || here fields) then m
+  if not (here methods || here calls || here fields || here idle) then m
   else begin
     let called (o : A.expr) n (loc : A.loc) xs = A.mk (A.Call (A.mk (A.Attribute (o, copy_of n)) { loc with end_line = o.loc.end_line; end_col = o.loc.end_col + 1 }, xs, [])) loc in
     let marked (e : A.expr) = Hashtbl.mem calls (file, e.loc) in
@@ -188,7 +198,7 @@ let module_ ~file (m : A.module_) : A.module_ =
         let f = { f with body = block f.body; fargs = Syntax.Ctxmgr.map_args read f.fargs; decorators = List.map reads f.decorators } in
         if Hashtbl.mem methods (file, s.sloc) then meet s.sloc;
         (match Hashtbl.find_opt methods (file, s.sloc) with
-         | None -> [ { s with s = A.FunctionDef f } ]
+         | None -> [ { s with s = A.FunctionDef (if Hashtbl.mem idle (file, s.sloc) then never_called f else f) } ]
          | Some m ->
            let p = (List.nth (f.fargs.posonlyargs @ f.fargs.args) 1).name in
            let own = match m.own with Some yes -> [ { s with s = A.FunctionDef { f with body = answered p yes f.body } } ] | None -> [] in
@@ -486,16 +496,53 @@ let decide (units : unit_in list) =
   (* (pickle writes a field's name) *)
   if not (List.exists (fun (u : unit_in) -> List.mem u.py [ "pickle"; "_dyn_pickle"; "copyreg" ]) units) then field ()
 
+(* The functions and methods of dynamic code that no call reaches by the sets, though the program says their names (`g.setup(data)` of another
+   class, or behind a test that lets nothing through: `if data is not None: self.setup(data)` where no call gives any data). Unreached goes
+   by the names alone. Such a body is checked as one that anything may call, and what it stores then decides types: a parameter that no call gives a value is an Any,
+   and so is all that it is stored to. Only those that store into an attribute or an item: another does nothing to a type that is worth a load *)
+let idle_defs (states : state list) =
+  let reached = Hashtbl.create 64 in
+  List.iter (fun st -> for id = 0 to st.nfns - 1 do
+                let f = st.fns.(id) in
+                if f.reached || f.opened || f.as_value then Hashtbl.replace reached (f.u.cname, f.loc) () done) states;
+  let rec stores (t : A.expr) = match t.desc with
+    | A.Attribute _ | A.Subscript _ -> true
+    | A.Tuple ts | A.List ts -> List.exists stores ts
+    | A.Starred x -> stores x
+    | _ -> false in
+  let st = List.hd states in
+  for id = 0 to st.nfns - 1 do
+    let f = st.fns.(id) in
+    match f.body with
+    | Def d when not (Hashtbl.mem reached (f.u.cname, f.loc) || f.ext || f.u.std || f.gen || f.is_async) && of_dynamic_code f.u
+                 && f.kind = Plain && d.decorators = [] && not (special f.name || List.mem f.name Unreached.called_by_runtime)
+                 && (match f.parent with None -> true | Some p -> (match st.fns.(p).body with Module _ -> true | _ -> false))
+                 && (match f.cls with Some c -> let k = st.classes.(c) in k.top && not (k.opaque || k.outside || k.enum) | None -> true)
+                 && not (Hashtbl.mem methods (f.u.display, f.loc)) ->
+      let body = stmts d.body in
+      if List.exists (fun (s : A.stmt) -> match s.s with
+          | A.Assign (ts, _) -> List.exists stores ts
+          | A.AugAssign (t, _, _) | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> stores t
+          | _ -> false) body
+         && not (List.exists (fun (s : A.stmt) -> match s.s with A.Global _ | A.Nonlocal _ -> true | _ -> false) body) then
+        Hashtbl.replace idle (f.u.display, f.loc) ()
+    | _ -> ()
+  done
+
 (* After the first solving: whether the program is to be loaded again, with something apart *)
 let found (units : unit_in list) =
   (not (!off || !barred || !decided || !Const_params.off || not convert || Sys.getenv_opt "SNAKEHEAD_FLOW_SHOW" <> None)) && begin
     decided := true;
-    if !solved && !plain_state <> None then decide units;
+    if !solved && !plain_state <> None then begin
+      decide units;
+      idle_defs (Option.to_list !plain_state @ Option.to_list !full_state)
+    end;
     if !Dynamic.why then begin
       Hashtbl.iter (fun (f, (l : A.loc)) m -> prerr_endline (Printf.sprintf "apart: %s:%d: %s" f l.line
                                                                (String.concat " and " (List.filter_map (function (what, Some t) -> Some (what ^ (if t then " for tuples" else " for the others")) | (_, None) -> None)
                                                                                          [ ("the def", m.own); ("a copy", m.copy) ])))) methods;
-      Hashtbl.iter (fun (f, (l : A.loc)) n -> prerr_endline (Printf.sprintf "apart: %s:%d:%d: the field %s" f l.line (l.col + 1) n)) fields
+      Hashtbl.iter (fun (f, (l : A.loc)) n -> prerr_endline (Printf.sprintf "apart: %s:%d:%d: the field %s" f l.line (l.col + 1) n)) fields;
+      Hashtbl.iter (fun (f, (l : A.loc)) () -> prerr_endline (Printf.sprintf "apart: %s:%d: no call comes to it" f l.line)) idle
     end;
-    Hashtbl.length methods + Hashtbl.length fields > 0
+    any ()
   end

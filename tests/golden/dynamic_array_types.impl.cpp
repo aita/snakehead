@@ -164,12 +164,11 @@ Any through(Any xs)
 {
     SNK_DEF("through", 41, Any);
 
-    Any rest = py::dyn::unbound();
     list<std::variant<double, Int>> out_;
     Any x;
-            SNK_ROOTS(xs, rest, out_, x, (py::dyn::Loop) loop_1, (Any) unpacked45_4,
-                    (std::pair<Any, Any>) items45_4, (Any) first, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (list<Any>) comp, (Any) x_2,
+            SNK_ROOTS(xs, out_, x, (py::dyn::Loop) loop_1, (Any) unpacked45_4,
+                    (std::pair<Any, Any>) items45_4, (Any) first, (Any) rest, (Any) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (list<Any>) comp, (Any) x_2,
                     (py::dyn::Loop) loop_2, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11);
     // L43: for x in xs:
@@ -186,7 +185,7 @@ Any through(Any xs)
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked45_4}));
             SNK_KEEP(items45_4); SNK_CHECK_GC(45);
     Any first = std::get<0>(items45_4);  SNK_KEEP(first); SNK_GC();
-    rest = std::get<1>(items45_4);  SNK_KEEP(rest); SNK_GC();
+    Any rest = std::get<1>(items45_4);  SNK_KEEP(rest); SNK_GC();
     // L46: return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs],
     //         dict(zip(xs, xs)), xs[0], xs[-1:]
     Any tmp_2 = py::dyn::box_list(out_, "list[float | int]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(46);

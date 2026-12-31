@@ -292,6 +292,7 @@ python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type
                                                     # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
                                                     # (design/flow-types.md)
 python tests/index_apart_random_test.py [--seeds A:B] [--cpp]  # random classes whose index or field is of two kinds (Apart) against CPython
+python tests/table_calls_test.py                               # functions called by name or out of a table, in each form: their loops have quick copies
 python tests/quick_loops_random_test.py [--seeds A:B] [--release]  # random loops over arrays of floats, compiled (design/quick-loops.md), against CPython
 python tests/quick_random_test.py [--seeds A:B] [--release]        # random small functions and classes of dynamic code (design/quick-functions.md), the same
 python tests/flow_random_test.py [--count N --seed S] [--cc] [--off]  # random built-in calls and operators whose values go through a field of several
