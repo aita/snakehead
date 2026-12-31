@@ -614,7 +614,13 @@ T* make_larger(std::size_t more)
 #endif
     Object* base = detail::typed_cell<T>(p);
     detail::adopt(heap, p, base);
+#if defined(SNAKEHEAD_GC_STRESS) || defined(SNAKEHEAD_POISON_FRAMES)
     T* o = detail::construct_typed<T>(heap, p);
+#else
+    // (the cell is a T made with no arguments as it is: its type, and zeros)
+    static_assert(T::made_of_zeros);
+    T* o = reinterpret_cast<T*>(p);
+#endif
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
     return o;

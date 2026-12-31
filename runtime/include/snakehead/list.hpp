@@ -208,6 +208,7 @@ inline constexpr bool Lendable = std::is_same_v<T, Any>;
 template <class T>
 struct ListObject : ContainerObject {
     static const GcType gc_type;
+    static constexpr bool made_of_zeros = true;   // (make_larger)
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type, true> items;
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
