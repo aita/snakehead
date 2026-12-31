@@ -148,11 +148,15 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 | 版 | 書くこと |
 |---|---|
-| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節、名前が決まれば)。定数 (8 節の C1 から C4): `Final[int]` の埋め込み、ローカルの `Final`、コンパイル時の計算、`python` モードの `Final` の扱い。`.snkmap` のビルドの番号の照合 ([text-file.md](text-file.md)、実装は統合の担当)。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
-| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。`Final[Sequence[...]]` と `Final[Mapping[...]]`、`Once` のクラス (8 節の C5、C7)。docstring、シグネチャ、ソース行の別ファイル化 ([text-file.md](text-file.md))。`std::variant` を `snakehead::Union` に置き換える (下の項)。0.5 に入らなければリストの共有 (B6) |
+| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節、名前が決まれば)。定数 (8 節の C1 から C4): `Final[int]` の埋め込み、ローカルの `Final`、コンパイル時の計算、`python` モードの `Final` の扱い。`.snkmap` のビルドの番号の照合 ([text-file.md](text-file.md)、実装は統合の担当)。VM のスレッドは一本ずつ実行する暫定の形で出す (下の項)。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
+| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。`Final[Sequence[...]]` と `Final[Mapping[...]]`、`Once` のクラス (8 節の C5、C7)。docstring、シグネチャ、ソース行の別ファイル化 ([text-file.md](text-file.md))。`std::variant` を `snakehead::Union` に置き換える (下の項)。VM のスレッドを、GIL なしで並列に動く形に置き換える (下の項)。0.5 に入らなければリストの共有 (B6) |
 | **0.7** | メタクラスと `type(name, bases, dict)` (P2)。REPL と開発時の VM の `eval`、`exec` (P1) |
 | **1.0** | 読むだけのフレームの参照 (P5)。二つの互換性の目標を満たす |
 
+- **VM のスレッド** (オーナー、2026-12-31、中央の中継: 選択肢の「暫定として 0.5 に残し、0.6 で置き換える」)。C++ にコンパイルしたプログラムのスレッドは今も GIL なしで、変わらない。
+  - **0.5 は暫定**: 計算するスレッドは一度に一本だけで、待つ間にほかが進む。CPython の GIL と同じ方式 (`claude/05-next` の `docs/design/vm-threads.md`)。
+  - **0.6 で置き換える**: スレッドごとにレジスタとフレームの状態とヒープを持ち、複数のコアで同時に動く。オーナーの以前の指示「GILはだめ」と、SPEC 5.3 の T1 (GIL に似たロックをどのビルドにも置かない) は、VM では 0.6 で満たす。並列にしても、T7 (一つ一つの操作は CPython と同じく不可分) は守る。
+  - **0.5 で直す文書**: 利用者向けの `docs/concurrency.md` に、VM の方式は暫定で 0.6 で変わること、コアの数だけ速くはならないこと、GIL に頼った書き方をせず `Lock` を使うことを書く。SPEC.md の T1 に、0.5 の VM は例外と書く。「VM はスレッドを持たない」と残っている所 (`docs/stdlib.md`、`docs/design/build-kinds.md`、`docs/design/jit.md`) も直す。
 - **0.6 の `snakehead::Union`** (オーナー、2026-12-31、中央の中継: 「union は 0.6 にする」)。生成する C++ の union を、ランタイムの自前の型にする。言語の意味は変わらない。
   - 内容と測定は `claude/05-variant-experiment` (`d1c4edf7c`) の `docs/design/variant-experiment.md`。得られるのは C++ のコンパイル時間 (コンパイラの検査部の 5 ユニットで 0.87 倍) と、クラスの union を持つオブジェクトのメモリ (木の例で 270 MB が 183 MB)。ほかのプログラムの実行速度と機械語の大きさは変わらない。
   - 残り: 約 2,400 の golden の書き直し、移植版の `compiler/python/cpp/spelling.py`、GCC・MSVC・WebAssembly でのビルド (`__type_pack_element` は clang だけの書き方)、全部のテスト。
