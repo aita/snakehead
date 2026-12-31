@@ -249,8 +249,8 @@ and made st env i (c : cls) : C.expr =
       | Some (Num n) when f.fty = TInt && Semantic.Field_ranges.is_machine c f -> n
       | Some v -> as_type st env f.fty v
       | None -> raise No) fields in
-  C.Call (id (Printf.sprintf "snakehead::quick_made<%s, %s>" (cls_cpp c)
-                (String.concat ", " (List.map (fun (f : field) -> Printf.sprintf "&%s::%s" (cls_cpp c) (Semantic.Names.cpp f.fname)) fields))), args)
+  C.Call (id (Printf.sprintf "snakehead::quick_made<%s>"
+                (String.concat ", " (cls_cpp c :: List.map (fun (f : field) -> Printf.sprintf "&%s::%s" (cls_cpp c) (Semantic.Names.cpp f.fname)) fields))), args)
 
 (* ... as a C++ value of the type [t] *)
 and as_type st env (t : ty) (v : value) : C.expr =
