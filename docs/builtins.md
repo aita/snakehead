@@ -292,9 +292,9 @@ under `x < len(rows[y])`). A call ends what is known of the lengths and fields i
 (`Semantic.Touches`: found for each function of the program; a function value, a host function and
 an object's `__str__`, `__eq__` or `__hash__` may change anything). An index proven to be inside from
 one end or the other (`xs[-1]` of a list that is not empty) keeps the checked form, which then
-cannot raise. `snakehead check --checks FILE` lists each list index that keeps its check, with the
-inequality that is not proven (`tests/checks`); `--relations` prints each proof (`tests/relations`).
-In a build with `--assert-ranges` each proven index, divisor, count and `pop()` is checked where it
+cannot raise. `snakehead check --report=bounds FILE` lists each list index that keeps its check, with the
+inequality that is not proven (`tests/checks`); `--report=relations` prints each proof (`tests/relations`).
+In a build with `-X assert-ranges` each proven index, divisor, count and `pop()` is checked where it
 runs.
 
 ## str
@@ -312,8 +312,8 @@ CPython's results: full case mappings with the special casings (`'ß'.upper() ==
 one character), `rfind`, `index`, `rindex`. `for ch in s` walks the code points.
 
 A str holds UTF-8, and its positions are code points. `s[i]` of an ASCII str reads the byte. A str
-of 128 code points or more that is not all ASCII keeps the place of every 64th (4 bytes each,
-after its text), so `s[i]` and `s[a:b]` walk 63 at most, wherever `i` is. `s[i] == "c"`, `!=`, and
+of 32 code points or more that is not all ASCII keeps the place of every 16th (4 bytes each,
+after its text; on a board, every 64th from 128), so `s[i]` and `s[a:b]` walk 16 at most, wherever `i` is. `s[i] == "c"`, `!=`, and
 `s[i] in "abc"` of a literal compare the code point and make no str (`s.code_at(i) == U'c'`,
 `snakehead::text_has`); a str compared with any literal, and looked for in one (`c == "("`,
 `c in " \t"`), makes none of the literal. So a scanner may read `c = s[i]` and test `c`, or test

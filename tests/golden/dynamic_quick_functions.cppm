@@ -12,6 +12,8 @@
 module;
 
 #include <cmath>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -25,6 +27,30 @@ namespace snk::dynamic_quick_functions {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
 }  // namespace snk::dynamic_quick_functions
 
 export namespace snk::dynamic_quick_functions {
@@ -34,19 +60,19 @@ struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any y{};
+    std::variant<double, Int> y{};
     Any dyn_attrs_{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L9: def __init__(self, x, y):
-    SNK_SMALL void init_(Any x, Any y);
+    SNK_SMALL void init_(Any x, std::variant<double, Int> y);
 
     // L13: def dot(self, other):
     SNK_SMALL Any dot(Any other);
 
     // L16: def scale(self, k):
-    SNK_SMALL Vec* scale(Any k);
+    Vec* scale(Any k);
 
     // L19: def length(self):
     double length();
@@ -55,13 +81,13 @@ struct Vec : Object {
     SNK_SMALL Vec* unit();
 
     // L25: def __add__(self, other):
-    SNK_SMALL Vec* operator+(Any other);
+    SNK_SMALL Vec* operator+(Vec* other);
 
     // L28: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
     // L31: def move(self, dx, dy):
-    SNK_SMALL void move(Int dx, std::variant<Int, str> dy);
+    void move(Int dx, std::variant<Int, str> dy);
 
     // L35: def kind(self):
     virtual str kind();
@@ -103,7 +129,7 @@ struct Disc : Shape {
     static const py::Descriptor descriptor;
 
     // L101: def hit(self, p):
-    Any hit(Vec* p);
+    std::variant<double, Int> hit(Vec* p);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -114,7 +140,7 @@ struct Box : Shape {
     static const py::Descriptor descriptor;
 
     // L107: def hit(self, p):
-    Any hit(Vec* p);
+    std::variant<double, Int, std::monostate> hit(Vec* p);
 
     void trace_fields(py::Tracer& t) const;
 };

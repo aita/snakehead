@@ -1,0 +1,16 @@
+snakehead-interface 1
+module dynamic_heapq_kinds (dynamic_heapq_kinds.py)
+imports heapq _dyn_heapq random _dyn_builtins
+class P: heap
+  field n: Any
+  field act: Any
+  def __init__(n: Any, act: Any) -> None: noalloc; escapes n, act
+  def __lt__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def order(items: Any, most: bool) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, Exception, KeyboardInterrupt; may allocate; escapes items
+def heapify(h: Any, most: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate; escapes h
+def push(h: Any, x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate; escapes h, x
+def numbers(n: int) -> list[int]: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, MemoryError, KeyboardInterrupt, Exception; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, MemoryError, KeyboardInterrupt, Exception; may allocate
+cpp-interface 12faaaafcb88a9caf0d092cec49d2300

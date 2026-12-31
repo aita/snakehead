@@ -1,8 +1,8 @@
 // snakehead::Int as the word (SNAKEHEAD_BIGINT 1, docs/design/integers.md section 1; task C9a):
 // the fast paths and the boundaries of the small range against exact results (the library,
-// int_big.cpp, is checked against CPython there), what int_wrap.cpp checks of --no-bigint made
+// int_big.cpp, is checked against CPython there), what int_wrap.cpp checks of --int=native made
 // exact, the comparisons with C++ integers and floats that core.cpp checks at compile time with
-// --no-bigint, the conversions (str, format, int(), round, hash) and the trace of a big int held
+// --int=native, the conversions (str, format, int(), round, hash) and the trace of a big int held
 // in a list. Built and run by tests/runtime_test.py; exits 0 when every check holds.
 #include "snakehead/snakehead.hpp"
 
@@ -43,7 +43,7 @@ int main()
     expect((Int(small_max) + one).value() == small_max + 1 && (Int(small_max + 1) - one).is_small(), "across the edge and back");
     expect((Int(small_min) - one).value() == small_min - 1 && (-Int(small_min)).value() == -small_min, "the low edge");
     expect(Int(small_max + 1) == Int(small_max) + one, "a big int made two ways is equal");
-    // exact where --no-bigint wraps (int_wrap.cpp)
+    // exact where --int=native wraps (int_wrap.cpp)
     expect(text(t + one) == "9223372036854775808", "top + 1");
     expect(text(l - one) == "-9223372036854775809", "low - 1");
     expect(text(t * Int(2)) == "18446744073709551614", "top * 2");

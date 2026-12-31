@@ -35,8 +35,8 @@ SNK_SMALL void InList::init_(Int n)
 {
     SNK_DEF("__init__", 7, void);
 
-    this->n = py::stored<Int>(this, n);  SNK_ROOTS(this);
-    this->items = py::stored<list<InList*>>(this, list<InList*>());  SNK_GC();
+    this->n = py::stored<Int>(this, n);
+    this->items = py::stored<list<InList*>>(this, list<InList*>::to_fill());
 }
 
 // L11: def __repr__(self):
@@ -117,10 +117,10 @@ str Nested::str_()
 // L33: def __init__(self):
 SNK_SMALL void Nested::init_()
 {
-    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 33, void);
 
-    this->rows = py::stored<list<list<Nested*>>>(this, list<list<Nested*>>{list<Nested*>()});
-            SNK_GC();
+    this->rows = py::stored<list<list<Nested*>>>(this,
+            list<list<Nested*>>{list<Nested*>::to_fill()});
 }
 
 // L36: def __repr__(self):

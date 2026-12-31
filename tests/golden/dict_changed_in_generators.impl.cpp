@@ -483,7 +483,7 @@ void main()
         py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(67);
     } SNK_END_GUARD  SNK_DROP(e); SNK_PASS();
     // L68: print(list(keys({1: "x", 2: "y"})))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     dict_changed_in_generators::keys* keys_2 =
             py::make<dict_changed_in_generators::keys>(dict<Int, str>{{1, "x"}, {2, "y"}});

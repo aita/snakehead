@@ -21,10 +21,12 @@ inline constexpr int64_t snk_hash_none = 0xFCA86420;
 // -1 is never a hash: it is CPython's sign of an error, and -2 takes its place.
 inline int64_t snk_hash_fix(int64_t h) { return h == -1 ? -2 : h; }
 
-inline int64_t snk_hash_u64(uint64_t v) { return static_cast<int64_t>(v % snk_hash_prime); }
+inline int64_t snk_hash_u64(uint64_t v) { return static_cast<int64_t>(v < snk_hash_prime ? v : v % snk_hash_prime); }
 inline int64_t snk_hash_i64(int64_t v)
 {
     const uint64_t u = static_cast<uint64_t>(v);
+    if (u < snk_hash_prime)
+        return v;
     const int64_t h = snk_hash_u64(v < 0 ? 0 - u : u);
     return snk_hash_fix(v < 0 ? -h : h);
 }

@@ -37,9 +37,12 @@ struct delegate_ final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_module_1{"__module__"};
     static inline constinit const py::dyn::Site site_send_1{"send"};
-    static inline constinit const py::dyn::Site site_throw_1{"throw"};
     static inline constinit const py::dyn::Site site_send_2{"send"};
+    static inline constinit const py::dyn::Site site_throw_1{"throw"};
+    static inline constinit const py::dyn::Site site_throw_2{"throw"};
+    static inline constinit const py::dyn::Site site_send_3{"send"};
     static inline constinit const py::dyn::Site site_close_1{"close"};
+    static inline constinit const py::dyn::Site site_close_2{"close"};
     Any it;
     Any value;
     Any given;

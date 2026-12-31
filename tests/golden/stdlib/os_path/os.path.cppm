@@ -71,7 +71,7 @@ bool ismount(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 // L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
+SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 // L127: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
 // Return the canonical path of the specified filename, eliminating any

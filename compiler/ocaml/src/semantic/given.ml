@@ -100,7 +100,9 @@ let callee_nodes = function
   | Func f | Generic (f, _) when f.extern = None -> Some ([ Callgraph.F f ], 0)
   | Super m when m.mcls.chost = None -> Some ([ M m ], 0)
   | Method m | GenericMethod (m, _) when m.mcls.chost = None ->
-    let rec all (m : meth) = Callgraph.M m :: List.concat_map all m.moverrides in
+    (* (dynamic code finds the methods of a loaded module's class itself, before those of the class that stands for it: Driver.Adapters) *)
+    let ours (m : meth) = not (Class_consts.is_adapter m.mcls.cmod) in
+    let rec all (m : meth) = Callgraph.M m :: List.concat_map all (List.filter ours m.moverrides) in
     Some (all m, 0)
   | Ctor (c, _) when not (subclass c Exceptions.base_exc) -> (
     match init_source c with `Own m when m.mcls.chost = None && not (is_dinit m) -> Some ([ M m ], 1) | _ -> None)
@@ -133,7 +135,10 @@ let rec of_body (body : stmt list) =
     | Var _ | Bound _ -> Hashtbl.replace uses s u
     | Made x -> made := (x, u) :: List.filter (fun (y, _) -> y != x) !made in
   let add u s = set s (both u (used s)) in
-  let use u e = List.iter (add u) (sources e) in
+  (* (who has an iterator over a list has its items, and changes the lists among them alone) *)
+  let use u e =
+    let u = match e.ty with TIter t when not (holds_list t) -> { u with changed = false } | _ -> u in
+    List.iter (add u) (sources e) in
   let kept = { kept = true; changed = false } and changed = { kept = false; changed = true } and all = { kept = true; changed = true } in
   let edge e (v : var) = if holds_list v.vty then List.iter (fun r -> edges := (r, Bound v.vid) :: !edges) (sources e) in
   (* a conversion that a local or a loop holds while other statements run *)
@@ -267,7 +272,10 @@ let func_lents (f : func) =
   else let ls = known f.fsig.params in
   if List.for_all Option.is_some ls then List.map Option.get ls
   else let u = of_func f in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) f.fsig.params
-let meth_lents (m : meth) =
+let rec meth_lents (m : meth) =
+  match if Class_consts.is_adapter m.mcls.cmod then Option.bind m.mcls.base (fun b -> find_method b m.mname) else None with
+  | Some of_program when List.length of_program.msig.params = List.length m.msig.params -> meth_lents of_program
+  | _ ->
   of_data m.mcls.cmod m.msig.params @@
   if m.mcls.chost <> None then List.map (fun _ -> LRefuse) m.msig.params
   else let ls = known m.msig.params in

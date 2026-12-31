@@ -53,32 +53,32 @@ l 512 520
 522 28 return out
 f 462 523 14 sends
 526 42 def has(x):
-534 44 [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
-544 43 return (
-545 45 getattr(x, "send", None) is None,
-547 43 return (
-548 45 getattr(x, "send", None) is None,
-549 43 return (
-f 527 550 42 has
-553 52 def bound(x):
-561 53 s = x.send
-566 54 print(next(x), s(3), x.close.__name__)
-571 55 c = x.close
-572 56 c()
-574 57 print(list(x))
-f 554 577 52 bound
-579 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-f 580 584 31 <genexpr>
-586 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-f 587 591 49 <genexpr>
-594 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-624 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-650 66 bound(values())
-f 595 653 1 <module>
-657 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 756
-757 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 759
-760 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 762
-763 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+535 44 [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
+545 43 return (
+546 45 getattr(x, "send", None) is None,
+548 43 return (
+549 45 getattr(x, "send", None) is None,
+550 43 return (
+f 527 551 42 has
+554 52 def bound(x):
+562 53 s = x.send
+567 54 print(next(x), s(3), x.close.__name__)
+572 55 c = x.close
+573 56 c()
+575 57 print(list(x))
+f 555 578 52 bound
+580 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+f 581 585 31 <genexpr>
+587 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+f 588 592 49 <genexpr>
+595 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+625 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+651 66 bound(values())
+f 596 654 1 <module>
+658 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 757
+758 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 760
+761 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 763
+764 31 print(sends(plain()), sends(x for x in [4, 5, 6]))

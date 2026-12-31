@@ -19,7 +19,7 @@ print("hello")
 - An unknown word is an error.
 - CPython sees only a comment.
 
-`snakehead check --show-options options.py` prints what holds and where it came from:
+`snakehead check --report=options options.py` prints what holds and where it came from:
 
 <!-- from: examples/options.options.txt -->
 ```
@@ -32,8 +32,10 @@ options.py: ok
 | Words | Count in |
 |---|---|
 | `dynamic`, `pedantic`, `TAG-warnings=...` | the module that has the comment |
-| `int=`, `no-bigint`, `threads=racy` | the main file; an imported module that has one is an error unless the program is built that way |
-| `gc=`, `kind=`, `libs=`, `static-cxx`, `separate-methods`, `modules`, `hash-seed=` | the main file only |
+| `int=`, `threads=racy` | the main file; an imported module that has one is an error unless the program is built that way |
+| `gc=`, `vm`, `standalone`, `target=wasm`, `c-libs=`, `static-cxx`, `separate-methods`, `cxx-modules`, `hash-seed=` | the main file only |
+
+`vm`, `standalone` and `target=wasm` are what [`build`](packaging.md) makes; `run` and `test` do not ask them. `pedantic=off` and `cxx-modules=off` take back what `snakehead.build` says.
 
 The build profile (`release`, `dev`, `size=`) cannot be written in a file, because one program is built both
 ways, and neither can paths or tools (`cc`, `-o`). A file that tries says so:
@@ -62,12 +64,14 @@ build(release=True, pedantic=True, paths=["../shared"])
 |---|---|
 | `release=True` | `--release` |
 | `pedantic=True`, `dynamic=True` (or a list of modules) | `--pedantic`, `--dynamic` |
-| `int=64`, `bigint=False` | `--int 64`, `--no-bigint` |
-| `static_cxx=True`, `separate_methods=True`, `libs="source"`, `kind="bundle"`, `pack="appimage"` | the options of the same names |
+| `open_exports=True` (or a list of modules) | `--open-exports` |
+| `int=64`, `threads="racy"`, `gc="mini"` | `--int 64`, `--threads=racy`, `--gc mini` |
+| `vm=True`, `standalone=True`, `target="wasm"`, `pack="appimage"` | the options of the same names, of `build` |
+| `static_cxx=True`, `separate_methods=True`, `cxx_modules=True`, `c_libs="source"` | the options of the same names, with `-` for `_` |
 | `hash_seed=0` | `--hash-seed 0` |
 | `paths=[...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 
-`warnings(cpython_diff="off")` sets the level of one kind of warning. What a host or a C library needs in
+`run(native=True)` makes `snakehead run` compile this program to C++, as `--native` does. `warnings(cpython_diff="off")` sets the level of one kind of warning. What a host or a C library needs in
 this file is in [Hosts](hosts.md) and [Calling C](ffi.md).
 
 ## Warnings
@@ -132,7 +136,7 @@ It does not look for unused variables or unreachable code: use a linter for thos
 
 ## Options that change results
 
-- `--int 64` and `--int 32` (`--no-bigint`: the target's size) make `int` a fixed number of bits that wraps.
+- `--int 64` and `--int 32` (`--int native`: the target's size) make `int` a fixed number of bits that wraps.
   Faster, and no longer Python's `int`. The register VM does not have it.
 - `--threads=racy` removes the locks from a program that uses `threading`. A data race can then corrupt
   memory.

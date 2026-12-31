@@ -39,8 +39,8 @@ void Rows::init_(Int w, Int h)
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_ROOTS(this, w, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
-                    (Int) y_big_1, (py::array<double>) tmp_1, (py::array<double>) value_1,
+            SNK_ROOTS(this, w, comp, (py::RangeLoop<true>) y_range_1, (Int) y_big_1,
+                    (py::array<double>) tmp_1, (py::array<double>) value_1,
                     (py::array<double>) tmp_2, (py::array<double>) value_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
@@ -233,12 +233,10 @@ void attempt(Any f, tuple_of<Any> _dyn_args)
     Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L62: r = f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(62);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(62);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(62);
         r = tmp_3;  SNK_KEEP(r);
         // L63: print(type(r).__name__, r)
         str held63 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {r}));
@@ -481,7 +479,7 @@ void snk_h_top()
     py::print(py::init_rooted(pair_obj.make(), 3, 4)->total());  SNK_CHECK_GC(92);
 
     {
-        auto&& held_6 = str("dfbBhHiIqQ").chars();  SNK_KEEP(held_6); SNK_GC();
+        auto&& held_6 = str("dfbBhHiIqQ").each_char();  SNK_KEEP(held_6); SNK_GC();
 
         for (str code_item_1 : held_6) {  SNK_KEEP(code_item_1); SNK_GC();
             dynamic_index_fast_paths::code = code_item_1;  SNK_POLL(94);

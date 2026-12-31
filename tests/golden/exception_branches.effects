@@ -1,0 +1,58 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
+$init: noraise; noalloc
+[exception_branches.py]
+Made.__init__: noraise; may allocate: line 18 allocates the exception's args
+Key.__init__: noraise; noalloc
+Key.__hash__: may raise KeyError; noalloc
+Key.__eq__: noraise; noalloc
+handled: noraise; may allocate: line 37 allocates a str
+key: noraise; may allocate: line 44 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+names: noraise; may allocate: line 57 allocates a str
+pairs: noraise; noalloc
+count: noraise; may allocate: line 68 allocates a dict
+nested: may raise KeyError; may allocate: line 79 makes an int that has no range (an element of plain int), which may be a big int, which allocates
+item: noraise; noalloc
+store: noraise; may allocate: line 94 makes an int that has no range (an element of plain int), which may be a big int, which allocates
+letters: noraise; may allocate: line 103 allocates a str
+octets: noraise; noalloc
+many: noraise; noalloc
+far: noraise; may allocate: line 124 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+share: noraise; may allocate: line 132 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+part: noraise; noalloc
+raised: noraise; may allocate: line 157 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+order: noraise; may allocate: line 175 makes an int that has no range (`say(1)` is a call's result of plain int), which may be a big int, which allocates
+say: noraise; noalloc
+constructed: noraise; noalloc
+digits: noraise; noalloc
+of_errno: noraise; noalloc
+first_clause: noraise; may allocate: line 216 makes an int that has no range (`d[9]` is an element of plain int), which may be a big int, which allocates
+keyed: noraise; may allocate: line 225 allocates a Key object (it escapes: kept by the KeyError of a missing key at line 225)
+seen: noraise; may allocate: line 235 calls handled, which allocates a str (line 37)
+context: may raise BaseException, ValueError; may allocate: line 258 allocates a str
+held: may raise ValueError; may allocate: line 277 allocates a Own object (an exception)
+throws: may raise ValueError; noalloc
+last: noraise; may allocate: line 302 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+inner_finally: noraise; may allocate: line 316 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+Manager.__enter__: noraise; noalloc
+Manager.__exit__: noraise; may allocate: line 330 allocates a str
+managed: noraise; may allocate: line 335 calls Manager.__exit__, which allocates a str (line 330)
+steps: noraise; may allocate: line 341 is a generator, whose call allocates its frame
+looped: noraise; may allocate: line 352 creates a generator, which allocates its frame
+gives: noraise; may allocate: line 359 is a generator, whose call allocates its frame
+comprehended: noraise; may allocate: line 374 allocates a list
+either: noraise; may allocate: line 381 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+closure: noraise; may allocate: line 389 makes a function value, which allocates
+below: noraise; may allocate: line 403 calls key, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 44)
+deep: may raise KeyError; may allocate: line 409 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+tail: noraise; noalloc
+main: may raise KeyError, BaseException, ValueError; may allocate: line 422 allocates a dict
+$init: may raise KeyError, BaseException, ValueError; may allocate: line 439 calls main, which allocates a dict (line 422)
+$start: may raise KeyError, BaseException, ValueError; may allocate: line 4 calls $init, which calls main, which allocates a dict (line 422)
+add (line 389): noraise; may allocate: line 392 makes an int that has no range (`t` is shared with a closure that assigns it), which may be a big int, which allocates

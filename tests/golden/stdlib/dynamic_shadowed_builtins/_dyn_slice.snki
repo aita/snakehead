@@ -5,7 +5,7 @@ class slice: heap
   field start: Any
   field stop: Any
   field step: Any
-  def __init__(_dyn_args: tuple[Any, ...]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes _dyn_args
+  def __init__(first: Any, second: Any, step: Any, _dyn_more: tuple[Any, ...]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes first, second, step, _dyn_more
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
   def __eq__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
   def __hash__() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
@@ -15,5 +15,5 @@ class slice: heap
   def _snk_del(of: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes of
 def _index(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes x
 def _bound(x: Any, length: Any, lower: Any, upper: Any, default: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes x, length, lower, upper, default
-def $init() -> None: may allocate
-cpp-interface 3019ee5a169b5ee1d31eb531f6b854e0
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
+cpp-interface a42106680ef4e96ca7582412bf11f262

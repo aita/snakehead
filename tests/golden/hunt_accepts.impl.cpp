@@ -111,7 +111,7 @@ list<fn<Int()>> makers()
 {
     SNK_DEF("makers", 58, list<fn<Int()>>);
 
-    list<fn<Int()>> fs;
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(fs); SNK_POLL(60);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(fs);
@@ -156,12 +156,12 @@ Int lambda_closure_2::operator()(Int shorter_arg0)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<double>) comp, (py::shadow::ErasedWide) held, (Shape*) s, (Int) result_1,
-            (Int) result_2, (list<Int>) comp_2, (list<fn<Int()>>) makers_1, (fn<Int()>) f,
-            (list<Int>) comp_3, (py::shadow::ErasedWide) held_2, (fn<Int()>) f_2, (Int) tmp_1,
-            (Int) parse_1);
 
-    hunt_accepts::late = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>());  SNK_GC();
+    hunt_accepts::late = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>::to_fill());
+            SNK_ROOTS((list<double>) comp, (py::shadow::ErasedWide) held, (Shape*) s,
+                    (Int) result_1, (Int) result_2, (list<Int>) comp_2, (list<fn<Int()>>) makers_1,
+                    (fn<Int()>) f, (list<Int>) comp_3, (py::shadow::ErasedWide) held_2,
+                    (fn<Int()>) f_2, (Int) tmp_1, (Int) parse_1);
     for (std::int64_t n_value = 0; n_value < 3; n_value++) {  SNK_GC();
         hunt_accepts::n = py::stored_global<Int>(n_value);
         hunt_accepts::snk_h_set_n = true;
@@ -200,7 +200,7 @@ void snk_h_top()
     // L82: print(g(), h(1), [f() for f in makers()])
     Int result_1 = hunt_accepts::g();  SNK_KEEP(result_1); SNK_CHECK(82);
     Int result_2 = hunt_accepts::h(Int(1));  SNK_KEEP(result_2); SNK_CHECK(82);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     list<fn<Int()>> makers_1 = hunt_accepts::makers();  SNK_KEEP(makers_1); SNK_CHECK(82);
     for (fn<Int()> f : makers_1) {  SNK_KEEP(f); SNK_GC_POLL(82);
         Int result_3 = f();  SNK_CHECK(82);

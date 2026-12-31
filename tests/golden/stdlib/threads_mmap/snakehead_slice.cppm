@@ -58,9 +58,9 @@ export namespace snk::snakehead_slice {
 struct slice : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<Int> _start{};
-    Optional<Int> _stop{};
-    Optional<Int> _step{};
+    SNK_FIELD(Optional<Int>) _start{};
+    SNK_FIELD(Optional<Int>) _stop{};
+    SNK_FIELD(Optional<Int>) _step{};
 
     // L12: def __init__(self, a: int | None, *rest: int | None) -> None:
     void init_(Optional<Int> a, tuple_of<Optional<Int>> rest);

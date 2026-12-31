@@ -9,8 +9,6 @@
 //         once.
 module;
 
-#include <string>
-#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -23,30 +21,6 @@ namespace snk::dynamic_chain_raises {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::str, py::tuple_of;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
 
 }  // namespace snk::dynamic_chain_raises
 
@@ -63,10 +37,10 @@ struct V : Object {
     SNK_SMALL void init_(Int n);
 
     // L5: def __le__(self, o):
-    SNK_SMALL bool snk_u_ZuZule_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZule_Zu(std::variant<V*, Int, str> o);
 
     // L6: def __ge__(self, o):
-    bool snk_u_ZuZuge_Zu(Any o);
+    bool snk_u_ZuZuge_Zu(std::variant<V*, Int> o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -87,7 +61,13 @@ Any w(Any n);
 void t(Any g, tuple_of<Any> _dyn_a);
 
 // L22: def z(x):
-SNK_SMALL Any z(std::variant<Int, str> x);
+SNK_SMALL Any z(Any x);
+
+// L22: def z(x):
+Int snk_h_ov200_z(Int x);
+
+// L22: def z(x):
+Any snk_h_ov250_z(str x);
 
 // L26: def y(a, b):
 Any y(Any a, Any b);

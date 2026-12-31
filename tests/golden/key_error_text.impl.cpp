@@ -119,11 +119,11 @@ Int deeper(Int n)
 {
     SNK_DEF_RECURSIVE("deeper", 52, Int);
 
-    list<Int> comp;  SNK_ROOTS(n, comp, (list<Int>) xs, (Int) value_1, (Int) deeper_1);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(n, comp, (Int) value_1, (Int) deeper_1);
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
         comp.append(n + py::small(i));
     }
-    list<Int> xs = comp;  SNK_KEEP(xs); SNK_DROP(comp);
+    list<Int> xs = comp;  SNK_DROP(comp);
     // L54: return sum(xs) if n == 0 else deeper(n - 1)
     Int value_1;  SNK_KEEP(value_1);
     if (n == 0) {

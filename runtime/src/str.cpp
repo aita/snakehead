@@ -155,6 +155,16 @@ std::size_t offset_of(const str& s, std::int64_t i)
     return forward(t, 0, i);
 }
 
+// The byte offset of code point b of an indexed or short str, where code point a <= b starts at byte `from`: walked
+// on from there where that is no farther than a look-up's own walk may be.
+std::size_t offset_after(const str& s, std::size_t from, std::int64_t a, std::int64_t b)
+{
+    const StrObject* const o = s.object();
+    if (o != nullptr && !o->all_ascii() && b - a <= index_step)
+        return forward(s.view(), from, b - a);
+    return offset_of(s, b);
+}
+
 // The code point starting at byte `at`, which moves past it.
 char32_t decode(std::string_view t, std::size_t& at)
 {
@@ -327,7 +337,7 @@ std::size_t cell_bytes(std::size_t size, std::int64_t length)
 // and the unknown offsets are there.
 StrObject* blank(std::size_t bytes, std::size_t size, std::int64_t length, bool index)
 {
-    void* p = allocate(bytes);
+    void* p = allocate_text(bytes, sizeof(StrObject), size);   // (the text is the caller's to write, at once)
     Object* typed = detail::typed_cell<StrObject>(p);
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<StrObject>(p);
@@ -549,6 +559,25 @@ str::str(std::string text) : o_(new_str(text)) {}
 str::str(Joined, const str& a, const str& b) : o_(joined(a, b)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
+Int digits_at(const str& s, const Int& at, const Int& count)
+{
+    const std::string_view whole = s.view();
+    const bool ascii = s.size() == Int(static_cast<std::int64_t>(whole.size()));
+    if (at < 0 || count < 0 || count > s.size() - at)
+        return -1;
+    const str own = ascii ? str() : s.slice(at, at + count);
+    const std::string_view t = ascii ? whole.substr(static_cast<std::size_t>(at.value()), static_cast<std::size_t>(count.value())) : own.view();
+    return snk_digits(t.data(), t.size());
+}
+
+str posix_normpath(const str& path)
+{
+    const std::string_view s = path.view();
+    std::string out(s.size() + 1, '\0');
+    out.resize(snk_posix_normpath(out.data(), s.data(), s.size()));
+    return str(out);
+}
+
 str str::of_counted(std::string_view text, std::int64_t length) { return of_object(new_str(text, length)); }
 
 std::string detail::address_text(const void* p)
@@ -615,7 +644,7 @@ str str::slice(Int start, Int stop) const
         return str(std::string_view());
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a);
-    return of_object(new_str(t.substr(from, offset_of(*this, b) - from), b - a));
+    return of_object(new_str(t.substr(from, offset_after(*this, from, a, b) - from), b - a));
 }
 
 str str::slice_stepped(Bound start, Bound stop, Int step) const
@@ -627,7 +656,7 @@ str str::slice_stepped(Bound start, Bound stop, Int step) const
         return str(std::string_view());
     if (r.step == 1) {
         const std::size_t from = offset_of(*this, r.start);
-        return of_object(new_str(t.substr(from, offset_of(*this, r.start + r.count) - from), r.count));
+        return of_object(new_str(t.substr(from, offset_after(*this, from, r.start, r.start + r.count) - from), r.count));
     }
     if (all_ascii())
         return written(static_cast<std::size_t>(r.count), r.count, [&](char* out) {
@@ -777,13 +806,17 @@ str repeat(const str& s, std::int64_t times)
                    [&](char* out) { snk_bytes_repeat(out, t.data(), t.size(), static_cast<std::size_t>(count)); });
 }
 
-str repr(const str& s)
+// The quote that CPython's repr() of t has
+static char quote_of(std::string_view t)
+{
+    return t.find('\'') != std::string_view::npos && t.find('"') == std::string_view::npos ? '"' : '\'';
+}
+
+void detail::put_repr(std::string& out, const str& s)
 {
     const std::string_view t = s.view();
-    const bool double_quotes =
-        t.find('\'') != std::string_view::npos && t.find('"') == std::string_view::npos;
-    const char quote = double_quotes ? '"' : '\'';
-    std::string out(1, quote);
+    const char quote = quote_of(t);
+    out += quote;
     char piece[256];
     for (std::size_t at = 0; at < t.size();) {
         const snk_piece p = snk_text_repr(piece, sizeof piece, t.data(), t.size(), quote, at);
@@ -791,10 +824,42 @@ str repr(const str& s)
         at = p.at;
     }
     out += quote;
+}
+
+str repr(const str& s)
+{
+    const std::string_view t = s.view();
+    if (t.size() <= 128) {   // (its text is mostly one piece)
+        const char quote = quote_of(t);
+        char text[258];
+        const snk_piece p = snk_text_repr(text + 1, 256, t.data(), t.size(), quote, 0);
+        if (p.at >= t.size()) {
+            text[0] = text[p.size + 1] = quote;
+            return str(std::string_view(text, p.size + 2));
+        }
+    }
+    std::string out;
+    detail::put_repr(out, s);
     return str(std::move(out));
 }
 
 namespace detail {
+str bytes_hex(std::string_view s)
+{
+    return written(s.size() * 2, static_cast<std::int64_t>(s.size() * 2), [&](char* out) { snk_bytes_hex(out, s.data(), s.size()); });
+}
+
+str decode_latin1(std::string_view s)
+{
+    if (snk_bytes_is_ascii(s.data(), s.size()))
+        return str::of_counted(s, static_cast<std::int64_t>(s.size()));
+    std::size_t two = 0;   // the bytes that are two in UTF-8
+    for (const char c : s)
+        two += static_cast<unsigned char>(c) >> 7;
+    return written(s.size() + two, static_cast<std::int64_t>(s.size()),
+                   [&](char* out) { (void)snk_utf8_from_latin1(out, s.data(), s.size()); });
+}
+
 std::vector<char32_t> code_points_of(const str& s) { return decode_all(s.view()); }
 void append_code_point(std::string& out, char32_t c) { encode(c, out); }
 }  // namespace detail
@@ -806,8 +871,16 @@ str chr_unchecked(std::int64_t code)
     return str(std::move(out));
 }
 
+namespace detail {
+std::int64_t hash_text(const str& s);   // (builtins.hpp)
+}
+// A dict's hash of a str. Of a long one that keeps its hash() it is that one, which is taken once (the first time in twice
+// the time of the other); of any other, one that costs less than to take hash() of it. Equal strs agree in which.
 std::uint64_t hash_key(const str& s)
 {
+    if constexpr (StrObject::keeps_hash)
+        if (const StrObject* const o = s.object(); o != nullptr && o->size >= 32 && o->all_ascii())
+            return static_cast<std::uint64_t>(detail::hash_text(s));
     const std::string_view t = s.view();
     return snk_hash_key_bytes(t.data(), t.size());
 }
@@ -1127,6 +1200,14 @@ list<str> str::splitlines(bool keepends) const
     return out;
 }
 
+str str::char_at_byte(std::size_t& at) const
+{
+    const std::string_view t = view();
+    const std::size_t start = at;
+    decode(t, at);
+    return of_object(new_str(t.substr(start, at - start), 1));
+}
+
 list<str> str::chars() const
 {
     list<str> out;
@@ -1375,6 +1456,11 @@ str format_magnitude(const snk_spec& p, std::string_view spec_text, bool negativ
 
 str format_int(Int v, std::string_view spec_text)
 {
+    if (spec_text.size() == 2 && spec_text[0] == '#' && (spec_text[1] == 'x' || spec_text[1] == 'b' || spec_text[1] == 'o') && v.is_small()) {   // hex(), bin(), oct()
+        const std::int64_t i = v.value();
+        char text[67];
+        return str(std::string_view(text, snk_radix_text(text, i < 0 ? 0 - static_cast<std::uint64_t>(i) : static_cast<std::uint64_t>(i), i < 0, spec_text[1])));
+    }
     snk_spec p;
     if (!read_spec(p, spec_text))
         return str();

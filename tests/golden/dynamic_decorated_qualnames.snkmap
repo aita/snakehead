@@ -2,10 +2,10 @@ snakehead-sourcemap 1
 file dynamic_decorated_qualnames.cppm dynamic_decorated_qualnames.py
 29 37 class C:
 42 6 def inner(*args):
-64 15 @told
-88 26 def inner(*args):
-110 33 @names
-120 41 def b(): return 1
+56 15 @told
+72 26 def inner(*args):
+86 33 @names
+96 41 def b(): return 1
 file dynamic_decorated_qualnames.impl.cpp dynamic_decorated_qualnames.py
 27 6 def inner(*args):
 35 7 print("call", fn.__name__)
@@ -17,63 +17,63 @@ f 28 43 6 inner
 g 57
 58 9 return inner
 f 47 61 5 told
-68 10 @told
-91 12 return w * h
-f 69 93 10 area
-99 15 @told
-101 16 def nested(x): return x
-105 14 def outer():
-110 15 @told
-g 119
-120 15 @told
-122 17 return nested(3), nested.__name__
-f 106 126 14 outer
-129 19 def plain(fn): return fn
-139 20 @plain
-141 21 def same(x): return x
-148 26 def inner(*args):
-157 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
-f 149 162 26 inner
-165 25 def names(fn):
-169 26 def inner(*args):
-171 28 return inner
-g 176
-177 28 return inner
-f 166 180 25 names
-187 29 @names
-210 30 def size(w, h): return w * h
-f 188 212 29 size
-218 33 @names
-220 34 def nested(x): return x
-224 32 def around():
-228 33 @names
-g 237
-238 33 @names
-240 35 return nested(3)
-f 225 243 32 around
-245 41 def b(): return 1
-f 246 250 41 b
-253 40 def a():
-257 41 def b(): return 1
-259 42 return b
-g 262
-263 42 return b
-f 254 265 40 a
-268 0 
-285 10 @told
+64 10 @told
+87 12 return w * h
+f 65 89 10 area
+91 15 @told
+93 16 def nested(x): return x
+97 14 def outer():
+102 15 @told
+g 111
+112 15 @told
+116 17 return nested(3), nested.__name__
+f 98 120 14 outer
+123 19 def plain(fn): return fn
+129 20 @plain
+131 21 def same(x): return x
+134 26 def inner(*args):
+143 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
+f 135 148 26 inner
+151 25 def names(fn):
+155 26 def inner(*args):
+157 28 return inner
+g 162
+163 28 return inner
+f 152 166 25 names
+169 29 @names
+192 30 def size(w, h): return w * h
+f 170 194 29 size
+196 33 @names
+198 34 def nested(x): return x
+202 32 def around():
+206 33 @names
+g 215
+216 33 @names
+220 35 return nested(3)
+f 203 223 32 around
+225 41 def b(): return 1
+f 226 230 41 b
+233 40 def a():
+237 41 def b(): return 1
+239 42 return b
+g 242
+243 42 return b
+f 234 245 40 a
+248 0 
+265 10 @told
+g 271
+272 10 @told
+276 13 print(area(2, 3), area.__name__)
+282 18 print(outer())
+285 20 @plain
 g 291
-292 10 @told
-296 13 print(area(2, 3), area.__name__)
-302 18 print(outer())
-304 20 @plain
-g 311
-312 20 @plain
-314 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
-330 29 @names
-g 336
-337 29 @names
-344 31 print(size(2, 3))
-348 36 print(around())
-351 43 print(a().__qualname__, a().__name__, names(a())())
-f 269 360 1 <module>
-364 0 
+292 20 @plain
+296 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
+312 29 @names
+g 318
+319 29 @names
+326 31 print(size(2, 3))
+330 36 print(around())
+333 43 print(a().__qualname__, a().__name__, names(a())())
+f 249 342 1 <module>
+346 0 

@@ -1,0 +1,73 @@
+      | Some { desc = A.Name "object"; _ }, Some c when f.fname = "__eq__"
+...
+      | Some t, _ ->
+
+      | Some { desc = A.Subscript ({ desc = A.Name "Unpack"; _ }, _); _ } ->
+...
+->
+
+    | Some { desc = A.Subscript ({ desc = A.Name "Iterable"; _ }, t); _ }
+...
+when
+
+        let enum = match c.bases with [
+...
+-> true
+
+  match c.bases with
+  | [ { desc = A.Name b; _ } ] -> (
+...
+with
+
+(match f.returns with Some { desc = A.Name "str"; _ } -> false | _ -> true)
+...
+in
+
+let generic_base menv (cls : cls) loc (b : A.expr) =
+...
+=
+
+let named_protocol menv (b : A.expr) = match b.desc with
+...
+| _ -> false
+
+  let structural = match c.bases with
+...
+  if c.keywords <> []
+
+        let above = List.filter_map (fun (b : A.expr) ->
+...
+c.bases in
+
+  let is_named_protocol (b : A.expr) = match b.desc with
+...
+  (match cls.base with
+
+  if f.fname = "__init__" && (match f.returns with
+...
+then
+
+        let req, ann = match ann.desc with
+...
+        let ty = ann_ty menv ann in
+
+ann.desc with A.Name "KW_ONLY"
+...
+->
+
+        | Some ({ desc = (A.Name pn | A.Subscript
+...
+as ann)
+
+          let generic = match ann.desc with
+...
+in
+
+  (match f.returns with
+   | Some { desc = A.Constant A.None_; _ } -> ()
+...
+-> ()
+
+let wrapped_ann menv what (ann : A.expr) =
+...
+  | _ -> None

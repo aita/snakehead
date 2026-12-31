@@ -21,7 +21,7 @@ namespace snk::job_errors_caught {
 
 namespace py = snakehead;
 using py::Generator, py::IndexError, py::Int, py::KeyError, py::LookupError, py::RuntimeError,
-        py::ValueError, py::dict, py::list, py::str;
+        py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "job_errors_caught.py";
 
@@ -96,9 +96,8 @@ SNK_SMALL Int key(str k)
     SNK_DEF("key", 13, Int);
 
     // L14: return {"a": 1}[k]
-    Int item_1{};
-    SNK_REQUIRE((dict<str, Int>{{"a", 1}}.item(k, item_1)), 14);
-    return item_1;
+    Int tmp_1 = py::literal_item(k, "a", 1);  SNK_CHECK(14);
+    return tmp_1;
 }
 
 // L22: def main() -> None:
@@ -106,8 +105,8 @@ void main()
 {
     SNK_DEF("main", 22, void);
     SNK_ROOTS((str) tmp_1, (py::Executor*) executor, (py::Executor*) ex, (py::Future<Int>*) a,
-            (py::Future<Int>*) b, (py::Future<Int>*) c, (Int) value_1, (str) print_arg0,
-            (str) tmp_5, (Int) n, (Int) v, (job_errors_caught::gen*) gen_1);
+            (py::Future<Int>*) b, (py::Future<Int>*) c, (str) print_arg0, (str) tmp_5, (Int) n,
+            (Int) v, (job_errors_caught::gen*) gen_1);
 
     SNK_TRY {
         py::make_executor(0);  SNK_CHECK_GC(24);
@@ -137,13 +136,13 @@ void main()
             for (; k < k_end_1; k++) {  SNK_GC();
                 SNK_TRY {
                     // L34: print(b.result() if k == 0 else c.result())
-                    Int value_1;  SNK_KEEP(value_1);
+                    Int value_1;
                     if (k == 0) {
                         Int tmp_3 = b->result();  SNK_CHECK(34);
-                        value_1 = tmp_3;  SNK_KEEP(value_1);
+                        value_1 = tmp_3;
                     } else {
                         Int tmp_4 = c->result();  SNK_CHECK(34);
-                        value_1 = tmp_4;  SNK_KEEP(value_1);
+                        value_1 = tmp_4;
                     }
                     py::print(value_1);  SNK_CHECK(34);
                 } SNK_EXCEPT_OF(LookupError, (IndexError, KeyError), e) {

@@ -186,7 +186,7 @@ void f(str name, Any v)
 {
     SNK_DEF("f", 6, void);
 
-    list<str> r;
+    list<str> r = list<str>::to_fill();
             SNK_ROOTS(name, v, r, (py::shadow::ErasedWide) held, (str) a, (str) tmp_3, (str) tmp_4);
     {
         auto&& held = [] {

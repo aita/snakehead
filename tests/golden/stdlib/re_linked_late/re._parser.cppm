@@ -102,11 +102,11 @@ struct Item : Object {
     Int arg{};
     Int lo{};
     Int hi{};
-    Optional<list<Item*>> items{};
+    SNK_FIELD(Optional<list<Item*>>) items{};
     py::member<SubPattern> sub{};
     py::member<SubPattern> other{};
-    Optional<list<SubPattern*>> branches{};
-    Optional<list<Int>> data{};
+    SNK_FIELD(Optional<list<SubPattern*>>) branches{};
+    SNK_FIELD(Optional<list<Int>>) data{};
 
     SNK_SMALL void init_(Int op, Int arg = 0, Int lo = 0, Int hi = 0,
             Optional<list<Item*>> items = Optional<list<Item*>>{py::nothing},
@@ -185,7 +185,7 @@ struct Tokenizer : Object {
     bool istext{};
     str string{};
     Int index{};
-    Optional<str> next{};
+    SNK_FIELD(Optional<str>) next{};
 
     // L366: def __init__(self, string: str, istext: bool) -> None:
     SNK_SMALL void init_(str string, bool istext);

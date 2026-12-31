@@ -172,7 +172,9 @@ template <class T>
 inline Any box_object(const Descriptor* type, T* o) { return Any::of_object(type, o); }
 inline Any box(Int v) { return Any::of_int(v); }
 inline Any box(double v) { return Any::of_float(v); }
-inline Any box(bool v) { return Any::of_bool(v); }
+// (no pointer: one to a class that is only declared there would be true)
+template <std::same_as<bool> B>
+inline Any box(B v) { return Any::of_bool(v); }
 inline Any box(std::monostate) { return Any(); }   // a union's None
 inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }
@@ -614,6 +616,20 @@ SNAKEHEAD_INLINE void link_texts_of() {}
 BaseException* os_error_for(const tuple_of<Any>& args);
 void os_error_of_args(BaseException* e, const tuple_of<Any>& args);
 
+// The one argument of an exception where it is a str or a small int: kept as it is (BaseException::lone_). False for another
+namespace detail {
+template <class... A>
+inline constexpr bool lone_arguments = sizeof...(A) == 1 && ((std::is_same_v<A, Any> || std::is_same_v<A, str> || std::is_same_v<A, Int>) && ...);
+inline bool set_lone_argument(BaseException* e, const str& a) { return e->set_lone(static_cast<Object*>(a.object())), true; }
+inline bool set_lone_argument(BaseException* e, const Int& a) { return a.is_small() && (e->set_lone(a.value()), true); }
+inline bool set_lone_argument(BaseException* e, const Any& a)
+{
+    if (any_is_str(a))
+        return set_lone_argument(e, unbox_str(a));
+    return a.kind() == Kind::Int && set_lone_argument(e, unbox_int(a));
+}
+}  // namespace detail
+
 // E(a, b, ...) of a built-in exception class E (the compiler's `raise ValueError("bad")` and
 // `KeyError(k)`): args are the arguments, boxed by the compiler; E() has args ().
 template <class E, class... A>
@@ -626,6 +642,10 @@ E* exception_with(const A&... a)
         return static_cast<OSError*>(os_error_for(args));
     }
     E* e = make<E>();
+    if constexpr (detail::lone_arguments<A...>) {
+        if ((detail::set_lone_argument(e, a) && ...))
+            return e;
+    }
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
@@ -633,7 +653,7 @@ E* exception_with(const A&... a)
             os_error_of_args(e, args);
             return e;
         }
-        e->args_ = stored(e, static_cast<Object*>(args.object()));
+        e->set_args(args.object());
         if constexpr (std::is_base_of_v<UnicodeError, E> && sizeof...(A) == 5)
             detail::unicode_error_of_args(e, args);
     }
@@ -656,6 +676,10 @@ template <class E, class... A>
 void set_exception_args(E* e, const A&... a)
 {
     detail::link_texts_of<E, A...>();
+    if constexpr (detail::lone_arguments<A...>) {
+        if ((detail::set_lone_argument(e, a) && ...))
+            return;
+    }
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
@@ -664,9 +688,9 @@ void set_exception_args(E* e, const A&... a)
                 os_error_of_args(e, args);
                 return;
             }
-        e->args_ = stored(e, static_cast<Object*>(args.object()));
+        e->set_args(args.object());
     } else {
-        e->args_ = nullptr;
+        e->set_args(nullptr);
     }
 }
 
@@ -683,11 +707,11 @@ unbuilt<E> exception_new(unbuilt<E> e, const A&... a)
 // e.args: the tuple of the arguments (an empty one made at the first read of ()).
 inline tuple_of<Any> exception_args(BaseException* e)
 {
-    if (e->args_ == nullptr) {
+    if (e->args() == nullptr) {
         tuple_of<Any> args;
-        e->args_ = stored(e, static_cast<Object*>(args.object()));
+        e->set_args(args.object());
     }
-    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_)));
+    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(e->args())));
 }
 
 // (generators.hpp) A generator's return value as the args of its StopIteration: (r,), or null for
@@ -726,7 +750,7 @@ inline Any exception_value(const BaseException* e)
 {
     if (has_set_value(e)) [[unlikely]]
         return detail::ListSlot<Any>::get(static_cast<const ListObject<Any>*>(e->os_error_)->items[0]);
-    const auto* args = static_cast<const ListObject<Any>*>(e->args_);
+    const auto* args = static_cast<const ListObject<Any>*>(e->args());
     if (args == nullptr || args->items.empty())
         return Any();
     return detail::ListSlot<Any>::get(args->items[0]);
@@ -843,7 +867,7 @@ inline void exception_add_note(BaseException* e, const str& note)
 template <class E>
 E* with_traceback(E* e, Traceback* tb)
 {
-    store(e->traceback, stored(e, tb));
+    e->set_trace(tb);
     return e;
 }
 

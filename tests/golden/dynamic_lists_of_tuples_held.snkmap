@@ -32,6 +32,6 @@ f 66 72 28 <lambda>
 179 34 r.sort()
 183 35 print(table, ("q", 9, b"") in r, r.index(("bc", 2, b"")))
 208 36 r.pop()
-223 37 print(len(table), rows(0))
-f 76 226 1 <module>
-230 24 table = [("a", 1, b"x"), ("bc", 2, b"")]
+222 37 print(len(table), rows(0))
+f 76 225 1 <module>
+229 24 table = [("a", 1, b"x"), ("bc", 2, b"")]

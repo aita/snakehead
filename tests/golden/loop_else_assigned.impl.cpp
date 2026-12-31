@@ -93,12 +93,12 @@ str nested(list<list<Int>> rows, Int n)
     SNK_DEF("nested", 24, str);
 
     bool broke25_4 = false;
-    str found;  SNK_ROOTS(rows, n, found, (list<Int>) row, (py::shadow::ErasedWide) held, (Int) v);
+    str found;  SNK_ROOTS(rows, n, found, (list<Int>) row, (py::shadow::ErasedWide) held);
     for (list<Int> row : rows) {  SNK_KEEP(row); SNK_GC_POLL(25);
         bool broke26_8 = false;
         {
             auto&& held = row;  SNK_KEEP(held);
-            for (Int v : held) {  SNK_KEEP(v); SNK_POLL(26);
+            for (Int v : held) {  SNK_POLL(26);
                 if (v == n) {  SNK_GC();
                     // L28: found = f"in {row}"
                     str value_1 = py::format("in ", row);  SNK_CHECK(28);
@@ -187,9 +187,9 @@ void main()
     SNK_DEF("main", 68, void);
 
     // L69: print([index([1, 3, 5], u) for u in range(7)])
-    list<Int> comp;
-            SNK_ROOTS(comp, (str) first_1, (str) first_2, (str) nested_1, (str) nested_2,
-                    (std::pair<Int, Int>) halves_1, (Int) tried_1);
+    list<Int> comp = list<Int>::to_fill();
+            SNK_ROOTS(comp, (str) nested_1, (str) nested_2, (std::pair<Int, Int>) halves_1,
+                    (Int) tried_1);
     for (std::int64_t u = 0; u < 7; ) {  SNK_GC_POLL(69);
         const std::int64_t u_end_1 = py::range_block_end(u, 7, 1);
         for (; u < u_end_1; u++) {  SNK_GC();
@@ -200,10 +200,9 @@ void main()
     }
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(69);
     // L70: print(first(["ab", "cd"], "c"), first([], "c"))
-    str first_1 = loop_else_assigned::first(list<str>{"ab", "cd"}, "c");
-            SNK_KEEP(first_1); SNK_CHECK(70);
-    str first_2 = loop_else_assigned::first(list<str>(), "c");  SNK_KEEP(first_2); SNK_CHECK_GC(70);
-    py::print(first_1, first_2);  SNK_DROP(first_1, first_2); SNK_CHECK_GC(70);
+    str first_1 = loop_else_assigned::first(list<str>{"ab", "cd"}, "c");  SNK_CHECK(70);
+    str first_2 = loop_else_assigned::first(list<str>::to_fill(), "c");  SNK_CHECK(70);
+    py::print(first_1, first_2);  SNK_CHECK_GC(70);
     // L71: print(nested([[1], [2, 3]], 3), nested([[1, 2, 3, 4], [5]], 5), nested([[1]], 9))
     str nested_1 = loop_else_assigned::nested(list<list<Int>>{list<Int>{1}, list<Int>{2, 3}}, 3);
             SNK_KEEP(nested_1); SNK_CHECK(71);

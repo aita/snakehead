@@ -124,7 +124,7 @@ Any m(Any v)
     static constinit const py::dyn::Site site_items_1{"items"};
     Any x = py::dyn::unbound();
     Any rest = py::dyn::unbound();
-            SNK_ROOTS(v, x, rest, (Int) tmp_2, (Any) comp, (Any) item14_13, (py::dyn::Loop) loop_1,
+            SNK_ROOTS(v, x, rest, (Any) comp, (Any) item14_13, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
     // L14: {"a": x, **rest}
     bool or_1 = py::any_is_dict(v);  SNK_GC();
@@ -135,25 +135,25 @@ Any m(Any v)
         or_1 = tmp_1;
     }
     if (or_1) {
-        Int tmp_2 = py::dyn::len(v);  SNK_KEEP(tmp_2); SNK_CHECK(14);
+        Int tmp_2 = py::dyn::len(v);  SNK_CHECK(14);
         if (tmp_2 >= 1) {
             bool tmp_3 = py::dyn::is_in(py::box(str("a")), v);  SNK_CHECK_GC(14);
             if (tmp_3) {
                 x = py::dyn::callmethod(site_get_1, v, {py::box(str("a"))});
                         SNK_KEEP(x); SNK_CHECK_GC(14);
-                Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-                        SNK_KEEP(comp); SNK_CHECK_GC(14);
+                Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(14);
                 Any item14_13;  SNK_KEEP(item14_13);
                 // L14: {"a": x, **rest}
                 Any tmp_4 = py::dyn::callmethod(site_items_1, v, {});  SNK_CHECK(14);
-                py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK_GC(14);
+                py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_4);
+                        SNK_KEEP(loop_1); SNK_CHECK_GC(14);
                 while (loop_1.next(item14_13)) {  SNK_KEEP(item14_13); SNK_GC_POLL(14);
                     auto held = py::dyn::as_pair(py::dyn::unpacked(item14_13, 2));  SNK_KEEP(held);
                     auto& [rest_key, rest_value] = held;  SNK_CHECK(14);
                     // L14: {"a": x, **rest}
                     bool tmp_5 = py::dyn::ne(rest_key, py::box(str("a")));  SNK_CHECK(14);
                     if (tmp_5) {
-                        py::dyn::setitem(comp, rest_key, rest_value);  SNK_CHECK(14);
+                        py::dyn::include_item(comp, rest_key, rest_value);  SNK_CHECK(14);
                     }
                 }
                         SNK_DROP(loop_1, item14_13); SNK_CHECK_GC(14);
@@ -218,12 +218,10 @@ void snk_h_top()
                     [](const fn<Any(dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
                      const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
                     return f(a0_); });  SNK_KEEP(tmp_4); SNK_CHECK(18);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_5); SNK_CHECK(18);
+            Any tmp_5 = py::dyn::no_arguments();  SNK_KEEP(tmp_5); SNK_CHECK(18);
             Any d_3 = dynamic_below_dict_raw::d;  SNK_KEEP(d_3);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {d_3});
-                    SNK_KEEP(tmp_6); SNK_CHECK(18);
-            Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
-                    SNK_KEEP(tmp_7); SNK_CHECK(18);
+            Any tmp_6 = py::dyn::keywords_of(d_3);  SNK_KEEP(tmp_6); SNK_CHECK(18);
+            Any tmp_7 = py::dyn::call_spread(tmp_4, tmp_5, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(18);
             Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
                     {py::box(str("z")), py::box(Int(0))});  SNK_KEEP(tmp_8); SNK_CHECK(18);
             Any d_4 = dynamic_below_dict_raw::d;  SNK_KEEP(d_4);

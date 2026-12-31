@@ -44,7 +44,7 @@ SNK_SMALL void other()
 // L24: def matches(h: Holds | None) -> None:
 void matches(Holds* h)
 {
-    SNK_DEF_RECURSIVE("matches", 24, void);  SNK_ROOTS(h, (fn<void()>) g);
+    SNK_DEF_RECURSIVE("matches", 24, void);  SNK_ROOTS((fn<void()>) g);
 
     if (h != none) {
         fn<void()> g = py::load(h->f);  SNK_KEEP(g);
@@ -60,8 +60,8 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    py::store_global(threads_given_captured::SEEN, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
+    py::store_global(threads_given_captured::SEEN,
+            py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_given_captured::MINE,
             py::stored_own_global<list<str>>(list<str>{"main"}));
 

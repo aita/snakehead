@@ -27,9 +27,9 @@ imports (tests/expect/cycles: import cycles).
 
     python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...] [--stress] [--shard K/N]
 
---modules builds them with C++20 modules (snakehead build --modules); the header form is the default; a program whose host API
+--cxx-modules builds them with C++20 modules (snakehead build --cxx-modules); the header form is the default; a program whose host API
 is a C++ module must then be rejected with the error that says so, and is skipped. GCC (--cc gcc)
-builds only the header form, so it is tested as with --no-modules.
+builds only the header form, so it is tested as with --cxx-modules=off.
 
 --stress (clang or GCC) builds them with the shadow stack's frames and safe points, a whole
 collection at each (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check and
@@ -44,7 +44,7 @@ import sys
 from pathlib import Path
 
 import shard
-from oracle import require_oracle
+from oracle import compiled_by, require_oracle
 from reports import normalize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -98,7 +98,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
-    ap.add_argument("--modules", action="store_true", help="build with C++20 modules (snakehead build --modules; the header form is the default)")
+    ap.add_argument("--modules", action="store_true", help="build with C++20 modules (snakehead build --cxx-modules; the header form is the default)")
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--stress", action="store_true", help="collect at every safe point of the shadow stack (clang and GCC)")
     ap.add_argument("--python", action="append", help="a CPython for the expect-cpython lines (default: this one)")
@@ -107,7 +107,7 @@ def main() -> int:
     pythons = args.python or [sys.executable]
     for py in pythons:
         require_oracle("tests/expect_test.py", py)
-    form = ["--modules"] if args.modules else []
+    form = ["--cxx-modules"] if args.modules else []
     failed = 0
     skipped = 0
     cpython_checks = 0
@@ -147,7 +147,7 @@ def main() -> int:
             failed += 1
             continue
         out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("" if args.modules else "-headers") + ("-stress" if args.stress else "") + args.shard.suffix)
-        b = subprocess.run([str(args.snakehead), "build", str(f), "--cc", args.cc, "-o", str(out), *form], capture_output=True, text=True)
+        b = subprocess.run([str(args.snakehead), "build", str(f), *compiled_by(args.cc), "--build-dir", str(out), *form], capture_output=True, text=True)
         headers = not args.modules or args.cc.split("=")[0] == "gcc"
         if headers and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:
             skipped += 1

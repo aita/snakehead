@@ -9,14 +9,14 @@ file dynamic_type_values.impl.cpp dynamic_type_values.py
 36 12 return t(v)
 f 30 50 11 make
 53 0 
-63 15 t = Q
-65 16 print(t.__name__, t)
-70 17 print(type(Q(1)) is t, t == Q, t is P)
-75 18 print(make(P, 3).x)
-77 19 print([P, Q])
-79 20 d = {P: 1, Q: 2}
-84 21 print(d[Q])
-88 22 print(hasattr(t, "nothing"))
+64 15 t = Q
+66 16 print(t.__name__, t)
+71 17 print(type(Q(1)) is t, t == Q, t is P)
+76 18 print(make(P, 3).x)
+78 19 print([P, Q])
+80 20 d = {P: 1, Q: 2}
+85 21 print(d[Q])
+89 22 print(hasattr(t, "nothing"))
 f 54 92 1 <module>
 96 0 
 g 151

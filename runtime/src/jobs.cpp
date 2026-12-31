@@ -234,7 +234,19 @@ struct WorkerThread {
 #else
     pthread_t handle{};
     static void* entry(void* data);
-    bool start(Pool* p) { return pthread_create(&handle, nullptr, &entry, p) == 0; }
+    bool start(Pool* p)
+    {
+#if defined(__APPLE__) || defined(__ANDROID__)   // (their threads have 512 KiB and 1 MiB: a thread of threading's has 8 MiB, threads.cpp)
+        pthread_attr_t a;
+        if (pthread_attr_init(&a) != 0)
+            return false;
+        const bool made = pthread_attr_setstacksize(&a, std::size_t{8} << 20) == 0 && pthread_create(&handle, &a, &entry, p) == 0;
+        pthread_attr_destroy(&a);
+        return made;
+#else
+        return pthread_create(&handle, nullptr, &entry, p) == 0;
+#endif
+    }
     void join() { pthread_join(handle, nullptr); }
 #endif
 };

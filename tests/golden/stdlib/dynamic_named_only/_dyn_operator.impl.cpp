@@ -46,15 +46,14 @@ void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
 // L359: def __call__(self, obj, /):
 SNK_SMALL Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u);
 
     // L360: return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_snk_name});
-            SNK_KEEP(tmp_1); SNK_CHECK(360);
+            SNK_KEEP(tmp_1); SNK_DROP(obj); SNK_CHECK(360);
     Any snk_u = this->_snk_args;  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_snk_kwargs});
-            SNK_KEEP(tmp_2); SNK_CHECK(360);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});  SNK_CHECK(360);
+    Any tmp_2 = py::dyn::keywords_of(this->_snk_kwargs);  SNK_CHECK(360);
+    Any tmp_3 = py::dyn::call_spread(tmp_1, snk_u, tmp_2);  SNK_CHECK(360);
     return tmp_3;
 }
 
@@ -96,7 +95,7 @@ str methodcaller::repr_()
     Any item365_38;  SNK_KEEP(item365_38);
     Any tmp_5 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
             SNK_KEEP(tmp_5); SNK_CHECK(365);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(365);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(365);
     while (loop_2.next(item365_38)) {  SNK_KEEP(item365_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item365_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(365);

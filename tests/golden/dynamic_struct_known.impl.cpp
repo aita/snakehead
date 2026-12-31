@@ -148,8 +148,7 @@ Int Reader::next(Any d)
     // L86: x = self.s.unpack_from(d, self.at)
     ::snk::struct_::Struct* part_layout = this->s;
             SNK_ROOTS(this, d, part_layout, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-                    (tuple_of<Any>) unpack_from_1, (std::tuple<Int, Int, Int>) part_layout_result,
-                    (Int) attribute_value_3);
+                    (tuple_of<Any>) unpack_from_1, (std::tuple<Int, Int, Int>) part_layout_result);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
             py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
@@ -170,14 +169,14 @@ Int Reader::next(Any d)
     // L87: self.at += self.s.size
     Int old_1 = this->at;
     ::snk::struct_::Struct* attribute_of_3 = this->s;
-    Int attribute_value_3;  SNK_KEEP(attribute_value_3);
+    Int attribute_value_3;
     if (py::field_is_set(attribute_of_3, &::snk::struct_::Struct::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &::snk::struct_::Struct::fields_set_, 0,
                 "size"), 87);
         attribute_value_3 = py::get_field(attribute_of_3, &::snk::struct_::Struct::size,
-                &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_3);
+                &::snk::struct_::Struct::fields_set_, 0, "size");
     } else {
-        attribute_value_3 = ::snk::struct_::snk_h_class_StructZd_size;  SNK_KEEP(attribute_value_3);
+        attribute_value_3 = ::snk::struct_::snk_h_class_StructZd_size;
     }
     this->at = old_1 + attribute_value_3;
     return std::get<2>(x);

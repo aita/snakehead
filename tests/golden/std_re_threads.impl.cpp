@@ -88,17 +88,18 @@ void main()
 {
     SNK_DEF("main", 21, void);
 
-    list<list<str>> comp;
-    const bool comp_own_1 = comp.unshared();
+    list<list<str>> comp = list<list<str>>::to_fill();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
                     (fn<void(Int, list<str>)>) function, (list<str>) item_1, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
     for (std::int64_t ZuZu22_28 = 0; ZuZu22_28 < 6; ZuZu22_28++) {  SNK_GC();
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t n = 0; n < 6; ) {  SNK_GC_POLL(23);
         const std::int64_t n_end_1 = py::range_block_end(n, 6, 1);
         for (; n < n_end_1; n++) {  SNK_GC();

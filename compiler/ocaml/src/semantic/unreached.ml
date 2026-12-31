@@ -44,6 +44,8 @@ let rec expr use (e : A.expr) =
   (match e.desc with
    | A.Name n when List.mem n listing -> raise Open
    | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> raise Open
+   (* (a copy of a method, for a constant or for a type, is called by the method's own name on an object whose class is not known) *)
+   | A.Attribute (_, n) when Names.is_hidden n -> use n; Option.iter use (Hashtbl.find_opt Syntax.Diag.shown_names n)
    | A.Name n | A.Attribute (_, n) -> use n
    | A.Constant (A.Str s) -> List.iter use (words s)
    | A.Call (f, args, _) when (match f.desc with A.Name n | A.Attribute (_, n) -> List.mem n by_name | _ -> false) ->
@@ -72,6 +74,7 @@ let rec stmts use own cls (body : A.stmt list) = List.iter (stmt use own cls) bo
 and stmt use own cls (s : A.stmt) =
   match s.s with
   | A.Expr { desc = A.Constant (A.Str _); _ } -> ()   (* (a docstring) *)
+  | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, _, _); _ } when n = Names.copied -> ()
   | A.FunctionDef f ->
     List.iter (expr use) (f.decorators @ defaults f);
     if not (own cls s f) then stmts use (fun _ _ _ -> false) None f.body

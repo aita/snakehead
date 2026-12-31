@@ -15,109 +15,109 @@ c 45 106 64 given
 133 6 def walk(a, b, step):
 137 7 out = []
 138 8 for i in range(a, b, step):
-177 9 out.append(i)
-186 8 for i in range(a, b, step):
-187 9 out.append(i)
-191 10 return out
-f 134 192 6 walk
-195 13 def back(a, b, step):
-199 14 out = []
-200 15 for i in reversed(range(a, b, step)):
-233 16 out.append(i)
-239 15 for i in reversed(range(a, b, step)):
-258 16 out.append(i)
-267 15 for i in reversed(range(a, b, step)):
-270 16 out.append(i)
-275 17 return out
-f 196 276 13 back
-280 20 def doubled(n):
-284 22 seen = []
-285 23 step = 1
-290 24 while step < n:
-291 25 for i in range(0, n, 2 * step):
-328 26 seen.append(i)
-329 27 if i > 5:
-330 28 step += 1
-339 25 for i in range(0, n, 2 * step):
-341 26 seen.append(i)
-342 27 if i > 5:
-343 28 step += 1
-348 29 step *= 2
-350 30 return seen
-f 281 351 20 doubled
-354 33 def leaves(n, step):
-491 34 i = -1
-492 35 for i in range(0, n, step):
-549 36 if i == 6:
-550 37 break
-553 38 if i % 4 == 0:
-554 39 continue
-561 35 for i in range(0, n, step):
-563 36 if i == 6:
-564 37 break
-567 38 if i % 4 == 0:
-568 39 continue
-572 35 for i in range(0, n, step):
-573 41 return "ended", i
-575 42 return "left", i
-f 355 576 33 leaves
-579 45 def changed(n, step):
-584 46 out = []
-586 47 for i in range(0, n, step):
-634 48 out.append(i)
-635 49 i = 100
-637 50 n = 0
-646 47 for i in range(0, n, step):
-649 48 out.append(i)
-650 49 i = 100
-652 50 n = 0
-657 51 return out, i, n
-f 580 665 45 changed
-667 55 def say(x):
-671 56 log.append(x)
-673 57 return x
-f 668 674 55 say
-677 54 def order(log):
-681 55 def say(x):
-690 59 for i in range(say(1), say(9), say(3)):
-744 60 log.append(-i)
-755 59 for i in range(say(1), say(9), say(3)):
-757 60 log.append(-i)
-761 61 return log
-f 678 762 54 order
-765 78 def anything(a, b, step):
-772 79 out = []
-776 80 try:
-782 81 for i in range(a, b, step):
-790 82 out.append(i)
-793 83 if len(out) > 4:
-795 84 break
-l 777 799
-801 86 out.append(f"{type(e).__name__}: {e}")
-l 800 806
-807 87 return out
-f 766 808 78 anything
-811 90 def main():
-815 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
-832 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
-849 93 print(a, b, step, walk(a, b, step), back(a, b, step))
-858 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
-870 95 big = 1 << 62
-873 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
-884 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
-934 98 try:
-935 99 walk(0, 5, len(""))
-l 935 936
-937 101 print("ValueError:", e)
-l 937 938
-939 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
+175 9 out.append(i)
+184 8 for i in range(a, b, step):
+185 9 out.append(i)
+189 10 return out
+f 134 190 6 walk
+193 13 def back(a, b, step):
+197 14 out = []
+198 15 for i in reversed(range(a, b, step)):
+231 16 out.append(i)
+237 15 for i in reversed(range(a, b, step)):
+255 16 out.append(i)
+264 15 for i in reversed(range(a, b, step)):
+267 16 out.append(i)
+272 17 return out
+f 194 273 13 back
+277 20 def doubled(n):
+281 22 seen = []
+282 23 step = 1
+286 24 while step < n:
+287 25 for i in range(0, n, 2 * step):
+323 26 seen.append(i)
+324 27 if i > 5:
+325 28 step += 1
+334 25 for i in range(0, n, 2 * step):
+336 26 seen.append(i)
+337 27 if i > 5:
+338 28 step += 1
+343 29 step *= 2
+345 30 return seen
+f 278 346 20 doubled
+349 33 def leaves(n, step):
+486 34 i = -1
+487 35 for i in range(0, n, step):
+542 36 if i == 6:
+543 37 break
+546 38 if i % 4 == 0:
+547 39 continue
+554 35 for i in range(0, n, step):
+556 36 if i == 6:
+557 37 break
+560 38 if i % 4 == 0:
+561 39 continue
+565 35 for i in range(0, n, step):
+566 41 return "ended", i
+568 42 return "left", i
+f 350 569 33 leaves
+572 45 def changed(n, step):
+577 46 out = []
+579 47 for i in range(0, n, step):
+625 48 out.append(i)
+626 49 i = 100
+628 50 n = 0
+637 47 for i in range(0, n, step):
+640 48 out.append(i)
+641 49 i = 100
+643 50 n = 0
+648 51 return out, i, n
+f 573 656 45 changed
+658 55 def say(x):
+662 56 log.append(x)
+664 57 return x
+f 659 665 55 say
+668 54 def order(log):
+672 55 def say(x):
+680 59 for i in range(say(1), say(9), say(3)):
+733 60 log.append(-i)
+744 59 for i in range(say(1), say(9), say(3)):
+746 60 log.append(-i)
+750 61 return log
+f 669 751 54 order
+754 78 def anything(a, b, step):
+761 79 out = []
+765 80 try:
+771 81 for i in range(a, b, step):
+779 82 out.append(i)
+782 83 if len(out) > 4:
+784 84 break
+l 766 788
+790 86 out.append(f"{type(e).__name__}: {e}")
+l 789 795
+796 87 return out
+f 755 797 78 anything
+800 90 def main():
+804 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
+821 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
+838 93 print(a, b, step, walk(a, b, step), back(a, b, step))
+847 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
+859 95 big = 1 << 62
+862 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
+873 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
+923 98 try:
+924 99 walk(0, 5, len(""))
+l 924 925
+926 101 print("ValueError:", e)
+l 926 927
+928 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
+945 103 print(anything(*args))
+g 955
 956 103 print(anything(*args))
-g 966
-967 103 print(anything(*args))
-f 812 981 90 main
-984 106 main()
-f 985 989 1 <module>
-g 1057
-1058 106 main()
-g 1061
-1062 106 main()
+f 801 968 90 main
+971 106 main()
+f 972 976 1 <module>
+g 1044
+1045 106 main()
+g 1048
+1049 106 main()

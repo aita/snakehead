@@ -97,7 +97,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L2: from itertools import islice def gen():
+// L0: from itertools import islice def gen():
 void snk_h_start();
 
 }  // namespace snk::dynamic_generator_as_iterator

@@ -104,7 +104,7 @@ str itemgetter::repr_()
 
     py::Unrooted unrooted_;
     // L308: return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any i;  SNK_ROOTS_IN(py::ctx(), this, comp, i, (py::dyn::Loop) loop_1);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_items);  SNK_KEEP(loop_1); SNK_CHECK(308);
     while (loop_1.next(i)) {  SNK_KEEP(i);
@@ -194,7 +194,7 @@ str attrgetter::repr_()
 
     py::Unrooted unrooted_;
     // L341: return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any a;  SNK_ROOTS_IN(py::ctx(), this, comp, a, (py::dyn::Loop) loop_1);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(341);
     while (loop_1.next(a)) {  SNK_KEEP(a);
@@ -225,15 +225,14 @@ void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
 // L359: def __call__(self, obj, /):
 SNK_SMALL Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u);
 
     // L360: return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_snk_name});
-            SNK_KEEP(tmp_1); SNK_CHECK(360);
+            SNK_KEEP(tmp_1); SNK_DROP(obj); SNK_CHECK(360);
     Any snk_u = this->_snk_args;  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_snk_kwargs});
-            SNK_KEEP(tmp_2); SNK_CHECK(360);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});  SNK_CHECK(360);
+    Any tmp_2 = py::dyn::keywords_of(this->_snk_kwargs);  SNK_CHECK(360);
+    Any tmp_3 = py::dyn::call_spread(tmp_1, snk_u, tmp_2);  SNK_CHECK(360);
     return tmp_3;
 }
 
@@ -278,7 +277,7 @@ str methodcaller::repr_()
     Any item365_38;  SNK_KEEP(item365_38);
     Any tmp_6 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
             SNK_KEEP(tmp_6); SNK_CHECK(365);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(365);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(365);
     while (loop_2.next(item365_38)) {  SNK_KEEP(item365_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item365_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(365);

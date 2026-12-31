@@ -113,7 +113,7 @@ list<str> names(Root* o)
 {
     SNK_DEF("names", 44, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
             SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L46: for k, v in vars(o).items():

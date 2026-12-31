@@ -9,7 +9,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_protocol_classes;
@@ -19,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_protocol_classes {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_protocol_classes
 
@@ -27,59 +26,22 @@ export namespace snk::dynamic_protocol_classes {
 
 // L6: class HasArea(Protocol):
 struct HasArea : Object {
-
-    // L7: def area(self):
-    virtual void area() = 0;
-
-    virtual Object* snk_object_() const = 0;   // the object it was made from
-    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
-};
-
-// a T that conforms to HasArea, stored as a HasArea (type erasure): its functions call the object's
-template <class T>
-struct HasArea_of final : HasArea {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    T obj;
+    Any dyn_attrs_{};
 
-    explicit HasArea_of(T obj);
-
-    void area() override;
-
-    Object* snk_object_() const override { return py::proto_object(obj); }
-    int snk_equal_(Object* other, bool right) const override {
-             return py::object_equal(static_cast<T>(obj), other, right); }
+    // L7: def area(self):
+    SNK_SMALL void area();
 
     void trace_fields(py::Tracer& t) const;
 };
-
-template <class T> HasArea_of<T>::HasArea_of(T obj) : obj(obj) {}
-
-template <class T> void HasArea_of<T>::area()
-{
-    obj->area();
-}
-
-template <class T> void HasArea_of<T>::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->obj);
-}
-
-template <class T> const py::GcType HasArea_of<T>::gc_type{sizeof(HasArea_of<T>),
-        &py::trace_object<HasArea_of<T>>, nullptr, false, 0, &HasArea_of<T>::descriptor};
-template <class T> const py::Descriptor HasArea_of<T>::descriptor{"HasArea", nullptr,
-        &HasArea_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
-        py::object_offset_of<HasArea_of<T>>};
-
-// what HasArea asks of a class (the checker has checked the types)
-template <class T>
-concept HasArea_protocol = requires(T x) { x->area(); };
 
 // L10: class Square:
 struct Square : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
+    Any dyn_attrs_{};
 
     // L11: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -96,6 +58,7 @@ struct Movie : Object {
     static const py::Descriptor descriptor;
     str title{};
     Int year{};
+    Any dyn_attrs_{};
     py::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -110,7 +73,13 @@ inline Movie* m{};
 Int total(list<Square*> shapes);
 
 // L27: def either(x):
-SNK_SMALL std::pair<bool, bool> either(std::variant<Int, str, std::monostate> x);
+SNK_SMALL std::pair<bool, bool> either(Any x);
+
+// L27: def either(x):
+std::pair<bool, bool> snk_h_ov200_either(Int x);
+
+// L27: def either(x):
+std::pair<bool, bool> snk_h_ov250_either(str x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -125,8 +94,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None)) m =
-//         Movie(title="Alien", year=1979) print(m["year"], m["title"])
+// L7: def area(self):
 void snk_h_start();
 
 }  // namespace snk::dynamic_protocol_classes

@@ -25,10 +25,9 @@ void show(double x)
     SNK_DEF("show", 5, void);
 
     py::print(py::to_str(x), py::format(py::fixed(x, 2)), py::format(py::fixed(x, 0)),
-            py::format(py::format_float(x, ".3e")), py::format(py::format_float(x, "g")),
-            py::format(py::format_float(x, ".17g")), py::format(py::format_float(x, ".4")),
-            py::format(py::format_float(x, ",.1f")), py::format(py::format_float(x, "#.0f")),
-            py::format(py::format_float(x, ".1%")));  SNK_CHECK_GC(6);
+            py::format_float(x, ".3e"), py::format_float(x, "g"), py::format_float(x, ".17g"),
+            py::format_float(x, ".4"), py::format_float(x, ",.1f"), py::format_float(x, "#.0f"),
+            py::format_float(x, ".1%"));  SNK_CHECK_GC(6);
 }
 
 // L9: def edges() -> None:
@@ -58,17 +57,15 @@ void powers()
     double y = 1.0;
     std::int64_t i;
     for (std::int64_t i = 0; i < 330; i++) {  SNK_GC();
-        py::print(py::to_str(x), py::to_str(y), py::format(py::format_float(x, ".12e")),
-                py::format(py::format_float(y, ".5g")), py::format(py::fixed(y, 3)));
-                SNK_CHECK(21);
+        py::print(py::to_str(x), py::to_str(y), py::format_float(x, ".12e"),
+                py::format_float(y, ".5g"), py::format(py::fixed(y, 3)));  SNK_CHECK(21);
         x *= 10.0;
         y /= 10.0;
     }
     x = 1.0;
     y = 1.0;
     for (std::int64_t i = 0; i < 1080; i++) {  SNK_GC();
-        py::print(py::to_str(x), py::to_str(y), py::format(py::format_float(y, ".0e")));
-                SNK_CHECK(27);
+        py::print(py::to_str(x), py::to_str(y), py::format_float(y, ".0e"));  SNK_CHECK(27);
         x *= 2.0;
         y /= 2.0;
     }
@@ -127,15 +124,13 @@ void long_ones()
     SNK_DEF("long_ones", 46, void);
 
     py::print(py::format(py::fixed(0.1, 60)));  SNK_GC();
-    py::print(py::format(py::format_float(5e-324, ".1080f")));  SNK_CHECK_GC(48);
-    py::print(py::format(py::format_float(5e-324, ".800e")));  SNK_CHECK_GC(49);
+    py::print(py::format_float(5e-324, ".1080f"));  SNK_CHECK_GC(48);
+    py::print(py::format_float(5e-324, ".800e"));  SNK_CHECK_GC(49);
     py::print(py::format(py::fixed(1.7976931348623157e308, 3)));  SNK_GC();
-    py::print(py::format(py::format_float(1.7976931348623157e308, ",.0f")));  SNK_CHECK_GC(51);
-    py::print(py::format(py::format_float(1e300, ".400g")));  SNK_CHECK_GC(52);
-    py::print(py::format(py::format_float(0.5, "020_.3f")),
-            py::format(py::format_float(1234.5, "012,.2f")),
-            py::format(py::format_float(1234.5, "*^20.1f")),
-            py::format(py::format_float(-0.0001, "z.2f")),
+    py::print(py::format_float(1.7976931348623157e308, ",.0f"));  SNK_CHECK_GC(51);
+    py::print(py::format_float(1e300, ".400g"));  SNK_CHECK_GC(52);
+    py::print(py::format_float(0.5, "020_.3f"), py::format_float(1234.5, "012,.2f"),
+            py::format_float(1234.5, "*^20.1f"), py::format_float(-0.0001, "z.2f"),
             py::format(py::format_float(12345.678, "<15.1e"), "|"));  SNK_CHECK_GC(53);
 }
 
@@ -212,7 +207,7 @@ void rounds()
                 5e-324, 1.7976931348623157e308, 1e16 + 2.0};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(71);
             // L72: print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             {
                 auto&& held_2 = [] {
                     static constexpr std::int32_t snk_rows_[] = {

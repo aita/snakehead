@@ -77,7 +77,7 @@ SPEC.md 3.4 has these as out of scope or for later. The aim is to support all of
 | `exec`, `eval`, `compile` of a text made at run time | 240 | large |
 | `ExceptionGroup`, `except*` ("later") | 110 | medium |
 | metaclasses, `type(name, bases, dict)`, `__prepare__` | 90 | large |
-| multiple inheritance | 46 | large |
+| multiple inheritance: begun for 0.5 ([multiple-inheritance.md](multiple-inheritance.md)) | 46 | large |
 | `complex` | 60 | large |
 | `weakref`, `__del__` | 13 | large |
 | `inspect`, frames, code objects | 100 | large |
@@ -85,3 +85,4 @@ SPEC.md 3.4 has these as out of scope or for later. The aim is to support all of
 ## Small differences reported
 
 - `csv.excel().strict` is False; CPython raises AttributeError.
+- `f = A.f` in the body of another class: the method is not bound to the object when it is called.

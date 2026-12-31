@@ -72,7 +72,7 @@ void first_uses()
             std::in_place_index<1>, "[a-c]+|\\d"}, 0);  SNK_KEEP(compile_4); SNK_CHECK(12);
     list<str> _findall_texts_1 = compile_4->_findall_texts(text, 0,
             std::int64_t{4611686018427387903});  SNK_KEEP(_findall_texts_1); SNK_CHECK(12);
-    list<std::pair<Int, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp);
     ::snk::re::Match<str>* m = nullptr;
     ::snk::re::Pattern<str>* compile_5 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
@@ -223,13 +223,15 @@ void snk_h_top()
             py::store_global(re_linked_late::fresh,
                     py::stored_global<::snk::re::Pattern<str>*>(compile_2));  SNK_CHECK(29);
             py::store_global(re_linked_late::snk_h_set_fresh, true);
-            py::store_global(re_linked_late::found, py::stored_global<list<str>>(list<str>()));
+            py::store_global(re_linked_late::found,
+                    py::stored_global<list<str>>(list<str>::to_fill()));
             py::store_global(re_linked_late::snk_h_set_found, true);
             py::store_global(re_linked_late::lock,
                     py::stored_global<::snk::threading::Lock*>(
                     py::init(py::make<::snk::threading::Lock>())));
             py::store_global(re_linked_late::snk_h_set_lock, true);
-            list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+            list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+                    SNK_KEEP(comp);
             for (std::int64_t ZuZu32_14 = 0; ZuZu32_14 < 4; ) {  SNK_GC_POLL(32);
                 const std::int64_t ZuZu32_14_end_1 = py::range_block_end(ZuZu32_14, 4, 1);
                 for (; ZuZu32_14 < ZuZu32_14_end_1; ZuZu32_14++) {  SNK_GC();

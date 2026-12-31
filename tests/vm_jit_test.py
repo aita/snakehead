@@ -18,10 +18,12 @@ import concurrent.futures
 import os
 import random
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
 
+import image_listing
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -131,6 +133,24 @@ def program(dynamic: bool) -> str:
         out.append(f"LARGE: list[float] = [{', '.join(f'{s}{x}' for s in ('', '-') for x in (f'{2.0**53 - 1}', f'{2.0**53}', f'{2.0**53 + 2}', f'{2.0**62}', f'{2.0**63}'))}]")
     out.append(f"FLOATS{ann('list[float]')} = [{', '.join(FLOATS)}]")
     return "\n".join(out + calls) + "\n"
+
+
+# Constant divisors, which the JIT turns into multiplications: around the multiples of each, up to and past the widths its code
+# tells apart
+DIVISORS = [1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 25, 60, 64, 100, 101, 127, 641, 1000, 1023, 1024, 1025, 3600, 65535, 65537, 86400, 1000003, 16777213, 2**29 + 11,
+            2**30 - 1, 2**30, 2**30 + 1, 2**31 - 19, 2**31 - 1, 2**31, 2**31 + 1, 2**32 - 5, 2**32 + 15, 2**46 - 1]
+
+
+def divisions(dynamic: bool) -> str:
+    head = "# snakehead: dynamic\n" if dynamic else ""
+    a, b, c = ("", "", "") if dynamic else (": int", ": list[int]", " -> int")
+    out = [head + f"def near(d{a}){'' if dynamic else ' -> list[int]'}:\n    xs{b} = [0, 1, -1, d, -d]\n"
+           f"    for top in (2**30, 2**31, 2**32, 2**33, 2**46, 2**47, 2**48, 2**61, 2**62, 2**63, d * 1000):\n        k = top // d * d\n"
+           "        xs.extend([k - d - 1, k - d, k - 1, k, k + 1, k + d - 1, k + d, top - 1, top, -k, -k - 1, -k + 1])\n    return xs\n"]
+    for i, d in enumerate(DIVISORS):
+        out.append(f"def by{i}(x{a}){c}:\n    return (x % {d}) * 3 + x // {d} + ((x + 1) % {d}) * 5 + (x + 1) // {d}\n\n\n"
+                   f"def run{i}(){'' if dynamic else ' -> None'}:\n    t = 0\n    for x in near({d}):\n        r = by{i}(x)\n        t = (t * 31 + r) % 1000000007\n    print({d}, t)\n")
+    return "\n\n".join(out + [f"run{i}()" for i in range(len(DIVISORS))]) + "\n"
 
 
 CONTROL = '''# exceptions, handlers, generators, recursion, callbacks and the collector around compiled code
@@ -487,7 +507,7 @@ def below_and_above(snakehead: Path, shvm: Path, out: Path, seeds: int) -> int:
     def one(seed: int) -> str:
         src, image = out / f"around_{seed}.py", out / f"around_{seed}.shbc"
         src.write_text(around_the_threshold(seed))
-        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             return f"does not compile: {c.stderr[-600:]}"
         got = {}
@@ -833,6 +853,53 @@ main()
 """
 
 
+def narrow_lists() -> str:
+    """Lists of each fixed width, read, changed and grown by typed code: items at their type's ends, an index from the end or out of range,
+    a list that a field and another function hold, a tuple[T, ...], a comprehension."""
+    out = ["from snakehead import f32, i8, i16, i32, u8, u16, u32", "", ""]
+    kinds = {"i8": (-(2**7), 2**7 - 1), "u8": (0, 2**8 - 1), "i16": (-(2**15), 2**15 - 1), "u16": (0, 2**16 - 1), "i32": (-(2**31), 2**31 - 1), "u32": (0, 2**32 - 1), "f32": (0, 0)}
+    for t, (low, high) in kinds.items():
+        plain = "float" if t == "f32" else "int"
+        items = "0.1, -0.0, 1e30, -2.5, float('inf'), float('nan'), 7.0" if t == "f32" else f"{low}, {high}, 0, 1, {high // 3}, {low // 2}, 7"
+        out += [f"class Held_{t}:", f"    def __init__(self, xs: list[{t}]) -> None:", "        self.xs = xs", "", "",
+                f"def get_{t}(xs: list[{t}], i: int) -> {plain}:", f"    return {plain}(xs[i])", "", "",
+                f"def put_{t}(xs: list[{t}], i: int, v: {plain}) -> None:", f"    xs[i] = {t}(v)", "", "",
+                f"def total_{t}(o: Held_{t}, n: int) -> {plain}:", f"    t: {plain} = 0", "    for i in range(n):", f"        t += {plain}(o.xs[i % len(o.xs)])",
+                f"        o.xs[i % len(o.xs)] = {t}(t if t < 1000 else 3)", "    for x in o.xs:", f"        t += {plain}(x)", "    return t", "", "",
+                f"def of_tuple_{t}(xs: tuple[{t}, ...]) -> list[{plain}]:", f"    return [{plain}(x) for x in xs]", "", "",
+                f"def all_{t}() -> None:", f"    xs = [{t}(v) for v in [{items}]]",
+                "    for i in [*range(-9, 9), 2**40, 2**62, 2**70, -(2**70)]:", "        try:", f"            print(i, get_{t}(xs, i))", f"            put_{t}(xs, i, get_{t}(xs, -i))",
+                "        except IndexError as e:", "            print(i, e)", f"        print([{plain}(x) for x in xs])",
+                f"    grown: list[{t}] = []", "    for i in range(300):", f"        grown.append({t}(i * {'0.3' if t == 'f32' else '1000003 - 5000'}))",
+                f"        grown[-1] = {t}({plain}(grown[-1]) + {plain}(grown[i // 2]))", f"    print(len(grown), [{plain}(x) for x in grown])",
+                f"    print(total_{t}(Held_{t}([{t}(1), {t}(2), {t}(3)]), 200), total_{t}(Held_{t}(grown), 1000), of_tuple_{t}(tuple(grown[:5])))",
+                f"    kept = grown", "    kept.append(kept[3])", f"    grown.append({t}(9))", f"    print(len(kept), {plain}(kept[-1]), {plain}(kept[-2]), get_{t}(grown, 300), total_{t}(Held_{t}(grown), 50))", "", ""]
+    return "\n".join([*out, "def main() -> None:", *(f"    all_{t}()" for t in kinds), "", "", "main()", ""])
+
+
+def other_kinds(shvm: Path, image: Path, want: str) -> int:
+    """The kind that an instruction names for a list of fixed-width items is a hint: with others in the image the program does the same."""
+    failures = 0
+    data = image.read_bytes()
+    for shift in (1, 3, 0x7FFFFFF0):
+        changed, n = bytearray(data), 0
+        for f in image_listing.read_image(data).funcs:
+            pc = 0
+            while pc < len(f.code):
+                op = image_listing.OPS[f.code[pc] & 255]
+                if op in ("LGETV", "LSETV", "LAPPENDV"):
+                    struct.pack_into("<I", changed, f.code_at + 4 * (pc + 1), 5 + (f.code[pc + 1] - 5 + shift) % 7 if shift < 7 else shift)
+                    n += 1
+                pc += 1 + (2 if op in image_listing.TWO_WORDS else 1 if op in image_listing.ONE_WORD else 0)
+        other = image.with_suffix(".other.shbc")
+        other.write_bytes(changed)
+        vm = subprocess.run([str(shvm), str(other)], capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_VM_JIT": "1"}, timeout=300)
+        good = n > 50 and vm.returncode == 0 and vm.stdout == want
+        failures += not good
+        print(f"{'ok  ' if good else 'FAIL'} other kinds named for lists of fixed-width items ({n} instructions, by {shift}){'' if good else vm.stderr[-300:]}")
+    return failures
+
+
 def without_hints(text: str) -> str:
     """The same program as dynamic code."""
     tree = ast.parse(text)
@@ -959,7 +1026,7 @@ def classes(snakehead: Path, shvm: Path, out: Path) -> int:
                               ("classes_converted", steady + kept.replace("ROUNDS", "40000").replace("print(call(B(2), 's'))\n", ""), ("stats,100",))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text, encoding="utf-8")
-        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             print(f"FAIL {name}: does not compile\n{c.stderr[-2000:]}")
             failures += 1
@@ -1423,6 +1490,25 @@ def optional(n: int) -> int:
 
 
 '''
+# ... over lists of fixed-width items (apart: loading_test.py compiles TYPED_LOOPS as a loaded module)
+NARROW_LOOPS = '''
+from snakehead import f32, i32, u8
+
+
+def narrow(n: int) -> float:
+    a = [u8(i % 256) for i in range(n + 2)]
+    b = [i32(i) for i in range(n)]
+    c = [f32(i) for i in range(n)]
+    t = 0.0
+    for i in range(n):
+        b[i] = i32(int(a[i]) + int(a[i + 1]))
+        a[i] = u8(int(b[i]) // 2)
+        t += float(c[i]) * 0.5 + int(b[i])
+        c[i] = f32(t)
+    return t
+
+
+'''
 # The instructions at which a loop's compiled code may be left again and again: the collector's step and an interrupt are the
 # interpreter's (RET, RET0, LOOP, FORLT, FORGT)
 OFTEN = {"RET", "RET0", "LOOP", "FORLT", "FORGT"}
@@ -1458,7 +1544,7 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
     if none != NOT_COMPILED:
         failures += 1
         print(f"FAIL instructions the JIT has nothing for: {sorted(none)}, expected {sorted(NOT_COMPILED)}")
-    loops = common_loops()
+    loops = [*common_loops(), (NARROW_LOOPS, "narrow")]
     rounds = 6000
 
     def one(which: tuple[str, str]) -> str:
@@ -1466,11 +1552,11 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
         name = f"loop_{loop}" if text is LOOPS else f"typed_loop_{loop}"
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(f"{'# snakehead: dynamic' if text is LOOPS else ''}\n{text}print({loop}(20))\nprint({loop}({rounds}))\n", encoding="utf-8")
-        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             return f"does not compile\n{c.stderr[-2000:]}"
         vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_VM_JIT": "stats,100"}, timeout=300)
-        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True)
+        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")})
         if vm.stdout != py.stdout or vm.returncode != 0:
             return f"exit {vm.returncode} {vm.stderr[-300:]}, prints {vm.stdout!r}, CPython {py.stdout!r}"
         return left(vm.stderr, rounds)
@@ -1479,7 +1565,7 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
         for loop, why in zip(loops, ex.map(one, loops)):
             if why:
                 failures += 1
-                print(f"FAIL the loop {loop[1]}{' (typed)' if loop[0] is TYPED_LOOPS else ''}: {why}")
+                print(f"FAIL the loop {loop[1]}{'' if loop[0] is LOOPS else ' (typed)'}: {why}")
     if failures == 0:
         print(f"ok   {len(loops)} loops stay in compiled code")
     return failures
@@ -1581,7 +1667,7 @@ def memory(snakehead: Path, shvm: Path, out: Path) -> int:
         return 0
     src, image = out / "idle.py", out / "idle.shbc"
     src.write_text(IDLE, encoding="utf-8")
-    subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, check=True)
+    subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, check=True)
     vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True)
     held = int(vm.stdout.strip() or 10**9)
     print(f"{'ok  ' if held <= IDLE_KB else 'FAIL'} memory of a program that does nothing: {held} KB, at most {IDLE_KB}")
@@ -1608,17 +1694,18 @@ def main() -> int:
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("converting", CONVERTING), ("slices", SLICES), ("read_as", READ_AS), ("dynamic_read_as", without_hints(READ_AS)),
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("divisions", divisions(False)), ("dynamic_divisions", divisions(True)), ("operators", (ROOT / "tests" / "vm" / "cases" / "dynamic_operator_methods.py").read_text(encoding="utf-8")), ("narrow_lists", narrow_lists()), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("converting", CONVERTING), ("slices", SLICES), ("read_as", READ_AS), ("dynamic_read_as", without_hints(READ_AS)),
                        # (close() of a generator is not in dynamic code yet)
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text)
-        c = subprocess.run([str(a.snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        c = subprocess.run([str(a.snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             print(f"FAIL {name}: does not compile\n{c.stderr[-3000:]}")
             failures += 1
             continue
-        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True)
+        # (narrow_lists imports snakehead's own module)
+        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")})
         # compiled at once, compiled after a while (code entered in the middle), and with a
         # collection before every allocation, the objects moved
         ways = {"at once": {"SNAKEHEAD_VM_JIT": "1"}, "after 20": {"SNAKEHEAD_VM_JIT": "20"}, "interpreted": {"SNAKEHEAD_VM_JIT": "off"},
@@ -1637,8 +1724,10 @@ def main() -> int:
                         break
             else:
                 print(f"ok   {name}, {how} ({len(py.stdout)} bytes)")
+        if name == "narrow_lists":
+            failures += other_kinds(a.shvm, image, py.stdout)
     # where the system refuses executable memory (prctl(PR_SET_MDWE), Linux 6.3), the VM interprets
-    refuse = ("import ctypes, os, sys\nif ctypes.CDLL(None).prctl(65, 1, 0, 0, 0) != 0:\n    sys.exit(77)\n"
+    refuse = ("import ctypes, os, sys\nif sys.platform != 'linux' or ctypes.CDLL(None).prctl(65, 1, 0, 0, 0) != 0:\n    sys.exit(77)\n"
               "os.execv(sys.argv[1], sys.argv[1:])")
     vm = subprocess.run([sys.executable, "-c", refuse, str(a.shvm), str(out / "control.shbc")], capture_output=True, text=True,
                         env={**os.environ, "SNAKEHEAD_VM_JIT": "1"}, timeout=300)

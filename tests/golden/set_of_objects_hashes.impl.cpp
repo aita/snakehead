@@ -76,7 +76,7 @@ void main()
     py::stack<Known> known_obj;  SNK_KEEP(known_obj);
     std::int64_t n = 50000;
     double start = py::time::perf_counter();  SNK_GC();
-    list<Known*> comp;  SNK_KEEP(comp);
+    list<Known*> comp = list<Known*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(32);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

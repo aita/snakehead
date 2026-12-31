@@ -107,6 +107,8 @@ binascii.base64_data       ..>M
 binascii.base64_text       ..>M
 binascii.hex_data          ..>M
 binascii.hex_text          ..>M
+binascii.qp_data           ..>M
+binascii.qp_text           ..>M
 bit_count                  ..>i
 bytearray.fromhex          s>A
 bytearray.new              >A
@@ -114,11 +116,15 @@ bytearray.of_count         i>A
 bytearray.of_ints          J>A
 bytearray.of_view          B>A
 bytes.fromhex              s>M
+bytes.give_back            ..>n
 bytes.maketrans            ..>M
 bytes.new                  >M
+bytes.of_ascii             ..>?
 bytes.of_count             i>M
 bytes.of_ints              J>M
 bytes.of_view              B>M
+bytes.put                  ..>n
+bytes.unset                ..>M
 chr                        i>s        allocates raises
 decimal.product            ..>s
 decimal.thread_number      ..>i
@@ -131,25 +137,35 @@ dict.get_t                 ..>a
 dict.item_at               ..>w
 dict.iter_check            ..>=
 dict.merge                 ..>=
-dict.next_pos              ..>i       reads(dict) raises
 dict.pop                   ..>v
 dict.pop_none              ..>?
 dict.pop_t                 ..>a
 dict.popitem               ..>r
 dict.prev_pos              ..>i       reads(dict) raises
 dict.setdefault            ..>v
+dict.tuple_del             ..>i
+dict.tuple_get             ..>a
+dict.tuple_in              ..>b
+dict.tuple_item            ..>a
+dict.tuple_set             ..>i
 dict.update                ..>n
+dict.walk                  ..>b
 divmod_f                   ff>f
-dyn.bump                   ..>n
+dyn.bump                   aaa>n
+dyn.chain                  a>a
 dyn.hand                   ..>=
 dyn.handed                 ..>=
 dyn.has_vars               a>b
+dyn.heap_down              aiib>b
+dyn.heap_up                aib>b
 dyn.known_vars             a>a
 dyn.module_is              as>b
 dyn.note_ordered           a>n
 dyn.note_vars              a>n
 dyn.own_names              a>b
 dyn.set_vars               aa>b
+dyn.starmap                aa>a
+dyn.zip_longest            aa>a
 encode_ascii               s>M        allocates raises
 encode_latin1              s>M        allocates raises
 encode_named               sss>M      allocates raises
@@ -222,11 +238,23 @@ heap.shared_collections    >i
 heap.unfreeze              ..>n
 heap.used_bytes            >i
 id                         ..>i
+import.above               aas>a
+import.above_call          aasaa>a
+import.derivable           ..>n
+import.derive              aass>a
 import.first               s>a
 import.from                ss>a
+import.keep                ..>n
 import.module              s>a
+import.over                ..>a
+import.over_value          ..>a
 import.path                >S
+import.plain_repr          ..>s
+import.provide             ..>n
 import.refused             >s
+import.same                a>a
+import.star                ss>n
+import.star_has            ss>b
 int.bit_count              i>i
 int.bit_length             i>i
 int.from_bytes             Bsb>i
@@ -444,6 +472,7 @@ str.center                 si?s>s     allocates raises
 str.chars                  s>S        allocates
 str.count                  ss>i       pure
 str.count_at               ssiii>i    pure
+str.digits_at              sii>i
 str.endswith               ss>b       pure
 str.endswith_any           ..>b
 str.endswith_at            ssiii>b    pure
@@ -471,6 +500,7 @@ str.lstrip                 s?s>s      allocates
 str.maketrans              ..>r
 str.maketrans_d            ..>r
 str.partition              ..>r
+str.posix_normpath         s>s
 str.removeprefix           ss>s       allocates
 str.removesuffix           ss>s       allocates
 str.replace                sss?i>s    allocates raises
@@ -598,6 +628,7 @@ sys:sys_is_windows         ..>i
 sys:sys_isatty             ..>i
 sys:sys_link               ..>i
 sys:sys_listdir            ..>i
+sys:sys_look               ..>i
 sys:sys_mkdir              ..>i
 sys:sys_no_children        ..>i
 sys:sys_open               ..>i
@@ -647,6 +678,22 @@ tdesc.qualname             T>s
 tdesc.repr                 T>s
 tdesc.sub                  TT>b
 third_party_notices        ..>s
+threading.at_end           ..>n
+threading.claim            ..>b
+threading.claim_now        ..>b
+threading.get_ident        ..>i
+threading.import_begin     ..>b
+threading.import_end       ..>n
+threading.lock_acquire     ..>b
+threading.lock_locked      ..>b
+threading.lock_release     ..>n
+threading.lock_restore     ..>n
+threading.thread_done      ..>b
+threading.thread_join      ..>b
+threading.thread_start     ..>n
+threading.unclaim          ..>n
+threading.unclaim_now      ..>n
+threading.usable_cores     ..>i
 time.local_name            ..>s
 time.local_offset          ..>i
 time.perf_counter          >f         reads(clock)

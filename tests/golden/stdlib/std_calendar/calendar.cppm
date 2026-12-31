@@ -179,7 +179,7 @@ struct Calendar;
 
 namespace snk::calendar {
 
-void _validate_month(Any month);
+void _validate_month(Int month);
 
 }  // namespace snk::calendar
 
@@ -191,9 +191,9 @@ std::pair<Int, Int> monthrange(Int year, Int month);
 
 namespace snk::calendar {
 
-Any _monthlen(Any year, Any month);
-Any _prevmonth(Any year, Any month);
-Any _nextmonth(Any year, Any month);
+Int _monthlen(Int year, Int month);
+std::pair<Int, Int> _prevmonth(Int year, Int month);
+std::pair<Int, Int> _nextmonth(Int year, Int month);
 Any _text_calendar();
 
 }  // namespace snk::calendar
@@ -249,7 +249,7 @@ struct IllegalWeekdayError : ValueError {
 
 namespace snk::calendar {
 
-// L111: class _Names:
+// L112: class _Names:
 // A read-only list of names (CPython's are computed for the locale)
 struct Names_ : Object {
     static const py::GcType gc_type;
@@ -257,16 +257,16 @@ struct Names_ : Object {
     Any _snk_names{};
     Any dyn_attrs_{};
 
-    // L114: def __init__(self, names):
+    // L115: def __init__(self, names):
     SNK_SMALL void init_(Any names);
 
-    // L117: def __getitem__(self, i: Any) -> Any:
+    // L118: def __getitem__(self, i: Any) -> Any:
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
 
-    // L120: def __len__(self):
+    // L121: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    // L123: def __iter__(self):
+    // L124: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
     void trace_fields(py::Tracer& t) const;
@@ -276,7 +276,7 @@ struct Names_ : Object {
 
 export namespace snk::calendar {
 
-// L201: class Calendar:
+// L199: class Calendar:
 // Base calendar class. This class doesn't do any formatting. It simply
 // provides data to subclasses.
 struct Calendar : Object {
@@ -322,17 +322,17 @@ struct Calendar : Object {
 
 struct TextCalendar;
 
-// L435: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
+// L433: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
 //         colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months)
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
-struct _genexpr_435_20_closure_0 {
+struct _genexpr_433_20_closure_0 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_colwidth, Any _gen_self,
             Any theyear);
     void trace_fields(py::Tracer&) const;
 };
 
-// L435: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
+// L433: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
 //         colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months)
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
@@ -342,14 +342,14 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
+// L437: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
-struct _genexpr_439_22_closure_2 {
+struct _genexpr_437_22_closure_2 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_header);
     void trace_fields(py::Tracer&) const;
 };
 
-// L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
+// L437: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 struct lambda_closure_3 {
     py::Cell<Any>* header;
@@ -357,7 +357,7 @@ struct lambda_closure_3 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L341: class TextCalendar(Calendar):
+// L339: class TextCalendar(Calendar):
 // Subclass of Calendar that outputs a calendar as a simple plain text
 // similar to the UNIX program cal.
 struct TextCalendar : Calendar {
@@ -387,7 +387,7 @@ struct TextCalendar : Calendar {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L461: class HTMLCalendar(Calendar):
+// L459: class HTMLCalendar(Calendar):
 // This calendar returns complete HTML pages.
 struct HTMLCalendar : Calendar {
     static const py::GcType gc_type;
@@ -417,7 +417,6 @@ struct HTMLCalendar : Calendar {
 inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
 inline Any error{};
-inline Any mdays{};
 inline Any day_name{};
 inline Any day_abbr{};
 inline Any month_name{};
@@ -450,13 +449,15 @@ inline Int THURSDAY{};
 inline Int FRIDAY{};
 inline Int SATURDAY{};
 inline Int SUNDAY{};
+inline list<Int> mdays = list<Int>::of_object(nullptr);
+inline list<Int> _before = list<Int>::of_object(nullptr);
 inline Int snk_h_default_formatZd_colwidth{};
 inline Int snk_h_default_formatZd_spacing{};
 inline Int snk_h_default_formatstringZd_colwidth{};
 inline Int snk_h_default_formatstringZd_spacing{};
 inline Int EPOCH{};
 
-// L216: def iterweekdays(self) -> Iterator[int]:
+// L214: def iterweekdays(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Calendar_iterweekdays final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -465,12 +466,12 @@ struct Calendar_iterweekdays final : Generator<Int, py::NoneType, py::NoneType> 
     static constexpr bool holds_exc = false;
     Calendar* self = nullptr;
     Any i;
-    Int snk_h_part_range0_221_23;
-    Int snk_h_part_range1_221_42;
-    Int _dyn_i_221_8;
-    Int _dyn_i_221_8_from_1;
-    Int _dyn_i_221_8_to_1;
-    py::RangeLoop<true> _dyn_i_221_8_range_1;
+    Int snk_h_part_range0_219_23;
+    Int snk_h_part_range1_219_42;
+    Int _dyn_i_219_8;
+    Int _dyn_i_219_8_from_1;
+    Int _dyn_i_219_8_to_1;
+    py::RangeLoop<true> _dyn_i_219_8_range_1;
     Any tmp_1;
     Int tmp_2;
 
@@ -489,7 +490,7 @@ struct Calendar_iterweekdays final : Generator<Int, py::NoneType, py::NoneType> 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L259: def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
+// L257: def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Calendar_itermonthdays3 final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -507,9 +508,9 @@ struct Calendar_itermonthdays3 final : Generator<Any, py::NoneType, py::NoneType
     Any m;
     Any end;
     Any d;
+    Int _dyn_d_267_8;
     Int _dyn_d_269_8;
-    Int _dyn_d_271_8;
-    Int _dyn_d_274_8;
+    Int _dyn_d_272_8;
     std::pair<Int, Int> monthrange_1;
     std::pair<Any, Any> values_1;
     Any tmp_1;
@@ -517,32 +518,31 @@ struct Calendar_itermonthdays3 final : Generator<Any, py::NoneType, py::NoneType
     Any tmp_3;
     Any tmp_4;
     Any tmp_5;
-    Any _prevmonth_1;
     std::pair<Any, Any> values_2;
-    Any _monthlen_1;
-    Any tmp_6;
-    Any tmp_7;
+    Int tmp_6;
+    Int tmp_7;
+    Int _monthlen_1;
     Any tmp_8;
-    Int tmp_9;
+    Any tmp_9;
+    Int tmp_10;
+    Int _dyn_d_267_8_from_1;
+    Any tmp_11;
+    Int tmp_12;
+    Int _dyn_d_267_8_to_1;
+    py::RangeLoop<true> _dyn_d_267_8_range_1;
     Int _dyn_d_269_8_from_1;
-    Any tmp_10;
-    Int tmp_11;
+    Any tmp_13;
+    Any tmp_14;
+    Int tmp_15;
     Int _dyn_d_269_8_to_1;
     py::RangeLoop<true> _dyn_d_269_8_range_1;
-    Int _dyn_d_271_8_from_1;
-    Any tmp_12;
-    Any tmp_13;
-    Int tmp_14;
-    Int _dyn_d_271_8_to_1;
-    py::RangeLoop<true> _dyn_d_271_8_range_1;
-    Any _nextmonth_1;
     std::pair<Any, Any> values_3;
-    Int _dyn_d_274_8_from_1;
-    Any tmp_15;
+    Int _dyn_d_272_8_from_1;
     Any tmp_16;
-    Int tmp_17;
-    Int _dyn_d_274_8_to_1;
-    py::RangeLoop<true> _dyn_d_274_8_range_1;
+    Any tmp_17;
+    Int tmp_18;
+    Int _dyn_d_272_8_to_1;
+    py::RangeLoop<true> _dyn_d_272_8_range_1;
 
     Calendar_itermonthdays3(Calendar* self, Int year, Int month);
 
@@ -559,7 +559,7 @@ struct Calendar_itermonthdays3 final : Generator<Any, py::NoneType, py::NoneType
     void trace_fields(py::Tracer& t) const;
 };
 
-// L224: def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
+// L222: def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Calendar_itermonthdates final
         : Generator<::snk::datetime::snk_h_type_date*, py::NoneType, py::NoneType> {
@@ -573,10 +573,10 @@ struct Calendar_itermonthdates final
     Any y;
     Any m;
     Any d;
-    Any snk_h_item230_12;
-    Any _dyn_y_230_8;
-    Any _dyn_m_230_8;
-    Any _dyn_d_230_8;
+    Any snk_h_item228_12;
+    Any _dyn_y_228_8;
+    Any _dyn_m_228_8;
+    Any _dyn_d_228_8;
     calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
     std::tuple<Any, Any, Any> values_1;
     Int tmp_1;
@@ -599,7 +599,7 @@ struct Calendar_itermonthdates final
     void trace_fields(py::Tracer& t) const;
 };
 
-// L237: def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
+// L235: def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Calendar_itermonthdays final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -614,32 +614,32 @@ struct Calendar_itermonthdays final : Generator<Any, py::NoneType, py::NoneType>
     Any days_before;
     Any i;
     Any days_after;
-    Int _dyn_i_244_8;
-    Int _dyn_from_246_8;
-    Int _dyn_i_248_8;
+    Int _dyn_i_242_8;
+    Int _dyn_from_244_8;
+    Int _dyn_i_246_8;
     std::pair<Int, Int> monthrange_1;
     std::pair<Any, Any> values_1;
     Any tmp_1;
     Any tmp_2;
-    Int _dyn_i_244_8_from_1;
+    Int _dyn_i_242_8_from_1;
     Any tmp_3;
     Int tmp_4;
-    Int _dyn_i_244_8_to_1;
-    py::RangeLoop<true> _dyn_i_244_8_range_1;
-    Int _dyn_from_246_8_from_1;
+    Int _dyn_i_242_8_to_1;
+    py::RangeLoop<true> _dyn_i_242_8_range_1;
+    Int _dyn_from_244_8_from_1;
     Any tmp_5;
     Any tmp_6;
     Int tmp_7;
-    Int _dyn_from_246_8_to_1;
-    py::RangeLoop<true> _dyn_from_246_8_range_1;
+    Int _dyn_from_244_8_to_1;
+    py::RangeLoop<true> _dyn_from_244_8_range_1;
     Any tmp_8;
     Any tmp_9;
     Any tmp_10;
-    Int _dyn_i_248_8_from_1;
+    Int _dyn_i_246_8_from_1;
     Any tmp_11;
     Int tmp_12;
-    Int _dyn_i_248_8_to_1;
-    py::RangeLoop<true> _dyn_i_248_8_range_1;
+    Int _dyn_i_246_8_to_1;
+    py::RangeLoop<true> _dyn_i_246_8_range_1;
 
     Calendar_itermonthdays(Calendar* self, Int year, Int month);
 
@@ -656,7 +656,7 @@ struct Calendar_itermonthdays final : Generator<Any, py::NoneType, py::NoneType>
     void trace_fields(py::Tracer& t) const;
 };
 
-// L251: def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
+// L249: def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Calendar_itermonthdays2 final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -669,9 +669,9 @@ struct Calendar_itermonthdays2 final : Generator<Any, py::NoneType, py::NoneType
     Int month;
     Any i;
     Any d;
-    Any snk_h_item256_12;
-    Any _dyn_i_256_8;
-    Any _dyn_d_256_8;
+    Any snk_h_item254_12;
+    Any _dyn_i_254_8;
+    Any _dyn_d_254_8;
     Iterator<Any>* itermonthdays_1 = nullptr;
     Any snk_u;
     Any tmp_1;
@@ -684,7 +684,7 @@ struct Calendar_itermonthdays2 final : Generator<Any, py::NoneType, py::NoneType
 
     Calendar_itermonthdays2(Calendar* self, Int year, Int month);
 
-    // L256: for: the body, to its next yield (false when it ends)
+    // L254: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -703,7 +703,7 @@ struct Calendar_itermonthdays2 final : Generator<Any, py::NoneType, py::NoneType
     void trace_fields(py::Tracer& t) const;
 };
 
-// L277: def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
+// L275: def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Calendar_itermonthdays4 final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -717,14 +717,14 @@ struct Calendar_itermonthdays4 final : Generator<Any, py::NoneType, py::NoneType
     Any y;
     Any m;
     Any d;
-    Int snk_h_count282_28;
-    Any snk_h_counted282_28;
-    Any snk_h_unpacked282_12_0;
-    Any snk_h_unpacked282_15_1;
-    Any _dyn_i_282_8;
-    Any _dyn_y_282_8;
-    Any _dyn_m_282_8;
-    Any _dyn_d_282_8;
+    Int snk_h_count280_28;
+    Any snk_h_counted280_28;
+    Any snk_h_unpacked280_12_0;
+    Any snk_h_unpacked280_15_1;
+    Any _dyn_i_280_8;
+    Any _dyn_y_280_8;
+    Any _dyn_m_280_8;
+    Any _dyn_d_280_8;
     calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
     std::pair<Any, Any> values_1;
     std::tuple<Any, Any, Any> values_2;
@@ -750,12 +750,12 @@ struct Calendar_itermonthdays4 final : Generator<Any, py::NoneType, py::NoneType
 
 namespace snk::calendar {
 
-// L435: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
+// L433: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
 //         colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months)
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_435_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
+struct _genexpr_433_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -770,14 +770,15 @@ struct _genexpr_435_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
     Any k;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
+    Any result_1;
     Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
-    _genexpr_435_20_gen(Any _gen_iter, fn<Any()> _gen_read_colwidth, Any _gen_self, Any theyear);
+    _genexpr_433_20_gen(Any _gen_iter, fn<Any()> _gen_read_colwidth, Any _gen_self, Any theyear);
 
-    // L435: for: the body, to its next yield (false when it ends)
+    // L433: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -796,10 +797,10 @@ struct _genexpr_435_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
+// L437: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_439_22_gen final : Generator<Any, py::NoneType, py::NoneType> {
+struct _genexpr_437_22_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -809,13 +810,14 @@ struct _genexpr_439_22_gen final : Generator<Any, py::NoneType, py::NoneType> {
     fn<Any()> _gen_read_header;
     Any k;
     Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
-    _genexpr_439_22_gen(Any _gen_iter, fn<Any()> _gen_read_header);
+    _genexpr_437_22_gen(Any _gen_iter, fn<Any()> _gen_read_header);
 
-    // L439: for: the body, to its next yield (false when it ends)
+    // L437: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -838,11 +840,11 @@ struct _genexpr_439_22_gen final : Generator<Any, py::NoneType, py::NoneType> {
 
 export namespace snk::calendar {
 
-// L137: def isleap(year: int) -> bool:
+// L138: def isleap(year: int) -> bool:
 // Return True for leap years, False for non-leap years.
 SNK_SMALL bool isleap(Int year);
 
-// L142: def leapdays(y1: int, y2: int) -> int:
+// L143: def leapdays(y1: int, y2: int) -> int:
 // Return number of leap years in range [y1, y2).
 // Assume y1 <= y2.
 SNK_SMALL Int leapdays(Int y1, Int y2);
@@ -851,14 +853,14 @@ SNK_SMALL Int leapdays(Int y1, Int y2);
 
 namespace snk::calendar {
 
-// L150: def _ordinal(year, month, day):
-Any _ordinal(Any year, Any month, Any day);
+// L151: def _ordinal(year: int, month: int, day: int) -> int:
+Int _ordinal(Int year, Int month, Int day);
 
 }  // namespace snk::calendar
 
 export namespace snk::calendar {
 
-// L161: def weekday(year: int, month: int, day: int) -> int:
+// L159: def weekday(year: int, month: int, day: int) -> int:
 // Return weekday (0-6 ~ Mon-Sun) for year, month (1-12), day (1-31).
 Int weekday(Int year, Int month, Int day);
 
@@ -866,83 +868,85 @@ Int weekday(Int year, Int month, Int day);
 
 namespace snk::calendar {
 
-// L170: def _validate_month(month):
-void _validate_month(Any month);
+// L168: def _validate_month(month: int) -> None:
+void _validate_month(Int month);
 
 }  // namespace snk::calendar
 
 export namespace snk::calendar {
 
-// L174: def monthrange(year: int, month: int) -> tuple[int, int]:
+// L172: def monthrange(year: int, month: int) -> tuple[int, int]:
+// Return weekday of first day of month (0-6 ~ Mon-Sun)
+// and number of days (28-31) for year, month.
 std::pair<Int, Int> monthrange(Int year, Int month);
 
 }  // namespace snk::calendar
 
 namespace snk::calendar {
 
-// L183: def _monthlen(year, month):
-Any _monthlen(Any year, Any month);
+// L181: def _monthlen(year: int, month: int) -> int:
+SNK_SMALL Int _monthlen(Int year, Int month);
 
-// L187: def _prevmonth(year, month):
-Any _prevmonth(Any year, Any month);
+// L185: def _prevmonth(year: int, month: int) -> tuple[int, int]:
+SNK_SMALL std::pair<Int, Int> _prevmonth(Int year, Int month);
 
-// L194: def _nextmonth(year, month):
-Any _nextmonth(Any year, Any month);
+// L192: def _nextmonth(year: int, month: int) -> tuple[int, int]:
+SNK_SMALL std::pair<Int, Int> _nextmonth(Int year, Int month);
 
 }  // namespace snk::calendar
 
 export namespace snk::calendar {
 
-// L602: def firstweekday() -> int:
+// L600: def firstweekday() -> int:
 SNK_SMALL Int firstweekday();
 
-// L606: def setfirstweekday(firstweekday: int) -> None:
+// L604: def setfirstweekday(firstweekday: int) -> None:
 void setfirstweekday(Int firstweekday);
 
-// L612: def monthcalendar(year: int, month: int) -> list[Any]:
+// L610: def monthcalendar(year: int, month: int) -> list[Any]:
 SNK_SMALL list<Any> monthcalendar(Int year, Int month);
 
-// L616: def prweek(theweek: Any, width: int) -> None:
+// L614: def prweek(theweek: Any, width: int) -> None:
 SNK_SMALL void prweek(Any theweek, Int width);
 
-// L620: def week(theweek: Any, width: int) -> str:
+// L618: def week(theweek: Any, width: int) -> str:
 SNK_SMALL str week(Any theweek, Int width);
 
-// L624: def weekheader(width: int) -> str:
+// L622: def weekheader(width: int) -> str:
 SNK_SMALL str weekheader(Int width);
 
-// L628: def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
+// L626: def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
 SNK_SMALL void prmonth(Int theyear, Int themonth, Int w = 0, Int l = 0);
 
-// L632: def month(theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
+// L630: def month(theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
 SNK_SMALL str month(Int theyear, Int themonth, Int w = 0, Int l = 0);
 
-// L636: def calendar(theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
+// L634: def calendar(theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
 SNK_SMALL str calendar(Int theyear, Int w = 2, Int l = 1, Int c = 6, Int m = 3);
 
-// L640: def prcal(theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
+// L638: def prcal(theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
 SNK_SMALL void prcal(Int theyear, Int w = 0, Int l = 0, Int c = 6, Int m = 3);
 
 }  // namespace snk::calendar
 
 namespace snk::calendar {
 
-// L644: def _text_calendar():
+// L642: def _text_calendar():
 SNK_SMALL Any _text_calendar();
 
 }  // namespace snk::calendar
 
 export namespace snk::calendar {
 
-// L653: def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
+// L651: def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
 // Prints multi-column formatting for year calendars
 SNK_SMALL void format(Any cols, Int colwidth, Int spacing);
 
-// L658: def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
+// L656: def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
 // Returns a string formatted from n strings, centered within n columns.
 str formatstring(Any cols, Int colwidth, Int spacing);
 
-// L667: def timegm(tuple: Any) -> int:
+// L665: def timegm(tuple: Any) -> int:
 Int timegm(Any tuple);
 
 // The module variables that hold references: roots of the collector.
@@ -950,7 +954,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_ZuZuall_Zu);
     py::trace(tracer, error);
-    py::trace(tracer, mdays);
     py::trace(tracer, day_name);
     py::trace(tracer, day_abbr);
     py::trace(tracer, month_name);
@@ -983,6 +986,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, FRIDAY);
     py::trace(tracer, SATURDAY);
     py::trace(tracer, SUNDAY);
+    py::trace(tracer, mdays);
+    py::trace(tracer, _before);
     py::trace(tracer, snk_h_default_formatZd_colwidth);
     py::trace(tracer, snk_h_default_formatZd_spacing);
     py::trace(tracer, snk_h_default_formatstringZd_colwidth);

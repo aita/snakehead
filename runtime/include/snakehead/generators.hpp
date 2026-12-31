@@ -159,6 +159,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD inline bool already_running()
 // PEP 479: the StopIteration pending where a generator's body ended becomes RuntimeError
 // ("generator raised StopIteration", "coroutine ..."), with it as cause and context.
 SNAKEHEAD_COLD void stop_iteration_left(bool coroutine);
+// The StopIteration pending, if one is, is no longer
+SNAKEHEAD_COLD void stop_iteration_ends();
 #if defined(SNAKEHEAD_THREADS)
 // RuntimeError: generator 'gen' was made on another thread
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void made_elsewhere(const Object* g, bool coroutine);
@@ -263,6 +265,14 @@ template <class G>
 SNAKEHEAD_COLD bool raised_out(G*)
 {
     detail::stop_iteration_left(std::is_base_of_v<Iterator<Awaitable*>, G>);
+    return false;
+}
+
+// ... of an iterator that is C's in CPython (itertools): a StopIteration is its end. False.
+template <class G>
+SNAKEHEAD_COLD bool ended_or_raised(G*)
+{
+    detail::stop_iteration_ends();
     return false;
 }
 
@@ -398,7 +408,7 @@ namespace detail {
 inline StopIteration* stop_iteration(Object* args)
 {
     StopIteration* s = make<StopIteration>();
-    s->args_ = stored(s, args);
+    s->set_args(args);
     return s;
 }
 }  // namespace detail

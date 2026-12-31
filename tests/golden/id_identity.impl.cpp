@@ -68,8 +68,7 @@ void main()
             (Node*) c, (list<Int>) xs, (list<Int>) ys, (list<Int>) zs, (dict<str, Int>) d,
             (set<Int>) s, (bytearray) ba, (dict<Int, str>) seen, (str) item_1, (ValueError*) err,
             (list<Node*>) below, (list<Node*>) keep, (list<Int>) comp, (Node*) x, (list<Int>) ids,
-            (list<Node*>) comp_2, (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1,
-            (Int) k_big_1, (set<Int>) tmp_3);
+            (list<Node*>) comp_2, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (set<Int>) tmp_3);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
@@ -102,9 +101,9 @@ void main()
         err = e;  SNK_KEEP(err);
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(py::id_of(err) == py::id_of(err));  SNK_DROP(err); SNK_GC();
-    list<Node*> below;  SNK_KEEP(below);
+    list<Node*> below = list<Node*>::to_fill();  SNK_KEEP(below);
     id_identity::fill(below, 300);  SNK_CHECK(39);
-    list<Node*> keep;  SNK_KEEP(keep);
+    list<Node*> keep = list<Node*>::to_fill();  SNK_KEEP(keep);
     id_identity::fill(keep, 50);  SNK_CHECK(41);
     list<Int> comp = list<Int>::with_room(py::room_of(keep));  SNK_KEEP(comp);
     for (Node* x : keep) {  SNK_KEEP(x); SNK_GC_POLL(42);
@@ -116,7 +115,7 @@ void main()
     for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(45);
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<Node*> comp_2;  SNK_KEEP(comp_2);
+            list<Node*> comp_2 = list<Node*>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t j = 0; j < py::mod64(i, 40); ) {  SNK_GC_POLL(46);
                 const std::int64_t j_end_1 = py::range_block_end(j, py::mod64(i, 40), 1);
                 for (; j < j_end_1; j++) {  SNK_GC();
@@ -131,13 +130,12 @@ void main()
     // L49: for k in range(len(keep)):
     //          if id(keep[k]) != ids[k]:
     //              same = False
-    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-    Int k_to_1 = py::len(keep);  SNK_KEEP(k_to_1);
+    Int k_from_1 = Int(0);
+    Int k_to_1 = py::len(keep);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1); SNK_GC();

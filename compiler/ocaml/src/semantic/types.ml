@@ -402,10 +402,14 @@ let eq_root (c : cls) =
 (* [c] and the classes below it. *)
 let rec subtree (c : cls) = c :: List.concat_map subtree (generic_of c).subclasses
 
+(* Whether [c] is an adapter (Driver.Adapters) of a dataclass with an __eq__ that overrides the generated eq_ above *)
+let replaces_gen_eq (c : cls) =
+  Class_consts.is_adapter c.cmod && Option.fold ~none:false ~some:has_gen_eq c.base && List.exists (fun m -> m.mname = "__eq__") c.methods
+
 (* Whether == on a dataclass's static type compares as CPython: no class below it has an
    __eq__ written there, which the generated eq_ would not dispatch to. *)
 let dc_eq_dispatches (c : cls) =
-  List.for_all (fun (s : cls) -> s == generic_of c || not (List.exists (fun m -> m.mname = "__eq__") s.methods)) (subtree c)
+  List.for_all (fun (s : cls) -> s == generic_of c || replaces_gen_eq s || not (List.exists (fun m -> m.mname = "__eq__") s.methods)) (subtree c)
 
 (* A union == compares as CPython does: members apart, or those that py_eq compares *)
 let union_eq_ok ts = members_apart (less_met ts)
@@ -1321,7 +1325,7 @@ let note_var (v : var) = Hashtbl.replace hinted_vars v.vid ()
 let note_param (v : var) (x : Syntax.Ast.arg) =
   Hashtbl.replace param_places v.vid (!cur_mod, x.aloc);
   match x.annotation with Some a when written_ann a -> note_var v | _ -> ()
-let note_ret (f : Syntax.Ast.funcdef) = match (f.returns, f.body) with
+let note_ret (f : H1.Tree.funcdef) = match (f.returns, f.body) with
   | Some r, st :: _ when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ()
   | _ -> ()
 (* ... the fields' of the whole program's loads, for an __init__ that a later one replays *)
@@ -2142,7 +2146,9 @@ let read_as_proved ~target (e : expr) =
     | t when num_union t -> Some (DynTo (target, LKeep))
     (* (a new tuple, which only its identity would tell) *)
     | TTuple ts when List.for_all num_union ts && not !identity_asked -> tuples_made := true; Some (DynTo (target, LKeep))
-    | TUnion ts when dyn_reads_as target && List.for_all (fun t -> t = TNone || t = TInt || t = TFloat || t = TStr || same_object t) ts -> Some (DynTo (target, LKeep))
+    | TUnion ts when dyn_reads_as target && List.for_all (fun t -> t = TNone || t = TInt || t = TFloat || t = TStr || t = TBytes || same_object t) ts -> Some (DynTo (target, LKeep))
+    | TByteArray | TOptional (TInt | TFloat | TStr | TBytes | TByteArray) -> Some (DynTo (target, LKeep))
+    | (TTuple _ | TOptional (TTuple _)) when dyn_reads_as target && plain_tuple target && not !identity_asked -> tuples_made := true; Some (DynTo (target, LKeep))
     | _ -> None in
   (* (a parameter's default is no place for a read with a test: the variable of one that its def computes) *)
   let default = !Def_defaults.checking <> None

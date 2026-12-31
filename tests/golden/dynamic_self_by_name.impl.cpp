@@ -33,12 +33,12 @@ SNK_SMALL Any A::func(dict<str, Any> _dyn_kw)
 }
 
 // L9: def two(self, a, **kw):
-SNK_SMALL Any A::two(Any a, dict<str, Any> _dyn_kw)
+SNK_SMALL Any A::two(Int a, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("two", 9, Any);
 
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(a, kw);
-    return py::box(std::pair<Any, Any>{a, kw});
+    return py::box(std::pair<Any, Any>{py::box(a), kw});
 }
 
 // L13: def made(cls, **kw):
@@ -107,18 +107,15 @@ SNK_SMALL Any plain(dict<str, Any> _dyn_kw)
 // L41: def says(f, **kw):
 void says(Any f, dict<str, Any> _dyn_kw)
 {
-    SNK_DEF("says", 41, void);
-    SNK_ROOTS(f, _dyn_kw, (Any) kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("says", 41, void);  SNK_ROOTS(f, (Any) kw, (Any) tmp_1);
 
     Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
     SNK_TRY {
         // L43: print(f(**kw))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(43);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(43);
+        Any tmp_1 = py::dyn::no_arguments();  SNK_KEEP(tmp_1); SNK_CHECK(43);
+        Any tmp_2 = py::dyn::keywords_of(kw);  SNK_CHECK(43);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(43);
+        py::print(tmp_3);  SNK_CHECK_GC(43);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(45);
     } SNK_END_TRY
@@ -401,8 +398,8 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
         return static_cast<A*>(o)->func(a0_); }},
     {"two", snk_dyn_A_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return static_cast<A*>(o)->two(a[0], a1_); }},
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+        if (py::raised()) return Any(); return static_cast<A*>(o)->two(a0_, a1_); }},
     {"made", snk_dyn_A_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();

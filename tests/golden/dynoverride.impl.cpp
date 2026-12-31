@@ -358,7 +358,7 @@ SNK_SMALL Any B::snk_h_own_5_count_A(Any n, Any step, Any more)
 // L35: def name(self, x):
 SNK_SMALL Any B::snk_h_own_4_name_A(Any x)
 {
-    SNK_LIB_DEF(Any);
+    SNK_LIB_FRAME(Any);
 
     // L35: def name(self, x):
     //          raise ValueError("no name")
@@ -369,7 +369,7 @@ SNK_SMALL Any B::snk_h_own_4_name_A(Any x)
 // L35: def name(self, x):
 Any B::snk_h_own_4_name_B(Any x)
 {
-    SNK_DEF("name", 35, Any);
+    SNK_DEF_LEAF("name", 35, Any);
 
     // L36: raise ValueError("no name")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no name"))), 36);
@@ -775,6 +775,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_count_3{"count"};
     static constinit const py::dyn::Site site_count_4{"count"};
     static constinit const py::dyn::Site site_count_5{"count"};
+    static constinit const py::dyn::Site site_count_6{"count"};
+    static constinit const py::dyn::Site site_count_7{"count"};
             SNK_ROOTS((py::stack<::snk::bases::Base>) base_obj,
                     (py::stack<::snk::bases::Item>) item_obj, (py::stack<C>) c_obj,
                     (py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<V>) v_obj_2,
@@ -882,15 +884,14 @@ void snk_h_top()
         }
     }
     // L63: print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr", {dynoverride::a, py::box(str("count"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(63);
+    Any tmp_4 = py::dyn::getattr(site_count_5, dynoverride::a);  SNK_KEEP(tmp_4); SNK_CHECK(63);
     Any held63 = py::dyn::run(py::dyn::Op(37), "/more", {tmp_4, py::box(Int(5)), py::box(Int(2))});
             SNK_KEEP(held63); SNK_CHECK_GC(63);
-    Any held63_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynoverride::a, py::box(str("count"))});  SNK_KEEP(held63_2); SNK_CHECK_GC(63);
+    Any held63_2 = py::box(py::dyn::hasattr_of(site_count_6, dynoverride::a));
+            SNK_KEEP(held63_2); SNK_CHECK_GC(63);
     py::print_in_turn(held63, held63_2);  SNK_CHECK_GC(63);
     // L64: f = b.count
-    Any tmp_5 = py::dyn::getattr(site_count_5, dynoverride::b);  SNK_KEEP(tmp_5); SNK_CHECK(64);
+    Any tmp_5 = py::dyn::getattr(site_count_7, dynoverride::b);  SNK_KEEP(tmp_5); SNK_CHECK(64);
     dynoverride::f = py::stored_global<Any>(tmp_5);  SNK_CHECK(64);
     // L65: print(f(2, more=1))
     Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/more",

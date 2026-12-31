@@ -59,9 +59,14 @@ void stopping_point(bool rooted) noexcept;
 // it any more, wait_for_readers(), and it is unmapped. A view's read has no safe point between the test of its place and
 // the load, so a thread that was at a safe point, or in a wait, since the first step reads no more of it. Its callers
 // are at a point where the thread may wait. Nobody is stopped, and roots do not matter.
-// A thread that comes to no safe point (a long C function; with --shipping a loop that neither allocates nor waits) is
+// A thread that comes to no safe point (a long C function; with --no-interrupt-checks a loop that neither allocates nor waits) is
 // waited for as long. False: a request to interrupt came first, which this thread is to take, and nothing is known.
 [[nodiscard]] bool wait_for_readers() noexcept;
+// The same for who closes an open list (lock.hpp), in the middle of an operation: every other thread was at a safe point since, or in a wait,
+// so that it uses no element that it found before. What this thread holds is in no root, so a stop waits for it meanwhile.
+void wait_for_uses() noexcept;
+// Whether all threads that use the heap are known, and use it between safe points alone.
+bool may_open() noexcept;
 inline bool pass_wanted() noexcept
 {
     return (detail::interrupt_state.load(std::memory_order_relaxed) & detail::interrupt_pass) != 0;
@@ -314,12 +319,56 @@ public:
 }
 SNAKEHEAD_EXPORT namespace snakehead::threading {
 
+#if defined(SNAKEHEAD_VM_THREADS)
+// The register VM's threads, of which one runs at a time (runtime/vm/threads.inc): the others may during a wait. Null until
+// the program starts one. wait_begins: false where the calling thread is none of them, or is in a wait already.
+inline constinit bool (*wait_begins)() noexcept = nullptr;
+inline constinit void (*wait_ends)() noexcept = nullptr;
+inline constinit void (*turn_wanted)() noexcept = nullptr;   // (at a safe point: interrupt_turn)
+inline constinit bool (*in_wait)() noexcept = nullptr;
+inline constinit std::int64_t (*thread_here)() noexcept = nullptr;
+inline Int get_ident() { return Int(thread_here != nullptr ? thread_here() : std::int64_t{1}); }
+class Blocked {
+public:
+    Blocked() noexcept : waits_(wait_begins != nullptr && wait_begins()) {}
+    ~Blocked()
+    {
+        if (waits_)
+            wait_ends();
+    }
+    Blocked(const Blocked&) = delete;
+    Blocked& operator=(const Blocked&) = delete;
+
+private:
+    bool waits_;
+};
+// The program's code called from inside a wait: with the turn, from here to the end of the scope
+class Unblocked {
+public:
+    Unblocked() noexcept : waited_(in_wait != nullptr && in_wait())
+    {
+        if (waited_)
+            wait_ends();
+    }
+    ~Unblocked()
+    {
+        if (waited_)
+            wait_begins();
+    }
+    Unblocked(const Unblocked&) = delete;
+    Unblocked& operator=(const Unblocked&) = delete;
+
+private:
+    bool waited_;
+};
+#else
 struct Blocked {
     inline Blocked() noexcept {}
 };
 struct Unblocked {
     inline Unblocked() noexcept {}
 };
+#endif
 struct Aside {
     inline Aside() noexcept {}
 };

@@ -18,8 +18,8 @@ import snakehead;
 namespace snk::dynamic_int_base {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::TypeError, py::ValueError, py::bytes, py::fn,
-        py::list, py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::TypeError, py::ValueError, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_int_base.py";
 
@@ -30,8 +30,7 @@ SNK_SMALL Int Two::snk_u_ZuZuindex_Zu()
 }
 
 // L3: def number(s, b):
-SNK_SMALL Int number(std::variant<bytes, Int, str, std::monostate> s,
-        std::variant<Two*, Int, str> b)
+SNK_SMALL Int number(std::variant<Int, str, std::monostate> s, std::variant<Int, str> b)
 {
     SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Int) tmp_5);
 
@@ -49,44 +48,71 @@ SNK_SMALL Int number(std::variant<bytes, Int, str, std::monostate> s,
     return tmp_5;
 }
 
+// L3: def number(s, b):
+Int snk_h_ov200_number(str s, Int b)
+{
+    SNK_DEF("number", 3, Int);
+
+    // L4: return int(s, b)
+    Int tmp_1 = py::parse_int_base(s, b);  SNK_CHECK(4);
+    return tmp_1;
+}
+
+// L3: def number(s, b):
+Any snk_h_ov250_number(Any s, Any b)
+{
+    SNK_DEF("number", 3, Any);  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Int) tmp_5);
+
+    // L4: return int(s, b)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "digits_of", {s});
+            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(4);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(4);
+    Any tmp_3 = py::box(py::dyn::index_value(b));  SNK_KEEP(tmp_3); SNK_DROP(b); SNK_CHECK_GC(4);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(4);
+    Int tmp_5 = py::parse_int_base(tmp_2, tmp_4);
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_2); SNK_CHECK_GC(4);
+    return py::box(tmp_5);
+}
+
+// L3: def number(s, b):
+Int snk_h_ov300_number(str s, Any b)
+{
+    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b, (Any) tmp_1, (Int) tmp_3);
+
+    // L4: return int(s, b)
+    Any tmp_1 = py::box(py::dyn::index_value(b));  SNK_KEEP(tmp_1); SNK_DROP(b); SNK_CHECK_GC(4);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(4);
+    Int tmp_3 = py::parse_int_base(s, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(s); SNK_CHECK_GC(4);
+    return tmp_3;
+}
+
 // dynamic_int_base.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) number_1, (Int) number_2, (Int) number_3, (Int) number_4, (Int) number_5,
-            (Int) number_6, (py::shadow::ErasedWide) held, (Any) a_item_1, (Any) tmp_1, (Any) a_1,
-            (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
 
     // L7: print(number("ff", 16), number("0b11", 0), int(number("7", 8)), number(b"12", 5),
     //         number(" -1_0 ", 10))
+    Int held7 = dynamic_int_base::snk_h_ov200_number("ff", 16);  SNK_CHECK(7);
 
-    Int number_1 = dynamic_int_base::number(
-            std::variant<bytes, Int, str, std::monostate>{std::in_place_index<2>, "ff"},
-            std::variant<Two*, Int, str>{std::in_place_index<1>, 16});
-            SNK_KEEP(number_1); SNK_CHECK_GC(7);
-    Int number_2 = dynamic_int_base::number(
-            std::variant<bytes, Int, str, std::monostate>{std::in_place_index<2>, "0b11"},
-            std::variant<Two*, Int, str>{std::in_place_index<1>, 0});
-            SNK_KEEP(number_2); SNK_CHECK(7);
-    Int number_3 = dynamic_int_base::number(
-            std::variant<bytes, Int, str, std::monostate>{std::in_place_index<2>, "7"},
-            std::variant<Two*, Int, str>{std::in_place_index<1>, 8});
-            SNK_KEEP(number_3); SNK_CHECK(7);
-    Int number_4 = dynamic_int_base::number(
-            std::variant<bytes, Int, str, std::monostate>{std::in_place_index<0>,
-            py::bytes_literal<"12">()}, std::variant<Two*, Int, str>{std::in_place_index<1>, 5});
-            SNK_KEEP(number_4); SNK_CHECK_GC(7);
-    Int number_5 = dynamic_int_base::number(
-            std::variant<bytes, Int, str, std::monostate>{std::in_place_index<2>, " -1_0 "},
-            std::variant<Two*, Int, str>{std::in_place_index<1>, 10});
-            SNK_KEEP(number_5); SNK_CHECK(7);
-    py::print(number_1, number_2, number_3, number_4, number_5);  SNK_CHECK_GC(7);
+    Int held7_2 = dynamic_int_base::snk_h_ov200_number("0b11", 0);  SNK_CHECK(7);
+
+    Int held7_3 = dynamic_int_base::snk_h_ov200_number("7", 8);  SNK_CHECK(7);
+            SNK_ROOTS(held7, held7_2, held7_3, (Any) held7_4, (Int) held7_5, (Int) ov200_number_1,
+                    (py::shadow::ErasedWide) held, (Any) a_item_1, (Any) tmp_1, (Any) a_1,
+                    (Any) tmp_2, (str) print_arg0, (Int) ov300_number_1);
+
+    Any held7_4 = dynamic_int_base::snk_h_ov250_number(py::box(py::bytes_literal<"12">()),
+            py::box(Int(5)));  SNK_KEEP(held7_4); SNK_CHECK_GC(7);
+
+    Int held7_5 = dynamic_int_base::snk_h_ov200_number(" -1_0 ", 10);
+            SNK_KEEP(held7_5); SNK_CHECK(7);
+
+    py::print_in_turn(held7, held7_2, held7_3, held7_4, held7_5);  SNK_CHECK_GC(7);
     // L8: print(number("z" * 30, 36))
-    Int number_6 = dynamic_int_base::number(
-            std::variant<bytes, Int, str, std::monostate>{std::in_place_index<2>, str("z") * 30},
-            std::variant<Two*, Int, str>{std::in_place_index<1>, 36});
-            SNK_KEEP(number_6); SNK_CHECK_GC(8);
-    py::print(number_6);  SNK_CHECK_GC(8);
+    Int ov200_number_1 = dynamic_int_base::snk_h_ov200_number(str("z") * 30, 36);
+            SNK_KEEP(ov200_number_1); SNK_CHECK_GC(8);
+    py::print(ov200_number_1);  SNK_CHECK_GC(8);
     {
         auto&& held = list<Any>{py::box(std::pair<Int, Int>{5, 10}),
                 py::box(std::pair<str, Int>{"z", 10}), py::box(std::pair<str, Int>{"1", 99}),
@@ -100,27 +126,24 @@ void snk_h_top()
                 // L11: number(*a)
                 Any tmp_1 =
                         py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_base::number>,
-                        fn<Int(std::variant<bytes, Int, str, std::monostate>,
-                        std::variant<Two*, Int, str>)>>(dynamic_int_base::number,
+                        fn<Int(std::variant<Int, str, std::monostate>, std::variant<Int, str>)>>(
+                        dynamic_int_base::number,
                         []() -> const py::dyn::FuncInfo* {
                          static constexpr py::dyn::Param ps[] = {{"s", 0, false}, {"b", 0, false}};
                         static constexpr py::dyn::FuncInfo info{"number", ps, 2}; return &info; }(),
                         [](
-                        const fn<Int(std::variant<bytes, Int, str, std::monostate>,
-                        std::variant<Two*, Int, str>)>& f, [[maybe_unused]] const Any* a) -> Any {
-                         const auto a0_ =
-                        py::dyn::to_union<std::variant<bytes, Int, str, std::monostate>>(a[0],
-                        "bytes | int | str | None");
-                        const auto a1_ = py::dyn::to_union<std::variant<Two*, Int, str>>(a[1],
-                        "Two | int | str"); if (py::raised()) return Any();
-                        return py::box(f(a0_, a1_)); });  SNK_KEEP(tmp_1); SNK_CHECK(11);
+                        const fn<Int(std::variant<Int, str, std::monostate>,
+                        std::variant<Int, str>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                         const auto a0_ = py::dyn::to_union<std::variant<Int, str, std::monostate>>(
+                        a[0], "int | str | None");
+                        const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1],
+                        "int | str"); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
+                        });  SNK_KEEP(tmp_1); SNK_CHECK(11);
                 Any a_1 = dynamic_int_base::a;  SNK_KEEP(a_1);
-                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a_1});
-                        SNK_KEEP(tmp_2); SNK_CHECK(11);
+                Any tmp_2 = py::dyn::positional_of(a_1);  SNK_KEEP(tmp_2); SNK_CHECK(11);
                 Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                        SNK_KEEP(tmp_3); SNK_CHECK(11);
-                py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-                        SNK_DROP(a_1, tmp_1, tmp_2, tmp_3); SNK_CHECK(11);
+                        SNK_DROP(a_1); SNK_CHECK(11);
+                py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(11);
             } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
                 // L13: print(type(e).__name__, e)
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
@@ -129,12 +152,12 @@ void snk_h_top()
             } SNK_END_TRY
         }
     }
+            SNK_DROP(held7_4);
 
     // L21: print(number("101", Two()))
-    Int number_7 = dynamic_int_base::number(
-            std::variant<bytes, Int, str, std::monostate>{std::in_place_index<2>, "101"},
-            std::variant<Two*, Int, str>{std::in_place_index<0>, py::make<Two>()});  SNK_CHECK(21);
-    py::print(number_7);  SNK_CHECK_GC(21);
+    Int ov300_number_1 = dynamic_int_base::snk_h_ov300_number("101", py::box(py::make<Two>()));
+            SNK_KEEP(ov300_number_1); SNK_CHECK_GC(21);
+    py::print(ov300_number_1);  SNK_CHECK_GC(21);
 }
 
 // The module's initialisation (dynamic_int_base.py's top): it runs once, at the first import of the

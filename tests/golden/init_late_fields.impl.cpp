@@ -130,9 +130,9 @@ void main()
 {
     SNK_DEF("main", 66, void);
 
-    list<Base*> seen;
+    list<Base*> seen = list<Base*>::to_fill();
             SNK_ROOTS(seen, (Child*) c, (Int) snk_u, (Base*) p, (Child*) value_1, (Int) snk_u_2,
-                    (Child*) value_3, (Child*) value_4, (Base*) q, (Child*) value_5, (Shortened*) o,
+                    (Child*) value_3, (Child*) value_4, (Child*) value_5, (Shortened*) o,
                     (Shortened*) s, (Grand*) g, (Int) snk_u_4);
     Child* c = py::init_rooted(py::make<Child>(), seen, false);  SNK_KEEP(c); SNK_CHECK_GC(68);
     // L69: print(c.late, c.items, c.early)
@@ -193,7 +193,7 @@ void main()
     // L88: q = seen[2]
     Base* item_2 = nullptr;
     SNK_REQUIRE(seen.item(2, item_2), 88);
-    Base* q = item_2;  SNK_KEEP(q);
+    Base* q = item_2;
     if (py::is<Child>(q)) {
         py::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_, 1) =
                 py::stored<list<Int>>(static_cast<Child*>(q), list<Int>{4, 2});
@@ -203,7 +203,6 @@ void main()
         py::print(py::get_field(value_5, &Child::items, &Child::fields_set_, 1, "items"));
                 SNK_DROP(value_5); SNK_CHECK_GC(91);
     }
-            SNK_DROP(q);
     Shortened* o = py::init_rooted(py::make<Shortened>(), seen, false);
             SNK_KEEP(o); SNK_CHECK_GC(92);
     // L93: print(o.extra)

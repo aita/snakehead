@@ -3,4 +3,4 @@ module os (../../stdlib/os/__init__.py)
 imports io os.path snakehead_files snakehead_osbase
 def mkdir(path: PathLike | str, mode: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 7f9fe1205b0765610c332256c6a8457d
+cpp-interface 2e09d928afc83b066ea878834a8c8c7b

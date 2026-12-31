@@ -206,7 +206,7 @@ Int some(Optional<tuple_of<Optional<Int>>> t)
     } else {
         std::int64_t sum_of_comp = 0;
         {
-            auto held = *t;  SNK_GC_WITH(t, value_1, held);
+            auto held = *t;  SNK_GC_WITH(t, held);
             for (Optional<Int> x : held) {  SNK_POLL(63);
                 if (x != none) {
                     sum_of_comp += 1;
@@ -420,7 +420,7 @@ void snk_h_top()
     Int snk_u = py::len(tuple_wider_items::record->key);  SNK_KEEP(snk_u);
     std::pair<Optional<Int>, str> snk_u_1 = tuple_wider_items::record->note;  SNK_KEEP(snk_u_1);
     Int snk_u_2 = py::len(tuple_wider_items::key);  SNK_KEEP(snk_u_2);
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     tuple_of<Any> k = py::unset<tuple_of<Any>>();  SNK_KEEP(k);
     tuple_wider_items::keys* keys_1 = py::make<tuple_wider_items::keys>(3);  SNK_KEEP(keys_1);
     while (keys_1->snk_h_next(k)) {  SNK_KEEP(k); SNK_GC_POLL(93);
@@ -431,8 +431,8 @@ void snk_h_top()
     str shown_8 = tuple_wider_items::shown(wide_1);  SNK_CHECK(93);
     py::print(snk_u, snk_u_1, snk_u_2, comp_7, shown_8);
             SNK_DROP(comp_7, snk_u_1); SNK_CHECK_GC(93);
-    tuple_wider_items::held = py::stored_global<list<tuple_of<Any>>>(list<tuple_of<Any>>());
-            SNK_GC();
+    tuple_wider_items::held = py::stored_global<list<tuple_of<Any>>>(
+            list<tuple_of<Any>>::to_fill());
     tuple_wider_items::held.append(tuple_of<Any>{py::box(std::get<0>(tuple_wider_items::ii)),
             py::box(std::get<1>(tuple_wider_items::ii))});  SNK_GC();
     // L96: held.append(run)

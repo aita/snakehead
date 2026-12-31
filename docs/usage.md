@@ -1,30 +1,52 @@
 # Commands
 
-`snakehead COMMAND FILE [options]`. `snakehead --help` lists every command and option. Options can also be
-written in the source or in `snakehead.build`: [Options](options.md).
+`snakehead COMMAND FILE [options]`. `snakehead --help` lists the commands and `snakehead COMMAND --help` a command's
+options. Options can also be written in the source or in `snakehead.build`: [Options](options.md).
 
 | Command | Does |
 |---|---|
+| `run FILE [-- ARGS]` | runs on the register VM; `--native`: compiles to C++, then runs that |
+| `build FILE` | compiles to an executable, and prints where it is |
 | `check FILE` | reports what would not compile; builds nothing |
-| `run FILE [-- ARGS]` | builds, then runs with ARGS |
-| `build FILE` | builds, and prints where the program is |
-| `vm FILE --run [-- ARGS]` | runs on the register VM |
-| `repl [FILE]` | the prompt, after FILE if given |
-| `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`), and records them in [`snakehead.hints`](no-hints.md#when-a-type-is-found) |
+| `test FILE [TESTS]` | runs the program's tests ([below](#tests)) |
+| `repl [FILE [-- ARGS]]` | the prompt, after FILE if given |
 | `fmt FILE` | formats as `ruff format` does (`--diff`, `--check`) |
-| `cpp FILE -o DIR` | writes the C++ to read or to build yourself |
+| `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`), and records them in [`snakehead.hints`](no-hints.md#when-a-type-is-found) |
+| `emit cpp FILE -o DIR` | writes the C++ to read or to build yourself (`emit hir`: the checked program as JSON) |
+| `prebuild [NAME...]` | makes beforehand what the first runs, builds and checks would make ([below](#building-beforehand)) |
+| `merge-pgo` | joins the PGO data of several runs ("The register VM and the REPL", below) |
+| `stubgen`, `symbolize` | [a C++ host's stubs](hosts.md); the lines of a [WebAssembly](packaging.md) error report |
 
 For CI: `fmt` and `annotate` with `--check` or `--diff` change nothing; `fmt` exits with 1 where a file
 would change.
 
-Options you are likely to use with `build` and `run`:
+## On the VM, or compiled to C++
+
+`run` and `test` use the register VM, `build` compiles to C++; `--native` and `--vm` say the other.
+
+| | default | the other |
+|---|---|---|
+| `run`, `test` | the VM: starts at once, needs no C++ compiler | `--native` |
+| `build` | an executable compiled from C++ | `--vm`: an image, `FILE.shbc`; `--vm --standalone`: one file of the VM and the image |
+
+- **To measure speed, use `snakehead run --native --release`.** The VM is made to start quickly; an optimised build is
+  several times as fast.
+- **What the VM cannot run is an error** that says so and names `--native`: a C library called with `snakehead.ffi`, an int of a
+  fixed size (`--int 64`), and what it does not support yet. It is never compiled to C++ unasked: write `run(native=True)` in `snakehead.build` for a program that always needs it (`run --vm` takes that back). A program with a
+  [C++ host](hosts.md) runs on a VM that is built with the host, for which it needs clang++.
+- The options of compiled C++ (`--release`, `--cc`...) are errors without `--native`; in the source's comment and in
+  `snakehead.build` they are for the C++ build alone.
+- A program behaves the same both ways, but for what [Differences](differences.md) lists of the VM.
+
+Options you are likely to use with `build`, and with `run --native`:
 
 | Option | Does |
 |---|---|
 | `--release` | the optimised build; without it, the `dev` build |
-| `-o DIR` | builds under DIR instead of `build/` |
-| `--cc clang`, `msvc`, `gcc`, `wasm` | the C++ compiler; `--cc clang=PATH` names one |
-| `--kind=KIND` | what to make (below) |
+| `-o PATH` | `build` alone: where the result goes, a file, or a directory that is there or ends in `/`; what the program needs is put beside it |
+| `--build-dir DIR` | keeps what is compiled under DIR instead of `build/`; without `-o` the result is there too |
+| `--cc clang`, `msvc`, `gcc` | the C++ compiler; `--cc clang=PATH` names one |
+| `--target=wasm`, `--vm`, `--standalone`, `--pack` | another form ([Packaging and platforms](packaging.md)) |
 | `--static-cxx` | links the C++ library into the program |
 | `--size=small` | optimises for size |
 | `--separate-methods` | a faster build where a release has no link-time optimisation (GCC, clang without lld): methods are not inlined into other modules |
@@ -33,6 +55,19 @@ Options you are likely to use with `build` and `run`:
 | `--dynamic`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
 
 A second `build` compiles only what changed.
+
+## Building beforehand
+
+`snakehead prebuild` is for a CI image, an installer or a new checkout. Nothing needs it: what is missing is made at its first use.
+
+- It builds the VM that `run`, `test` and `repl` use, and the standard library for the modules that programs load. (Not with names or `-o`.)
+- It makes the C++ of the standard library that [development builds share](build.md#build-speed-the-header-form-by-default), about a minute once for
+  each version of Snakehead. With `--objects` it compiles that C++ too, for the toolchain `--cc` names (some minutes): the first build
+  of a program then compiles the program's own files alone. Modules that need a C library (`zlib`, `sqlite3`...) are left to the first build that uses them.
+- It checks packages and modules whole: `snakehead prebuild NAME...`, or without a name all on the project's paths (`build(paths=[...])` in
+  `snakehead.build`, `SNAKEHEADPATH`). `snakehead check` looks at what a program reaches; this looks at every function with hints, called or not, and prints
+  each one that does not compile. Several names are checked at the same time (`-j N`). The exit code is 1 where one has errors.
+- `-o DIR` writes the library's C++ to DIR, to ship as `library-cpp` beside the compiler's executable. One of another version is not used.
 
 ## The two profiles
 
@@ -63,21 +98,20 @@ it does what any build does, faster. Over are-we-fast-yet's 14 programs a run ta
 - clang only, with `llvm-profdata` and clang's profiling library beside it: on Debian and Ubuntu the packages `llvm` and
   `libclang-rt-<version>-dev`.
 
-## Kinds of build and packing
-
-`--kind=native` (the default), `bytecode`, `bundle` or `wasm` says what `build` makes, and `--pack` puts the
-result into an AppImage or an `.app`: [Packaging and platforms](packaging.md).
-
 ## The register VM and the REPL
 
-`snakehead vm FILE` compiles FILE to an image for a small virtual machine, `FILE.shbc` (`-o PATH` names
-another); `--run` runs it. It starts quickly and needs no C++ build of your program. It is made for
-microcontrollers first and covers less of the language than the compiler: what it lacks is an error that
-says `not supported by the VM yet` or names why. It has no `threading`, no C libraries and no C++ hosts.
+`snakehead run FILE` compiles FILE to an image for a small virtual machine and runs it; `snakehead build --vm FILE` writes the
+image, `build/bytecode/FILE.shbc` (`-o PATH` names another), for `shvm FILE.shbc`. It needs no C++ build of your program. It covers less of the
+language than the compiler: what it lacks is an error that says `not supported by the VM yet` or names why. Its threads [take turns](concurrency.md).
 
-The VM itself, `shvm`, is built with Python and clang the first time it is needed (`SNAKEHEAD_SHVM` names
-one you have). On x86-64 Linux it compiles hot functions to machine code as it runs
+The VM itself, `shvm`, is built with Python and clang the first time it is needed (`--shvm` or `SNAKEHEAD_SHVM` names
+one you have; `snakehead prebuild` builds it beforehand). On x86-64 Linux it compiles hot functions to machine code as it runs
 (`SNAKEHEAD_VM_JIT=off` turns that off).
+
+`snakehead run --pgo-generate=app.pgo app.py` also writes what types came to each place of the source while it ran, and how often: which
+classes an attribute was read of, whether a parameter was ever a float. It is text, sorted, and the same for two like runs but for the counts. It
+is a sample, for you to read; **the compiler does not use it yet** ([design/bytecode-aot.md](design/bytecode-aot.md), 5.2). `snakehead merge-pgo
+a.pgo b.pgo -o app.pgo` joins the files of several runs. `build --pgo` is another thing so far: it measures a program compiled to C++, and uses that at once.
 
 `snakehead repl` is a prompt:
 
@@ -87,7 +121,7 @@ one you have). On x86-64 Linux it compiles hot functions to machine code as it r
 - Ctrl-C stops what runs; `exit()`, `quit()` and Ctrl-D leave.
 - The keys are those of CPython's prompt, with history and Tab completion.
 - `import` finds the modules of the current directory; `%reload mod` loads one again.
-- `snakehead repl FILE ARGS` runs the program first and keeps its names, as `python -i` does.
+- `snakehead repl FILE -- ARGS` runs the program first and keeps its names, as `python -i` does.
 
 What differs from CPython's prompt is in [Differences](differences.md#the-repl). Running on a board (a
 Raspberry Pi Pico, QEMU, a game console in an emulator) is an experiment:
@@ -97,7 +131,7 @@ Raspberry Pi Pico, QEMU, a game console in an emulator) is an experiment:
 
 A program can load modules that it did not know when it was compiled: plug-ins, a user's scripts
 ([design/loading.md](design/loading.md), section 3). They are bytecode. A program compiled to C++ holds the register VM to run them; one that
-runs on the VM (`snakehead vm --run`, `--kind=bytecode`, `--kind=bundle`) has it already.
+runs on the VM (`snakehead run`, `build --vm`) has it already.
 
 ```python
 # app.py
@@ -126,41 +160,109 @@ build(register=["api"])
 ```
 
 ```bash
-snakehead vm --module plugins/greet.py    # plugins/greet.shbc
-snakehead run app.py                      # compiled to C++; or: snakehead vm app.py --run
+snakehead build --lib --vm plugins/greet.py    # plugins/greet.shbc
+snakehead run app.py                       # on the VM; or compiled to C++: snakehead run --native app.py
 ```
 
 CPython runs the same files, from `greet.py`.
 
+- **Its errors before it runs**: `build`, `run` and `vm` write `app.exports` beside the program, the names that it gives and what each takes, without a body and
+  without a private name. `snakehead build --lib --vm --against app.exports plugins/greet.py` then refuses a name that the program does not give, a call with
+  other arguments than the function or class takes, and a constant for a parameter that never takes one of its type. It looks at names that an import at the module's
+  top gives and nothing else in the module binds. The image is the same as without, and the file is the same for an author with another version of Snakehead.
+**A program that loads what strangers wrote** (mods, users' scripts) says `build(load_native=False)` in its project file. Without it the program also loads modules compiled to machine code, `libNAME.so`, which nothing
+can check: like CPython's extension modules, they may do whatever the program may. Bytecode is checked before it runs. For the same reason, put no directory on `sys.path` that others can write to.
+
 - **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
-  `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead vm --module plugins/pack` makes
+  `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead build --lib --vm plugins/pack` makes
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
+- **Compiled to C++** (Linux, clang or GCC): `snakehead build --lib plugins/greet.py` makes `plugins/libgreet.so`, a shared library, which the program
+  loads as it does the `.shbc`, and before one in the same directory. The module does the same in either form, but for what is listed below. One file goes with the program on the VM (`snakehead run`),
+  compiled to C++, and compiled with `--release`, whatever profile it has itself.
+  - **Before it is opened, the program compares what both were built with**: the version of Snakehead, the C++ compiler and its version, `--int`, the garbage collector, threads, the runtime's own
+    sources and what the project file or `SNAKEHEAD_CLANG_FLAGS` adds to the compiler's options; that the file is whole and of this system; and that the processor has each instruction set that it was compiled for (`--cpu`). A library that does not go with the
+    program is left alone, and **the `greet.shbc` beside it, or further on `sys.path`, is loaded instead**; with none, an `ImportError` names each thing with both values, before anything of the module runs. `SNAKEHEAD_LOAD_LOG=1` in the environment
+    says on stderr which library was not used and why, as bytecode is slower. A library built with `--debug-checks` needs a program that has them too.
+  - So a module can be shipped with the program, or on its own, for programs made by the **same version of Snakehead with the same C++ compiler**. Any other needs it built again; bytecode needs the same version of Snakehead alone.
+  - Where both forms are in one directory, build both again when the source changes: two that were made of different sources are an `ImportError`, as it would matter which of them is used.
+    `snakehead run` builds its VM with clang, or with the compiler that `CXX` names: with `CXX=g++` it takes what GCC compiled.
+  - **Nothing can check what it does**, as an image is checked: it is machine code, and may do whatever the program may. Load only what you trust as the program itself. A program that loads what others wrote
+    refuses such modules with `build(load_native=False)` in its project file.
+  - Keep the libraries in a directory of their own, not beside the executable: a module `ssl` is `libssl.so`, as the system's is. `build --lib` stops where a module `libgreet.py` is beside
+    `greet.py`, as CPython would take the library for that one.
+  - A module that has a class deriving from one of the program's, of another module's or of the library's does not compile so yet: load that one as bytecode. No class of another
+    module derives from one of a compiled module either. Not in a program that imports `threading`, which runs on the VM alone where it loads modules, and takes bytecode. Not with `--static-cxx`, nor in the file that `build --vm --standalone` makes: such a program loads the `.shbc`, or says why it cannot load the library.
+  - A changed module is found by the next run of the program, not by one that is running.
+  - What it does otherwise than the same module as bytecode: its functions and classes are there from the start of its top, also for a module that it imports and that imports it back; `memoryview()`
+    and what else dynamic code compiled to C++ does not have is a `TypeError`; and the standard modules that it imports, but for the small ones that are copies in it, are the VM's. So a generic method of an object
+    of theirs is not found (`random.Random(1).choice(xs)`, an `AttributeError`; `random.choice(xs)` is there); a tuple that one of their functions gives back is a copy (`copy.deepcopy(t) is t` is False);
+    a dict with values of one type that they give (`urllib.parse.parse_qs()`) and `pickle` of an object of a class of the module's are a `TypeError`; and `json.dumps()` asks the `__len__` of an object whose class derives from `dict` or `list`.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
   `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
-  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`. A class of its own derives from another of
-  its own or a built-in exception, not from one of the program's yet.
+  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.
+- **Its classes derive from the program's** (`class Star(api.Shape):`), those of the modules that `build(register=[...])` names, and from classes of the standard library that
+  programs derive from: `json.JSONEncoder` and `JSONDecoder`, `html.parser.HTMLParser`, `logging`'s handlers, `Formatter` and `Filter`, `argparse.Action` and the formatters,
+  `csv.Dialect`, `datetime`'s, `random.Random`, `configparser`'s, `io`'s and every exception. The program calls the methods that such a class has, `super()` works, and an object of it is one of
+  the program's class to both sides. What the program's typed code gets of a method or a class attribute (`kind = "star"`) is converted to the type of its
+  hint, a `TypeError` where it is of another. Not yet, each a `TypeError` of the class statement that says so, or an error of `build --lib --vm`:
+  - a class that is `@final`, generic, a `NamedTuple`, a Protocol, or a frozen dataclass whose objects are values; `__new__`;
+  - `@dataclass` with `frozen`, `slots` or `unsafe_hash`, or on a class that derives from a dataclass of the program's with a `__post_init__` or an `InitVar`. Else it is there, and gives
+    what CPython's does, the program's fields first;
+  - of several bases, two that are the program's or the library's, or one of those written before a loaded module's class (`class Star(Mixin, api.Shape)` is there);
+    a class of another loaded module, or one beside another base, that is an `Enum`, a `NamedTuple`, defined in a function or a class, named in a `case C(...):`, or that has a class or a
+    decorator other than the usual ones (`@property`, `@staticmethod`, `@classmethod`, `@abstractmethod`) in its body;
+  - a method claimed `@noalloc`, one of a type that dynamic code has no form for, or, in a class below a dataclass, the `__repr__` that
+    `@dataclass` wrote for that; and another default value for a parameter: the program gives its own where a call leaves the argument out;
+  - an `__init__` that does not call `super().__init__()` where the program's class has one, and what the class above has before that call.
+
+  A `__len__` or `__bool__` that the program's class has not is not asked by the program's `if x:`. A program that loads modules calls the methods of its exported classes as those of a
+  class with subclasses, which is slower than a direct call. On the VM its dicts with typed values (`dict[str, int]`) are those of dynamic code, about half as fast.
 - **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
-  of another type than a hint says is no error of the call; the functions of the program that it calls check theirs. It has of the
-  standard library `typing`, `dataclasses`, `enum`, `abc`, `collections`, `functools`, `itertools`, `operator`, `bisect`, `heapq`,
-  `math`, `time`, `sys`, `string`, `textwrap`, `pprint`, `graphlib` and `colorsys`, each a copy of its own
-  in the image; an import of another is an error of `vm --module`. The program gives it files and the rest, by functions in a module it exports.
+  of another type than a hint says is no error of the call; the functions of the program that it calls check theirs.
+- **The standard library** is there for it, `open()` too. What the program imports itself it shares, so that a `datetime.date` of the program's is one to the loaded
+  module; the rest is a part of the program that is loaded when a module first asks for it, about 2.5 MB. (`typing`, `dataclasses`, `enum`, `collections`, `functools`,
+  `itertools`, `math`, `time`, `sys` and the like are copies in the module's own image.)
+  - `bz2`, `lzma`, `zlib`, `gzip`, `compression.zstd` and `sqlite3` need a C library: only a program that imports one of them gives it.
+  - `threading`, `queue`, `concurrent.futures`, `asyncio`, `array` and `types` are not there yet, nor what Snakehead has not: an error of `build --lib --vm`, or a
+    `ModuleNotFoundError`.
+  - A program refuses modules by name in its project file: `build(register=["api"], refuse=["subprocess", "os"])`. An import of one, or of what is below it, is an
+    `ImportError` that says so. Each is refused by its own name alone (`shutil` still opens files), so this keeps a module honest and is no sandbox. `snakehead.ffi`
+    is always refused.
+  - Not yet: `gc.collect()` gives 0;
+    `pickle` of a `datetime.date` where a program compiled to C++ imports `datetime`.
+- **`from M import *`** gives the names that the module itself reads. One that would give a built-in it reads, or a name that it has bound before, another value
+  (`from os import *` and `open`) is an `ImportError`. Another module does not find such a name in it.
 - **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
   module of the program is an `ImportError` that says so.
+- **What it gives to the program's functions** is what CPython takes there: a list, a tuple, a set, a `range`, a generator or an object of its own with `__iter__` for an
+  `Iterable[T]` or an `Iterator[T]`, whose items are converted one by one as they are asked for. A `dict[str, int]` is one object on both sides, whoever made it: each finds what the
+  other puts in. What typed code holds so takes no key and no value of another type than its hint says, a `TypeError`. A list is converted: what the program keeps
+  is a list of its own, and a later change of the module's list is a `TypeError` that says so.
+- **It may set the variables of the modules it imports** (`api.LIMIT = 5`), and the program's own code finds the new value. A value of another type than
+  the variable's is a `TypeError`. What the program declares `Final` keeps its value, and so does a variable whose type cannot be written in its module without
+  a hint: setting it is an `AttributeError` that says so. For this a name of an exported module that the program itself never sets is a variable and no
+  constant, which is a little slower to read; where the program cannot be compiled so (a `case api.RED:`), such names stay constants, which cannot be set.
 - **It is checked before it runs**: its instructions against the types of their operands, its tables, its version. A
-  damaged file, one made by another version, or one that is not what `vm --module` writes, is an `ImportError` naming the file and what is wrong; it
+  damaged file, one made by another version, or one that is not what `build --lib --vm` writes, is an `ImportError` naming the file and what is wrong; it
   never reads or writes memory that is not its. That is no sandbox: a module that is loaded calls whatever the program exports, may
   run without end, and may take all the memory there is.
 - **In a program compiled to C++** the loaded module works on the program's own objects: a list, a dict or an object that goes over is the
-  same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux (`SNAKEHEAD_VM_JIT=off`: not). The executable
-  grows by the VM, about 3 MB; a program that loads nothing has none of it. Not yet, each an error that says so:
-  - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
-  - setting a variable of the program's module from the loaded one (`api.LIMIT = 5`): give it a function that does;
-  - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
-  - `itertools.islice`, `tee` and `compress` in a loaded module (an error of `vm --module`, on the VM too).
-- **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
-  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)` or `map()`.
-- **An iterator given to the program's typed code** on the VM has to yield what the hint says: `Iterator[int]` takes a generator of the program's own, and
-  one written in dynamic code, whose values can be of any type, is a `TypeError` (give a `list[int]`, whose items are converted).
+  same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux and on arm64 Linux and macOS (`SNAKEHEAD_VM_JIT=off`: not). The executable
+  grows by the VM, about 3 MB, and by the standard library's 2.5; a program that loads nothing has none of it. The first build with a
+  version of Snakehead compiles the library, which takes a minute. Not yet, each an error that says so:
+  - with `import threading`; with `--int 32` (or `native` where that is 32); with `--gc mini`; as C++ modules (`--cxx-modules`); built by MSVC or for the web;
+  - what dynamic code in C++ cannot take of an exported module: a coroutine, a type it has no form for. The error names it.
+- **What it may put in the program's containers.** What the hint says, or, without a hint, what the program itself puts there: another value is a `TypeError`, where CPython takes it.
+  - `--open-exports[=NAME,...]`, or `build(open_exports=True)` or a list of modules: the lists, dicts and sets of the modules that `build(register=[...])` names take anything, as in CPython, with a
+    hint or without, a dataclass's fields too. Those modules are dynamic code then, and so is a typed one that uses what such a container holds without narrowing it, which is slower. The hints of
+    parameters, results, numbers and strs are checked as before.
+- **With `--int 64`** a loaded module's ints have 64 bits too, and wrap as the program's do; the same `.shbc` works in either program. An int literal past them is a `ValueError` when it is
+  read, a `u64` above `2**63 - 1` an `OverflowError`. `decimal`, `ipaddress` and `statistics`, which need ints of any size, are not there for it, and the VM only interprets.
+- **A function of the module where the program's typed code takes a `Callable`**, a method, a class or a built-in (`len`, `seen.append`) is called with its arguments, and its result is
+  converted, a `TypeError` where it is of another type. Read back, it is the module's own function again. In a program compiled to C++ a function of the program's that a
+  `Callable` variable holds is another object than the one its module gives (`api.hooks.on is api.default`).
+- **A generic function** (`def first[T](xs: list[T]) -> T`) takes values of any type. Not yet: one whose body compares values of its `T`, one with a bound or a constraint, and a
+  generic class.
 - A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.
 
 ## Tests
@@ -214,12 +316,15 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
 - **One process** imports all the files and then runs all their tests, as pytest does: a test sees what those before it did to the program. If a file raises when it is
   imported, no test runs, but with `--continue-on-collection-errors` those of the other files do. `--each-file` gives each file
   a process of its own, for tests that must not depend on another file. If a test ends the process, the run says which one and fails.
-- **An exception that is expected** is written with `try`, `except` and `else`, as above, or with `pytest.raises`. `assert`'s message is a `str`.
+- **An exception that is expected** is written with `try`, `except` and `else`, as above, or with `pytest.raises`. A failed `assert` of a comparison says its values and where they differ, as
+  `assert [1, 2] == [1, 3]` and `At index 1 diff: 2 != 3`, after the test's own message, which is a `str`.
 - **`import pytest`** gives a module of Snakehead's own with pytest's core ([design/test-pytest.md](design/test-pytest.md)); CPython finds the real one for the same file:
   - `pytest.raises(E, match=...)`, also with a tuple and as `raises(E, f, *args)`; `pytest.approx` of numbers and of lists, tuples and dicts of them;
   - `pytest.mark.parametrize`, stacked, with `ids=` and `pytest.param`, and with pytest's names (`test_x[1-a]`); `mark.skip`, `skipif`, `xfail`, marks of your own; `skip()`, `fail()`, `xfail()`;
   - classes `Test*`, `setup_module`, `setup_class`, `setup_method`, `setup_function` and their teardowns, `pytestmark`.
-  There are no fixtures yet. What pytest has and this has not is refused by name. The first test file that has `import pytest` builds the program for the tests again with `--native`, once.
+  - `pytest.fixture` of function, class, module and session scope, with `yield`, `autouse=`, `name=`, fixtures that take fixtures and override one another, and `mark.usefixtures`;
+    those of each `conftest.py` above a test file, up to the program's directory, and the fixtures that a test file imports; `capsys` and `tmp_path`. They are set up and torn down in pytest's order.
+  What pytest has and this has not is refused by name: `params=`, `scope="package"`, `request`, `monkeypatch` and the other fixtures of pytest and of plugins, and a `conftest.py` with a hook (`pytest_*`), `pytest_plugins` or `collect_ignore`. The first test file that has `import pytest` builds the program for the tests again with `--native`, once.
 - **`-k EXPR`** runs the tests whose names match (`-k "cart and not slow"`), `-x` stops at the first failure, and `tests/test_shop.py::TestCart::test_add` names one. What is
   named runs in the order given, each test once.
 - **A class's attribute** that a test sets (`shop.Cart.rate = 5`) is a variable for the program in the build for the tests. The class must be named there, and the attribute be its own.
@@ -228,10 +333,10 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
 - **`refused`** is a test that did something CPython does and Snakehead does not, with the first such thing; it is neither passed nor failed, also where
   the test caught the exception. The exit status is 1. A refused test
   may end early, and what it would have set for the tests after it is not set then: a failure in the same file says `after a refused test`. These are refused:
-  - what is no test yet: a function with parameters that no `parametrize` gives (there are no fixtures), `async def`, a class
-    of unittest's, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
-  - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `unittest`, `json`, `os` or `re`;
-  - a generic function or class; without `--native`, a dict with a hint of its types (`dict[str, int]`) that a test reads or gives;
+  - what is no test yet: `async def`, a class
+    of unittest's, and `from ... import *`. pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
+  - a test file that does not compile as a loaded module: it has the standard modules that a loaded module has ("Modules loaded while a program runs"), such as `re`, `json`, `os` and `pathlib`, but not `unittest`;
+  - a generic class, and a generic function that compares values of its type parameter or has a bound for it;
   - an argument of another type than a hint says, which CPython does not look at;
   - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
   - reading a list of the test's that typed code keeps (`node.names = mine`) after typed code has changed its copy: read `node.names`. The same for a
@@ -250,7 +355,7 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
 - **Private names** (`shop._find`) are kept where a test file mentions them. The first mention of one compiles its module again.
 - **The build that is tested is not the one that is shipped.** With `--native` it has the same optimiser and options, and these differences:
   - every public function and class is kept, and each private one that a test mentions, where the shipped program leaves out what nothing calls;
-  - an ordinary class that the shipped program may hold by value (`snakehead check --values`) is held by reference;
+  - an ordinary class that the shipped program may hold by value (`snakehead check --report=values`) is held by reference;
   - the VM and the tables that it finds names by are in it;
   - the program's first file is the module `app`, not `__main__`, as under pytest.
 - A function or a method that nothing in the program calls needs hints, or the build ends with an error that names all of them.

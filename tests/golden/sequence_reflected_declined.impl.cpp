@@ -76,7 +76,7 @@ Int Num::snk_u_ZuZuradd_Zu(Int other)
 // L38: def __rmul__(self, other: str) -> int:
 Int Num::snk_u_ZuZurmul_Zu(str other)
 {
-    SNK_DEF("__rmul__", 38, Int);  SNK_ROOTS(this, other, (str) part_operand_0);
+    SNK_DEF("__rmul__", 38, Int);  SNK_ROOTS(this, (str) part_operand_0);
 
     if (other == "x") {
         str part_operand_0 = py::type_attr_name(py::type_of(this));

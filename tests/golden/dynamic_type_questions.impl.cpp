@@ -41,17 +41,15 @@ SNK_SMALL Any Two::_make(Any iterable)
 {
     SNK_DEF("_make", 12, Any);
 
-    Any made = py::dyn::unbound();
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    Any made = py::dyn::unbound();  SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
     // L12: Two
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK_GC(12);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(12);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable); SNK_CHECK_GC(12);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(12);
     return tmp_3;
 }
 
@@ -81,17 +79,15 @@ SNK_SMALL Any Point::_make(Any iterable)
 {
     SNK_DEF("_make", 31, Any);
 
-    Any made = py::dyn::unbound();
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    Any made = py::dyn::unbound();  SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
     // L31: Point
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(31);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable); SNK_CHECK_GC(31);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(31);
     return tmp_3;
 }
 
@@ -670,7 +666,7 @@ Any asked(Any x)
             py::box(py::any_is_float(x)), py::box(py::any_is_bool(x))}));
             SNK_KEEP(answers); SNK_CHECK_GC(44);
     // L45: return "".join("01"[a] for a in answers)
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any a;  SNK_KEEP(a);
@@ -762,27 +758,30 @@ Any exactly(Any x)
     Any tmp_25 = py::box(str("frozenset"));  SNK_KEEP(tmp_25); SNK_GC();
     Any tmp_26 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("frozenset"))});
             SNK_KEEP(tmp_26); SNK_CHECK_GC(51);
-    Any tmp_27 = py::box(std::pair<Any, Any>{tmp_25, tmp_26});  SNK_KEEP(tmp_27); SNK_GC();
+    Any tmp_27 = py::box(std::pair<Any, Any>{tmp_25,
+            tmp_26});  SNK_KEEP(tmp_27); SNK_GC();
     Any tmp_28 = py::box(str("bytes"));  SNK_KEEP(tmp_28); SNK_GC();
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bytes"))});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(51);
-    Any tmp_30 = py::box(std::pair<Any, Any>{tmp_28, tmp_29});  SNK_KEEP(tmp_30); SNK_GC();
+    Any tmp_30 = py::box(std::pair<Any, Any>{tmp_28,
+            tmp_29});  SNK_KEEP(tmp_30); SNK_GC();
     Any tmp_31 = py::box(str("bytearray"));  SNK_KEEP(tmp_31); SNK_GC();
     Any tmp_32 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bytearray"))});
             SNK_KEEP(tmp_32); SNK_CHECK_GC(51);
-    Any tmp_33 = py::box(std::pair<Any, Any>{tmp_31, tmp_32});  SNK_KEEP(tmp_33); SNK_GC();
+    Any tmp_33 = py::box(std::pair<Any, Any>{tmp_31,
+            tmp_32});  SNK_KEEP(tmp_33); SNK_GC();
     Any tmp_34 = py::box(str("range"));  SNK_KEEP(tmp_34); SNK_GC();
     Any tmp_35 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("range"))});
             SNK_KEEP(tmp_35);
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_13, tmp_14, tmp_16, tmp_17, tmp_19);
             SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_23, tmp_25, tmp_26, tmp_28, tmp_29);
             SNK_DROP(tmp_31, tmp_32, tmp_4, tmp_5, tmp_7, tmp_8, x); SNK_CHECK_GC(51);
-    Any tmp_36 = py::box(std::pair<Any, Any>{tmp_34, tmp_35});
-            SNK_KEEP(tmp_36); SNK_DROP(tmp_34, tmp_35); SNK_GC();
+    Any tmp_36 = py::box(std::pair<Any, Any>{tmp_34,
+            tmp_35});  SNK_KEEP(tmp_36); SNK_DROP(tmp_34, tmp_35); SNK_GC();
     Any tmp_37 = py::box(str("type"));  SNK_KEEP(tmp_37); SNK_GC();
     Any tmp_38 = py::box(&py::type_type);  SNK_KEEP(tmp_38); SNK_CHECK_GC(51);
-    Any tmp_39 = py::box(std::pair<Any, Any>{tmp_37, tmp_38});
-            SNK_KEEP(tmp_39); SNK_DROP(tmp_37, tmp_38); SNK_GC();
+    Any tmp_39 = py::box(std::pair<Any, Any>{tmp_37,
+            tmp_38});  SNK_KEEP(tmp_39); SNK_DROP(tmp_37, tmp_38); SNK_GC();
     {
         auto&& held = list<Any>{tmp_3, tmp_6, tmp_9, tmp_12, tmp_15, tmp_18, tmp_21, tmp_24, tmp_27,
                 tmp_30, tmp_33, tmp_36, tmp_39,

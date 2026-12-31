@@ -38,15 +38,15 @@ f 111 122 38 __rshift__
 142 51 self.ms = [M(1.0), M(2.0)]
 f 138 143 49 __init__
 146 54 def main() -> None:
-154 55 a, b = M(2.0), M(5.0)
-157 56 print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
-165 57 a @= b
-166 58 a <<= 1
-167 59 print(a, 3.0 @ b, 1.5 + b, a @ b @ b)
-169 60 h = Holder()
-170 61 h.m @= b
-173 62 h.ms[1] @= h.m
-180 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
-f 147 181 54 main
-184 66 main()
-f 185 189 1 <module>
+153 55 a, b = M(2.0), M(5.0)
+156 56 print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
+164 57 a @= b
+165 58 a <<= 1
+166 59 print(a, 3.0 @ b, 1.5 + b, a @ b @ b)
+168 60 h = Holder()
+169 61 h.m @= b
+172 62 h.ms[1] @= h.m
+179 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
+f 147 180 54 main
+183 66 main()
+f 184 188 1 <module>

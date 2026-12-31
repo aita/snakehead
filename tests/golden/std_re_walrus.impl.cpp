@@ -57,7 +57,7 @@ list<str> words(str s)
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\s*(\\w+)"}, 0);
             SNK_KEEP(p); SNK_CHECK_GC(13);
     Int at = 0;  SNK_KEEP(at);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     ::snk::re::Match<str>* m;
     // L16: while m := p.match(s, at):
     //          out.append(m[1])
@@ -83,7 +83,7 @@ list<str> last(list<str> lines)
 {
     SNK_DEF("last", 22, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(lines, comp, (str) line, (::snk::re::Match<str>*) m,
                     (Optional<str>) _getitem_1);
     for (str line : lines) {  SNK_KEEP(line); SNK_GC_POLL(23);

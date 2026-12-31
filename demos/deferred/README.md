@@ -90,7 +90,7 @@ views and sorting, and recording the commands:
 | Snakehead, dev | 2.33 | 2.31 | 8.17 | 0.22 | **13.1** (20.0) |
 | CPython 3.14.6, cffi 2.1 | 25.6 | 5.1 | 21.8 | 0.25 | **53.7** (87.4) |
 
-`Scene.update` allocates nothing (`snakehead check main.py --effects`). A whole frame allocates
+`Scene.update` allocates nothing (`snakehead check main.py --report=effects`). A whole frame allocates
 about 140 KiB; the collector's steps took 0.1 ms at the median and 0.48 ms at the longest, 0.07 ms
 a frame on average, timed in a changed copy of the runtime. The register VM does not support
 `snakehead.ffi`; `Scene.update` without it took 12.9 ms there and 18.4 ms on CPython.

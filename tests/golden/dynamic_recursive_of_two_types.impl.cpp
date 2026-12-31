@@ -389,8 +389,7 @@ void main()
 {
     SNK_DEF("main", 46, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (Any) product_1, (Any) product_2,
-            (Any) product_3, (Any) product_4, (py::shadow::ErasedWide) held_2, (Any) r,
-            (Any) value_1);
+            (Any) product_3, (Any) product_4, (py::shadow::ErasedWide) held_2, (Any) r);
 
     {
         auto&& held = list<Int>{1, 10, 25};  SNK_KEEP(held);
@@ -412,14 +411,14 @@ void main()
                         SNK_KEEP(held_2);
                 for (Any r : held_2) {  SNK_KEEP(r); SNK_GC_POLL(48);
                     // L49: print(r.n if isinstance(r, Num) else r, end=" ")
-                    Any value_1;  SNK_KEEP(value_1);
+                    Any value_1;
                     if (py::any_is_object<Num>(r)) {
                         Num* tmp_1 = py::unbox_object<Num>(r, nullptr);  SNK_CHECK(49);
-                        value_1 = tmp_1->n;  SNK_KEEP(value_1);
+                        value_1 = tmp_1->n;
                     } else {
-                        value_1 = r;  SNK_KEEP(value_1);
+                        value_1 = r;
                     }
-                    py::print_with(" ", " ", value_1);  SNK_DROP(value_1); SNK_CHECK(49);
+                    py::print_with(" ", " ", value_1);  SNK_CHECK(49);
                 }
             }
             py::print();

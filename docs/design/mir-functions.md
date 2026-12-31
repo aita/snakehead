@@ -369,3 +369,17 @@ Not tested: several threads.
 
 **What is left**: `nqueens`: `set.add` is 19% (`mir_method`), and a set grows from 8 slots each time; a new list grows at its first item (`LAPPEND`, once for each permutation). `nbody`: 60% is `pow`, 31% the code, 7% `mir_pow`, which asks whether the operands and the result are finite;
 the call saves ten registers around it. By the compiler alone: those questions in the code, and the call straight to the library; values that live across a call in registers that it keeps, where there are free ones.
+
+## 19. On the tree of `claude/05-next` (2026-12-31, merged at `b7c09f5c0`)
+
+What the merge asked of MIR's JIT, for whoever merges next:
+
+- **The image is version 36**: `LGETV`, `LSETV`, `LAPPENDV` have a second word; `FIX`, `APPEND`, `SHARE` are new; the types 24 (a dict that dynamic code has too: refused) and 25 (a function of known types: read as any function value). 47 natives more, one less.
+- **A function value is 64 bytes** (`FN_SIZE`), a list that the VM makes has its items in its own cell. The code still makes lists of 40 bytes with a block beside them, and found no free cell of that size ever, as the VM took none: every list was made by the VM (`Storage` 1.7 times slower). `mir_do` makes a list as the code does now.
+- The commands are `snakehead run`, `build --vm`, `emit cpp`; `backend/vm/build.py`, `test.py` and `bench/vm_jit/mir.py` use them.
+
+**Not translated**: a loop over a dict, since `dict.walk` writes a[1], a[2], a[5] and a[6] beside its result (`may_call` refuses it; before, it was three natives with one result each); `s += t` of a str in a loop (`APPEND`). The baseline runs such units. `py_test.py`, `NOT_YET`, has the two.
+
+**Slower than before the merge**, by one run each, not looked into: `Json` 54 to 67 ms, `Bounce` 50 to 60, `Towers` 5.1 to 6.9. The compiler puts small functions into others itself now (`inline.ml`), so the units are of other forms.
+`Json` has the VM do `STRLEN` and `SGET` 22 million times, and one unit of it is dropped. The other eleven are within 10%; `pyperformance` has 1.91 of PyPy (1.93 before).
+

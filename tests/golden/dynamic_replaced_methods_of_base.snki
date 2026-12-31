@@ -16,7 +16,7 @@ class Rows(Flat): heap
   def $ov240___getitem__(i: int) -> array[float]: may raise IndexError; noalloc
   def __setitem__(i: Any, val: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i, val
   def $ov240___setitem__(i: int, val: array[float]) -> None: may raise TypeError, IndexError, RecursionError; noalloc; escapes val
-  def copy_from(other: Rows) -> None: may raise ValueError, IndexError, OverflowError, TypeError, MemoryError, KeyboardInterrupt, RecursionError; may allocate
+  def copy_from(other: Rows) -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, KeyboardInterrupt, RecursionError; may allocate
 class Shape: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
@@ -40,6 +40,6 @@ class Half(Kept): heap
   def value() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 def main() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def Flat_places(self: Flat) -> Iterator[tuple[int, int]]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes self
-def $init() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 cpp-interface 846d552a25f0dbe8c01a55bcc4b23cdb

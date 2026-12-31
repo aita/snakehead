@@ -48,6 +48,11 @@ counts the instructions a frame under valgrind, against `figures.json`, which al
 before. The CI's job `speed` fails when one is over by more than 3%; `--update` stores the new figures, for a change
 whose commit says why.
 
+`bench/instructions.py` counts the instructions and simulated cache misses of are-we-fast-yet and the small programs here
+under callgrind, to compare commits (`--json`, `--against`) and to see what one mechanism of the runtime costs at most
+(`--switch`: the shadow stack, the depth count, the exception tests, the bounds tests, big ints). Its first results are in
+[docs/design/perf-experiments.md](../docs/design/perf-experiments.md).
+
 `bench/dynamic/` measures code without type hints (`# snakehead: dynamic`): five small programs on the C++
 path and the VM against CPython and Cython, with the instructions of a step under valgrind, and with
 `--ops` those of each operation on values of no known type (`measure.py`; docs/design/dynamic-speed.md
@@ -62,6 +67,7 @@ PyPy" below.
 
 The other directories: `bench/collections/` and `bench/files/` time `deque` and files, to compare with CPython;
 `bench/log/` counts the instructions of a log call against stored figures (the CI's job `speed` too);
+`bench/threads/operations.py` times single operations on shared containers;
 `bench/threads/measure.py` measures a machine's threads in one command: how they scale and how long the collector stops them.
 `bench/relations/` measures what proofs about indexes save (docs/design/relations.md); `bench/threads/` how long the
 collector stops threads (docs/memory.md, "The pauses of threads"); `bench/vm_jit/` the VM's JIT
@@ -102,7 +108,7 @@ Figures of 2026-12-26: 0.4 at ad910818d. A virtual machine with Linux and 4 CPUs
 moves by up to a third between runs; clang 18, PyPy 3.11.15, CPython 3.14.6, node 22.24, ruby 3.3.6.
 
 The ways of running Snakehead: as built from the code without hints; `typed`, the same program with type hints
-(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--no-bigint`, so ints are 64 bits and wrap; the register
+(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--int=native`, so ints are 64 bits and wrap; the register
 VM with and without its JIT. What `typed` gains over the code without hints is what inference can still find; what it
 lacks to C++ is the runtime's own cost.
 

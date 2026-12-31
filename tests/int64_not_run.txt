@@ -7,6 +7,7 @@ bigint_exception_args: ints past 64 bits
 bigint_ranges_of_values: ints past 64 bits
 bytes_words: ints past 64 bits
 dict_pop_none: ints past 64 bits
+dict_tables: ints past 64 bits
 display_tables: ints past 64 bits
 dynamic_bytes_errors: indexes past 64 bits
 dynamic_class_names: decimal needs ints of any size
@@ -15,6 +16,7 @@ dynamic_hash_of_large: hash() of an int past 64 bits
 dynamic_int_or_float: ints past 64 bits
 dynamic_int_or_float_more: ints past 64 bits
 dynamic_issubclass: decimal needs ints of any size
+dynamic_short_ways: it imports statistics, which needs ints of any size
 dynamic_statistics: decimal needs ints of any size
 dynamic_statistics_ints: it imports statistics, which needs ints of any size
 dynamic_statistics_kept: fractions needs ints of any size
@@ -94,6 +96,7 @@ shadow_roots: ints past 64 bits
 slice_big: indexes past 64 bits
 star_args_order: ints past 64 bits
 std_array: ints past 64 bits
+std_datetime_sums: timedelta's limits pass 64 bits (an OverflowError)
 std_datetime: timedelta's limits pass 64 bits (an OverflowError)
 std_decimal: decimal needs ints of any size
 std_decimal_eq_dynamic: decimal needs ints of any size
@@ -111,6 +114,7 @@ std_math_comb: ints past 64 bits
 std_mmap: ints past 64 bits
 std_random: getrandbits() of more bits than an int holds
 std_statistics: statistics needs ints of any size
+std_statistics_counted: statistics needs ints of any size
 std_statistics_spread: statistics needs ints of any size
 storage_given_back: ints past 64 bits
 str_padding_huge: ints past 64 bits
@@ -118,7 +122,9 @@ tally: a host is given an int past 64 bits
 threads_faults: its errors are those of an index past 64 bits
 threads_first_start: ints past 64 bits
 threads_kept_values: one of its fields holds ints past 64 bits
+threads_marked_words: ints past 64 bits
 threads_top_targets: one of its module variables is an int past 64 bits
+threads_values: ints past 64 bits
 value_aug_operator: a literal past 64 bits
 vm_dynamic_bigint: ints past 64 bits
 vm_dynamic_common_first: ints past 64 bits
@@ -132,3 +138,4 @@ vm_dynamic_numbers: a float's ratio past 64 bits
 vm_dynamic_range_ends: ints past 64 bits
 vm_dynamic_typed_loops: ints past 64 bits
 wrap_i64_big: ints past 64 bits
+dynamic_set_operators_sizes: ints past 64 bits

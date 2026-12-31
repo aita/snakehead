@@ -945,6 +945,14 @@ SNAKEHEAD_INLINE CData* of_bytes(const bytes& b)
 {
     return make_cdata(char_pointer_type, const_cast<char*>(b.c_str()), -1, b.object());
 }
+// the bytes of a str of ASCII alone, for C to read; null for another
+SNAKEHEAD_INLINE CData* of_ascii(const str& s)
+{
+    const std::string_view t = s.view();
+    if (static_cast<std::int64_t>(t.size()) != s.size().value())
+        return nullptr;
+    return make_cdata(char_pointer_type, const_cast<char*>(t.data()), -1, s.object());
+}
 // a bytes literal's: a constant of the program, with its NUL, which C may write to (cffi passes
 // the address of the bytes object's own bytes)
 template <std::size_t N>

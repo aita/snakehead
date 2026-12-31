@@ -535,7 +535,7 @@ void snk_h_top()
     }
             SNK_DROP(Pairs_snk_iterate_1, item60_4); SNK_CHECK(60);
     // L62: print([k * 2 for k in Even(9)], sum(R(4)), list(R(3)), max(Bag(5)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int k;  SNK_KEEP(k);
     Iterator<Int>* _snk_iterate_1 = py::init(py::make<Even>(),
             9)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(62);
@@ -561,7 +561,7 @@ void snk_h_top()
     } SNK_FINALLY {
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(62);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* _snk_iterate_3 = py::init(py::make<R>(), 3)->snk_u_ZuZuiter_Zu()->_snk_iterate();
             SNK_CHECK(62);
@@ -595,7 +595,7 @@ void snk_h_top()
         py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(62);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(62);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(62);
     }
     py::print(comp, sum_of_comp, comp_2, max_of_comp);  SNK_DROP(comp_2, comp); SNK_CHECK_GC(62);
     dynamic_iterator_classes::r = py::stored_global<R*>(py::init(py::make<R>(), 5));

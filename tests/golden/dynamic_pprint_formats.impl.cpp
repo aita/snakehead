@@ -267,7 +267,7 @@ void snk_h_top()
     bool tmp_20 = py::dyn::is_in(py::box(Int(1)), dynamic_pprint_formats::x);  SNK_CHECK_GC(28);
     bool tmp_21 = py::dyn::is_not_in(py::box(Int(1)), dynamic_pprint_formats::x);  SNK_CHECK_GC(28);
     bool snk_u_5 = py::text_has("abc", str("a"));  SNK_GC();
-    bool snk_u_6 = list<Int>{1, 2}.contains(2);  SNK_GC();
+    bool snk_u_6 = py::in_literals(2, 1, 2);  SNK_GC();
     bool snk_u_7 = !set<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}}.contains(
             std::pair<Int, Int>{1, 2});  SNK_GC();
     Any snk_u_8 = py::box(Int(3));  SNK_KEEP(snk_u_8); SNK_GC();

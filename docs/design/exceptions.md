@@ -31,6 +31,49 @@ no depth), the order of two operands that can only fail (question 6), worker tas
 - *A host entry* (`enter`, `enter_each`, `guarded_call`) has a record, for a fatal error alone, and
   takes what is pending at its end (`Outcome::raised`, `fault_exception()`, `fault_name()`).
 
+**What is made late.** Most exceptions are caught by their class and dropped. So an exception holds what a look at it needs, and makes it at the first
+look: the tuple `args` of one str or small int (`BaseException::args()`; a runtime's constant text is not even a str until then), the text of a
+KeyError's key where it is a str or a small int (its repr is then that of `args[0]`), and the traceback's last two entries (`trace()`; for the VM's the place in the code, whose line and
+functions taken in are searched for then: `detail::tb_later`). With free threads the entries are made at once, as another thread may look at the exception too. Nanoseconds of one raise and except with the
+loop around it (bench/vm_jit/excs.py, every second turn raises; one shared machine):
+
+| | item | key | here | called | deep | own | cleanup |
+|---|---|---|---|---|---|---|---|
+| C++ before | 69 | 61 | 52 | 67 | 270 | 72 | 92 |
+| C++ now | 23 | 24 | 23 | 30 | 245 | 41 | 72 |
+| VM before | 108 | 102 | 77 | 105 | 364 | 105 | 157 |
+| VM now | 47 | 55 | 46 | 61 | 347 | 56 | 90 |
+| PyPy 7.3 | 15 | 16 | 8 | 11 | 3139 | 14 | 18 |
+| CPython 3.14 | 164 | 173 | 167 | 331 | 1990 | 612 | 772 |
+
+**A branch in the place of the raise (built).** Where a function itself catches what fails in it, in a clause that cannot tell that there was an exception, none is made: the
+operation says that it failed, and the code goes on at the clause. `compiler/ocaml/src/semantic/quiet.ml` decides it for both back ends; `-X no-opt=branch` leaves it out.
+
+- *The clause* has no name, and its body only computes, stores into locals, fields and containers, and leaves (`return`, `break`, `continue`): it raises nothing, calls nothing of
+  the program's, asks no `sys.exception()`, prints nothing and holds no loop (a safe point, where a KeyboardInterrupt would get a `__context__`). The try has no `finally`.
+- *What fails*, in the try's own body (in no other try, `with` or loop over a generator inside it): `d[k]` and `d[k] op= x` of keys that the runtime alone compares, an index of a
+  list, str, bytes or tuple that is read, `/`, `//` and `%` by zero, and `raise E(args)` of a class whose construction runs nothing of the program's and always gives an E (no OSError, no
+  UnicodeError), where the arguments do nothing but give their values. The first clause that takes the class must be such a one. Everything else is raised as before, to the same clause.
+- *C++*: the try's body is a lambda, so the failure sets the clause's flag and returns (`SNK_MISSED`), and the clause's code stands after the guard, under the flag. The operations
+  are asked without the exception: `dict::found`, `dict::update_found`, `snakehead::reaches`, `snakehead::divides`.
+- *VM*: such a clause's handler has no register (0xffff, image version 36), and its code sets no exception being handled. An instruction that would raise looks for its handler first
+  (`unseen`, vm.cpp) and goes there; compiled code's helpers do the same. A `raise` is a jump. The hit costs nothing: the instructions are the same.
+  Not on the VM: an index of bytes or of a tuple, which is a native's, makes its exception. One that is made, or that the program held before (`raise e`), gets its traceback
+  and its `__context__` as ever: the program may look at it after the clause.
+
+Nanoseconds a round, every second round failing (C++, the VM's JIT, the VM interpreted; the least of five runs; one shared machine), and with nothing failing:
+
+| | `d[k]` | `xs[i]` | `raise` | `d[k]`, none fails | `xs[i]`, none fails |
+|---|---|---|---|---|---|
+| C++ before | 21.8 | 11.0 | 12.5 | 4.0 | 3.0 |
+| C++ now | 3.2 | 3.2 | 3.1 | 4.7 | 3.2 |
+| JIT before | 50 | 23 | 26 | 10.0 | 3.5 |
+| JIT now | 17 | 7.3 | 3.3 | 10.0 | 3.4 |
+| interpreted before | 57 | 28 | 31 | 30 | 10.9 |
+| interpreted now | 20 | 13 | 13 | 17 | 10.9 |
+
+A test in the HIR (`v = d.get(k)`, `-len(xs) <= i < len(xs)`) was measured first: as fast in C++, but on the VM it costs 3 to 10 ns where nothing fails.
+
 **What is built (C1: errors of operations are catchable).** The compiler knows CPython 3.14's whole built-in hierarchy (no groups): an except
 names any class, a tuple of classes or nothing (bare: `BaseException`); `except ()` and a
 clause that names no class are rejected at compile time; a built-in class is raised and
@@ -42,7 +85,7 @@ an override raises). `effects.ml`'s raise sets hold the faults by class: the ope
 `ValueError` of an enum, `RecursionError` for every call of the program's code since part 4), the methods the
 runtime calls on objects (text dunders, `__eq__`/`__hash__`), function values given to
 built-ins, and `Exception` for host functions and methods (what the host reports);
-`--effects` and `.snki` say "may raise" with the classes and no longer "may fault".
+`--report=effects` and `.snki` say "may raise" with the classes and no longer "may fault".
 **Part 2:** each built-in's classes, CPython's (`Effects.builtin_raises`, and `runtime_raises` by
 the runtime function's C++ name; a conversion to int past 64 bits is none of them); the methods a dataclass
 generates (`__eq__`, `__repr__`, `__hash__`, which have no HIR body) are nodes of the recursion
@@ -85,7 +128,7 @@ an exception pending); `Effects.counts_func` and `counts_meth` say which (not `s
 host's methods, `$start`, nor a small function without a loop that calls nothing: [recursion-limit.md](recursion-limit.md);
 a function of `stdlib/` on a call cycle still counts). Each of them
 has `RecursionError` in its raise set, so every call of one is followed by its test;
-`--effects` leaves RecursionError out of its lines, the `.snki` summary keeps it.
+`--report=effects` leaves RecursionError out of its lines, the `.snki` summary keeps it.
 `recursion_guard` is left only in the methods a dataclass generates, on a cycle (they are
 runtime code). A key
 function given to `list.sort`, `sorted`, `min` or `max` needs no such form: those test after
@@ -355,7 +398,7 @@ The choices, one line each:
 
 Prototypes, kept outside the tree (their sources, the patch scripts and the run scripts are
 attached to the pull request that added this section): hand-patched copies of the C++ that
-`snakehead cpp --no-modules` writes for `tests/corpus/aobench.py` and for `ops.py`
+`snakehead emit cpp --cxx-modules=off` writes for `tests/corpus/aobench.py` and for `ops.py`
 (a program written for this, below), a one-file form of `tests/hosts/reentry` (its script, its
 mock host and its driver), and `micro.cpp`, hand-written against the
 runtime. The copies were rewritten into the shape the pending model needs (a statement per user
@@ -1315,7 +1358,7 @@ the header and of two lines per function, not of the tests.
 - **The analyses:** `Effects.polling_loops` (the polling loop statements, by id) is filled
   before the raise sets; such a loop may raise `KeyboardInterrupt`, and so does a function
   whose entry polls (beside `RecursionError`), in a shipping build too (4.5, 4.6).
-  `@noraise` and `--effects` leave it out as they leave `RecursionError` out (4.5: "judged on
+  `@noraise` and `--report=effects` leave it out as they leave `RecursionError` out (4.5: "judged on
   the shipping build's shape"). The lowering reads `Effects.polls`, so a loop has a safe point
   exactly when its raise set says so.
 - **The runtime** (`snakehead/interrupt.hpp`, `src/interrupt.cpp`; not errors.hpp): one
@@ -1356,7 +1399,7 @@ the header and of two lines per function, not of the tests.
 - **Methods the runtime calls** (`__eq__`, `__hash__`, `__repr__`, `__str__`, `__lt__`, ...,
   `runtime_called` in decls.ml): one on a cycle of calls polls at its entry, and the runtime returns
   with a `KeyboardInterrupt` pending there as with any exception they raise.
-- **Shipping builds:** the generated C++ is the same; `snakehead build --shipping` (and
+- **Shipping builds:** the generated C++ is the same; `snakehead build --no-interrupt-checks` (and
   `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`

@@ -80,7 +80,7 @@ str kind(Any x)
         // L14: return f"tuple of {len(x)}: " + ", ".join([kind(y) for y in x])
         list<Any> tmp_5 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
         Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5);
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         list<Any> tmp_7 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
         for (Any y : tmp_7) {  SNK_KEEP(y); SNK_GC_POLL(14);
             str kind_1 = any_bytes_tuples::kind(y);  SNK_CHECK(14);
@@ -147,8 +147,8 @@ list<Any> parts(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1, (bytes) value_1, (str) tmp_2, (bytes) value_2);
+            SNK_ROOTS(out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1,
+                    (bytes) value_1, (str) tmp_2, (bytes) value_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

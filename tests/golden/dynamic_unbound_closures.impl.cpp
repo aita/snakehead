@@ -40,7 +40,7 @@ list<Int> f()
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
     n->value = py::stored<Any>(n, py::dyn::unbound());
     py::fn<Any()> g = g_closure_0{n};
-    list<Int> r;  SNK_ROOTS(n, g, r);
+    list<Int> r = list<Int>::to_fill();  SNK_ROOTS(n, g, r);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -70,11 +70,11 @@ Int g(Int q)
 
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
     n->value = py::stored<Any>(n, py::dyn::unbound());
-    py::fn<Any()> k = lambda_closure_1{n};  SNK_ROOTS(q, n, k, (Any) result_1, (Int) tmp_1);
+    py::fn<Any()> k = lambda_closure_1{n};  SNK_ROOTS(n, k, (Any) result_1, (Int) tmp_1);
     if (q != 0) {
         n->value = py::stored<Any>(n, py::box(Int(2)));  SNK_GC();
     }
-            SNK_DROP(n, q);
+            SNK_DROP(n);
     // L22: return k()
     Any result_1 = k();  SNK_KEEP(result_1); SNK_DROP(k); SNK_CHECK_GC(22);
     Int tmp_1 = py::unbox_int(result_1, nullptr);
@@ -102,7 +102,7 @@ Any h()
     py::Cell<Any>* z = py::make<py::Cell<Any>>();
     len->value = py::stored<Any>(len, py::dyn::unbound());
     z->value = py::stored<Any>(z, py::dyn::unbound());
-    list<py::fn<Any()>> comp;
+    list<py::fn<Any()>> comp = list<py::fn<Any()>>::to_fill();
             SNK_ROOTS(len, z, comp, (list<py::fn<Any()>>) fs, (Any) tmp_1, (py::fn<Any()>) item_1,
                     (Any) result_1);
     for (std::int64_t ZuZu26_9 = 0; ZuZu26_9 < 2; ZuZu26_9++) {  SNK_GC();
@@ -161,7 +161,7 @@ std::pair<list<Int>, list<Int>> comp()
     SNK_DEF("comp", 41, std::pair<list<Int>, list<Int>>);
 
     // L42: return [n for i in range(2)], [n for n in range(2)]
-    list<Int> comp_2;  SNK_ROOTS(comp_2, (list<Int>) comp_3);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_ROOTS(comp_2, (list<Int>) comp_3);
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC();
         comp_2.append(dynamic_unbound_closures::n);
     }
@@ -315,7 +315,7 @@ std::pair<Int, Int> loop(Any xs)
     bool is_set_t = false;
     Int u;
     bool is_set_u = false;
-    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1, (Int) read87);
+    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1);
     // L83: for v in xs:
     //          t: int = v * 2
     //          if t > 4:
@@ -339,7 +339,7 @@ std::pair<Int, Int> loop(Any xs)
                 str("cannot access local variable 't' where it is not associated with a value"))),
                 87);
     }
-    Int read87 = t;  SNK_KEEP(read87);
+    Int read87 = t;
     if (!is_set_u) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
                 py::box(

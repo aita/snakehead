@@ -88,13 +88,15 @@ inline Any snk_h_default_sameZd_t{};
 inline Any squares{};
 inline Any v{};
 inline bool snk_h_set_v{};
-inline Any one{};
-inline bool snk_h_set_one{};
 inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
-inline std::variant<double, Int> snk_h_default_scaledZd_by{};
+inline double snk_h_default_scaledZd_by{};
 inline Int snk_h_default_scaledZd_times{};
+inline double snk_h_default_Zdov200_scaledZd_by{};
+inline Int snk_h_default_Zdov200_scaledZd_times{};
+inline Int snk_h_default_Zdov250_scaledZd_times{};
+inline Int snk_h_default_Zdov300_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
 inline std::variant<double, Int> snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
@@ -117,8 +119,8 @@ inline Any _dyn_v_89_0{};
 inline bool snk_h_set_Zudyn_v_89_0{};
 inline Box* b{};
 inline bool snk_h_set_b{};
-inline Any _dyn_one_114_0{};
-inline bool snk_h_set_Zudyn_one_114_0{};
+inline Any one{};
+inline bool snk_h_set_one{};
 
 // L105: def in_turn(items):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -173,8 +175,10 @@ struct in_turn final : Generator<Any, Any, Any> {
 };
 
 // L12: def clamp(low, x, high):
-std::variant<double, Int> clamp(std::variant<double, Int> low, std::variant<double, Int> x,
-        std::variant<double, Int> high);
+Int snk_h_ov200_clamp(Int low, Int x, Int high);
+
+// L12: def clamp(low, x, high):
+double snk_h_ov250_clamp(double low, double x, double high);
 
 template <class T, class U> SNK_SMALL Any smaller(T a, U b);
 
@@ -419,8 +423,13 @@ template <> inline Any smaller<double, str>(double a, str b)
 std::variant<double, Int> total(Any row);
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL std::variant<double, Int> scaled(std::variant<double, Int> x,
-        std::variant<double, Int> by, Int times);
+double snk_h_ov200_scaled(Int x, double by, Int times);
+
+// L27: def scaled(x, by=RATE, times=COUNT):
+Int snk_h_ov250_scaled(Int x, Int by, Int times);
+
+// L27: def scaled(x, by=RATE, times=COUNT):
+double snk_h_ov300_scaled(double x, Int by, Int times);
 
 // L31: def same(t=PAIR):
 SNK_SMALL Any same(Any t);
@@ -435,11 +444,12 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_h_default_sameZd_t);
     py::trace(tracer, squares);
     py::trace(tracer, v);
-    py::trace(tracer, one);
     py::trace(tracer, COUNT);
     py::trace(tracer, SHARED);
-    py::trace(tracer, snk_h_default_scaledZd_by);
     py::trace(tracer, snk_h_default_scaledZd_times);
+    py::trace(tracer, snk_h_default_Zdov200_scaledZd_times);
+    py::trace(tracer, snk_h_default_Zdov250_scaledZd_times);
+    py::trace(tracer, snk_h_default_Zdov300_scaledZd_times);
     py::trace(tracer, snk_h_default_grownZd_xs);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_w);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
@@ -456,7 +466,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, odd);
     py::trace(tracer, _dyn_v_89_0);
     py::trace(tracer, b);
-    py::trace(tracer, _dyn_one_114_0);
+    py::trace(tracer, one);
 }
 
 // dynamic_types_kept.py's top, which the initialisation runs.

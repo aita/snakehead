@@ -224,8 +224,7 @@ SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock
     } else {
         py::store(this, this->_rlock, *std::get_if<1>(&lock));
     }
-            SNK_DROP(lock);
-    py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>()));
+    py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>::to_fill()));
 }
 
 // L215: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -234,7 +233,7 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
     if (lock != none) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
@@ -310,7 +309,7 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
     if (lock != none) {
         // L253: if lock.acquire(False):
         //           lock.release()
@@ -674,8 +673,8 @@ void Lock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_state);
 }
 
-const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
-        &Lock::descriptor};
+const py::GcType Lock::gc_type = py::by_words(
+        py::GcType{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0, &Lock::descriptor});
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
         py::type_id("threading", "Lock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lock>};
@@ -687,8 +686,8 @@ void RLock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_count);
 }
 
-const py::GcType RLock::gc_type{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0,
-        &RLock::descriptor};
+const py::GcType RLock::gc_type = py::by_words(
+        py::GcType{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0, &RLock::descriptor});
 const py::Descriptor RLock::descriptor{"threading.RLock", nullptr, &RLock::gc_type, "threading",
         py::type_id("threading", "RLock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<RLock>};
@@ -700,8 +699,9 @@ void Condition::trace_fields(py::Tracer& t) const
     py::trace(t, this->_waiters);
 }
 
-const py::GcType Condition::gc_type{sizeof(Condition), &py::trace_object<Condition>, nullptr, false,
-        0, &Condition::descriptor};
+const py::GcType Condition::gc_type =
+        py::by_words(py::GcType{sizeof(Condition), &py::trace_object<Condition>, nullptr, false, 0,
+        &Condition::descriptor});
 const py::Descriptor Condition::descriptor{"threading.Condition", nullptr, &Condition::gc_type,
         "threading", py::type_id("threading", "Condition"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Condition>};
@@ -712,8 +712,8 @@ void Event::trace_fields(py::Tracer& t) const
     py::trace(t, this->_flag);
 }
 
-const py::GcType Event::gc_type{sizeof(Event), &py::trace_object<Event>, nullptr, false, 0,
-        &Event::descriptor};
+const py::GcType Event::gc_type = py::by_words(
+        py::GcType{sizeof(Event), &py::trace_object<Event>, nullptr, false, 0, &Event::descriptor});
 const py::Descriptor Event::descriptor{"threading.Event", nullptr, &Event::gc_type, "threading",
         py::type_id("threading", "Event"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Event>};

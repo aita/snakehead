@@ -176,7 +176,8 @@ str in_list()
 {
     SNK_DEF("in_list", 44, str);
 
-    list<double> comp;  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) k, (list<double>) ys);
+    list<double> comp = list<double>::to_fill();
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) k, (list<double>) ys);
     {
         auto&& held = list<Int>{1, int_big_conversions::huge()};  SNK_KEEP(held);
         for (Int k : held) {  SNK_KEEP(k); SNK_GC_POLL(45);
@@ -355,7 +356,7 @@ SNK_SMALL str pop_none()
 {
     SNK_DEF("pop_none", 110, str);
 
-    list<Int> xs;  SNK_ROOTS(xs, (Int) tmp_1, (str) tmp_2);
+    list<Int> xs = list<Int>::to_fill();  SNK_ROOTS(xs, (Int) tmp_1, (str) tmp_2);
     // L112: return str(xs.pop(3))
     Int tmp_1 = xs.pop(3);  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(112);
     str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(112);

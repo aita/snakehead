@@ -106,7 +106,8 @@ SUNDAY: int = 6
 
 
 # Number of days per month (except for February in leap years)
-mdays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+mdays: list[int] = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+_before: list[int] = [0, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]   # the days of a year before each month
 
 class _Names:
     "A read-only list of names (CPython's are computed for the locale)"
@@ -147,15 +148,12 @@ def leapdays(y1: int, y2: int) -> int:
     return (y2//4 - y1//4) - (y2//100 - y1//100) + (y2//400 - y1//400)
 
 
-def _ordinal(year, month, day):
+def _ordinal(year: int, month: int, day: int) -> int:
     "The proleptic Gregorian ordinal of a date, 1 for January 1 of year 1 (date.toordinal)"
     if not 1 <= day <= _monthlen(year, month):
         raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month {month} in year {year}")
     y = year - 1
-    days = y*365 + y//4 - y//100 + y//400 + day
-    for m in range(1, month):
-        days += _monthlen(year, m)
-    return days
+    return y*365 + y//4 - y//100 + y//400 + _before[month] + (month > FEBRUARY and isleap(year)) + day
 
 
 def weekday(year: int, month: int, day: int) -> int:
@@ -167,7 +165,7 @@ def weekday(year: int, month: int, day: int) -> int:
     return (_ordinal(year, month, day) + 6) % 7
 
 
-def _validate_month(month):
+def _validate_month(month: int) -> None:
     if not 1 <= month <= 12:
         raise IllegalMonthError(month)
 
@@ -175,23 +173,23 @@ def monthrange(year: int, month: int) -> tuple[int, int]:
     """Return weekday of first day of month (0-6 ~ Mon-Sun)
        and number of days (28-31) for year, month."""
     _validate_month(month)
-    day1 = weekday(year, month, 1)
-    ndays = mdays[month] + (month == FEBRUARY and isleap(year))
+    day1: int = weekday(year, month, 1)
+    ndays: int = mdays[month] + (month == FEBRUARY and isleap(year))
     return day1, ndays
 
 
-def _monthlen(year, month):
+def _monthlen(year: int, month: int) -> int:
     return mdays[month] + (month == FEBRUARY and isleap(year))
 
 
-def _prevmonth(year, month):
+def _prevmonth(year: int, month: int) -> tuple[int, int]:
     if month == 1:
         return year-1, 12
     else:
         return year, month-1
 
 
-def _nextmonth(year, month):
+def _nextmonth(year: int, month: int) -> tuple[int, int]:
     if month == 12:
         return year+1, 1
     else:

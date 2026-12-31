@@ -355,18 +355,18 @@ Any matched(Any x)
                 or_3 = tmp_8;
             }
             if (or_3) {
-                Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-                        SNK_KEEP(comp); SNK_CHECK_GC(32);
+                Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(32);
                 Any item32_13;  SNK_KEEP(item32_13);
                 // L32: {**r}
                 Any tmp_9 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(x)
                         ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(x)->items()
                         : py::dyn::callmethod(site_items_1, x, {});  SNK_CHECK(32);
-                py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
+                py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);
+                        SNK_KEEP(loop_1); SNK_CHECK_GC(32);
                 while (loop_1.next(item32_13)) {  SNK_KEEP(item32_13); SNK_GC_POLL(32);
                     auto held = py::dyn::as_pair(py::dyn::unpacked(item32_13, 2));  SNK_KEEP(held);
                     auto& [rest_key, rest_value] = held;  SNK_CHECK(32);
-                    py::dyn::setitem(comp, rest_key, rest_value);  SNK_CHECK(32);
+                    py::dyn::include_item(comp, rest_key, rest_value);  SNK_CHECK(32);
                 }
                         SNK_DROP(loop_1, item32_13); SNK_CHECK_GC(32);
                 r = comp;  SNK_KEEP(r); SNK_DROP(comp);

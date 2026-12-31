@@ -1,0 +1,57 @@
+Ordered.compare_to: may raise NotImplementedError; noalloc
+Point.__init__: noraise; noalloc
+Point.plus: noraise; may allocate: line 18 allocates a Point object (it escapes: returned at line 18)
+Point.compare_to: may raise AssertionError; noalloc
+Number.__init__: noraise; noalloc
+Number.compare_to: may raise TypeError; may allocate: line 34 makes an int that has no range (`self._value` is a field of plain int), which may be a big int, which allocates
+Counted.__init__: noraise; noalloc
+Counted.compare_to: may raise AssertionError; may allocate: line 46 makes an int that has no range (`self.hits` is a field of plain int), which may be a big int, which allocates
+Node.__init__: noraise; noalloc
+last: may raise TypeError; noalloc
+least: may raise NotImplementedError, AssertionError, TypeError; may allocate: line 64 calls Number.compare_to, which makes an int that has no range (`self._value` is a field of plain int), which may be a big int, which allocates (line 34)
+Chain.__init__: noraise; noalloc
+Chain.put: may raise NotImplementedError, AssertionError, TypeError; may allocate: line 74 calls Number.compare_to, which makes an int that has no range (`self._value` is a field of plain int), which may be a big int, which allocates (line 34)
+Chain.each: noraise; may allocate: line 89 calls a function value, which may do anything
+Chain.first: may raise LookupError, AttributeError; noalloc
+Chain.ends: may raise TypeError; noalloc
+chains: may raise NotImplementedError, AssertionError, TypeError, LookupError, AttributeError; may allocate: line 105 allocates a Point object (it escapes: passed to Chain.put, which keeps it at line 108)
+Cell.__init__: noraise; noalloc
+Box.__init__: noraise; may allocate: line 144 allocates a list
+Box.swap: noraise; may allocate: line 149 appends to a list, which can allocate
+Pair.__init__: noraise; may allocate: line 155 allocates a Box object (its field item is a T)
+boxes: noraise; may allocate: line 160 allocates a Cell object (it escapes: passed to Box(), which keeps it at line 160)
+InList.__init__: noraise; noalloc
+InList.__eq__: noraise; noalloc
+holds: noraise; noalloc
+Passed.__init__: noraise; noalloc
+through: noraise; may allocate: line 187 allocates a list
+Moved.__init__: noraise; noalloc
+move: noraise; may allocate: line 196 makes an int that has no range (`x.n` is a field of plain int), which may be a big int, which allocates
+objects: noraise; may allocate: line 201 allocates a Passed object (it escapes: passed to through, which keeps it at line 202)
+Shape.area: may raise NotImplementedError; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Round.__init__: noraise; noalloc
+Round.area: noraise; noalloc
+Tested.kind: noraise; noalloc
+Test.__init__: noraise; noalloc
+Test.kind: noraise; noalloc
+Partly.one: noraise; noalloc
+Partly.two: noraise; noalloc
+Part.__init__: noraise; noalloc
+Part.one: noraise; noalloc
+Named.name: noraise; noalloc
+Tag.__init__: noraise; noalloc
+Tag.name: noraise; may allocate: line 272 allocates a str
+Holder.__init__: noraise; noalloc
+Holder.__repr__: noraise; may allocate: line 280 allocates a str
+bases: may raise NotImplementedError; may allocate: line 284 allocates a Square object (it escapes: stored in a literal at line 284)
+Hidden.__init__: noraise; noalloc
+Hidden.both: may raise OverflowError; noalloc
+ByName.__init__: noraise; noalloc
+Mirror.__init__: noraise; noalloc
+renamed: may raise OverflowError; noalloc
+$init: may raise NotImplementedError, AssertionError, TypeError, LookupError, AttributeError, OverflowError; may allocate: line 322 calls chains, which allocates a Point object (it escapes: passed to Chain.put, which keeps it at line 108) (line 105)
+$start: may raise NotImplementedError, AssertionError, TypeError, LookupError, AttributeError, OverflowError; may allocate: line 322 calls $init, which calls chains, which allocates a Point object (it escapes: passed to Chain.put, which keeps it at line 108) (line 105)
+show (line 119): noraise; noalloc
+lambda (line 123): noraise; noalloc

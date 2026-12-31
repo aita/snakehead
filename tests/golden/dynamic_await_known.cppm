@@ -52,10 +52,6 @@ inline Any snk_u_Zudyndef_driveZd_answers{};
 inline Any c{};
 inline Any kept{};
 
-}  // namespace snk::dynamic_await_known
-
-namespace snk::dynamic_await_known {
-
 // L15: async def ask(what):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _dyn_co_ask final : Generator<Any, Any, Any> {
@@ -460,10 +456,6 @@ struct _dyn_co_thrown final : Generator<Any, Any, Any> {
 
     void trace_fields(py::Tracer& t) const;
 };
-
-}  // namespace snk::dynamic_await_known
-
-export namespace snk::dynamic_await_known {
 
 // L10: def __await__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.

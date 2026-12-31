@@ -131,7 +131,7 @@ let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = 
                      host_imports = []; private_names = [];
                      stmt_locs = Hashtbl.create 1; closures = []; method_closures = []; imports = [] }
 
-let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false }
+let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false; miss = no_miss; clause = no_miss }
 
 (* The body with the flow variables it needs. *)
 let finish_body fx (body : C.stmt list) =
@@ -188,7 +188,7 @@ let default_text (p : param) =
 (* A parameter; [by_value]: one the body assigns (a value struct is then copied, not const&);
    [defaults]: false on a prototype, whose definition has them. *)
 let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
-  (if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
+  (if By_type.is_param p.pvar then By_type.type_name p.pvar else if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
   ^ " " ^ (if p.pvar.boxed then boxed_param_name p.pvar else p.pvar.cname_) ^ (if defaults then default_text p else "")
 
 (* A function's parameters: C++ default arguments only where every parameter after has one
@@ -277,7 +277,8 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(room = 0) (m
     let () = uses_tests := true in
     (* a function the compiler made ($start, which runs the initialisation and main) has no
        frame of its own in a traceback either *)
-    let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name in
+    let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name
+              || m.mod_name = "_snakehead_exports" in   (* (Driver.Exports.name: what gives a module to another; the compiler's own) *)
     let body = frame_lambdas ~lib body in
     (* (a decorated function and its wrapper go by their own names: Syntax.Decorate) *)
     let name = Syntax.Redefined.written_name (Option.value (Syntax.Ctxmgr.source_name name line) ~default:name) in
@@ -324,17 +325,19 @@ let assigned_params (ps : param list) (body : stmt list) =
 let claim_locs a b = List.sort (fun (x : Syntax.Ast.loc) y -> compare x.line y.line) (Option.to_list a @ Option.to_list b)
 
 (* `template <class T, class U> ` before a generic function *)
-let template_head (tps : Syntax.Ast.type_param list) =
+let template_head ?(by_type = []) (tps : Syntax.Ast.type_param list) =
   match tps with
-  | [] -> ""
+  | [] when by_type = [] -> ""
   | tps ->
     (* a Protocol parameter's type parameter: constrained by the Protocol's concept *)
     let kind (t : Syntax.Ast.type_param) = match Hashtbl.find_opt protocol_tvars t.tname with
       | Some p -> qualify p.cmod (Protocol_cpp.concept_name p)
       | None -> "class" in
-    "template <" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> kind t ^ " " ^ Semantic.Names.cpp t.tname) tps) ^ "> "
+    "template <" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> kind t ^ " " ^ Semantic.Names.cpp t.tname) tps @ List.map (fun n -> "class " ^ n) by_type) ^ "> "
 
-let template_prefix (f : func) = template_head f.fast.type_params
+(* (with the types of the function values it is given by their type: By_type) *)
+let template_prefix (f : func) = template_head ~by_type:(By_type.heads f.fsig.params) f.fast.type_params
+let meth_head (me : meth) = template_head ~by_type:(By_type.heads me.msig.params) me.mast.type_params
 
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
@@ -376,7 +379,7 @@ let with_quick (m : module_) ~quick ~once f =
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
-  let quick = if !Lctx.init_of <> None || f.captures <> [] || f.generator <> None || f.fast.type_params <> [] then []
+  let quick = if !Lctx.init_of <> None || f.captures <> [] || f.generator <> None || template_prefix f <> "" then []
     else Twin.before fx m ~global:(quick_name fx) ~self:None ~static:true ~counts:(Semantic.Effects.counts_func f) ~recursive:(Semantic.Effects.is_recursive_func f) f.fsig f.body in
   let body = finish_body fx (with_quick m ~quick ~once:(!Lctx.init_of <> None) (fun () -> lblock fx top_sx f.body)) in
   let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
@@ -388,7 +391,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = ret_cty f.fsig.ret;
             name = func_decl_cpp f;
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
-                ~defaults:(f.fast.type_params = [] || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
+                ~defaults:(template_prefix f = "" || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
             body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ small_prefix (Semantic.Small.func_size f) }
 
@@ -431,6 +434,17 @@ let lower_mono (m : module_) src (f : func) : C.decl list =
                          (template_prefix f) (ret_cty f.fsig.ret) (func_decl_cpp f) (String.concat ", " params) body) in
     decl :: [ C.DBlank ] @ List.concat_map (fun d -> [ d; C.DBlank ]) overloads @ [ fwd ]
   end
+
+(* Whether each reference that an object of the class holds is one word of it, which a store writes whole: a thread that marks the
+   shared heap may then trace the object while others store into it, with no lock (docs/design/threads-gc.md section 20). Not a value of
+   several words with a reference in it, and of the classes above it only the program's own. *)
+let rec by_words (c : cls) =
+  let word (t : ty) = match t with
+    | TInt | TStr | TList _ | TDict _ -> true
+    | (TClass k | TOptional (TClass k)) when not k.value -> not k.cbuiltin && k.chost = None && not (is_protocol k)
+    | t -> not (holds_references t) in
+  not c.value && c.ckind = CKPlain && c.chost = None && not c.cbuiltin && List.for_all (fun (f : field) -> word f.fty) c.fields
+  && (match c.base with None -> true | Some b -> by_words b)
 
 (* The collector's view of a struct: each field through snakehead::trace (this->, as a field may be
    named t), the base class's fields first. *)
@@ -815,7 +829,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let own = if owns_self c me then Some (fresh_plain fx "self") else None in
   let fx = { fx with self_via = own } in
   in_init := me.mname = "__init__";
-  let quick = if is_exit || me.mast.type_params <> [] then []
+  let quick = if is_exit || meth_head me <> "" then []
     else Twin.before fx m ~global:(quick_name fx) ~self:(Some c) ~static:(static_member me) ~counts:(Semantic.Effects.counts_meth me) ~recursive:(Semantic.Effects.is_recursive_meth me) me.msig me.mbody in
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (with_quick m ~quick ~once:(own <> None || is_exit) (fun () -> lblock fx top_sx me.mbody))) in
   let body = match own with Some n -> C.s (C.Decl ("const " ^ cls_cpp c, n, C.Eq (C.Un ("*", C.Id "this")))) :: body | None -> body in
@@ -865,14 +879,14 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
              fields; fsrc = Some (def_id m me.mloc);
-             prefix = template_head me.mast.type_params ^ small_prefix (Semantic.Small.meth_size me) ^ method_prefix c me } in
+             prefix = meth_head me ^ small_prefix (Semantic.Small.meth_size me) ^ method_prefix c me } in
   if not out_of_line then (C.MFunc f, [])
   else
     (* declared in the struct, defined after every class (it uses one defined later) *)
     (C.MText (Printf.sprintf "%s%s %s(%s)%s;" f.prefix ret f.name (String.concat ", " params) f.qual),
      [ C.DBlank;
        C.DFunc { f with name = cls_cpp c ^ "::" ^ f.name; params = params_def;
-                        prefix = template_head c.tparams ^ template_head me.mast.type_params;
+                        prefix = template_head c.tparams ^ meth_head me;
                         qual = (if c.value && not (static_member me) then " const" else "") } ])
 
 (* A constrained generic method checked once per combination of its constraints
@@ -1276,7 +1290,7 @@ let eq_method (c : cls) : C.member =
               params = [ "const " ^ cls_cpp root ^ "* " ^ other_ ]; qual = " const override"; inits = [];
               body = generated_guard c "__eq__" (C.Id "false") [ C.s (C.ExprS (C.Id cast)); C.s (C.Return (Some body)) ]; fields = []; fsrc = None; prefix = "" }
   else
-    let overridden = List.exists (fun (d : cls) -> d != c && Semantic.Types.gen_eq d) (Semantic.Types.subtree c) in
+    let overridden = List.exists (fun (d : cls) -> d != c && (Semantic.Types.gen_eq d || Semantic.Types.replaces_gen_eq d)) (Semantic.Types.subtree c) in
     C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
               params = [ other_param c ]; qual = " const"; inits = []; body = generated_guard c "__eq__" (C.Id "false") [ C.s (C.Return (Some body)) ]; fields = []; fsrc = None;
               prefix = (if overridden then "virtual " else "") }
@@ -1363,6 +1377,14 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                     && (match f.fty with TList _ | TDict _ | TSet _ -> true | _ -> false) -> unfilled_value (field_ty f.fty)
         | _ -> C.Brace [] in
       let ty = if Semantic.Field_ranges.is_machine c f then (need "cstdint"; raw_int ()) else field_ty f.fty in
+      (* (two words side by side, which some processors read and write whole: snakehead::field_align) *)
+      let ty = match base_ty f.fty with
+        | (TTuple _ | TUnion _ | TOptional _ | TMaybe _ | TAny | TClass { value = true; _ })
+          when Syntax.Threads.atomic () && Syntax.Threads.atomic_fields () && not c.value
+               && not (Semantic.Thread_types.own_field (TClass c) f) && not (String.ends_with ~suffix:"*" ty) && not (String.starts_with ~prefix:"snakehead::member<" ty) ->
+          uses_tests := true;
+          Printf.sprintf "SNK_FIELD(%s)" ty
+        | _ -> ty in
       C.MField (ty, Semantic.Names.cpp f.fname, init)) c.fields in
   (* dynamic code's attributes set after __init__ (Dyn_tables), on the root of the chain *)
   let fields = fields @ (if Dyn_tables.carries_extras c then [ C.MField ("snakehead::Any", Dyn_tables.extras_member, C.Brace []) ] else []) in
@@ -1425,7 +1447,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
             g.maybe_unset) (chain_inst c) in
       if body = [] then []
       else [ C.MBlank; C.MFunc { C.comment = [ "(the class defaults an object of this class reads where it has not set the field)" ];
-                                 ret = ""; name = Semantic.Names.type_cpp c.cname; params = []; qual = ""; inits = []; body; fields = []; fsrc = None; prefix = "" } ]
+                                 ret = ""; name = Semantic.Names.type_cpp ~md:c.cmod c.cname; params = []; qual = ""; inits = []; body; fields = []; fsrc = None; prefix = "" } ]
     end in
   (* the order root of its chain: the record of the order its objects' fields were first set in,
      which vars() lists them in (Semantic.Unset.order_root) *)
@@ -1469,6 +1491,10 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
          @ written_repr_override c
+         @ (if Semantic.Types.replaces_gen_eq c && (Semantic.Types.eq_root (Option.get c.base)).compared then
+              let root = cls_cpp (Semantic.Types.eq_root (Option.get c.base)) in
+              [ C.MText (Printf.sprintf "bool eq_(const %s* %s) const override { return const_cast<%s*>(this)->eq_(const_cast<%s*>(%s)); }" root other (cls_cpp c) root other) ]
+            else [])
          @ default_text_methods c
          @ default_ne_method c
          @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
@@ -1622,11 +1648,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
            | fs -> String.concat " | " fs in
          let md = Hir.py_module_of c in
          let unshared = Semantic.Thread_types.is_unshared c in
+         let made_by = if unshared then Some "never_shared" else if !Syntax.Threads.on && not (refers_to_nothing c) && by_words c then Some "by_words" else None in
          (* the collector's type, whose extension pointer is the descriptor (what makes the
             class visible to script code), and the descriptor, which points back to it *)
          [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type%s{sizeof(%s), %s, %s, false, 0, &%s::descriptor}%s;"
-                      head cn (if unshared then " = snakehead::never_shared(snakehead::GcType" else "") cn
-                      (if refers_to_nothing c then "nullptr" else "&snakehead::trace_object<" ^ cn ^ ">") finalize cn (if unshared then ")" else ""));
+                      head cn (match made_by with Some f -> " = snakehead::" ^ f ^ "(snakehead::GcType" | None -> "") cn
+                      (if refers_to_nothing c then "nullptr" else "&snakehead::trace_object<" ^ cn ^ ">") finalize cn (if made_by <> None then ")" else ""));
            C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>%s};"
                       head cn (exc_type_name c) base_desc cn md md c.cname flags cn display) ])
    @ exc_str in
@@ -2216,7 +2243,7 @@ let source_map (m : module_) ~cpp_name ~thunks (records : (int * int) list) =
 " cpp_line);
         last := -1
       end else
-      match Hashtbl.find_opt m.stmt_locs id with
+      match Option.map Syntax.Ast.written (Hashtbl.find_opt m.stmt_locs id) with
       | Some (loc : Syntax.Ast.loc) when loc.line <> !last ->
         last := loc.line;
         Buffer.add_string b (Printf.sprintf "%d %d %s\n" cpp_line loc.line (String.trim (src_line src loc.line)))

@@ -7,7 +7,11 @@
    the class, and == of the same fields of both, none of them a float, or of the same sum of int fields. *)
 
 open Hir
-module A = Syntax.Ast
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
 
 (* [fields]: the class's, with their types *)
 let sure_of_itself (c : A.classdef) (fields : (string * ty) list) =
@@ -15,7 +19,7 @@ let sure_of_itself (c : A.classdef) (fields : (string * ty) list) =
     let a = f.fargs in
     match a.posonlyargs @ a.args with
     | [ self; other ] when f.decorators = [] && (not f.is_async) && a.vararg = None && a.kwarg = None && a.kwonlyargs = [] ->
-      let name n (e : A.expr) = match e.desc with A.Name m -> m = n | _ -> false in
+      let name n (e : A.expr) = match e.desc with A.Name (m, _) -> m = n | _ -> false in
       let isinstance (e : A.expr) = match e.desc with
         | A.Call (g, [ x; k ], []) -> name "isinstance" g && name other.name x && name c.cname k
         | _ -> false in
@@ -47,7 +51,7 @@ let sure_of_itself (c : A.classdef) (fields : (string * ty) list) =
     | _ -> false in
   let rec all b = List.for_all (fun (s : A.stmt) -> match s.s with
       | A.FunctionDef f when f.fname = "__eq__" -> sure f
-      | A.Assign (ts, _) -> not (List.exists (fun (t : A.expr) -> match t.desc with A.Name "__eq__" -> true | _ -> false) ts)
+      | A.Assign (ts, _) -> not (List.exists (fun (t : A.expr) -> match t.desc with A.Name ("__eq__", _) -> true | _ -> false) ts)
       | A.If (_, a, b) -> all a && all b
       | _ -> true) b in
   all c.cbody

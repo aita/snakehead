@@ -165,12 +165,12 @@ str Square::snk_h_dflt_label(Int mask, str sep)
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         sep = "=";
     }
-            SNK_ROOTS(this, sep, (str) dflt_own_5_label_Square_1);
+            SNK_ROOTS(this, (str) dflt_own_5_label_Square_1);
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
     //          return super().label(sep) + end
 
     str dflt_own_5_label_Square_1 = snk_h_dflt_own_5_label_Square(2, sep, ".");
-            SNK_KEEP(dflt_own_5_label_Square_1); SNK_DROP(sep); SNK_CHECK_GC(43);
+            SNK_KEEP(dflt_own_5_label_Square_1); SNK_CHECK_GC(43);
     return dflt_own_5_label_Square_1;
 }
 
@@ -186,12 +186,12 @@ str Square::snk_h_dflt_own_5_label_Square(Int mask, str sep, str end)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         end = ".";
     }
-            SNK_ROOTS(this, sep, end, (str) own_5_label_Square_1);
+            SNK_ROOTS(this, (str) own_5_label_Square_1);
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
     //          return super().label(sep) + end
 
     str own_5_label_Square_1 = snk_h_own_5_label_Square(sep, end);
-            SNK_KEEP(own_5_label_Square_1); SNK_DROP(end, sep); SNK_CHECK_GC(43);
+            SNK_KEEP(own_5_label_Square_1); SNK_CHECK_GC(43);
     return own_5_label_Square_1;
 }
 
@@ -249,12 +249,12 @@ SNK_SMALL str Tile::snk_h_dflt_label(Int mask, str sep)
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         sep = "~";
     }
-            SNK_ROOTS(this, sep, (str) own_5_label_Square_1);
+            SNK_ROOTS(this, (str) own_5_label_Square_1);
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     //          return f"tile{sep}{self.n}{end}"
 
     str own_5_label_Square_1 = snk_h_own_5_label_Square(sep, "!");
-            SNK_KEEP(own_5_label_Square_1); SNK_DROP(sep); SNK_CHECK_GC(64);
+            SNK_KEEP(own_5_label_Square_1); SNK_CHECK_GC(64);
     return own_5_label_Square_1;
 }
 
@@ -270,12 +270,12 @@ SNK_SMALL str Tile::snk_h_dflt_own_5_label_Square(Int mask, str sep, str end)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         end = "!";
     }
-            SNK_ROOTS(this, sep, end, (str) own_5_label_Square_1);
+            SNK_ROOTS(this, (str) own_5_label_Square_1);
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     //          return f"tile{sep}{self.n}{end}"
 
     str own_5_label_Square_1 = snk_h_own_5_label_Square(sep, end);
-            SNK_KEEP(own_5_label_Square_1); SNK_DROP(end, sep); SNK_CHECK_GC(64);
+            SNK_KEEP(own_5_label_Square_1); SNK_CHECK_GC(64);
     return own_5_label_Square_1;
 }
 
@@ -385,11 +385,11 @@ str Shape::snk_h_dflt_label(Int mask, str sep)
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         sep = "-";
     }
-            SNK_ROOTS(this, sep, (str) label_1);
+            SNK_ROOTS(this, (str) label_1);
     // L22: def label(self, sep: str = "-") -> str:
     //          return f"shape{sep}{self.n}"
 
-    str label_1 = label(sep);  SNK_KEEP(label_1); SNK_DROP(sep); SNK_CHECK_GC(22);
+    str label_1 = label(sep);  SNK_KEEP(label_1); SNK_CHECK_GC(22);
     return label_1;
 }
 
@@ -400,7 +400,7 @@ void through_shape(Shape* s)
     SNK_ROOTS(s, (py::stack<Square>) square_obj, (Shape*) g, (str) dflt_label_1, (Shape*) _add_1,
             (str) dflt_label_2, (str) dflt_label_3, (str) label_1,
             (std::variant<Int, str, std::monostate>) find_1,
-            (std::variant<Int, str, std::monostate>) find_2, (Shape*) p, (str) value_1);
+            (std::variant<Int, str, std::monostate>) find_2, (Shape*) p);
 
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
     Shape* g = s->grown(1);  SNK_KEEP(g); SNK_CHECK_GC(77);
@@ -420,15 +420,15 @@ void through_shape(Shape* s)
             SNK_CHECK_GC(78);
     Shape* p = s->parent();  SNK_KEEP(p); SNK_CHECK(79);
     // L80: print("none" if p is None else p.label())
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (p == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str dflt_label_4 = p->snk_h_dflt_label(1, "-");  SNK_CHECK(80);
-        value_1 = dflt_label_4;  SNK_KEEP(value_1);
+        value_1 = dflt_label_4;
     }
             SNK_DROP(p);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(80);
+    py::print(value_1);  SNK_CHECK_GC(80);
     s->note(py::init(square_obj.make(), 9));  SNK_DROP(s); SNK_CHECK_GC(81);
 }
 
@@ -464,7 +464,7 @@ void through_square(Square* s)
     py::print(snk_u, snk_u_1, snk_u_2,
             py::line_arg(dflt_own_5_label_Square_1),
             py::line_arg(dflt_own_5_label_Square_2));
-            SNK_DROP(dflt_own_5_label_Square_1, dflt_own_5_label_Square_2); SNK_CHECK_GC(90);
+            SNK_DROP(dflt_own_5_label_Square_1, dflt_own_5_label_Square_2); SNK_CHECK_GC(85);
     // L92: print(s.find(3) + 1, s.parent.side())
     Int own_4_find_Square_1 = s->snk_h_own_4_find_Square(3);  SNK_KEEP(own_4_find_Square_1);
     Square* own_6_parent_Square_1 = s->snk_h_own_6_parent_Square();
@@ -527,7 +527,7 @@ void snk_h_top()
             SNK_KEEP(own_5_grown_Square_1); SNK_CHECK_GC(105);
     Int snk_u_4 =
             own_5_grown_Square_1->n;  SNK_DROP(own_5_grown_Square_1);
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_CHECK_GC(105);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_CHECK_GC(100);
     // L107: m += 2
     Mosaic* own_7_ZuZuadd_ZuZuMosaic_2 = override_wider::m->snk_h_own_7_ZuZuadd_ZuZuMosaic(2);
             SNK_CHECK(107);

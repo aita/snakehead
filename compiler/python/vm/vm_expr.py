@@ -242,16 +242,24 @@ LSETS = [LSET, LSETI, LSETF, LSETB, LSETR]
 LAPPENDS = [LAPPEND, LAPPENDI, LAPPENDF, LAPPENDB, LAPPENDR]
 
 
-def lget(t: Ty) -> int:
-    return LGETV if narrow_kind(t) != 0 else LGETS[list_kind(t)]
+def list_abc(code: Code, op: int, t: Ty, a: int, b: int, c: int) -> None:
+    """A list's instruction, for one of fixed-width items with the word that says their kind."""
+    code.abc(op, a, b, c)
+    kind = narrow_kind(t)
+    if kind != 0:
+        code.word(kind)
 
 
-def lset(t: Ty) -> int:
-    return LSETV if narrow_kind(t) != 0 else LSETS[list_kind(t)]
+def lget(code: Code, t: Ty, a: int, b: int, c: int) -> None:
+    list_abc(code, LGETV if narrow_kind(t) != 0 else LGETS[list_kind(t)], t, a, b, c)
 
 
-def lappend(t: Ty) -> int:
-    return LAPPENDV if narrow_kind(t) != 0 else LAPPENDS[list_kind(t)]
+def lset(code: Code, t: Ty, a: int, b: int, c: int) -> None:
+    list_abc(code, LSETV if narrow_kind(t) != 0 else LSETS[list_kind(t)], t, a, b, c)
+
+
+def lappend(code: Code, t: Ty, a: int, b: int) -> None:
+    list_abc(code, LAPPENDV if narrow_kind(t) != 0 else LAPPENDS[list_kind(t)], t, a, b, 0)
 
 
 # What the C++ names of the wrappers of stdlib/'s own C functions start with (Ffi.wrapper_cpp)
@@ -903,7 +911,7 @@ def list_display(g: Gen, code: Code, line: int, ty: Ty, xs: list[Expr], d: int) 
     for x in xs:
         saved = code.top
         r = expr(g, code, x)
-        code.abc(lappend(elt), at, r, 0)
+        lappend(code, elt, at, r)
         code.top = saved
     code.abc(MOV, d, at, 0)
 
@@ -917,7 +925,7 @@ def pack(g: Gen, code: Code, line: int, elt: Ty, xs: list[Expr], spread: list[bo
         saved = code.top
         if not whole:
             r = expr(g, code, x)
-            code.abc(lappend(elt), at, r, 0)
+            lappend(code, elt, at, r)
         else:
             match base_ty(x.ty):
                 case TTuple(ts):
@@ -925,7 +933,7 @@ def pack(g: Gen, code: Code, line: int, elt: Ty, xs: list[Expr], spread: list[bo
                     for i in range(len(ts)):
                         t = code.temp(line)
                         code.abc(TGET, t, r, i)
-                        code.abc(lappend(elt), at, t, 0)
+                        lappend(code, elt, at, t)
                 case _:
                     base = code.temps(2, line)
                     code.abc(MOV, base, at, 0)
@@ -1526,7 +1534,7 @@ def index(g: Gen, code: Code, line: int, a: Expr, i: Expr, d: int) -> None:
         case TList(e):
             ra = expr(g, code, a)
             ri = expr(g, code, i)
-            code.abc(lget(e), d, ra, ri)
+            lget(code, e, d, ra, ri)
         case TTupleOf():
             base = code.temps(2, line)
             into(g, code, a, base)

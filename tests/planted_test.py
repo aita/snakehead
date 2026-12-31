@@ -3,11 +3,11 @@
 
     python tests/planted_test.py [--snakehead PATH] [--keep DIR]
 
-corpus_test --store-entry --assert-ranges builds every program once with two checks on, beside what every dev build
+corpus_test --store-entry -X assert-ranges builds every program once with two checks on, beside what every dev build
 has (freed cells filled with a pattern). A check that another hides would pass for ever, so here each has a fault of its
 kind planted in a copy of the runtime, and a program that meets it must end in that check's error with all of them on:
 
-- ord() gives more than the compiler proved of it: --assert-ranges;
+- ord() gives more than the compiler proved of it: -X assert-ranges;
 - a list that shared objects refer to takes an element without publishing it: the store entry's cycle at the end;
 - a list's element is given back while the list holds it: the pattern, where the element is read.
 
@@ -83,16 +83,16 @@ FAULTS = [
     # (as it was before lists published what a change in place stores)
     Fault("the store entry", "include/snakehead/list.hpp", "#if defined(SNAKEHEAD_THREADS_RACY) || !defined(SNAKEHEAD_THREADS)\n        return stored(o_, value);\n",
           "#if defined(SNAKEHEAD_THREADS_RACY)\n        return stored(o_, value);\n",
-          PROGRAM_SHARED, "[[0], [1, 2, 3]]\n", "a store passed the store entry by", ("", ["--assert-ranges"])),
+          PROGRAM_SHARED, "[[0], [1, 2, 3]]\n", "a store passed the store entry by", ("", ["-X", "assert-ranges"])),
     Fault("a freed cell", "include/snakehead/list.hpp", "        o_->items.push_back_unshared(in_place(value));\n",
           "        o_->items.push_back_unshared(in_place(value));\n        if constexpr (requires { value.object(); })\n            snakehead::gc::release(value.object());\n",
-          PROGRAM_HELD, "[[1, 2, 3]]\n", "", (f"{STORE_ENTRY} {NO_PATTERN}", ["--assert-ranges"])),
+          PROGRAM_HELD, "[[1, 2, 3]]\n", "", (f"{STORE_ENTRY} {NO_PATTERN}", ["-X", "assert-ranges"])),
 ]
 
 
 def build_and_run(snakehead: Path, runtime: Path, program: Path, out: Path, flags: str, options: list[str]) -> tuple[int, str, str]:
     env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": flags, "SNAKEHEAD_NO_CACHE": "1"}
-    b = subprocess.run([str(snakehead), "build", str(program), "--cc", "clang", "--runtime", str(runtime), "-o", str(out), *options],
+    b = subprocess.run([str(snakehead), "build", str(program), "--cc", "clang", "--runtime", str(runtime), "--build-dir", str(out), *options],
                        capture_output=True, text=True, env=env)
     if b.returncode != 0:
         raise SystemExit(f"planted_test: {program.name} does not build:\n{b.stdout[-1000:]}{b.stderr[-3000:]}")
@@ -120,7 +120,7 @@ def main() -> int:
                 for i, f in enumerate(FAULTS):
                     whole = here / f"whole_{i}.py"
                     whole.write_text(f.program, encoding="utf-8")
-                    code, out, err = build_and_run(args.snakehead, ROOT / "runtime", whole, here / "whole", STORE_ENTRY, ["--assert-ranges"])
+                    code, out, err = build_and_run(args.snakehead, ROOT / "runtime", whole, here / "whole", STORE_ENTRY, ["-X", "assert-ranges"])
                     if (code, out) != (0, f.output):
                         return f"the runtime as it is, the program for {f.name}: exit status {code}, output {out!r}\n{err[-1000:]}"
             runtime = here / "runtime"
@@ -130,7 +130,7 @@ def main() -> int:
             if text.count(fault.was) != 1:
                 return f"{fault.name}: runtime/{fault.file} has the text to change {text.count(fault.was)} times, not once"
             source.write_text(text.replace(fault.was, fault.planted), encoding="utf-8")
-            code, out, err = build_and_run(args.snakehead, runtime, program, here / "all", STORE_ENTRY, ["--assert-ranges"])
+            code, out, err = build_and_run(args.snakehead, runtime, program, here / "all", STORE_ENTRY, ["-X", "assert-ranges"])
             if code == 0 and out == fault.output:
                 return f"{fault.name}: not found with all the checks on"
             if fault.error not in err:

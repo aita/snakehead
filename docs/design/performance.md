@@ -50,7 +50,7 @@ Seconds, the median of 5 runs; one cloud machine (Xeon 2.1 GHz with AVX2, 4 core
   support package. The twin checks what compiled code does not.
 - **P3. A debug build checks everything**, unchecked places included, and stops at the first broken
   promise with its line. The tests of an unchecked function are run in that build.
-- **P4. The reports say what is left.** `snakehead check --checks` lists each check kept in a loop and why;
+- **P4. The reports say what is left.** `snakehead check --report=bounds` lists each check kept in a loop and why;
   it is to say too whether a loop was vectorised, from clang's remarks, at the Python line.
 
 ## 3. Data: bytes and structs in place

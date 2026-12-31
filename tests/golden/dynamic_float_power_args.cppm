@@ -9,7 +9,6 @@
 //         it.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_float_power_args;
@@ -26,7 +25,10 @@ using py::Int;
 export namespace snk::dynamic_float_power_args {
 
 // L7: def power(x, y):
-void power(double x, std::variant<double, Int> y);
+void snk_h_ov200_power(double x, double y);
+
+// L7: def power(x, y):
+void snk_h_ov250_power(double x, Int y);
 
 // dynamic_float_power_args.py's top, which the initialisation runs.
 void snk_h_top();

@@ -36,44 +36,44 @@ f 89 109 37 two_deep
 124 56 return x + 1  # (no break of its own: an int)
 f 113 125 50 inner_only
 128 59 def reached(n: int) -> int:
-133 60 while True:
-134 61 for i in range(n):
-153 62 if i == 2:
-154 63 break
-160 62 if i == 2:
-161 63 break
-166 61 for i in range(n):
-167 65 break
-169 66 n -= 1
-171 67 print("left", n)
-172 68 return n
-f 129 173 59 reached
-176 71 def bound(n: int) -> str:
-181 72 while True:
-182 73 while n > 5:
-183 74 n -= 1
-185 76 s = "bound"
-186 77 break
-188 78 return s
-f 177 189 71 bound
-192 81 def with_else(n: int) -> str:
-197 82 out = ""
-199 83 while n > 0:
-203 84 for i in range(n):
-223 85 if i == 3:
-224 86 break
-230 85 if i == 3:
-231 86 break
-236 84 for i in range(n):
-237 88 out += "b"
-238 89 break
-241 90 n -= 5
-244 83 while n > 0:
-245 92 out += "e"
-247 93 return out
-f 193 248 81 with_else
-251 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))
-274 97 print(after_none(None), after_none(4), two_deep(None), two_deep(4), inner_only(None))
-285 98 print(reached(5), bound(9), with_else(5), with_else(6), with_else(3), with_else(0))
-f 252 293 1 <module>
-297 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))
+132 60 while True:
+133 61 for i in range(n):
+151 62 if i == 2:
+152 63 break
+158 62 if i == 2:
+159 63 break
+164 61 for i in range(n):
+165 65 break
+167 66 n -= 1
+169 67 print("left", n)
+170 68 return n
+f 129 171 59 reached
+174 71 def bound(n: int) -> str:
+179 72 while True:
+180 73 while n > 5:
+181 74 n -= 1
+183 76 s = "bound"
+184 77 break
+186 78 return s
+f 175 187 71 bound
+190 81 def with_else(n: int) -> str:
+195 82 out = ""
+197 83 while n > 0:
+199 84 for i in range(n):
+218 85 if i == 3:
+219 86 break
+225 85 if i == 3:
+226 86 break
+231 84 for i in range(n):
+232 88 out += "b"
+233 89 break
+236 90 n -= 5
+239 83 while n > 0:
+240 92 out += "e"
+242 93 return out
+f 191 243 81 with_else
+246 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))
+269 97 print(after_none(None), after_none(4), two_deep(None), two_deep(4), inner_only(None))
+280 98 print(reached(5), bound(9), with_else(5), with_else(6), with_else(3), with_else(0))
+f 247 288 1 <module>
+292 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))

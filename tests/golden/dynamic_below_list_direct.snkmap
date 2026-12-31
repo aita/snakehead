@@ -4,7 +4,7 @@ file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 34 0 
 40 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-42 822 def update(self, other=(), /, **kwds):
+42 826 def update(self, other=(), /, **kwds):
 48 0 
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
 39 94 class ListObject:
@@ -35,15 +35,15 @@ g 32
 181 127 def __contains__(self, value):
 186 128 return value in self._snk_l
 195 131 def __getitem__(self, i):
-204 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+205 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
 210 133 return i._snk_get(self._snk_l)
 221 134 return self._snk_l[i]
 240 136 def __setitem__(self, i, value):
-251 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+252 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
 260 138 i._snk_set(self._snk_l, value)
 270 140 self._snk_l[i] = value
 288 142 def __delitem__(self, i):
-299 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+300 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
 308 144 i._snk_del(self._snk_l)
 318 146 del self._snk_l[i]
 336 148 def __eq__(self, other):
@@ -316,99 +316,99 @@ l 496 499
 l 500 503
 f 402 504 78 growing
 507 97 def only(n):
-520 98 q = Quiet()
-522 99 r = Quiet()
-527 100 for i in range(n):
-542 101 q.append(Sub(i) if i % 2 else Sub2(i))
-551 102 r.append("s")
-562 101 q.append(Sub(i) if i % 2 else Sub2(i))
-571 102 r.append("s")
-580 103 for x in q:
-584 104 print(x.only(), end=" ")
-593 105 for s in r:
-596 106 print(s, end=" ")
-599 107 print()
-f 508 600 97 only
-603 110 def none(n):
-614 111 q = Quiet()
-617 112 q.append(None)
-621 113 q.append(Sub(n))
-629 114 q.append(Sub2(n))
-641 115 for x in q:
-644 116 if x is None:
-645 117 print("none")
-648 119 print(x.only())
-660 120 for x in q:
-663 121 try:
-665 122 print(x.only())
-l 664 669
-671 124 print(e)
-l 670 673
-f 604 676 110 none
-679 127 def reuse(q):
-687 128 for x in q:
-691 129 print(x.n)
-696 130 x = "text"
-697 131 print(x)
-698 132 for k in range(2):
-703 133 for x in q:
-706 134 print(x)
-712 135 print(x)
-f 680 713 127 reuse
-715 139 setattr(q, name, lambda x: print("mine", x))
-f 716 723 139 <lambda>
-726 138 def named(q, name):
-733 139 setattr(q, name, lambda x: print("mine", x))
-g 739
-740 139 setattr(q, name, lambda x: print("mine", x))
-744 140 q.append(3)
-748 141 print(q)
-f 727 750 138 named
-753 157 def others():
-762 158 named(Items(), "app" + "end")
-766 159 m = Own(3)
-768 160 m.append(4)
-772 161 print(m, len(m))
-774 162 n = Later()
-777 163 n.append(4)
-781 164 print(n)
-f 754 783 157 others
-785 154 Later.append = lambda self, x: print("class", x)
-f 786 797 154 <lambda>
-800 6 class Quiet(list):
-810 151 pass
-815 154 Later.append = lambda self, x: print("class", x)
-g 819
-820 154 Later.append = lambda self, x: print("class", x)
-824 168 use(Items())
-828 169 use(Loud())
-831 170 errors()
-832 171 growing()
-833 172 only(4)
-834 173 none(5)
-836 174 z = Quiet()
-843 175 z.append(Sub(4))
-851 176 reuse(z)
-853 177 others()
-f 801 854 1 <module>
-858 6 class Quiet(list):
-g 1012
-1013 6 class Quiet(list):
-g 1031
-1032 6 class Quiet(list):
-g 1034
-1035 6 class Quiet(list):
-g 1048
-1049 6 class Quiet(list):
-g 1061
-1062 6 class Quiet(list):
-g 1087
-1088 6 class Quiet(list):
-g 1090
-1091 6 class Quiet(list):
-g 1093
-1094 6 class Quiet(list):
-g 1097
-1098 6 class Quiet(list):
-g 1125
-1126 6 class Quiet(list):
+519 98 q = Quiet()
+521 99 r = Quiet()
+526 100 for i in range(n):
+540 101 q.append(Sub(i) if i % 2 else Sub2(i))
+549 102 r.append("s")
+560 101 q.append(Sub(i) if i % 2 else Sub2(i))
+569 102 r.append("s")
+578 103 for x in q:
+582 104 print(x.only(), end=" ")
+591 105 for s in r:
+594 106 print(s, end=" ")
+597 107 print()
+f 508 598 97 only
+601 110 def none(n):
+612 111 q = Quiet()
+615 112 q.append(None)
+619 113 q.append(Sub(n))
+627 114 q.append(Sub2(n))
+639 115 for x in q:
+642 116 if x is None:
+643 117 print("none")
+646 119 print(x.only())
+658 120 for x in q:
+661 121 try:
+663 122 print(x.only())
+l 662 667
+669 124 print(e)
+l 668 671
+f 602 674 110 none
+677 127 def reuse(q):
+685 128 for x in q:
+689 129 print(x.n)
+694 130 x = "text"
+695 131 print(x)
+696 132 for k in range(2):
+701 133 for x in q:
+704 134 print(x)
+710 135 print(x)
+f 678 711 127 reuse
+713 139 setattr(q, name, lambda x: print("mine", x))
+f 714 721 139 <lambda>
+724 138 def named(q, name):
+731 139 setattr(q, name, lambda x: print("mine", x))
+g 737
+738 139 setattr(q, name, lambda x: print("mine", x))
+742 140 q.append(3)
+746 141 print(q)
+f 725 748 138 named
+751 157 def others():
+760 158 named(Items(), "app" + "end")
+764 159 m = Own(3)
+766 160 m.append(4)
+770 161 print(m, len(m))
+772 162 n = Later()
+775 163 n.append(4)
+779 164 print(n)
+f 752 781 157 others
+783 154 Later.append = lambda self, x: print("class", x)
+f 784 795 154 <lambda>
+798 6 class Quiet(list):
+808 151 pass
+813 154 Later.append = lambda self, x: print("class", x)
+g 817
+818 154 Later.append = lambda self, x: print("class", x)
+822 168 use(Items())
+826 169 use(Loud())
+829 170 errors()
+830 171 growing()
+831 172 only(4)
+832 173 none(5)
+834 174 z = Quiet()
+841 175 z.append(Sub(4))
+849 176 reuse(z)
+851 177 others()
+f 799 852 1 <module>
+856 6 class Quiet(list):
+g 1010
+1011 6 class Quiet(list):
+g 1029
+1030 6 class Quiet(list):
+g 1032
+1033 6 class Quiet(list):
+g 1046
+1047 6 class Quiet(list):
+g 1059
+1060 6 class Quiet(list):
+g 1085
+1086 6 class Quiet(list):
+g 1088
+1089 6 class Quiet(list):
+g 1091
+1092 6 class Quiet(list):
+g 1095
+1096 6 class Quiet(list):
+g 1123
+1124 6 class Quiet(list):

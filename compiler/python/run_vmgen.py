@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Runs the VM's generator (vm/vmgen.py) on programs' HIR as JSON (`snakehead hir`), for tests/selfhost_test.py.
+"""Runs the VM's generator (vm/vmgen.py) on programs' HIR as JSON (`snakehead emit hir`), for tests/selfhost_test.py.
 
     run_vmgen.py [--repeat N] LIST       LIST: lines of `HIR.json IMAGE`, the image's hex digits written
 """

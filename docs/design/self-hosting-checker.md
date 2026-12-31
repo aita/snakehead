@@ -88,9 +88,9 @@ The contract is there, and the replay holds: B, C and D can be ported apart, onc
 | **C. Expressions** | `check`: names, attributes, operators, comparisons, displays, conditions; `dunders`; `types`' `expect_ty` and dynamic code | 2,800 | an expression's HIR and type | each expression of the replay | the same |
 | **D. Calls** | `check`: calls, generic calls, built-ins, methods of built-in types, iterators, jobs, reflection, `TypedDict`; `builtins`, `bytes_check`, `array_check` | 4,500 | a call's HIR | each call of the replay | the same |
 | **E. C** | `cdef`, `ffi`, `cdata_check`, `cdata_views` | 1,800 | the types of a cdef; cdata's calls and conversions | the parsed types as text (as `compiler/ocaml/tests/cdef`); then as C and D | `tests/ffi`, damaged cdefs |
-| **F. Inference and the whole** | `implicit`, `infer`, `type_args`; `check`: inference runs, a module, its initialisation; `front`: the program | 2,300 | the hints; the program | `--show-inferred`; then the whole document, byte for byte | `tests/infer`, the programs of `infer_roundtrip_test` without their hints |
+| **F. Inference and the whole** | `implicit`, `infer`, `type_args`; `check`: inference runs, a module, its initialisation; `front`: the program | 2,300 | the hints; the program | `--report=types`; then the whole document, byte for byte | `tests/infer`, the programs of `infer_roundtrip_test` without their hints |
 
-The programs that A to E are compared on have every hint: one that leaves some out is taken as `--emit-annotated` writes it, so none of
+The programs that A to E are compared on have every hint: one that leaves some out is taken as `-X emit-annotated` writes it, so none of
 them waits for F. A class's fields found in `__init__`, which the OCaml finds in the middle of another body, are in the
 environment; the finding itself is B's.
 

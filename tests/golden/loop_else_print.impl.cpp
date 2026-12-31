@@ -98,7 +98,7 @@ void main()
     Int find_2 = loop_else_print::find(list<Int>{3, 1, 4}, 9);  SNK_CHECK(29);
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<Int>) row,
                     (py::shadow::ErasedWide) held_2, (Int) a, (py::shadow::ErasedWide) held_3,
-                    (list<Int>) none, (Int) x);
+                    (Int) b, (list<Int>) none, (Int) x);
     py::print(find_1, find_2);  SNK_CHECK_GC(29);
     // L30: print(first_square_above(10))
     Int first_square_above_1 = loop_else_print::first_square_above(10);  SNK_CHECK(30);
@@ -124,7 +124,7 @@ void main()
         for (Int a : held_2) {  SNK_KEEP(a); SNK_GC_POLL(37);
             {
                 auto&& held_3 = list<Int>{10, 20};  SNK_KEEP(held_3);
-                for (Int b : held_3) {  SNK_GC_POLL(38);
+                for (Int b : held_3) {  SNK_KEEP(b); SNK_GC_POLL(38);
                 }
             }
             if (a == 2) {
@@ -137,7 +137,7 @@ void main()
     if (!broke37_4) {
         py::print("not reached");  SNK_GC();
     }
-    list<Int> none;  SNK_KEEP(none);
+    list<Int> none = list<Int>::to_fill();  SNK_KEEP(none);
     for (Int x : none) {  SNK_KEEP(x); SNK_GC_POLL(47);
         py::print(x);  SNK_CHECK(48);
     }

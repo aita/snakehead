@@ -9,6 +9,9 @@ let names = [
   (("_bz2", "BZ2Decompressor"),
    ("",
     "_input _stream"));
+  (("_snakehead_diff", "Places"),
+   ("",
+    "_a _count _first _junk _next _now _numbers _was"));
   (("_snakehead_log", "Capture"),
    ("_keep",
     ""));
@@ -166,28 +169,32 @@ let names = [
   (("html.parser", "HTMLParser"),
    ("",
     "_starttag_text"));
+  (("http.client", "HTTPResponse"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
   (("io", "BufferedFile"),
-   ("_check_closed _drop _enter _enter_open _own_repr _piece _settle _shown _shut",
+   ("_check_closed _drop _end_buffer _enter _enter_open _own_repr _piece _settle _shown _shut",
     "_at _closed _data _held _holder _pos _size"));
   (("io", "BufferedIOBase"),
    ("_check_closed _enter _own_repr _piece",
     "_closed _held _holder"));
   (("io", "BufferedRandom"),
-   ("_check_closed _drop _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut _some",
+   ("_check_closed _drop _end_buffer _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut _some",
     "_at _closed _data _held _holder _pos _size"));
   (("io", "BufferedReader"),
-   ("_check_closed _drop _enter _enter_open _fill _long_line _next _own_repr _piece _settle _shown _shut _some _took",
+   ("_check_closed _drop _end_buffer _enter _enter_open _fill _long_line _next _own_repr _piece _settle _shown _shut _some \
+     _took",
     "_at _closed _data _held _holder _pos _size"));
   (("io", "BufferedWriter"),
-   ("_check_closed _drop _enter _enter_open _own_repr _piece _settle _shown _shut",
+   ("_check_closed _drop _end_buffer _enter _enter_open _own_repr _piece _settle _shown _shut",
     "_at _closed _data _held _holder _pos _size"));
   (("io", "BytesIO"),
    ("_check _check_closed _enter _own_repr _piece",
     "_bytes _closed _held _holder _pos"));
   (("io", "FileIO"),
-   ("_all_that_comes _check_closed _end _enter _flush_pending _once _own_repr _pending _put _start_buffer _take _take_into \
-     _whole",
-    "_closed _fd _file _flags _held _holder _name _seekable _waits"));
+   ("_all_that_comes _check_closed _end _enter _flush_pending _gave _once _own_repr _pending _put _size_left _start_buffer \
+     _take _take_into _whole",
+    "_closed _fd _file _flags _held _holder _left _name _seekable _waits"));
   (("io", "IOBase"),
    ("_check_closed _enter _own_repr",
     "_closed _held _holder"));
@@ -203,8 +210,8 @@ let names = [
   (("io", "TextIOWrapper"),
    ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _some _start_reading \
      _take_kept",
-    "_at _closed _codec _encoding _end _errors _held _holder _kept _kind _mark_due _plain _raw _redirects _seen _starting \
-     _tail _telling _text _translate _universal _written_end"));
+    "_at _closed _codec _direct _encoding _end _errors _held _holder _kept _kind _mark_due _plain _raw _redirects _seen \
+     _starting _tail _telling _text _translate _universal _written_end"));
   (("io", "_BinaryBase"),
    ("_check_closed _enter _own_repr",
     "_closed _held _holder"));
@@ -300,13 +307,23 @@ let names = [
     ""));
   (("snakehead_pattern", "Pattern"),
    ("",
-    "_after _before _ends _fold _pieces _sep"));
+    "_after _before _ends _fold _pieces _sep _star"));
   (("snakehead_rational", "Rational"),
    ("_snakehead_ratio",
     ""));
   (("snakehead_slice", "slice"),
    ("",
     "_start _step _stop"));
+  (("snakehead_sockets", "SocketIO"),
+   ("_all_that_comes _check_closed _end _enter _flush_pending _gave _once _own_repr _pending _put _size_left _start_buffer \
+     _take _take_into _whole",
+    "_closed _fd _file _flags _held _holder _left _name _parts _seekable _size _waiting _waits"));
+  (("socket", "_Pair"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
+  (("socketserver", "_SocketWriter"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
   (("string", "Template"),
    ("_match _substitute",
     ""));
@@ -326,13 +343,13 @@ let names = [
    ("_all_at_once _close_in _exchange _execute _expired _failed _leave _reader _simple _text _wait_politely",
     "_err _errs _in _input_offset _out _outs _record"));
   (("tempfile", "NamedBinaryFile"),
-   ("_check_closed _drop _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut _some",
+   ("_check_closed _drop _end_buffer _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut _some",
     "_at _closed _data _delete _delete_on_close _doomed _held _holder _path _pos _reads _size"));
   (("tempfile", "NamedTextFile"),
    ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _some _start_reading \
      _take_kept",
-    "_at _closed _codec _delete _delete_on_close _doomed _encoding _end _errors _held _holder _kept _kind _mark_due _path \
-     _plain _raw _redirects _seen _starting _tail _telling _text _translate _universal _written_end"));
+    "_at _closed _codec _delete _delete_on_close _direct _doomed _encoding _end _errors _held _holder _kept _kind _mark_due \
+     _path _plain _raw _redirects _seen _starting _tail _telling _text _translate _universal _written_end"));
   (("tempfile", "TemporaryDirectory"),
    ("",
     "_doomed"));
@@ -351,6 +368,18 @@ let names = [
   (("threading", "Thread"),
    ("",
     "_done"));
+  (("urllib.response", "addbase"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
+  (("urllib.response", "addclosehook"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
+  (("urllib.response", "addinfo"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
+  (("urllib.response", "addinfourl"),
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _held _holder"));
   (("zlib", "_Compress"),
    ("",
     "_stream"));

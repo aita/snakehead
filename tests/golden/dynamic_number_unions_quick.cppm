@@ -68,7 +68,13 @@ struct Vec : Object {
     std::variant<double, Int> dot(Vec* o);
 
     // L15: def scale(self, k):
-    Vec* scale(std::variant<double, Int> k);
+    Any scale(Any k);
+
+    // L15: def scale(self, k):
+    SNK_SMALL Vec* snk_h_ov200_scale(double k);
+
+    // L15: def scale(self, k):
+    Vec* snk_h_ov250_scale(Int k);
 
     // L18: def minus(self, o):
     Vec* minus(Vec* o);
@@ -77,7 +83,7 @@ struct Vec : Object {
     SNK_SMALL double size();
 
     // L24: def unit(self):
-    SNK_SMALL Vec* unit();
+    Vec* unit();
 
     void trace_fields(py::Tracer& t) const;
 };

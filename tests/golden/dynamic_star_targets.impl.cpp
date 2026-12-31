@@ -96,7 +96,7 @@ Any named(Any name)
 
     Any args = py::dyn::unbound();
             SNK_ROOTS(name, args, (Any) unpacked29_4, (std::pair<Any, Any>) items29_4, (Any) func,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+                    (Any) tmp_1, (Any) tmp_2);
     Any unpacked29_4 = py::dyn::getitem(dynamic_star_targets::TABLE, name);
             SNK_KEEP(unpacked29_4); SNK_CHECK_GC(29);
     std::pair<Any, Any> items29_4 = py::dyn::as_pair(
@@ -107,10 +107,9 @@ Any named(Any name)
     // L30: return func(3, *args)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(3)), args});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(args, func, name, items29_4, unpacked29_4, tmp_1, tmp_2);
-            SNK_CHECK_GC(30);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(args, name, items29_4, unpacked29_4); SNK_CHECK_GC(30);
+    Any tmp_3 = py::dyn::call_spread(func, tmp_1, tmp_2);  SNK_CHECK(30);
     return tmp_3;
 }
 
@@ -146,14 +145,13 @@ Any crossed(Any one, Any two)
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(37);
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(1)), a});
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(37);
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(37);
-        Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {g, tmp_4, tmp_5});
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_4, tmp_5); SNK_CHECK_GC(37);
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(37);
+        Any tmp_6 = py::dyn::call_spread(g, tmp_4, tmp_5);
+                SNK_KEEP(tmp_6); SNK_DROP(tmp_4, tmp_5); SNK_CHECK(37);
         result = py::box(std::pair<Any, Any>{tmp_3, tmp_6});
                 SNK_KEEP(result); SNK_DROP(tmp_3, tmp_6); SNK_GC();
         returning = true;
@@ -199,8 +197,7 @@ list<Any> again(Any names)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(1)), args});
                 SNK_KEEP(tmp_1); SNK_CHECK(46);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK(46);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_CHECK(46);
+        Any tmp_3 = py::dyn::call_spread(func, tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(46);
         out_.append(tmp_3);  SNK_CHECK(46);
         func =
                 py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
@@ -222,14 +219,14 @@ list<Any> again(Any names)
 
 Any call_closure_0::operator()(Any loops)
 {
-    SNK_DEF("call", 55, Any);  SNK_ROOTS(loops, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("call", 55, Any);  SNK_ROOTS(loops, (Any) tmp_1, (Any) tmp_2);
 
     // L56: return func(loops, *args)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {loops, args});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(loops, tmp_1, tmp_2); SNK_CHECK_GC(56);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(loops); SNK_CHECK_GC(56);
+    Any tmp_3 = py::dyn::call_spread(func, tmp_1, tmp_2);  SNK_CHECK(56);
     return tmp_3;
 }
 
@@ -286,8 +283,7 @@ Any changed(Any name)
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*01", {last, args});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(66);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_4, tmp_5});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(66);
+    Any tmp_6 = py::dyn::call_spread(func, tmp_4, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(66);
     Any tmp_7 = py::dyn::getslice(args, Any(), py::box(Int(1)), Any());
             SNK_KEEP(tmp_7); SNK_CHECK_GC(66);
     str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {args}));

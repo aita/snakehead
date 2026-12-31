@@ -8,7 +8,7 @@ class K: heap
   def __init__(x: int) -> None: noalloc; escapes x
   def __add__(o: Any) -> int: may raise NameError; noalloc
   def __repr__() -> str: may raise ValueError, NameError, RecursionError; may allocate
-def tried(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes f, _dyn_a
-def $init() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError; may allocate
-def $start() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError; may allocate
+def tried(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes f, _dyn_a
+def $init() -> None: may raise BaseException, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError; may allocate
+def $start() -> None: may raise BaseException, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError; may allocate
 cpp-interface e594cbe4b0ed4de9b9bd896ebaf12398

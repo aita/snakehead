@@ -71,7 +71,7 @@ list<str> tree(str path)
 {
     SNK_DEF("tree", 18, list<str>);
 
-    list<str> found;
+    list<str> found = list<str>::to_fill();
     std::tuple<str, list<str>, list<str>> item20_8 =
             py::unset<std::tuple<str, list<str>, list<str>>>();
     ::snk::os::walk* walk_1 = py::make<::snk::os::walk>(
@@ -396,13 +396,13 @@ void main()
                 ::snk::snakehead_osbase::stat(
                 std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
                 std_shutil::ROOT + "/b.txt"}, true);  SNK_KEEP(stat_2); SNK_CHECK_GC(65);
-        str snk_u_2 = py::format(py::format_int(stat_2->st_mode, "#o"));
+        str snk_u_2 = py::format_int(stat_2->st_mode, "#o");
                 SNK_KEEP(snk_u_2); SNK_DROP(stat_2); SNK_GC();
         ::snk::snakehead_osbase::stat_result* stat_3 =
                 ::snk::snakehead_osbase::stat(
                 std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
                 std_shutil::ROOT + "/c.txt"}, true);  SNK_KEEP(stat_3); SNK_CHECK_GC(65);
-        str snk_u_3 = py::format(py::format_int(stat_3->st_mode, "#o"));
+        str snk_u_3 = py::format_int(stat_3->st_mode, "#o");
                 SNK_KEEP(snk_u_3); SNK_DROP(stat_3); SNK_GC();
         py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(65);
     }
@@ -629,7 +629,7 @@ void main()
                     std::in_place_index<1>, std_shutil::ROOT + "/stuck/b"}, 448);
                     SNK_CHECK_GC(125);
         }
-        list<str> told;  SNK_KEEP(told);
+        list<str> told = list<str>::to_fill();  SNK_KEEP(told);
         ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, std_shutil::ROOT + "/fixed"}, false,
                 lambda_closure_9{told});  SNK_CHECK_GC(127);

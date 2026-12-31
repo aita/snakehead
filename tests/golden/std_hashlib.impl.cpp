@@ -30,13 +30,12 @@ void main()
     SNK_DEF("main", 7, void);
     SNK_ROOTS_GROUPS(((py::stack<::snk::random::Random>) random_obj, (::snk::random::Random*) rng,
             (list<str>) names, (list<bytes>) comp, (py::shadow::ErasedWide) held, (Int) size_2,
-            (list<Int>) comp_2, (Int) ZuZu10_19_from_1, (Int) ZuZu10_19_to_1,
-            (py::RangeLoop<true>) ZuZu10_19_range_1, (Int) ZuZu10_19_big_1, (list<bytes>) texts,
-            (str) name, (str) name_item_1, (::snk::hashlib::Hash_*) whole, (bytes) text,
-            (::snk::hashlib::Hash_*) new_1, (::snk::hashlib::Hash_*) before, (str) hexdigest_2,
-            (str) snk_u, (str) hexdigest_3, (str) snk_u_1, (bytes) digest_1, (bytes) digest_2,
-            (::snk::hashlib::Hash_*) new_2, (bytes) digest_3, (::snk::hashlib::Hash_*) sha256_1,
-            (bytes) digest_4, (::snk::hashlib::Hash_*) sha256_2,
+            (list<Int>) comp_2, (py::RangeLoop<true>) ZuZu10_19_range_1, (Int) ZuZu10_19_big_1,
+            (list<bytes>) texts, (str) name, (str) name_item_1, (::snk::hashlib::Hash_*) whole,
+            (bytes) text, (::snk::hashlib::Hash_*) new_1, (::snk::hashlib::Hash_*) before,
+            (str) hexdigest_2, (str) snk_u, (str) hexdigest_3, (str) snk_u_1, (bytes) digest_1,
+            (bytes) digest_2, (::snk::hashlib::Hash_*) new_2, (bytes) digest_3,
+            (::snk::hashlib::Hash_*) sha256_1, (bytes) digest_4, (::snk::hashlib::Hash_*) sha256_2,
             (::snk::hashlib::Hash_*) shake_128_1, (::snk::hashlib::Hash_*) shake_256_1,
             (py::shadow::ErasedWide) held_2, (::snk::hashlib::Hash_*) shake, (str) snk_u_2,
             (Int) snk_u_3, (Int) snk_u_4, (bytes) digest_5, (str) hexdigest_4, (Int) snk_u_5,
@@ -47,8 +46,8 @@ void main()
             (::snk::hashlib::Hash_*) sha3_224_1, (str) hexdigest_11, (str) snk_u_10,
             (::snk::hashlib::Hash_*) sha3_256_1, (str) hexdigest_12, (str) snk_u_11,
             (::snk::hashlib::Hash_*) sha3_384_1, (str) hexdigest_13, (str) snk_u_12,
-            (::snk::hashlib::Hash_*) sha3_512_1, (str) hexdigest_14),
-            ((str) snk_u_13, (list<str>) snk_u_14, (list<bool>) comp_4, (str) n, (bytes) big,
+            (::snk::hashlib::Hash_*) sha3_512_1, (str) hexdigest_14, (str) snk_u_13,
+            (list<str>) snk_u_14), ((list<bool>) comp_4, (str) n, (bytes) big,
             (::snk::hashlib::Hash_*) sha256_3, (str) hexdigest_15,
             (::snk::hashlib::Hash_*) blake2b_1, (str) hexdigest_16, (::snk::hashlib::Hash_*) b,
             (str) snk_u_15, (Int) snk_u_16, (str) hexdigest_17, (::snk::hashlib::Hash_*) copy_1,
@@ -78,7 +77,7 @@ void main()
         };
         return py::of_rows<list<str>>(snk_rows_);
     }();  SNK_KEEP(names);
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -102,14 +101,14 @@ void main()
         for (Int size_2 : held) {  SNK_KEEP(size_2); SNK_GC_POLL(10);
             // L10: [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63,
             //         64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-            list<Int> comp_2;  SNK_KEEP(comp_2);
-            Int ZuZu10_19_from_1 = Int(0);  SNK_KEEP(ZuZu10_19_from_1);
-            Int ZuZu10_19_to_1 = size_2;  SNK_KEEP(ZuZu10_19_to_1);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
+            Int ZuZu10_19_from_1 = Int(0);
+            Int ZuZu10_19_to_1 = size_2;
             std::int64_t ZuZu10_19_a_1 = 0;
             std::int64_t ZuZu10_19_b_1 = 0;
             bool ZuZu10_19_cut_1 = false;
             py::range_bounds(ZuZu10_19_from_1, ZuZu10_19_to_1, 1, ZuZu10_19_a_1, ZuZu10_19_b_1,
-                    nullptr, &ZuZu10_19_cut_1);  SNK_KEEP(ZuZu10_19_from_1, ZuZu10_19_to_1);
+                    nullptr, &ZuZu10_19_cut_1);
             if (ZuZu10_19_cut_1) {
                 py::RangeLoop<true> ZuZu10_19_range_1 =
                         py::RangeLoop<true>(ZuZu10_19_from_1, ZuZu10_19_to_1, 1);
@@ -377,7 +376,7 @@ void main()
 // L44: def errors() -> None:
 void errors()
 {
-    SNK_DEF("errors", 44, void);  SNK_ROOTS((str) snk_u, (str) value_1);
+    SNK_DEF("errors", 44, void);  SNK_ROOTS((str) snk_u);
 
     for (std::int64_t turn = 0; turn < 21; ) {  SNK_GC_POLL(45);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 21, 1);
@@ -471,14 +470,14 @@ void errors()
                 // L92: print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else
                 //         str(e))
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str value_1;  SNK_KEEP(value_1);
+                str value_1;
                 if (py::is<OverflowError>(e)) {
-                    value_1 = "";  SNK_KEEP(value_1);
+                    value_1 = "";
                 } else {
                     str tmp_1 = py::exception_str(e);  SNK_CHECK(92);
-                    value_1 = tmp_1;  SNK_KEEP(value_1);
+                    value_1 = tmp_1;
                 }
-                py::print(turn, snk_u, value_1);  SNK_DROP(snk_u, value_1); SNK_CHECK(92);
+                py::print(turn, snk_u, value_1);  SNK_DROP(snk_u); SNK_CHECK(92);
             } SNK_END_TRY
         }
     }

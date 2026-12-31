@@ -115,7 +115,7 @@ def main() -> None:
                 rows.setdefault(label, []).append(got[1])
                 results.setdefault(label, []).append(got[0])
         image_path = folder / "anys.shbc"
-        subprocess.run([COMPILER, "vm", ROOT / "bench/vm_jit/anys.py", "-o", image_path], check=True, capture_output=True)
+        subprocess.run([COMPILER, "build", "--vm", ROOT / "bench/vm_jit/anys.py", "-o", image_path], check=True, capture_output=True)
         times: dict[str, float] = {}
         for _ in range(7):
             done = subprocess.run([sys.argv[1], image_path, str(K)], capture_output=True, text=True, check=True)

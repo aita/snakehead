@@ -79,7 +79,7 @@ void snk_h_top()
     dyn_identity_meets_ints::d = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
             SNK_ROOTS(comp, (Any) comp_2, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
                     (Node*) x, (py::shadow::ErasedWide) held_2, (Node*) x_3, (Int) tmp_7,
                     (py::shadow::ErasedWide) held_3, (Node*) x_item_1, (Any) snk_u, (Node*) x_2,
@@ -99,14 +99,14 @@ void snk_h_top()
     }
 
     dyn_identity_meets_ints::nodes = py::stored_global<list<Node*>>(comp);
-    Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(18);
+    Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(18);
     for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(18);
         const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L18: {Same(i): i for i in range(60)}
             Any tmp_1 = py::box(py::init(py::make<Same>(), py::small(i)));
                     SNK_KEEP(tmp_1); SNK_CHECK(18);
-            py::dyn::setitem(comp_2, tmp_1, py::box(Int(i)));  SNK_DROP(tmp_1); SNK_CHECK(18);
+            py::dyn::include_item(comp_2, tmp_1, py::box(Int(i)));  SNK_DROP(tmp_1); SNK_CHECK(18);
         }
     }
     dyn_identity_meets_ints::d = py::stored_global<Any>(comp_2);

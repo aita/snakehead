@@ -1,7 +1,7 @@
 snakehead-interface 1
 module threads_files (threads_files.py)
 imports threading io os tempfile os.path
-def writes(who: int) -> None: may raise MemoryError, OverflowError, ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate; escapes who
+def writes(who: int) -> None: may raise MemoryError, OverflowError, Exception, ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate; escapes who
 class Reader(threading.Thread): heap
   field fd: int
   field lines: list[str]

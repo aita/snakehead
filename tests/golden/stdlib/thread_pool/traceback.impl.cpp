@@ -76,15 +76,15 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
     py::store(this, this->lineno, py::stored<Optional<Int>>(this, lineno));
     py::store(this, this->name, py::stored<str>(this, name));
     Optional<str> text = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (str) item_1);
+            SNK_ROOTS_IN(py::ctx(), this, line, (str) item_1);
     if (line != none) {
         // L111: text = line.split("\n", 1)[0].strip()
         list<str> tmp_1 = (*line).split("\n", 1);  SNK_CHECK(111);
         str item_1{};
         SNK_REQUIRE(tmp_1.item(0, item_1), 111);  SNK_KEEP(item_1);
-        text = Optional<str>{py::some, item_1.strip()};  SNK_KEEP(text);
+        text = Optional<str>{py::some, item_1.strip()};
     } else if (lineno != none) {
-        text = Optional<str>{py::some, ""};  SNK_KEEP(text);
+        text = Optional<str>{py::some, ""};
     }
     py::store(this, this->line, py::stored<Optional<str>>(this, text));
 }
@@ -172,7 +172,7 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
 {
     SNK_LIB_FRAME(list<FrameSummary*>);
 
-    list<FrameSummary*> frames;
+    list<FrameSummary*> frames = list<FrameSummary*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), tb, limit, frames, (str) filename, (Optional<Int>) lineno,
                     (str) name, (Optional<str>) line);
     while (tb != none) {
@@ -241,11 +241,11 @@ list<str> _format_frames(list<FrameSummary*> frames)
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> result;
+    list<str> result = list<str>::to_fill();
     FrameSummary* last = nullptr;
     std::int64_t count = 0;
-    const bool frames_own_1 = frames.unshared();
-    const bool result_own_1 = result.unshared();
+    py::ListNote frames_own_1 = frames.look();
+    py::ListNote result_own_1 = result.look();
             SNK_ROOTS_IN(py::ctx(), frames, result, last, (FrameSummary*) frame);
     for (FrameSummary* frame : frames.each_asked(frames_own_1)) {  SNK_KEEP(frame);
         if (last == none || py::load(last->filename) != py::load(frame->filename) ||
@@ -296,10 +296,10 @@ list<str> _exception_only(BaseException* exc)
         list<str> tmp_1 = py::exception_notes(exc);  SNK_CHECK(238);
         notes = tmp_1;  SNK_KEEP(notes);
     } SNK_EXCEPT(AttributeError) {
-        notes = list<str>();  SNK_KEEP(notes);
+        notes = list<str>::to_fill();  SNK_KEEP(notes);
     } SNK_END_GUARD  SNK_DROP(exc); py::expect_none_left();
-    const bool notes_own_1 = notes.unshared();
-    const bool lines_own_1 = lines.unshared();
+    py::ListNote notes_own_1 = notes.look();
+    py::ListNote lines_own_1 = lines.look();
     for (str note : notes.each_asked(notes_own_1)) {  SNK_KEEP(note);
         // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")
@@ -366,7 +366,7 @@ list<str> format_exception(BaseException* exc, Optional<Int> limit, bool chain)
                 SNK_DROP(cause, context);
         seen.append(e);
     }
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     for (std::int64_t k = py::len(links).value() - 1; k > -1; k--) {
         BaseException* exc_k = std::get<1>(links.unchecked(k));  SNK_KEEP(exc_k);
         // L292: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))

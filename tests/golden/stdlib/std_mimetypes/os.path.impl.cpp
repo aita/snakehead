@@ -44,12 +44,12 @@ SNK_SMALL std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLik
     SNK_LIB_FRAME(std::pair<str, str>);
 
     // L66: return ntpath.split(p) if on_windows else posixpath.split(p)
-    std::pair<str, str> value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
+    std::pair<str, str> value_1;  SNK_ROOTS_IN(py::ctx(), p);
     if (::snk::snakehead_osbase::on_windows) {
-        value_1 = ::snk::ntpath::split(p);  SNK_KEEP(value_1);
+        value_1 = ::snk::ntpath::split(p);
     } else {
         std::pair<str, str> split_1 = ::snk::posixpath::split(p);  SNK_CHECK(66);
-        value_1 = split_1;  SNK_KEEP(value_1);
+        value_1 = split_1;
     }
     return value_1;
 }
@@ -64,13 +64,13 @@ SNK_SMALL std::pair<str, str> splitext(std::variant<::snk::snakehead_files::Path
     SNK_LIB_FRAME(std::pair<str, str>);
 
     // L74: return ntpath.splitext(p) if on_windows else posixpath.splitext(p)
-    std::pair<str, str> value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
+    std::pair<str, str> value_1;  SNK_ROOTS_IN(py::ctx(), p);
     if (::snk::snakehead_osbase::on_windows) {
         std::pair<str, str> splitext_1 = ::snk::ntpath::splitext(p);  SNK_CHECK(74);
-        value_1 = splitext_1;  SNK_KEEP(value_1);
+        value_1 = splitext_1;
     } else {
         std::pair<str, str> splitext_2 = ::snk::posixpath::splitext(p);  SNK_CHECK(74);
-        value_1 = splitext_2;  SNK_KEEP(value_1);
+        value_1 = splitext_2;
     }
     return value_1;
 }

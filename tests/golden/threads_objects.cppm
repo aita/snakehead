@@ -50,7 +50,7 @@ struct Account : Object {
     static const py::Descriptor descriptor;
     str owner{};
     Int balance{};
-    Optional<str> note{};
+    SNK_FIELD(Optional<str>) note{};
     py::member<Point> last{};
     py::member<::snk::threading::Lock> lock{};
     list<std::pair<Int, str>> history = py::unfilled<list<std::pair<Int, str>>>();

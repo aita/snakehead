@@ -43,14 +43,14 @@ SNK_SMALL void Part::init_(str name, Int size, list<Part*> seen)
     SNK_DEF("__init__", 16, void);
 
     this->name = py::stored<str>(this, name);
-    this->size = 0;  SNK_ROOTS(this, name, size, seen);
-    this->parts = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
-    seen.append(this);  SNK_DROP(seen);
+    this->size = 0;
+    this->parts = py::stored<list<Int>>(this, list<Int>::to_fill());
+    seen.append(this);
     this->parts.append(size);
     // L22: self.size = self.check(size)
-    Int check_1 = check(size);  SNK_DROP(size); SNK_CHECK(22);
+    Int check_1 = check(size);  SNK_CHECK(22);
     this->size = py::stored<Int>(this, check_1);
-    this->name = py::stored<str>(this, name + "!");  SNK_DROP(name); SNK_GC();
+    this->name = py::stored<str>(this, name + "!");  SNK_GC();
 }
 
 // L25: def check(self, size: int) -> int:
@@ -113,11 +113,11 @@ void main()
 {
     SNK_DEF("main", 49, void);
 
-    list<Part*> seen;
+    list<Part*> seen = list<Part*>::to_fill();
             SNK_ROOTS(seen, (Part*) p, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (Part*) p_item_1, (list<Strict*>) comp,
                     (Part*) p_2, (list<Strict*>) strict, (list<Int>) comp_2, (Strict*) s,
-                    (Int) snk_u, (Int) sum_of_comp, (Part*) p_3, (Int) sum_of_comp_2, (Part*) p_4);
+                    (Int) snk_u, (Int) sum_of_comp, (Int) sum_of_comp_2);
     Part* p;
     // L51: for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
     {
@@ -141,7 +141,7 @@ void main()
         py::print(p->name, p->size, p->parts);  SNK_CHECK(58);
     }
             SNK_DROP(p);
-    list<Strict*> comp;  SNK_KEEP(comp);
+    list<Strict*> comp = list<Strict*>::to_fill();  SNK_KEEP(comp);
     for (Part* p_2 : seen) {  SNK_KEEP(p_2); SNK_POLL(59);
         if (py::is<Strict>(p_2)) {  SNK_GC();
             comp.append(static_cast<Strict*>(p_2));
@@ -174,11 +174,11 @@ void main()
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
     Int snk_u = py::len(seen);  SNK_KEEP(snk_u);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Part* p_3 : seen) {  SNK_KEEP(p_3); SNK_POLL(70);
+    for (Part* p_3 : seen) {  SNK_POLL(70);
         sum_of_comp += p_3->size;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-    for (Part* p_4 : seen) {  SNK_KEEP(p_4); SNK_POLL(70);
+    for (Part* p_4 : seen) {  SNK_POLL(70);
         sum_of_comp_2 += py::len(p_4->parts);  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
             SNK_DROP(seen);

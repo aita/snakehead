@@ -48,7 +48,7 @@ void main()
 {
     SNK_DEF("main", 22, void);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (list<Int>) comp_2,
                     (py::shadow::ErasedWide) held, (Key*) k, (set<Int>) tmp_1);
@@ -94,9 +94,8 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    py::store_global(threads_identity::IDS, py::stored_global<list<Int>>(list<Int>()));  SNK_GC();
-    py::store_global(threads_identity::KEYS, py::stored_global<list<Key*>>(list<Key*>()));
-            SNK_GC();
+    py::store_global(threads_identity::IDS, py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_identity::KEYS, py::stored_global<list<Key*>>(list<Key*>::to_fill()));
 
     threads_identity::main();  SNK_CHECK(30);
 }
@@ -135,6 +134,6 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Key, "Key", "__main__");
 
 }  // namespace snk::threads_identity

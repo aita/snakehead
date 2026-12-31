@@ -13,7 +13,6 @@ Changes: written in the Snakehead subset.
 """
 
 
-from typing import Final
 
 from snakehead.pragma import cpp
 
@@ -30,7 +29,6 @@ class Incomplete(Exception):
 
 
 _HEX = b"0123456789abcdef"
-_HEX_UPPER = b"0123456789ABCDEF"
 
 
 # the loops over whole strings, which the runtime has (snakehead/bytes.hpp says what each gives)
@@ -40,6 +38,14 @@ def _hex_text(data: bytes, /) -> bytes: ...
 
 @cpp("snakehead::binascii::hex_data", raises=False, allocates="allocates a bytes")
 def _hex_data(text: bytes, /) -> bytes: ...
+
+
+@cpp("snakehead::binascii::qp_data", raises=False, allocates="allocates a bytes")
+def _qp_data(data: bytes, header: bool, /) -> bytes: ...
+
+
+@cpp("snakehead::binascii::qp_text", raises=False, allocates="allocates a bytes")
+def _qp_text(data: bytes, quotetabs: bool, istext: bool, header: bool, /) -> bytes: ...
 
 
 @cpp("snakehead::binascii::base64_text", raises=False, allocates="allocates a bytes")
@@ -190,108 +196,9 @@ def crc32(data: bytes, value: int = 0, /) -> int:
 
 def a2b_qp(data: bytes, header: bool = False) -> bytes:
     """Decode a string of qp-encoded data."""
-    out = bytearray()
-    at = 0
-    n = len(data)
-    while at < n:
-        c = data[at]
-        if c == 61:  # =
-            at += 1
-            if at >= n:
-                break
-            c = data[at]
-            if c == 10 or c == 13:  # a soft line break
-                if c != 10:
-                    while at < n and data[at] != 10:
-                        at += 1
-                if at < n:
-                    at += 1
-            elif c == 61:  # (a broken case from a broken qp)
-                out.append(61)
-                at += 1
-            elif at + 1 < n and _hex_value(c) >= 0 and _hex_value(data[at + 1]) >= 0:
-                out.append(_hex_value(c) << 4 | _hex_value(data[at + 1]))
-                at += 2
-            else:
-                out.append(61)
-        elif header and c == 95:  # _
-            out.append(32)
-            at += 1
-        else:
-            out.append(c)
-            at += 1
-    return bytes(out)
-
-
-def _hex_value(c: int) -> int:
-    if 48 <= c <= 57:
-        return c - 48
-    if 65 <= c <= 70:
-        return c - 55
-    if 97 <= c <= 102:
-        return c - 87
-    return -1
-
-
-_MAXLINE: Final = 76
-
-
-def _must_quote(data: bytes, at: int, linelen: int, quotetabs: bool, istext: bool, header: bool) -> bool:
-    c = data[at]
-    n = len(data)
-    return (c > 126 or c == 61 or (header and c == 95)
-            or (c == 46 and linelen == 0 and (at + 1 == n or data[at + 1] == 10 or data[at + 1] == 13 or data[at + 1] == 0))
-            or (not istext and (c == 13 or c == 10))
-            or ((c == 9 or c == 32) and at + 1 == n)
-            or (c < 33 and c != 13 and c != 10 and (quotetabs or (c != 9 and c != 32))))
-
-
-def _quoted(out: bytearray, c: int) -> None:
-    out.append(61)
-    out.append(_HEX_UPPER[c >> 4])
-    out.append(_HEX_UPPER[c & 15])
-
-
-def _soft_break(out: bytearray, crlf: bool) -> None:
-    out.append(61)
-    if crlf:
-        out.append(13)
-    out.append(10)
+    return _qp_data(data, header)
 
 
 def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False) -> bytes:
     """Encode a string using quoted-printable encoding."""
-    n = len(data)
-    first = data.find(b"\n")
-    # the line ends follow the first one's
-    crlf = first > 0 and data[first - 1] == 13
-    out = bytearray()
-    at = 0
-    linelen = 0
-    while at < n:
-        c = data[at]
-        if _must_quote(data, at, linelen, quotetabs, istext, header):
-            if linelen + 3 >= _MAXLINE:
-                _soft_break(out, crlf)
-                linelen = 0
-            _quoted(out, c)
-            at += 1
-            linelen += 3
-        elif istext and (c == 10 or (at + 1 < n and c == 13 and data[at + 1] == 10)):
-            linelen = 0
-            # protect against whitespace at the end of a line
-            if len(out) and (out[-1] == 32 or out[-1] == 9):
-                last = out.pop()
-                _quoted(out, last)
-            if crlf:
-                out.append(13)
-            out.append(10)
-            at += 2 if c == 13 else 1
-        else:
-            if at + 1 != n and data[at + 1] != 10 and linelen + 1 >= _MAXLINE:
-                _soft_break(out, crlf)
-                linelen = 0
-            linelen += 1
-            out.append(95 if header and c == 32 else c)
-            at += 1
-    return bytes(out)
+    return _qp_text(data, quotetabs, istext, header)

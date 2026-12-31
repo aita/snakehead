@@ -61,19 +61,11 @@ SNK_SMALL void Some::init_(Any go, Any x)
     }
 }
 
-}  // namespace snk::dynamic_vars_order_quick
-
-namespace snk::dynamic_vars_order_quick {
-
 // L10: ass Point:
 SNK_SMALL Int _snk_factory_Point_tags()
 {
     return 5;
 }
-
-}  // namespace snk::dynamic_vars_order_quick
-
-namespace snk::dynamic_vars_order_quick {
 
 // L23: def names(p):
 list<Any> names(Some* p)
@@ -90,7 +82,7 @@ list<Any> names(Some* p)
     Any tmp_1 = py::box(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(25);
     Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(25);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
     while (loop_1.next(item25_8)) {  SNK_KEEP(item25_8); SNK_GC_POLL(25);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item25_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(25);
@@ -104,10 +96,11 @@ list<Any> names(Some* p)
 void main()
 {
     SNK_DEF("main", 30, void);
-    SNK_ROOTS((Some*) b, (Some*) e, (list<Any>) names_1, (Any) held33, (list<Any>) names_2,
-            (Any) held33_2, (Any) tmp_1, (list<Any>) names_3, (Any) held35, (list<Any>) names_4,
-            (Any) held35_2, (Int) held35_3, (Any) tmp_2, (Any) held35_4);
 
+    static constinit const py::dyn::Site site_y_1{"y"};
+            SNK_ROOTS((Some*) b, (Some*) e, (list<Any>) names_1, (Any) held33, (list<Any>) names_2,
+                    (Any) held33_2, (Any) tmp_1, (Any) held35, (Any) held35_2, (Int) held35_3,
+                    (Any) tmp_2, (Any) held35_4);
     Some* b = py::init_rooted(py::make<Some>(), py::box(true), py::box(Int(3)));
             SNK_KEEP(b); SNK_CHECK_GC(31);
     Some* e = py::init_rooted(py::make<Some>(), py::box(false), py::box(Int(0)));
@@ -121,20 +114,19 @@ void main()
     // L34: setattr(e, ['w'][0], 1)
     Any tmp_1 = py::box(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
     py::dyn::run(py::dyn::Op(49), "setattr",
-            {tmp_1, py::box(list<str>{"w"}.unchecked(0)), py::box(Int(1))});  SNK_CHECK_GC(34);
+            {tmp_1, py::box(list<str>{"w"}.unchecked(0)), py::box(Int(1))});
+            SNK_DROP(names_1, names_2, held33, held33_2, tmp_1); SNK_CHECK_GC(34);
     // L35: print(names(b), names(e), e.w, hasattr(e, 'y'))
-    list<Any> names_3 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_3); SNK_CHECK(35);
+    list<Any> names_3 = dynamic_vars_order_quick::names(b);  SNK_DROP(b); SNK_CHECK(35);
     Any held35 = py::box(names_3);  SNK_KEEP(held35); SNK_GC();
-    list<Any> names_4 = dynamic_vars_order_quick::names(e);  SNK_KEEP(names_4); SNK_CHECK(35);
+    list<Any> names_4 = dynamic_vars_order_quick::names(e);  SNK_CHECK(35);
     Any held35_2 = py::box(names_4);  SNK_KEEP(held35_2); SNK_GC();
     SNK_REQUIRE(py::field_readable_ok(e, &Point::fields_set_, 0, 1, "w"), 35);
     Int held35_3 = py::get_field_d(e, &Point::w, &Point::fields_set_, 0, 1, "w");
             SNK_KEEP(held35_3);
-    Any tmp_2 = py::box(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-    Any held35_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_2, py::box(str("y"))});
-            SNK_KEEP(held35_4);
-            SNK_DROP(b, e, names_1, names_2, names_3, names_4, held33, held33_2);
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(35);
+    Any tmp_2 = py::box(e);  SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK_GC(35);
+    Any held35_4 = py::box(py::dyn::hasattr_of(site_y_1, tmp_2));
+            SNK_KEEP(held35_4); SNK_DROP(tmp_2); SNK_CHECK_GC(35);
     py::print_in_turn(held35, held35_2, held35_3, held35_4);
             SNK_DROP(held35, held35_2, held35_4); SNK_CHECK_GC(35);
 }

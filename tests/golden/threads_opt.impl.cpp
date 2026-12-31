@@ -99,9 +99,8 @@ void own(Int k, Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(k, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (py::shadow::ErasedWide) held, (str) value_1, (py::shadow::ErasedWide) held_2,
-                    (str) value_3);
+            SNK_ROOTS(k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -113,15 +112,14 @@ void own(Int k, Int rounds)
                 auto held = py::load_global(threads_opt::LOCK);  SNK_KEEP(held);
                 SNK_WITH(held, 41, bool) {
                     // L42: TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
-                    str value_1;  SNK_KEEP(value_1);
+                    str value_1;
                     if (i_big_1 % 40 != 0) {
                         value_1 = py::format(py::load_global(threads_opt::TEXTS).get(k, "<"), n);
-                                SNK_KEEP(value_1);
                     } else {
                         str value_2 = py::format("<", k, ">");  SNK_CHECK(42);
-                        value_1 = value_2;  SNK_KEEP(value_1);
+                        value_1 = value_2;
                     }
-                    py::load_global(threads_opt::TEXTS).set(k, value_1);  SNK_DROP(value_1);
+                    py::load_global(threads_opt::TEXTS).set(k, value_1);
                 } SNK_END_WITH
             }
                     SNK_PASS();
@@ -151,21 +149,21 @@ void own(Int k, Int rounds)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(39);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                std::int64_t n = (Int(i) % 10).value();
+                std::int64_t n = py::mod64(i, 10);
                 {
                     auto held_2 = py::load_global(threads_opt::LOCK);  SNK_KEEP(held_2);
                     SNK_WITH(held_2, 41, bool) {
                         // L42: TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) +
                         //         ">"
-                        str value_3;  SNK_KEEP(value_3);
-                        if (Int(i) % 40 != 0) {
+                        str value_3;
+                        if (py::small(py::mod64(i, 40)) != 0) {
                             value_3 = py::format(py::load_global(threads_opt::TEXTS).get(k, "<"),
-                                    n);  SNK_KEEP(value_3);
+                                    n);
                         } else {
                             str value_4 = py::format("<", k, ">");  SNK_CHECK(42);
-                            value_3 = value_4;  SNK_KEEP(value_3);
+                            value_3 = value_4;
                         }
-                        py::load_global(threads_opt::TEXTS).set(k, value_3);  SNK_DROP(value_3);
+                        py::load_global(threads_opt::TEXTS).set(k, value_3);
                     } SNK_END_WITH
                 }
                         SNK_PASS();
@@ -183,11 +181,11 @@ void own(Int k, Int rounds)
                     for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
                         py::load_global(threads_opt::OWN).set(
                                 py::own::add<1>(py::own::add<1>(k * 1000,
-                                py::small((Int(i) % 50).value() * 4)), py::small(j)),
+                                py::small(py::mod64(i, 50) * 4)), py::small(j)),
                                 py::own::add<1>(py::load_global(threads_opt::OWN).get(
                                 py::own::add<1>(py::own::add<1>(k * 1000,
-                                py::small((Int(i) % 50).value() * 4)), py::small(j)), 0) +
-                                py::small(j), Int(1)));
+                                py::small(py::mod64(i, 50) * 4)), py::small(j)), 0) + py::small(j),
+                                Int(1)));
                     }
                 }
             }
@@ -200,12 +198,11 @@ void reads(Counter* c, list<Int> out_, Int k)
 {
     SNK_DEF("reads", 50, void);
 
-    const bool out_own_1 = out_.unshared();
+    py::ListNote out_own_1 = out_.look();
             SNK_ROOTS(c, out_, k, (Int) sum_of_comp, (py::shadow::ErasedWide) held, (str) w,
                     (Int) max_of_comp, (py::shadow::ErasedWide) held_2, (str) w_2,
                     (Int) item_of_comp, (Int) tmp_1, (py::shadow::ErasedWide) held_3,
-                    (list<str>) comp, (py::shadow::ErasedWide) held_4, (str) w_3, (str) item_1,
-                    (str) shown_1);
+                    (list<str>) comp, (py::shadow::ErasedWide) held_4, (str) w_3, (str) shown_1);
     for (std::int64_t _ = 0; _ < 200; ) {  SNK_GC_POLL(51);
         const std::int64_t _end_1 = py::range_block_end(_, 200, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -237,7 +234,8 @@ void reads(Counter* c, list<Int> out_, Int k)
                 }
             }
             if (!seen_of_comp) {
-                max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK(52);
+                max_of_comp = py::list_max(list<Int>::to_fill());
+                        SNK_KEEP(max_of_comp); SNK_CHECK(52);
             }
             Int tmp_1 = sum_of_comp + max_of_comp;  SNK_KEEP(tmp_1);
             std::int64_t len_of_comp = 0;
@@ -252,7 +250,7 @@ void reads(Counter* c, list<Int> out_, Int k)
             // L53: assert sorted([w for w in WORDS])[0] == "a"
             list<str> comp = list<str>::with_room(py::room_of(py::load_global(threads_opt::WORDS)));
                     SNK_KEEP(comp);
-            const bool comp_own_1 = comp.unshared();
+            py::ListNote comp_own_1 = comp.look();
             {
                 auto held_4 = py::load_global(threads_opt::WORDS);  SNK_KEEP(held_4);
                 for (str w_3 : held_4) {  SNK_KEEP(w_3); SNK_GC_POLL(53);
@@ -261,11 +259,10 @@ void reads(Counter* c, list<Int> out_, Int k)
             }
             comp.sort(false);
             str item_1{};
-            SNK_REQUIRE(comp.item(0, item_1), 53);  SNK_KEEP(item_1); SNK_DROP(comp);
+            SNK_REQUIRE(comp.item(0, item_1), 53);  SNK_DROP(comp);
             if (!(item_1 == "a")) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(53);
             }
-                    SNK_DROP(item_1);
             // L54: assert c.shown().startswith("counter: 1 ")
             str shown_1 = c->shown();  SNK_KEEP(shown_1); SNK_CHECK(54);
             if (!shown_1.startswith("counter: 1 ")) {
@@ -292,7 +289,8 @@ void main()
 
     Counter* c = py::init_rooted(py::make<Counter>());  SNK_KEEP(c); SNK_CHECK_GC(58);
     list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu60_14 = 0; ZuZu60_14 < 4; ) {  SNK_GC_POLL(60);
         const std::int64_t ZuZu60_14_end_1 = py::range_block_end(ZuZu60_14, 4, 1);
         for (; ZuZu60_14 < ZuZu60_14_end_1; ZuZu60_14++) {  SNK_GC();
@@ -309,7 +307,8 @@ void main()
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     // L61: threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(61);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -323,7 +322,8 @@ void main()
     }
     threads += comp_2;  SNK_KEEP(threads); SNK_DROP(comp_2); SNK_GC();
     // L62: threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(62);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -353,8 +353,8 @@ void main()
     list<std::pair<str, Int>> snk_u_1 =
             py::sorted(py::load_global(threads_opt::TOTALS).items_view().list(), false);
             SNK_KEEP(snk_u_1); SNK_GC();
-    list<double> comp_4;  SNK_KEEP(comp_4);
-    const bool comp_own_1 = comp_4.unshared();
+    list<double> comp_4 = list<double>::to_fill();  SNK_KEEP(comp_4);
+    py::ListNote comp_own_1 = comp_4.look();
     {
         auto held = list<str>{"a", "b", "c"};  SNK_KEEP(held);
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(67);
@@ -433,6 +433,6 @@ void Counter::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Counter, "Counter", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Counter, "Counter", "__main__");
 
 }  // namespace snk::threads_opt

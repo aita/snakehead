@@ -102,18 +102,17 @@ l 220 221
 242 79 print(a[0], a[-2], a[2], [x for x in a])
 271 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
 281 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
-283 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
 290 82 array("Q", [(1 << 64) - 1, 5])):
 296 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
 298 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
-299 82 array("Q", [(1 << 64) - 1, 5])):
-300 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-304 83 whole[1] = 77
-307 84 print(whole.typecode, whole[0], whole[-1], sum(whole))
-318 85 try:
-320 86 whole[2]
-l 319 323
-325 88 print(e)
-l 324 327
-f 163 330 1 <module>
-334 4 import traceback
+302 82 array("Q", [(1 << 64) - 1, 5])):
+303 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+307 83 whole[1] = 77
+310 84 print(whole.typecode, whole[0], whole[-1], sum(whole))
+321 85 try:
+323 86 whole[2]
+l 322 326
+328 88 print(e)
+l 327 330
+f 163 333 1 <module>
+337 4 import traceback

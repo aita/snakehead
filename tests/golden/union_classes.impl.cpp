@@ -340,7 +340,8 @@ void main()
     seen.set(c3, "star");  SNK_CHECK(77);
     seen.erase(c);  SNK_CHECK_GC(78);
     // L79: print([k for k in seen])
-    list<std::variant<Bin*, Call*, Name*, Num>> comp;  SNK_KEEP(comp);
+    list<std::variant<Bin*, Call*, Name*, Num>> comp =
+            list<std::variant<Bin*, Call*, Name*, Num>>::to_fill();  SNK_KEEP(comp);
     for (std::variant<Bin*, Call*, Name*, Num> k : seen) {  SNK_KEEP(k); SNK_GC_POLL(79);
         comp.append(k);  SNK_CHECK(79);
     }
@@ -451,7 +452,7 @@ void main()
     bool value_5 = !py::py_eq(r, q);  SNK_CHECK_GC(101);
     bool value_6 =
             py::py_eq(r, std::variant<Cell*, Row*>{std::in_place_index<1>,
-            py::init_rooted(row_obj.make(), list<std::variant<Cell*, Row*>>())});
+            py::init_rooted(row_obj.make(), list<std::variant<Cell*, Row*>>::to_fill())});
             SNK_CHECK_GC(101);
     Int tmp_14 = py::py_index(list<std::variant<Cell*, Row*>>{r}, q);
             SNK_KEEP(tmp_14); SNK_CHECK_GC(101);

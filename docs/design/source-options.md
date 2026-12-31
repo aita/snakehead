@@ -8,13 +8,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 ```python
 # snakehead: dynamic, pedantic
-# snakehead: no-bigint, gc=mini
+# snakehead: int=native, gc=mini
 
 import struct
 ...
 ```
 
-`snakehead run game.py` then does what `snakehead run --no-bigint --gc mini game.py` does, and one file carries how it is meant to
+`snakehead build game.py` then does what `snakehead build --int=native --gc mini game.py` does, and one file carries how it is meant to
 be compiled.
 
 ## 1. How it is written
@@ -22,10 +22,9 @@ be compiled.
 - A line that begins with `# snakehead:`, in the place `dynamic` has today: among the first ten lines, before the
   first statement (a docstring may stand above it). There may be several lines.
 - Then words with commas between them: the command line's long options without the dashes, `name` or `name=value`:
-  `no-bigint`, `int=64`, `cpython-diff-warnings=error`. There is no second set of names. With the dashes it is an error that shows the word without them, as there is one
+  `int=64`, `cpython-diff-warnings=error`. There is no second set of names. With the dashes it is an error that shows the word without them, as there is one
   spelling (proposed). A list goes on
-  over the commas: `kind=native, bytecode, gc=mini` gives two kinds. (`build` makes several; `snakehead run` takes one, so for a file that
-  names two it needs `--kind`.)
+  over the commas: no option that a file may have takes several since 0.5.
 - A value stands after a `=`, and nothing else on the line: a note goes into a comment of its own.
 - **An unknown word is an error**, with the nearest one that exists, and so is a value the option does not take. So are two
   words that contradict each other.
@@ -38,8 +37,8 @@ be compiled.
 | | Options | Where the comment counts |
 |---|---|---|
 | **Of a module** | `dynamic`, `pedantic`, each tag's `...-warnings=` | in any module, for that module |
-| **Of the program, changing what it does** | `no-bigint`, `int=`, `threads=racy` | in the main file; in an imported module a **demand**: an error where the program is compiled otherwise |
-| **Of the program, changing only how it is built** | `gc=`, `kind=`, `libs=`, `static-cxx`, `modules`, `no-eager-free`, `assert-ranges`, `hash-seed=`, `host-threads`, `host-shares` | in the main file; passed over in an imported module, which may be a program itself when it is run alone |
+| **Of the program, changing what it does** | `int=`, `threads=racy` | in the main file; in an imported module a **demand**: an error where the program is compiled otherwise |
+| **Of the program, changing only how it is built** | `gc=`, `vm`, `standalone`, `target=`, `c-libs=`, `static-cxx`, `cxx-modules`, `no-eager-free`, `assert-ranges`, `hash-seed=`, `host-threads`, `host-shares`, `host-enters` | in the main file; passed over in an imported module, which may be a program itself when it is run alone |
 | **Never: the profile** | `release`, `dev`, `size=`, `debug-checks`, `no-debug` | an error that says to give it on the command line or in the project file |
 | **Never: the machine** | paths and tools (`cc`, `runtime`, `project`, `shvm`, `-o`, `cpu`), what a command prints (`effects`, `ranges`, `show-inferred`) | an error that says to give it on the command line or in the project file |
 
@@ -63,12 +62,12 @@ today.
 `snakehead check --show-options FILE` prints each option that is not the default and where it came from. (Not what the command
 prints or of the machine: those are on the command line before you.)
 
-## 4. The register VM, the REPL, `vm --module`
+## 4. The register VM, the REPL, `build --lib --vm`
 
-- `vm`, and `build` with `--kind=bytecode` or `bundle`, read the comments alike. An option the VM lacks (`no-bigint`, `int=`) is the
-  error it is on the command line. One about how C++ is built (`static-cxx`, `modules`) is passed over there, so that a file built both
+- `run`, and `build --vm`, read the comments alike; `run` and `test` do not ask them whether to use the VM. An option the VM lacks (`int=`) is the
+  error it is on the command line. One about how C++ is built (`static-cxx`, `cxx-modules`, `threads=racy`) is passed over there, so that a file built both
   ways may have it.
-- A module compiled alone (`vm --module`) needs nothing of its demand in the image, as was proposed: the VM has Python's int alone, so
+- A module compiled alone (`build --lib --vm`) needs nothing of its demand in the image, as was proposed: the VM has Python's int alone, so
   another demand is an error when the module is compiled, and a program that loads modules cannot be compiled with another int.
 - The REPL reads the comments of the file it is given, not of what is typed. It gives no warnings, so `--pedantic` and the tags' levels
   are an error on its command line, and passed over in the file's comment.

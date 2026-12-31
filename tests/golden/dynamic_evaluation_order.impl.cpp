@@ -55,11 +55,11 @@ str Square::snk_h_dflt_label(Int mask, str sep, str end)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         end = ".";
     }
-            SNK_ROOTS(this, sep, end, (str) label_1);
+            SNK_ROOTS(this, (str) label_1);
     // L9: def label(self, sep="=", end="."):
     //         return "sq" + sep + str(self.n) + end
 
-    str label_1 = label(sep, end);  SNK_KEEP(label_1); SNK_DROP(end, sep); SNK_CHECK_GC(9);
+    str label_1 = label(sep, end);  SNK_KEEP(label_1); SNK_CHECK_GC(9);
     return label_1;
 }
 
@@ -84,10 +84,10 @@ SNK_SMALL str Tile::snk_h_dflt_label(Int mask, str sep, str end)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         end = "!";
     }
-            SNK_ROOTS(this, sep, end, (str) label_1);
+            SNK_ROOTS(this, (str) label_1);
     // L14: def label(self, sep="~", end="!"):
     //          return "tile" + sep + str(self.n) + end
-    str label_1 = label(sep, end);  SNK_KEEP(label_1); SNK_DROP(end, sep); SNK_CHECK_GC(14);
+    str label_1 = label(sep, end);  SNK_KEEP(label_1); SNK_CHECK_GC(14);
     return label_1;
 }
 
@@ -446,8 +446,8 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*0",
             {py::box(str("end")), py::box(part_keyword_0)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
-    Any part_spread_result = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, part_spread, tmp_2});
-            SNK_KEEP(part_spread_result); SNK_CHECK_GC(41);
+    Any part_spread_result = py::dyn::call_spread(tmp_1, part_spread, tmp_2);
+            SNK_KEEP(part_spread_result); SNK_CHECK(41);
     Any held41 = dynamic_evaluation_order::names;  SNK_KEEP(held41);
     py::print(part_spread_result, held41);  SNK_CHECK_GC(41);
     // L42: print(ended("x", *names, end=grow(names, "q")), names)
@@ -472,8 +472,7 @@ void snk_h_top()
     Any snk_u_1 = py::box(grow_1);  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u, snk_u_1});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
-    Any held42 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_3, tmp_4, tmp_5});
-            SNK_KEEP(held42); SNK_CHECK_GC(42);
+    Any held42 = py::dyn::call_spread(tmp_3, tmp_4, tmp_5);  SNK_KEEP(held42); SNK_CHECK(42);
     Any held42_2 = dynamic_evaluation_order::names;  SNK_KEEP(held42_2);
     py::print(held42, held42_2);  SNK_CHECK_GC(42);
     // L43: print(only(*names, grow(names, "r")), names)
@@ -497,8 +496,7 @@ void snk_h_top()
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*10", {tmp_7, py::box(grow_2)});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(43);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(43);
-    Any held43 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_6, tmp_8, tmp_9});
-            SNK_KEEP(held43); SNK_CHECK_GC(43);
+    Any held43 = py::dyn::call_spread(tmp_6, tmp_8, tmp_9);  SNK_KEEP(held43); SNK_CHECK(43);
     Any held43_2 = dynamic_evaluation_order::names;  SNK_KEEP(held43_2);
     py::print(held43, held43_2);  SNK_CHECK_GC(43);
 
@@ -514,8 +512,8 @@ void snk_h_top()
     Any snk_u_2 = py::box(&Row::descriptor);  SNK_KEEP(snk_u_2); SNK_GC();
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "kwargs*0",
             {py::box(str("last")), py::box(part_keyword_0_2)});  SNK_KEEP(tmp_10); SNK_CHECK_GC(57);
-    Any part_spread_result_2 = py::dyn::run(py::dyn::Op(37), "/*",
-            {snk_u_2, part_spread_2, tmp_10});  SNK_KEEP(part_spread_result_2); SNK_CHECK_GC(57);
+    Any part_spread_result_2 = py::dyn::call_spread(snk_u_2, part_spread_2, tmp_10);
+            SNK_KEEP(part_spread_result_2); SNK_CHECK(57);
     Any held57_2 = py::dyn::is_a<Row>(part_spread_result_2)
             ? py::dyn::as_a<Row>(part_spread_result_2)->cells
             : py::dyn::getattr(site_cells_1, part_spread_result_2);
@@ -641,7 +639,7 @@ void snk_h_top()
     Bag* taken83_13 = dynamic_evaluation_order::b;  SNK_KEEP(taken83_13);
     Int tr_1 = dynamic_evaluation_order::tr(7, 1);  SNK_KEEP(tr_1); SNK_CHECK(83);
     bool arg1_of_comp_7 = tr_1 != 0;
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt_5;  SNK_KEEP(elt_5);
     dynamic_evaluation_order::Bag_ZuZuiter_Zu* Bag_iter_6 =
             py::make<dynamic_evaluation_order::Bag_ZuZuiter_Zu>(taken83_13);  SNK_KEEP(Bag_iter_6);
@@ -674,7 +672,7 @@ void snk_h_top()
             SNK_DROP(tmp_9, wide_1); SNK_CHECK_GC(83);
     py::print_in_turn(held83, held83_2);  SNK_DROP(held83_2, held83); SNK_CHECK_GC(83);
     // L84: print(list(enumerate(b, tr(9, 1))))
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Int, Int> elt_6;  SNK_KEEP(elt_6);
     Bag* part_source = dynamic_evaluation_order::b;  SNK_KEEP(part_source);
     Int part_source_2 = dynamic_evaluation_order::tr(9, 1);  SNK_KEEP(part_source_2); SNK_CHECK(84);

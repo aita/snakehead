@@ -1,0 +1,6 @@
+snakehead-interface 1
+module bisect (../../stdlib/bisect.py)
+imports 
+def bisect_right[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
+def bisect[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; may allocate; escapes lo
+cpp-interface 348bf267de4bd51700c3541259d46666

@@ -6,6 +6,8 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -18,6 +20,30 @@ namespace snk::dyn_dict_items {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dyn_dict_items
 
@@ -61,7 +87,19 @@ inline bool key_equal(Bad* a, Bad* b) { return py::py_eq(a, b); }
 inline Any snk_u_Zudyncls_KeyZd_calls{};
 
 // L30: def lookup(d, k):
-Any lookup(Any d, std::variant<double, Int, list<Int>, str, std::monostate> k);
+str lookup(Any d, Any k);
+
+// L30: def lookup(d, k):
+str snk_h_ov200_lookup(Any d, Int k);
+
+// L30: def lookup(d, k):
+str snk_h_ov250_lookup(Any d, double k);
+
+// L30: def lookup(d, k):
+Any snk_h_ov300_lookup(Any d, str k);
+
+// L30: def lookup(d, k):
+std::variant<Int, str> snk_h_ov350_lookup(Any d, list<Int> k);
 
 // L39: def numbers():
 void numbers();

@@ -76,12 +76,10 @@ str result(Any f, tuple_of<Any> _dyn_args)
     Any x = py::dyn::unbound();  SNK_KEEP(x);
     SNK_TRY {
         // L29: x = f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(29);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(29);
         x = tmp_3;  SNK_KEEP(x);
         // L30: return type(x).__name__ + " " + repr(x)
         str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
@@ -110,7 +108,7 @@ void both(str name, Any typed, Any plain, Any ops)
     //          one = result(f, typed)
     //          two = result(f, plain)
     //          print(name, op, one if one == two else "differs: " + one + " and " + two)
-    py::dyn::Loop loop_1 = py::dyn::loop(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(36);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(36);
     while (loop_1.next(item36_8)) {  SNK_KEEP(item36_8); SNK_GC_POLL(36);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item36_8, 2));  SNK_KEEP(held);
         auto& [op, f] = held;  SNK_CHECK(36);
@@ -200,7 +198,7 @@ void grow(set<Int> s, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

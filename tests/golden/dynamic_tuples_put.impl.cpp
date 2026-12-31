@@ -83,7 +83,8 @@ void main()
     Any held24 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_2)});
             SNK_KEEP(held24); SNK_CHECK_GC(24);
     py::print_in_turn(floats, held24);  SNK_CHECK_GC(24);
-    list<std::pair<Int, std::pair<str, bool>>> nested;  SNK_KEEP(nested);
+    list<std::pair<Int, std::pair<str, bool>>> nested =
+            list<std::pair<Int, std::pair<str, bool>>>::to_fill();  SNK_KEEP(nested);
     nested.append(std::pair<Int, std::pair<str, bool>>{1, std::pair<str, bool>{"x", true}});
     // L27: put(nested, (2, ("y", False)))
     Any tmp_3 = py::dyn::box_list(nested, "list[tuple[int, tuple[str, bool]]]");

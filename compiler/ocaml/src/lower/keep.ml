@@ -231,6 +231,7 @@ let statements (body : C.stmt list) : C.stmt list =
         | C.Decl (_, v, C.NoInit) -> [ x ], forget v kept
         | C.Decl (_, v, C.Brace es) when List.for_all (quiet kept) es -> [ x ], forget v kept
         | C.Test (C.TRequire (e, l)) -> read x kept e (fun e -> st (C.Test (C.TRequire (e, l))))
+        | C.Test (C.TMissed (e, f)) -> read x kept e (fun e -> st (C.Test (C.TMissed (e, f))))
         | C.Return (Some e) -> fst (read x kept e (fun e -> st (C.Return (Some e)))), []
         | C.If (c, a, d) ->
           let made, kept, c = if quiet kept c then let made, kept = first_reads x kept c in made, kept, put kept c else [], [], c in

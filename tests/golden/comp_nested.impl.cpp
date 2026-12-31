@@ -33,7 +33,7 @@ void main()
     // L8: print(
     //         [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
     //     )
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(comp, (list<Int>) comp_2, (list<Int>) comp_3, (list<Int>) comp_4,
                     (list<Int>) comp_5, (list<Int>) comp_6, (list<Int>) comp_7, (list<Int>) comp_8,
                     (list<Int>) comp_9, (list<Int>) comp_10, (list<Int>) comp_11,

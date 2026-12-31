@@ -190,7 +190,7 @@ template <class T> T prod(Iterator<T>* iterable, T start = 1)
 
 namespace snk::math {
 
-// L726: def _bit_length(n: int) -> int:
+// L727: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL Int _bit_length(Int n);
 

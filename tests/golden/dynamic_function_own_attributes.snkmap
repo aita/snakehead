@@ -80,53 +80,53 @@ g 295
 299 17 return inc
 f 280 300 12 counter
 302 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
-f 303 313 22 w
-315 20 def d(fn):
-321 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
-327 21 @functools.wraps(fn)
-g 337
-338 21 @functools.wraps(fn)
-344 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
-346 23 w.tag = tag; w.original = fn
-348 24 return w
-f 316 349 20 d
-352 19 def deco(tag):
-356 20 def d(fn):
-358 25 return d
-g 362
-363 25 return d
-f 353 365 19 deco
-373 26 @deco("T")
-396 29 return x + y
-f 374 398 26 g
-405 31 def reg(fn): reg.all.append(fn.__name__); return fn
-f 406 421 31 reg
-428 33 @reg
-432 35 @reg
-f 433 435 35 h2
-442 38 def fact(n): return 1 if n < 2 else n * fact(n - 1)
-f 443 475 38 fact
-478 45 def handler(e): return handler.table.get(e, handler.default)(e)
-f 479 501 45 handler
-508 50 def plain(x): return x
-517 52 def plain(y): return y * 2
-f 518 524 52 plain
-527 51 def outer():
-532 52 def plain(y): return y * 2
-g 541
-542 52 def plain(y): return y * 2
-544 53 plain.k = 1
-545 54 return plain
-f 528 546 51 outer
-548 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
-f 549 553 46 <lambda>
-556 4 import functools
-598 0 
-639 5 def f(x):
-g 647
-648 5 def f(x):
-651 9 f.calls = 0
-654 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
+f 303 312 22 w
+314 20 def d(fn):
+320 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
+326 21 @functools.wraps(fn)
+g 336
+337 21 @functools.wraps(fn)
+343 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
+345 23 w.tag = tag; w.original = fn
+347 24 return w
+f 315 348 20 d
+351 19 def deco(tag):
+355 20 def d(fn):
+357 25 return d
+g 361
+362 25 return d
+f 352 364 19 deco
+372 26 @deco("T")
+395 29 return x + y
+f 373 397 26 g
+404 31 def reg(fn): reg.all.append(fn.__name__); return fn
+f 405 420 31 reg
+427 33 @reg
+431 35 @reg
+f 432 434 35 h2
+441 38 def fact(n): return 1 if n < 2 else n * fact(n - 1)
+f 442 474 38 fact
+477 45 def handler(e): return handler.table.get(e, handler.default)(e)
+f 478 500 45 handler
+507 50 def plain(x): return x
+516 52 def plain(y): return y * 2
+f 517 523 52 plain
+526 51 def outer():
+531 52 def plain(y): return y * 2
+g 540
+541 52 def plain(y): return y * 2
+543 53 plain.k = 1
+544 54 return plain
+f 527 545 51 outer
+547 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
+f 548 552 46 <lambda>
+555 4 import functools
+599 0 
+640 5 def f(x):
+g 648
+649 5 def f(x):
+652 9 f.calls = 0
+655 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
 669 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
 693 18 a, b = counter(), counter(); a(); a(); b(); print(a.n, b.n, a(), a is b)
 711 26 @deco("T")
@@ -158,10 +158,10 @@ g 854
 873 50 def plain(x): return x
 g 879
 880 50 def plain(x): return x
-884 55 print(plain(1), outer()(4), outer().k)
-891 56 setattr(plain, "z", 3); print(plain.z, plain(2))
-909 57 for q in (plain, outer()): q.seen = 1; print(q.seen)
-f 557 926 1 <module>
-930 4 import functools
-g 988
-989 4 import functools
+894 55 print(plain(1), outer()(4), outer().k)
+903 56 setattr(plain, "z", 3); print(plain.z, plain(2))
+912 57 for q in (plain, outer()): q.seen = 1; print(q.seen)
+f 556 929 1 <module>
+933 4 import functools
+g 991
+992 4 import functools

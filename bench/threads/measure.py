@@ -31,7 +31,7 @@ def main() -> int:
     for mode in ("atomic", "racy"):
         for program, extra in (("scale", os.environ), ("pauses", env)):
             out = ROOT / "build" / "threads-measure" / f"{program}-{mode}"
-            cmd = [str(args.snakehead), "build", "--release", f"--threads={mode}", str(ROOT / "bench" / "threads" / f"{program}.py"), "-o", str(out)]
+            cmd = [str(args.snakehead), "build", "--release", f"--threads={mode}", str(ROOT / "bench" / "threads" / f"{program}.py"), "--build-dir", str(out)]
             r = subprocess.run(cmd + (["--cc", args.cc] if args.cc else []), env=dict(extra), capture_output=True, text=True)
             exes = sorted(out.glob(f"*/{program}.exe"), key=lambda p: p.stat().st_mtime)
             if r.returncode != 0 or not exes:

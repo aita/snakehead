@@ -42,25 +42,25 @@ file dict_views.impl.cpp dict_views.py
 221 38 print(nums.keys(), nums.values(), nums.items(), 1 in nums.keys())
 223 39 it = iter(vs)
 225 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
-252 41 try:
-253 42 for k in ks:
-255 43 d["new" + k] = 0
-257 42 for k in ks:
-l 253 258
-259 45 print("RuntimeError:", err)
-l 259 260
-261 46 try:
-265 47 for k, v in zip(ks, vs):
-273 48 del d[k]
-l 262 276
-278 50 print("RuntimeError:", err, len(d))
-l 277 280
-281 51 try:
-284 52 for k in reversed(d.keys()):
-287 53 d.pop(k)
-l 282 290
-292 55 print("RuntimeError:", err, len(d))
-l 291 294
-f 36 295 4 main
-298 58 main()
-f 299 303 1 <module>
+253 41 try:
+254 42 for k in ks:
+256 43 d["new" + k] = 0
+258 42 for k in ks:
+l 254 259
+260 45 print("RuntimeError:", err)
+l 260 261
+262 46 try:
+266 47 for k, v in zip(ks, vs):
+274 48 del d[k]
+l 263 277
+279 50 print("RuntimeError:", err, len(d))
+l 278 281
+282 51 try:
+285 52 for k in reversed(d.keys()):
+288 53 d.pop(k)
+l 283 291
+293 55 print("RuntimeError:", err, len(d))
+l 292 295
+f 36 296 4 main
+299 58 main()
+f 300 304 1 <module>

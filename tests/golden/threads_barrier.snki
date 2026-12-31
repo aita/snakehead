@@ -12,7 +12,7 @@ def start(barrier: Barrier, n: int, timeout: float | None) -> list[Thread]: may 
 def check_abort() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
 def check_reset() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
 def check_timeout() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, BaseException, RecursionError, IndexError, UnicodeEncodeError; may allocate
-def fails() -> None: may raise KeyError, RecursionError; noalloc
+def fails() -> None: may raise KeyError; noalloc
 def meets(barrier: Barrier) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, BaseException, RecursionError, IndexError; may allocate; escapes barrier
 def check_action_error() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
 def main() -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, UnicodeEncodeError, threading.BrokenBarrierError; may allocate

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads the register VM's image (compiler/ocaml/src/vm/vmgen.ml, write_image; version 33)."""
+"""Reads the register VM's image (compiler/ocaml/src/vm/vmgen.ml, write_image; version 36)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from snkbe.bits import bits_float
 from snkpy.natives import Signature
 
-VERSION = 33
+VERSION = 36
 # a type's tag (runtime/vm/image_format.hpp)
 INT, FLOAT, BOOL, NONE, STR, LIST, DICT, CLASS, OPT, TUPLE = range(10)
 ENUM = 15
@@ -143,7 +143,7 @@ def read_type(r: Reader) -> list[int]:
     kind = r.u8()
     if kind == LIST:
         return [kind, r.u32(), r.u8()]
-    if kind in [DICT, 16]:
+    if kind in [DICT, 16, 24]:
         return [kind, r.u32(), r.u32()]
     if kind in [CLASS, OPT, 14]:
         return [kind, r.u32()]
@@ -154,8 +154,9 @@ def read_type(r: Reader) -> list[int]:
         for _ in range(2 * r.u32() + 3):
             r.u32()
         return head
-    if kind == 22:
-        return [kind, r.u32()] + r.words()
+    if kind in [22, 25]:
+        of = [r.u32()] + r.words()
+        return [12] if kind == 25 else [kind, *of]  # (a function value of known types: any function value; the VM converts one, where that is wanted)
     if kind in [19, 20]:
         return [kind, r.u8()]
     if kind == 23:  # a generator, with the type of what it yields

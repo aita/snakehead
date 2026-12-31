@@ -55,10 +55,10 @@ Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
     Int part_struct_offset = at;
     Int part_struct_value1 = x;
             SNK_ROOTS(part_struct_buffer, part_struct_offset, part_struct_value1,
-                    (bytearray) part_struct_data, (Int) part_struct_at, (Int) part_struct_from);
+                    (bytearray) part_struct_data, (Int) part_struct_from);
     bytearray part_struct_data = part_struct_buffer->_writable(4);
             SNK_KEEP(part_struct_data); SNK_CHECK_GC(17);
-    Int part_struct_at;  SNK_KEEP(part_struct_at);
+    Int part_struct_at;
     // L17: struct.pack_into("<I", v, at, x)
     bool and_1 = 0 <= part_struct_offset;
     if (and_1) {
@@ -66,7 +66,7 @@ Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
         and_1 = 0 <= py::own::sub<1>(_byte_count_1 - 4, part_struct_offset);
     }
     if (and_1) {
-        part_struct_at = part_struct_offset;  SNK_KEEP(part_struct_at);
+        part_struct_at = part_struct_offset;
     } else {
         // L17: struct.pack_into("<I", v, at, x)
         Int _byte_count_2 = part_struct_buffer->_byte_count();  SNK_CHECK(17);
@@ -74,7 +74,6 @@ Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
                 SNK_CHECK(17);
         part_struct_at =
                 py::small(static_cast<std::int64_t>(_into_start_1.low_bits() & 281474976710655ULL));
-                SNK_KEEP(part_struct_at);
     }
     Int part_struct_from = part_struct_buffer->_place(part_struct_at);  SNK_KEEP(part_struct_from);
     SNK_TRY {
@@ -237,7 +236,7 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_9,
                     (bytes) part_struct_window_9, (Int) part_struct_from_9, (bytes) tmp_7,
                     (bytes) tmp_8, (py::shadow::ErasedWide) held, (Int) at_value, (Int) total,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_10,
                     (Int) part_struct_at_10, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3);
@@ -438,14 +437,13 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     // L34: for i in range(0, len(v), 4):
     //          a, b = struct.unpack_from("<HH", v, i)
     //          total += a * b
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_from_1 = Int(0);
     Int _len_1 = v->snk_u_ZuZulen_Zu();  SNK_CHECK(34);
-    Int i_to_1 = _len_1;  SNK_KEEP(i_to_1);
+    Int i_to_1 = _len_1;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 4, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 4);
                 SNK_KEEP(i_range_1); SNK_GC();

@@ -657,10 +657,10 @@ test_count_complex rejected
 test_pairwise same
 test_pairwise_reenter rejected
 test_posonly rejected
-test_tee part
-test_tee_instantiate part
+test_tee same
+test_tee_instantiate same
 test_tee_same same
-test_tee_wrongargs part
+test_tee_wrongargs same
 [module/struct/test/apptest_struct.py]
 test_1530559 same
 test___float__ same

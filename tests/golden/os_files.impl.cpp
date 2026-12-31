@@ -343,7 +343,7 @@ void directories()
         // L84: for entry in sorted(entries, key=lambda e: e.name):
         //          print(entry, name_of(entry), entry.is_dir(), entry.is_file(),
         //         entry.is_symlink(), entry.stat().st_size > 0, os.path.basename(entry.path))
-        list<::snk::os::DirEntry*> comp;  SNK_KEEP(comp);
+        list<::snk::os::DirEntry*> comp = list<::snk::os::DirEntry*>::to_fill();  SNK_KEEP(comp);
         ::snk::os::DirEntry* elt = nullptr;
         ::snk::os::ScandirIterator_Zusnk_iterate* ScandirIterator_snk_iterate_1 =
                 py::make<::snk::os::ScandirIterator_Zusnk_iterate>(entries->snk_u_ZuZuiter_Zu());
@@ -444,7 +444,8 @@ void walking()
     }
             SNK_DROP(dirs, item93_8, walk_2); SNK_CHECK_GC(93);
     // L96: print(list(os.walk(os.path.join(ROOT, "none"))))
-    list<std::tuple<str, list<str>, list<str>>> comp;  SNK_KEEP(comp);
+    list<std::tuple<str, list<str>, list<str>>> comp =
+            list<std::tuple<str, list<str>, list<str>>>::to_fill();  SNK_KEEP(comp);
     std::tuple<str, list<str>, list<str>> elt = py::unset<std::tuple<str, list<str>, list<str>>>();
             SNK_KEEP(elt);
     str join_1 = ::snk::os::path::join(

@@ -3428,7 +3428,7 @@ class Runner:
 
     def image(self, src: Path, *more: str) -> Path | None:
         out = src.with_suffix(".shbc")
-        r = subprocess.run([self.snakehead, "vm", *more, str(src), "-o", str(out)], capture_output=True, cwd=src.parent)
+        r = subprocess.run([self.snakehead, "build", "--vm", *more, str(src), "-o", str(out)], capture_output=True, cwd=src.parent)
         return out if r.returncode == 0 else None
 
     def run(self, image: Path, jit: str, mir: str, cwd: Path) -> tuple[int, str, str, tuple[int, ...]]:
@@ -3508,7 +3508,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
         out = (images or d) / (p.parent.name + "_" + p.stem + ".shbc")
         none = out.with_suffix(".none")
         if images is None or not out.exists() and not none.exists():
-            r = subprocess.run([t.snakehead, "vm", str(p), "-o", str(out)], capture_output=True, cwd=ROOT)
+            r = subprocess.run([t.snakehead, "build", "--vm", str(p), "-o", str(out)], capture_output=True, cwd=ROOT)
             if r.returncode != 0:
                 none.touch()
         if none.exists():

@@ -25,7 +25,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // round(x) of a float: the nearest int, a half to the even one; nan is a ValueError and an
 // infinity an OverflowError, as CPython raises them (pending, the result 0); a result beyond 64
-// bits is a big int (with --no-bigint an int's overflow, a fault).
+// bits is a big int (with --int=native an int's overflow, a fault).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int round_float(double x)
 {
     expect_clear();
@@ -65,7 +65,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigit
 }
 
 // round(n, ndigits) of an int: n itself for ndigits >= 0, otherwise rounded to a multiple of
-// 10 ** -ndigits, a half to even (with --no-bigint a result beyond 64 bits wraps modulo 2**64, as
+// 10 ** -ndigits, a half to even (with --int=native a result beyond 64 bits wraps modulo 2**64, as
 // int arithmetic does, specification 3.3).
 #if SNAKEHEAD_BIGINT
 inline Int round_int_digits(Int n, Int ndigits)
@@ -338,10 +338,10 @@ public:
     {
         std::vector<T> items;
         each([&](const T& item) { items.push_back(item); });
-        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return detail::sort_less(a, b); });
         list<T> out;
         for (const T& item : items)
             out.append(item);
+        out.sort();   // (CPython's sort: a float that is no number is in no order with the others, which std::sort may not be given)
         return out;
     }
 
@@ -349,9 +349,7 @@ public:
     friend frozenset operator|(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        out.o_->table.merge(a.o_->table);
-        if (a.o_ != b.o_)
-            out.o_->table.merge(b.o_->table);
+        out.o_->table.union_of(a.o_->table, b.o_->table);
         return out;
     }
     friend frozenset operator&(const frozenset& a, const frozenset& b)
@@ -406,6 +404,13 @@ private:
     SetObject<T>* o_;
 };
 
+// Whether xs[i] is there, and whether a number divides another: asked before the operation where the clause of its try
+// cannot tell its exception from a jump (branch: docs/design/exceptions.md)
+template <class C, class I>
+SNAKEHEAD_INLINE bool reaches(const C& xs, I i) { return detail::in_reach(i, xs.size().value()); }
+template <class T>
+SNAKEHEAD_INLINE bool divides(const T& by) { return !(by == T(0)); }
+
 template <class T>
 Int len(const frozenset<T>& s)
 {
@@ -445,8 +450,11 @@ frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
     const list<T> items = xs.stable();
-    for (const T& x : items) {
-        out.add_(x);
+    std::size_t begun = 0;
+    if constexpr (decltype(out.object()->table)::begins)
+        begun = out.object()->table.begin(items.object()->items.begin(), items.object()->items.size());
+    for (std::size_t i = begun; i < items.object()->items.size(); ++i) {
+        out.add_(items.unchecked(static_cast<std::int64_t>(i)));
         if (raised()) [[unlikely]]
             break;
     }
@@ -467,8 +475,11 @@ set<T> set_of(const list<T>& xs)
 {
     set<T> out;
     const list<T> items = xs.stable();   // (at one moment, T7)
-    for (const T& x : items) {
-        out.add(x);
+    std::size_t begun = 0;
+    if constexpr (decltype(out.object()->table)::begins)
+        begun = out.object()->table.begin(items.object()->items.begin(), items.object()->items.size());
+    for (std::size_t i = begun; i < items.object()->items.size(); ++i) {
+        out.add(items.unchecked(static_cast<std::int64_t>(i)));
         if (raised()) [[unlikely]]
             break;
     }
@@ -749,6 +760,10 @@ struct ListIter final : Iterator<T> {
     }
     void trace_fields(Tracer& t) const { trace(t, xs); }
 };
+#if defined(SNAKEHEAD_THREADS)
+// (what the compiler takes for one word: Lower.Decls.by_words)
+static_assert(detail::one_word<Int> && detail::one_word<str> && detail::one_word<list<Int>> && detail::one_word<dict<Int, Int>> && detail::one_word<Object*>);
+#endif
 template <class T>
 const GcType ListIter<T>::gc_type = heap_type<ListIter<T>>();
 template <class T>
@@ -954,7 +969,7 @@ namespace detail {
 SNAKEHEAD_COLD inline bool function_stopped(Object* owner, Object*& args)
 {
     if (raised_is<StopIteration>())
-        store(args, stored(owner, take_raised()->args_));
+        store(args, stored(owner, take_raised()->args()));
     return false;
 }
 }  // namespace detail

@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* How many names of a program's dynamic modules have a type, the last lines of
-   `snakehead check --show-inferred` (docs/design/dynamic-speed.md, 9). *)
+   `snakehead check --report=types` (docs/design/dynamic-speed.md, 9). *)
 open Hir
 
 type kind = Parameter | Result | Local | Field | Global
@@ -31,7 +31,7 @@ let names (p : program) md =
     List.iter (iter_stmt (fun s -> match s.s with
         | Assign (v, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> var ?owner where v
         | _ -> ())) stmts in
-  let fn ~is_method (loc : loc) name (params : param list) ret stmts (source : Syntax.Ast.stmt list) =
+  let fn ~is_method (loc : loc) name (params : param list) ret stmts (source : H1.Tree.stmt list) =
     if not (hidden name || String.ends_with ~suffix:Syntax.Iterclass.iterate_name name) then begin
       let where = Printf.sprintf "%d:%d:%s:" loc.line loc.col name in
       List.iter (fun (q : param) ->

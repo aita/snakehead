@@ -256,7 +256,7 @@ def runner(target: str, folder: Path, result: Result, shvm: str) -> Callable[[st
     def go(source: str) -> Ran | None:
         (folder / "p.py").write_text(source)
         if target == "vm":
-            c = run([str(SNAKEHEAD), "vm", "p.py", "-o", "p.shbc", *FLAGS], folder, 60, limited=False)
+            c = run([str(SNAKEHEAD), "build", "--vm", "p.py", "-o", "p.shbc", *FLAGS], folder, 60, limited=False)
             if c.code != 0:
                 return None
             return run([shvm, "p.shbc"], folder, 60)
@@ -276,7 +276,7 @@ def runner(target: str, folder: Path, result: Result, shvm: str) -> Callable[[st
 def examine(source: str, folder: Path, targets: list[str], shvm: str) -> Result:
     result = Result(source=source)
     folder.mkdir(parents=True, exist_ok=True)
-    kept = accepted(source, folder, ["cpp", "p.py", "-o", "cpp"], result, "check")
+    kept = accepted(source, folder, ["emit", "cpp", "p.py", "-o", "cpp"], result, "check")
     if kept is None:
         return result
     ran = cpython(kept, folder)
@@ -289,7 +289,7 @@ def examine(source: str, folder: Path, targets: list[str], shvm: str) -> Result:
     for target in targets:
         text, expected = source, want
         if target == "vm":
-            less = accepted(source, folder, ["vm", "p.py", "-o", "p.shbc"], result, "vm")
+            less = accepted(source, folder, ["build", "--vm", "p.py", "-o", "p.shbc"], result, "vm")
             if less is None:
                 continue
             if less != source:

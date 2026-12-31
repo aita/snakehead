@@ -60,7 +60,13 @@ struct Out : Object {
 SNK_SMALL void keep(::snk::_snakehead_log::Record* r);
 
 // L26: def work(a, b):
-Optional<double> work(Int a, std::variant<double, Int> b);
+Any work(Any a, Any b);
+
+// L26: def work(a, b):
+Optional<double> snk_h_ov200_work(Int a, Int b);
+
+// L26: def work(a, b):
+Optional<double> snk_h_ov250_work(Int a, double b);
 
 // L34: def main():
 void main();

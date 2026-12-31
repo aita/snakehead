@@ -7,10 +7,11 @@ file reraise_nothing.impl.cpp reraise_nothing.py
 f 25 31 4 rethrow
 34 9 def main() -> None:
 38 10 try:
-40 11 raise KeyError("done")
-l 39 41
-l 42 42
-43 14 rethrow()
-f 35 44 9 main
-47 17 main()
-f 48 52 1 <module>
+41 11 raise KeyError("done")
+l 40 42
+l 43 44
+45 10 try:
+47 14 rethrow()
+f 35 48 9 main
+51 17 main()
+f 52 56 1 <module>

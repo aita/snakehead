@@ -456,7 +456,7 @@ void use(Int k)
 {
     SNK_DEF("use", 50, void);
 
-    list<Iterator<Int>*> comp;
+    list<Iterator<Int>*> comp = list<Iterator<Int>*>::to_fill();
     // L51: [g(i) for i in range(k)]
     Int i_from_1 = Int(0);
     Int i_to_1 = k;
@@ -464,7 +464,7 @@ void use(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            SNK_ROOTS(comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (list<Iterator<Int>*>) its, (Iterator<Int>*) it);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -515,11 +515,12 @@ Int deep(Int n)
 // generator_closed_at_collect.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) deep_1, (Int) tmp_1, (Int) n_1);
+    SNK_DEF("<module>", 1, void);
 
-    generator_closed_at_collect::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    generator_closed_at_collect::log = py::stored_global<list<str>>(list<str>::to_fill());
+            SNK_ROOTS((Int) deep_1, (Int) tmp_1, (Int) n_1);
 
-    generator_closed_at_collect::use(1);  SNK_CHECK(71);
+    generator_closed_at_collect::use(1);  SNK_CHECK_GC(71);
     ::snk::gc::collect(2);  SNK_CHECK(72);
     py::print(py::sorted(generator_closed_at_collect::log, false));  SNK_CHECK_GC(73);
     generator_closed_at_collect::log.clear();  SNK_GC();

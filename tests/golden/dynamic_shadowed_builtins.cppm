@@ -240,20 +240,12 @@ struct snk_u_Zudecorated_innerZd_2_closure_3 {
 // L21: def deco2(f):
 Any deco2(Any f);
 
-}  // namespace snk::dynamic_shadowed_builtins
-
-namespace snk::dynamic_shadowed_builtins {
-
 // L25: @deco @deco2 def named(a, b=2):
 // doc
 SNK_SMALL Any _decorated_named(Any a, Any b = py::box(Int(2)));
 
 // L58: nt((lambda *a, k=1: (a, k))(1, 2, k=3)) def pr(*a, **k):
 SNK_SMALL std::pair<tuple_of<Int>, Int> _snk_lambda_58_7(tuple_of<Int> a, Int k = 1);
-
-}  // namespace snk::dynamic_shadowed_builtins
-
-export namespace snk::dynamic_shadowed_builtins {
 
 // L59: def pr(*a, **k):
 SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k);

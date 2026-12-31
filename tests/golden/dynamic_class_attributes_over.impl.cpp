@@ -298,10 +298,11 @@ void snk_h_top()
                     (Any) snk_u_1, (std::variant<Body*, E*>) b_4, (E*) a_3, (Any) snk_u_2, (E*) a_4,
                     (E*) a_5, (std::variant<Body*, E*>) b_5, (Any) held55_8, (Any) tmp_14,
                     (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (py::shadow::ErasedWide) held_2),
-                    ((Any) f_item_1, (Any) tmp_19, (S*) s_1, (S*) s_2, (Any) tmp_20));
+                    ((Any) f_item_1, (Any) tmp_19, (S*) s_2, (Any) tmp_20));
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
     py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
     static constinit const py::dyn::Site site_a_18{"a"};
+    static constinit const py::dyn::Site site_a_19{"a"};
     ::snk::snakehead_sys::snk_h_init();  SNK_GC();
     dynamic_class_attributes_over::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
@@ -341,7 +342,7 @@ void snk_h_top()
     py::print_in_turn(held15, held15_2, held15_3, held15_4, held15_5, held15_6, held15_7, held15_8,
             held15_9, held15_10);  SNK_CHECK_GC(15);
     // L17: print([of(o) for o in (P(), Q(), R())])
-    list<std::pair<Int, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<P*>{py::make<P>(), py::make<Q>(), py::make<R>()};  SNK_KEEP(held);
         for (P* o : held) {  SNK_KEEP(o); SNK_GC_POLL(17);
@@ -567,7 +568,12 @@ void snk_h_top()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(56);
+            SNK_KEEP(tmp_17); SNK_DROP(_str_1, a_1, a_2, a_3, a_4, a_5, b_1, b_2);
+            SNK_DROP(b_3, b_4, b_5, comp, held15_2, held15_3, held15_4, held15_5);
+            SNK_DROP(held15_6, held15_7, held15_8, held15_9, held15, held15_10, held19_2, held19);
+            SNK_DROP(held32, held32_2, held32_3, held33, held33_2, held55_8, held55_2);
+            SNK_DROP(part_union_object, unpacked54, snk_u, snk_u_1, snk_u_2, tmp_1, tmp_13);
+            SNK_DROP(values_1); SNK_CHECK_GC(56);
     {
         auto&& held_2 = list<Any>{tmp_14, tmp_15, tmp_16, tmp_17};  SNK_KEEP(held_2);
         for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
@@ -588,23 +594,17 @@ void snk_h_top()
     dynamic_class_attributes_over::snk_h_set_s = true;
     // L63: s.a = 2; print(s.a)
     Any tmp_19 = py::box(Int(2));  SNK_KEEP(tmp_19); SNK_GC();
-    S* s_1 = dynamic_class_attributes_over::s;  SNK_KEEP(s_1);
-    py::set_field(s_1, &S::a, &S::fields_set_, 0) = py::stored<Any>(s_1, tmp_19);
+    S* s_1 = dynamic_class_attributes_over::s;
+    py::set_field(s_1, &S::a, &S::fields_set_, 0) = py::stored<Any>(s_1, tmp_19);  SNK_DROP(tmp_19);
     S* s_2 = dynamic_class_attributes_over::s;  SNK_KEEP(s_2);
     SNK_REQUIRE(py::field_set_ok(s_2, &S::fields_set_, 0, "a"), 63);
-    py::print(py::get_field(s_2, &S::a, &S::fields_set_, 0, "a"));  SNK_CHECK_GC(63);
+    py::print(py::get_field(s_2, &S::a, &S::fields_set_, 0, "a"));  SNK_DROP(s_2); SNK_CHECK_GC(63);
     if (::snk::snakehead_sys::_sys_platform == "aix") {
         py::dyn::setattr(site_a_18, py::box(&S::descriptor), py::box(Int(4)));  SNK_CHECK_GC(64);
     }
     // L65: print(hasattr(S(), "a"))
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(py::make<S>()), py::box(str("a"))});
-            SNK_KEEP(tmp_20); SNK_DROP(_str_1, a_1, a_2, a_3, a_4, a_5, b_1, b_2);
-            SNK_DROP(b_3, b_4, b_5, s_1, s_2, comp, held15_2, held15_3);
-            SNK_DROP(held15_4, held15_5, held15_6, held15_7, held15_8, held15_9, held15, held15_10);
-            SNK_DROP(held19_2, held19, held32, held32_2, held32_3, held33, held33_2, held55_8);
-            SNK_DROP(held55_2, part_union_object, unpacked54, snk_u, snk_u_1, snk_u_2, tmp_1);
-            SNK_DROP(tmp_13, tmp_19, values_1); SNK_CHECK_GC(65);
+    Any tmp_20 = py::box(py::dyn::hasattr_of(site_a_19, py::box(py::make<S>())));
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(65);
     py::print(tmp_20);  SNK_DROP(tmp_20); SNK_CHECK_GC(65);
 }
 

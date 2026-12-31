@@ -97,7 +97,7 @@ Any _charrefs(Any text, Any charset);
 
 export namespace snk::difflib {
 
-// L51: class Match:
+// L53: class Match:
 // a[a:a+size] == b[b:b+size]: a triple
 struct Match : Object {
     static const py::GcType gc_type;
@@ -110,25 +110,25 @@ struct Match : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    // L54: def __init__(self, a: int, b: int, size: int) -> None:
+    // L56: def __init__(self, a: int, b: int, size: int) -> None:
     SNK_SMALL void init_(Int a, Int b, Int size);
 
-    // L59: def __iter__(self):
+    // L61: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L62: def __len__(self):
+    // L64: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    // L65: def __getitem__(self, i):
+    // L67: def __getitem__(self, i):
     Any snk_u_ZuZugetitem_Zu(Any i);
 
-    // L68: def __eq__(self, other):
+    // L70: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    // L71: def __hash__(self):
+    // L73: def __hash__(self):
     SNK_SMALL Int hash_();
 
-    // L74: def __repr__(self):
+    // L76: def __repr__(self):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -136,7 +136,7 @@ struct Match : Object {
 inline std::uint64_t hash_key(Match* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Match* a, Match* b) { return py::py_eq(a, b); }
 
-// L83: class SequenceMatcher:
+// L85: class SequenceMatcher:
 // SequenceMatcher is a flexible class for comparing pairs of sequences of
 // any type, so long as the sequence elements are hashable.  The basic
 // algorithm predates, and is a little fancier than, an algorithm
@@ -214,6 +214,7 @@ struct SequenceMatcher : Object {
     Any isjunk{};
     Any a{};
     Any b{};
+    Any _snk_places{};
     Any autojunk{};
     Any dyn_attrs_{};
 
@@ -227,6 +228,10 @@ struct SequenceMatcher : Object {
     void set_seq2(Any b);
 
     void snk_u_ZuSequenceMatcher_Zuchain_b();
+
+    Any b2j();
+
+    Any _snk_numbered();
 
     Match* find_longest_match(Int alo = 0, Optional<Int> ahi = Optional<Int>{py::nothing},
             Int blo = 0, Optional<Int> bhi = Optional<Int>{py::nothing});
@@ -250,7 +255,7 @@ struct SequenceMatcher : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L765: class Differ:
+// L833: class Differ:
 // Differ is a class for comparing sequences of lines of text, and
 // producing human-readable differences or deltas.  Differ uses
 // SequenceMatcher both to compare sequences of lines, and to compare
@@ -362,14 +367,14 @@ struct Differ : Object {
 
 struct HtmlDiff;
 
-// L1804: def expand_tabs(line):
+// L1872: def expand_tabs(line):
 struct expand_tabs_closure_1 {
     HtmlDiff* self_;
     Any operator()(Any line);
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1727: class HtmlDiff:
+// L1795: class HtmlDiff:
 // For producing HTML side by side comparison with change highlights.
 //
 // This class can be used to create an HTML table (or a complete HTML file
@@ -437,7 +442,7 @@ inline bytes snk_h_default_diff_bytesZd_tofiledate{};
 inline bytes snk_h_default_diff_bytesZd_lineterm{};
 inline Any snk_h_default_ndiffZd_charjunk{};
 
-// L590: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
+// L652: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct SequenceMatcher_get_grouped_opcodes final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -458,12 +463,12 @@ struct SequenceMatcher_get_grouped_opcodes final : Generator<Any, py::NoneType, 
     Any j2;
     Any nn;
     Any group;
-    Any snk_h_item628_12;
-    Any _dyn_tag_628_8;
-    Any _dyn_i1_628_8;
-    Any _dyn_i2_628_8;
-    Any _dyn_j1_628_8;
-    Any _dyn_j2_628_8;
+    Any snk_h_item690_12;
+    Any _dyn_tag_690_8;
+    Any _dyn_i1_690_8;
+    Any _dyn_i2_690_8;
+    Any _dyn_j1_690_8;
+    Any _dyn_j2_690_8;
     Any _snk_opcodes_1;
     bool tmp_1;
     Any tmp_2;
@@ -515,7 +520,7 @@ struct SequenceMatcher_get_grouped_opcodes final : Generator<Any, py::NoneType, 
 
     SequenceMatcher_get_grouped_opcodes(SequenceMatcher* self, Int n = 3);
 
-    // L628: for: the body, to its next yield (false when it ends)
+    // L690: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -534,7 +539,7 @@ struct SequenceMatcher_get_grouped_opcodes final : Generator<Any, py::NoneType, 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1137: def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str =
+// L1205: def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str =
 //         '', tofiledate: str = '', n: int = 3, lineterm: str = '\n') -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct unified_diff final : Generator<str, py::NoneType, py::NoneType> {
@@ -565,16 +570,16 @@ struct unified_diff final : Generator<str, py::NoneType, py::NoneType> {
     Any j1;
     Any j2;
     Any line;
-    Any _dyn_group_1180_4;
-    Any snk_h_item1193_12;
-    Any _dyn_tag_1193_8;
-    Any _dyn_i1_1193_8;
-    Any _dyn_i2_1193_8;
-    Any _dyn_j1_1193_8;
-    Any _dyn_j2_1193_8;
-    Any _dyn_line_1195_16;
-    Any _dyn_line_1199_16;
-    Any _dyn_line_1202_16;
+    Any _dyn_group_1248_4;
+    Any snk_h_item1261_12;
+    Any _dyn_tag_1261_8;
+    Any _dyn_i1_1261_8;
+    Any _dyn_i2_1261_8;
+    Any _dyn_j1_1261_8;
+    Any _dyn_j2_1261_8;
+    Any _dyn_line_1263_16;
+    Any _dyn_line_1267_16;
+    Any _dyn_line_1270_16;
     SequenceMatcher* sequencematcher_1 = nullptr;
     bool tmp_1;
     str tmp_2;
@@ -595,20 +600,18 @@ struct unified_diff final : Generator<str, py::NoneType, py::NoneType> {
     bool tmp_13;
     Any tmp_14;
     Iterator<Any>* tmp_15 = nullptr;
-    Any tmp_18;
-    bool tmp_19;
-    Any tmp_20;
-    Iterator<Any>* tmp_21 = nullptr;
+    bool tmp_18;
+    Any tmp_19;
+    Iterator<Any>* tmp_20 = nullptr;
+    bool tmp_23;
     Any tmp_24;
-    bool tmp_25;
-    Any tmp_26;
-    Iterator<Any>* tmp_27 = nullptr;
+    Iterator<Any>* tmp_25 = nullptr;
     Any tmp_16;
     str tmp_17;
-    Any tmp_22;
-    str tmp_23;
-    Any tmp_28;
-    str tmp_29;
+    Any tmp_21;
+    str tmp_22;
+    Any tmp_26;
+    str tmp_27;
     difflib::SequenceMatcher_get_grouped_opcodes* SequenceMatcher_get_grouped_opcodes_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -628,19 +631,19 @@ struct unified_diff final : Generator<str, py::NoneType, py::NoneType> {
     unified_diff(Any a, Any b, str fromfile = "", str tofile = "", str fromfiledate = "",
             str tofiledate = "", Int n = 3, str lineterm = "\n");
 
-    // L1180: for: the body, to its next yield (false when it ends)
+    // L1248: for: the body, to its next yield (false when it ends)
     bool body_1(str& out);
 
-    // L1193: for: the body, to its next yield (false when it ends)
+    // L1261: for: the body, to its next yield (false when it ends)
     bool body_2(str& out);
 
-    // L1195: for: the body, to its next yield (false when it ends)
+    // L1263: for: the body, to its next yield (false when it ends)
     bool body_3(str& out);
 
-    // L1199: for: the body, to its next yield (false when it ends)
+    // L1267: for: the body, to its next yield (false when it ends)
     bool body_4(str& out);
 
-    // L1202: for: the body, to its next yield (false when it ends)
+    // L1270: for: the body, to its next yield (false when it ends)
     bool body_5(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -659,7 +662,7 @@ struct unified_diff final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1222: def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str =
+// L1290: def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str =
 //         '', tofiledate: str = '', n: int = 3, lineterm: str = '\n') -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct context_diff final : Generator<str, py::NoneType, py::NoneType> {
@@ -692,39 +695,39 @@ struct context_diff final : Generator<str, py::NoneType, py::NoneType> {
     Any file2_range;
     Any j1;
     Any j2;
-    Any _dyn_group_1269_4;
-    Any snk_h_item1283_48_1283_11;
-    Any snk_h_v_tag_1283_11;
-    Any snk_h_unpacked1283_53_1_1283_11;
-    Any snk_h_unpacked1283_56_2_1283_11;
-    Any snk_h_unpacked1283_59_3_1283_11;
-    Any snk_h_v_ZuZu1283_11;
-    bool snk_h_comp_1283_11;
-    StopIteration* snk_h_part_stop_1283_11 = nullptr;
-    bool snk_h_part_running_1283_11;
-    Any snk_h_item1284_16;
-    Any _dyn_tag_1284_12;
-    Any _dyn_i1_1284_12;
-    Any _dyn_i2_1284_12;
-    Any snk_h_unpacked1284_29_3;
-    Any snk_u_Zudyn_ZuZu1284_12;
-    Any _dyn_line_1286_20;
-    Any snk_h_item1292_48_1292_11;
-    Any snk_h_v_tag_1292_11;
-    Any snk_h_unpacked1292_53_1_1292_11;
-    Any snk_h_unpacked1292_56_2_1292_11;
-    Any snk_h_unpacked1292_59_3_1292_11;
-    Any snk_h_v_ZuZu1292_11;
-    bool snk_h_comp_1292_11;
-    StopIteration* snk_h_part_stop_1292_11 = nullptr;
-    bool snk_h_part_running_1292_11;
-    Any snk_h_item1293_16;
-    Any _dyn_tag_1293_12;
-    Any snk_h_unpacked1293_21_1;
-    Any snk_u_Zudyn_ZuZu1293_12;
-    Any _dyn_j1_1293_12;
-    Any _dyn_j2_1293_12;
-    Any _dyn_line_1295_20;
+    Any _dyn_group_1337_4;
+    Any snk_h_item1351_48_1351_11;
+    Any snk_h_v_tag_1351_11;
+    Any snk_h_unpacked1351_53_1_1351_11;
+    Any snk_h_unpacked1351_56_2_1351_11;
+    Any snk_h_unpacked1351_59_3_1351_11;
+    Any snk_h_v_ZuZu1351_11;
+    bool snk_h_comp_1351_11;
+    StopIteration* snk_h_part_stop_1351_11 = nullptr;
+    bool snk_h_part_running_1351_11;
+    Any snk_h_item1352_16;
+    Any _dyn_tag_1352_12;
+    Any _dyn_i1_1352_12;
+    Any _dyn_i2_1352_12;
+    Any snk_h_unpacked1352_29_3;
+    Any snk_u_Zudyn_ZuZu1352_12;
+    Any _dyn_line_1354_20;
+    Any snk_h_item1360_48_1360_11;
+    Any snk_h_v_tag_1360_11;
+    Any snk_h_unpacked1360_53_1_1360_11;
+    Any snk_h_unpacked1360_56_2_1360_11;
+    Any snk_h_unpacked1360_59_3_1360_11;
+    Any snk_h_v_ZuZu1360_11;
+    bool snk_h_comp_1360_11;
+    StopIteration* snk_h_part_stop_1360_11 = nullptr;
+    bool snk_h_part_running_1360_11;
+    Any snk_h_item1361_16;
+    Any _dyn_tag_1361_12;
+    Any snk_h_unpacked1361_21_1;
+    Any snk_u_Zudyn_ZuZu1361_12;
+    Any _dyn_j1_1361_12;
+    Any _dyn_j2_1361_12;
+    Any _dyn_line_1363_20;
     Any tmp_1;
     SequenceMatcher* sequencematcher_1 = nullptr;
     bool tmp_2;
@@ -737,26 +740,26 @@ struct context_diff final : Generator<str, py::NoneType, py::NoneType> {
     Any tmp_8;
     Any _format_range_context_1;
     str tmp_9;
-    Iterator<Any>* tmp_12 = nullptr;
+    Iterator<Any>* tmp_11 = nullptr;
+    Any tmp_18;
     Any tmp_19;
-    Any tmp_20;
     Any _format_range_context_2;
-    str tmp_21;
-    Iterator<Any>* tmp_24 = nullptr;
+    str tmp_20;
+    Iterator<Any>* tmp_22 = nullptr;
     std::tuple<Any, Any, Any, Any, Any> values_3;
-    bool tmp_13;
-    Any tmp_14;
-    Iterator<Any>* tmp_15 = nullptr;
+    bool tmp_12;
+    Any tmp_13;
+    Iterator<Any>* tmp_14 = nullptr;
+    Any tmp_15;
     Any tmp_16;
-    Any tmp_17;
-    str tmp_18;
+    str tmp_17;
     std::tuple<Any, Any, Any, Any, Any> values_5;
-    bool tmp_25;
+    bool tmp_23;
+    Any tmp_24;
+    Iterator<Any>* tmp_25 = nullptr;
     Any tmp_26;
-    Iterator<Any>* tmp_27 = nullptr;
-    Any tmp_28;
-    Any tmp_29;
-    str tmp_30;
+    Any tmp_27;
+    str tmp_28;
     difflib::SequenceMatcher_get_grouped_opcodes* SequenceMatcher_get_grouped_opcodes_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -776,19 +779,19 @@ struct context_diff final : Generator<str, py::NoneType, py::NoneType> {
     context_diff(Any a, Any b, str fromfile = "", str tofile = "", str fromfiledate = "",
             str tofiledate = "", Int n = 3, str lineterm = "\n");
 
-    // L1269: for: the body, to its next yield (false when it ends)
+    // L1337: for: the body, to its next yield (false when it ends)
     bool body_1(str& out);
 
-    // L1284: for: the body, to its next yield (false when it ends)
+    // L1352: for: the body, to its next yield (false when it ends)
     bool body_2(str& out);
 
-    // L1286: for: the body, to its next yield (false when it ends)
+    // L1354: for: the body, to its next yield (false when it ends)
     bool body_3(str& out);
 
-    // L1293: for: the body, to its next yield (false when it ends)
+    // L1361: for: the body, to its next yield (false when it ends)
     bool body_4(str& out);
 
-    // L1295: for: the body, to its next yield (false when it ends)
+    // L1363: for: the body, to its next yield (false when it ends)
     bool body_5(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -807,14 +810,14 @@ struct context_diff final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1333: def decode(s):
+// L1401: def decode(s):
 struct decode_closure_0 {
     Any operator()(Any s);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L1321: def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+// L1389: def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
 //         fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3, lineterm: bytes = b'\n')
 //         -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -837,11 +840,11 @@ struct diff_bytes final : Generator<bytes, py::NoneType, py::NoneType> {
     Any lines;
     Any line;
     fn<Any(Any)> decode;
-    Any snk_h_v_x_1339_8;
-    list<Any> snk_h_comp_1339_8;
-    Any snk_h_v_x_1340_8;
-    list<Any> snk_h_comp_1340_8;
-    Any _dyn_line_1343_4;
+    Any snk_h_v_x_1407_8;
+    list<Any> snk_h_comp_1407_8;
+    Any snk_h_v_x_1408_8;
+    list<Any> snk_h_comp_1408_8;
+    Any _dyn_line_1411_4;
     py::dyn::Loop loop_1;
     Any result_1;
     py::dyn::Loop loop_2;
@@ -863,7 +866,7 @@ struct diff_bytes final : Generator<bytes, py::NoneType, py::NoneType> {
     diff_bytes(Any dfunc, Any a, Any b, bytes fromfile, bytes tofile, bytes fromfiledate,
             bytes tofiledate, Int n, bytes lineterm);
 
-    // L1343: for: the body, to its next yield (false when it ends)
+    // L1411: for: the body, to its next yield (false when it ends)
     bool body_1(bytes& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -882,7 +885,7 @@ struct diff_bytes final : Generator<bytes, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L915: def _dump(self, tag, x, lo, hi):
+// L983: def _dump(self, tag, x, lo, hi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zudump final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -895,14 +898,14 @@ struct Differ_Zudump final : Generator<Any, Any, Any> {
     Any lo;
     Any hi;
     Any i;
-    Int _dyn_i_917_8;
+    Int _dyn_i_985_8;
     Any tmp_4;
     Int tmp_5;
-    Int _dyn_i_917_8_from_1;
+    Int _dyn_i_985_8_from_1;
     Any tmp_6;
     Int tmp_7;
-    Int _dyn_i_917_8_to_1;
-    py::RangeLoop<true> _dyn_i_917_8_range_1;
+    Int _dyn_i_985_8_to_1;
+    py::RangeLoop<true> _dyn_i_985_8_range_1;
     str tmp_1;
     Any tmp_2;
     str tmp_3;
@@ -922,7 +925,7 @@ struct Differ_Zudump final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L920: def _plain_replace(self, a, alo, ahi, b, blo, bhi):
+// L988: def _plain_replace(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -940,7 +943,7 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     Any first;
     Any second;
     Any g;
-    Any _dyn_g_931_8;
+    Any _dyn_g_999_8;
     Any snk_h_from_it;
     bool tmp_1;
     bool and_1;
@@ -952,8 +955,8 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     Generator<Any, Any, Any>* _dump_4 = nullptr;
     Generator<Any, Any, Any>* _dump_1 = nullptr;
     Generator<Any, Any, Any>* _dump_2 = nullptr;
-    list<Any> _dyn_g_931_8_seq_1;
-    py::iterator_of<list<Any>> _dyn_g_931_8_it_1;
+    list<Any> _dyn_g_999_8_seq_1;
+    py::iterator_of<list<Any>> _dyn_g_999_8_it_1;
     Any tmp_6;
     bool tmp_7;
     Generator<Any, Any, Any>* inner_1 = nullptr;
@@ -973,7 +976,7 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1026: def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+// L1094: def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -1015,7 +1018,7 @@ struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1038: def _qformat(self, aline, bline, atags, btags):
+// L1106: def _qformat(self, aline, bline, atags, btags):
 // Format "?" output and deal with tabs.
 //
 // Example:
@@ -1068,7 +1071,7 @@ struct Differ_Zuqformat final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L934: def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+// L1002: def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -1118,14 +1121,14 @@ struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     Any bj2;
     Any la;
     Any lb;
-    Int _dyn_j_969_8;
-    Any _dyn_i_979_12;
-    Any snk_h_item1001_20;
-    Any _dyn_tag_1001_16;
-    Any _dyn_ai1_1001_16;
-    Any _dyn_ai2_1001_16;
-    Any _dyn_bj1_1001_16;
-    Any _dyn_bj2_1001_16;
+    Int _dyn_j_1037_8;
+    Any _dyn_i_1047_12;
+    Any snk_h_item1069_20;
+    Any _dyn_tag_1069_16;
+    Any _dyn_ai1_1069_16;
+    Any _dyn_ai2_1069_16;
+    Any _dyn_bj1_1069_16;
+    Any _dyn_bj2_1069_16;
     SequenceMatcher* sequencematcher_1 = nullptr;
     Any tmp_1;
     Any tmp_2;
@@ -1133,11 +1136,11 @@ struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     std::pair<Any, Any> values_1;
     Any tmp_4;
     Int tmp_5;
-    Int _dyn_j_969_8_from_1;
+    Int _dyn_j_1037_8_from_1;
     Any tmp_6;
     Int tmp_7;
-    Int _dyn_j_969_8_to_1;
-    py::RangeLoop<true> _dyn_j_969_8_range_1;
+    Int _dyn_j_1037_8_to_1;
+    py::RangeLoop<true> _dyn_j_1037_8_range_1;
     Any tmp_8;
     Any tmp_9;
     Any tmp_10;
@@ -1211,7 +1214,7 @@ struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L874: def compare(self, a: Any, b: Any) -> Iterator[str]:
+// L942: def compare(self, a: Any, b: Any) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1230,13 +1233,13 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
     Any blo;
     Any bhi;
     Any g;
-    Any snk_h_item901_12;
-    Any _dyn_tag_901_8;
-    Any _dyn_alo_901_8;
-    Any _dyn_ahi_901_8;
-    Any _dyn_blo_901_8;
-    Any _dyn_bhi_901_8;
-    Any _dyn_from_913_12;
+    Any snk_h_item969_12;
+    Any _dyn_tag_969_8;
+    Any _dyn_alo_969_8;
+    Any _dyn_ahi_969_8;
+    Any _dyn_blo_969_8;
+    Any _dyn_bhi_969_8;
+    Any _dyn_from_981_12;
     SequenceMatcher* sequencematcher_1 = nullptr;
     Any tmp_1;
     Iterator<Any>* tmp_2 = nullptr;
@@ -1261,10 +1264,10 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
 
     Differ_compare(Differ* self, Any a, Any b);
 
-    // L901: for: the body, to its next yield (false when it ends)
+    // L969: for: the body, to its next yield (false when it ends)
     bool body_1(str& out);
 
-    // L913: for: the body, to its next yield (false when it ends)
+    // L981: for: the body, to its next yield (false when it ends)
     bool body_2(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1283,7 +1286,7 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1347: def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) ->
+// L1415: def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) ->
 //         Iterator[str]:
 // Compare `a` and `b` (lists of strings); return a `Differ`-style delta.
 //
@@ -1349,7 +1352,7 @@ struct ndiff final : Generator<str, py::NoneType, py::NoneType> {
 
 namespace snk::difflib {
 
-// L1445: def _line_iterator(diff_lines_iterator):
+// L1513: def _line_iterator(diff_lines_iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _line_iterator final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -1378,8 +1381,8 @@ struct _line_iterator final : Generator<Any, Any, Any> {
     Any s;
     Any from_line;
     Any to_line;
-    Any snk_h_v_line_1464_20;
-    list<str> snk_h_comp_1464_20;
+    Any snk_h_v_line_1532_20;
+    list<str> snk_h_comp_1532_20;
     std::pair<Any, Any> values_1;
     Int tmp_1;
     Any tmp_2;
@@ -1461,7 +1464,7 @@ struct _line_iterator final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1531: def _line_pair_iterator(line_iterator):
+// L1599: def _line_pair_iterator(line_iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _line_pair_iterator final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -1480,7 +1483,7 @@ struct _line_pair_iterator final : Generator<Any, Any, Any> {
     Any found_diff;
     Any fromDiff;
     Any to_diff;
-    Any snk_h_boolop_1555_33;
+    Any snk_h_boolop_1623_33;
     std::pair<Any, Any> values_1;
     Int tmp_1;
     bool or_1;
@@ -1507,7 +1510,7 @@ struct _line_pair_iterator final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1558: def _mdiff(fromlines, tolines, context=None, linejunk=None, charjunk=IS_CHARACTER_JUNK):
+// L1626: def _mdiff(fromlines, tolines, context=None, linejunk=None, charjunk=IS_CHARACTER_JUNK):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _mdiff final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -1562,7 +1565,7 @@ struct _mdiff final : Generator<Any, Any, Any> {
     _mdiff(Any fromlines, Any tolines, Any context = Any(), Any linejunk = Any(),
             Any charjunk = Any::of_type(&py::dyn::omitted));
 
-    // L1634: try (except): the body, to its next yield (false when it ends)
+    // L1702: try (except): the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1585,7 +1588,7 @@ struct _mdiff final : Generator<Any, Any, Any> {
 
 export namespace snk::difflib {
 
-// L2080: def restore(delta: Any, which: int) -> Iterator[str]:
+// L2148: def restore(delta: Any, which: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct restore final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1598,19 +1601,19 @@ struct restore final : Generator<str, py::NoneType, py::NoneType> {
     Any tag;
     Any prefixes;
     Any line;
-    Any _dyn_line_2108_4;
-    Iterator<Any>* tmp_4 = nullptr;
-    Any tmp_5;
-    bool tmp_6;
-    Any tmp_7;
-    str tmp_8;
+    Any _dyn_line_2176_4;
+    Iterator<Any>* tmp_3 = nullptr;
+    Any tmp_4;
+    bool tmp_5;
+    Any tmp_6;
+    str tmp_7;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
     restore(Any delta, Int which);
 
-    // L2108: for: the body, to its next yield (false when it ends)
+    // L2176: for: the body, to its next yield (false when it ends)
     bool body_1(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1629,7 +1632,7 @@ struct restore final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1872: def _line_wrapper(self,diffs):
+// L1940: def _line_wrapper(self,diffs):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct HtmlDiff_Zuline_wrapper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -1650,12 +1653,12 @@ struct HtmlDiff_Zuline_wrapper final : Generator<Any, Any, Any> {
     Any totext;
     Any fromlist;
     Any tolist;
-    Any snk_h_item1876_12;
-    Any _dyn_fromdata_1876_8;
-    Any _dyn_todata_1876_8;
-    Any _dyn_flag_1876_8;
-    Any snk_h_unpacked1881_12_0;
-    Any snk_h_unpacked1881_32_1;
+    Any snk_h_item1944_12;
+    Any _dyn_fromdata_1944_8;
+    Any _dyn_todata_1944_8;
+    Any _dyn_flag_1944_8;
+    Any snk_h_unpacked1949_12_0;
+    Any snk_h_unpacked1949_32_1;
     Iterator<Any>* tmp_1 = nullptr;
     std::tuple<Any, Any, Any> values_1;
     std::pair<Any, Any> values_2;
@@ -1675,7 +1678,7 @@ struct HtmlDiff_Zuline_wrapper final : Generator<Any, Any, Any> {
 
     HtmlDiff_Zuline_wrapper(HtmlDiff* self, Any diffs);
 
-    // L1876: for: the body, to its next yield (false when it ends)
+    // L1944: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1698,14 +1701,14 @@ struct HtmlDiff_Zuline_wrapper final : Generator<Any, Any, Any> {
 
 namespace snk::difflib {
 
-// L78: def _calculate_ratio(matches, length):
+// L80: def _calculate_ratio(matches, length):
 SNK_SMALL Any _calculate_ratio(Any matches, Any length);
 
 }  // namespace snk::difflib
 
 export namespace snk::difflib {
 
-// L707: def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) ->
+// L775: def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) ->
 //         list[str]:
 list<str> get_close_matches(str word, Any possibilities, Int n = 3, double cutoff = 0.6);
 
@@ -1713,7 +1716,7 @@ list<str> get_close_matches(str word, Any possibilities, Int n = 3, double cutof
 
 namespace snk::difflib {
 
-// L756: def _keep_original_ws(s, tag_s):
+// L824: def _keep_original_ws(s, tag_s):
 // Replace whitespace with the original whitespace characters in `s`
 Any _keep_original_ws(Any s, Any tag_s);
 
@@ -1721,7 +1724,7 @@ Any _keep_original_ws(Any s, Any tag_s);
 
 export namespace snk::difflib {
 
-// L1082: def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
+// L1150: def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
 // Return True for ignorable line: if `line` is blank or contains a single '#'.
 //
 // Examples:
@@ -1734,7 +1737,7 @@ export namespace snk::difflib {
 // False
 SNK_SMALL bool IS_LINE_JUNK(str line, Any pat = Any());
 
-// L1103: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
+// L1171: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
 // Return True for ignorable character: iff `ch` is a space or tab.
 //
 // Examples:
@@ -1753,22 +1756,22 @@ SNK_SMALL bool IS_CHARACTER_JUNK(str ch, str ws = " \t");
 
 namespace snk::difflib {
 
-// L1126: def _format_range_unified(start, stop):
+// L1194: def _format_range_unified(start, stop):
 Any _format_range_unified(Any start, Any stop);
 
-// L1210: def _format_range_context(start, stop):
+// L1278: def _format_range_context(start, stop):
 Any _format_range_context(Any start, Any stop);
 
-// L1298: def _check_types(a, b, *args):
+// L1366: def _check_types(a, b, *args):
 void _check_types(Any a, Any b, tuple_of<Any> _dyn_args);
 
-// L1384: def _marker_runs(markers):
+// L1452: def _marker_runs(markers):
 Any _marker_runs(Any markers);
 
-// L1399: def _make_line(lines, format_key, side, num_lines):
+// L1467: def _make_line(lines, format_key, side, num_lines):
 Any _make_line(Any lines, Any format_key, Any side, Any num_lines);
 
-// L1713: def _charrefs(text, charset):
+// L1781: def _charrefs(text, charset):
 Any _charrefs(Any text, Any charset);
 
 }  // namespace snk::difflib

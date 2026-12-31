@@ -27,18 +27,18 @@ f 50 61 29 t1
 f 65 77 36 t2
 80 45 def t3(a: A) -> int:
 84 47 h = one
-86 48 if h is not None:
-87 49 clear(a)
-89 50 return h()
-93 51 return 0
-f 81 94 45 t3
-97 13 f: ClassVar[Callable[[], int] | None] = one
-104 19 h: Callable[[], int] | None = one
-107 54 for t in [t1, t2, t3]:
-116 55 try:
-118 56 print(t(A()))
-l 117 122
-123 58 print("TypeError")
-l 123 124
-f 98 127 1 <module>
-131 13 f: ClassVar[Callable[[], int] | None] = one
+85 48 if h is not None:
+86 49 clear(a)
+88 50 return h()
+92 51 return 0
+f 81 93 45 t3
+96 13 f: ClassVar[Callable[[], int] | None] = one
+103 19 h: Callable[[], int] | None = one
+106 54 for t in [t1, t2, t3]:
+115 55 try:
+117 56 print(t(A()))
+l 116 121
+122 58 print("TypeError")
+l 122 123
+f 97 126 1 <module>
+130 13 f: ClassVar[Callable[[], int] | None] = one

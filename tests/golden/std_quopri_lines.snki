@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_quopri_lines (std_quopri_lines.py)
+imports binascii random
+def crc(parts: list[bytes]) -> str: may raise IndexError, RecursionError; may allocate; escapes parts
+def $init() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, NameError, RecursionError, MemoryError, UnicodeEncodeError, binascii.Error; may allocate
+def $start() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, NameError, RecursionError, MemoryError, UnicodeEncodeError, binascii.Error; may allocate
+cpp-interface ed28c02f92d2cd8c6d15737d73d86619

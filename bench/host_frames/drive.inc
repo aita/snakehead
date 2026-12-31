@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The host of every load of this directory (<load>_run.cpp includes it after the imports, with
 // LOAD the script's module): the script's frame() under a host entry, once a frame, and a step
-// of the collector between two, as an engine does. Prints report() on stdout (run.py is the CPython
-// twin); with a second argument, the frames' times on stderr.
+// of the collector between two, as an engine does; it uses the script's objects inside entries alone and
+// says so (build(host_enters=True)). Prints report() on stdout (run.py is the CPython twin); with a second argument, the frames' times on stderr.
 //     <load> FRAMES [time]
 namespace {
 
@@ -22,7 +22,8 @@ void run()
         snakehead::collect_step();
         t = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - start).count();
     }
-    std::printf("%lld\n", static_cast<long long>(LOAD::report(world.get()).value()));
+    if (snakehead::guarded_call([&] { std::printf("%lld\n", static_cast<long long>(LOAD::report(world.get()).value())); }))
+        std::exit(3);
     if (timed && frames > 0) {
         std::sort(times.begin(), times.end());
         std::fprintf(stderr, "median frame: %.3f us\n", times[times.size() / 2]);

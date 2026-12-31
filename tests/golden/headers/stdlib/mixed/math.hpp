@@ -142,7 +142,7 @@ SNK_SMALL double fabs(double x);
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x);
 
-// L726: def _bit_length(n: int) -> int:
+// L727: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL Int _bit_length(Int n);
 

@@ -110,22 +110,30 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 617 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file std_hashlib_blocks.cppm std_hashlib_blocks.py
 file std_hashlib_blocks.impl.cpp std_hashlib_blocks.py
-31 10 def all_of(name: str) -> str:
-39 11 total = hashlib.new(name)
-42 12 for n in range(300):
-47 13 total.update(hashlib.new(name, DATA[n : 2 * n]).digest())
-55 14 for n in (511, 512, 513, 1000, 4096, 4999, 5000):
-59 15 h = hashlib.new(name)
-63 16 for i in range(0, n, 77):
+32 10 def all_of(name: str) -> str:
+40 11 total = hashlib.new(name)
+43 12 for n in range(300):
+48 13 total.update(hashlib.new(name, DATA[n : 2 * n]).digest())
+56 14 for n in (511, 512, 513, 1000, 4096, 4999, 5000):
+60 15 h = hashlib.new(name)
+64 16 for i in range(0, n, 77):
 76 17 h.update(DATA[i : min(i + 77, n)])
 89 18 assert h.digest() == hashlib.new(name, DATA[:n]).digest()
 101 19 total.update(h.digest())
 107 20 return total.hexdigest()
-f 32 109 10 all_of
+f 33 109 10 all_of
 112 5 import hashlib
-122 7 DATA = bytes([(i * i * 7 + i // 3) % 256 for i in range(5000)])
-136 23 for name in ("sha1", "sha224", "sha256", "sha384", "sha512", "md5"):
-146 24 print(name, all_of(name))
-154 25 print(hashlib.sha256(b"").hexdigest(), hashlib.sha1(b"").hexdigest(), hashlib.sha256(b"abc").hexdigest())
-f 113 168 1 <module>
-172 5 import hashlib
+128 7 DATA = bytes([(i * i * 7 + i // 3) % 256 for i in range(5000)])
+142 23 for name in ("sha1", "sha224", "sha256", "sha384", "sha512", "md5", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"):
+167 24 print(name, all_of(name))
+175 25 print(hashlib.sha256(b"").hexdigest(), hashlib.sha1(b"").hexdigest(), hashlib.sha256(b"abc").hexdigest())
+189 26 for size in (1, 135, 136, 137, 400):
+196 27 print(hashlib.shake_128(DATA[:size]).hexdigest(size)[-40:], hashlib.shake_256(DATA[: 3 * size]).hexdigest(size)[-40:])
+221 29 BIG = DATA * 13
+223 30 for name in ("sha1", "sha256", "sha384", "sha512"):
+229 31 h = hashlib.new(name)
+236 32 for i in range(60):
+242 33 h.update(BIG[i:])
+250 34 print(name, h.hexdigest(), hashlib.new(name, BIG).hexdigest()[:20])
+f 113 264 1 <module>
+268 5 import hashlib

@@ -188,7 +188,7 @@ void snk_h_top()
                     std::variant<Int, str>{std::in_place_index<1>, "a"}),
                     narrowed_by_assignment_asked::three(
                     std::variant<Int, str, std::monostate>{std::in_place_index<2>}));
-            SNK_CHECK_GC(96);
+            SNK_CHECK_GC(93);
     // L101: print(compared(None, None), subclass(None, 1), floats(None))
     Int compared_1 = narrowed_by_assignment_asked::compared(nullptr, Optional<Int>{py::nothing});
             SNK_KEEP(compared_1); SNK_CHECK(101);

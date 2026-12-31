@@ -4,8 +4,11 @@
    split() a list without None where there is no group. typeshed says list[Any] and
    list[str | Any], for any pattern. *)
 
-module A = Syntax.Ast
-module W = Syntax.Ast_walk
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
 
 (* The capturing groups of a pattern's text; None where its comments could hold parentheses (a
    verbose pattern, which [flags], a call's flags given, may make it). *)
@@ -44,7 +47,7 @@ let bound_inside (body : A.stmt list) n =
   let names (a : A.arguments) =
     List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
   let binds (e : A.expr) = match e.desc with
-    | A.ListComp (_, gs) | A.SetComp (_, gs) | A.DictComp (_, _, gs) | A.GeneratorExp (_, gs) ->
+    | A.Comp (`List, _, gs) | A.Comp (`Set, _, gs) | A.Comp (`Dict, [ _; _ ], gs) | A.Comp (`Gen, _, gs) ->
       List.exists (fun (g : A.comprehension) -> List.mem n (W.target_names g.target)) gs
     | A.Lambda (a, _) -> List.mem n (names a)
     | _ -> false in
@@ -55,15 +58,15 @@ let bound_inside (body : A.stmt list) n =
 let single_value (body : A.stmt list) n : A.expr option =
   let values = ref [] and others = ref false in
   let rec target (e : A.expr) = match e.desc with
-    | A.Name m -> if m = n then others := true
+    | A.Name (m, _) -> if m = n then others := true
     | A.Tuple es | A.List es -> List.iter target es
     | A.Starred t -> target t
     | _ -> () in
   (* [own]: a statement of the scope itself, not of a function in it *)
   let rec stmt own (s : A.stmt) =
     (match s.s with
-     | A.Assign ([ { desc = A.Name m; _ } ], v) when own && m = n -> values := v :: !values
-     | A.AnnAssign ({ desc = A.Name m; _ }, _, Some v, _) when own && m = n -> values := v :: !values
+     | A.Assign ([ { desc = A.Name (m, _); _ } ], v) when own && m = n -> values := v :: !values
+     | A.AnnAssign ({ desc = A.Name (m, _); _ }, _, Some v, _) when own && m = n -> values := v :: !values
      | A.Assign (ts, _) -> if own then List.iter target ts
      | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> if own then target t
      | A.With (items, _) -> if own then List.iter (fun (i : A.withitem) -> Option.iter target i.optional_vars) items

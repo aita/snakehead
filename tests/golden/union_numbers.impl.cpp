@@ -351,8 +351,9 @@ void main()
             std::variant<double, Int>{std::in_place_index<1>, 500},
             std::variant<double, Int>{std::in_place_index<1>, 1}});
             SNK_KEEP(total_3); SNK_CHECK(49);
-    std::variant<double, Int> total_4 = union_numbers::total(list<std::variant<double, Int>>());
-            SNK_KEEP(total_4); SNK_CHECK_GC(49);
+    std::variant<double, Int> total_4 =
+            union_numbers::total(list<std::variant<double, Int>>::to_fill());
+            SNK_KEEP(total_4); SNK_CHECK(49);
     py::print(union_numbers::union_text_(total_1), union_numbers::union_text_(total_2),
             union_numbers::union_text_(total_3), union_numbers::union_text_(total_4));
             SNK_CHECK_GC(49);

@@ -98,6 +98,7 @@ UNIT = 1 << 42  # ... the place that says where a function's own unit is
 WORD = 1 << 41  # ... a word of the code of one, 1 << 20 times the function and the word's place
 ITSELF = (1 << 20) - 1  # the function that the loop is in
 FRAME = 48  # a frame of the VM's: the function, where it goes on, its registers, the result's register, a generator, where it returns to
+FN_SIZE = 64  # a function value's, before what it holds of others' variables (makes_other)
 GONE = 1 << 33  # in a status: the unit was left (beside the pc and 1 << 32, that an exception is on its way)
 OTHER = 1 << 35  # ... of a unit for Anys: with nothing done, as an argument is not what the function takes
 BOXRET = 8 << 16  # a frame's mode, beside its result's register: the result is made an Any
@@ -2232,7 +2233,7 @@ class Unit(Front):
             head = [self.core("word of", [self.place(FN_TYPE)]), self.core("word of", [self.place(FUNCTION + self.image.places[name])]), self.as_word(b) if op == BIND else zero]
         n = 0 if op in [BIND, BINDV] else c
         if op != NEWTUP:
-            head += [m.number(T_I64, n), zero, zero, zero]
+            head += [m.number(T_I64, n), zero, zero, zero, zero]  # (wraps, attrs, typed; not loose)
         start = 8 * len(head)
         size = (start + 8 * n + 15) // 16 * 16
         self.may_make(start + 8 * n, slow)
@@ -2694,7 +2695,7 @@ class Unit(Front):
                 more, on = m.branch(self.core("above", [n, m.number(T_I64, i)]), -1, no, -1, no)
                 ways.append(on)
                 m.enter([more], no, 0)
-            self.core("store word in vm", [self.core("load word", [self.offset(o, 56 + 8 * i)]), self.offset(first, 8 * (args + i))])
+            self.core("store word in vm", [self.core("load word", [self.offset(o, FN_SIZE + 8 * i)]), self.offset(first, 8 * (args + i))])
         more, on = m.branch(self.core("above", [n, m.number(T_I64, 3)]), -1, no, -1, no)
         ways.append(on)
         m.enter([more], no, 0)
@@ -3546,6 +3547,8 @@ def may_call(name: str) -> bool:
     first = name.partition(".")[0] if "." in name else ""
     if first == "":
         return name in ["hash", "divmod_f"] or name.partition("_")[0] in ["max", "min", "max2", "min2"]
+    if name == "dict.walk":  # (it writes registers beside its result)
+        return False
     return first in ["dict", "set", "tuple", "tupleof", "math"] or name.startswith("list.sort_")
 
 

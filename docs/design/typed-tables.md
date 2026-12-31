@@ -3,12 +3,20 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. The words of a
-`dict[str, int]` have no tags there, so where an `Any` is made of one, each dict of that type is one of dynamic code in the whole image (`Vmgen.shared_dicts`); not at the prompt, nor in a program that loads images of modules, where it is a `TypeError` that says so. A `dict[str, C]` (references, which are Anys as they stand) is the same dict there; when dynamic code first
+`dict[str, int]` have no tags there, so:
+
+- **where an `Any` is made of one**, each dict of that type is one of dynamic code in the whole image (`Vmgen.shared_types`); not at the prompt, where it is a `TypeError` that says so;
+- **in a program that loads modules**, `snakehead test` among them, every dict but a `dict[str, Any]` is one (`Vmgen.shared_dicts`, 0.5): typed code boxes what it puts in and converts what it reads, and there is one object with nothing to
+  translate. Once it has crossed, its type says which `dict[K, V]` it is (`HeldDict` in `runtime/vm/vm.cpp`), and an entry of another type is refused as below.
+
+A `dict[str, C]` (references, which are Anys as they stand) is the same object on both sides. When dynamic code first
 has it, it is given a type that says what its hint did (`NotedDictType` in `runtime/vm/vm.cpp`), and `value_for_dict` holds what dynamic code stores to that. The image has an `int | None` as an Any, so
 the VM sees a wrong value in a `dict[str, int | None]` only when typed code reads it.
 
 A `dict[str, int]`, a `set[str]`, a `frozenset[int]` that a hint gives its type, in dynamic code: read and changed there as any other, and one of dynamic code
 given to typed code. In both directions there is **one object**, as in CPython.
+
+A program on the VM that loads a module compiled to C++ gives it such a dict as a `TypedTable` over the VM's own (`held_kind`, `runtime/vm/border.inc`).
 
 ## Typed to dynamic: by reference
 

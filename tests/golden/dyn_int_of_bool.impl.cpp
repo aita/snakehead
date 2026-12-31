@@ -6,6 +6,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_int_of_bool;
@@ -20,26 +21,31 @@ using py::Any, py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "dyn_int_of_bool.py";
 
 // L3: def f(a):
-Any f(Any a)
+Any snk_h_ov200_f(bool a)
 {
-    SNK_DEF("f", 3, Any);  SNK_ROOTS(a, (Int) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6);
+    SNK_DEF("f", 3, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
-    if (py::any_is_int(a)) {
-        // L5: return [int(a), +a, round(a), a]
-        Int tmp_1 = py::dyn::whole_of(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-        Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-        Int tmp_3 = py::dyn::whole_of(a);  SNK_CHECK(5);
-        Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
-        Int tmp_5 = py::dyn::whole_of(a);  SNK_CHECK(5);
-        Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
-        return py::box(list<Any>{tmp_2, tmp_4, tmp_6, a});
-    }
-            SNK_DROP(a); SNK_GC();
-    return Any();
+    // L5: return [int(a), +a, round(a), a]
+    Any tmp_1 = py::box(Int(a));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_2 = py::box(Int(a));  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "round", {py::box(a)});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
+    return py::box(list<Any>{tmp_1, tmp_2, tmp_3, py::box(a)});
 }
 
+// L3: def f(a):
+list<Int> snk_h_ov250_f(Int a)
+{
+    SNK_DEF("f", 3, list<Int>);
+
+    return list<Int>{a, a, a, a};
+}
+
+// L3: def f(a):
+void snk_h_ov300_f(str a) {}
+
 // L9: def g(a):
-SNK_SMALL str g(Any a)
+str snk_h_ov200_g(Any a)
 {
     SNK_DEF("g", 9, str);
     SNK_ROOTS(a, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (str) value_1);
@@ -59,40 +65,71 @@ SNK_SMALL str g(Any a)
     return "no";
 }
 
+// L9: def g(a):
+str snk_h_ov250_g(Int a)
+{
+    SNK_DEF("g", 9, str);
+
+    a = a;  SNK_ROOTS((str) value_1);
+    // L12: return str(a) + f"{a}"
+    str value_1 = py::format(a, a);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    return value_1;
+}
+
+// L9: def g(a):
+str snk_h_ov300_g(std::variant<double, Int> a)
+{
+    SNK_DEF("g", 9, str);  SNK_ROOTS(a, (str) value_1);
+
+    if (a.index() == 1) {
+        a = a;  SNK_KEEP(a);
+        // L12: return str(a) + f"{a}"
+        str value_1 = py::format(*std::get_if<1>(&a), *std::get_if<1>(&a));
+                SNK_KEEP(value_1); SNK_CHECK_GC(12);
+        return value_1;
+    }
+    return "no";
+}
+
 // dyn_int_of_bool.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held16, (Any) held16_2, (Any) held16_3, (Any) held16_5, (Any) held16_6,
-            (str) g_1, (str) g_2, (str) g_3, (str) g_4);
+    SNK_ROOTS((Any) held16, (Any) held16_2, (list<Int>) held16_3, (list<Int>) held16_5,
+            (Any) shorter_value, (str) ov200_g_1, (str) ov200_g_2, (str) ov250_g_1);
 
     // L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
 
-    Any held16 = dyn_int_of_bool::f(py::box(true));  SNK_KEEP(held16); SNK_CHECK_GC(16);
+    Any held16 = dyn_int_of_bool::snk_h_ov200_f(true);  SNK_KEEP(held16); SNK_CHECK_GC(16);
 
-    Any held16_2 = dyn_int_of_bool::f(py::box(false));  SNK_KEEP(held16_2); SNK_CHECK_GC(16);
+    Any held16_2 = dyn_int_of_bool::snk_h_ov200_f(false);  SNK_KEEP(held16_2); SNK_CHECK(16);
 
-    Any held16_3 = dyn_int_of_bool::f(py::box(Int(3)));  SNK_KEEP(held16_3); SNK_CHECK_GC(16);
+    list<Int> held16_3 = dyn_int_of_bool::snk_h_ov250_f(3);  SNK_KEEP(held16_3); SNK_CHECK(16);
 
     std::int64_t held16_4 = Int(true).value();
 
-    Any held16_5 = dyn_int_of_bool::f(
-            py::box(
+    list<Int> held16_5 = dyn_int_of_bool::snk_h_ov250_f(
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
-            4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }())));
-            SNK_KEEP(held16_5); SNK_CHECK_GC(16);
+            4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()));
+            SNK_KEEP(held16_5); SNK_CHECK(16);
 
-    Any held16_6 = dyn_int_of_bool::f(py::box(str("x")));  SNK_KEEP(held16_6); SNK_CHECK_GC(16);
+    dyn_int_of_bool::snk_h_ov300_f("x");
 
-    py::print_in_turn(held16, held16_2, held16_3, held16_4, held16_5, held16_6);
-            SNK_DROP(held16_2, held16_3, held16_5, held16_6, held16); SNK_CHECK_GC(16);
+    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+
+    py::print_in_turn(held16, held16_2, held16_3, held16_4, held16_5, shorter_value);
+            SNK_DROP(held16_2, held16_3, held16_5, held16, shorter_value); SNK_CHECK_GC(16);
     // L17: print(g(True), g(False), g(7), g(2.0))
-    str g_1 = dyn_int_of_bool::g(py::box(true));  SNK_KEEP(g_1); SNK_CHECK_GC(17);
-    str g_2 = dyn_int_of_bool::g(py::box(false));  SNK_KEEP(g_2); SNK_CHECK_GC(17);
-    str g_3 = dyn_int_of_bool::g(py::box(Int(7)));  SNK_KEEP(g_3); SNK_CHECK_GC(17);
-    str g_4 = dyn_int_of_bool::g(py::box(2.0));  SNK_KEEP(g_4); SNK_CHECK_GC(17);
-    py::print(g_1, g_2, g_3, g_4);  SNK_DROP(g_1, g_2, g_3, g_4); SNK_CHECK_GC(17);
+    str ov200_g_1 = dyn_int_of_bool::snk_h_ov200_g(py::box(true));
+            SNK_KEEP(ov200_g_1); SNK_CHECK_GC(17);
+    str ov200_g_2 = dyn_int_of_bool::snk_h_ov200_g(py::box(false));
+            SNK_KEEP(ov200_g_2); SNK_CHECK_GC(17);
+    str ov250_g_1 = dyn_int_of_bool::snk_h_ov250_g(7);  SNK_KEEP(ov250_g_1); SNK_CHECK(17);
+    str ov300_g_1 = dyn_int_of_bool::snk_h_ov300_g(
+            std::variant<double, Int>{std::in_place_index<0>, 2.0});  SNK_CHECK(17);
+    py::print(ov200_g_1, ov200_g_2, ov250_g_1, ov300_g_1);
+            SNK_DROP(ov200_g_1, ov200_g_2, ov250_g_1); SNK_CHECK_GC(17);
 }
 
 // The module's initialisation (dyn_int_of_bool.py's top): it runs once, at the first import of the

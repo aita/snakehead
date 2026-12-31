@@ -35,7 +35,7 @@ let names = [
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
-  ("itertools", [ "accumulate"; "chain"; "count"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
+  ("itertools", [ "accumulate"; "chain"; "count"; "compress"; "cycle"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "islice"; "pairwise"; "product"; "repeat"; "starmap"; "tee"; "zip_longest" ]);
 ]
 
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
@@ -62,6 +62,7 @@ let typed_of m n =
   let k = String.length prefix in
   if not (String.starts_with ~prefix m) then None
   else match String.sub m k (String.length m - k) with
+    | "itertools" when n = "tee" -> None   (* (its iterators have a __copy__, which typed code's have not) *)
     | "heapq" | "bisect" | "random" | "itertools" | "statistics" | "math" | "operator" as t -> Some t
     | "functools" when n = "reduce" -> Some "functools"
     | _ -> None

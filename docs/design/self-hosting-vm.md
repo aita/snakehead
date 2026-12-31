@@ -42,6 +42,7 @@ tests another, and `is` between two lists.
 | Module | From `vmgen.ml` | Holds |
 |---|---|---|
 | `image.py`, `vm_ops.py` | "the image's tables", `write_image`, `u32`, `u16`, `str` | the constants, types, function, class, global and native tables, each giving a key the next index the first time; the writer; the opcodes, a copy the test compares with `opcodes.def` |
+| `inline.py` | `inline.ml` | small functions in the place of their calls, over the whole program before it is written ([bytecode-opt.md](bytecode-opt.md), 7) |
 | `vm_types.py` | `resolve`, `kind_of`, `list_kind`, `narrow_kind`, `type_index`, `any_of`, `py_name` | what a register, an element and a type's descriptor are |
 | `vm_code.py` | `fc`, `word` to `reg_of`, `emit_func` | one function's code: registers, labels and jumps, lines, handlers, the record |
 | `vm_expr.py`, `vm_stmt.py` | `expr`, `into`, `arith`, `compare`, `cond`, `index`; `stmt`, `loop_body`, `try_`, `with_` | the arms |
@@ -69,7 +70,7 @@ tests another, and `is` between two lists.
 
 ## The comparison
 
-`tests/selfhost_test.py` has each program's document. `snakehead vm --no-opt --from-hir X.json -o X.want` gives the image; the
+`tests/selfhost_test.py` has each program's document. `snakehead build --vm -X no-opt -X from-hir X.json -o X.want` gives the image; the
 port gives its own (as hex digits, below) or says what it does not take yet, or that the VM refuses it, as the OCaml does. Three counts:
 
 - **same**: byte for byte;

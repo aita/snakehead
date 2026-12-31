@@ -38,26 +38,26 @@ f 225 245 31 total
 311 47 print([a ** b for a, b in pairs[:3]])
 324 48 print([(int(a), float(b)) for a, b in pairs])
 338 49 print(total([1, 2, 3]), total([1, 2.5]), total([500, 1]), total([]))
-359 50 try:
-361 51 print(ops(1, 0))
-l 360 365
-367 53 print(e)
-l 366 369
-370 54 try:
-372 55 print(ops(2**2000, 0.5))
-l 371 383
-385 57 print(e)
-l 384 387
-391 59 print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a, 1) for a, b in pairs])
-436 60 print([divmod(a, b) for a, b in pairs[:3]], sum([a for a, b in pairs]), [half(a) for a, b in pairs])
-f 249 467 40 main
-470 63 def half(x: float) -> float:
-472 64 return x / 2
-476 67 main()
-f 477 481 1 <module>
-g 534
-535 67 main()
-g 538
-539 67 main()
-g 542
-543 67 main()
+360 50 try:
+362 51 print(ops(1, 0))
+l 361 366
+368 53 print(e)
+l 367 370
+371 54 try:
+373 55 print(ops(2**2000, 0.5))
+l 372 384
+386 57 print(e)
+l 385 388
+392 59 print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a, 1) for a, b in pairs])
+437 60 print([divmod(a, b) for a, b in pairs[:3]], sum([a for a, b in pairs]), [half(a) for a, b in pairs])
+f 249 468 40 main
+471 63 def half(x: float) -> float:
+473 64 return x / 2
+477 67 main()
+f 478 482 1 <module>
+g 535
+536 67 main()
+g 539
+540 67 main()
+g 543
+544 67 main()

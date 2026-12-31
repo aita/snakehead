@@ -30,7 +30,7 @@ void Rows::init_(Int n)
 {
     SNK_DEF("__init__", 8, void);
 
-    list<py::array<double>> comp;
+    list<py::array<double>> comp = list<py::array<double>>::to_fill();
     // L9: [array("d", [i + j * 0.5 for i in range(n)]) for j in range(n)]
     Int j_from_1 = Int(0);
     Int j_to_1 = n;
@@ -38,9 +38,8 @@ void Rows::init_(Int n)
     std::int64_t j_b_1 = 0;
     bool j_cut_1 = false;
     py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-            SNK_ROOTS(this, n, comp, j_from_1, j_to_1, (py::RangeLoop<true>) j_range_1,
-                    (Int) j_big_1, (list<double>) comp_2, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(this, n, comp, (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
+                    (list<double>) comp_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     {
         py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                 SNK_KEEP(j_range_1); SNK_GC();
@@ -48,14 +47,13 @@ void Rows::init_(Int n)
         for (; j_range_1.next(j_big_1); ) {
                     SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(9);
             // L9: [array("d", [i + j * 0.5 for i in range(n)]) for j in range(n)]
-            list<double> comp_2;  SNK_KEEP(comp_2);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = n;  SNK_KEEP(i_to_1);
+            list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = n;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -128,7 +126,7 @@ void step(Rows* a, Int ii, Int j, Int n)
     std::int64_t jj_quick_1 = 0;
     std::int64_t jj_stop_1 = 0;
     if (py::quick_int(jj_from_1, jj_quick_1) && py::quick_int(jj_to_1, jj_stop_1)) {
-        for (; jj_quick_1 < jj_stop_1; ) {  SNK_GC_WITH(a, ii, j, jj_from_1, jj_to_1); SNK_POLL(25);
+        for (; jj_quick_1 < jj_stop_1; ) {  SNK_GC_WITH(a, ii, j, jj_to_1); SNK_POLL(25);
             std::int64_t ii_4 = 0;
             if (!py::quick_int(ii, ii_4))
                 break;
@@ -187,17 +185,16 @@ double dot(py::array<double> x, py::array<Int> col, py::array<double> val, Int l
     SNK_DEF("dot", 29, double);
 
     double total = 0.5;
-            SNK_ROOTS(x, col, val, lo, hi, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i);
+            SNK_ROOTS(x, col, val, lo, hi, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i);
     SNK_TRY {
-        Int i_from_1 = lo;  SNK_KEEP(i_from_1);
+        Int i_from_1 = lo;
         Int i_to_1 = hi;  SNK_KEEP(i_to_1);
         // The rounds with small ints and indexes in range; the loop below goes on where this one
         //         stops.
         std::int64_t i_quick_1 = 0;
         std::int64_t i_stop_1 = 0;
         if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
-                    SNK_KEEP(i_from_1, i_to_1);
+                    SNK_KEEP(i_to_1);
             for (; i_quick_1 < i_stop_1; ) {  SNK_GC_POLL(32);
                 double* items_1 = nullptr;
                 std::int64_t items_len_1 = 0;
@@ -225,8 +222,8 @@ double dot(py::array<double> x, py::array<Int> col, py::array<double> val, Int l
                 if (i_quick_1 < i_end_1)
                     break;
             }
-            i_from_1 = Int(i_quick_1);  SNK_KEEP(i_from_1);
-        } else {  SNK_KEEP(i_from_1, i_to_1);
+            i_from_1 = Int(i_quick_1);
+        } else {  SNK_KEEP(i_to_1);
         }
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -271,7 +268,7 @@ void snk_h_top()
             SNK_DROP(rows_1); SNK_CHECK(39);
     dynamic_quick_loops_more::step(dynamic_quick_loops_more::r, 1, 0, 4);  SNK_CHECK(40);
     // L41: print([list(row) for row in r.data])
-    list<list<double>> comp;  SNK_KEEP(comp);
+    list<list<double>> comp = list<list<double>>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = dynamic_quick_loops_more::r->data;  SNK_KEEP(held);
         for (py::array<double> row : held) {  SNK_KEEP(row); SNK_GC_POLL(41);
@@ -291,7 +288,7 @@ void snk_h_top()
     dynamic_quick_loops_more::step(dynamic_quick_loops_more::r, 3, 2, 4);  SNK_CHECK(44);
     dynamic_quick_loops_more::step(dynamic_quick_loops_more::r, 2, 2, 4);  SNK_CHECK(45);
     // L46: print([list(row) for row in r.data])
-    list<list<double>> comp_2;  SNK_KEEP(comp_2);
+    list<list<double>> comp_2 = list<list<double>>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = dynamic_quick_loops_more::r->data;  SNK_KEEP(held_2);
         for (py::array<double> row_2 : held_2) {  SNK_KEEP(row_2); SNK_GC_POLL(46);
@@ -326,7 +323,7 @@ void snk_h_top()
         }
     }
     // L52: print([list(row) for row in r.data])
-    list<list<double>> comp_3;  SNK_KEEP(comp_3);
+    list<list<double>> comp_3 = list<list<double>>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_4 = dynamic_quick_loops_more::r->data;  SNK_KEEP(held_4);
         for (py::array<double> row_3 : held_4) {  SNK_KEEP(row_3); SNK_GC_POLL(52);

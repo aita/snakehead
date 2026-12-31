@@ -59,4 +59,4 @@ def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: ge
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise OverflowError, ValueError, IndexError; may allocate; escapes self, id
 def _GroupByKey_groups[T, K](self: _GroupByKey[T, K]) -> Iterator[tuple[K, Iterator[T]]]: generator; may raise OverflowError, ValueError, IndexError; may allocate; escapes self
 def _GroupByKey_grouper[T, K](self: _GroupByKey[T, K], id: int) -> Iterator[T]: generator; may raise OverflowError, ValueError, IndexError; may allocate; escapes self, id
-cpp-interface cb79e28e5e3a59dbad52ae5d87836e26
+cpp-interface fd83cbb819c8e34e37c26648b02950a6

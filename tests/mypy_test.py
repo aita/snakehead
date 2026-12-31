@@ -93,6 +93,8 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "cycles").iterdir() if p.is_dir() and not (p / "inferred.txt").exists()):
         if all(is_dynamic(p) for p in d.rglob("*.py")):
             continue
+        if d.name == "copiedbox":
+            continue   # its two modules of dynamic code have no hints, and the program calls what is in them
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
@@ -148,9 +150,10 @@ def main() -> int:
         # (the modules of its own that no CPython has, which the others import by name)
         for p in pkg.glob("snakehead_*.py"):
             shutil.move(p, stubs)
-        # (gzip and its kin, over private names of io and zlib here: each checked against the others, not CPython's)
+        # (gzip, SocketIO and their kin, over private names of io and zlib here: each checked against the others, not CPython's)
         own = Path(tmp) / "own"
         shutil.copytree(stubs, own)
+        (stubs / "snakehead_sockets.py").unlink()
         for name in ("io.py", "zlib.py"):
             shutil.copy(pkg / name, own)
         for name in ("bz2.py", "gzip.py", "lzma.py", "_bz2.py", "_gzip.py", "_lzma.py", "_zstd.py", "compression"):
@@ -160,7 +163,7 @@ def main() -> int:
                 shutil.move(pkg / "nofiles" / name, own / "nofiles")
         (own / "nofiles" / "__init__.py").write_text("", encoding="utf-8")
         ok, out = mypy(sorted(p for p in own.rglob("*.py") if not is_dynamic(p)), own, [own])
-        print(f"{'ok  ' if ok else 'FAIL'} stdlib's files of compressed data")
+        print(f"{'ok  ' if ok else 'FAIL'} stdlib's files of compressed data and of sockets")
         if not ok:
             failed += 1
             print("    " + out.replace("\n", "\n    "))

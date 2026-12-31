@@ -41,15 +41,14 @@ SNK_SMALL Any Point::_make(Any iterable)
     SNK_DEF("_make", 7, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L7: Point
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(7);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(7);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(7);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(7);
     return tmp_3;
 }
 
@@ -81,14 +80,13 @@ SNK_SMALL Any Other::_make(Any iterable)
     SNK_DEF("_make", 8, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L8: Other
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(8);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(8);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(8);
     return tmp_3;
 }
 
@@ -513,7 +511,7 @@ void main()
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any item79_51;  SNK_KEEP(item79_51);
     Any tmp_53 = py::dyn::callmethod(site_items_1, seen, {});  SNK_KEEP(tmp_53); SNK_CHECK(79);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_53);  SNK_KEEP(loop_1); SNK_CHECK_GC(79);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_53);  SNK_KEEP(loop_1); SNK_CHECK_GC(79);
     while (loop_1.next(item79_51)) {  SNK_KEEP(item79_51); SNK_GC_POLL(79);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item79_51, 2));  SNK_KEEP(held);
         auto& [k_2, n] = held;  SNK_CHECK(79);

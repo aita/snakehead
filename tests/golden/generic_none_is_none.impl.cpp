@@ -35,12 +35,12 @@ SNK_SMALL str told(Optional<Int> a)
     SNK_DEF("told", 108, str);
 
     // L109: return "none" if a is None else str(a)
-    str value_1;  SNK_ROOTS(a, value_1, (str) tmp_1);
+    str value_1;  SNK_ROOTS(a, (str) tmp_1);
     if (a == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_1 = py::to_str(*a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(109);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }

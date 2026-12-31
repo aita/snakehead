@@ -32,11 +32,11 @@ file math.impl.cpp ../../stdlib/math.py
 206 166 if isinstance(x, int):
 208 167 return _log_int(x, 2)
 212 168 return _log10(x)
-222 726 def _bit_length(n: int) -> int:
-224 728 return n.bit_length()
+222 727 def _bit_length(n: int) -> int:
+224 729 return n.bit_length()
 232 46 inf: Final = float("inf")
 240 47 nan: Final = float("nan")
-243 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+243 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 248 46 inf: Final = float("inf")
 file math_log_bigint.cppm math_log_bigint.py
 33 23 logs: list[Callable[[float], float]] = [math.log2, log10]

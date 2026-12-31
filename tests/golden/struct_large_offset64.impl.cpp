@@ -31,19 +31,18 @@ constexpr const char* snk_file_ = "struct_large_offset64.py";
 void tried(bytes b, Int o)
 {
     SNK_DEF("tried", 6, void);
-    SNK_ROOTS(b, o, (Int) part_struct_at, (str) tmp_1, (Int) tmp_2, (Int) tmp_3,
-            (bytearray) part_struct_buffer, (Int) part_struct_at_2, (str) tmp_4);
+    SNK_ROOTS(b, o, (str) tmp_1, (Int) tmp_2, (Int) tmp_3, (bytearray) part_struct_buffer,
+            (str) tmp_4);
 
     SNK_TRY {
         // L8: print(struct.unpack_from("<I", b, o))
-        Int part_struct_at;  SNK_KEEP(part_struct_at);
+        Int part_struct_at;
         if (0 <= o && 0 <= py::small(py::len(b).value() - 4) - o) {
-            part_struct_at = o;  SNK_KEEP(part_struct_at);
+            part_struct_at = o;
         } else {
             Int _start_1 = ::snk::struct_::_start(py::len(b), o, 4);  SNK_CHECK(8);
             part_struct_at =
                     py::small(static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL));
-                    SNK_KEEP(part_struct_at);
         }
         std::tuple<Int> part_struct_struct =
                 std::tuple<Int>{py::structs::read_uint(b, part_struct_at, 4, true)};
@@ -71,17 +70,17 @@ void tried(bytes b, Int o)
         bytearray part_struct_buffer = bytearray::of_view(b);
                 SNK_KEEP(part_struct_buffer); SNK_GC();
         Int part_struct_offset = o;
-        Int part_struct_at_2;  SNK_KEEP(part_struct_at_2);
+        Int part_struct_at_2;
         if (0 <= part_struct_offset && 0 <= py::small(py::len(part_struct_buffer).value() - 2) -
                 part_struct_offset) {
-            part_struct_at_2 = part_struct_offset;  SNK_KEEP(part_struct_at_2);
+            part_struct_at_2 = part_struct_offset;
         } else {
             // L13: struct.pack_into("<H", bytearray(b), o, 1)
             Int _into_start_1 = ::snk::struct_::_into_start(py::len(part_struct_buffer),
                     part_struct_offset, 2);  SNK_CHECK(13);
             part_struct_at_2 =
                     py::small(static_cast<std::int64_t>(
-                    _into_start_1.low_bits() & 281474976710655ULL));  SNK_KEEP(part_struct_at_2);
+                    _into_start_1.low_bits() & 281474976710655ULL));
         }
         py::structs::write_int(part_struct_buffer, part_struct_at_2, 2, true, 1);
                 SNK_DROP(part_struct_buffer);
@@ -125,7 +124,7 @@ void main()
     }
     bytearray data = bytearray::of_count(16);  SNK_KEEP(data); SNK_CHECK_GC(23);
     {
-        auto&& held_3 = str("bhilqBHILQ").chars();  SNK_KEEP(held_3); SNK_GC();
+        auto&& held_3 = str("bhilqBHILQ").each_char();  SNK_KEEP(held_3); SNK_GC();
         for (str code : held_3) {  SNK_KEEP(code); SNK_GC_POLL(24);
             // L25: v = memoryview(data).cast(code)
             ::snk::snakehead_memoryview::memoryview* memoryview_1 =

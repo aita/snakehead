@@ -28,7 +28,8 @@ void Q::init_(Int a)
 {
     SNK_DEF("__init__", 60, void);
 
-    list<std::pair<std::variant<Int, str>, std::variant<Int, str>>> comp;
+    list<std::pair<std::variant<Int, str>, std::variant<Int, str>>> comp =
+            list<std::pair<std::variant<Int, str>, std::variant<Int, str>>>::to_fill();
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(this, a, comp);
         comp.append(std::pair<std::variant<Int, str>, std::variant<Int, str>>{
                 std::variant<Int, str>{std::in_place_index<0>, a},
@@ -69,12 +70,12 @@ list<std::pair<Int, str>> pairs(str xs)
 {
     SNK_DEF("pairs", 10, list<std::pair<Int, str>>);
 
-    list<std::pair<Int, str>> comp;
+    list<std::pair<Int, str>> comp = list<std::pair<Int, str>>::to_fill();
     std::int64_t count11_31 = 0;
             SNK_ROOTS(xs, comp, (py::shadow::ErasedWide) held, (str) counted11_31,
                     (py::shadow::ErasedWide) held_2);
     {
-        auto&& held = xs.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = xs.each_char();  SNK_KEEP(held); SNK_GC();
         for (str counted11_31 : held) {  SNK_KEEP(counted11_31); SNK_GC_POLL(11);
             auto held_2 = std::pair<Int, str>{count11_31, counted11_31};  SNK_KEEP(held_2);
             auto& [i, x] = held_2;
@@ -167,11 +168,11 @@ dict<Int, std::pair<Int, Int>> keyed(Int a)
 // L40: def dl(a):
 Any dl(Int a)
 {
-    SNK_DEF("dl", 40, Any);  SNK_ROOTS(a, (Any) comp);
+    SNK_DEF("dl", 40, Any);
 
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(41);
+    Any comp = py::dyn::empty_dict();  SNK_CHECK(41);  SNK_ROOTS(a, comp);
     for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
-        py::dyn::setitem(comp, py::box(Int(k)),
+        py::dyn::include_item(comp, py::box(Int(k)),
                 py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(k)), py::box(a)})}));
                 SNK_CHECK(41);
     }
@@ -216,7 +217,7 @@ Any typed(Int n)
                     (list<std::pair<Int, str>>) ys, (Any) tmp_1, (Any) tmp_2);
     list<Int> comp = py::range_list(0, n, 1);  SNK_KEEP(comp); SNK_GC();
     list<Int> xs = comp;  SNK_KEEP(xs);
-    list<std::pair<Int, str>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, str>> comp_2 = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp_2);
     // L54: [(i, "x") for i in range(n)]
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = n;  SNK_KEEP(i_to_1);
@@ -261,7 +262,7 @@ list<Any> annotated(Int n)
 {
     SNK_DEF("annotated", 79, list<Any>);
 
-    list<std::pair<Int, Int>> comp;
+    list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();
     // L80: [(i, i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -292,7 +293,8 @@ list<Any> annotated(Int n)
         }
     }
     list<std::pair<Int, Int>> ys = comp;  SNK_KEEP(ys);
-    list<std::pair<double, bool>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<double, bool>> comp_2 = list<std::pair<double, bool>>::to_fill();
+            SNK_KEEP(comp_2);
     // L81: [(i / 2, i == 1) for i in range(n)]
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
     Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);

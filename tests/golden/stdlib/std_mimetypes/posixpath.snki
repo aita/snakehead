@@ -1,11 +1,12 @@
 snakehead-interface 1
 module posixpath (../../stdlib/posixpath.py)
 imports errno_ snakehead_files snakehead_osbase
-def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
+def _head_end(name: str, i: int) -> int: may raise IndexError; may allocate; escapes i
 def splitext(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
 def splitdrive(p: PathLike | str) -> tuple[str, str]: noalloc; escapes p
 def exists(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
 def isfile(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
 def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes s
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 74c9aac121b8ccbb671f58967d242cd9
+cpp-interface eaf6518f8d6dc7dfad11bc785bcba0fc

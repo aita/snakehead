@@ -94,6 +94,20 @@ def median_grouped(data: Iterable[float], interval: float = 1.0) -> float:
     return low + interval * (n / 2 - i) / (j - i)
 
 
+def _counted[T: (int, float, str, bool)](data: Iterable[T]) -> tuple[list[T], list[int]]:
+    # The values of data in the order they are met, and how many times each is there (one lookup for each)
+    places: dict[T, int] = {}
+    counts: list[int] = []
+    for x in data:
+        at = places.get(x, -1)
+        if at < 0:
+            places[x] = len(counts)
+            counts.append(1)
+        else:
+            counts[at] += 1
+    return list(places), counts
+
+
 def mode[T: (int, float, str, bool)](data: Iterable[T]) -> T:
     """Return the most common data point from discrete or nominal data.
 
@@ -116,21 +130,10 @@ def mode[T: (int, float, str, bool)](data: Iterable[T]) -> T:
 
     If *data* is empty, ``mode``, raises StatisticsError.
     """
-    counts: dict[T, int] = {}
-    order: list[T] = []
-    for x in data:
-        if x in counts:
-            counts[x] += 1
-        else:
-            counts[x] = 1
-            order.append(x)
-    if len(order) == 0:
+    order, counts = _counted(data)
+    if not order:
         raise StatisticsError("no mode for empty data")
-    best = order[0]
-    for x in order:
-        if counts[x] > counts[best]:
-            best = x
-    return best
+    return order[counts.index(max(counts))]
 
 
 def multimode[T: (int, float, str, bool)](data: Iterable[T]) -> list[T]:
@@ -148,23 +151,9 @@ def multimode[T: (int, float, str, bool)](data: Iterable[T]) -> list[T]:
     """
     # The most common values, the first one met first when several are equally common. Of
     # empty data it is the empty list, as CPython's multimode (mode() of empty data raises).
-    counts: dict[T, int] = {}
-    order: list[T] = []
-    for x in data:
-        if x in counts:
-            counts[x] += 1
-        else:
-            counts[x] = 1
-            order.append(x)
-    most = 0
-    for x in order:
-        if counts[x] > most:
-            most = counts[x]
-    out: list[T] = []
-    for x in order:
-        if counts[x] == most:
-            out.append(x)
-    return out
+    order, counts = _counted(data)
+    most = max(counts) if counts else 0
+    return [x for x, n in zip(order, counts) if n == most]
 
 
 def fmean(data: Iterable[float], weights: list[float] | None = None) -> float:
@@ -253,11 +242,35 @@ def _ratio(numerator: int, exponent: int, denominator: int) -> float:
 
 
 def _dot(x: list[float], y: list[float]) -> float:
-    """the sum of the products, rounded once"""
-    total = _Sum()
+    """math.sumprod() of floats: their products and sums in triple the precision, as CPython's tl_fma() and tl_to_d()"""
+    high = low = tiny = 0.0
     for i in range(len(x)):
-        total.add_product(x[i], y[i])
-    return total.over(1)
+        p = x[i]
+        q = y[i]
+        product = p * q
+        total = high + product
+        if not math.isfinite(product) or not math.isfinite(total):
+            return _dot_plain(x, y, i, tiny + low + high)
+        rest = math.fma(p, q, -product)
+        part = total - high
+        error = (high - (total - part)) + (product - part)
+        high = total
+        r = low + rest
+        part = r - low
+        r_error = (low - (r - part)) + (rest - part)
+        low = r + error
+        part = low - r
+        tiny += r_error + ((r - (low - part)) + (error - part))
+    total = low + high
+    part = total - low
+    return tiny + ((low - (total - part)) + (high - part)) + total
+
+
+def _dot_plain(x: list[float], y: list[float], start: int, total: float) -> float:
+    """the rest of a _dot() that an infinity, a nan or an overflow ended"""
+    for i in range(start, len(x)):
+        total += x[i] * y[i]
+    return total
 
 
 def mean(data: Iterable[float]) -> float:

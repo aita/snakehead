@@ -170,10 +170,10 @@ void local(Int at, Int v)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Canvas*) canvas_1, (py::shadow::ErasedWide) held, (Canvas*) c_item_1, (Canvas*) c_1,
-            (Canvas*) c_2, (Canvas*) c_3, (Canvas*) c_4, (Canvas*) c_5, (Canvas*) c_6,
-            (list<Int>) col_2, (Canvas*) c_7, (B*) b_1, (py::shadow::ErasedWide) held_2,
-            (Int) x_item_1, (py::shadow::ErasedWide) held_3, (Int) v_item_1);
+    SNK_ROOTS((Canvas*) canvas_1, (py::shadow::ErasedWide) held, (Canvas*) c_item_1, (Canvas*) c_2,
+            (Canvas*) c_3, (Canvas*) c_4, (Canvas*) c_5, (Canvas*) c_6, (list<Int>) col_2,
+            (Canvas*) c_7, (B*) b_1, (py::shadow::ErasedWide) held_2, (Int) x_item_1,
+            (py::shadow::ErasedWide) held_3, (Int) v_item_1);
 
     // L61: for c in (Canvas(), None):
     //          if c:
@@ -197,7 +197,7 @@ void snk_h_top()
             //          c.row(1, 2, (7, 8, 9))
             //          print(c.col(0, 5), c.buf)
             //          print(c.col(0, 5) is c.buf)
-            Canvas* c_1 = dynamic_typed_list_places::c;  SNK_KEEP(c_1);
+            Canvas* c_1 = dynamic_typed_list_places::c;
             if (c_1 != none) {
                 // L63: c.clear((1, 2, 3))
                 Canvas* c_2 = dynamic_typed_list_places::c;  SNK_KEEP(c_2);
@@ -216,7 +216,6 @@ void snk_h_top()
                 Canvas* c_7 = dynamic_typed_list_places::c;  SNK_KEEP(c_7);
                 py::print(py::same_object(col_2, c_7->buf));  SNK_DROP(c_7, col_2);
             }
-                    SNK_DROP(c_1);
         }
     }
     // L67: b = B()

@@ -25,7 +25,7 @@ import string;
 namespace snk::std_functools_operator {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::fn, py::list, py::str, py::tuple_of;
+using py::Int, py::Optional, py::StopIteration, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_functools_operator.py";
 
@@ -52,54 +52,159 @@ void main()
         };
         return py::of_rows<list<Int>>(snk_rows_);
     }();
-            SNK_ROOTS(xs, (Int) reduce_1, (Int) reduce_2, (fn<Int(Int, Int)>) function,
-                    (Int) reduce_3, (str) reduce_4, (Int) reduce_6, (list<Int>) empty,
-                    (Int) reduce_7, (list<Int>) comp, (Int) x,
-                    (::snk::itertools::accumulate<Int>*) accumulate_1, (Int) floordiv_1,
-                    (Int) mod_1, (list<bool>) comp_2, (py::shadow::ErasedWide) held,
+    // L12: print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a
+    //         > b else b, xs))
+    fn<Int(Int, Int)> step1_reduced = ::snk::operator_::add<Int>;
+    list<Int> from1_reduced = xs;
+    Int value_1;
+            SNK_ROOTS(xs, step1_reduced, from1_reduced, value_1, (Int) reduce_1,
+                    (Int) total1_reduced, (Int) now1_reduced, (fn<Int(Int, Int)>) step2_reduced,
+                    (list<Int>) from3_reduced, (Int) total2_reduced, (Int) now2_reduced,
+                    (list<Int>) from4_reduced, (Int) value_2, (fn<Int(Int, Int)>) function,
+                    (Int) reduce_2, (Int) total4_reduced, (fn<str(str, str)>) step5_reduced,
+                    (list<str>) from5_reduced, (str) value_3, (str) reduce_3, (str) total5_reduced,
+                    (str) now5_reduced, (fn<double(double, double)>) step6_reduced,
+                    (list<double>) from7_reduced, (fn<Int(Int, Int)>) step8_reduced,
+                    (list<Int>) from8_reduced, (Int) value_4, (Int) reduce_4, (Int) total8_reduced,
+                    (Int) now8_reduced, (list<Int>) empty, (fn<Int(Int, Int)>) step9_reduced,
+                    (list<Int>) from10_reduced, (Int) total9_reduced, (Int) now9_reduced,
+                    (list<Int>) comp, (list<Int>) from12_x, (fn<Int(Int, Int)>) step11_x,
+                    (Int) total11_x, (Int) now11_x, (Int) asked11_x, (Int) floordiv_1, (Int) mod_1,
+                    (fn<bool(bool, bool)>) step13_reduced, (list<bool>) from13_reduced,
+                    (fn<bool(bool, bool)>) step14_reduced, (list<bool>) from14_reduced,
+                    (fn<bool(bool, bool)>) step15_reduced, (list<bool>) from15_reduced,
+                    (list<bool>) comp_2, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (Int) snk_u, (Int) lshift_1, (Int) rshift_1,
                     (list<Int>) stored, (str) capwords_1, (str) capwords_2, (str) capwords_3,
                     (str) capwords_4);
-    // L12: print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a
-    //         > b else b, xs))
-    Int reduce_1 = ::snk::functools::reduce<Int>(::snk::operator_::add<Int>, py::iter_list(xs),
-            tuple_of<Int>());  SNK_KEEP(reduce_1); SNK_CHECK_GC(12);
-    Int reduce_2 = ::snk::functools::reduce<Int>(::snk::operator_::mul<Int>, py::iter_list(xs),
-            tuple_of<Int>{1});  SNK_KEEP(reduce_2); SNK_CHECK_GC(12);
-    fn<Int(Int, Int)> function = lambda_closure_0{};  SNK_KEEP(function);
-    Int reduce_3 = ::snk::functools::reduce<Int>(function, py::iter_list(xs), tuple_of<Int>());
-            SNK_KEEP(reduce_3); SNK_CHECK_GC(12);
-    py::print(reduce_1, reduce_2, reduce_3);  SNK_CHECK_GC(12);
+    if (py::len(from1_reduced) == 0) {
+        Int reduce_1 = ::snk::functools::reduce<Int>(step1_reduced,
+                py::iter_list(list<Int>::to_fill()), tuple_of<Int>());
+                SNK_KEEP(reduce_1); SNK_CHECK_GC(12);
+        value_1 = reduce_1;  SNK_KEEP(value_1);
+    } else {
+        value_1 = from1_reduced.unchecked(0);  SNK_KEEP(value_1);
+    }
+    Int total1_reduced = value_1;  SNK_KEEP(total1_reduced);
+    bool first1_reduced = true;
+    for (Int now1_reduced : from1_reduced) {  SNK_KEEP(now1_reduced); SNK_POLL(12);
+        if (first1_reduced) {
+            first1_reduced = false;
+        } else {  SNK_GC();
+            total1_reduced = step1_reduced(total1_reduced, now1_reduced);  SNK_KEEP(total1_reduced);
+        }
+    }
+    fn<Int(Int, Int)> step2_reduced = ::snk::operator_::mul<Int>;  SNK_KEEP(step2_reduced);
+    list<Int> from3_reduced = xs;  SNK_KEEP(from3_reduced);
+    Int total2_reduced = 1;  SNK_KEEP(total2_reduced);
+    for (Int now2_reduced : from3_reduced) {  SNK_KEEP(now2_reduced); SNK_GC_POLL(12);
+        total2_reduced = step2_reduced(total2_reduced, now2_reduced);  SNK_KEEP(total2_reduced);
+    }
+    list<Int> from4_reduced = xs;  SNK_KEEP(from4_reduced);
+    Int value_2;  SNK_KEEP(value_2);
+    if (py::len(from4_reduced) == 0) {
+        fn<Int(Int, Int)> function = lambda_closure_0{};  SNK_KEEP(function);
+        Int reduce_2 = ::snk::functools::reduce<Int>(function, py::iter_list(list<Int>::to_fill()),
+                tuple_of<Int>());  SNK_KEEP(reduce_2); SNK_DROP(function); SNK_CHECK_GC(12);
+        value_2 = reduce_2;  SNK_KEEP(value_2);
+    } else {
+        value_2 = from4_reduced.unchecked(0);  SNK_KEEP(value_2);
+    }
+    Int total4_reduced = value_2;  SNK_KEEP(total4_reduced);
+    bool first4_reduced = true;
+    for (Int now4_reduced : from4_reduced) {  SNK_POLL(12);
+        if (first4_reduced) {
+            first4_reduced = false;
+        } else {
+            total4_reduced = total4_reduced > now4_reduced ? total4_reduced : now4_reduced;
+                    SNK_KEEP(total4_reduced);
+        }
+    }
+    py::print(total1_reduced, total2_reduced, total4_reduced);  SNK_CHECK_GC(12);
     // L13: print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0),
     //         reduce(operator.add, [7]))
-    str reduce_4 = ::snk::functools::reduce<str>(::snk::operator_::add<str>,
-            py::iter_list(list<str>{"a", "b", "c"}), tuple_of<str>());
-            SNK_KEEP(reduce_4); SNK_CHECK_GC(13);
-    double reduce_5 = ::snk::functools::reduce<double>(::snk::operator_::sub<double>,
-            py::iter_list(list<double>{10.0, 0.5}), tuple_of<double>{1.0});  SNK_CHECK_GC(13);
-    Int reduce_6 = ::snk::functools::reduce<Int>(::snk::operator_::add<Int>,
-            py::iter_list(list<Int>{7}), tuple_of<Int>());  SNK_KEEP(reduce_6); SNK_CHECK_GC(13);
-    py::print(reduce_4, reduce_5, reduce_6);  SNK_CHECK_GC(13);
-    list<Int> empty;  SNK_KEEP(empty);
-    // L15: print(reduce(operator.add, empty, 0))
-    Int reduce_7 = ::snk::functools::reduce<Int>(::snk::operator_::add<Int>, py::iter_list(empty),
-            tuple_of<Int>{0});  SNK_KEEP(reduce_7); SNK_CHECK_GC(15);
-    py::print(reduce_7);  SNK_CHECK_GC(15);
-    // L16: print([x for x in accumulate(xs, operator.mul)])
-    list<Int> comp;  SNK_KEEP(comp);
-    Int x;  SNK_KEEP(x);
-    ::snk::itertools::accumulate<Int>* accumulate_1 =
-            py::make<::snk::itertools::accumulate<Int>>(py::iter_list(xs),
-            ::snk::operator_::mul<Int>, Optional<Int>{py::nothing});
-            SNK_KEEP(accumulate_1); SNK_GC();
-    SNK_TRY {
-        while (accumulate_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(16);
-            comp.append(x);
+    fn<str(str, str)> step5_reduced = ::snk::operator_::add<str>;  SNK_KEEP(step5_reduced);
+    list<str> from5_reduced{"a", "b", "c"};  SNK_KEEP(from5_reduced);
+    str value_3;  SNK_KEEP(value_3);
+    if (py::len(from5_reduced) == 0) {
+        str reduce_3 = ::snk::functools::reduce<str>(step5_reduced,
+                py::iter_list(list<str>::to_fill()), tuple_of<str>());
+                SNK_KEEP(reduce_3); SNK_CHECK_GC(13);
+        value_3 = reduce_3;  SNK_KEEP(value_3); SNK_DROP(reduce_3);
+    } else {
+        value_3 = from5_reduced.unchecked(0);  SNK_KEEP(value_3);
+    }
+    str total5_reduced = value_3;  SNK_KEEP(total5_reduced);
+    bool first5_reduced = true;
+    for (str now5_reduced : from5_reduced) {  SNK_KEEP(now5_reduced); SNK_POLL(13);
+        if (first5_reduced) {
+            first5_reduced = false;
+        } else {  SNK_GC();
+            total5_reduced = step5_reduced(total5_reduced, now5_reduced);  SNK_KEEP(total5_reduced);
         }
-                SNK_KEEP(x); SNK_CHECK(16);
-    } SNK_FINALLY {
-        py::close_generator(accumulate_1);  SNK_GC();
-    } SNK_END_TRY
+    }
+    fn<double(double, double)> step6_reduced = ::snk::operator_::sub<double>;
+            SNK_KEEP(step6_reduced);
+    list<double> from7_reduced{10.0, 0.5};  SNK_KEEP(from7_reduced);
+    double total6_reduced = 1.0;
+    for (double now6_reduced : from7_reduced) {  SNK_GC_POLL(13);
+        total6_reduced = step6_reduced(total6_reduced, now6_reduced);
+    }
+    fn<Int(Int, Int)> step8_reduced = ::snk::operator_::add<Int>;  SNK_KEEP(step8_reduced);
+    list<Int> from8_reduced{7};  SNK_KEEP(from8_reduced);
+    Int value_4;  SNK_KEEP(value_4);
+    if (py::len(from8_reduced) == 0) {
+        Int reduce_4 = ::snk::functools::reduce<Int>(step8_reduced,
+                py::iter_list(list<Int>::to_fill()), tuple_of<Int>());
+                SNK_KEEP(reduce_4); SNK_CHECK_GC(13);
+        value_4 = reduce_4;  SNK_KEEP(value_4);
+    } else {
+        value_4 = from8_reduced.unchecked(0);  SNK_KEEP(value_4);
+    }
+    Int total8_reduced = value_4;  SNK_KEEP(total8_reduced);
+    bool first8_reduced = true;
+    for (Int now8_reduced : from8_reduced) {  SNK_KEEP(now8_reduced); SNK_POLL(13);
+        if (first8_reduced) {
+            first8_reduced = false;
+        } else {  SNK_GC();
+            total8_reduced = step8_reduced(total8_reduced, now8_reduced);  SNK_KEEP(total8_reduced);
+        }
+    }
+    py::print(total5_reduced, total6_reduced, total8_reduced);  SNK_CHECK_GC(13);
+    list<Int> empty = list<Int>::to_fill();  SNK_KEEP(empty);
+    // L15: print(reduce(operator.add, empty, 0))
+    fn<Int(Int, Int)> step9_reduced = ::snk::operator_::add<Int>;  SNK_KEEP(step9_reduced);
+    list<Int> from10_reduced = empty;  SNK_KEEP(from10_reduced);
+    Int total9_reduced = 0;  SNK_KEEP(total9_reduced);
+    for (Int now9_reduced : from10_reduced) {  SNK_KEEP(now9_reduced); SNK_GC_POLL(15);
+        total9_reduced = step9_reduced(total9_reduced, now9_reduced);  SNK_KEEP(total9_reduced);
+    }
+    py::print(total9_reduced);  SNK_CHECK_GC(15);
+    // L16: print([x for x in accumulate(xs, operator.mul)])
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    list<Int> from12_x = xs;  SNK_KEEP(from12_x);
+    fn<Int(Int, Int)> step11_x = ::snk::operator_::mul<Int>;  SNK_KEEP(step11_x);
+    Int total11_x = 0;  SNK_KEEP(total11_x);
+    bool first11_x = true;
+    for (Int now11_x : from12_x) {  SNK_KEEP(now11_x); SNK_GC();
+        bool breaking = false;  SNK_POLL(16);
+        if (first11_x) {
+            first11_x = false;
+            total11_x = now11_x;  SNK_KEEP(total11_x);
+        } else {
+            Int asked11_x;  SNK_KEEP(asked11_x);
+            SNK_TRY {
+                asked11_x = step11_x(total11_x, now11_x);  SNK_KEEP(asked11_x);
+            } SNK_EXCEPT(StopIteration) {
+                breaking = true;
+            } SNK_END_GUARD  py::expect_none_left();
+            if (breaking)
+                break;
+            total11_x = asked11_x;  SNK_KEEP(total11_x);
+        }
+        Int x = total11_x;
+        comp.append(x);
+    }
     py::print(comp);  SNK_CHECK_GC(16);
     py::print(::snk::operator_::lt<Int>(1, 2), ::snk::operator_::le<str>("b", "a"),
             ::snk::operator_::eq<double>(2.0, 2.0),
@@ -129,13 +234,64 @@ void main()
             ::snk::operator_::or_<Int>(0, 2), ::snk::operator_::xor_<Int>(1, 3));  SNK_CHECK_GC(26);
     // L27: print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]),
     //         reduce(operator.xor, [True, True, True]))
-    bool reduce_8 = ::snk::functools::reduce<bool>(::snk::operator_::and_<bool>,
-            py::iter_list(list<bool>{true, false}), tuple_of<bool>());  SNK_CHECK_GC(27);
-    bool reduce_9 = ::snk::functools::reduce<bool>(::snk::operator_::or_<bool>,
-            py::iter_list(list<bool>{true, false}), tuple_of<bool>());  SNK_CHECK_GC(27);
-    bool reduce_10 = ::snk::functools::reduce<bool>(::snk::operator_::xor_<bool>,
-            py::iter_list(list<bool>{true, true, true}), tuple_of<bool>());  SNK_CHECK_GC(27);
-    py::print(reduce_8, reduce_9, reduce_10);  SNK_GC();
+    fn<bool(bool, bool)> step13_reduced = ::snk::operator_::and_<bool>;  SNK_KEEP(step13_reduced);
+    list<bool> from13_reduced{true, false};  SNK_KEEP(from13_reduced);
+    bool value_5;
+    if (py::len(from13_reduced) == 0) {
+        bool reduce_5 = ::snk::functools::reduce<bool>(step13_reduced,
+                py::iter_list(list<bool>::to_fill()), tuple_of<bool>());  SNK_CHECK_GC(27);
+        value_5 = reduce_5;
+    } else {
+        value_5 = from13_reduced.unchecked(0);
+    }
+    bool total13_reduced = value_5;
+    bool first13_reduced = true;
+    for (bool now13_reduced : from13_reduced) {  SNK_POLL(27);
+        if (first13_reduced) {
+            first13_reduced = false;
+        } else {  SNK_GC();
+            total13_reduced = step13_reduced(total13_reduced, now13_reduced);
+        }
+    }
+    fn<bool(bool, bool)> step14_reduced = ::snk::operator_::or_<bool>;  SNK_KEEP(step14_reduced);
+    list<bool> from14_reduced{true, false};  SNK_KEEP(from14_reduced);
+    bool value_6;
+    if (py::len(from14_reduced) == 0) {
+        bool reduce_6 = ::snk::functools::reduce<bool>(step14_reduced,
+                py::iter_list(list<bool>::to_fill()), tuple_of<bool>());  SNK_CHECK_GC(27);
+        value_6 = reduce_6;
+    } else {
+        value_6 = from14_reduced.unchecked(0);
+    }
+    bool total14_reduced = value_6;
+    bool first14_reduced = true;
+    for (bool now14_reduced : from14_reduced) {  SNK_POLL(27);
+        if (first14_reduced) {
+            first14_reduced = false;
+        } else {  SNK_GC();
+            total14_reduced = step14_reduced(total14_reduced, now14_reduced);
+        }
+    }
+    fn<bool(bool, bool)> step15_reduced = ::snk::operator_::xor_<bool>;  SNK_KEEP(step15_reduced);
+    list<bool> from15_reduced{true, true, true};  SNK_KEEP(from15_reduced);
+    bool value_7;
+    if (py::len(from15_reduced) == 0) {
+        bool reduce_7 = ::snk::functools::reduce<bool>(step15_reduced,
+                py::iter_list(list<bool>::to_fill()), tuple_of<bool>());  SNK_CHECK_GC(27);
+        value_7 = reduce_7;
+    } else {
+        value_7 = from15_reduced.unchecked(0);
+    }
+    bool total15_reduced = value_7;
+    bool first15_reduced = true;
+    for (bool now15_reduced : from15_reduced) {  SNK_POLL(27);
+        if (first15_reduced) {
+            first15_reduced = false;
+        } else {  SNK_GC();
+            total15_reduced = step15_reduced(total15_reduced, now15_reduced);
+        }
+    }
+    py::print(total13_reduced, total14_reduced, total15_reduced);  SNK_GC();
     py::print(::snk::operator_::add<double>(1.0, 2.0), ::snk::operator_::add<double>(2.5, 1.0),
             ::snk::operator_::add<Int>(1, 2), ::snk::operator_::add<double>(1.0, 2.5));
             SNK_CHECK_GC(28);
@@ -147,7 +303,7 @@ void main()
     py::print(b, c);  SNK_GC();
     // L35: print(True & False, True | False, True ^ True, [x & y for x in (True, False) for y in
     //         (True, False)])
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
         for (bool x_2 : held) {  SNK_GC_POLL(35);
@@ -171,7 +327,11 @@ void main()
     py::print(py::repr(" \t\n\r\013\014"), "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
             py::len(
             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ \t\n\r\013\014"));
-            SNK_DROP(accumulate_1, empty, function, reduce_4, comp, comp_2, xs); SNK_GC();
+            SNK_DROP(empty, comp, comp_2, from10_reduced, from12_x, from13_reduced, from14_reduced);
+            SNK_DROP(from15_reduced, from1_reduced, from3_reduced, from4_reduced, from5_reduced);
+            SNK_DROP(from7_reduced, from8_reduced, step11_x, step13_reduced, step14_reduced);
+            SNK_DROP(step15_reduced, step1_reduced, step2_reduced, step5_reduced, step6_reduced);
+            SNK_DROP(step8_reduced, step9_reduced, total5_reduced, value_3, xs); SNK_GC();
     py::print(str("abcdefghijklmnopqrstuvwxyz").upper() == "ABCDEFGHIJKLMNOPQRSTUVWXYZ");  SNK_GC();
     py::print(::snk::operator_::pos<Int>(-3), ::snk::operator_::pos<double>(2.5),
             ::snk::operator_::pos<double>(-0.0), ::snk::operator_::abs<Int>(-3),

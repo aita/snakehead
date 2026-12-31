@@ -224,8 +224,7 @@ SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock
     } else {
         py::store(this, this->_rlock, *std::get_if<1>(&lock));
     }
-            SNK_DROP(lock);
-    py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>()));
+    py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>::to_fill()));
 }
 
 // L215: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -234,7 +233,7 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
     if (lock != none) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
@@ -310,7 +309,7 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
     if (lock != none) {
         // L253: if lock.acquire(False):
         //           lock.release()
@@ -406,7 +405,9 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
 
     Optional<double> waittime = timeout;
     double endtime = -1.0;  SNK_ROOTS_IN(py::ctx(), this, predicate, waittime);
-    bool result = predicate();
+    // L309: result = predicate()
+    bool result_2 = predicate();  SNK_CHECK(309);
+    bool result = result_2;
     while (!result) {
         if (waittime != none) {
             if (endtime < 0) {
@@ -420,7 +421,9 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
             }
         }
         wait(waittime);  SNK_CHECK(318);
-        result = predicate();
+        // L319: result = predicate()
+        bool result_3 = predicate();  SNK_CHECK(319);
+        result = result_3;
     }
     return result;
 }
@@ -590,8 +593,8 @@ void Lock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_state);
 }
 
-const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
-        &Lock::descriptor};
+const py::GcType Lock::gc_type = py::by_words(
+        py::GcType{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0, &Lock::descriptor});
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
         py::type_id("threading", "Lock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lock>};
@@ -603,8 +606,8 @@ void RLock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_count);
 }
 
-const py::GcType RLock::gc_type{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0,
-        &RLock::descriptor};
+const py::GcType RLock::gc_type = py::by_words(
+        py::GcType{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0, &RLock::descriptor});
 const py::Descriptor RLock::descriptor{"threading.RLock", nullptr, &RLock::gc_type, "threading",
         py::type_id("threading", "RLock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<RLock>};
@@ -616,8 +619,9 @@ void Condition::trace_fields(py::Tracer& t) const
     py::trace(t, this->_waiters);
 }
 
-const py::GcType Condition::gc_type{sizeof(Condition), &py::trace_object<Condition>, nullptr, false,
-        0, &Condition::descriptor};
+const py::GcType Condition::gc_type =
+        py::by_words(py::GcType{sizeof(Condition), &py::trace_object<Condition>, nullptr, false, 0,
+        &Condition::descriptor});
 const py::Descriptor Condition::descriptor{"threading.Condition", nullptr, &Condition::gc_type,
         "threading", py::type_id("threading", "Condition"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Condition>};
@@ -759,7 +763,16 @@ static const py::dyn::Method snk_dyn_Condition_methods_[] = {
         ? static_cast<Optional<double>>(Optional<double>{py::nothing})
         : py::dyn::to_union<Optional<double>>(a[0], "float | None"));
         if (py::raised()) return Any(); return py::box(static_cast<Condition*>(o)->wait(a0_)); }},
-    {"wait_for", snk_dyn_Condition_params8_, 2, nullptr},
+    {"wait_for", snk_dyn_Condition_params8_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_callable<bool>(a[0], "Callable[[], bool]",
+        [](const Any& f) -> bool { const Any r = py::dyn::call(f, {});
+        if (py::raised()) return py::unfilled<bool>(); return py::dyn::to_bool(r); });
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[1], "float | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Condition*>(o)->wait_for(a0_, a1_)); }},
     {"notify", snk_dyn_Condition_params9_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));

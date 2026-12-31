@@ -1,0 +1,7 @@
+snakehead-interface 1
+module bytes_find_places (bytes_find_places.py)
+imports random
+def naive(s: bytes, p: bytes, start: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate; escapes s
+def $init() -> None: may raise ValueError, TypeError, OverflowError, IndexError, MemoryError, ZeroDivisionError, NameError, KeyboardInterrupt, RecursionError, AssertionError, UnicodeDecodeError, UnicodeEncodeError, Exception; may allocate
+def $start() -> None: may raise ValueError, TypeError, OverflowError, IndexError, MemoryError, ZeroDivisionError, NameError, KeyboardInterrupt, RecursionError, AssertionError, UnicodeDecodeError, UnicodeEncodeError, Exception; may allocate
+cpp-interface 825590f4bec410252b0a74bd17b940d9

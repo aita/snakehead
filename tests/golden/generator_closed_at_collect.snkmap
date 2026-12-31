@@ -70,15 +70,15 @@ f 456 495 50 use
 f 499 513 60 deep
 516 3 import gc
 520 6 log: list[str] = []
-522 71 use(1)
-523 72 gc.collect()
-524 73 print(sorted(log))
-525 74 log.clear()
-527 75 print(deep(5), sorted(log))
-529 76 for i in range(3):
-534 77 n = len(log)
-537 78 use(2)
-538 79 gc.collect()
-540 80 print(len(log) - n)
-f 517 545 1 <module>
-549 3 import gc
+523 71 use(1)
+524 72 gc.collect()
+525 73 print(sorted(log))
+526 74 log.clear()
+528 75 print(deep(5), sorted(log))
+530 76 for i in range(3):
+535 77 n = len(log)
+538 78 use(2)
+539 79 gc.collect()
+541 80 print(len(log) - n)
+f 517 546 1 <module>
+550 3 import gc

@@ -113,10 +113,10 @@ l 595 596
 720 114 d.update(other._snk_held())
 725 116 d.update(other)
 730 119 def _new(cls, *args):
-737 121 return cls(*args)
+736 121 return cls(*args)
 748 0 
 754 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-756 822 def update(self, other=(), /, **kwds):
+756 826 def update(self, other=(), /, **kwds):
 762 0 
 g 854
 g 857
@@ -230,43 +230,43 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 29 211 def bind_(name, names, kinds, given, defaults, args, keywords, module):
 38 212 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
 55 215 kwds = {}
-87 216 for part in keywords:
-96 217 for key in part:
-102 218 if key in kwds:
-106 219 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-117 220 kwds[key] = part[key]
-123 221 values = list(defaults)
-124 222 have = [c == "1" for c in given]
-135 223 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-156 224 for i, value in zip(positional, args):
-163 225 values[i] = value
-164 226 have[i] = True
-175 227 if "*" in kinds:
-178 228 values[kinds.index("*")] = tuple(args[len(positional):])
-193 229 elif len(args) > len(positional):
-197 230 least = len([i for i in positional if given[i] == "0"]) + 1
-234 231 most = len(positional) + 1
-238 232 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-255 233 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-267 234 rest = {}
-280 235 for key in kwds:
-283 236 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-329 237 if at:
-333 238 if at[0] in positional[:len(args)]:
-342 239 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-352 240 values[at[0]] = kwds[key]
-356 241 have[at[0]] = True
-364 242 elif "K" in kinds:
-367 243 rest[key] = kwds[key]
-371 245 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-385 246 if "K" in kinds:
-388 247 values[kinds.index("K")] = rest
-392 248 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-401 249 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-435 250 if missing:
-437 251 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-494 252 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-513 253 return values
+86 216 for part in keywords:
+95 217 for key in part:
+101 218 if key in kwds:
+105 219 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+116 220 kwds[key] = part[key]
+122 221 values = list(defaults)
+123 222 have = [c == "1" for c in given]
+134 223 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+155 224 for i, value in zip(positional, args):
+162 225 values[i] = value
+163 226 have[i] = True
+174 227 if "*" in kinds:
+177 228 values[kinds.index("*")] = tuple(args[len(positional):])
+192 229 elif len(args) > len(positional):
+196 230 least = len([i for i in positional if given[i] == "0"]) + 1
+233 231 most = len(positional) + 1
+237 232 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+254 233 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+266 234 rest = {}
+279 235 for key in kwds:
+282 236 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+328 237 if at:
+332 238 if at[0] in positional[:len(args)]:
+341 239 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+351 240 values[at[0]] = kwds[key]
+355 241 have[at[0]] = True
+363 242 elif "K" in kinds:
+366 243 rest[key] = kwds[key]
+370 245 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+384 246 if "K" in kinds:
+387 247 values[kinds.index("K")] = rest
+391 248 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+400 249 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+434 250 if missing:
+436 251 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+493 252 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+512 253 return values
 file dynamic_below_dict_rebound.cppm dynamic_below_dict_rebound.py
 35 13 def h(self, k): return dict.get(self, k)
 41 8 class D(dict):

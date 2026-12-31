@@ -98,9 +98,9 @@ struct FrameSummary : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str filename{};
-    Optional<Int> lineno{};
+    SNK_FIELD(Optional<Int>) lineno{};
     str name{};
-    Optional<str> line{};
+    SNK_FIELD(Optional<str>) line{};
 
     // L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
     //         None) -> None:

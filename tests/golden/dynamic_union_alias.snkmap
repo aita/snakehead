@@ -7,16 +7,27 @@ file dynamic_union_alias.impl.cpp dynamic_union_alias.py
 28 5 def f(x): return isinstance(x, T), isinstance(x, U), isinstance(x, (int, T)), isinstance(x, (T, float)), isinstance(x, (list, U))
 f 29 37 5 f
 40 10 def h(x):
-42 11 if isinstance(x, V): return "V"
-45 12 return "W" if isinstance(x, W) else "no"
-49 18 def g(x): return isinstance(x, AB)
-55 20 def k(x: T, y): return x, y
-f 56 60 20 k
-63 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
-84 13 print(h(1), h("a"), h(None), h(1.5))
-92 19 print(g(B()), g(D()), g(3))
-98 21 print(k(1, 2), k("a", None))
-103 22 FLAGS = 1 | 2
-104 23 print(FLAGS)
-f 64 105 1 <module>
-109 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
+44 11 if isinstance(x, V): return "V"
+47 12 return "W" if isinstance(x, W) else "no"
+f 41 48 10 h
+51 10 def h(x):
+53 11 if isinstance(x, V): return "V"
+57 10 def h(x):
+61 11 if isinstance(x, V): return "V"
+64 12 return "W" if isinstance(x, W) else "no"
+f 58 65 10 h
+68 10 def h(x):
+72 11 if isinstance(x, V): return "V"
+75 12 return "W" if isinstance(x, W) else "no"
+f 69 76 10 h
+79 18 def g(x): return isinstance(x, AB)
+f 86 90 18 g
+93 20 def k(x: T, y): return x, y
+100 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
+122 13 print(h(1), h("a"), h(None), h(1.5))
+128 19 print(g(B()), g(D()), g(3))
+134 21 print(k(1, 2), k("a", None))
+138 22 FLAGS = 1 | 2
+139 23 print(FLAGS)
+f 101 140 1 <module>
+144 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))

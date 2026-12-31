@@ -49,9 +49,9 @@ struct Base : Object {
 // L8: def __init__(self) -> None:
 template <class T> SNK_SMALL void Base<T>::init_()
 {
-    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 8, void);
 
-    this->xs = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->xs = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L11: def _put(self, item: T) -> None:

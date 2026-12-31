@@ -96,6 +96,9 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(Int a0) n
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
 py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexcept;
 
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept;
+
 // snakehead_system.lib.sys_close (linked): sys_close(int64_t) -> int64_t
 py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(Int a0) noexcept;
 
@@ -642,6 +645,14 @@ struct walk final : Generator<std::tuple<str, list<str>, list<str>>, py::NoneTyp
     DirEntry* found = nullptr;
     str child;
     str p;
+    list<str> snk_h_from1_child;
+    std::int64_t snk_h_n1_child = 0;
+    std::int64_t snk_h_k1_child = 0;
+    std::int64_t snk_h_i1_child = 0;
+    list<str> snk_h_from2_p;
+    std::int64_t snk_h_n2_p = 0;
+    std::int64_t snk_h_k2_p = 0;
+    std::int64_t snk_h_i2_p = 0;
     str fspath_1;
     list<str> snk_h_counted343_24_seq_1;
     py::iterator_of<list<str>> snk_h_counted343_24_it_1;
@@ -651,8 +662,6 @@ struct walk final : Generator<std::tuple<str, list<str>, list<str>>, py::NoneTyp
     bool and_1;
     bool or_1;
     bool is_symlink_1;
-    Iterator<str>* generator_2 = nullptr;
-    Iterator<str>* generator_1 = nullptr;
     bool or_2;
     bool islink_1;
 

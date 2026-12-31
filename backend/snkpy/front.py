@@ -89,7 +89,7 @@ for code in [DDEL, *range(JFEQI, JFGEF + 1), LAPPEND, *range(LAPPENDI, LAPPENDR 
 for code in [FORLT, FORGT, DSET, LSET, *range(LSETI, LSETR + 1), LSETV]:
     READS[code] = R_ABC
 # (what is not translated, and may read more than its fields say: any register, for all that is known here)
-for code in [CALLM, ECHO, QDYN, HALT]:
+for code in [CALLM, ECHO, QDYN, HALT, FIX, APPEND, SHARE]:
     READS[code] = R_ANY
 READS[GEN], READS[YIELD] = R_NONE, R_A
 READS[SETF], READS[SETFS], READS[NEWEXC], READS[CHECK] = R_AC, R_AC, R_NEWEXC, R_CHECK

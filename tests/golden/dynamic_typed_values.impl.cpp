@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_typed_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_typed_values.py";
 
@@ -28,7 +28,7 @@ void Grid::init_(Int w, Int h)
     SNK_DEF("__init__", 9, void);
 
     this->w = py::stored<Int>(this, w);
-    list<py::array<double>> comp;
+    list<py::array<double>> comp = list<py::array<double>>::to_fill();
     // L11: [array("d", [0]) * w for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;
@@ -36,8 +36,8 @@ void Grid::init_(Int w, Int h)
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_ROOTS(this, w, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
-                    (Int) y_big_1, (py::array<double>) tmp_1, (py::array<double>) tmp_2);
+            SNK_ROOTS(this, w, comp, (py::RangeLoop<true>) y_range_1, (Int) y_big_1,
+                    (py::array<double>) tmp_1, (py::array<double>) tmp_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
                 SNK_KEEP(y_range_1); SNK_GC();
@@ -97,21 +97,25 @@ void Grid::copy_from(Grid* other)
 {
     SNK_DEF("copy_from", 21, void);
 
-    std::pair<py::array<double>, py::array<double>> item22_12;
-            SNK_ROOTS(this, other, item22_12,
-                    (Iterator<std::pair<py::array<double>, py::array<double>>>*) generator_1,
-                    (py::shadow::ErasedWide) held);
-    // L22: for a, b in zip(self.rows, other.rows):
-    //          a[:] = b
-    Iterator<std::pair<py::array<double>, py::array<double>>>* generator_1 =
-            py::zip_iter(py::iter_list(this->rows), py::iter_list(other->rows));
-            SNK_KEEP(generator_1); SNK_DROP(other); SNK_GC();
-    while (generator_1->next(item22_12)) {  SNK_KEEP(item22_12); SNK_GC_POLL(22);
+    list<py::array<double>> from0_1_item22_12 = this->rows;
+    list<py::array<double>> from1_1_item22_12 = other->rows;
+            SNK_ROOTS(from0_1_item22_12, from1_1_item22_12, (py::shadow::ErasedWide) held);
+    for (std::int64_t k1_item22_12 = 0; k1_item22_12 < std::int64_t{1152921504606846975};
+            k1_item22_12++) {  SNK_GC_POLL(22);
+        if (py::small(k1_item22_12) >= py::len(from0_1_item22_12)) {
+            break;
+        }
+        py::array<double> now0_1_item22_12 = from0_1_item22_12.unchecked(k1_item22_12);
+        if (py::small(k1_item22_12) >= py::len(from1_1_item22_12)) {
+            break;
+        }
+        py::array<double> now1_1_item22_12 = from1_1_item22_12.unchecked(k1_item22_12);
+        std::pair<py::array<double>, py::array<double>> item22_12 =
+                std::pair<py::array<double>, py::array<double>>{now0_1_item22_12, now1_1_item22_12};
         auto held = item22_12;  SNK_KEEP(held);
         auto& [a, b] = held;
         py::array_set_slice(a, nullptr, nullptr, b);  SNK_CHECK(23);
     }
-            SNK_KEEP(item22_12); SNK_CHECK(22);
 }
 
 // L26: def run(n, scale):
@@ -119,7 +123,7 @@ double run(Int n, double scale)
 {
     SNK_DEF("run", 26, double);
     SNK_ROOTS(n, (py::stack<Grid>) grid_obj, (py::stack<Grid>) grid_obj_1, (Grid*) g, (Grid*) h,
-            (Int) x_from_1, (Int) x_to_1, (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
+            (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
 
     py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
     py::stack<Grid> grid_obj_1;  SNK_KEEP(grid_obj_1);
@@ -127,13 +131,12 @@ double run(Int n, double scale)
     Grid* h = py::init_rooted(grid_obj_1.make(), n, 2);  SNK_KEEP(h); SNK_CHECK_GC(28);
     // L29: for x in range(n):
     //          g[x, 1] = x * scale
-    Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
-    Int x_to_1 = n;  SNK_KEEP(x_to_1);
+    Int x_from_1 = Int(0);
+    Int x_to_1 = n;
     std::int64_t x_a_1 = 0;
     std::int64_t x_b_1 = 0;
     bool x_cut_1 = false;
     py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-            SNK_KEEP(x_from_1, x_to_1);
     if (x_cut_1) {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
                 SNK_KEEP(x_range_1); SNK_GC();
@@ -169,22 +172,27 @@ Int pairs(list<Int> xs, list<str> ys)
     SNK_DEF("pairs", 35, Int);
 
     Int n = 0;
-            SNK_ROOTS(xs, ys, n, (std::pair<Int, str>) item37_8,
-                    (Iterator<std::pair<Int, str>>*) generator_1, (py::shadow::ErasedWide) held);
+            SNK_ROOTS(xs, ys, n, (list<Int>) from0_1_item37_8, (list<str>) from1_1_item37_8,
+                    (py::shadow::ErasedWide) held);
     py::dyn::own_list(xs);  SNK_CHECK_GC(37);
-    std::pair<Int, str> item37_8;  SNK_KEEP(item37_8);
-    // L37: for x, y in zip(xs, ys):
-    //          n += x * len(y)
-    //          xs[-1] = 10
-    Iterator<std::pair<Int, str>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1); SNK_DROP(ys); SNK_GC();
-    while (generator_1->next(item37_8)) {  SNK_KEEP(item37_8); SNK_GC_POLL(37);
+    list<Int> from0_1_item37_8 = xs;  SNK_KEEP(from0_1_item37_8);
+    list<str> from1_1_item37_8 = ys;  SNK_KEEP(from1_1_item37_8); SNK_DROP(ys);
+    for (std::int64_t k1_item37_8 = 0; k1_item37_8 < std::int64_t{1152921504606846975};
+            k1_item37_8++) {  SNK_GC_POLL(37);
+        if (py::small(k1_item37_8) >= py::len(from0_1_item37_8)) {
+            break;
+        }
+        Int now0_1_item37_8 = from0_1_item37_8.unchecked(k1_item37_8);
+        if (py::small(k1_item37_8) >= py::len(from1_1_item37_8)) {
+            break;
+        }
+        str now1_1_item37_8 = from1_1_item37_8.unchecked(k1_item37_8);
+        std::pair<Int, str> item37_8 = std::pair<Int, str>{now0_1_item37_8, now1_1_item37_8};
         auto held = item37_8;  SNK_KEEP(held);
         auto& [x, y] = held;
         n = py::own::add<3>(n, x * py::len(y));  SNK_KEEP(n);
-        SNK_REQUIRE(xs.put(-1, 10), 39);
+        xs.set(-1, 10);
     }
-            SNK_KEEP(item37_8); SNK_CHECK(37);
     return n;
 }
 

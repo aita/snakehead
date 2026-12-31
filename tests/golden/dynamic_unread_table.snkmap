@@ -21,41 +21,47 @@ f 126 133 17 __init__
 142 22 return self.cells.get(name, "nothing")
 f 137 145 21 __getitem__
 148 25 def total(n, make):
-160 26 g = make(n, n)
-178 27 return sum(g[i, i] for i in range(n))
-l 180 210
-l 211 214
-f 149 219 25 total
-222 30 def names(n):
-229 31 return Named(n, n)["a"]
-f 223 234 30 names
-237 34 def twice(x):
-259 35 return x * 2
-f 238 261 34 twice
-264 46 def read(k, x):
-269 47 return READ[k](x)
-f 265 274 46 read
-277 50 def main():
-284 51 print(total(4, Grid))
-288 52 print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
-f 278 302 50 main
-305 0 
-312 38 BENCHMARKS = {
-313 42 ALSO = [twice, -1, ("x", names)]
-315 43 READ = (twice, names)
-g 321
-322 43 READ = (twice, names)
-g 329
-330 43 READ = (twice, names)
-f 306 333 1 <module>
-337 0 
-356 50 def main():
-361 56 main()
-g 411
-412 56 main()
-g 415
-416 56 main()
-g 438
-439 56 main()
-g 441
-442 56 main()
+159 26 g = make(n, n)
+177 27 return sum(g[i, i] for i in range(n))
+l 179 208
+l 209 212
+f 149 217 25 total
+220 30 def names(n):
+227 31 return Named(n, n)["a"]
+f 221 232 30 names
+235 34 def twice(x):
+257 35 return x * 2
+f 236 259 34 twice
+262 46 def read(k, x):
+267 47 return READ[k](x)
+f 263 272 46 read
+275 46 def read(k, x):
+280 47 return READ[k](x)
+f 276 285 46 read
+288 46 def read(k, x):
+293 47 return READ[k](x)
+f 289 299 46 read
+302 50 def main():
+309 51 print(total(4, Grid))
+313 52 print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
+f 303 321 50 main
+324 0 
+331 38 BENCHMARKS = {
+332 42 ALSO = [twice, -1, ("x", names)]
+334 43 READ = (twice, names)
+g 340
+341 43 READ = (twice, names)
+g 348
+349 43 READ = (twice, names)
+f 325 352 1 <module>
+356 0 
+375 50 def main():
+380 56 main()
+g 430
+431 56 main()
+g 434
+435 56 main()
+g 457
+458 56 main()
+g 460
+461 56 main()

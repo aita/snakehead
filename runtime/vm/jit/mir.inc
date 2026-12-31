@@ -86,7 +86,7 @@ extern "C" std::int64_t mir_eqt(Word* R, const std::uint32_t* ip, const Func* f,
         R[opA(ins)] = wi(same != ((ip[1] >> 31) != 0) ? 1 : 0);
         return 0;
     }
-    if (equal_fast((ip[1] >> 31) != 0 ? DOp::Ne : DOp::Eq, x, y, &R[opA(ins)], cell))
+    if (equal_fast((ip[1] >> 31) != 0 ? DOp::Ne : DOp::Eq, x, y, &R[opA(ins)], cell, ip, R))
         return 0;
     const auto quiet = [](Word w) { return any_kind(w) != A_OBJ || w.p->type == &StrObject::gc_type; };
     if (!f->image->types[ip[1] & 0x3fffffffu].any_value() || !quiet(x) || !quiet(y))
@@ -695,7 +695,7 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         return answer(true, x[0]);
     }
     default:
-        known = equal_fast(op, x[0], x[1], &v, nullptr) || dyn_ints(op, x[0], x[1], &v) || dyn_fast(op, x, &v) || dyn_strs(op, x[0], x[1], &v);
+        known = equal_fast(op, x[0], x[1], &v, nullptr, ip, R) || dyn_ints(op, x[0], x[1], &v) || dyn_fast(op, x, &v) || dyn_strs(op, x[0], x[1], &v);
         return answer(known, v);
     }
 }
@@ -1220,7 +1220,7 @@ const void* mir_type_box(const Descriptor* d)
         o = box_type(d).p;
     return o;
 }
-static_assert(align8(sizeof(FnObj)) == 56 && offsetof(VTuple, tref) == 12 && TREF_UNKNOWN <= 0xFFFFFFFFu);   // (unit.py, makes_other)
+static_assert(align8(sizeof(FnObj)) == 64 && offsetof(FnObj, ncap) == 24 && offsetof(FnObj, loose) == 56 && offsetof(VTuple, tref) == 12 && TREF_UNKNOWN <= 0xFFFFFFFFu);   // (unit.py, makes_other)
 // What the code needs to make an object itself, as new_object() and new_list() do (unit.py, cell and makes)
 const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
 {
@@ -1481,6 +1481,19 @@ extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f)
     const Image* const im = f->image;
     switch (static_cast<Op>(ins & 0xff)) {
     case NEW: R[a] = wp(new_object(im->classrefs[opBx(ins)].vc)); return 0;
+    case NEWLIST: {
+        // (as the code makes one, not with its items in its own cell: the allocation finds free cells of these sizes for the code's next)
+        const std::uint32_t kind = ip[1], n = opC(ins);
+        if (SNAKEHEAD_MIR_MAKES && (kind <= 2 || kind == 4) && !mir_marks()) {
+            WordList* const xs = mir_new_list(list_type_of(static_cast<int>(kind)), n);
+            if (!mir_marks()) {   // (nor did a mark begin just now)
+                mir_words(xs->data, &R[b].u, n);
+                R[a] = wp(reinterpret_cast<Object*>(xs));
+                return 0;
+            }
+        }
+        return static_cast<std::int64_t>(h_more(R, ins, im, ip, nullptr));
+    }
     case NEWTUP: return static_cast<std::int64_t>(h_newtup(R, ins, im, ip, nullptr));
     case STRLEN: return static_cast<std::int64_t>(h_strlen(R, ins, im, ip, nullptr));
     case SGET: return static_cast<std::int64_t>(h_sget(R, ins, im, ip, nullptr));

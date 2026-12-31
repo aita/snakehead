@@ -215,7 +215,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   - The implementation unit is `m.impl.cpp` and its object `m-impl.o`: a module's name has no
     `-`, so neither can be another module's file. It repeats the interface's headers and
     imports, and exists for every module, empty or not.
-  - The header form (`--no-modules`, and so GCC) makes the same split since B4b (
+  - The header form (`--cxx-modules=off`, and so GCC) makes the same split since B4b (
     compilers without C++20 modules get the build-speed gains too): `m.hpp` holds
     the declarations, `m.cpp` the bodies, member functions among them, and an object is keyed by
     the headers it includes (comments blanked), not by the summaries. A release build without
@@ -291,7 +291,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     - A clean build compiles twice the units (805 at 400 modules), each smaller. The chain's
       critical path is still the 400 `--precompile` jobs, of smaller BMIs.
   - **Measured in the header form** (B4b) with `tools/buildbench.py --no-rust --jobs 2 --repeat
-    3 --snakehead-flag=--no-modules`, the same machine (a load of 4 to 8 from other work),
+    3 --snakehead-flag=--cxx-modules=off`, the same machine (a load of 4 to 8 from other work),
     seconds; "before" is the code before the split, "B4b" the change.
     The chain of 400 modules did not build in the header form, before or then: each module's
     header includes the one before it, past clang's include depth (`#include nested too

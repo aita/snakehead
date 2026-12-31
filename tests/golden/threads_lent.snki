@@ -1,0 +1,20 @@
+snakehead-interface 1
+module threads_lent (threads_lent.py)
+imports threading
+class Table: heap
+  field items: list[int]
+  field log: list[int]
+  field pairs: list[tuple[int, int]]
+  field counts: dict[int, int]
+  field names: dict[str, int]
+  field seen: set[int]
+  field raw: bytearray
+  def __init__() -> None: may raise ValueError, MemoryError, RecursionError; may allocate
+def change(t: Table, me: int, rounds: int) -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes me
+def look(t: Table, rounds: int) -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def alone(me: int, rounds: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError; may allocate
+def work(me: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError; may allocate; escapes me
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, IndexError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise ValueError, MemoryError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, IndexError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, MemoryError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, IndexError, UnicodeEncodeError; may allocate
+cpp-interface 80e40f5a9af78ac5975cfbecaa66ad61

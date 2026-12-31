@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Puts a release's tag (docs/releases.md): a push that adds docs/releases/0.N.P.md, on any branch,
-# tags the commit the file names. .github/ci/tag.sh checks that commit first.
+# tags the commit the file names. .github/ci/tag.sh checks that commit first. Then .github/ci/release.sh makes the draft of a
+# release on GitHub, with the archives that the CI made of that commit: to publish it is left to a person.
 name: Tag
 
 on:
@@ -9,8 +10,7 @@ on:
     paths: ["docs/releases/*.md"]
 
 permissions:
-  contents: write   # the tag
-  checks: read      # the released commit's CI result
+  contents: read
 
 concurrency:
   group: tag
@@ -20,10 +20,32 @@ jobs:
     name: Tag
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: write   # the tag
+      checks: read      # the released commit's CI result
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # the branches and tags, with their history
       - run: bash .github/ci/tag.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # (not a workflow of its own started by the tag: GitHub starts none for a tag that a workflow pushed. Once more, when
+  # an archive came later: "Re-run jobs" of this run)
+  release:
+    name: Draft release
+    needs: tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write   # the draft
+      actions: read     # the archives
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash .github/ci/release.sh
         env:
           GH_TOKEN: ${{ github.token }}

@@ -36,12 +36,15 @@ SNK_SMALL std::variant<Int, str> f(Int n)
 }
 
 // L10: def use(x):
-SNK_SMALL Int use(std::variant<Int, str> x)
+Int snk_h_ov200_use(Int x)
 {
-    if (x.index() == 0) {
-        return *std::get_if<0>(&x) + 1;
-    }
-    return py::len(*std::get_if<1>(&x));
+    return x + 1;
+}
+
+// L10: def use(x):
+Int snk_h_ov250_use(str x)
+{
+    return py::len(x);
 }
 
 // L18: def reuse():
@@ -56,14 +59,39 @@ SNK_SMALL str reuse()
 }
 
 // L30: def show(x):
-SNK_SMALL std::variant<Int, str, std::monostate> show(std::variant<Int, str, std::monostate> x)
+SNK_SMALL Any show(Any x)
 {
-    SNK_DEF("show", 30, std::variant<Int, str, std::monostate>);
+    SNK_DEF("show", 30, Any);
 
-    std::variant<Int, str, std::monostate> y = x;  SNK_ROOTS(y);
-    py::print(dynamic_few_types::union_text_(y), list<std::variant<Int, str, std::monostate>>{y},
-            y == std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});
-            SNK_CHECK_GC(32);
+    Any y = py::dyn::unbound();
+    y = x;  SNK_ROOTS(y, (Any) snk_u);
+    // L32: print(y, [y], y == 1)
+    Any snk_u = py::box(list<Any>{y});  SNK_KEEP(snk_u); SNK_GC();
+    bool tmp_1 = py::dyn::eq(y, py::box(Int(1)));  SNK_CHECK_GC(32);
+    py::print(y, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK_GC(32);
+    return y;
+}
+
+// L30: def show(x):
+Int snk_h_ov200_show(Int x)
+{
+    SNK_DEF("show", 30, Int);
+
+    Int y = x;  SNK_ROOTS(y);
+    py::print(y, list<Int>{y}, y == 1);  SNK_CHECK_GC(32);
+    return y;
+}
+
+// L30: def show(x):
+str snk_h_ov250_show(str x)
+{
+    SNK_DEF("show", 30, str);
+
+    str y = x;  SNK_ROOTS(y, (Any) snk_u);
+    // L32: print(y, [y], y == 1)
+    Any snk_u = py::box(list<Any>{py::box(y)});  SNK_KEEP(snk_u); SNK_GC();
+    bool tmp_1 = py::dyn::eq(py::box(y), py::box(Int(1)));  SNK_CHECK_GC(32);
+    py::print(y, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK_GC(32);
     return y;
 }
 
@@ -113,7 +141,7 @@ list<std::variant<double, Int, str>> mix()
     // L52: for k, v in d.items():
     //          print(k, v)
     Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK(52);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(52);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(52);
     while (loop_1.next(item52_8)) {  SNK_KEEP(item52_8); SNK_GC_POLL(52);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item52_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(52);
@@ -292,9 +320,7 @@ void poly(std::variant<Int, str> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (std::variant<Int, str, std::monostate>) show_1,
-            (std::variant<Int, str, std::monostate>) show_2,
-            (std::variant<Int, str, std::monostate>) show_3, (Any) conf_1, (Any) held65,
+    SNK_ROOTS((Any) tmp_1, (Int) held64, (str) held64_2, (Any) held64_3, (Any) conf_1, (Any) held65,
             (Any) conf_2, (Any) held65_2, (Any) held65_3, (Any) conf_3, (Any) held65_4,
             (Any) conf_4, (Any) held65_5, (list<std::variant<double, Int, str>>) mix_1);
 
@@ -306,25 +332,16 @@ void snk_h_top()
             py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, dynamic_few_types::r),
             py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(61);
-    py::print(dynamic_few_types::use(std::variant<Int, str>{std::in_place_index<0>, 1}),
-            dynamic_few_types::use(std::variant<Int, str>{std::in_place_index<1>, "abc"}));
+    py::print(dynamic_few_types::snk_h_ov200_use(1), dynamic_few_types::snk_h_ov250_use("abc"));
             SNK_CHECK_GC(62);
     // L63: print(reuse())
     str reuse_1 = dynamic_few_types::reuse();  SNK_CHECK(63);
     py::print(reuse_1);  SNK_CHECK_GC(63);
     // L64: print(show(1), show("ab"), show(None))
-    std::variant<Int, str, std::monostate> show_1 =
-            dynamic_few_types::show(std::variant<Int, str, std::monostate>{std::in_place_index<0>,
-            1});  SNK_KEEP(show_1); SNK_CHECK(64);
-    std::variant<Int, str, std::monostate> show_2 =
-            dynamic_few_types::show(std::variant<Int, str, std::monostate>{std::in_place_index<1>,
-            "ab"});  SNK_KEEP(show_2); SNK_CHECK(64);
-    std::variant<Int, str, std::monostate> show_3 =
-            dynamic_few_types::show(std::variant<Int, str, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(show_3); SNK_CHECK(64);
-    py::print(dynamic_few_types::union_text_(show_1), dynamic_few_types::union_text_(show_2),
-            dynamic_few_types::union_text_(show_3));
-            SNK_DROP(show_1, show_2, show_3); SNK_CHECK_GC(64);
+    Int held64 = dynamic_few_types::snk_h_ov200_show(1);  SNK_KEEP(held64); SNK_CHECK(64);
+    str held64_2 = dynamic_few_types::snk_h_ov250_show("ab");  SNK_KEEP(held64_2); SNK_CHECK(64);
+    Any held64_3 = dynamic_few_types::show(Any());  SNK_KEEP(held64_3); SNK_CHECK_GC(64);
+    py::print_in_turn(held64, held64_2, held64_3);  SNK_DROP(held64_2, held64_3); SNK_CHECK_GC(64);
     // L65: print(conf("size") * 2, conf("ratio") + 1, conf("on"), conf("q") + "y", conf("on") + 1)
     Any conf_1 = dynamic_few_types::conf("size");  SNK_KEEP(conf_1); SNK_CHECK(65);
     Any held65 = py::dyn::mul(conf_1, py::box(Int(2)));

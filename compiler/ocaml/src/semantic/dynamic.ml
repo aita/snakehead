@@ -266,7 +266,10 @@ let rec field_orders (body : A.stmt list) =
    attribute, which comes before those of a class below. With each, the attributes it is for: those that an exception holds
    itself are none of vars()'s (Check.dyn_vars). Lifetime: one program (Front.load_program). *)
 let unordered : (string, string list) Hashtbl.t = Hashtbl.create 4
-let not_in_order n xs = Hashtbl.replace unordered n (xs @ Option.value (Hashtbl.find_opt unordered n) ~default:[])
+let not_in_order_now : (string * string list) list ref = ref []   (* those of the module being loaded, the last first (Library_store) *)
+let not_in_order n xs =
+  not_in_order_now := (n, xs) :: !not_in_order_now;
+  Hashtbl.replace unordered n (xs @ Option.value (Hashtbl.find_opt unordered n) ~default:[])
 
 (* The fields __init__ sets, declared Any (those of [annotated] excepted): the first `self.x = v` of
    its own statements is `self.x: Any = v`; one that a statement's every path sets (an if's two
@@ -435,9 +438,11 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
     | None when not more && not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
     | _ ->
       let loc = { A.no_loc with line = 0 } in
+      (* (a generic function's hints are gone, those of its overloads too, whose bodies say nothing of the result) *)
+      let of_overload = List.exists (fun (d : A.expr) -> match d.desc with A.Name "overload" | A.Attribute (_, "overload") -> true | _ -> false) f.decorators in
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
-        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then "Generator" (* (any may be sent to, and delegated to) *) else if returns_value f.body then "Any" else "None" in
+        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then "Generator" (* (any may be sent to, and delegated to) *) else if returns_value f.body || of_overload then "Any" else "None" in
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
@@ -1317,7 +1322,9 @@ let decorated_methods (body : A.stmt list) =
    not set yet. *)
 let slots_of (c : A.classdef) =
   let any loc = A.mk (A.Name "Any") loc in
-  let set = List.concat_map (fun (b : A.stmt) -> match b.s with A.FunctionDef f -> assigned_fields ~surely:false f.body | _ -> []) c.cbody in
+  let set = List.concat_map (fun (b : A.stmt) -> match b.s with A.FunctionDef f -> assigned_fields ~surely:false f.body
+      | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> [ n ]   (* a field that the body declares *)
+      | _ -> []) c.cbody in
   List.concat_map (fun (b : A.stmt) -> match b.s with
       | A.Assign ([ ({ desc = A.Name "__slots__"; _ } as t) ], v) | A.AnnAssign (({ desc = A.Name "__slots__"; _ } as t), _, Some v, _) ->
         let names = match v.desc with A.Tuple xs | A.List xs | A.Set xs -> xs | _ -> [ v ] in
@@ -1908,7 +1915,9 @@ let class_attrs (body : A.stmt list) =
               Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
-        let rest = slots_of c @ rest in
+        let rest = match rest with   (* (a docstring stays the body's first statement) *)
+          | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: slots_of c @ rest
+          | rest -> slots_of c @ rest in
         let late = List.map (fun n -> (n, A.mk (A.Name unbound_name) s.sloc, { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col })) (given_names c.cname) in
         let attrs = attrs @ late in
         List.iter (fun (n, _, (at : A.loc)) ->
@@ -1956,7 +1965,10 @@ let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
 let any_own_stored = ref false
 (* (at the prompt a later chunk may store any; a standard module's own code calls its own methods all the same) *)
-let is_stored n = !any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n
+(* (nor the generator that Syntax.Ctxmgr makes of a @contextmanager method: CPython has no attribute of its name) *)
+let is_stored n =
+  not (String.starts_with ~prefix:"_contextmanager_" n)
+  && (!any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n)
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n || is_given n
@@ -2037,6 +2049,9 @@ let own_namespace = ref false
 let computed_std = ref false
 let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
 
+(* Whether the module being read has the classes below the program's for those of loaded modules (Driver.Adapters): the attributes that an
+   object of theirs is given are none that typed code asks for *)
+let adapters = ref false
 let note_stores ~std (body : A.stmt list) =
   let at = ref None in
   let store n =
@@ -2504,10 +2519,19 @@ let built_in_values ~std ~known (body : A.stmt list) =
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
+(* The trees that the passes which only tell something read in the last module_: note_stores, and note_module *)
+let told_of : (A.module_ * A.module_) ref = ref (A.{ body = [] }, A.{ body = [] })
+(* What the rewriting of a standard module told, told again: for a load that takes its tree from the one before (Front.take_kept) *)
+let tell_again ~path:p (stores, named) =
+  path := p;
+  note_stores ~std:true stores.A.body;
+  note_module named
+
 let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
   let m = { A.body = decorated_methods m.body } in   (* (first: such a method is an attribute that the class is given) *)
-  note_stores ~std:(Stdmods.in_dir p) m.body;
+  if not !adapters then note_stores ~std:(Stdmods.in_dir p) m.body;
+  let stores = m in
   if not (Stdmods.in_dir p) then (note_given m.body; note_meanings ~md ~package m.body);
   let body, tuples = named_tuples m.body in
   let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties ((subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else builtin_bases ~md (starred_lambdas (named_factories (except_names (computed_handlers (own_match_args (special_getattrs body)))))))))))))) in
@@ -2515,6 +2539,7 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
   let m = { A.body = defaults ~loop:false body } in
   note m;
   note_module m;
+  told_of := (stores, m);
   let m = { A.body = class_attrs m.body } in
   let declared = List.filter global (to_declare ~params:[] m.body) in
   let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in

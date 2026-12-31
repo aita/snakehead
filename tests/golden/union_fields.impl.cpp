@@ -51,9 +51,9 @@ SNK_SMALL void Plain::init_(Int line)
 {
     SNK_DEF("__init__", 35, void);
 
-    this->line = py::stored<Int>(this, line);  SNK_ROOTS(this);
-    this->kids = py::stored<list<std::variant<A*, Plain*>>>(this, list<std::variant<A*, Plain*>>());
-            SNK_GC();
+    this->line = py::stored<Int>(this, line);
+    this->kids = py::stored<list<std::variant<A*, Plain*>>>(this,
+            list<std::variant<A*, Plain*>>::to_fill());
 }
 
 // L39: def twice(self) -> int:
@@ -155,7 +155,7 @@ str deep(D* d)
 
     // L63: return f"{d.next.line}" if d.next is not None else "end"
     str value_1;
-            SNK_ROOTS(d, value_1, (std::variant<A*, D*, std::monostate>) part_union,
+            SNK_ROOTS((std::variant<A*, D*, std::monostate>) part_union,
                     (std::variant<Int, str>) part_union_result, (str) value_2);
     if (d->next != none) {
         std::variant<A*, D*, std::monostate> part_union = d->next;  SNK_KEEP(part_union);
@@ -167,9 +167,9 @@ str deep(D* d)
                 SNK_KEEP(part_union_result); SNK_DROP(part_union); SNK_GC();
         str value_2 = py::format(union_fields::union_text_(part_union_result));
                 SNK_KEEP(value_2); SNK_DROP(part_union_result); SNK_CHECK_GC(63);
-        value_1 = value_2;  SNK_KEEP(value_1);
+        value_1 = value_2;
     } else {
-        value_1 = "end";  SNK_KEEP(value_1);
+        value_1 = "end";
     }
     return value_1;
 }

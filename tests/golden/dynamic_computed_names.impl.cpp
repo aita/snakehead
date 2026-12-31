@@ -90,16 +90,16 @@ void show(P* o, list<str> names)
 SNK_SMALL Any call(Any o, Any n, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 19, Any);
-    SNK_ROOTS(o, n, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_ROOTS(o, n, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L20: return getattr(o, n)(*a)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {o, n});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, a, n, o, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(20);
+    Any tmp_2 = py::dyn::positional_of(a);  SNK_KEEP(tmp_2); SNK_CHECK(20);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, n, o); SNK_CHECK_GC(20);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(20);
     return tmp_4;
 }
 
@@ -113,7 +113,7 @@ Any snk_h_ov200_call(P* o, str n, tuple_of<Any> _dyn_a)
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L20: return getattr(o, n)(*a)
     Any tmp_1 = py::dyn::method_there(site_twice_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Any tmp_2 = py::dyn::positional_of(a);  SNK_KEEP(tmp_2); SNK_CHECK(20);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
     Any tmp_4 = py::dyn::run(py::dyn::Op(36), "twice/*", {tmp_1, tmp_2, tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, a, n, o, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(20);
@@ -130,8 +130,7 @@ Any snk_h_ov250_call(P* o, str n, tuple_of<Int> a)
     // L20: return getattr(o, n)(*a)
     Any tmp_1 = py::dyn::method_there(site_wide_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     Any tmp_2 = py::dyn::box_copy(a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Any tmp_3 = py::dyn::positional_of(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(20);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
     Any tmp_5 = py::dyn::run(py::dyn::Op(36), "wide/*", {tmp_1, tmp_3, tmp_4});
             SNK_KEEP(tmp_5); SNK_DROP(a, n, o, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(20);
@@ -144,13 +143,13 @@ Int fib(Int n)
     SNK_DEF_RECURSIVE("fib", 21, Int);
 
     // L22: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_2;  SNK_ROOTS(n, value_2, (Int) fib_1);
+    Int value_2;  SNK_ROOTS(n, (Int) fib_1);
     if (n < 2) {
-        value_2 = n;  SNK_KEEP(value_2);
+        value_2 = n;
     } else {
         Int fib_1 = dynamic_computed_names::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(22);
         Int fib_2 = dynamic_computed_names::fib(n - 2);  SNK_CHECK(22);
-        value_2 = fib_1 + fib_2;  SNK_KEEP(value_2);
+        value_2 = fib_1 + fib_2;
     }
     return value_2;
 }

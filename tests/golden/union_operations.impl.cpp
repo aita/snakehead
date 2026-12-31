@@ -221,7 +221,7 @@ void main()
             std::variant<Int, str>{std::in_place_index<1>, "x"}})),
             !a->eq_(py::init_rooted(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<2>},
-            list<std::variant<Int, str>>())));  SNK_DROP(a); SNK_GC();
+            list<std::variant<Int, str>>::to_fill())));  SNK_DROP(a); SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

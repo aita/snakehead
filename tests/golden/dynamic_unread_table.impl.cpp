@@ -150,8 +150,7 @@ std::variant<double, Int> total(Int n, const py::Descriptor* make)
     SNK_DEF("total", 25, std::variant<double, Int>);
     SNK_ROOTS(n, (py::stack<Named>) named_obj, (py::stack<Grid>) grid_obj, (Grid*) tcall_value,
             (const py::Descriptor*) tcall_type, (Int) tcall_arg0, (Int) tcall_arg1, (Grid*) g,
-            (list<Any>) comp, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (Any) tmp_1);
+            (list<Any>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1);
 
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
@@ -177,13 +176,12 @@ std::variant<double, Int> total(Int n, const py::Descriptor* make)
     // L27: return sum(g[i, i] for i in range(n))
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     SNK_TRY {
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = n;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();
@@ -261,14 +259,41 @@ SNK_SMALL Any twice(Any x)
 }
 
 // L46: def read(k, x):
-SNK_SMALL Any read(Int k, std::variant<Int, list<double>, str> x)
+Any snk_h_ov200_read(Int k, Int x)
+{
+    SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1, (Any) tmp_2);
+
+    // L47: return READ[k](x)
+    Any tmp_1 = py::dyn::getitem(dynamic_unread_table::READ, py::box(k));
+            SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(47);
+    Any tmp_2 = py::dyn::call(tmp_1, {py::box(x)});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(47);
+    return tmp_2;
+}
+
+// L46: def read(k, x):
+Any snk_h_ov250_read(Int k, str x)
+{
+    SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1, (Any) tmp_2);
+
+    // L47: return READ[k](x)
+    Any tmp_1 = py::dyn::getitem(dynamic_unread_table::READ, py::box(k));
+            SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(47);
+    Any tmp_2 = py::dyn::call(tmp_1, {py::box(x)});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(47);
+    return tmp_2;
+}
+
+// L46: def read(k, x):
+Any snk_h_ov300_read(Int k, list<double> x)
 {
     SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1, (Any) tmp_2);
 
     // L47: return READ[k](x)
     Any tmp_1 = py::dyn::getitem(dynamic_unread_table::READ, py::box(k));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    Any tmp_2 = py::dyn::boxed(x);  SNK_KEEP(tmp_2); SNK_DROP(k, x); SNK_CHECK_GC(47);
+    Any tmp_2 = py::dyn::box_list(x, "list[float]");
+            SNK_KEEP(tmp_2); SNK_DROP(k, x); SNK_CHECK_GC(47);
     Any tmp_3 = py::dyn::call(tmp_1, {tmp_2});  SNK_CHECK(47);
     return tmp_3;
 }
@@ -285,17 +310,11 @@ void main()
             SNK_KEEP(total_1); SNK_CHECK_GC(51);
     py::print(dynamic_unread_table::union_text_(total_1));  SNK_DROP(total_1); SNK_CHECK_GC(51);
     // L52: print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
-    Any held52 = dynamic_unread_table::read(0,
-            std::variant<Int, list<double>, str>{std::in_place_index<0>, 3});
-            SNK_KEEP(held52); SNK_CHECK(52);
-    Any held52_2 = dynamic_unread_table::read(0,
-            std::variant<Int, list<double>, str>{std::in_place_index<2>, "ab"});
+    Any held52 = dynamic_unread_table::snk_h_ov200_read(0, 3);  SNK_KEEP(held52); SNK_CHECK(52);
+    Any held52_2 = dynamic_unread_table::snk_h_ov250_read(0, "ab");
             SNK_KEEP(held52_2); SNK_CHECK(52);
-    Any held52_3 = dynamic_unread_table::read(1,
-            std::variant<Int, list<double>, str>{std::in_place_index<0>, 2});
-            SNK_KEEP(held52_3); SNK_CHECK(52);
-    Any held52_4 = dynamic_unread_table::read(0,
-            std::variant<Int, list<double>, str>{std::in_place_index<1>, list<double>{1.5}});
+    Any held52_3 = dynamic_unread_table::snk_h_ov200_read(1, 2);  SNK_KEEP(held52_3); SNK_CHECK(52);
+    Any held52_4 = dynamic_unread_table::snk_h_ov300_read(0, list<double>{1.5});
             SNK_KEEP(held52_4); SNK_CHECK(52);
     py::print_in_turn(held52, held52_2, held52_3, held52_4);
             SNK_DROP(held52, held52_2, held52_3, held52_4); SNK_CHECK_GC(52);

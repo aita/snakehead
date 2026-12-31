@@ -224,7 +224,7 @@ struct Condition : Object {
 struct Thread : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    fn<void()> _target{};
+    SNK_FIELD(fn<void()>) _target{};
     str name{};
     Int _ident{};
     Int _started{};

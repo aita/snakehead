@@ -146,7 +146,7 @@ void main()
     e.set(py::init(py::make<Key2>(), 3), 9);  SNK_CHECK(68);
     // L69: print(len(e), [k.n for k in e])
     Int tmp_6 = py::len(e);  SNK_KEEP(tmp_6); SNK_CHECK(69);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (Key2* k : e) {  SNK_KEEP(k); SNK_GC_POLL(69);
         comp.append(k->n);
     }

@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress [--stress-steps]] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -35,13 +35,13 @@ environment variables (`# env: SNAKEHEAD_MAX_WORKERS=0`: jobs run at their submi
 print comes in the same order each run).
 
 By default every program is built in the header form (a header and a source per module); with
---modules it is built with C++20 modules (`snakehead build --modules`). The programs against a host given as
+--cxx-modules it is built with C++20 modules (`snakehead build --cxx-modules`). The programs against a host given as
 a C++ module (MODULE_HOSTS) must then fail to build with the error that says so, and in the module
 form those against a header that includes the runtime's C++ headers (RUNTIME_HEADER_HOSTS) are
 built in the header form, with a note, before clang 19, and in the module form from clang 19
 (the runtime module attached to the global module), and run as the others. GCC
 (`--cc gcc`, not among the defaults) builds only the header form, so it is tested as with
---no-modules.
+--cxx-modules=off.
 
 With --poison-frames (clang or GCC) every object in its function's frame (snakehead::stack) is built
 in storage of ones, default-initialised, instead of zeroed and value-initialised
@@ -75,11 +75,12 @@ every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check, unles
 names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
 (SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Locals
 declared without a value are filled with a pattern (-ftrivial-auto-var-init), which a slot refuses. Built without the cache,
-in their own directories.
+in their own directories. With --stress-steps as well, each safe point takes one step of a mark in place of a whole collection
+(SNAKEHEAD_GC_STRESS_STEPS), and each mark is checked by a whole one: the test of the write barrier, which a whole collection never needs.
 
-With --assert-ranges every operation the compiler computes as a machine integer because the range
+With -X assert-ranges every operation the compiler computes as a machine integer because the range
 rules (docs/design/integers.md section 2) proved its range is computed as an int and checked
-against that range where it runs (snakehead build --assert-ranges, snakehead::proven): a wrong
+against that range where it runs (snakehead build -X assert-ranges, snakehead::proven): a wrong
 proof is a fatal error naming its line. The soundness test of the range rules (C9b).
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
@@ -91,7 +92,7 @@ tests ThinLTO and not the fallback: the build's record of its options (`<program
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing
 (Snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
 
-With --assert-wrapping the programs are built so with ints of 64 bits that wrap (--no-bigint), and only the proven
+With --assert-wrapping the programs are built so with ints of 64 bits that wrap (--int=native), and only the proven
 ranges are looked at: their output is CPython's only where no number passes 64 bits.
 
 With --shard K/N only the K-th of N parts of the programs is run (shard.py), in build directories of
@@ -122,7 +123,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import shard
-from oracle import require_oracle
+from oracle import compiled_by, require_oracle
 from reports import first_difference, has_report, normalize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -215,6 +216,8 @@ PROGRAMS = [
     # a host that makes no call while a thread of the script's works; threads of the host's own (tests/hosts/waits, own_threads)
     ("waits", "tests/hosts/waits/run.py", "tests/hosts/waits/waits.py", []),
     ("own_threads", "tests/hosts/own_threads/run.py", "tests/hosts/own_threads/own_threads.py", []),
+    # one that keeps to its entries, so that shared lists are opened (tests/hosts/enters)
+    ("enters", "tests/hosts/enters/run.py", "tests/hosts/enters/enters.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
@@ -253,6 +256,7 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("madelater", "tests/modules/madelater/madelater.py", "tests/modules/madelater/madelater.py", []),
+    ("severalbases", "tests/modules/severalbases/severalbases.py", "tests/modules/severalbases/severalbases.py", []),
     ("uncalled", "tests/modules/uncalled/uncalled.py", "tests/modules/uncalled/uncalled.py", []),
     ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
@@ -265,6 +269,7 @@ PROGRAMS += [
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynamic_protocol_modules", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", []),
     ("dynamic_slots_family", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", []),
+    ("dynamic_type_copies_modules", "tests/modules/dynamic_type_copies/dynamic_type_copies.py", "tests/modules/dynamic_type_copies/dynamic_type_copies.py", []),
     ("dynbelownames", "tests/modules/dynbelownames/dynbelownames.py", "tests/modules/dynbelownames/dynbelownames.py", []),
     ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
     ("dynamic_subclass_hook", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", []),
@@ -364,6 +369,9 @@ PROGRAMS += [
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
      "tests/modules/std_statistics_normal/std_statistics_normal.py", []),
+    ("std_datetime_sums", "tests/modules/std_datetime_sums/std_datetime_sums.py", "tests/modules/std_datetime_sums/std_datetime_sums.py", []),
+    ("std_statistics_counted", "tests/modules/std_statistics_counted/std_statistics_counted.py",
+     "tests/modules/std_statistics_counted/std_statistics_counted.py", []),
     ("std_statistics_spread", "tests/modules/std_statistics_spread/std_statistics_spread.py",
      "tests/modules/std_statistics_spread/std_statistics_spread.py", []),
     ("dynamic_std_functions", "tests/modules/dynamic_std_functions/dynamic_std_functions.py",
@@ -489,6 +497,17 @@ PROGRAMS += [
     ("dynamic_statistics", "tests/modules/dynamic_statistics/dynamic_statistics.py", "tests/modules/dynamic_statistics/dynamic_statistics.py", []),
     ("dynamic_statistics_kept", "tests/modules/dynamic_statistics_kept/dynamic_statistics_kept.py", "tests/modules/dynamic_statistics_kept/dynamic_statistics_kept.py", []),
     ("dynamic_statistics_means", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", []),
+    ("dynamic_short_ways", "tests/modules/dynamic_short_ways/dynamic_short_ways.py", "tests/modules/dynamic_short_ways/dynamic_short_ways.py", []),
+    ("spent_texts", "tests/modules/spent_texts/spent_texts.py", "tests/modules/spent_texts/spent_texts.py", []),
+    ("bytearray_slices", "tests/modules/bytearray_slices/bytearray_slices.py", "tests/modules/bytearray_slices/bytearray_slices.py", []),
+    ("std_shlex_split", "tests/modules/std_shlex_split/std_shlex_split.py", "tests/modules/std_shlex_split/std_shlex_split.py", []),
+    ("opt_spread", "tests/modules/opt_spread/opt_spread.py", "tests/modules/opt_spread/opt_spread.py", []),
+    ("opt_spread_own", "tests/modules/opt_spread_own/opt_spread_own.py", "tests/modules/opt_spread_own/opt_spread_own.py", []),
+    ("int_counter_divided", "tests/modules/int_counter_divided/int_counter_divided.py", "tests/modules/int_counter_divided/int_counter_divided.py", []),
+    ("dynamic_deque_reversed", "tests/modules/dynamic_deque_reversed/dynamic_deque_reversed.py", "tests/modules/dynamic_deque_reversed/dynamic_deque_reversed.py", []),
+    ("dynamic_enum_members", "tests/modules/dynamic_enum_members/dynamic_enum_members.py", "tests/modules/dynamic_enum_members/dynamic_enum_members.py", []),
+    ("std_graphlib_random", "tests/modules/std_graphlib_random/std_graphlib_random.py", "tests/modules/std_graphlib_random/std_graphlib_random.py", []),
+    ("std_itertools_stops", "tests/modules/std_itertools_stops/std_itertools_stops.py", "tests/modules/std_itertools_stops/std_itertools_stops.py", []),
     ("dynamic_std_operators", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", []),
     ("dynamic_issubclass", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
@@ -527,6 +546,8 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
 PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.py", [])
              for d in ("early", "classread", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
                        "globalset", "fncopy", "solo", "threeway", "paramdefault")]
+# a cycle that only the C++ has: a method's copy for a class of a module that imports its own
+PROGRAMS += [("cycle_copiedbox", "tests/cycles/copiedbox/copiedbox.py", "tests/cycles/copiedbox/copiedbox.py", [])]
 # an exception raised in a generic function (inline in the cycle's unit) of each module of a cycle:
 # the traceback's line comes from that module's section of the unit's source map
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
@@ -604,6 +625,12 @@ def replace_innermost_source(report: str, py_report: str) -> str:
     if i + 1 < len(lines) and j + 1 < len(py_lines):
         lines[i + 1] = py_lines[j + 1]
     return "\n".join(lines)
+
+
+# Programs whose threads CPython itself lets change what they are to change as one operation (list.remove() with a class's __eq__ lets go of
+# its lock between the comparison and the removal): CPython runs them with no turn taken from a thread that computes
+ONE_TURN = {"threads_remove_equal"}
+ONE_TURN_RUN = "import runpy, sys; sys.setswitchinterval(1000); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
 
 
 def python_command(py_file: str) -> tuple[list[str], Path, Path]:
@@ -1131,12 +1158,18 @@ MINI_ARENA = 256 << 10
 
 # Programs that --stress does not run, and why
 STRESS_NOT_RUN: dict[str, str] = {
+    "dynamic_pickle_objects": "containers of thousands of items, as vm_dynamic_pickle_batches; dynamic_pickle_plain has small ones",
     "dynamic_pickle_plain_sizes": "containers of thousands of items, as vm_dynamic_pickle_batches; dynamic_pickle_plain has small ones",
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
     "vm_dynamic_pickle_batches": "containers of thousands of items, marked at every collection: more than ten minutes",
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
     "released_int_slots": "tens of thousands of objects made between collections of its own: more than ten minutes",
     "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
+}
+
+# ... and with --stress-steps
+STEPS_NOT_RUN = {
+    "std_sqlite3": "a mark is always under way, and keeps a dropped cursor, and its lock, past the collection that the blocked call makes (docs/differences.md)",
 }
 
 # Programs that are not run on Windows, and why
@@ -1167,6 +1200,8 @@ DEBUG_CHECK_PROGRAMS = {"poison"}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     "released_int_slots": "it holds more objects than the arena",
+    "set_operators_sizes": "its sets of 308 elements, two and their results at once, need more than the arena in one piece",
+    "dynamic_set_operators_sizes": "its sets of 307 elements, as set_operators_sizes's",
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
     # pointer on the stack and keeps the object
     "poison": "reads a freed object through a pointer with no root",
@@ -1200,7 +1235,7 @@ MINI_ARENA_NEEDS = {
 # that what they print is still compared
 MINI_GROW = {
     "bytes_literals", "compressed_unclosed", "dataclass_key_object_field", "default_text_raises",
-    "dict_changed_in_eq", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
+    "dict_changed_in_eq", "dict_tables", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
     "exception_text_deep", "functools_cache_full", "identity_numbers", "int_huge_positions", "io_binary", "io_held",
     "io_in_scope", "io_large", "io_memoryview", "io_mixed", "io_pieces", "io_text", "io_unclosed", "io_unnamed",
     "log_file", "log_inject", "log_limits", "os_pread", "recursion_limit_deep", "set_of_objects_hashes",
@@ -1237,7 +1272,7 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: st
         extra_env = program_env(py_file)
         for cc in toolchains:
             out = BUILD / (cc.replace("=", "-").replace("/", "-") + f"-wrapping{bits}" + part.suffix)
-            b = run([str(snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), "--assert-ranges", "--int", bits])
+            b = run([str(snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), "-X", "assert-ranges", "--int", bits])
             if b.returncode != 0:
                 # an int literal past 64 bits, a claim only ints of any size can keep, a host that is a module
                 known = program in MODULE_HOSTS or "error: " in b.stderr and "generated C++" not in b.stderr
@@ -1344,7 +1379,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
-    ap.add_argument("--modules", action="store_true", help="build in the C++20 module form (snakehead build --modules; the header form is the default)")
+    ap.add_argument("--modules", action="store_true", help="build in the C++20 module form (snakehead build --cxx-modules; the header form is the default)")
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--poison-frames", action="store_true",
                     help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
@@ -1357,6 +1392,8 @@ def main() -> int:
                     help="with --release: keep the runtime's debug checks (snakehead build --debug-checks)")
     ap.add_argument("--stress", action="store_true",
                     help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
+    ap.add_argument("--stress-steps", action="store_true",
+                    help="with --stress: a step of a mark at each safe point, and each mark checked by a whole one (SNAKEHEAD_GC_STRESS_STEPS): what the write barrier leaves out is found")
     ap.add_argument("--sanitize", choices=["thread", "address"],
                     help="build with ThreadSanitizer or AddressSanitizer (clang and GCC); a report fails the program")
     ap.add_argument("--threads", action="store_true", help="only the programs that import threading")
@@ -1382,15 +1419,15 @@ def main() -> int:
     ap.add_argument("--gc-mini-grow", action="store_true",
                     help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--no-bigint", action="store_true",
-                    help="build with int as 64 bits that wrap (snakehead build --no-bigint): for programs whose ints stay small, as with --threads")
+                    help="build with int as 64 bits that wrap (snakehead build --int=native): for programs whose ints stay small, as with --threads")
     ap.add_argument("--int", choices=["64", "32"], help="build with int as so many bits that wrap (snakehead build --int N); the "
                     "programs of tests/intN_not_run.txt are not run")
     ap.add_argument("--assert-ranges", action="store_true",
-                    help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
+                    help="check every range the compiler proved where it runs (snakehead build -X assert-ranges): the range rules' soundness test")
     ap.add_argument("--no-opt", action="store_true",
                     help="build the programs as written, without the rewrites of the HIR (SNAKEHEAD_NO_OPT=1)")
     ap.add_argument("--assert-wrapping", action="store_true",
-                    help="every program with ints of 64 bits that wrap (--int 32: of 32) and its ranges checked (--int 64 --assert-ranges); no output is compared, "
+                    help="every program with ints of 64 bits that wrap (--int 32: of 32) and its ranges checked (--int 64 -X assert-ranges); no output is compared, "
                          "only that every proven range holds and no program crashes")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
@@ -1403,6 +1440,8 @@ def main() -> int:
     ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
     ap.add_argument("--record", type=Path, metavar="FILE", help="write the keys of the builds that passed and failed to FILE")
     args = ap.parse_args()
+    if args.stress_steps and not args.stress:
+        ap.error("--stress-steps goes with --stress")
     if args.stress:
         global LIMIT
         LIMIT = 1200
@@ -1424,11 +1463,12 @@ def main() -> int:
         os.environ["SNAKEHEAD_NO_OPT"] = "1"
     if args.assert_wrapping:
         return wrapping(args.snakehead, toolchains, args.shard, args.int or "64")
-    form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
-            + (["--no-bigint"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
+    form = ((["--cxx-modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["-X", "assert-ranges"] if args.assert_ranges else [])
+            + (["--int=native"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS", "-ftrivial-auto-var-init=pattern"] if args.stress else [])
+               + (["-DSNAKEHEAD_GC_STRESS_STEPS"] if args.stress_steps else [])
                + (["-DSNAKEHEAD_SHARE_AT_CALL"] if args.share_at_call else ["-DSNAKEHEAD_THREADS_MET"] if args.all_threads and not args.one_thread else [])
                + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else [])
                + ([f"-fsanitize={args.sanitize}"] if args.sanitize else []))
@@ -1491,6 +1531,9 @@ def main() -> int:
         if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
             rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")
             continue
+        if args.stress_steps and program in STEPS_NOT_RUN:
+            rows.append(f"| {program} | | not run under --stress-steps: {STEPS_NOT_RUN[program]} | | | |")
+            continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
             continue
@@ -1501,6 +1544,8 @@ def main() -> int:
             rows.append(f"| {program} | | skipped: CPython {needs[0]}.{needs[1]} | | | |")
             continue
         py_cmd, py_cwd, program_dir = python_command(py_file)
+        if program in ONE_TURN:
+            py_cmd = [py_cmd[0], "-c", ONE_TURN_RUN, *py_cmd[1:]]
         py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
         extra_env = program_env(py_file)
         py_env.update(extra_env)
@@ -1520,7 +1565,7 @@ def main() -> int:
             headers = not args.modules or cc.split("=")[0] == "gcc"
             grows = args.gc_mini is not None and (args.gc_mini_grow or program in MINI_GROW)
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
-                         + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
+                         + ("-store" if args.store_entry else "") + ("-steps" if args.stress_steps else "-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-steps" if args.gc_steps else "")
@@ -1528,7 +1573,7 @@ def main() -> int:
                          + ("-grow" if grows else "")
                          + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
-            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
+            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), *form,
                    *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
             if grows and cc_env is not None:
@@ -1635,7 +1680,7 @@ def main() -> int:
                         f"{'known difference' if depth_known else 'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
     ledger.finish(rows)
     if args.modules:
-        rows.insert(0, "Built with C++20 modules (--modules).\n")
+        rows.insert(0, "Built with C++20 modules (--cxx-modules).\n")
     if args.release:
         rows.insert(0, "Built in the release profile (--release" + (" --debug-checks" if args.debug_checks else "") + ").\n")
     if args.poison_frames:
@@ -1651,9 +1696,9 @@ def main() -> int:
     if args.poison_freed:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
     if args.no_opt:
-        rows.insert(0, "Built without the rewrites of the HIR (--no-opt).\n")
+        rows.insert(0, "Built without the rewrites of the HIR (-X no-opt).\n")
     if args.assert_ranges:
-        rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
+        rows.insert(0, "Every proven range checked where it runs (-X assert-ranges).\n")
     if args.shard.n > 1:
         rows.insert(0, f"Part {args.shard.k} of {args.shard.n}: {len(programs)} of {len(PROGRAMS)} programs (--shard).\n")
     print("\n".join(rows))

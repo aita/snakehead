@@ -96,7 +96,7 @@ void main()
             (str) decoded_3, (py::shadow::ErasedWide) held_3, (bytes) end, (str) decoded_5,
             (str) decoded_6, (str) decoded_7, (py::shadow::ErasedWide) held_4, (Int) c, (bytes) one,
             (str) unhexed_2, (str) unhexed_3, (str) unhexed_4, (str) unhexed_5, (str) base16_1,
-            (str) base16_2);
+            (str) base16_2, (str) base16_3);
 
     // L29: every = bytes([i for i in range(256)])
     list<Int> comp = py::range_list(0, 256, 1);  SNK_KEEP(comp); SNK_GC();
@@ -279,11 +279,13 @@ void main()
                     py::bytes_literal<"A">(), false);  SNK_KEEP(base16_1); SNK_CHECK(49);
             str base16_2 = binascii_groups::base16(py::bytes_literal<"00">() + one +
                     py::bytes_literal<"A">(), true);  SNK_KEEP(base16_2); SNK_CHECK(50);
-            str base16_3 = binascii_groups::base16(one, true);  SNK_DROP(one); SNK_CHECK(50);
+            str base16_3 = binascii_groups::base16(one, true);
+                    SNK_KEEP(base16_3); SNK_DROP(one); SNK_CHECK(50);
             py::print(c, unhexed_2, unhexed_3, unhexed_4, unhexed_5, base16_1,
-                    py::line_arg(base16_2), base16_3);
-                    SNK_DROP(base16_1, base16_2, unhexed_2, unhexed_3, unhexed_4, unhexed_5);
-                    SNK_CHECK(50);
+                    py::line_arg(base16_2),
+                    py::line_arg(base16_3));
+                    SNK_DROP(base16_1, base16_2, base16_3, unhexed_2, unhexed_3, unhexed_4);
+                    SNK_DROP(unhexed_5); SNK_CHECK(49);
         }
     }
 }

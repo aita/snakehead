@@ -41,12 +41,12 @@ struct steps final : Generator<str, py::NoneType, py::NoneType> {
     list<str> w_seq_1;
     py::iterator_of<list<str>> w_it_1;
     str tmp_3;
-    str tmp_5;
     str tmp_6;
+    str tmp_7;
     Int tmp_1;
     str tmp_2;
-    Int item_1;
-    str tmp_4;
+    Int tmp_4;
+    str tmp_5;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* hprev_1 = nullptr;

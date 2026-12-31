@@ -685,29 +685,30 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
     cycles = [n - i for i in range(r)]
     result = [pool[k] for k in range(r)]
     yield _as_tuple(*result)
-    while n:
-        found = False
-        for i in reversed(range(r)):
-            cycles[i] -= 1
-            if cycles[i] == 0:
-                moved = indices[i]
-                for k in range(i, n - 1):
-                    indices[k] = indices[k + 1]
-                indices[n - 1] = moved
-                cycles[i] = n - i
-                # (result's places from i on are written below, once a place is found)
-            else:
-                j = cycles[i]
-                swapped = indices[i]
-                indices[i] = indices[n - j]
-                indices[n - j] = swapped
-                for k in range(i, r):
-                    result[k] = pool[indices[k]]
-                yield _as_tuple(*result)
-                found = True
-                break
-        if not found:
-            return
+    if n == 0:
+        return
+    count = len(result)   # (r, as a length)
+    last = count - 1 if count < n else n - 2   # (the last of all n places has nothing after it to change with)
+    i = last
+    while i >= 0:
+        j = cycles[i] - 1
+        if j == 0:
+            moved = indices[i]
+            for k in range(i, n - 1):
+                indices[k] = indices[k + 1]
+            indices[n - 1] = moved
+            cycles[i] = n - i
+            # (result's places from i on are written below, once a place is found)
+            i -= 1
+        else:
+            cycles[i] = j
+            swapped = indices[i]
+            indices[i] = indices[n - j]
+            indices[n - j] = swapped
+            for k in range(i, count):
+                result[k] = pool[indices[k]]
+            yield _as_tuple(*result)
+            i = last
 
 
 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
@@ -727,16 +728,18 @@ def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
     indices = [i for i in range(r)]
     result = [pool[i] for i in indices]
     yield _as_tuple(*result)
+    count = len(indices)   # (r, as a length)
     while True:
         found = -1
-        for i in reversed(range(r)):
-            if indices[i] != i + n - r:
+        for back in range(count):
+            i = count - 1 - back
+            if indices[i] != n - 1 - back:
                 found = i
                 break
         if found < 0:
             return
         v = indices[found] + 1
-        for j in range(found, r):
+        for j in range(found, count):
             indices[j] = v
             result[j] = pool[v]
             v += 1
@@ -781,4 +784,8 @@ def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, 
     Snakehead: a function of two arguments (see the module docstring).
     """
     for a, b in iterable:
-        yield function(a, b)
+        try:
+            made = function(a, b)
+        except StopIteration:   # (it ends the iterator, as CPython's, which is no generator)
+            return
+        yield made

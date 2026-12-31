@@ -2,6 +2,6 @@
 
 (test
  (name hir_children)
- (libraries syntax hir)
+ (libraries syntax h1 hir)
  (flags
   (:standard -warn-error +8)))

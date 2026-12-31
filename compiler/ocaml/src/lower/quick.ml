@@ -28,7 +28,7 @@ module A = Syntax.Ast
 open Cnames
 open Lctx
 
-(* --no-opt=quick, and a build for size. Lifetime: the process; the command sets it *)
+(* -X no-opt=quick, and a build for size. Lifetime: the process; the command sets it *)
 let enabled = ref true
 
 (* The body is not one that has a quick copy *)
@@ -240,7 +240,10 @@ let load st ~arr ~len index =
 
 let sign = function A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | _ -> raise No
 
-type env = { self : value option; vars : (int * value) list; nested : int; counted : int }
+type env = {
+  self : value option; vars : (int * value) list; nested : int; counted : int;
+  gives : var option;   (* the name whose value is that of statements in the place of a call (Opt.Inline) *)
+}
 
 let rec eval st env (x : expr) : value =
   match x.e with
@@ -294,6 +297,7 @@ let rec eval st env (x : expr) : value =
   | Call (Builtin { bk = AnyBox; _ }, [ a ], _) -> (match eval st env a with Flo _ as v -> Boxed v | _ -> raise No)
   | Call (Builtin { bk = AnyGet TFloat | DynTo (TFloat, _); _ }, [ a ], _) -> (match eval st env a with Boxed (Flo _ as v) -> v | _ -> raise No)
   | Call (Method m, o :: xs, _) -> (match method_call st env m o xs with Some v -> v | None -> raise No)
+  | Comp (b, v) when taken_in v -> (match run st { env with gives = Some v } b with Some v -> v | None -> raise No)
   | _ -> raise No
 
 (* The body of the method in place. One that a class below overrides is this one of an object of just this class *)
@@ -317,12 +321,12 @@ and method_call st env (m : meth) (o : expr) xs : value option =
   let args = List.map2 (fun p x -> named p (eval st env x)) m.msig.params xs in
   let counted = env.counted + if Semantic.Effects.counts_meth m then 1 else 0 in
   st.depth <- max st.depth counted;
-  run st { self = Some self; vars = List.map2 (fun (p : param) v -> (p.pvar.vid, v)) m.msig.params args; nested = env.nested + 1; counted } m.mbody
+  run st { self = Some self; vars = List.map2 (fun (p : param) v -> (p.pvar.vid, v)) m.msig.params args; nested = env.nested + 1; counted; gives = None } m.mbody
 
 (* A body whose every way but one raises: what it returns *)
 and run st env (body : stmt list) : value option =
   match body with
-  | [] -> None
+  | [] -> Option.map (fun (v : var) -> match List.assoc_opt v.vid env.vars with Some value -> value | None -> raise No) env.gives
   | s :: rest ->
     let bind v value = run st { env with vars = (v.vid, value) :: env.vars } rest in
     match s.s with
@@ -330,7 +334,7 @@ and run st env (body : stmt list) : value option =
     | Return None -> None
     | Return (Some { e = None_; _ }) -> None
     | Return (Some x) -> Some (eval st env x)
-    | Assign (v, x) when env.nested = 0 && not v.boxed && v.vglobal = None && v.vid <> st.loop_var.vid && List.mem v.vid st.assigned ->
+    | Assign (v, x) when env.nested = 0 && not (taken_in v) && not v.boxed && v.vglobal = None && v.vid <> st.loop_var.vid && List.mem v.vid st.assigned ->
       let value = match eval st env x with
         | Flo c ->
           let t = fresh st.fx v.vname in
@@ -340,7 +344,7 @@ and run st env (body : stmt list) : value option =
         | _ -> raise No in
       st.given <- (v, value) :: List.filter (fun ((w : var), _) -> w.vid <> v.vid) st.given;
       bind v value
-    | Assign (v, x) when env.nested > 0 && not v.boxed && v.vglobal = None ->
+    | Assign (v, x) when (env.nested > 0 || taken_in v) && not v.boxed && v.vglobal = None ->
       (match eval st env x with
        | Flo c ->
          let t = fresh st.fx v.vname in
@@ -444,7 +448,7 @@ let copy fx ~(outer : expr -> C.expr * bool) ?(inside = fun (_ : var) -> false) 
     let assigned = if one then [] else List.filter_map (fun (s : stmt) -> match s.s with Assign (v, _) | AugLocal (v, _, _) -> Some v.vid | _ -> None) body in
     let st = { fx; loop_var = v; x; outer; block = []; tests = []; round = []; assigned; given = []; ints = Hashtbl.create 16; known = Hashtbl.create 16;
                tested = Hashtbl.create 16; steps = 0; depth = 0 } in
-    match run st { self = None; vars = []; nested = 0; counted = 0 } body with
+    match run st { self = None; vars = []; nested = 0; counted = 0; gives = None } body with
     | exception No -> None
     | _ ->
       let stores = List.filter (function Store _ -> true | _ -> false) st.round in

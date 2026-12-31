@@ -8,11 +8,13 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
+#include <iterator>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -247,6 +249,9 @@ struct FloatSum {
     }
     inline double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
 };
+// What sum() is at, as CPython's goes on: ints while each and the sum fit 64 bits; after another value floats, where that gave one, whose
+// rounding is made up for, an int's too; and after what is neither, a + b of each. It never goes back.
+enum class SumStage { Ints, Floats, Others };
 
 // s.translate(table): lookup gives what a code point maps to, false for one the table lacks; `once`: it runs no code
 // of the program's
@@ -267,6 +272,7 @@ struct BytesHost {
     Any (*index)(const Any& a);
     bool (*truth)(const Any& a);
     Any (*real)(const Any& a);   // float(a) of a number or an object with __float__ or __index__, None for another value
+    bool (*as_bytes)(const Any& a, Any& out);   // a.__bytes__(), of an object of the program's that has it
 };
 // a op b with a bytes or a bytearray on either side (false: no operation of theirs), and a op= b of
 // a bytearray changed in place
@@ -307,6 +313,11 @@ void note_protocol(const Descriptor* d, std::string_view methods, std::string_vi
 bool is_protocol(const Descriptor* d);
 // A class of dynamic code that is abstract (below abc.ABC), noted as its module starts: a call of it as a value raises `text`
 void note_abstract(const Descriptor* d, std::string_view text);
+// A class of dynamic code that has several bases derives from copies of them (Syntax.Several_bases): `copy` answers as `of` where a class is asked
+// for, and has its class attributes. No program sees it as a value
+void note_copy(const Descriptor* of, const Descriptor* copy);
+const Descriptor* next_copy(const Descriptor* of, const Descriptor* after = nullptr);   // the copies of a class, one after another; null: no more
+const Descriptor* seen_as(const Descriptor* d, const Descriptor* of);   // the copy of `of` that d derives from, else `of`
 const std::string* abstract_text(const Descriptor* d);   // null: it is not
 
 // -- array.array (dynamic_array.cpp), for both engines --
@@ -374,6 +385,9 @@ list<Any> to_list(const Any& a);
 tuple_of<Any> to_tuple(const Any& a);
 list<Int> to_list_int(const Any& a);
 list<double> to_list_float(const Any& a);
+list<double> given_floats(const Any& x);   // list(x) as one, of any iterable
+list<Int> given_ints(const Any& x);
+list<str> given_strs(const Any& x);
 list<bool> to_list_bool(const Any& a);
 list<str> to_list_str(const Any& a);
 dict<str, Any> to_dict(const Any& a);
@@ -1112,9 +1126,9 @@ struct SetAs {
         {
             const LockedRead hold(at(of));
             const auto& t = at(of)->table;
-            if (i < 0 || i >= static_cast<std::int64_t>(t.slots.size()) || t.slots[static_cast<std::size_t>(i)].at < 0)
+            if (i < 0 || i >= static_cast<std::int64_t>(t.slots.size()) || !t.slots[static_cast<std::size_t>(i)].live())
                 return false;
-            x.emplace(t.entries[static_cast<std::size_t>(t.slots[static_cast<std::size_t>(i)].at)].key);
+            x.emplace(t.entries[t.slots[static_cast<std::size_t>(i)].position()].key);
         }
         if (key != nullptr)
             *key = boxed_as<H>(*x);
@@ -1134,7 +1148,7 @@ struct SetAs {
             return 0;
         const auto& s = t.slots[static_cast<std::size_t>(i)];
         *hash = s.hash;
-        return s.at >= 0 ? 1 : s.at == t.dummy ? 2 : 0;
+        return s.live() ? 1 : s.at == t.dummy ? 2 : 0;
     }
     static bool fits(const Any& key, const Any&)
     {
@@ -1666,11 +1680,11 @@ S to_set_by(const Any& a, const char* type, Given how, F convert)
         const set<T> out;
         auto* const o = out.object();
         auto& t = o->table;
-        t.slots.assign(slots.size(), typename detail::SetTable<T>::Slot{t.unused, 0});
+        t.slots.assign_zero(slots.size());
         for (std::size_t i = 0; i < slots.size(); i++) {
             if (slots[i].state == 1) {
-                t.slots.in_place(i) = {static_cast<std::int64_t>(t.entries.size()), slots[i].hash};
                 t.entries.push_back({stored(o, T(made[Int(t.used)])), true});
+                t.slots.in_place(i) = {static_cast<std::int64_t>(t.entries.size()), slots[i].hash};
                 t.used++;
             } else if (slots[i].state == 2) {
                 t.slots.in_place(i) = {t.dummy, slots[i].hash};
@@ -1842,7 +1856,7 @@ struct Method {
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.
 struct DataField {
     const char* name;
-    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash; 8: a parameter of __init__, 16: by keyword alone
+    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash; 8: a parameter of __init__, 16: by keyword alone, 32: with a default
 };
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
                                  data_tuple_bit = 16, data_frozen = 32, no_dict = 64, data_class = 128 };   // (order: over the fields of eq; the last four: a NamedTuple, a frozen dataclass, any class whose objects have slots alone, a dataclass)
@@ -1954,8 +1968,16 @@ Any blank_object()
     else
         return Any();
 }
+// What makes one, of a class that a loaded module's may derive from (Driver.Adapters)
+bool register_blank(const Descriptor* type, Any (*blank)());
+Any blank_registered(const Descriptor* type);   // (None: of another class)
 // Whether an argument was omitted: its parameter's default is taken.
 bool missing(const Any& a);
+Any eval_many(Op op, std::string_view name, const Any* x, std::size_t n);
+// The arguments a of a call of a function that is compiled once for each type that an Iterable[T] or a Sequence[T] of its parameters
+// may have: which of them takes the arguments, as they are in `given`. read: 'I' or 'S' for such a parameter, '.' for another;
+// forms: n letters for each def, the type that it takes there: 'l' a list, 't' a tuple, 'i' an iterator.
+int read_variant(const Any* a, Any* given, int n, std::string_view read, std::string_view forms);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_supported(const char* what);
 // Dynamic code changing (`what`: "append()") the list read from a typed object's field: a TypeError.
@@ -2017,16 +2039,7 @@ template <class Sig>
 const Descriptor FnBox<Sig>::descriptor{"function", nullptr, &FnBox<Sig>::gc_type, "builtins", 0, Kind::Function,
                                         DescFlags::dyn_function, object_offset_of<FnBox<Sig>>};
 
-// f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
-// type dynamic code does not pass yet)
-template <class Sig>
-Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
-{
-    FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
-    return Any::of_object(&FnBox<Sig>::descriptor, b);
-}
-
-#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
+// A function of dynamic code's that typed code takes (Thread(target=server.serve_forever))
 bool is_callable(const Any& a);
 template <class R, class... A>
 struct AnyCallable {
@@ -2036,6 +2049,27 @@ struct AnyCallable {
     R operator()(A... a) const { return how(f, a...); }
     void trace_fields(Tracer& t) const { trace(t, f); }
 };
+// The function of dynamic code's that a Callable calls so (to_callable), or null
+template <class R, class... A>
+const Any* called_by(const fn<R(A...)>& f)
+{
+    using Impl = FnImpl<AnyCallable<R, A...>, R, A...>;
+    return f.object() != nullptr && f.object()->type == &Impl::gc_type ? &static_cast<const Impl*>(f.object())->f.f : nullptr;
+}
+
+// f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
+// type dynamic code does not pass yet)
+template <class Sig>
+Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
+{
+#if defined(SNAKEHEAD_VM_BORDER)
+    if (const Any* const own = called_by(f); own != nullptr)   // (it comes back as itself)
+        return *own;
+#endif
+    FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
+    return Any::of_object(&FnBox<Sig>::descriptor, b);
+}
+
 // An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
 // calls it as dynamic code does (how: the arguments boxed, the result converted)
 template <class R, class... A>
@@ -2047,7 +2081,6 @@ fn<R(A...)> to_callable(const Any& a, const char* want, typename AnyCallable<R, 
         return expected(a, want), fn<R(A...)>();
     return fn<R(A...)>(AnyCallable<R, A...>{a, how});
 }
-#endif
 
 // The object of a module's function as a value, one for all who read it, as CPython's (h is h):
 // Tag is a type of the function's own, the slot is filled where it is first read.
@@ -2226,6 +2259,43 @@ SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
     return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(a.object()))->it);
 }
 Any iterator_of(const Any& v);   // iter(v)
+
+Any steps_over(const Any& v);                  // iter(v), of any iterable, for step_iterator
+bool step_iterator(const Any& it, Any& out);   // its next value; false: it has none, or raised
+// What dynamic code gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
+template <class T>
+struct AnySteps final : Iterator<T> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any it;
+    T (*as)(const Any& x);
+    AnySteps(const Any& i, T (*f)(const Any& x)) : it(stored_new(this, i)), as(f) {}
+    bool closes() const override { return false; }
+    bool next(T& out) override
+    {
+        Any x;
+        if (this->state == -1 || !step_iterator(it, x)) {
+            this->state = -1;
+            return false;
+        }
+        out = stored(this, as(x));
+        return !raised();
+    }
+    void trace_fields(Tracer& t) const { trace(t, it); }
+};
+template <class T>
+const GcType AnySteps<T>::gc_type = heap_type<AnySteps<T>>();
+template <class T>
+const Descriptor AnySteps<T>::descriptor{"iterator", nullptr, &AnySteps<T>::gc_type, "builtins", 0, Kind::Class, 0, object_offset_of<AnySteps<T>>};
+template <class T>
+Iterator<T>* to_steps(const Any& a, T (*as)(const Any& x))
+{
+    // (a typed generator of such values that went to the module and comes back: itself)
+    if (a.type() == &GenAdapter<T>::descriptor)
+        return static_cast<GenAdapter<T>*>(static_cast<DynIterator*>(a.object()))->it;
+    const Any it = steps_over(a);
+    return raised() ? nullptr : make<AnySteps<T>>(it, as);
+}
 
 // -- the operations as compiled code calls them ------------------------------------------------
 //
@@ -2571,6 +2641,53 @@ constexpr std::uint32_t name_hash(std::string_view s)
     return h;
 }
 
+// The names that builtin() knows, each by its place here
+constexpr std::string_view names_of_builtins[] = {
+    "give_back", "omitted", "notimplemented", "declined", "to_raise", "to_cause", "digits_of", "float_result",
+    "unbound", "bound", "free", "getattr", "hasattr", "setattr", "__put__", "callable", "typename",
+    "dataclass_fields", "fspath", "exact", "typeis", "isinstance_builtin", "dict_of", "dict", "set_of", "set_ofc",
+    "set", "frozenset", "enum_twin", "module_attribute", "bytes_like", "__clone__", "__alias__", "__fill__",
+    "__fields__", "vars", "id", "hash", "method_held", "method_there", "tuple_of", "list", "tuple", "sorted", "sum",
+    "min", "max", "any", "all", "range", "iter", "enumerate", "zip", "map", "filter", "object", "array", "bytes",
+    "bytearray", "str", "int", "float", "bool", "wraps", "typeobj", "type", "union", "isinstance", "abstract",
+    "protocol", "issubclass", "reversed", "pow", "divmod", "round", "format", "floor", "ceil", "trunc", "ord", "chr",
+    "getslice", "setslice", "delslice", "seq_index", "slice_bound", "index_of", "hex", "oct", "bin",
+    "copied",
+};
+constexpr std::size_t n_builtins = std::size(names_of_builtins);
+// Where each name is found: by its hash, then the places after
+constexpr auto builtin_places = [] {
+    std::array<std::uint8_t, 512> at{};
+    for (std::size_t i = 0; i < n_builtins; i++) {
+        std::size_t k = name_hash(names_of_builtins[i]) % at.size();
+        while (at[k] != 0)
+            k = (k + 1) % at.size();
+        at[k] = static_cast<std::uint8_t>(i + 1);
+    }
+    return at;
+}();
+static_assert(n_builtins < 200);
+constexpr int builtin_number(std::string_view name)   // 0: another name
+{
+    for (std::size_t k = name_hash(name) % builtin_places.size(); builtin_places[k] != 0; k = (k + 1) % builtin_places.size())
+        if (names_of_builtins[builtin_places[k] - 1] == name)
+            return builtin_places[k];
+    return 0;
+}
+// What run() is told: a literal's number is made when the program is compiled. 0: no built-in's name, or it has keywords or
+// spread arguments; a name that is no literal has 0 too, and is looked up
+struct RunName {
+    const char* data;
+    std::uint32_t size;
+    std::uint8_t number;
+    template <std::size_t N>
+    consteval RunName(const char (&t)[N])
+        : data(t), size(static_cast<std::uint32_t>(N - 1)), number(static_cast<std::uint8_t>(builtin_number(std::string_view(t, N - 1)))) {}
+    constexpr inline RunName(std::string_view t) : data(t.data()), size(static_cast<std::uint32_t>(t.size())), number(0) {}
+    inline RunName(const std::string& t) : RunName(std::string_view(t)) {}
+    constexpr inline std::string_view text() const { return {data, size}; }
+};
+
 // How the objects of a class answer to an attribute's name, looked up once (dynamic.cpp, answer_of): made when
 // it is first asked for, never changed nor freed, so that any thread may read one.
 struct Answer {
@@ -2652,6 +2769,7 @@ struct Site {
     mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
+    inline explicit Site(std::string_view n) : name(n.data()), size(static_cast<std::uint32_t>(n.size())), hash(name_hash(n)) {}   // (one that stays)
 };
 Any getattr_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
@@ -2718,6 +2836,7 @@ SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 // The set that a set comprehension, or set() of a generator expression, makes: a new one, and an element put into it
 Any empty_set();
 SNAKEHEAD_RAISES void include(const Any& set, const Any& element);
+SNAKEHEAD_RAISES void include_item(const Any& d, const Any& key, const Any& v);   // the same of a dict comprehension
 // o.name(args...), all of them by position
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args);
 SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any> args)
@@ -2729,6 +2848,11 @@ SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any>
 }
 // o.name(args..., *last), the last of args the values that are spread
 Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args);
+// f(*args, **named), the arguments gathered already; **d and no positional ones, as it takes them
+Any call_spread(Any f, Any args, Any named);
+Any keywords_of(Any d);
+Any positional_of(Any xs);
+Any no_arguments();
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 
@@ -3042,6 +3166,112 @@ Any zip_of(Any a, Any b);
 // x in c, x not in c, str(a), repr(a) and format(a)
 bool is_in(Any x, Any c);
 bool is_not_in(Any x, Any c);
+
+// x in {"a", 3}, {"a": 1}[x] and get(x) of dynamic code, whose constants the compiler gives in turn (opt/literals.ml). A str, a small
+// int or None is compared with each and no container is made; for any other x (its __hash__ and __eq__, an unhashable one's
+// TypeError) the container is, and is looked into, as CPython does.
+namespace displays {
+SNAKEHEAD_INLINE Any literal(std::nullptr_t) { return Any(); }
+SNAKEHEAD_INLINE Any literal(none_t) { return Any(); }
+template <std::size_t N>
+SNAKEHEAD_INLINE Any literal(const char (&text)[N]) { return box(str(text)); }
+template <class C>
+    requires(!std::is_array_v<C>)
+SNAKEHEAD_INLINE Any literal(const C& c)
+{
+    if constexpr (std::is_same_v<C, bool> || std::is_same_v<C, double>)
+        return box(c);
+    else
+        return box(Int(c));
+}
+// What x is: a str (text), a small int (number), None, or something else
+enum class Sought : unsigned char { text, number, none, other };
+SNAKEHEAD_INLINE Sought sought(const Any& x, std::string_view& text, std::int64_t& number)
+{
+    if (x.is_none())
+        return Sought::none;
+    if (x.type() == &StrObject::descriptor) {
+        text = str::of_object(static_cast<StrObject*>(x.object_unchecked())).view();
+        return Sought::text;
+    }
+    return quick_small(x, number) ? Sought::number : Sought::other;
+}
+template <std::size_t N>
+SNAKEHEAD_INLINE bool same(Sought s, std::string_view text, std::int64_t, const char (&key)[N])
+{
+    return s == Sought::text && text.size() == N - 1 && std::memcmp(text.data(), key, N - 1) == 0;
+}
+template <class C>
+    requires(!std::is_array_v<C>)
+SNAKEHEAD_INLINE bool same(Sought s, std::string_view, std::int64_t number, const C& key)
+{
+    if constexpr (std::is_same_v<C, Int>)
+        return s == Sought::number && Int(number) == key;
+    else
+        return s == Sought::number && number == static_cast<std::int64_t>(key);
+}
+template <class C, class V, class... More>
+SNAKEHEAD_INLINE bool found(Sought s, std::string_view text, std::int64_t number, Any& out, const C& key, const V& value, const More&... more)
+{
+    if (same(s, text, number, key)) {
+        out = literal(value);
+        return true;
+    }
+    if constexpr (sizeof...(More) != 0)
+        return found(s, text, number, out, more...);
+    else
+        return false;
+}
+enum class Display : unsigned char { list, set, dict };
+// (dynamic.cpp: the container made)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD bool in_display(Display what, Any x, const Any* keys, std::size_t n);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD Any display_item(Any x, const Any* entries, std::size_t n);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD Any display_get(Any x, Any otherwise, const Any* entries, std::size_t n);
+template <Display What, class... C>
+bool in_literals(const Any& x, const C&... keys)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const Sought s = sought(x, text, number);
+    if (s == Sought::other) [[unlikely]] {
+        const Any made[] = {literal(keys)...};
+        return in_display(What, x, made, sizeof...(C));
+    }
+    return (... || same(s, text, number, keys));
+}
+}  // namespace displays
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_list(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::list>(x, keys...); }
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_set(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::set>(x, keys...); }
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_dict(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::dict>(x, keys...); }
+template <class... C>
+Any literal_item(const Any& x, const C&... entries)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const displays::Sought s = displays::sought(x, text, number);
+    if (Any out; s != displays::Sought::other && displays::found(s, text, number, out, entries...)) [[likely]]
+        return out;
+    const Any made[] = {displays::literal(entries)...};   // (the KeyError too)
+    return displays::display_item(x, made, sizeof...(C));
+}
+template <class T, class... C>
+Any literal_get(const Any& x, const T& otherwise, const C&... entries)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const displays::Sought s = displays::sought(x, text, number);
+    if (s != displays::Sought::other) [[likely]] {
+        Any out;
+        return displays::found(s, text, number, out, entries...) ? out : Any(otherwise);
+    }
+    const Any made[] = {displays::literal(entries)...};
+    return displays::display_get(x, Any(otherwise), made, sizeof...(C));
+}
+template <class... C>
+Any literal_get_or_none(const Any& x, const C&... entries) { return literal_get(x, Any(), entries...); }
 Any str_text(Any a);
 Any repr_text(Any a);
 Any plain_text(Any a);
@@ -3049,6 +3279,11 @@ Any plain_text(Any a);
 // (__deepcopy__): what a class lacks is known at the place
 Any getattr_or(const Site& s, Any o, Any d);
 bool hasattr_of(const Site& s, Any o);
+inline Any setattr_value(const Site& s, Any o, Any v)   // setattr(o, name, v), None
+{
+    setattr(s, o, v);
+    return Any();
+}
 inline bool is_not_same(const Any& a, const Any& b) { return !is_same(a, b); }
 void setitem_other(Any a, Any key, Any v);
 inline void setitem(Any a, Any key, Any v)
@@ -3102,7 +3337,7 @@ Any lesser(Any a, Any b);
 Any greater(Any a, Any b);
 
 // The other operations: eval(), and a safe point
-Any run(Op op, std::string_view name, std::initializer_list<Any> args);
+Any run(Op op, RunName name, std::initializer_list<Any> args);
 Any getslice(Any o, Any from, Any to, Any step);
 // o[key] op= v (op an augmented one); and d[key] += v of the dict d, 0 where it has none: a Counter's
 void aug_item(Op op, Any o, Any key, Any v);
@@ -3116,6 +3351,13 @@ Any known_vars(Any x);
 void note_ordered(Any x);
 bool module_is(Any cls, str name);
 bool set_vars(Any of, Any d);
+// heapq's two walks, of a heap whose least item is first or (`most`) whose greatest is
+bool heap_down(Any heap, Int start, Int at, bool most);
+bool heap_up(Any heap, Int at, bool most);
+// itertools' starmap(), chain.from_iterable() and zip_longest(), over any values
+Any starmap_of(Any f, Any xs);
+Any chain_of(Any xs);
+Any zip_longest_of(Any xs, Any fill);
 void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop
@@ -3146,21 +3388,29 @@ public:
         out = one;
         return true;
     }
-    SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
+    SNAKEHEAD_INLINE void trace_words(Tracer& t) const
+    {
+        trace(t, over_);
+        trace(t, pair_);
+    }
 
 private:
-    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };
+    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs, items };
+    friend Loop loop_apart(Any v);
     friend Loop loop(Any v);
     friend Loop loop_other(Any v);
     template <class A, class B>
     friend Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to);
     bool step(Any& out);
+    Any pair_;                // (loop_apart) the pair of a dict's items, one for all steps
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)
     std::int64_t size_ = 0;   // a range's length; a set's when the loop began, -1 once it was found changed
     Of of_ = Of::nothing;
 };
 Loop loop_other(Any v);
+// loop(v) for a loop that takes each value apart at once and does nothing else with it: `for k, v in d.items()` makes no tuple at each step
+Loop loop_apart(Any v);
 // (made at the place where it is of a list: one that a function gives is written in halves and read whole)
 inline Loop loop(Any v)
 {
@@ -3237,6 +3487,8 @@ inline bool said_no(Asking& asking, const Any& result)
 // Whether the pending exception says no more than that an operator's or an order's method `name` of a class of a standard
 // module (t) does not take this operand, where CPython's returns NotImplemented: then nothing is pending any more
 bool operand_declined(const Descriptor* t, std::string_view name);
+// ... whether t is such a class, or below one
+bool of_declining_module(const Descriptor* t);
 // pow(b, e, m) of ints, as CPython's: the inverse for a negative e
 Any pow_mod(const Any& b, const Any& e, const Any& m);
 // A number's attribute (numerator, real), or the call of its method that takes no arguments; a
@@ -3258,6 +3510,9 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+// Whether an object of the class d is one of the class t too, which compiled code takes for none: of a class of a loaded module that
+// derives from t, another one's, or that has it beside another base (runtime/vm/derived.inc). Null until there is one
+inline constinit std::atomic<bool (*)(const Descriptor* d, const Descriptor* t)> stands_for{nullptr};
 // Whether divmod(a, b) of values with no __divmod__ of their own is of two numbers; else CPython's TypeError
 bool divmod_takes(const Any& a, const Any& b);
 // issubclass(d, t), d a class whose objects are no tuples (a NamedTuple is the caller's question)
@@ -3272,6 +3527,7 @@ void over_member(std::string_view name);   // C.RED = x, RED a member of the Enu
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
+bool own_member_value(const Any& a, Any& out);
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
 // type(a) is int
 inline bool is_just_int(const Any& a) { return a.type() == &int_type; }

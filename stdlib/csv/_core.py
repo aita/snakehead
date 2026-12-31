@@ -187,6 +187,12 @@ def join_strs(row: list[str], d: Dialect) -> str:
     how = d.quoting
     wrap = how == QUOTE_ALL or how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL
     n = len(row)
+    quote = d.quotechar
+    if how == QUOTE_MINIMAL and quote is not None and d.escapechar is None and d.delimiter != " " and d.lineterminator == "\r\n":
+        # (most rows have nothing to quote, which the line shows at once)
+        line = d.delimiter.join(row)
+        if line and quote not in line and "\n" not in line and "\r" not in line and line.count(d.delimiter) == n - 1:
+            return line + "\r\n"
     return join_row(row, [wrap] * n, [False] * n, d)
 
 

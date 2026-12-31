@@ -53,14 +53,14 @@ str K::repr_()
 // L6: def apply(f, *a):
 SNK_SMALL Any apply(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("apply", 6, Any);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("apply", 6, Any);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L7: return f(*a)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, f, tmp_1, tmp_2); SNK_CHECK_GC(7);
+    Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(7);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(7);
+    Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_CHECK(7);
     return tmp_3;
 }
 
@@ -79,7 +79,7 @@ SNK_SMALL Any g()
 void tried(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tried", 25, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
@@ -97,9 +97,9 @@ void tried(Any f, tuple_of<Any> _dyn_a)
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(27);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(27);
+        Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);
+                SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(27);
+        py::print(tmp_4);  SNK_CHECK_GC(27);
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError", py::text_of_exception(e));  SNK_CHECK_GC(29);
     } SNK_END_TRY

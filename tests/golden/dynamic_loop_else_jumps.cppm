@@ -36,8 +36,13 @@ inline bool snk_h_set_start{};
 Any next_round(Any i);
 
 // L26: def ends_it(i, k):
-std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>> ends_it(
-        std::variant<double, Int> i, std::variant<double, Int> k);
+std::tuple<std::variant<double, Int>, Int, double> snk_h_ov200_ends_it(Int i, double k);
+
+// L26: def ends_it(i, k):
+std::tuple<Int, Int, Int> snk_h_ov250_ends_it(Int i, Int k);
+
+// L26: def ends_it(i, k):
+std::tuple<std::variant<double, Int>, double, Int> snk_h_ov300_ends_it(double i, Int k);
 
 // L47: def finds(limit):
 std::pair<list<std::pair<Int, Int>>, Int> finds(Int limit);

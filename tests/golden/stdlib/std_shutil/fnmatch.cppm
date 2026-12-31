@@ -24,23 +24,44 @@ module;
 export module fnmatch;
 
 import snakehead;
+import snakehead_pattern;
 
 namespace snk::fnmatch {
 
 namespace py = snakehead;
-using py::Iterator, py::list, py::str;
-
-// L24: def _normcase(s: str) -> str:
-// os.path.normcase(), without the rest of os.path.
-SNK_SMALL str _normcase(str s);
+using py::Iterator, py::dict, py::list, py::str;
 
 }  // namespace snk::fnmatch
 
 export namespace snk::fnmatch {
 
-// L49: def filter(names: Iterable[str], pat: str) -> list[str]:
+inline dict<str, ::snk::snakehead_pattern::Pattern*> _kept =
+        dict<str, ::snk::snakehead_pattern::Pattern*>::of_object(nullptr);
+
+}  // namespace snk::fnmatch
+
+namespace snk::fnmatch {
+
+// L24: def _normcase(s: str) -> str:
+// os.path.normcase(), without the rest of os.path.
+SNK_SMALL str _normcase(str s);
+
+// L35: def _pattern(pat: str) -> Pattern:
+SNK_SMALL ::snk::snakehead_pattern::Pattern* _pattern(str pat);
+
+}  // namespace snk::fnmatch
+
+export namespace snk::fnmatch {
+
+// L63: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
 list<str> filter(Iterator<str>* names, str pat);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, _kept);
+}
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top();

@@ -78,7 +78,7 @@ str f(Int k, Int v)
         return py::format(py::format_u64(c, "x"), " ", py::format_u64(c, ","));
     }
     if (k == 15) {
-        return py::format(py::format_u64(c, "d"));
+        return py::format_u64(c, "d");
     }
     if (k == 16) {
         return py::format(static_cast<std::int64_t>(
@@ -236,7 +236,7 @@ void shifts(Int n)
                 }
                 if (k == 5) {
                     // L59: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
-                    list<std::uint8_t> comp;  SNK_KEEP(comp);
+                    list<std::uint8_t> comp = list<std::uint8_t>::to_fill();  SNK_KEEP(comp);
                     {
                         auto&& held = list<Int>{n, n + 1, -n};  SNK_KEEP(held);
                         for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(59);

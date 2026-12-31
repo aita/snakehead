@@ -20,13 +20,13 @@ g 46
 98 22 t = ""
 99 23 if not t:
 100 24 print("empty")
-103 25 acc = ""
-105 26 for part in ["a", "b", "c"]:
-108 27 acc += part
-111 28 acc *= 2
-114 29 tags = {"k": "x"}
-115 30 tags["k"] += "y"
-116 31 print(acc, tags)
-119 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
-128 33 print("x".split(""))
-f 53 130 12 main
+102 25 acc = ""
+104 26 for part in ["a", "b", "c"]:
+107 27 acc += part
+110 28 acc *= 2
+113 29 tags = {"k": "x"}
+114 30 tags["k"] += "y"
+115 31 print(acc, tags)
+118 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
+127 33 print("x".split(""))
+f 53 129 12 main

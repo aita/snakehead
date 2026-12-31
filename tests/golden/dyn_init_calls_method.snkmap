@@ -70,9 +70,9 @@ l 194 199
 l 200 203
 f 190 204 106 setup
 207 117 def __init__(self, f):
-211 118 self.start(f)
-212 119 if f:
-213 120 self.late = 1
+212 118 self.start(f)
+213 119 if f:
+214 120 self.late = 1
 216 121 self.end = 2
 f 208 217 117 __init__
 220 123 def start(self, f):
@@ -93,7 +93,7 @@ f 248 253 145 __init__
 261 150 print(self.y)
 f 257 263 149 look
 266 61 def show(self):
-271 62 return hasattr(self, "last"), getattr(self, "last", "none")
+272 62 return hasattr(self, "last"), getattr(self, "last", "none")
 f 267 279 61 show
 282 64 def __init__(self, n):
 287 65 self.n = n
@@ -118,52 +118,52 @@ l 350 353
 354 52 try:
 f 340 355 51 peek
 358 0 
-379 41 w = Store("main")
-383 42 t = Sheets(w)
-387 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
-404 44 try:
-405 45 Sheets(w, True)
-l 405 406
-408 47 print(e)
-l 407 410
-412 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-420 59 all = []
-424 94 s = Sub(3)
-427 95 print(s.extra, s.count, s.items)
-438 96 Reg(1)
-440 97 print(len(Reg.all), Reg.all[0] is s)
-448 113 print(Num(4).cb())
-455 127 print(C(True).late, C(False).end)
-464 128 try:
-466 129 print(C(False).late)
-l 465 470
-472 131 print(e)
-l 471 474
-477 153 print(A(1).x, A(2).done)
-485 154 try:
-486 155 B()
-l 486 487
-489 157 print(e)
-l 488 491
-f 359 492 1 <module>
-496 0 
-g 637
-g 641
-g 645
-g 699
-g 705
-g 709
-g 749
-g 752
-g 756
-g 793
-g 797
-g 800
-g 829
-g 833
-g 862
-g 866
-g 899
-g 903
-g 925
-g 928
+381 41 w = Store("main")
+386 42 t = Sheets(w)
+391 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
+408 44 try:
+409 45 Sheets(w, True)
+l 409 410
+412 47 print(e)
+l 411 414
+416 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+421 59 all = []
+425 94 s = Sub(3)
+428 95 print(s.extra, s.count, s.items)
+439 96 Reg(1)
+441 97 print(len(Reg.all), Reg.all[0] is s)
+449 113 print(Num(4).cb())
+456 127 print(C(True).late, C(False).end)
+465 128 try:
+467 129 print(C(False).late)
+l 466 471
+473 131 print(e)
+l 472 475
+478 153 print(A(1).x, A(2).done)
+486 154 try:
+487 155 B()
+l 487 488
+490 157 print(e)
+l 489 492
+f 359 493 1 <module>
+497 0 
+g 638
+g 642
+g 646
+g 700
+g 706
+g 710
+g 750
+g 753
+g 757
+g 794
+g 798
+g 801
+g 830
+g 834
+g 863
+g 867
+g 900
+g 904
+g 926
+g 929

@@ -241,17 +241,16 @@ void Tagged::_snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<st
 // L28: def make(k, *a):
 SNK_SMALL Any make(Any k, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("make", 28, Any);
-    SNK_ROOTS(k, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("make", 28, Any);  SNK_ROOTS(k, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L28: return Shape.kinds[k](*a)
     Any tmp_1 = py::dyn::getitem(dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds, k);
             SNK_KEEP(tmp_1); SNK_CHECK(28);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, a, k, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(28);
+    Any tmp_2 = py::dyn::positional_of(a);  SNK_KEEP(tmp_2); SNK_CHECK(28);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, k); SNK_CHECK_GC(28);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(28);
     return tmp_4;
 }
 

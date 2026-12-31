@@ -120,10 +120,11 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 46, Any);
 
+    static constinit const py::dyn::Site site_a_1{"a"};  SNK_ROOTS((Any) tmp_1);
     // L46: setattr(f, "a", 9)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr", {f, py::box(str("a")), py::box(Int(9))});
+    Any tmp_1 = py::dyn::setattr_value(site_a_1, f, py::box(Int(9)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     return tmp_1;
 }

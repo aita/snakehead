@@ -240,8 +240,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     // L81: result = self.__wrapped__(*args, **kwds)
     Any tmp_16 = py::dyn::method_there(site_wrapped_1, py::box(this));
             SNK_KEEP(tmp_16); SNK_CHECK(81);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
-            SNK_KEEP(tmp_17); SNK_CHECK(81);
+    Any tmp_17 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_17); SNK_CHECK(81);
     result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {tmp_16, args, tmp_17});
             SNK_KEEP(result); SNK_CHECK(81);
     if (this->_snk_maxsize.is_none()) {

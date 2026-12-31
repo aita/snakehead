@@ -139,7 +139,8 @@ void loops()
     for (std::int64_t _ = 0; _ < 40; ) {  SNK_GC_POLL(33);
         const std::int64_t _end_1 = py::range_block_end(_, 40, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            list<std::pair<Box*, str>> comp;  SNK_KEEP(comp);
+            list<std::pair<Box*, str>> comp = list<std::pair<Box*, str>>::to_fill();
+                    SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(34);
                 const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
@@ -150,14 +151,14 @@ void loops()
                 }
             }
             list<std::pair<Box*, str>> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
-            const bool items_own_1 = items.unshared();
+            py::ListNote items_own_1 = items.look();
             for (std::pair<Box*, str> pair_value : items.each_asked(items_own_1)) {
                         SNK_KEEP(pair_value); SNK_POLL(35);
                 py::store_global(threads_globals::pair,
                         py::stored_global<std::pair<Box*, str>>(pair_value));
             }
                     SNK_DROP(items);
-            list<Box*> comp_2;  SNK_KEEP(comp_2);
+            list<Box*> comp_2 = list<Box*>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t i_2 = 0; i_2 < 200; ) {  SNK_GC_POLL(37);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 200, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -167,7 +168,7 @@ void loops()
                 }
             }
             list<Box*> mine = comp_2;  SNK_KEEP(mine); SNK_DROP(comp_2);
-            const bool mine_own_1 = mine.unshared();
+            py::ListNote mine_own_1 = mine.look();
             for (Box* cur_value : mine.each_asked(mine_own_1)) {  SNK_KEEP(cur_value); SNK_POLL(38);
                 py::store_global(threads_globals::cur, py::stored_global<Box*>(cur_value));
             }
@@ -251,7 +252,8 @@ void main()
 
     ::snk::threading::Event* stop = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(stop); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu67_14 = 0; ZuZu67_14 < 2; ) {  SNK_GC_POLL(67);
         const std::int64_t ZuZu67_14_end_1 = py::range_block_end(ZuZu67_14, 2, 1);
         for (; ZuZu67_14 < ZuZu67_14_end_1; ZuZu67_14++) {  SNK_GC();
@@ -344,10 +346,9 @@ void snk_h_top()
             SNK_DROP(box_4); SNK_CHECK(18);
     // L19: held = Box(5)
     Box* box_5 = py::init_rooted(py::make<Box>(), 5);  SNK_KEEP(box_5); SNK_CHECK_GC(19);
-    py::store_global(threads_globals::held, py::stored_global<Box*>(box_5));
-            SNK_DROP(box_5); SNK_CHECK(19);
+    py::store_global(threads_globals::held, py::stored_global<Box*>(box_5));  SNK_CHECK(19);
     py::store_global(threads_globals::count, 0);
-    py::store_global(threads_globals::bad, py::stored_global<list<str>>(list<str>()));  SNK_GC();
+    py::store_global(threads_globals::bad, py::stored_global<list<str>>(list<str>::to_fill()));
 }
 
 // The module's initialisation (threads_globals.py's top): it runs once, at the first import of the
@@ -384,7 +385,7 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->twice);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void _contextmanager_box::trace_fields(py::Tracer& t) const
 {

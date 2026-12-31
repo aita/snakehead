@@ -293,7 +293,7 @@ def check(args: argparse.Namespace, work: Path, form: Form, t: str, v: str) -> t
         return ("refused", "") if re.search(r"^\S+\.py:\d+:\d+: error: ", r.stderr, re.MULTILINE) else ("FAIL", "check: " + r.stderr[-600:])
     problems = []
     if args.shvm:
-        r = run([str(args.snakehead), "vm", "a.py", "-o", "a.shbc"], d)
+        r = run([str(args.snakehead), "build", "--vm", "a.py", "-o", "a.shbc"], d)
         problems.append(judge("the VM", run([str(args.shvm), "a.shbc"], d), want.stdout) if r.returncode == 0 else "vm: " + r.stderr[-600:])
     r = run([str(args.snakehead), "build", "a.py", "--cc", args.cc, "-j", "1"], d)
     if r.returncode == 0:

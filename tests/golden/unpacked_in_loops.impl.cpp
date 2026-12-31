@@ -68,8 +68,7 @@ Int run(Int steps)
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
     py::range_bounds(step_from_1, step_to_1, 1, step_a_1, step_b_1, nullptr, &step_cut_1);
-            SNK_ROOTS(boxes, sets, total, step_from_1, step_to_1,
-                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1,
+            SNK_ROOTS(boxes, sets, total, (py::RangeLoop<true>) step_range_1, (Int) step_big_1,
                     (py::shadow::ErasedWide) held, (Box*) pick_1, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Box*) pick_3,
                     (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);
@@ -119,12 +118,13 @@ Int run(Int steps)
         for (std::int64_t step = step_a_1; step < step_b_1; ) {  SNK_GC_POLL(18);
             const std::int64_t step_end_1 = py::range_block_end(step, step_b_1, 1);
             for (; step < step_end_1; step++) {  SNK_GC();
-                auto held_4 = std::pair<set<Int>, set<Int>>{sets.unchecked((Int(step) % 3).value()),
+                auto held_4 = std::pair<set<Int>, set<Int>>{
+                        sets.unchecked(py::small(py::mod64(step, 3)).value()),
                         sets.unchecked(py::own::mod<1>(Int(step) + 1, Int(3)).value())};
                         SNK_KEEP(held_4);
                 auto& [a, b] = held_4;
                 // L20: p, q = pick(boxes, step % 3), pick(boxes, 1)
-                Box* pick_3 = unpacked_in_loops::pick(boxes, Int(step) % 3);
+                Box* pick_3 = unpacked_in_loops::pick(boxes, py::small(py::mod64(step, 3)));
                         SNK_KEEP(pick_3); SNK_CHECK(20);
                 Box* pick_4 = unpacked_in_loops::pick(boxes, 1);  SNK_CHECK(20);
                 auto held_5 = std::pair<Box*, Box*>{pick_3, pick_4};
@@ -153,7 +153,7 @@ Int run(Int steps)
                 }
                 total = py::own::add<3>(total, py::own::add<2>(py::len(a), p->n * q->n));
                         SNK_KEEP(total);
-                SNK_REQUIRE(boxes.put(Int(step) % 3, p), 32);
+                SNK_REQUIRE(boxes.put(py::small(py::mod64(step, 3)), p), 32);
             }
         }
     }

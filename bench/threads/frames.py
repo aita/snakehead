@@ -2,7 +2,7 @@
 """A program under a C++ host that drives it frame by frame (frames_run.cpp), with worker threads that change a
 table all the while: how long a frame, and the collector between two, are held up by the stops.
 
-    snakehead build bench/threads/frames.py --project bench/threads/frames.build --modules --release
+    snakehead build bench/threads/frames.py --project bench/threads/frames.build --cxx-modules --release
     frames.exe THREADS LIVE FRAMES
 """
 

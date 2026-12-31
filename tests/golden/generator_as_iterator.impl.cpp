@@ -222,7 +222,7 @@ void snk_h_top()
 
     // L22: print(list(islice(upto(5), 2)), list(islice(upto(9), 1, None, 3)), list(islice(words(),
     //         1)))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     Int elt;
 
@@ -248,7 +248,7 @@ void snk_h_top()
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(22);
 
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
 
     Generator<Int, py::NoneType, py::NoneType>* iterable_1 =
@@ -268,7 +268,7 @@ void snk_h_top()
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(22);
 
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
 
     Iterator<str>* iterable_2 = py::make<generator_as_iterator::words>();
@@ -287,7 +287,7 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_3, elt_3); SNK_CHECK(22);
     py::print(comp, comp_2, comp_3);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(22);
     // L23: print(list(pairwise(upto(4))), list(chain(upto(2), upto(3))))
-    list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<Int, Int>> comp_4 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_4);
     std::pair<Int, Int> elt_4;  SNK_KEEP(elt_4);
     ::snk::itertools::pairwise<Int>* pairwise_1 =
             py::make<::snk::itertools::pairwise<Int>>(py::make<generator_as_iterator::upto>(4));
@@ -300,7 +300,7 @@ void snk_h_top()
     } SNK_FINALLY {
         py::close_generator(pairwise_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(pairwise_1, elt_4); SNK_PASS();
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
     Generator<Int, py::NoneType, py::NoneType>* upto_1 = py::make<generator_as_iterator::upto>(2);
     Generator<Int, py::NoneType, py::NoneType>* upto_2 = py::make<generator_as_iterator::upto>(3);

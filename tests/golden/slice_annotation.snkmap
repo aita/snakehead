@@ -51,14 +51,14 @@ file slice_annotation.impl.cpp slice_annotation.py
 41 9 return self.d[k]
 f 37 50 8 __getitem__
 53 12 def main() -> None:
-67 13 r = Row([1, 2, 3])
-69 14 print(r[1:], r[::-1], r[5:])
-85 15 pair = (2, 5)
-86 16 for i in range(*pair):
-94 17 print(i, end=" ")
-99 18 print([j for j in range(*(6, 0, -2))])
-f 54 150 12 main
-153 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
-157 21 main()
-f 154 158 1 <module>
-162 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+66 13 r = Row([1, 2, 3])
+68 14 print(r[1:], r[::-1], r[5:])
+84 15 pair = (2, 5)
+85 16 for i in range(*pair):
+93 17 print(i, end=" ")
+98 18 print([j for j in range(*(6, 0, -2))])
+f 54 148 12 main
+151 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+155 21 main()
+f 152 156 1 <module>
+160 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""

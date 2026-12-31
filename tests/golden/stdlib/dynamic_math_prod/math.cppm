@@ -120,11 +120,11 @@ template <class T> T prod(Iterator<T>* iterable, T start = 1)
 // Assumes IEEE-754 floating-point arithmetic.
 double fsum(Iterator<double>* seq);
 
-// L685: def factorial(n: int, /) -> int:
+// L686: def factorial(n: int, /) -> int:
 // Find n!.
 Int factorial(Int n);
 
-// L808: def perm(n: int, k: int | None = None, /) -> int:
+// L809: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates

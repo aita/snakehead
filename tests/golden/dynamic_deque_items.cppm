@@ -9,7 +9,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_deque_items;
@@ -38,7 +37,11 @@ struct Q : Object {
 
     void init_(Any it = Any());
 
-    Q* push(std::variant<Int, str> x);
+    Any push(Any x);
+
+    Q* snk_h_ov200_push(str x);
+
+    Q* snk_h_ov250_push(Int x);
 
     SNK_SMALL Iterator<Int>* bfs(dict<Int, list<Int>> g, Int s);
 
@@ -88,7 +91,13 @@ struct Q_bfs final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L9: def f(d, x):
-Any f(Any d, std::variant<double, str, std::monostate> x);
+Any f(Any d, Any x);
+
+// L9: def f(d, x):
+Any snk_h_ov200_f(Any d, str x);
+
+// L9: def f(d, x):
+Any snk_h_ov250_f(Any d, double x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

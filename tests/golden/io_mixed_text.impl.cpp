@@ -70,7 +70,7 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
             }
         }
     } SNK_END_WITH  SNK_PASS();
-    list<str> seen;  SNK_KEEP(seen);
+    list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
     list<Int> places{0};  SNK_KEEP(places);
     // L19: with open(PATH, "r+", size, encoding=encoding, newline=newline) as f:
     //          for step in range(150):

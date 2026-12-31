@@ -57,14 +57,18 @@ Int lookup(dict<str, Int> d, str k)
     SNK_DEF("lookup", 27, Int);
 
     Int result = 0;
+    bool missed = false;
     SNK_TRY {
         // L29: return d[k]
         Int item_1{};
-        SNK_REQUIRE(d.item(k, item_1), 29);
+        SNK_MISSED(d.found(k, item_1), missed);
         result = item_1;
     } SNK_EXCEPT(KeyError) {
-        result = -1;
+        missed = true;
     } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return -1;
+    }
     return result;
 }
 

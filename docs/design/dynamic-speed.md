@@ -38,7 +38,7 @@ cannot be a list of cases.
 4. an error that is not about types (a statement not built yet) stays an error.
 
 So a program whose names all have hints compiles to the same code with the marker and without. Test:
-`snakehead hir` of each such program gives the same document in both, so that both back ends are covered
+`snakehead emit hir` of each such program gives the same document in both, so that both back ends are covered
 (`tests/marker_test.py`; all but 7 of 692: three convert an int to an inferred float, the next table, and four have a `2 ** k` or a
 `SystemExit.code` whose type is known only when it runs).
 
@@ -215,6 +215,30 @@ program. It is one call deep: a function that passes its parameter on as part of
 A method has copies where one class alone defines its name; one called on an `Any` keeps its written form for all calls.
 The copies are made before the types are looked for, so the program is loaded again once they are known, which costs a program
 without such a function nothing. Of the hints written into a source (`snakehead annotate`) none come from copies.
+
+**Types through a call** (`Type_copies`). Where inference ends with a parameter of several types (`int | str`, `int | float`;
+not `T | None`), or an `Any` that the body tests by `isinstance()` and for which the solver has several, each call whose argument the solver's sets ([flow-types.md](flow-types.md)) give one built-in type (int, float,
+bool, str, bytes, list, dict, tuple) calls a copy of the function for that type. In the copy `isinstance()` of the parameter is known,
+and a branch that it rules out is left out. A call that may pass several types, None or an object of a class calls the function as it is written.
+At most four copies of a function, 64 of a program with those for constants.
+
+- The program is then loaded from the start with the copies, so the solver sees them: what a copy passes on has the types of its own
+  parameters, and its locals and result have theirs. That is about twice the loads for a program with such a function and such a call, and
+  nothing for any other. One that does not pass with the copies, or where a name
+  outside them is an `Any` that was none, is loaded once more without them. What is warned of is of the program as it is written.
+- Which functions: one of a module's top, called by its name, and a method whose name one class alone defines. Not one that is
+  used as a value (a str that is its name counts where the program looks something up by name or lists names: `getattr`, `vars()`, ...), bound twice, decorated (but `staticmethod` and `classmethod`), async or a generator; nor one with a def, a class, a lambda, an import,
+  `global` or `nonlocal` in it, or that has a default that is neither a literal nor a name.
+- A parameter that the function assigns has in the copy the types that the solver finds from that call on; `isinstance()` of it is asked
+  when the copy runs.
+- A name that only a left out branch binds would be the module's in the copy: no copy is made where the rest still reads it.
+- Not a program that passes as an ordinary one: that is the same with the marker as without (SPEC.md 3.2, `tests/marker_test.py`).
+- `SNAKEHEAD_TYPE_COPIES=off` leaves them out. `snakehead annotate` writes no hint from one.
+
+Measured (2026-12-30, release, clang, 300,000 calls of ten rounds each): `poly(x, n)` of an `int | float`, 32 ms to 10.7 for its int calls, its
+float calls the same; `size(x, k)` with an `isinstance()` in the loop, 3.5 ms to 1.9 for the int, the same for the str; `scaled(x, k)` of three
+types that `isinstance()` tells apart, 3,000,000 calls of each, 14 ms to 2.8 for the int, 14 to 6 for the str, the float the same. Of 30 golden programs that have copies the C++ is 13% longer. The programs of
+are-we-fast-yet and four of pyperformance are the same, instruction for instruction, with and without: no call of theirs has a copy.
 
 **What may be None** (`Types.may_be_none`). A field that starts as None and gets an object later is a `T | None`. In a
 dynamic module an attribute, a method call, an index, a call or an operator on one is that operation of T behind one test of
@@ -487,7 +511,7 @@ it is the same code either way.
   loops in one another where no copy is dropped, in 1.2 to 1.5 times (`cpp`, up to 0.45 s more) and 1.4 to 2.4 times (the VM, up to 0.5 s more).
 - **A bytearray's length** is asked at each access, as the loop may call what changes it.
 - **What is told of the program** is told once: the copy's places are the loop's (`Ast.loop_copies`), its names are hidden ones, a warning in it is
-  not printed, and `check` and `annotate` make no copies (but `check --certificates`, whose proofs are those of what is built).
+  not printed, and `check` and `annotate` make no copies (but `check -X certificates`, whose proofs are those of what is built).
 - `SNAKEHEAD_TYPED_LOOPS=0` makes no copy, `=all` one of every loop that can have one, for a test.
 
 **Measured** on the engine: 99.2 million instructions a frame become 59.1, near the 57 of the hints by hand; five loops are written twice, 0.8% more
@@ -670,7 +694,7 @@ instructions left are the program's own code (its frames, its arithmetic), and n
 
 A str that is all ASCII keeps its hash, as CPython's do (in the word of its length, which is its size). A str or a small int is looked up in a dict of dynamic code by its hash and its bits alone, in the call or the VM's loop; every other key by `__hash__` and `__eq__`.
 
-**How many names are `Any`** (`snakehead check --show-inferred` prints it). A game engine of 3,400 lines without hints, which draws walls and floors into a list of ints:
+**How many names are `Any`** (`snakehead check --report=types` prints it). A game engine of 3,400 lines without hints, which draws walls and floors into a list of ints:
 
 | | names | `Any` |
 |---|---:|---:|

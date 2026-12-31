@@ -124,7 +124,7 @@ err_import.py:1:8: error: import numpy: there is no such module: neither a stand
 
 <!-- from: examples/err_module.err -->
 ```
-err_module.py:1:8: error: import of socket: Snakehead does not support the module socket (the network comes from a host API, a stub named in snakehead.build)
+err_module.py:1:8: error: import of signal: Snakehead does not support the module signal (a compiled program does not handle signals)
 ```
 
 See [Is my library supported?](libraries.md)

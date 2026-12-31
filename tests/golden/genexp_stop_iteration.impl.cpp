@@ -54,19 +54,19 @@ str runs(Int k)
 
     list<Int> xs{1, 2, 3};
     list<str> ss{"a", "b"};
-            SNK_ROOTS(k, xs, (Int) sum_of_comp, (Int) x, (str) tmp_1, (Int) min_of_comp,
-                    (str) tmp_2, (list<Int>) comp_3, (Int) x_5, (str) tmp_3, (list<Int>) comp_4,
-                    (Int) x_6, (str) tmp_4, (set<Int>) comp_5, (Int) x_7, (str) tmp_5,
-                    (list<str>) comp_6, (Int) x_8, (list<Int>) part_display, (list<Int>) comp_7,
-                    (Int) x_9, (str) tmp_7, (list<Int>) comp_8, (Int) x_10, (str) tmp_8,
-                    (Int) sum_of_comp_2, (list<Int>) fail_list_1, (Int) x_11, (str) tmp_9,
-                    (Int) sum_of_comp_3, (Int) x_12, (list<Int>) fail_list_2, (Int) y, (str) tmp_10,
-                    (Int) max_of_comp, (str) tmp_11, (Int) sum_of_comp_4, (Int) x_14, (str) tmp_12);
+            SNK_ROOTS(xs, (Int) sum_of_comp, (str) tmp_1, (Int) min_of_comp, (str) tmp_2,
+                    (list<Int>) comp_3, (Int) x_5, (str) tmp_3, (list<Int>) comp_4, (Int) x_6,
+                    (str) tmp_4, (set<Int>) comp_5, (Int) x_7, (str) tmp_5, (list<str>) comp_6,
+                    (Int) x_8, (list<Int>) part_display, (list<Int>) comp_7, (Int) x_9, (str) tmp_7,
+                    (list<Int>) comp_8, (Int) x_10, (str) tmp_8, (Int) sum_of_comp_2,
+                    (list<Int>) fail_list_1, (Int) x_11, (str) tmp_9, (Int) sum_of_comp_3,
+                    (Int) x_12, (list<Int>) fail_list_2, (Int) y, (str) tmp_10, (Int) max_of_comp,
+                    (str) tmp_11, (Int) sum_of_comp_4, (Int) x_14, (str) tmp_12);
     if (k == 0) {
         // L23: return str(sum(fail(x) for x in xs))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         SNK_TRY {
-            for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(23);
+            for (Int x : xs) {  SNK_POLL(23);
                 Int fail_1 = genexp_stop_iteration::fail(x);  SNK_CHECK(23);
                 sum_of_comp += fail_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
             }
@@ -97,7 +97,8 @@ str runs(Int k)
                     py::box(str("generator raised StopIteration"))), part_stop_2), 25);
         } SNK_END_TRY
         if (!seen_of_comp) {
-            min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(25);
+            min_of_comp = py::list_min(list<Int>::to_fill());
+                    SNK_KEEP(min_of_comp); SNK_CHECK_GC(25);
         }
         str tmp_2 = py::to_str(min_of_comp);  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
         return tmp_2;
@@ -137,7 +138,7 @@ str runs(Int k)
         return py::to_str(comp_2);
     } else if (k == 4) {
         // L31: return str(sorted(fail(x) for x in xs))
-        list<Int> comp_3;  SNK_KEEP(comp_3);
+        list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
         SNK_TRY {
             for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(31);
                 Int fail_4 = genexp_stop_iteration::fail(x_5);  SNK_CHECK(31);
@@ -153,7 +154,7 @@ str runs(Int k)
         return tmp_3;
     } else if (k == 5) {
         // L33: return str(list(fail(x) for x in xs))
-        list<Int> comp_4;  SNK_KEEP(comp_4);
+        list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
         SNK_TRY {
             for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(33);
                 Int fail_5 = genexp_stop_iteration::fail(x_6);  SNK_CHECK(33);
@@ -183,7 +184,7 @@ str runs(Int k)
         return tmp_5;
     } else if (k == 7) {
         // L37: return ",".join(str(fail(x)) for x in xs)
-        list<str> comp_6;  SNK_KEEP(comp_6);
+        list<str> comp_6 = list<str>::to_fill();  SNK_KEEP(comp_6);
         SNK_TRY {
             for (Int x_8 : xs) {  SNK_KEEP(x_8); SNK_GC_POLL(37);
                 Int fail_7 = genexp_stop_iteration::fail(x_8);  SNK_CHECK(37);
@@ -199,7 +200,7 @@ str runs(Int k)
     } else if (k == 8) {
         // L39: return str([0, *(fail(x) for x in xs)])
         list<Int> part_display{0};  SNK_KEEP(part_display);
-        list<Int> comp_7;  SNK_KEEP(comp_7);
+        list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
         SNK_TRY {
             for (Int x_9 : xs) {  SNK_KEEP(x_9); SNK_GC_POLL(39);
                 Int fail_8 = genexp_stop_iteration::fail(x_9);  SNK_CHECK(39);
@@ -275,7 +276,8 @@ str runs(Int k)
                     py::box(str("generator raised StopIteration"))), part_stop_11), 47);
         } SNK_END_TRY
         if (!seen_of_comp_2) {
-            max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(47);
+            max_of_comp = py::list_max(list<Int>::to_fill());
+                    SNK_KEEP(max_of_comp); SNK_CHECK_GC(47);
         }
         str tmp_11 = py::to_str(max_of_comp);  SNK_KEEP(tmp_11); SNK_CHECK_GC(47);
         return tmp_11;
@@ -321,9 +323,9 @@ Int none_raised(list<Int> xs)
     SNK_DEF("none_raised", 60, Int);
 
     // L61: return next((x for x in xs if big(x)), 0)
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (Int x : xs) {  SNK_POLL(61);
-        if (genexp_stop_iteration::big(x)) {  SNK_GC_WITH(xs, comp, x);
+        if (genexp_stop_iteration::big(x)) {  SNK_GC_WITH(comp, x);
             comp.append(x);
             break;
         }
@@ -342,9 +344,9 @@ double half(list<double> xs, Int n)
 
     // L65: return next((x for x in xs if x > 1), n)
     Int part_default = n;
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double x : xs) {  SNK_POLL(65);
-        if (x > 1) {  SNK_GC_WITH(xs, part_default, comp);
+        if (x > 1) {  SNK_GC_WITH(part_default, comp);
             comp.append(x);
             break;
         }
@@ -369,8 +371,8 @@ void snk_h_top()
 
     Int none_raised_1 = genexp_stop_iteration::none_raised(list<Int>{1, 4, 5});
             SNK_KEEP(none_raised_1); SNK_CHECK_GC(68);
-    Int none_raised_2 = genexp_stop_iteration::none_raised(list<Int>());
-            SNK_KEEP(none_raised_2); SNK_CHECK_GC(68);
+    Int none_raised_2 = genexp_stop_iteration::none_raised(list<Int>::to_fill());
+            SNK_KEEP(none_raised_2); SNK_CHECK(68);
     double half_1 = genexp_stop_iteration::half(list<double>{0.5}, 5);  SNK_CHECK(68);
     py::print(none_raised_1, none_raised_2, half_1 / 2.0);  SNK_CHECK_GC(68);
     for (std::int64_t k_i_1 = 0; k_i_1 < 17; ) {  SNK_GC_POLL(69);

@@ -1,6 +1,7 @@
 snakehead-interface 1
 module csv._core (../../stdlib/csv/_core.py)
 imports 
+const QUOTE_MINIMAL: int = 0
 const QUOTE_ALL: int = 1
 const QUOTE_NONNUMERIC: int = 2
 const QUOTE_NONE: int = 3
@@ -53,7 +54,7 @@ def register_dialect(name: str, dialect: Dialect | str, delimiter: str | None, q
 def unregister_dialect(name: str) -> None: may raise csv._core.Error, IndexError, KeyError; noalloc; escapes name
 def list_dialects() -> list[str]: may allocate
 def field_size_limit(new_limit: int | None) -> int: may raise IndexError; noalloc; escapes new_limit
-def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate
+def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate; escapes row
 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise AttributeError, IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface 9e779391fda0df4538639cf04ec80c2b
+cpp-interface 77ca007e504ed291a8b22110105cb9d3

@@ -24,15 +24,13 @@ constexpr const char* snk_file_ = "dynamic_wraps_names_read.py";
 
 Any _decorated_inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("inner", 6, Any);
-    SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("inner", 6, Any);  SNK_ROOTS(_dyn_k, (Any) a, (Any) k);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     // L9: return f(*a, **k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, k, tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(9);
+    Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(9);
     return tmp_2;
 }
 
@@ -69,10 +67,11 @@ Any _decorated_w_closure_1::operator()(tuple_of<Any> _dyn_a)
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L14: return f.__name__, f(*a)
     Any tmp_1 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_1); SNK_CHECK(14);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, a, tmp_2, tmp_3); SNK_CHECK_GC(14);
+    Any tmp_2 = py::dyn::positional_of(a);  SNK_KEEP(tmp_2); SNK_CHECK(14);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(14);
+    Any tmp_4 = py::dyn::call_spread(f, tmp_2, tmp_3);
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(14);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_4});
 }
 
@@ -98,19 +97,11 @@ Any pr(Any f)
     return w;
 }
 
-}  // namespace snk::dynamic_wraps_names_read
-
-namespace snk::dynamic_wraps_names_read {
-
 // L16: @pr def one(x):
 SNK_SMALL Any _decorated_one(Any x)
 {
     return x;
 }
-
-}  // namespace snk::dynamic_wraps_names_read
-
-namespace snk::dynamic_wraps_names_read {
 
 // dynamic_wraps_names_read.py's top, which the initialisation runs.
 void snk_h_top()

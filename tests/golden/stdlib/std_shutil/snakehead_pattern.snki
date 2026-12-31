@@ -15,7 +15,8 @@ class Pattern: heap
   field _ends: bool
   field _before: str
   field _after: str
+  field _star: int
   def __init__(pattern: str, fold: bool, sep: str) -> None: may raise ValueError, IndexError, KeyError; may allocate; escapes pattern, fold, sep
   def matches(name: str) -> bool: may raise IndexError; may allocate
 def $init() -> None: noalloc
-cpp-interface dee7a7f94bfd546d922e2ae98554e22b
+cpp-interface a937f7f6ba1e5f912fc15c9af2f4693b

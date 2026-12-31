@@ -52,8 +52,8 @@ f 121 147 39 go
 150 44 def run(self):
 152 45 return "below"
 156 52 def __init__(self, f):
-160 53 self.step = f
-162 54 self.make = f
+162 53 self.step = f
+163 54 self.make = f
 f 157 164 52 __init__
 167 56 def step(self):
 169 57 return 1

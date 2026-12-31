@@ -33,7 +33,7 @@ let racy = ref false
 let always = ref false
 
 (* Whether what is compiled is a stand-alone program, no host's part: `snakehead build` and `run` without one
-   (Driver.Build). What `snakehead cpp` writes may go anywhere. *)
+   (Driver.Build). What `snakehead emit cpp` writes may go anywhere. *)
 let whole = ref false
 
 (* Whether such a program never makes a second thread (Semantic.Thread_vars.find_alone, before the lowering): its one thread needs none of T7.
@@ -45,6 +45,10 @@ let alone = ref false
    build` alone knows it. The compiler may then prove objects one thread's own (Semantic.Thread_types), and the runtime is
    told (SNAKEHEAD_HOST_KEEPS), which refuses begin_sharing(). Lifetime: one program. *)
 let host_keeps = ref false
+
+(* The host of such a program uses its objects inside entries and by Handles alone, on its main thread too: build(host_enters=True). The
+   runtime is told (SNAKEHEAD_HOST_ENTERS), which may then open lists (docs/design/threads-gc.md section 17). Lifetime: one program. *)
+let host_enters = ref false
 
 (* No lock and no atomic read, by either *)
 let unlocked () = !racy || !alone

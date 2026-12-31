@@ -79,7 +79,7 @@ def main() -> None:
         for file, k in [("typed", 3), ("anys", 20)]:
             path = folder / f"{file}.shbc"
             subprocess.run(
-                [COMPILER, "vm", ROOT / f"bench/vm_jit/{file}.py", "-o", path],
+                [COMPILER, "build", "--vm", ROOT / f"bench/vm_jit/{file}.py", "-o", path],
                 check=True,
                 capture_output=True,
             )

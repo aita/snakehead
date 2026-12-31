@@ -74,7 +74,7 @@ What follows is the full rules.
 
 ## Effects and the claims `@noalloc` and `@noraise`
 
-`snakehead check --effects FILE` prints, for each function and method, what the two claims of
+`snakehead check --report=effects FILE` prints, for each function and method, what the two claims of
 SPEC.md 4.5 would find: `noraise`, or the exception classes it may raise (the errors of its
 operations among them; `RecursionError` left out), and `noalloc`, or
 `may allocate:` with the first site that does (`f: may raise KeyError; noalloc`). The golden
@@ -136,7 +136,7 @@ the classes the call lets through. Int arithmetic raises nothing. What the raise
   that is not empty.
 
 Not proven, so under `@noraise` they need a `try`: an index or a division relations do not prove
-(`snakehead check --checks` says which inequality is missing), a dict lookup after `k in d`, a field
+(`snakehead check --report=bounds` says which inequality is missing), a dict lookup after `k in d`, a field
 narrowed by a test (read through a check, `TypeError`, SPEC.md 4.3 row 10: read it into a local), any call of a host function or method
 (the host may report an error), resuming a generator, and a call of a function value whose type's
 values may raise.
@@ -1072,11 +1072,11 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   (or host stub) method it overrides.
 - **Not compiled:** an unannotated function never called (a warning, `never-called`: differences.md, "Warnings"). An error instead for
   one in a module without a main guard, which a host may call.
-- `snakehead check --show-inferred` prints each filled signature and hint; `--emit-annotated` prints
+- `snakehead check --report=types` prints each filled signature and hint; `-X emit-annotated` prints
   the source with them written in as text (a test aid);
-  `--write-record FILE` writes the record of them and `--record FILE` reads it (a recorded
+  `-X write-record=FILE` writes the record of them and `-X record=FILE` reads it (a recorded
   hint unchanged in the source is inferred again). `tests/infer_test.py` checks the programs of
-  `tests/infer` (written without hints): the `--show-inferred` lines, mypy `--strict` over the
+  `tests/infer` (written without hints): the `--report=types` lines, mypy `--strict` over the
   annotated source, the same C++ for P and annotated(P) (comments and place-named temporaries
   aside), the record and the warning; `corpus_test.py` runs them against CPython.
 - A program that leaves no hint out has no inference run: it is checked exactly as before.
@@ -1116,6 +1116,23 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   `SNAKEHEAD_INFER_RESTART=1` checks the whole program in every run (the mode before), and
   `tests/reuse_test.py` compares the two over `tests/infer` (with annotate and the record), the
   hint-stripped corpus and `tests/cases`, and generated programs.
+- **Bodies left out of a run**. What a run makes of a function whose types are written is thrown away: the check that counts comes after
+  the last run. So a body is checked in one run and in none after it, of this load of the program or of a later one, where its module and
+  those it imports leave no hint out and are no dynamic modules, and where that check left nothing behind but numbers: no warning,
+  no record read, no instance of a generic class (`Check.checked_once`, `Unchanged`). In practice those are the standard library's.
+  The check of the start's order (`Check.check_init_order`) follows calls into such a body, and has it checked then; in typed code a run
+  leaves the order to the check that counts, and is done once more with it where it ends in an error, as an error of the order may come first
+  (`Unchanged.leaves_order`). The check that counts leaves nothing out. `SNAKEHEAD_CHECK_AGAIN=1` checks every body in every run, and `tests/check_again_test.py` compares the two, by the whole
+  checked program (`snakehead emit hir`); `=verify` checks them too and tells of one that was not as before.
+- **Trees kept from load to load**. A program of dynamic code is loaded several times. A standard module that is no part of an
+  import cycle, and imports only such modules, is rewritten once: the next load takes its tree and the names it binds (`Front.kept`), where the
+  modules it imports are those of that load and nothing that its rewriting goes by has changed (`Front.key_now`: the attributes that the
+  program assigns to its classes, the defaults found to be variables, the typed functions asked for). What the rewriting tells the other
+  modules is told again. The two settings above are for this too.
+- **... and from one run of the compiler to the next** (`Semantic.Library_store`; [design/check-cache.md](design/check-cache.md), 13). The trees of the standard
+  modules, what their rewriting told and which of their bodies pass are in files, so that a program neither parses a standard module nor
+  checks its bodies while types are inferred. `SNAKEHEAD_LIBRARY_STORE=0` is without them, `=verify` makes each module and compares;
+  `tests/library_store_test.py` compares the two.
 - **Records settled within a run**. A record that a run settles was read before, when it was not
   known: by the function whose local it is, or by those that read the field. A run knows who read each
   (`Implicit.readers`) and who called whom (`inst.callers`), so it does not start over: what read

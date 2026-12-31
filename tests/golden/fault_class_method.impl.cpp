@@ -40,7 +40,7 @@ SNK_SMALL Int Level::n()
 // L15: def n(self, value: int) -> None:
 void Level::snk_h_set_n(Int value)
 {
-    SNK_DEF("n", 15, void);  SNK_ROOTS(this, value, (str) text_1);
+    SNK_DEF("n", 15, void);  SNK_ROOTS(this, (str) text_1);
 
     if (value > 9) {
         // L17: raise ValueError(self.text(value))

@@ -648,7 +648,8 @@ def fsum(seq: Iterable[float], /) -> float:
                 else:
                     partials.append(x)
                 n += 1
-        del partials[n:]
+        if n < len(partials):
+            del partials[n:]
     if special_sum != 0.0:
         if isnan(inf_sum):
             raise ValueError("-inf + inf in fsum")

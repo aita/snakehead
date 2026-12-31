@@ -49,6 +49,8 @@ def compare_digest(a: Any, b: Any, /) -> bool:
         if not a.isascii() or not b.isascii():
             raise TypeError("comparing strings with non-ASCII characters is not supported")
         return _same(a.encode(), b.encode())
+    if isinstance(a, bytes) and isinstance(b, bytes):
+        return _same(a, b)
     for x in (a, b):
         if not isinstance(x, (bytes, bytearray)):
             raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")

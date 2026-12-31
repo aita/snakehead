@@ -43,7 +43,7 @@ bool delegate_::body_1(Any& out)
             }
             py::take_sent<true>(given, sent, "Any");
             if (!given.is_none()) {
-                py::dyn::callmethod(site_send_1, it, {given});
+                py::dyn::callmethod(site_send_2, it, {given});
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -103,8 +103,7 @@ bool delegate_::snk_h_step(Any& out)
         tmp_3 = py::dyn::eq(tmp_2, py::box(str("builtins")));  SNK_LEAVE_PASS();
         and_1 = tmp_3;
         if (and_1) {
-            tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("send"))});
-                    SNK_LEAVE_PASS();
+            tmp_4 = py::box(py::dyn::hasattr_of(site_send_1, it));  SNK_LEAVE_PASS();
             tmp_5 = py::dyn::truth(tmp_4);  SNK_LEAVE_PASS();
             and_1 = !tmp_5;
         }
@@ -131,8 +130,8 @@ bool delegate_::snk_h_step(Any& out)
                     {
                         // L191: if not hasattr(it, "throw"):
                         //           raise thrown
-                        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {it, py::box(str("throw"))});  SNK_KEEP(tmp_7);
+                        Any tmp_7 = py::box(py::dyn::hasattr_of(site_throw_1, it));
+                                SNK_KEEP(tmp_7);
                         if (py::raised())
                             return;
                         bool tmp_8 = py::dyn::truth(tmp_7);
@@ -152,7 +151,7 @@ bool delegate_::snk_h_step(Any& out)
                     }
                     {
                         // L193: value = it.throw(thrown)
-                        Any tmp_11 = py::dyn::callmethod(site_throw_1, it, {thrown});
+                        Any tmp_11 = py::dyn::callmethod(site_throw_2, it, {thrown});
                         if (py::raised())
                             return;
                         value = tmp_11;
@@ -168,7 +167,7 @@ bool delegate_::snk_h_step(Any& out)
                 } else {
                     {
                         // L197: value = it.send(given)
-                        Any tmp_13 = py::dyn::callmethod(site_send_2, it, {given});
+                        Any tmp_13 = py::dyn::callmethod(site_send_3, it, {given});
                         if (py::raised())
                             return;
                         value = tmp_13;
@@ -195,11 +194,10 @@ bool delegate_::snk_h_step(Any& out)
                 py::generator_handle(this, py::take_raised(), hprev_2);
                 // L204: if hasattr(it, "close"):
                 //           it.close()
-                tmp_14 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("close"))});
-                        SNK_LEAVE_PASS();
+                tmp_14 = py::box(py::dyn::hasattr_of(site_close_1, it));  SNK_LEAVE_PASS();
                 tmp_15 = py::dyn::truth(tmp_14);  SNK_LEAVE_PASS();
                 if (tmp_15) {
-                    py::dyn::callmethod(site_close_1, it, {});  SNK_LEAVE_PASS();
+                    py::dyn::callmethod(site_close_2, it, {});  SNK_LEAVE_PASS();
                 }
                 // L206: raise
                 py::reraise();

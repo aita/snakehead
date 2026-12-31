@@ -1,4 +1,4 @@
-"""`snakehead check --checks`: each list index that keeps its bounds check, with why. The
+"""`snakehead check --report=bounds`: each list index that keeps its bounds check, with why. The
 proven ones (pairs, steps, backwards, reversed, stores) are counted, not listed; a list field
 (Group.total) keeps its check for the races."""
 import sys

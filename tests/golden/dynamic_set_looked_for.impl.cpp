@@ -59,18 +59,16 @@ Any attempt(Any f, tuple_of<Any> _dyn_args)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(f, _dyn_args, result, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (str) tmp_5);
+            SNK_ROOTS(f, _dyn_args, result, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4,
+                    (str) tmp_5);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
         // L7: return f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(7);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(7);
-        result = tmp_3;  SNK_KEEP(result); SNK_DROP(tmp_3);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(7);
+        result = tmp_3;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT_OF(Exception, (TypeError, KeyError), e) {
         returning = false;
@@ -123,12 +121,11 @@ Any lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L15: {1: 2}[{1}]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    Any tmp_3 = py::dyn::getitem(tmp_1, tmp_2);  SNK_CHECK(15);
-    return tmp_3;
+    Any tmp_2 = py::dyn::literal_item(tmp_1, 1, 2);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+    return tmp_2;
 }
 
 // dynamic_set_looked_for.py's top, which the initialisation runs.

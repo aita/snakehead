@@ -43,8 +43,7 @@ void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> new
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) f,
-            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) t, (Int) n,
-            (str) value_1, (str) value_2, (str) got);
+            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) t, (Int) n, (str) got);
 
     // L9: with open(path, "wb") as f:
     //         f.write(data)
@@ -86,22 +85,22 @@ void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> new
         for (Int n : sizes) {  SNK_KEEP(n); SNK_GC_POLL(13);
             SNK_TRY {
                 // L15: got = t.readline() if n == -2 else t.readline(0) if n == 0 else t.read(n)
-                str value_1;  SNK_KEEP(value_1);
+                str value_1;
                 if (n == -2) {
                     str readline_1 = t->readline(-1);  SNK_CHECK(15);
-                    value_1 = readline_1;  SNK_KEEP(value_1);
+                    value_1 = readline_1;
                 } else {
-                    str value_2;  SNK_KEEP(value_2);
+                    str value_2;
                     if (n == 0) {
                         str readline_2 = t->readline(0);  SNK_CHECK(15);
-                        value_2 = readline_2;  SNK_KEEP(value_2);
+                        value_2 = readline_2;
                     } else {
                         str read_1 = t->read(Optional<Int>{py::some, n});  SNK_CHECK(15);
-                        value_2 = read_1;  SNK_KEEP(value_2);
+                        value_2 = read_1;
                     }
-                    value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                    value_1 = value_2;
                 }
-                str got = value_1;  SNK_KEEP(got); SNK_DROP(value_1);
+                str got = value_1;  SNK_KEEP(got);
                 py::print(" ", py::len(got), py::repr(got.slice(-4, py::len(got))));
                         SNK_DROP(got); SNK_CHECK(16);
             } SNK_EXCEPT(UnicodeDecodeError, e) {

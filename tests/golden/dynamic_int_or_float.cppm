@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_int_or_float {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -73,7 +73,13 @@ struct Vec : Object {
     Vec* operator-(Vec* o);
 
     // L18: def scale(self, k):
-    Vec* scale(std::variant<double, Int> k);
+    Any scale(Any k);
+
+    // L18: def scale(self, k):
+    Vec* snk_h_ov200_scale(Int k);
+
+    // L18: def scale(self, k):
+    SNK_SMALL Vec* snk_h_ov250_scale(double k);
 
     // L21: def dot(self, o):
     std::variant<double, Int> dot(Vec* o);
@@ -88,6 +94,12 @@ inline list<std::variant<double, Int>> VALUES = list<std::variant<double, Int>>:
 
 // L28: def tried(f, a, b):
 Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b);
+
+// L28: def tried(f, a, b):
+Any snk_h_ov200_tried(
+        fn<std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+        std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+        bool>(std::variant<double, Int>, Int)> f, std::variant<double, Int> a, Int b);
 
 // L39: def add(a, b):
 SNK_SMALL std::variant<double, Int> add(std::variant<double, Int> a, std::variant<double, Int> b);
@@ -115,7 +127,7 @@ std::tuple<bool, bool, bool, bool, bool, bool> compared(std::variant<double, Int
 // L67: def with_constants(a, b):
 std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>, double,
         double, double, bool, bool, bool, bool,
-        bool> with_constants(std::variant<double, Int> a, std::variant<double, Int> b);
+        bool> with_constants(std::variant<double, Int> a, Int b);
 
 // L71: def alone(a, b):
 std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>, bool,
@@ -123,7 +135,10 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
         str, bool> alone(std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L78: def total(n, step):
-std::variant<double, Int> total(Int n, std::variant<double, Int> step);
+Int snk_h_ov200_total(Int n, Int step);
+
+// L78: def total(n, step):
+std::variant<double, Int> snk_h_ov250_total(Int n, double step);
 
 // L85: def grows(k):
 list<std::variant<double, Int>> grows(Int k);

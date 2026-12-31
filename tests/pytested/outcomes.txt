@@ -1,4 +1,12 @@
 $ 1 tests
+ok	tests/fixtured/sub/test_deep.py::test_both_conftests
+FAILED	tests/fixtured/sub/test_deep.py::test_not_so
+ok	tests/fixtured/test_order.py::test_first
+ok	tests/fixtured/test_order.py::test_second
+ok	tests/fixtured/test_order.py::TestInside::test_third
+ok	tests/fixtured/test_order.py::test_last
+ok	tests/fixtured/test_order2.py::test_after_the_module
+FAILED	tests/fixtured/test_order2.py::test_not_so
 ok	tests/sub/words_test.py::test_slow
 FAILED	tests/sub/words_test.py::test_slow_fails
 ok	tests/sub/words_test.py::test_quick
@@ -98,6 +106,18 @@ ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-x]
 ok	tests/test_approx.py::test_tolerance_of_another_type[-1-abs-None]
 FAILED	tests/test_approx.py::test_tolerance_is_no_text
 ok	tests/test_approx.py::test_no_tolerance_of_nothing
+ok	tests/test_asserts.py::test_once_and_in_order
+ok	tests/test_asserts.py::test_loop
+FAILED	tests/test_asserts.py::test_repr_that_raises
+FAILED	tests/test_asserts.py::test_lists
+FAILED	tests/test_asserts.py::test_dicts
+FAILED	tests/test_asserts.py::test_text
+ok	tests/test_builtin_fixtures.py::test_capsys
+FAILED	tests/test_builtin_fixtures.py::test_capsys_not_so
+ok	tests/test_builtin_fixtures.py::test_tmp_path
+ok	tests/test_builtin_fixtures.py::test_tmp_path_is_new
+ok	tests/test_builtin_fixtures.py::test_program_writes
+ok	tests/test_builtin_fixtures.py::TestOver::test_over_the_builtin
 ok	tests/test_class_attributes.py::test_first
 ok	tests/test_class_attributes.py::test_set
 ok	tests/test_class_attributes.py::test_stays
@@ -145,6 +165,24 @@ xpassed	tests/test_classes.py::TestWithMark::test_b
 ok	tests/test_classes.py::TestOuter::TestInner::test_a
 FAILED	tests/test_classes.py::TestOuter::TestInner::test_b
 ok	tests/test_classes.py::TestOuter::test_c
+ERROR	tests/test_fixture_errors.py::test_bad
+ERROR	tests/test_fixture_errors.py::test_bad_again
+ok	tests/test_fixture_errors.py::test_fine
+ERROR	tests/test_fixture_errors.py::test_missing
+ERROR	tests/test_fixture_errors.py::test_scope_mismatch
+ok	tests/test_fixture_errors.py::test_yields_twice
+ERROR	tests/test_fixture_errors.py::test_yields_twice
+ERROR	tests/test_fixture_errors.py::test_cycle
+ok	tests/test_fixture_errors.py::test_parameter_in_front[par]
+ok	tests/test_fixture_errors.py::test_default_is_no_fixture
+FAILED	tests/test_fixture_errors.py::test_called_directly
+skipped	tests/test_fixture_errors.py::test_skipped_by_fixture
+ok	tests/test_fixture_errors.py::test_teardown_raises
+ERROR	tests/test_fixture_errors.py::test_teardown_raises
+ok	tests/test_fixture_errors.py::test_usefixtures
+ok	tests/test_fixture_errors.py::TestUses::test_in_class
+FAILED	tests/test_fixture_errors.py::TestDerived::test_who
+xfailed	tests/test_fixture_errors.py::test_xfail_of_setup
 xfailed	tests/test_late.py::TestTear::test_bad
 xfailed	tests/test_late.py::TestTear::test_bad
 xpassed	tests/test_late.py::TestTear::test_good
@@ -218,10 +256,13 @@ ok	tests/test_module_marked.py::test_a[2]
 FAILED	tests/test_module_marked.py::test_a[3]
 ok	tests/test_module_marked.py::TestB::test_b[2]
 FAILED	tests/test_module_marked.py::TestB::test_b[3]
+ok	tests/test_modules.py::test_standard_modules
+FAILED	tests/test_modules.py::test_not_so
 ok	tests/test_not_yet.py::test_tmp_path
 ok	tests/test_not_yet.py::test_warns
 FAILED	tests/test_not_yet.py::test_warns_not
 ok	tests/test_not_yet.py::test_import
+ok	tests/test_opened.py::test_lines
 ok	tests/test_parametrize.py::test_text[2-1]
 ok	tests/test_parametrize.py::test_text[4-2]
 FAILED	tests/test_parametrize.py::test_text[6-4]
@@ -332,6 +373,8 @@ ok	tests/sub/words_test.py::test_quick
 ok	tests/sub/words_test.py::TestWords::test_quick_too
 $ 5 tests	-k	nothing_at_all
 $ 1 tests	-k	sub
+ok	tests/fixtured/sub/test_deep.py::test_both_conftests
+FAILED	tests/fixtured/sub/test_deep.py::test_not_so
 ok	tests/sub/words_test.py::test_slow
 FAILED	tests/sub/words_test.py::test_slow_fails
 ok	tests/sub/words_test.py::test_quick
@@ -347,6 +390,7 @@ FAILED	tests/test_classes.py::TestOne::test_parameters[3]
 skipped	tests/test_classes.py::TestOne::test_skipped
 xfailed	tests/test_classes.py::TestOne::test_xfail
 $ 1 tests	-k	[p
+ok	tests/test_fixture_errors.py::test_parameter_in_front[par]
 ok	tests/test_parametrize.py::test_two[p-0]
 FAILED	tests/test_parametrize.py::test_two[p-1]
 ok	tests/test_parametrize.py::test_one_name_of_tuples[p0]
@@ -356,6 +400,23 @@ ok	tests/sub/words_test.py::test_slow
 FAILED	tests/sub/words_test.py::test_slow_fails
 ok	tests/sub/words_test.py::test_quick
 ok	tests/sub/words_test.py::TestWords::test_quick_too
+$ 1 tests/fixtured/sub
+ok	tests/fixtured/sub/test_deep.py::test_both_conftests
+FAILED	tests/fixtured/sub/test_deep.py::test_not_so
+$ 1 tests/fixtured/test_order.py::TestInside
+FAILED	tests/fixtured/test_order.py::TestInside::test_third
+$ 1 tests/fixtured	-k	not_so or last
+FAILED	tests/fixtured/sub/test_deep.py::test_not_so
+FAILED	tests/fixtured/test_order.py::test_last
+FAILED	tests/fixtured/test_order2.py::test_not_so
+$ 0 tests/fixtured/test_order.py	-x
+ok	tests/fixtured/test_order.py::test_first
+ok	tests/fixtured/test_order.py::test_second
+ok	tests/fixtured/test_order.py::TestInside::test_third
+ok	tests/fixtured/test_order.py::test_last
+$ 1 tests/test_fixture_errors.py	-x
+ERROR	tests/test_fixture_errors.py::test_bad
+$ 4 bad/conftest_raises/a_test.py
 $ 1 tests/test_classes.py::TestOne::test_first	tests/sub/words_test.py
 ok	tests/test_classes.py::TestOne::test_first
 ok	tests/sub/words_test.py::test_slow

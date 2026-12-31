@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* `snakehead cpp --dump-cpp-tree FILE`: the C++ trees the lowering made for a program (Cppgen.Cpp),
+(* `snakehead emit cpp -X dump-cpp-tree=FILE`: the C++ trees the lowering made for a program (Cppgen.Cpp),
    before they are split and printed, as JSON, with what Build.generate reads beside them to write
    the program's files: the input of the printer's port in compiler/python/ (docs/design/self-hosting.md).
 
@@ -46,6 +46,7 @@ let init = function
 let test = function
   | TCheck l -> node "TCheck" [ int l ]
   | TRequire (e, l) -> node "TRequire" [ expr e; int l ]
+  | TMissed (e, f) -> node "TMissed" [ expr e; str f ]
   | TPass -> node "TPass" []
   | TSafepoint l -> node "TSafepoint" [ int l ]
   | TRaise (e, l) -> node "TRaise" [ expr e; int l ]

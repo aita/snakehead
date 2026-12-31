@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_int_or_float_more {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -53,7 +53,7 @@ export namespace snk::dynamic_int_or_float_more {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any value{};
+    SNK_FIELD(Any) value{};
     py::member<Node> next{};
     Any dyn_attrs_{};
 
@@ -98,18 +98,38 @@ struct steps final : Generator<std::variant<double, Int>, py::NoneType, py::None
 std::variant<double, Int, std::monostate> half(std::variant<double, Int, std::monostate> x);
 
 // L28: def first_over(xs, least):
-std::variant<double, Int, std::monostate> first_over(list<std::variant<double, Int>> xs,
-        std::variant<double, Int> least);
+std::variant<double, Int, std::monostate> snk_h_ov200_first_over(list<std::variant<double, Int>> xs,
+        Int least);
+
+// L28: def first_over(xs, least):
+Optional<Int> snk_h_ov250_first_over(list<Int> xs, double least);
 
 // L35: def with_none(x):
-std::variant<double, Int, str> with_none(std::variant<double, Int, std::monostate> x);
+Any with_none(Any x);
+
+// L35: def with_none(x):
+std::variant<Int, str> snk_h_ov200_with_none(Int x);
+
+// L35: def with_none(x):
+std::variant<double, str> snk_h_ov250_with_none(double x);
 
 // L42: def spread(x):
-Any spread(std::variant<double, Int, std::monostate> x);
+Any spread(Any x);
+
+// L42: def spread(x):
+Any snk_h_ov200_spread(Int x);
+
+// L42: def spread(x):
+Any snk_h_ov250_spread(double x);
 
 // L50: def kind(x):
-SNK_SMALL std::pair<str, std::variant<double, Int, std::monostate>> kind(
-        std::variant<double, Int, std::monostate> x);
+Any kind(Any x);
+
+// L50: def kind(x):
+std::pair<str, Int> snk_h_ov200_kind(Int x);
+
+// L50: def kind(x):
+std::pair<str, double> snk_h_ov250_kind(double x);
 
 // L61: def more():
 struct more_closure_0 {

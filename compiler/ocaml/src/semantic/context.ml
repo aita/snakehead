@@ -32,8 +32,14 @@ type menv = { globals : (string, global) Hashtbl.t }
    of a module of the program that is one of them is kept and compiled as a public one. None: another program. Lifetime: one command. *)
 let test_names : string list option ref = ref None
 
-(* Whether such a program keeps the name [n] of a module of its own, [private_] by itself or hidden by the module's __all__ *)
-let kept_for_tests ~private_ n = match !test_names with Some names -> not private_ || List.mem n names | None -> false
+(* The function that sets a variable for the modules that the program loads (Driver.Settable): the made module calls it *)
+(* (not Hir.setter_prefix, which is a property's) *)
+let loaded_setter = "_snk_give_"
+let sets_for_loaded = String.starts_with ~prefix:loaded_setter
+
+(* Whether such a program keeps the name [n] of a module of its own, [private_] by itself or hidden by the module's __all__
+   (or a module that is compiled alone to C++, Syntax.Loaded.native) *)
+let kept_for_tests ~private_ n = match !test_names with Some names -> not private_ || List.mem n names | None -> Syntax.Loaded.kept n
 
 (* A class record of the compiler's own (a built-in exception, a host class from a stub
    before its details are filled in). *)
@@ -336,9 +342,9 @@ type comp_state = {
   cs_hinted : bool;  (** these are a hint's of the source *)
   cs_name : string;
   cs_loc : A.loc;
-  cs_elts : A.expr list;  (** the element; a dict's key and value *)
-  cs_append : A.stmt;
-  cs_done : A.stmt;
+  cs_elts : H1.Tree.expr list;  (** the element; a dict's key and value *)
+  cs_append : H1.Tree.stmt;
+  cs_done : H1.Tree.stmt;
   cs_any : bool;  (** a set or a dict of dynamic code: an Any *)
   cs_running : var option ref option;
       (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
@@ -368,7 +374,7 @@ type fscope = {
   mutable handler : var option list;  (** enclosing handlers' variables, innermost first *)
   outer : fscope option;  (** a closure's enclosing function *)
   mutable captures : var list;  (** a closure's outer locals it reads *)
-  body_ast : A.stmt list;
+  body_ast : H1.Tree.stmt list;
   param_names : string list;
   mutable comp_state : comp_state option;  (** inside a comprehension: its variables are its own *)
   mutable uses_self : bool;  (** a closure in a method that reads self: it captures it *)
@@ -450,7 +456,7 @@ let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8
 (* The narrowing of a match statement's subject where no case before has matched (`if not
    matched:`, a test the checker made, found by identity): the members the earlier cases took
    in full are gone, as mypy narrows it. *)
-let match_narrowing : (A.expr * (int * ty) list) list ref = ref []
+let match_narrowing : (H1.Tree.expr * (int * ty) list) list ref = ref []
 
 (* The C functions of the generated modules each module imports (snakehead.ffi): host functions
    of the importing module, by its C++ name, the generated module's and the function's

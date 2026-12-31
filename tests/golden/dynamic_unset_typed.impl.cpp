@@ -73,8 +73,8 @@ bool gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_read69_10_32 = q;
-        out = py::box(Int(snk_h_read69_10_32));  SNK_KEEP(out); SNK_GC();
+        snk_h_read69_10_45 = q;
+        out = py::box(Int(snk_h_read69_10_45));  SNK_KEEP(out); SNK_GC();
         state = 2;
         return true;
     case 2:;
@@ -123,16 +123,14 @@ Int loop(Any n)
     // L7: for i in range(n):
     //         v = i * 2
     Int i_from_1 = Int(0);
-            SNK_ROOTS(n, v, i_from_1, (Any) tmp_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(n, v, i_from_1, (Any) tmp_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(7);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -256,10 +254,10 @@ void with_(Any b)
 {
     SNK_DEF("with_", 32, void);
 
-    std::int64_t w;
-    bool is_set_w = false;
     str m;
     bool is_set_m = false;
+    std::int64_t w;
+    bool is_set_w = false;
     ::snk::io::snk_h_init();
             SNK_ROOTS(b, m, (::snk::io::StringIO*) stringio_1, (::snk::io::StringIO*) f,
                     (str) tmp_2, (str) tmp_3, (str) tmp_4);
@@ -383,7 +381,7 @@ Any many(Any n)
             py::box(std::pair<Any, Any>{py::box(Int(1)),
             py::box(std::tuple<Any, Any, Any>{py::box(str("x")), py::box(Int(2)),
             py::box(3.0)})})}), n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(60);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(60);
     while (loop_1.next(item60_8)) {  SNK_KEEP(item60_8); SNK_GC_POLL(60);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item60_8, 2));  SNK_KEEP(held);
         auto& [unpacked60, unpacked60_2] = held;  SNK_CHECK(60);
@@ -449,7 +447,7 @@ void snk_h_top()
                     (std::pair<Any, Any>) item81_4, (std::pair<Any, Any>) values_1,
                     (Any) _dyn_f_81_0_1, (Any) args_1, (py::dyn::Loop) loop_1, (Any) f_1, (Any) a_1,
                     (Any) tmp_17, (Any) f_2, (Any) tmp_18, (Any) value_1, (Any) r_1, (Any) f_3,
-                    (Any) value_2, (str) print_arg0, (Int) loop_2, (Int) aug_1);
+                    (str) print_arg0, (Int) loop_2, (Int) aug_1);
     // L81: for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_,
     //         (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
     //          for a in args:
@@ -624,14 +622,14 @@ void snk_h_top()
                                  return f(a[0]); });  SNK_CHECK(85);
                         bool tmp_22 = py::dyn::is_not_same(f_3, tmp_21);
                                 SNK_DROP(f_3); SNK_CHECK(85);
-                        Any value_2;  SNK_KEEP(value_2);
+                        Any value_2;
                         if (tmp_22) {
                             Any r_2 = dynamic_unset_typed::r;
-                            value_2 = r_2;  SNK_KEEP(value_2);
+                            value_2 = r_2;
                         } else {
-                            value_2 = py::box(str("g"));  SNK_KEEP(value_2);
+                            value_2 = py::box(str("g"));
                         }
-                        value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                        value_1 = value_2;  SNK_KEEP(value_1);
                     }
                             SNK_DROP(a_1, f_1, f_2, tmp_17, tmp_18);
                     py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(85);
@@ -688,7 +686,7 @@ void gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->q);
     py::trace(t, this->snk_h_is_set_q);
-    py::trace(t, this->snk_h_read69_10_32);
+    py::trace(t, this->snk_h_read69_10_45);
     py::trace(t, this->tmp_1);
 }
 

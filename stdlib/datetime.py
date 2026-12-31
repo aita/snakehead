@@ -35,8 +35,8 @@ import sys as _sys
 import time as _clock
 from typing import ClassVar, Final, NamedTuple, overload
 
+# (what has a name of the runtime's)
 from snakehead.pragma import cpp
-from snakehead.types import u64
 
 __all__ = ["date", "datetime", "time", "timedelta", "timezone", "tzinfo", "MINYEAR", "MAXYEAR",
            "UTC", "IsoCalendarDate"]
@@ -73,13 +73,14 @@ def _local_name(t: int, /) -> str: ...
 
 def _is_leap(year: int) -> bool:
     """year -> 1 if leap year, else 0."""
-    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    return year & 3 == 0 and (year % 100 != 0 or year & 15 == 0)
 
 
 def _days_before_year(year: int) -> int:
     """year -> number of days before January 1st of year."""
     y = year - 1
-    return y * 365 + y // 4 - y // 100 + y // 400
+    c = y // 100
+    return y * 365 + (y >> 2) - c + (c >> 2)
 
 
 def _days_in_month(year: int, month: int) -> int:
@@ -169,6 +170,8 @@ def _check_date_fields(year: int, month: int, day: int) -> None:
         raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
     if not 1 <= month <= 12:
         raise ValueError(f"month must be in 1..12, not {month}")
+    if 1 <= day <= 28:   # (every month has these)
+        return
     dim = _days_in_month(year, month)
     if not 1 <= day <= dim:
         raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
@@ -253,32 +256,32 @@ def _scaled(n: int, x: float) -> int:
     if not _FIXED or not _math.isfinite(x):
         a, b = _ratio(x)
         return _divide_and_round(n * a, b)
-    # an int of 64 bits: the product of n and x's 53 bits in two halves
+    # an int of 64 bits: the product of n and x's 53 bits as high * 2**62 + low
     _check_span(float(n) * x)
     m, e = _math.frexp(_math.fabs(x))
-    f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
-    e -= 53
-    low = f * g
-    if e >= 0:
-        q = low << e if low != 0 else u64(0)
-    elif e <= -128:
-        q = u64(0)
+    f = int(m * 9007199254740992.0)
+    g = abs(n)
+    k = 53 - e
+    f0, f1, g0, g1 = f & 0x7FFFFFF, f >> 27, g & 0xFFFFFFFF, g >> 32
+    high, low = 0, f0 * g0
+    for part, shift in ((f1 * g0, 27), (f0 * g1, 32), (f1 * g1, 59)):
+        low += (part & ((1 << (62 - shift)) - 1)) << shift
+        high += (part >> (62 - shift)) + (low >> 62)
+        low &= 0x3FFFFFFFFFFFFFFF
+    if k <= 0:
+        q, up = low << min(-k, 62), False
+    elif k <= 62:
+        q, rest, half = (high << (62 - k)) | (low >> k), low & ((1 << k) - 1), 1 << (k - 1)
+        up = rest > half or (rest == half and q % 2 == 1)
+    elif k <= 122:
+        q, rest = high >> (k - 62), high & ((1 << (k - 62)) - 1)
+        half = 1 << (k - 63)
+        up = rest > half or (rest == half and (low > 0 or q % 2 == 1))
     else:
-        f0, f1, g0, g1 = f & 0xFFFFFFFF, f >> 32, g & 0xFFFFFFFF, g >> 32
-        middle = f1 * g0 + ((f0 * g0) >> 32)
-        high = f1 * g1 + (middle >> 32) + (((middle & 0xFFFFFFFF) + f0 * g1) >> 32)
-        k = -e
-        if k > 64:  # (of what falls off below, only whether there is any)
-            sticky = u64(1) if low != 0 else u64(0)
-            q, rest = high >> (k - 64), (high << (128 - k)) | sticky
-        elif k == 64:
-            q, rest = high, low
-        else:
-            q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
-        half = u64(1) << 63
-        if rest > half or (rest == half and (q & 1) == 1):
-            q += 1
-    return -int(q) if (n < 0) != (x < 0.0) else int(q)
+        q, up = 0, False
+    if up:
+        q += 1
+    return -q if (n < 0) != (x < 0.0) else q
 
 
 def _class_name(name: str) -> str:
@@ -551,17 +554,44 @@ def _is_ascii_digit(c: str) -> bool:
     return c != "" and c in "0123456789"
 
 
+@cpp("snakehead::digits_at", raises=False, allocates=None)
+def _digits_at(s: str, pos: int, count: int, /) -> int:
+    """the int of the count ASCII digits at pos, or -1"""
+    ...
+
+
 def _digits(s: str, pos: int, count: int) -> int:
     """the int of the count ASCII digits at pos (CPython's C parser takes nothing else)"""
-    if pos + count > len(s):
+    value = _digits_at(s, pos, count)
+    if value < 0:
         raise ValueError("Invalid isoformat string")
-    value = 0
-    for i in range(pos, pos + count):
-        c = s[i]
-        if c not in "0123456789":
-            raise ValueError("Invalid isoformat string")
-        value = value * 10 + ord(c) - ord("0")
     return value
+
+
+def _parse_plain(s: str) -> _DateTime | None:
+    """The datetime of a text such as 2024-05-17T12:30:05 or 2024-05-17 12:30:05.123456, with no time zone; None of
+    any other text, right or wrong, and of an hour 24"""
+    size = len(s)
+    if size != 19 and size != 26 and size != 23:
+        return None
+    if s[4] != "-" or s[7] != "-" or s[13] != ":" or s[16] != ":":
+        return None
+    year = _digits_at(s, 0, 4)
+    month = _digits_at(s, 5, 2)
+    day = _digits_at(s, 8, 2)
+    hour = _digits_at(s, 11, 2)
+    minute = _digits_at(s, 14, 2)
+    second = _digits_at(s, 17, 2)
+    us = 0
+    if size > 19:
+        if s[19] != "." and s[19] != ",":
+            return None
+        us = _digits_at(s, 20, size - 20)
+        if size == 23:
+            us *= 1000
+    if year < 0 or month < 0 or day < 0 or not 0 <= hour < 24 or minute < 0 or second < 0 or us < 0:
+        return None
+    return datetime(year, month, day, hour, minute, second, us)
 
 
 def _find_isoformat_datetime_separator(dtstr: str) -> int:
@@ -743,49 +773,63 @@ class timedelta:
                  microseconds: int | float = 0, milliseconds: int | float = 0,
                  minutes: int | float = 0, hours: int | float = 0,
                  weeks: int | float = 0) -> None:
-        # CPython's C constructor: the whole parts are summed in microseconds, exactly, and what
-        # the floats leave over is rounded once, half to even, at the end.
-        total = 0
-        leftover = 0.0
-        about = 0.0
-        for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
-                              (minutes, 60 * _US), (hours, 3600 * _US),
-                              (days, _DAY_SECONDS * _US), (weeks, 7 * _DAY_SECONDS * _US)):
-            if isinstance(value, float):
-                _check_finite(value)
-                frac, whole = _math.modf(value)
-                total += int(whole) * factor
-                about += value * factor
-                if frac != 0.0:
-                    frac, whole = _math.modf(float(factor) * frac)
-                    total += int(whole)
-                    leftover += frac
-            else:
-                total += value * factor
-                if _FIXED:
-                    about += float(value) * factor
-        if _FIXED:
-            _check_span(about)
-        if leftover != 0.0:
-            # round half away from zero, then take a tie to even
-            frac, whole = _math.modf(leftover)
-            if frac >= 0.5:
-                whole += 1.0
-            elif frac <= -0.5:
-                whole -= 1.0
-            if _math.fabs(whole - leftover) == 0.5:
-                odd = total & 1
-                half = (leftover + odd) * 0.5
-                frac, whole = _math.modf(half)
+        d = 0
+        s = 0
+        us = 0
+        if (not _FIXED and isinstance(days, int) and isinstance(seconds, int) and isinstance(microseconds, int)
+                and isinstance(milliseconds, int) and isinstance(minutes, int) and isinstance(hours, int) and isinstance(weeks, int)):
+            d = weeks * 7 + days
+            s = hours * 3600 + minutes * 60 + seconds
+            us = milliseconds * 1000 + microseconds
+            if not 0 <= us < _US:
+                over, us = divmod(us, _US)
+                s += over
+            if not 0 <= s < _DAY_SECONDS:
+                over, s = divmod(s, _DAY_SECONDS)
+                d += over
+        else:
+            # CPython's C constructor: the whole parts are summed in microseconds, exactly, and what
+            # the floats leave over is rounded once, half to even, at the end.
+            total = 0
+            leftover = 0.0
+            about = 0.0
+            for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
+                                  (minutes, 60 * _US), (hours, 3600 * _US),
+                                  (days, _DAY_SECONDS * _US), (weeks, 7 * _DAY_SECONDS * _US)):
+                if isinstance(value, float):
+                    _check_finite(value)
+                    frac, whole = _math.modf(value)
+                    total += int(whole) * factor
+                    about += value * factor
+                    if frac != 0.0:
+                        frac, whole = _math.modf(float(factor) * frac)
+                        total += int(whole)
+                        leftover += frac
+                else:
+                    total += value * factor
+                    if _FIXED:
+                        about += float(value) * factor
+            if _FIXED:
+                _check_span(about)
+            if leftover != 0.0:
+                # round half away from zero, then take a tie to even
+                frac, whole = _math.modf(leftover)
                 if frac >= 0.5:
                     whole += 1.0
                 elif frac <= -0.5:
                     whole -= 1.0
-                whole = 2.0 * whole - odd
-            total += int(whole)
-
-        q, us = divmod(total, _US)
-        d, s = divmod(q, _DAY_SECONDS)
+                if _math.fabs(whole - leftover) == 0.5:
+                    odd = total & 1
+                    half = (leftover + odd) * 0.5
+                    frac, whole = _math.modf(half)
+                    if frac >= 0.5:
+                        whole += 1.0
+                    elif frac <= -0.5:
+                        whole -= 1.0
+                    whole = 2.0 * whole - odd
+                total += int(whole)
+            q, us = divmod(total, _US)
+            d, s = divmod(q, _DAY_SECONDS)
 
         if not -999999999 <= d <= 999999999:
             if not -2147483648 <= d <= 2147483647:
@@ -1119,9 +1163,11 @@ class date:
         return self._cmp(other) > 0
 
     def _cmp(self, other: date) -> int:
-        a = (self._year, self._month, self._day)
-        b = (other._year, other._month, other._day)
-        return 0 if a == b else 1 if a > b else -1
+        if self._year != other._year:
+            return 1 if self._year > other._year else -1
+        if self._month != other._month:
+            return 1 if self._month > other._month else -1
+        return 0 if self._day == other._day else 1 if self._day > other._day else -1
 
     def __hash__(self) -> int:
         return hash((self._year, self._month, self._day))
@@ -1527,11 +1573,14 @@ class datetime:
     def __init__(self, year: int, month: int, day: int, hour: int = 0, minute: int = 0,
                  second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *,
                  fold: int = 0) -> None:
-        _check_date_fields(year, month, day)
+        # (what every month has passes here; the checks say what is wrong of the rest)
+        if not (MINYEAR <= year <= MAXYEAR and 1 <= month <= 12 and 1 <= day <= 28):
+            _check_date_fields(year, month, day)
         self._year = year
         self._month = month
         self._day = day
-        _check_time_fields(hour, minute, second, microsecond, fold)
+        if not (0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59 and 0 <= microsecond <= 999999 and 0 <= fold <= 1):
+            _check_time_fields(hour, minute, second, microsecond, fold)
         self._hour = hour
         self._minute = minute
         self._second = second
@@ -1698,6 +1747,9 @@ class datetime:
     @classmethod
     def fromisoformat(cls, date_string: str) -> datetime:
         """str -> Construct a datetime from a string in ISO 8601 format."""
+        found = _parse_plain(date_string)
+        if found is not None:
+            return found
         if len(date_string) < 7:
             raise ValueError(f"Invalid isoformat string: {date_string!r}")
         try:
@@ -1923,12 +1975,20 @@ class datetime:
                     return 2
             base_compare = _same_offset(myoff, otoff)
         if base_compare:
-            # (one number for what is above the microseconds, which grows with the time)
-            a = (((self._year * 12 + self._month) * 31 + self._day) * 24 + self._hour) * 60 + self._minute
-            b = (((other._year * 12 + other._month) * 31 + other._day) * 24 + other._hour) * 60 + other._minute
-            if a == b:
-                a = self._second * _US + self._microsecond
-                b = other._second * _US + other._microsecond
+            # (field by field, the first that differs decides)
+            if self._year != other._year:
+                return 1 if self._year > other._year else -1
+            if self._month != other._month:
+                return 1 if self._month > other._month else -1
+            if self._day != other._day:
+                return 1 if self._day > other._day else -1
+            if self._hour != other._hour:
+                return 1 if self._hour > other._hour else -1
+            if self._minute != other._minute:
+                return 1 if self._minute > other._minute else -1
+            if self._second != other._second:
+                return 1 if self._second > other._second else -1
+            a, b = self._microsecond, other._microsecond
             return 0 if a == b else 1 if a > b else -1
         if myoff is None or otoff is None:
             if allow_mixed:
@@ -1942,15 +2002,23 @@ class datetime:
 
     def __add__(self, other: timedelta) -> datetime:
         """Add a datetime and a timedelta."""
-        us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
-        seconds, us = divmod(us, _US)
-        ordinal, rem = divmod(seconds, _DAY_SECONDS)
-        if 0 < ordinal <= _MAXORDINAL:
+        y, m, d = self._year, self._month, self._day + other._days
+        rem = self._hour * 3600 + self._minute * 60 + self._second + other._seconds
+        us = self._microsecond + other._microseconds
+        if us >= _US:
+            us -= _US
+            rem += 1
+        if rem >= _DAY_SECONDS:
+            rem -= _DAY_SECONDS
+            d += 1
+        if not 1 <= d <= 28:   # (every month has these)
+            ordinal = _ymd2ord(y, m, 1) + d - 1
+            if not 0 < ordinal <= _MAXORDINAL:
+                raise OverflowError("date value out of range")
             y, m, d = _ord2ymd(ordinal)
-            hour, rem = divmod(rem, 3600)
-            minute, second = divmod(rem, 60)
-            return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
-        raise OverflowError("date value out of range")
+        hour, rem = divmod(rem, 3600)
+        minute, second = divmod(rem, 60)
+        return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
 
     def __radd__(self, other: timedelta) -> datetime:
         return self + other
@@ -1969,10 +2037,14 @@ class datetime:
         return self + -other
 
     def _sub_by_datetime(self, other: datetime) -> timedelta:
+        if self._tzinfo is other._tzinfo:
+            days = 0 if self._year == other._year and self._month == other._month else (
+                _ymd2ord(self._year, self._month, 0) - _ymd2ord(other._year, other._month, 0))
+            return timedelta(days + self._day - other._day,
+                             (self._hour - other._hour) * 3600 + (self._minute - other._minute) * 60 + self._second - other._second,
+                             self._microsecond - other._microsecond)
         base = (self._naive_seconds() - other._naive_seconds()) * _US + (
             self._microsecond - other._microsecond)
-        if self._tzinfo is other._tzinfo:
-            return timedelta(microseconds=base)
         myoff = self.utcoffset()
         otoff = other.utcoffset()
         if _same_offset(myoff, otoff):
@@ -1995,6 +2067,7 @@ class datetime:
 _Date = date
 _Time = time
 _TZInfo = tzinfo
+_DateTime = datetime
 
 
 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:

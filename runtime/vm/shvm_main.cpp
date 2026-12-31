@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// shvm: the register VM on a desktop. `shvm IMAGE [ARG...]` runs an image `snakehead vm` compiled
+// shvm: the register VM on a desktop. `shvm IMAGE [ARG...]` runs an image `snakehead build --vm` compiled
 // (its sys.argv the image's path and the arguments);
 // `shvm --repl [ARG...]` is the REPL's device side on stdin and stdout (snakehead repl starts it),
 // its sys.argv the arguments. An executable with an image attached (attached.hpp: snakehead build
-// --kind=bundle) runs that, and all its arguments are the program's.
+// --vm --standalone) runs that, and all its arguments are the program's.
 #include <cerrno>
 #include <csignal>
 #include <cstring>
@@ -35,6 +35,9 @@ import snakehead;
 #endif
 #include "vm_host.hpp"
 #include "attached.hpp"
+#if SNAKEHEAD_VM_BORDER
+#include "border.hpp"
+#endif
 #include "../src/files.hpp"
 
 namespace {
@@ -84,6 +87,11 @@ bool read_stdin(void*, std::uint8_t* buf, std::size_t n)
     return got;
 }
 }  // namespace
+
+#if SNAKEHEAD_VM_BORDER
+// (a program's image has the standard modules' in it: this is asked by programs compiled to C++ alone)
+const std::uint8_t* snakehead::vm::border::standard_image(std::size_t* size) { return *size = 0, nullptr; }
+#endif
 
 int status = 0;
 int g_argc;

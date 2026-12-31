@@ -60,12 +60,13 @@ class Bench:
     def image(self, source: Path, name: str, *options: str) -> Path:
         out = OUT / name
         shutil.rmtree(out, ignore_errors=True)
-        cmd = [self.exe, "build", str(source), *options, "--kind=bytecode", "--runtime", str(ROOT / "runtime"), "-o", str(out)]
+        out.mkdir(parents=True)
+        cmd = [self.exe, "build", str(source), *options, "--vm", "--runtime", str(ROOT / "runtime"), "-o", str(out / f"{source.stem}.shbc")]
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             lines = [x for x in (r.stdout + r.stderr).splitlines() if "error:" in x]
             raise Failed("it does not compile for the VM: " + (lines or ["?"])[0].replace(str(ROOT) + os.sep, "")[-200:])
-        return next((out / "bytecode").glob("*.shbc"))
+        return out / f"{source.stem}.shbc"
 
     def prepare(self, kind: str, name: str) -> tuple[Path, Path, list[str]]:
         """What CPython runs, the image, and the arguments before the number of iterations."""

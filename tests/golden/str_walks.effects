@@ -1,0 +1,9 @@
+places: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, ValueError; may allocate: line 9 allocates a list
+pieces: noraise; may allocate: line 52 allocates a str
+spin: noraise; may allocate: line 60 allocates a list
+grows: noraise; may allocate: line 68 allocates a str
+walked: may raise TypeError; may allocate: line 77 calls pieces, which allocates a str (line 52)
+lists: may raise ValueError, AssertionError; may allocate: line 86 allocates a list
+$init: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, ValueError, AssertionError; may allocate: line 106 calls places, which allocates a list (line 9)
+$start: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, ValueError, AssertionError; may allocate: line 106 calls $init, which calls places, which allocates a list (line 9)
+lambda (line 95): noraise; may allocate: line 95 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates

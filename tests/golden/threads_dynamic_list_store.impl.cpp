@@ -50,9 +50,9 @@ void work(list<Cell*> xs, Int k, Int rounds)
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_ROOTS(xs, k, r_from_1, r_to_1, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
-                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(xs, k, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
@@ -62,13 +62,12 @@ void work(list<Cell*> xs, Int k, Int rounds)
             // L16: for i in range(len(xs)):
             //          if i % 4 == k:
             //              xs[i] = Cell(r)
-            Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-            Int i_to_2 = py::len(xs);  SNK_KEEP(i_to_2);
+            Int i_from_2 = Int(0);
+            Int i_to_2 = py::len(xs);
             std::int64_t i_a_2 = 0;
             std::int64_t i_b_2 = 0;
             bool i_cut_2 = false;
             py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-                    SNK_KEEP(i_from_2, i_to_2);
             {
                 py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                         SNK_KEEP(i_range_2);
@@ -91,13 +90,12 @@ void work(list<Cell*> xs, Int k, Int rounds)
                 // L16: for i in range(len(xs)):
                 //          if i % 4 == k:
                 //              xs[i] = Cell(r)
-                Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                Int i_to_1 = py::len(xs);  SNK_KEEP(i_to_1);
+                Int i_from_1 = Int(0);
+                Int i_to_1 = py::len(xs);
                 std::int64_t i_a_1 = 0;
                 std::int64_t i_b_1 = 0;
                 bool i_cut_1 = false;
                 py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                        SNK_KEEP(i_from_1, i_to_1);
                 if (i_cut_1) {
                     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                             SNK_KEEP(i_range_1);
@@ -137,7 +135,8 @@ void main()
             (Int) sum_of_comp, (Cell*) c, (Int) sum_of_comp_2, (Cell*) c_2);
 
     list<Cell*> xs = list<Cell*>::filled(64, nullptr);  SNK_KEEP(xs); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(23);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -163,14 +162,14 @@ void main()
             SNK_DROP(t, ts);
     // L28: print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
     for (Cell* c : xs.each_asked(xs_own_1)) {  SNK_KEEP(c); SNK_POLL(28);
         SNK_REQUIRE(py::not_none_attr_ok(c, "n"), 28);
         sum_of_comp += py::load(py::not_none(c)->n);
                 SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-    const bool xs_own_2 = xs.unshared();
+    py::ListNote xs_own_2 = xs.look();
     for (Cell* c_2 : xs.each_asked(xs_own_2)) {  SNK_KEEP(c_2); SNK_POLL(28);
         SNK_REQUIRE(py::not_none_attr_ok(c_2, "pad"), 28);
         sum_of_comp_2 += py::len(py::load(py::not_none(c_2)->pad));
@@ -219,6 +218,6 @@ void Cell::trace_fields(py::Tracer& t) const
     py::trace(t, this->pad);
 }
 
-SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Cell, "Cell", "__main__");
 
 }  // namespace snk::threads_dynamic_list_store

@@ -145,9 +145,10 @@ void snk_h_top()
     SNK_ROOTS((Optional<list<std::pair<Int, str>>>) a_1, (Optional<list<std::pair<Int, str>>>) a_2,
             (Optional<list<std::pair<Int, str>>>) a_3, (Optional<list<std::pair<Int, str>>>) a_5,
             (Optional<list<std::pair<Int, str>>>) a_7, (Optional<list<E>>) b_1,
-            (Optional<list<E>>) b_2, (Optional<list<E>>) b_3, (Optional<list<E>>) b_5,
-            (Optional<dict<str, E>>) c_1, (Optional<dict<str, E>>) c_2,
-            (std::variant<dict<E, Int>, Int>) d_1, (std::variant<dict<E, Int>, Int>) d_2,
+            (Optional<list<E>>) b_2, (Optional<list<E>>) b_3, (Optional<list<E>>) b_4,
+            (Optional<list<E>>) b_5, (Optional<dict<str, E>>) c_1, (Optional<dict<str, E>>) c_2,
+            (Optional<dict<str, E>>) c_3, (std::variant<dict<E, Int>, Int>) d_1,
+            (std::variant<dict<E, Int>, Int>) d_2, (std::variant<dict<E, Int>, Int>) d_3,
             (std::variant<dict<E, Int>, Int>) d_4, (std::variant<dict<E, Int>, Int>) d_5,
             (Optional<dict<str, std::pair<Int, double>>>) e_1,
             (Optional<dict<str, std::pair<Int, double>>>) e_2,
@@ -195,25 +196,29 @@ void snk_h_top()
     Optional<list<E>> b_1 = union_containers_typed::b(1);  SNK_KEEP(b_1); SNK_CHECK(72);
     Optional<list<E>> b_2 = union_containers_typed::b(0);  SNK_KEEP(b_2); SNK_CHECK(73);
     Optional<list<E>> b_3 = union_containers_typed::b(1);  SNK_KEEP(b_3); SNK_CHECK(74);
-    Optional<list<E>> b_4 = union_containers_typed::b(1);  SNK_CHECK(74);
+    Optional<list<E>> b_4 = union_containers_typed::b(1);  SNK_KEEP(b_4); SNK_CHECK(74);
     bool snk_u_2 = py::py_eq(
-            py::line_arg(b_3), b_4);  SNK_DROP(b_3); SNK_GC();
+            py::line_arg(b_3),
+            py::line_arg(b_4));  SNK_DROP(b_3, b_4); SNK_GC();
     Optional<list<E>> b_5 = union_containers_typed::b(1);  SNK_KEEP(b_5); SNK_CHECK(75);
     bool snk_u_3 = py::py_eq(
             py::line_arg(b_5), Optional<list<E>>{py::some, list<E>{E::A}});
             SNK_DROP(b_5); SNK_GC();
     Optional<dict<str, E>> c_1 = union_containers_typed::c(1);  SNK_KEEP(c_1); SNK_CHECK(76);
     Optional<dict<str, E>> c_2 = union_containers_typed::c(1);  SNK_KEEP(c_2); SNK_CHECK(77);
-    Optional<dict<str, E>> c_3 = union_containers_typed::c(1);  SNK_CHECK(77);
+    Optional<dict<str, E>> c_3 = union_containers_typed::c(1);  SNK_KEEP(c_3); SNK_CHECK(77);
     bool snk_u_4 = py::py_eq(
-            py::line_arg(c_2), c_3);  SNK_DROP(c_2); SNK_GC();
+            py::line_arg(c_2),
+            py::line_arg(c_3));  SNK_DROP(c_2, c_3); SNK_GC();
     std::variant<dict<E, Int>, Int> d_1 = union_containers_typed::d(1);
             SNK_KEEP(d_1); SNK_CHECK(78);
     std::variant<dict<E, Int>, Int> d_2 = union_containers_typed::d(1);
             SNK_KEEP(d_2); SNK_CHECK(79);
-    std::variant<dict<E, Int>, Int> d_3 = union_containers_typed::d(1);  SNK_CHECK(79);
+    std::variant<dict<E, Int>, Int> d_3 = union_containers_typed::d(1);
+            SNK_KEEP(d_3); SNK_CHECK(79);
     bool snk_u_5 = py::py_eq(
-            py::line_arg(d_2), d_3);  SNK_DROP(d_2); SNK_GC();
+            py::line_arg(d_2),
+            py::line_arg(d_3));  SNK_DROP(d_2, d_3); SNK_GC();
     std::variant<dict<E, Int>, Int> d_4 = union_containers_typed::d(1);
             SNK_KEEP(d_4); SNK_CHECK(80);
     std::variant<dict<E, Int>, Int> d_5 = union_containers_typed::d(0);
@@ -223,7 +228,8 @@ void snk_h_top()
             py::line_arg(b_2)), snk_u_2, snk_u_3, union_containers_typed::union_text_(
             py::line_arg(c_1)), snk_u_4, union_containers_typed::union_text_(
             py::line_arg(d_1)), snk_u_5, py::py_eq(
-            py::line_arg(d_4), d_5));  SNK_DROP(b_1, b_2, c_1, d_1, d_4, d_5); SNK_CHECK_GC(80);
+            py::line_arg(d_4),
+            py::line_arg(d_5)));  SNK_DROP(b_1, b_2, c_1, d_1, d_4, d_5); SNK_CHECK_GC(71);
     // L82: print(e(1), e(1) == e(1), g(1), g(1) == g(1), h(1), i(1), i(1) == i(1))
     Optional<dict<str, std::pair<Int, double>>> e_1 = union_containers_typed::e(1);
             SNK_KEEP(e_1); SNK_CHECK(82);

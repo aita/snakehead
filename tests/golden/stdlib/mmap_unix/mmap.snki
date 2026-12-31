@@ -58,4 +58,4 @@ class mmap(snakehead_memoryview.Memory): heap
   def __repr__() -> str: may raise Exception, IndexError, ValueError; may allocate
 def mmap___iter__(self: mmap) -> Iterator[bytes]: generator; may raise ValueError, Exception; may allocate; escapes self
 def $init() -> None: may raise Exception; may allocate
-cpp-interface 949798ca58a243a2b4c3b38a4619b3a2
+cpp-interface 43a321d2d2f3173060a3a4d6fc5fdaf6

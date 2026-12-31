@@ -51,6 +51,6 @@ f 49 53 1 <module>
 71 7 def main() -> None:
 76 14 main()
 file shapes_b.cycle_.cppm shapes_b.py
-85 9 class Square(Shape):
+79 9 class Square(Shape):
 file shapes_b.cycle_.cppm shapes_a.py
 44 6 class Shape:

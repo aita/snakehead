@@ -29,14 +29,13 @@ constexpr const char* snk_file_ = "dynamic_int_base_value.py";
 // L4: def f(t, *a, **k):
 SNK_SMALL Any f(Any t, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(t, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("f", 4, Any);  SNK_ROOTS(t, _dyn_k, (Any) a, (Any) k);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     // L4: return t(*a, **k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {t, a, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, k, t, tmp_1); SNK_CHECK_GC(4);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(4);
+    Any tmp_2 = py::dyn::call_spread(t, a, tmp_1);  SNK_CHECK(4);
     return tmp_2;
 }
 

@@ -59,6 +59,7 @@ from cpp.cpp import (
     Switch,
     TestS,
     TRaise,
+    TMissed,
     TRequire,
     TryGuard,
     Un,
@@ -385,7 +386,7 @@ class Found:
                 self.text(t)
                 self.text(n)
                 self.init(i)
-            case ExprS(e) | TestS(TRequire(e, _)) | TestS(TRaise(e, _)):
+            case ExprS(e) | TestS(TRequire(e, _)) | TestS(TMissed(e, _)) | TestS(TRaise(e, _)):
                 self.expr(e)
             case Return(result):
                 if result is not None:

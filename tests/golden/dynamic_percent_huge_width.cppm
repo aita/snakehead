@@ -7,7 +7,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_percent_huge_width;
@@ -27,7 +26,10 @@ inline Int w{};
 inline bool snk_h_set_w{};
 
 // L4: def shown(w, x, conv):
-str shown(Int w, std::variant<Int, str> x, str conv);
+str snk_h_ov200_shown(Int w, Int x, str conv);
+
+// L4: def shown(w, x, conv):
+str snk_h_ov250_shown(Int w, str x, str conv);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

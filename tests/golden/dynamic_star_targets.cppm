@@ -118,8 +118,7 @@ template <> inline Any spread<std::pair<Int, Int>>(std::pair<Int, Int> t)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(0)), b});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(85);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(85);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(85);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
             fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
@@ -132,10 +131,10 @@ template <> inline Any spread<std::pair<Int, Int>>(std::pair<Int, Int> t)
             return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_5, tmp_6, tmp_7});
-            SNK_KEEP(tmp_8); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6);
-            SNK_DROP(tmp_7); SNK_CHECK_GC(85);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_7); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(85);
+    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_5, tmp_6, tmp_7); SNK_CHECK(85);
     return py::box(std::pair<Any, Any>{tmp_4, tmp_8});
 }
 
@@ -164,8 +163,7 @@ template <> inline Any spread<std::tuple<double, str, Int>>(std::tuple<double, s
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(0)), b});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(85);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(85);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(85);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
             fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
@@ -178,10 +176,10 @@ template <> inline Any spread<std::tuple<double, str, Int>>(std::tuple<double, s
             return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_5, tmp_6, tmp_7});
-            SNK_KEEP(tmp_8); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6);
-            SNK_DROP(tmp_7); SNK_CHECK_GC(85);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_7); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(85);
+    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_5, tmp_6, tmp_7); SNK_CHECK(85);
     return py::box(std::pair<Any, Any>{tmp_4, tmp_8});
 }
 
@@ -209,8 +207,7 @@ template <> inline Any spread<std::tuple<Int>>(std::tuple<Int> t)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(0)), b});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(85);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(85);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(85);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
             fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
@@ -223,10 +220,10 @@ template <> inline Any spread<std::tuple<Int>>(std::tuple<Int> t)
             return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_5, tmp_6, tmp_7});
-            SNK_KEEP(tmp_8); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6);
-            SNK_DROP(tmp_7); SNK_CHECK_GC(85);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_7); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(85);
+    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_5, tmp_6, tmp_7); SNK_CHECK(85);
     return py::box(std::pair<Any, Any>{tmp_4, tmp_8});
 }
 

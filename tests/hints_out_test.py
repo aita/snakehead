@@ -92,7 +92,7 @@ REFUSED: dict[str, str] = {
         "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
         "cases/isinstance_generic_below",
         "cases/special_methods_generic",
-        "cases/std_collections_more", "cases/std_queue", "cases/std_re_threads",
+        "cases/std_collections_more",
         "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
         "cases/threads_unshared", "cases/threads_unshared_fixed", "cases/threads_unshared_function",
         "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
@@ -120,12 +120,12 @@ REFUSED: dict[str, str] = {
         "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
+    "cases/exception_late_parts": "a traceback, which no Any holds yet",
     "cases/functools_reduce_initial": "reduce(initial=...)",
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
     "cases/typing_self_more": "add_note() of an Any",
-    "cases/union_operations": "an augmented assignment to a narrowed field",
-    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic"), GENERIC),
+    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic", "cases/value_classes_generic"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}
@@ -205,9 +205,9 @@ def expected(program: Path) -> bytes | None:
 def outcome(program: Path, want: bytes, cc: str | None) -> tuple[str, str]:
     """'same', 'differs' or 'refused', and why; compiled with [cc], or on the VM."""
     if cc is None:
-        command = [SNAKEHEAD, "vm", program.name, "--run", "--dynamic", "-o", program.stem + ".shbc"]
+        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--build-dir", program.stem + "_vm"]
     else:
-        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--cc", cc, "--no-debug", "-o", program.stem + "_" + cc]
+        command = [SNAKEHEAD, "run", "--native", program.name, "--dynamic", "--cc", cc, "--no-debug", "--build-dir", program.stem + "_" + cc]
     _, out, err = run([*command], program.parent, timeout=600)
     if out == want:
         return "same", ""
@@ -244,8 +244,6 @@ def main() -> int:
         wanted = dict(zip(programs, pool.map(expected, programs.values()), strict=True))
         run_all = [name for name in programs if wanted[name] is not None]
         results = {(name, "vm"): r for name, r in zip(run_all, pool.map(lambda n: outcome(programs[n], wanted[n] or b"", None), run_all), strict=True)}
-        # (what only the VM refuses: threads)
-        results = {key: r for key, r in results.items() if not (r[0] == "refused" and "the register VM runs one thread" in r[1])}
         some = [n for n in run_all if n not in REFUSED]
         native = sorted(random.Random(args.seed).sample(some, min(args.native, len(some))))
         results |= {(name, args.cc): r for name, r in zip(native, pool.map(lambda n: outcome(programs[n], wanted[n] or b"", args.cc), native), strict=True)}

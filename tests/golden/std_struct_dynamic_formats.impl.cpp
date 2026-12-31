@@ -83,7 +83,7 @@ Any lambda_closure_3::operator()(Any f)
     SNK_DEF("<lambda>", 16, Any);
 
     // L16: list(struct.iter_unpack(f, b"12345678"))
-    list<tuple_of<Any>> comp;
+    list<tuple_of<Any>> comp = list<tuple_of<Any>>::to_fill();
     tuple_of<Any> elt = py::unset<tuple_of<Any>>();
             SNK_ROOTS(comp, elt, (std::variant<bytes, str>) tmp_1,
                     (Iterator<tuple_of<Any>>*) iter_unpack_1,

@@ -64,7 +64,7 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 390 116 d.update(other)
 399 0 
 405 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-407 822 def update(self, other=(), /, **kwds):
+407 826 def update(self, other=(), /, **kwds):
 413 0 
 g 488
 g 491
@@ -102,7 +102,7 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 52 51 _note_ordered(self._snk_of)
 53 52 return d
 57 54 held = "_snk_d" if isinstance(self._snk_of, dict) else "_snk_l" if isinstance(self._snk_of, list) else ""
-67 55 return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
+68 55 return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
 86 57 def _snk_named(self):
 91 59 return attributes_to_sort(self._snk_of)
 96 61 def __len__(self):
@@ -185,74 +185,74 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 587 155 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
 590 156 d = _vars_in_any_order(of)
 593 157 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-608 160 def object_dict(of):
-612 161 if _has_vars(of):
-614 162 return ObjectDict(of)
-619 163 if isinstance(of, type):
-624 164 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-627 165 _vars_in_any_order(of)   # (or its TypeError)
-631 166 if hasattr(type(of), "__slots__"):
-638 167 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-646 168 _note_vars(of)
-648 169 return ObjectDict(of)
-653 9 from _dyn_collections import DictBase
-658 0 
-661 37 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
-667 9 from _dyn_collections import DictBase
-g 728
-729 9 from _dyn_collections import DictBase
-g 731
-732 9 from _dyn_collections import DictBase
-g 734
-735 9 from _dyn_collections import DictBase
-g 737
-738 9 from _dyn_collections import DictBase
-g 740
-741 9 from _dyn_collections import DictBase
-g 743
-744 9 from _dyn_collections import DictBase
-g 746
-747 9 from _dyn_collections import DictBase
-g 749
-750 9 from _dyn_collections import DictBase
-g 752
-753 9 from _dyn_collections import DictBase
-g 755
-756 9 from _dyn_collections import DictBase
-g 758
-759 9 from _dyn_collections import DictBase
-g 761
-762 9 from _dyn_collections import DictBase
-g 765
-766 9 from _dyn_collections import DictBase
-g 768
-769 9 from _dyn_collections import DictBase
-g 771
-772 9 from _dyn_collections import DictBase
-g 774
-775 9 from _dyn_collections import DictBase
-g 777
-778 9 from _dyn_collections import DictBase
-g 780
-781 9 from _dyn_collections import DictBase
-g 783
-784 9 from _dyn_collections import DictBase
-g 786
-787 9 from _dyn_collections import DictBase
-g 789
-790 9 from _dyn_collections import DictBase
-g 794
-795 9 from _dyn_collections import DictBase
-g 798
-799 9 from _dyn_collections import DictBase
-g 801
-802 9 from _dyn_collections import DictBase
-g 804
-805 9 from _dyn_collections import DictBase
+607 160 def object_dict(of):
+611 161 if _has_vars(of):
+613 162 return ObjectDict(of)
+618 163 if isinstance(of, type):
+623 164 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+626 165 _vars_in_any_order(of)   # (or its TypeError)
+630 166 if hasattr(type(of), "__slots__"):
+637 167 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+645 168 _note_vars(of)
+647 169 return ObjectDict(of)
+652 9 from _dyn_collections import DictBase
+657 0 
+660 37 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
+666 9 from _dyn_collections import DictBase
+g 727
+728 9 from _dyn_collections import DictBase
+g 730
+731 9 from _dyn_collections import DictBase
+g 733
+734 9 from _dyn_collections import DictBase
+g 736
+737 9 from _dyn_collections import DictBase
+g 739
+740 9 from _dyn_collections import DictBase
+g 742
+743 9 from _dyn_collections import DictBase
+g 745
+746 9 from _dyn_collections import DictBase
+g 748
+749 9 from _dyn_collections import DictBase
+g 751
+752 9 from _dyn_collections import DictBase
+g 754
+755 9 from _dyn_collections import DictBase
+g 757
+758 9 from _dyn_collections import DictBase
+g 760
+761 9 from _dyn_collections import DictBase
+g 764
+765 9 from _dyn_collections import DictBase
+g 767
+768 9 from _dyn_collections import DictBase
+g 770
+771 9 from _dyn_collections import DictBase
+g 773
+774 9 from _dyn_collections import DictBase
+g 776
+777 9 from _dyn_collections import DictBase
+g 779
+780 9 from _dyn_collections import DictBase
+g 782
+783 9 from _dyn_collections import DictBase
+g 785
+786 9 from _dyn_collections import DictBase
+g 788
+789 9 from _dyn_collections import DictBase
+g 793
+794 9 from _dyn_collections import DictBase
+g 797
+798 9 from _dyn_collections import DictBase
+g 800
+801 9 from _dyn_collections import DictBase
+g 803
+804 9 from _dyn_collections import DictBase
 file dynamic_vars_order_quick.cppm dynamic_vars_order_quick.py
 0 39 main()
-37 10 class Point:
-90 16 class Some(Point):
+38 10 class Point:
+91 16 class Some(Point):
 file dynamic_vars_order_quick.impl.cpp dynamic_vars_order_quick.py
 0 39 main()
 48 17 def __init__(self, go: Any, x: Any) -> None:
@@ -260,24 +260,24 @@ file dynamic_vars_order_quick.impl.cpp dynamic_vars_order_quick.py
 56 19 if go:
 59 20 super().__init__(x)
 f 49 62 17 __init__
-69 10 class Point:
-71 13 tags: int = field(default_factory=lambda: 5)
-79 23 def names(p):
-84 24 out = []
-90 25 for k, v in vars(p).items():
-97 26 out.append(k)
-100 27 return out
-f 80 101 23 names
-104 30 def main():
-111 31 b = Some(True, 3)
-113 32 e = Some(False, 0)
-116 33 print(names(b), names(e))
-122 34 setattr(e, ['w'][0], 1)
-126 35 print(names(b), names(e), e.w, hasattr(e, 'y'))
-f 105 140 30 main
-143 0 
-f 144 148 1 <module>
-166 30 def main():
-171 39 main()
-g 250
-251 39 main()
+65 10 class Point:
+67 13 tags: int = field(default_factory=lambda: 5)
+71 23 def names(p):
+76 24 out = []
+82 25 for k, v in vars(p).items():
+89 26 out.append(k)
+92 27 return out
+f 72 93 23 names
+96 30 def main():
+104 31 b = Some(True, 3)
+106 32 e = Some(False, 0)
+109 33 print(names(b), names(e))
+115 34 setattr(e, ['w'][0], 1)
+120 35 print(names(b), names(e), e.w, hasattr(e, 'y'))
+f 97 132 30 main
+135 0 
+f 136 140 1 <module>
+158 30 def main():
+163 39 main()
+g 242
+243 39 main()

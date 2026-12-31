@@ -236,8 +236,8 @@ let module_ ~file (m : A.module_) : A.module_ =
 let kinds = function
   | Top -> None
   | Of s ->
-    if S.for_all (function Tup _ | Int | Bool | Float | Str | Bytes | None_ -> true | _ -> false) s
-    then Some (S.exists (function Tup _ -> true | _ -> false) s, S.exists (function Tup _ -> false | _ -> true) s)
+    if S.for_all (function Tup _ | Tups _ | Int | Bool | Float | Str | Bytes | None_ -> true | _ -> false) s
+    then Some (S.exists (function Tup _ | Tups _ -> true | _ -> false) s, S.exists (function Tup _ | Tups _ -> false | _ -> true) s)
     else None
 
 exception Unsure
@@ -245,7 +245,7 @@ exception Unsure
 (* What a field's value is, as far as two fields differ: objects of two classes meet in a class above both *)
 let type_of_atom = function
   | Obj _ -> "object"
-  | Fn _ | Bound _ | Bound_cls _ | Cls _ | Iter _ | Exc _ | Not_impl -> raise Unsure
+  | Fn _ | Bound _ | Bound_cls _ | Cls _ | Iter _ | Exc _ | Not_impl | Std _ | Meth _ -> raise Unsure
   | Arr floats -> if floats then "array of floats" else "array of ints"
   | a -> type_name a
 
@@ -502,19 +502,26 @@ let decide (units : unit_in list) =
    and so is all that it is stored to. Only those that store into an attribute or an item: another does nothing to a type that is worth a load *)
 let idle_defs (states : state list) =
   let reached = Hashtbl.create 64 in
+  (* (a def's copies, for a constant or for a type, are made of its body as it is after this pass: a call of one is a call of it) *)
+  let written l = match A.constant_copy l with 0 -> l | i -> A.copied (- (A.first_constant_copy + ((i - 1) * A.constant_copies_apart))) l in
   List.iter (fun st -> for id = 0 to st.nfns - 1 do
                 let f = st.fns.(id) in
-                if f.reached || f.opened || f.as_value then Hashtbl.replace reached (f.u.cname, f.loc) () done) states;
+                if f.reached || f.opened || f.as_value then Hashtbl.replace reached (f.u.cname, written f.loc) () done) states;
   let rec stores (t : A.expr) = match t.desc with
     | A.Attribute _ | A.Subscript _ -> true
     | A.Tuple ts | A.List ts -> List.exists stores ts
     | A.Starred x -> stores x
     | _ -> false in
+  (* (one whose hints are all there says what it stores, called or not, and is typed code's: tests/marker_test.py) *)
+  let hinted f (d : A.funcdef) =
+    let own = d.fargs.posonlyargs @ d.fargs.args in
+    let own = if f.cls <> None then (match own with _ :: r -> r | [] -> []) else own in
+    d.returns <> None && List.for_all (fun (a : A.arg) -> a.annotation <> None) (own @ d.fargs.kwonlyargs @ Option.to_list d.fargs.vararg @ Option.to_list d.fargs.kwarg) in
   let st = List.hd states in
   for id = 0 to st.nfns - 1 do
     let f = st.fns.(id) in
     match f.body with
-    | Def d when not (Hashtbl.mem reached (f.u.cname, f.loc) || f.ext || f.u.std || f.gen || f.is_async) && of_dynamic_code f.u
+    | Def d when not (hinted f d) && not (Hashtbl.mem reached (f.u.cname, written f.loc) || f.ext || f.u.std || f.gen || f.is_async) && of_dynamic_code f.u
                  && f.kind = Plain && d.decorators = [] && not (special f.name || List.mem f.name Unreached.called_by_runtime)
                  && (match f.parent with None -> true | Some p -> (match st.fns.(p).body with Module _ -> true | _ -> false))
                  && (match f.cls with Some c -> let k = st.classes.(c) in k.top && not (k.opaque || k.outside || k.enum) | None -> true)

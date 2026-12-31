@@ -48,7 +48,7 @@ Int a(Any n);
 Any b(Int n);
 
 // L18: def c(n):
-Int c(std::variant<Int, str> n);
+Int snk_h_ov200_c(std::variant<Int, str> n);
 
 // L35: def shown(n):
 Any shown(Int n);

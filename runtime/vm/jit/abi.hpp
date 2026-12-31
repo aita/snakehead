@@ -5,8 +5,16 @@
 // compile in a second (docs/design/jit.md).
 #pragma once
 
+#if __STDC_HOSTED__
 #include <cstddef>
 #include <cstdint>
+#else   // (the stencils: always for Linux, whose C++ library a Mac does not have; clang's own headers are enough)
+#include <stddef.h>
+#include <stdint.h>
+namespace std {
+using ::int32_t, ::int64_t, ::size_t, ::uint8_t, ::uint16_t, ::uint32_t, ::uint64_t, ::uintptr_t;
+}
+#endif
 
 namespace snakehead::vm::jit {
 
@@ -37,6 +45,16 @@ struct L {
     std::size_t capacity;
 };
 
+// an iterator of dynamic code (DynIter), as far as a step over a list reads it
+struct Walk {
+    const void* type;
+    W src, count;
+    std::int64_t index, stop, step;
+    std::int32_t kind, mode;
+    bool back;
+};
+constexpr std::int32_t walks_sequence = 0;   // DI_SEQ
+
 // a function value (FnObj); what it captured follows
 struct Fn {
     const void* type;
@@ -45,6 +63,7 @@ struct Fn {
     std::uint32_t captures;
     const void* wraps;
     const void* attrs;
+    const void* typed;
     bool loose;
 };
 
@@ -90,6 +109,8 @@ struct Loop {
     const void* code;        // its own code (null: none)
     std::int64_t fails;      // how often that code may still leave by a guard
 };
+// Where a page of the heap has its cells and which of them are taken (gc.hpp, PageHeader)
+constexpr std::size_t gc_page_header = 1584, gc_page_alloc = 40;
 
 // How a function's result becomes the Any that dynamic code expects, by its return type
 enum Boxes : std::uint8_t { box_int_ = 1, box_bool_, box_float_, box_same, box_asked };   // (box_asked: by the VM's function)

@@ -131,7 +131,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<V*> comp;  SNK_KEEP(comp);
+    list<V*> comp = list<V*>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(15);
 
@@ -147,7 +147,8 @@ void snk_h_top()
     py::store_global(threads_sorting_objects::out_,
             py::stored_global<list<Int>>(list<Int>{0, 0, 0, 0}));
 
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
 
     for (std::int64_t i_2 = 0; i_2 < 4; ) {  SNK_GC_POLL(25);
 
@@ -206,7 +207,7 @@ void snk_h_top()
     py::print(py::load_global(threads_sorting_objects::out_), snk_u, py::load(item_2->n));
             SNK_DROP(item_2); SNK_CHECK_GC(31);
 
-    list<V*> comp_3;  SNK_KEEP(comp_3);
+    list<V*> comp_3 = list<V*>::to_fill();  SNK_KEEP(comp_3);
 
     for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_POLL(33);
 
@@ -220,7 +221,8 @@ void snk_h_top()
     py::store_global(threads_sorting_objects::changing, py::stored_global<list<V*>>(comp_3));
             SNK_DROP(comp_3);
 
-    list<::snk::threading::Thread*> comp_4;  SNK_KEEP(comp_4);
+    list<::snk::threading::Thread*> comp_4 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_4);
 
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(45);
 
@@ -315,7 +317,7 @@ void V::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(V, "V", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(V, "V", "__main__");
 
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 

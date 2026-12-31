@@ -85,7 +85,7 @@ SNK_SMALL S* S::make()
 // L30: def make(cls):
 S* S::snk_h_new_2_S_0()
 {
-    SNK_LIB_DEF(S*);
+    SNK_LIB_FRAME(S*);
 
     // L30: def make(cls): return cls()
     SNK_RAISE(py::exception_with<TypeError>(
@@ -134,12 +134,10 @@ str h(Any c, tuple_of<Int> a)
     SNK_TRY {
         // L15: return type(c(*a)).__name__
         Any tmp_1 = py::dyn::box_copy(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_1});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
+        Any tmp_2 = py::dyn::positional_of(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(15);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_2, tmp_3});
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
+        Any tmp_4 = py::dyn::call_spread(c, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(15);
         str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_4}));
                 SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(15);
         result = tmp_5;  SNK_KEEP(result);
@@ -178,8 +176,8 @@ void snk_h_top()
             (const py::Descriptor*) c_item_1, (const py::Descriptor*) c_1, (list<Any>) comp,
             (py::shadow::ErasedWide) held_2, (const py::Descriptor*) k, (str) h_7, (str) tmp_1,
             (A*) mk_1, (std::variant<Int, str, std::monostate>) f_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (str) tmp_5, (S*) make_1, (std::variant<Int, str, std::monostate>) f_2,
-            (str) tmp_6, (str) tmp_7);
+            (str) tmp_5, (S*) make_1, (std::variant<Int, str, std::monostate>) f_2, (str) tmp_6,
+            (str) tmp_7);
 
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&A::descriptor),
@@ -260,13 +258,12 @@ void snk_h_top()
     dynamic_abstract_values::k = py::stored_global<Any>(py::box(&A::descriptor));  SNK_GC();
     SNK_TRY {
         // L26: k(**{"v": 3})
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+        Any tmp_2 = py::dyn::no_arguments();  SNK_KEEP(tmp_2); SNK_CHECK(26);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("v")), py::box(Int(3))});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_3});
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(26);
-        py::dyn::run(py::dyn::Op(37), "/*", {dynamic_abstract_values::k, tmp_2, tmp_4});
-                SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(26);
+        Any tmp_4 = py::dyn::keywords_of(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(26);
+        py::dyn::call_spread(dynamic_abstract_values::k, tmp_2, tmp_4);
+                SNK_DROP(tmp_2); SNK_CHECK(26);
     } SNK_EXCEPT(TypeError, e) {
         // L27: print(e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);

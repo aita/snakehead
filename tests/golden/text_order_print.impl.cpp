@@ -67,15 +67,16 @@ str A::repr_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((H*) h_1, (std::variant<A*, Int>) print_arg1, (A*) print_arg2, (A*) print_arg3,
-            (str) value_1, (str) value_2, (str) print_text1, (A*) print_arg0_2,
-            (std::variant<A*, Int>) print_arg1_2, (str) value_3, (list<A*>) print_arg0_3,
-            (A*) print_arg1_3, (A*) print_arg2_2, (str) _str_1, (str) print_sep, (str) value_4,
-            (str) print_text0_2, (A*) print_arg1_4, (str) value_5, (str) print_text0_3,
-            (str) value_6, (str) tmp_1, (str) _format_1, (str) value_7);
 
-    text_order_print::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    text_order_print::log = py::stored_global<list<str>>(list<str>::to_fill());
     text_order_print::g = py::stored_global<A*>(py::init(py::make<A>(), "g"));
+            SNK_ROOTS((H*) h_1, (std::variant<A*, Int>) print_arg1, (A*) print_arg2,
+                    (A*) print_arg3, (str) value_1, (str) value_2, (str) print_text1,
+                    (A*) print_arg0_2, (std::variant<A*, Int>) print_arg1_2, (str) value_3,
+                    (list<A*>) print_arg0_3, (A*) print_arg1_3, (A*) print_arg2_2, (str) _str_1,
+                    (str) print_sep, (str) value_4, (str) print_text0_2, (A*) print_arg1_4,
+                    (str) value_5, (str) print_text0_3, (str) value_6, (str) tmp_1, (str) _format_1,
+                    (str) value_7);
     // L23: h = H()
     H* h_1 = py::init_rooted(py::make<H>());  SNK_KEEP(h_1); SNK_CHECK_GC(23);
     text_order_print::h = py::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(23);

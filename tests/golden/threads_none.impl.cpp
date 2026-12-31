@@ -50,7 +50,7 @@ void flips(Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -124,7 +124,7 @@ void main()
     SNK_DEF("main", 43, void);
 
     set<str> kinds;
-    list<Int> wrong;
+    list<Int> wrong = list<Int>::to_fill();
             SNK_ROOTS(kinds, wrong, (set<str>) known, (list<::snk::threading::Thread*>) comp,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) readers,
                     (fn<void()>) _call1_1, (::snk::threading::Thread*) writer,
@@ -134,7 +134,8 @@ void main()
             {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
             "'NoneType' object has no attribute 'n' and no __dict__ for setting new attributes"});
             SNK_KEEP(known); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu49_14 = 0; ZuZu49_14 < 2; ) {  SNK_GC_POLL(49);
         const std::int64_t ZuZu49_14_end_1 = py::range_block_end(ZuZu49_14, 2, 1);
         for (; ZuZu49_14 < ZuZu49_14_end_1; ZuZu49_14++) {  SNK_GC();
@@ -215,6 +216,6 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 }  // namespace snk::threads_none

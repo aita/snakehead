@@ -78,7 +78,7 @@ str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
+str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L100: def ismount(path: StrPath) -> bool:
 // Test whether a path is a mount point

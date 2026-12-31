@@ -23,7 +23,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 LANGS = ROOT / "tools" / "bench_drafts" / "langs" / "snakehead"
-PROGRAMS = [(HERE / "typed.py", ["1"]), (HERE / "exits.py", ["1"]), (HERE / "excs.py", ["1"]), (HERE / "mixed.py", ["1"]), (HERE / "dyn.py", ["1"]), (LANGS / "nbody.py", ["100000"]),
+PROGRAMS = [(HERE / "typed.py", ["1"]), (HERE / "exits.py", ["1"]), (HERE / "excs.py", ["1"]), (HERE / "mixed.py", ["1"]), (HERE / "dyn.py", ["1"]), (HERE / "ops.py", ["1"]), (LANGS / "nbody.py", ["100000"]),
             (LANGS / "bintrees.py", ["13"]), (ROOT / "tests" / "corpus" / "aobench.py", ["48", "1"])]
 TIME = re.compile(r"^(?:part (\w+)|render|step|time): ([\d.]+) s$", re.M)
 
@@ -46,12 +46,12 @@ def main() -> int:
         if a.only and a.only not in src.stem:
             continue
         image = a.out / (src.stem + ".shbc")
-        subprocess.run([a.snakehead, "vm", str(src), "-o", str(image)], check=True, capture_output=True)
+        subprocess.run([a.snakehead, "build", "--vm", str(src), "-o", str(image)], check=True, capture_output=True)
         engines: dict[str, tuple[list[str], dict[str, str]]] = {
             "interpreter": ([a.interp, str(image)], env), "JIT": ([a.jit, str(image)], env)}
         if not a.no_cpp:
             built = a.out / ("cpp_" + src.stem)
-            subprocess.run([a.snakehead, "build", str(src), "--cc", "clang", "--release", "--no-debug", "-o", str(built)],
+            subprocess.run([a.snakehead, "build", str(src), "--cc", "clang", "--release", "--no-debug", "--build-dir", str(built)],
                            check=True, capture_output=True, cwd=ROOT)
             engines["C++"] = ([str(next(built.glob(f"*-release/{src.stem}.exe")))], env)
         if not a.no_python:

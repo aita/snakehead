@@ -88,7 +88,7 @@ void main()
     rows.append(std::tuple<str, Optional<Int>, Optional<str>>{"w", Optional<Int>{py::nothing},
             Optional<str>{py::nothing}});
     // L33: print(rows, [b for _, a, b in rows if a is None])
-    list<Optional<str>> comp;  SNK_KEEP(comp);
+    list<Optional<str>> comp = list<Optional<str>>::to_fill();  SNK_KEEP(comp);
     for (std::tuple<str, Optional<Int>, Optional<str>> held_3 : rows) {  SNK_KEEP(held_3);
         auto& [ZuZu33_16, a, b] = held_3;  SNK_POLL(33);
         if (a == none) {  SNK_GC();

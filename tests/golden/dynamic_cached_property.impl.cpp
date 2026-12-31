@@ -50,20 +50,21 @@ Any A::v()
 
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_2{"_snk_cached_v"};
+    static constinit const py::dyn::Site site_snk_cached_v_3{"_snk_cached_v"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
     // L11: functools.cached_property
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(this), py::box(str("_snk_cached_v"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_snk_cached_v_1, py::box(this)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(11);
     if (!tmp_2) {
         // L11: functools.cached_property
         list<Any> _snk_compute_v_1 = _snk_compute_v();  SNK_CHECK(11);
         Any snk_u = py::box(_snk_compute_v_1);  SNK_KEEP(snk_u); SNK_GC();
-        py::dyn::setattr(site_snk_cached_v_1, py::box(this), snk_u);
+        py::dyn::setattr(site_snk_cached_v_2, py::box(this), snk_u);
                 SNK_DROP(snk_u); SNK_CHECK_GC(11);
     }
     // L11: functools.cached_property
-    Any tmp_3 = py::dyn::getattr(site_snk_cached_v_2, py::box(this));
+    Any tmp_3 = py::dyn::getattr(site_snk_cached_v_3, py::box(this));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
     return tmp_3;
 }
@@ -86,18 +87,17 @@ Any g(Any n)
     Int r = 1;
     // L5: for i in range(2, n + 1): r *= i
     Int i_from_1 = Int(2);
-            SNK_ROOTS(n, r, i_from_1, (Any) tmp_1, (Any) tmp_2, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(n, r, i_from_1, (Any) tmp_1, (Any) tmp_2, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(5);
     Any tmp_2 = py::box(py::dyn::index_value(tmp_1));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(5);
     Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(5);
-    Int i_to_1 = tmp_3;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_3;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

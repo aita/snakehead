@@ -112,10 +112,10 @@ l 589 590
 714 114 d.update(other._snk_held())
 719 116 d.update(other)
 724 119 def _new(cls, *args):
-731 121 return cls(*args)
+730 121 return cls(*args)
 742 0 
 748 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-750 822 def update(self, other=(), /, **kwds):
+750 826 def update(self, other=(), /, **kwds):
 756 0 
 g 848
 g 851
@@ -167,13 +167,13 @@ g 67
 119 19 for args in ((), ([1],), ([1], [2])):
 127 20 try:
 129 21 print(make(*args))
-l 128 138
-140 23 print(err)
-l 139 142
-147 24 try:
-149 25 print(frozenset([1], [2]))
-l 148 153
-155 27 print(err)
-l 154 157
-f 40 158 1 <module>
-162 3 from collections import defaultdict
+l 128 137
+139 23 print(err)
+l 138 141
+146 24 try:
+148 25 print(frozenset([1], [2]))
+l 147 152
+154 27 print(err)
+l 153 156
+f 40 157 1 <module>
+161 3 from collections import defaultdict

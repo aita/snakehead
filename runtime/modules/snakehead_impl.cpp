@@ -66,7 +66,7 @@ module;
 #include <sys/stat.h>   // place.cpp, log.cpp
 #if !defined(_WIN32)
 #include <unistd.h>
-#if !defined(__wasm__)
+#if !defined(__wasm__) && !defined(__APPLE__)
 #include <sys/random.h>   // builtins.cpp: the secret of the hashes
 #endif
 #if defined(__APPLE__)
@@ -88,6 +88,7 @@ module;
 #include <sys/auxv.h>
 #include <sys/resource.h>   // errors.cpp: the bounds of the native stack
 #include <sys/syscall.h>
+#include <linux/membarrier.h>   // threads.cpp
 #include <unistd.h>
 #include <unwind.h>
 #elif !defined(_WIN32)
@@ -135,6 +136,7 @@ module;
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/decimal.hpp"
 #include "snakehead/core/hash.hpp"
+#include "snakehead/set_order.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/number.hpp"
 #include "snakehead/core/output.hpp"

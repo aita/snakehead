@@ -9,7 +9,6 @@
 //         UnboundLocalError.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_unbound_instances;
@@ -34,13 +33,22 @@ struct Box : Object {
     Any dyn_attrs_{};
 
     // L24: def pick(self, x, bind):
-    Any pick(std::variant<Int, str> x, bool bind);
+    Any pick(Any x, Any bind);
+
+    // L24: def pick(self, x, bind):
+    Any snk_h_ov200_pick(Int x, bool bind);
+
+    // L24: def pick(self, x, bind):
+    Any snk_h_ov250_pick(str x, bool bind);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L5: def maybe(x, bind):
-Any maybe(std::variant<Int, str> x, bool bind);
+Any snk_h_ov200_maybe(Int x, bool bind);
+
+// L5: def maybe(x, bind):
+Any snk_h_ov250_maybe(str x, bool bind);
 
 template <class T> SNK_SMALL Any last(list<T> xs);
 

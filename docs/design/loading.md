@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: decided, A and B for 0.4, C for 0.5** (2026-12-26). A is built ([docs/ffi.md](../ffi.md)), and B, for programs that
-run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled. C is not built.
+run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled, and section 11 how a loaded class derives from the program's. C is built for Linux, and with it the form of D that the owner has approved (section 4).
 
 What a program may load after it has started, how it says so in Python, and what is checked: a C library
 chosen at run time, a module as bytecode, and a compiled module in a development build.
@@ -14,8 +14,8 @@ chosen at run time, a module as bytecode, and a compiled module in a development
 |---|---|---|---|
 | A | a C library, its functions known from a cdef | any program | Windows, Linux, macOS, Android |
 | B | a Python module as VM bytecode (an image) | a program with the VM linked in | everywhere, the web and iOS included |
-| C | a module Snakehead compiled, while it is being developed | a development build | Windows, Linux |
-| D | a module Snakehead compiled, shipped apart from the program | nobody now | see section 5 |
+| C | a module Snakehead compiled, while it is being developed | a program that loads modules, on the VM or compiled in any profile | Linux; Windows not yet |
+| D | a module Snakehead compiled, shipped apart from the program | the same, where both are made by one version and one toolchain | as C; see section 5 |
 
 Each has its own mechanism because each has a different thing in common with the program: A shares the
 C ABI, B the VM's instruction set, C the whole C++ of the runtime.
@@ -74,7 +74,7 @@ The VM already loads images one after another, each linked to what the earlier o
 works so). What is missing is a way to ask for it, and the checks.
 
 **In Python**, nothing new: a directory on `sys.path` and `importlib.import_module(name)`. Under CPython
-it finds `name.py`; under Snakehead `name.shbc`, made by `snakehead vm` from that file. The value is a
+it finds `name.py`; under Snakehead `name.shbc`, made by `snakehead build --lib --vm` from that file. The value is a
 module of dynamic type, so its attributes are `Any`.
 
 ```python
@@ -107,25 +107,74 @@ for name in names:
 
 ## 4. C: a compiled module in a development build
 
-Decided: the executable keeps the runtime, the edited modules are shared libraries built by the same
-toolchain, checked by a key. And:
+**Built for 0.5, on Linux** (2026-12-31). Decided: the executable keeps the runtime, the modules are shared libraries built by the same
+toolchain, checked by a key. What the building settled is **[Proposed]**:
 
-- **The thunk takes the context**: `Any (*)(Context*, const Any* args, std::size_t n)`. The VM has the context in hand, and a
-  module's code entered this way needs no thread-local read to find it. (Functions called directly
-  in C++ still read it, by the decided way.)
-- **The runtime stays in the executable**, not in a third library. Once the core is separate with a C
-  ABI, a shared `snakehead_core` becomes possible; it would make every allocation's slow path and every
-  container call an indirect one in all programs, to serve development builds only.
+```bash
+snakehead build app.py                  # snakehead.build: build(register=["api"])
+snakehead build --lib plugins/greet.py  # plugins/libgreet.so, with the program's options
+```
+
+The names are the owner's (2026-12-31; `docs/design/libraries.md`): `--lib` and the system's own name for the file. A program that loads modules
+takes compiled ones without a word in its project file (the owner, 2026-12-31). **Nothing can check what such a module does**, as an image is checked: `load_native=False` refuses them, for a program that loads what others
+wrote. `load_native=True` makes a build where they are not supported an error, which else loads bytecode alone.
+
+1. **It is the same module as B's.** What `build --lib --vm` makes an image of, dynamic code compiled alone (`Syntax.Loaded`), goes to the C++ back end. So it finds the
+   program by name, takes and gives the same values, and may be loaded as `greet.shbc` or as `libgreet.so`; a directory that has both gives the library. (`greet.so` would be CPython's
+   own module, which it takes before `greet.py`. `libgreet.so` is that for a module `libgreet`: `build --lib` makes none beside a `libgreet.py`, and none over a library that is not Snakehead's.
+   It is opened by its whole path, as the system may have a library of the name.)
+2. **How it hands itself over**: as the program's own modules are handed to those that it loads. The library has the module of `Driver.Exports` in it, whose call of
+   `importlib._provide` gives the names and a function for their values. The VM's side needed nothing new for that, so there is no second record of what a
+   module exports, and no thunk of its own: a call of `greet.register` is one of a function value of compiled dynamic code.
+3. **What the two share.** The library has nothing of the runtime's sources. It is linked with its symbols open, and the program with `-rdynamic`, so that they are the program's: functions, descriptors,
+   and the state of a thread (`context`, the heap, the flag of the safe points), which generated code reads as a thread-local of the executable, without a call (`SNAKEHEAD_NATIVE_MODULE`,
+   `-ftls-model=initial-exec`). Inline functions and templates of the runtime's headers are weak in both: the first one loaded serves all, so a type of the runtime's has one address, which is what says a type.
+   The names of generated code (`snk::...`, and the runtime's templates over its types) are local to the library, by its version script: it may have its own copy of `functools`,
+   compiled for other uses than the program's.
+4. **The key** (`Driver.Loadable.key`) is a text in both, a line for each thing that the two have to agree on: the module's name, this Snakehead's version and executable, the C++ compiler and its version, `--int`,
+   the collector, threads, the options that the project and `SNAKEHEAD_CLANG_FLAGS` add, and the contents of the runtime. **The profile is no such thing** (measured with clang's record layouts: the same in dev, release and the VM, but for two
+   fields that the VM's `Context` has at its end), so one library serves all three. A library with debug checks needs a program with them. The instruction sets that the compiler was let use (`--cpu`) are lines too, each asked of the processor.
+   The library's text is read in the file **before** `dlopen`, which would run its constructors, and so are its ELF header (another machine's file) and its size (a file cut short, which would end the program with a signal). What is
+   said then names every line that differs, with both values. It is no protection against a file that lies: compiled code is not verified as an image is, and can do anything.
+   **Not judged**: whether what the module imports of the program has the types it had (it is dynamic code: a call finds that out, with a `TypeError`), the version of the C++ library that is loaded, and instruction sets of processors other than x86-64.
+5. **One that does not go with the program is passed over** for `greet.shbc` beside it, or in a later directory (the owner, 2026-12-31; `docs/design/libraries.md`, 5.4): after an update of Snakehead, or on another processor, the
+   program goes on. So for a file without a key, a C library that has the name by chance. `SNAKEHEAD_LOAD_LOG=1` says which and why on stderr; without bytecode it is the text of the `ImportError`. One that goes with the program but cannot be opened, or is cut
+   short, is an `ImportError` all the same: it is damaged. Both forms hold a digest of their sources, and two in one directory that differ in it are an `ImportError`.
+6. **On the register VM** (the owner, 2026-12-31: native code and bytecode are to be equals) the library is opened by the same code. `shvm` for a program that loads is then built with the border of
+   [vm-in-programs.md](vm-in-programs.md) in it, which is told that the program is on its own side: its values go over as a loaded module's do in a compiled program, with one difference. A dict that typed code of the
+   program holds (`dict[str, int]`, also a `dict[str, Any]`) stays the VM's, and the library has it by reference (`held_kind` in `runtime/vm/border.inc`, a `TableKind` of [typed-tables.md](typed-tables.md)); one that the library
+   made becomes such a dict where typed code takes it. A module that the VM's program loads as bytecode is called at the VM's own speed; a call into a library costs the crossing (below).
+7. **Nothing is closed.** A module that was changed is loaded by the next run of the program. The file is replaced by renaming, so a program that runs keeps the one it has.
+8. **What the library's objects do**: the standard modules that a compiled module imports are the VM's (section 9), so its values cross the border of [vm-in-programs.md](vm-in-programs.md) where an image's do
+   not. What that border does not take is met more often: usage.md lists it. One case was a fault of the border's own: a list of compiled dynamic code given to a typed function of the library's.
+
+**Measured** (2026-12-31, clang 18, 4 cores of a cloud machine, one program; the better of two runs): `bench/vm_jit/dyn.py` as a module of a release program, compiled against the VM with its JIT: `arith` 4.8 and 7.5 ms, `dfib` 1.2 and 1.1,
+`dobjects` 3.6 and 7.3, `dlist` 16.9 and 27.7; CPython 3.14: 45, 5, 38 and 49. The module is built in 1.7 s, the program in 44 s (release, the runtime compiled before); in the dev profile
+the two are close, 2.4 and 1.2 s. `-rdynamic` makes the program 10% larger
+(34.8 to 38.2 MB, with debug information).
+
+On the VM, against the one that loads bytecode alone: its size is 15.1 MB for 13.4, its start 2.96 ms for 2.83, and `bench/vm_jit` takes 0.97 of the time with the JIT and 0.96 without on average (raising an exception of the program's own: `own` 6.2 ms for 5.7, `cleanup` 10.9 for 10.5). A call of a function of a library from the program is 119 ns, of a bytecode module's 11, CPython's 34; an iteration of a loop in the module 3.6 ns for 7.5. Where typed code of the program makes the call in a loop (`m.f(i)`, `m` an `Any`), it is 177 ns for a library, 215 for bytecode. So a library pays where a call does some work.
+
+**Not there yet**, each with an error that says so:
+
+- a class that derives from one of the program's, the standard library's or another loaded module's. Section 11 makes such a class out of one of the VM's;
+  it needs a form for C++'s. Nor does a loaded module derive from a class of a compiled one. Such modules are loaded as bytecode, beside compiled ones;
+- Windows (per-thread state is read through the TEB there, decided 2026-12-20, with the dynamic C runtime for both), macOS, `--static-cxx`, and the VM of `build --vm --standalone`, which has its own C++ library in it: such a program loads bytecode;
+- replacing a module while the program runs;
+- hints: a loaded module's are not read (section 9), so its code is dynamic code's, compiled. Keeping those that name only built-in types would make it typed code.
 
 ## 5. D: what the new core changes for shipped native modules
 
-Decided: none are built; one built later takes the executable's toolchain. The
+**Approved by the owner** (2026-12-31), and what section 4 gives in the release profile: a module that works only with a program made by the same version of Snakehead and the same toolchain, which
+the key checks. It has to be built again for each release of the program.
+
+A module for programs of **other** versions or toolchains is not built. The
 reason: the module and the runtime meet in C++. When the core is mini-C++ with a C ABI and can be
 translated to C, a module generated **as C** meets it in C: the object header, the context's first
 fields, and a versioned table of the core's functions. Then any C compiler would do.
 
 It would still freeze those layouts for good, and generic containers would cross only by their
-representation. So the decision stands; the condition for reopening it is a program that needs native
+representation. So that stays undone; the condition for reopening it is a program that needs native
 speed in a part shipped separately, after the translation to C exists. Until then, keep the way open at
 no cost: **the core's functions take the context as a parameter and never call back through C++**.
 
@@ -145,7 +194,7 @@ no cost: **the core's functions take the context as a parameter and never call b
 1. **A**: small, and independent of the VM.
 2. **B**: the verifier and the hashes first, then `import_module`. Useful for a host's scripts at once.
 3. **C** (threads change the per-thread state).
-4. **D**: not planned.
+4. **D**: with C, for one version and one toolchain (section 5).
 
 A and B come in 0.4 (decided, 2026-12-24) and C in 0.5 (moved, 2026-12-26), together with tests that run on the VM and call the
 program's release build ([SPEC.md](../../SPEC.md), section 10): the record of what the VM may call is the same as C's.
@@ -178,23 +227,33 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 
 **B**, as built (**[Proposed]** too):
 
-1. **A program that runs on the VM loads modules** (`--kind=bytecode`, `--kind=bundle`, `snakehead vm --run`), and so does one compiled
+1. **A program that runs on the VM loads modules** (`--vm`, `--vm --standalone`, `snakehead run`), and so does one compiled
    to C++, which links the VM in ([vm-in-programs.md](vm-in-programs.md), section 3; section 10 below is what was planned). The VM that loads is built with
    `runtime/vm/build.py --loading`, for a program that imports `importlib.import_module` and no other: others' VMs have neither the
-   import nor the check in them. That is the build option of section 6 so far; `loading=` and a host's list of refused modules are not built.
-2. **A loaded module is dynamic code compiled alone** (`snakehead vm --module`; `Syntax.Loaded`): its hints are taken off, as
+   import nor the check in them. That is the build option of section 6 so far; `loading=` is not built.
+2. **A loaded module is dynamic code compiled alone** (`snakehead build --lib --vm`; `Syntax.Loaded`): its hints are taken off, as
    the program's types are not known there, and CPython reads none at a call. Its imports of anything but itself and a few standard modules run
    when it does, by name, in section 3's order. So there is **no hash of an interface**: what it finds of the program is looked up by name, and
    converted at the call.
-3. **Standard modules in it are its own copies**, compiled into the image: those whose code the check follows, 18 of them. The
-   others are an error of `vm --module`. Files, sockets and processes are therefore the program's to give.
+3. **The standard library is the program's to give** (`compiler/ocaml/src/semantic/given_std.ml`). An image from outside cannot be trusted with the natives that open
+   files or read C's memory, and the check cannot follow them. So:
+   - A few modules are the image's own copies, checked with it: those whose names the compiler knows (`typing`, `dataclasses`, `enum`, `contextmanager`) and small ones
+     that dynamic code has a form of its own of (`Syntax.Loaded.compiled`).
+   - A module that the program imports itself it shares, by a function of dynamic code that gives the value of each public name, as its own modules' are
+     given. A few go together (`Given_std.kin`), as one's objects are the other's: `tomllib` gives `datetime`'s.
+   - The others are in one image, the same for every program, which each carries: in its own image on the VM, in the executable where it is compiled to C++
+     (`runtime/vm/standard.cpp`). It is loaded, unchecked, when a module first imports one of them. The compiler makes it once for each version of itself and of `stdlib/`,
+     and keeps it in the user's cache (`Driver.Standard`; `SNAKEHEAD_STANDARD_IMAGE` names one that is there already).
+   - What no value of dynamic code stands for has a form of its own there: overloaded functions (`open`, `subprocess.run`) and generic ones, in `stdlib/_given_*.py`.
+   - `build(refuse=[...])` names modules that no loaded one may import.
+   Two copies of a class can meet: the program's `io` and the image's. A path of the other copy goes as its text; anything else is a `TypeError`.
 4. **What the program exports** is what `build(register=[...])` names. The image says which modules the program has, so an import of
    another is an `ImportError` with that reason, and not a search on `sys.path`.
 5. **The hash of the layouts** is one of the instructions' names, beside the image's version: an image holds no offset
    and no layout of the runtime's, which the VM works out from the fields' types when it links.
 6. **The check** (`runtime/vm/verify.cpp`) reads the bytes itself, before the loader, and runs each function over abstract values, a state of
    its registers where jumps and handlers go. It accepts what it has a rule for, and names the rest: a native without a signature in its table, a
-   protocol, an enum of typed code. Registers hold no type but a variable's, so `vm --module` writes some more into the
+   protocol, an enum of typed code. Registers hold no type but a variable's, so `build --lib --vm` writes some more into the
    code: the type of a new list or dict (in a `NOP` after it), and a test for `None` where a field or a variable is read
    that the module sets later. Of code that nothing reaches, which never runs but which
    the JIT reads, it checks the jumps and the indexes into the image's tables. It refuses what takes too long to check (4 million register states, 400 million steps).
@@ -204,15 +263,17 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
    of the program's or of another's.
 8. **A module that raises while it is imported** is forgotten, as in CPython, and its code runs again at the next import; the image stays loaded.
    No image is unloaded: the VM's tables of functions and classes only grow, where section 3 has an image collected.
-9. **The module's object** is an `Any` whose type is `module`. Its variables can be set from outside; its functions
+9. **A variable of the program's** is set by a function that the compiler writes into its module (`compiler/ocaml/src/driver/settable.ml`), so that all that is worked out
+   of the program counts with other values. On the VM the store is made by the variable's place, and the function is there for that alone.
+10. **The module's object** is an `Any` whose type is `module`. Its variables can be set from outside; its functions
    and classes cannot, as its own code calls them directly. There is no `sys.modules`.
-10. **A name read before the module that is running has bound it** is an `AttributeError`, as in CPython, by the line that binds it: an import
+11. **A name read before the module that is running has bound it** is an `AttributeError`, as in CPython, by the line that binds it: an import
     cycle between two loaded modules behaves the same.
 
 ## 10. What a program compiled to C++ would need to load modules
 
 **Built** (2026-12-25): [vm-in-programs.md](vm-in-programs.md) says how. This section is the plan from before, kept for its reasons; one thread, no class
-derived from the program's, and way (a) of item 3 are what was built.
+derived from the program's (section 11 has that now), and way (a) of item 3 are what was built.
 
 The verifier (`runtime/vm/verify.cpp`), the checks of the image's head and the search on `sys.path` assume nothing that only a
 VM program has: the verifier includes no header of the runtime's and is told what the program exports by names. They
@@ -272,3 +333,71 @@ That is 4,500 to 7,300 lines without the last row, the size of B as built or twi
 others not at all. The first step comes first and alone:
 the VM's tests on the threaded collector, with no C++ program yet.
 
+## 11. Classes that derive from the program's
+
+**Built for 0.5** (**[Proposed]**). Compiled code takes for granted that it knows each class below its own: which methods are virtual, what a method may raise, what a
+class attribute is. A class that comes later would make all of that false. So the class is there before:
+
+1. **For each class that a loaded module may derive from, the compiler writes one below it** (`compiler/ocaml/src/driver/adapters.ml`), the *adapter*, in dynamic code with
+   hints. Its methods ask whether the object's class has a method of its own (`_snakehead_derive.over`), call that, and else the program's. The hints convert what goes
+   in and out. To the rest of the compiler it is a class like any other, so nothing that it works out is wrong. The program is loaded twice for it, as it is for
+   what it exports; what the compiler does not take of an adapter is left out of it, with the reason, which the class statement then gives
+   (`SNAKEHEAD_SHOW_ADAPTERS=1` prints those, `=all` the text). The adapters of a module are imported when a class first derives from one.
+2. **The class statement** of the loaded module is compiled as a class that derives from nothing (`Syntax.Loaded.derived`): its methods take any object, and `super().m(...)` is a
+   call that finds `m` above. So the check of section 9 needs to know nothing of the program's class.
+3. **The class that Python code sees is made when the statement runs** (`runtime/vm/derived.inc`), below the adapter, with the members of the compiled one. An object of it is the
+   adapter's but for its type: on the VM an object of the VM's, in C++ the adapter's struct, with its virtual functions. Dynamic code finds its members first, as those of any class.
+4. **Before the program's `__init__` has run** its fields have no value, which typed code would read. The object is of another type until then, one that is below nothing: it
+   takes attributes, and typed code refuses it. An `__init__` that ends without that call, or that catches what the call raised, is a `TypeError`.
+5. **Class attributes** are read through a hidden method (`Check.const_getter`), and the adapter's asks the class.
+6. **A default value** is given by compiled code at the call, so one that differs in the loaded class would never be used: it is refused, as typed code's own is across modules.
+7. **The standard library's**: those of the image have their adapters in it, and those of a module that the program shares are made with the program's. They are a list
+   (`Exports.derived_from`) and the exceptions, as each makes the calls of its methods virtual, and the image longer to compile.
+
+8. **`@dataclass`** on such a class: the fields that come first are the program's, which are not known where the module is compiled. So the methods that `dataclass()` writes are calls of
+   `stdlib/_snakehead_data.py`, which asks the fields as it runs: its `__init__` gives the program's own what is its, and sets the rest. An image of a loaded module says the fields of its
+   other dataclasses too (and none of reflection's other facts), for `fields()`, `asdict()` and the like on either side. The `==` and the `repr()` of the program's dataclasses are in their
+   adapters, so that typed code asks the class below.
+
+9. **Static and class methods** run on an object, in typed code too: that of the call, or one that no `__init__` ran on where they are called on the class. So the adapter's are
+   class methods, whose `cls` is the loaded module's class, and `cls(...)` in one of the program's makes an object of it (`Decl.add_makers`).
+10. **A property's setter** is a hidden method, which the adapter has as any other. A class with the property and no setter has none, as in CPython.
+
+11. **A class of another loaded module, and several bases.** A loaded module's own class is compiled for its own objects, whose fields and methods the compiler knows; that is four times as
+    fast as the form of section 2 above. So a class that derives from nothing of the program's is compiled twice (`Syntax.Loaded.twin_of`): as itself, and as a derived class is, without its class
+    attributes, for those that derive from it in another image or have it beside another base. What the second form cannot have leaves the class without one, and `build --lib --vm` compiles again
+    without it where an error is found in it. When a class statement runs, its bases are put in one line, as CPython's `__mro__` (`merged` in `derived.inc`): the loaded modules' classes, and
+    then one of the program's or the library's, or `_snakehead_plain.Plain`. A class that another line has already gets a new one that stands for it.
+    An object of the class below is **none** of the first form's to compiled code, which would read its fields where they are not. `isinstance()`, `issubclass()` and `except` ask
+    further (`dyn::stands_for`), and a loaded module asks them as it runs.
+
+The cost to a program that loads modules: a call of a method of an exported class is virtual. An object of the program's own classes never asks.
+
+## 12. What a module gives to typed parameters
+
+**Built for 0.5** (**[Proposed]**).
+
+- **`Iterable[T]` and `Sequence[T]`** are no types of the compiled code: such a function is compiled for a list, for a tuple and for an iterator (`Syntax.Read_params`), and typed calls choose
+  one. A call from dynamic code chooses as it runs (`read_variant` in `runtime/src/dynamic.cpp`, `variant_for` in `runtime/vm/dynamic.inc`); another iterable than those is made a
+  list of, which the function only reads. The adapters of section 11 are written with the same hints, so a loaded class overrides all three.
+- **`Iterator[T]`**: an iterator over what the module gave that converts each value when it is asked for: `AnySteps` in `dynamic.hpp`; on the VM a generator that the compiler writes for
+  each such T of the exported modules (`Exports.steps`). A generator of the program's that comes back is itself. On the VM a parameter's type in the image says T (tag 23): a
+  generator says what it yields, and typed code reads its values unchecked.
+- **Dicts** are shared: [typed-tables.md](typed-tables.md).
+- **`Callable[[...], R]`**: typed code calls one with raw values, so a function of a module's cannot be given to it as it is. In C++ `Dyn_conv.to_text` writes the conversion. On the VM the
+  type says the signature (tag 25), and a function that has another, or that is dynamic code's, is given as one that the compiler writes for that signature (`Exports.steps`, `_snk_typed0`):
+  it calls the module's and converts. The module's own function comes back where one crosses again, and tracebacks do not show the one between.
+- **A generic function** is exported as its instance for `Any`. One that compares values of its type parameter has none: what `==` of two `Any`s runs is not in what the compiler
+  worked out of its body.
+
+## 13. What a module puts into the program's containers
+
+**[Decided]** by the owner (2026-12-30): types stay strict by default, and an option of the compiler makes the border behave as CPython's. Built for 0.5: the containers. The option's name is
+**[Proposed]**; arguments, variables, attributes and results belong to it too and are not built.
+
+- **By default** nothing becomes an `Any` silently. A container keeps the types of its hint, or without one those that the program puts in, and another value is a `TypeError`.
+- **`--open-exports[=NAME,...]`**, `build(open_exports=...)`: the containers of the registered modules (`Syntax.Open_containers`: at a module's top, in a class's body, and what methods give `self`)
+  hold anything. Such a module is dynamic code, in which the inference already takes a name that a loaded module reaches as an `Any`, and local variables keep their types; the hints of its containers
+  are read as `Any`, and its others are checked. A typed module that does not compile so, because it uses an element without narrowing it, is dynamic code too (`Driver.Exports.with_users`).
+- **`--ignore-hints`** ([trust-hints.md](trust-hints.md), 7) is another question: it takes away every hint of a module, for programs whose hints are wrong.
+- A program without the option is loaded and compiled as if it were not there; with it, one that loads nothing or registers nothing is an error.

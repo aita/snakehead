@@ -9,7 +9,7 @@ class Seen: heap
 class ByInt: heap
   def __getitem__(at: int) -> int: may raise IndexError, RecursionError; may allocate
 class ByStr: heap
-  def __getitem__(at: str) -> float: may raise KeyError, RecursionError; may allocate; escapes at
+  def __getitem__(at: str) -> float: may raise KeyError, RecursionError; noalloc; escapes at
 class ByBoth: heap
   def __getitem__(at: tuple[int, int]) -> int: may raise RecursionError; may allocate
   def $ov240___getitem__(at: int) -> str: may raise ValueError, RecursionError; may allocate
@@ -39,10 +39,11 @@ class Added: heap
   def __init__() -> None: may raise RecursionError; may allocate
   def __getitem__(at: int | str) -> float | int: may raise RecursionError; noalloc; escapes at
   def __setitem__(at: int | str, v: float | int) -> None: may raise RecursionError; may allocate; escapes at, v
-def anything(x: int | str) -> float | int | str | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
-def index_any(box: Hidden, k: tuple[int, str]) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes box, k
-def store_any(box: Hidden, k: str, v: float) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes box, k, v
+def $ov200_anything(x: int) -> int: may raise TypeError, AttributeError, RecursionError; may allocate; escapes x
+def $ov250_anything(x: str) -> str: may raise TypeError, AttributeError, RecursionError; may allocate; escapes x
+def index_any(box: Hidden, k: tuple[int, str]) -> str: may raise TypeError, AttributeError, RecursionError, KeyError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes box, k
+def store_any(box: Hidden, k: str, v: float) -> None: may raise TypeError, AttributeError, RecursionError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes box, k, v
 def takes(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 71fe9cf09e59c19fb21f379f3b11504c
+def $init() -> None: may raise TypeError, AttributeError, RecursionError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, RecursionError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+cpp-interface 36bf4ca7d647a9aed453c63ab5b16b9c

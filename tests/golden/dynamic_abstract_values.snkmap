@@ -26,52 +26,52 @@ f 106 110 33 g
 113 31 class T(S):
 127 14 def h(c, *a):
 134 15 try: return type(c(*a)).__name__
-l 135 146
-148 16 except TypeError as e: return str(e)
-l 147 150
-151 15 try: return type(c(*a)).__name__
-f 128 152 14 h
-155 21 def mk(c=A): return c()
-f 156 171 21 mk
-174 4 class A(ABC):
-190 10 class M(A):
-196 28 class S(A):
-202 0 
-206 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
-217 18 for c in (A, M, B): print(h(c))
-230 19 kinds = {"a": A, "b": B}
-234 20 print([h(k) for k in kinds.values()])
-245 21 def mk(c=A): return c()
-248 22 try: mk()
-l 249 250
-252 23 except TypeError as e: print(e)
-l 251 254
-256 24 print(mk(B).f())
-260 25 k = A
-261 26 try: k(**{"v": 3})
-l 262 270
-272 27 except TypeError as e: print(e)
-l 271 274
-276 34 print(T.make().f())
-279 35 try: S.make()
-l 280 281
-283 36 except TypeError as e: print(e)
-l 282 285
-286 37 try: A(1)
-l 287 295
-297 38 except TypeError as e: print(e)
-l 296 299
-f 175 300 1 <module>
-304 4 class A(ABC):
-g 395
-396 4 class A(ABC):
-g 414
-415 4 class A(ABC):
-g 429
-430 4 class A(ABC):
-g 443
-444 4 class A(ABC):
+l 135 144
+146 16 except TypeError as e: return str(e)
+l 145 148
+149 15 try: return type(c(*a)).__name__
+f 128 150 14 h
+153 21 def mk(c=A): return c()
+f 154 169 21 mk
+172 4 class A(ABC):
+188 10 class M(A):
+194 28 class S(A):
+200 0 
+204 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
+215 18 for c in (A, M, B): print(h(c))
+228 19 kinds = {"a": A, "b": B}
+232 20 print([h(k) for k in kinds.values()])
+243 21 def mk(c=A): return c()
+246 22 try: mk()
+l 247 248
+250 23 except TypeError as e: print(e)
+l 249 252
+254 24 print(mk(B).f())
+258 25 k = A
+259 26 try: k(**{"v": 3})
+l 260 267
+269 27 except TypeError as e: print(e)
+l 268 271
+273 34 print(T.make().f())
+276 35 try: S.make()
+l 277 278
+280 36 except TypeError as e: print(e)
+l 279 282
+283 37 try: A(1)
+l 284 292
+294 38 except TypeError as e: print(e)
+l 293 296
+f 173 297 1 <module>
+301 4 class A(ABC):
+g 392
+393 4 class A(ABC):
+g 411
+412 4 class A(ABC):
+g 426
+427 4 class A(ABC):
+g 440
+441 4 class A(ABC):
+g 455
+456 4 class A(ABC):
 g 458
 459 4 class A(ABC):
-g 461
-462 4 class A(ABC):

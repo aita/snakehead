@@ -151,15 +151,15 @@ SNK_SMALL V* V::snk_u_ZuZuabs_Zu()
     }
     static constexpr py::Function fn_{"__abs__", snk_file_, 21};
     SNK_FRAME(V*);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) value_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L22: return V(-self.x if self.x < 0 else self.x)
     bool tmp_1 = py::dyn::lt(this->x, py::box(Int(0)));  SNK_CHECK_GC(22);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_1) {
         Any tmp_2 = py::dyn::neg(this->x);  SNK_CHECK(22);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     } else {
-        value_1 = this->x;  SNK_KEEP(value_1);
+        value_1 = this->x;
     }
     return py::init(py::make<V>(), value_1);
 }
@@ -209,7 +209,7 @@ SNK_SMALL V* V::times(Any n)
 SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
 {
     SNK_DEF("fold", 56, Any);
-    SNK_ROOTS(f, xs, _dyn_start, (Any) start, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_ROOTS(f, xs, _dyn_start, (Any) start, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     Any start = py::box(_dyn_start);  SNK_KEEP(start); SNK_GC();
     // L57: return functools.reduce(f, xs, *start)
@@ -227,10 +227,9 @@ SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
             SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*001", {f, xs, start});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(57);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_start, f, start, tmp_1, tmp_2, tmp_3, xs);
-            SNK_CHECK_GC(57);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_start, f, start, xs); SNK_CHECK_GC(57);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(57);
     return tmp_4;
 }
 
@@ -456,7 +455,7 @@ void snk_h_top()
     //          print(k, f(7, 2), f(7.5, 2))
     Any tmp_7 = py::dyn::callmethod(site_items_1, dyn_operator::ops, {});
             SNK_KEEP(tmp_7); SNK_CHECK(32);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_7);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_7);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
     while (loop_1.next(item32_4)) {  SNK_KEEP(item32_4); SNK_GC_POLL(32);
         // L32: for k, f in ops.items():
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item32_4, 2));

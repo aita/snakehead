@@ -186,7 +186,7 @@ def main() -> None:
         if len(sys.argv) == 1:
             for name in ["typed", "anys"]:
                 out = folder / f"{name}.shbc"
-                subprocess.run([COMPILER, "vm", ROOT / f"bench/vm_jit/{name}.py", "-o", out], check=True, capture_output=True)
+                subprocess.run([COMPILER, "build", "--vm", ROOT / f"bench/vm_jit/{name}.py", "-o", out], check=True, capture_output=True)
         wrong: Counter[str] = Counter()
         paths = sorted(folder.glob("*.shbc"))
         with ProcessPoolExecutor(4) as pool:

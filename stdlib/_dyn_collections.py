@@ -468,8 +468,12 @@ class Counter(DictBase):
                 for elem, count in iterable.items():
                     counts[elem] = count + counts.get(elem, 0)
             else:
-                for elem in iterable:
-                    counts[elem] = counts.get(elem, 0) + 1
+                if type(self) is Counter:
+                    for elem in iterable:
+                        _bump(counts, elem, 1)
+                else:
+                    for elem in iterable:
+                        counts[elem] = counts.get(elem, 0) + 1
         if kwds:
             self.update(kwds)
 
@@ -883,10 +887,10 @@ def _deque_items(d, state):
 def _deque_items_reversed(d, state):
     i = len(d)
     while True:
+        if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+            return
         if d._snk_state != state:
             raise RuntimeError("deque mutated during iteration")
-        if i == 0:
-            return
         i -= 1
         yield d[i]
 

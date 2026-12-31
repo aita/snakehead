@@ -138,10 +138,15 @@ StrEnum.zfill: may raise AttributeError, TypeError, ValueError, IndexError, KeyE
 I.__str__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
 I.__format__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
 i: noraise; noalloc
-s: noraise; noalloc
-l: noraise; noalloc
-d: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 33 runs a dynamic operation, which may do anything
-f: noraise; noalloc
+s: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+$ov200_s: noraise; noalloc
+$ov250_s: noraise; noalloc
+$ov200_l: noraise; noalloc
+$ov250_l: noraise; noalloc
+$ov200_d: noraise; noalloc
+$ov250_d: noraise; noalloc
+$ov200_f: noraise; noalloc
+$ov250_f: noraise; noalloc
 b: noraise; noalloc
 e: noraise; noalloc
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything

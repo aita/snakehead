@@ -1,5 +1,7 @@
 area: may raise OverflowError; noalloc
-describe: noraise; may allocate: line 15 allocates a str
+describe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 allocates a str
+$ov200_describe: noraise; may allocate: line 15 allocates a str
+$ov250_describe: noraise; may allocate: line 16 allocates a str
 total: noraise; may allocate: line 22 makes an int that has no range (`s` has no range), which may be a big int, which allocates
 words: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
 main: may raise OverflowError, ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 allocates a str

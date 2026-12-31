@@ -141,183 +141,179 @@ g 956
 993 462 """Like dict.update() but add counts instead of replacing them."""
 998 463 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
 1008 464 if iterable is not None:
-1017 465 if isinstance(iterable, dict) and not self._snk_d:
-1034 466 _fill(self._snk_d, iterable)   # (values that are no numbers too)
-1044 467 elif isinstance(iterable, dict):
-1055 468 for elem, count in iterable.items():
-1065 469 counts[elem] = count + counts.get(elem, 0)
-1077 471 for elem in iterable:
-1083 472 counts[elem] = counts.get(elem, 0) + 1
-1098 473 if kwds:
-1100 474 self.update(kwds)
-1105 476 def subtract(self, iterable=None, /, **kwds):
-1119 477 """Like dict.update() but subtracts counts instead of replacing them.
-1124 481 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
-1134 482 if iterable is not None:
-1141 483 if isinstance(iterable, dict):
-1152 484 for elem, count in iterable.items():
-1162 485 counts[elem] = counts.get(elem, 0) - count
-1174 487 for elem in iterable:
-1178 488 counts[elem] = counts.get(elem, 0) - 1
-1192 489 for elem in kwds:
-1196 490 counts[elem] = counts.get(elem, 0) - kwds[elem]
-1209 492 def copy(self):
-1214 494 return _new(type(self), self)
-1222 496 def __copy__(self):
-1227 497 return self.copy()
-1232 499 def __repr__(self):
-1237 500 if not self._snk_d:
-1246 501 return f"{type(self).__name__}()"
-1248 502 try:
-1251 503 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
-l 1249 1255
-1257 505 d = self._snk_d                    # handle case where values are not orderable
-l 1256 1260
-1262 506 return f"{type(self).__name__}({d!r})"
-1268 508 def __eq__(self, other):
-1274 509 "True if all counts agree. Missing counts are treated as zero."
-1279 510 if not isinstance(other, Counter):
-1282 511 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
-1290 512 for c in (self, other):
-1299 513 for e in c._snk_d:
-1305 514 if self[e] != other[e]:
-1312 515 return False
-1318 516 return True
-1322 518 def __le__(self, other):
-1327 519 "True if all counts in self are a subset of those in other."
-1332 520 if not isinstance(other, Counter):
-1334 521 return NotImplemented
-1342 522 for c in (self, other):
-1351 523 for e in c._snk_d:
-1357 524 if self[e] > other[e]:
-1364 525 return False
-1370 526 return True
-1375 528 def __lt__(self, other):
-1382 530 if not isinstance(other, Counter):
-1384 531 return NotImplemented
-1389 532 return self <= other and self != other
-1408 534 def __ge__(self, other):
-1412 536 if not isinstance(other, Counter):
-1414 537 return NotImplemented
-1419 538 return other <= self
-1429 540 def __gt__(self, other):
-1435 542 if not isinstance(other, Counter):
-1437 543 return NotImplemented
-1442 544 return other <= self and self != other
-1460 546 def __add__(self, other):
-1467 547 """Add counts from two counters."""
-1475 548 if not isinstance(other, Counter):
-1477 549 return NotImplemented
-1481 550 result = Counter()
-1489 551 for elem, count in self._snk_d.items():
-1500 552 newcount = count + other[elem]
-1506 553 if newcount > 0:
-1508 554 result[elem] = newcount
-1516 555 for elem, count in other._snk_held().items():
-1530 556 if elem not in self._snk_d and count > 0:
-1537 557 result[elem] = count
-1542 558 return result
-1546 560 def __sub__(self, other):
-1553 561 """Subtract count, but keep only results with positive counts."""
-1561 562 if not isinstance(other, Counter):
-1563 563 return NotImplemented
-1567 564 result = Counter()
-1575 565 for elem, count in self._snk_d.items():
-1586 566 newcount = count - other[elem]
-1592 567 if newcount > 0:
-1594 568 result[elem] = newcount
-1602 569 for elem, count in other._snk_held().items():
-1616 570 if elem not in self._snk_d and count < 0:
-1624 571 result[elem] = 0 - count
-1630 572 return result
-1634 574 def __or__(self, other):
-1640 575 """Union is the maximum of value in either of the input counters."""
-1649 576 if not isinstance(other, Counter):
-1651 577 return NotImplemented
-1655 578 result = Counter()
-1664 579 for elem, count in self._snk_d.items():
-1675 580 other_count = other[elem]
-1680 581 newcount = other_count if count < other_count else count
-1684 582 if newcount > 0:
-1686 583 result[elem] = newcount
-1694 584 for elem, count in other._snk_held().items():
-1708 585 if elem not in self._snk_d and count > 0:
-1715 586 result[elem] = count
-1720 587 return result
-1724 589 def __and__(self, other):
-1729 590 """Intersection is the minimum of corresponding counts."""
-1737 591 if not isinstance(other, Counter):
-1739 592 return NotImplemented
-1743 593 result = Counter()
-1752 594 for elem, count in self._snk_d.items():
-1763 595 other_count = other[elem]
-1768 596 newcount = count if count < other_count else other_count
-1772 597 if newcount > 0:
-1774 598 result[elem] = newcount
-1778 599 return result
-1782 601 def __pos__(self):
-1787 602 "Adds an empty counter, effectively stripping negative and zero counts"
-1793 603 result = Counter()
-1800 604 for elem, count in self._snk_d.items():
-1812 605 if count > 0:
-1814 606 result[elem] = count
-1818 607 return result
-1822 609 def __neg__(self):
-1827 610 """Subtracts from an empty counter.  Strips positive and zero counts,
-1833 613 result = Counter()
-1840 614 for elem, count in self._snk_d.items():
-1852 615 if count < 0:
-1855 616 result[elem] = 0 - count
-1860 617 return result
-1864 619 def _keep_positive(self):
-1869 620 """Internal method to strip elements with a negative or zero count"""
-1872 621 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
-1893 622 del self._snk_d[elem]
-1899 623 return self
-1904 625 def __iadd__(self, other):
-1909 626 "Inplace add from another counter, keeping only positive counts."
-1916 627 for elem, count in other.items():
-1924 628 self[elem] += count
-1931 629 return self._keep_positive()
-1936 631 def __isub__(self, other):
-1941 632 "Inplace subtract counter, but keep only results with positive counts."
-1948 633 for elem, count in other.items():
-1956 634 self[elem] -= count
-1963 635 return self._keep_positive()
-1968 637 def __ior__(self, other):
-1973 638 "Inplace union is the maximum of value from either counter."
-1983 639 for elem, other_count in other.items():
-1991 640 count = self[elem]
-1994 641 if other_count > count:
-1996 642 self[elem] = other_count
-2001 643 return self._keep_positive()
-2006 645 def __iand__(self, other):
-2011 646 "Inplace intersection is the minimum of corresponding counts."
-2019 647 for elem, count in list(self._snk_d.items()):
-2032 648 other_count = other[elem]
-2035 649 if other_count < count:
-2037 650 self[elem] = other_count
-2042 651 return self._keep_positive()
-2051 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
-2060 111 def _fill(d, other):
-2068 113 if isinstance(other, DictBase):
-2070 114 d.update(other._snk_held())
-2075 116 d.update(other)
-2080 119 def _new(cls, *args):
-2087 121 return cls(*args)
-2094 413 def _count_of(item):
-2109 414 return item[1]
-2118 0 
-2124 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-2126 822 def update(self, other=(), /, **kwds):
-2132 0 
-g 2269
-g 2272
-g 2275
-g 2278
-g 2281
-g 2284
-g 2287
+1021 465 if isinstance(iterable, dict) and not self._snk_d:
+1038 466 _fill(self._snk_d, iterable)   # (values that are no numbers too)
+1052 467 elif isinstance(iterable, dict):
+1063 468 for elem, count in iterable.items():
+1074 469 counts[elem] = count + counts.get(elem, 0)
+1082 471 if type(self) is Counter:
+1086 472 for elem in iterable:
+1091 473 _bump(counts, elem, 1)
+1098 475 for elem in iterable:
+1104 476 counts[elem] = counts.get(elem, 0) + 1
+1119 477 if kwds:
+1121 478 self.update(kwds)
+1126 480 def subtract(self, iterable=None, /, **kwds):
+1140 481 """Like dict.update() but subtracts counts instead of replacing them.
+1145 485 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+1155 486 if iterable is not None:
+1162 487 if isinstance(iterable, dict):
+1173 488 for elem, count in iterable.items():
+1183 489 counts[elem] = counts.get(elem, 0) - count
+1195 491 for elem in iterable:
+1199 492 counts[elem] = counts.get(elem, 0) - 1
+1213 493 for elem in kwds:
+1217 494 counts[elem] = counts.get(elem, 0) - kwds[elem]
+1230 496 def copy(self):
+1235 498 return _new(type(self), self)
+1243 500 def __copy__(self):
+1248 501 return self.copy()
+1253 503 def __repr__(self):
+1258 504 if not self._snk_d:
+1267 505 return f"{type(self).__name__}()"
+1269 506 try:
+1272 507 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
+l 1270 1276
+1278 509 d = self._snk_d                    # handle case where values are not orderable
+l 1277 1281
+1283 510 return f"{type(self).__name__}({d!r})"
+1289 512 def __eq__(self, other):
+1295 513 "True if all counts agree. Missing counts are treated as zero."
+1300 514 if not isinstance(other, Counter):
+1303 515 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
+1311 516 for c in (self, other):
+1320 517 for e in c._snk_d:
+1326 518 if self[e] != other[e]:
+1333 519 return False
+1339 520 return True
+1343 522 def __le__(self, other):
+1348 523 "True if all counts in self are a subset of those in other."
+1353 524 if not isinstance(other, Counter):
+1355 525 return NotImplemented
+1363 526 for c in (self, other):
+1372 527 for e in c._snk_d:
+1378 528 if self[e] > other[e]:
+1385 529 return False
+1391 530 return True
+1396 532 def __lt__(self, other):
+1403 534 if not isinstance(other, Counter):
+1405 535 return NotImplemented
+1410 536 return self <= other and self != other
+1429 538 def __ge__(self, other):
+1433 540 if not isinstance(other, Counter):
+1435 541 return NotImplemented
+1440 542 return other <= self
+1450 544 def __gt__(self, other):
+1456 546 if not isinstance(other, Counter):
+1458 547 return NotImplemented
+1463 548 return other <= self and self != other
+1481 550 def __add__(self, other):
+1488 551 """Add counts from two counters."""
+1496 552 if not isinstance(other, Counter):
+1498 553 return NotImplemented
+1502 554 result = Counter()
+1510 555 for elem, count in self._snk_d.items():
+1521 556 newcount = count + other[elem]
+1527 557 if newcount > 0:
+1529 558 result[elem] = newcount
+1537 559 for elem, count in other._snk_held().items():
+1551 560 if elem not in self._snk_d and count > 0:
+1558 561 result[elem] = count
+1563 562 return result
+1567 564 def __sub__(self, other):
+1574 565 """Subtract count, but keep only results with positive counts."""
+1582 566 if not isinstance(other, Counter):
+1584 567 return NotImplemented
+1588 568 result = Counter()
+1596 569 for elem, count in self._snk_d.items():
+1607 570 newcount = count - other[elem]
+1613 571 if newcount > 0:
+1615 572 result[elem] = newcount
+1623 573 for elem, count in other._snk_held().items():
+1637 574 if elem not in self._snk_d and count < 0:
+1645 575 result[elem] = 0 - count
+1651 576 return result
+1655 578 def __or__(self, other):
+1661 579 """Union is the maximum of value in either of the input counters."""
+1670 580 if not isinstance(other, Counter):
+1672 581 return NotImplemented
+1676 582 result = Counter()
+1685 583 for elem, count in self._snk_d.items():
+1696 584 other_count = other[elem]
+1701 585 newcount = other_count if count < other_count else count
+1705 586 if newcount > 0:
+1707 587 result[elem] = newcount
+1715 588 for elem, count in other._snk_held().items():
+1729 589 if elem not in self._snk_d and count > 0:
+1736 590 result[elem] = count
+1741 591 return result
+1745 593 def __and__(self, other):
+1750 594 """Intersection is the minimum of corresponding counts."""
+1758 595 if not isinstance(other, Counter):
+1760 596 return NotImplemented
+1764 597 result = Counter()
+1773 598 for elem, count in self._snk_d.items():
+1784 599 other_count = other[elem]
+1789 600 newcount = count if count < other_count else other_count
+1793 601 if newcount > 0:
+1795 602 result[elem] = newcount
+1799 603 return result
+1803 605 def __pos__(self):
+1808 606 "Adds an empty counter, effectively stripping negative and zero counts"
+1814 607 result = Counter()
+1821 608 for elem, count in self._snk_d.items():
+1833 609 if count > 0:
+1835 610 result[elem] = count
+1839 611 return result
+1843 613 def __neg__(self):
+1848 614 """Subtracts from an empty counter.  Strips positive and zero counts,
+1854 617 result = Counter()
+1861 618 for elem, count in self._snk_d.items():
+1873 619 if count < 0:
+1876 620 result[elem] = 0 - count
+1881 621 return result
+1885 623 def _keep_positive(self):
+1890 624 """Internal method to strip elements with a negative or zero count"""
+1893 625 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
+1914 626 del self._snk_d[elem]
+1920 627 return self
+1925 629 def __iadd__(self, other):
+1930 630 "Inplace add from another counter, keeping only positive counts."
+1937 631 for elem, count in other.items():
+1945 632 self[elem] += count
+1952 633 return self._keep_positive()
+1957 635 def __isub__(self, other):
+1962 636 "Inplace subtract counter, but keep only results with positive counts."
+1969 637 for elem, count in other.items():
+1977 638 self[elem] -= count
+1984 639 return self._keep_positive()
+1989 641 def __ior__(self, other):
+1994 642 "Inplace union is the maximum of value from either counter."
+2004 643 for elem, other_count in other.items():
+2012 644 count = self[elem]
+2015 645 if other_count > count:
+2017 646 self[elem] = other_count
+2022 647 return self._keep_positive()
+2027 649 def __iand__(self, other):
+2032 650 "Inplace intersection is the minimum of corresponding counts."
+2040 651 for elem, count in list(self._snk_d.items()):
+2053 652 other_count = other[elem]
+2056 653 if other_count < count:
+2058 654 self[elem] = other_count
+2063 655 return self._keep_positive()
+2072 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
+2081 111 def _fill(d, other):
+2089 113 if isinstance(other, DictBase):
+2091 114 d.update(other._snk_held())
+2096 116 d.update(other)
+2101 119 def _new(cls, *args):
+2107 121 return cls(*args)
+2115 413 def _count_of(item):
+2130 414 return item[1]
+2139 0 
+2145 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+2147 826 def update(self, other=(), /, **kwds):
+2153 0 
 g 2290
 g 2293
 g 2296
@@ -326,39 +322,39 @@ g 2302
 g 2305
 g 2308
 g 2311
-g 2315
-g 2319
+g 2314
+g 2317
+g 2320
 g 2323
 g 2326
 g 2329
-g 2334
-g 2362
-g 2368
-g 2371
-g 2374
-g 2379
-g 2382
-g 2385
-g 2388
-g 2391
-g 2394
-g 2437
-g 2442
-g 2445
-g 2448
-g 2451
-g 2454
-g 2457
-g 2461
-g 2464
+g 2332
+g 2336
+g 2340
+g 2344
+g 2347
+g 2350
+g 2355
+g 2383
+g 2389
+g 2392
+g 2395
+g 2400
+g 2403
+g 2406
+g 2409
+g 2412
+g 2415
+g 2458
+g 2463
+g 2466
 g 2469
-g 2474
-g 2477
-g 2480
-g 2483
-g 2486
-g 2489
-g 2492
+g 2472
+g 2475
+g 2478
+g 2482
+g 2485
+g 2490
 g 2495
 g 2498
 g 2501
@@ -371,6 +367,13 @@ g 2519
 g 2522
 g 2525
 g 2528
+g 2531
+g 2534
+g 2537
+g 2540
+g 2543
+g 2546
+g 2549
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
 35 13 class DictObject(DictBase):
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
@@ -478,144 +481,144 @@ f 112 121 47 __eq__
 136 55 return "S%d" % self.n
 f 131 139 54 __repr__
 142 83 def __missing__(self, key):
-155 84 if len(self.list_) < 9:
-160 85 self.list_.append(len(self.list_))
-169 86 return 0
-f 143 170 83 __missing__
-173 82 class Grows(dict):
-189 9 def count(words):
-195 10 stats = collections.Counter()
-202 11 for piece in words:
-207 12 for pair in zip(piece[:-1], piece[1:]):
-211 13 stats[pair] += 1
-220 14 return stats
-f 190 221 9 count
-224 17 def twice(words):
-232 18 d = collections.defaultdict(int)
-243 19 for w in words:
-249 20 for p in zip(w, w[1:]):
-253 21 d[p] += 2
-262 22 for q in zip(w[-3:], w):
-266 23 d[q] -= 0.5
-275 24 return d
-f 225 277 17 twice
-280 58 def odd(items):
-288 59 d = [Odd(items), None][0]
-293 60 for pair in zip(items[:-1], items[1:]):
-301 61 d[pair] += 1
-312 62 return dict(d), d.lost, items
-f 281 322 58 odd
-325 65 def same(items):
-331 66 items.extend([Same(1, items), Same(2, items), Same(3, items), Same(4, items)])
-347 67 d = {}
-349 68 d[items[0], items[1]] = 0
-357 69 for pair in zip(items, items[1:]):
-360 70 d[pair] += 1
-367 71 return d, items
-f 326 368 65 same
-371 74 def live(items, d):
-380 75 for pair in zip(items, items[:]):
-384 76 d[pair] += 1
-393 77 for other in zip(items, items):
-396 78 d[other] += 1
-402 79 return d, items
-f 372 403 74 live
-406 89 def growing(items):
-417 90 d = [Grows(), None][0]
-421 91 d.list_ = items
-426 92 for pair in zip(items, items):
-430 93 d[pair] += 1
-441 94 n = len(d)
-447 95 for other in zip(items[1:], items):
-453 96 d[other] += 1
-464 97 return n, dict(d), items
-f 407 471 89 growing
-474 100 def known(a, b, c):
-478 101 n = {}
-486 102 for x in a:
-491 103 for y in b:
-493 104 n[x, y] = 0
-502 105 for q in zip(a[1:], b[:-1]):
-505 106 n[q] += 1
-514 107 for s in zip(a[-2:], b[c:]):
-517 108 n[s] -= 0.5
-520 109 return n
-f 475 521 100 known
-524 112 def nested(a):
-528 113 d = collections.Counter()
-537 114 for _ in range(3):
-543 115 for pair in zip(a, a[1:]):
-546 116 d[pair] += 1
-552 117 first = list(d)
-558 118 return first, d
-f 525 560 112 nested
-563 121 def attempt(f, *args):
-569 122 try:
-571 123 print(f(*args))
-l 570 578
-580 125 print(type(e).__name__, e)
-l 579 583
-f 564 584 121 attempt
-587 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-599 6 import collections
-602 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
-g 610
-611 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
-620 129 attempt(count, [[[], []]])
-g 628
-629 129 attempt(count, [[[], []]])
-637 130 attempt(count, [3])
-g 645
-646 130 attempt(count, [3])
-651 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
-g 657
-658 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
-678 132 attempt(odd, [1, 2, 3, 1, 2])
-g 684
-685 132 attempt(odd, [1, 2, 3, 1, 2])
-691 133 attempt(same, [])
-g 697
-698 133 attempt(same, [])
-702 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
-g 708
-709 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
-720 135 attempt(growing, [0])
-g 726
-727 135 attempt(growing, [0])
-731 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
-g 738
-739 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
-745 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
-g 752
-753 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
-759 138 attempt(known, "aaa", "aaa", 1)
-g 766
-767 138 attempt(known, "aaa", "aaa", 1)
-772 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
-g 779
-780 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
-786 140 attempt(known, [1], [2], None)
-g 793
-794 140 attempt(known, [1], [2], None)
-799 141 attempt(known, [1, 2], [3, 4], "x")
-g 806
-807 141 attempt(known, [1, 2], [3, 4], "x")
-813 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
-g 819
-820 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
-f 588 830 1 <module>
-834 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+154 84 if len(self.list_) < 9:
+159 85 self.list_.append(len(self.list_))
+168 86 return 0
+f 143 169 83 __missing__
+172 82 class Grows(dict):
+188 9 def count(words):
+194 10 stats = collections.Counter()
+201 11 for piece in words:
+206 12 for pair in zip(piece[:-1], piece[1:]):
+210 13 stats[pair] += 1
+219 14 return stats
+f 189 220 9 count
+223 17 def twice(words):
+231 18 d = collections.defaultdict(int)
+242 19 for w in words:
+248 20 for p in zip(w, w[1:]):
+252 21 d[p] += 2
+261 22 for q in zip(w[-3:], w):
+265 23 d[q] -= 0.5
+274 24 return d
+f 224 276 17 twice
+279 58 def odd(items):
+287 59 d = [Odd(items), None][0]
+292 60 for pair in zip(items[:-1], items[1:]):
+300 61 d[pair] += 1
+311 62 return dict(d), d.lost, items
+f 280 321 58 odd
+324 65 def same(items):
+330 66 items.extend([Same(1, items), Same(2, items), Same(3, items), Same(4, items)])
+346 67 d = {}
+348 68 d[items[0], items[1]] = 0
+356 69 for pair in zip(items, items[1:]):
+359 70 d[pair] += 1
+366 71 return d, items
+f 325 367 65 same
+370 74 def live(items, d):
+379 75 for pair in zip(items, items[:]):
+383 76 d[pair] += 1
+392 77 for other in zip(items, items):
+395 78 d[other] += 1
+401 79 return d, items
+f 371 402 74 live
+405 89 def growing(items):
+416 90 d = [Grows(), None][0]
+420 91 d.list_ = items
+425 92 for pair in zip(items, items):
+429 93 d[pair] += 1
+440 94 n = len(d)
+446 95 for other in zip(items[1:], items):
+452 96 d[other] += 1
+463 97 return n, dict(d), items
+f 406 470 89 growing
+473 100 def known(a, b, c):
+477 101 n = {}
+485 102 for x in a:
+490 103 for y in b:
+492 104 n[x, y] = 0
+501 105 for q in zip(a[1:], b[:-1]):
+504 106 n[q] += 1
+513 107 for s in zip(a[-2:], b[c:]):
+516 108 n[s] -= 0.5
+519 109 return n
+f 474 520 100 known
+523 112 def nested(a):
+527 113 d = collections.Counter()
+536 114 for _ in range(3):
+542 115 for pair in zip(a, a[1:]):
+545 116 d[pair] += 1
+551 117 first = list(d)
+557 118 return first, d
+f 524 559 112 nested
+562 121 def attempt(f, *args):
+568 122 try:
+570 123 print(f(*args))
+l 569 575
+577 125 print(type(e).__name__, e)
+l 576 580
+f 563 581 121 attempt
+584 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+596 6 import collections
+599 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
+g 607
+608 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
+617 129 attempt(count, [[[], []]])
+g 625
+626 129 attempt(count, [[[], []]])
+634 130 attempt(count, [3])
+g 642
+643 130 attempt(count, [3])
+648 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
+g 654
+655 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
+675 132 attempt(odd, [1, 2, 3, 1, 2])
+g 681
+682 132 attempt(odd, [1, 2, 3, 1, 2])
+688 133 attempt(same, [])
+g 694
+695 133 attempt(same, [])
+699 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
+g 705
+706 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
+717 135 attempt(growing, [0])
+g 723
+724 135 attempt(growing, [0])
+728 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
+g 735
+736 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
+742 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
+g 749
+750 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
+756 138 attempt(known, "aaa", "aaa", 1)
+g 763
+764 138 attempt(known, "aaa", "aaa", 1)
+769 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
+g 776
+777 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
+783 140 attempt(known, [1], [2], None)
+g 790
+791 140 attempt(known, [1], [2], None)
+796 141 attempt(known, [1, 2], [3, 4], "x")
+g 803
+804 141 attempt(known, [1, 2], [3, 4], "x")
+810 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
+g 816
+817 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
+f 585 827 1 <module>
+831 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 915
+916 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
 g 918
 919 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 921
-922 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 938
+939 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
 g 941
 942 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
 g 944
 945 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
 g 947
 948 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 950
-951 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 965
-966 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 962
+963 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a

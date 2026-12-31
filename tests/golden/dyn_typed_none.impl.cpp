@@ -326,7 +326,7 @@ void main()
     //               print(name, "refused")
     Any tmp_1 = py::dyn::callmethod(site_items_1, dyn_typed_none::CASES, {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(184);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);
             SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(184);
     while (loop_1.next(item184_8)) {  SNK_KEEP(item184_8); SNK_GC_POLL(184);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item184_8, 2));  SNK_KEEP(held);

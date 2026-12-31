@@ -10,21 +10,21 @@ program from it, and a pass gives its result back to the compiler in it. This do
 **version 17**. The writer is `compiler/ocaml/src/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
-snakehead hir app.py -o app.hir.json            # the checked and analysed program
-snakehead cpp --from-hir app.hir.json -o out    # its C++, as snakehead cpp app.py -o out writes it
-snakehead vm --from-hir app.hir.json -o app.shbc
-snakehead hir --from-hir app.hir.json --analyse # read, analysed again, written again
+snakehead emit hir app.py -o app.hir.json            # the checked and analysed program
+snakehead emit cpp -X from-hir app.hir.json -o out    # its C++, as snakehead emit cpp app.py -o out writes it
+snakehead build --vm -X from-hir app.hir.json -o app.shbc
+snakehead emit hir -X from-hir app.hir.json -X analyse # read, analysed again, written again
 ```
 
 The document is of the program as written: the compiler's rewrites ([hir-opt.md](hir-opt.md)) run after
-it, on what `--from-hir` reads as on a program just checked. What is in it already is what the lists of dynamic code
+it, on what `-X from-hir` reads as on a program just checked. What is in it already is what the lists of dynamic code
 need where they meet typed code (`compiler/ocaml/src/opt/lend.ml`): a call that gives one to typed code has what gives it back
 (`dynamic_to`, below), a change of a typed list by dynamic code the test before it (`own_list`), and a list written where
 it is given the marks around it (`dyn::hand`, `dyn::handed_over`).
 
-Without `-o`, `snakehead hir` writes to the standard output. `--from-hir` takes the project
+Without `-o`, `snakehead emit hir` writes to the standard output. `-X from-hir` takes the project
 (`snakehead.build`) of the program's `source`, or `--project`. `snakehead build` and `run` do not take
-`--from-hir`; build the files `cpp` writes.
+`-X from-hir`; build the files `cpp` writes.
 
 ## What the format promises
 
@@ -258,7 +258,7 @@ In both:
 | `body` | [statement] | empty for a host's |
 
 `raises`, `fails` and `allocation` are what the compiler's analyses found. A pass need not keep them
-up: the compiler finds them again when it compiles a document (and with `--analyse`).
+up: the compiler finds them again when it compiles a document (and with `-X analyse`).
 
 A function also has `module`: str (`""` for a host's); `cpp_name`: str?, its C++ name where that is not made from
 `name`; `yields`: type?, a generator's element type; `traceback_name`: str?, the name tracebacks show in
@@ -482,8 +482,8 @@ machine (Xeon at 2.1 GHz), medians of five runs in one process:
 | for comparison: check and analyse the source | 0.22 s | 1.7 s |
 | analyse again | 0.09 s | 0.63 s |
 
-As commands, for 400 modules (one run each): `snakehead hir` 2.0 s, `snakehead cpp` 2.9 s,
-`snakehead cpp --from-hir` 2.6 s, with peaks of 139, 184 and 215 MB. CPython's `json.load` reads the
+As commands, for 400 modules (one run each): `snakehead emit hir` 2.0 s, `snakehead emit cpp` 2.9 s,
+`snakehead emit cpp -X from-hir` 2.6 s, with peaks of 139, 184 and 215 MB. CPython's `json.load` reads the
 document in 0.14 s. The document is about 15 times the Python; bodies are two thirds of it.
 
 ## To decide

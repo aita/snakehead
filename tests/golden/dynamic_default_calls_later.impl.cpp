@@ -124,7 +124,7 @@ Any deep(Any o, Any f)
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(o, f, (list<Any>) comp, (Any) v, (py::dyn::Loop) loop_1, (Any) comp_2,
                     (Any) item17_63, (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held,
-                    (Any) deep_2);
+                    (str) tmp_3, (Any) snk_u, (str) tmp_4);
     if (py::any_is_list(o)) {
         list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any v;  SNK_KEEP(v);
@@ -148,20 +148,30 @@ Any deep(Any o, Any f)
         or_1 = tmp_1;
     }
     if (or_1) {
-        Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(17);
+        Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(17);
         Any item17_63;  SNK_KEEP(item17_63);
         Any tmp_2 = py::dyn::callmethod(site_items_1, o, {});  SNK_CHECK(17);
-        py::dyn::Loop loop_2 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(17);
+        py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(17);
         while (loop_2.next(item17_63)) {  SNK_KEEP(item17_63); SNK_GC_POLL(17);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item17_63, 2));  SNK_KEEP(held);
             auto& [k, v_2] = held;  SNK_CHECK(17);
-            Any deep_2 = dynamic_default_calls_later::deep(k, f);  SNK_KEEP(deep_2); SNK_CHECK(17);
-            Any deep_3 = dynamic_default_calls_later::deep(v_2, f);  SNK_CHECK(17);
-            py::dyn::setitem(comp_2, deep_2, deep_3);  SNK_DROP(deep_2); SNK_CHECK(17);
+            str tmp_3 = py::unbox_str(k, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(17);
+            Any snk_u = py::box(dynamic_default_calls_later::snk_h_ov200_deep(tmp_3, f));
+                    SNK_KEEP(snk_u); SNK_DROP(tmp_3);
+            str tmp_4 = py::unbox_str(v_2, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK(17);
+            py::dyn::include_item(comp_2, snk_u,
+                    py::box(dynamic_default_calls_later::snk_h_ov200_deep(tmp_4, f)));
+                    SNK_DROP(snk_u, tmp_4); SNK_CHECK(17);
         }
                 SNK_DROP(loop_2, item17_63); SNK_CHECK_GC(17);
         return comp_2;
     }
+    return o;
+}
+
+// L15: def deep(o, f):
+str snk_h_ov200_deep(str o, Any f)
+{
     return o;
 }
 

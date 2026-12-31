@@ -299,7 +299,7 @@ str Formatter::format(Any record)
             tmp_5});
             SNK_KEEP(values);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_5);
-            SNK_CHECK(128);
+            SNK_CHECK(127);
     // L129: if self.usesTime():
     //           values["asctime"] = self.formatTime(record, self.datefmt)
     bool usesTime_1 = usesTime();  SNK_CHECK(129);
@@ -835,8 +835,8 @@ void Logger::handle(Any record)
     Any found = py::dyn::unbound();
     Any hdlr = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, record, found, hdlr, (Any) c, (Any) _dyn_hdlr_293_12,
-                    (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) value_1,
-                    (Any) tmp_10, (Any) tmp_12, (Any) value_3, (Any) snk_u);
+                    (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_10,
+                    (Any) tmp_12, (Any) snk_u);
     // L288: if self.disabled:
     //           return
     bool tmp_1 = py::dyn::truth(this->disabled);  SNK_CHECK(288);
@@ -900,15 +900,15 @@ void Logger::handle(Any record)
         Any tmp_6 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->propagate
                 : py::dyn::getattr(site_propagate_1, c);  SNK_CHECK(297);
         bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(297);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (tmp_7) {
             Any tmp_8 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->parent
                     : py::dyn::getattr(site_parent_1, c);  SNK_CHECK(297);
-            value_1 = tmp_8;  SNK_KEEP(value_1);
+            value_1 = tmp_8;
         } else {
-            value_1 = Any();  SNK_KEEP(value_1);
+            value_1 = Any();
         }
-        c = value_1;  SNK_KEEP(c); SNK_DROP(value_1);
+        c = value_1;  SNK_KEEP(c);
     }
             SNK_DROP(c, hdlr);
     bool value_2;
@@ -966,18 +966,18 @@ void Logger::handle(Any record)
                 ? py::dyn::as_a<LogRecord>(record)->exc_text
                 : py::dyn::getattr(site_exc_text_1, record);  SNK_CHECK(300);
         bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(300);
-        Any value_3;  SNK_KEEP(value_3);
+        Any value_3;
         if (tmp_14) {
             Any snk_u = py::box(str("\n"));  SNK_KEEP(snk_u);
             Any tmp_15 = py::dyn::is_exactly<LogRecord>(record)
                     ? py::dyn::as_a<LogRecord>(record)->exc_text
                     : py::dyn::getattr(site_exc_text_2, record);  SNK_CHECK(300);
             Any tmp_16 = py::dyn::add(snk_u, tmp_15);  SNK_DROP(snk_u); SNK_CHECK(300);
-            value_3 = tmp_16;  SNK_KEEP(value_3);
+            value_3 = tmp_16;
         } else {
-            value_3 = py::box(str(""));  SNK_KEEP(value_3);
+            value_3 = py::box(str(""));
         }
-        Any tmp_17 = py::dyn::add(tmp_12, value_3);  SNK_DROP(tmp_12, value_3); SNK_CHECK(300);
+        Any tmp_17 = py::dyn::add(tmp_12, value_3);  SNK_DROP(tmp_12); SNK_CHECK(300);
         py::print_stderr(tmp_17);
     }
 }
@@ -1109,8 +1109,7 @@ void Logger::warn(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
             SNK_KEEP(tmp_1); SNK_CHECK(320);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(320);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(320);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(320);
     py::dyn::run(py::dyn::Op(36), "warning/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(320);
 }
 
@@ -1163,8 +1162,7 @@ void Logger::exception(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
             SNK_KEEP(tmp_1); SNK_CHECK(331);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(331);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(331);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(331);
     py::dyn::run(py::dyn::Op(36), "error/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(331);
 }
 
@@ -1213,8 +1211,7 @@ void Logger::fatal(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
             SNK_KEEP(tmp_1); SNK_CHECK(339);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(339);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(339);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(339);
     py::dyn::run(py::dyn::Op(36), "critical/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(339);
 }
 
@@ -1375,8 +1372,8 @@ Logger* getLogger(Optional<str> name)
     bool or_1 = name == none;
             SNK_ROOTS_IN(py::ctx(), name, logger, i, above, prefix, other, child, (Any) snk_u,
                     (Any) item_1, (Logger*) logger_1, (str) part_sliced, (Int) value_1, (str) tmp_9,
-                    (Any) item_2, (py::shadow::ErasedWide) held, (str) _dyn_other_370_4,
-                    (Any) tmp_14, (Any) tmp_18, (Any) tmp_19);
+                    (Any) item_2, (py::shadow::ErasedWide) held, (Any) tmp_14, (Any) tmp_18,
+                    (Any) tmp_19);
     if (!or_1) {
         or_1 = *name == "";
     }
@@ -1492,7 +1489,7 @@ Logger* getLogger(Optional<str> name)
             "name '_loggers' is not defined"), 370);
     {
         auto&& held = logging::_loggers;  SNK_KEEP(held);
-        for (str _dyn_other_370_4 : held) {  SNK_KEEP(_dyn_other_370_4);
+        for (str _dyn_other_370_4 : held) {
             other = py::box(_dyn_other_370_4);  SNK_KEEP(other);
             // L371: child = _loggers[other]
             SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,
@@ -1935,8 +1932,7 @@ void debug(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     Any tmp_1 = py::dyn::method_there(site_debug_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(415);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(415);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(415);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(415);
     py::dyn::run(py::dyn::Op(36), "debug/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(415);
 }
 
@@ -1953,8 +1949,7 @@ void info(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     Any tmp_1 = py::dyn::method_there(site_info_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(419);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(419);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(419);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(419);
     py::dyn::run(py::dyn::Op(36), "info/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(419);
 }
 
@@ -1971,8 +1966,7 @@ void warning(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     Any tmp_1 = py::dyn::method_there(site_warning_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(423);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(423);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(423);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(423);
     py::dyn::run(py::dyn::Op(36), "warning/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(423);
 }
 
@@ -1989,8 +1983,7 @@ void warn(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     Any tmp_1 = py::dyn::method_there(site_warning_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(427);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(427);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(427);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(427);
     py::dyn::run(py::dyn::Op(36), "warning/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(427);
 }
 
@@ -2007,8 +2000,7 @@ void error(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     Any tmp_1 = py::dyn::method_there(site_error_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(431);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(431);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(431);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(431);
     py::dyn::run(py::dyn::Op(36), "error/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(431);
 }
 
@@ -2025,8 +2017,7 @@ void exception(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     Any tmp_1 = py::dyn::method_there(site_exception_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(435);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(435);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(435);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(435);
     py::dyn::run(py::dyn::Op(36), "exception/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(435);
 }
 
@@ -2043,8 +2034,7 @@ void critical(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     Any tmp_1 = py::dyn::method_there(site_critical_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(439);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(439);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(439);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(439);
     py::dyn::run(py::dyn::Op(36), "critical/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(439);
 }
 
@@ -2061,8 +2051,7 @@ void log(Int level, Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     Any tmp_1 = py::dyn::method_there(site_log_1, _ready_1);  SNK_KEEP(tmp_1); SNK_CHECK(443);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*001", {py::box(level), msg, py::box(args)});
             SNK_KEEP(tmp_2); SNK_CHECK(443);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kwargs)});
-            SNK_KEEP(tmp_3); SNK_CHECK(443);
+    Any tmp_3 = py::dyn::keywords_of(py::box(kwargs));  SNK_KEEP(tmp_3); SNK_CHECK(443);
     py::dyn::run(py::dyn::Op(36), "log/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK(443);
 }
 

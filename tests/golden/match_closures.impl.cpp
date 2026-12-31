@@ -43,7 +43,8 @@ void describe_all(list<std::variant<Int, str>> xs)
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     py::Cell<str>* s = py::make<py::Cell<str>>();
-    list<fn<str()>> fs;  SNK_ROOTS(xs, n, s, fs, (std::variant<Int, str>) x, (fn<str()>) g);
+    list<fn<str()>> fs = list<fn<str()>>::to_fill();
+            SNK_ROOTS(xs, n, s, fs, (std::variant<Int, str>) x, (fn<str()>) g);
     for (std::variant<Int, str> x : xs) {  SNK_KEEP(x); SNK_POLL(8);
         if (x.index() == 0) {  SNK_GC();
             n->value = py::stored<Int>(n, *std::get_if<0>(&x));

@@ -41,47 +41,47 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 234 79 return result
 236 80 self._snk_misses += 1
 241 81 result = self.__wrapped__(*args, **kwds)
-247 82 if self._snk_maxsize is None:
-248 83 results[key] = result
-254 84 elif self._snk_maxsize > 0:
-258 85 if key not in results and len(results) >= self._snk_maxsize:
-265 86 del results[next(iter(results))]
-272 87 results[key] = result
-275 88 return result
-280 90 def cache_info(self):
-301 92 return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
-312 94 def cache_clear(self):
-317 96 self._snk_results.clear()
-318 97 self._snk_hits = 0
-319 98 self._snk_misses = 0
-323 100 def cache_parameters(self):
-328 101 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
-338 117 def decorating_function(user_function):
-343 118 return _lru_cache_wrapper(user_function, maxsize, typed)
-354 104 def lru_cache(maxsize=128, typed=False):
-362 110 if isinstance(maxsize, int):
-364 111 maxsize = max(maxsize, 0)
-366 112 elif maxsize is not None:
-370 113 if not callable(maxsize):
-375 114 raise TypeError("Expected first argument to be an integer, a callable, or None")
-380 115 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
-386 117 def decorating_function(user_function):
-390 120 return decorating_function
-g 395
-402 123 def cache(user_function, /):
-407 125 return _lru_cache_wrapper(user_function, None, False)
-414 0 
-424 15 _missing = object()
-427 18 def reduce(function, iterable, initial=_missing, /):
-431 35 _kwd_mark = (object(),)
-438 0 
-g 511
-g 514
-g 552
-g 555
-g 560
-g 563
-g 566
+246 82 if self._snk_maxsize is None:
+247 83 results[key] = result
+253 84 elif self._snk_maxsize > 0:
+257 85 if key not in results and len(results) >= self._snk_maxsize:
+264 86 del results[next(iter(results))]
+271 87 results[key] = result
+274 88 return result
+279 90 def cache_info(self):
+300 92 return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
+311 94 def cache_clear(self):
+316 96 self._snk_results.clear()
+317 97 self._snk_hits = 0
+318 98 self._snk_misses = 0
+322 100 def cache_parameters(self):
+327 101 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
+337 117 def decorating_function(user_function):
+342 118 return _lru_cache_wrapper(user_function, maxsize, typed)
+353 104 def lru_cache(maxsize=128, typed=False):
+361 110 if isinstance(maxsize, int):
+363 111 maxsize = max(maxsize, 0)
+365 112 elif maxsize is not None:
+369 113 if not callable(maxsize):
+374 114 raise TypeError("Expected first argument to be an integer, a callable, or None")
+379 115 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
+385 117 def decorating_function(user_function):
+389 120 return decorating_function
+g 394
+401 123 def cache(user_function, /):
+406 125 return _lru_cache_wrapper(user_function, None, False)
+413 0 
+423 15 _missing = object()
+426 18 def reduce(function, iterable, initial=_missing, /):
+430 35 _kwd_mark = (object(),)
+437 0 
+g 510
+g 513
+g 551
+g 554
+g 559
+g 562
+g 565
 file nan_containers_dynamic.cppm nan_containers_dynamic.py
 0 98 main()
 58 9 class Vec(NamedTuple):
@@ -90,84 +90,84 @@ file nan_containers_dynamic.impl.cpp nan_containers_dynamic.py
 0 98 main()
 g 41
 g 53
-63 22 @lru_cache(maxsize=2)
-65 24 calls.append("half")
-66 25 return x / 2.0
-70 28 @cache
-72 30 calls.append("pair")
-73 31 return n
-81 34 def dicts(n):
-85 35 d = {1.0: 1}
-86 36 d[n] = 2
-89 37 d[n] += 5
-91 38 print(d, len(d), d[n], d.get(n), n in d, d.setdefault(n, 9))
-99 39 print({n: 1, 2.0: 3} == {2.0: 3, n: 1}, {1: n} == {1: n}, {1: (n, 2)} == {1: (n, 2)})
-104 40 print(d.pop(n), len(d), d.get(n, -1))
-106 41 try:
-108 42 print(d[n])
-l 107 111
-112 44 print("KeyError", e)
-l 112 113
-114 45 d[n] = 4
-115 46 del d[n]
-117 47 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
-121 48 t = {(n, 1): "a"}
-123 49 t[n, 1] = "b"
-124 50 print(t, (n, 1) in t, (n, 2) in t)
-f 82 126 34 dicts
-129 53 def sets(n):
-133 54 s = {n, 1.0}
-134 55 s.add(n)
-135 56 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
-137 57 s.remove(n)
-138 58 s.discard(n)
-139 59 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
-141 60 try:
-142 61 s.remove(n)
-l 142 143
-144 63 print("KeyError", e)
-l 144 145
-f 130 146 53 sets
-149 66 def lists(n):
-172 67 xs = [1.0, n, 2.0, n]
-178 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
-192 69 xs.remove(n)
-194 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
-196 71 ts = [(n, 1), (2.0, 2)]
-201 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
-221 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
-233 74 v = (n, 1.0)
-235 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
-242 76 os = [None, n]
-249 77 us = ["a", n]
-258 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
-275 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
-284 80 print(n == n, n != n, Box(n) == Box(n))
-f 150 291 66 lists
-294 83 def main() -> None:
-300 84 n = float("nan")
-307 85 dicts(n)
-310 86 sets(n)
-312 87 lists(n)
-314 88 half(n)
-318 89 half(n)
-322 90 pair(n, 1)
-326 91 pair(n, 1)
-330 92 pair(n, 2)
-334 93 print(calls, half.cache_info(), pair.cache_info())
-345 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-f 295 356 83 main
-359 5 from functools import cache, lru_cache
-364 0 
-367 9 class Vec(NamedTuple):
-371 19 calls: list[str] = []
-374 22 @lru_cache(maxsize=2)
-g 383
-384 22 @lru_cache(maxsize=2)
+59 22 @lru_cache(maxsize=2)
+61 24 calls.append("half")
+62 25 return x / 2.0
+66 28 @cache
+68 30 calls.append("pair")
+69 31 return n
+73 34 def dicts(n):
+77 35 d = {1.0: 1}
+78 36 d[n] = 2
+81 37 d[n] += 5
+83 38 print(d, len(d), d[n], d.get(n), n in d, d.setdefault(n, 9))
+91 39 print({n: 1, 2.0: 3} == {2.0: 3, n: 1}, {1: n} == {1: n}, {1: (n, 2)} == {1: (n, 2)})
+96 40 print(d.pop(n), len(d), d.get(n, -1))
+98 41 try:
+100 42 print(d[n])
+l 99 103
+104 44 print("KeyError", e)
+l 104 105
+106 45 d[n] = 4
+107 46 del d[n]
+109 47 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
+113 48 t = {(n, 1): "a"}
+115 49 t[n, 1] = "b"
+116 50 print(t, (n, 1) in t, (n, 2) in t)
+f 74 118 34 dicts
+121 53 def sets(n):
+125 54 s = {n, 1.0}
+126 55 s.add(n)
+127 56 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
+129 57 s.remove(n)
+130 58 s.discard(n)
+131 59 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
+133 60 try:
+134 61 s.remove(n)
+l 134 135
+136 63 print("KeyError", e)
+l 136 137
+f 122 138 53 sets
+141 66 def lists(n):
+164 67 xs = [1.0, n, 2.0, n]
+170 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
+184 69 xs.remove(n)
+186 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
+188 71 ts = [(n, 1), (2.0, 2)]
+193 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
+213 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
+225 74 v = (n, 1.0)
+227 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
+234 76 os = [None, n]
+241 77 us = ["a", n]
+250 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
+267 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
+276 80 print(n == n, n != n, Box(n) == Box(n))
+f 142 283 66 lists
+286 83 def main() -> None:
+292 84 n = float("nan")
+299 85 dicts(n)
+302 86 sets(n)
+304 87 lists(n)
+306 88 half(n)
+310 89 half(n)
+314 90 pair(n, 1)
+318 91 pair(n, 1)
+322 92 pair(n, 2)
+326 93 print(calls, half.cache_info(), pair.cache_info())
+337 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
+f 287 348 83 main
+351 5 from functools import cache, lru_cache
+357 0 
+360 9 class Vec(NamedTuple):
+364 19 calls: list[str] = []
+367 22 @lru_cache(maxsize=2)
+g 375
+376 22 @lru_cache(maxsize=2)
+384 28 @cache
+g 390
 391 28 @cache
-g 397
-398 28 @cache
-f 360 404 1 <module>
-408 5 from functools import cache, lru_cache
-427 83 def main() -> None:
-432 98 main()
+f 352 398 1 <module>
+402 5 from functools import cache, lru_cache
+421 83 def main() -> None:
+426 98 main()

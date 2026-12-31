@@ -595,8 +595,7 @@ void start(Int case_)
 void leaks()
 {
     SNK_DEF("leaks", 55, void);
-    SNK_ROOTS((str) fds, (str) told, (str) tmp_1, (str) value_1, (str) value_2,
-            (list<str>) listdir_2);
+    SNK_ROOTS((str) fds, (str) told, (str) tmp_1, (list<str>) listdir_2);
 
     // L56: fds = "/proc/self/fd" if os.path.exists("/proc/self/fd") else "/dev/fd"
     bool exists_1 = ::snk::posixpath::exists(
@@ -620,7 +619,7 @@ void leaks()
                     } SNK_EXCEPT_OF(Exception, (OSError, ValueError), e) {
                         // L64: told = f"{type(e).__name__}: {e}"
                         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1);
-                        str value_1;  SNK_KEEP(value_1);
+                        str value_1;
                         if (py::is<::snk::subprocess::CalledProcessError>(e)) {
                             SNK_REQUIRE(
                                     (
@@ -629,9 +628,9 @@ void leaks()
                             str _str_1 =
                                     py::narrowed_cast<::snk::subprocess::CalledProcessError,
                                     Exception>(e)->str_();  SNK_CHECK(64);
-                            value_1 = _str_1;  SNK_KEEP(value_1);
+                            value_1 = _str_1;
                         } else {
-                            str value_2;  SNK_KEEP(value_2);
+                            str value_2;
                             if (py::is<::snk::subprocess::TimeoutExpired>(e)) {
                                 SNK_REQUIRE(
                                         (
@@ -640,15 +639,14 @@ void leaks()
                                 str _str_2 =
                                         py::narrowed_cast<::snk::subprocess::TimeoutExpired,
                                         Exception>(e)->str_();  SNK_CHECK(64);
-                                value_2 = _str_2;  SNK_KEEP(value_2);
+                                value_2 = _str_2;
                             } else {
                                 str tmp_2 = py::exception_own_str(e);  SNK_CHECK(64);
-                                value_2 = tmp_2;  SNK_KEEP(value_2);
+                                value_2 = tmp_2;
                             }
-                            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                            value_1 = value_2;
                         }
-                        told = py::format(tmp_1, ": ", value_1);
-                                SNK_KEEP(told); SNK_DROP(tmp_1, value_1);
+                        told = py::format(tmp_1, ": ", value_1);  SNK_KEEP(told); SNK_DROP(tmp_1);
                     } SNK_END_TRY
                 }
             }

@@ -162,8 +162,8 @@ template <class T> SNK_SMALL void Largest<T>::init_()
 {
     SNK_DEF("__init__", 82, void);
 
-    this->best = py::stored<Optional<T>>(this, py::none_of<T>());  SNK_ROOTS(this);
-    this->seen = py::stored<list<Optional<T>>>(this, list<Optional<T>>());  SNK_GC();
+    this->best = py::stored<Optional<T>>(this, py::none_of<T>());
+    this->seen = py::stored<list<Optional<T>>>(this, list<Optional<T>>::to_fill());
 }
 
 // L86: def offer(self, x: T) -> T | None:
@@ -994,9 +994,9 @@ template <class T> const py::Descriptor Below_walk<T>::descriptor{"Below_walk", 
 // L15: def __init__(self) -> None:
 template <class T> void Box<T>::init_()
 {
-    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 15, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->items = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L18: def add(self, x: T) -> "Box[T]":

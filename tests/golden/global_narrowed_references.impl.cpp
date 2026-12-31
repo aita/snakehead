@@ -48,7 +48,7 @@ SNK_SMALL void clear(A* a)
 // L29: def t1(a: A) -> int:
 SNK_SMALL Int t1(A* a)
 {
-    SNK_DEF("t1", 29, Int);  SNK_ROOTS(a);
+    SNK_DEF("t1", 29, Int);
 
     if (global_narrowed_references::snk_h_class_AZd_f != none) {
         global_narrowed_references::clear(a);
@@ -82,7 +82,6 @@ SNK_SMALL Int t3(A* a)
     SNK_DEF("t3", 45, Int);
 
     global_narrowed_references::h = py::stored_global<fn<Int()>>(global_narrowed_references::one);
-            SNK_ROOTS(a);
     if (global_narrowed_references::h != none) {
         global_narrowed_references::clear(a);
         // L50: return h()

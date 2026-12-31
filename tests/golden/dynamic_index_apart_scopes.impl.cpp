@@ -33,12 +33,11 @@ Int Binds::snk_u_ZuZugetitem_Zu(Any i)
     //          n = len(i)
     //      else:
     //          pass
-    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);  SNK_ROOTS(i, n);
+    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);  SNK_ROOTS(n);
     if (tmp_1) {
         n = py::dyn::len(i);  SNK_KEEP(n); SNK_CHECK_GC(12);
         is_set_n = true;
     }
-            SNK_DROP(i);
     // L15: return n
     if (!is_set_n) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(

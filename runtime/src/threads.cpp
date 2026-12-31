@@ -38,6 +38,11 @@
 #else
 #include <pthread.h>
 #endif
+#if defined(__linux__)
+#include <linux/membarrier.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+#endif
 
 #include "snakehead/str.hpp"
 #include "snakehead/threads.hpp"
@@ -119,6 +124,8 @@ struct Record {
     // every other change is under it.
     std::atomic<State> state{State::running};
     std::atomic<std::uint64_t> passed{0};       // the last wait_for_readers() that it was at a safe point in
+    std::atomic<bool> waits_here{false};        // in the middle of a wait for others that holds no element (WaitsHere)
+    std::atomic<bool> collects{false};          // outside its entries, a host's: in a step of the shared heap's (shared_step)
     // under the World's lock:
     std::uint64_t promoted_seen = 0;            // promoted_here() at its last step (its own thread's)
     bool ending = false;                        // its region is being handed over
@@ -292,10 +299,26 @@ void wait_out(World& w, std::unique_lock<std::mutex>& hold)
         w.resumed.wait(hold);
 }
 
+// While it lives this thread waits for others at a place that is no safe point (a lock that another has, a list that is closed, the
+// others' stop), in no use of an open list's elements: who closes one does not wait for it.
+struct WaitsHere {
+    Record* const me = self;
+    const bool before = me != nullptr && me->waits_here.exchange(true, std::memory_order_seq_cst);
+    WaitsHere() = default;
+    ~WaitsHere()
+    {
+        if (me != nullptr && !before)
+            me->waits_here.exchange(false, std::memory_order_seq_cst);   // (and then reads what it shows: closed since)
+    }
+    WaitsHere(const WaitsHere&) = delete;
+    WaitsHere& operator=(const WaitsHere&) = delete;
+};
+
 // Every other thread stopped: true, and the World's lock let go (no thread leaves its stop until
 // resume_world()). False: another thread's stop came first, and is over; or this one was withdrawn.
 bool stop_world(Record& me)
 {
+    const WaitsHere waits;
     World& w = world();
     std::unique_lock<std::mutex> hold(w.lock);
     if (w.stopping) {
@@ -878,6 +901,53 @@ bool wait_for_readers() noexcept
     return all;
 }
 
+void wait_for_uses() noexcept
+{
+    const WaitsHere waits;
+    const Record* me = self;
+    World& w = world();
+    std::uint64_t mine = 0;
+    {
+        std::lock_guard<std::mutex> hold(w.lock);
+        if (w.first == nullptr || (w.first == me && me->next == nullptr))
+            return;
+        mine = w.passes.fetch_add(1, std::memory_order_seq_cst) + 1;
+        w.passes_waited += 1;
+        snakehead::detail::interrupt_state.fetch_or(snakehead::detail::interrupt_pass, std::memory_order_seq_cst);
+        for (Record* r = w.first; r != nullptr; r = r->next)
+            if (r != me && r->due != nullptr)
+                snakehead::gc::ask_to_stop(*r->due);
+    }
+    const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(look_ns);
+    for (;;) {
+        bool all = true;
+        {
+            std::lock_guard<std::mutex> hold(w.lock);
+            for (const Record* r = w.first; r != nullptr; r = r->next)
+                if (r != me && r->passed.load(std::memory_order_acquire) < mine
+                    && (r->state.load(std::memory_order_seq_cst) == State::running || r->collects.load(std::memory_order_seq_cst))
+                    && !r->waits_here.load(std::memory_order_seq_cst))
+                    all = false;
+            if (all) {
+                if (--w.passes_waited == 0)
+                    snakehead::detail::interrupt_state.fetch_and(~snakehead::detail::interrupt_pass, std::memory_order_seq_cst);
+                return;
+            }
+        }
+        if (Clock::now() < until)
+            pause_a_little();
+        else
+            std::this_thread::sleep_for(std::chrono::nanoseconds(look_ns));
+    }
+}
+
+bool may_open() noexcept
+{
+    World& w = world();
+    std::lock_guard<std::mutex> hold(w.lock);
+    return self != nullptr && !w.others;
+}
+
 void stopping_point(bool rooted) noexcept
 {
     Record* me = self;
@@ -1225,6 +1295,22 @@ void shared_step([[maybe_unused]] std::int64_t until)
 {
     if (self == nullptr || held_below)
         return;
+    // (between two entries, where nobody waits for this thread's next safe point: it may look at open lists all the same)
+    struct Collects {
+        Record* const me = outside ? self : nullptr;
+        Collects()
+        {
+            if (me != nullptr)
+                me->collects.exchange(true, std::memory_order_seq_cst);
+        }
+        ~Collects()
+        {
+            if (me != nullptr)
+                me->collects.exchange(false, std::memory_order_seq_cst);
+        }
+        Collects(const Collects&) = delete;
+        Collects& operator=(const Collects&) = delete;
+    } const collects;
     if (snakehead::gc::shared_mark_under_way()) {
         mark_step(*self, until);
         snakehead::gc::step_within(noted.load(std::memory_order_relaxed) < hurry_at.load(std::memory_order_relaxed) ? step_every
@@ -1484,8 +1570,216 @@ void timed_again(const void* p) noexcept
 // the operation: who has it does several meanwhile), then the parking lot.
 // Three threads that write and two that read one object's containers, on 4 cores: 2.9 s before, 1.0 to 1.6 s
 // with these two numbers, the best of those tried.
+namespace {
+
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+// The threads that locks are lent to, by number. (Static: a thread that takes one back looks here, whoever has ended.)
+constexpr std::uint32_t owners = 256;
+static_assert(owners <= lock_open >> 2);
+// How often a list was closed, and how often a thread came to open one
+std::atomic<std::uint64_t> times_closed{0}, times_asked{0};
+// An open list hidden again. (Its elements' type is not known here: every list has its length at the same place.)
+using AnyList = ListObject<Int>;
+void hide_again(std::atomic<LockWord>& b) noexcept
+{
+    char* const list = reinterpret_cast<char*>(&b) - offsetof(ContainerObject, lock_word);
+    word_ref(*reinterpret_cast<std::size_t*>(list + offsetof(AnyList, items) + decltype(AnyList::items)::shown_at())).exchange(0, std::memory_order_seq_cst);
+}
+LockOwner all_owners[owners];
+struct OwnerNumbers {
+    std::mutex lock;
+    std::vector<std::uint32_t> back;   // of threads that ended
+    std::uint32_t next = 1;            // (0 is what the note of a new object says)
+};
+OwnerNumbers& owner_numbers()
+{
+    static OwnerNumbers* n = new OwnerNumbers;   // (never destroyed, as the World)
+    return *n;
+}
+// Whether the system has all threads of the process order their memory when one asks.
+bool orders_memory() noexcept
+{
+#if defined(_WIN32)
+    return true;
+#else
+    static const bool registered = ::syscall(SYS_membarrier, MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED, 0, 0) == 0;
+    return registered;
+#endif
+}
+void order_memory() noexcept
+{
+#if defined(_WIN32)
+    ::FlushProcessWriteBuffers();
+#else
+    if (::syscall(SYS_membarrier, MEMBARRIER_CMD_PRIVATE_EXPEDITED, 0, 0) != 0) [[unlikely]]
+        std::abort();   // (it is registered: nothing is lent otherwise)
+#endif
+}
+// This thread's number, while it runs. What was lent to it stays so after it: who wants that finds it in no operation, and the
+// next thread with the number, which got it under the lock, sees all that this one did.
+struct OwnerNumber {
+    std::uint32_t number = 0;
+    OwnerNumber()
+    {
+        OwnerNumbers& n = owner_numbers();
+        std::lock_guard<std::mutex> hold(n.lock);
+        if (!n.back.empty()) {
+            number = n.back.back();
+            n.back.pop_back();
+        } else if (n.next < owners) {
+            number = n.next++;
+        }
+        if (number != 0) {
+            all_owners[number].taken_back.store(0, std::memory_order_relaxed);
+            lent_here.owner = &all_owners[number];
+            lent_here.mine = number << 2 | lock_lent;
+        }
+    }
+    ~OwnerNumber()
+    {
+        lent_here.mine = nobody;
+        lent_here.owner = nullptr;
+        if (number == 0)
+            return;
+        OwnerNumbers& n = owner_numbers();
+        std::lock_guard<std::mutex> hold(n.lock);
+        n.back.push_back(number);
+    }
+};
+#endif
+
+// A host that said build(host_enters=True) and opens or closes a list on its main thread outside every entry broke its word. (What it
+// reads and stores there with no look at a lock nobody notices.)
+void inside_an_entry() noexcept
+{
+#if defined(SNAKEHEAD_HOST_ENTERS)
+    if (threading::outside) [[unlikely]]
+        fatal(Fatal::host_contract, "a host built with build(host_enters=True) uses a list outside its entries while other threads are there: use it inside guarded_call() or enter()");
+#endif
+}
+
+// The lock b, seen lent (`was`), becomes this thread's to hold, its state then `as`; false: its word changed.
+bool take_back([[maybe_unused]] std::atomic<LockWord>& b, [[maybe_unused]] LockWord was, [[maybe_unused]] LockWord as) noexcept
+{
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+    if (was == lock_open)
+        inside_an_entry();   // (before anything is held)
+    if (!b.compare_exchange_strong(was, as, std::memory_order_seq_cst, std::memory_order_relaxed))
+        return false;
+    // (read once it is held: it may have been lent anew since `was`)
+    std::atomic<LockWord>& note = lock_note(b);
+    const LockWord kept = note.load(std::memory_order_relaxed);
+    LockWord returns = kept & note_returns;
+    b.fetch_or(snakehead::gc::count_after(kept), std::memory_order_relaxed);   // (a waiter may have set its state meanwhile)
+    if (was == lock_open) {
+        hide_again(b);
+        threading::wait_for_uses();
+        times_closed.fetch_add(1, std::memory_order_relaxed);
+        if (returns < most_returns)
+            ++returns;
+    } else if (was != lent_here.mine && !snakehead::gc::shared_mark_under_way()) {
+        LockOwner& owner = all_owners[was >> 2];
+        order_memory();
+        for (std::atomic<const void*>& in : owner.in)
+            for (int looks = 0; in.load(std::memory_order_seq_cst) == &b; ++looks) {
+                if (looks < 64)
+                    spin_pause();
+                else if (looks < 128)
+                    std::this_thread::yield();
+                else   // (it was put aside in the middle of its operation)
+                    std::this_thread::sleep_for(std::chrono::microseconds(50));
+            }
+        owner.taken_back.fetch_add(1, std::memory_order_relaxed);
+        if (returns < most_returns)
+            ++returns;
+    }
+    note.store(returns, std::memory_order_relaxed);
+    return true;
+#else
+    return false;
+#endif
+}
+
+}  // namespace
+
+// This thread used b often enough in a row: it is lent the lock, unless others wait for it.
+void lend([[maybe_unused]] std::atomic<LockWord>& b, [[maybe_unused]] LockWord counted) noexcept
+{
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+    // Another's taking it back takes some microseconds, or a part of one; a lock some 20 ns. So one is lent for
+    // each so many that this thread took the usual way.
+    constexpr std::uint64_t locks_for_one = 512;
+    static thread_local OwnerNumber number;
+    LentHere& me = lent_here;
+    std::atomic<LockWord>& at = lock_note(b);
+    const LockWord returns = at.load(std::memory_order_relaxed) & note_returns;
+    me.locked += uses_before(returns) / note_one;
+    if (me.owner != nullptr && !snakehead::gc::shared_mark_under_way() && orders_memory()
+        && (lends_soon || me.owner->taken_back.load(std::memory_order_relaxed) * locks_for_one <= me.locked)) {
+        LockWord held = b.load(std::memory_order_relaxed);
+        if ((held & lock_state) == lock_held) {
+            at.store(snakehead::gc::count_kept(held + counted) | returns, std::memory_order_relaxed);
+            if (b.compare_exchange_strong(held, me.mine, std::memory_order_release, std::memory_order_relaxed))
+                return;
+        }
+    }
+    at.store(returns | ((me.mine >> 2 << note_owner_shift) & note_owner) | uses_before(returns), std::memory_order_relaxed);
+#endif
+    lock_release(b, counted);
+}
+
+// The same with one thread left, which is this one.
+void unlend_alone(std::atomic<LockWord>& b) noexcept
+{
+    std::atomic<LockWord>& note = lock_note(b);
+    const LockWord kept = note.load(std::memory_order_relaxed);
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+    if (b.load(std::memory_order_relaxed) == lock_open)
+        hide_again(b);   // (no other thread is there to wait for)
+#endif
+    note.store(kept & note_returns, std::memory_order_relaxed);
+    b.store(snakehead::gc::count_after(kept), std::memory_order_release);
+}
+
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+bool begin_opening(std::atomic<LockWord>& b) noexcept
+{
+    // Closing takes some 20 microseconds, or longer where a thread comes to no safe point soon. What opening saves is a nanosecond or two
+    // for each element: so one more is opened for each 256 times that a thread asks, which is after 1024 elements.
+    constexpr std::uint64_t asked_for_one = 256, first_ones = 8;
+    const std::uint64_t asked = times_asked.fetch_add(1, std::memory_order_relaxed);
+    if (!lends_soon && times_closed.load(std::memory_order_relaxed) > first_ones + asked / asked_for_one)
+        return false;
+    // (a host's thread may use the heap outside its entries, where it comes to no safe point, but for one that says it does not)
+#if !defined(SNAKEHEAD_HOST_ENTERS)
+    if (!stand_alone)
+        return false;
+#endif
+    if (!threading::may_open())
+        return false;
+    inside_an_entry();
+    LockWord was = b.load(std::memory_order_relaxed);
+    if (was == lock_open)
+        return false;
+    if (lent_to_me(was))
+        return take_back(b, was, lock_held);
+    if ((was & lock_state) != lock_free || (!lends_soon && (lock_note(b).load(std::memory_order_relaxed) & note_returns) == most_returns))
+        return false;
+    return b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed);
+}
+void opened(std::atomic<LockWord>& b) noexcept
+{
+    std::atomic<LockWord>& note = lock_note(b);
+    const LockWord count = b.load(std::memory_order_relaxed) & ~lock_state;   // (a waiter changes the state alone)
+    note.store(snakehead::gc::count_kept(count + lock_count) | (note.load(std::memory_order_relaxed) & note_returns), std::memory_order_relaxed);
+    if ((b.exchange(lock_open, std::memory_order_acq_rel) & lock_state) == lock_waited) [[unlikely]]
+        lock_wake(b);
+}
+#endif
+
 void lock_wait(std::atomic<LockWord>& b) noexcept
 {
+    const threading::WaitsHere waits;
     constexpr int most_tries = 10, longest_wait = 128;
     for (int waits = 1, tries = 0; tries < most_tries; ++tries) {
         for (int i = 0; i < waits; ++i)
@@ -1493,11 +1787,23 @@ void lock_wait(std::atomic<LockWord>& b) noexcept
         if (waits < longest_wait)
             waits *= 2;
         LockWord was = b.load(std::memory_order_relaxed);
+        if ((was & lock_state) == lock_lent) {
+            if (take_back(b, was, lock_held))
+                return;
+            continue;
+        }
         if ((was & lock_state) == lock_free
             && b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed))
             return;
     }
     for (LockWord was = b.load(std::memory_order_relaxed);;) {
+        if ((was & lock_state) == lock_lent) {
+            // (waited for, as below: this one may have been woken in the place of all who sleep, and its release wakes the next)
+            if (take_back(b, was, lock_waited))
+                return;
+            was = b.load(std::memory_order_relaxed);
+            continue;
+        }
         const LockWord waited = (was & ~lock_state) | lock_waited;
         if (was != waited && !b.compare_exchange_weak(was, waited, std::memory_order_acquire, std::memory_order_relaxed))
             continue;

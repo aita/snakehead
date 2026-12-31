@@ -140,19 +140,27 @@ template <class T> bool TeeData_Zureader<T>::snk_h_step(T& out)
         //           yield self.values[i]
         //           i += 1
         while (true) {
-            fill_1 = self->fill(py::small(i));  SNK_LEAVE_PASS();
+            fill_1 = self->fill(py::small(i));
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             if (!fill_1)
                 break;
             // L566: yield self.values[i]
             item_1 = py::unfilled<T>();
             if (!self->values.item(i, item_1)) {
                 state = -1;
-                return py::raised_out(this);
+                return py::ended_or_raised(this);
             }
             out = item_1;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 1:;
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             i += 1;
         }
     }
@@ -200,8 +208,8 @@ namespace snk::itertools {
 // L542: def __init__(self, it: Iterator[T]) -> None:
 template <class T> void TeeData_<T>::init_(Iterator<T>* it)
 {
-    this->it = py::stored<Iterator<T>*>(this, it);  SNK_ROOTS_IN(py::ctx(), this);
-    this->values = py::stored<list<T>>(this, list<T>());
+    this->it = py::stored<Iterator<T>*>(this, it);
+    this->values = py::stored<list<T>>(this, list<T>::to_fill());
     this->done = false;
     this->running = false;
 }
@@ -260,8 +268,8 @@ template <class T> list<T> _take(Iterator<T>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(459);
-    return list<T>();
+            SNK_KEEP(x); SNK_CHECK(459);
+    return list<T>::to_fill();
 }
 
 }  // namespace snk::itertools
@@ -273,15 +281,14 @@ export namespace snk::itertools {
 template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
 {
     SNK_LIB_FRAME(tuple_of<Iterator<T>*>);
-    SNK_ROOTS_IN(py::ctx(), iterable, n, (list<Iterator<T>*>) its, (Iterator<T>*) it,
-            (Iterator<T>*) reader, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-            (Int) _big_1);
+    SNK_ROOTS_IN(py::ctx(), n, (list<Iterator<T>*>) its, (Iterator<T>*) it, (Iterator<T>*) reader,
+            (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
     if (n < 0) {
         // L517: raise ValueError("n must be >= 0")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be >= 0"))), 517);
     }
-    list<Iterator<T>*> its;  SNK_KEEP(its);
+    list<Iterator<T>*> its = list<Iterator<T>*>::to_fill();  SNK_KEEP(its);
     if (n > 0) {
         Iterator<T>* it = iterable;  SNK_KEEP(it);
         Iterator<T>* reader = py::init_rooted(py::make<TeeData_<T>>(), it)->reader();
@@ -292,13 +299,12 @@ template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
         //           more = _copied(its[0], reader)
         //           if more is not None:
         //               its.append(more)
-        Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-        Int _to_1 = n - 1;  SNK_KEEP(_to_1);
+        Int _from_1 = Int(0);
+        Int _to_1 = n - 1;
         std::int64_t _a_1 = 0;
         std::int64_t _b_1 = 0;
         bool _cut_1 = false;
         py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-                SNK_KEEP(_from_1, _to_1);
         if (_cut_1) {
             py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                     SNK_KEEP(_range_1);
@@ -325,7 +331,7 @@ template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
         }
                 SNK_DROP(reader);
     }
-            SNK_DROP(iterable, n);
+            SNK_DROP(n);
     return itertools::_as_tuple<Iterator<T>*>(tuple_of<Iterator<T>*>::of(py::spread(its)));
 }
 

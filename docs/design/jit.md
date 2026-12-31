@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built, on by default on x86-64 Linux** (checked 2026-12-26). Everywhere else the VM
-interprets; arm64 and macOS are planned for 0.5 (section 8). Section 9 is a design for after 0.4: tiers above this JIT, and
+**Status: built, on by default on x86-64 Linux** (checked 2026-12-26) **and on arm64 Linux and macOS** (2026-12-31; on a Mac not run yet:
+section 8). Everywhere else the VM interprets. Section 9 is a design for after 0.4: tiers above this JIT, and
 it beside compiled code.
 
 The register VM ([microcontroller.md](microcontroller.md)) has a baseline JIT on x86-64 Linux: one
@@ -19,7 +19,7 @@ lines, a clang at build time and a second place where each fast path is written.
 ## 1. Use
 
 ```bash
-python runtime/vm/build.py                           # with the JIT where it can be: x86-64 Linux, a clang
+python runtime/vm/build.py                           # with the JIT where it can be: x86-64 Linux, arm64 Linux or macOS, and a clang
 python runtime/vm/build.py --no-jit                  # without; --jit: an error where it cannot be
 SNAKEHEAD_VM_JIT=stats build/vm/shvm prog.shbc        # off | N | stats | stats,N
 ```
@@ -30,8 +30,8 @@ compiled code was left.
 
 The stencils are compiled by build.py's `--cxx` where that is a clang, else by the `clang++` on the PATH (or
 `--jit-cxx CLANG`); the VM itself may be GCC's. Where there is no clang, shvm is built without the JIT, and
-build.py says so, once a directory. The same goes for the shvms that `snakehead vm --run`, `repl` and
-`build --kind=bundle` build; `SNAKEHEAD_SHVM_JIT=0` or `1` in the environment is `--no-jit` or `--jit` for
+build.py says so, once a directory. The same goes for the shvms that `snakehead run`, `repl` and
+`build --vm --standalone` build; `SNAKEHEAD_SHVM_JIT=0` or `1` in the environment is `--no-jit` or `--jit` for
 these. A VM of another profile than `desktop`, for another system, or for one program (`--uses`) has none.
 
 The JIT is for hosts that may make code at run time. It is not for microcontrollers, iOS or
@@ -43,7 +43,8 @@ browsers, and jit.inc refuses to compile for them.
 |---|---|
 | `runtime/vm/jit/stencils.cpp` | the stencils: a C++ function per instruction and per place its operands are in |
 | `runtime/vm/jit/abi.hpp` | the layouts and the answer code that stencils and VM share |
-| `runtime/vm/jit/build_stencils.py` | clang to assembly, hot and cold parts, the object's relocations: a header of bytes and holes |
+| `runtime/vm/jit/build_stencils.py` | clang to assembly, hot and cold parts, the object's relocations: a header of bytes and holes, for `shvm` |
+| `compiler/ocaml/src/driver/stencils.ml` | the same for a program compiled to C++ that holds the VM, whose build needs no Python; `tests/loading_test.py` compares the two |
 | `runtime/vm/jit/jit.inc` | part of vm.cpp: the code cache, the compiler, the helpers |
 | `runtime/vm/vm.cpp` | 100 lines under `#if SNAKEHEAD_VM_JIT` |
 
@@ -77,7 +78,7 @@ browsers, and jit.inc refuses to compile for them.
 - **Generators.** `RESUME`, `YIELD`, `GEN` and a generator's end go from compiled code to compiled code
   as calls and returns do, their work done by two helpers (`h_resume`, `h_suspend`). Closing one,
   throwing into one and `StopIteration` are the interpreter's.
-- **Heavier instructions** (dicts, natives, strs, `NEW`, function values) call a helper, which does
+- **Heavier instructions** (dicts, strs, large objects, function values) call a helper, which does
   what the interpreter's case does with the same runtime functions, and says whether an exception is
   pending; the frame's `ip` is written before each helper.
 - **Dynamic code.** Arithmetic and comparisons test for two 48-bit ints, then for floats. An
@@ -282,7 +283,8 @@ each byte read or written was a call of a native.
 | `UNBOX`, `ANYIS` | the int of 48 bits, the float, the bool; an object of the very type (`sure_type`: a class of the program, str, a list of Anys, bytes, a bytearray); the rest (a subclass, an enum's member, the error) `h_unbox` and `h_more` |
 | `GETFC`, `SETFS` | the field's bit in the word of the object that says which are set; the cell knows the class and the word's place |
 | `CALLN` of `b.get` and `b.set` | `BGET`, `BSET` (`typed_byte`) |
-| `POWF`, `LAPPENDV`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
+| `LGETV`, `LSETV`, `LAPPENDV` | a stencil for the kind of list that the instruction names (`LGET_U8` and its like), which asks the object's type too; another kind, an error, a list that grows: a helper |
+| `POWF`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
 | `NOTNONE`, `CHECK` | one test (`NOTZERO`); the error is the interpreter's |
 
 Not all of it was the JIT's. `set(x for x in xs)` with items of no known type was an error to the checker, which then took every name of
@@ -411,8 +413,79 @@ Each against the JIT without it, the fastest of 21 runs or more.
   programs that call through a vtable; and clang gives a stencil's hot path the saves of registers that
   only its slow call needs, so a slow call goes in a stencil of its own, reached by a tail call.
 
-Not tried: joining a comparison with the jump after it for dynamic code, inlining allocation, inlining
-small callees.
+Not tried: inlining small callees.
+
+### The same JIT, faster (2026-12-30)
+
+What was left to gain without another tier: measured against 0.4's JIT on one machine (4 CPUs, shared), the VMs taking turns, the fastest of
+14 runs or more in milliseconds. Every other part of `bench/vm_jit` is within 5% (`float_loop` too, whose code is the same: it takes 4% longer or not by where in
+the cache it is, and 1.00 of the time at the place it had). CPython is 3.14.6 without its JIT.
+
+| ms | before | now | | CPython |
+|---|---|---|---|---|
+| operators: `a + b`, a class with `__add__` | 25.1 | 7.6 | 3.3 | 20.2 |
+| called_objects: `f(i)`, a class with `__call__` | 22.8 | 8.6 | 2.7 | 28.4 |
+| digits: `x % 10`, `x // 10` | 4.3 | 2.1 | 2.1 | 30.2 |
+| tuples: `return a, b` | 8.9 | 5.6 | 1.6 | 38.3 |
+| chain: lists of new nodes | 6.6 | 4.6 | 1.4 | 31.4 |
+| objects, bintrees, aobench | 11.4, 34.9, 20.8 | 8.7, 28.3, 18.2 | 1.31, 1.23, 1.14 | |
+| fibonacci: `a, b = b, a + b` of big ints | 6.8 | 5.8 | 1.17 | 6.2 |
+| generators, comprehensions | 7.5, 6.4 | 6.9, 5.7 | 1.09, 1.12 | |
+| strings, walks (a dict's) | 9.0, 9.2 | 8.4, 8.4 | 1.07, 1.10 | |
+| pyperformance's chaos, richards | 12.0, 3.66 | 8.7, 2.93 | 1.37, 1.25 | |
+| its deltablue, nqueens, fannkuch, nbody | 1.12, 35.4, 126, 8.4 | 1.05, 33.7, 124, 8.4 | 1.06, 1.05, 1.02, 1.01 | |
+
+- **An operator's method** ran in a dispatch loop of its own, under a host entry: 126 ns for a `a + b` that was 16 ns as `a.plus(b)`. `OPER`, the
+  cold code of the arithmetic of dynamic code, pushes the method's frame (`h_oper`), above the caller's registers, so that the operands are still
+  there when it returns `NotImplemented` (`operator_result`: the reflected method, then what the runtime does). What a class has for an operation is remembered by the class and the operation
+  (`Found`). Left to the runtime: two objects of two classes, enums, dicts, sets, the modules whose methods decline by an exception, generators. A
+  `__call__` is pushed as a method is (`call_method`).
+- **Shared stencils.** `OPERS`, `OPERATED` and `LEAVES` are in the cache once, after the constants; an instruction's cold code is 15 bytes that lead there, for
+  the 116 of `KEEP`. With one for each instruction the check of "functions defined anew" had failed (6,773 bytes of the cache for 5,714; now 5,325).
+- **Cells of the heap.** `NEW_0` to `NEW_4` (objects of up to 80 bytes) and `TUPLE_1` to `TUPLE_4` do what `gc::allocate` does in it, while no mark and no sweep is under way and no step comes
+  due; else, and with the mini collector, the function. `gc::allocate` itself divided by the cell's size where that is not a constant, the
+  hottest place of `new_tuple` and `snk_rt_big_new`: it multiplies by the inverse that each page has. An object made so is not in the count that
+  `host_call` compares to report a host's function that made objects of the program: one that calls the program back, which makes nothing else, is not reported.
+- **`//` and `%` by a constant** below 2**31: the upper half of a product with 2**64 / K, exact for a word below 2**32; above, a division.
+- **`DYNTO`** of a class, a str, a bool, or one of the first two and None has `UNBOX`'s stencils: 13% of richards's time was `dyn_to`.
+- **A `for` over a generator** resumes and suspends it by two functions that call none and so save no registers.
+- **`CALLN`** calls the native with no helper between; `a, b = b, a + b` makes no tuple (the compiler's; the interpreter gains too).
+
+- **Lists of fixed-width items** (`list[u8]` to `list[f32]`). `LGETV`, `LSETV` and `LAPPENDV` did not say the kind of the list, and each was a call of a helper that looked for it by
+  a row of comparisons. A word after the instruction names it now (image version 34). It is a hint: the stencil compares the object's type, so that a wrong word costs a call of the
+  helper and nothing else. `bench/vm_jit/narrow.py`, the fastest of 15 runs, against the JIT above without it:
+
+| ms | before | now | |
+|---|---|---|---|
+| bytes_blur: three reads and a store of `u8` | 44.4 | 16.0 | 2.8 |
+| total32: reads of `i32` | 17.3 | 5.2 | 3.3 |
+| scaled32: reads of `f32` | 18.2 | 6.4 | 2.9 |
+| appended: appends of `u8` | 15.7 | 5.8 | 2.7 |
+
+  It costs 3 KB of the VM's text, 15 stencils and 4 bytes of an image for each such instruction. The interpreter, which finds the kind from the object as before, takes the same time. Modules that are loaded
+  have none of these instructions: their lists are lists of Anys.
+- **Arithmetic of fixed widths.** `a * b` of two `u32` is a call of the native `fixed.op`, whose last argument, a constant, says the operation and the width. Where the JIT knows it, `+ - * & | ^` and the
+  conversion (`u8(x)`), of 8, 16 and 32 bits, are two stencils: the operation with no test for overflow, as its low bits are right in any case, and the cut to the width. A big int is the native's, as are `//`,
+  `%`, shifts and 64 bits. `f32(x)` is one stencil.
+- **`==` and `!=` of strs** (`EQS`, `NES`): one object, another length, another hash where both are known, else up to 32 bytes of text; a longer one is the helper's.
+
+`bench/vm_jit/fixed.py --scale 4`, the fastest of 15 runs, against the JIT above without these and without the kinds of lists; the rest of `bench/vm_jit` takes the same time, and the VM's text is 4 KB larger:
+
+| ms | before | now | |
+|---|---|---|---|
+| fnv: `^` and `*` of `u32` | 14.7 | 3.5 | 4.2 |
+| xorshift: `^`, `+` and shifts of `u32` | 13.3 | 8.0 | 1.7 |
+| blur: `u8(x)`, and lists of them | 18.0 | 4.5 | 4.0 |
+| dot: `*` and `+` of `i32`, and lists of them | 12.8 | 2.6 | 5.0 |
+| mix: `f32(x)`, and lists of them | 9.8 | 2.3 | 4.3 |
+| kinds: words compared | 8.1 | 2.6 | 3.1 |
+
+| tried | gain | |
+|---|---|---|
+| a comparison of dynamic code and the `JF` after it as one stencil | 1.00 | not kept: 38 stencils more, 9 KB |
+| `RET` leaves for the collector where a step is due, and every 1,024th time for the rest | fib 1.05 to 1.08, bintrees and aobench 1.02 to 1.04 | not kept: dropped generators are closed later than by the interpreter |
+| ... every 64th time as now, asking first whether anything waits | 1.00 | not kept |
+| each function's code at the start of a cache line | 1.00 | not kept |
 
 ## 6. Tests
 
@@ -460,21 +533,29 @@ allocating small objects.
 
 The compiler in jit.inc, the selection of stencils and the exits are the same everywhere. These differ.
 
-**arm64 (Linux, macOS).**
+**arm64 (Linux, macOS): built** (2026-12-31). The same stencils.cpp, compiled for arm64 Linux in every case: only the bytes are used, and a
+Mac passes these arguments the same way.
 
-- *Holes.* arm64 has no 32-bit displacement. A register's offset fits the scaled 12-bit field of
-  `ldr`/`str` (up to 32 KiB; a frame's registers need 2 KiB), but clang makes an `adrp` and an `add`
-  for a symbol's address: each operand would cost two more instructions. Inline assembly with a
-  `:lo12:` operand gives the field a relocation (`R_AARCH64_LDST64_ABS_LO12_NC`). Constants need
-  `movz`/`movk` (`MOVW_UABS_G0` to `G3`).
-- *Relocations* to fill in: those, `CALL26` and `JUMP26` (128 MiB of reach), `CONDBR19` (1 MiB) and
-  `ADR_PREL_PG_HI21`. A helper further than 128 MiB needs a trampoline, so the cache must be nearer
-  or have one per helper.
-- *The instruction cache* must be cleared after a copy (`__builtin___clear_cache`).
-- *macOS* wants `MAP_JIT` memory, `pthread_jit_write_protect_np` around the copy in place of
-  `mprotect`, and an entitlement in a hardened, signed application.
-- *build_stencils.py* parses x86-64 assembly (jumps, their inverses) and x86-64 relocation numbers:
-  both per target. Inline assembly in stencils.cpp too (`movabs`, `lea`, `cvtsi2sd`, `sqrtsd`).
+- *Holes.* arm64 has no 32-bit displacement. What a register's offset, a number, an address and a word are written with is a macro for each processor at
+  the top of stencils.cpp (`REG`, `HS`, `H`, `HP`, `H64`, `NEAR`). A register's offset is in the `ldr` or `str` itself, by inline assembly with a `:lo12:` operand, so a VM
+  register costs one instruction. Numbers are `movz` and up to three `movk`; without `_nc` in the relocation jit.inc tests that the number fits, and leaves the function to the
+  interpreter where it does not. Variables of the VM are `adrp` and an offset, within 4 GiB.
+- *Jumps.* A test of one bit (`tbz`) reaches 32 KiB, less than a function's code may take, so build_stencils.py makes one that leaves its section an `and` into x15
+  and a `cbz`, which reach 1 MiB. x15 is kept free for it, and x18, which is the system's on a Mac. A call reaches 128 MiB: a function further away has a jump of 16 bytes at the
+  end of the code that calls it (`Far`). `-DSNAKEHEAD_VM_JIT_NO_REACH` makes every call go by one, to test them.
+- *The instruction cache* is cleaned before the new pages take their place and again after it, and on Linux `membarrier` (`SYNC_CORE`) makes the other threads' processors
+  forget what they had read of freed code.
+- *macOS*: the cache is `MAP_JIT` memory, which a thread writes between `pthread_jit_write_protect_np(0)` and `(1)`, with no `mprotect` and no pages apart; then `sys_icache_invalidate`.
+  A program signed with the hardened runtime needs the entitlement `com.apple.security.cs.allow-jit`; without it `mmap` refuses and the VM interprets.
+
+| checked | how |
+|---|---|
+| x86-64 | the stencils' header is the same, byte for byte, as before; `vm_jit_test.py` all OK |
+| arm64 Linux | under `qemu-user`: every program of `vm_jit_test.py` as CPython, at once, after 20 calls and while collecting, also with every call by a `Far`. Three of its limits fail for the emulator's sake: the memory held, executable memory refused (qemu makes code itself), and how often a cell is asked while the collector marks, whose steps are timed (x86-64's shvm fails that one under qemu too) |
+| arm64 macOS | compiled and linked, with zig's copy of the system's headers. **Not run** |
+
+**Only a real processor shows** (the CI's jobs `arm64` and `macos`): the instruction cache and `membarrier`, as qemu needs neither; the order of memory between threads; every time; and on
+a Mac all of `MAP_JIT`. No time was measured on arm64.
 
 **Windows, x86-64.**
 
@@ -489,8 +570,7 @@ The compiler in jit.inc, the selection of stencils and the exits are the same ev
 - *Control Flow Guard*, where the host has it on, needs the cache's entries registered as call
   targets.
 
-The estimate is that arm64 is mostly work in build_stencils.py and in stencils.cpp's inline assembly,
-and Windows mostly work around faults. Neither was tried.
+Windows, by estimate, is mostly work around faults. It was not tried.
 
 ## 9. After 0.4: tiers, and a JIT beside compiled code
 
@@ -522,7 +602,7 @@ Sections 2 to 4 describe it. For what follows these matter (**read**, but where 
 - **What is known ends with the basic block**: one integer and one float are held in machine registers, no test covers the next instruction, no function is inlined.
 - **`Any`s are unpacked and packed at each operation.** The one exception is the compiler's: an innermost loop written twice, by types guessed from what the loop
   does ([dynamic-speed.md](dynamic-speed.md), 5). It does not reach values that come out of lists, attributes and calls.
-- It compiles on the program's own thread, needs a clang when the VM is built, is for x86-64 Linux alone (arm64 and macOS: 0.5), writes each fast path a second time,
+- It compiles on the program's own thread, needs a clang when the VM is built, is for x86-64 Linux, arm64 Linux and macOS, writes each fast path a second time,
   and has no unwind information (section 7). The VM runs one thread, and a program with `threading` loads no modules (9.11).
 
 ### 9.3 The tiers
@@ -557,9 +637,9 @@ One format and one JIT; the difference is who made the image:
 
 | made by | types in it today (**read**) | proposed |
 |---|---|---|
-| `snakehead vm`, `--kind=bytecode`, `bundle`: ahead of time | all that inference over the program found | the same, and hints from a recorded run |
-| a run from source (`vm --run`) | the same, and the program waits for it: `check` of a program that imports `argparse` takes 2.3 s (**measured**, [flow-types.md](flow-types.md), 9; how much of it is inference is not known) | an option of the run: for **dynamic** modules no inference over the program and no trying again; the record finds the types while it runs. Typed code is checked as always |
-| `vm --module`, for a program that loads it | almost none: its hints are taken off, since the program may pass anything | the hints kept as hints: what the author wrote is a good guess |
+| `snakehead build --vm`: ahead of time | all that inference over the program found | the same, and hints from a recorded run |
+| a run from source (`run`) | the same, and the program waits for it: `check` of a program that imports `argparse` takes 2.3 s (**measured**, [flow-types.md](flow-types.md), 9; how much of it is inference is not known) | an option of the run: for **dynamic** modules no inference over the program and no trying again; the record finds the types while it runs. Typed code is checked as always |
+| `build --lib --vm`, for a program that loads it | almost none: its hints are taken off, since the program may pass anything | the hints kept as hints: what the author wrote is a good guess |
 | the REPL | none at the prompt | as it is |
 
 An image has the types of registers that hold one variable, of parameters, results, yields, fields and globals, and of what is boxed and unboxed. Beside
@@ -625,7 +705,7 @@ Each is measured before the next begins.
 | | step | gain | risk |
 |---|---|---|---|
 | 0 | **What is there to gain?** The typed copies of are-we-fast-yet (`bench/awfy/typed.py`) on the VM with today's JIT, against the programs without hints there: what types alone give. Then one of them with its bytecode's work written by hand as the optimiser would | none; it says whether to go on. In compiled code the types give 3.01 times over 12 programs, 10.8 for Richards and 1.0 for Storage (**measured**) | none |
-| 1 | **The record**, and the second count; `stats` prints both | none alone; the recorded build needs it too | low; must cost the baseline nothing that can be measured |
+| 1 | **The record**, and the second count; `stats` prints both. **Built as a sample, for a run that asks for it** ([bytecode-aot.md](bytecode-aot.md), 5.2) | none alone; the recorded build needs it too | low; must cost the baseline nothing that can be measured |
 | 2 | **Loops and functions in two versions, made at run time**: behind a test of what the record says, typed instructions with today's stencils; the general code beside them. An exit writes a few registers back as `Any`s, the smallest recipe | the static form of it, with stencils for its instructions, took duum from 60 to 155 frames a second (**measured**, section 3); this one also reaches items, attributes and results. Not estimated | middle |
 | 3 | **Small functions inlined** in these versions, with frames in the recipe. `semantic/small.ml` picks them already | not estimated; methods of a few instructions | middle to high: tracebacks, depth |
 | 4 | **The optimiser on MIR**: values in machine registers through a loop, tests moved to its head | float code and tight loops, at 4 to 6 times C++'s time today; nothing where the time is the runtime's (section 3's third group) | high; waits for MIR's native back end and for threads in the VM (9.10) |
@@ -666,12 +746,12 @@ order of gain for the work. The order is an estimate; none is measured. No furth
 
 1. **VM and JIT: small functions inlined** (0.5, with the work on the JIT). `semantic/small.ml` picks them already, for C++ alone. A traceback's
    lines and the recursion's depth stay as they are.
-2. **JIT: `//` and `%` by a constant** as a multiplication and a shift (0.5; small).
+2. **JIT: `//` and `%` by a constant** as a multiplication and a shift: done (section 5).
 3. **VM and JIT: a jump by a table** for a chain of `if`/`elif` or a `match` over int constants (0.5).
 4. **VM and JIT: `len()`, globals and fields read once before a loop** that calls nothing (with the JIT). `semantic/touches.ml` knows what may
    change them. In a build with threads they are still read again at each round, as now.
 5. **C++ and VM: an object made on the heap only on the paths where it escapes** (partial escape analysis, on the HIR; 0.5 or later). First count
-   why `--escapes` leaves objects on the heap.
+   why `--report=escapes` leaves objects on the heap.
 6. **VM: constants folded** (small, of little weight).
 
 Not taken, since they change results: `x**2` as `x*x` for floats, fused multiply-add and other orders of float operations, and tail calls (a

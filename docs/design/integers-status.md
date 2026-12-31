@@ -74,7 +74,7 @@ Found while merging the VM work, outside big integers, each with a test that hol
   read of one without hints is inferred as a call of it with no arguments.
 - **A host header that includes the runtime builds in the header form only**, but with clang 19 and 20
   (above): `snakehead build
-  --modules` builds such a program in the header form, with a note, and `snakehead cpp
+  --cxx-modules` builds such a program in the header form, with a note, and `snakehead emit cpp
   --modules` says why it cannot (`docs/hosts.md`; `tests/corpus_test.py`, RUNTIME_HEADER_HOSTS).
   A module form of it would mean writing the host as a C++ module.
 

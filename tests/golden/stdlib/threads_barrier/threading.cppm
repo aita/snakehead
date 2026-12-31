@@ -243,8 +243,8 @@ struct Barrier : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<Condition> _cond{};
-    fn<void()> _action{};
-    Optional<double> _timeout{};
+    SNK_FIELD(fn<void()>) _action{};
+    SNK_FIELD(Optional<double>) _timeout{};
     Int _parties{};
     Int _state{};
     Int _count{};
@@ -325,7 +325,7 @@ struct Barrier : Object {
 struct Thread : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    fn<void()> _target{};
+    SNK_FIELD(fn<void()>) _target{};
     str name{};
     Int _ident{};
     Int _started{};

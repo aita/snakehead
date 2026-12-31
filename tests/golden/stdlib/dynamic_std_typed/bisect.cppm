@@ -189,8 +189,7 @@ template <class T> SNK_SMALL void insort(list<T> a, T x, Int lo = 0,
 template <class T> Int _bisect_right_objects(list<T> a, T x, Int lo, Optional<Int> hi,
         fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, less, (Int) end, (Int) mid, (T) item_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, less, (Int) end, (Int) mid);
 
     if (lo < 0) {
         // L140: raise ValueError("lo must be non-negative")
@@ -204,13 +203,13 @@ template <class T> Int _bisect_right_objects(list<T> a, T x, Int lo, Optional<In
         //       else:
         //           lo = mid + 1
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(a.item(mid, item_1), 144);  SNK_KEEP(item_1);
-        if (less(x, item_1)) {
+        SNK_REQUIRE(a.item(mid, item_1), 144);
+        bool result_1 = less(x, item_1);  SNK_CHECK(144);
+        if (result_1) {
             end = mid;  SNK_KEEP(end);
         } else {
             lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         }
-                SNK_DROP(item_1);
     }
     return lo;
 }
@@ -220,8 +219,7 @@ template <class T> Int _bisect_right_objects(list<T> a, T x, Int lo, Optional<In
 template <class T> Int _bisect_left_objects(list<T> a, T x, Int lo, Optional<Int> hi,
         fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, less, (Int) end, (Int) mid, (T) item_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, less, (Int) end, (Int) mid);
 
     if (lo < 0) {
         // L153: raise ValueError("lo must be non-negative")
@@ -235,13 +233,13 @@ template <class T> Int _bisect_left_objects(list<T> a, T x, Int lo, Optional<Int
         //       else:
         //           end = mid
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(a.item(mid, item_1), 157);  SNK_KEEP(item_1);
-        if (less(item_1, x)) {
+        SNK_REQUIRE(a.item(mid, item_1), 157);
+        bool result_1 = less(item_1, x);  SNK_CHECK(157);
+        if (result_1) {
             lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         } else {
             end = mid;  SNK_KEEP(end);
         }
-                SNK_DROP(item_1);
     }
     return lo;
 }

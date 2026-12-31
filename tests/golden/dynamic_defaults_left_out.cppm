@@ -49,7 +49,8 @@ struct Vec : Object {
 inline Any snk_u_Zudyndef_makeZd_other{};
 
 // L14: def make(n=3, label="v", flag=None, other=()):
-SNK_SMALL Any make(Any n = py::box(Int(3)), Any label = py::box(str("v")), Any flag = Any(),
+SNK_SMALL Any make(Optional<Int> n = Optional<Int>{py::some, 3},
+        Optional<str> label = Optional<str>{py::some, "v"}, Any flag = Any(),
         Any other = Any::of_type(&py::dyn::omitted));
 
 // L18: def main():

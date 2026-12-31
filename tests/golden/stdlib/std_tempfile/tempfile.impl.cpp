@@ -61,6 +61,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(cons
         std::int64_t, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_look)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
@@ -283,6 +284,16 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexc
         return {};
     }
     return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+            static_cast<std::int64_t>(a0.low_bits())));
+}
+
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept
+{
+    if (!py::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_look(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
@@ -1667,7 +1678,7 @@ SNK_SMALL NamedBinaryFile* NamedBinaryFile::file()
 // Read and return up to n bytes.
 bytes NamedBinaryFile::read(Optional<Int> size)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, size);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (!this->_reads) {
         // L266: raise UnsupportedOperation("read")
@@ -1681,7 +1692,7 @@ bytes NamedBinaryFile::read(Optional<Int> size)
 // L269: def readline(self, size: int | None = -1, /) -> bytes:
 bytes NamedBinaryFile::readline(Optional<Int> size)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, size);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (!this->_reads) {
         // L271: raise UnsupportedOperation("read")
@@ -1889,7 +1900,7 @@ str _random_name()
 
     str characters = "abcdefghijklmnopqrstuvwxyz0123456789_";
     // L49: return "".join([characters[b % 37] for b in os.urandom(8)])
-    list<str> comp;  SNK_ROOTS_IN(py::ctx(), characters, comp);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS_IN(py::ctx(), characters, comp);
     bytes urandom_1 = ::snk::os::urandom(8);  SNK_CHECK(49);
     for (Int b : urandom_1) {
         str item_1{};
@@ -1907,12 +1918,12 @@ list<str> _candidate_tempdir_list()
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> dirlist;
-            SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (str) envname,
-                    (Optional<str>) dirname, (str) expanduser_1, (str) expandvars_1);
+    list<str> dirlist = list<str>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (Optional<str>) dirname,
+                    (str) expanduser_1, (str) expandvars_1);
     {
         auto&& held = list<str>{"TMPDIR", "TEMP", "TMP"};  SNK_KEEP(held);
-        for (str envname : held) {  SNK_KEEP(envname);
+        for (str envname : held) {
             Optional<str> dirname = ::snk::os::getenv(envname, Optional<str>{py::nothing});
                     SNK_KEEP(dirname);
             if (py::truthy(dirname)) {
@@ -2009,8 +2020,7 @@ str gettempdir()
     SNK_LIB_FRAME(str);
 
     Optional<str> known = tempfile::tempdir;
-            SNK_ROOTS_IN(py::ctx(), known, (list<str>) dirlist, (str) name, (str) value_1,
-                    (str) directory);
+            SNK_ROOTS_IN(py::ctx(), known, (list<str>) dirlist, (str) name, (str) directory);
     if (known != py::none) {
         return *known;
     }
@@ -2018,16 +2028,16 @@ str gettempdir()
     list<str> dirlist = tempfile::_candidate_tempdir_list();  SNK_KEEP(dirlist); SNK_CHECK(102);
     for (str name : dirlist) {  SNK_KEEP(name);
         // L104: directory = name if name == os.curdir else os.path.abspath(name)
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (name == ::snk::os::path::curdir) {
-            value_1 = name;  SNK_KEEP(value_1);
+            value_1 = name;
         } else {
             str abspath_1 = ::snk::os::path::abspath(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                     name});  SNK_CHECK(104);
-            value_1 = abspath_1;  SNK_KEEP(value_1);
+            value_1 = abspath_1;
         }
-        str directory = value_1;  SNK_KEEP(directory); SNK_DROP(value_1);
+        str directory = value_1;  SNK_KEEP(directory);
         // L105: if _usable(directory):
         //           tempdir = directory
         //           return directory
@@ -2061,14 +2071,13 @@ SNK_SMALL str _place(std::variant<::snk::snakehead_files::PathLike*, str, std::m
     SNK_LIB_FRAME(str);
 
     // L117: return gettempdir() if dir is None else os.fspath(dir)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), dir, value_1);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), dir);
     if (dir == py::none) {
         str gettempdir_1 = tempfile::gettempdir();  SNK_CHECK(117);
-        value_1 = gettempdir_1;  SNK_KEEP(value_1);
+        value_1 = gettempdir_1;
     } else {
         value_1 = ::snk::snakehead_files::fspath(
                 py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(dir));
-                SNK_KEEP(value_1);
     }
     return value_1;
 }

@@ -3,7 +3,7 @@
 // which parts there are, a macro for each, and the others are null. (Not weak symbols, which
 // Windows' object files have in another form, if at all.)
 //
-//   SNAKEHEAD_VM_LINKED_HOST        a program's host glue (`snakehead vm` writes it): its natives and classes
+//   SNAKEHEAD_VM_LINKED_HOST        a program's host glue (`snakehead run` writes it): its natives and classes
 //   SNAKEHEAD_VM_LINKED_SYSTEM      the system's functions that stdlib/ calls (system.py writes them)
 //   SNAKEHEAD_VM_LINKED_PROGRAM     the glue has the program's image (build(main=...))
 //   SNAKEHEAD_VM_LINKED_RUNNER      the glue has the host's function that runs the body (build(runner=...))

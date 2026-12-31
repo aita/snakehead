@@ -8,7 +8,7 @@ class Below(Os): heap
 class End(StopIteration): heap
   field t: Any
   def __init__(n: int) -> None: may raise RecursionError; may allocate
-def noted() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
+def noted() -> None: may raise BaseException, UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End, UnicodeEncodeError, Exception, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End, UnicodeEncodeError, Exception, KeyboardInterrupt, BaseException; may allocate
 cpp-interface 09ff09808e94334fa8fa3bbec0ab016d

@@ -159,10 +159,9 @@ std::variant<double, Int> total(list<Shape*> shapes)
     SNK_DEF("total", 39, std::variant<double, Int>);
 
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
-            SNK_ROOTS(shapes, t, (Shape*) s, (std::variant<double, Int>) value_1);
+            SNK_ROOTS(shapes, t, (Shape*) s);
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(41);
         std::variant<double, Int> value_1 = py::unset<std::variant<double, Int>>();
-                SNK_KEEP(value_1);
         bool quick_1 = false;
         while (!quick_1) {
             const Any t_7 = py::dyn::quick_boxed(t);
@@ -224,13 +223,12 @@ std::variant<double, Int> total(list<Shape*> shapes)
             }
             break;
         }
-                SNK_KEEP(value_1);
         if (!quick_1) {
             std::variant<double, Int> area_1 = s->area();  SNK_CHECK(42);
             std::variant<double, Int> tmp_1 = py::num::add(t, area_1);  SNK_CHECK(42);
-            value_1 = tmp_1;  SNK_KEEP(value_1); SNK_CHECK(42);
+            value_1 = tmp_1;  SNK_CHECK(42);
         }
-        t = value_1;  SNK_KEEP(t); SNK_DROP(value_1);
+        t = value_1;  SNK_KEEP(t);
     }
     return t;
 }

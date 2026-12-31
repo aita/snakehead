@@ -28,9 +28,10 @@ str same(str s)
     SNK_DEF("same", 6, str);
 
     // L7: return "".join([c for c in s])   # an object of its own
-    list<str> comp;  SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c);
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c);
     {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(7);
             comp.append(c);
         }
@@ -99,7 +100,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (str) p_item_1, (py::shadow::ErasedWide) held_2,
-            (str) q_item_1, (str) p_1, (str) q_1, (Int) tmp_1, (Int) tmp_2, (str) same_1, (str) p_6,
+            (str) q_item_1, (str) p_1, (str) q_1, (Int) tmp_1, (str) same_1, (str) p_6,
             (list<bool>) literal_1, (str) same_7, (list<bool>) maybe_1,
             (std::variant<Int, str, std::monostate>) x, (list<bool>) three_1, (Optional<str>) x_1,
             (list<bool>) maybe_2, (list<bool>) three_2, (list<bool>) three_3,
@@ -129,7 +130,7 @@ void snk_h_top()
                     str p_2 = str_equal::p;
                     Int tmp_1 = str_equal::words.index(p_2);  SNK_KEEP(tmp_1); SNK_CHECK(40);
                     str q_2 = str_equal::q;
-                    Int tmp_2 = str_equal::words.index(q_2);  SNK_KEEP(tmp_2); SNK_CHECK(40);
+                    Int tmp_2 = str_equal::words.index(q_2);  SNK_CHECK(40);
                     if (!(p_1 == q_1 == (tmp_1 == tmp_2))) {
                         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(40);
                     }

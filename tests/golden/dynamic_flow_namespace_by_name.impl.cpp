@@ -62,20 +62,20 @@ SNK_SMALL void show(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((NS*) ns_1, (::snk::argparse::ArgumentParser*) parser_1, (Any) snk_u, (Any) tmp_1,
-            (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3);
 
+    static constinit const py::dyn::Site site_parse_args_1{"parse_args"};
+            SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3);
     ::snk::argparse::snk_h_init();  SNK_CHECK_GC(4);
 
     // L23: ns = NS()
-    NS* ns_1 = py::init(py::make<NS>());  SNK_KEEP(ns_1); SNK_CHECK(23);
+    NS* ns_1 = py::init(py::make<NS>());  SNK_CHECK(23);
     dynamic_flow_namespace_by_name::ns = py::stored_global<NS*>(ns_1);  SNK_CHECK(23);
     // L24: getattr(parser(), "parse_args")(["--n", "ab"], ns)
     ::snk::argparse::ArgumentParser* parser_1 = dynamic_flow_namespace_by_name::parser();
-            SNK_KEEP(parser_1); SNK_CHECK(24);
+            SNK_CHECK(24);
     Any snk_u = py::box(parser_1);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {snk_u, py::box(str("parse_args"))});
-            SNK_KEEP(tmp_1); SNK_DROP(ns_1, parser_1, snk_u); SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::getattr(site_parse_args_1, snk_u);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(24);
     Any tmp_2 = py::dyn::box_copy(list<str>{"--n", "ab"});  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
     Any snk_u_1 = py::dyn::hand(tmp_2, 100);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2); SNK_GC();
     Any tmp_3 = py::dyn::call(tmp_1, {snk_u_1, py::box(dynamic_flow_namespace_by_name::ns)});

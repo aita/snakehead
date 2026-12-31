@@ -60,7 +60,7 @@ void rename(list<Named*> xs, Int turn)
     SNK_DEF("rename", 30, void);
 
     std::int64_t count31_16 = 0;
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
             SNK_ROOTS(xs, turn, (Named*) counted31_16, (py::shadow::ErasedWide) held);
     for (Named* counted31_16 : xs.each_asked(xs_own_1)) {  SNK_KEEP(counted31_16); SNK_GC_POLL(31);
         auto held = std::pair<Int, Named*>{count31_16, counted31_16};  SNK_KEEP(held);
@@ -79,7 +79,7 @@ void work(Int turn)
     SNK_DEF("work", 36, void);
 
     // L37: named: list[Named] = [*bags, *ropes]
-    list<Named*> part_display;
+    list<Named*> part_display = list<Named*>::to_fill();
     list<Named*> comp = list<Named*>::with_room(
             py::room_of(py::load_global(threads_protocol_store::bags)));
             SNK_ROOTS(turn, part_display, comp, (py::shadow::ErasedWide) held, (Bag*) elt,
@@ -109,8 +109,9 @@ void main()
 {
     SNK_DEF("main", 41, void);
     SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) t, (list<list<str>>) comp,
-            (list<str>) comp_2, (Int) snk_u, (list<str>) comp_3, (py::shadow::ErasedWide) held,
-            (Bag*) b, (list<list<Int>>) comp_4, (py::shadow::ErasedWide) held_2, (Rope*) r);
+            (list<str>) comp_2, (list<list<str>>) junk, (Int) snk_u, (list<str>) comp_3,
+            (py::shadow::ErasedWide) held, (Bag*) b, (list<list<Int>>) comp_4,
+            (py::shadow::ErasedWide) held_2, (Rope*) r);
 
     for (std::int64_t turn = 0; turn < 3; ) {  SNK_GC_POLL(42);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 3, 1);
@@ -124,25 +125,25 @@ void main()
             t->start();  SNK_CHECK(44);
             t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(45);
             ::snk::gc::collect(2);  SNK_CHECK(46);
-            list<list<str>> comp;  SNK_KEEP(comp);
-            const bool comp_own_1 = comp.unshared();
+            list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
+            py::ListNote comp_own_1 = comp.look();
             for (std::int64_t i = 0; i < 500; ) {  SNK_GC_POLL(47);
                 const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
-                    list<str> comp_2;  SNK_KEEP(comp_2);
-                    const bool comp_own_1_2 = comp_2.unshared();
+                    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
+                    py::ListNote comp_own_1_2 = comp_2.look();
                     for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
                         comp_2.append(py::format("junk ", i, " ", j), py::Asked{comp_own_1_2});
                     }
                     comp.append(comp_2, py::Asked{comp_own_1});  SNK_DROP(comp_2);
                 }
             }
-            list<list<str>> junk = comp;  SNK_DROP(comp);
+            list<list<str>> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
             // L48: print(len(junk), [b.unit for b in bags], [r.parts for r in ropes])
-            Int snk_u = py::len(junk);  SNK_KEEP(snk_u);
+            Int snk_u = py::len(junk);  SNK_KEEP(snk_u); SNK_DROP(junk);
             list<str> comp_3 = list<str>::with_room(
                     py::room_of(py::load_global(threads_protocol_store::bags)));  SNK_KEEP(comp_3);
-            const bool comp_own_1_3 = comp_3.unshared();
+            py::ListNote comp_own_1_3 = comp_3.look();
             {
                 auto held = py::load_global(threads_protocol_store::bags);  SNK_KEEP(held);
                 for (Bag* b : held) {  SNK_KEEP(b); SNK_GC_POLL(48);
@@ -151,7 +152,7 @@ void main()
             }
             list<list<Int>> comp_4 = list<list<Int>>::with_room(
                     py::room_of(py::load_global(threads_protocol_store::ropes)));  SNK_KEEP(comp_4);
-            const bool comp_own_1_4 = comp_4.unshared();
+            py::ListNote comp_own_1_4 = comp_4.look();
             {
                 auto held_2 = py::load_global(threads_protocol_store::ropes);  SNK_KEEP(held_2);
                 for (Rope* r : held_2) {  SNK_KEEP(r); SNK_GC_POLL(48);
@@ -170,7 +171,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<Bag*> comp;  SNK_KEEP(comp);
+    list<Bag*> comp = list<Bag*>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(26);
 
@@ -185,7 +186,7 @@ void snk_h_top()
 
     py::store_global(threads_protocol_store::bags, py::stored_global<list<Bag*>>(comp));
             SNK_DROP(comp);
-    list<Rope*> comp_2;  SNK_KEEP(comp_2);
+    list<Rope*> comp_2 = list<Rope*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(27);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -231,7 +232,7 @@ void Bag::trace_fields(py::Tracer& t) const
     py::trace(t, this->parts);
 }
 
-SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Bag, "Bag", "__main__");
 
 void Rope::trace_fields(py::Tracer& t) const
 {
@@ -240,6 +241,6 @@ void Rope::trace_fields(py::Tracer& t) const
     py::trace(t, this->unit);
 }
 
-SNK_CLASS_TABLES(Rope, "Rope", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Rope, "Rope", "__main__");
 
 }  // namespace snk::threads_protocol_store

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::bound_method_of_field {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::dict, py::fn, py::list, py::str;
+using py::Int, py::StopIteration, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "bound_method_of_field.py";
 
@@ -94,8 +94,8 @@ void main()
             (py::shadow::ErasedWide) held, (Inner*) inner, (Around*) around, (fn<bool(Int)>) ask,
             (fn<bool(Int)>) test_1, (Inner*) inner_3, (Quiet*) quiet_2, (list<Inner*>) inners,
             (Inner*) inner_4, (dict<str, Inner*>) named, (fn<bool(Int)>) tmp_1, (Inner*) item_1,
-            (py::shadow::ErasedWide) held_2, (list<bool>) comp, (Iterator<bool>*) tmp_2,
-            (Iterator<bool>*) generator_1);
+            (py::shadow::ErasedWide) held_2, (list<bool>) comp, (fn<bool(Int)>) made1_elt,
+            (list<Int>) from2_elt, (Int) now1_elt);
 
     py::stack<Around> around_obj;  SNK_KEEP(around_obj);
     // L43: for inner in (Inner(2), Quiet(2)):
@@ -147,16 +147,25 @@ void main()
     // L53: print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
     bool result_3 = of_item(Int(5));  SNK_CHECK_GC(53);
     bool result_4 = of_value(Int(5));  SNK_CHECK_GC(53);
-    list<bool> comp;  SNK_KEEP(comp);
-    bool elt;
-    Iterator<bool>* tmp_2 = py::map_iter(py::bind_method(inners.unchecked(0), &Inner::ask),
-            py::iter_list(list<Int>{0, 1, 1}));
-            SNK_KEEP(tmp_2); SNK_DROP(inners); SNK_CHECK_GC(53);
-    Iterator<bool>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(elt)) {  SNK_GC_POLL(53);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
+    fn<bool(Int)> made1_elt = py::bind_method(inners.unchecked(0), &Inner::ask);
+            SNK_KEEP(made1_elt); SNK_DROP(inners); SNK_GC();
+    list<Int> from2_elt{0, 1, 1};  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+        bool breaking = false;  SNK_POLL(53);
+        bool asked1_elt;
+        SNK_TRY {
+            bool result_5 = made1_elt(now1_elt);  SNK_CHECK(53);
+            asked1_elt = result_5;
+        } SNK_EXCEPT(StopIteration) {
+            breaking = true;
+        } SNK_END_TRY
+        if (breaking)
+            break;
+        bool elt = asked1_elt;
         comp.append(elt);
     }
-            SNK_DROP(generator_1); SNK_CHECK(53);
+            SNK_DROP(from2_elt, made1_elt);
     py::print(result_3, result_4, comp);  SNK_DROP(comp); SNK_GC();
 }
 

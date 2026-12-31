@@ -42,8 +42,8 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1, (str) tmp_2);
+            SNK_ROOTS(total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1,
+                    (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -373,9 +373,9 @@ void snk_h_top()
     py::store_global(threads_dynamic_shared::KEYED, py::stored_global<Any>(tmp_3));  SNK_CHECK(14);
 
     // L68: NUMBERS = iter([str(i) for i in range(4000)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 4000; i++) {  SNK_GC();
 
         comp.append(py::to_str(Int(i)), py::Asked{comp_own_1});
@@ -384,8 +384,8 @@ void snk_h_top()
     py::store_global(threads_dynamic_shared::NUMBERS,
             py::stored_global<Iterator<str>*>(py::iter_list(comp)));  SNK_DROP(comp); SNK_GC();
     // L69: COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
-    list<str> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1_2 = comp_2.unshared();
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
+    py::ListNote comp_own_1_2 = comp_2.look();
     for (std::int64_t i_2 = 0; i_2 < 2000; i_2++) {  SNK_GC();
         comp_2.append(py::to_str(Int(i_2)), py::Asked{comp_own_1_2});
     }
@@ -398,11 +398,11 @@ void snk_h_top()
             SNK_DROP(comp_2); SNK_GC();
 
     threads_dynamic_shared::one_thread();  SNK_CHECK(81);
-    py::store_global(threads_dynamic_shared::bad, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
+    py::store_global(threads_dynamic_shared::bad,
+            py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_dynamic_shared::snk_h_set_bad, true);
-    py::store_global(threads_dynamic_shared::out_, py::stored_global<list<bool>>(list<bool>()));
-            SNK_GC();
+    py::store_global(threads_dynamic_shared::out_,
+            py::stored_global<list<bool>>(list<bool>::to_fill()));
     // L84: ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change,
     //         args=(2,))]
     fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_dynamic_shared::change, 1);
@@ -543,7 +543,7 @@ void Thing::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Thing, "Thing", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Thing, "Thing", "__main__");
 // the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
         0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,

@@ -294,7 +294,7 @@ struct Statement_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str sql{};
-    Any handle{};
+    SNK_FIELD(Any) handle{};
     list<str> names = py::unfilled<list<str>>();
     bool is_dml{};
     bool readonly{};
@@ -314,7 +314,7 @@ export namespace snk::sqlite3 {
 struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _snk_data{};
+    SNK_FIELD(Any) _snk_data{};
     list<str> _snk_names = py::unfilled<list<str>>();
     Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
@@ -347,9 +347,9 @@ struct Cursor : Object {
     py::member<Connection> connection{};
     Int arraysize{};
     Int rowcount{};
-    Optional<Int> lastrowid{};
-    Optional<tuple_of<Any>> description{};
-    Any row_factory{};
+    SNK_FIELD(Optional<Int>) lastrowid{};
+    SNK_FIELD(Optional<tuple_of<Any>>) description{};
+    SNK_FIELD(Any) row_factory{};
     py::member<Statement_> _snk_statement{};
     bool _snk_closed{};
     bool _snk_locked{};
@@ -405,7 +405,7 @@ struct Cursor : Object {
 struct Connection : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<str> _snk_level{};
+    SNK_FIELD(Optional<str>) _snk_level{};
     bool _snk_same_thread{};
     Int _snk_thread{};
     dict<str, Any> _snk_cache = py::unfilled<dict<str, Any>>();
@@ -413,8 +413,8 @@ struct Connection : Object {
     list<Any> _snk_functions = py::unfilled<list<Any>>();
     dict<Int, Any> _snk_aggregates = py::unfilled<dict<Int, Any>>();
     fn<void(Int, Int, Int)> _snk_calls{};
-    Any row_factory{};
-    Any _snk_handle{};
+    SNK_FIELD(Any) row_factory{};
+    SNK_FIELD(Any) _snk_handle{};
     bool _snk_is_open{};
     Any dyn_attrs_{};
 
