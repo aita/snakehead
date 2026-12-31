@@ -22,6 +22,7 @@ SMALL = 1 << 62
 HEAD = 100  # the first word of a list, and its kind on top (front.py, LIST_OF_ANYS)
 OFFSET = 1 << 49  # of a float in an Any
 SIZES = {0: 8, 1: 8, 2: 8, 3: 1, 4: 8}  # by the kind of a list (image_format.hpp)
+KINDS = {0: I64, 1: I64, 2: F64, 3: I8, 4: PTR}
 
 
 DYNAMIC: dict[int, Callable[[Any, Any], Any]] = {
@@ -385,6 +386,12 @@ class Runtime:
 
     def snk_list_set_ref(self, m: Machine, p: Ptr, k: int, v: Scalar) -> list[Scalar]:
         return self.set_word(m, p, k, PTR, v)
+
+    def snk_list_fill(self, m: Machine, p: Ptr, v: Scalar, n: Scalar) -> list[Scalar]:
+        """[v] * n, into a list that has v's kind and is empty."""
+        for _ in range(self.number(n)):
+            self.append(m, p, KINDS[self.size(m, p, 0) - HEAD], v)
+        return [0]
 
     def snk_list_repeat(self, m: Machine, p: Ptr, n: Scalar) -> list[Scalar]:
         return [self.repeat(m, p, self.number(n)), 0]

@@ -360,3 +360,41 @@ The same measurement (0.7 s a run) with [mir-functions.md](mir-functions.md), se
 - Two VMs by turns, on this machine, the one of section 9 and this: `Storage` 69 and 35 ms, `Richards` 74 and 54, `Bounce` 65 and 46, `Havlak` 736 and 612, `Permute` 27 and 24, `NBody` 27 and 24.
 - **With hints `Storage`, `CD` and `Havlak` are slower than without**: `Storage` 60 ms and 35. Why was not looked at.
 - **After mir-functions.md, section 14**: one run by turns with PyPy gives the mean 2.26, the same within the noise. `pyperformance`'s six are there: 0.57 to 1.15 of PyPy.
+
+## 11. With generators, list functions, and the collector while code runs (2026-12-31, `claude/05-mir-objects`)
+
+The same measurement (0.7 s a run) with [mir-functions.md](mir-functions.md), sections 14 to 16, and the collector of `claude/05-gc-speed`.
+
+| | JIT | MIR | MIR, hints | PyPy | LuaJIT | PyPy / MIR | LuaJIT / MIR | PyPy / hints | LuaJIT / hints |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 252.1 (255.8) | 51.6 (52.2) | 34.4 (35.0) | 59.2 (61.6) | 365.2 (369.4) | 1.15 | 7.07 | 1.72 | 10.61 |
+| DeltaBlue | 55.1 (59.9) | 19.3 (25.6) | – | 40.0 (46.2) | 110.7 (131.1) | 2.07 | 5.73 | – | – |
+| Json | 99.7 (100.5) | 44.7 (49.4) | – | 75.3 (121.8) | 66.8 (69.1) | 1.68 | 1.49 | – | – |
+| CD | 152.1 (153.5) | 55.1 (55.8) | 41.3 (42.7) | 126.2 (135.3) | 235.1 (240.5) | 2.29 | 4.26 | 3.06 | 5.70 |
+| Havlak | 587.0 (594.7) | 445.3 (494.7) | 379.6 (437.3) | 452.4 (466.4) | 1748.3 (2628.8) | 1.02 | 3.93 | 1.19 | 4.61 |
+| Bounce | 170.5 (173.2) | 47.9 (48.5) | 46.7 (47.2) | 49.4 (52.8) | 127.9 (138.9) | 1.03 | 2.67 | 1.06 | 2.74 |
+| List | 20.5 (21.3) | 5.9 (9.4) | 6.6 (6.9) | 116.9 (123.5) | 55.0 (60.2) | 19.79 | 9.31 | 17.63 | 8.30 |
+| Permute | 41.7 (42.1) | 11.7 (11.8) | 10.6 (10.7) | 113.0 (116.3) | 9.2 (16.2) | 9.69 | 0.79 | 10.65 | 0.86 |
+| Queens | 56.0 (57.0) | 15.5 (15.9) | 10.5 (10.8) | 77.4 (78.8) | 37.4 (53.8) | 4.99 | 2.41 | 7.36 | 3.56 |
+| Sieve | 62.1 (63.0) | 27.3 (27.9) | 27.4 (27.9) | 56.6 (58.4) | 50.6 (51.1) | 2.07 | 1.85 | 2.07 | 1.85 |
+| Storage | 50.3 (50.9) | 28.3 (29.9) | 45.3 (47.3) | 54.5 (56.7) | 106.7 (108.0) | 1.93 | 3.77 | 1.20 | 2.36 |
+| Towers | 26.1 (26.2) | 13.2 (13.4) | 12.6 (12.8) | 112.0 (114.7) | 17.6 (20.8) | 8.49 | 1.33 | 8.86 | 1.39 |
+| Mandelbrot | 65.4 (65.9) | 35.5 (35.7) | 35.6 (35.7) | 37.5 (37.8) | 31.7 (32.2) | 1.06 | 0.89 | 1.05 | 0.89 |
+| NBody | 48.5 (48.6) | 13.9 (14.1) | 13.9 (14.1) | 97.8 (102.6) | 33.8 (34.0) | 7.02 | 2.43 | 7.03 | 2.43 |
+
+- **Geometric means: 2.85 (PyPy) and 2.68 (LuaJIT) without hints** (2.32 and 2.16); 3.27 and 2.82 with them (2.76 and 2.38).
+- **None is behind PyPy.** Level with it: `Havlak` (1.02), `Bounce` (1.03), `Mandelbrot` (1.06); `Richards` has 1.15, 1.72 with hints. **Behind LuaJIT**: `Permute` (0.79), `Mandelbrot` (0.89).
+- `Storage` is still slower with hints than without; not looked at.
+
+`pyperformance`, the fastest of three turns, in ms:
+
+| | MIR | PyPy | PyPy / MIR | section 14 of mir-functions.md |
+|---|---:|---:|---:|---:|
+| richards | 0.840 | 0.996 | 1.18 | 0.96 |
+| nqueens | 22.251 | 30.659 | 1.38 | 0.88 |
+| fannkuch | 44.707 | 63.036 | 1.41 | 0.57 |
+| nbody | 5.146 | 6.727 | 1.31 | 1.15 |
+| chaos | 1.880 | 6.475 | 3.44 | 0.97 |
+| deltablue | 0.265 | 0.287 | 1.08 | 0.90 |
+
+**The mean is 1.50** (0.89 before): ahead in all six, but twice as fast in `chaos` alone.

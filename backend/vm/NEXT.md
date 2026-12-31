@@ -1,6 +1,6 @@
 # MIR's JIT: where it stands, for whoever goes on
 
-2026-12-30, branch `claude/05-mir-objects` (from `claude/05-mir-vm`). The pages to read first: `docs/design/mir-vm.md` (what is built; section 6 is the newest),
+2026-12-31, branch `claude/05-mir-objects` (from `claude/05-mir-vm`). The pages to read first: `docs/design/mir-vm.md` (what is built; section 6 is the newest),
 `mir-calls.md` (calls), `mir-bench.md` (what it gives and what loops want; section 4), `mir-fast.md` (the numbers' form), `mir-thread.md` (the thread, decided
 to come with the optimiser, not built).
 
@@ -8,11 +8,11 @@ to come with the optimiser, not built).
 dicts, natives). **Next**, by what stops loops now:
 
 - **The goal** (the owner): twice as fast as PyPy, on `pyperformance` too, and no benchmark given up that is behind. The benchmarks are not changed; the collector stays exact.
-- **Where it stands** (`docs/design/mir-functions.md`, 9 to 15): `are-we-fast-yet` without hints 2.57 of PyPy, none behind once `claude/05-gc-speed` is in (`Havlak`). `Permute` is level with LuaJIT.
-  `pyperformance`: fannkuch 0.57, nqueens 0.9, richards 0.8 to 1.0, chaos 1.0, deltablue 0.9 to 1.2, nbody 1.2.
-- **Next, in this order**: 1. generators (`RESUME`: `for x in gen()`, the first reason for which loops are refused; `nqueens`). 2. `fannkuch`: slices, `insert` and `pop` of small lists
-  in the code, or by a call shorter than `mir_do`, `h_calln`, the native. 3. the steps of the collector, for which all units under way are left (`_do_dfs` of `Havlak`, 160,000 times a round).
-  4. `Mandelbrot`, `Bounce`, `Richards` are only 1.06 to 1.1 of PyPy. 5. the compiler's time: large functions take 10 to 150 ms (`re`), on the program's own thread.
+- **Where it stands** (`docs/design/mir-functions.md`, 9 to 16; `mir-bench.md`, 11): `are-we-fast-yet` without hints 2.85 of PyPy and 2.68 of LuaJIT, none behind PyPy; `Havlak`, `Bounce`,
+  `Mandelbrot` are level (1.02 to 1.06). `pyperformance`: 1.50 (richards 1.18, nqueens 1.38, fannkuch 1.41, nbody 1.31, chaos 3.44, deltablue 1.08). **The goal is reached on the first in the mean, not on the second.**
+- **Next**: 1. `richards`, `deltablue`, `nqueens`, `nbody` and `fannkuch` of `pyperformance`, and `Richards` and `Havlak`. In `fannkuch` 60% of the time is `mir_slice`, `mir_set_slice`, `mir_pop` and `mir_insert`, for lists of
+  ten items: such copies in the code itself. `Bounce` and `Mandelbrot` are one loop of code that is as good as PyPy's: only another form of it (several at once, less memory) would gain. 2. the compiler's time: large functions take
+  10 to 150 ms (`re`: 1 to 2 s in all), on the program's own thread. 3. the key types of new dicts, more natives.
 - `why,stats` says what the VM did for the code and how often: look there first.
 - A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
 - **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'
@@ -23,6 +23,10 @@ dicts, natives). **Next**, by what stops loops now:
 
 **What was learnt the hard way**
 
+- A name `vm N` has one signature: with a second it is `vm N_2`, which `mir_place` reads as another number.
+- A list's kind is `Unit.list_kind(r)`: that of an image's type is 0 where only the items' type is known.
+- `SNAKEHEAD_VM_MIR=1000,code` prints where each piece of code lies: a profiler can name it, and its instructions.
+- The stress collector (a build with `SNAKEHEAD_GC_STRESS`) runs units too; with them, `test.py makes`, `generators` and `mixed` are the ones to run.
 - `bench/vm_jit/rivals.py` wants `luajit` (`apt-get install luajit`). LuaJIT's times have two values by the process: more than three runs.
 - The same code is up to 20% faster or slower by where it lies.
 - The benchmarks find what the test programs do not: they have more types, classes and functions. Run them (`bench/vm_jit/rivals.py`) before anything is said to be right.
@@ -39,6 +43,7 @@ dicts, natives). **Next**, by what stops loops now:
 - The random programs hardly ever have one object by two names: `test.py same` does.
 - `snakehead` finds its library by where it is: a copy of it elsewhere compiles no program that wants a module, and `random --objects` says `no image`.
 - The order of a set of strs changes from run to run: a program that prints one "differs" (`dyn_typed_sets.py`, `dynamic_set_looked_for.py`).
+- `backend/tests/natives_test.py` has 19 faults since before this branch: `natives.sig` lacks natives that were added.
 - `backend/tests/any_test.py` fails since before this branch: the compiler makes one function with a union's parameter where it made one for each type.
 
 **To build and test** (`EXE` = `_build/default/compiler/ocaml/src/cli/main.exe`, by `dune build ./compiler/ocaml/src/cli/main.exe`; python 3.14):
@@ -47,7 +52,7 @@ dicts, natives). **Next**, by what stops loops now:
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkpy -p snkx64                              # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkpy, snkx64: the subset (the build says it too)
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
 python backend/tests/py_test.py; x64_test.py --seeds 0:300
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler

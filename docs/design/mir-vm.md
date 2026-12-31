@@ -21,7 +21,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 - **A unit is one loop**, those within it included (`snkpy/unit.py`). It is the guarded form of the translation. In place of a call of the general form, leaving writes registers and gives a pc. Nothing in MIR or its passes changed for that: these are stores and a `return`.
 - **It leaves** where a guard fails, where the loop ends, before an instruction it has no code for, and at a loop's head if the VM wants a safe point.
-- **It runs no code of the program but what was put into it**, so the collector takes no step while it runs. (At first it called nothing at all; section 6.)
+- **It runs no code of the program but what was put into it**, so the collector took no step while it ran. (At first it called nothing at all; section 6. Since [mir-functions.md](mir-functions.md), section 16, the collector does take steps while code is under way, and scans the C stack for it.)
 - **What an `Any` is taken to be** is what the register holds when the loop is compiled. That stands in for the record of types, which is not built. An `Any` from a list, a field or a global is recorded as the code runs (section 6).
 - **After 200 failed guards, or as many instructions that it has no code for, the code is dropped**, and the loop is compiled again for what it holds then, three times at most.
 - The compiler and a runtime of its own are one object in the VM that shows two functions, as in step 0 (`backend/vm/build.py`).

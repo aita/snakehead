@@ -273,3 +273,24 @@ Compiling takes about 10% longer than before these (0.31 s for `Havlak`'s 102 pi
 **Tried and taken out**: the frame made, and registers saved, only where a function goes on to call something. `Permute` 4% slower, `Towers` and `List` 3 to 6% faster: no gain on the whole for 130 lines.
 
 **Tested**: eight programs in 146 ways each, 120 random ones, the repository's 1,712 with the same result, `tests/vm_jit_test.py` with it and without. Two differed: `dyn_typed_sets.py` (a set of strs, as ever), and `std_re_assertions.py`, which took more than the 5 s that a program has there when four run at once and every guard fails; alone it takes 4.3 s and is right. That is the compiler's time.
+
+## 16. Generators, `fannkuch`'s lists, and the collector while code runs (2026-12-31, on `claude/05-mir-objects`)
+
+- **A generator's body is a unit of its own** (`gen_pc`, printed as -2; `begin_gen`, `yields`). It is entered at the start or behind a `YIELD`, by a jump over the places; its registers stay in the generator's object, and
+  a `YIELD` writes back what was changed. `for x in gen()` calls the unit straight (`RESUME`: `stepped`, `resumes`); a list, a range, `enumerate`, `zip` and their like are stepped in the code or by `mir_step`.
+  Generators are never put into their callers. `forget()` drops the unit and what the cells know (`mir_epoch`).
+- **Functions that take the values themselves** (`QUICK`, `vm 60` on; `quick`): slices, copies, `extend`, a slice's store, `pop`, `insert`, `fill`, methods of sets and lists, `pow`, `int()`, `random()`. They answer 0
+  where the case is not theirs, and the VM does the instruction as before.
+- **A slice that is only stored or added at once is no list** (`held_from`, `mir_held`): its items are in a place of the VM's until then. If a guard fails between, the code goes back to the slice (`redo`).
+- **A tuple of numbers, strs and objects that goes to an `Any` is boxed only there** (`boxed_tuple`); `UNBOX` to a tuple looks at its items' types.
+- **`isinstance`, `len`, method calls on an `Any`** have a cell for up to four types each (`instance`, `length`, `mir_target`).
+- **The collector takes its steps while code is under way** (`collects`, `mir_step_gc`): the call keeps every register, the C stack is scanned, and the code goes on behind it. Before, all units under way were left.
+  `CD` and `Havlak` gain most. Such calls lie behind the rest of the code (`snkx64/emit.py`); within it they made `Sieve` and `Richards` slower.
+- **Objects are made in the code while the collector sweeps too** (`Q_TAKEN`): a cell of a page that it has not come to is marked. Only while it marks does the VM make them.
+- **A parameter that is a union** is passed as an `Any`, and tested once, by a cell (`for_any`, `mir_param`). `DeltaBlue` had 45 ms, and has 19.
+- **An error found in `ranges.py`**: what is no int, given for an int's parameter, counted as 0. It has the full range now.
+
+`Bounce` and `Mandelbrot` have nearly all of their time in one loop with no call. `Bounce` takes about 10 cycles for a ball: leaving out its question for the collector (a tenth of its instructions) changed nothing
+(24.1 and 24.2 ms), so that was taken out again. PyPy's code for these two is as good.
+
+The times are in [mir-bench.md](mir-bench.md), section 11.
