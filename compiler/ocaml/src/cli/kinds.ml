@@ -79,7 +79,7 @@ let no_fixed_int = "the register VM has Python's int only: --int 64, 32 or nativ
 (* The program's image, or the error of what the register VM has not (before anything is written); and the C++ glue of a
    host whose functions it calls, where [host] says that the VM is built with it (Vm_cmd.compile_file). [program]:
    [file]'s program, read back from its HIR's JSON; [board]: the image is for a board's firmware. *)
-let image ?program ~host ~board ~without ~(project : Semantic.Project.t) file =
+let image ?program ?std ~host ~board ~without ~(project : Semantic.Project.t) file =
   if not !Syntax.Int_mode.bigint then failwith no_fixed_int;
   let no_host = "the VM has not the program's host" in
   let refused what = failwith (Printf.sprintf "%s: %s: %s: %s" file what no_host without) in
@@ -92,7 +92,7 @@ let image ?program ~host ~board ~without ~(project : Semantic.Project.t) file =
     | m :: _ -> refuse ~file ~without m.mname "the VM has no snakehead.ffi"
     | [] -> () in
   Vmgen.for_board := board;
-  match Vm_cmd.compile_file ?program ~loaded ~project file with
+  match Vm_cmd.compile_file ?program ?std ~loaded ~project file with
   | exception Vmgen.Unsupported (l, msg) ->
     Syntax.Diag.file := file;
     raise (Syntax.Diag.Error (l, Printf.sprintf "not supported by the VM yet: %s\n  hint: %s" msg without))

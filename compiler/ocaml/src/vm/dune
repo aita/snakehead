@@ -1,6 +1,6 @@
 (library
  (name vmgen)
- (modules vmgen chunk host_glue inline natives natives_text)
+ (modules vmgen chunk host_glue inline natives natives_text std_so)
  (libraries syntax hir semantic lowering cppgen))
 
 (library

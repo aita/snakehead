@@ -82,6 +82,9 @@ import snakehead;
 
 #include "../src/few.hpp"
 #include "vm_host.hpp"
+#if SNAKEHEAD_VM_STD
+#include "std_so.hpp"
+#endif
 #if SNAKEHEAD_VM_BORDER
 #include "border.hpp"
 #include "border_objects.hpp"
@@ -7013,12 +7016,21 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     for (std::uint32_t i = 0; i < nn && r.error == nullptr; i++) {
         const std::string n = r.text();
         Native fn = native_named(n);
+#if SNAKEHEAD_VM_STD
+        if (fn == nullptr && n.starts_with("std:")) {
+            fn = reinterpret_cast<Native>(host::std_native(n, &load_error));
+            if (fn == nullptr)
+                return load_error.c_str();
+        }
+#endif
         if (fn == nullptr) {
             const std::size_t colon = n.find(':');
             if (n.starts_with("threading."))
                 load_error = "this image has threads (threading): build shvm for a desktop, with --gc incremental";
             else if (n.starts_with("import."))
                 load_error = "this image loads modules while it runs: build shvm with --loading";
+            else if (n.starts_with("std:"))
+                load_error = "this image calls standard modules that are compiled to C++: build shvm with --std-key";
             else if (colon != std::string::npos && !n.starts_with("host"))   // (a module over a C library: "zlib:crc32")
                 load_error = "this image needs the module " + n.substr(0, colon) + ": build shvm with --native " + n.substr(0, colon);
             else
@@ -9590,7 +9602,45 @@ snakehead::Any host::any_of_word(std::uint64_t w)
     x.u = w;
     return to_any(x);
 }
+int frames_waiting() { return nframes; }
 std::uint64_t host::word_of_any(const snakehead::Any& a) { return from_any(a).u; }
+#if SNAKEHEAD_VM_STD
+namespace {
+Word tree_word(const snakehead::Any& a)
+{
+    if (a.kind() == Kind::List) {
+        const snakehead::list<snakehead::Any> from = snakehead::dyn::to_list(a);
+        if (raised() || c_stack_low())
+            return wp(nullptr);
+        auto to = list<Word>::of_object(static_cast<ListObject<Word>*>(new_list(0)));
+        const std::size_t n = from.object()->items.size();
+        for (std::size_t i = 0; i < n; i++)
+            to.append(tree_word(from.object()->items[i]));
+        return wp(to.object());
+    }
+    if (a.kind() == Kind::Dict) {
+        const snakehead::dict<str, snakehead::Any> from = snakehead::dyn::to_dict(a);
+        if (raised() || c_stack_low())
+            return wp(nullptr);
+        auto to = dict<str, Word>::of_object(static_cast<VDictS*>(new_dict_of<str>(0)));
+        for (const auto& e : from.object()->table.entries)
+            if (e.live)
+                to.set(e.key, tree_word(e.value));
+        return wp(to.object());
+    }
+    return from_any(a);
+}
+}  // namespace
+std::uint64_t host::word_of_tree(const snakehead::Any& a) { return raised() ? 0 : tree_word(a).u; }
+snakehead::Any host::any_of_plain(std::uint64_t w)
+{
+    Word x;
+    x.u = w;
+    if (any_kind(x) == A_OBJ && !is_typebox(x.p) && is_own_object(x.p)) [[unlikely]]
+        vm_fatal("a container given to a standard module that is compiled to C++");
+    return to_any(x);
+}
+#endif
 
 // An int, a float, a bool or a str (kind 0 to 3, vm_host.hpp's) as an Any word (an `X | None` of
 // the VM's), and back: false for None

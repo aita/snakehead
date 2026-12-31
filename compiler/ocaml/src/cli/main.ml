@@ -201,7 +201,7 @@ let take_comment o ~uses file =
   (* (a package's directory is its __main__.py; a library's may have none, and says nothing for a program) *)
   let is_dir = Sys.file_exists file && Sys.is_directory file in
   let file = if is_dir then Filename.concat file "__main__.py" else file in
-  let words = if file = Driver.Standard.name || (is_dir && not (Sys.file_exists file)) then [] else begin
+  let words = if file = Driver.Standard.name || file = Driver.Std_library.name || (is_dir && not (Sys.file_exists file)) then [] else begin
       Syntax.Diag.file := file;
       let words = Syntax.Options.in_source (Syntax.Parse.read_file file) in
       Syntax.Diag.file := ""; words
@@ -552,6 +552,10 @@ let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
     (* (what Driver.Standard runs) *)
     if file = Driver.Standard.name then Vm_cmd.vm_standard ~out:(Option.get o.out)
     else Vm_cmd.vm_module ~project ~for_tests:o.for_tests ~out:o.out file
+  | Native | Wasm when file = Driver.Std_library.name ->
+    let build_dir = build_dir_of o in
+    let t = program_toolchain o ~wasm:false ~release:true ~static_cxx:false project ~build_dir in
+    print_endline (Vm_cmd.vm_library ?runtime:o.runtime ?jobs:o.jobs ~build_dir ~out:(Option.get o.out) { t with checks = false })
   | Native | Wasm ->
     let build_dir = build_dir_of o in
     if o.shipping then no "--no-interrupt-checks";
@@ -635,7 +639,7 @@ let run o ?program ~libs ~(project : Semantic.Project.t) file =
      | [] -> ());
     use_shvm o;
     let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
-    let image, glue = Kinds.image ?program ~host:true ~board:false ~without:(Printf.sprintf "`snakehead run --native %s` compiles it to C++" file) ~project file in
+    let image, glue = Kinds.image ?program ~std:true ~host:true ~board:false ~without:(Printf.sprintf "`snakehead run --native %s` compiles it to C++" file) ~project file in
     let out = Kinds.image_path ~build_dir file in
     Kinds.write_image ?runtime:o.runtime ~project ~out image;
     exit (Vm_cmd.run ?runtime:o.runtime ~libs ~project ~out ~args:o.args glue)
@@ -713,7 +717,7 @@ let of_program cmd o =
   (* (run and test choose between the VM and C++ on the command line alone, and what the command line says of the form
      stands for all that the file and the project file say of it) *)
   let formed = o.vm <> None || o.standalone || o.target <> None in
-  if program = None && file <> Driver.Standard.name then
+  if program = None && file <> Driver.Standard.name && file <> Driver.Std_library.name then
     take_comment o file ~uses:(function
         | "vm" | "standalone" | "target" -> cmd <> "run" && cmd <> "test" && not formed
         | _ -> true);

@@ -52,7 +52,7 @@ import system  # noqa: E402 (runtime/vm/system.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "derived.inc", HERE / "threads.inc", HERE / "verify.hpp"]
+    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "std_so.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "derived.inc", HERE / "threads.inc", HERE / "verify.hpp"]
     files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 
@@ -147,6 +147,8 @@ def main() -> int:
                     "the import and the check of what it loads")
     ap.add_argument("--native-key", metavar="FILE", help="with --loading, Linux: modules compiled to C++ too (libNAME.so, `snakehead build --lib`): the C++ unit with the key that "
                     "they must have, which the compiler writes (compiler/ocaml/src/driver/loadable.ml)")
+    ap.add_argument("--std-key", metavar="FILE", help="Linux: standard modules compiled to C++ (docs/design/stdlib-so.md): the C++ unit with the key that their library "
+                    "must have, which the compiler writes (compiler/ocaml/src/driver/std_library.ml)")
     ap.add_argument("--host-glue", help="a program's host glue (snakehead build --vm -X host-glue writes IMAGE.host.cpp)")
     ap.add_argument("--host-source", action="append", default=[], help="a host's C++ source or module interface")
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
@@ -218,6 +220,8 @@ def main() -> int:
         flags.append("-DSNAKEHEAD_VM_THREADS=1")
     if a.native_key:   # (the VM with the border that a program compiled to C++ has: docs/design/vm-in-programs.md, 3)
         flags.append("-DSNAKEHEAD_VM_BORDER=1")
+    if a.std_key:
+        flags.append("-DSNAKEHEAD_VM_STD=1")
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
     # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
@@ -330,6 +334,8 @@ def main() -> int:
         if a.native_key:
             own_key = pathlib.Path(a.native_key)
             beside += [ex.submit(compile_one, HERE / "native.cpp", [f"-I{HERE}"]), ex.submit(compile_one, own_key, [], 0.0, hostdir)]
+        if a.std_key:
+            beside += [ex.submit(compile_one, HERE / "std_so.cpp", [f"-I{HERE}"]), ex.submit(compile_one, pathlib.Path(a.std_key), [], 0.0, hostdir)]
         glue_time = pathlib.Path(a.host_glue).stat().st_mtime if a.host_glue else 0.0
         beside.append(ex.submit(compile_one, HERE / "linked.cpp", own + linked_flags, max(newest_bmi, glue_time), hostdir))
         if not a.host_main:
@@ -372,7 +378,7 @@ def main() -> int:
     elif a.ship and not windows and sys.platform != "darwin":
         libraries += ["-s", "-static-libstdc++", "-static-libgcc"]
     # (MSVC's linker writes notes on stdout, whose one line is shvm's path)
-    r = subprocess.run([a.cxx, *flags, *(["-rdynamic"] if a.native_key else []), "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
+    r = subprocess.run([a.cxx, *flags, *(["-rdynamic"] if a.native_key or a.std_key else []), "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
     if r.returncode != 0:
         return 1
     put_in_place(linked, exe)

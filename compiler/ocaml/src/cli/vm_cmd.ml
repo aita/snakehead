@@ -112,6 +112,30 @@ let native_key_args ?runtime ~(project : Semantic.Project.t) dir =
       if not (Sys.file_exists file) then Driver.Toolchain.write_file_atomic file text;
       [ "--native-key"; file ]
 
+(* The standard modules compiled to C++ (Driver.Std_library): the toolchain that makes their library, where shvm is one that this compiler builds and that can
+   open it: Linux's, with the incremental collector *)
+let std_toolchain ~(project : Semantic.Project.t) =
+  if Sys.getenv_opt "SNAKEHEAD_SHVM" <> None || Sys.win32 || project.vm_profile <> None || project.vm_options <> []
+  || not (Lazy.force Driver.Toolchain.elf) || Sys.getenv_opt "CXX" <> None then None
+  else match Driver.Toolchain.clang ~profile:Release ~debug:false () with
+    | t -> Some t
+    | exception Failure _ -> None
+
+(* The file with the key of that library, in the directory of the shvm that has it; written when shvm is built *)
+let std_key_file out = Filename.concat out "std_key.cpp"
+let std_key ?runtime t = Driver.Std_library.key t ~runtime:(Filename.concat (runtime_root ?runtime ()) "runtime")
+
+(* `snakehead build --lib '<vm-library>'`, which Driver.Std_library runs: the library, in the file [out] *)
+let vm_library ?runtime ?jobs ~build_dir ~out (t : Driver.Toolchain.t) =
+  let text, entries = Driver.Std_library.text () in
+  let root = Driver.Std_library.root in
+  Semantic.Front.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else None);
+  Syntax.Diag.warning_view := (fun _ -> None);
+  Driver.Build.vm_library := Some (fun name -> Driver.Std_library.unit ~key:(std_key ?runtime t) ~root:name entries);
+  let made = Driver.Build.build t ~loadable:Driver.Std_library.module_name ~project:{ Semantic.Project.empty with register = Reg_all } ?runtime ?jobs ~build_dir root in
+  Driver.Build.copy_file_atomic made out;
+  out
+
 (* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
    the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
    build/vm-native-zlib). *)
@@ -135,6 +159,17 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
         match native_key_args ?runtime ~project (out ^ "-loading") with
         | [] -> (out ^ "-loading-bytecode", "--loading" :: opts)
         | key -> (out ^ "-loading", "--loading" :: key @ opts) in
+    let opts = if loading then opts else match std_toolchain ~project with
+        | None -> opts
+        | Some t ->
+          let file = std_key_file out in
+          let opts = opts @ [ "--std-key"; file ] in
+          if built root out ([ "-o"; out ] @ opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out) = None then begin
+            Driver.Toolchain.mkdir_p out;
+            let text = Driver.Std_library.vm_unit (std_key ?runtime t) in
+            if not (Sys.file_exists file && Syntax.Parse.read_file file = text) then Driver.Toolchain.write_file_atomic file text
+          end;
+          opts in
     make_shvm ~building root out (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
 (* The shvm a bundle is made of: --shvm, SNAKEHEAD_SHVM, or one built to be shipped (build.py --ship) and
@@ -167,11 +202,13 @@ let give_beside project =
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
    [program]: [file]'s program, read back from its HIR's JSON. [loaded]: called when the program is read, before it is
    compiled. *)
-let compile_file ?program ?(loaded = ignore) ~(project : Semantic.Project.t) file =
+let compile_file ?program ?(loaded = ignore) ?(std = false) ~(project : Semantic.Project.t) file =
   let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; Vmgen.offer := Driver.Exports.offer; p in
   loaded ();
   ignore (Opt.run ~vm:true p);
   give_beside project;
+  (* (SNAKEHEAD_VM_STD=0: their bytecode, as everywhere else) *)
+  Vmgen.Std_so.active := std && Sys.getenv_opt "SNAKEHEAD_VM_STD" <> Some "0" && not (Vmgen.loads_modules ()) && std_toolchain ~project <> None;
   let image = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
@@ -360,7 +397,10 @@ let run ?runtime ~libs ~(project : Semantic.Project.t) ~out ~args glue =
       shvm_with_host ?runtime ?entry ~loading ~libs ~project ~program ~glue:(absolute host) ~modules (Filename.remove_extension out ^ ".shvm")
     | _ -> shvm ?runtime ~project ~libs ~loading ~building () in
   (* (the host's driver runs the image linked into it: no image argument) *)
-  Driver.Toolchain.run ~program:true exe (if project.main <> None then args else out :: args)
+  let std = match std_toolchain ~project with
+    | Some t when Vmgen.uses_std () -> [ "--std"; Driver.Std_library.path t ~key:(Syntax.Parse.read_file (std_key_file (Filename.dirname exe))) ]
+    | _ -> [] in
+  Driver.Toolchain.run ~program:true exe (if project.main <> None then args else std @ out :: args)
 
 (* The REPL (Repl), after the program [program] (a file and its arguments, or []), on shvm, or on another device: a command that speaks its protocol. *)
 let repl ~project ?runtime ~device ~dynamic ~program () =

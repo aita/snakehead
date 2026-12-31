@@ -58,6 +58,11 @@ struct Natives {
 snakehead::Any any_of_word(std::uint64_t w);
 std::uint64_t word_of_any(const snakehead::Any& a);
 
+// What a library of the VM's own (std_entry.hpp) made, a list or a dict of Anys in it too, which the VM holds otherwise: as the VM's, copied;
+// and a value of the VM's that is none of these containers, for such a library
+std::uint64_t word_of_tree(const snakehead::Any& a);
+snakehead::Any any_of_plain(std::uint64_t w);
+
 extern Natives* added_natives;   // vm.cpp
 inline Natives::Natives(const Entry* e) : entries(e), next(added_natives) { added_natives = this; }
 
@@ -215,6 +220,8 @@ std::uint64_t call_value_word(std::uint64_t fn, const std::uint64_t* args, std::
 // (vm.cpp) a script field of an object of the program, by name: its word, and a new one
 std::uint64_t get_field(const snakehead::Object* o, const char* name);
 void set_field(snakehead::Object* o, const char* name, std::uint64_t w);
+// (vm.cpp) how many calls of the VM's functions wait
+int frames_waiting();
 // (vm.cpp) an object of the program's class `link`, its __init__ not run
 std::uint64_t make_object(const char* link);
 }
