@@ -136,7 +136,7 @@ class CppPrinter:
         self.out.append(f"locals of {key}")
         self.out.append(f"  mentions {ids(every)}")
         self.out.append(f"  given {ids(given)}")
-        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body, self.fields.whole)
+        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body, self.fields.whole())
         place.run()
         for i in sorted(place.decisions):
             kind, at = place.decisions[i]

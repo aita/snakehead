@@ -195,6 +195,10 @@ def place_in(known: dict[Key, Kept], c: Cls, f: FieldRec) -> Key | None:
     return k if k is not None and k in known else None
 
 
+def held_at(known: dict[Key, Kept], k: Key | None) -> Range | None:
+    return known[k].held if k is not None and k in known else None
+
+
 def held_in(known: dict[Key, Kept], c: Cls, f: FieldRec) -> Range | None:
     k = place_in(known, c, f)
     return None if k is None else known[k].held
@@ -341,7 +345,7 @@ class Written:
         self.known = known
         self.out: dict[Key, Kept] = {}
         params = [q.var for q in body.params]
-        whole = Whole(lambda c, f: held_in(known, c, f), self.param, self.called_result)
+        whole = Whole(lambda c, f: held_in(known, c, f), lambda v: held_at(known, places.owner(v)), lambda g: held_at(known, result_key(g)))
         found = Analysis(ranges, effects.program.enums, lambda line, col: "", params, body.body, whole)
         self.found = found.walk
         self.locals = {r.var.id: r.info.range for r in found.locals}
@@ -349,15 +353,6 @@ class Written:
 
     def place(self, c: Cls, f: FieldRec) -> Key | None:
         return place_in(self.known, c, f)
-
-    def held(self, k: Key | None) -> Range | None:
-        return self.known[k].held if k is not None and k in self.known else None
-
-    def param(self, v: Var) -> Range | None:
-        return self.held(self.places.owner(v))
-
-    def called_result(self, callee: Callee) -> Range | None:
-        return self.held(result_key(callee))
 
     # -- what is stepped --
 
@@ -857,7 +852,6 @@ class FieldRanges:
         self.places = Places()
         self.steps: dict[Key, bool] = {}
         self.fields: dict[Key, bool] = {}
-        self.whole = Whole(self.range, self.param, self.result)
         self.writers: list[Writer] = []
         self.first: dict[Key, Kept] = {}
         if self.ranges.ints.big and not self.p.reflects:
@@ -876,6 +870,9 @@ class FieldRanges:
     def result(self, callee: Callee) -> Range | None:
         k = result_key(callee)
         return None if k is None else self.params.get(k)
+
+    def whole(self) -> Whole:
+        return Whole(self.range, self.param, self.result)
 
     def bodies(self) -> list[Body]:
         out: list[Body] = []
