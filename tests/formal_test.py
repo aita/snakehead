@@ -191,6 +191,7 @@ UNTYPED = {
     ("tests/cases/dynamic_number_unions_quick.py", "weights"): "u, a list of ints, then of ints and floats",
     **{("tests/cases/dynamic_number_unions_quick.py", u): "self.things, a list of tuples of objects of two classes" for u in ("Scene.__init__", "Scene.clear")},
     ("tests/cases/dynamic_replaced_methods_of_base.py", "Flat.copy_from"): "other, of a method that every class below replaces: no call gives it",
+    ("tests/cases/dynamic_idle_methods.py", "Flat.copy_data_from"): "other, of a method that every class below replaces: no call gives it",
     ("tests/cases/dynamic_translate_once.py", "Counting.__getitem__"): "the character that str.translate() asks its table for",
     ("tests/cases/dynamic_quick_loops.py", "Grid.__setitem__"): "the items of data, a list of None at first",
     ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",

@@ -435,6 +435,7 @@ dynamic_hint_guarded
 dynamic_hints_dropped
 dynamic_hints_import
 dynamic_hook_in_function
+dynamic_idle_methods
 dynamic_ids
 dynamic_import_dataclasses
 dynamic_import_names
@@ -587,6 +588,7 @@ dynamic_special_results
 dynamic_spread_order
 dynamic_star_calls
 dynamic_star_of_failed
+dynamic_star_targets
 dynamic_starred_lambda_values
 dynamic_starred_lambdas
 dynamic_statistics_floats
