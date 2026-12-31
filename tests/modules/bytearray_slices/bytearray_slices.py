@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Slices of a bytearray assigned: of the same length, shorter, longer, from a view of itself, with a step."""
 
+import io
 import os
 import random
 import tempfile
@@ -84,7 +85,7 @@ def into() -> None:
         ):
             buf = bytearray(size)
             out = b""
-            with open(name, "rb", buffering=room) as f:
+            with io.BufferedReader(io.FileIO(name), room) as f:
                 first = f.read(3)
                 while n := f.readinto(buf):
                     out += buf[:n]
