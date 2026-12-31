@@ -383,7 +383,8 @@ class Suite:
                 own = directory / (project or "snakehead.build")
                 made = self.out / "projects" / name / own.name
                 made.parent.mkdir(parents=True, exist_ok=True)
-                made.write_text((own.read_text(encoding="utf-8") if own.exists() else "") + "\nbuild(load_native=True)\n", encoding="utf-8")
+                text = own.read_text(encoding="utf-8") if own.exists() else ""
+                made.write_text(re.sub(r"(?m)^build\(", "build(load_native=True, ", text) if re.search(r"(?m)^build\(", text) else text + "\nbuild(load_native=True)\n", encoding="utf-8")
                 options = ["--project", str(made)]
             if self.compiled is None:
                 image = self.out / f"{name}.shbc"
