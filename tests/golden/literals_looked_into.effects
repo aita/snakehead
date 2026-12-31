@@ -9,8 +9,8 @@ maybe: noraise; may allocate: line 34 allocates a dict
 flag: may raise KeyError; may allocate: line 38 allocates a dict
 near: noraise; may allocate: line 42 allocates a set
 twice: may raise KeyError; may allocate: line 46 allocates a dict
-called: noraise; may allocate: line 54 makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates
-char_kinds: noraise; may allocate: line 59 allocates a list
-caught: noraise; may allocate: line 72 allocates a dict
-$init: may raise KeyError, ValueError, NameError; may allocate: line 77 allocates a list
-$start: may raise KeyError, ValueError, NameError; may allocate: line 49 calls $init, which allocates a list (line 77)
+called: noraise; may allocate: line 55 makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates
+char_kinds: noraise; may allocate: line 60 allocates a list
+caught: noraise; may allocate: line 73 allocates a dict
+$init: may raise KeyError, ValueError, NameError; may allocate: line 78 allocates a list
+$start: may raise KeyError, ValueError, NameError; may allocate: line 49 calls $init, which allocates a list (line 78)

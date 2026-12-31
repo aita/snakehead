@@ -89,7 +89,7 @@ let is_in ~at ~neg (c : expr) (x : expr) (kind, ks, vs) =
     if not (equal_ty x.ty elt && (looked_up_by elt || elt = TFloat)) then refuse "looking for a %s in it is not only a comparison" (ty_name x.ty);
     if not (List.for_all (fun (k : expr) -> equal_ty k.ty elt) ks) then refuse "an element is of another type";
     match x.e with
-    | Local _ | Self ->
+    | Local v when plain v ->   (* (a variable that others may store into is read once) *)
       let each k = mk (Compare (A.Eq, x, k)) TBool at in
       not_ neg (match ks with [ k ] -> each k | _ -> mk (Or (List.map each ks)) TBool at)
     | _ when !for_vm -> refuse "the VM makes it"

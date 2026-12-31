@@ -47,6 +47,7 @@ def twice(w: str) -> int:
 
 
 calls = 0
+level = 3
 
 
 def called(k: int) -> int:
@@ -79,6 +80,7 @@ print(word("if"), word("fo"), word("for"), word(""), word("a longer word than si
 print(in_dict("a"), in_dict("c"), item("s"), item("n"), name(1), name(-3), ratio(1), ratio(5), maybe("x"), maybe("y"), maybe(""))
 print(flag("yes"), flag("no"), near(0.5), near(-0.0), near(float("nan")), near(float("inf")), twice("a"), twice("b"))
 print(called(3) in {1, 2, 3}, called(4) in [1, 2, 3], {1: "x", 5: "y"}.get(called(5)), calls)
+print(level in {1, 2, 3}, level in [4, 5], {3: "three"}[level])
 print(char_kinds("(a + b) - [c]\t"))
 print(caught("a"), caught("zz"), caught(""))
 for w in ("one", "two"):
@@ -94,3 +96,8 @@ try:
     print(name(7))
 except KeyError as e:
     print("KeyError", e)
+print("a" in {"a", "b"}, "c" in ["a", "b"], {"a": 1}.get("a"), {"a": 1}.get("b"), 3 in {3, 4}, {1: "x"}[1])
+try:
+    print({"a": 1, "it's": 2}["missing"])
+except KeyError as e:
+    print("KeyError", e, repr(e))

@@ -3562,6 +3562,11 @@ template <>
 struct LiteralValue<str> {
     using type = str;
 };
+// What is looked for: a literal as the str it is (two arrays of chars would be compared by their addresses)
+template <class K>
+SNAKEHEAD_INLINE const K& literal_sought(const K& x) { return x; }
+template <std::size_t N>
+SNAKEHEAD_INLINE str literal_sought(const char (&x)[N]) { return str(x); }
 // (of the constants K, V, K, V...: what the values are)
 template <class... C>
 using literal_value = typename LiteralValue<std::remove_cvref_t<std::tuple_element_t<1, std::tuple<const C&...>>>>::type;
@@ -3580,28 +3585,32 @@ SNAKEHEAD_INLINE bool literal_found(const K& x, T& out, const C& key, const V& v
 }
 }  // namespace detail
 template <class K, class... C>
-bool in_literals(const K& x, const C&... keys)
+bool in_literals(const K& given, const C&... keys)
 {
+    const auto& x = detail::literal_sought(given);
     return (... || (x == keys));
 }
 template <class K, class... C>
-SNAKEHEAD_RAISES auto literal_item(const K& x, const C&... entries) -> detail::literal_value<C...>
+SNAKEHEAD_RAISES auto literal_item(const K& given, const C&... entries) -> detail::literal_value<C...>
 {
+    const auto& x = detail::literal_sought(given);
     detail::literal_value<C...> out{};
     if (!detail::literal_found(x, out, entries...)) [[unlikely]]
-        detail::raise_key_of(x);
+        detail::raise_key_of(typename detail::LiteralValue<std::remove_cvref_t<decltype(x)>>::type(x));
     return out;
 }
 template <class K, class T, class... C>
-auto literal_get(const K& x, const T& otherwise, const C&... entries) -> detail::literal_value<C...>
+auto literal_get(const K& given, const T& otherwise, const C&... entries) -> detail::literal_value<C...>
 {
+    const auto& x = detail::literal_sought(given);
     detail::literal_value<C...> out{};
     return detail::literal_found(x, out, entries...) ? out : detail::literal_value<C...>(otherwise);
 }
 template <class K, class... C>
-auto literal_get_or_none(const K& x, const C&... entries) -> Optional<detail::literal_value<C...>>
+auto literal_get_or_none(const K& given, const C&... entries) -> Optional<detail::literal_value<C...>>
 {
     using V = detail::literal_value<C...>;
+    const auto& x = detail::literal_sought(given);
     V out{};
     return detail::literal_found(x, out, entries...) ? some_of<V>(out) : none_of<V>();
 }

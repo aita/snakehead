@@ -49,6 +49,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::literals_looked_into {
 
 inline Int calls{};
+inline Int level{};
 inline str w{};
 inline bool snk_h_set_w{};
 
@@ -85,19 +86,20 @@ SNK_SMALL bool near_(double x);
 // L45: def twice(w: str) -> int:
 SNK_SMALL Int twice(str w);
 
-// L52: def called(k: int) -> int:
+// L53: def called(k: int) -> int:
 SNK_SMALL Int called(Int k);
 
-// L58: def char_kinds(text: str) -> list[int]:
+// L59: def char_kinds(text: str) -> list[int]:
 list<Int> char_kinds(str text);
 
-// L70: def caught(w: str) -> str:
+// L71: def caught(w: str) -> str:
 str caught(str w);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, calls);
+    py::trace(tracer, level);
     py::trace(tracer, w);
 }
 
@@ -108,7 +110,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L49: calls = 0 def called(k: int) -> int:
+// L49: calls = 0 level = 3 def called(k: int) -> int:
 void snk_h_start();
 
 }  // namespace snk::literals_looked_into
