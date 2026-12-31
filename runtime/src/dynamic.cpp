@@ -5834,6 +5834,13 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
                     return Any();
                 continue;
             }
+            if (const auto strs = strs_of(m); strs && !call) {   // (a **kwargs, whose keys run no code)
+                for (auto [k, v] : strs->stable().items())
+                    dict_set(d, of_str(k), v);
+                if (raised())
+                    return Any();
+                continue;
+            }
             for (const Any& k : dict_list(m, 0)) {
                 if (const std::optional<Any> v = dict_find(m, k); v && !raised())   // (another thread may have taken it)
                     add(k, *v);

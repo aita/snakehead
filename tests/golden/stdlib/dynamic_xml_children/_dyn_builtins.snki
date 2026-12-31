@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_builtins (../../stdlib/_dyn_builtins.py)
+imports 
+def delegate_(it: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, io.UnsupportedOperation, re.PatternError, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, SyntaxError; may allocate; escapes it
+cpp-interface 4904a5545d5b2ceb2ec962bf2ce8c1da

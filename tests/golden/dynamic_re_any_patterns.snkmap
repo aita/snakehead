@@ -3089,445 +3089,451 @@ file re.cppm ../../stdlib/re/__init__.py
 373 209 self.groups: list[int] = groups
 395 212 class Match[AnyStr: (str, bytes)]:
 488 363 class Pattern[AnyStr: (str, bytes)]:
-593 429 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
-647 433 st = self._state(string, pos, endpos)
-653 434 while st.search():
-658 435 found = self._found(string, pos, endpos, st)
-660 436 st.advance()
-662 437 yield found
-667 438 self._left(st)
-719 216 def __init__(self, re: "Pattern[AnyStr]", string: AnyStr, pos: int, endpos: int, st: State) -> None:
-724 217 self.re: Pattern[AnyStr] = re   # The regular expression object.
-725 218 self.string: AnyStr = string   # The string passed to match() or search().
-726 219 self.pos: int = pos   # The index into the string at which the RE engine started looking for a match.
-727 220 self.endpos: int = endpos   # The index into the string beyond which the RE engine will not go.
-728 222 self.lastindex: int | None = int(st.lastindex) if st.lastindex >= 0 else None
-731 224 self._begin: i64 = st.begin
-732 225 self._start: i64 = st.start
-733 226 self._end: i64 = st.ptr
-734 229 marks = st.marks
-735 230 n = st.lastmark + 1
-736 231 self._count: i64 = n
-738 232 self._mark0: i64 = marks[0] if n > 0 else i64(-1)
-748 233 self._mark1: i64 = marks[1] if n > 1 else i64(-1)
-758 234 self._mark2: i64 = marks[2] if n > 2 else i64(-1)
-768 235 self._mark3: i64 = marks[3] if n > 3 else i64(-1)
-777 236 self._marks: list[i64] = marks[:int(n)] if n > 4 else re._nothing
-781 238 def _index(self, group: int | str) -> int:
-786 239 if isinstance(group, str):
-787 240 i = self.re._names.get(group, -1)
-789 242 i = group
-791 243 if i < 0 or i > self.re.groups:
-793 244 raise IndexError("no such group")
-795 245 return i
-799 247 def _mark(self, k: int) -> i64:
-803 248 if self._count > 4:
-805 249 return self._marks[k]
-809 250 return self._mark0 if k == 0 else self._mark1 if k == 1 else self._mark2 if k == 2 else self._mark3
-813 252 def _from(self, i: int) -> i64:
-817 254 if i == 0:
-818 255 return self._start - self._begin
-820 256 k = 2 * i - 1
-823 257 if k >= self._count or self._mark(k - 1) < 0 or self._mark(k) < 0:
-833 258 return i64(-1)
-836 259 return self._mark(k - 1) - self._begin
-841 261 def _to(self, i: int) -> i64:
-846 263 return (self._end if i == 0 else self._mark(2 * i - 1)) - self._begin
-857 265 def _part(self, i: int) -> AnyStr | None:
-861 266 a = self._from(i)
-862 267 if a < 0:
-863 268 return None
-866 269 return _cut(self.string, a, self._to(i))
-875 271 def group(self, group: int | str = 0, /) -> AnyStr | Any:
-880 275 return self._part(self._index(group))
-886 277 def _whole(self) -> AnyStr:
-890 279 return _cut(self.string, self._start - self._begin, self._end - self._begin)
-895 281 def _several(self, *groups: int | str) -> tuple[AnyStr | Any, ...]:
-900 283 out: list[AnyStr | Any] = []
-902 284 for group in groups:
-904 285 out.append(self.group(group))
-908 286 return tuple(out)
-913 288 def __getitem__(self, group: int | str, /) -> AnyStr | Any:
-919 290 return self._part(self._index(group))
-929 292 def groups(self, default: AnyStr | None = None) -> tuple[AnyStr | Any, ...]:
-933 297 out: list[AnyStr | Any] = []
-937 298 for i in range(1, self.re.groups + 1):
-950 299 part = self._part(i)
-951 300 out.append(default if part is None else part)
-955 299 part = self._part(i)
-956 300 out.append(default if part is None else part)
-960 301 return tuple(out)
-968 303 def groupdict(self, default: AnyStr | None = None) -> dict[str, AnyStr | Any]:
-973 308 out: dict[str, AnyStr | Any] = {}
-977 309 for name, i in self.re._names.items():
-981 310 part = self._part(i)
-982 311 out[name] = default if part is None else part
-985 309 for name, i in self.re._names.items():
-986 312 return out
-991 314 def start(self, group: int | str = 0, /) -> int:
-996 316 return _place(self.string, self._from(self._index(group)))
-1004 318 def end(self, group: int | str = 0, /) -> int:
-1008 320 i = self._index(group)
-1010 321 return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
-1024 323 def span(self, group: int | str = 0, /) -> tuple[int, int]:
-1028 325 i = self._index(group)
-1029 326 a = self._from(i)
-1030 327 if a < 0:
-1031 328 return -1, -1
-1034 329 return _place(self.string, a), _place(self.string, self._to(i))
-1043 331 def expand(self, template: AnyStr) -> AnyStr:
-1048 333 return self._expand(self.re._template(template))
-1054 335 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
-1059 336 out: list[AnyStr] = [t.literals[0]]
-1067 337 for k in range(len(t.groups)):
-1080 338 part = self._part(t.groups[k])
-1081 339 if part is not None:
-1082 340 out.append(part)
-1085 341 out.append(t.literals[k + 1])
-1091 338 part = self._part(t.groups[k])
-1092 339 if part is not None:
-1093 340 out.append(part)
-1096 341 out.append(t.literals[k + 1])
-1102 342 return _joined(self.string, out)
-1106 345 def regs(self) -> tuple[tuple[int, int], ...]:
-1111 346 return tuple([self.span(i) for i in range(self.re.groups + 1)])
-1141 349 def lastgroup(self) -> str | None:
-1143 351 last = self.lastindex
-1144 352 if last is not None:
-1146 353 for name, i in self.re._names.items():
-1147 354 if i == last:
-1148 355 return name
-1152 356 return None
-1156 358 def __repr__(self) -> str:
-1161 359 a, b = self.span()
-1167 360 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
-1178 366 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
-1183 367 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
-1184 368 self.flags: int = flags   # The regex matching flags.
-1185 369 self.groups: int = groups   # The number of capturing groups in the pattern.
-1186 370 self._names: dict[str, int] = names
-1187 371 self._code: list[int] = code
-1188 372 self._istext: bool = _is_text(pattern)
-1190 373 self._program: Program = Program(code, groups, self._istext)
-1194 374 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
-1196 375 self._nothing: list[i64] = []   # the list of marks of a match that needs none
-1197 376 self._states: list[State] = []   # what matches run in, kept for the next ones
-1202 379 def groupindex(self) -> dict[str, int]:
-1206 381 return dict(self._names)
-1210 383 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
-1218 384 if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
-1223 385 raise OverflowError("Python int too large to convert to C ssize_t")
-1226 387 if len(self._states) > 0:
-1228 388 try:
-1229 389 st = self._states.pop()
-l 1229 1230
-1232 391 return _state_of(self._program, None, string, pos, endpos)
-l 1231 1237
-1238 388 try:
-1241 392 return _state_of(self._program, st, string, pos, endpos)
-1248 393 return _state_of(self._program, None, string, pos, endpos)
-1254 395 def _left(self, st: State) -> None:
-1258 397 st.text = None
-1259 398 if len(self._states) < 4:
-1260 399 self._states.append(st)
-1273 405 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1279 407 st = self._state(string, pos, endpos)
-1281 408 found = self._found(string, pos, endpos, st) if st.match() else None
-1291 409 self._left(st)
-1292 410 return found
-1298 412 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1305 414 st = self._state(string, pos, endpos)
-1306 415 st.match_all = True
-1308 416 found = self._found(string, pos, endpos, st) if st.match() else None
-1318 417 self._left(st)
-1319 418 return found
-1327 420 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1333 424 st = self._state(string, pos, endpos)
-1335 425 found = self._found(string, pos, endpos, st) if st.search() else None
-1345 426 self._left(st)
-1346 427 return found
-1354 429 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
-1369 453 def _counted(self, right: bool) -> None:
-1373 455 if not right:
-1376 456 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
-1385 458 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
-1390 460 self._counted(self.groups <= 1)
-1392 461 st = self._state(string, pos, endpos)
-1393 462 out: list[AnyStr] = []
-1400 463 while st.search():
-1404 464 if self.groups == 0:
-1405 465 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-1409 467 out.append(_marked(string, st, 0))
-1412 468 st.advance()
-1415 469 self._left(st)
-1416 470 return out
-1421 472 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
-1426 474 self._counted(self.groups > 1)
-1430 475 st = self._state(string, pos, endpos)
-1431 476 out: list[tuple[AnyStr, ...]] = []
-1438 477 while st.search():
-1442 478 parts: list[AnyStr] = []
-1445 479 for i in range(self.groups):
-1458 480 parts.append(_marked(string, st, i))
-1468 481 out.append(tuple(parts))
-1469 482 st.advance()
-1472 483 self._left(st)
-1473 484 return out
-1478 486 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
-1485 488 st = self._state(string, 0, _FAR)
-1486 489 out: list[AnyStr | Any] = []
-1487 490 last = st.begin
-1488 491 n = 0
-1500 492 while (maxsplit == 0 or n < maxsplit) and st.search():
-1508 493 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1516 495 for i in range(self.groups):
-1533 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1546 497 out.append(_marked(string, st, i))
-1549 499 out.append(None)
-1559 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1572 497 out.append(_marked(string, st, i))
-1575 499 out.append(None)
-1579 500 n += 1
-1580 501 last = st.ptr
-1581 502 st.advance()
-1584 503 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1587 504 self._left(st)
-1588 505 return out
-1592 507 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
-1596 509 self._counted(self.groups == 0)
-1599 510 st = self._state(string, 0, _FAR)
-1600 511 out: list[AnyStr] = []
-1601 512 last = st.begin
-1602 513 n = 0
-1608 514 while (maxsplit == 0 or n < maxsplit) and st.search():
-1616 515 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1618 516 n += 1
-1619 517 last = st.ptr
-1620 518 st.advance()
-1623 519 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1625 520 self._left(st)
-1626 521 return out
-1633 523 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
-1639 525 return self.subn(repl, string, count)[0]
-1656 562 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
-1662 563 known = self._templates.get(repl)
-1663 564 if known is not None:
-1664 565 return known
-1666 566 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
-1670 567 t = _Template([_encoded(repl, x) for x in literals], groups)
-1677 568 if len(self._templates) >= _MAXTEMPLATES:
-1678 569 self._templates.clear()
-1680 570 self._templates[repl] = t
-1681 571 return t
-1693 581 def __repr__(self) -> str:
-1698 583 flags = self.flags
-1699 584 if self._istext and flags & (4 | 32 | 256) == 32:
-1700 585 flags &= ~32
-1704 586 text = repr(self.pattern)[:200]
-1708 587 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
-1728 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1730 594 return True
-1733 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1735 596 return False
-1741 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1746 600 n = len(string)
-1748 602 text = text_of_str(string)
-1749 603 begin = str_start()
-1750 604 start = begin
-1751 605 end = begin + str_size(string)
-1752 606 if pos > 0:
-1753 607 start = begin + offset_of_index(string, i64(min(pos, n)))
-1758 608 if endpos < n:
-1759 609 end = begin + offset_of_index(string, i64(max(0, endpos)))
-1764 615 if st is None:
-1766 616 return State(program, text, begin, start, end)
-1770 617 st.again(text, begin, start, end)
-1771 618 return st
-1774 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1779 600 n = len(string)
-1781 611 text = text_of_bytes(string)
-1782 612 begin = bytes_start()
-1783 613 start = begin + i64(max(0, min(pos, n)))
-1786 614 end = begin + i64(max(0, min(endpos, n)))
-1789 615 if st is None:
-1791 616 return State(program, text, begin, start, end)
-1795 617 st.again(text, begin, start, end)
-1796 618 return st
-1801 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1803 624 return part_of(string, a, b)
-1806 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1810 626 return string[int(a):int(b)]
-1815 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1821 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1828 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1835 633 return string[:0]
-1838 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1844 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1851 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1858 633 return string[:0]
-1863 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1865 638 if at < 0:
-1866 639 return -1
-1868 641 return int(index_of_offset(string, at))
-1871 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1873 638 if at < 0:
-1874 639 return -1
-1876 643 return int(at)
-1881 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1883 647 if len(parts) == 1:
-1884 648 return parts[0]
-1887 649 return like[:0].join(parts)
-1890 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1892 647 if len(parts) == 1:
-1893 648 return parts[0]
-1896 649 return like[:0].join(parts)
-1901 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1903 654 return s
-1906 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1910 656 return s.decode("latin-1")
-1915 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+596 436 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
+650 440 st = self._state(string, pos, endpos)
+656 441 while st.search():
+661 442 found = self._found(string, pos, endpos, st)
+663 443 st.advance()
+665 444 yield found
+670 445 self._left(st)
+722 216 def __init__(self, re: "Pattern[AnyStr]", string: AnyStr, pos: int, endpos: int, st: State) -> None:
+727 217 self.re: Pattern[AnyStr] = re   # The regular expression object.
+728 218 self.string: AnyStr = string   # The string passed to match() or search().
+729 219 self.pos: int = pos   # The index into the string at which the RE engine started looking for a match.
+730 220 self.endpos: int = endpos   # The index into the string beyond which the RE engine will not go.
+731 222 self.lastindex: int | None = int(st.lastindex) if st.lastindex >= 0 else None
+734 224 self._begin: i64 = st.begin
+735 225 self._start: i64 = st.start
+736 226 self._end: i64 = st.ptr
+737 229 marks = st.marks
+738 230 n = st.lastmark + 1
+739 231 self._count: i64 = n
+741 232 self._mark0: i64 = marks[0] if n > 0 else i64(-1)
+751 233 self._mark1: i64 = marks[1] if n > 1 else i64(-1)
+761 234 self._mark2: i64 = marks[2] if n > 2 else i64(-1)
+771 235 self._mark3: i64 = marks[3] if n > 3 else i64(-1)
+780 236 self._marks: list[i64] = marks[:int(n)] if n > 4 else re._nothing
+784 238 def _index(self, group: int | str) -> int:
+789 239 if isinstance(group, str):
+790 240 i = self.re._names.get(group, -1)
+792 242 i = group
+794 243 if i < 0 or i > self.re.groups:
+796 244 raise IndexError("no such group")
+798 245 return i
+802 247 def _mark(self, k: int) -> i64:
+806 248 if self._count > 4:
+808 249 return self._marks[k]
+812 250 return self._mark0 if k == 0 else self._mark1 if k == 1 else self._mark2 if k == 2 else self._mark3
+816 252 def _from(self, i: int) -> i64:
+820 254 if i == 0:
+821 255 return self._start - self._begin
+823 256 k = 2 * i - 1
+826 257 if k >= self._count or self._mark(k - 1) < 0 or self._mark(k) < 0:
+836 258 return i64(-1)
+839 259 return self._mark(k - 1) - self._begin
+844 261 def _to(self, i: int) -> i64:
+849 263 return (self._end if i == 0 else self._mark(2 * i - 1)) - self._begin
+860 265 def _part(self, i: int) -> AnyStr | None:
+864 266 a = self._from(i)
+865 267 if a < 0:
+866 268 return None
+869 269 return _cut(self.string, a, self._to(i))
+878 271 def group(self, group: int | str = 0, /) -> AnyStr | Any:
+883 275 return self._part(self._index(group))
+889 277 def _whole(self) -> AnyStr:
+893 279 return _cut(self.string, self._start - self._begin, self._end - self._begin)
+898 281 def _several(self, *groups: int | str) -> tuple[AnyStr | Any, ...]:
+903 283 out: list[AnyStr | Any] = []
+905 284 for group in groups:
+907 285 out.append(self.group(group))
+911 286 return tuple(out)
+916 288 def __getitem__(self, group: int | str, /) -> AnyStr | Any:
+922 290 return self._part(self._index(group))
+932 292 def groups(self, default: AnyStr | None = None) -> tuple[AnyStr | Any, ...]:
+936 297 out: list[AnyStr | Any] = []
+940 298 for i in range(1, self.re.groups + 1):
+953 299 part = self._part(i)
+954 300 out.append(default if part is None else part)
+958 299 part = self._part(i)
+959 300 out.append(default if part is None else part)
+963 301 return tuple(out)
+971 303 def groupdict(self, default: AnyStr | None = None) -> dict[str, AnyStr | Any]:
+976 308 out: dict[str, AnyStr | Any] = {}
+980 309 for name, i in self.re._names.items():
+984 310 part = self._part(i)
+985 311 out[name] = default if part is None else part
+988 309 for name, i in self.re._names.items():
+989 312 return out
+994 314 def start(self, group: int | str = 0, /) -> int:
+999 316 return _place(self.string, self._from(self._index(group)))
+1007 318 def end(self, group: int | str = 0, /) -> int:
+1011 320 i = self._index(group)
+1013 321 return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
+1027 323 def span(self, group: int | str = 0, /) -> tuple[int, int]:
+1031 325 i = self._index(group)
+1032 326 a = self._from(i)
+1033 327 if a < 0:
+1034 328 return -1, -1
+1037 329 return _place(self.string, a), _place(self.string, self._to(i))
+1046 331 def expand(self, template: AnyStr) -> AnyStr:
+1051 333 return self._expand(self.re._template(template))
+1057 335 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
+1062 336 out: list[AnyStr] = [t.literals[0]]
+1070 337 for k in range(len(t.groups)):
+1083 338 part = self._part(t.groups[k])
+1084 339 if part is not None:
+1085 340 out.append(part)
+1088 341 out.append(t.literals[k + 1])
+1094 338 part = self._part(t.groups[k])
+1095 339 if part is not None:
+1096 340 out.append(part)
+1099 341 out.append(t.literals[k + 1])
+1105 342 return _joined(self.string, out)
+1109 345 def regs(self) -> tuple[tuple[int, int], ...]:
+1114 346 return tuple([self.span(i) for i in range(self.re.groups + 1)])
+1144 349 def lastgroup(self) -> str | None:
+1146 351 last = self.lastindex
+1147 352 if last is not None:
+1149 353 for name, i in self.re._names.items():
+1150 354 if i == last:
+1151 355 return name
+1155 356 return None
+1159 358 def __repr__(self) -> str:
+1164 359 a, b = self.span()
+1170 360 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
+1181 366 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
+1184 367 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
+1185 368 self.flags: int = flags   # The regex matching flags.
+1186 369 self.groups: int = groups   # The number of capturing groups in the pattern.
+1187 370 self._names: dict[str, int] = names
+1188 371 self._code: list[int] = code
+1189 372 self._istext: bool = _is_text(pattern)
+1190 373 self._linked: Program | None = None   # (made for the first match: many patterns are compiled and never used)
+1191 374 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
+1193 375 self._nothing: list[i64] = []   # the list of marks of a match that needs none
+1194 376 self._states: list[State] = []   # what matches run in, kept for the next ones
+1199 379 def groupindex(self) -> dict[str, int]:
+1203 381 return dict(self._names)
+1207 383 def _program(self) -> Program:
+1211 384 program = self._linked
+1212 385 if program is None:   # (two threads may both make one: either will do)
+1213 386 program = Program(self._code, self.groups, self._istext)
+1215 387 self._linked = program
+1217 388 return program
+1221 390 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
+1229 391 if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
+1234 392 raise OverflowError("Python int too large to convert to C ssize_t")
+1237 394 if len(self._states) > 0:
+1239 395 try:
+1240 396 st = self._states.pop()
+l 1240 1241
+1243 398 return _state_of(self._program(), None, string, pos, endpos)
+l 1242 1249
+1250 395 try:
+1253 399 return _state_of(self._program(), st, string, pos, endpos)
+1261 400 return _state_of(self._program(), None, string, pos, endpos)
+1268 402 def _left(self, st: State) -> None:
+1272 404 st.text = None
+1273 405 if len(self._states) < 4:
+1274 406 self._states.append(st)
+1287 412 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1293 414 st = self._state(string, pos, endpos)
+1295 415 found = self._found(string, pos, endpos, st) if st.match() else None
+1305 416 self._left(st)
+1306 417 return found
+1312 419 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1319 421 st = self._state(string, pos, endpos)
+1320 422 st.match_all = True
+1322 423 found = self._found(string, pos, endpos, st) if st.match() else None
+1332 424 self._left(st)
+1333 425 return found
+1341 427 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1347 431 st = self._state(string, pos, endpos)
+1349 432 found = self._found(string, pos, endpos, st) if st.search() else None
+1359 433 self._left(st)
+1360 434 return found
+1368 436 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
+1383 460 def _counted(self, right: bool) -> None:
+1387 462 if not right:
+1390 463 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
+1399 465 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
+1404 467 self._counted(self.groups <= 1)
+1406 468 st = self._state(string, pos, endpos)
+1407 469 out: list[AnyStr] = []
+1414 470 while st.search():
+1418 471 if self.groups == 0:
+1419 472 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+1423 474 out.append(_marked(string, st, 0))
+1426 475 st.advance()
+1429 476 self._left(st)
+1430 477 return out
+1435 479 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
+1440 481 self._counted(self.groups > 1)
+1444 482 st = self._state(string, pos, endpos)
+1445 483 out: list[tuple[AnyStr, ...]] = []
+1452 484 while st.search():
+1456 485 parts: list[AnyStr] = []
+1459 486 for i in range(self.groups):
+1472 487 parts.append(_marked(string, st, i))
+1482 488 out.append(tuple(parts))
+1483 489 st.advance()
+1486 490 self._left(st)
+1487 491 return out
+1492 493 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
+1499 495 st = self._state(string, 0, _FAR)
+1500 496 out: list[AnyStr | Any] = []
+1501 497 last = st.begin
+1502 498 n = 0
+1514 499 while (maxsplit == 0 or n < maxsplit) and st.search():
+1522 500 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1530 502 for i in range(self.groups):
+1547 503 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1560 504 out.append(_marked(string, st, i))
+1563 506 out.append(None)
+1573 503 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1586 504 out.append(_marked(string, st, i))
+1589 506 out.append(None)
+1593 507 n += 1
+1594 508 last = st.ptr
+1595 509 st.advance()
+1598 510 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1601 511 self._left(st)
+1602 512 return out
+1606 514 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
+1610 516 self._counted(self.groups == 0)
+1613 517 st = self._state(string, 0, _FAR)
+1614 518 out: list[AnyStr] = []
+1615 519 last = st.begin
+1616 520 n = 0
+1622 521 while (maxsplit == 0 or n < maxsplit) and st.search():
+1630 522 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1632 523 n += 1
+1633 524 last = st.ptr
+1634 525 st.advance()
+1637 526 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1639 527 self._left(st)
+1640 528 return out
+1647 530 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
+1653 532 return self.subn(repl, string, count)[0]
+1670 569 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
+1676 570 known = self._templates.get(repl)
+1677 571 if known is not None:
+1678 572 return known
+1680 573 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
+1684 574 t = _Template([_encoded(repl, x) for x in literals], groups)
+1691 575 if len(self._templates) >= _MAXTEMPLATES:
+1692 576 self._templates.clear()
+1694 577 self._templates[repl] = t
+1695 578 return t
+1707 588 def __repr__(self) -> str:
+1712 590 flags = self.flags
+1713 591 if self._istext and flags & (4 | 32 | 256) == 32:
+1714 592 flags &= ~32
+1718 593 text = repr(self.pattern)[:200]
+1722 594 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
+1742 599 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1744 601 return True
+1747 599 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1749 603 return False
+1755 606 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1760 607 n = len(string)
+1762 609 text = text_of_str(string)
+1763 610 begin = str_start()
+1764 611 start = begin
+1765 612 end = begin + str_size(string)
+1766 613 if pos > 0:
+1767 614 start = begin + offset_of_index(string, i64(min(pos, n)))
+1772 615 if endpos < n:
+1773 616 end = begin + offset_of_index(string, i64(max(0, endpos)))
+1778 622 if st is None:
+1780 623 return State(program, text, begin, start, end)
+1784 624 st.again(text, begin, start, end)
+1785 625 return st
+1788 606 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1793 607 n = len(string)
+1795 618 text = text_of_bytes(string)
+1796 619 begin = bytes_start()
+1797 620 start = begin + i64(max(0, min(pos, n)))
+1800 621 end = begin + i64(max(0, min(endpos, n)))
+1803 622 if st is None:
+1805 623 return State(program, text, begin, start, end)
+1809 624 st.again(text, begin, start, end)
+1810 625 return st
+1815 628 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1817 631 return part_of(string, a, b)
+1820 628 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1824 633 return string[int(a):int(b)]
+1829 636 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1835 638 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1842 639 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1849 640 return string[:0]
+1852 636 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1858 638 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1865 639 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1872 640 return string[:0]
+1877 643 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1879 645 if at < 0:
+1880 646 return -1
+1882 648 return int(index_of_offset(string, at))
+1885 643 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1887 645 if at < 0:
+1888 646 return -1
+1890 650 return int(at)
+1895 653 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1897 654 if len(parts) == 1:
+1898 655 return parts[0]
+1901 656 return like[:0].join(parts)
+1904 653 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1906 654 if len(parts) == 1:
+1907 655 return parts[0]
+1910 656 return like[:0].join(parts)
+1915 659 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
 1917 661 return s
-1920 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1925 663 return s.encode("latin-1")
-1936 742 def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
-1941 744 if isinstance(pattern, Pattern):
-1942 745 if flags != 0:
-1944 746 raise ValueError("cannot process flags argument with a compiled pattern")
-1947 747 return pattern
-1950 748 return _compile(pattern, flags)
-1960 783 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
-1964 784 for key in cache:
-1965 785 return key
-1968 786 raise KeyError("an empty cache")
-1973 789 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
-1977 792 known = _strs.get((pattern, flags))
-1978 793 if known is not None:
-1979 794 return known
-1981 795 p = _make(pattern, pattern, flags)
-1982 796 if flags & SRE_FLAG_DEBUG == 0:
-1983 797 if len(_strs) >= _MAXCACHE:
-1985 799 del _strs[_oldest(_strs)]
-1988 800 _strs[(pattern, flags)] = p
-1990 801 return p
-1993 789 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
-1998 803 text = pattern.decode("latin-1")
-1999 804 found = _bytes.get((text, flags))
-2000 805 if found is not None:
-2001 806 return found
-2003 807 q = _make(pattern, text, flags)
-2005 808 if flags & SRE_FLAG_DEBUG == 0:
-2006 809 if len(_bytes) >= _MAXCACHE:
-2008 810 del _bytes[_oldest(_bytes)]
-2012 811 _bytes[(text, flags)] = q
-2014 812 return q
-2018 815 def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
-2023 816 p = parse(text, _is_text(pattern), flags)
-2025 817 code = make_code(p, flags)
-2026 818 if flags & SRE_FLAG_DEBUG != 0:
-2027 819 print()
-2028 820 dis(code)
-2032 821 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
+1920 659 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1924 663 return s.decode("latin-1")
+1929 666 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1931 668 return s
+1934 666 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1939 670 return s.encode("latin-1")
+1950 749 def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
+1955 751 if isinstance(pattern, Pattern):
+1956 752 if flags != 0:
+1958 753 raise ValueError("cannot process flags argument with a compiled pattern")
+1961 754 return pattern
+1964 755 return _compile(pattern, flags)
+1974 790 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
+1978 791 for key in cache:
+1979 792 return key
+1982 793 raise KeyError("an empty cache")
+1987 796 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
+1991 799 known = _strs.get((pattern, flags))
+1992 800 if known is not None:
+1993 801 return known
+1995 802 p = _make(pattern, pattern, flags)
+1996 803 if flags & SRE_FLAG_DEBUG == 0:
+1997 804 if len(_strs) >= _MAXCACHE:
+1999 806 del _strs[_oldest(_strs)]
+2002 807 _strs[(pattern, flags)] = p
+2004 808 return p
+2007 796 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
+2012 810 text = pattern.decode("latin-1")
+2013 811 found = _bytes.get((text, flags))
+2014 812 if found is not None:
+2015 813 return found
+2017 814 q = _make(pattern, text, flags)
+2019 815 if flags & SRE_FLAG_DEBUG == 0:
+2020 816 if len(_bytes) >= _MAXCACHE:
+2022 817 del _bytes[_oldest(_bytes)]
+2026 818 _bytes[(text, flags)] = q
+2028 819 return q
+2032 822 def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
+2037 823 p = parse(text, _is_text(pattern), flags)
+2039 824 code = make_code(p, flags)
+2040 825 if flags & SRE_FLAG_DEBUG != 0:
+2041 826 print()
+2042 827 dis(code)
+2044 828 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
 file re.impl.cpp ../../stdlib/re/__init__.py
-149 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
-154 402 n = len(string)
-157 403 return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
-164 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
-169 402 n = len(string)
-172 403 return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
-181 440 def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
-185 444 out: list[Any] = []
-188 445 if self.groups <= 1:
-191 446 for text in self._findall_texts(string, pos, endpos):
-194 447 out.append(text)
-199 449 for groups in self._findall_groups(string, pos, endpos):
-202 450 out.append(groups)
-205 451 return out
-211 440 def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
-215 444 out: list[Any] = []
-219 445 if self.groups <= 1:
-222 446 for text in self._findall_texts(string, pos, endpos):
-225 447 out.append(text)
-230 449 for groups in self._findall_groups(string, pos, endpos):
-233 450 out.append(groups)
-236 451 return out
-243 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
-248 529 template: _Template[AnyStr] | None = None
-252 530 if isinstance(repl, (str, bytes)):
-253 531 template = self._template(repl)
-255 532 st = self._state(string, 0, _FAR)
-256 533 out: list[AnyStr] = []
-257 534 last = st.begin
-258 535 n = 0
-279 536 while (count == 0 or n < count) and st.search():
-287 537 if last < st.start:
-288 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
-291 540 if template is None:
-292 541 if not isinstance(repl, (str, bytes)):
-294 543 out.append(repl(self._found(string, 0, _FAR, st)))
-300 545 out.append(template.literals[0])
-310 546 for k in range(len(template.groups)):
-323 547 i = template.groups[k]
-326 548 if i == 0:
-327 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-332 551 out.append(_marked(string, st, i - 1))
-336 552 out.append(template.literals[k + 1])
-343 547 i = template.groups[k]
-346 548 if i == 0:
-347 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-352 551 out.append(_marked(string, st, i - 1))
-356 552 out.append(template.literals[k + 1])
-362 553 n += 1
-363 554 last = st.ptr
-364 555 st.advance()
-367 557 if last < st.end:
-368 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
-371 559 self._left(st)
-372 560 return _joined(string, out), n
-379 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
-384 529 template: _Template[AnyStr] | None = None
-388 530 if isinstance(repl, (str, bytes)):
-389 531 template = self._template(repl)
-391 532 st = self._state(string, 0, _FAR)
-392 533 out: list[AnyStr] = []
-393 534 last = st.begin
-394 535 n = 0
-415 536 while (count == 0 or n < count) and st.search():
-423 537 if last < st.start:
-424 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
-427 540 if template is None:
-428 541 if not isinstance(repl, (str, bytes)):
-430 543 out.append(repl(self._found(string, 0, _FAR, st)))
-436 545 out.append(template.literals[0])
-446 546 for k in range(len(template.groups)):
-459 547 i = template.groups[k]
-462 548 if i == 0:
-463 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-468 551 out.append(_marked(string, st, i - 1))
-472 552 out.append(template.literals[k + 1])
-479 547 i = template.groups[k]
-482 548 if i == 0:
-483 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-488 551 out.append(_marked(string, st, i - 1))
-492 552 out.append(template.literals[k + 1])
-498 553 n += 1
-499 554 last = st.ptr
-500 555 st.advance()
-503 557 if last < st.end:
-504 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
-507 559 self._left(st)
-508 560 return _joined(string, out), n
-512 573 def __eq__(self, other: object) -> bool:
-514 574 if not isinstance(other, Pattern):
-515 575 return NotImplemented
-517 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
-522 573 def __eq__(self, other: object) -> bool:
-524 574 if not isinstance(other, Pattern):
-525 575 return NotImplemented
-527 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
-532 578 def __hash__(self) -> int:
-534 579 return hash(self.pattern) ^ self.flags
-538 578 def __hash__(self) -> int:
-540 579 return hash(self.pattern) ^ self.flags
+149 408 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
+154 409 n = len(string)
+157 410 return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
+164 408 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
+169 409 n = len(string)
+172 410 return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
+181 447 def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
+185 451 out: list[Any] = []
+188 452 if self.groups <= 1:
+191 453 for text in self._findall_texts(string, pos, endpos):
+194 454 out.append(text)
+199 456 for groups in self._findall_groups(string, pos, endpos):
+202 457 out.append(groups)
+205 458 return out
+211 447 def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
+215 451 out: list[Any] = []
+219 452 if self.groups <= 1:
+222 453 for text in self._findall_texts(string, pos, endpos):
+225 454 out.append(text)
+230 456 for groups in self._findall_groups(string, pos, endpos):
+233 457 out.append(groups)
+236 458 return out
+243 534 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
+248 536 template: _Template[AnyStr] | None = None
+252 537 if isinstance(repl, (str, bytes)):
+253 538 template = self._template(repl)
+255 539 st = self._state(string, 0, _FAR)
+256 540 out: list[AnyStr] = []
+257 541 last = st.begin
+258 542 n = 0
+279 543 while (count == 0 or n < count) and st.search():
+287 544 if last < st.start:
+288 546 out.append(_cut(string, last - st.begin, st.start - st.begin))
+291 547 if template is None:
+292 548 if not isinstance(repl, (str, bytes)):
+294 550 out.append(repl(self._found(string, 0, _FAR, st)))
+300 552 out.append(template.literals[0])
+310 553 for k in range(len(template.groups)):
+323 554 i = template.groups[k]
+326 555 if i == 0:
+327 556 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+332 558 out.append(_marked(string, st, i - 1))
+336 559 out.append(template.literals[k + 1])
+343 554 i = template.groups[k]
+346 555 if i == 0:
+347 556 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+352 558 out.append(_marked(string, st, i - 1))
+356 559 out.append(template.literals[k + 1])
+362 560 n += 1
+363 561 last = st.ptr
+364 562 st.advance()
+367 564 if last < st.end:
+368 565 out.append(_cut(string, last - st.begin, st.end - st.begin))
+371 566 self._left(st)
+372 567 return _joined(string, out), n
+379 534 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
+384 536 template: _Template[AnyStr] | None = None
+388 537 if isinstance(repl, (str, bytes)):
+389 538 template = self._template(repl)
+391 539 st = self._state(string, 0, _FAR)
+392 540 out: list[AnyStr] = []
+393 541 last = st.begin
+394 542 n = 0
+415 543 while (count == 0 or n < count) and st.search():
+423 544 if last < st.start:
+424 546 out.append(_cut(string, last - st.begin, st.start - st.begin))
+427 547 if template is None:
+428 548 if not isinstance(repl, (str, bytes)):
+430 550 out.append(repl(self._found(string, 0, _FAR, st)))
+436 552 out.append(template.literals[0])
+446 553 for k in range(len(template.groups)):
+459 554 i = template.groups[k]
+462 555 if i == 0:
+463 556 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+468 558 out.append(_marked(string, st, i - 1))
+472 559 out.append(template.literals[k + 1])
+479 554 i = template.groups[k]
+482 555 if i == 0:
+483 556 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+488 558 out.append(_marked(string, st, i - 1))
+492 559 out.append(template.literals[k + 1])
+498 560 n += 1
+499 561 last = st.ptr
+500 562 st.advance()
+503 564 if last < st.end:
+504 565 out.append(_cut(string, last - st.begin, st.end - st.begin))
+507 566 self._left(st)
+508 567 return _joined(string, out), n
+512 580 def __eq__(self, other: object) -> bool:
+514 581 if not isinstance(other, Pattern):
+515 582 return NotImplemented
+517 583 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
+522 580 def __eq__(self, other: object) -> bool:
+524 581 if not isinstance(other, Pattern):
+525 582 return NotImplemented
+527 583 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
+532 585 def __hash__(self) -> int:
+534 586 return hash(self.pattern) ^ self.flags
+538 585 def __hash__(self) -> int:
+540 586 return hash(self.pattern) ^ self.flags
 548 192 def _flags_text(flags: int) -> str:
 550 193 names: list[str] = []
 553 194 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
@@ -3542,8 +3548,8 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 595 165 def __repr__(self) -> str:
 598 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
 609 128 from ._compiler import dis, make_code
-612 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
-614 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+612 786 _strs: dict[tuple[str, int], Pattern[str]] = {}
+614 787 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
 620 128 from ._compiler import dis, make_code
 file _dyn_re.cppm ../../stdlib/_dyn_re.py
 47 48 class mappingproxy:
