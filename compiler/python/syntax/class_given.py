@@ -203,11 +203,14 @@ class Given:
             case Name(k):
                 if own is not None and cls == k:
                     self.add(self.below_it, own, n)
-                elif k in self.bound:
-                    self.add(self.own, k, n)
+                elif last_name(k) in self.bound:  # (by its own name: a class of another or of a function too)
+                    self.add(self.own, last_name(k), n)
             case Call(Expr(e=Name("type")), [Expr(e=Name(k))], []) | Attribute(Expr(e=Name(k)), "__class__"):
                 if own is not None and me == k:
                     self.add(self.below_it, own, n)
+            case Attribute(_, k):
+                if last_name(k) in self.bound:
+                    self.add(self.own, last_name(k), n)
             case _:
                 pass
 
@@ -239,6 +242,9 @@ class Given:
             case ClassDef(name=name, body=body):
                 for t in body:
                     self.method(last_name(name), t)
+            case FunctionDef() as f:
+                for t in f.body:
+                    self.stmt(own, cls, me, t)
             case Assign(ts, _):
                 for x in ts:
                     self.target(own, cls, me, x)
