@@ -754,8 +754,10 @@ static void collector_step()
     snakehead::gc::set_unrooted_frames(0);
     snakehead::gc::set_test_mode(true);
     const detail::PauseTimer pause;
-    snakehead::gc::Status status = snakehead::gc::collect_step();
-    for (int i = 1; i < 6 && (status == snakehead::gc::Status::ok || status == snakehead::gc::Status::cross_heap); ++i)   // (more than a statement allocates, or no mark would end)
+    const bool whole = whole_collection_asked;
+    whole_collection_asked = false;
+    snakehead::gc::Status status = whole ? snakehead::gc::collect() : snakehead::gc::collect_step();
+    for (int i = 1; i < 6 && !whole && (status == snakehead::gc::Status::ok || status == snakehead::gc::Status::cross_heap); ++i)   // (more than a statement allocates, or no mark would end)
         status = snakehead::gc::collect_step();
     snakehead::gc::set_test_mode(false);   // (a shared cycle marks regions too)
     if (status == snakehead::gc::Status::cross_heap)   // (a job that its caller's thread runs has its frames, of its own heap, on that thread's stack)

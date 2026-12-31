@@ -1150,6 +1150,11 @@ STRESS_NOT_RUN: dict[str, str] = {
     "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
 }
 
+# ... and with --stress-steps
+STEPS_NOT_RUN = {
+    "std_sqlite3": "a mark is always under way, and keeps a dropped cursor, and its lock, past the collection that the blocked call makes (docs/differences.md)",
+}
+
 # Programs that are not run on Windows, and why
 WINDOWS_NOT_RUN = {
     "dynamic_equal_raises": "CPython ends there without a message, hashing a tuple 80,000 deep: its stack is smaller",
@@ -1506,6 +1511,9 @@ def main() -> int:
             continue
         if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
             rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")
+            continue
+        if args.stress_steps and program in STEPS_NOT_RUN:
+            rows.append(f"| {program} | | not run under --stress-steps: {STEPS_NOT_RUN[program]} | | | |")
             continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
