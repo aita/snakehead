@@ -29,8 +29,8 @@ let first_constant_copy = 200 and constant_copies_apart = 50
 let constant_copy l = let k = (l.col / copy_columns) mod loop_copies in if k < first_constant_copy then 0 else 1 + ((k - first_constant_copy) / constant_copies_apart)
 (* ... and those of a class for what its objects hold (Semantic.Class_copies): between them there is room for the numbers of the copies
    of a method of one, up to those of a loaded module's second forms *)
-let class_copy i = 2200 + (i * 600)
-let most_class_copies = 7
+let class_copy i = 1000 + (i * 600)
+let most_class_copies = 10   (* (the class itself, and the numbers 1 to 9) *)
 (* [l] without the number of a function's copy, in the copy of the class that it is in *)
 let in_class_copy l =
   let k = l.col / copy_columns mod loop_copies in

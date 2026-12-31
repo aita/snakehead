@@ -2968,6 +2968,9 @@ let choose () =
   let first = Hashtbl.copy chosen in
   Hashtbl.iter (fun (f, c) () ->
       if Hashtbl.mem first c then match (fn_of (outer f)).cls with Some d when ok d -> Hashtbl.replace chosen d () | _ -> ()) s.makes;
+  (* (a class below one has its methods, which make the same) *)
+  let below = List.filter (fun c -> ok c && List.exists (Hashtbl.mem chosen) (cls_of c).mro) (List.init s.ncls Fun.id) in
+  List.iter (fun c -> Hashtbl.replace chosen c ()) below;
   Hashtbl.iter (fun c () -> let k = cls_of c in Hashtbl.replace split_classes (k.cu.cname, k.cloc) ()) chosen;
   Hashtbl.iter (fun (f, c) () ->
       let g = fn_of (outer f) in

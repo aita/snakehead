@@ -3458,7 +3458,7 @@ let constants_passed ~(project : Project.t) st =
     Const_params.find_stores units;
     if Hashtbl.mem st.units "struct" then Const_params.find_struct_fields units;
     let cname n = match Hashtbl.find_opt st.units n with Some u -> u.cname | None -> n in
-    let constants = not (!Const_params.off || !Anys.trial) && Const_params.find units in
+    let constants = not (!Const_params.off || !Anys.trial) && (let d = Const_params.find_defaults units in Const_params.find units || d) in
     (!Flow.solved && not !Anys.trial && Type_copies.find ~cname units) || constants
 
 (* ... those for types (Type_copies), after a program's last load, which sets it *)
