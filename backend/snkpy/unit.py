@@ -72,8 +72,8 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP = range(QUICK, QUICK + 17)
-NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM]]
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN = range(QUICK, QUICK + 19)
+NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
@@ -338,11 +338,15 @@ class Unit(Front):
             if op == YIELD:
                 self.get(a)
             return
+        if op == UNBOX and c & 1 == 0 and self.k.at(self.f.code[pc + 1]) == K_BOOL and self.get(b) in [K_ANY, K_BOOL]:
+            self.regs[a] = K_BOOL
+            return
         if op == UNBOX and c & 1 == 0 and self.is_tuple(self.k.at(self.f.code[pc + 1])) and (self.get(b) == K_ANY or self.get(b) == self.k.at(self.f.code[pc + 1])):
             self.set(a, self.k.at(self.f.code[pc + 1]))
             return
         if op == DYNTO:
-            self.fits(self.get(b), self.f.code[pc + 1])
+            if self.image.types[self.f.code[pc + 1]] != T_ANY or self.get(b) <= K_BOOL:  # (else an Any, or an object as one)
+                self.fits(self.get(b), self.f.code[pc + 1])
             self.regs[a] = self.get(b)
             return
         if op == LGET:
@@ -443,6 +447,8 @@ class Unit(Front):
                 return UNSET
             t = self.k.at(self.f.code[pc + 1])
             tag = self.k.all[t][0]
+            if t == K_ANY and self.get(b) == K_ANY and self.image.types[self.f.code[pc + 1]][0] in [18, 21]:
+                return K_ANY
             if self.get(b) != K_ANY and (t <= K_BOOL or tag != im.CLASS or self.k.mir[t] != self.k.ref):
                 return UNSET
             if t <= K_BOOL or tag in [im.CLASS, im.STR] or tag == im.OPT and self.image.types[self.k.all[t][1]][0] in [im.CLASS, im.STR]:
@@ -1370,6 +1376,15 @@ class Unit(Front):
         if op == BOX and self.is_tuple(self.regs_after[a]) or op == UNBOX and self.is_tuple(self.regs_after[a]) and self.get(b) == self.regs_after[a]:
             self.env[a] = self.have(b)
             return
+        if op == UNBOX and self.regs_after[a] == K_BOOL:
+            if self.get(b) == K_ANY:
+                self.fails()
+                x = self.have(b)
+                self.guard(self.core("is set", [self.core("and", [x, self.b.number(T_I64, -2)]), self.b.number(T_I64, 6)]))
+                self.env[a] = self.core("none of", [x, self.b.number(T_I64, 7)])
+            else:
+                self.env[a] = self.have(b)
+            return
         if op == UNBOX and self.is_tuple(self.regs_after[a]):  # (the VM makes it of the Anys)
             self.hand_over(pc)
             raised = self.runtime(f"vm {UNBOXES}", [*self.where(pc), self.place(CELL + pc)], [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
@@ -1547,9 +1562,11 @@ class Unit(Front):
             self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
         elif op == ISINST and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
             self.env[a] = self.instance(pc)
+        elif op == CALLN and self.fills(pc):
+            pass
         elif (op == CALLN or op == LSLICE) and self.quick(pc):
             pass
-        elif op == CALLN and (self.fills(pc) or self.known_native(pc)):
+        elif op == CALLN and self.known_native(pc):
             pass
         elif op in [FUNC, BIND, BINDV, NEWTUP] and self.makes_other(pc):
             pass
@@ -1640,7 +1657,7 @@ class Unit(Front):
         m = self.b
         name = "slice" if op == LSLICE else self.image.natives[self.f.code[pc + 1]]
         xs = b if op == LSLICE else a
-        if name not in ["slice", "slice3", "list.copy", "list.extend", "list.set_slice", "list.pop", "list.insert"]:
+        if name not in ["slice", "slice3", "list.copy", "list.extend", "list.set_slice", "list.pop", "list.insert", "list.fill"] or name == "list.fill" and self.get(a + 2) not in [K_SMALL, K_INT]:
             return False
         kind = self.list_kind(xs)
         ints = [c, c + 1] if op == LSLICE else [a + 1, a + 2, a + 3] if name in ["slice3", "list.set_slice"] else [a + 1] if name in ["list.pop", "list.insert"] and b > 1 else []
@@ -1676,6 +1693,8 @@ class Unit(Front):
             if m.what[x] != INT or self.list_kind(a + 4) != kind:
                 return False
             out = self.runtime(f"vm {Q_SET_SLICE}", [lists, *given, m.number(T_I64, m.num[x] // 2), self.read(a + 4, self.k.ref)], [p, i64, i64, i64, i64, p], [i64])
+        elif name == "list.fill":
+            out = self.runtime(f"vm {Q_FILL}", [lists, self.item_words([a + 1], kind)[0], self.have(a + 2), word], [p, i64, i64, p], [i64])
         elif name == "list.pop":
             at = given[0] if given else m.number(T_I64, -2)
             out = self.runtime(f"vm {Q_POP}", [lists, at, word], [p, i64, p], [i64, i64]) + 1
@@ -1940,14 +1959,18 @@ class Unit(Front):
         at = self.offset(self.core("ptradd", [page, self.core("shl", [self.core("lshr", [i, m.number(T_I64, 6)]), m.number(T_I64, 3)])]), PAGE_BITS)
         bit = self.core("shl", [m.number(T_I64, 1), self.core("and", [i, m.number(T_I64, 63)])])
         self.core("store word in heap", [self.core("either", [self.core("load word", [at]), bit]), at])
+        # (while the collector sweeps, a cell of a page that it did not come to yet has to be marked)
+        sweeps, on = m.branch(self.core("load byte", [self.offset(self.place(MARKING), 1)]), -1, no, -1, no)
+        m.enter([sweeps], no, 0)
+        self.runtime(f"!vm {Q_TAKEN}", [self.core("word of", [p])], [T_I64], [], ["writes(vm)"])
+        m.enter([m.go(-1, no), on], no, 0)
         return p
 
     def may_make(self, size: int, slow: list[int]) -> None:
-        """Counts so many bytes; `slow` gets the ways where the collector marks, sweeps or wants a step: there the VM makes the objects."""
+        """Counts so many bytes; `slow` gets the ways where the collector marks or wants a step: there the VM makes the objects."""
         m = self.b
         no: list[int] = []
-        busy = self.core("and", [self.core("load word", [self.place(MARKING)]), m.number(T_I64, 0xFFFF)])
-        far, on = m.branch(self.core("is set", [busy, m.number(T_I64, 0)]), -1, no, -1, no)
+        far, on = m.branch(self.core("load byte", [self.place(MARKING)]), -1, no, -1, no)
         slow.append(far)
         m.enter([on], no, 0)
         n = self.core("add", [self.core("load word", [self.place(TO_STEP)]), m.number(T_I64, size)])
@@ -2197,7 +2220,9 @@ class Unit(Front):
         self.may_make(16 + 8 * count, slow)
         self.new_items(self.read(a, self.k.ref), words, slow)
         done = [m.go(-1, no)]
-        self.by_vm_else(pc, slow, done)
+        m.enter([e for e in slow if e >= 0], no, 0)
+        self.quick(pc)
+        done.append(m.go(-1, no))
         m.enter([e for e in done if e >= 0], no, 0)
         return True
 
@@ -2889,11 +2914,11 @@ class Unit(Front):
         types = self.image.types
         simple = [im.CLASS, im.STR]
         result = types[self.f.result] if 0 <= self.f.result < len(types) else [-1]
-        if result[0] not in [im.NONE, im.INT, im.FLOAT, im.BOOL, *simple] and result != T_ANY and not (result[0] == im.OPT and types[result[1]][0] in simple):
+        if result[0] not in [im.NONE, im.INT, im.FLOAT, im.BOOL, *simple] and result[0] not in [13, 18, 21] and not (result[0] == im.OPT and types[result[1]][0] in simple):
             return []
         for i in range(len(form)):
             t = types[self.f.params[i]] if 0 <= self.f.params[i] < len(types) else [-1]
-            if t[0] not in [im.INT, im.FLOAT, im.BOOL, *simple] and t != T_ANY and not (t[0] == im.OPT and types[t[1]][0] in simple) and not (i == 0 and t == [-1] and form[0] > K_CLASH):
+            if t[0] not in [im.INT, im.FLOAT, im.BOOL, *simple] and t[0] not in [13, 18, 21] and not (t[0] == im.OPT and types[t[1]][0] in simple) and not (i == 0 and t == [-1] and form[0] > K_CLASH):
                 return []
         m = Flat(self.kit, unit.name + " for Anys")
         self.b = m
@@ -2907,7 +2932,31 @@ class Unit(Front):
         args: list[int] = []
         for i in range(len(form)):
             kind, x = form[i], given[i]
-            if kind == K_ANY:
+            of = types[self.f.params[i]] if 0 <= self.f.params[i] < len(types) else [-1]
+            if kind == K_ANY and of[0] in [im.OPT, 18, 21]:  # (one of some types: None and an int by a look, an object by its type)
+                members = [types[k] for k in of[1:]] if of[0] != im.OPT else [[im.NONE], types[of[1]]]
+                cell = self.place(CELL + (1 << 30) + i)
+                good: list[int] = []
+                if [im.NONE] in members:
+                    left, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, no, -1, no)
+                    good.append(left)
+                    m.enter([on], no, 0)
+                if [im.INT] in members:
+                    left, on = m.branch(self.core("none of", [self.core("lshr", [x, m.number(T_I64, 48)]), m.number(T_I64, 0xFFFF)]), -1, no, -1, no)
+                    good.append(left)
+                    m.enter([on], no, 0)
+                slow, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+                m.enter([on], no, 0)
+                far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [cell])]), -1, no, -1, no)
+                good.append(on)
+                m.enter([slow, far], no, 0)
+                said = self.runtime(f"vm {PARAM}", [self.place(FUNCTION + ITSELF), m.number(T_I64, i), x, cell], [T_PTR, T_I64, T_I64, T_PTR], [T_I64], ["writes(vm)"])
+                left, on = m.branch(self.core("none of", [said, m.number(T_I64, 0)]), -1, no, -1, no)
+                other.append(left)
+                good.append(on)
+                m.enter(good, no, 0)
+                args.append(x)
+            elif kind == K_ANY:
                 args.append(x)
             elif kind <= K_FLOAT:
                 y, far = self.op("py::any::try_float" if kind == K_FLOAT else "py::any::try_int", [x])
@@ -2926,7 +2975,7 @@ class Unit(Front):
                 m.enter([on], no, 0)
                 far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [cell])]), -1, no, -1, no)
                 m.enter([on], no, 0)
-                good = [m.go(-1, no)]
+                good = [m.go(-1, no)]  # (none yet)
                 m.enter([slow, far], no, 0)
                 said = self.runtime(f"vm {PARAM}", [self.place(FUNCTION + ITSELF), m.number(T_I64, i), x, cell], [T_PTR, T_I64, T_I64, T_PTR], [T_I64], ["writes(vm)"])
                 left, on = m.branch(self.core("none of", [said, m.number(T_I64, 0)]), -1, no, -1, no)

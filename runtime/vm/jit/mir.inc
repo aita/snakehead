@@ -22,6 +22,11 @@ constexpr std::int64_t not_seen = 1;     // (no Any's word)
 #if defined(SNAKEHEAD_GC_MINI)
 bool never_marks = false;
 #endif
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+#define SNAKEHEAD_MIR_MAKES 1
+#else
+#define SNAKEHEAD_MIR_MAKES 0
+#endif
 struct Mir {
     std::uint32_t after = 0;   // the rounds of a loop in the baseline's code; 0: off
     long fail = -1, every = 1, regs = 99, lose = 0, only = -1, upto = -1;
@@ -139,6 +144,19 @@ extern "C" std::int64_t mir_param(const Func* f, std::uint64_t i, std::uint64_t 
     Word w, v;
     w.u = word;
     const std::uint32_t t = f->ptypes[static_cast<std::uint32_t>(i)];
+    // (one of several types, as an Any: whether it is made another by that is asked)
+    if (t != 0 && (f->image->types[t - 1].tag == T_UNION || f->image->types[t - 1].any_value()) && !(f->image->types[t - 1].tag == T_ANY && f->image->types[t - 1].items.empty() && f->image->types[t - 1].a == 0)) {
+        v = dyn_convert(w, f->image, t - 1, nullptr, Given::Keep);
+        if (raised()) {
+            (void)snakehead::take_raised();
+            return 0;
+        }
+        if (v.u != w.u)
+            return 0;
+        if (anyw::is_ref(w))
+            cell->place[0] = script_class(w) != nullptr || w.p->type == &StrObject::gc_type ? reinterpret_cast<std::uint64_t>(w.p->type) : 0;
+        return 1;
+    }
     // (0: a method's object, by whose type the method was found)
     if (t == 0 ? i != 0 || !anyw::is_ref(w) : !plain_word(f->image, t - 1, w, &v) || v.u != w.u)
         return 0;
@@ -468,7 +486,7 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         const TypeDesc* d = &im->types[ip[1]];
         if (d->tag == T_OPT)
             d = &im->types[d->a];
-        if (v.u == w.u && anyw::is_ref(w) && (d->tag == T_CLASS || d->tag == T_STR))
+        if (v.u == w.u && anyw::is_ref(w) && (d->tag == T_CLASS || d->tag == T_STR || ((d->tag == T_UNION || d->any_value()) && script_class(w) != nullptr)))
             learn(cell, reinterpret_cast<std::uint64_t>(w.p->type));
         R[a] = v;
         return 0;
@@ -653,6 +671,72 @@ extern "C" [[gnu::naked]] void mir_shade()
         movups %xmm13, 208(%rsp)
         movq %rax, %rdi
         call mir_shade_word
+        movups (%rsp), %xmm0
+        movups 16(%rsp), %xmm1
+        movups 32(%rsp), %xmm2
+        movups 48(%rsp), %xmm3
+        movups 64(%rsp), %xmm4
+        movups 80(%rsp), %xmm5
+        movups 96(%rsp), %xmm6
+        movups 112(%rsp), %xmm7
+        movups 128(%rsp), %xmm8
+        movups 144(%rsp), %xmm9
+        movups 160(%rsp), %xmm10
+        movups 176(%rsp), %xmm11
+        movups 192(%rsp), %xmm12
+        movups 208(%rsp), %xmm13
+        leaq -64(%rbp), %rsp
+        popq %r11
+        popq %r10
+        popq %r9
+        popq %r8
+        popq %rdi
+        popq %rsi
+        popq %rdx
+        popq %rcx
+        popq %rbp
+        ret
+    )");
+}
+// A cell that the code took itself while the collector sweeps (unit.py, cell), in rax; every register stays as it was
+extern "C" [[gnu::used]] void mir_taken_cell([[maybe_unused]] char* p)
+{
+#if SNAKEHEAD_MIR_MAKES
+    auto* const page = snakehead::gc::detail::page_of(p);
+    snakehead::gc::detail::taken_while_sweeping(snakehead::gc::current_heap(), page, snakehead::gc::detail::cell_index(page, static_cast<std::size_t>(p - reinterpret_cast<char*>(page)) - snakehead::gc::detail::page_header));
+#endif
+}
+extern "C" [[gnu::naked]] void mir_taken()
+{
+    __asm__(R"(
+        pushq %rbp
+        movq %rsp, %rbp
+        pushq %rcx
+        pushq %rdx
+        pushq %rsi
+        pushq %rdi
+        pushq %r8
+        pushq %r9
+        pushq %r10
+        pushq %r11
+        subq $264, %rsp
+        andq $-16, %rsp
+        movups %xmm0, (%rsp)
+        movups %xmm1, 16(%rsp)
+        movups %xmm2, 32(%rsp)
+        movups %xmm3, 48(%rsp)
+        movups %xmm4, 64(%rsp)
+        movups %xmm5, 80(%rsp)
+        movups %xmm6, 96(%rsp)
+        movups %xmm7, 112(%rsp)
+        movups %xmm8, 128(%rsp)
+        movups %xmm9, 144(%rsp)
+        movups %xmm10, 160(%rsp)
+        movups %xmm11, 176(%rsp)
+        movups %xmm12, 192(%rsp)
+        movups %xmm13, 208(%rsp)
+        movq %rax, %rdi
+        call mir_taken_cell
         movups (%rsp), %xmm0
         movups 16(%rsp), %xmm1
         movups 32(%rsp), %xmm2
@@ -1070,11 +1154,6 @@ const void* mir_type_box(const Descriptor* d)
     return o;
 }
 static_assert(align8(sizeof(FnObj)) == 56 && offsetof(VTuple, tref) == 12 && TREF_UNKNOWN <= 0xFFFFFFFFu);   // (unit.py, makes_other)
-#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
-#define SNAKEHEAD_MIR_MAKES 1
-#else
-#define SNAKEHEAD_MIR_MAKES 0
-#endif
 // What the code needs to make an object itself, as new_object() and new_list() do (unit.py, cell and makes)
 const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
 {
@@ -1142,6 +1221,21 @@ extern "C" MirWord mir_to_int(double x)
     if (!(x > -4e18 && x < 4e18))
         return {0, 0};
     return {static_cast<std::uint64_t>(static_cast<std::int64_t>(x)) << 1, 1};
+}
+// [x] * n, into the list that was just made
+extern "C" std::uint64_t mir_fill(WordList* xs, std::uint64_t x, std::uint64_t times, const snakehead::gc::Type* type)
+{
+    const auto n = static_cast<std::int64_t>(times) >> 1;
+    if ((times & 1) != 0 || n <= 0 || n > 256 || xs->size != 0 || xs->room != 0 || xs->type != type || mir_marks())
+        return 0;
+    void* const q = snakehead::allocate(snakehead::detail::buffer_header + static_cast<std::size_t>(n) * 8);
+    *static_cast<const snakehead::gc::Type**>(q) = &snakehead::detail::Buffer::gc_type;
+    adopt_new(q);
+    xs->data = reinterpret_cast<std::uint64_t*>(static_cast<char*>(q) + snakehead::detail::buffer_header);
+    xs->size = xs->room = n;
+    xs->block = static_cast<Object*>(q);
+    std::fill_n(xs->data, n, x);
+    return 1;
 }
 // An iterator of dynamic code as the code reads it (unit.py, steps)
 static_assert(offsetof(DynIter, src) == 8 && offsetof(DynIter, index) == 24 && offsetof(DynIter, stop) == 32 && offsetof(DynIter, step) == 40 && offsetof(DynIter, kind) == 48
@@ -1213,7 +1307,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
                                                 &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
                                                 reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
-                                                reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc)};
+                                                reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken)};
             return quick[which - 60];
         }
         if (which < 60)
