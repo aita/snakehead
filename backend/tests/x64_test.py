@@ -15,20 +15,18 @@ from __future__ import annotations
 import argparse
 import copy
 import ctypes
-import mmap
 import multiprocessing
 import os
 import random
 import struct
 import tempfile
-from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import Any
 
 import harness  # noqa: F401  (which puts the package on the path)
 import py_test
 from gen import FLOATS
+from machine_code import Code
 from py_runtime import load_image
 
 from snkbe.cfg import Cfg, drop_unreached
@@ -263,41 +261,6 @@ class Gen:
 
 
 # ---- running code
-
-
-class Two(ctypes.Structure):
-    _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64)]
-
-
-class Mixed(ctypes.Structure):
-    _fields_ = [("a", ctypes.c_double), ("b", ctypes.c_int64)]
-
-
-class Code:
-    """Machine code that can be called, for as long as this lives."""
-
-    def __init__(self, code: bytes, starts: dict[str, int]) -> None:
-        self.map = mmap.mmap(
-            -1, len(code), prot=mmap.PROT_READ | mmap.PROT_WRITE | mmap.PROT_EXEC
-        )
-        self.map.write(code)
-        self.base = ctypes.addressof(ctypes.c_char.from_buffer(self.map))
-        self.starts = starts
-
-    def function(self, fn: Function) -> "Callable[..., Any]":
-        gives = (
-            Mixed
-            if fn.results[0] == F64
-            else Two
-            if len(fn.results) > 1
-            else ctypes.c_int64
-        )
-        kinds = [
-            ctypes.c_double if p.type == F64 else ctypes.c_int64 for p in fn.params
-        ]
-        out = ctypes.CFUNCTYPE(gives, *kinds)(self.base + self.starts[fn.name])
-        out.code = self  # type: ignore[attr-defined]  # (the memory lives as long as the function)
-        return out
 
 
 def shown(values: list[Scalar], types: list[Type]) -> str:

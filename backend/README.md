@@ -43,7 +43,7 @@ The tests need node, clang and gcc on the path:
 ```
 python tests/bits_test.py           # the arithmetic against CPython's integers and struct
 python tests/cases_test.py          # hand-written modules, whose comments say what they do
-python tests/conformance.py         # every computing instruction, type and edge value, from the table
+python tests/conformance.py         # every computing instruction, type and edge value, from the table; --backend x64: as machine code
 python tests/fuzz.py --seeds 0:400  # random programs: interpreter, WebAssembly and C agree
 python tests/reduce.py SEED         # makes a random program that fails small
 python tests/ops_test.py            # ops and types defined in MIR: names, passes, what is refused

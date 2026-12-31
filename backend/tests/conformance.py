@@ -6,7 +6,9 @@ type, for a conversion) and each predicate, a function of one instruction is wri
 with every combination of edge values; a combination the interpreter finds undefined is left out.
 A new entry of the table is tested with nothing written here.
 
-    python tests/conformance.py [--backend wasm|c]
+    python tests/conformance.py [--backend wasm|c|x64]
+
+`x64` may refuse an operation of a type; what it takes is tested with few registers, and with each edge value as a constant, too.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import tempfile
 from pathlib import Path
 
 import harness
+import machine_code
 from harness import Call, Program, full_table
 from snkbe.bits import f32_round
 from snkbe.interp import Interpreter
@@ -135,15 +138,29 @@ def tested(d: InstDef) -> bool:
     return d.effect == Effect.PURE and scalar and Part.LAYOUT not in d.syntax and d.of != Class.PTR
 
 
+def x64(work: list[Program], table: Table) -> int:
+    counts, faults = machine_code.run_all(work, table)
+    for f in faults:
+        print(f)
+    # (a table entry's programs differ in their calls, and may share a function)
+    taken = {p.split(" ")[0].rsplit("_", 1)[0] for p, (took, _) in counts.items() if took}
+    entries = {p.rsplit("_", 1)[0] for p in counts}
+    print(f"x64: takes {len(taken)} of {len(entries)} operations, on at least one type; {len(faults)} faults")
+    return len(faults)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backend", choices=["wasm", "c"], action="append")
+    ap.add_argument("--backend", choices=["wasm", "c", "x64"], action="append")
     opts = ap.parse_args()
     table = full_table()
     entries = [d for d in table.defs.values() if tested(d) and d.source != Class.PTR]
     work = [p for d in entries for p in programs(table, d)]
     bad = 0
-    for backend in opts.backend or ["wasm", "c"]:
+    for backend in opts.backend or ["wasm", "c", "x64"]:
+        if backend == "x64":
+            bad += x64(work, table)
+            continue
         with tempfile.TemporaryDirectory() as tmp:
             faults = harness.compare(backend, work, table, Path(tmp))
         for f in faults:

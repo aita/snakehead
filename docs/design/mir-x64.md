@@ -84,6 +84,9 @@ So the proposal is: no new level for now; **first give MIR a form that is held i
 - each predicate of `icmp` with a constant on either side or none, as a value and before a branch: 9,360 comparisons;
 - the functions of `tests/py_test.py`, in both forms: 108 calls gave what the VM prints. 210 want the runtime, which the test does not have, and were left out. **So lists, strs, large ints and most ways out of a guard are not tested as machine code**;
 - the tests are known to notice: a register used again too early, moves in the wrong order, a comparison turned wrongly, and `ranges`' new rule used on negative numbers. That `rax` was given to a value they did not notice.
+- **every instruction that computes, on every type and on edge values** (`tests/conformance.py --backend x64`, 2026-12-31): the interpreter's results, for each function that `snkx64` takes, with all registers, with `rcx` alone and with none, and
+  again with each edge value as a constant. It found what the random programs do not make: `sdiv`, `srem`, `ashr`, `lshr` of `i8` and `stof` from `i8` were worked out as if the byte had no sign, and `srem` of the least `i64` by -1 stopped the program.
+  Those of `i8` are refused now, `srem` asks for -1 first. **No code of the VM's JIT had them**: a bool is all that is an `i8` there, and of 27,757 pieces of code (the images of `test.py corpus`) none was refused for it; its divisors are tagged ints, which are even.
 
 ## 6. Not done
 

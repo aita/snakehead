@@ -507,9 +507,10 @@ class Emitter:
             return
         if not sh.plain:
             raise Refused(f"{sh.inst.op} of a type that has no register")
-        if sh.bits == 8 and (ADD <= kind <= MUL or kind == SHL or ADD_OVF <= kind <= MUL_OVF):
-            raise Refused(f"{sh.inst.op} of 8 bits")
         a = f.args[n]
+        # (an i8 has zeros above it: whatever wants its sign, or shifts by a number modulo 8, would be wrong)
+        if sh.bits == 8 and (ADD <= kind <= MUL or SHL <= kind <= SDIV or ADD_OVF <= kind <= MUL_OVF) or kind == STOF and f.type[a[0]] == T_I8:
+            raise Refused(f"{sh.inst.op} of 8 bits")
         if kind == STORE:
             self.store(n)
             return
@@ -547,8 +548,21 @@ class Emitter:
             asm.shift(how, w, f.num[a[1]] & 63)
         elif kind == SDIV or kind == SREM:
             self.move(RAX, self.source(a[0]), False)
-            asm.idiv(self.int_place(a[1], R11))
+            by = self.int_place(a[1], R11)
             w = RAX if kind == SDIV else RDX
+            if kind == SREM and f.what[a[1]] == MADE:  # (the least number by -1 has a rest, 0, but no quotient: the processor stops)
+                divide, done = asm.label(), asm.label()
+                asm.alu_imm(CMP_, by, -1)
+                asm.jump_if(NE_, divide)
+                asm.set(RDX, 0)
+                asm.jump(done)
+                asm.here(divide)
+                asm.idiv(by)
+                asm.here(done)
+            elif kind == SREM and f.is_int(a[1], -1):
+                asm.set(RDX, 0)
+            else:
+                asm.idiv(by)
         elif kind == SELECT:
             if floats:
                 raise Refused("a select of floats")
