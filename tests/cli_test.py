@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import shutil
 import signal
 import subprocess
@@ -151,7 +152,7 @@ def quiet_build(snakehead: Path) -> int:
 
 
 def ast_compare_paths(snakehead: Path) -> int:
-    """`snakehead check` compares each file's tree with CPython's in one process, which reads the
+    """`snakehead check --ast-compare` compares each file's tree with CPython's in one process, which reads the
     files' paths one to a line: a path with U+2028, U+0085 or a form feed (which str.splitlines()
     splits at) is compared like any other."""
     failed = 0
@@ -162,17 +163,25 @@ def ast_compare_paths(snakehead: Path) -> int:
                 src.write_text("def main() -> None:\n    print(1)\n\n\nif __name__ == \"__main__\":\n    main()\n", encoding="utf-8")
             except OSError:
                 continue   # (the file system does not take the name)
-            r = subprocess.run([str(snakehead), "check", str(src)], capture_output=True, text=True, cwd=ROOT,
+            r = subprocess.run([str(snakehead), "check", "--ast-compare", str(src)], capture_output=True, text=True, cwd=ROOT,
                                stdin=subprocess.DEVNULL)
         if r.returncode != 0 or "not compared with CPython" in r.stderr:
             print(f"FAIL snakehead check of {name!r}: exit {r.returncode}, stderr: {r.stderr!r}")
             failed += 1
     # a module the compiler makes (a typed module's Enums, for dynamic code) is in no file to compare
     program = ROOT / "tests" / "modules" / "enum_dynamic" / "enum_dynamic.py"
-    r = subprocess.run([str(snakehead), "check", str(program)], capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
+    r = subprocess.run([str(snakehead), "check", "--ast-compare", str(program)], capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
     if r.returncode != 0 or "not compared with CPython" in r.stderr:
         print(f"FAIL snakehead check of {program.name}: exit {r.returncode}, stderr: {r.stderr!r}")
         failed += 1
+    # without the option there is no comparison, nor a python that would make one
+    with tempfile.TemporaryDirectory() as tmp:
+        for option, noted in ((None, False), ("--no-ast-compare", False), ("--ast-compare", True)):
+            r = subprocess.run([str(snakehead), "check", *([option] if option else []), str(program)], capture_output=True, text=True, cwd=ROOT,
+                               stdin=subprocess.DEVNULL, env={**os.environ, "PATH": tmp})
+            if r.returncode != 0 or ("not compared with CPython" in r.stderr) != noted:
+                print(f"FAIL snakehead check {option} without a python: exit {r.returncode}, stderr: {r.stderr!r}")
+                failed += 1
     return failed
 
 
@@ -499,6 +508,69 @@ def no_debug_link(snakehead: Path) -> int:
     return failed
 
 
+# The error is in a method that is expanded in step(), and step() in main()
+FATAL = """import sys
+
+
+class Node:
+    def __init__(self, weight: int) -> None:
+        self.weight = weight
+
+    def grow(self, sizes: list[int]) -> int:
+        block = [self.weight] * sizes[0]
+        return len(block)
+
+
+def step(n: int, sizes: list[int]) -> int:
+    node = Node(n)
+    total = 0
+    for _ in range(2):
+        total += node.grow(sizes)
+    return total
+
+
+def main() -> None:
+    print(step(3, [len(sys.argv) * 10 ** 12]))
+
+
+main()
+"""
+
+
+def release_debug_lines(snakehead: Path) -> int:
+    """The debug information of a release build, -g1 on Linux, gives a fatal error the lines and the expanded
+    calls that -g gives; -g in SNAKEHEAD_CLANG_FLAGS asks for all of it, the types too."""
+    if not sys.platform.startswith("linux"):
+        return 0
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "app.py").write_text(FATAL, encoding="utf-8")
+        for cc, driver in (("clang", "clang++"), ("gcc", "g++")):
+            if not shutil.which(driver):
+                continue
+            sizes = []
+            for flags in ("", "-g"):
+                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "-o", str(t / f"out{flags}")],
+                                   capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL, env={**os.environ, "SNAKEHEAD_CLANG_FLAGS": flags})
+                if r.returncode != 0:
+                    print(f"FAIL release debug information, {cc} {flags}: {r.stderr}")
+                    failed += 1
+                    continue
+                exe = t / r.stdout.split("\n")[-2]
+                sizes.append(exe.stat().st_size)
+                ran = subprocess.run([str(exe)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                lines = re.findall(r"line (\d+), in (\S+)", ran.stderr)
+                if ran.returncode != 1 or not ran.stderr.startswith("Fatal error: memory exhaustion") \
+                        or lines != [("25", "<module>"), ("22", "main"), ("17", "step"), ("9", "grow")]:
+                    print(f"FAIL release debug information, {cc} {flags}: exit {ran.returncode}, {ran.stderr!r}")
+                    failed += 1
+            if len(sizes) == 2 and not sizes[0] * 2 < sizes[1]:
+                print(f"FAIL release debug information, {cc}: {sizes[0]} bytes, and {sizes[1]} with -g")
+                failed += 1
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
@@ -521,6 +593,7 @@ def main() -> int:
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)
     failed += no_debug_link(args.snakehead)
+    failed += release_debug_lines(args.snakehead)
     failed += small(args.snakehead)
     failed += cpu(args.snakehead)
     failed += pgo(args.snakehead)

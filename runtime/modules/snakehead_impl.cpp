@@ -136,6 +136,7 @@ module;
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/decimal.hpp"
 #include "snakehead/core/hash.hpp"
+#include "snakehead/set_order.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/number.hpp"
 #include "snakehead/core/output.hpp"

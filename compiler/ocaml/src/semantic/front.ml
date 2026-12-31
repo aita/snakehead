@@ -4146,6 +4146,7 @@ and load_program_once ~first ~again ~project source : program =
     let checked : (string, module_) Hashtbl.t = Hashtbl.create 8 in
     (* (what a run of the inference need not check again: Unchanged) *)
     Unchanged.start_check ();
+    Init_facts.start_check ();
     let state = [ Hashtbl.length Types.mixed_mods > 0; Hashtbl.length Types.dynamic_mods > 0; Hashtbl.length Types.marked_mods > 0; !Types.identity_asked;
                   !Types.typed_rules; !Syntax.Threads.on; !Implicit.join_any; !Dynamic.late_names; !Anys.upgrading; !Anys.flow_first; !loads ] in
     let dynamic (u : unit_) = List.exists (fun t -> Hashtbl.mem t u.cname) [ Types.mixed_mods; Types.dynamic_mods; Types.marked_mods ] in

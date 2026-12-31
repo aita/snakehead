@@ -1187,6 +1187,8 @@ DEBUG_CHECK_PROGRAMS = {"poison"}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     "released_int_slots": "it holds more objects than the arena",
+    "set_operators_sizes": "its sets of 308 elements, two and their results at once, need more than the arena in one piece",
+    "dynamic_set_operators_sizes": "its sets of 307 elements, as set_operators_sizes's",
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
     # pointer on the stack and keeps the object
     "poison": "reads a freed object through a pointer with no root",

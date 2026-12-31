@@ -3828,10 +3828,10 @@ void table_reset(SetObj* s, std::uint64_t size)
 // place of another, which CPython keeps in the set itself (there only the slot compared tells)
 void table_moved(SetObj* s, std::uint64_t now) { s->tables += s->mask != 7 || now != 7 ? 1 : 0; }
 
-SetObj* new_set()
+SetObj* new_set(std::uint64_t size = 8)
 {
     SetObj* s = make<SetObj>();
-    table_reset(s, 8);
+    table_reset(s, size);
     return s;
 }
 
@@ -3935,8 +3935,9 @@ inline int set_peek_now(const SetObj* s, const Any& key, std::int64_t h)   // (u
             if (two_small(e.key, key)) {
                 if (e.key.int_value().value() == key.int_value().value())
                     return 1;
-            } else if (e.key.type() == key.type() && e.key.type() == &StrObject::descriptor && e.key.object_unchecked() == key.object_unchecked()) {
-                return 1;
+            } else if (e.key.type() == key.type() && e.key.type() == &StrObject::descriptor) {
+                if (e.key.object_unchecked() == key.object_unchecked() || str_of(e.key).view() == str_of(key).view())
+                    return 1;
             } else {
                 return -1;
             }
@@ -4010,24 +4011,8 @@ bool set_holds(const Any& a, const Any& key)
 
 void insert_clean(detail::HeapVec<SetSlot>& t, std::uint64_t mask, const Any& key, std::int64_t h)
 {
-    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
-    for (;;) {
-        std::uint64_t e = i;
-        if (t[e].empty()) {
-            t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h};
-            return;
-        }
-        if (i + LINEAR_PROBES <= mask)
-            for (std::uint64_t j = 0; j < LINEAR_PROBES; j++) {
-                e++;
-                if (t[e].empty()) {
-                    t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h};
-                    return;
-                }
-            }
-        perturb >>= 5;
-        i = (i * 5 + 1 + perturb) & mask;
-    }
+    const std::size_t at = detail::set_clean_slot(mask, h, [&](std::size_t j) { return t[j].empty(); });
+    t.in_place(at) = SetSlot{stored(&t, key), h};
 }
 
 void set_resize(SetObj* s, std::int64_t minused)
@@ -4137,9 +4122,9 @@ list<Any> set_list(SetObj* s)
 // fn(key, hash) of each element, in the table's order, until it gives false or raises; the table as
 // it is at each step (fn may change it), as CPython's set_next reads it
 template <class F>
-void set_each(SetObj* s, F fn)
+void set_each(SetObj* s, F fn, std::uint64_t from = 0)
 {
-    for (std::uint64_t i = 0;; i++) {
+    for (std::uint64_t i = from;; i++) {
         SetSlot e;
         {
             const LockedRead hold(s);
@@ -4375,22 +4360,93 @@ bool set_isdisjoint(SetObj* so, const Any& other)
     return none && !raised();
 }
 
+// r: a new set of walked's elements that are in `other`, or that are not, as long as they are small ints and strs that
+// meet no other kind of the same hash, so that none of the program's code runs: up to the slot given back.
+std::uint64_t set_sifted(SetObj*& r, const SetObj* walked, const SetObj* other, bool in)
+{
+    if (detail::shared_now(walked) || detail::shared_now(other) || walked->table.size() > detail::set_scratch_most) {
+        r = new_set();
+        return 0;
+    }
+    detail::SetScratch<128> found(static_cast<std::size_t>(walked->used));   // (the places in walked)
+    std::size_t n = 0;
+    std::uint64_t i = 0;
+    for (; i <= walked->mask; i++) {
+        const SetSlot& e = walked->table[static_cast<std::size_t>(i)];
+        if (!e.live())
+            continue;
+        if (!two_small(e.key, e.key) && e.key.type() != &StrObject::descriptor)
+            break;
+        const int there = set_peek_now(other, e.key, e.hash);
+        if (there < 0)
+            break;
+        if ((there != 0) == in)
+            found[n++] = static_cast<std::uint32_t>(i);
+    }
+    const std::size_t size = detail::set_grown_size(n);
+    r = new_set(size);
+    detail::set_grown(n, [&](std::size_t k) { return walked->table[found[k]].hash; }, [&](std::size_t k) {
+        const SetSlot& e = walked->table[found[k]];
+        insert_clean(r->table, size - 1, e.key, e.hash);
+    });
+    r->used = r->fill = static_cast<decltype(r->fill)>(n);
+    return i;
+}
+
+// set_or: a new set, a copy of so and then o's elements. The table that o's elements need is there from the start, with so's in the
+// order in which they would come out of the copy.
+SetObj* set_union(SetObj* so, SetObj* o)
+{
+    const bool alone = !detail::shared_now(so) && !detail::shared_now(o);
+    const auto mine = static_cast<std::uint64_t>(alone ? so->used : 0), both = mine + static_cast<std::uint64_t>(alone ? o->used : 0);
+    const std::size_t copy = detail::set_too_full(mine, 8) ? detail::set_table_size(mine * 2) : 8;
+    if (so == o || mine == 0 || both == mine || !detail::set_too_full(both, copy) || so->table.size() > detail::set_scratch_most) {
+        SetObj* const u = set_copy(so);
+        if (so != o && !raised())
+            set_merge(u, o);
+        return u;
+    }
+    const std::size_t size = detail::set_table_size(both * 2);
+    SetObj* const u = new_set(size);
+    const auto take = [&](const SetSlot& e) { insert_clean(u->table, size - 1, e.key, e.hash); };
+    if (so->table.size() == copy && so->fill == so->used) {   // (the copy is slot for slot)
+        for (const SetSlot& e : so->table)
+            if (e.live())
+                take(e);
+    } else {
+        detail::SetScratch<128> order(static_cast<std::size_t>(mine));   // (the places in so)
+        detail::SetScratch<256> table(copy);
+        std::size_t n = 0;
+        for (std::size_t i = 0; i < so->table.size(); i++)
+            if (so->table[i].live())
+                order[n++] = static_cast<std::uint32_t>(i);
+        detail::set_lie(copy, n, order, table, [&](std::uint32_t i) { return so->table[i].hash; });
+        for (std::size_t k = 0; k < n; k++)
+            take(so->table[order[k]]);
+    }
+    u->used = u->fill = so->used;
+    set_each(o, [&](const Any& k, std::int64_t h) { set_add_new(u, k, h); });
+    return u;
+}
+
 SetObj* set_intersection(SetObj* so, const Any& other)
 {
     if (is_set(other) && set_read(other) == so)
         return set_copy(so);
-    SetObj* r = new_set();
+    SetObj* r = nullptr;
     if (is_set(other)) {
         SetObj* a = so;
         SetObj* b = set_read(other);
         if (set_len(b) > set_len(a))
             std::swap(a, b);
+        const std::uint64_t from = set_sifted(r, b, a, true);
         set_each(b, [&](const Any& k, std::int64_t h) {
             if (set_has_h(a, k, h) && !raised())
                 set_add_new(r, k, h);
-        });
+        }, from);
         return r;
     }
+    r = new_set();
     each_value(other, [&](const Any& k) {
         const std::int64_t h = py_hash(k, nullptr);
         if (raised() || !set_has_h(so, k, h) || raised())
@@ -4439,15 +4495,18 @@ SetObj* set_difference(SetObj* so, const Any& other)
         set_difference_update(r, other);
         return r;
     }
-    SetObj* r = new_set();
+    SetObj* r = nullptr;
     SetObj* const o = is_set(other) ? set_read(other) : nullptr;
+    const std::uint64_t from = o != nullptr ? set_sifted(r, so, o, false) : 0;
+    if (o == nullptr)
+        r = new_set();
     set_each(so, [&](const Any& k, std::int64_t h) {
         const bool in = o != nullptr ? set_has_h(o, k, h) : contains_any(other, k);
         if (raised())
             return;
         if (!in)
             set_add_new(r, k, h);
-    });
+    }, from);
     return r;
 }
 
@@ -6786,10 +6845,11 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
         return Any();
     }
     if (name == "union") {
-        SetObj* r = set_copy(so);
+        const bool first = n != 0 && is_set(args[0]);
+        SetObj* r = first ? set_union(so, set_read(args[0])) : set_copy(so);
         if (raised())
             return Any();
-        for (std::size_t i = 0; i < n && !raised(); i++)
+        for (std::size_t i = first ? 1 : 0; i < n && !raised(); i++)
             if (!(is_set(args[i]) && set_read(args[i]) == so))
                 set_update(r, args[i]);
         return set_like(self, r);
@@ -7404,11 +7464,7 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
         SetObj* so = set_read(a);
         switch (o) {
         case Op::Or: {
-            SetObj* u = set_copy(so);
-            if (raised())
-                return Any();
-            if (set_read(b) != so)
-                set_update(u, b);
+            SetObj* u = set_union(so, set_read(b));
             return set_like(a, u);
         }
         case Op::And: return set_like(a, set_intersection(so, b));

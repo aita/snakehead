@@ -893,16 +893,16 @@ Object* freeze(Object* s)
 // a new set's result as so's kind: a frozenset of a frozenset's operation
 inline Object* like(const Object* so, Object* r) { return is_frozenset_object(so) && !is_frozenset_object(r) ? freeze(r) : r; }
 
-Object* new_set()
+Object* new_set(std::uint64_t size = 8)
 {
-    Object* table = new_set_table(8);
+    Object* table = new_set_table(size);
 #if SNAKEHEAD_VM_BORDER   // (room for the runtime's: border.inc)
     Object* s = new_words(set_class, "set", static_cast<std::uint32_t>(snakehead::dyn::border::set_size() / sizeof(Word)), 0);
 #else
     Object* s = new_words(set_class, "set", SF_N, 0);
 #endif
     sf(s)[SF_TABLE] = wp(table);
-    sf(s)[SF_MASK].u = 7;
+    sf(s)[SF_MASK].u = size - 1;
     return s;
 }
 
@@ -1183,26 +1183,9 @@ bool set_has(Object* s, Word key)
 
 void set_insert_clean(Word* t, std::uint64_t mask, Word key, std::int64_t h)
 {
-    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
-    for (;;) {
-        std::uint64_t e = i;
-        if (t[2 * e].u == SLOT_EMPTY) {
-            shade_word(t[2 * e] = key);
-            t[2 * e + 1].i = h;
-            return;
-        }
-        if (i + LINEAR_PROBES <= mask)
-            for (std::uint64_t j = 0; j < LINEAR_PROBES; j++) {
-                e++;
-                if (t[2 * e].u == SLOT_EMPTY) {
-                    shade_word(t[2 * e] = key);
-                    t[2 * e + 1].i = h;
-                    return;
-                }
-            }
-        perturb >>= 5;
-        i = (i * 5 + 1 + perturb) & mask;
-    }
+    const std::size_t e = snakehead::detail::set_clean_slot(mask, h, [&](std::size_t j) { return t[2 * j].u == SLOT_EMPTY; });
+    shade_word(t[2 * e] = key);
+    t[2 * e + 1].i = h;
 }
 
 void set_resize(Object* s, std::int64_t minused)
@@ -1311,10 +1294,10 @@ bool set_discard(Object* s, Word key)
 // fn(key, hash) of each element, in the table's order, until it gives false or raises; the table as it is at
 // each step (fn may change it), as CPython's set_next reads it
 template <class F>
-void set_each(Object* s, F fn)
+void set_each(Object* s, F fn, std::uint64_t from = 0)
 {
     SNAKEHEAD_VM_HOLD(s);
-    for (std::uint64_t i = 0; i <= sf(s)[SF_MASK].u; i++) {
+    for (std::uint64_t i = from; i <= sf(s)[SF_MASK].u; i++) {
         const Word k = st(s)[2 * i];
         if (k.u == SLOT_EMPTY || k.u == SLOT_DUMMY)
             continue;
@@ -1484,22 +1467,125 @@ Word set_pop(Object* s)
 
 bool dyn_contains(Word c, Word x);
 
+// (set_sifted, set_union: as dynamic.cpp's)
+// Whether a small int or a str is in the set: 1 or 0; -1 where an element of the hash is of another kind
+int set_peek(Object* s, Word key, std::int64_t h)
+{
+    const auto is_text = [](Word w) { return anyw::is_ref(w) && w.p->type == &StrObject::gc_type; };
+    const Word* const t = st(s);
+    int there = 0;
+    (void)snakehead::detail::set_clean_slot(sf(s)[SF_MASK].u, h, [&](std::size_t j) {
+        const Word k = t[2 * j];
+        if (k.u == SLOT_EMPTY)
+            return true;
+        if (t[2 * j + 1].i != h || k.u == SLOT_DUMMY)
+            return false;
+        if (k.u == key.u)
+            there = 1;
+        else if (is_text(k) && is_text(key))
+            there = as_str(k).view() == as_str(key).view() ? 1 : 0;
+        else if (!anyw::is_int48(k) || !anyw::is_int48(key))   // (a larger int is an object)
+            there = -1;
+        return there != 0;
+    });
+    return there;
+}
+// r: a new set of walked's elements that are in `other`, or that are not, as long as they are small ints and strs that
+// meet no other kind of the same hash, so that none of the program's code runs: up to the slot given back.
+std::uint64_t set_sifted(Object*& r, Object* walked, Object* other, bool in)
+{
+    SNAKEHEAD_VM_HOLD(walked);
+    const auto is_text = [](Word w) { return anyw::is_ref(w) && w.p->type == &StrObject::gc_type; };
+    const std::uint64_t size = sf(walked)[SF_MASK].u + 1;
+    if (size > snakehead::detail::set_scratch_most) {
+        r = new_set();
+        return 0;
+    }
+    snakehead::detail::SetScratch<128> found(static_cast<std::size_t>(set_used(walked)));   // (the places in walked)
+    std::size_t n = 0;
+    std::uint64_t i = 0;
+    const Word* t = st(walked);
+    for (; i < size; i++) {
+        const Word k = t[2 * i];
+        if (k.u == SLOT_EMPTY || k.u == SLOT_DUMMY)
+            continue;
+        if (!anyw::is_int48(k) && !is_text(k))
+            break;
+        const int there = set_peek(other, k, t[2 * i + 1].i);
+        if (there < 0)
+            break;
+        if ((there != 0) == in)
+            found[n++] = static_cast<std::uint32_t>(i);
+    }
+    const std::size_t grown = snakehead::detail::set_grown_size(n);
+    r = new_set(grown);
+    t = st(walked);
+    Word* const to = st(r);
+    snakehead::detail::set_grown(n, [&](std::size_t k) { return t[2 * found[k] + 1].i; }, [&](std::size_t k) {
+        set_insert_clean(to, grown - 1, t[2 * found[k]], t[2 * found[k] + 1].i);
+    });
+    sf(r)[SF_USED].i = sf(r)[SF_FILL].i = static_cast<std::int64_t>(n);
+    return i;
+}
+
+// set_or: a new set, a copy of so and then o's elements. The table that o's elements need is there from the start, with so's in the
+// order in which they would come out of the copy.
+Object* set_union(Object* so, Object* o)
+{
+    namespace d = snakehead::detail;
+    const auto mine = static_cast<std::uint64_t>(set_used(so)), both = mine + static_cast<std::uint64_t>(set_used(o));
+    const std::size_t copy = d::set_too_full(mine, 8) ? d::set_table_size(mine * 2) : 8;
+    const std::uint64_t slots = sf(so)[SF_MASK].u + 1;
+    if (so == o || mine == 0 || both == mine || !d::set_too_full(both, copy) || slots > d::set_scratch_most) {
+        Object* const u = set_copy(so);
+        if (so != o)
+            set_merge(u, o);
+        return u;
+    }
+    const std::size_t size = d::set_table_size(both * 2);
+    Object* const u = new_set(size);
+    const Word* const t = st(so);
+    Word* const to = st(u);
+    const auto live = [&](std::uint64_t i) { return t[2 * i].u != SLOT_EMPTY && t[2 * i].u != SLOT_DUMMY; };
+    const auto take = [&](std::uint64_t i) { set_insert_clean(to, size - 1, t[2 * i], t[2 * i + 1].i); };
+    if (slots == copy && sf(so)[SF_FILL].i == set_used(so)) {   // (the copy is slot for slot)
+        for (std::uint64_t i = 0; i < slots; i++)
+            if (live(i))
+                take(i);
+    } else {
+        d::SetScratch<128> order(static_cast<std::size_t>(mine));   // (the places in so)
+        d::SetScratch<256> table(copy);
+        std::size_t n = 0;
+        for (std::uint64_t i = 0; i < slots; i++)
+            if (live(i))
+                order[n++] = static_cast<std::uint32_t>(i);
+        d::set_lie(copy, n, order, table, [&](std::uint32_t i) { return t[2 * i + 1].i; });
+        for (std::size_t k = 0; k < n; k++)
+            take(order[k]);
+    }
+    sf(u)[SF_USED] = sf(u)[SF_FILL] = sf(so)[SF_USED];
+    set_merge(u, o);
+    return u;
+}
+
 Object* set_intersection(Object* so, Word other)
 {
     if (is_set(other) && other.p == so)
         return set_copy(so);
-    Object* r = new_set();
+    Object* r = nullptr;
     if (is_set(other)) {
         Object* a = so;
         Object* b = other.p;
         if (set_used(b) > set_used(a))
             std::swap(a, b);
+        const std::uint64_t from = set_sifted(r, b, a, true);
         set_each(b, [&](Word k, std::int64_t h) {
             if (set_has_h(a, k, h) && !raised())
                 set_add_h(r, k, h);
-        });
+        }, from);
         return r;
     }
+    r = new_set();
     each_value(other, [&](Word k) {
         SNAKEHEAD_VM_WALK();
         const std::int64_t h = py_hash(k, nullptr);
@@ -1550,14 +1636,19 @@ Object* set_difference(Object* so, Word other)
         set_difference_update(r, other);
         return r;
     }
-    Object* r = new_set();
+    Object* r = nullptr;
+    std::uint64_t from = 0;
+    if (is_set(other))
+        from = set_sifted(r, so, other.p, false);
+    else
+        r = new_set();
     set_each(so, [&](Word k, std::int64_t h) {
         const bool in = is_set(other) ? set_has_h(other.p, k, h) : dyn_contains(other, k);
         if (raised())
             return;
         if (!in)
             set_add_h(r, k, h);
-    });
+    }, from);
     return r;
 }
 
@@ -3278,11 +3369,9 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false, int asked = 0)
     if (is_set(a) && is_set(b)) {   // CPython's set_or, set_and, set_sub, set_xor
         switch (op) {
         case DOp::Or: {
-            Object* r = set_copy(a.p);
+            Object* r = set_union(a.p, b.p);
             if (raised())
                 return Word();
-            if (b.p != a.p)
-                set_update(r, b);
             return wp(like(a.p, r));
         }
         case DOp::And: return wp(like(a.p, set_intersection(a.p, b)));
@@ -6380,10 +6469,11 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return wp(nullptr);
         }
         if (name == "union") {
-            Object* r = set_copy(so);
+            const bool first = n > 1 && is_set(args[1]);
+            Object* r = first ? set_union(so, args[1].p) : set_copy(so);
             if (raised())
                 return Word();
-            for (std::uint32_t i = 1; i < n && !raised(); i++)
+            for (std::uint32_t i = first ? 2 : 1; i < n && !raised(); i++)
                 if (!(is_set(args[i]) && args[i].p == so))
                     set_update(r, args[i]);
             return wp(like(so, r));

@@ -16,11 +16,11 @@ import snakehead;
 namespace snk::dynamic_typed_set_changes {
 
 namespace py = snakehead;
-using py::Any, py::Generator;
+using py::Generator, py::Int, py::Iterator;
 
 // L48: def some():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct some_gen final : Generator<Any, Any, Any> {
+struct some_gen final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -29,14 +29,14 @@ struct some_gen final : Generator<Any, Any, Any> {
     some_gen();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -53,7 +53,7 @@ void updates();
 
 // L48: def some():
 struct some_closure_0 {
-    Generator<Any, Any, Any>* operator()();
+    Iterator<Int>* operator()();
 
     void trace_fields(py::Tracer&) const;
 };
