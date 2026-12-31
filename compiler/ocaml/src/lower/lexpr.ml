@@ -1871,7 +1871,10 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
     let struct_ = closure_struct f ^ template_args f.fast.type_params in
     let made = C.Braced (Some struct_, self_ @ List.map (fun (v : var) -> C.Id v.cname_) f.captures) in
-    if not (Semantic.Closure_frames.in_frame ~id:(closure_struct f) f) then ([], made, KNone)
+    (* (dynamic code can ask whether two functions are one: a `lambda: 0` run twice makes two, though it captured nothing. But
+       a generator expression's, which Check made, no one sees) *)
+    if self_ = [] && not (String.starts_with ~prefix:"_genexpr_" f.name) && f.captures = [] && f.fast.type_params = [] && Hashtbl.mem Semantic.Types.dynamic_mods f.fmod then ([], C.Call (C.Id (cty e.ty ^ "::anew"), [ made ]), KNone)
+    else if not (Semantic.Closure_frames.in_frame ~id:(closure_struct f) f) then ([], made, KNone)
     else begin
       (* in its storage, declared first in the body *)
       let store = fresh_plain fx (Semantic.Names.cpp f.name ^ "_frame") in

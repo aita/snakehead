@@ -2283,12 +2283,15 @@ public:
         write_size(n);
     }
 
-    // n elements whose bytes are all 0 (they refer to nothing): a new block is so already
+    // n elements whose bytes are all 0 (they refer to nothing): a new block is so already where threads read it (new_buffer)
     void assign_zero(std::size_t n)
     {
         write_size(0);
         if (n > capacity()) {
             grow(n);
+#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+            std::memset(static_cast<void*>(data_), 0, n * sizeof(T));
+#endif
         } else {
             const T none{};
             for (std::size_t k = 0; k < n; k++)
@@ -3112,6 +3115,12 @@ public:
 #endif
 #endif
         o_ = make<Impl>(f);
+    }
+    // an object of its own each time, for dynamic code, which can ask whether two functions are one (a `lambda: 0` run twice)
+    template <class F>
+    static fn anew(F f)
+    {
+        return fn(make<FnImpl<F, R, A...>>(f));
     }
     // the object that holds a closure F
     template <class F>

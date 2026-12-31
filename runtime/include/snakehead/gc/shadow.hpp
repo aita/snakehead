@@ -556,7 +556,7 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 template <class F, std::size_t... I, class... Ts>
 SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... live) noexcept
 {
-    (root<I>(f, live), ...);
+    (root_in<I>(f, f, live), ...);   // (of more than cleared_slots, a wide frame)
 }
 template <class... Ts>
 SNAKEHEAD_COLD void step_with(Ts... live)
