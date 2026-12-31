@@ -116,7 +116,7 @@ def program(seed: int) -> str:
         out += [f"def use_{c}(o{': ' + c if hints else ''}):"]
         uses = [f"o.{f}" for f in have] + [f"tries(lambda: o.{f} * 2)" for f in have if f != "next_one"]
         uses += [f"tries(lambda: o.{m}({r.choice(['', '2', 'len([1])'])}))" for m in METHODS] + ["tries(lambda: o.fresh)"]
-        out += [f"    print({repr(c)}, {', '.join(r.sample(uses, min(len(uses), 5)))})", "", ""]
+        out += [f"    print({c!r}, {', '.join(r.sample(uses, min(len(uses), 5)))})", "", ""]
 
     out += ["def start():"]
     made = []
