@@ -5348,7 +5348,9 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     (match List.assoc_opt n Exceptions.classes with
      | Some c -> builtin_exception fs loc c args kws
      | None -> call_builtin_fn fs loc n args kws)
-  | _ when dynamic_now () && spreads_args (spread_literals args) kws && dyn_spreadable fs f && not (struct_packs fs f args kws) -> dyn_spread_call fs loc f (spread_literals args) kws
+  | _ when dynamic_now () && spreads_args (spread_literals args) kws && dyn_spreadable fs f && not (struct_packs fs f args kws)
+           (* (not a bridge's call of the method behind it, Decl.bridge_to: no name that is looked up) *)
+           && not (match f.desc with A.Attribute (_, attr) -> String.starts_with ~prefix:Hir.own_prefix attr | _ -> false) -> dyn_spread_call fs loc f (spread_literals args) kws
   | _ when dynamic_now () && spreads_args args [] && not (spreads_args (spread_literals args) []) -> check_call fs ?expected loc f (spread_literals args) kws
   | A.Name (n, _) when (match lookup_local fs n with Some v -> local_func fs v <> None | None -> false) ->
     call_local_func fs loc f (Option.get (lookup_local fs n)) args kws

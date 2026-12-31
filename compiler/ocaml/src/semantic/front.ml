@@ -670,7 +670,7 @@ let read_tree path = match Hashtbl.find_opt read_trees path with
 
 (* The twin of module [m] of the program (Enum_twins), made at its first use, and the names it has;
    None for a module that is dynamic itself or has no Enum, and for a standard one but those of [std_twins]. *)
-let std_twins = [ "http"; "calendar" ]
+let std_twins = [ "http"; "calendar"; "snakehead_sockets"; "snakehead_tls" ]
 let enum_twin st m =
   if String.contains m '/' || Enum_twins.is_twin m then None
   else
@@ -1368,7 +1368,8 @@ and load_unit_anew ~again ~may st (u : unit_) =
      of any of them may reach dynamic code from here, given by a function or passed to one, so their tops
      have run by then. *)
   let twins (s : A.stmt) =
-    if !std_importer || Enum_twins.is_twin u.pyname then []
+    (* (a standard module of dynamic code that holds such a member in an Any: socket, http.server) *)
+    if (!std_importer && not (Hashtbl.mem Types.dynamic_mods u.cname && List.exists (fun n -> List.mem n std_twins) u.deps)) || Enum_twins.is_twin u.pyname then []
     else begin
       let seen = Hashtbl.create 8 in
       let rec visit acc n =

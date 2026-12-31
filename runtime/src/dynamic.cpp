@@ -8590,6 +8590,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
 
 }  // namespace
 
+bool is_callable(const Any& a) { return callable(a); }
+
 std::string text(const Any& a, bool as_str)
 {
     if (as_str && a.kind() == Kind::Str)

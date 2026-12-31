@@ -1542,6 +1542,9 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
       let rest = String.sub text (at + 1) (String.length text - at - 2) in   (* ", more" of f(x, more) *)
       C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ (if rest = "" then [] else [ C.Id (String.sub rest 2 (String.length rest - 2)) ]))
     else C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.to_text t "v"))), cargs)
+  (* a function of dynamic code's: one that calls it by what it holds *)
+  | CForm, DynTo ((TFunc _ | TOptional (TFunc _)) as t, _) when Dyn_conv.callable_text t "" <> None ->
+    C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.callable_text t "v"))), cargs)
   | CForm, DynTo (t, l) ->
     let f = match t with
       | TDict (TStr, TAny) when l = LRead -> "to_dict_read"

@@ -212,6 +212,12 @@ let rec to_text (t : ty) (v : string) =
 
 let () = sent_text := to_text
 
+(* An Any [v] as the Callable [t] *)
+let callable_text (t : ty) (v : string) =
+  let was = !callables in
+  callables := true;
+  Fun.protect ~finally:(fun () -> callables := was) (fun () -> to_text t v)
+
 (* An Any [v] as the union [t] that a standard module's constructor takes, by the members that dynamic code has: Decimal() of
    an int, a str, a float or a Decimal, though not of a tuple of its parts, which is the TypeError of to_union here *)
 let to_some_text (t : ty) (v : string) =
