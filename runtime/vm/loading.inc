@@ -99,8 +99,8 @@ bool lists(std::string_view names, std::string_view name)
 // The modules of an image that was loaded, by its table (checked, of one from outside the program)
 void note_modules(const Image* im, const std::string& file)
 {
-    // (of the program's images the first alone: another is the standard library's)
-    const bool own = im == linker.images.front() && !standard.loaded;
+    // (of the program's images the first alone: another is the standard library's, and a program compiled to C++ has none)
+    const bool own = im == linker.images.front() && !im->loaded && !standard.loaded;
     if (im->table == nullptr || (file.empty() && !own))
         return;
     Reader r{im->table, im->table_end};

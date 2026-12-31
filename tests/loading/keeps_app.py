@@ -22,7 +22,7 @@ class Box:
 
 
 class Store:
-    kinds: list[Any] = []
+    kinds = []
     n = 5
 
     @staticmethod

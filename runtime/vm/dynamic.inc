@@ -1806,9 +1806,10 @@ bool shared_dict_to(Word w, const Image* im, std::uint32_t t, Word* out)
     only_read = refused_inside = false;
 #if SNAKEHEAD_VM_BORDER
     if (foreign_dict(w))
-        return dict_from(w, read, out, [](Word own, const Image* image, std::uint32_t type, Word* made, bool reads) {
+        return dict_from(w, inside, out, [](Word own, const Image* image, std::uint32_t type, Word* made, Given how) {
             *made = own;
-            only_read = reads;
+            only_read = how == Given::Read;
+            refused_inside = how == Given::Refuse;
             return shared_dict_to(own, image, type, made);
         }, im, t);
 #endif
@@ -2174,8 +2175,9 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     case T_DICT: {
 #if SNAKEHEAD_VM_BORDER
         if (foreign_dict(w))
-            return dict_from(w, only_read, out, [](Word own, const Image* image, std::uint32_t type, Word* made, bool reads) {
-                only_read = reads;
+            return dict_from(w, only_read ? Given::Read : refused_inside ? Given::Refuse : Given::Keep, out, [](Word own, const Image* image, std::uint32_t type, Word* made, Given how) {
+                only_read = how == Given::Read;
+                refused_inside = how == Given::Refuse;
                 return dyn_to(own, image, type, made);
             }, im, t);
 #endif
@@ -3472,7 +3474,7 @@ bool dyn_compare(DOp op, Word a, Word b)
         const bool same = a.u == b.u || same_typebox(a, b) || same_value(a, b)
                           || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of);
 #if SNAKEHEAD_VM_BORDER
-        if (!same && foreign(a) && foreign(b))   // (a dict that typed code took is one with the typed one)
+        if (!same && ((foreign(a) && foreign(b)) || foreign_dict(a) || foreign_dict(b)))   // (a dict that typed code took is one with the typed one)
             return defer_truth(op, {a, b});
 #endif
 #if SNAKEHEAD_VM_LOADING

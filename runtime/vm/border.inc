@@ -766,15 +766,15 @@ bool foreign_dict(Word w)
     return foreign(w) && dview_kind(w.p) < 0 && (descriptor_of(w.p)->kind == Kind::Dict || to_any(w).kind() == Kind::Dict);
 }
 // A dict of the program's (a module compiled to C++ made it) where typed code of the VM takes one: its entries move into one of the VM's, which the
-// old one names as its successor, so that both are one from then on. Typed code that only reads it (read) has a copy.
+// old one names as its successor, so that both are one from then on. Typed code that only reads it (how: Given) has a copy.
 // take: what the VM does with a dict of its own there
-bool dict_from(Word w, bool read, Word* out, bool (*take)(Word, const Image*, std::uint32_t, Word*, bool), const Image* im, std::uint32_t t)
+bool dict_from(Word w, Given how, Word* out, bool (*take)(Word, const Image*, std::uint32_t, Word*, Given), const Image* im, std::uint32_t t)
 {
     SNAKEHEAD_VM_HOLD(nullptr);
     const Any a = to_any(w);
     for (;;) {
         if (Object* const same = dict_behind(a); same != nullptr)
-            return take(wp(same), im, t, out, read);
+            return take(wp(same), im, t, out, how);
         list<Any> items;
         if (!snakehead::dyn::dict_given(a, items))
             return false;
@@ -783,9 +783,9 @@ bool dict_from(Word w, bool read, Word* out, bool (*take)(Word, const Image*, st
             const Word k = back(items[Int(i)]), v = back(items[Int(i + 1)]);
             made.set(AnyKey{k}, v);
         }
-        if (raised() || !take(wp(made.object()), im, t, out, read))
+        if (raised() || !take(wp(made.object()), im, t, out, how))
             return false;
-        if (read || snakehead::dyn::become(a, dict_by_reference(made.object()), items, true))
+        if (how == Given::Read || snakehead::dyn::become(a, dict_by_reference(made.object()), items, true))
             return true;
         if (raised())
             return false;
@@ -964,6 +964,8 @@ Any over(Word w, Crossing& c)
         return function_over(w);
     if (is_gen(w) || is_dyniter(w))
         return iterator_over(w);
+    if (o->type == &BytesObject::gc_type && bview(w).size == 0)
+        return snakehead::box(snakehead::bytes());   // (there is one, which has no object there)
     if (is_range(w)) {
         const auto* const r = static_cast<const DynIter*>(o);
         return snakehead::dyn::eval(DOp::Builtin, "range", {Any::of_int(Int(r->index)), Any::of_int(Int(r->stop)), Any::of_int(Int(r->step))});

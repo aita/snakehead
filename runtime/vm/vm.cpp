@@ -3867,7 +3867,7 @@ Word own_mapping(Word m);
 Word own_container(Word w);
 bool foreign_list(Word w);
 bool foreign_dict(Word w);
-bool dict_from(Word w, bool read, Word* out, bool (*take)(Word, const struct Image*, std::uint32_t, Word*, bool), const struct Image* im, std::uint32_t t);
+bool dict_from(Word w, snakehead::dyn::Given how, Word* out, bool (*take)(Word, const struct Image*, std::uint32_t, Word*, snakehead::dyn::Given), const struct Image* im, std::uint32_t t);
 Word back(const snakehead::Any& a);
 struct DynIter;
 // w as the VM's own from here on: a mapping that is read, and a container that the program's code may have been given meanwhile

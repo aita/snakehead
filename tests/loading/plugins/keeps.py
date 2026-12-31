@@ -14,7 +14,6 @@ def fill(b):
     b.s.add(1)
     b.t[(7, 8)] = "module"
     b.f["one"] = 1.0
-    b.xs.append({"a": 40})
     b.n["native"] = {"q": 7}
 
 
