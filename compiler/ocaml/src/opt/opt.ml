@@ -28,13 +28,13 @@ let names ~where text =
   if ns = [] then failwith (where ^ " names no rewrite");
   ns
 
-(* What to leave out: the command line's --no-opt[=NAMES] ([Some ""]: all), then the environment's
+(* What to leave out: the command line's -X no-opt[=NAMES] ([Some ""]: all), then the environment's
    SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's build(opt=...). [small]: a build for size
    (--size=small), which has no loop twice. *)
 let configure ~small ~(command : string option) ~(project : Semantic.Project.opt) =
   off := (if small then [ Bounds.rewrite.name; quick ] else []) @ (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
       | Some "", _, _ -> all
-      | Some text, _, _ -> names ~where:"--no-opt" text
+      | Some text, _, _ -> names ~where:"-X no-opt" text
       | None, Some "1", _ -> all
       | None, Some text, _ when text <> "" && text <> "0" -> names ~where:"SNAKEHEAD_NO_OPT" text
       | None, _, Semantic.Project.Opt_all -> []
@@ -122,7 +122,7 @@ let run_all ~vm active (p : program) : report =
     if !any then begin
       try Semantic.Passes.analyse_again p
       with Syntax.Diag.Error (l, why) ->
-        failwith (Printf.sprintf "internal error: a rewrite of the HIR made what the checker refuses (--no-opt compiles the program): %s"
+        failwith (Printf.sprintf "internal error: a rewrite of the HIR made what the checker refuses (-X no-opt compiles the program): %s"
                     (Syntax.Diag.format ~file:!Syntax.Diag.file l why))
     end;
     enter_mod p.root.mod_name;
@@ -141,7 +141,7 @@ let run ?(vm = false) (p : program) : report =
 (* What a program with dynamic code is, checked, whatever the switches say (Lend) *)
 let () = Semantic.Front.lend := fun p -> Semantic.Given.fix p; Lend.prepare p; ignore (run_all ~vm:false [ Lend.rewrite; Lend.own; Lend.hand ] p)
 
-(* snakehead check --opts: a line for each candidate *)
+(* snakehead check --report=rewrites: a line for each candidate *)
 let lines (vs : Rewrite.verdict list) =
   List.map (fun (v : Rewrite.verdict) ->
       Printf.sprintf "%d: %s: %s%s" v.at.line v.rule v.what (match v.refused with None -> "" | Some why -> ": not rewritten: " ^ why)) vs

@@ -888,7 +888,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
 (* t op= x of a std::int64_t (C9b), a local or a field, whose result I2 proves 64-bit: in machine arithmetic where x
    is proven a machine integer too, else on snakehead::Int (x may pass 64 bits: h %= 10**30). // % << >> ** take
    snakehead::floordiv64 and the rest, or the form that raises where x may be zero or a negative count, tested into a
-   temporary before the store. With --assert-ranges, on snakehead::Int and checked against the range (snakehead::proven).
+   temporary before the store. With -X assert-ranges, on snakehead::Int and checked against the range (snakehead::proven).
    [read], [write]: as aug's *)
 and aug_machine fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x : expr) pre_target split =
   let pre, c, k = lexpr_k fx sx x in

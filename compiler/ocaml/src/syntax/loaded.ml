@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* A module that a program loads while it runs, `importlib.import_module` (docs/design/loading.md, 3): what
-   `snakehead vm --module` compiles alone, without the program. Its tree is rewritten before anything reads it:
+   `snakehead build --lib --vm` compiles alone, without the program. Its tree is rewritten before anything reads it:
 
    - its hints are taken off: CPython reads none when it calls the function either, and what the program passes
      is not known here, so every name is dynamic code's Any (Semantic.Dynamic). The fields that a decorator or a base
@@ -300,7 +300,7 @@ let data_class ~at ?of_ (c : A.classdef) (base : A.expr) (d : A.expr) : A.classd
    [twin]: [c] itself derives from nothing of the kind, and this is its second form ([twins]) *)
 let derived ?(twin = false) (c : A.classdef) at =
   if !native then
-    Diag.error at "class %s derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet: compile this one to bytecode (snakehead vm --module)" c.cname;
+    Diag.error at "class %s derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet: compile this one to bytecode (snakehead build --lib --vm)" c.cname;
   let no what loc = no_derived c what loc in
   (* (typing.Generic and abc.ABC mean nothing there) *)
   let bases = List.filter (fun b -> not (List.mem (last b) [ "ABC"; "Generic"; "object" ])) c.bases in

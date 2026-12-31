@@ -184,10 +184,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
-- `__file__` of a build to be moved (`--release`, `--kind=bytecode`, `--kind=bundle`, `--pack`) is where the source would be beside
+- `__file__` of a build to be moved (`--release`, `--vm`, `--pack`) is where the source would be beside
   the files laid with the program, not where it was compiled ([packaging.md](packaging.md#packing-a-program)). Another
   module's (`m.__file__`) is not supported.
-- On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
+- On the register VM (`snakehead run`) a program that ends in `if __name__ == "__main__": main()` starts at
   `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).
 - `str(e)` and `repr(e)` of an exception show an object in its args by its class's `__str__` or
   `__repr__`, except a generic class's, and a dataclass's generated `__repr__` where a field has no text
@@ -276,7 +276,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here it is done and the view
   shows the bytearray as it is then. A program that drops its views before it resizes, as CPython asks, gives the same result. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
 - `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
-  released view). In a `--shipping` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
+  released view). In a `--no-interrupt-checks` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
 - On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
   registers conservatively. After `release()` it does not; a compiled program knows exactly.
 - On WebAssembly a map of a file is a copy of its bytes, which goes back to the file at `flush()` and `close()`: two maps of one file, and a
@@ -311,7 +311,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
   `(float("nan"), 1) == (float("nan"), 1)` are True, and `len({float("nan"), float("nan")})` is 1, where CPython has False, False and 2. Nans of
   another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
-- A dataclass held by value (a frozen one, and one that `snakehead check --values` names) is the same as another whose fields
+- A dataclass held by value (a frozen one, and one that `snakehead check --report=values` names) is the same as another whose fields
   have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
 - `sum()`, `min()`, `max()` and `frozenset()` of a generator expression in dynamic code, and `bytes()` and `bytearray()` of any iterator, take all its
   values before they use the first: where one raises, or runs code of its own, the later values have been made already. A set or a dict takes them one at a time.
@@ -581,7 +581,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   always_raises="error")`, the tags with `_` for `-`; and for one module in the comment at its top,
   `# snakehead: pedantic, cpython-diff-warnings=off` (usage.md). The option wins over the comment, and that over the project file.
 - **`--pedantic`**, or `build(pedantic=True)` in `snakehead.build`: code that is likely broken is an error
-  ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--no-pedantic`
+  ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--pedantic=off`
   undoes the project file's. A tag's own mode, by its option or in `warnings(...)`, wins over `--pedantic`
   wherever either is given; an option wins over the project file's word on the same thing. What is said is all
   that these options change: neither the types found nor the generated C++ depends on them. They raise a tag in the
@@ -692,7 +692,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
-  `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
+  `__exit__` takes `*args`, gives `__exit__` None for the traceback. There the VM raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
 - In dynamic code, `iter(f)` of an open file is an iterator over it, not the file itself: `iter(f) is f` is False. The two
   read the same lines, one after the other's.

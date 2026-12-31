@@ -119,7 +119,7 @@ A list the function made and never let out of it stands across all of these but 
 1. no module is `threading` or `_thread`, whoever imports it, a standard module too: the front end loads
    what is imported, so the program's modules say it (and `--threads=always` says it of any program); and
 2. the host has not declared that threads of its own run the program's code: `build(host_threads=True)`
-   in the project file, or `--host-threads`. The program's HIR as JSON carries the declaration.
+   in the project file, or `-X host-threads`. The program's HIR as JSON carries the declaration.
 
 `--threads=racy` (SPEC.md 5.3, T2) changes nothing in these proofs: a list other code may reach keeps no
 relation there either. In a program with threads the lowering has a second proof beside them, for a loop's
@@ -255,13 +255,13 @@ statement may end.
   one, whose atoms have constant bounds by the facts has that range. `lo`, `hi` and `mid` above get
   `[0, 2**48]`, where rule 4 of SPEC.md 3.3 gave them none. The bound is intersected with the range
   the rules give (`Ranges.related`), so a range is never lost.
-- **Messages**: `--checks` says which inequality is not proven and what last changed the length;
+- **Messages**: `--report=bounds` says which inequality is not proven and what last changed the length;
   so does the error of a broken `@noraise`.
-- `snakehead check --relations` prints each proof: the goal, the facts used and the factors.
+- `snakehead check --report=relations` prints each proof: the goal, the facts used and the factors.
 - The register VM keeps its checks.
 
 **A wrong proof reads outside an object**, so the proofs are tested where they are used:
-`--assert-ranges` compiles each proven index, divisor, count and `pop()` to a check that ends the
+`-X assert-ranges` compiles each proven index, divisor, count and `pop()` to a check that ends the
 program with a fatal error naming the line, beside the checks of the ranges it already makes. And
 `tests/relations_test.py` runs random programs under CPython with every answer of the compiler
 tested where it is used, which needs no C++ and so covers thousands of them: loops of every kind,
@@ -293,10 +293,10 @@ to be trusted. A proof here divides the same way:
    not reached, one that its facts cannot all hold); the rounds that found them are not repeated.
 
 So what the compiler hands over for a function is: the kept facts at each join and loop head, and for each of
-them and each goal its certificate. `snakehead check --certificates FILE` writes it ("The document", below);
+them and each goal its certificate. `snakehead check -X certificates=FILE` writes it ("The document", below);
 a check without it keeps none of this and takes no longer.
 
-What it does not cover: that the lowering writes `unchecked` only where the goal was proven. `--assert-ranges` checks
+What it does not cover: that the lowering writes `unchecked` only where the goal was proven. `-X assert-ranges` checks
 that where the program runs (`tests/corpus_test.py --assert-ranges`; `tests/runtime/proven_checks.cpp`: that a wrong
 proof stops there).
 
@@ -360,12 +360,12 @@ check c = true    -> ~ (forall h, In h (hyps c) -> 0 <= eval v h)
 The second follows from the first; and with the hypotheses facts that hold and `-g - 1`, it gives `0 <= g`.
 ### The document
 
-`snakehead check --certificates FILE` writes `{"format": "snakehead-relations", "version": 3, "modules": [...], "answers": [...]}`, a
+`snakehead check -X certificates=FILE` writes `{"format": "snakehead-relations", "version": 3, "modules": [...], "answers": [...]}`, a
 module being `{"module", "file", "functions"}`. A change of what a document may hold is a new version. A function is
 
 | Key | Value |
 |---|---|
-| `name` | as `--relations` names it; one for each instance of a function checked once per type |
+| `name` | as `--report=relations` names it; one for each instance of a function checked once per type |
 | `complete` | whether every proof the walk relied on is here. `false` where the last walk of a loop's body met a limit that the one before did not: then some proof is `null`, and a checker takes nothing of the function as proven |
 | `atoms` | `{n, name, lo, hi, defs}`, named by their place in this list, `n` their age (below): the bounds every value of it has (`null`: none), and the inequalities that define it (a quotient's two) |
 | `facts` | `{n, t, at, meet, rule}`, named by their place, older ones first, `n` their age: `t >= 0`, found at the statement `at` (`[line, column]`); `meet`: the join or loop that kept it, or `null` where a rule of section 2 gives it; `rule`: below, or `null` |
@@ -437,7 +437,7 @@ if a checker turns out to need it.
 
 Linux, 4 cores, clang 18.1.3, CPython 3.14.6; against the compiler before this work.
 
-**Checks that go** (`snakehead check --checks`: the list indexes that keep their bounds check):
+**Checks that go** (`snakehead check --report=bounds`: the list indexes that keep their bounds check):
 
 | | list indexes | kept before | kept now |
 |---|---|---|---|
@@ -453,7 +453,7 @@ value may have changed, a generator's after its `yield`, an index that is an ele
 
 **Why the others stay.** Counted with 0.2 at `731d4c82` merged, over `compiler/python/`, `tests/corpus`, `bench/` and the drafts of `tools/`, with the
 parts of `stdlib/` that they and `tests/cases` use, each index once: 244 of 422 keep their check. The reasons were
-given by hand from `--checks` and the source, one for each index, the first where several hold:
+given by hand from `--report=bounds` and the source, one for each index, the first where several hold:
 
 | Reason | programs | `compiler/python/` | `stdlib/` | all |
 |---|---|---|---|---|
@@ -513,7 +513,7 @@ constants, and a run of their own with ints of 64 bits that wrap. Of 23 faults p
 `continue` not looked at, a handler that starts from the wrong state) it finds 21; of the other two one
 changes no answer it can show (candidates about atoms that change with a pass), and one needs
 `xs[i] += f(xs)`, which it does not write. `--build`: 140 random functions compiled with
-`--assert-ranges` and with AddressSanitizer print what CPython prints.
+`-X assert-ranges` and with AddressSanitizer print what CPython prints.
 
 ## 10. Points for the owner
 

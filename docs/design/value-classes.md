@@ -160,15 +160,15 @@ added for functions that only give objects back.
 - **Output**, tracebacks included. `__init__` cannot raise, so no traceback has a line for it. The depth at which `RecursionError` comes may differ, as it may
   by inlining (docs/differences.md has it).
 - **The VM**, which keeps objects: the walk is not run for an image. Only `build` and `run` hold a class so; `check`, `hir` and `cpp`,
-  which do not know whether a host will use the program, show and write what the first check found (`cpp --values`: what `build` compiles).
+  which do not know whether a host will use the program, show and write what the first check found (`emit cpp -X value-classes`: what `build` compiles).
 - **The port** (`compiler/python`) reads the HIR, in which the classes are objects, and the C++ tree, in which they are values:
-  `selfhost_test.py` compares the trees of `snakehead cpp --values`, which writes what `build` compiles.
+  `selfhost_test.py` compares the trees of `snakehead emit cpp --values`, which writes what `build` compiles.
 
 Memory does: a list of a million references to one object is a million copies.
 
 ## How a user sees it
 
-`snakehead check --values app.py` prints a line for each class of the shape, and why the others are objects:
+`snakehead check --report=values app.py` prints a line for each class of the shape, and why the others are objects:
 
 ```
 app.py:12: Vec is held by value (24 bytes)
@@ -198,5 +198,5 @@ users, as any change of a class's layout does. In the dev profile the classes ar
 - `tests/cases/value_classes_held.py`: what holds one.
 - `tests/formal_test.py --corpus`: the verified checks and the interpreter on each program with its classes held by value
   (`snakehead-formal check --values`, `interp --values`).
-- `tests/checks/values`: the report of the three. Their golden files are written with `--values`.
+- `tests/checks/values`: the report of the three. Their golden files are written with `-X value-classes`.
 - `corpus_test.py` and `expect_test.py` build with `SNAKEHEAD_VALUE_CLASSES=check`: 85 classes of the test programs are values.

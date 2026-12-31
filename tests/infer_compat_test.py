@@ -29,7 +29,7 @@ def differs(case: Path, mode: str, cpp: bool) -> bool:
         program = Path(d) / "p.py"
         program.write_text(case.read_text(encoding="utf-8"), encoding="utf-8")
         env = {**os.environ, "PYTHONHASHSEED": "0", "SNAKEHEAD_HASH_SEED": "0"}
-        argv = [str(SNAKEHEAD), *(["run", "p.py"] if cpp else ["vm", "p.py", "--run"]), *(["--dynamic"] if mode == "dynamic" else [])]
+        argv = [str(SNAKEHEAD), *(["run", "--native", "p.py"] if cpp else ["run", "p.py"]), *(["--dynamic"] if mode == "dynamic" else [])]
         ours = subprocess.run(argv, cwd=d, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL, check=False)
         cpython = subprocess.run([python, "p.py"], cwd=d, capture_output=True, text=True, env=env, stdin=subprocess.DEVNULL, check=False)
     return (ours.stdout, ours.returncode != 0) != (cpython.stdout, cpython.returncode != 0)

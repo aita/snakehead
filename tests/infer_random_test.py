@@ -5,7 +5,7 @@
 
 Random small programs without hints, of what waits for a type: lists, dicts and sets that start empty, names, fields
 and parameters that start as None, functions that call each other (themselves too), closures, and arguments whose own type is
-not known yet where the call is; a third of them dynamic code, with a value of another type here and there. Each, and the programs of ENDED, is checked with `--show-inferred` as it is and
+not known yet where the call is; a third of them dynamic code, with a value of another type here and there. Each, and the programs of ENDED, is checked with `--report=types` as it is and
 with SNAKEHEAD_INFER_RESTART=records (Implicit, "records settled within a run"), under a time limit. Where the
 reference takes a program, the other must say the same, word for word. (Not =1, which reuses no instances: dynamic code
 may get other types so.) One that only the reference refuses must run in CPython.
@@ -389,7 +389,7 @@ def main() -> int:
                 if restart and not a.against:
                     env["SNAKEHEAD_INFER_RESTART"] = "records"
                 try:
-                    r = subprocess.run([old if restart else exe, "check", "--no-ast-compare", "--show-inferred", file.name], cwd=where, env=env, capture_output=True, text=True, timeout=4 if restart and a.against else LIMIT)
+                    r = subprocess.run([old if restart else exe, "check", "-X", "no-ast-compare", "--report=types", file.name], cwd=where, env=env, capture_output=True, text=True, timeout=4 if restart and a.against else LIMIT)
                 except subprocess.TimeoutExpired:
                     if restart and a.against:   # (an older one has no end on some)
                         return None, False, False
@@ -419,7 +419,7 @@ def main() -> int:
                         shutil.copytree(Path(tmp) / what.replace(" ", "_"), a.keep / what.replace(" ", "_"), dirs_exist_ok=True)
         many = Path(tmp) / "many.py"
         many.write_text(many_records(40), encoding="utf-8")
-        said = subprocess.run([exe, "check", "--no-ast-compare", many.name], cwd=tmp, env={**os.environ, "SNAKEHEAD_INFER_STATS": "1"}, capture_output=True, text=True, timeout=LIMIT)
+        said = subprocess.run([exe, "check", "-X", "no-ast-compare", many.name], cwd=tmp, env={**os.environ, "SNAKEHEAD_INFER_STATS": "1"}, capture_output=True, text=True, timeout=LIMIT)
         runs = [int(ln.split()[1]) for ln in said.stderr.splitlines() if ln.startswith("inference:")]
         if said.returncode != 0 or not runs or max(runs) > FEW_RUNS:
             failed += 1

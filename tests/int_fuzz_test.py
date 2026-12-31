@@ -184,7 +184,7 @@ def one(seed: int, args: argparse.Namespace, root: Path) -> str | None:
     want = run([sys.executable, str(wanted)])
     if want.returncode:
         return f"seed {seed}: CPython failed\n{want.stderr[-800:]}"
-    got = run([str(SNAKEHEAD), "run", str(src), "--cc", args.cc, "-o", str(d / "build"), *(["--release"] if args.release else []), *(["--int", args.int] if args.int else [])])
+    got = run([str(SNAKEHEAD), "run", "--native", str(src), "--cc", args.cc, "--build-dir", str(d / "build"), *(["--release"] if args.release else []), *(["--int", args.int] if args.int else [])])
     if got.returncode:
         return f"seed {seed}: exit status {got.returncode}\n{(got.stdout + got.stderr)[-1500:]}"
     for i, (w, g) in enumerate(zip(want.stdout.splitlines(), got.stdout.splitlines())):

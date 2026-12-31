@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // The register VM (docs/design/microcontroller.md sections 3 to 8): it runs the images
-// `snakehead vm` compiles, with the runtime's own values (snakehead::Int, str, the
+// `snakehead run` compiles, with the runtime's own values (snakehead::Int, str, the
 // exceptions), on the mini collector (SNAKEHEAD_GC_MINI: registers and containers are
 // untagged words, scanned conservatively).
 #pragma once
@@ -37,7 +37,7 @@ int run(Image* image, bool program = true);
 void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data, const char* features = "");
 
 // For a host that drives the program itself (build(main=...)): the program's image, which
-// `snakehead vm` links into the executable, is loaded and its modules' top level run at the
+// `snakehead run` links into the executable, is loaded and its modules' top level run at the
 // first call; then the function `name` ("mod.f") is called with its arguments' words, and its
 // result's word returned. An exception leaving it stays pending (for the host's
 // guarded_call), as one leaving a C++ path's function is.

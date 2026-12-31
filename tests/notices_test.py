@@ -9,7 +9,7 @@ project's. The copies of the runtime's text must be current (tools/notices.py --
 
     python tests/notices_test.py [--cc clang] [--cc wasm] [--snakehead PATH]
 
---cc wasm (Emscripten) is skipped, and says so, when emcc is not on PATH (the snakehead CI
+--target=wasm (Emscripten) is skipped, and says so, when emcc is not on PATH (the snakehead CI
 has no Emscripten).
 """
 from __future__ import annotations
@@ -21,6 +21,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from oracle import compiled_by
 
 ROOT = Path(__file__).resolve().parent.parent
 PROGRAM = ROOT / "tests" / "cases" / "notices.py"
@@ -34,7 +36,7 @@ def _text(path: Path) -> str:
 
 def _built(snakehead: Path, cc: str, src: Path, out: Path) -> tuple[Path | None, str]:
     """Build src into out; the program file (.exe, or .js for wasm) and the build's stderr."""
-    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "-o", str(out)],
+    r = subprocess.run([str(snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out)],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode != 0:
         return None, r.stdout + r.stderr
@@ -94,7 +96,7 @@ def main() -> int:
     checked = 0
     for cc in args.cc or ["clang"]:
         if cc == "wasm" and shutil.which("emcc") is None:
-            print("skipped --cc wasm: emcc is not on PATH")
+            print("skipped --target=wasm: emcc is not on PATH")
             continue
         fails += check(args.snakehead, cc)
         checked += 1

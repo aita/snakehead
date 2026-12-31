@@ -161,7 +161,7 @@ def check(seed: int, snakehead: str, flags: list[str], where: Path) -> tuple[int
     if want.returncode != 0:
         return seed, 0, "CPython refuses it: " + want.stderr.strip().splitlines()[-1]
     out = where / f"out{seed}"
-    built = subprocess.run([snakehead, "build", str(path), "-o", str(out), *flags], capture_output=True, text=True, timeout=600)
+    built = subprocess.run([snakehead, "build", str(path), "--build-dir", str(out), *flags], capture_output=True, text=True, timeout=600)
     if built.returncode != 0:
         return seed, 0, "it does not build: " + "\n".join(ln for ln in (built.stdout + built.stderr).splitlines() if "error" in ln)[:600]
     copies = next(out.glob(f"*/{path.stem}.cpp")).read_text(encoding="utf-8").count("_quick_1 = 0;")

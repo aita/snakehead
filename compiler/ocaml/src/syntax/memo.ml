@@ -31,7 +31,7 @@ let clear n = "$clear_" ^ n
    So the program is loaded without the decorator first ([ask]), the types that its def is given there are kept ([keep], which the
    inference calls), and the next load has them as its hints. By the file and the def's place; [refused]: no one type was found, or
    that load had an error, and the def is asked for its hints as before. Lifetime: one program *)
-type types = { params : (string * string) list; ret : string; line : string  (** as --show-inferred has it *) }
+type types = { params : (string * string) list; ret : string; line : string  (** as --report=types has it *) }
 let asked : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
 let found : (string * Ast.loc, types) Hashtbl.t = Hashtbl.create 4
 let refused : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4

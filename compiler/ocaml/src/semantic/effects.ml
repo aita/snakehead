@@ -2846,7 +2846,7 @@ let claims_and_rules (p : program) =
   fn_raises := List.map (fun (t, rs) -> (t, settled rs)) !fn_raises;
   converting := false
 
-(* The effects report (snakehead check --effects): one line per function and method, with what
+(* The effects report (snakehead check --report=effects): one line per function and method, with what
    the two claims (SPEC.md 4.5) would find: "noraise" or what it may raise, "noalloc" or the first
    site that allocates. It leaves RecursionError and KeyboardInterrupt out, as @noraise does:
    every call of the program's code may raise them (4.3, 4.6, counts_func). *)

@@ -199,15 +199,15 @@ def main() -> int:
             want = run(sys.executable, file.name)
             if want.returncode != 0:
                 return "", True   # (it raises: a method of one class with another's field)
-            told = run(exe, "check", "--no-ast-compare", file.name, SNAKEHEAD_DYNAMIC_WHY="1").stderr
+            told = run(exe, "check", "-X", "no-ast-compare", file.name, SNAKEHEAD_DYNAMIC_WHY="1").stderr
             apart = "apart: " in told and "apart: given up" not in told
-            for way in [["vm", "--run"], *([["run"]] if a.cpp else [])]:
+            for way in [["run"], *([["run", "--native"]] if a.cpp else [])]:
                 got = run(exe, *way, file.name)
                 if "error:" in got.stderr and got.stdout == "":
                     old = run(exe, *way, file.name, SNAKEHEAD_APART="0")
-                    return ("" if "error:" in old.stderr else f"{way[0]}: refused, and not without Apart: {got.stderr[:400]}"), False
+                    return ("" if "error:" in old.stderr else f"{way[-1]}: refused, and not without Apart: {got.stderr[:400]}"), False
                 if got.stdout != want.stdout:
-                    return f"{way[0]}{' (apart)' if apart else ''}:\n{got.stdout[-600:]}{got.stderr[-400:]}\nCPython:\n{want.stdout[-600:]}", apart
+                    return f"{way[-1]}{' (apart)' if apart else ''}:\n{got.stdout[-600:]}{got.stderr[-400:]}\nCPython:\n{want.stdout[-600:]}", apart
             return "", apart
 
         failed = parted = 0

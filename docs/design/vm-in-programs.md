@@ -249,7 +249,7 @@ with 1, 2, 4, 8 and 16 MiB, on a processor with 2 MiB of second-level cache for 
 
 shvm has 164 KB more of text (2.57 to 2.73 MB).
 
-**The choice**: `--gc incremental|mini`, of `snakehead vm`, `repl`, `run` and `build` and of `runtime/vm/build.py`; the incremental one the default (`DEFAULT_GC` in `runtime/vm/profiles.py`), but for a board's profile. A program that holds the
+**The choice**: `--gc incremental|mini`, of `repl`, `run` and `build` and of `runtime/vm/build.py`; the incremental one the default (`DEFAULT_GC` in `runtime/vm/profiles.py`), but for a board's profile. A program that holds the
 VM will have the incremental one. With the mini collector the VM's object code is the same as before on a desktop, to the byte, with the JIT and without;
 on a Cortex-M3 it is 342 bytes smaller.
 
@@ -310,7 +310,7 @@ less certain. The full CI and reviews are not in them.
 | part | what changes | estimate | alone it gives |
 |---|---|---|---|
 | A. the border (built) | the VM linked into a compiled program, class tables, functions, lists in place, the depth | 3 to 5 hours | the feature's trial, whole but for dicts and sets, in a program built with `--gc mini` |
-| B. the VM on the incremental collector (built) | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL |
+| B. the VM on the incremental collector (built) | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead build --vm`, bundles and the REPL |
 | C. dicts and sets of `Any`s (built) | in place, as lists | 1 to 2 hours | nothing without A |
 | D. in the product (built) | A on B; the loader (`verify.cpp`, modules registered by name) and the driver; tracebacks of both sides | 2 to 4 hours | the feature |
 

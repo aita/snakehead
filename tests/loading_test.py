@@ -5,9 +5,9 @@
         [--stress] [--fuzz N] [--seed S] [--corpus K]
 
 - tests/loading/app.py imports the modules of tests/loading/plugins, under CPython from their .py files and on the VM from
-  the images `snakehead vm --module` makes: the output is the same.
+  the images `snakehead build --lib --vm` makes: the output is the same.
 - What is refused, and with what message: a module's image for another VM, of another module, cut or changed; a module of
-  the program's that it does not export; what `vm --module` does not compile; a program compiled to C++.
+  the program's that it does not export; what `build --lib --vm` does not compile; a program compiled to C++.
 - The programs of tests/cases (one in K, by the name: --corpus) as modules: what compiles, the VM's check accepts, or it names what
   a loaded module may not use.
 - Those of them that it accepts are imported by a program: they print what they do under CPython.
@@ -148,7 +148,7 @@ NOT_BUILT = {
                 "threads.py:1:1: error: a program that imports threading cannot load modules (importlib.import_module, sys.path) yet: the bytecode they are in runs on one thread"),
     "wraps": ("import sys\n\nsys.path.append('x')\n", ["--int", "32"], "wraps.py:3:1: error: importlib.import_module and sys.path load bytecode, whose ints have 64 bits at least: not with --int 32"),
     "mini": ("import importlib\n\nimportlib.import_module('x')\n", ["--gc", "mini"], "needs the incremental collector (not --gc mini)"),
-    "modules": ("import importlib\n\nimportlib.import_module('x')\n", ["--modules"], "is not built as C++ modules yet (--no-modules)"),
+    "modules": ("import importlib\n\nimportlib.import_module('x')\n", ["--cxx-modules"], "is not built as C++ modules yet (--cxx-modules=off)"),
 }
 # The programs of tests/cases whose code the check does not follow as modules, though nothing is wrong with it
 NOT_FOLLOWED = {"std_itertools"}
@@ -388,11 +388,11 @@ class Suite:
                 options = ["--project", str(made)]
             if self.compiled is None:
                 image = self.out / f"{name}.shbc"
-                r = subprocess.run([str(self.snakehead), "vm", *options, f"{name}.py", "-o", str(image)], cwd=directory, capture_output=True, text=True, timeout=120)
+                r = subprocess.run([str(self.snakehead), "build", "--vm", *options, f"{name}.py", "-o", str(image)], cwd=directory, capture_output=True, text=True, timeout=120)
                 self.programs[name] = [str(self.shvm), str(image)]
             else:
                 # (a build directory for all of them: it has the VM's objects)
-                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
+                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "--build-dir", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
                                    capture_output=True, text=True, encoding="utf-8", timeout=1200)
                 self.programs[name] = r.stdout.splitlines()[-1:]
             if r.returncode != 0:
@@ -428,13 +428,13 @@ class Suite:
         place.mkdir(parents=True)
         copy = place / (source.name if source.is_dir() else f"{image.stem}.py")
         shutil.copytree(source, copy) if source.is_dir() else shutil.copy(source, copy)
-        r = subprocess.run([str(self.snakehead), "build", "--lib", *options, str(copy), "-j", "1", "-o", str(place / "build")], capture_output=True, text=True, encoding="utf-8", timeout=600)
+        r = subprocess.run([str(self.snakehead), "build", "--lib", *options, str(copy), "-j", "1", "--build-dir", str(place / "build")], capture_output=True, text=True, encoding="utf-8", timeout=600)
         if r.returncode == 0:
             shutil.move(place / f"lib{image.stem}.so", image.parent / f"lib{image.stem}.so")
         return r
 
     def module(self, source: Path, image: Path) -> subprocess.CompletedProcess[str]:
-        return subprocess.run([str(self.snakehead), "vm", "--module", str(source), "-o", str(image)], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        return subprocess.run([str(self.snakehead), "build", "--lib", "--vm", str(source), "-o", str(image)], capture_output=True, text=True, encoding="utf-8", timeout=120)
 
     def verify(self, name: str, image: Path) -> str:
         r = subprocess.run([str(self.shvm), "--verify", name, str(image)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
@@ -517,7 +517,7 @@ class Suite:
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
         for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "
-                            f"make it with `snakehead vm --module {images}/only_source.py`)")]:
+                            f"make it with `snakehead build --lib --vm {images}/only_source.py`)")]:
             self.expect(name, self.call(images, name, "register"), says)
 
     def expect(self, what: str, got: str, says: str) -> None:
@@ -537,7 +537,7 @@ class Suite:
         for what, (source, options, says) in NOT_BUILT.items():
             (d / f"{what}.py").write_text(source, encoding="utf-8")
             (d / f"{what}.build").write_text("", encoding="utf-8")
-            r = subprocess.run([str(self.snakehead), "build", "--project", f"{what}.build", *options, f"{what}.py", "-o", str(d / "none")], cwd=d, capture_output=True, text=True, timeout=120)
+            r = subprocess.run([str(self.snakehead), "build", "--project", f"{what}.build", *options, f"{what}.py", "--build-dir", str(d / "none")], cwd=d, capture_output=True, text=True, timeout=120)
             self.expect(what, r.stderr, says)
 
     def run(self, directory: Path, name: str, functions: str, timeout: float = 60, limit: int = 0) -> subprocess.CompletedProcess[bytes]:
@@ -567,7 +567,7 @@ class Suite:
                 self.fail(name, r.stderr)
             self.expect(name, self.call(d, name, "f"), says)
         good = (self.out / "images" / "hello.shbc").read_bytes()
-        subprocess.run([str(self.snakehead), "vm", "caller.py"], cwd=self.out / "caller", capture_output=True, timeout=120)
+        subprocess.run([str(self.snakehead), "build", "--vm", "caller.py", "-o", "caller.shbc"], cwd=self.out / "caller", capture_output=True, timeout=120)
         image = image_listing.read_image(good)
         end = image.parts[-1][2]
         first = next(f for f in image.funcs if f.name == "hello.cube")
@@ -630,7 +630,7 @@ class Suite:
             del cases["int"]
         checked = self.compiled is not None and "--release" not in options
         if not checked:   # (a module with the runtime's checks in a program without them)
-            r = subprocess.run([str(self.snakehead), "build", "--lib", *options, "--debug-checks", str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=600)
+            r = subprocess.run([str(self.snakehead), "build", "--lib", *options, "--debug-checks", str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)
             cases["checks"] = ((d / "libloud.so").read_bytes() if r.returncode == 0 else b"", "checks on, where the program has off")
             (d / "libloud.so").write_bytes(good)
         for what, (data, says) in cases.items():
@@ -652,7 +652,7 @@ class Suite:
         self.expect("both", self.call(d, "loud", "f"), "it ran\ncalled")
         # other options than the program's; and a program that refuses such modules
         for own in (["--no-debug"], ["--release", "--no-debug"]):   # (these change nothing that the two must agree on)
-            r = subprocess.run([str(self.snakehead), "build", "--lib", *[o for o in options if o != "--release"], *own, str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=600)
+            r = subprocess.run([str(self.snakehead), "build", "--lib", *[o for o in options if o != "--release"], *own, str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)
             if r.stdout.strip() != f"{d}/libloud.so":
                 self.fail(" ".join(own), r.stdout + r.stderr)
             self.expect(" ".join(own), self.call(d, "loud", "f"), "it ran\ncalled")
@@ -663,8 +663,8 @@ class Suite:
             self.expect("load_native=False", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/libloud.so is there, but this program loads no modules compiled to C++: load_native=False in its snakehead.build, or a build that has none")
             self.refuses = False
             self.programs.pop("caller")
-        for wrong, says in ((["--static-cxx"], "need the C++ standard library that the program shares with them: not with --static-cxx"), (["--modules"], "are not built as C++ modules")):
-            r = subprocess.run([str(self.snakehead), "build", "--lib", *wrong, str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=120)
+        for wrong, says in ((["--static-cxx"], "need the C++ standard library that the program shares with them: not with --static-cxx"), (["--cxx-modules"], "are not built as C++ modules")):
+            r = subprocess.run([str(self.snakehead), "build", "--lib", *wrong, str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=120)
             self.expect(" ".join(wrong), r.stderr, says)
         # what else has the library's name: CPython's module libloud, and a library that is not Snakehead's
         for f, says in (("libloud.py", "cannot be beside"), ("libloud.so", "is no library of Snakehead's: it is not written over")):
@@ -672,7 +672,7 @@ class Suite:
             place.mkdir()
             shutil.copy(d / "loud.py", place)
             (place / f).write_bytes(b"x = 1\n")
-            r = subprocess.run([str(self.snakehead), "build", "--lib", *options, str(place / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=120)
+            r = subprocess.run([str(self.snakehead), "build", "--lib", *options, str(place / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=120)
             self.expect(f, r.stderr, says)
             if (place / f).read_bytes() != b"x = 1\n":
                 self.fail(f, "it was written over")
@@ -681,7 +681,7 @@ class Suite:
         self.expect("relative", got.stdout + got.stderr, "it ran\ncalled")
         (d / "plain.py").write_text("print(1)\n", encoding="utf-8")
         (d / "plain.build").write_text("build(load_native=True)\n", encoding="utf-8")
-        r = subprocess.run([str(self.snakehead), "build", "--project", "plain.build", "plain.py", "-o", "build"], cwd=d, capture_output=True, text=True, timeout=120)
+        r = subprocess.run([str(self.snakehead), "build", "--project", "plain.build", "plain.py", "--build-dir", "build"], cwd=d, capture_output=True, text=True, timeout=120)
         self.expect("plain", r.stderr, "load_native=True in snakehead.build is of a program that loads modules")
 
     # -- the corpus ------------------------------------------------------------------------------
@@ -936,7 +936,7 @@ def main() -> int:
     if a.native and a.vm and shvm is None:   # (the one that the compiler has built, which has the key of its modules)
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "loads.py").write_text("import importlib\n\nprint(importlib.import_module('math').sqrt(4))\n", encoding="utf-8")
-            r = subprocess.run([str(a.snakehead.resolve()), "vm", "loads.py", "--run"], cwd=tmp, stdout=subprocess.PIPE, text=True)
+            r = subprocess.run([str(a.snakehead.resolve()), "run", "loads.py"], cwd=tmp, stdout=subprocess.PIPE, text=True)
         if r.returncode != 0 or r.stdout != "2.0\n":
             return 1
         shvm = ROOT / "build" / "vm-native-hashlib-loading" / "shvm"

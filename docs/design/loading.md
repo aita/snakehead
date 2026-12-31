@@ -74,7 +74,7 @@ The VM already loads images one after another, each linked to what the earlier o
 works so). What is missing is a way to ask for it, and the checks.
 
 **In Python**, nothing new: a directory on `sys.path` and `importlib.import_module(name)`. Under CPython
-it finds `name.py`; under Snakehead `name.shbc`, made by `snakehead vm` from that file. The value is a
+it finds `name.py`; under Snakehead `name.shbc`, made by `snakehead build --lib --vm` from that file. The value is a
 module of dynamic type, so its attributes are `Any`.
 
 ```python
@@ -119,7 +119,7 @@ The names are the owner's (2026-12-31; `docs/design/libraries.md`): `--lib` and 
 takes compiled ones without a word in its project file (the owner, 2026-12-31). **Nothing can check what such a module does**, as an image is checked: `load_native=False` refuses them, for a program that loads what others
 wrote. `load_native=True` makes a build where they are not supported an error, which else loads bytecode alone.
 
-1. **It is the same module as B's.** What `vm --module` makes an image of, dynamic code compiled alone (`Syntax.Loaded`), goes to the C++ back end. So it finds the
+1. **It is the same module as B's.** What `build --lib --vm` makes an image of, dynamic code compiled alone (`Syntax.Loaded`), goes to the C++ back end. So it finds the
    program by name, takes and gives the same values, and may be loaded as `greet.shbc` or as `libgreet.so`; a directory that has both gives the library. (`greet.so` would be CPython's
    own module, which it takes before `greet.py`. `libgreet.so` is that for a module `libgreet`: `build --lib` makes none beside a `libgreet.py`, and none over a library that is not Snakehead's.
    It is opened by its whole path, as the system may have a library of the name.)
@@ -216,11 +216,11 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 
 **B**, as built (**[Proposed]** too):
 
-1. **A program that runs on the VM loads modules** (`--kind=bytecode`, `--kind=bundle`, `snakehead vm --run`), and so does one compiled
+1. **A program that runs on the VM loads modules** (`--vm`, `--vm --standalone`, `snakehead run`), and so does one compiled
    to C++, which links the VM in ([vm-in-programs.md](vm-in-programs.md), section 3; section 10 below is what was planned). The VM that loads is built with
    `runtime/vm/build.py --loading`, for a program that imports `importlib.import_module` and no other: others' VMs have neither the
    import nor the check in them. That is the build option of section 6 so far; `loading=` is not built.
-2. **A loaded module is dynamic code compiled alone** (`snakehead vm --module`; `Syntax.Loaded`): its hints are taken off, as
+2. **A loaded module is dynamic code compiled alone** (`snakehead build --lib --vm`; `Syntax.Loaded`): its hints are taken off, as
    the program's types are not known there, and CPython reads none at a call. Its imports of anything but itself and a few standard modules run
    when it does, by name, in section 3's order. So there is **no hash of an interface**: what it finds of the program is looked up by name, and
    converted at the call.
@@ -242,7 +242,7 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
    and no layout of the runtime's, which the VM works out from the fields' types when it links.
 6. **The check** (`runtime/vm/verify.cpp`) reads the bytes itself, before the loader, and runs each function over abstract values, a state of
    its registers where jumps and handlers go. It accepts what it has a rule for, and names the rest: a native without a signature in its table, a
-   protocol, an enum of typed code. Registers hold no type but a variable's, so `vm --module` writes some more into the
+   protocol, an enum of typed code. Registers hold no type but a variable's, so `build --lib --vm` writes some more into the
    code: the type of a new list or dict (in a `NOP` after it), and a test for `None` where a field or a variable is read
    that the module sets later. Of code that nothing reaches, which never runs but which
    the JIT reads, it checks the jumps and the indexes into the image's tables. It refuses what takes too long to check (4 million register states, 400 million steps).
@@ -354,7 +354,7 @@ class attribute is. A class that comes later would make all of that false. So th
 
 11. **A class of another loaded module, and several bases.** A loaded module's own class is compiled for its own objects, whose fields and methods the compiler knows; that is four times as
     fast as the form of section 2 above. So a class that derives from nothing of the program's is compiled twice (`Syntax.Loaded.twin_of`): as itself, and as a derived class is, without its class
-    attributes, for those that derive from it in another image or have it beside another base. What the second form cannot have leaves the class without one, and `vm --module` compiles again
+    attributes, for those that derive from it in another image or have it beside another base. What the second form cannot have leaves the class without one, and `build --lib --vm` compiles again
     without it where an error is found in it. When a class statement runs, its bases are put in one line, as CPython's `__mro__` (`merged` in `derived.inc`): the loaded modules' classes, and
     then one of the program's or the library's, or `_snakehead_plain.Plain`. A class that another line has already gets a new one that stands for it.
     An object of the class below is **none** of the first form's to compiled code, which would read its fields where they are not. `isinstance()`, `issubclass()` and `except` ask

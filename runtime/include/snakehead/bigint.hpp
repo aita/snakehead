@@ -3,7 +3,7 @@
 // library behind the slow paths of the tagged int word. Included by snakehead.hpp after core.hpp.
 //
 // snakehead::Int is the word below (int.hpp, SNAKEHEAD_BIGINT 1, the default), whose slow paths
-// call it; with SNAKEHEAD_BIGINT 0 (--no-bigint) Int is 64 bits that wrap (SPEC.md 3.3, 8.1 item
+// call it; with SNAKEHEAD_BIGINT 0 (--int=native) Int is 64 bits that wrap (SPEC.md 3.3, 8.1 item
 // 20) and nothing calls it. The library builds either way.
 //
 // The word (design note, section 1): 64 bits on every target.

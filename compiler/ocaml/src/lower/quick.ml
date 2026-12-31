@@ -28,7 +28,7 @@ module A = Syntax.Ast
 open Cnames
 open Lctx
 
-(* --no-opt=quick, and a build for size. Lifetime: the process; the command sets it *)
+(* -X no-opt=quick, and a build for size. Lifetime: the process; the command sets it *)
 let enabled = ref true
 
 (* The body is not one that has a quick copy *)

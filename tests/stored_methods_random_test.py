@@ -216,9 +216,9 @@ def check(
     )
     if want.returncode != 0:
         return "skipped", want.stderr[-300:]
-    commands = [["vm", "--run", str(source), "-o", str(source.with_suffix(".shbc"))]]
+    commands = [["run", str(source), "--build-dir", str(where / f"vm{seed}")]]
     if cpp:
-        commands.append(["run", str(source), "-o", str(where / f"out{seed}")])
+        commands.append(["run", "--native", str(source), "--build-dir", str(where / f"out{seed}")])
     for command in commands:
         got = subprocess.run(
             [str(SNAKEHEAD), *command],
@@ -241,7 +241,7 @@ def check(
             first = next(
                 (f"want {a}\n  got  {b}" for a, b in pairs if a != b), got.stderr[-600:]
             )
-            return "FAIL", f"{command[0]}: {first}"
+            return "FAIL", f"{" ".join(command[:2]) if command[1] == "--native" else "run"}: {first}"
     return "same", ""
 
 

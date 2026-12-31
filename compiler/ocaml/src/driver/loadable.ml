@@ -2,7 +2,7 @@
 (* A module compiled to C++ that a program loads while it runs (docs/design/loading.md, 4): `snakehead build --lib FILE` makes libNAME.so of
    it, a shared library, and a program that loads modules opens it (runtime/vm/native.cpp).
 
-   It is what `vm --module` makes an image of, dynamic code compiled alone (Syntax.Loaded), and hands itself over as a program's modules are
+   It is what `build --lib --vm` makes an image of, dynamic code compiled alone (Syntax.Loaded), and hands itself over as a program's modules are
    handed to those that it loads (Exports.load_module). It holds nothing of the runtime's: it calls the program's functions, by the
    names that the program's linker keeps for it, and shares the layouts, the inline functions and the templates of its headers. So the two are
    compiled by the same compiler with the same options from the same runtime, which the key says that each has in it. *)
@@ -37,9 +37,9 @@ let flags = [ "-DSNAKEHEAD_NATIVE_MODULE=1"; "-fPIC"; "-fno-semantic-interpositi
 let check (t : Toolchain.t) ~modules =
   let no fmt = Printf.ksprintf (fun s -> failwith ("compiled modules (build --lib, load_native=True) " ^ s)) fmt in
   (match t.kind with
-   | Msvc _ | Emscripten _ -> no "are built by clang and GCC alone: a program loads bytecode there (snakehead vm --module)"
+   | Msvc _ | Emscripten _ -> no "are built by clang and GCC alone: a program loads bytecode there (snakehead build --lib --vm)"
    | Clang _ | Gcc _ -> ());
-  if not (Lazy.force Toolchain.elf) then no "are for Linux alone yet: a program loads bytecode here (snakehead vm --module)";
+  if not (Lazy.force Toolchain.elf) then no "are for Linux alone yet: a program loads bytecode here (snakehead build --lib --vm)";
   if modules then no "are not built as C++ modules (--no-modules)";
   if t.static_cxx then no "need the C++ standard library that the program shares with them: not with --static-cxx"
 

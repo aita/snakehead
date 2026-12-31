@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The HIR as JSON (docs/design/hir-json.md): what `snakehead hir` writes, read back.
+"""The HIR as JSON (docs/design/hir-json.md): what `snakehead emit hir` writes, read back.
 
     python tests/hir_json_test.py [--snakehead PATH] [-j N] [NAME ...]
 
@@ -7,13 +7,13 @@ For every program of the corpus test (tests/corpus, tests/cases, tests/modules, 
 dynamic code of tests/vm/cases, the host API tests...; or those named), each step a process of
 its own, so that nothing of the program is left but the file:
 
-- `snakehead hir` twice: the same bytes, which Python's json reads as well;
-- `snakehead hir --from-hir`: the file read and written again, the same bytes;
-- `snakehead hir --from-hir --analyse`: the same bytes, so the analyses find the same facts on
+- `snakehead emit hir` twice: the same bytes, which Python's json reads as well;
+- `snakehead emit hir -X from-hir`: the file read and written again, the same bytes;
+- `snakehead emit hir -X from-hir -X analyse`: the same bytes, so the analyses find the same facts on
   the program read back;
-- `snakehead cpp --from-hir`, in the header form and with --modules: the same files, byte for byte, as
-  `snakehead cpp` writes from the source, or the same error;
-- `snakehead vm --from-hir`: the same image for the register VM, or the same error.
+- `snakehead emit cpp -X from-hir`, in the header form and with --cxx-modules: the same files, byte for byte, as
+  `snakehead emit cpp` writes from the source, or the same error;
+- `snakehead build --vm -X from-hir`: the same image for the register VM, or the same error.
 
 Then, of the format itself: every node and key the writer has is in the specification and every
 node is read by the reader (compiler/ocaml/tests/hirjson tests that each constructor of the HIR is written
@@ -73,27 +73,26 @@ def check(snakehead: str, source: str) -> list[str]:
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "p.json")
-        code, out, err = run(snakehead, "hir", source, "-o", path)
+        code, out, err = run(snakehead, "emit", "hir", source, "-o", path)
         if code != 0:
-            return [f"{source}: snakehead hir failed: {err.decode()}"]
+            return [f"{source}: snakehead emit hir failed: {err.decode()}"]
         text = Path(path).read_bytes()
-        if run(snakehead, "hir", source)[1] != text:
-            failures.append(f"{source}: two runs of snakehead hir differ")
+        if run(snakehead, "emit", "hir", source)[1] != text:
+            failures.append(f"{source}: two runs of snakehead emit hir differ")
         program = json.loads(text)
         wrong = types_in_order(program)
         if wrong:
             failures.append(f"{source}: {wrong}")
-        for options in ([], ["--analyse"]):
-            code, out, err = run(snakehead, "hir", "--from-hir", path, *options)
+        for options in ([], ["-X", "analyse"]):
+            code, out, err = run(snakehead, "emit", "hir", "-X", "from-hir", path, *options)
             if out != text:
-                failures.append(f"{source}: {' '.join(['hir --from-hir', *options])} differs: {err.decode()[:500]}")
-        for command in (["cpp", "--no-modules"], ["cpp", "--modules"], ["vm"]):
-            name, *form = command
+                failures.append(f"{source}: {' '.join(['hir -X from-hir', *options])} differs: {err.decode()[:500]}")
+        for command in (["emit", "cpp", "--cxx-modules=off"], ["emit", "cpp", "--cxx-modules"], ["build", "--vm", "-X", "host-glue"]):
             dirs = [Path(tmp, " ".join(command) + side) for side in (" source", " json")]
             results = []
-            for d, program_ in zip(dirs, ([source], ["--from-hir", path])):
+            for d, program_ in zip(dirs, ([source], ["-X", "from-hir", path])):
                 d.mkdir()
-                results.append(run(snakehead, name, *program_, *form, "-o", str(d if name == "cpp" else d / "p.shbc")))
+                results.append(run(snakehead, *command, *program_, "-o", str(d if command[0] == "emit" else d / "p.shbc")))
             what = f"{source}: {' '.join(command)}"
             # the warnings are of the check: a program read back gives none again
             errors = [sorted(ln for ln in r[2].decode().splitlines() if "error:" in ln) for r in results]
@@ -128,14 +127,14 @@ def refused(snakehead: str) -> list[str]:
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp, "p.json")
-        code, out, _ = run(snakehead, "hir", "tests/cases/locals.py")
+        code, out, _ = run(snakehead, "emit", "hir", "tests/cases/locals.py")
         good = json.loads(out)
 
         def expect(change, message: str) -> None:
             bad = json.loads(out)
             change(bad)
             path.write_text(json.dumps(bad), encoding="utf-8")
-            code, _, err = run(snakehead, "hir", "--from-hir", str(path))
+            code, _, err = run(snakehead, "emit", "hir", "-X", "from-hir", str(path))
             if code != 1 or not err.decode().startswith("snakehead: error: ") or message not in err.decode():
                 failures.append(f"a file that must be refused ({message}): exit {code}, {err.decode()[:300]!r}")
 
@@ -152,11 +151,11 @@ def refused(snakehead: str) -> list[str]:
         expect(lambda p: p["variables"][0].update(id="1"), "expected an integer, not a string")
         expect(self_typed, "is part of its own definition")
         path.write_text("{", encoding="utf-8")
-        if b"not JSON" not in run(snakehead, "hir", "--from-hir", str(path))[2]:
+        if b"not JSON" not in run(snakehead, "emit", "hir", "-X", "from-hir", str(path))[2]:
             failures.append("a file that is not JSON: no error that says so")
         # another writer's spacing and order of keys do not matter
         path.write_text(json.dumps(good, indent=1, sort_keys=True, ensure_ascii=True), encoding="utf-8")
-        if run(snakehead, "hir", "--from-hir", str(path))[1] != out:
+        if run(snakehead, "emit", "hir", "-X", "from-hir", str(path))[1] != out:
             failures.append("the same program in another JSON writer's text reads as another program")
     return failures
 

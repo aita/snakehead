@@ -12,7 +12,7 @@ This page installs it and runs a first program. The [tutorial](tutorial.md) goes
 - CPython is optional. Where one is on the PATH, `check` also compares its syntax tree with Snakehead's.
 - A C++20 compiler: clang++ (the default), MSVC, or on Linux GCC 13 or later. WebAssembly needs
   Emscripten.
-- For the register VM (`vm`, `repl`): Python and clang++ (or the compiler that `CXX` names). The virtual
+- For the register VM (`run`, `test`, `repl`): Python and clang++ (or the compiler that `CXX` names). The virtual
   machine is built with them the first time. Compiled programs do not need Python.
 
 With another compiler than clang++, add `--cc msvc` or `--cc gcc` to `run` and `build` below. `--cc` does
@@ -76,18 +76,17 @@ There are two ways to run it.
 **On the register VM**, with no C++ build of your program. The quickest way to try something:
 
 ```bash
-snakehead vm hello.py --run
+snakehead run hello.py
 ```
 
-The first time this builds the VM itself, which can take some minutes; later runs start at once. It also
-leaves the compiled image, `hello.shbc`, beside the source. The VM supports less than the compiler does:
-what it lacks is an error that says `not supported by the VM yet`.
+The first time this builds the VM itself, which can take some minutes (`snakehead prebuild` does it beforehand); later runs start
+at once. The VM supports less than the compiler does: what it lacks is an error that says `not supported by the VM yet`.
 
-**Compiled**, to a native program:
+**Compiled**, to a native program, which runs faster:
 
 ```bash
-snakehead run hello.py                   # build and run
-snakehead build hello.py --release       # build the optimised program
+snakehead run --native --release hello.py  # build and run
+snakehead build hello.py --release         # build the optimised program (-o hello: into this file)
 ```
 
 `build` prints where it put the program, for example `build/clang-18-linux-release/hello.exe` (the name

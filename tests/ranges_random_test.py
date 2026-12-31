@@ -6,7 +6,7 @@ and the machine arithmetic they choose.
 
 Each program has F functions of nested loops, tests that narrow (comparisons, chains, `and`, `or`),
 constants near 2**31, 2**62, 2**63, masks, shifts, // and %, min, max, abs and len, called with values
-near the same limits. It is built with --assert-ranges (a wrong proof is a fatal error naming its
+near the same limits. It is built with -X assert-ranges (a wrong proof is a fatal error naming its
 line) and without, and what it prints must be CPython's. SNAKEHEAD_TYPED_LOOPS=all has every loop written a second time for ints
 within a bound that can be (compiler/ocaml/src/opt/bounds.ml). A program that differs is kept in
 build/ranges_random, with the first function that differs.
@@ -230,9 +230,9 @@ def main() -> int:
         except subprocess.TimeoutExpired:
             src.unlink()
             return None
-        for flags in ([] if args.no_assert else [["--assert-ranges"]]) + [["--release"] if args.release else []]:
+        for flags in ([] if args.no_assert else [["-X", "assert-ranges"]]) + [["--release"] if args.release else []]:
             out = build / f"out{slot}{''.join(flags)}"
-            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(out), "-j", "1", "--no-always-raises-warnings", *flags],
+            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), "-j", "1", "--always-raises-warnings=off", *flags],
                                capture_output=True, text=True, check=False)
             if b.returncode != 0:
                 return f"seed {seed} {flags}: not built\n{b.stderr[-1500:]}"

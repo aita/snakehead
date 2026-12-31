@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 """The header form's includes do not nest with the chain of imports (COMPILER.md "The header
 form"): a chain of 250 modules, each importing the one before it, is generated with
-`snakehead cpp --no-modules`, and each source's includes are followed as the preprocessor follows
+`snakehead emit cpp --cxx-modules=off`, and each source's includes are followed as the preprocessor follows
 them (`#pragma once`) to their deepest nesting, which is 1: the generated headers are opened one
 level below the source. clang stops at 200 nested includes, so a header that included the header
 of each module it imports, and nothing more, made this chain fail to build (`#include nested too
 deeply`).
 
-With --cc the chain is also built (`snakehead build --no-modules --cc CC`) and run: slow, a
+With --cc the chain is also built (`snakehead build --cxx-modules=off --cc CC`) and run: slow, a
 compile for each module. Since each source includes the headers of its import closure first, it
 would not notice a header that lacks an include of its own, so with --cc clang or gcc every
 header of a short chain (the chain's own headers would nest as deep as it is long) is also
@@ -88,10 +88,10 @@ def standalone(snakehead: Path, cc: str, work: Path, modules: int = 6) -> list[s
         return [f"{cc}: no C++ driver of it on PATH"]
     main_py = generate(work / "src", modules)
     out = work / "cpp"
-    r = subprocess.run([str(snakehead), "cpp", str(main_py), "--no-modules", "-o", str(out)],
+    r = subprocess.run([str(snakehead), "emit", "cpp", str(main_py), "--cxx-modules=off", "-o", str(out)],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode != 0:
-        return [f"snakehead cpp --no-modules:\n{r.stdout}{r.stderr}"]
+        return [f"snakehead emit cpp --cxx-modules=off:\n{r.stdout}{r.stderr}"]
     includes = [f"-I{out}", f"-I{ROOT / 'runtime' / 'include'}"]
     problems = []
     headers = sorted(out.glob("*.hpp"))
@@ -118,7 +118,7 @@ def layout(snakehead: Path, cc: str, work: Path) -> list[str]:
     problems = []
     for profile, options in (("--dev", []), ("--release", []), ("--release", ["--separate-methods"])):
         out = work / f"build{profile}{''.join(options)}"
-        r = subprocess.run([str(snakehead), "build", str(main_py), "--cc", cc, profile, *options, "-o", str(out)],
+        r = subprocess.run([str(snakehead), "build", str(main_py), "--cc", cc, profile, *options, "--build-dir", str(out)],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if r.returncode != 0:
             problems.append(f"snakehead build {profile} --cc {cc}:\n{(r.stdout + r.stderr)[-1500:]}")
@@ -156,10 +156,10 @@ def main() -> int:
             return 1 if problems else 0
         main_py = generate(work / "src", args.n)
         out = work / "cpp"
-        r = subprocess.run([str(args.snakehead), "cpp", str(main_py), "--no-modules", "-o", str(out)],
+        r = subprocess.run([str(args.snakehead), "emit", "cpp", str(main_py), "--cxx-modules=off", "-o", str(out)],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if r.returncode != 0:
-            print(f"FAIL snakehead cpp --no-modules:\n{r.stdout}{r.stderr}")
+            print(f"FAIL snakehead emit cpp --cxx-modules=off:\n{r.stdout}{r.stderr}")
             return 1
         files = {p.name: p.read_text(encoding="utf-8") for p in out.iterdir() if p.suffix in (".hpp", ".cpp")}
         depths = {s: deepest(files, s) for s in files if s.endswith(".cpp")}
@@ -169,10 +169,10 @@ def main() -> int:
         ok = depth <= 1
         print(f"{'ok' if ok else 'FAIL'}: {len(sources)} sources, the deepest nesting of generated headers {depth} ({worst})")
         if args.cc:
-            r = subprocess.run([str(args.snakehead), "run", str(main_py), "--no-modules", "--cc", args.cc,
-                                "-o", str(work / "build")], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            r = subprocess.run([str(args.snakehead), "run", "--native", str(main_py), "--cxx-modules=off", "--cc", args.cc,
+                                "--build-dir", str(work / "build")], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             built = r.returncode == 0 and r.stdout.strip() == str(args.n - 1)
-            print(f"{'ok' if built else 'FAIL'}: snakehead run --no-modules --cc {args.cc}"
+            print(f"{'ok' if built else 'FAIL'}: snakehead run --cxx-modules=off --cc {args.cc}"
                   + ("" if built else f"\n{r.stdout[-2000:]}{r.stderr[-2000:]}"))
             ok = ok and built
             if compilers(args.cc) is not None:

@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* How many names of a program's dynamic modules have a type, the last lines of
-   `snakehead check --show-inferred` (docs/design/dynamic-speed.md, 9). *)
+   `snakehead check --report=types` (docs/design/dynamic-speed.md, 9). *)
 open Hir
 
 type kind = Parameter | Result | Local | Field | Global

@@ -30,14 +30,14 @@ and a job run it in steps at the safe points of their compiled code, whose refer
 0: an idle point, where no compiled frame is live. The C++ stack is never scanned.
 
 A second implementation of the same API, the mini collector, is selected with
-`-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers. At a safe point of compiled
+`-DSNAKEHEAD_GC_MINI` (`snakehead run --native --gc mini`). It is for microcontrollers. At a safe point of compiled
 code it scans no memory for roots, unless it compacts or the port has other tasks (FreeRTOS); elsewhere (inside
 an allocation, in a host's entry) it scans the stacks, static data and the C heap. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
 the rest of this section, but for the comparison that follows, describes the default collector, a compiled program's.
 
 ### The two collectors
 
-A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead vm --run`,
+A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead run`,
 `repl`, a bundle) ([usage.md](usage.md), "The register VM and the REPL"). A board's VM has `mini`. The answers of a program are the same with both.
 
 `gc.disable()` holds the automatic collections off with both. The mini collector's memory has an end: an allocation that finds no room takes more where there is some, and where there
@@ -1039,7 +1039,7 @@ storage first in the body, `snakehead::stack<Hit> hit_obj;`, and builds it in pl
 `Hit* h = hit_obj.make(...)` where it would write `snakehead::make<Hit>(...)`; locals stay pointers.
 A local that escapes takes every value assigned to it along.
 
-- `snakehead check --escapes FILE` prints every site with its placement and the reason; a `@noalloc`
+- `snakehead check --report=escapes FILE` prints every site with its placement and the reason; a `@noalloc`
   rejection names the escaping use ("allocates a Vec object (it escapes: returned at line 14)").
 - `SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"` builds with AddressSanitizer; every case and corpus
   program runs clean with `detect_stack_use_after_return=1` (Linux clang).

@@ -507,7 +507,7 @@ def below_and_above(snakehead: Path, shvm: Path, out: Path, seeds: int) -> int:
     def one(seed: int) -> str:
         src, image = out / f"around_{seed}.py", out / f"around_{seed}.shbc"
         src.write_text(around_the_threshold(seed))
-        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             return f"does not compile: {c.stderr[-600:]}"
         got = {}
@@ -1026,7 +1026,7 @@ def classes(snakehead: Path, shvm: Path, out: Path) -> int:
                               ("classes_converted", steady + kept.replace("ROUNDS", "40000").replace("print(call(B(2), 's'))\n", ""), ("stats,100",))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text, encoding="utf-8")
-        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             print(f"FAIL {name}: does not compile\n{c.stderr[-2000:]}")
             failures += 1
@@ -1551,7 +1551,7 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
         name = f"loop_{loop}" if text is LOOPS else f"typed_loop_{loop}"
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(f"{'# snakehead: dynamic' if text is LOOPS else ''}\n{text}print({loop}(20))\nprint({loop}({rounds}))\n", encoding="utf-8")
-        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             return f"does not compile\n{c.stderr[-2000:]}"
         vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_VM_JIT": "stats,100"}, timeout=300)
@@ -1666,7 +1666,7 @@ def memory(snakehead: Path, shvm: Path, out: Path) -> int:
         return 0
     src, image = out / "idle.py", out / "idle.shbc"
     src.write_text(IDLE, encoding="utf-8")
-    subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, check=True)
+    subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, check=True)
     vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True)
     held = int(vm.stdout.strip() or 10**9)
     print(f"{'ok  ' if held <= IDLE_KB else 'FAIL'} memory of a program that does nothing: {held} KB, at most {IDLE_KB}")
@@ -1698,7 +1698,7 @@ def main() -> int:
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text)
-        c = subprocess.run([str(a.snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        c = subprocess.run([str(a.snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             print(f"FAIL {name}: does not compile\n{c.stderr[-3000:]}")
             failures += 1

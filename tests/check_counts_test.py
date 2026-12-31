@@ -83,7 +83,7 @@ print(use{k}(3))
 
 def counts(program: Path) -> tuple[int, int, int]:
     env = {**os.environ, "SNAKEHEAD_CHECK_STATS": "1"}
-    r = subprocess.run([str(SNAKEHEAD), "check", "--no-ast-compare", str(program)], capture_output=True, text=True, encoding="utf-8", env=env, cwd=ROOT)
+    r = subprocess.run([str(SNAKEHEAD), "check", "-X", "no-ast-compare", str(program)], capture_output=True, text=True, encoding="utf-8", env=env, cwd=ROOT)
     m = re.search(r"^check: (\d+) loads, .*?program: \d+ statements, (\d+) checked.*?standard library: \d+ statements, (\d+) checked", r.stderr, re.M)
     if r.returncode != 0 or m is None:
         raise SystemExit(f"FAIL {program}: {r.stdout[-1000:]}{r.stderr[-2000:]}")

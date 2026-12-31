@@ -468,7 +468,7 @@ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) ~(ma
   List.iter (fun (f : func) -> enter_mod f.fmod; place (`F f) f.body ~generator:(f.generator <> None)) funcs;
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod; place (`M me) me.mbody ~generator:false) meths
 
-(* `snakehead check --escapes`: every allocation site, where its object lives and why; [modules]
+(* `snakehead check --report=escapes`: every allocation site, where its object lives and why; [modules]
    in order, each named by its file. *)
 let report (modules : (string * string) list) =
   List.concat_map (fun (md, file) ->

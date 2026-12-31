@@ -125,7 +125,7 @@ def main() -> int:
     text_of = {t: t.read_text(encoding="utf-8") for t in tests}
     if args.gc_mini is not None:
         tests = [t for t in tests if GC_MINI_SKIP_MARK not in text_of[t] and THREADS_MARK not in text_of[t]]
-    # A test whose text names NO_BIGINT_MARK is of the 64-bit int that wraps (--no-bigint): built
+    # A test whose text names NO_BIGINT_MARK is of the 64-bit int that wraps (--int=native): built
     # with SNAKEHEAD_BIGINT 0 against a runtime built the same way; one that names THREADS_MARK, with
     # SNAKEHEAD_THREADS; every other test with big integers and no threads.
     modes = {"": [], "-wrap": ["-DSNAKEHEAD_BIGINT=0"], "-threads": ["-DSNAKEHEAD_THREADS"]}

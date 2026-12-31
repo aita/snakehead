@@ -108,7 +108,7 @@ Figures of 2026-12-26: 0.4 at ad910818d. A virtual machine with Linux and 4 CPUs
 moves by up to a third between runs; clang 18, PyPy 3.11.15, CPython 3.14.6, node 22.24, ruby 3.3.6.
 
 The ways of running Snakehead: as built from the code without hints; `typed`, the same program with type hints
-(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--no-bigint`, so ints are 64 bits and wrap; the register
+(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--int=native`, so ints are 64 bits and wrap; the register
 VM with and without its JIT. What `typed` gains over the code without hints is what inference can still find; what it
 lacks to C++ is the runtime's own cost.
 
