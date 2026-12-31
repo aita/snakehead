@@ -1160,7 +1160,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
-      let ast = if not (Stdmods.in_dir u.path) then Syntax.Several_bases.module_ ~dynamic:(marked || dynamic) ~md:u.pyname
+      let ast = if not (Stdmods.in_dir u.path) then Syntax.Several_bases.module_ ~dynamic ~md:u.pyname
             ~absolute:(fun m level -> match from_module u { A.s = A.Pass; sloc = A.no_loc } m level with n -> Some n | exception Syntax.Diag.Error _ -> None) ast else ast in
       let ast = if Stdmods.in_dir u.path then ast else Syntax.Own_member.module_ ast in
       let ast = Syntax.Read_params.numeric ast in

@@ -1,125 +1,74 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
-63 538 class _TeeData[T]:
-109 61 def count(start: int = 0, step: int = 1) -> Iterator[int]:
-139 167 def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
-193 174 for d in data:
-198 175 s = next(flags, None)
-204 176 if s is None:
-205 177 return
-209 178 if s:
-211 179 yield d
-239 173 flags = iter(selectors)
-241 174 for d in data:
-315 414 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-389 424 yield x
-413 427 taken += 1
-415 428 yield x
-423 429 if taken >= stop:
-424 430 return
-444 436 taken += 1
-445 437 old = at
-446 438 at += step
-447 439 if at < old or (stop != -1 and at > stop):
-448 440 at = stop
-451 441 yield x
-459 442 more = True
-460 443 break
-480 416 taken = 0
-481 417 while taken < start:
-484 418 if not _advance(it):
-486 419 return
-489 420 taken += 1
-491 421 if step == 1:
-492 422 if stop == -1:
-494 423 for x in it:
-501 425 elif taken < stop:
-503 426 for x in it:
-515 431 return
-518 432 at = start
-519 433 while stop == -1 or taken < stop:
-520 434 more = False
-522 435 for x in it:
-529 444 if not more:
-530 445 return
-533 446 while taken < at:
-536 447 if not _advance(it):
-538 448 return
-541 449 taken += 1
-614 563 def reader(self) -> Iterator[T]:
-654 564 i = 0
-658 565 while self.fill(i):
-663 566 yield self.values[i]
-672 567 i += 1
-717 542 def __init__(self, it: Iterator[T]) -> None:
-719 543 self.it = it
-720 544 self.values: list[T] = []
-721 545 self.done = False
-722 546 self.running = False
-726 548 def fill(self, i: int) -> bool:
-730 549 while len(self.values) <= i and not self.done:
-731 550 if self.running:
-733 551 raise RuntimeError("cannot re-enter the tee iterator")
-736 552 self.running = True
-738 553 try:
-740 554 got = _take(self.it)
-l 739 742
-743 556 self.running = False
-l 743 744
-745 557 if len(got) == 0:
-746 558 self.done = True
-748 560 self.values.append(got[0])
-752 561 return i < len(self.values)
-756 563 def reader(self) -> Iterator[T]:
-762 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-764 44 return items
-785 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-789 392 count = len(args)
-792 393 if count < 1:
-794 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-797 395 if count > 3:
-799 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-802 397 start: int | None = None if count == 1 else args[0]
-803 398 stop: int | None = args[0] if count == 1 else args[1]
-804 399 step: int | None = None if count < 3 else args[2]
-805 400 if stop is not None and (stop < 0 or not _fits(stop)):
-806 402 if stop == -1 or not _fits(stop):
-809 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-817 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-822 405 first = 0 if start is None else start
-823 406 by = 1 if step is None else step
-824 407 if first < 0 or not _fits(first):
-827 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-832 409 if by < 1 or not _fits(by):
-834 410 raise ValueError("Step for islice() must be a positive integer or None.")
-838 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-846 452 def _advance[T](it: Iterator[T]) -> bool:
-853 453 for _ in it:
-855 454 return True
-858 455 return False
-862 458 def _take[T](it: Iterator[T]) -> list[T]:
-869 459 for x in it:
-871 460 return [x]
-874 461 return []
-883 514 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-890 516 if n < 0:
-892 517 raise ValueError("n must be >= 0")
-894 518 its: list[Iterator[T]] = []
-895 519 if n > 0:
-896 520 it = iter(iterable)
-897 521 reader = _TeeData(it).reader()
-899 523 copy = _copied(it, reader)
-900 524 its.append(reader if copy is None else copy)
-905 525 for _ in range(n - 1):
-918 526 more = _copied(its[0], reader)
-921 527 if more is not None:
-922 528 its.append(more)
-928 526 more = _copied(its[0], reader)
-931 527 if more is not None:
-932 528 its.append(more)
-939 529 return _as_tuple(*its)
-949 532 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
-951 535 return None
+72 61 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+102 167 def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
+156 174 for d in data:
+161 175 s = next(flags, None)
+167 176 if s is None:
+168 177 return
+172 178 if s:
+174 179 yield d
+202 173 flags = iter(selectors)
+204 174 for d in data:
+278 414 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+352 424 yield x
+376 427 taken += 1
+378 428 yield x
+386 429 if taken >= stop:
+387 430 return
+407 436 taken += 1
+408 437 old = at
+409 438 at += step
+410 439 if at < old or (stop != -1 and at > stop):
+411 440 at = stop
+414 441 yield x
+422 442 more = True
+423 443 break
+443 416 taken = 0
+444 417 while taken < start:
+447 418 if not _advance(it):
+449 419 return
+452 420 taken += 1
+454 421 if step == 1:
+455 422 if stop == -1:
+457 423 for x in it:
+464 425 elif taken < stop:
+466 426 for x in it:
+478 431 return
+481 432 at = start
+482 433 while stop == -1 or taken < stop:
+483 434 more = False
+485 435 for x in it:
+492 444 if not more:
+493 445 return
+496 446 while taken < at:
+499 447 if not _advance(it):
+501 448 return
+504 449 taken += 1
+589 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+593 392 count = len(args)
+596 393 if count < 1:
+598 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+601 395 if count > 3:
+603 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+606 397 start: int | None = None if count == 1 else args[0]
+607 398 stop: int | None = args[0] if count == 1 else args[1]
+608 399 step: int | None = None if count < 3 else args[2]
+609 400 if stop is not None and (stop < 0 or not _fits(stop)):
+610 402 if stop == -1 or not _fits(stop):
+613 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+621 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+626 405 first = 0 if start is None else start
+627 406 by = 1 if step is None else step
+628 407 if first < 0 or not _fits(first):
+631 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+636 409 if by < 1 or not _fits(by):
+638 410 raise ValueError("Step for islice() must be a positive integer or None.")
+642 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+650 452 def _advance[T](it: Iterator[T]) -> bool:
+657 453 for _ in it:
+659 454 return True
+662 455 return False
 file itertools.impl.cpp ../../stdlib/itertools.py
 65 71 n = start
 66 72 while True:
@@ -277,60 +226,58 @@ l 114 133
 l 134 137
 f 107 138 17 show
 141 0 
-175 3 import itertools
-176 0 
-181 24 for args in [(1, 3), (None, 2), ("a", 2), (1.5, 2), (0, "b"), (0, 1.5), (True, 3), (-1, 3), (0, -1), (0, -2), (None, None), (0, 3, 2), (0, 3, 0), (0, 3, "x"), (0, 3, None),
-241 26 show([1, "b", 2.5, None], *args)
-g 249
-250 26 show([1, "b", 2.5, None], *args)
-262 27 show(5, 1)
-263 28 show(5, "a")
-265 30 it = iter("abcdefg")
-268 31 print(list(islice(it, 1, 4, 2)), list(it))
-l 275 279
-l 280 281
-290 32 it = iter("abcdefg")
-293 33 print(list(islice(it, 3)), list(it))
-l 300 304
-l 305 306
-316 34 g = itertools.islice(itertools.count(10), 5, None, 3)
-322 35 print(next(g), next(g), next(g))
-327 36 print([k for k in islice({"a": 1, "b": 2}, 1)])
-342 38 a, b = tee([1, "x", None])
-350 39 print(next(a), list(b), list(a), list(a))
-360 40 print([list(t) for t in itertools.tee(range(3), 3)], tee("ab", 0), len(tee("ab", True)))
-382 41 for bad in ["a", 1.5, -1]:
-388 42 try:
-390 43 tee([1], bad)
-l 389 393
-395 45 print(type(e).__name__, e)
-l 394 398
-401 46 try:
-402 47 tee(3)
-l 402 403
-405 49 print(e)
-l 404 407
-408 50 p, q = tee(iter([1, 2, 3, 4]))
-426 51 next(p)
-427 52 r, s = tee(p)
-444 53 print(next(p), next(r), list(s), list(q), list(p), list(r))
-474 54 m = q.__copy__()
-478 55 print(iter(q) is q, list(m))
-484 63 a, b = tee(boom())
-507 64 for t in (a, b, a):
-513 65 try:
-515 66 print(list(t))
-l 514 519
-520 68 print("ValueError", e)
-l 520 521
-524 69 x, y = tee(iter("abcd"))
-542 70 print(list(zip(x, islice(y, 1, None))))
-l 551 555
-l 556 557
-561 71 print(list(compress("abcdef", [1, 0, "", "x", None, 2.5])), list(itertools.compress([1, 2], [True])))
-l 582 586
-l 587 588
-f 142 590 1 <module>
-594 0 
-g 646
-g 650
+169 3 import itertools
+170 0 
+173 24 for args in [(1, 3), (None, 2), ("a", 2), (1.5, 2), (0, "b"), (0, 1.5), (True, 3), (-1, 3), (0, -1), (0, -2), (None, None), (0, 3, 2), (0, 3, 0), (0, 3, "x"), (0, 3, None),
+233 26 show([1, "b", 2.5, None], *args)
+g 241
+242 26 show([1, "b", 2.5, None], *args)
+254 27 show(5, 1)
+255 28 show(5, "a")
+257 30 it = iter("abcdefg")
+260 31 print(list(islice(it, 1, 4, 2)), list(it))
+l 267 271
+l 272 273
+282 32 it = iter("abcdefg")
+285 33 print(list(islice(it, 3)), list(it))
+l 292 296
+l 297 298
+308 34 g = itertools.islice(itertools.count(10), 5, None, 3)
+314 35 print(next(g), next(g), next(g))
+319 36 print([k for k in islice({"a": 1, "b": 2}, 1)])
+334 38 a, b = tee([1, "x", None])
+342 39 print(next(a), list(b), list(a), list(a))
+352 40 print([list(t) for t in itertools.tee(range(3), 3)], tee("ab", 0), len(tee("ab", True)))
+371 41 for bad in ["a", 1.5, -1]:
+377 42 try:
+379 43 tee([1], bad)
+l 378 382
+384 45 print(type(e).__name__, e)
+l 383 387
+390 46 try:
+391 47 tee(3)
+l 391 392
+394 49 print(e)
+l 393 396
+398 50 p, q = tee(iter([1, 2, 3, 4]))
+407 51 next(p)
+409 52 r, s = tee(p)
+416 53 print(next(p), next(r), list(s), list(q), list(p), list(r))
+430 54 m = q.__copy__()
+434 55 print(iter(q) is q, list(m))
+441 63 a, b = tee(boom())
+449 64 for t in (a, b, a):
+455 65 try:
+457 66 print(list(t))
+l 456 461
+462 68 print("ValueError", e)
+l 462 463
+467 69 x, y = tee(iter("abcd"))
+475 70 print(list(zip(x, islice(y, 1, None))))
+483 71 print(list(compress("abcdef", [1, 0, "", "x", None, 2.5])), list(itertools.compress([1, 2], [True])))
+l 504 508
+l 509 510
+f 142 512 1 <module>
+516 0 
+g 568
+g 572

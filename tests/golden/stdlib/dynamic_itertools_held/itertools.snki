@@ -49,20 +49,9 @@ def _take[T](it: Iterator[T]) -> list[T]: may raise TypeError, IndexError, KeyEr
 def _snk_zip_longest_mixed[A, B](a: Iterator[A], b: Iterator[B]) -> Iterator[tuple[A | None, B | None]]: generator; may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes a, b
 def pairwise[T](iterable: Iterator[T]) -> Iterator[tuple[T, T]]: generator; may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes iterable
 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes predicate, iterable
-def tee[T](iterable: Iterator[T], n: int) -> tuple[Iterator[T], ...]: may raise ValueError, TypeError, IndexError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes iterable
-def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None: noalloc
-class _TeeData: heap
-  field it: Iterator[T]
-  field values: list[T]
-  field done: bool
-  field running: bool
-  def __init__(it: Iterator[T]) -> None: may allocate; escapes it
-  def fill(i: int) -> bool: may raise RuntimeError, TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-  def reader() -> Iterator[T]: may allocate; escapes self
 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterator[tuple[A, B]]) -> Iterator[R]: generator; may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes function, iterable
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, id
 def _GroupByKey_groups[T, K](self: _GroupByKey[T, K]) -> Iterator[tuple[K, Iterator[T]]]: generator; may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
 def _GroupByKey_grouper[T, K](self: _GroupByKey[T, K], id: int) -> Iterator[T]: generator; may raise TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, id
-def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise RuntimeError, TypeError, IndexError, KeyError, ValueError, AttributeError, ZeroDivisionError, OverflowError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
-cpp-interface 9f808ab40c53c9b450c773b735ae1709
+cpp-interface 278ed3388c41f2dbafca623995b0fd45

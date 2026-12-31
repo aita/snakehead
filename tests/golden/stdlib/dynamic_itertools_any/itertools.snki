@@ -18,16 +18,6 @@ def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, TypeError, Overf
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
 def pairwise[T](iterable: Iterator[T]) -> Iterator[tuple[T, T]]: generator; may raise ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes iterable
 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes predicate, iterable
-def tee[T](iterable: Iterator[T], n: int) -> tuple[Iterator[T], ...]: may raise ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes iterable
-def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None: noalloc
-class _TeeData: heap
-  field it: Iterator[T]
-  field values: list[T]
-  field done: bool
-  field running: bool
-  def __init__(it: Iterator[T]) -> None: may allocate; escapes it
-  def fill(i: int) -> bool: may raise RuntimeError, ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
-  def reader() -> Iterator[T]: may allocate; escapes self
 def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes repeat
 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError, TypeError; may allocate; escapes given, repeat
 def _snk_product_mixed_2[A, B](a: Iterator[A], b: Iterator[B]) -> Iterator[tuple[A, B]]: may raise ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
@@ -38,5 +28,4 @@ def _snk_product_mixed_4[A, B, C, D](a: Iterator[A], b: Iterator[B], c: Iterator
 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]: generator; noalloc; escapes a, b, c, d
 def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes r
 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise TypeError, IndexError; may allocate; escapes pool, r
-def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise RuntimeError, ValueError, TypeError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes self
-cpp-interface 75c7d80f8614c61e2f857a1bbd78f531
+cpp-interface 9c3bf15ad2aca658349ad1d369af840e

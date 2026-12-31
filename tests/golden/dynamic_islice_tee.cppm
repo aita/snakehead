@@ -44,8 +44,6 @@ struct Place : Object {
 
 inline Any args{};
 inline bool snk_h_set_args{};
-inline Any q{};
-inline Any m{};
 inline Any _dyn_args_24_0{};
 inline bool snk_h_set_Zudyn_args_24_0{};
 inline Iterator<str>* it{};
@@ -54,13 +52,15 @@ inline Any a{};
 inline Any b{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
-inline Iterator<Int>* p{};
-inline Iterator<Int>* r{};
-inline Iterator<Int>* s{};
+inline Any p{};
+inline Any q{};
+inline Any r{};
+inline Any s{};
+inline Any m{};
 inline Any t{};
 inline bool snk_h_set_t{};
-inline Iterator<str>* x{};
-inline Iterator<str>* y{};
+inline Any x{};
+inline Any y{};
 
 // L58: def boom():
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -92,8 +92,6 @@ void show(Any xs, tuple_of<Any> _dyn_args);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, args);
-    py::trace(tracer, q);
-    py::trace(tracer, m);
     py::trace(tracer, _dyn_args_24_0);
     py::trace(tracer, it);
     py::trace(tracer, g);
@@ -101,8 +99,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, b);
     py::trace(tracer, bad);
     py::trace(tracer, p);
+    py::trace(tracer, q);
     py::trace(tracer, r);
     py::trace(tracer, s);
+    py::trace(tracer, m);
     py::trace(tracer, t);
     py::trace(tracer, x);
     py::trace(tracer, y);

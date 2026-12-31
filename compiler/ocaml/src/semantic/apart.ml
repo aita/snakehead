@@ -512,11 +512,16 @@ let idle_defs (states : state list) =
     | A.Tuple ts | A.List ts -> List.exists stores ts
     | A.Starred x -> stores x
     | _ -> false in
+  (* (one whose hints are all there says what it stores, called or not, and is typed code's: tests/marker_test.py) *)
+  let hinted f (d : A.funcdef) =
+    let own = d.fargs.posonlyargs @ d.fargs.args in
+    let own = if f.cls <> None then (match own with _ :: r -> r | [] -> []) else own in
+    d.returns <> None && List.for_all (fun (a : A.arg) -> a.annotation <> None) (own @ d.fargs.kwonlyargs @ Option.to_list d.fargs.vararg @ Option.to_list d.fargs.kwarg) in
   let st = List.hd states in
   for id = 0 to st.nfns - 1 do
     let f = st.fns.(id) in
     match f.body with
-    | Def d when not (Hashtbl.mem reached (f.u.cname, written f.loc) || f.ext || f.u.std || f.gen || f.is_async) && of_dynamic_code f.u
+    | Def d when not (hinted f d) && not (Hashtbl.mem reached (f.u.cname, written f.loc) || f.ext || f.u.std || f.gen || f.is_async) && of_dynamic_code f.u
                  && f.kind = Plain && d.decorators = [] && not (special f.name || List.mem f.name Unreached.called_by_runtime)
                  && (match f.parent with None -> true | Some p -> (match st.fns.(p).body with Module _ -> true | _ -> false))
                  && (match f.cls with Some c -> let k = st.classes.(c) in k.top && not (k.opaque || k.outside || k.enum) | None -> true)

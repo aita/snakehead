@@ -1,12 +1,3 @@
-[../../stdlib/itertools.py]
-_as_tuple: noraise; noalloc
-_take: may raise RuntimeError, ValueError, TypeError, IndexError; may allocate: line 459 resumes a generator, which may do anything
-tee: may raise ValueError, RuntimeError, TypeError, IndexError; may allocate: line 518 allocates a list
-_copied: noraise; noalloc
-_TeeData.__init__: noraise; may allocate: line 544 allocates a list
-_TeeData.fill: may raise RuntimeError, IndexError, TypeError, ValueError; may allocate: line 554 calls _take, which resumes a generator, which may do anything (line 459)
-_TeeData.reader: noraise; may allocate: line 563 creates a generator, which allocates its frame
-_TeeData_reader: may raise RuntimeError, IndexError, TypeError, ValueError; may allocate: line 563 is a generator, whose call allocates its frame
 [../../stdlib/_dyn_itertools.py]
 _Read.__init__: noraise; may allocate: line 260 allocates a list
 _Read.fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 265 runs a dynamic operation, which may do anything
@@ -18,7 +9,7 @@ tee: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Zero
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
 [dynamic_tee_again.py]
 counted: may raise TypeError; may allocate: line 8 is a generator, whose call allocates its frame
-main: may raise IndexError, ValueError, RuntimeError, TypeError, StopIteration; may allocate: line 15 allocates a list
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 calls tee, which runs a dynamic operation, which may do anything (line 314)
 drawn: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which runs a dynamic operation, which may do anything (line 17)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 17)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 17)

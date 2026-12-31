@@ -24,8 +24,8 @@ import snakehead;
 namespace snk::dyn_typed_dict_changes {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::NotImplementedError, py::Object, py::dict, py::fn,
-        py::list, py::set, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::dict, py::fn, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_typed_dict_changes.py";
 
@@ -111,28 +111,26 @@ str result(Any f, tuple_of<Any> _dyn_args)
 // L37: def put(d, k, v):
 SNK_SMALL void put(Any d, Any k, Any v)
 {
-    SNK_DEF_LEAF("put", 37, void);
+    SNK_DEF("put", 37, void);
 
-    // L38: d[k] = v
-    SNK_RAISE(py::exception_with<NotImplementedError>(), 38);
+    py::dyn::setitem(d, k, v);  SNK_CHECK_GC(38);
 }
 
 // L37: def put(d, k, v):
 void snk_h_ov200_put(Any d, Any k, Int v)
 {
-    SNK_DEF_LEAF("put", 37, void);
+    SNK_DEF("put", 37, void);  SNK_ROOTS(d, k, v);
 
-    // L38: d[k] = v
-    SNK_RAISE(py::exception_with<NotImplementedError>(), 38);
+    py::dyn::setitem(d, k, py::box(v));  SNK_DROP(d, k, v); SNK_CHECK_GC(38);
 }
 
 // L37: def put(d, k, v):
 void snk_h_ov250_put(Any d, std::variant<double, Int> k, str v)
 {
-    SNK_DEF_LEAF("put", 37, void);
+    SNK_DEF("put", 37, void);  SNK_ROOTS(d, k, v);
 
-    // L38: d[k] = v
-    SNK_RAISE(py::exception_with<NotImplementedError>(), 38);
+    py::dyn::setitem(d, std::visit([](const auto& v) { return py::box(v); }, k), py::box(v));
+            SNK_DROP(d, k, v); SNK_CHECK_GC(38);
 }
 
 // L41: def take(d, k):
@@ -700,23 +698,22 @@ Any lambda_closure_24::operator()(Any d)
 
 Any lambda_closure_25::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 72, Any);
+    SNK_DEF("<lambda>", 72, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L72: put(d, 7, "s")
     dyn_typed_dict_changes::snk_h_ov250_put(d, std::variant<double, Int>{std::in_place_index<1>, 7},
-            "s");  SNK_CHECK(72);  SNK_ROOTS((Any) shorter_value);
+            "s");  SNK_CHECK_GC(72);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
 
 Any lambda_closure_26::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 72, Any);
+    SNK_DEF("<lambda>", 72, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L72: put(d, 1.0, "s")
     dyn_typed_dict_changes::snk_h_ov250_put(d,
-            std::variant<double, Int>{std::in_place_index<0>, 1.0}, "s");  SNK_CHECK(72);
-            SNK_ROOTS((Any) shorter_value);
+            std::variant<double, Int>{std::in_place_index<0>, 1.0}, "s");  SNK_CHECK_GC(72);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }

@@ -4217,7 +4217,8 @@ constinit thread_local bool above_rooted = false;
 template <class F>
 void each_value(const Any& v, F fn)
 {
-    if (is_iter(v) || (has_table(v) && !is_tuple(v) && has_method(v, "__iter__"_site))) {
+    // (typed code's list, read live: a __hash__ may change it)
+    if (is_iter(v) || is_field_list(v) || (has_table(v) && !is_tuple(v) && has_method(v, "__iter__"_site))) {
         const Any it = is_iter(v) ? v : make_iter(v, true);
         if (raised())
             return;
@@ -8155,7 +8156,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
                 }
                 acc = Any::of_float(floats.value());
             }
-            acc = add(acc, v);
+            {
+                const Unrooted unrooted;   // (an __add__ may collect: the iterator and what it gave are in no root)
+                acc = add(acc, v);
+            }
             if (raised())
                 return acc;
             if (stage == SumStage::Ints && is_intlike(v) && fits_word(v) && fits_word(acc))

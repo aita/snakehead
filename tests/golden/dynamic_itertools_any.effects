@@ -16,11 +16,6 @@ _advance: may raise ValueError, TypeError, OverflowError, IndexError, AttributeE
 _take: may raise ValueError, TypeError, OverflowError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 459 resumes a generator, which may do anything
 pairwise: may raise ValueError, TypeError, OverflowError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 490 is a generator, whose call allocates its frame
 takewhile: may raise ValueError, TypeError, OverflowError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 505 is a generator, whose call allocates its frame
-tee: may raise ValueError, TypeError, OverflowError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 518 allocates a list
-_copied: noraise; noalloc
-_TeeData.__init__: noraise; may allocate: line 544 allocates a list
-_TeeData.fill: may raise RuntimeError, ValueError, TypeError, OverflowError, IndexError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 554 calls _take, which resumes a generator, which may do anything (line 459)
-_TeeData.reader: noraise; may allocate: line 563 creates a generator, which allocates its frame
 product: may raise OverflowError, ValueError, TypeError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 590 allocates a list
 _product: may raise IndexError, TypeError; may allocate: line 596 is a generator, whose call allocates its frame
 _snk_product_mixed_2: may raise ValueError, TypeError, OverflowError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 632 allocates a list
@@ -31,7 +26,6 @@ _snk_product_mixed_4: may raise ValueError, TypeError, OverflowError, IndexError
 _product_4: noraise; may allocate: line 656 is a generator, whose call allocates its frame
 permutations: may raise OverflowError, ValueError, TypeError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 671 allocates a list
 _permutations: may raise TypeError, IndexError; may allocate: line 679 is a generator, whose call allocates its frame
-_TeeData_reader: may raise RuntimeError, ValueError, TypeError, OverflowError, IndexError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 563 is a generator, whose call allocates its frame
 [../../stdlib/_dyn_itertools.py]
 _size: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 runs a dynamic operation, which may do anything
 count: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 89 is a generator, whose call allocates its frame
