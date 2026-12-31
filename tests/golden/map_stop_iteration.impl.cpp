@@ -284,7 +284,7 @@ void nexts()
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(31);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(31);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(31);
     }
     fn<Int(Int)> snk_u_3 = map_stop_iteration::f;  SNK_KEEP(snk_u_3);
     Iterator<Int>* tmp_4 = py::map_iter(map_stop_iteration::f, py::iter_list(list<Int>{2, 3}));
@@ -343,7 +343,7 @@ void main()
                             SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK(54);
                 } else if (how == 1) {
                     // L55: print(list(map(f, xs)))
-                    list<Int> comp;  SNK_KEEP(comp);
+                    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
                     Int elt;  SNK_KEEP(elt);
                     Iterator<Int>* tmp_5 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(55);
@@ -365,7 +365,7 @@ void main()
                             SNK_KEEP(y); SNK_DROP(generator_3); SNK_CHECK(57);
                 } else if (how == 3) {
                     // L58: print([a + 1 for a in map(f, xs)])
-                    list<Int> comp_2;  SNK_KEEP(comp_2);
+                    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
                     Int a;  SNK_KEEP(a);
                     Iterator<Int>* tmp_7 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(58);
@@ -426,7 +426,7 @@ void main()
                     py::print(sum_of_comp);  SNK_CHECK(66);
                 } else {
                     // L67: print(sorted(map(f, xs)), tuple(filter(p, xs)))
-                    list<Int> comp_3;  SNK_KEEP(comp_3);
+                    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
                     Int elt_3;  SNK_KEEP(elt_3);
                     Iterator<Int>* tmp_14 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(67);
@@ -436,7 +436,7 @@ void main()
                     }
                             SNK_KEEP(elt_3); SNK_DROP(generator_8); SNK_CHECK(67);
                     comp_3.sort(false);
-                    list<Int> comp_4;  SNK_KEEP(comp_4);
+                    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                     Int elt_4;  SNK_KEEP(elt_4);
                     Iterator<Int>* tmp_15 = py::filter_iter(map_stop_iteration::p,
                             py::iter_list(xs));  SNK_CHECK(67);

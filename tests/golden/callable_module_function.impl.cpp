@@ -113,7 +113,7 @@ void snk_h_top()
             {"n", callable_module_function::no}});
     callable_module_function::table.set("z", callable_module_function::yes);
     // L53: print(sorted((k, v()) for k, v in table.items()))
-    list<std::pair<str, bool>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<str, bool>> comp_2 = list<std::pair<str, bool>>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = callable_module_function::table.items();  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();

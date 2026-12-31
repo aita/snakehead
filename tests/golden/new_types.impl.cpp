@@ -169,7 +169,7 @@ void main()
     //         range(3)], int(a) * 2)
     Int apply_1 = new_types::apply(new_types::next_id, a);  SNK_KEEP(apply_1); SNK_CHECK(55);
     bool snk_u_5 = py::hash_int(a) == py::hash_int(4);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp.append(i);
     }

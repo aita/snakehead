@@ -345,11 +345,12 @@ SNK_SMALL void SnkTag_::init_(str name)
 // L985: def __init__(self, qnames: Any, short_empty_elements: Any) -> None:
 SNK_SMALL void SnkWriter_::init_(Any qnames, Any short_empty_elements)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, qnames, short_empty_elements);
+    SNK_LIB_FRAME(void);
 
-    this->out_ = py::stored<list<str>>(this, list<str>());
+    this->out_ = py::stored<list<str>>(this, list<str>::to_fill());
     this->qnames = py::stored<Any>(this, qnames);
     this->short_empty_elements = py::stored<Any>(this, short_empty_elements);
+            SNK_ROOTS_IN(py::ctx(), this, qnames, short_empty_elements);
     // L989: self.short: bool = True if short_empty_elements else False
     bool tmp_1 = py::dyn::truth(short_empty_elements);  SNK_CHECK(989);
     this->short_ = tmp_1 ? true : false;
@@ -2040,8 +2041,8 @@ bool Element_iter::snk_h_step(Any& out)
         }
         children = *first;
         i = 0;
-        lists = list<list<Any>>();
-        places = list<Int>();
+        lists = list<list<Any>>::to_fill();
+        places = list<Int>::to_fill();
         while (true) {
             if (i >= py::len(children)) {
                 if (py::len(lists) == 0) {
@@ -5479,7 +5480,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
     bool tmp_31 = py::dyn::truth(attr_list);  SNK_CHECK(2147);
     if (tmp_31) {
         // L2148: write(''.join([f' {k}="{_escape_attrib_c14n(v)}"' for k, v in attr_list]))
-        list<str> comp_4;  SNK_KEEP(comp_4);
+        list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
         Any item2148_66;  SNK_KEEP(item2148_66);
         py::dyn::Loop loop_6 = py::dyn::loop(attr_list);  SNK_KEEP(loop_6); SNK_CHECK(2148);
         while (loop_6.next(item2148_66)) {  SNK_KEEP(item2148_66);
@@ -5817,7 +5818,7 @@ Any _is_tag(Any path)
     //               return False
     str tmp_3 = py::unbox_str(path, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(151);
     {
-        auto&& held = tmp_3.chars();  SNK_KEEP(held);
+        auto&& held = tmp_3.each_char();  SNK_KEEP(held);
         for (str _dyn_c_151_4 : held) {  SNK_KEEP(_dyn_c_151_4);
             c = py::box(_dyn_c_151_4);  SNK_KEEP(c);
             // L152: if c == "{":

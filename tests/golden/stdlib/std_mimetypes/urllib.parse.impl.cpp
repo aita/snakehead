@@ -358,7 +358,7 @@ bool _is_ipv6(str s)
             return false;
         }
         {
-            auto&& held_2 = part.chars();  SNK_KEEP(held_2);
+            auto&& held_2 = part.each_char();  SNK_KEEP(held_2);
             for (str c : held_2) {
                 if (!py::text_has("0123456789abcdefABCDEF", c)) {
                     return false;
@@ -382,7 +382,7 @@ void _check_bracketed_host(str hostname)
         bool good = py::len(version) != 0 && py::len(dot) != 0 && py::len(rest) != 0 &&
                 !rest.contains("\n");
         {
-            auto&& held_2 = version.chars();  SNK_KEEP(held_2);
+            auto&& held_2 = version.each_char();  SNK_KEEP(held_2);
             for (str c : held_2) {
                 if (!py::text_has("0123456789abcdefABCDEF", c)) {
                     good = false;
@@ -510,7 +510,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         if (item_1.isascii_() && url.unchecked(0).isalpha_()) {
             bool valid = true;
             {
-                auto&& held = url.slice(0, i).chars();  SNK_KEEP(held);
+                auto&& held = url.slice(0, i).each_char();  SNK_KEEP(held);
                 for (str c_item_1 : held) {
                     c = c_item_1;  SNK_KEEP(c);
                     if (
@@ -537,7 +537,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
     if (url.slice(0, 2) == "//") {
         Int delim = py::len(url);  SNK_KEEP(delim);
         {
-            auto&& held_2 = str("/?#").chars();  SNK_KEEP(held_2);
+            auto&& held_2 = str("/?#").each_char();  SNK_KEEP(held_2);
             for (str c_item_2 : held_2) {  SNK_KEEP(c_item_2);
                 c = c_item_2;  SNK_KEEP(c);
                 Int found = url.find(c, 2);
@@ -584,7 +584,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
             SNK_DROP(_, rest);
     if (netloc != none && !(*netloc).isascii_()) {
         {
-            auto&& held_3 = (*netloc).chars();  SNK_KEEP(held_3);
+            auto&& held_3 = (*netloc).each_char();  SNK_KEEP(held_3);
             for (str c_item_3 : held_3) {  SNK_KEEP(c_item_3);
                 c = c_item_3;  SNK_KEEP(c);
                 if (py::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠", c)) {

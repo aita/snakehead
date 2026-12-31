@@ -69,7 +69,7 @@ void basics()
     bool snk_u_1 = c->snk_u_ZuZucontains_Zu("server");
     bool snk_u_2 = c->snk_u_ZuZucontains_Zu("nope");
     Int snk_u_3 = c->snk_u_ZuZulen_Zu();  SNK_KEEP(snk_u_3);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 =
             py::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(c);
@@ -171,7 +171,7 @@ void basics()
     }
             SNK_DROP(SectionProxy_items_1, item46_8); SNK_CHECK(46);
     // L48: print([k for k in s], "host" in s, len(s), list(s.keys()), c.defaults()["base"])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str k_2;  SNK_KEEP(k_2);
     ::snk::configparser::SectionProxy_ZuZuiter_Zu* SectionProxy_iter_1 =
             py::make<::snk::configparser::SectionProxy_ZuZuiter_Zu>(s);
@@ -182,7 +182,7 @@ void basics()
             SNK_DROP(SectionProxy_iter_1, k_2); SNK_CHECK(48);
     bool _contains_1 = s->snk_u_ZuZucontains_Zu("host");  SNK_CHECK(48);
     Int _len_1 = s->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(48);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_2;  SNK_KEEP(elt_2);
     ::snk::configparser::SectionProxy_keys* SectionProxy_keys_1 =
             py::make<::snk::configparser::SectionProxy_keys>(s);  SNK_KEEP(SectionProxy_keys_1);
@@ -480,7 +480,7 @@ void options()
             SNK_KEEP(_getitem_13); SNK_CHECK(127);
     str _getitem_14 = _getitem_13->snk_u_ZuZugetitem_Zu("q");
             SNK_KEEP(_getitem_14); SNK_DROP(_getitem_13); SNK_CHECK(127);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 =
             py::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(n);

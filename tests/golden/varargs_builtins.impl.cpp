@@ -45,7 +45,7 @@ void describe(tuple_of<Int> xs)
                     (Iterator<Int>*) generator_2, (list<Int>) comp_2, (Int) elt_3,
                     (fn<bool(Int)>) snk_u_3, (Iterator<Int>*) generator_3);
     list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = py::reversed_list(xs);  SNK_KEEP(generator_1); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(6);
@@ -68,7 +68,7 @@ void describe(tuple_of<Int> xs)
         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
     }
             SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(9);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_3;  SNK_KEEP(elt_3);
     fn<bool(Int)> snk_u_3 = lambda_closure_1{};  SNK_KEEP(snk_u_3);
     Iterator<Int>* generator_3 = py::filter_iter(snk_u_3, py::iter_list(xs));

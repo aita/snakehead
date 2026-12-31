@@ -339,7 +339,7 @@ void main()
     py::print(two_names_1, two_names_2, through_calls_1, big_1,
             py::line_arg(chain_1));  SNK_CHECK_GC(158);
     // L160: print([branches(Node(0, 0.0), k) for k in range(5)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(160);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -383,7 +383,8 @@ void main()
     py::print(published_1);  SNK_GC();
     t->join(Optional<double>{py::nothing});  SNK_CHECK(174);
     py::store(s, s->count, 0);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu176_9 = 0; ZuZu176_9 < 3; ) {  SNK_GC_POLL(176);
         const std::int64_t ZuZu176_9_end_1 = py::range_block_end(ZuZu176_9, 3, 1);
         for (; ZuZu176_9 < ZuZu176_9_end_1; ZuZu176_9++) {  SNK_GC();

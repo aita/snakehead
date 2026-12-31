@@ -52,8 +52,8 @@ f 244 257 47 add
 260 5 class Node:
 266 6 next: "Node | None" = None
 271 7 tag: int | str = 0
-284 8 items: list[int] = []
-288 55 a, b = Node(1), Node(9)
+274 8 items: list[int] = []
+278 55 a, b = Node(1), Node(9)
 292 56 a.link(b)
 294 57 print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
 326 58 print(a.bad(), a.bad())

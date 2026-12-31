@@ -1802,7 +1802,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 72 91 def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
 76 92 self._sep = sep     # a character * and ? do not match
 77 93 self._fold = fold   # without regard to case
-81 94 self._pieces: list[Piece] = []
+78 94 self._pieces: list[Piece] = []
 82 95 if fold:
 83 96 pattern = pattern.lower()
 85 98 self._ends = sep == "" and pattern.count("*") == 1 and "?" not in pattern and "[" not in pattern
@@ -2526,86 +2526,86 @@ l 1959 1960
 2021 245 self._next += 1
 2023 246 return self._entries[self._next - 1]
 2029 248 def close(self) -> None:
-2033 249 self._entries = []
-2037 251 def __enter__(self) -> "ScandirIterator":
-2039 252 return self
-2044 254 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-2047 255 self.close()
-2052 242 def __next__(self) -> DirEntry:
-2059 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
-2063 93 p = fspath(path)
-2066 94 r = lib.sys_mkdir(encode_path(p), mode)
-2072 95 if r < 0:
-2074 96 raise path_error(r, p)
-2087 99 def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
-2091 108 p = fspath(name)
-2093 109 head, tail = path.split(p)
-2097 110 if not tail:
-2099 111 head, tail = path.split(head)
-2113 112 if head and tail and not path.exists(head):
-2118 113 try:
-2119 114 makedirs(head, exist_ok=exist_ok)
-l 2119 2121
-l 2122 2122
-2123 118 if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
-2124 119 return
-2128 120 try:
-2129 121 mkdir(p, mode)
-l 2129 2131
-2134 125 if not exist_ok or not path.isdir(p):
-2143 126 raise
-l 2132 2145
-2150 129 def rmdir(path: StrPath) -> None:
-2154 131 p = fspath(path)
-2157 132 r = lib.sys_rmdir(encode_path(p))
-2163 133 if r < 0:
-2165 134 raise path_error(r, p)
-2176 159 def _entries(p: str) -> tuple[str, list[str]]:
-2181 161 encoded = encode_path(p)
-2182 162 n = lib.sys_listdir(encoded)
-2185 163 while n == EINTR:
-2186 164 check_signals()
-2187 165 n = lib.sys_listdir(encoded)
-2192 166 if n < 0:
-2194 167 raise path_error(n, p)
-2199 168 names = decode_name(taken(n)).split("\0")
-2205 169 return names.pop(0), names
-2210 225 def _kind_of(p: str) -> int:
-2215 226 try:
-2217 227 return lstat(p).st_mode & 0o170000
-l 2216 2223
-2224 229 return 0
-l 2224 2225
-2226 226 try:
-2241 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
-2248 267 p = "." if path is None else fspath(path)
-2252 268 kinds, names = _entries(p)
-2255 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2288 369 def unlink(path: StrPath) -> None:
-2292 371 p = fspath(path)
-2295 372 r = lib.sys_unlink(encode_path(p))
-2301 373 if r < 0:
-2303 374 raise path_error(r, p)
-2310 377 def remove(path: StrPath) -> None:
-2314 379 unlink(path)
-2318 19 from io import open as fdopen
-2323 20 from os import path as path
-2324 32 from snakehead_osbase import environ as environ
-2326 53 name = "nt" if on_windows else "posix"
-2328 54 linesep = "\r\n" if on_windows else "\n"
-2332 66 O_RDONLY = lib.sys_open_flag(0)
-2336 67 O_WRONLY = lib.sys_open_flag(1)
-2340 68 O_RDWR = lib.sys_open_flag(2)
-2344 69 O_APPEND = lib.sys_open_flag(3)
-2348 70 O_CREAT = lib.sys_open_flag(4)
-2352 71 O_EXCL = lib.sys_open_flag(5)
-2356 72 O_TRUNC = lib.sys_open_flag(6)
-2361 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2365 74 O_CLOEXEC = lib.sys_open_flag(8)
-2369 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2373 76 O_DIRECTORY = lib.sys_open_flag(10)
-2377 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2384 19 from io import open as fdopen
+2031 249 self._entries = []
+2035 251 def __enter__(self) -> "ScandirIterator":
+2037 252 return self
+2042 254 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+2045 255 self.close()
+2050 242 def __next__(self) -> DirEntry:
+2057 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
+2061 93 p = fspath(path)
+2064 94 r = lib.sys_mkdir(encode_path(p), mode)
+2070 95 if r < 0:
+2072 96 raise path_error(r, p)
+2085 99 def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
+2089 108 p = fspath(name)
+2091 109 head, tail = path.split(p)
+2095 110 if not tail:
+2097 111 head, tail = path.split(head)
+2111 112 if head and tail and not path.exists(head):
+2116 113 try:
+2117 114 makedirs(head, exist_ok=exist_ok)
+l 2117 2119
+l 2120 2120
+2121 118 if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
+2122 119 return
+2126 120 try:
+2127 121 mkdir(p, mode)
+l 2127 2129
+2132 125 if not exist_ok or not path.isdir(p):
+2141 126 raise
+l 2130 2143
+2148 129 def rmdir(path: StrPath) -> None:
+2152 131 p = fspath(path)
+2155 132 r = lib.sys_rmdir(encode_path(p))
+2161 133 if r < 0:
+2163 134 raise path_error(r, p)
+2174 159 def _entries(p: str) -> tuple[str, list[str]]:
+2179 161 encoded = encode_path(p)
+2180 162 n = lib.sys_listdir(encoded)
+2183 163 while n == EINTR:
+2184 164 check_signals()
+2185 165 n = lib.sys_listdir(encoded)
+2190 166 if n < 0:
+2192 167 raise path_error(n, p)
+2197 168 names = decode_name(taken(n)).split("\0")
+2203 169 return names.pop(0), names
+2208 225 def _kind_of(p: str) -> int:
+2213 226 try:
+2215 227 return lstat(p).st_mode & 0o170000
+l 2214 2221
+2222 229 return 0
+l 2222 2223
+2224 226 try:
+2239 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
+2246 267 p = "." if path is None else fspath(path)
+2250 268 kinds, names = _entries(p)
+2253 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+2286 369 def unlink(path: StrPath) -> None:
+2290 371 p = fspath(path)
+2293 372 r = lib.sys_unlink(encode_path(p))
+2299 373 if r < 0:
+2301 374 raise path_error(r, p)
+2308 377 def remove(path: StrPath) -> None:
+2312 379 unlink(path)
+2316 19 from io import open as fdopen
+2321 20 from os import path as path
+2322 32 from snakehead_osbase import environ as environ
+2324 53 name = "nt" if on_windows else "posix"
+2326 54 linesep = "\r\n" if on_windows else "\n"
+2330 66 O_RDONLY = lib.sys_open_flag(0)
+2334 67 O_WRONLY = lib.sys_open_flag(1)
+2338 68 O_RDWR = lib.sys_open_flag(2)
+2342 69 O_APPEND = lib.sys_open_flag(3)
+2346 70 O_CREAT = lib.sys_open_flag(4)
+2350 71 O_EXCL = lib.sys_open_flag(5)
+2354 72 O_TRUNC = lib.sys_open_flag(6)
+2359 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2363 74 O_CLOEXEC = lib.sys_open_flag(8)
+2367 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2371 76 O_DIRECTORY = lib.sys_open_flag(10)
+2375 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2382 19 from io import open as fdopen
 file glob.cppm ../../stdlib/glob.py
 38 82 def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]:
 109 48 def iglob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,
@@ -2726,49 +2726,49 @@ l 59 62
 f 37 63 15 write
 67 21 def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None = None) -> None:
 71 22 found = [p.replace(os.sep, "/") for p in glob.glob(pattern, recursive=recursive, include_hidden=hidden, root_dir=root)]
-84 23 print(pattern, recursive, hidden, root, sorted(found))
-f 68 86 21 show
-89 26 def clean() -> None:
-95 27 for top, dirs, files in os.walk(ROOT, topdown=False):
-102 28 for f in files:
-103 29 os.remove(os.path.join(top, f))
-111 30 for d in dirs:
-112 31 os.rmdir(os.path.join(top, d))
-124 32 if os.path.isdir(ROOT):
-128 33 os.rmdir(ROOT)
-f 90 131 26 clean
-134 36 def main() -> None:
-148 37 for pat in PATTERNS:
-153 38 print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
-169 39 print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py", "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
-176 40 clean()
-177 41 for name in ["a.py", "b.py", "c.txt", ".hidden.py", "sub/d.py", "sub/deep/e.py", "sub/deep/f.txt", ".dot/g.py", "[x]/h.py"]:
-193 42 write(os.path.join(ROOT, name))
-201 43 for pattern in ["*.py", "*", ".*", "sub/*", "*/*.py", "*/", "sub", "sub/", "none", "none/*", "s*/d*/*.txt", "**", "**/", "**/*.py",
-230 45 for recursive in (False, True):
-233 46 show(pattern, recursive, False, ROOT)
-239 47 show("**", True, True, ROOT)
-240 48 show("**/*.py", True, True, ROOT)
-241 49 show(ROOT + "/*.py")
-243 50 show(ROOT + "/**/*.txt", True)
-246 51 show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
-254 52 for pat in ["*.py", "**/*.py", "a/**/b", "?x[!a-c]/.y", "[]-a]", "a+b/**", "[b-a]", "[!]", "**", "x//y/", "[a-c&&d]"]:
-276 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
-281 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
-283 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
-284 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
-290 55 print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
-293 56 it = glob.iglob("*.txt", root_dir=ROOT)
-297 57 print(next(it), next(it, "end"))
-300 58 clean()
-f 135 301 36 main
-304 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
-310 3 import fnmatch
-311 4 import glob
-312 5 import os
-314 7 ROOT = "build/std_glob.tmp"
-316 9 NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"]
-340 10 PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]",
-389 61 main()
-f 305 390 1 <module>
-394 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+85 23 print(pattern, recursive, hidden, root, sorted(found))
+f 68 87 21 show
+90 26 def clean() -> None:
+96 27 for top, dirs, files in os.walk(ROOT, topdown=False):
+103 28 for f in files:
+104 29 os.remove(os.path.join(top, f))
+112 30 for d in dirs:
+113 31 os.rmdir(os.path.join(top, d))
+125 32 if os.path.isdir(ROOT):
+129 33 os.rmdir(ROOT)
+f 91 132 26 clean
+135 36 def main() -> None:
+149 37 for pat in PATTERNS:
+154 38 print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
+170 39 print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py", "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
+177 40 clean()
+178 41 for name in ["a.py", "b.py", "c.txt", ".hidden.py", "sub/d.py", "sub/deep/e.py", "sub/deep/f.txt", ".dot/g.py", "[x]/h.py"]:
+194 42 write(os.path.join(ROOT, name))
+202 43 for pattern in ["*.py", "*", ".*", "sub/*", "*/*.py", "*/", "sub", "sub/", "none", "none/*", "s*/d*/*.txt", "**", "**/", "**/*.py",
+231 45 for recursive in (False, True):
+234 46 show(pattern, recursive, False, ROOT)
+240 47 show("**", True, True, ROOT)
+241 48 show("**/*.py", True, True, ROOT)
+242 49 show(ROOT + "/*.py")
+244 50 show(ROOT + "/**/*.txt", True)
+247 51 show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
+255 52 for pat in ["*.py", "**/*.py", "a/**/b", "?x[!a-c]/.y", "[]-a]", "a+b/**", "[b-a]", "[!]", "**", "x//y/", "[a-c&&d]"]:
+277 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
+282 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
+284 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
+285 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
+291 55 print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
+294 56 it = glob.iglob("*.txt", root_dir=ROOT)
+298 57 print(next(it), next(it, "end"))
+301 58 clean()
+f 136 302 36 main
+305 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+311 3 import fnmatch
+312 4 import glob
+313 5 import os
+315 7 ROOT = "build/std_glob.tmp"
+317 9 NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"]
+341 10 PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]",
+390 61 main()
+f 306 391 1 <module>
+395 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""

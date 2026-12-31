@@ -129,13 +129,13 @@ SNK_SMALL void Late::init_()
 // L27: def go(self):
 SNK_SMALL Int Late::go()
 {
-    SNK_DEF("go", 27, Int);  SNK_ROOTS(this);
+    SNK_DEF("go", 27, Int);
 
-    this->v = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::some, list<Int>()});
-            SNK_GC();
+    this->v = py::stored<Optional<list<Int>>>(this,
+            Optional<list<Int>>{py::some, list<Int>::to_fill()});
     // L29: self.v.append(3)
     SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Late'", "list", "list|NoneType"), 29);
-    (*this->v).append(3);  SNK_GC();
+    (*this->v).append(3);  SNK_GC_WITH(this);
     // L30: return len(self.v)
     SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Late'", "list", "list|NoneType"), 30);
     return py::len(*this->v);
@@ -146,7 +146,7 @@ void Cells::init_(Int n)
 {
     SNK_DEF("__init__", 33, void);
 
-    list<Optional<Int>> comp;
+    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();
     // L34: [None for _ in range(n)]
     Int ZuZu34_21_from_1 = Int(0);
     Int ZuZu34_21_to_1 = n;
@@ -251,7 +251,7 @@ list<Optional<str>> table(Int n)
 {
     SNK_DEF("table", 41, list<Optional<str>>);
 
-    list<Optional<str>> comp;
+    list<Optional<str>> comp = list<Optional<str>>::to_fill();
     // L42: [None for _ in range(n)]
     Int ZuZu42_8_from_1 = Int(0);
     Int ZuZu42_8_to_1 = n;

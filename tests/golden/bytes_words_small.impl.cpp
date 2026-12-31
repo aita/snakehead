@@ -262,7 +262,7 @@ void main()
     SNK_DEF("main", 34, void);
 
     // L35: data = bytes(i * 29 % 128 for i in range(24))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(comp, (bytes) data, (Int) i, (py::shadow::ErasedWide) held, (Int) i_item_1,
                     (py::shadow::ErasedWide) held_2, (Int) i_item_2,
                     (py::shadow::ErasedWide) held_3, (Int) v, (Int) total_1, (Int) total_2,

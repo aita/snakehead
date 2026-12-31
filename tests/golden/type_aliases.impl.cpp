@@ -116,7 +116,7 @@ void main()
     py::print(type_aliases::describe(
             type_aliases::first(list<Ship*>{py::init(py::make<Ship>(), "a"),
             py::init(py::make<Ship>(), "b")})),
-            type_aliases::describe(type_aliases::first(list<Ship*>())));  SNK_CHECK_GC(68);
+            type_aliases::describe(type_aliases::first(list<Ship*>::to_fill())));  SNK_CHECK_GC(68);
     // L69: print(show(3), show("x"))
     str show_1 = type_aliases::show(std::variant<Int, str>{std::in_place_index<0>, 3});
             SNK_KEEP(show_1); SNK_CHECK(69);

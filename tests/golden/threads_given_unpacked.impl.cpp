@@ -56,8 +56,8 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    py::store_global(threads_given_unpacked::SEEN, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
+    py::store_global(threads_given_unpacked::SEEN,
+            py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_given_unpacked::MINE,
             py::stored_own_global<list<str>>(list<str>{"main"}));
 

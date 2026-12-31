@@ -172,8 +172,8 @@ void main()
 {
     SNK_DEF("main", 42, void);
 
-    list<Int> out_;
-    list<::snk::threading::Thread*> comp;
+    list<Int> out_ = list<Int>::to_fill();
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(out_, comp, (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
                     (fn<void()>) _call2_2, (::snk::threading::Thread*) thread_2,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
@@ -216,7 +216,7 @@ void main()
             SNK_KEEP(rest); SNK_DROP(out_); SNK_GC();
     // L52: print(len(rest), [rest.count(k) for k in range(4)], floats)
     Int snk_u = py::len(rest);  SNK_KEEP(snk_u);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t k_2 = 0; k_2 < 4; k_2++) {  SNK_GC();
         comp_2.append(rest.count(k_2), py::Asked{comp_own_1});

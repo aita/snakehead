@@ -469,7 +469,7 @@ void main()
         py::print("the counter is done");  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(c); py::expect_none_left(); SNK_GC();
     // L94: print(list(counting(Counter(3))))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     generator_stop_iteration::counting* counting_1 =
             py::make<generator_stop_iteration::counting>(py::init(py::make<Counter>(), 3));

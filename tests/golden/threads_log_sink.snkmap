@@ -223,9 +223,9 @@ l 577 578
 620 552 def logger(name: str, /) -> Logger:
 624 553 return _logger(name, {})
 628 185 _made: Final[list[_BuiltIn]] = []
-635 348 _state: Final = _State()
-637 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-646 185 _made: Final[list[_BuiltIn]] = []
+636 348 _state: Final = _State()
+638 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+647 185 _made: Final[list[_BuiltIn]] = []
 file threads_log_sink.cppm threads_log_sink.py
 file threads_log_sink.impl.cpp threads_log_sink.py
 31 11 def sink(r: log.Record) -> None:

@@ -156,39 +156,39 @@ f 175 193 63 work
 200 71 makers = [A, B, C, A, B, C]
 211 72 out = [0] * len(makers)
 213 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-230 74 for t in threads:
-232 75 t.start()
-234 76 for t in threads:
-236 77 t.join()
-239 78 print(out)
-f 197 240 70 main
-243 5 import threading
-248 0 
-250 40 k = 7
-253 81 main()
-f 244 254 1 <module>
-258 5 import threading
-g 324
-325 5 import threading
-g 327
-328 5 import threading
-g 330
-331 5 import threading
-g 333
-334 5 import threading
-g 356
-357 5 import threading
-g 359
-360 5 import threading
-g 362
-363 5 import threading
-g 365
-366 5 import threading
-g 396
-397 5 import threading
-g 399
-400 5 import threading
-g 402
-403 5 import threading
-g 405
-406 5 import threading
+231 74 for t in threads:
+233 75 t.start()
+235 76 for t in threads:
+237 77 t.join()
+240 78 print(out)
+f 197 241 70 main
+244 5 import threading
+249 0 
+251 40 k = 7
+254 81 main()
+f 245 255 1 <module>
+259 5 import threading
+g 325
+326 5 import threading
+g 328
+329 5 import threading
+g 331
+332 5 import threading
+g 334
+335 5 import threading
+g 357
+358 5 import threading
+g 360
+361 5 import threading
+g 363
+364 5 import threading
+g 366
+367 5 import threading
+g 397
+398 5 import threading
+g 400
+401 5 import threading
+g 403
+404 5 import threading
+g 406
+407 5 import threading

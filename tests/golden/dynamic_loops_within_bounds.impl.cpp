@@ -399,8 +399,7 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_2, (Int) b_item_1, (Int) a_1, (Int) b_1,
                     (std::tuple<Int, Int, Int>) after_1, (Int) steps_1,
                     (std::pair<Int, Int>) through_1, (std::pair<Int, Int>) through_2,
-                    (std::pair<Int, Int>) through_3, (py::shadow::ErasedWide) held_3,
-                    (Int) k_item_1);
+                    (py::shadow::ErasedWide) held_3, (Int) k_item_1);
     // L99: print(made(5, 1.5), made(5, 2.0**60), made(4, 1e300), made(0, 2.0))
 
     std::pair<Int, Int> made_1 = dynamic_loops_within_bounds::made(5, 1.5);
@@ -486,10 +485,9 @@ void snk_h_top()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }())}, 5);
             SNK_KEEP(through_2); SNK_CHECK(110);
-    std::pair<Int, Int> through_3 = dynamic_loops_within_bounds::through(list<Int>(), 1);
-            SNK_KEEP(through_3); SNK_CHECK_GC(110);
-    py::print(through_1, through_2, through_3);
-            SNK_DROP(through_1, through_2, through_3); SNK_CHECK_GC(110);
+    std::pair<Int, Int> through_3 = dynamic_loops_within_bounds::through(list<Int>::to_fill(), 1);
+            SNK_CHECK(110);
+    py::print(through_1, through_2, through_3);  SNK_DROP(through_1, through_2); SNK_CHECK_GC(110);
     {
         auto&& held_3 = list<Int>{3, std::int64_t{2147483648}, std::int64_t{35184372088832},
                 std::int64_t{2305843009213693952}};  SNK_KEEP(held_3);

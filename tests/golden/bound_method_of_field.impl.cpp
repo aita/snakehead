@@ -147,7 +147,7 @@ void main()
     // L53: print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
     bool result_3 = of_item(Int(5));  SNK_CHECK_GC(53);
     bool result_4 = of_value(Int(5));  SNK_CHECK_GC(53);
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     bool elt;
     Iterator<bool>* tmp_2 = py::map_iter(py::bind_method(inners.unchecked(0), &Inner::ask),
             py::iter_list(list<Int>{0, 1, 1}));

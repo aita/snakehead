@@ -287,7 +287,7 @@ str quote_from_bytes(bytes bs, str safe)
     if (py::len(bs) == 0) {
         return "";
     }
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     // L81: for i in range(len(bs)):
     //          b = bs[i]
     //          c = chr(b)
@@ -495,20 +495,20 @@ str unquote(str string, str encoding, str errors)
     if (!string.contains("%")) {
         return string;
     }
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     std::int64_t n = py::len(string).value();
     Int start = 0;  SNK_KEEP(start);
     while (start < py::small(n)) {
         Int end = start;  SNK_KEEP(end);
         // L173: ascii = ord(string[start]) < 128
-        Int tmp_1 = py::ord(string.unchecked(start.value()));  SNK_CHECK(173);
+        Int tmp_1 = py::ord_code(string.code_unchecked(start.value()));  SNK_CHECK(173);
         bool ascii = tmp_1 < 128;
         // L174: while end < n and (ord(string[end]) < 128) == ascii:
         //           end += 1
         while (true) {
             bool and_1 = end < py::small(n);
             if (and_1) {
-                Int tmp_2 = py::ord(string.unchecked(end.value()));  SNK_CHECK(174);
+                Int tmp_2 = py::ord_code(string.code_unchecked(end.value()));  SNK_CHECK(174);
                 and_1 = tmp_2 < 128 == ascii;
             }
             if (!and_1)
@@ -566,7 +566,7 @@ list<std::pair<str, str>> parse_qsl(str qs, bool keep_blank_values, bool strict_
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Separator must be of type string or bytes."))), 207);
     }
-    list<std::pair<str, str>> r;  SNK_KEEP(r);
+    list<std::pair<str, str>> r = list<std::pair<str, str>>::to_fill();  SNK_KEEP(r);
     if (py::len(qs) == 0) {
         return r;
     }
@@ -847,7 +847,7 @@ bool _is_ipv6(str s)
             return false;
         }
         {
-            auto&& held_2 = part.chars();  SNK_KEEP(held_2);
+            auto&& held_2 = part.each_char();  SNK_KEEP(held_2);
             for (str c : held_2) {
                 if (!py::text_has("0123456789abcdefABCDEF", c)) {
                     return false;
@@ -871,7 +871,7 @@ void _check_bracketed_host(str hostname)
         bool good = py::len(version) != 0 && py::len(dot) != 0 && py::len(rest) != 0 &&
                 !rest.contains("\n");
         {
-            auto&& held_2 = version.chars();  SNK_KEEP(held_2);
+            auto&& held_2 = version.each_char();  SNK_KEEP(held_2);
             for (str c : held_2) {
                 if (!py::text_has("0123456789abcdefABCDEF", c)) {
                     good = false;
@@ -999,7 +999,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         if (item_1.isascii_() && url.unchecked(0).isalpha_()) {
             bool valid = true;
             {
-                auto&& held = url.slice(0, i).chars();  SNK_KEEP(held);
+                auto&& held = url.slice(0, i).each_char();  SNK_KEEP(held);
                 for (str c_item_1 : held) {
                     c = c_item_1;  SNK_KEEP(c);
                     if (
@@ -1026,7 +1026,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
     if (url.slice(0, 2) == "//") {
         Int delim = py::len(url);  SNK_KEEP(delim);
         {
-            auto&& held_2 = str("/?#").chars();  SNK_KEEP(held_2);
+            auto&& held_2 = str("/?#").each_char();  SNK_KEEP(held_2);
             for (str c_item_2 : held_2) {  SNK_KEEP(c_item_2);
                 c = c_item_2;  SNK_KEEP(c);
                 Int found = url.find(c, 2);
@@ -1073,7 +1073,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
             SNK_DROP(_, rest);
     if (netloc != none && !(*netloc).isascii_()) {
         {
-            auto&& held_3 = (*netloc).chars();  SNK_KEEP(held_3);
+            auto&& held_3 = (*netloc).each_char();  SNK_KEEP(held_3);
             for (str c_item_3 : held_3) {  SNK_KEEP(c_item_3);
                 c = c_item_3;  SNK_KEEP(c);
                 if (py::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠", c)) {
@@ -1309,7 +1309,7 @@ str urljoin(str base, str url, bool allow_fragments)
         if (py::len(segments) > 2) {
             // L610: segments = [segments[0], *[s for s in segments[1:-1] if s], segments[-1]]
             list<str> part_display{segments.unchecked(0)};  SNK_KEEP(part_display);
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             {
                 auto&& held_3 = segments.slice(1, -1);  SNK_KEEP(held_3);
                 for (str s : held_3) {
@@ -1324,7 +1324,7 @@ str urljoin(str base, str url, bool allow_fragments)
         }
     }
             SNK_DROP(base_parts);
-    list<str> resolved;  SNK_KEEP(resolved);
+    list<str> resolved = list<str>::to_fill();  SNK_KEEP(resolved);
     for (str seg : segments) {  SNK_KEEP(seg);
         if (seg == "..") {
             if (py::len(resolved) != 0) {

@@ -42,7 +42,7 @@ list<Int> count(str name, Int n)
             (Int) i_big_1);
 
     py::print_with(" ", "; ", name, "starts");  SNK_CHECK_GC(16);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     // L18: for i in range(n):
     //          print(i, end=" " if i < n - 1 else "\n")
     //          out.append(i * i)
@@ -105,7 +105,7 @@ void main()
             +[](str a0, Int a1) -> list<Int> { return jobs_ordered::count(a0, a1); }, "a", 3);
             SNK_KEEP(a); SNK_CHECK_GC(34);
     py::print("submitted a", a->done());  SNK_GC();
-    list<py::Future<list<Int>>*> comp;  SNK_KEEP(comp);
+    list<py::Future<list<Int>>*> comp = list<py::Future<list<Int>>*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 3; k++) {  SNK_GC();
         // L36: [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
         py::Future<list<Int>>* tmp_1 = py::submit_job(ex,
@@ -114,7 +114,7 @@ void main()
         comp.append(tmp_1);
     }
     list<py::Future<list<Int>>*> bs = comp;  SNK_KEEP(bs);
-    list<py::Future<Int>*> comp_2;  SNK_KEEP(comp_2);
+    list<py::Future<Int>*> comp_2 = list<py::Future<Int>*>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = list<Int>{4, 7, 10};  SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(37);

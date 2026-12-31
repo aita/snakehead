@@ -475,16 +475,16 @@ f 148 180 22 resizer
 194 30 bad: list[int] = []
 195 31 lock = threading.Lock()
 196 32 ts = [threading.Thread(target=reader, args=(buf, bad, lock)) for _ in range(3)]
-213 33 ts.append(threading.Thread(target=resizer, args=(buf,)))
-221 34 for t in ts:
-223 35 t.start()
-225 36 for t in ts:
-227 37 t.join()
-231 38 print(len(buf), bad, REC.unpack_from(buf))
-f 184 249 28 main
-252 4 import struct
-260 7 REC = struct.Struct("<4H")
-266 8 ROUNDS = 3000
-268 41 main()
-f 253 269 1 <module>
-273 4 import struct
+214 33 ts.append(threading.Thread(target=resizer, args=(buf,)))
+222 34 for t in ts:
+224 35 t.start()
+226 36 for t in ts:
+228 37 t.join()
+232 38 print(len(buf), bad, REC.unpack_from(buf))
+f 184 250 28 main
+253 4 import struct
+261 7 REC = struct.Struct("<4H")
+267 8 ROUNDS = 3000
+269 41 main()
+f 254 270 1 <module>
+274 4 import struct

@@ -81,7 +81,7 @@ void main()
             SNK_DROP(xs); SNK_CHECK(18);
     py::print(bisect_left_4, bisect_right_4);  SNK_CHECK_GC(18);
     // L19: print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<Int>{33, 99, 77, 70, 89, 90, 100};  SNK_KEEP(held_2);
         for (Int s : held_2) {  SNK_KEEP(s); SNK_GC_POLL(19);
@@ -90,7 +90,7 @@ void main()
         }
     }
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(19);
-    list<Int> ys;  SNK_KEEP(ys);
+    list<Int> ys = list<Int>::to_fill();  SNK_KEEP(ys);
     {
         auto&& held_3 = [] {
             static constexpr std::int32_t snk_rows_[] = {

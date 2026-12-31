@@ -34,7 +34,7 @@ Int junk(Int n)
 {
     SNK_DEF("junk", 15, Int);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L16: [str(i) + "-junk" for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -83,7 +83,7 @@ list<Item*> fresh(Int n)
 {
     SNK_DEF("fresh", 25, list<Item*>);
 
-    list<Item*> comp;
+    list<Item*> comp = list<Item*>::to_fill();
     // L26: [Item("n" + str((i * 7) % n), i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -153,7 +153,7 @@ fn<str(Item*)> with_capture(str prefix, Int n)
 {
     SNK_DEF("with_capture", 33, fn<str(Item*)>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L34: [prefix + str(i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -377,7 +377,7 @@ str lambda_closure_8::operator()(list<Int> v)
     SNK_DEF("<lambda>", 98, str);
 
     // L98: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))])
-    list<str> comp;  SNK_ROOTS(comp, (list<Int>) tmp_1, (Int) i);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (list<Int>) tmp_1, (Int) i);
     list<Int> tmp_1 = py::sorted_by(v, lambda_closure_7{}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
     for (Int i : tmp_1) {  SNK_KEEP(i); SNK_GC_POLL(98);

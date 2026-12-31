@@ -1878,7 +1878,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     if (!name.contains("$") && !name.contains("%")) {
         return name;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     std::int64_t i = 0;
     std::int64_t n = py::len(name).value();
     while (i < n) {
@@ -1950,7 +1950,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
             SNK_KEEP(held); SNK_DROP(fspath_1);
     auto& [drive, root, tail] = held;
     str prefix = drive + root;  SNK_KEEP(prefix);
-    list<str> kept;  SNK_KEEP(kept);
+    list<str> kept = list<str>::to_fill();  SNK_KEEP(kept);
     // L294: for part in tail.split("\\"):
     //           if not part or part == ".":
     //               continue
@@ -2160,7 +2160,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         list<str> tmp_1 = start_tail.split("\\");  SNK_CHECK(356);
         value_2 = tmp_1;  SNK_KEEP(value_2);
     } else {
-        value_2 = list<str>();  SNK_KEEP(value_2);
+        value_2 = list<str>::to_fill();  SNK_KEEP(value_2);
     }
     list<str> start_parts = value_2;  SNK_KEEP(start_parts); SNK_DROP(value_2);
     // L357: path_parts = path_tail.split("\\") if path_tail else []
@@ -2169,7 +2169,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         list<str> tmp_2 = path_tail.split("\\");  SNK_CHECK(357);
         value_3 = tmp_2;  SNK_KEEP(value_3);
     } else {
-        value_3 = list<str>();  SNK_KEEP(value_3);
+        value_3 = list<str>::to_fill();  SNK_KEEP(value_3);
     }
     list<str> path_parts = value_3;  SNK_KEEP(path_parts); SNK_DROP(value_3);
     std::int64_t i = 0;
@@ -2227,17 +2227,17 @@ void snk_h_top()
     //                                   + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}"
     //         for c in "123456789\xb9\xb2\xb3"])
     list<str> tmp_1 = list<str>{"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};  SNK_KEEP(tmp_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = str("123456789¹²³").chars();  SNK_KEEP(held);
+        auto&& held = str("123456789¹²³").each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             comp.append(py::format("COM", c));
         }
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
-        auto&& held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
+        auto&& held_2 = str("123456789¹²³").each_char();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);
             comp_2.append(py::format("LPT", c_2));
         }

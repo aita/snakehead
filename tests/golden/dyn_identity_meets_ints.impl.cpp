@@ -79,7 +79,7 @@ void snk_h_top()
     dyn_identity_meets_ints::d = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
             SNK_ROOTS(comp, (Any) comp_2, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
                     (Node*) x, (py::shadow::ErasedWide) held_2, (Node*) x_3, (Int) tmp_7,
                     (py::shadow::ErasedWide) held_3, (Node*) x_item_1, (Any) snk_u, (Node*) x_2,

@@ -1883,7 +1883,7 @@ str join(Any split_command)
     SNK_LIB_FRAME(str);
 
     // L355: return ' '.join(quote(arg) for arg in split_command)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;
             SNK_ROOTS_IN(py::ctx(), split_command, comp, (Any) arg, (py::dyn::Loop) loop_1);
     SNK_TRY {

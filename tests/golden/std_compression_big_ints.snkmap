@@ -2506,36 +2506,36 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 1013 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
 1020 623 """Decompress one or more frames of Zstandard compressed *data*.
 1021 632 results: list[bytes] = []
-1022 633 while True:
-1024 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1028 635 results.append(decomp.decompress(data))
-1035 636 if not decomp.eof:
-1042 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1047 638 data = decomp.unused_data
-1051 639 if not data:
-1052 640 break
-1056 641 return b"".join(results)
-1063 367 def bounds(self) -> tuple[int, int]:
-1068 372 return _bounds(self.value, True)
-1076 380 def bounds(self) -> tuple[int, int]:
-1081 385 return _bounds(self.value, False)
-1086 0 
-1091 150 zstd_version: str = _version()
-1095 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1102 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1107 0 
-g 1220
-g 1225
-g 1265
-g 1271
-g 1274
-g 1318
-g 1333
-g 1338
-g 1344
-g 1349
-g 1413
-g 1425
+1023 633 while True:
+1025 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1029 635 results.append(decomp.decompress(data))
+1036 636 if not decomp.eof:
+1043 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1048 638 data = decomp.unused_data
+1052 639 if not data:
+1053 640 break
+1057 641 return b"".join(results)
+1064 367 def bounds(self) -> tuple[int, int]:
+1069 372 return _bounds(self.value, True)
+1077 380 def bounds(self) -> tuple[int, int]:
+1082 385 return _bounds(self.value, False)
+1087 0 
+1092 150 zstd_version: str = _version()
+1096 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1103 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1108 0 
+g 1221
+g 1226
+g 1266
+g 1272
+g 1275
+g 1319
+g 1334
+g 1339
+g 1345
+g 1350
+g 1414
+g 1426
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):

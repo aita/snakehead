@@ -73,7 +73,7 @@ void main()
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(37);
         str one_1 = jobs_generic::one<str>(tmp_4);  SNK_KEEP(one_1); SNK_CHECK(37);
         py::print(one_1);  SNK_CHECK_GC(37);
-        list<Holder<str>*> comp;  SNK_KEEP(comp);
+        list<Holder<str>*> comp = list<Holder<str>*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(38);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC();

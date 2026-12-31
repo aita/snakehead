@@ -194,8 +194,9 @@ void main()
             (fn<void()>) _call1_3, (::snk::threading::Thread*) thread_3, (str) tmp_2);
 
     py::stack<::snk::threading::Thread> thread_obj;  SNK_KEEP(thread_obj);
-    list<str> out_;  SNK_KEEP(out_);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(69);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -224,10 +225,11 @@ void main()
             py::print(line);  SNK_CHECK(75);
         }
     }
-    out_ = list<str>();  SNK_KEEP(out_); SNK_GC();
+    out_ = list<str>::to_fill();  SNK_KEEP(out_);
     ::snk::threading::Event* gate = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(gate); SNK_GC();
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu78_9 = 0; ZuZu78_9 < 3; ) {  SNK_GC_POLL(78);
         const std::int64_t ZuZu78_9_end_1 = py::range_block_end(ZuZu78_9, 3, 1);
         for (; ZuZu78_9 < ZuZu78_9_end_1; ZuZu78_9++) {  SNK_GC();
@@ -262,7 +264,7 @@ void main()
     t->start();  SNK_CHECK(87);
     t->join(Optional<double>{py::nothing});  SNK_CHECK(88);
     py::print("left", done->is_set(), t->is_alive());  SNK_DROP(done); SNK_GC();
-    list<Worker*> comp_3;  SNK_KEEP(comp_3);
+    list<Worker*> comp_3 = list<Worker*>::to_fill();  SNK_KEEP(comp_3);
     {
         auto held_2 = list<Int>{10, 100, 1000};  SNK_KEEP(held_2);
         for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(90);

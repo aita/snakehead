@@ -371,7 +371,7 @@ void main()
     Int print_arg0 = py::not_none(t->root)->total();  SNK_KEEP(print_arg0); SNK_CHECK(136);
     SNK_REQUIRE(py::not_none_ok(t->root, "field 'root' of 'Tree'", "Tree.Node"), 136);  SNK_GC();
     snk_u_TreeZpNode* print_arg1 = py::not_none(t->root);  SNK_KEEP(print_arg1);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     nested_classes::Tree_values* Tree_values_1 = py::make<nested_classes::Tree_values>(t);
             SNK_KEEP(Tree_values_1);
@@ -453,7 +453,7 @@ void main()
     const py::Descriptor* print_arg3_3 = &snk_u_ShapeZpPointZpUnit::descriptor;
             SNK_KEEP(print_arg3_3);
     list<Int> print_arg5_2 = nested_classes::snk_h_class_ShapeZd_sizes;  SNK_KEEP(print_arg5_2);
-    list<snk_u_ShapeZpKind> comp_2;  SNK_KEEP(comp_2);
+    list<snk_u_ShapeZpKind> comp_2 = list<snk_u_ShapeZpKind>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = enum_members_(snk_u_ShapeZpKind{});  SNK_KEEP(held); SNK_GC();
         for (snk_u_ShapeZpKind k : held) {  SNK_KEEP(k); SNK_GC_POLL(150);

@@ -124,7 +124,7 @@ void mutate(Int how)
                 } else if (how == 4) {
                     d->clear();  SNK_CHECK(43);
                 } else if (how == 5) {
-                    d->extend(py::iter_list(list<Int>()));  SNK_CHECK(45);
+                    d->extend(py::iter_list(list<Int>::to_fill()));  SNK_CHECK(45);
                 } else if (how == 6) {
                     d->snk_u_ZuZudelitem_Zu(0);  SNK_CHECK(47);
                 } else if (how == 7) {
@@ -514,10 +514,10 @@ void main()
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(179);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<double>());  SNK_CHECK_GC(179);
+        max_of_comp = py::list_max(list<double>::to_fill());  SNK_CHECK_GC(179);
     }
     double print_arg2_3 = max_of_comp;
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     double elt_3;
     Iterator<double>* _iter_3 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
@@ -530,7 +530,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(179);
     comp_2.sort(true);  SNK_GC();
     list<double> print_arg3_3 = comp_2;  SNK_KEEP(print_arg3_3); SNK_DROP(comp_2);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_4;  SNK_KEEP(elt_4);
     fn<str(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<double>* _iter_4 = fs->snk_u_ZuZuiter_Zu();

@@ -87,11 +87,11 @@ file threads_given_dict.impl.cpp threads_given_dict.py
 35 16 SEEN.append("other")
 39 2 """The function a thread runs comes from a module variable's dict."""
 46 7 SEEN: list[str] = []
-48 8 MINE: list[str] = ["main"]
-51 19 CALLBACKS: dict[str, Callable[[], None]] = {"a": touch, "b": other}
-56 20 t = Thread(target=CALLBACKS["a"])
-66 21 t.start()
-67 22 t.join()
-68 23 print(SEEN, MINE)
-f 40 70 1 <module>
-74 2 """The function a thread runs comes from a module variable's dict."""
+47 8 MINE: list[str] = ["main"]
+50 19 CALLBACKS: dict[str, Callable[[], None]] = {"a": touch, "b": other}
+55 20 t = Thread(target=CALLBACKS["a"])
+65 21 t.start()
+66 22 t.join()
+67 23 print(SEEN, MINE)
+f 40 69 1 <module>
+73 2 """The function a thread runs comes from a module variable's dict."""

@@ -103,7 +103,8 @@ SNK_SMALL str early()
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
     // L45: return both(Bag([]), Bag([7, 7]))
-    str both_1 = protocol_called_early::both<Bag*, Bag*>(py::init(bag_obj.make(), list<Int>()),
+    str both_1 = protocol_called_early::both<Bag*, Bag*>(
+            py::init(bag_obj.make(), list<Int>::to_fill()),
             py::init(bag_obj_1.make(), list<Int>{7, 7}));  SNK_KEEP(both_1); SNK_CHECK_GC(45);
     return both_1;
 }

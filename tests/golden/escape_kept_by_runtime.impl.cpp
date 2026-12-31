@@ -311,11 +311,11 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    escape_kept_by_runtime::KEPT = py::stored_global<list<K*>>(list<K*>());  SNK_GC();
-    escape_kept_by_runtime::REPR = py::stored_global<list<R*>>(list<R*>());  SNK_GC();
-    escape_kept_by_runtime::STR = py::stored_global<list<T*>>(list<T*>());  SNK_GC();
+    escape_kept_by_runtime::KEPT = py::stored_global<list<K*>>(list<K*>::to_fill());
+    escape_kept_by_runtime::REPR = py::stored_global<list<R*>>(list<R*>::to_fill());
+    escape_kept_by_runtime::STR = py::stored_global<list<T*>>(list<T*>::to_fill());
 
-    escape_kept_by_runtime::main();  SNK_CHECK(87);
+    escape_kept_by_runtime::main();  SNK_CHECK_GC(87);
 }
 
 // The module's initialisation (escape_kept_by_runtime.py's top): it runs once, at the first import

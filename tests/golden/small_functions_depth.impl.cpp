@@ -193,7 +193,7 @@ void snk_h_top()
         small_functions_depth::t->add(3, 0, 1.0);  SNK_CHECK(61);
     } SNK_EXCEPT(IndexError, e) {
         // L63: print(e, [f.name for f in traceback.extract_tb(e.__traceback__)])
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         list<::snk::traceback::FrameSummary*> extract_tb_1 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
                 Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(63);
@@ -248,7 +248,7 @@ void snk_h_top()
             py::array<double> a_4 = small_functions_depth::a;
             double item_3{};
             SNK_REQUIRE(a_4.item(2, item_3), 79);
-            list<double> comp_2;  SNK_KEEP(comp_2);
+            list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
             py::array<double> a_5 = small_functions_depth::a;  SNK_KEEP(a_5);
             for (double x : a_5) {  SNK_GC_POLL(79);
                 comp_2.append(x);

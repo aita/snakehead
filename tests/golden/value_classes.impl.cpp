@@ -91,7 +91,7 @@ Big Big::times(Int k) const
     SNK_DEF("times", 52, Big);
 
     const Big self = *this;
-    list<str> comp;  SNK_ROOTS(k, self, comp);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(k, self, comp);
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }
@@ -155,8 +155,8 @@ SNK_SMALL void Body::init_(const Vec& at)
     SNK_DEF("__init__", 89, void);
 
     this->at = at;
-    this->last = Optional<Vec>{py::nothing};  SNK_ROOTS(this);
-    this->trail = py::stored<list<Vec>>(this, list<Vec>());  SNK_GC();
+    this->last = Optional<Vec>{py::nothing};
+    this->trail = py::stored<list<Vec>>(this, list<Vec>::to_fill());
 }
 
 // L94: def move(self, by: Vec) -> None:
@@ -302,7 +302,7 @@ void lists()
 {
     SNK_DEF("lists", 153, void);
 
-    list<P> comp;
+    list<P> comp = list<P>::to_fill();
             SNK_ROOTS(comp, (list<P>) xs, (list<P>) ys, (list<P>) zs, (list<P>) zs2,
                     (py::shadow::ErasedWide) held, (std::pair<P, P>) values_1, (tuple_of<P>) t,
                     (list<P>) unpacked171_4, (P) first, (list<P>) rest, (P) p,
@@ -416,7 +416,7 @@ void lists()
         py::print(comp_3, sum_of_comp);  SNK_CHECK_GC(187);
     }
     // L188: m = list(map(lambda p: p.x, ys))
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int elt;  SNK_KEEP(elt);
     fn<Int(P)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
     Iterator<Int>* generator_3 = py::map_iter(snk_u_1, py::iter_list(ys));
@@ -426,7 +426,7 @@ void lists()
     }
             SNK_KEEP(elt); SNK_DROP(generator_3); SNK_CHECK(188);
     list<Int> m = comp_4;  SNK_KEEP(m); SNK_DROP(comp_4);
-    list<P> comp_5;  SNK_KEEP(comp_5);
+    list<P> comp_5 = list<P>::to_fill();  SNK_KEEP(comp_5);
     P p_4 = py::unset<P>();  SNK_KEEP(p_4);
     // L189: [p for p in filter(lambda p: p.x > 2, ys)]
     fn<bool(P)> snk_u_2 = lambda_closure_4{};  SNK_KEEP(snk_u_2);
@@ -614,7 +614,7 @@ void main()
             SNK_CHECK(250);
     py::print(far_1);  SNK_CHECK_GC(250);
     Big b{3, false};  SNK_KEEP(b);
-    list<Big> kept;  SNK_KEEP(kept);
+    list<Big> kept = list<Big>::to_fill();  SNK_KEEP(kept);
     for (std::int64_t i = 1; i < 40; ) {  SNK_GC_POLL(253);
         const std::int64_t i_end_2 = py::range_block_end(i, 40, 1);
         for (; i < i_end_2; i++) {  SNK_GC();
@@ -665,11 +665,11 @@ void main()
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(267);
         py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(267);
     } SNK_END_TRY
-    list<list<Vec>> comp;  SNK_KEEP(comp);
+    list<list<Vec>> comp = list<list<Vec>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(268);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            list<Vec> comp_2;  SNK_KEEP(comp_2);
+            list<Vec> comp_2 = list<Vec>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t j = 0; j < 3; ) {  SNK_GC_POLL(268);
                 const std::int64_t j_end_1 = py::range_block_end(j, 3, 1);
                 for (; j < j_end_1; j++) {  SNK_GC();

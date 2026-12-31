@@ -2465,98 +2465,98 @@ file mimetypes.impl.cpp ../../stdlib/mimetypes.py
 315 443 extensions = list(self.types_map_inv[1].get(type, []))
 319 444 if not strict:
 320 445 for ext in self.types_map_inv[0].get(type, []):
-323 446 if ext not in extensions:
-324 447 extensions.append(ext)
-329 448 return extensions
-344 450 def guess_extension(self, type: str, strict: bool = True) -> str | None:
-348 463 extensions = self.guess_all_extensions(type, strict)
-349 464 if not extensions:
-350 465 return None
-352 466 return extensions[0]
-361 468 def read(self, filename: str, strict: bool = True) -> None:
-369 476 with open(filename, encoding='utf-8') as fp:
-381 477 self.readfp(fp, strict)
-l 379 382
-391 479 def readfp(self, fp: TextIO, strict: bool = True) -> None:
-410 487 while line := fp.readline():
-414 488 words = line.split()
-419 489 for i in range(len(words)):
-434 490 if words[i][0] == '#':
-437 491 del words[i:]
-438 492 break
-447 490 if words[i][0] == '#':
-450 491 del words[i:]
-451 492 break
-456 493 if not words:
-457 494 continue
-459 495 type, suffixes = words[0], words[1:]
-463 496 for suff in suffixes:
-464 497 self.add_type(type, '.' + suff, strict)
-470 399 return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
-483 407 return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
-511 503 def guess_type(url: str, strict: bool = True) -> tuple[str | None, str | None]:
-517 521 return _database().guess_type(url, strict)
-527 524 def guess_file_type(path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
-533 529 return _database().guess_file_type(path, strict=strict)
-551 532 def guess_all_extensions(type: str, strict: bool = True) -> list[str]:
-556 545 return _database().guess_all_extensions(type, strict)
-573 547 def guess_extension(type: str, strict: bool = True) -> str | None:
-578 559 return _database().guess_extension(type, strict)
-594 561 def add_type(type: str, ext: str, strict: bool = True) -> None:
-599 573 _database().add_type(type, ext, strict)
-604 576 def init(files: list[str] | None = None) -> None:
-608 579 inited = True    # so that MimeTypes.__init__() doesn't call us again
-610 581 found = _db
-613 582 if files is None or found is None:
-614 583 db = MimeTypes()
-617 585 if files is None:
-618 586 files = knownfiles
-620 588 files = knownfiles + files
-624 590 db = found
-628 592 for file in files:
-635 593 if os.path.isfile(file):
-639 594 db.read(file)
-643 595 encodings_map = db.encodings_map
-644 596 suffix_map = db.suffix_map
-646 597 types_map = db.types_map[1]
-649 598 common_types = db.types_map[0]
-650 600 _db = db
-658 603 def _database() -> MimeTypes:
-662 604 if _db is None:
-663 605 init()
-665 606 db = _db
-666 607 assert db is not None
-669 608 return db
-677 611 def read_mime_types(file: str) -> dict[str, str] | None:
-688 612 try:
-690 613 f = open(file, encoding='utf-8')
-l 689 701
-702 615 return None
-l 702 704
-705 612 try:
-707 616 with f:
-710 617 db = MimeTypes()
-712 618 db.readfp(f, True)
-714 619 return db.types_map[1]
-l 709 717
-719 616 with f:
-724 2 """Guess the MIME type of a file.
-730 34 import os
-731 35 import os.path
-732 36 import posixpath
-733 37 import urllib.parse
-735 48 knownfiles: list[str] = [
-750 60 inited: bool = False
-752 62 _suffix_map_default: dict[str, str] = {
-757 71 suffix_map: dict[str, str] = _suffix_map_default
-759 73 _encodings_map_default: dict[str, str] = {
-764 81 encodings_map: dict[str, str] = _encodings_map_default
-766 90 _types_map_default: dict[str, str] = {
-970 291 types_map: dict[str, str] = _types_map_default
-972 295 _common_types_default: dict[str, str] = {
-987 307 common_types: dict[str, str] = _common_types_default
-989 500 _db: MimeTypes | None = None
-994 2 """Guess the MIME type of a file.
+324 446 if ext not in extensions:
+325 447 extensions.append(ext)
+330 448 return extensions
+345 450 def guess_extension(self, type: str, strict: bool = True) -> str | None:
+349 463 extensions = self.guess_all_extensions(type, strict)
+350 464 if not extensions:
+351 465 return None
+353 466 return extensions[0]
+362 468 def read(self, filename: str, strict: bool = True) -> None:
+370 476 with open(filename, encoding='utf-8') as fp:
+382 477 self.readfp(fp, strict)
+l 380 383
+392 479 def readfp(self, fp: TextIO, strict: bool = True) -> None:
+411 487 while line := fp.readline():
+415 488 words = line.split()
+420 489 for i in range(len(words)):
+435 490 if words[i][0] == '#':
+438 491 del words[i:]
+439 492 break
+448 490 if words[i][0] == '#':
+451 491 del words[i:]
+452 492 break
+457 493 if not words:
+458 494 continue
+460 495 type, suffixes = words[0], words[1:]
+464 496 for suff in suffixes:
+465 497 self.add_type(type, '.' + suff, strict)
+471 399 return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
+484 407 return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
+512 503 def guess_type(url: str, strict: bool = True) -> tuple[str | None, str | None]:
+518 521 return _database().guess_type(url, strict)
+528 524 def guess_file_type(path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
+534 529 return _database().guess_file_type(path, strict=strict)
+552 532 def guess_all_extensions(type: str, strict: bool = True) -> list[str]:
+557 545 return _database().guess_all_extensions(type, strict)
+574 547 def guess_extension(type: str, strict: bool = True) -> str | None:
+579 559 return _database().guess_extension(type, strict)
+595 561 def add_type(type: str, ext: str, strict: bool = True) -> None:
+600 573 _database().add_type(type, ext, strict)
+605 576 def init(files: list[str] | None = None) -> None:
+609 579 inited = True    # so that MimeTypes.__init__() doesn't call us again
+611 581 found = _db
+614 582 if files is None or found is None:
+615 583 db = MimeTypes()
+618 585 if files is None:
+619 586 files = knownfiles
+621 588 files = knownfiles + files
+625 590 db = found
+629 592 for file in files:
+636 593 if os.path.isfile(file):
+640 594 db.read(file)
+644 595 encodings_map = db.encodings_map
+645 596 suffix_map = db.suffix_map
+647 597 types_map = db.types_map[1]
+650 598 common_types = db.types_map[0]
+651 600 _db = db
+659 603 def _database() -> MimeTypes:
+663 604 if _db is None:
+664 605 init()
+666 606 db = _db
+667 607 assert db is not None
+670 608 return db
+678 611 def read_mime_types(file: str) -> dict[str, str] | None:
+689 612 try:
+691 613 f = open(file, encoding='utf-8')
+l 690 702
+703 615 return None
+l 703 705
+706 612 try:
+708 616 with f:
+711 617 db = MimeTypes()
+713 618 db.readfp(f, True)
+715 619 return db.types_map[1]
+l 710 718
+720 616 with f:
+725 2 """Guess the MIME type of a file.
+731 34 import os
+732 35 import os.path
+733 36 import posixpath
+734 37 import urllib.parse
+736 48 knownfiles: list[str] = [
+751 60 inited: bool = False
+753 62 _suffix_map_default: dict[str, str] = {
+758 71 suffix_map: dict[str, str] = _suffix_map_default
+760 73 _encodings_map_default: dict[str, str] = {
+765 81 encodings_map: dict[str, str] = _encodings_map_default
+767 90 _types_map_default: dict[str, str] = {
+971 291 types_map: dict[str, str] = _types_map_default
+973 295 _common_types_default: dict[str, str] = {
+988 307 common_types: dict[str, str] = _common_types_default
+990 500 _db: MimeTypes | None = None
+995 2 """Guess the MIME type of a file.
 file std_mimetypes.cppm std_mimetypes.py
 file std_mimetypes.impl.cpp std_mimetypes.py
 33 7 def main() -> None:

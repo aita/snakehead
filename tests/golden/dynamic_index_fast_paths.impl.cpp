@@ -479,7 +479,7 @@ void snk_h_top()
     py::print(py::init_rooted(pair_obj.make(), 3, 4)->total());  SNK_CHECK_GC(92);
 
     {
-        auto&& held_6 = str("dfbBhHiIqQ").chars();  SNK_KEEP(held_6); SNK_GC();
+        auto&& held_6 = str("dfbBhHiIqQ").each_char();  SNK_KEEP(held_6); SNK_GC();
 
         for (str code_item_1 : held_6) {  SNK_KEEP(code_item_1); SNK_GC();
             dynamic_index_fast_paths::code = code_item_1;  SNK_POLL(94);

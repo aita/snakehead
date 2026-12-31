@@ -54,7 +54,7 @@ Any Writer::writerow(Any row)
                     (Any) _dyn_value_35_8, (py::dyn::Loop) loop_2, (str) value_5, (Any) tmp_18,
                     (str) join_row_1);
     how = py::dyn::getattr(site_quoting_1, this->_snk_dialect);  SNK_KEEP(how); SNK_CHECK(26);
-    list<str> fields;  SNK_KEEP(fields);
+    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
     bool value_1;
     bool quick_1 = false;
     while (!quick_1) {
@@ -138,8 +138,8 @@ Any Writer::writerow(Any row)
                 SNK_DROP(join_strs_1, tmp_6); SNK_CHECK(32);
         return tmp_8;
     }
-    list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
+    list<bool> nulls = list<bool>::to_fill();  SNK_KEEP(nulls);
     Any _dyn_value_35_8;  SNK_KEEP(_dyn_value_35_8);
     // L35: for value in row:
     //          null = value is None

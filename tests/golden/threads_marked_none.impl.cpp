@@ -183,7 +183,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<Slot*> comp;  SNK_KEEP(comp);
+    list<Slot*> comp = list<Slot*>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 600; ) {  SNK_GC_POLL(19);
 
@@ -198,11 +198,11 @@ void snk_h_top()
 
     py::store_global(threads_marked_none::MANY, py::stored_own_global<list<Slot*>>(comp));
             SNK_DROP(comp);
-    list<list<Slot*>> comp_2;  SNK_KEEP(comp_2);
+    list<list<Slot*>> comp_2 = list<list<Slot*>>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu20_8 = 0; ZuZu20_8 < 3; ) {  SNK_GC_POLL(20);
         const std::int64_t ZuZu20_8_end_1 = py::range_block_end(ZuZu20_8, 3, 1);
         for (; ZuZu20_8 < ZuZu20_8_end_1; ZuZu20_8++) {  SNK_GC();
-            list<Slot*> comp_3;  SNK_KEEP(comp_3);
+            list<Slot*> comp_3 = list<Slot*>::to_fill();  SNK_KEEP(comp_3);
             for (std::int64_t i_2 = 0; i_2 < 32; ) {  SNK_GC_POLL(20);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 32, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -217,8 +217,8 @@ void snk_h_top()
     }
     py::store_global(threads_marked_none::SLOTS, py::stored_own_global<list<list<Slot*>>>(comp_2));
             SNK_DROP(comp_2);
-    py::store_global(threads_marked_none::WRONG, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
+    py::store_global(threads_marked_none::WRONG,
+            py::stored_global<list<str>>(list<str>::to_fill()));
 
     list<::snk::threading::Thread*> comp_4 =
             list<::snk::threading::Thread*>::with_room(

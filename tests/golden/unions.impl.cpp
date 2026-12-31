@@ -179,7 +179,7 @@ void main()
         py::print(py::len(*w), *w);  SNK_CHECK_GC(74);
     }
             SNK_DROP(w);
-    py::print(unions::union_text_(unions::first_word(list<str>())));  SNK_CHECK_GC(75);
+    py::print(unions::union_text_(unions::first_word(list<str>::to_fill())));  SNK_CHECK_GC(75);
     Slot* s = py::init(py::make<Slot>());  SNK_KEEP(s);
     py::print(unions::union_text_(s->held));  SNK_CHECK_GC(77);
     s->put(std::variant<double, Int>{std::in_place_index<1>, 3});  SNK_CHECK(78);

@@ -280,7 +280,7 @@ void snk_h_top()
     dynamic_lent_typed_pairs::lists =
             py::stored_global<list<list<Int>>>(list<list<Int>>{list<Int>{1, 2, 3}});
 
-    list<list<bytes>> comp;  SNK_KEEP(comp);
+    list<list<bytes>> comp = list<list<bytes>>::to_fill();  SNK_KEEP(comp);
 
     {
         auto&& held = list<str>{"hello", "yellow", "", "a", "lol"};  SNK_KEEP(held);
@@ -288,7 +288,7 @@ void snk_h_top()
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(53);
 
 
-            list<bytes> comp_2;  SNK_KEEP(comp_2);
+            list<bytes> comp_2 = list<bytes>::to_fill();  SNK_KEEP(comp_2);
 
             // L53: [bytes([b]) for b in w.encode()]
             bytes tmp_1 = py::encode_utf8(w);  SNK_KEEP(tmp_1); SNK_CHECK(53);

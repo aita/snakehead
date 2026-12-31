@@ -35,7 +35,7 @@ list<Node*> fill(dict<Node*, Int> d, Int n)
 {
     SNK_DEF("fill", 12, list<Node*>);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     // L13: [Leaf(i) if i % 3 == 0 else Node(i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -97,7 +97,7 @@ void snk_h_top()
     Int snk_u = py::len(dict_by_identity::d);  SNK_KEEP(snk_u);
     Int snk_u_1 = py::list_sum(dict_by_identity::d.values_view().list());
             SNK_KEEP(snk_u_1); SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = dict_by_identity::d;  SNK_KEEP(held);
         for (Node* k : held) {  SNK_KEEP(k); SNK_GC_POLL(23);

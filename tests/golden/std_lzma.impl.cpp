@@ -139,7 +139,7 @@ void main()
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L31: noise = bytes([rng.randrange(256) for _ in range(6000)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu31_18 = 0; ZuZu31_18 < 6000; ) {  SNK_GC_POLL(31);
         const std::int64_t ZuZu31_18_end_1 = py::range_block_end(ZuZu31_18, 6000, 1);
         for (; ZuZu31_18 < ZuZu31_18_end_1; ZuZu31_18++) {  SNK_GC();
@@ -174,7 +174,7 @@ void main()
                     // L36: packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0,
                     //         len(data), 7001)]) + c.flush()
                     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
-                    list<bytes> comp_2;  SNK_KEEP(comp_2);
+                    list<bytes> comp_2 = list<bytes>::to_fill();  SNK_KEEP(comp_2);
                     Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
                     Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
                     std::int64_t at_a_1 = 0;
@@ -259,7 +259,7 @@ void main()
             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
             SNK_KEEP(d); SNK_CHECK_GC(48);
-    list<str> steps;  SNK_KEEP(steps);
+    list<str> steps = list<str>::to_fill();  SNK_KEEP(steps);
     got = d->decompress(packed + py::bytes_literal<"after">(), 1000);
             SNK_KEEP(got); SNK_CHECK_GC(50);
     while (!d->eof) {  SNK_GC_POLL(51);
@@ -432,7 +432,7 @@ void main()
         py::print(chain_3, "|", chain_4, "|", chain_5);  SNK_DROP(chain_3, chain_4); SNK_CHECK(79);
     }
     // L80: print([check for check in range(17) if lzma.is_check_supported(check)])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t check_2 = 0; check_2 < 17; ) {  SNK_GC_POLL(80);
         const std::int64_t check_end_1 = py::range_block_end(check_2, 17, 1);
         for (; check_2 < check_end_1; check_2++) {  SNK_GC();

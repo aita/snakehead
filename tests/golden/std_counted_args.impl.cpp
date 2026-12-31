@@ -53,7 +53,7 @@ void main()
     Int reduce_2 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
             tuple_of<Int>{7});  SNK_KEEP(reduce_2); SNK_CHECK_GC(18);
     py::print(reduce_2);  SNK_CHECK_GC(18);
-    list<Int> empty;  SNK_KEEP(empty);
+    list<Int> empty = list<Int>::to_fill();  SNK_KEEP(empty);
     // L20: print(reduce(add, empty, initial=0))
     Int reduce_3 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(empty),
             tuple_of<Int>{0});  SNK_KEEP(reduce_3); SNK_DROP(empty); SNK_CHECK_GC(20);

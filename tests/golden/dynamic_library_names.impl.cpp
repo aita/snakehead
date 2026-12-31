@@ -33,7 +33,7 @@ list<Int> first(Int n)
     SNK_DEF("first", 14, list<Int>);
 
     // L15: return list(islice(icount(3), n))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int elt;
     Iterator<Int>* iterable = py::make<::snk::itertools::count>(3, 1);
             SNK_ROOTS(n, comp, elt, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1);
@@ -87,7 +87,7 @@ void snk_h_top()
     // L18: print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
     list<Int> first_1 = dynamic_library_names::first(4);  SNK_KEEP(first_1); SNK_CHECK(18);
 
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
 
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(py::iter_list(list<Int>{1, 2, 3, 4, 5}),
@@ -105,7 +105,7 @@ void snk_h_top()
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(18);
 
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
 
     Iterator<str>* islice_2 = ::snk::itertools::islice<str>(py::iter_list(str("abcdef").chars()),
@@ -139,7 +139,7 @@ void snk_h_top()
             tuple_of<Int>());  SNK_KEEP(held19_3); SNK_DROP(function); SNK_CHECK_GC(19);
     py::print_in_turn(held19, held19_2, held19_3);  SNK_DROP(held19_2, held19); SNK_CHECK_GC(19);
     // L20: print(list(itertools.islice(itertools.count(1), 2)))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
     Iterator<Int>* iterable = py::make<::snk::itertools::count>(1, 1);
     Iterator<Int>* islice_3 = ::snk::itertools::islice<Int>(iterable,

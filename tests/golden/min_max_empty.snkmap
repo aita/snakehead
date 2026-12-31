@@ -21,30 +21,30 @@ f 48 52 27 <lambda>
 65 5 f: list[float] = []
 66 6 s: list[str] = []
 67 7 t: list[tuple[int, str]] = []
-68 8 for k in range(10):
-71 9 try:
-72 10 if k == 0:
-74 11 print(min(i))
-76 12 elif k == 1:
-78 13 print(max(f))
-80 14 elif k == 2:
-82 15 print(min(s))
-84 16 elif k == 3:
-86 17 print(max(t))
-88 18 elif k == 4:
-90 19 print(min(i, key=lambda x: -x))
-92 20 elif k == 5:
-94 21 print(max(f, key=lambda x: str(x)))
-96 22 elif k == 6:
-98 23 print(min(s, key=len))
-100 24 elif k == 7:
-102 25 print(max(t, key=lambda x: (x[1], x[0])))
-105 26 elif k == 8:
-107 27 print(min(t, key=lambda x: x[0]))
-113 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
-l 72 118
-119 31 print(k, e)
-l 119 120
-f 61 123 3 main
-126 34 main()
-f 127 131 1 <module>
+69 8 for k in range(10):
+72 9 try:
+73 10 if k == 0:
+75 11 print(min(i))
+77 12 elif k == 1:
+79 13 print(max(f))
+81 14 elif k == 2:
+83 15 print(min(s))
+85 16 elif k == 3:
+87 17 print(max(t))
+89 18 elif k == 4:
+91 19 print(min(i, key=lambda x: -x))
+93 20 elif k == 5:
+95 21 print(max(f, key=lambda x: str(x)))
+97 22 elif k == 6:
+99 23 print(min(s, key=len))
+101 24 elif k == 7:
+103 25 print(max(t, key=lambda x: (x[1], x[0])))
+106 26 elif k == 8:
+108 27 print(min(t, key=lambda x: x[0]))
+114 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
+l 73 119
+120 31 print(k, e)
+l 120 121
+f 61 124 3 main
+127 34 main()
+f 128 132 1 <module>

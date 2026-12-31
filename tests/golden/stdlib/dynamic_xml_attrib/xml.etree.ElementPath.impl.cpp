@@ -2639,8 +2639,8 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
     Any value = py::dyn::unbound();
     Any signature = py::dyn::unbound();
     Any index = py::dyn::unbound();
-    list<str> signs;
-    list<str> predicate;
+    list<str> signs = list<str>::to_fill();
+    list<str> predicate = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), tokens, token, steps, kind, value, signature, index, signs,
                     predicate, (str) tmp_6, (str) value_2, (Any) tmp_11, (Any) tmp_12, (str) item_1,
                     (Any) tmp_14, (Any) tmp_15, (str) item_2, (Any) tmp_17, (Any) tmp_18,

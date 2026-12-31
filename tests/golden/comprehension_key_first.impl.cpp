@@ -61,7 +61,7 @@ void snk_h_top()
 
             Int say_1 = comprehension_key_first::say(1, k);  SNK_KEEP(say_1); SNK_CHECK(10);
 
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
 
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int i_to_1 = k;  SNK_KEEP(i_to_1);
@@ -138,7 +138,7 @@ void snk_h_top()
     {
         auto&& held_3 = list<Int>{2};  SNK_KEEP(held_3);
         for (Int k_3 : held_3) {  SNK_KEEP(k_3); SNK_GC_POLL(12);
-            list<Int> comp_6;  SNK_KEEP(comp_6);
+            list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
             Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
             Int i_to_1_3 = k_3;  SNK_KEEP(i_to_1_3);
             std::int64_t i_a_1_3 = 0;
@@ -173,7 +173,7 @@ void snk_h_top()
     {
         auto&& held_4 = list<Int>{1};  SNK_KEEP(held_4);
         for (Int k_4 : held_4) {  SNK_KEEP(k_4); SNK_GC_POLL(13);
-            list<Int> comp_8;  SNK_KEEP(comp_8);
+            list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
             Int i_from_1_4 = Int(0);  SNK_KEEP(i_from_1_4);
             Int i_to_1_4 = k_4;  SNK_KEEP(i_to_1_4);
             std::int64_t i_a_1_4 = 0;
@@ -211,7 +211,7 @@ void snk_h_top()
             for (Int k_5 : held_5) {  SNK_KEEP(k_5); SNK_GC_POLL(15);
                 Int floordiv_1{};
                 SNK_REQUIRE(py::floordiv(Int(1), k_5, floordiv_1), 15);  SNK_KEEP(floordiv_1);
-                list<Int> comp_10;  SNK_KEEP(comp_10);
+                list<Int> comp_10 = list<Int>::to_fill();  SNK_KEEP(comp_10);
                 for (std::int64_t i_5 = 0; i_5 < 2; ) {  SNK_GC_POLL(15);
                     const std::int64_t i_end_1_5 = py::range_block_end(i_5, 2, 1);
                     for (; i_5 < i_end_1_5; i_5++) {  SNK_GC();

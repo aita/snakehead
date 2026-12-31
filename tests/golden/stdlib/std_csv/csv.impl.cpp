@@ -334,9 +334,9 @@ namespace snk::csv {
 // L48: def __init__(self, dialect: Dialect) -> None:
 void Parser_::init_(csv::_core::Dialect* dialect)
 {
-    this->dialect = dialect;  SNK_ROOTS_IN(py::ctx(), this);
-    this->fields = py::stored<list<str>>(this, list<str>());
-    this->_chars = py::stored<list<str>>(this, list<str>());
+    this->dialect = dialect;
+    this->fields = py::stored<list<str>>(this, list<str>::to_fill());
+    this->_chars = py::stored<list<str>>(this, list<str>::to_fill());
     this->size = 0;
     this->state_ = py::stored<Int>(this, csv::START_RECORD_);
 }
@@ -344,9 +344,8 @@ void Parser_::init_(csv::_core::Dialect* dialect)
 // L55: def reset(self) -> None:
 void Parser_::reset()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
-    this->fields = py::stored<list<str>>(this, list<str>());
+    this->fields = py::stored<list<str>>(this, list<str>::to_fill());
+            SNK_ROOTS_IN(py::ctx(), this);
     this->_chars.clear();
     this->size = 0;
     this->state_ = py::stored<Int>(this, csv::START_RECORD_);
@@ -867,7 +866,7 @@ list<str> Reader::snk_u_ZuZunext_Zu()
                     SNK_DROP(whole);
         }
         {
-            auto&& held = (*line).chars();  SNK_KEEP(held);
+            auto&& held = (*line).each_char();  SNK_KEEP(held);
             for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(242);
                 parser->process(c);  SNK_CHECK(243);
             }
@@ -1141,7 +1140,7 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
         list<str> tmp_1 = body.split(delimiter);  SNK_CHECK(180);
         return Optional<list<str>>{py::some, tmp_1};
     }
-    list<str> fields;  SNK_KEEP(fields);
+    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
     Int at = 0;  SNK_KEEP(at);
     str pair = *quote + *quote;  SNK_KEEP(pair);
     // L184: double = d.doublequote

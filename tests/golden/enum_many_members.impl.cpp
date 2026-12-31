@@ -394,7 +394,7 @@ void snk_h_top()
     }
     // L135: print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in
     //         S}[S.B4])
-    list<E> comp;  SNK_KEEP(comp);
+    list<E> comp = list<E>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_3 = enum_members_(E{});  SNK_KEEP(held_3); SNK_GC();
         for (E e : held_3) {  SNK_KEEP(e); SNK_GC_POLL(135);
@@ -403,7 +403,7 @@ void snk_h_top()
             }
         }
     }
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_4 = enum_members_(S{});  SNK_KEEP(held_4); SNK_GC();
         for (S s : held_4) {  SNK_KEEP(s); SNK_GC_POLL(135);
@@ -430,7 +430,7 @@ void snk_h_top()
         sum_of_comp += enum_value_(e_2);  SNK_KEEP(sum_of_comp);
     }
             SNK_DROP(e_2, walk_1); SNK_CHECK(137);
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt;  SNK_KEEP(elt);
     enum_many_members::texts* texts_1 = py::make<enum_many_members::texts>();  SNK_KEEP(texts_1);
     while (texts_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(137);
@@ -455,7 +455,7 @@ void snk_h_top()
             py::py_contains(enum_many_members::m, "t3"));  SNK_CHECK_GC(139);
     // L140: for x in reversed([e for e in E]):
     //           print(int(x), end=",")
-    list<E> comp_5;  SNK_KEEP(comp_5);
+    list<E> comp_5 = list<E>::to_fill();  SNK_KEEP(comp_5);
     {
         auto&& held_6 = enum_members_(E{});  SNK_KEEP(held_6); SNK_GC();
         for (E e_3 : held_6) {  SNK_KEEP(e_3); SNK_GC_POLL(140);
@@ -483,9 +483,9 @@ void snk_h_top()
             }
         }
     }
-    list<str> comp_7;  SNK_KEEP(comp_7);
+    list<str> comp_7 = list<str>::to_fill();  SNK_KEEP(comp_7);
     std::pair<E, S> item142_51;  SNK_KEEP(item142_51);
-    list<E> comp_8;  SNK_KEEP(comp_8);
+    list<E> comp_8 = list<E>::to_fill();  SNK_KEEP(comp_8);
     {
         auto&& held_8 = enum_members_(E{});  SNK_KEEP(held_8); SNK_GC();
         for (E e_5 : held_8) {  SNK_KEEP(e_5); SNK_GC_POLL(142);
@@ -493,7 +493,7 @@ void snk_h_top()
         }
     }
     Iterator<E>* snk_u_3 = py::iter_list(comp_8);  SNK_KEEP(snk_u_3); SNK_DROP(comp_8); SNK_GC();
-    list<S> comp_9;  SNK_KEEP(comp_9);
+    list<S> comp_9 = list<S>::to_fill();  SNK_KEEP(comp_9);
     {
         auto&& held_9 = enum_members_(S{});  SNK_KEEP(held_9); SNK_GC();
         for (S s_4 : held_9) {  SNK_KEEP(s_4); SNK_GC_POLL(142);

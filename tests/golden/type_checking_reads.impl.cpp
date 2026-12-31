@@ -174,7 +174,7 @@ void snk_h_top()
 
     py::print(type_checking_reads::scale(1.5));  SNK_GC();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<double>{1.0, 2.0};  SNK_KEEP(held);
         for (double pi : held) {  SNK_GC_POLL(79);
@@ -183,7 +183,7 @@ void snk_h_top()
     }
     py::print(comp);  SNK_DROP(comp); SNK_GC();
     // L80: print(list(map(lambda pi: pi + 1.0, [1.0])))
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     double elt;
     fn<double(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<double>* generator_1 = py::map_iter(snk_u, py::iter_list(list<double>{1.0}));

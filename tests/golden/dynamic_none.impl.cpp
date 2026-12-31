@@ -1040,7 +1040,8 @@ void Box::e51()
     SNK_DEF("e51", 222, void);
 
     // L223: print([x + 1 for x in self.xs])
-    list<Int> comp;  SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Int) x);
+    list<Int> comp = list<Int>::to_fill();
+            SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Int) x);
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 223);  SNK_GC();
     {
         auto&& held = py::not_none(this->xs);  SNK_KEEP(held);

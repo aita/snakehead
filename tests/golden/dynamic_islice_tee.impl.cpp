@@ -257,7 +257,7 @@ void snk_h_top()
     dynamic_islice_tee::it = py::stored_global<Iterator<str>*>(
             py::iter_list(str("abcdefg").chars()));  SNK_GC();
     // L31: print(list(islice(it, 1, 4, 2)), list(it))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* islice_1 = ::snk::itertools::islice<str>(dynamic_islice_tee::it,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 1}, Optional<Int>{py::some, 4},
@@ -271,7 +271,7 @@ void snk_h_top()
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(31);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     Iterator<str>* generator_2 = dynamic_islice_tee::it;  SNK_KEEP(generator_2);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(31);
@@ -282,7 +282,7 @@ void snk_h_top()
     dynamic_islice_tee::it = py::stored_global<Iterator<str>*>(
             py::iter_list(str("abcdefg").chars()));  SNK_GC();
     // L33: print(list(islice(it, 3)), list(it))
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
     Iterator<str>* islice_2 = ::snk::itertools::islice<str>(dynamic_islice_tee::it,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 3}});
@@ -296,7 +296,7 @@ void snk_h_top()
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(33);
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt_4;  SNK_KEEP(elt_4);
     Iterator<str>* generator_4 = dynamic_islice_tee::it;  SNK_KEEP(generator_4);
     while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(33);
@@ -495,7 +495,7 @@ void snk_h_top()
             SNK_DROP(tee_1, tee_2, tee_3, tee_4, tee_5, tee_6, tee_7, tmp_11);
             SNK_DROP(tmp_12, tmp_13, tmp_15, tmp_16, tmp_17, tmp_7, tmp_8, values_1);
             SNK_DROP(values_2, values_3, values_4, values_5); SNK_CHECK_GC(71);
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     Int elt_5;  SNK_KEEP(elt_5);
     ::snk::itertools::compress<Int>* compress_1 =
             py::make<::snk::itertools::compress<Int>>(py::iter_list(list<Int>{1, 2}),

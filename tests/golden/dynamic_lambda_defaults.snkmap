@@ -16,7 +16,7 @@ f 100 111 9 <lambda>
 114 12 while (lambda *a, top=3: i < top)(): i += 1
 f 115 136 12 <lambda>
 143 0 
-153 3 log = []
+149 3 log = []
 155 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
 g 164
 165 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)

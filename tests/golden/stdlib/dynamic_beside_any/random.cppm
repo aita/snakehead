@@ -255,7 +255,7 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
     SNK_LIB_FRAME(list<T>);
 
     // L376: pool = list(population)
-    list<T> comp;
+    list<T> comp = list<T>::to_fill();
     T elt = py::unset<T>();
     Iterator<T>* generator_1 = population;
             SNK_ROOTS_IN(py::ctx(), this, k, comp, elt, generator_1, (list<T>) pool,
@@ -265,7 +265,7 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
     }
             SNK_DROP(generator_1, elt); SNK_CHECK(376);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
-    list<T> comp_2;  SNK_KEEP(comp_2);
+    list<T> comp_2 = list<T>::to_fill();  SNK_KEEP(comp_2);
     // L377: [pool[j] for j in self._sample_indices(len(pool), k)]
     Int tmp_1 = py::len(pool);  SNK_CHECK(377);
     list<Int> _sample_indices_1 = _sample_indices(tmp_1, k);  SNK_CHECK(377);
@@ -295,7 +295,7 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
     if (weights == none) {
         value_1 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_1);
     } else {
-        list<double> comp;  SNK_KEEP(comp);
+        list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
         double elt;
         Iterator<double>* generator_1 = weights;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {
@@ -311,7 +311,7 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
     if (cum_weights == none) {
         value_2 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_2);
     } else {
-        list<double> comp_2;  SNK_KEEP(comp_2);
+        list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
         double elt_2;
         Iterator<double>* generator_2 = cum_weights;  SNK_KEEP(generator_2);
         while (generator_2->next(elt_2)) {
@@ -322,7 +322,7 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
     }
             SNK_DROP(cum_weights);
     Optional<list<double>> c = value_2;  SNK_DROP(value_2);
-    list<T> comp_3;  SNK_KEEP(comp_3);
+    list<T> comp_3 = list<T>::to_fill();  SNK_KEEP(comp_3);
     // L384: [population[j] for j in self._weighted(len(population), w, c, k)]
     Int tmp_1 = py::len(population);  SNK_CHECK(384);
     list<Int> _weighted_1 = _weighted(tmp_1, w, c, k);  SNK_CHECK(384);

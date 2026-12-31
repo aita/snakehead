@@ -38,7 +38,7 @@ void main()
     SNK_DEF("main", 14, void);
 
     list<Int> xs{1, 2};
-    list<Int> ys;
+    list<Int> ys = list<Int>::to_fill();
             SNK_ROOTS(xs, ys, (Int) reduce_1, (Int) reduce_2, (Int) reduce_3, (Int) reduce_4,
                     (Int) reduce_5, (Int) reduce_6, (list<Int>) extra, (Int) reduce_7);
     // L17: print(reduce(add, xs))

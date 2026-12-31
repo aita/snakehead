@@ -457,7 +457,7 @@ void snk_h_top()
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 4}, std::pair<Int, Int>{2, 1}},
             list<std::pair<Int, Int>>{std::pair<Int, Int>{3, 1}},
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}, std::pair<Int, Int>{3, 5}},
-            list<std::pair<Int, Int>>()}, 0, 4);  SNK_KEEP(shortest_1); SNK_CHECK_GC(105);
+            list<std::pair<Int, Int>>::to_fill()}, 0, 4);  SNK_KEEP(shortest_1); SNK_CHECK(105);
     py::print(shortest_1);  SNK_CHECK_GC(105);
     // L106: print(mixed_heap([3, 1.5, 2]), shadowed(lambda h, x: h.append(x * 2), [1]), tasks())
     list<Any> mixed_heap_1 = dynamic_std_typed::mixed_heap(

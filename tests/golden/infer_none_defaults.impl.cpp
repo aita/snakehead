@@ -29,7 +29,7 @@ SNK_SMALL void Tree::init_(Optional<list<str>> kids, Optional<dict<str, Int>> me
 {
     SNK_DEF("__init__", 18, void);  SNK_ROOTS(this, kids, meta);
 
-    this->kids = py::stored<list<str>>(this, kids != none ? *kids : list<str>());
+    this->kids = py::stored<list<str>>(this, kids != none ? *kids : list<str>::to_fill());
             SNK_DROP(kids); SNK_GC();
     this->meta = py::stored<dict<str, Int>>(this, py::truthy(meta) ? *meta : dict<str, Int>());
             SNK_DROP(meta); SNK_GC();

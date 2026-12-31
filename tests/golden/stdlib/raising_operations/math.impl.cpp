@@ -241,7 +241,7 @@ SNK_SMALL double pow(double x, double y)
 // 5.0
 double hypot(tuple_of<double> coordinates)
 {
-    list<double> vec;
+    list<double> vec = list<double>::to_fill();
     double biggest = 0.0;
     bool found_nan = false;
     for (double c : coordinates) {
@@ -367,7 +367,7 @@ double fsum(Iterator<double>* seq)
 {
     SNK_LIB_FRAME(double);
 
-    list<double> partials;
+    list<double> partials = list<double>::to_fill();
     double special_sum = 0.0;
     double inf_sum = 0.0;
     double item;
@@ -749,7 +749,7 @@ Int comb(Int n, Int k)
         }
         return r;
     }
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L782: [n - k + j for j in range(1, k + 1)]
     Int j_from_1 = Int(1);
     Int j_to_1 = k + 1;

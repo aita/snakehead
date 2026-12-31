@@ -745,7 +745,7 @@ void snk_h_top()
             py::stored_global<list<dict<str, list<Int>>>>(
             list<dict<str, list<Int>>>{dict<str, list<Int>>()}));  SNK_GC();
     py::store_global(threads_asked_operators::GIVEN,
-            py::stored_global<list<list<Int>>>(list<list<Int>>()));  SNK_GC();
+            py::stored_global<list<list<Int>>>(list<list<Int>>::to_fill()));
 
     py::store_global(threads_asked_operators::N, 6000);
 

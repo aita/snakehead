@@ -646,8 +646,8 @@ template <class T> void deque<T>::init_(Iterator<T>* iterable, Optional<Int> max
                     88);
         }
     }
-    this->_left = py::stored<list<T>>(this, list<T>());
-    this->_right = py::stored<list<T>>(this, list<T>());
+    this->_left = py::stored<list<T>>(this, list<T>::to_fill());
+    this->_right = py::stored<list<T>>(this, list<T>::to_fill());
     this->_limit = py::stored<Int>(this, maxlen == none ? Int(-1) : *maxlen);  SNK_DROP(maxlen);
     this->_state = 0;
     this->_in_repr = false;
@@ -1901,7 +1901,7 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
 
     // L975: for elem in [elem for elem, count in self._d.items() if not count > 0]:
     //           del self._d[elem]
-    list<K> comp;
+    list<K> comp = list<K>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (K) elem);
     {

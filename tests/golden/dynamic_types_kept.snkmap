@@ -55,45 +55,45 @@ file dynamic_types_kept.impl.cpp dynamic_types_kept.py
 39 42 self.w = w
 40 43 self.h = h
 41 44 self.cells = [i * w for i in range(3)]
-f 36 49 41 __init__
-65 106 order = list(range(len(items)))
-88 107 left = order[:]
-99 108 while len(left) > 1:
-104 109 order[len(left) - 1:] = order[len(left):] + order[len(left) - 1:len(left)]
-117 110 left = left[1:]
-120 111 yield tuple(items[i] for i in order)
-l 123 149
-l 150 158
-c 55 170 105 in_turn
-197 12 def clamp(low, x, high):
-201 13 return max(low, min(x, high))
-f 198 202 12 clamp
-205 12 def clamp(low, x, high):
-209 13 return max(low, min(x, high))
-f 206 210 12 clamp
-213 20 def total(row):
-217 21 n = 0
-221 22 for v in row:
-224 23 n = n + v
-229 24 return n
-f 214 230 20 total
-233 27 def scaled(x, by=RATE, times=COUNT):
-238 28 return x * by * times
-f 234 243 27 scaled
-246 27 def scaled(x, by=RATE, times=COUNT):
-248 28 return x * by * times
-252 27 def scaled(x, by=RATE, times=COUNT):
-257 28 return x * by * times
-f 253 262 27 scaled
-265 31 def same(t=PAIR):
-267 32 return t
-271 35 def grown(xs=SHARED):
-275 36 xs.append(len(xs) + 1)
-277 37 return xs
-f 272 278 35 grown
-281 0 
-298 6 COUNT = 3
-299 7 RATE = 1.5
+f 36 50 41 __init__
+66 106 order = list(range(len(items)))
+89 107 left = order[:]
+100 108 while len(left) > 1:
+105 109 order[len(left) - 1:] = order[len(left):] + order[len(left) - 1:len(left)]
+118 110 left = left[1:]
+121 111 yield tuple(items[i] for i in order)
+l 124 150
+l 151 159
+c 56 171 105 in_turn
+198 12 def clamp(low, x, high):
+202 13 return max(low, min(x, high))
+f 199 203 12 clamp
+206 12 def clamp(low, x, high):
+210 13 return max(low, min(x, high))
+f 207 211 12 clamp
+214 20 def total(row):
+218 21 n = 0
+222 22 for v in row:
+225 23 n = n + v
+230 24 return n
+f 215 231 20 total
+234 27 def scaled(x, by=RATE, times=COUNT):
+239 28 return x * by * times
+f 235 244 27 scaled
+247 27 def scaled(x, by=RATE, times=COUNT):
+249 28 return x * by * times
+253 27 def scaled(x, by=RATE, times=COUNT):
+258 28 return x * by * times
+f 254 263 27 scaled
+266 31 def same(t=PAIR):
+268 32 return t
+272 35 def grown(xs=SHARED):
+276 36 xs.append(len(xs) + 1)
+278 37 return xs
+f 273 279 35 grown
+282 0 
+299 6 COUNT = 3
+300 7 RATE = 1.5
 335 8 PAIR = (1, 2)
 337 9 SHARED = [1]
 339 27 def scaled(x, by=RATE, times=COUNT):
@@ -113,48 +113,48 @@ f 272 278 35 grown
 471 59 print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)), bytes(PAIR))
 483 62 squares = [i * i for i in range(3)]
 491 63 halves = [i / 2 for i in range(3)]
-497 64 print(squares, halves, [i > 0 for i in range(2)])
-505 65 squares.append(1.5)
-507 66 halves.append(1)
-508 67 squares.append(True)
-511 68 print(squares, halves, sum(squares), max(squares))
-518 69 grid = [[x * y for x in range(3)] for y in range(2)]
-530 70 for row in grid:
-535 71 for i in range(3):
-539 72 row[i] += i
-551 73 print(grid)
-552 74 names = [n for n in ("a", "b")]
-560 75 also = names
-561 76 also.append("c")
-563 77 print(names, also is names)
-567 78 held = [names, 1]
-571 79 held[0].append("d")
-573 80 print(names, held)
-576 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
-595 84 for v in PAIR:
-603 85 print(v, end=" ")
-606 84 for v in PAIR:
-607 86 for v in (1, 2.5, True, None, "s"):
-618 87 print(v, end=" ")
-622 88 odd = (1, "one", 1.0)
-626 89 for v in odd:
-636 90 print(v, end=" ")
-639 91 print()
-641 92 print([*PAIR, 3])
-645 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
-670 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
-l 675 685
-l 686 692
-l 709 718
-l 719 725
-730 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
-740 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
-755 35 def grown(xs=SHARED):
-758 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-761 35 def grown(xs=SHARED):
-764 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-767 35 def grown(xs=SHARED):
-770 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+498 64 print(squares, halves, [i > 0 for i in range(2)])
+506 65 squares.append(1.5)
+508 66 halves.append(1)
+509 67 squares.append(True)
+512 68 print(squares, halves, sum(squares), max(squares))
+519 69 grid = [[x * y for x in range(3)] for y in range(2)]
+531 70 for row in grid:
+536 71 for i in range(3):
+540 72 row[i] += i
+552 73 print(grid)
+553 74 names = [n for n in ("a", "b")]
+561 75 also = names
+562 76 also.append("c")
+564 77 print(names, also is names)
+568 78 held = [names, 1]
+572 79 held[0].append("d")
+574 80 print(names, held)
+577 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
+596 84 for v in PAIR:
+604 85 print(v, end=" ")
+607 84 for v in PAIR:
+608 86 for v in (1, 2.5, True, None, "s"):
+619 87 print(v, end=" ")
+623 88 odd = (1, "one", 1.0)
+627 89 for v in odd:
+637 90 print(v, end=" ")
+640 91 print()
+642 92 print([*PAIR, 3])
+646 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
+671 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
+l 676 686
+l 687 693
+l 710 719
+l 720 726
+731 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
+741 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
+756 35 def grown(xs=SHARED):
+759 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+762 35 def grown(xs=SHARED):
+765 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+768 35 def grown(xs=SHARED):
+771 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
 777 100 b = Box()
 784 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
 807 114 for one in in_turn((3, "b", 2.5)):
@@ -164,6 +164,6 @@ l 837 843
 l 848 859
 l 860 866
 878 114 for one in in_turn((3, "b", 2.5)):
-f 282 879 1 <module>
+f 283 879 1 <module>
 883 0 
 g 982

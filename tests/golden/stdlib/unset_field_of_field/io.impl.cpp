@@ -1880,7 +1880,7 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, Int, str> fil
     std::int64_t plus = 0;
     Int flags = 0;  SNK_KEEP(flags);
     {
-        auto&& held = mode.chars();  SNK_KEEP(held);
+        auto&& held = mode.each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             if (c == "r") {
                 kinds += 1;
@@ -3885,7 +3885,7 @@ list<bytes> BinaryBase_::_snk_readlines(Optional<Int> hint)
 
     _check_closed();  SNK_CHECK(276);
     Int most = hint == none ? Int(-1) : *hint;  SNK_KEEP(most); SNK_DROP(hint);
-    list<bytes> lines;  SNK_KEEP(lines);
+    list<bytes> lines = list<bytes>::to_fill();  SNK_KEEP(lines);
     Int n = 0;  SNK_KEEP(n);
     while (true) {
         bytes line = readline(Optional<Int>{py::some, -1});  SNK_CHECK(281);
@@ -4142,7 +4142,7 @@ list<str> TextIOBase::_snk_readlines(Optional<Int> hint)
 
     _check_closed();  SNK_CHECK(1773);
     Int most = hint == none ? Int(-1) : *hint;  SNK_KEEP(most); SNK_DROP(hint);
-    list<str> lines;  SNK_KEEP(lines);
+    list<str> lines = list<str>::to_fill();  SNK_KEEP(lines);
     Int n = 0;  SNK_KEEP(n);
     while (true) {
         str line = readline(-1);  SNK_CHECK(1778);
@@ -4921,7 +4921,7 @@ str TextIOWrapper::_line(Int size)
         this->_at = py::stored<Int>(this, end);
         return line;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     Int n = 0;  SNK_KEEP(n);
     while (true) {
         Int stop = end > 0 ? end : py::len(this->_text);  SNK_KEEP(stop);
@@ -5486,7 +5486,7 @@ Optional<str> _shown_line_ends(Int seen)
 {
     SNK_LIB_FRAME(Optional<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L1893: [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
     {
         auto held = list<std::pair<Int, str>>{std::pair<Int, str>{CR_, "\r"},

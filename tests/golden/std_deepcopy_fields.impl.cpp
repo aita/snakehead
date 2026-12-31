@@ -55,11 +55,11 @@ void Tree::init_(str name, Tree* up)
     SNK_DEF("__init__", 25, void);
 
     this->name = py::stored<str>(this, name);
-    this->up = up;  SNK_ROOTS(this, name, up);
-    this->kids = py::stored<list<Tree*>>(this, list<Tree*>());  SNK_GC();
+    this->up = up;
+    this->kids = py::stored<list<Tree*>>(this, list<Tree*>::to_fill());
     this->c = Color::RED;
     this->t = py::stored<std::tuple<Int, str, double>>(this,
-            std::tuple<Int, str, double>{1, "a", 2.5});
+            std::tuple<Int, str, double>{1, "a", 2.5});  SNK_ROOTS(this, name, up);
     this->tp = py::stored<std::pair<P*, Int>>(this,
             std::pair<P*, Int>{py::init_rooted(py::make<P>(), 3), 4});  SNK_GC();
     this->tt = py::stored<tuple_of<Int>>(this, tuple_of<Int>{1, 2, 3});

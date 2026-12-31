@@ -1738,8 +1738,8 @@ SNK_SMALL void Pipes_::init_()
     this->c2pwrite = py::stored<Int>(this, -1);
     this->errread = py::stored<Int>(this, -1);
     this->errwrite = py::stored<Int>(this, -1);
-    this->devnull = py::stored<Int>(this, -1);  SNK_ROOTS_IN(py::ctx(), this);
-    this->pipes = py::stored<list<Int>>(this, list<Int>());
+    this->devnull = py::stored<Int>(this, -1);
+    this->pipes = py::stored<list<Int>>(this, list<Int>::to_fill());
 }
 
 // L297: def take_input(self) -> io.FileIO:
@@ -1874,8 +1874,8 @@ void Pipes_::close_childs()
 {
     SNK_LIB_FRAME(void);
 
-    list<Int> ends = this->pipes;  SNK_ROOTS_IN(py::ctx(), this, ends);
-    this->pipes = py::stored<list<Int>>(this, list<Int>());
+    list<Int> ends = this->pipes;
+    this->pipes = py::stored<list<Int>>(this, list<Int>::to_fill());
     if (this->devnull != -1) {
         ends.append(this->devnull);
         this->devnull = py::stored<Int>(this, -1);
@@ -2609,8 +2609,8 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
         _snk_class_Popen_str* _snk_class_popen_str_1 =
                 py::init_rooted(py::make<_snk_class_Popen_str>(), args, bufsize, executable, stdin_,
                 stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
-                py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group, encoding,
-                errors);  SNK_CHECK(995);
+                py::truthy(pass_fds) ? *pass_fds : list<Int>::to_fill(), umask, process_group,
+                encoding, errors);  SNK_CHECK(995);
         return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<1>,
                 _snk_class_popen_str_1};
     }
@@ -2621,7 +2621,8 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
     _snk_class_Popen_bytes* _snk_class_popen_bytes_1 =
             py::init_rooted(py::make<_snk_class_Popen_bytes>(), args, bufsize, executable, stdin_,
             stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
-            py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);  SNK_CHECK(997);
+            py::truthy(pass_fds) ? *pass_fds : list<Int>::to_fill(), umask, process_group);
+            SNK_CHECK(997);
     return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<0>,
             _snk_class_popen_bytes_1};
 }
@@ -2757,8 +2758,8 @@ std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*> run(
         _snk_class_Popen_str* _snk_class_popen_str_1 =
                 py::init_rooted(py::make<_snk_class_Popen_str>(), args, bufsize, executable, stdin_,
                 stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
-                py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group, encoding,
-                errors);  SNK_KEEP(_snk_class_popen_str_1); SNK_CHECK(1112);
+                py::truthy(pass_fds) ? *pass_fds : list<Int>::to_fill(), umask, process_group,
+                encoding, errors);  SNK_KEEP(_snk_class_popen_str_1); SNK_CHECK(1112);
         CompletedProcess<str>* _run_str_1 =
                 subprocess::_run_str(_snk_class_popen_str_1, py::union_cast<Optional<str>>(input),
                 timeout, check);  SNK_DROP(_snk_class_popen_str_1); SNK_CHECK(1112);
@@ -2779,7 +2780,7 @@ std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*> run(
     _snk_class_Popen_bytes* _snk_class_popen_bytes_1 =
             py::init_rooted(py::make<_snk_class_Popen_bytes>(), args, bufsize, executable, stdin_,
             stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
-            py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);
+            py::truthy(pass_fds) ? *pass_fds : list<Int>::to_fill(), umask, process_group);
             SNK_KEEP(_snk_class_popen_bytes_1);
             SNK_DROP(bufsize, env, pass_fds, process_group, umask); SNK_CHECK(1117);
     CompletedProcess<bytes>* _run_bytes_1 =
@@ -3042,8 +3043,8 @@ std::variant<bytes, str> check_output(
         _snk_class_Popen_str* _snk_class_popen_str_1 =
                 py::init_rooted(py::make<_snk_class_Popen_str>(), args, bufsize, executable, stdin_,
                 stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
-                py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group, encoding,
-                errors);  SNK_KEEP(_snk_class_popen_str_1); SNK_CHECK(1329);
+                py::truthy(pass_fds) ? *pass_fds : list<Int>::to_fill(), umask, process_group,
+                encoding, errors);  SNK_KEEP(_snk_class_popen_str_1); SNK_CHECK(1329);
         CompletedProcess<str>* _run_str_1 =
                 subprocess::_run_str(_snk_class_popen_str_1, py::union_cast<Optional<str>>(given),
                 timeout, true);  SNK_DROP(_snk_class_popen_str_1); SNK_CHECK(1329);
@@ -3064,7 +3065,7 @@ std::variant<bytes, str> check_output(
     _snk_class_Popen_bytes* _snk_class_popen_bytes_1 =
             py::init_rooted(py::make<_snk_class_Popen_bytes>(), args, bufsize, executable, stdin_,
             stdout_, stderr_, close_fds, shell, cwd, env, restore_signals, start_new_session,
-            py::truthy(pass_fds) ? *pass_fds : list<Int>(), umask, process_group);
+            py::truthy(pass_fds) ? *pass_fds : list<Int>::to_fill(), umask, process_group);
             SNK_KEEP(_snk_class_popen_bytes_1);
             SNK_DROP(bufsize, env, pass_fds, process_group, umask); SNK_CHECK(1334);
     CompletedProcess<bytes>* _run_bytes_1 =

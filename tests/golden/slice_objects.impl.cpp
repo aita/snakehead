@@ -216,7 +216,7 @@ void show(::snk::snakehead_slice::slice* s)
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});  SNK_KEEP(slice_2); SNK_CHECK(42);
     bool print_arg5 = !s->eq_(slice_2);  SNK_KEEP(slice_2);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     std::tuple<Int, Int, Int> part_range = s->indices(6);  SNK_KEEP(part_range); SNK_CHECK(42);
     Int part_range_start = std::get<0>(part_range);  SNK_KEEP(part_range_start); SNK_GC();
     Int part_range_stop = std::get<1>(part_range);  SNK_KEEP(part_range_stop); SNK_GC();
@@ -327,7 +327,7 @@ void every()
                         SNK_KEEP(part_sliced_result); SNK_CHECK(59);
                 list<Int> got = part_sliced_result;  SNK_KEEP(got);
                 // L60: assert got == [xs[i] for i in range(*k.indices(5))]
-                list<Int> comp;  SNK_KEEP(comp);
+                list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
                 std::tuple<Int, Int, Int> part_range = k->indices(5);
                         SNK_KEEP(part_range); SNK_CHECK(60);
                 Int part_range_start = std::get<0>(part_range);  SNK_KEEP(part_range_start);

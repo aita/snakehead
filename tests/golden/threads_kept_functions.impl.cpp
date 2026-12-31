@@ -240,7 +240,8 @@ void main()
                     SNK_DROP(self_1); SNK_CHECK(108);
         }
     }
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu109_14 = 0; ZuZu109_14 < 2; ) {  SNK_GC_POLL(109);
         const std::int64_t ZuZu109_14_end_1 = py::range_block_end(ZuZu109_14, 2, 1);
         for (; ZuZu109_14 < ZuZu109_14_end_1; ZuZu109_14++) {  SNK_GC();
@@ -299,28 +300,28 @@ void snk_h_top()
     py::store_global(threads_kept_functions::lock,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
-    py::store_global(threads_kept_functions::at_barrier, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_kept_functions::at_wait, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_kept_functions::at_log, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
-    py::store_global(threads_kept_functions::in_field, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_kept_functions::in_default, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_kept_functions::in_closure, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_kept_functions::in_queue, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_kept_functions::in_list, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_kept_functions::at_key, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
+    py::store_global(threads_kept_functions::at_barrier,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_kept_functions::at_wait,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_kept_functions::at_log,
+            py::stored_global<list<str>>(list<str>::to_fill()));
+    py::store_global(threads_kept_functions::in_field,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_kept_functions::in_default,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_kept_functions::in_closure,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_kept_functions::in_queue,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_kept_functions::in_list,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_kept_functions::at_key,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
     py::store_global(threads_kept_functions::ready,
             py::stored_global<list<bool>>(list<bool>{false}));
     py::store_global(threads_kept_functions::main_only,
-            py::stored_own_global<list<Int>>(list<Int>()));  SNK_GC();
+            py::stored_own_global<list<Int>>(list<Int>::to_fill()));
 
     threads_kept_functions::main();  SNK_CHECK(122);
 }

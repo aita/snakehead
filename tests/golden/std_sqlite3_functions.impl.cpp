@@ -112,9 +112,9 @@ SNK_SMALL Any F::finalize()
 // L107: def __init__(self):
 void Joined::init_()
 {
-    SNK_DEF("__init__", 107, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 107, void);
 
-    this->parts = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->parts = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L110: def step(self, x):

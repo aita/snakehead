@@ -555,7 +555,8 @@ void main()
         }
     }
     // L95: print(list(steps(1, 3)), list(steps(0.5, 4)))
-    list<std::variant<double, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::variant<double, Int>> comp_2 = list<std::variant<double, Int>>::to_fill();
+            SNK_KEEP(comp_2);
     std::variant<double, Int> elt;  SNK_KEEP(elt);
     dynamic_int_or_float_more::steps* steps_1 =
             py::make<dynamic_int_or_float_more::steps>(
@@ -564,7 +565,8 @@ void main()
         comp_2.append(elt);
     }
             SNK_KEEP(elt); SNK_CHECK(95);
-    list<std::variant<double, Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::variant<double, Int>> comp_3 = list<std::variant<double, Int>>::to_fill();
+            SNK_KEEP(comp_3);
     std::variant<double, Int> elt_2;  SNK_KEEP(elt_2);
     dynamic_int_or_float_more::steps* steps_2 =
             py::make<dynamic_int_or_float_more::steps>(
@@ -606,7 +608,8 @@ void main()
             SNK_DROP(held98_2); SNK_CHECK_GC(98);
     py::print(held98_3, held98_4, held98_5);  SNK_DROP(held98_3); SNK_CHECK_GC(98);
     list<Any> out_ = list<Any>::filled(6, Any());  SNK_KEEP(out_); SNK_GC();
-    list<::snk::threading::Thread*> comp_4;  SNK_KEEP(comp_4);
+    list<::snk::threading::Thread*> comp_4 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_4);
     for (std::int64_t i = 0; i < 6; ) {  SNK_GC_POLL(100);
         const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

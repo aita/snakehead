@@ -109,7 +109,7 @@ void main()
             SNK_ROOTS(specs, (str) spec, (list<str>) out_, (str) tmp_1, (str) tmp_3, (str) tmp_5,
                     (str) tmp_7, (str) tmp_9, (str) tmp_11, (str) line);
     for (str spec : specs) {  SNK_KEEP(spec); SNK_GC_POLL(17);
-        list<str> out_;  SNK_KEEP(out_);
+        list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
         SNK_TRY {
             // L20: out.append(format(-1234567, spec))
             str tmp_1 = py::format_int(-1234567, py::format(spec));  SNK_KEEP(tmp_1); SNK_CHECK(20);

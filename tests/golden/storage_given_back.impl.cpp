@@ -139,7 +139,7 @@ list<str> loops(list<str> xs, str z)
 
     std::uint64_t s_room = 0;
     std::uint64_t s2_room = 0;
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     s_room = 0;
     str s = "";
             SNK_ROOTS(xs, z, out_, s, (str) x, (str) t, (py::shadow::ErasedWide) held, (str) ch,
@@ -157,7 +157,7 @@ list<str> loops(list<str> xs, str z)
         }
         s = py::own::append(s, s_room, x, z);  SNK_KEEP(s);
         {
-            auto&& held = py::own::share(s, s_room).chars();  SNK_KEEP(held);
+            auto&& held = py::own::share(s, s_room).each_char();  SNK_KEEP(held);
             for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(91);
                 s = py::own::append(s, s_room, ch);  SNK_KEEP(s);
                 if (py::len(s) > 12) {

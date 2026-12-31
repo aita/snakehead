@@ -201,7 +201,7 @@ void snk_h_top()
             (Int) h_1, (Int) h_2, (Int) h_3, (list<str>) print_arg0, (list<str>) print_arg1,
             (list<str>) print_arg2, (Item*) print_arg3, (Item*) n_1, (list<str>) m_1,
             (list<str>) m_2, (Int) late_1, (Int) late_2, (list<Int>) recursive_1,
-            (list<Int>) recursive_2, (list<Int>) recursive_3);
+            (list<Int>) recursive_2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
@@ -232,12 +232,12 @@ void snk_h_top()
     Int noisy_1 = default_values_computed::noisy(1);  SNK_KEEP(noisy_1); SNK_CHECK(35);
     default_values_computed::snk_h_default_gZd_k = py::stored_global<Int>(noisy_1);  SNK_CHECK(35);
 
-    default_values_computed::snk_h_default_hZd_xs = py::stored_global<list<Int>>(list<Int>());
-            SNK_GC();
+    default_values_computed::snk_h_default_hZd_xs =
+            py::stored_global<list<Int>>(list<Int>::to_fill());
 
     default_values_computed::snk_h_default_hZd_d =
-            py::stored_global<dict<str, list<Int>>>(dict<str, list<Int>>{{"a", list<Int>()}});
-            SNK_GC();
+            py::stored_global<dict<str, list<Int>>>(
+            dict<str, list<Int>>{{"a", list<Int>::to_fill()}});
 
     // L52: noisy(2)
     Int noisy_2 = default_values_computed::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(52);
@@ -248,10 +248,10 @@ void snk_h_top()
             py::stored_global<list<str>>(list<str>{"first"});
 
     default_values_computed::snk_h_default_CZd_nZd_item =
-            py::stored_global<Item*>(py::init_rooted(py::make<Item>(), "i", list<str>()));
+            py::stored_global<Item*>(py::init_rooted(py::make<Item>(), "i", list<str>::to_fill()));
             SNK_GC();
-    default_values_computed::snk_h_class_CZd_seen = py::stored_global<list<str>>(list<str>());
-            SNK_GC();
+    default_values_computed::snk_h_class_CZd_seen =
+            py::stored_global<list<str>>(list<str>::to_fill());
     // L62: noisy(3)
     Int noisy_3 = default_values_computed::noisy(3);  SNK_CHECK(62);
     default_values_computed::snk_h_default_DZd_mZd_x = py::stored_global<Int>(noisy_3);
@@ -312,8 +312,8 @@ void snk_h_top()
             default_values_computed::snk_h_default_CZd_mZd_names);
             SNK_KEEP(print_arg1); SNK_CHECK(79);
     list<str> print_arg2 = default_values_computed::c->snk_h_dflt_m(1,
-            default_values_computed::snk_h_default_CZd_mZd_x, list<str>());
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(79);
+            default_values_computed::snk_h_default_CZd_mZd_x, list<str>::to_fill());
+            SNK_KEEP(print_arg2); SNK_CHECK(79);
     Item* print_arg3 = default_values_computed::c->n(
             default_values_computed::snk_h_default_CZd_nZd_item);
             SNK_KEEP(print_arg3); SNK_CHECK(79);
@@ -346,7 +346,7 @@ void snk_h_top()
     py::print(late_1, late_2, late_3);  SNK_CHECK_GC(82);
 
     default_values_computed::snk_h_default_recursiveZd_acc =
-            py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+            py::stored_global<list<Int>>(list<Int>::to_fill());
 
     // L92: print(recursive(3), recursive(2), recursive(1, []))
     list<Int> recursive_1 = default_values_computed::recursive(3,
@@ -355,10 +355,10 @@ void snk_h_top()
     list<Int> recursive_2 = default_values_computed::recursive(2,
             default_values_computed::snk_h_default_recursiveZd_acc);
             SNK_KEEP(recursive_2); SNK_CHECK(92);
-    list<Int> recursive_3 = default_values_computed::recursive(1, list<Int>());
-            SNK_KEEP(recursive_3); SNK_CHECK_GC(92);
+    list<Int> recursive_3 = default_values_computed::recursive(1, list<Int>::to_fill());
+            SNK_CHECK(92);
     py::print(recursive_1, recursive_2, recursive_3);
-            SNK_DROP(recursive_1, recursive_2, recursive_3); SNK_CHECK_GC(92);
+            SNK_DROP(recursive_1, recursive_2); SNK_CHECK_GC(92);
 }
 
 // The module's initialisation (default_values_computed.py's top): it runs once, at the first import

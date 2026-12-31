@@ -267,7 +267,8 @@ str attempt(Int k, Int n, Int z, list<Int> xs, str s, dict<str, Int> d, bytes b)
             }
         }
         if (!seen_of_comp) {
-            min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(38);
+            min_of_comp = py::list_min(list<Int>::to_fill());
+                    SNK_KEEP(min_of_comp); SNK_CHECK_GC(38);
         }
         double value_23{};
         SNK_REQUIRE(py::to_float(min_of_comp, value_23), 38);
@@ -520,9 +521,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    raising_operand_order::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    raising_operand_order::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
-    raising_operand_order::main();  SNK_CHECK(73);
+    raising_operand_order::main();  SNK_CHECK_GC(73);
 }
 
 // The module's initialisation (raising_operand_order.py's top): it runs once, at the first import

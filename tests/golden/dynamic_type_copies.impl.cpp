@@ -975,7 +975,7 @@ void main()
     Any result_4 = closes_2(Int(2));  SNK_KEEP(result_4); SNK_CHECK_GC(198);
     py::print_in_turn(result_3, result_4);  SNK_CHECK_GC(198);
     // L199: print(list(yields(1)), list(yields([1, 2])))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt;  SNK_KEEP(elt);
     dynamic_type_copies::yields* yields_1 =
             py::make<dynamic_type_copies::yields>(
@@ -984,7 +984,7 @@ void main()
         comp_3.append(elt);
     }
             SNK_KEEP(elt); SNK_CHECK(199);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int elt_2;  SNK_KEEP(elt_2);
     dynamic_type_copies::yields* yields_2 =
             py::make<dynamic_type_copies::yields>(
@@ -1069,7 +1069,8 @@ void main()
         dynamic_type_copies::snk_h_ov250_fails("x");  SNK_CHECK(210);
     } SNK_EXCEPT(ValueError, e) {
         // L212: print(e, [(s.name, s.lineno) for s in traceback.extract_tb(e.__traceback__)])
-        list<std::pair<str, Optional<Int>>> comp_6;  SNK_KEEP(comp_6);
+        list<std::pair<str, Optional<Int>>> comp_6 = list<std::pair<str, Optional<Int>>>::to_fill();
+                SNK_KEEP(comp_6);
         list<::snk::traceback::FrameSummary*> extract_tb_2 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
                 Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_2); SNK_CHECK_GC(212);

@@ -37,24 +37,24 @@ f 118 123 33 tick
 160 46 ex.submit(tick, i)   # not kept: its heap goes when it ends
 165 47 print("ticks submitted")
 167 49 waiting = [ex.submit(pair, i, "p") for i in range(500)]
-182 50 print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
-196 52 grids = [ex.submit(grid, n) for n in range(1, 60)]
-208 53 kept = [j.result() for j in grids]
-217 54 print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
-232 56 odd = 0
-233 57 seen = 0
-234 58 for i in range(300):
-235 59 j = ex.submit(even, i)
-237 60 try:
-239 61 seen += j.result()
-l 238 241
-242 63 odd += 1
-243 64 try:
-244 65 j.result()
-l 244 245
-248 67 if again.n == e.n == i:
-251 68 seen += 1
-l 246 253
-l 242 254
-258 69 print("odds", odd, seen)
-f 127 259 38 main
+183 50 print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
+197 52 grids = [ex.submit(grid, n) for n in range(1, 60)]
+210 53 kept = [j.result() for j in grids]
+219 54 print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
+234 56 odd = 0
+235 57 seen = 0
+236 58 for i in range(300):
+237 59 j = ex.submit(even, i)
+239 60 try:
+241 61 seen += j.result()
+l 240 243
+244 63 odd += 1
+245 64 try:
+246 65 j.result()
+l 246 247
+250 67 if again.n == e.n == i:
+253 68 seen += 1
+l 248 255
+l 244 256
+260 69 print("odds", odd, seen)
+f 127 261 38 main

@@ -44,25 +44,25 @@ f 175 180 38 adder
 183 43 def main() -> None:
 188 44 print(list(map(adder(2), It(1), f(2))))
 261 45 print(list(zip(It(1), zip(It(2), f(5)), f(6))))
-294 46 print(sum(a * b for a, b in zip(It(2), f(3))))
-319 47 for a, b in zip(It(2), f(3)):
-336 48 print(a, b)
-340 49 print(list(zip(It(2), f(3), It(1))))
-366 50 print([a + b for a, b in zip(It(1), It(2))])
-390 51 for i, a in enumerate(It(2), len(f(1))):
-406 52 print(i, a)
-410 53 print(list(map(add, It(1), f(2))))
-431 54 print(sum(It(1), len(f(2))))
-447 55 print(max(It(2), default=len(f(2))))
-472 56 print(sorted(It(2), reverse=len(f(2)) > 1))
-489 57 print(list(filter(odd, It(2))))
-l 499 503
-l 504 505
-508 58 d = dict(zip(It(1), f(3)))
-529 59 print(d)
-530 60 xs = [1]
-532 61 xs[0:len(f(1))] = list(It(1))
-546 62 print(next(iter(It(1)), len(f(4))))
-f 184 554 43 main
-557 65 main()
-f 558 562 1 <module>
+295 46 print(sum(a * b for a, b in zip(It(2), f(3))))
+320 47 for a, b in zip(It(2), f(3)):
+337 48 print(a, b)
+341 49 print(list(zip(It(2), f(3), It(1))))
+368 50 print([a + b for a, b in zip(It(1), It(2))])
+392 51 for i, a in enumerate(It(2), len(f(1))):
+408 52 print(i, a)
+412 53 print(list(map(add, It(1), f(2))))
+433 54 print(sum(It(1), len(f(2))))
+449 55 print(max(It(2), default=len(f(2))))
+474 56 print(sorted(It(2), reverse=len(f(2)) > 1))
+491 57 print(list(filter(odd, It(2))))
+l 501 505
+l 506 507
+510 58 d = dict(zip(It(1), f(3)))
+531 59 print(d)
+532 60 xs = [1]
+534 61 xs[0:len(f(1))] = list(It(1))
+548 62 print(next(iter(It(1)), len(f(4))))
+f 184 556 43 main
+559 65 main()
+f 560 564 1 <module>

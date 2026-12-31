@@ -91,10 +91,10 @@ void Pattern::init_(str pattern, bool fold, str sep)
 
     this->_sep = py::stored<str>(this, sep);
     this->_fold = fold;
+    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, pattern, sep, (py::shadow::ErasedWide) held,
                     (list<std::pair<str, str>>) none, (str) c, (list<Piece*>) snk_u, (Int) k_from_1,
                     (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
-    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>());
     if (fold) {
         pattern = pattern.lower();  SNK_KEEP(pattern);
     }
@@ -104,7 +104,7 @@ void Pattern::init_(str pattern, bool fold, str sep)
     auto& [before, _, after] = held;  SNK_CHECK(99);
     this->_before = py::stored<str>(this, before);
     this->_after = py::stored<str>(this, after);
-    list<std::pair<str, str>> none;  SNK_KEEP(none);
+    list<std::pair<str, str>> none = list<std::pair<str, str>>::to_fill();  SNK_KEEP(none);
     std::int64_t i = 0;
     std::int64_t n = py::len(pattern).value();
     while (i < n) {
@@ -300,12 +300,12 @@ Piece* _set(str stuff)
     }
     chars_room = 0;
     str chars = "";  SNK_KEEP(chars);
-    list<std::pair<str, str>> ranges;  SNK_KEEP(ranges);
+    list<std::pair<str, str>> ranges = list<std::pair<str, str>>::to_fill();  SNK_KEEP(ranges);
     if (!stuff.contains("-")) {
         chars_room = 0;
         chars = stuff;  SNK_KEEP(chars);
     } else {
-        list<str> chunks;  SNK_KEEP(chunks);
+        list<str> chunks = list<str>::to_fill();  SNK_KEEP(chunks);
         Int i = 0;  SNK_KEEP(i);
         std::int64_t n = py::len(stuff).value();
         Int k = stuff.find("-", 1, n);  SNK_KEEP(k);
@@ -467,7 +467,7 @@ bool match_parts(str path, str pattern, str sep, bool fold, bool recursive)
     // L214: return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in
     //         pattern.split(sep)], 0)
     list<str> tmp_1 = path.split(sep);  SNK_KEEP(tmp_1); SNK_DROP(path); SNK_CHECK(214);
-    list<Segment*> comp;  SNK_KEEP(comp);
+    list<Segment*> comp = list<Segment*>::to_fill();  SNK_KEEP(comp);
     list<str> tmp_2 = pattern.split(sep);  SNK_KEEP(tmp_2); SNK_DROP(pattern, sep); SNK_CHECK(214);
     for (str p : tmp_2) {  SNK_KEEP(p);
         Segment* segment_1 = py::init_rooted(py::make<Segment>(), p, fold, recursive);

@@ -48,7 +48,7 @@ list<str> pieces(list<str> names, Int upto)
 {
     SNK_DEF("pieces", 13, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     // L15: for i in range(upto):
     //          out.append(f"{i} {two([i, 2])}")
     //          out.append(str(i) + "/" + one(i))
@@ -199,7 +199,7 @@ void main()
                         str one_2 = fstring_counter_and_call::one(i);  SNK_CHECK(29);
                         str value_3 = py::format(tmp_2, " ", one_2, " ", i);
                                 SNK_KEEP(value_3); SNK_CHECK(29);
-                        list<str> comp;  SNK_KEEP(comp);
+                        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                         Int k_from_2 = Int(0);  SNK_KEEP(k_from_2);
                         Int k_to_2 = j_big_1;  SNK_KEEP(k_to_2);
                         std::int64_t k_a_1 = 0;
@@ -236,7 +236,7 @@ void main()
                             str one_5 = fstring_counter_and_call::one(i);  SNK_CHECK(29);
                             str value_6 = py::format(tmp_4, " ", one_5, " ", i);
                                     SNK_KEEP(value_6); SNK_CHECK(29);
-                            list<str> comp;  SNK_KEEP(comp);
+                            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                             for (std::int64_t k_2 = 0; k_2 < j; ) {  SNK_GC_POLL(29);
                                 const std::int64_t k_end_1 = py::range_block_end(k_2, j, 1);
                                 for (; k_2 < k_end_1; k_2++) {  SNK_GC();

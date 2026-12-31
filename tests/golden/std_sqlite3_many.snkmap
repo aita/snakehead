@@ -629,12 +629,12 @@ file std_sqlite3_many.impl.cpp std_sqlite3_many.py
 57 8 rows = [(i * 3 + 1, "kept " + str(i)) for i in range(2)]
 63 9 con.executemany("insert into t values (?, ?)", rows)
 66 10 unnamed: list[tuple[int, str | None]] = [(n, None) for n in range(2)]
-72 11 con.executemany("insert into t values (?, ?)", unnamed)
-80 12 for row in con.execute("select v, s from t order by v, s"):
-92 13 if isinstance(row, tuple):
-95 14 v, s = row
-117 15 if isinstance(v, int):
-120 16 print(v, s if isinstance(s, str) else "none")
-138 12 for row in con.execute("select v, s from t order by v, s"):
-f 30 139 1 <module>
-143 3 import sqlite3
+73 11 con.executemany("insert into t values (?, ?)", unnamed)
+81 12 for row in con.execute("select v, s from t order by v, s"):
+93 13 if isinstance(row, tuple):
+96 14 v, s = row
+118 15 if isinstance(v, int):
+121 16 print(v, s if isinstance(s, str) else "none")
+139 12 for row in con.execute("select v, s from t order by v, s"):
+f 30 140 1 <module>
+144 3 import sqlite3

@@ -3099,7 +3099,7 @@ void step()
     Any genexpr_22_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_22_8); SNK_DROP(result_1); SNK_GC();
     Any g = genexpr_22_8;  SNK_DROP(genexpr_22_8);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     Any v;  SNK_KEEP(v);
     // L24: for v in g:
     //          out.append(v)
@@ -3636,7 +3636,7 @@ void used_at_once()
     //           [tuple(x + i for x in [1, 2]) for i in range(3)],
     //           {i: sum(x * i for x in [1, 2]) for i in range(3)},
     //       )
-    list<tuple_of<Int>> comp;
+    list<tuple_of<Int>> comp = list<tuple_of<Int>>::to_fill();
             SNK_ROOTS(comp, (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x,
                     (dict<Int, Int>) comp_3, (Int) sum_of_comp, (py::shadow::ErasedWide) held_2,
                     (Int) x_2, (list<Any>) comp_4, (Any) y,
@@ -3645,7 +3645,7 @@ void used_at_once()
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(101);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             {
                 auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
                 for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(101);

@@ -163,7 +163,8 @@ void main()
         ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
                 Optional<dict<str, Int>>{py::nothing}, File_1, Optional<list<str>>{py::nothing},
                 Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(23);
-        list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+        list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+                SNK_KEEP(comp);
         // L24: [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
         Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
         Int k_to_1 = py::load_global(threads_log_file::THREADS);  SNK_KEEP(k_to_1);

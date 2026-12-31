@@ -105,7 +105,7 @@ void main()
         auto&& held = list<Int>{0, 1, 100, 5000, 70000};  SNK_KEEP(held);
         for (Int size : held) {  SNK_KEEP(size); SNK_GC_POLL(29);
             // L30: data = bytes([rng.randrange(1 + size % 250) for _ in range(size)])
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             Int ZuZu30_21_from_1 = Int(0);  SNK_KEEP(ZuZu30_21_from_1);
             Int ZuZu30_21_to_1 = size;  SNK_KEEP(ZuZu30_21_to_1);
             std::int64_t ZuZu30_21_a_1 = 0;
@@ -200,7 +200,7 @@ void main()
         for (; flag < flag_end_1; flag += 2) {  SNK_GC();
             // L41: extra = b"".join([fields[bit] for bit in (4, 8, 16, 2) if flag & bit])
             bytes snk_u_5 = py::bytes_literal<"">();  SNK_KEEP(snk_u_5);
-            list<bytes> comp_2;  SNK_KEEP(comp_2);
+            list<bytes> comp_2 = list<bytes>::to_fill();  SNK_KEEP(comp_2);
             {
                 auto&& held_3 = list<Int>{4, 8, 16, 2};  SNK_KEEP(held_3);
                 for (Int bit : held_3) {  SNK_KEEP(bit); SNK_GC_POLL(41);

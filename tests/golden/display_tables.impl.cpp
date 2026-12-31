@@ -255,7 +255,7 @@ void main()
     Int item_3{};
     SNK_REQUIRE(b->names.item("x", item_3), 97);
     py::print(snk_u, snk_u_1, item_2, item_3);  SNK_CHECK_GC(97);
-    list<list<Int>> seen;  SNK_KEEP(seen);
+    list<list<Int>> seen = list<list<Int>>::to_fill();  SNK_KEEP(seen);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         list<Int> row = [] {
             static constexpr std::int32_t snk_rows_[] = {

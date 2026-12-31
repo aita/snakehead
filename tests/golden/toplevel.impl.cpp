@@ -67,7 +67,7 @@ void snk_h_top()
         toplevel::TOTAL += i_1;  SNK_GC_BIG(toplevel::TOTAL);
         toplevel::TOTAL = py::stored_global<Int>(toplevel::TOTAL);
     }
-    toplevel::NAMES = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    toplevel::NAMES = py::stored_global<list<str>>(list<str>::to_fill());
     {
         auto&& held = list<str>{"a", "bb", "ccc"};  SNK_KEEP(held);
         for (str w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();

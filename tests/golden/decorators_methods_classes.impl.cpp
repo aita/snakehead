@@ -258,7 +258,7 @@ void main()
     fn<Int(Int)> g = py::bind_method(py::make<Grand>(), &Grand::go);  SNK_KEEP(g); SNK_GC();
     // L114: print(g(7), list(map(Base().go, [1, 2])))
     Int result_1 = g(Int(7));  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(114);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* tmp_1 = py::map_iter(py::bind_method(py::make<Base>(), &Base::go),
             py::iter_list(list<Int>{1, 2}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);

@@ -152,9 +152,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dataclass_key_object_field::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    dataclass_key_object_field::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
-    dataclass_key_object_field::main();  SNK_CHECK(53);
+    dataclass_key_object_field::main();  SNK_CHECK_GC(53);
 }
 
 // The module's initialisation (dataclass_key_object_field.py's top): it runs once, at the first

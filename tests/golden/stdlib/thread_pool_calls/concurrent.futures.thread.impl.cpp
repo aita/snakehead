@@ -71,9 +71,8 @@ namespace snk::concurrent::futures::thread {
 SNK_SMALL void Pools_::init_()
 {
     py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
-            SNK_ROOTS_IN(py::ctx(), this);
     py::store(this, this->open, py::stored<list<ThreadPoolExecutor*>>(this,
-            list<ThreadPoolExecutor*>()));
+            list<ThreadPoolExecutor*>::to_fill()));
     py::store(this, this->made, 0);
     py::store(this->told, false);
     py::store(this->ended, false);
@@ -188,7 +187,7 @@ void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix
             std::in_place_index<0>, py::init(py::make<::snk::threading::Lock>())}));
     py::store(this, this->_idle, 0);
     py::store(this, this->_threads, py::stored<list<::snk::threading::Thread*>>(this,
-            list<::snk::threading::Thread*>()));
+            list<::snk::threading::Thread*>::to_fill()));
     py::store(this->_shutdown, false);
     // L91: self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
     str value_1;  SNK_KEEP(value_1);
@@ -323,7 +322,7 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
 {
     SNK_LIB_FRAME(void);
 
-    list<Work_*> dropped;
+    list<Work_*> dropped = list<Work_*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, dropped, (py::shadow::ErasedWide) held,
                     (list<Work_*>) comp, (Work_*) elt, (Iterator<Work_*>*) generator_1,
                     (Work_*) work, (py::shadow::ErasedWide) held_2,
@@ -334,7 +333,7 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
             py::store(this->_shutdown, true);
             if (cancel_futures) {
                 // L149: dropped = list(self._work)
-                list<Work_*> comp;  SNK_KEEP(comp);
+                list<Work_*> comp = list<Work_*>::to_fill();  SNK_KEEP(comp);
                 Work_* elt = nullptr;
                 Iterator<Work_*>* _iter_1 = py::load(this->_work)->snk_u_ZuZuiter_Zu();
                 Iterator<Work_*>* generator_1 = _iter_1;  SNK_KEEP(generator_1);

@@ -39,7 +39,7 @@ void Box::init_()
 {
     SNK_DEF("__init__", 16, void);
 
-    list<Node*> comp;  SNK_ROOTS(this, comp, (dict<Int, Node*>) comp_2);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_ROOTS(this, comp, (dict<Int, Node*>) comp_2);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(17);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -61,9 +61,9 @@ void Box::init_()
 // L67: def __init__(self) -> None:
 void Held::init_()
 {
-    SNK_DEF("__init__", 67, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 67, void);
 
-    py::store(this, this->keys, py::stored<list<Key*>>(this, list<Key*>()));  SNK_GC();
+    py::store(this, this->keys, py::stored<list<Key*>>(this, list<Key*>::to_fill()));
 }
 
 // L77: def __init__(self, n: int, own: list[Key]) -> None:
@@ -451,7 +451,7 @@ Int compare()
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(104);
-            list<Key*> xs;  SNK_KEEP(xs);
+            list<Key*> xs = list<Key*>::to_fill();  SNK_KEEP(xs);
             for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(106);
                 const std::int64_t i_end_2 = py::range_block_end(i, 200, 1);
                 for (; i < i_end_2; i++) {  SNK_GC();
@@ -481,7 +481,7 @@ Int compare()
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(104);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
-                list<Key*> xs;  SNK_KEEP(xs);
+                list<Key*> xs = list<Key*>::to_fill();  SNK_KEEP(xs);
                 for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(106);
                     const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
                     for (; i < i_end_1; i++) {  SNK_GC();
@@ -518,7 +518,7 @@ void main()
 {
     SNK_DEF("main", 119, void);
 
-    list<str> bad;
+    list<str> bad = list<str>::to_fill();
             SNK_ROOTS(bad, (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (Int) compare_1);
     // L121: t = Thread(target=replace)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_walks::replace, false);

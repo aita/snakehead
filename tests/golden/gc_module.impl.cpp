@@ -134,7 +134,7 @@ void main()
             SNK_ROOTS((list<Node*>) comp, (list<Node*>) keep, (Int) held_1, (Int) sum_of_comp,
                     (Node*) node, (py::shadow::ErasedWide) held, (Int) generation);
     py::print(snk_u, snk_u_1);  SNK_GC();
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

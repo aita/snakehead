@@ -1987,7 +1987,7 @@ str ChainMap::repr_()
                     (py::dyn::Loop) loop_1, (str) tmp_3);
     // L756: return type(self).__name__ + "(" + ", ".join([repr(m) for m in self.maps]) + ")"
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Any m;  SNK_KEEP(m);
     py::dyn::Loop loop_1 = py::dyn::loop(this->maps);  SNK_KEEP(loop_1); SNK_CHECK(756);
     while (loop_1.next(m)) {  SNK_KEEP(m);

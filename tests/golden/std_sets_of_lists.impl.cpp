@@ -62,7 +62,7 @@ void snk_h_top()
 
             std_sets_of_lists::snk_h_set_n = true;
             // L15: print(seen([i * 8 for i in range(n)]))
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int n_1 = std_sets_of_lists::n;
             Int i_to_1 = n_1;  SNK_KEEP(i_to_1);
@@ -90,7 +90,7 @@ void snk_h_top()
             str seen_1 = std_sets_of_lists::seen(comp);  SNK_DROP(comp); SNK_CHECK(15);
             py::print(seen_1);  SNK_CHECK(15);
             // L16: print(seen([(i * i * 31 - 40) % 23 for i in range(n)]))
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
             Int n_2 = std_sets_of_lists::n;
             Int i_to_1_2 = n_2;  SNK_KEEP(i_to_1_2);
@@ -120,7 +120,7 @@ void snk_h_top()
             str seen_2 = std_sets_of_lists::seen(comp_2);  SNK_DROP(comp_2); SNK_CHECK(16);
             py::print(seen_2);  SNK_CHECK(16);
             // L17: print(seen([5 - i for i in range(n)] * 2))
-            list<Int> comp_3;  SNK_KEEP(comp_3);
+            list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
             Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
             Int n_3 = std_sets_of_lists::n;
             Int i_to_1_3 = n_3;  SNK_KEEP(i_to_1_3);
@@ -217,7 +217,7 @@ void snk_h_top()
     set<bool> tmp_4 = py::set_of(list<bool>{true, false, true});  SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
     py::print(snk_u_4, py::len(tmp_4));  SNK_DROP(snk_u_4, tmp_4); SNK_GC();
     // L30: big = set([i * 7919 % 100003 for i in range(5000)])
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t i_4 = 0; i_4 < 5000; ) {  SNK_GC_POLL(30);
         const std::int64_t i_end_1_4 = py::range_block_end(i_4, 5000, 1);
         for (; i_4 < i_end_1_4; i_4++) {  SNK_GC();

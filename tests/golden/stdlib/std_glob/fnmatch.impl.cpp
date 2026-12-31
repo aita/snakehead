@@ -104,7 +104,7 @@ list<str> filter(Iterator<str>* names, str pat)
 
     ::snk::snakehead_pattern::Pattern* pattern = fnmatch::_pattern(fnmatch::_normcase(pat));
             SNK_KEEP(pattern); SNK_DROP(pat); SNK_CHECK(65);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str name;  SNK_KEEP(name);
     // L66: [name for name in names if pattern.matches(_normcase(name))]
     Iterator<str>* generator_1 = names;  SNK_KEEP(generator_1);
@@ -129,7 +129,7 @@ list<str> filterfalse(Iterator<str>* names, str pat)
 
     ::snk::snakehead_pattern::Pattern* pattern = fnmatch::_pattern(fnmatch::_normcase(pat));
             SNK_KEEP(pattern); SNK_DROP(pat); SNK_CHECK(71);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str name;  SNK_KEEP(name);
     // L72: [name for name in names if not pattern.matches(_normcase(name))]
     Iterator<str>* generator_1 = names;  SNK_KEEP(generator_1);

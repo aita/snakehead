@@ -363,8 +363,8 @@ void main()
 {
     SNK_DEF("main", 42, void);
 
-    list<str> bad;
-    list<::snk::threading::Thread*> comp;
+    list<str> bad = list<str>::to_fill();
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(bad, comp, (py::shadow::ErasedWide) held, (Int) k, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
@@ -430,7 +430,7 @@ void snk_h_top()
 
     py::store_global(threads_cache::snk_h_misses_ShapeZd_area, 0);
 
-    list<Shape*> comp;  SNK_KEEP(comp);
+    list<Shape*> comp = list<Shape*>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(27);
 

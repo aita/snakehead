@@ -1095,7 +1095,7 @@ void snk_h_top()
     dynamic_next_genexp::snk_h_set_d = true;
     // L13: print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"),
     //         ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     dict<str, Int> d_1 = dynamic_next_genexp::d;  SNK_KEEP(d_1);
     {
         auto&& held_2 = d_1.items();  SNK_KEEP(held_2); SNK_GC();
@@ -1112,7 +1112,7 @@ void snk_h_top()
         part_next = part_found;  SNK_KEEP(part_next);
     }
     str held13 = part_next;  SNK_KEEP(held13);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     dict<str, Int> d_2 = dynamic_next_genexp::d;  SNK_KEEP(d_2);
     for (str k_2 : d_2) {  SNK_KEEP(k_2); SNK_POLL(13);
         if (k_2 > "z") {  SNK_GC();
@@ -1133,9 +1133,9 @@ void snk_h_top()
             SNK_DROP(_genexpr_8_63, d_2, d_3, genexpr_8_63, result_1, comp, comp_3, comp_2);
             SNK_DROP(held8_2, held8_3, held8_4, held8_5, held8, part_next_2, part_next, tmp_1);
             SNK_DROP(tmp_2, tmp_6, tmp_7); SNK_CHECK_GC(13);
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     {
-        auto&& held_4 = str("xyz").chars();  SNK_KEEP(held_4); SNK_GC();
+        auto&& held_4 = str("xyz").each_char();  SNK_KEEP(held_4); SNK_GC();
         for (str c : held_4) {  SNK_KEEP(c); SNK_GC_POLL(13);
             if (c > "x") {
                 comp_4.append(c);
@@ -1153,7 +1153,8 @@ void snk_h_top()
     // L19: print(f([1, 2, 3], 1), f([], 1))
     Optional<Int> f_1 = dynamic_next_genexp::f(list<Int>{1, 2, 3}, 1);
             SNK_KEEP(f_1); SNK_CHECK(19);
-    Optional<Int> f_2 = dynamic_next_genexp::f(list<Int>(), 1);  SNK_KEEP(f_2); SNK_CHECK_GC(19);
+    Optional<Int> f_2 = dynamic_next_genexp::f(list<Int>::to_fill(), 1);
+            SNK_KEEP(f_2); SNK_CHECK(19);
     py::print(dynamic_next_genexp::union_text_(f_1), dynamic_next_genexp::union_text_(f_2));
             SNK_DROP(f_1, f_2); SNK_CHECK_GC(19);
 }

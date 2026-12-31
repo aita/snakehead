@@ -112,7 +112,7 @@ void own(V* v)
 {
     SNK_DEF("own", 40, void);
 
-    list<str> seen;
+    list<str> seen = list<str>::to_fill();
             SNK_ROOTS(v, seen, (str) tmp_1, (str) tmp_2, (str) tmp_3, (V*) w, (V*) _sub_1,
                     (str) tmp_4, (V*) _sub_2, (str) tmp_5, (V*) _sub_3, (V*) _sub_4, (str) tmp_6,
                     (str) tmp_7, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
@@ -234,7 +234,7 @@ void frozen(const F& v)
 {
     SNK_DEF("frozen", 89, void);
 
-    list<str> seen;
+    list<str> seen = list<str>::to_fill();
             SNK_ROOTS(v, seen, (str) tmp_1, (str) tmp_2, (str) tmp_3, (F) w, (str) tmp_4,
                     (str) tmp_5, (F) _sub_4, (str) tmp_6, (str) tmp_7, (Int) i_from_1, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_8, (Int) _add_3,
@@ -376,7 +376,7 @@ void main()
     py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
     value_operators_raise::own(py::init(v_obj.make(), 3));  SNK_CHECK_GC(157);
     value_operators_raise::frozen(F{3});  SNK_CHECK(158);
-    list<str> seen;  SNK_KEEP(seen);
+    list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
     value_operators_raise::deep(seen);  SNK_CHECK(160);
     // L161: print(seen, V(3) + 1, (F(3) - 1 - 1).x)
     Int _add_1 = py::init(v_obj_1.make(), 3)->operator+(1);  SNK_KEEP(_add_1); SNK_CHECK_GC(161);

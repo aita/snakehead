@@ -1847,7 +1847,7 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
                     (std::tuple<Any, Any, Any>) values_6, (str) tmp_53, (str) tmp_54, (str) tmp_55,
                     (std::tuple<Any, Any, Any>) value_2, (Any) tmp_58, (Any) tmp_60));
     if (this->_snk_plain) {
-        list<str> out_;  SNK_KEEP(out_);
+        list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
         // L502: flags = self._snk_put(out, object, context, [], maxlevels, level)
         list<Any> path = list<Any>::to_fill();
         Int tmp_1 = py::dyn::to_int(level);  SNK_CHECK(502);
@@ -1985,7 +1985,7 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
         py::dyn::setitem(context, objid, py::box(Int(1)));  SNK_CHECK_GC(519);
         readable = py::box(true);  SNK_KEEP(readable); SNK_GC();
         recursive = py::box(false);  SNK_KEEP(recursive); SNK_GC();
-        components = list<str>();  SNK_KEEP(components); SNK_GC();
+        components = list<str>::to_fill();  SNK_KEEP(components);
         level = py::dyn::iadd(level, py::box(Int(1)));  SNK_KEEP(level); SNK_CHECK_GC(523);
         // L524: if self._sort_dicts:
         //           items = _snk_sorted_items(object)
@@ -2188,7 +2188,7 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
         py::dyn::setitem(context, objid, py::box(Int(1)));  SNK_CHECK_GC(556);
         readable = py::box(true);  SNK_KEEP(readable); SNK_GC();
         recursive = py::box(false);  SNK_KEEP(recursive); SNK_GC();
-        components = list<str>();  SNK_KEEP(components); SNK_GC();
+        components = list<str>::to_fill();  SNK_KEEP(components);
         level = py::dyn::iadd(level, py::box(Int(1)));  SNK_KEEP(level); SNK_CHECK_GC(560);
         Any _dyn_o_561_12;  SNK_KEEP(_dyn_o_561_12);
         // L561: for o in object:

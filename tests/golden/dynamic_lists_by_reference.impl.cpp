@@ -175,7 +175,7 @@ std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>, list
     //          tuple(l),
     //          list(enumerate(l))[:2],
     //      )
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int v;
             SNK_ROOTS(l, comp, v, (Iterator<Int>*) generator_1, (Int) tmp_1, (Int) tmp_2,
                     (list<Int>) tmp_3, (list<Int>) tmp_4, (list<Int>) tmp_5, (list<Int>) value_1,
@@ -194,7 +194,7 @@ std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>, list
     list<Int> value_1 = l * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(91);
     list<Int> tmp_6 = l.slice(1, 3);  SNK_KEEP(tmp_6); SNK_GC();
     tuple_of<Int> tmp_7 = py::to_tuple(l);  SNK_KEEP(tmp_7); SNK_GC();
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     std::int64_t count98_17 = 0;
     for (Int counted98_17 : l) {  SNK_KEEP(counted98_17); SNK_GC_POLL(98);
         std::pair<Int, Int> elt = std::pair<Int, Int>{count98_17, counted98_17};
@@ -320,7 +320,7 @@ Any pairs(str xs)
             SNK_ROOTS(xs, comp, (py::shadow::ErasedWide) held, (str) counted116_31,
                     (py::shadow::ErasedWide) held_2);
     {
-        auto&& held = xs.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = xs.each_char();  SNK_KEEP(held); SNK_GC();
         for (str counted116_31 : held) {  SNK_KEEP(counted116_31); SNK_GC_POLL(116);
             auto held_2 = std::pair<Int, str>{count116_31, counted116_31};  SNK_KEEP(held_2);
             auto& [i, x] = held_2;
@@ -336,7 +336,7 @@ list<std::variant<Int, str>> ints(Int n)
 {
     SNK_DEF("ints", 119, list<std::variant<Int, str>>);
 
-    list<std::variant<Int, str>> comp;
+    list<std::variant<Int, str>> comp = list<std::variant<Int, str>>::to_fill();
     // L120: [i for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;

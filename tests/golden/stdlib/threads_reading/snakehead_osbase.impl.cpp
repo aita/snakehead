@@ -1923,7 +1923,7 @@ str Environ::repr_()
 
     py::Unrooted unrooted_;
     // L183: shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (str) shown);

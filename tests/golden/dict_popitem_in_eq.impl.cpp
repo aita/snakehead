@@ -138,7 +138,7 @@ void main()
                     dict_popitem_in_eq::D.set(py::init(py::make<K>(), wanted,
                             py::floordiv(wanted, Int(3)), 0), "new");  SNK_CHECK(45);
                     // L46: print([k.n for k in D], list(D.values()), LOG)
-                    list<Int> comp;  SNK_KEEP(comp);
+                    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
                     {
                         auto&& held_2 = dict_popitem_in_eq::D;  SNK_KEEP(held_2);
                         for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(46);
@@ -171,7 +171,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dict_popitem_in_eq::D = py::stored_global<dict<K*, str>>(dict<K*, str>());  SNK_GC();
-    dict_popitem_in_eq::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    dict_popitem_in_eq::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
     dict_popitem_in_eq::main();  SNK_CHECK(55);
 }

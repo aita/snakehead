@@ -47,9 +47,9 @@ l 210 213
 225 51 m = map(d, [1])
 228 52 print(next(m, d(8)), next(m, d(9)), LOG)
 233 53 mx([], [], [])
-234 54 mx([1, 2], [1.5], ["a"])
-f 189 235 39 main
-238 5 LOG: list[str] = []
-244 57 main()
-f 239 245 1 <module>
-249 5 LOG: list[str] = []
+235 54 mx([1, 2], [1.5], ["a"])
+f 189 236 39 main
+239 5 LOG: list[str] = []
+245 57 main()
+f 240 246 1 <module>
+250 5 LOG: list[str] = []

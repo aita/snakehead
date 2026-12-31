@@ -150,7 +150,7 @@ void comps(list<Int> xs)
     }
     py::print(comp, n);  SNK_DROP(comp); SNK_CHECK_GC(28);
     // L29: print([x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (Int v_2 : xs) {  SNK_KEEP(v_2); SNK_POLL(29);
         x = x + 1;  SNK_KEEP(held); SNK_GC_BIG(x);
         if (x > 0) {  SNK_GC();
@@ -161,7 +161,7 @@ void comps(list<Int> xs)
     }
     py::print(comp_2, x);  SNK_DROP(comp_2); SNK_CHECK_GC(29);
     // L30: print([v for v in xs if (xs := [9]) or v], xs)
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_2 = xs;  SNK_KEEP(held_2);
         for (Int v_3 : held_2) {  SNK_KEEP(v_3); SNK_GC_POLL(30);
@@ -173,7 +173,7 @@ void comps(list<Int> xs)
     }
     py::print(comp_3, xs);  SNK_DROP(comp_3); SNK_CHECK_GC(30);
     // L31: print([[(x := x + a) for a in xs] + [x] for _ in range(2)], x)
-    list<list<Int>> comp_4;  SNK_KEEP(comp_4);
+    list<list<Int>> comp_4 = list<list<Int>>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t ZuZu31_10 = 0; ZuZu31_10 < 2; ) {  SNK_GC_POLL(31);
         const std::int64_t ZuZu31_10_end_1 = py::range_block_end(ZuZu31_10, 2, 1);
         for (; ZuZu31_10 < ZuZu31_10_end_1; ZuZu31_10++) {  SNK_GC();
@@ -332,7 +332,7 @@ void texts()
     list<Int> tmp_9 = held_read89_32.slice(0,
             py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(tmp_9); SNK_DROP(held_read89_32); SNK_GC();
-    xs = list<Int>();  SNK_KEEP(xs); SNK_GC();
+    xs = list<Int>::to_fill();  SNK_KEEP(xs);
     list<Int> snk_u_1 = tmp_9 + xs + xs;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_9, xs); SNK_GC();
     py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(89);
 }
@@ -456,7 +456,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L59: print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) k, (str) t_1, (Int) value61_12);
 
     {

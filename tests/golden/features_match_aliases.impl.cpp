@@ -261,7 +261,7 @@ void main()
     py::stack<Rect> rect_obj;  SNK_KEEP(rect_obj);
     py::stack<Rect> rect_obj_1;  SNK_KEEP(rect_obj_1);
     // L122: print([classify(n) for n in [0, 1, 2, 7, -3]])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Int>{0, 1, 2, 7, -3};  SNK_KEEP(held);
         for (Int n_2 : held) {  SNK_KEEP(n_2); SNK_GC_POLL(122);
@@ -270,7 +270,7 @@ void main()
     }
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(122);
     // L123: print([color(c) for c in Color])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = enum_members_(Color{});  SNK_KEEP(held_2); SNK_GC();
         for (Color c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(123);
@@ -297,7 +297,7 @@ void main()
             py::init_rooted(rect_obj_1.make(), 2, 5)});  SNK_KEEP(shape_4); SNK_CHECK_GC(125);
     py::print(shape_3, shape_4);  SNK_DROP(shape_3, shape_4); SNK_CHECK_GC(125);
     // L126: print(seq([]), seq([7]), seq([1, 2, 3]), seq([1, 2]))
-    str seq_1 = features_match_aliases::seq(list<Int>());  SNK_KEEP(seq_1); SNK_CHECK_GC(126);
+    str seq_1 = features_match_aliases::seq(list<Int>::to_fill());  SNK_KEEP(seq_1); SNK_CHECK(126);
     str seq_2 = features_match_aliases::seq(list<Int>{7});  SNK_KEEP(seq_2); SNK_CHECK(126);
     str seq_3 = features_match_aliases::seq(list<Int>{1, 2, 3});  SNK_KEEP(seq_3); SNK_CHECK(126);
     str seq_4 = features_match_aliases::seq(list<Int>{1, 2});  SNK_CHECK(126);

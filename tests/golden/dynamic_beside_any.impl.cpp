@@ -509,7 +509,7 @@ void ordered()
     // L78: print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1)
     //         == Job(1))
     Int snk_u_1 = first->n;  SNK_KEEP(snk_u_1);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     list<Job*> tmp_1 = py::sorted_less(jobs, lambda_closure_3{}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
     for (Job* j : tmp_1) {  SNK_KEEP(j); SNK_GC_POLL(78);

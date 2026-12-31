@@ -1869,7 +1869,7 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, Int, str> fil
     std::int64_t plus = 0;
     Int flags = 0;  SNK_KEEP(flags);
     {
-        auto&& held = mode.chars();  SNK_KEEP(held);
+        auto&& held = mode.each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             if (c == "r") {
                 kinds += 1;
@@ -3922,7 +3922,7 @@ list<bytes> BinaryBase_::_snk_readlines(Optional<Int> hint)
 
     _check_closed();  SNK_CHECK(276);
     Int most = hint == none ? Int(-1) : *hint;  SNK_KEEP(most); SNK_DROP(hint);
-    list<bytes> lines;  SNK_KEEP(lines);
+    list<bytes> lines = list<bytes>::to_fill();  SNK_KEEP(lines);
     Int n = 0;  SNK_KEEP(n);
     while (true) {
         bytes line = readline(Optional<Int>{py::some, -1});  SNK_CHECK(281);
@@ -4232,7 +4232,7 @@ bytes BufferedReader::_some(Int n)
         _took(py::len(rest));
         return py::len(ahead) != 0 ? ahead + rest : rest;
     }
-    list<bytes> parts = py::len(ahead) != 0 ? list<bytes>{ahead} : list<bytes>();
+    list<bytes> parts = py::len(ahead) != 0 ? list<bytes>{ahead} : list<bytes>::to_fill();
             SNK_KEEP(parts); SNK_DROP(ahead);
     while (have < n) {
         bytes more = this->raw->_take(n - have);  SNK_CHECK(1024);
@@ -4464,7 +4464,7 @@ bytes BufferedReader::_long_line(Int limit)
 {
     SNK_LIB_FRAME(bytes);
 
-    list<bytes> parts;
+    list<bytes> parts = list<bytes>::to_fill();
     Int left = limit;  SNK_ROOTS_IN(py::ctx(), this, limit, parts, left, (Int) stop, (bytes) part);
     while (true) {
         std::int64_t end = this->_data.find(py::bytes_literal<"\012">(), this->_pos).value() + 1;
@@ -4985,7 +4985,7 @@ bytes BufferedRandom::readline(Optional<Int> size)
                 py::host_call(ffi_fn_snakehead_system_random_line_, this->raw->_file));
                 SNK_CHECK(1438);
         end = random_line_1;  SNK_KEEP(end);
-        list<bytes> parts;  SNK_KEEP(parts);
+        list<bytes> parts = list<bytes>::to_fill();  SNK_KEEP(parts);
         Int left = limit;  SNK_KEEP(left);
         while (true) {
             // L1442: stop = end if end > 0 else lib.random_ahead(self.raw._file)
@@ -5281,7 +5281,7 @@ list<str> TextIOBase::_snk_readlines(Optional<Int> hint)
 
     _check_closed();  SNK_CHECK(1773);
     Int most = hint == none ? Int(-1) : *hint;  SNK_KEEP(most); SNK_DROP(hint);
-    list<str> lines;  SNK_KEEP(lines);
+    list<str> lines = list<str>::to_fill();  SNK_KEEP(lines);
     Int n = 0;  SNK_KEEP(n);
     while (true) {
         str line = readline(-1);  SNK_CHECK(1778);
@@ -6060,7 +6060,7 @@ str TextIOWrapper::_line(Int size)
         this->_at = py::stored<Int>(this, end);
         return line;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     Int n = 0;  SNK_KEEP(n);
     while (true) {
         Int stop = end > 0 ? end : py::len(this->_text);  SNK_KEEP(stop);
@@ -6625,7 +6625,7 @@ Optional<str> _shown_line_ends(Int seen)
 {
     SNK_LIB_FRAME(Optional<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L1893: [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
     {
         auto held = list<std::pair<Int, str>>{std::pair<Int, str>{CR_, "\r"},
@@ -6848,7 +6848,7 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
                     (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (FileIO*) raw,
                     (TextIOWrapper*) f, (BufferedIOBase*) _buffered_1, (Int) size);
     {
-        auto&& held = mode.chars();  SNK_KEEP(held);
+        auto&& held = mode.each_char();  SNK_KEEP(held);
         for (str counted2862_16 : held) {  SNK_KEEP(counted2862_16);
             auto held_2 = std::pair<Int, str>{count2862_16, counted2862_16};  SNK_KEEP(held_2);
             auto& [i, c] = held_2;
@@ -6870,7 +6870,7 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
     //            raise ValueError("must have exactly one of create/read/write/append mode")
     std::int64_t len_of_comp = 0;
     {
-        auto&& held_3 = mode.chars();  SNK_KEEP(held_3);
+        auto&& held_3 = mode.each_char();  SNK_KEEP(held_3);
         for (str c_2 : held_3) {
             if (py::text_has("rwxa", c_2)) {
                 len_of_comp += 1;

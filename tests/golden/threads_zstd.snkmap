@@ -1989,36 +1989,36 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 1019 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
 1026 623 """Decompress one or more frames of Zstandard compressed *data*.
 1027 632 results: list[bytes] = []
-1028 633 while True:
-1030 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1034 635 results.append(decomp.decompress(data))
-1041 636 if not decomp.eof:
-1046 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1051 638 data = decomp.unused_data
-1052 639 if not data:
-1053 640 break
-1057 641 return b"".join(results)
-1064 367 def bounds(self) -> tuple[int, int]:
-1069 372 return _bounds(self.value, True)
-1077 380 def bounds(self) -> tuple[int, int]:
-1082 385 return _bounds(self.value, False)
-1087 0 
-1093 150 zstd_version: str = _version()
-1097 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1105 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1111 0 
-g 1222
-g 1227
-g 1268
-g 1274
-g 1277
-g 1322
-g 1337
-g 1342
-g 1348
-g 1353
-g 1421
-g 1433
+1029 633 while True:
+1031 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1035 635 results.append(decomp.decompress(data))
+1042 636 if not decomp.eof:
+1047 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1052 638 data = decomp.unused_data
+1053 639 if not data:
+1054 640 break
+1058 641 return b"".join(results)
+1065 367 def bounds(self) -> tuple[int, int]:
+1070 372 return _bounds(self.value, True)
+1078 380 def bounds(self) -> tuple[int, int]:
+1083 385 return _bounds(self.value, False)
+1088 0 
+1094 150 zstd_version: str = _version()
+1098 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1106 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1112 0 
+g 1223
+g 1228
+g 1269
+g 1275
+g 1278
+g 1323
+g 1338
+g 1343
+g 1349
+g 1354
+g 1422
+g 1434
 file compression._streams.cppm ../../stdlib/compression/_streams.py
 47 56 class Decoder:
 76 80 class DecompressReader:
@@ -2478,18 +2478,18 @@ f 32 75 12 work
 92 25 shared = zstd.ZstdCompressor(3)
 95 26 frames: list[bytes] = []
 96 27 threads = [threading.Thread(target=work, args=(i, dictionary, shared, frames)) for i in range(4)]
-115 28 for t in threads:
-117 29 t.start()
-119 30 for t in threads:
-121 31 t.join()
-123 32 whole = [zstd.decompress(frame) for frame in frames]
-133 33 print(found, len(whole), [whole.count(data) for data in DATA])
-f 79 146 23 main
-149 3 import threading
-155 5 from compression import zstd
-157 7 DATA = [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)]
-171 8 found: list[bool] = [False] * 4
-173 9 lock = threading.Lock()
-177 36 main()
-f 150 178 1 <module>
-182 3 import threading
+116 28 for t in threads:
+118 29 t.start()
+120 30 for t in threads:
+122 31 t.join()
+124 32 whole = [zstd.decompress(frame) for frame in frames]
+134 33 print(found, len(whole), [whole.count(data) for data in DATA])
+f 79 147 23 main
+150 3 import threading
+156 5 from compression import zstd
+158 7 DATA = [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)]
+172 8 found: list[bool] = [False] * 4
+174 9 lock = threading.Lock()
+178 36 main()
+f 151 179 1 <module>
+183 3 import threading

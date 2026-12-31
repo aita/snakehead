@@ -61,7 +61,7 @@ SNK_SMALL list<std::variant<Circle*, Rect*>> Held::put(str k, std::pair<Int, str
     SNK_DEF("put", 59, list<std::variant<Circle*, Rect*>>);
 
     this->t.set(k, v);
-    list<std::variant<Circle*, Rect*>> out_;
+    list<std::variant<Circle*, Rect*>> out_ = list<std::variant<Circle*, Rect*>>::to_fill();
     return out_;
 }
 

@@ -51,7 +51,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 72 91 def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
 76 92 self._sep = sep     # a character * and ? do not match
 77 93 self._fold = fold   # without regard to case
-81 94 self._pieces: list[Piece] = []
+78 94 self._pieces: list[Piece] = []
 82 95 if fold:
 83 96 pattern = pattern.lower()
 85 98 self._ends = sep == "" and pattern.count("*") == 1 and "?" not in pattern and "[" not in pattern

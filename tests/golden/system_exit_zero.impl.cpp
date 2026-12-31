@@ -39,10 +39,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L11: print(check([4]))
-    Int check_1 = system_exit_zero::check(list<Int>{4});  SNK_CHECK(11);  SNK_ROOTS((Int) check_2);
+    Int check_1 = system_exit_zero::check(list<Int>{4});  SNK_CHECK(11);
     py::print(check_1);  SNK_CHECK_GC(11);
     // L12: print(check([]))
-    Int check_2 = system_exit_zero::check(list<Int>());  SNK_KEEP(check_2); SNK_CHECK_GC(12);
+    Int check_2 = system_exit_zero::check(list<Int>::to_fill());  SNK_CHECK(12);
     py::print(check_2);  SNK_CHECK_GC(12);
     py::print("not reached");  SNK_GC();
 }

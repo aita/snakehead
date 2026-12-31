@@ -425,7 +425,7 @@ void walks()
             held73_9);  SNK_DROP(held73, held73_3, held73_4, held73_7, held73_8); SNK_CHECK_GC(73);
     std::int64_t count74_17 = 1;
     {
-        auto&& held = str("abc").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("abc").each_char();  SNK_KEEP(held); SNK_GC();
         for (str counted74_17 : held) {  SNK_KEEP(counted74_17); SNK_GC_POLL(74);
             auto held_2 = std::pair<Int, str>{count74_17, counted74_17};  SNK_KEEP(held_2);
             auto& [i, ch] = held_2;
@@ -446,7 +446,7 @@ void walks()
     }
             SNK_DROP(generator_1, item76_8); SNK_CHECK(76);
     // L78: print(list(reversed([1, 2, 3])), list(reversed("ab")))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_2 = py::reversed_list(list<Int>{1, 2, 3});
             SNK_KEEP(generator_2); SNK_GC();
@@ -454,7 +454,7 @@ void walks()
         comp_2.append(elt_2);
     }
             SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(78);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
     Iterator<str>* generator_3 = py::reversed_list(str("ab").chars());
             SNK_KEEP(generator_3); SNK_GC();
@@ -471,7 +471,7 @@ void walks()
     std::variant<Int, str> tmp_3 = py::next_or(it,
             std::variant<Int, str>{std::in_place_index<1>, "done"});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(80);
-    list<std::pair<Int, str>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<Int, str>> comp_4 = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp_4);
     std::int64_t count80_53 = 0;
     {
         auto&& held_4 = list<str>{"a", "b"};  SNK_KEEP(held_4);
@@ -513,7 +513,7 @@ void walks()
         comp_5.append(w.upper());
     }
     str snk_u_1 = str(",").join(comp_5);  SNK_KEEP(snk_u_1); SNK_DROP(comp_5); SNK_GC();
-    list<str> comp_6;  SNK_KEEP(comp_6);
+    list<str> comp_6 = list<str>::to_fill();  SNK_KEEP(comp_6);
     for (str w_2 : words) {  SNK_KEEP(w_2); SNK_POLL(89);
         if (py::len(w_2) == 2) {  SNK_GC();
             comp_6.append(w_2);

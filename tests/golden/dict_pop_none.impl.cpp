@@ -129,8 +129,8 @@ void values()
             SNK_KEEP(snk_u_9); SNK_DROP(strs); SNK_GC();
     py::print(snk_u_8, dict_pop_none::union_text_(snk_u_9));
             SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(47);
-    dict<Int, list<Int>> lists = dict<Int, list<Int>>{{1, list<Int>{1, 2}}, {2, list<Int>()}};
-            SNK_KEEP(lists); SNK_GC();
+    dict<Int, list<Int>> lists = dict<Int, list<Int>>{{1, list<Int>{1, 2}},
+            {2, list<Int>::to_fill()}};  SNK_KEEP(lists);
     Optional<list<Int>> xs = lists.pop_or_none(1);  SNK_KEEP(xs); SNK_GC();
     if (xs != none) {
         (*xs).append(3);  SNK_GC();
@@ -331,7 +331,7 @@ void collections()
     Optional<Int> snk_u_3 = _taken_2.get_or_none(0);
             SNK_KEEP(snk_u_3); SNK_DROP(_taken_2); SNK_GC();
     Int pop_1 = od->pop("y", tuple_of<Int>{7});  SNK_KEEP(pop_1); SNK_CHECK(103);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* _iter_1 = od->snk_u_ZuZuiter_Zu();
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);

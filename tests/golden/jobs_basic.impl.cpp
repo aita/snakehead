@@ -49,7 +49,7 @@ list<Int> squares(Int n)
 {
     SNK_DEF("squares", 27, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L28: [i * i for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -81,7 +81,7 @@ Tally* tally(str name, Int n, Int step)
 {
     SNK_DEF("tally", 31, Tally*);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L32: [i * step for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -176,7 +176,7 @@ void nothing(Int n)
 {
     SNK_DEF("nothing", 56, void);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L57: [str(i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -232,7 +232,7 @@ void main()
         py::Future<Tally*>* b = py::submit_job(ex,
                 +[](str a0, Int a1, Int a2) -> Tally* { return jobs_basic::tally(a0, a1, a2); },
                 "sum", 5, 3);  SNK_KEEP(b); SNK_CHECK_GC(64);
-        list<py::Future<Int>*> comp;  SNK_KEEP(comp);
+        list<py::Future<Int>*> comp = list<py::Future<Int>*>::to_fill();  SNK_KEEP(comp);
         {
             auto&& held = list<Int>{6, 7, 27, 97};  SNK_KEEP(held);
             for (Int s : held) {  SNK_KEEP(s); SNK_GC_POLL(65);

@@ -264,9 +264,9 @@ list<Int> rest(K* k)
     list<Int> value_1 = py::unset<list<Int>>();
             SNK_ROOTS(k, value_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
     if (k->kept == none) {
-        value_1 = list<Int>();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = list<Int>::to_fill();  SNK_KEEP(value_1);
     } else {
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
         SNK_REQUIRE(py::not_none_ok(k->kept, "field 'kept' of 'K'", "Iterator[int]"), 20);
                 SNK_GC();
@@ -387,7 +387,7 @@ list<Int> by_comprehension()
                     (Iterator<Int>*) generator_1, (list<Int>) rest_1);
     SNK_TRY {
         // L64: print([bad(x) for x in k.keeper()])
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int x;  SNK_KEEP(x);
         Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(64);
         Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
@@ -475,7 +475,7 @@ list<Int> by_next_genexp()
 
     K* k = py::init(py::make<K>());
     // L90: print(next(x for x in k.keeper() if x == 8))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int x;  SNK_ROOTS(k, comp, x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1);
     Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(90);
     Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
@@ -653,7 +653,7 @@ list<Int> by_unpack()
                     (Iterator<Int>*) generator_1, (list<Int>) rest_1);
     SNK_TRY {
         Iterator<Int>* unpacked145_8 = k->keeper();  SNK_KEEP(unpacked145_8); SNK_CHECK_GC(145);
-        list<Int> items145_8;  SNK_KEEP(items145_8);
+        list<Int> items145_8 = list<Int>::to_fill();  SNK_KEEP(items145_8);
         Int part_item;  SNK_KEEP(part_item);
         // L145: a, b = k.keeper()
         Iterator<Int>* generator_1 = unpacked145_8;  SNK_KEEP(generator_1);

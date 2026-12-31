@@ -438,11 +438,12 @@ void main()
             (fn<void()>) changes, (fn<void()>) _call0_1);
 
     Shared* s = py::init_rooted(py::make<Shared>());  SNK_KEEP(s); SNK_CHECK_GC(72);
-    list<Int> lost;  SNK_KEEP(lost);
+    list<Int> lost = list<Int>::to_fill();  SNK_KEEP(lost);
     // L74: ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
     //          Thread(target=reads, args=(s, 60, lost))
     //      ]
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(74);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -472,7 +473,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(80);
     }
             SNK_DROP(ts);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t k_2 = 0; k_2 < 3; ) {  SNK_GC_POLL(82);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 3, 1);
@@ -504,7 +505,7 @@ void main()
     //      )
     list<Int> tmp_2 =
             py::load(s->updated).sorted();  SNK_KEEP(tmp_2); SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     py::ListNote comp_own_1_2 = comp_3.look();
     for (std::int64_t k_3 = 0; k_3 < 3; ) {  SNK_GC_POLL(90);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 3, 1);

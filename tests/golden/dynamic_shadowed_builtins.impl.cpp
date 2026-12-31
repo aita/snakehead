@@ -1076,9 +1076,9 @@ void snk_h_top()
     } SNK_END_TRY
 
     // L85: print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-    py::list<Int> part_display;  SNK_KEEP(part_display);
+    py::list<Int> part_display = py::list<Int>::to_fill();  SNK_KEEP(part_display);
 
-    py::list<Int> comp;  SNK_KEEP(comp);
+    py::list<Int> comp = py::list<Int>::to_fill();  SNK_KEEP(comp);
 
     Int elt;  SNK_KEEP(elt);
 

@@ -142,29 +142,29 @@ f 87 196 37 own
 199 50 def reads(c: Counter, out: list[int], k: int) -> None:
 203 51 for _ in range(200):
 214 52 out[k] = sum([len(w) for w in WORDS if w != "c"]) + max([len(w) * k for w in WORDS]) + len([c.step for _ in WORDS])
-253 53 assert sorted([w for w in WORDS])[0] == "a"
-270 54 assert c.shown().startswith("counter: 1 ")
-f 200 277 50 reads
-280 57 def main() -> None:
-293 58 c = Counter()
-294 59 out = [0] * 4
-295 60 threads = [Thread(target=c.count, args=(WORDS * 100,)) for _ in range(4)]
-312 61 threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
-326 62 threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
-340 63 for t in threads:
-342 64 t.start()
-344 65 for t in threads:
-346 66 t.join()
-351 67 print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in ("a", "b", "c")])
-368 68 print(sorted(TEXTS.items()), len(OWN), sum(OWN.values()), out, c.shown())
-f 281 376 57 main
-379 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
-385 6 WORDS = ["a", "b", "c", "a", "b", "a"]
-387 7 TOTALS: dict[str, int] = {}
-389 8 TEXTS: dict[int, str] = {}
-391 9 LOCK = Lock()
-395 47 OWN: dict[int, int] = {}
-f 380 397 1 <module>
-401 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
-417 57 def main() -> None:
-422 72 main()
+254 53 assert sorted([w for w in WORDS])[0] == "a"
+271 54 assert c.shown().startswith("counter: 1 ")
+f 200 278 50 reads
+281 57 def main() -> None:
+294 58 c = Counter()
+295 59 out = [0] * 4
+296 60 threads = [Thread(target=c.count, args=(WORDS * 100,)) for _ in range(4)]
+314 61 threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
+329 62 threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
+344 63 for t in threads:
+346 64 t.start()
+348 65 for t in threads:
+350 66 t.join()
+355 67 print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in ("a", "b", "c")])
+372 68 print(sorted(TEXTS.items()), len(OWN), sum(OWN.values()), out, c.shown())
+f 282 380 57 main
+383 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
+389 6 WORDS = ["a", "b", "c", "a", "b", "a"]
+391 7 TOTALS: dict[str, int] = {}
+393 8 TEXTS: dict[int, str] = {}
+395 9 LOCK = Lock()
+399 47 OWN: dict[int, int] = {}
+f 384 401 1 <module>
+405 1 """The rewrites of the HIR in a program with threads (docs/design/hir-opt.md): a dict that threads
+421 57 def main() -> None:
+426 72 main()

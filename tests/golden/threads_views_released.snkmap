@@ -953,28 +953,28 @@ f 162 416 33 mapped
 494 66 w = whole[1:]
 497 67 out = ["", ""]
 498 68 threads = [threading.Thread(target=items, args=(w, out, i)) for i in range(2)]
-516 69 for t in threads:
-519 70 t.start()
-523 71 for _ in range(k * 50):
-538 73 w.release()
-539 74 for t in threads:
-542 75 t.join()
-545 76 seen |= set(out)
-553 66 w = whole[1:]
-556 67 out = ["", ""]
-557 68 threads = [threading.Thread(target=items, args=(w, out, i)) for i in range(2)]
-577 69 for t in threads:
-580 70 t.start()
-584 71 for _ in range(k * 50):
-605 73 w.release()
-606 74 for t in threads:
-609 75 t.join()
-612 76 seen |= set(out)
-621 77 print(sorted(seen))
-f 420 622 61 of_bytes
-625 1 """Views that threads read while another releases them, and closes the mapping or resizes the bytearray."""
-631 2 import mmap
-633 80 mapped(60)
-634 81 of_bytes(30)
-f 626 635 1 <module>
-639 1 """Views that threads read while another releases them, and closes the mapping or resizes the bytearray."""
+517 69 for t in threads:
+520 70 t.start()
+524 71 for _ in range(k * 50):
+539 73 w.release()
+540 74 for t in threads:
+543 75 t.join()
+546 76 seen |= set(out)
+554 66 w = whole[1:]
+557 67 out = ["", ""]
+558 68 threads = [threading.Thread(target=items, args=(w, out, i)) for i in range(2)]
+579 69 for t in threads:
+582 70 t.start()
+586 71 for _ in range(k * 50):
+607 73 w.release()
+608 74 for t in threads:
+611 75 t.join()
+614 76 seen |= set(out)
+623 77 print(sorted(seen))
+f 420 624 61 of_bytes
+627 1 """Views that threads read while another releases them, and closes the mapping or resizes the bytearray."""
+633 2 import mmap
+635 80 mapped(60)
+636 81 of_bytes(30)
+f 628 637 1 <module>
+641 1 """Views that threads read while another releases them, and closes the mapping or resizes the bytearray."""

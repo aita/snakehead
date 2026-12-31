@@ -137,9 +137,9 @@ struct Stack : Object {
 // L32: def __init__(self) -> None:
 template <class T> SNK_SMALL void Stack<T>::init_()
 {
-    SNK_DEF("__init__", 32, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 32, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->items = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L35: def push(self, x: T) -> None:

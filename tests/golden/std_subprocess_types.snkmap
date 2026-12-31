@@ -2515,85 +2515,85 @@ l 2329 2329
 2600 994 if _text_mode(encoding, errors, text, universal_newlines):
 2609 995 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
 2621 997 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2635 1001 def _finished(check: bool, returncode: int, args: _Command, out: _Output, err: _Output) -> None:
-2640 1002 if check and returncode:
-2642 1003 raise CalledProcessError(returncode, args, out, err)
-2689 1062 def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None,
-2711 1099 if input is not None:
-2712 1100 if stdin is not None:
-2714 1101 raise ValueError("stdin and input arguments may not both be used.")
-2717 1102 stdin = PIPE
-2720 1103 if capture_output:
-2721 1104 if stdout is not None or stderr is not None:
-2724 1105 raise ValueError("stdout and stderr arguments may not be used with capture_output.")
-2729 1106 stdout = PIPE
-2731 1107 stderr = PIPE
-2734 1108 _checked(stdout, startupinfo, creationflags)
-2744 1109 if _text_mode(encoding, errors, text, universal_newlines):
-2747 1110 if isinstance(input, bytes):
-2749 1111 raise TypeError("input is bytes, and the files are of text")
-2757 1112 return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2769 1115 if isinstance(input, str):
-2771 1116 raise TypeError("a bytes-like object is required, not 'str'")
-2779 1117 return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2798 1122 def _run_str(process: Popen[str], input: str | None, timeout: int | float | None, check: bool) -> CompletedProcess[str]:
-2808 1123 with process:
-2811 1124 try:
-2813 1125 out, err = process.communicate(input, timeout)
-l 2812 2816
-2817 1127 process.kill()
-2818 1128 process.wait()
-2821 1129 raise
-l 2817 2822
-2823 1131 process.kill()
-2825 1133 raise
-l 2823 2826
-2828 1134 retcode = process.wait()
-2832 1135 stdout = None if process.stdout is None else out
-2834 1136 stderr = None if process.stderr is None else err
-2836 1137 _finished(check, retcode, process.args, stdout, stderr)
-l 2808 2844
-2845 1138 done = CompletedProcess(process.args, retcode, stdout, stderr)
-2847 1139 done._output = stdout
-2851 1140 done._errors = stderr
-2855 1141 return done
-2860 1144 def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: int | float | None, check: bool) -> CompletedProcess[bytes]:
-2870 1145 with process:
-2873 1146 try:
-2875 1147 out, err = process.communicate(input, timeout)
-l 2874 2879
-2880 1149 process.kill()
-2881 1150 process.wait()
-2884 1151 raise
-l 2880 2885
-2886 1153 process.kill()
-2888 1155 raise
-l 2886 2889
-2891 1156 retcode = process.wait()
-2895 1157 stdout = None if process.stdout is None else out
-2897 1158 stderr = None if process.stderr is None else err
-2899 1159 _finished(check, retcode, process.args, stdout, stderr)
-l 2870 2907
-2908 1160 done = CompletedProcess(process.args, retcode, stdout, stderr)
-2910 1161 done._output = stdout
-2914 1162 done._errors = stderr
-2918 1163 return done
-2940 1166 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2958 1181 _checked(stdout, startupinfo, creationflags)
-2959 1182 _text_mode(encoding, errors, text, universal_newlines)
-2974 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2982 1185 try:
-2984 1186 return p.wait(timeout)
-l 2983 2987
-2989 1188 p.kill()
-2991 1190 raise
-l 2988 2992
-2993 1185 try:
-l 2980 2995
-2996 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-3000 8 """Subprocesses with accessible I/O streams
-3005 48 import os
-3010 8 """Subprocesses with accessible I/O streams
+2636 1001 def _finished(check: bool, returncode: int, args: _Command, out: _Output, err: _Output) -> None:
+2641 1002 if check and returncode:
+2643 1003 raise CalledProcessError(returncode, args, out, err)
+2690 1062 def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None,
+2712 1099 if input is not None:
+2713 1100 if stdin is not None:
+2715 1101 raise ValueError("stdin and input arguments may not both be used.")
+2718 1102 stdin = PIPE
+2721 1103 if capture_output:
+2722 1104 if stdout is not None or stderr is not None:
+2725 1105 raise ValueError("stdout and stderr arguments may not be used with capture_output.")
+2730 1106 stdout = PIPE
+2732 1107 stderr = PIPE
+2735 1108 _checked(stdout, startupinfo, creationflags)
+2745 1109 if _text_mode(encoding, errors, text, universal_newlines):
+2748 1110 if isinstance(input, bytes):
+2750 1111 raise TypeError("input is bytes, and the files are of text")
+2758 1112 return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2770 1115 if isinstance(input, str):
+2772 1116 raise TypeError("a bytes-like object is required, not 'str'")
+2780 1117 return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2799 1122 def _run_str(process: Popen[str], input: str | None, timeout: int | float | None, check: bool) -> CompletedProcess[str]:
+2809 1123 with process:
+2812 1124 try:
+2814 1125 out, err = process.communicate(input, timeout)
+l 2813 2817
+2818 1127 process.kill()
+2819 1128 process.wait()
+2822 1129 raise
+l 2818 2823
+2824 1131 process.kill()
+2826 1133 raise
+l 2824 2827
+2829 1134 retcode = process.wait()
+2833 1135 stdout = None if process.stdout is None else out
+2835 1136 stderr = None if process.stderr is None else err
+2837 1137 _finished(check, retcode, process.args, stdout, stderr)
+l 2809 2845
+2846 1138 done = CompletedProcess(process.args, retcode, stdout, stderr)
+2848 1139 done._output = stdout
+2852 1140 done._errors = stderr
+2856 1141 return done
+2861 1144 def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: int | float | None, check: bool) -> CompletedProcess[bytes]:
+2871 1145 with process:
+2874 1146 try:
+2876 1147 out, err = process.communicate(input, timeout)
+l 2875 2880
+2881 1149 process.kill()
+2882 1150 process.wait()
+2885 1151 raise
+l 2881 2886
+2887 1153 process.kill()
+2889 1155 raise
+l 2887 2890
+2892 1156 retcode = process.wait()
+2896 1157 stdout = None if process.stdout is None else out
+2898 1158 stderr = None if process.stderr is None else err
+2900 1159 _finished(check, retcode, process.args, stdout, stderr)
+l 2871 2908
+2909 1160 done = CompletedProcess(process.args, retcode, stdout, stderr)
+2911 1161 done._output = stdout
+2915 1162 done._errors = stderr
+2919 1163 return done
+2941 1166 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2959 1181 _checked(stdout, startupinfo, creationflags)
+2960 1182 _text_mode(encoding, errors, text, universal_newlines)
+2975 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2983 1185 try:
+2985 1186 return p.wait(timeout)
+l 2984 2988
+2990 1188 p.kill()
+2992 1190 raise
+l 2989 2993
+2994 1185 try:
+l 2981 2996
+2997 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+3001 8 """Subprocesses with accessible I/O streams
+3006 48 import os
+3011 8 """Subprocesses with accessible I/O streams
 file std_subprocess_types.cppm std_subprocess_types.py
 62 10 class Tool:
 file std_subprocess_types.impl.cpp std_subprocess_types.py
@@ -2637,33 +2637,33 @@ f 183 212 47 let_go
 228 53 tool = Tool("cat")
 230 54 print(tool.ask("one"), tool.ask("two"), tool.end())
 235 55 print(sizes([subprocess.run(["echo", "x" * n], stdout=PIPE) for n in range(3)]))
-271 56 p = Popen[bytes](["echo", "written out"], stdout=PIPE)
-294 57 print(p.communicate()[0], p.returncode, isinstance(p.returncode, int))
-301 58 before = open_files()
-302 59 failed = 0
-303 60 late = 0
-304 61 for i in range(60):
-307 62 if i % 3 == 0:
-309 63 subprocess.run(["true"], capture_output=True, input=b"x")
-337 64 elif i % 3 == 1:
-338 65 try:
-340 66 subprocess.run(["no-such-program"], capture_output=True)
-l 339 365
-366 68 failed += 1
-l 366 367
-369 70 try:
-371 71 subprocess.run(["sleep", "5"], capture_output=True, timeout=0.01)
-l 370 396
-397 73 late += 1
-l 397 398
-404 74 print(failed, late, open_files() == before)
-406 75 let_go()
-408 76 print(subprocess.call(["true"]))
-f 216 426 52 main
-429 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
-436 4 import os
-437 5 import subprocess
-438 6 from subprocess import PIPE, CompletedProcess, Popen
-440 79 main()
-f 430 441 1 <module>
-445 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
+272 56 p = Popen[bytes](["echo", "written out"], stdout=PIPE)
+295 57 print(p.communicate()[0], p.returncode, isinstance(p.returncode, int))
+302 58 before = open_files()
+303 59 failed = 0
+304 60 late = 0
+305 61 for i in range(60):
+308 62 if i % 3 == 0:
+310 63 subprocess.run(["true"], capture_output=True, input=b"x")
+338 64 elif i % 3 == 1:
+339 65 try:
+341 66 subprocess.run(["no-such-program"], capture_output=True)
+l 340 366
+367 68 failed += 1
+l 367 368
+370 70 try:
+372 71 subprocess.run(["sleep", "5"], capture_output=True, timeout=0.01)
+l 371 397
+398 73 late += 1
+l 398 399
+405 74 print(failed, late, open_files() == before)
+407 75 let_go()
+409 76 print(subprocess.call(["true"]))
+f 216 427 52 main
+430 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
+437 4 import os
+438 5 import subprocess
+439 6 from subprocess import PIPE, CompletedProcess, Popen
+441 79 main()
+f 431 442 1 <module>
+446 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that

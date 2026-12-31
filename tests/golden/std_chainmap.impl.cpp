@@ -83,7 +83,7 @@ void show()
             cm->snk_u_ZuZucontains_Zu("c"), cm->snk_u_ZuZucontains_Zu("z"));
             SNK_DROP(get_1, get_2, get_3); SNK_CHECK_GC(11);
     // L12: print(list(cm), list(cm.keys()), list(cm.values()), list(cm.items()))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* _iter_1 = cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(12);
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
@@ -95,7 +95,7 @@ void show()
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(12);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     Iterator<str>* _iter_2 = cm->keys()->snk_u_ZuZuiter_Zu();  SNK_CHECK(12);
     Iterator<str>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
@@ -107,7 +107,7 @@ void show()
     } SNK_FINALLY {
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(12);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
     Iterator<Int>* _iter_3 = cm->values()->snk_u_ZuZuiter_Zu();  SNK_CHECK(12);
     Iterator<Int>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
@@ -119,7 +119,7 @@ void show()
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(12);
-    list<std::pair<str, Int>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<str, Int>> comp_4 = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp_4);
     std::pair<str, Int> elt_4;  SNK_KEEP(elt_4);
     Iterator<std::pair<str, Int>>* _iter_4 = cm->items()->snk_u_ZuZuiter_Zu();  SNK_CHECK(12);
     Iterator<std::pair<str, Int>>* generator_4 = _iter_4;  SNK_KEEP(generator_4);
@@ -186,7 +186,7 @@ void show()
     high.set("d", 4);
     // L22: print(cm["d"], sorted(cm))
     Int _getitem_4 = cm->snk_u_ZuZugetitem_Zu("d");  SNK_KEEP(_getitem_4); SNK_CHECK(22);
-    list<str> comp_5;  SNK_KEEP(comp_5);
+    list<str> comp_5 = list<str>::to_fill();  SNK_KEEP(comp_5);
     str elt_5;  SNK_KEEP(elt_5);
     Iterator<str>* _iter_7 = cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(22);
     Iterator<str>* generator_7 = _iter_7;  SNK_KEEP(generator_7);
@@ -301,7 +301,7 @@ void show()
     // L57: print(empty, bool(empty), len(empty), list(empty))
     bool print_arg1_8 = empty->snk_u_ZuZubool_Zu();
     Int print_arg2_4 = empty->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg2_4); SNK_CHECK(57);
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int elt_6;  SNK_KEEP(elt_6);
     Iterator<Int>* _iter_8 = empty->snk_u_ZuZuiter_Zu();  SNK_CHECK(57);
     Iterator<Int>* generator_8 = _iter_8;  SNK_KEEP(generator_8);

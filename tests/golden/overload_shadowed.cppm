@@ -51,7 +51,7 @@ template <class T> Int count(list<T> x, Int y)
             std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<1>, "b"},
             std::variant<Int, str>{std::in_place_index<1>, "c"}};
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(x, y, mixed, comp, (std::variant<Int, str>) y_2, (list<Int>) texts,
                     (dict<Int, bool>) comp_2, (std::variant<Int, str>) counted14_49,
                     (py::shadow::ErasedWide) held, (dict<Int, bool>) is_text,
@@ -137,7 +137,7 @@ template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
             std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<1>, "b"},
             std::variant<Int, str>{std::in_place_index<1>, "c"}};
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(x, y, mixed, comp, (std::variant<Int, str>) y_2, (list<Int>) texts,
                     (dict<Int, bool>) comp_2, (std::variant<Int, str>) counted14_4100049,
                     (py::shadow::ErasedWide) held, (dict<Int, bool>) is_text,

@@ -146,53 +146,53 @@ l 1397 1400
 1418 150 found = nearest(shapes, d)
 1422 151 print(d, None if found is None else (type(found[0]).__name__, found[1]))
 1446 152 print([colour(n) for n in range(4)])
-1458 153 resized(shapes)
-f 1146 1459 139 main
-1462 156 main()
-f 1463 1467 1 <module>
-g 1606
-1607 156 main()
-g 1611
-1612 156 main()
-g 1616
-1617 156 main()
-g 1621
-1622 156 main()
-g 1624
-1625 156 main()
-g 1627
-1628 156 main()
-g 1630
-1631 156 main()
-g 1633
-1634 156 main()
-g 1663
-1664 156 main()
-g 1668
-1669 156 main()
-g 1673
-1674 156 main()
-g 1676
-1677 156 main()
-g 1679
-1680 156 main()
-g 1698
-1699 156 main()
-g 1701
-1702 156 main()
-g 1724
-1725 156 main()
-g 1728
-1729 156 main()
-g 1757
-1758 156 main()
-g 1761
-1762 156 main()
-g 1764
-1765 156 main()
-g 1794
-1795 156 main()
-g 1798
-1799 156 main()
-g 1801
-1802 156 main()
+1460 153 resized(shapes)
+f 1146 1461 139 main
+1464 156 main()
+f 1465 1469 1 <module>
+g 1608
+1609 156 main()
+g 1613
+1614 156 main()
+g 1618
+1619 156 main()
+g 1623
+1624 156 main()
+g 1626
+1627 156 main()
+g 1629
+1630 156 main()
+g 1632
+1633 156 main()
+g 1635
+1636 156 main()
+g 1665
+1666 156 main()
+g 1670
+1671 156 main()
+g 1675
+1676 156 main()
+g 1678
+1679 156 main()
+g 1681
+1682 156 main()
+g 1700
+1701 156 main()
+g 1703
+1704 156 main()
+g 1726
+1727 156 main()
+g 1730
+1731 156 main()
+g 1759
+1760 156 main()
+g 1763
+1764 156 main()
+g 1766
+1767 156 main()
+g 1796
+1797 156 main()
+g 1800
+1801 156 main()
+g 1803
+1804 156 main()

@@ -125,7 +125,7 @@ void main()
     }
     bytearray data = bytearray::of_count(16);  SNK_KEEP(data); SNK_CHECK_GC(23);
     {
-        auto&& held_3 = str("bhilqBHILQ").chars();  SNK_KEEP(held_3); SNK_GC();
+        auto&& held_3 = str("bhilqBHILQ").each_char();  SNK_KEEP(held_3); SNK_GC();
         for (str code : held_3) {  SNK_KEEP(code); SNK_GC_POLL(24);
             // L25: v = memoryview(data).cast(code)
             ::snk::snakehead_memoryview::memoryview* memoryview_1 =

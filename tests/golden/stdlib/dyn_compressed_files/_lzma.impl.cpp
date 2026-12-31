@@ -763,7 +763,7 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
     Any decomp = py::dyn::unbound();
     Any res = py::dyn::unbound();
-    list<bytes> results;
+    list<bytes> results = list<bytes>::to_fill();
             SNK_ROOTS_IN(py::ctx(), data, format, memlimit, filters, decomp, res, results);
     while (true) {
         bool breaking = false;

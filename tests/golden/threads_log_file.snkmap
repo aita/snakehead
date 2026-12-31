@@ -2493,7 +2493,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 72 91 def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
 76 92 self._sep = sep     # a character * and ? do not match
 77 93 self._fold = fold   # without regard to case
-81 94 self._pieces: list[Piece] = []
+78 94 self._pieces: list[Piece] = []
 82 95 if fold:
 83 96 pattern = pattern.lower()
 85 98 self._ends = sep == "" and pattern.count("*") == 1 and "?" not in pattern and "[" not in pattern
@@ -2956,9 +2956,9 @@ l 619 620
 662 552 def logger(name: str, /) -> Logger:
 666 553 return _logger(name, {})
 670 185 _made: Final[list[_BuiltIn]] = []
-677 348 _state: Final = _State()
-679 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-688 185 _made: Final[list[_BuiltIn]] = []
+678 348 _state: Final = _State()
+680 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+689 185 _made: Final[list[_BuiltIn]] = []
 file threads_log_file.cppm threads_log_file.py
 0 46 main()
 file threads_log_file.impl.cpp threads_log_file.py
@@ -2972,34 +2972,34 @@ f 41 98 14 work
 154 22 path = os.path.join(d, "t.log")
 160 23 log.configure(sink=log.File(path, max_bytes=4000, keep=100))
 166 24 threads = [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
-206 25 for t in threads:
-208 26 t.start()
-210 27 for t in threads:
-212 28 t.join()
-215 29 log.configure(sink=log.stderr())
-220 30 seen: set[tuple[int, int]] = set()
-221 31 lines = 0
-222 32 large = 0
-232 33 for name in os.listdir(d):
-237 34 large += os.path.getsize(os.path.join(d, name)) > 4000
-253 35 with open(os.path.join(d, name), encoding="utf-8") as f:
-271 36 for line in f:
-275 37 lines += 1
-277 38 values = line[line.index('"k":') + 4:line.index(',"pad"')]
-281 39 k, i = values.split(',"i":')
-304 40 if line.startswith('{"time":') and line.endswith('"func":"work"}\n'):
-306 41 seen.add((int(k), int(i)))
-l 268 313
-317 42 print(lines, len(seen), large, len(os.listdir(d)) > 10)
-l 152 323
-f 102 324 19 main
-327 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
-334 3 import os
-335 5 import tempfile
-337 8 from snakehead import log
-339 10 THREADS = 4
-340 11 EACH = 150
-f 328 341 1 <module>
-345 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
-361 19 def main() -> None:
-366 46 main()
+207 25 for t in threads:
+209 26 t.start()
+211 27 for t in threads:
+213 28 t.join()
+216 29 log.configure(sink=log.stderr())
+221 30 seen: set[tuple[int, int]] = set()
+222 31 lines = 0
+223 32 large = 0
+233 33 for name in os.listdir(d):
+238 34 large += os.path.getsize(os.path.join(d, name)) > 4000
+254 35 with open(os.path.join(d, name), encoding="utf-8") as f:
+272 36 for line in f:
+276 37 lines += 1
+278 38 values = line[line.index('"k":') + 4:line.index(',"pad"')]
+282 39 k, i = values.split(',"i":')
+305 40 if line.startswith('{"time":') and line.endswith('"func":"work"}\n'):
+307 41 seen.add((int(k), int(i)))
+l 269 314
+318 42 print(lines, len(seen), large, len(os.listdir(d)) > 10)
+l 152 324
+f 102 325 19 main
+328 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
+335 3 import os
+336 5 import tempfile
+338 8 from snakehead import log
+340 10 THREADS = 4
+341 11 EACH = 150
+f 329 342 1 <module>
+346 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
+362 19 def main() -> None:
+367 46 main()

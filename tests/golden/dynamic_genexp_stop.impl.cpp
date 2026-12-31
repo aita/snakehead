@@ -407,7 +407,7 @@ Any lambda_closure_10::operator()()
     SNK_DEF("<lambda>", 34, Any);
 
     // L34: ",".join(str(stop(x)) for x in xs)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;  SNK_ROOTS(comp, (Any) x, (py::dyn::Loop) loop_1, (Any) stop_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);

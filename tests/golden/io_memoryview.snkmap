@@ -3219,148 +3219,148 @@ l 1765 1766
 1827 245 self._next += 1
 1829 246 return self._entries[self._next - 1]
 1835 248 def close(self) -> None:
-1839 249 self._entries = []
-1843 251 def __enter__(self) -> "ScandirIterator":
-1845 252 return self
-1850 254 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-1853 255 self.close()
-1858 242 def __next__(self) -> DirEntry:
-1865 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
-1869 93 p = fspath(path)
-1872 94 r = lib.sys_mkdir(encode_path(p), mode)
-1878 95 if r < 0:
-1880 96 raise path_error(r, p)
-1887 129 def rmdir(path: StrPath) -> None:
-1891 131 p = fspath(path)
-1894 132 r = lib.sys_rmdir(encode_path(p))
-1900 133 if r < 0:
-1902 134 raise path_error(r, p)
-1913 159 def _entries(p: str) -> tuple[str, list[str]]:
-1918 161 encoded = encode_path(p)
-1919 162 n = lib.sys_listdir(encoded)
-1922 163 while n == EINTR:
-1923 164 check_signals()
-1924 165 n = lib.sys_listdir(encoded)
-1929 166 if n < 0:
-1931 167 raise path_error(n, p)
-1936 168 names = decode_name(taken(n)).split("\0")
-1942 169 return names.pop(0), names
-1955 172 def listdir(path: StrPath | None = None) -> list[str]:
-1961 178 return _entries("." if path is None else fspath(path))[1]
-1979 225 def _kind_of(p: str) -> int:
-1984 226 try:
-1986 227 return lstat(p).st_mode & 0o170000
-l 1985 1992
-1993 229 return 0
-l 1993 1994
-1995 226 try:
-2010 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
-2015 267 p = "." if path is None else fspath(path)
-2028 268 kinds, names = _entries(p)
-2031 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2064 369 def unlink(path: StrPath) -> None:
-2068 371 p = fspath(path)
-2071 372 r = lib.sys_unlink(encode_path(p))
-2077 373 if r < 0:
-2079 374 raise path_error(r, p)
-2086 382 def rename(src: StrPath, dst: StrPath) -> None:
-2091 384 a = fspath(src)
-2092 385 b = fspath(dst)
-2096 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
-2102 387 if r < 0:
-2104 388 raise two_path_error(r, a, b)
-2112 391 def replace(src: StrPath, dst: StrPath) -> None:
-2117 393 a = fspath(src)
-2118 394 b = fspath(dst)
-2122 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
-2128 396 if r < 0:
-2130 397 raise two_path_error(r, a, b)
-2138 422 def link(src: StrPath, dst: StrPath) -> None:
-2143 424 a = fspath(src)
-2144 425 b = fspath(dst)
-2148 426 r = lib.sys_link(encode_path(a), encode_path(b))
-2154 427 if r < 0:
-2156 428 raise two_path_error(r, a, b)
-2169 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
-2174 439 a = fspath(src)
-2175 440 b = fspath(dst)
-2178 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
-2203 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
-2210 443 if r < 0:
-2212 444 raise two_path_error(r, a, b)
-2220 447 def chmod(path: StrPath, mode: int) -> None:
-2224 449 p = fspath(path)
-2227 450 r = lib.sys_chmod(encode_path(p), mode)
-2233 451 if r < 0:
-2235 452 raise path_error(r, p)
-2251 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
-2256 471 p = fspath(path)
-2260 472 if times is not None and ns is not None:
-2262 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
-2266 474 if ns is not None:
-2268 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
-2274 476 elif times is not None:
-2277 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
-2289 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
-2297 480 if r < 0:
-2299 481 raise path_error(r, p)
-2309 484 def _nanoseconds(seconds: float) -> int:
-2313 485 whole = int(seconds // 1.0)
-2315 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-2327 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
-2331 503 p = fspath(path)
-2333 504 encoded = encode_path(p)
-2334 505 r = lib.sys_open_as(encoded, flags, mode)
-2337 506 while r == EINTR:
-2338 507 check_signals()
-2339 508 r = lib.sys_open_as(encoded, flags, mode)
-2344 509 if r < 0:
-2346 510 raise path_error(r, p)
-2349 511 return r
-2354 514 def close(fd: int) -> None:
-2358 516 r = lib.sys_close(fd)
-2360 517 if r < 0:
-2362 518 raise os_error(r)
-2369 533 def write(fd: int, data: bytes, /) -> int:
-2375 535 n = lib.sys_write_fd(fd, data, len(data))
-2379 536 while n == EINTR:
-2380 537 check_signals()
-2382 538 n = lib.sys_write_fd(fd, data, len(data))
-2388 539 if n < 0:
-2390 540 raise os_error(n)
-2393 541 if n < len(data):
-2394 542 check_signals()   # (interrupted after some of them)
-2396 543 return n
-2403 632 def getenv(key: str, default: str | None = None) -> str | None:
-2405 636 return environ.get(key, default)
-2410 664 def urandom(size: int, /) -> bytes:
-2414 666 if size < 0:
-2416 667 raise ValueError("negative argument not allowed")
-2419 668 n = lib.sys_random(size)
-2421 669 if n < 0:
-2423 670 raise os_error(n)
-2427 671 return taken(n)
-2436 705 def fsencode(filename: StrPath) -> bytes:
-2440 711 p = fspath(filename)
-2443 712 return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
-2455 19 from io import open as fdopen
-2460 20 from os import path as path
-2461 32 from snakehead_osbase import environ as environ
-2463 53 name = "nt" if on_windows else "posix"
-2465 54 linesep = "\r\n" if on_windows else "\n"
-2469 66 O_RDONLY = lib.sys_open_flag(0)
-2473 67 O_WRONLY = lib.sys_open_flag(1)
-2477 68 O_RDWR = lib.sys_open_flag(2)
-2481 69 O_APPEND = lib.sys_open_flag(3)
-2485 70 O_CREAT = lib.sys_open_flag(4)
-2489 71 O_EXCL = lib.sys_open_flag(5)
-2493 72 O_TRUNC = lib.sys_open_flag(6)
-2498 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2502 74 O_CLOEXEC = lib.sys_open_flag(8)
-2506 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2510 76 O_DIRECTORY = lib.sys_open_flag(10)
-2514 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2521 19 from io import open as fdopen
+1837 249 self._entries = []
+1841 251 def __enter__(self) -> "ScandirIterator":
+1843 252 return self
+1848 254 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+1851 255 self.close()
+1856 242 def __next__(self) -> DirEntry:
+1863 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
+1867 93 p = fspath(path)
+1870 94 r = lib.sys_mkdir(encode_path(p), mode)
+1876 95 if r < 0:
+1878 96 raise path_error(r, p)
+1885 129 def rmdir(path: StrPath) -> None:
+1889 131 p = fspath(path)
+1892 132 r = lib.sys_rmdir(encode_path(p))
+1898 133 if r < 0:
+1900 134 raise path_error(r, p)
+1911 159 def _entries(p: str) -> tuple[str, list[str]]:
+1916 161 encoded = encode_path(p)
+1917 162 n = lib.sys_listdir(encoded)
+1920 163 while n == EINTR:
+1921 164 check_signals()
+1922 165 n = lib.sys_listdir(encoded)
+1927 166 if n < 0:
+1929 167 raise path_error(n, p)
+1934 168 names = decode_name(taken(n)).split("\0")
+1940 169 return names.pop(0), names
+1953 172 def listdir(path: StrPath | None = None) -> list[str]:
+1959 178 return _entries("." if path is None else fspath(path))[1]
+1977 225 def _kind_of(p: str) -> int:
+1982 226 try:
+1984 227 return lstat(p).st_mode & 0o170000
+l 1983 1990
+1991 229 return 0
+l 1991 1992
+1993 226 try:
+2008 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
+2013 267 p = "." if path is None else fspath(path)
+2026 268 kinds, names = _entries(p)
+2029 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+2062 369 def unlink(path: StrPath) -> None:
+2066 371 p = fspath(path)
+2069 372 r = lib.sys_unlink(encode_path(p))
+2075 373 if r < 0:
+2077 374 raise path_error(r, p)
+2084 382 def rename(src: StrPath, dst: StrPath) -> None:
+2089 384 a = fspath(src)
+2090 385 b = fspath(dst)
+2094 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
+2100 387 if r < 0:
+2102 388 raise two_path_error(r, a, b)
+2110 391 def replace(src: StrPath, dst: StrPath) -> None:
+2115 393 a = fspath(src)
+2116 394 b = fspath(dst)
+2120 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
+2126 396 if r < 0:
+2128 397 raise two_path_error(r, a, b)
+2136 422 def link(src: StrPath, dst: StrPath) -> None:
+2141 424 a = fspath(src)
+2142 425 b = fspath(dst)
+2146 426 r = lib.sys_link(encode_path(a), encode_path(b))
+2152 427 if r < 0:
+2154 428 raise two_path_error(r, a, b)
+2167 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+2172 439 a = fspath(src)
+2173 440 b = fspath(dst)
+2176 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
+2201 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
+2208 443 if r < 0:
+2210 444 raise two_path_error(r, a, b)
+2218 447 def chmod(path: StrPath, mode: int) -> None:
+2222 449 p = fspath(path)
+2225 450 r = lib.sys_chmod(encode_path(p), mode)
+2231 451 if r < 0:
+2233 452 raise path_error(r, p)
+2249 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+2254 471 p = fspath(path)
+2258 472 if times is not None and ns is not None:
+2260 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
+2264 474 if ns is not None:
+2266 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
+2272 476 elif times is not None:
+2275 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
+2287 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
+2295 480 if r < 0:
+2297 481 raise path_error(r, p)
+2307 484 def _nanoseconds(seconds: float) -> int:
+2311 485 whole = int(seconds // 1.0)
+2313 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
+2325 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+2329 503 p = fspath(path)
+2331 504 encoded = encode_path(p)
+2332 505 r = lib.sys_open_as(encoded, flags, mode)
+2335 506 while r == EINTR:
+2336 507 check_signals()
+2337 508 r = lib.sys_open_as(encoded, flags, mode)
+2342 509 if r < 0:
+2344 510 raise path_error(r, p)
+2347 511 return r
+2352 514 def close(fd: int) -> None:
+2356 516 r = lib.sys_close(fd)
+2358 517 if r < 0:
+2360 518 raise os_error(r)
+2367 533 def write(fd: int, data: bytes, /) -> int:
+2373 535 n = lib.sys_write_fd(fd, data, len(data))
+2377 536 while n == EINTR:
+2378 537 check_signals()
+2380 538 n = lib.sys_write_fd(fd, data, len(data))
+2386 539 if n < 0:
+2388 540 raise os_error(n)
+2391 541 if n < len(data):
+2392 542 check_signals()   # (interrupted after some of them)
+2394 543 return n
+2401 632 def getenv(key: str, default: str | None = None) -> str | None:
+2403 636 return environ.get(key, default)
+2408 664 def urandom(size: int, /) -> bytes:
+2412 666 if size < 0:
+2414 667 raise ValueError("negative argument not allowed")
+2417 668 n = lib.sys_random(size)
+2419 669 if n < 0:
+2421 670 raise os_error(n)
+2425 671 return taken(n)
+2434 705 def fsencode(filename: StrPath) -> bytes:
+2438 711 p = fspath(filename)
+2441 712 return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
+2453 19 from io import open as fdopen
+2458 20 from os import path as path
+2459 32 from snakehead_osbase import environ as environ
+2461 53 name = "nt" if on_windows else "posix"
+2463 54 linesep = "\r\n" if on_windows else "\n"
+2467 66 O_RDONLY = lib.sys_open_flag(0)
+2471 67 O_WRONLY = lib.sys_open_flag(1)
+2475 68 O_RDWR = lib.sys_open_flag(2)
+2479 69 O_APPEND = lib.sys_open_flag(3)
+2483 70 O_CREAT = lib.sys_open_flag(4)
+2487 71 O_EXCL = lib.sys_open_flag(5)
+2491 72 O_TRUNC = lib.sys_open_flag(6)
+2496 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2500 74 O_CLOEXEC = lib.sys_open_flag(8)
+2504 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2508 76 O_DIRECTORY = lib.sys_open_flag(10)
+2512 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2519 19 from io import open as fdopen
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 38 22 class Piece:
 58 88 class Pattern:
@@ -3392,7 +3392,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 88 91 def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
 92 92 self._sep = sep     # a character * and ? do not match
 93 93 self._fold = fold   # without regard to case
-97 94 self._pieces: list[Piece] = []
+94 94 self._pieces: list[Piece] = []
 98 95 if fold:
 99 96 pattern = pattern.lower()
 101 98 self._ends = sep == "" and pattern.count("*") == 1 and "?" not in pattern and "[" not in pattern
@@ -4260,180 +4260,180 @@ l 1739 1744
 1812 577 return made
 1820 579 def iterdir(self) -> Iterator["Path"]:
 1824 584 found: list[Path] = []
-1827 585 for name in os.listdir(self._str):
-1832 586 found.append(self._child(name))
-1836 587 return iter(found)
-1840 589 def _pattern_parts(self, pattern: str) -> list[str]:
-1846 590 drv, root, rel = os.path.splitroot(pattern)
-1850 591 if root or drv:
-1852 592 raise NotImplementedError("Non-relative patterns are unsupported")
-1855 593 sep = os.path.sep
-1856 594 if self._windows:
-1857 595 rel = rel.replace("/", sep)
-1859 596 parts = [x for x in rel.split(sep) if x and x != "."]
-1868 597 if not parts:
-1870 598 raise ValueError(f"Unacceptable pattern: {pattern!r}")
-1874 599 if rel.endswith(sep):
-1875 601 parts.append("")
-1877 602 return parts
-1882 604 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
-1892 615 def glob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
-1897 618 return self._selected(self._pattern_parts(pattern), case_sensitive, recurse_symlinks)
-1906 620 def rglob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
-1912 624 return self._selected(self._pattern_parts(os.path.join("**", pattern)), case_sensitive, recurse_symlinks)
-1924 626 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-1935 655 def absolute(self) -> Self:
-1941 660 if self.is_absolute():
-1943 661 return self
-1945 662 if self._root:
-1947 663 return self._of_parts(os.path.splitdrive(os.getcwd())[0], self._root, self._tail)
-1958 665 cwd = os.path.abspath(self._drv) if self._drv else os.getcwd()
-1970 666 return self._made(os.path.join(cwd, os.path.sep.join(self._tail)))
-1983 668 def resolve(self, strict: bool = False) -> Self:
-1988 673 return self._made(os.path.realpath(self._str, strict=strict))
-2000 675 def readlink(self) -> Self:
-2005 679 return self._made(os.readlink(self._str))
-2015 681 def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
-2020 683 if exist_ok:
-2021 687 try:
-2022 688 os.utime(self._str, None)
-2026 689 return
-l 2022 2027
-l 2028 2029
-2030 687 try:
-2035 692 os.close(os.open(self._str, os.O_CREAT | os.O_WRONLY | (0 if exist_ok else os.O_EXCL), mode))
-2045 694 def mkdir(self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
-2049 696 try:
-2050 697 os.mkdir(self._str, mode)
-l 2050 2052
-2053 699 if not parents or not self._tail:
-2055 700 raise
-2058 701 self.parent.mkdir(parents=True, exist_ok=True)
-2062 702 self.mkdir(mode, parents=False, exist_ok=exist_ok)
-l 2053 2063
-2066 706 if not exist_ok or not self.is_dir():
-2073 707 raise
-l 2064 2075
-2080 709 def chmod(self, mode: int) -> None:
-2084 711 os.chmod(self._str, mode)
-2091 713 def unlink(self, missing_ok: bool = False) -> None:
-2095 716 try:
-2096 717 os.unlink(self._str)
-l 2096 2098
-2099 719 if not missing_ok:
-2101 720 raise
-l 2099 2103
-2108 722 def rmdir(self) -> None:
-2112 724 os.rmdir(self._str)
-2124 726 def rename(self, target: StrPath) -> Self:
-2128 734 os.rename(self._str, target)
-2131 735 return self.with_segments(target)
-2148 737 def replace(self, target: StrPath) -> Self:
-2152 745 os.replace(self._str, target)
-2155 746 return self.with_segments(target)
-2165 748 def _refuse(self, why: str, target: PurePath) -> OSError:
-2169 749 return OSError(22, why, str(self), None, str(target))
-2175 751 def _distinct(self, target: PurePath) -> None:
-2179 753 if self == target:
-2181 754 raise self._refuse("Source and target are the same path", target)
-2186 755 if target.is_relative_to(self):
-2191 756 raise self._refuse("Source path is a parent of target path", target)
-2198 758 def _different(self, target: "Path") -> None:
-2203 760 try:
-2205 761 same = self.samefile(target)
-l 2204 2210
-2211 763 same = False
-l 2211 2212
-2213 764 if same:
-2215 765 raise self._refuse("Source and target are the same file", target)
-2221 767 def _copy(self, target: str, follow_symlinks: bool, preserve_metadata: bool) -> None:
-2230 768 if not follow_symlinks and self.is_symlink():
-2234 769 os.symlink(os.readlink(self._str), target, self.is_dir())
-2244 770 return
-2255 771 if self.is_dir():
-2257 772 os.mkdir(target)
-2263 773 for child in self.iterdir():
-2269 774 child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
-l 2266 2278
-l 2279 2280
-2283 776 self._different(Path(target))
-2288 777 shutil.copyfile(self._str, target)
-2293 778 if preserve_metadata:
-2294 779 shutil.copystat(self._str, target)
-2302 781 def _into(self, target_dir: StrPath) -> str:
-2306 782 if not self.name:
-2308 783 raise ValueError(f"{self!r} has an empty name")
-2311 784 return os.path.join(target_dir, self.name)
-2319 786 def copy(self, target: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
-2325 788 to = self.with_segments(target)
-2331 789 self._distinct(to)
-2332 790 self._copy(to._str, follow_symlinks, preserve_metadata)
-2333 791 return to
-2339 793 def copy_into(self, target_dir: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
-2346 795 return self.copy(self._into(target_dir), follow_symlinks=follow_symlinks, preserve_metadata=preserve_metadata)
-2355 797 def move(self, target: StrPath) -> Self:
-2363 799 to = self.with_segments(target)
-2369 800 self._different(to)
-2370 801 try:
-2371 802 os.replace(self._str, to._str)
-2375 803 return to
-l 2371 2377
-2381 805 if err.errno != 18:   # EXDEV, another file system
-2384 806 raise
-l 2378 2387
-2388 801 try:
-2390 807 self._distinct(to)
-2391 808 self._copy(to._str, False, True)
-2396 809 if self.is_dir() and not self.is_symlink():
-2403 810 shutil.rmtree(self._str)
-2406 812 self.unlink()
-2408 813 return to
-2413 815 def move_into(self, target_dir: StrPath) -> Self:
-2418 817 return self.move(self._into(target_dir))
-2428 819 def symlink_to(self, target: StrPath, target_is_directory: bool = False) -> None:
-2433 822 os.symlink(target, self._str, target_is_directory)
-2442 824 def hardlink_to(self, target: StrPath) -> None:
-2446 828 os.link(target, self._str)
-2454 830 def expanduser(self) -> Self:
-2458 834 if not self._drv and not self._root and self._tail and self._tail[0][:1] == "~":
-2460 835 homedir = os.path.expanduser(self._tail[0])
-2463 836 if homedir[:1] == "~":
-2465 837 raise RuntimeError("Could not determine home directory.")
-2469 838 return self._made(os.path.join(homedir, os.path.sep.join(self._tail[1:])))
-2480 839 return self
-2484 440 class Path(PurePath):
-2925 459 def cwd(cls) -> Self:
-2945 47 def _text_of(arg: "str | PurePath | os.PathLike[str]", windows: bool) -> str:
-2950 49 if isinstance(arg, str):
-2951 50 return arg
-2953 51 if isinstance(arg, PurePath):
-2954 53 return arg.as_posix() if arg._windows and not windows else arg._str
-2957 54 return arg.__fspath__()
-2961 57 def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
-2966 58 sep = "\\" if windows else "/"
-2967 59 joined = sep.join(tail)
-2968 60 if drv or root:
-2969 61 return drv + root + joined
-2974 62 if tail and windows and ntpath.splitdrive(tail[0])[0]:
-2979 63 return "." + sep + joined
-2982 64 return joined
-2986 409 def _quoted(path: str) -> str:
-2990 410 safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~/"
-2991 411 found: list[str] = []
-2996 412 for b in os.fsencode(path):
-3000 413 c = chr(b)
-3001 414 found.append(c if c in safe else f"%{b:02X}")
-3005 415 return "".join(found)
-3017 858 def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-3028 862 return open_as(self._str, mode, buffering, encoding, errors, newline, True)
-3037 17 import ntpath
-3042 18 import os
-3043 19 import posixpath
-3044 20 import shutil
-3045 23 from io import BufferedRandom, BufferedReader, BufferedWriter, FileIO, TextIOWrapper, open_as
-3046 27 from snakehead_glob import Globber
-3047 28 from snakehead_pattern import Pattern, match_parts
-3052 17 import ntpath
+1828 585 for name in os.listdir(self._str):
+1833 586 found.append(self._child(name))
+1837 587 return iter(found)
+1841 589 def _pattern_parts(self, pattern: str) -> list[str]:
+1847 590 drv, root, rel = os.path.splitroot(pattern)
+1851 591 if root or drv:
+1853 592 raise NotImplementedError("Non-relative patterns are unsupported")
+1856 593 sep = os.path.sep
+1857 594 if self._windows:
+1858 595 rel = rel.replace("/", sep)
+1860 596 parts = [x for x in rel.split(sep) if x and x != "."]
+1869 597 if not parts:
+1871 598 raise ValueError(f"Unacceptable pattern: {pattern!r}")
+1875 599 if rel.endswith(sep):
+1876 601 parts.append("")
+1878 602 return parts
+1883 604 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
+1893 615 def glob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
+1898 618 return self._selected(self._pattern_parts(pattern), case_sensitive, recurse_symlinks)
+1907 620 def rglob(self, pattern: str, *, case_sensitive: bool | None = None, recurse_symlinks: bool = False) -> Iterator["Path"]:
+1913 624 return self._selected(self._pattern_parts(os.path.join("**", pattern)), case_sensitive, recurse_symlinks)
+1925 626 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+1936 655 def absolute(self) -> Self:
+1942 660 if self.is_absolute():
+1944 661 return self
+1946 662 if self._root:
+1948 663 return self._of_parts(os.path.splitdrive(os.getcwd())[0], self._root, self._tail)
+1959 665 cwd = os.path.abspath(self._drv) if self._drv else os.getcwd()
+1971 666 return self._made(os.path.join(cwd, os.path.sep.join(self._tail)))
+1984 668 def resolve(self, strict: bool = False) -> Self:
+1989 673 return self._made(os.path.realpath(self._str, strict=strict))
+2001 675 def readlink(self) -> Self:
+2006 679 return self._made(os.readlink(self._str))
+2016 681 def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
+2021 683 if exist_ok:
+2022 687 try:
+2023 688 os.utime(self._str, None)
+2027 689 return
+l 2023 2028
+l 2029 2030
+2031 687 try:
+2036 692 os.close(os.open(self._str, os.O_CREAT | os.O_WRONLY | (0 if exist_ok else os.O_EXCL), mode))
+2046 694 def mkdir(self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False) -> None:
+2050 696 try:
+2051 697 os.mkdir(self._str, mode)
+l 2051 2053
+2054 699 if not parents or not self._tail:
+2056 700 raise
+2059 701 self.parent.mkdir(parents=True, exist_ok=True)
+2063 702 self.mkdir(mode, parents=False, exist_ok=exist_ok)
+l 2054 2064
+2067 706 if not exist_ok or not self.is_dir():
+2074 707 raise
+l 2065 2076
+2081 709 def chmod(self, mode: int) -> None:
+2085 711 os.chmod(self._str, mode)
+2092 713 def unlink(self, missing_ok: bool = False) -> None:
+2096 716 try:
+2097 717 os.unlink(self._str)
+l 2097 2099
+2100 719 if not missing_ok:
+2102 720 raise
+l 2100 2104
+2109 722 def rmdir(self) -> None:
+2113 724 os.rmdir(self._str)
+2125 726 def rename(self, target: StrPath) -> Self:
+2129 734 os.rename(self._str, target)
+2132 735 return self.with_segments(target)
+2149 737 def replace(self, target: StrPath) -> Self:
+2153 745 os.replace(self._str, target)
+2156 746 return self.with_segments(target)
+2166 748 def _refuse(self, why: str, target: PurePath) -> OSError:
+2170 749 return OSError(22, why, str(self), None, str(target))
+2176 751 def _distinct(self, target: PurePath) -> None:
+2180 753 if self == target:
+2182 754 raise self._refuse("Source and target are the same path", target)
+2187 755 if target.is_relative_to(self):
+2192 756 raise self._refuse("Source path is a parent of target path", target)
+2199 758 def _different(self, target: "Path") -> None:
+2204 760 try:
+2206 761 same = self.samefile(target)
+l 2205 2211
+2212 763 same = False
+l 2212 2213
+2214 764 if same:
+2216 765 raise self._refuse("Source and target are the same file", target)
+2222 767 def _copy(self, target: str, follow_symlinks: bool, preserve_metadata: bool) -> None:
+2231 768 if not follow_symlinks and self.is_symlink():
+2235 769 os.symlink(os.readlink(self._str), target, self.is_dir())
+2245 770 return
+2256 771 if self.is_dir():
+2258 772 os.mkdir(target)
+2264 773 for child in self.iterdir():
+2270 774 child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
+l 2267 2279
+l 2280 2281
+2284 776 self._different(Path(target))
+2289 777 shutil.copyfile(self._str, target)
+2294 778 if preserve_metadata:
+2295 779 shutil.copystat(self._str, target)
+2303 781 def _into(self, target_dir: StrPath) -> str:
+2307 782 if not self.name:
+2309 783 raise ValueError(f"{self!r} has an empty name")
+2312 784 return os.path.join(target_dir, self.name)
+2320 786 def copy(self, target: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
+2326 788 to = self.with_segments(target)
+2332 789 self._distinct(to)
+2333 790 self._copy(to._str, follow_symlinks, preserve_metadata)
+2334 791 return to
+2340 793 def copy_into(self, target_dir: StrPath, *, follow_symlinks: bool = True, preserve_metadata: bool = False) -> Self:
+2347 795 return self.copy(self._into(target_dir), follow_symlinks=follow_symlinks, preserve_metadata=preserve_metadata)
+2356 797 def move(self, target: StrPath) -> Self:
+2364 799 to = self.with_segments(target)
+2370 800 self._different(to)
+2371 801 try:
+2372 802 os.replace(self._str, to._str)
+2376 803 return to
+l 2372 2378
+2382 805 if err.errno != 18:   # EXDEV, another file system
+2385 806 raise
+l 2379 2388
+2389 801 try:
+2391 807 self._distinct(to)
+2392 808 self._copy(to._str, False, True)
+2397 809 if self.is_dir() and not self.is_symlink():
+2404 810 shutil.rmtree(self._str)
+2407 812 self.unlink()
+2409 813 return to
+2414 815 def move_into(self, target_dir: StrPath) -> Self:
+2419 817 return self.move(self._into(target_dir))
+2429 819 def symlink_to(self, target: StrPath, target_is_directory: bool = False) -> None:
+2434 822 os.symlink(target, self._str, target_is_directory)
+2443 824 def hardlink_to(self, target: StrPath) -> None:
+2447 828 os.link(target, self._str)
+2455 830 def expanduser(self) -> Self:
+2459 834 if not self._drv and not self._root and self._tail and self._tail[0][:1] == "~":
+2461 835 homedir = os.path.expanduser(self._tail[0])
+2464 836 if homedir[:1] == "~":
+2466 837 raise RuntimeError("Could not determine home directory.")
+2470 838 return self._made(os.path.join(homedir, os.path.sep.join(self._tail[1:])))
+2481 839 return self
+2485 440 class Path(PurePath):
+2926 459 def cwd(cls) -> Self:
+2946 47 def _text_of(arg: "str | PurePath | os.PathLike[str]", windows: bool) -> str:
+2951 49 if isinstance(arg, str):
+2952 50 return arg
+2954 51 if isinstance(arg, PurePath):
+2955 53 return arg.as_posix() if arg._windows and not windows else arg._str
+2958 54 return arg.__fspath__()
+2962 57 def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
+2967 58 sep = "\\" if windows else "/"
+2968 59 joined = sep.join(tail)
+2969 60 if drv or root:
+2970 61 return drv + root + joined
+2975 62 if tail and windows and ntpath.splitdrive(tail[0])[0]:
+2980 63 return "." + sep + joined
+2983 64 return joined
+2987 409 def _quoted(path: str) -> str:
+2991 410 safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~/"
+2992 411 found: list[str] = []
+2997 412 for b in os.fsencode(path):
+3001 413 c = chr(b)
+3002 414 found.append(c if c in safe else f"%{b:02X}")
+3006 415 return "".join(found)
+3018 858 def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+3029 862 return open_as(self._str, mode, buffering, encoding, errors, newline, True)
+3038 17 import ntpath
+3043 18 import os
+3044 19 import posixpath
+3045 20 import shutil
+3046 23 from io import BufferedRandom, BufferedReader, BufferedWriter, FileIO, TextIOWrapper, open_as
+3047 27 from snakehead_glob import Globber
+3048 28 from snakehead_pattern import Pattern, match_parts
+3053 17 import ntpath
 file io_memoryview.cppm io_memoryview.py
 file io_memoryview.impl.cpp io_memoryview.py
 39 11 def written(path: str, a: bytearray) -> None:

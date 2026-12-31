@@ -30,7 +30,7 @@ list<Int> forward(Int start, Int stop, Int step)
 {
     SNK_DEF("forward", 13, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int i;
             SNK_ROOTS(start, stop, step, out_, i, (py::RangeLoop<true>) i_range_1,
                     (py::RangeLoop<false>) i_range_2, (py::RangeLoop<true>) i_range_3,
@@ -92,7 +92,7 @@ list<Int> backward_by(Int start, Int stop, Int step)
 {
     SNK_DEF("backward_by", 34, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     std::int64_t i;
             SNK_ROOTS(start, stop, step, out_, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
                     (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_3, (Int) i_to_3,
@@ -242,7 +242,7 @@ void main()
     list<Int> value_1 = list<Int>::filled(2 + py::len(py::sys::argv).value(), 0);
             SNK_KEEP(value_1); SNK_CHECK_GC(52);
     list<Int> xs = value_1;  SNK_KEEP(xs); SNK_DROP(value_1);
-    list<Int> big;  SNK_KEEP(big);
+    list<Int> big = list<Int>::to_fill();  SNK_KEEP(big);
     std::int64_t i;
     // L55: for i in range(1, len(xs), HI):
     //          big.append(i)

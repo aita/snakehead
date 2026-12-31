@@ -75,13 +75,13 @@ list<str> TextWrapper::_split(str text)
     }
     if (this->replace_whitespace) {
         {
-            auto&& held = str("\t\n\013\014\r ").slice(0, -1).chars();  SNK_KEEP(held);
+            auto&& held = str("\t\n\013\014\r ").slice(0, -1).each_char();  SNK_KEEP(held);
             for (str c : held) {  SNK_KEEP(c);
                 text = text.replace(c, " ");  SNK_KEEP(text);
             }
         }
     }
-    list<str> chunks;  SNK_KEEP(chunks);
+    list<str> chunks = list<str>::to_fill();  SNK_KEEP(chunks);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(text).value();
     bool hyphens = this->break_on_hyphens;
@@ -155,9 +155,9 @@ void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_lin
             //           end = hyphen + 1
             if (hyphen > 0) {
                 bool comp = false;
-                list<bool> comp_2;  SNK_KEEP(comp_2);
+                list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
                 {
-                    auto&& held = chunk.slice(0, hyphen).chars();  SNK_KEEP(held);
+                    auto&& held = chunk.slice(0, hyphen).each_char();  SNK_KEEP(held);
                     for (str c : held) {
                         comp_2.append(c != "-");
                     }
@@ -189,7 +189,7 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> lines;
+    list<str> lines = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, chunks, lines, (str) value_1, (Optional<Int>) max_lines,
                     (str) indent, (list<str>) cur_line, (Int) cur_len, (Int) width,
                     (str) prev_line);
@@ -212,7 +212,7 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
     }
     chunks.reverse();
     while (py::len(chunks) != 0) {
-        list<str> cur_line;  SNK_KEEP(cur_line);
+        list<str> cur_line = list<str>::to_fill();  SNK_KEEP(cur_line);
         Int cur_len = 0;  SNK_KEEP(cur_len);
         indent = py::len(lines) != 0 ? this->subsequent_indent : this->initial_indent;
                 SNK_KEEP(indent);
@@ -580,7 +580,7 @@ str shorten(str text, Int width, str initial_indent, str subsequent_indent, bool
 // consist solely of whitespace characters.
 str indent(str text, str prefix, fn<bool(str)> predicate)
 {
-    list<str> prefixed_lines;
+    list<str> prefixed_lines = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), text, prefix, predicate, prefixed_lines,
                     (py::shadow::ErasedWide) held, (str) line);
     {

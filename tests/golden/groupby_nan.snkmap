@@ -109,13 +109,13 @@ f 27 62 7 sizes
 100 10 nan = float("nan")
 103 11 print(sizes([nan, nan]), sizes([1.0, nan, nan, 1.0, 1.0, nan]), sizes([nan]))
 111 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
-l 121 134
-l 135 136
-139 13 print([len(list(g)) for _, g in itertools.groupby([(nan, 1), (nan, 1), (nan, 2)])])
-l 150 163
-l 164 165
-168 14 print([k for k, _ in itertools.groupby([nan, nan, 2.0])])
-l 177 183
-l 184 185
-f 76 187 1 <module>
-191 3 import itertools
+l 122 135
+l 136 137
+140 13 print([len(list(g)) for _, g in itertools.groupby([(nan, 1), (nan, 1), (nan, 2)])])
+l 151 164
+l 165 166
+169 14 print([k for k, _ in itertools.groupby([nan, nan, 2.0])])
+l 178 184
+l 185 186
+f 76 188 1 <module>
+192 3 import itertools

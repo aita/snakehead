@@ -263,7 +263,7 @@ list<Int> drain(Iterator<Int>* it)
 {
     SNK_DEF("drain", 20, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(it, out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(it, out_);
     while (py::len(out_) < 9) {  SNK_GC_POLL(22);
         SNK_TRY {
             // L24: out.append(next(it))
@@ -372,7 +372,7 @@ void snk_h_top()
     Int tmp_5 = py::next_or_stop(map_goes_on::it);  SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
     py::print(tmp_5);  SNK_CHECK_GC(39);
     // L40: print(list(map(f, [1, 2, 3])))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* tmp_6 = py::map_iter(map_goes_on::f, py::iter_list(list<Int>{1, 2, 3}));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
@@ -423,7 +423,7 @@ void snk_h_top()
     } SNK_END_TRY
     SNK_TRY {
         // L79: print(list(map(inv, held())))
-        list<double> comp_2;  SNK_KEEP(comp_2);
+        list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
         double elt_2;
         fn<double(Int)> snk_u_4 = map_goes_on::inv;
         Iterator<Int>* snk_u_5 = py::make<map_goes_on::held>();

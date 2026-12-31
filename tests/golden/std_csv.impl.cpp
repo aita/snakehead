@@ -27,9 +27,9 @@ constexpr const char* snk_file_ = "std_csv.py";
 // L6: def __init__(self) -> None:
 SNK_SMALL void Out::init_()
 {
-    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 6, void);
 
-    this->parts = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->parts = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L9: def write(self, s: str) -> int:
@@ -121,7 +121,7 @@ void read()
     }
             SNK_DROP(Reader_snk_iterate_4, row); SNK_CHECK(27);
     // L29: print(list(csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
-    list<list<str>> comp;  SNK_KEEP(comp);
+    list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
     list<str> elt = py::unset<list<str>>();  SNK_KEEP(elt);
     ::snk::csv::Reader* reader_4 = ::snk::csv::reader(py::iter_list(list<str>{"a,\"b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
@@ -136,7 +136,7 @@ void read()
         comp.append(elt);
     }
             SNK_DROP(Reader_snk_iterate_5, elt); SNK_CHECK(29);
-    list<list<str>> comp_2;  SNK_KEEP(comp_2);
+    list<list<str>> comp_2 = list<list<str>>::to_fill();  SNK_KEEP(comp_2);
     list<str> elt_2 = py::unset<list<str>>();  SNK_KEEP(elt_2);
     ::snk::csv::Reader* reader_5 = ::snk::csv::reader(py::iter_list(list<str>{"a,b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
@@ -157,7 +157,7 @@ void read()
         for (list<str> bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(30);
             SNK_TRY {
                 // L32: print(list(csv.reader(bad, strict=True)))
-                list<list<str>> comp_3;  SNK_KEEP(comp_3);
+                list<list<str>> comp_3 = list<list<str>>::to_fill();  SNK_KEEP(comp_3);
                 list<str> elt_3 = py::unset<list<str>>();  SNK_KEEP(elt_3);
                 ::snk::csv::Reader* reader_6 =
                         ::snk::csv::reader(py::iter_list(bad),
@@ -411,7 +411,7 @@ void snk_h_top()
     // L86: print(sorted(csv.list_dialects()), list(csv.reader(['|a|'], "pipes")))
     list<str> snk_u = py::sorted(::snk::csv::_core::list_dialects(), false);
             SNK_KEEP(snk_u); SNK_GC();
-    list<list<str>> comp;  SNK_KEEP(comp);
+    list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
     list<str> elt = py::unset<list<str>>();  SNK_KEEP(elt);
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(list<str>{"|a|"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "pipes"},
@@ -435,7 +435,7 @@ void snk_h_top()
             std_csv::snk_h_set_name = true;
             SNK_TRY {
                 // L90: csv.reader([], name)
-                Iterator<str>* csvfile = py::iter_list(list<str>());
+                Iterator<str>* csvfile = py::iter_list(list<str>::to_fill());
                 str name_1 = std_csv::name;  SNK_KEEP(name_1);
                 ::snk::csv::reader(csvfile,
                         std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>,
@@ -462,7 +462,7 @@ void snk_h_top()
                 ::snk::csv::Reader* value_1;
                 if (n_1 == 0) {
                     ::snk::csv::Reader* reader_2 =
-                            ::snk::csv::reader(py::iter_list(list<str>()),
+                            ::snk::csv::reader(py::iter_list(list<str>::to_fill()),
                             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>,
                             "excel"}, Optional<str>{py::some, ",,"}, Optional<str>{py::some, ""},
                             Optional<str>{py::some, ""}, Optional<bool>{py::nothing},
@@ -472,7 +472,7 @@ void snk_h_top()
                     value_1 = reader_2;  SNK_KEEP(value_1);
                 } else {
                     ::snk::csv::Reader* reader_3 =
-                            ::snk::csv::reader(py::iter_list(list<str>()),
+                            ::snk::csv::reader(py::iter_list(list<str>::to_fill()),
                             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>,
                             "excel"}, Optional<str>{py::some, "\""}, Optional<str>{py::some, ""},
                             Optional<str>{py::some, ""}, Optional<bool>{py::nothing},

@@ -168,18 +168,18 @@ f 736 743 198 <lambda>
 851 205 print(Shape.describe("x "), Square.describe("x "), Unit.describe("x "))
 861 207 print(Point.origin(), Point.on_axis(4), Point3.origin(), Point3.on_axis(5))
 879 208 print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1), Point(2, 3)))
-887 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
-891 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
-902 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
-l 916 920
-l 921 922
-925 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
-946 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
-954 216 maker = Shape.build
-957 217 print(maker().about())
-960 218 try:
-962 219 raise EmptyInput.at(12)
-l 961 965
-967 221 print(type(e).__name__, e, e.code(), ParseError.code())
-l 966 972
-f 747 973 189 main
+888 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
+892 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
+903 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
+l 917 921
+l 922 923
+926 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
+947 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
+955 216 maker = Shape.build
+958 217 print(maker().about())
+961 218 try:
+963 219 raise EmptyInput.at(12)
+l 962 966
+968 221 print(type(e).__name__, e, e.code(), ParseError.code())
+l 967 973
+f 747 974 189 main

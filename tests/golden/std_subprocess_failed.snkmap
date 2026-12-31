@@ -2533,91 +2533,91 @@ l 2329 2329
 2600 994 if _text_mode(encoding, errors, text, universal_newlines):
 2609 995 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
 2621 997 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2635 1001 def _finished(check: bool, returncode: int, args: _Command, out: _Output, err: _Output) -> None:
-2640 1002 if check and returncode:
-2642 1003 raise CalledProcessError(returncode, args, out, err)
-2689 1062 def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None,
-2711 1099 if input is not None:
-2712 1100 if stdin is not None:
-2714 1101 raise ValueError("stdin and input arguments may not both be used.")
-2717 1102 stdin = PIPE
-2720 1103 if capture_output:
-2721 1104 if stdout is not None or stderr is not None:
-2724 1105 raise ValueError("stdout and stderr arguments may not be used with capture_output.")
-2729 1106 stdout = PIPE
-2731 1107 stderr = PIPE
-2734 1108 _checked(stdout, startupinfo, creationflags)
-2744 1109 if _text_mode(encoding, errors, text, universal_newlines):
-2747 1110 if isinstance(input, bytes):
-2749 1111 raise TypeError("input is bytes, and the files are of text")
-2757 1112 return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2769 1115 if isinstance(input, str):
-2771 1116 raise TypeError("a bytes-like object is required, not 'str'")
-2779 1117 return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2798 1122 def _run_str(process: Popen[str], input: str | None, timeout: int | float | None, check: bool) -> CompletedProcess[str]:
-2808 1123 with process:
-2811 1124 try:
-2813 1125 out, err = process.communicate(input, timeout)
-l 2812 2816
-2817 1127 process.kill()
-2818 1128 process.wait()
-2821 1129 raise
-l 2817 2822
-2823 1131 process.kill()
-2825 1133 raise
-l 2823 2826
-2828 1134 retcode = process.wait()
-2832 1135 stdout = None if process.stdout is None else out
-2834 1136 stderr = None if process.stderr is None else err
-2836 1137 _finished(check, retcode, process.args, stdout, stderr)
-l 2808 2844
-2845 1138 done = CompletedProcess(process.args, retcode, stdout, stderr)
-2847 1139 done._output = stdout
-2851 1140 done._errors = stderr
-2855 1141 return done
-2860 1144 def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: int | float | None, check: bool) -> CompletedProcess[bytes]:
-2870 1145 with process:
-2873 1146 try:
-2875 1147 out, err = process.communicate(input, timeout)
-l 2874 2879
-2880 1149 process.kill()
-2881 1150 process.wait()
-2884 1151 raise
-l 2880 2885
-2886 1153 process.kill()
-2888 1155 raise
-l 2886 2889
-2891 1156 retcode = process.wait()
-2895 1157 stdout = None if process.stdout is None else out
-2897 1158 stderr = None if process.stderr is None else err
-2899 1159 _finished(check, retcode, process.args, stdout, stderr)
-l 2870 2907
-2908 1160 done = CompletedProcess(process.args, retcode, stdout, stderr)
-2910 1161 done._output = stdout
-2914 1162 done._errors = stderr
-2918 1163 return done
-2968 1272 def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2984 1315 given: str | bytes | None = None
-2992 1316 if input is None:
-2994 1317 given = "" if _text_mode(encoding, errors, text, universal_newlines) else b""
-2999 1318 elif not isinstance(input, int):
-3000 1319 given = input
-3007 1320 if given is not None:
-3008 1321 if stdin is not None:
-3010 1322 raise ValueError("stdin and input arguments may not both be used.")
-3013 1323 stdin = PIPE
-3016 1324 stdout: _File = PIPE
-3019 1325 _checked(stdout, startupinfo, creationflags)
-3029 1326 if _text_mode(encoding, errors, text, universal_newlines):
-3032 1327 if isinstance(given, bytes):
-3034 1328 raise TypeError("input is bytes, and the files are of text")
-3042 1329 return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-3054 1332 if isinstance(given, str):
-3056 1333 raise TypeError("a bytes-like object is required, not 'str'")
-3064 1334 return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-3078 8 """Subprocesses with accessible I/O streams
-3083 48 import os
-3088 8 """Subprocesses with accessible I/O streams
+2636 1001 def _finished(check: bool, returncode: int, args: _Command, out: _Output, err: _Output) -> None:
+2641 1002 if check and returncode:
+2643 1003 raise CalledProcessError(returncode, args, out, err)
+2690 1062 def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None,
+2712 1099 if input is not None:
+2713 1100 if stdin is not None:
+2715 1101 raise ValueError("stdin and input arguments may not both be used.")
+2718 1102 stdin = PIPE
+2721 1103 if capture_output:
+2722 1104 if stdout is not None or stderr is not None:
+2725 1105 raise ValueError("stdout and stderr arguments may not be used with capture_output.")
+2730 1106 stdout = PIPE
+2732 1107 stderr = PIPE
+2735 1108 _checked(stdout, startupinfo, creationflags)
+2745 1109 if _text_mode(encoding, errors, text, universal_newlines):
+2748 1110 if isinstance(input, bytes):
+2750 1111 raise TypeError("input is bytes, and the files are of text")
+2758 1112 return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2770 1115 if isinstance(input, str):
+2772 1116 raise TypeError("a bytes-like object is required, not 'str'")
+2780 1117 return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2799 1122 def _run_str(process: Popen[str], input: str | None, timeout: int | float | None, check: bool) -> CompletedProcess[str]:
+2809 1123 with process:
+2812 1124 try:
+2814 1125 out, err = process.communicate(input, timeout)
+l 2813 2817
+2818 1127 process.kill()
+2819 1128 process.wait()
+2822 1129 raise
+l 2818 2823
+2824 1131 process.kill()
+2826 1133 raise
+l 2824 2827
+2829 1134 retcode = process.wait()
+2833 1135 stdout = None if process.stdout is None else out
+2835 1136 stderr = None if process.stderr is None else err
+2837 1137 _finished(check, retcode, process.args, stdout, stderr)
+l 2809 2845
+2846 1138 done = CompletedProcess(process.args, retcode, stdout, stderr)
+2848 1139 done._output = stdout
+2852 1140 done._errors = stderr
+2856 1141 return done
+2861 1144 def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: int | float | None, check: bool) -> CompletedProcess[bytes]:
+2871 1145 with process:
+2874 1146 try:
+2876 1147 out, err = process.communicate(input, timeout)
+l 2875 2880
+2881 1149 process.kill()
+2882 1150 process.wait()
+2885 1151 raise
+l 2881 2886
+2887 1153 process.kill()
+2889 1155 raise
+l 2887 2890
+2892 1156 retcode = process.wait()
+2896 1157 stdout = None if process.stdout is None else out
+2898 1158 stderr = None if process.stderr is None else err
+2900 1159 _finished(check, retcode, process.args, stdout, stderr)
+l 2871 2908
+2909 1160 done = CompletedProcess(process.args, retcode, stdout, stderr)
+2911 1161 done._output = stdout
+2915 1162 done._errors = stderr
+2919 1163 return done
+2969 1272 def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2985 1315 given: str | bytes | None = None
+2993 1316 if input is None:
+2995 1317 given = "" if _text_mode(encoding, errors, text, universal_newlines) else b""
+3000 1318 elif not isinstance(input, int):
+3001 1319 given = input
+3008 1320 if given is not None:
+3009 1321 if stdin is not None:
+3011 1322 raise ValueError("stdin and input arguments may not both be used.")
+3014 1323 stdin = PIPE
+3017 1324 stdout: _File = PIPE
+3020 1325 _checked(stdout, startupinfo, creationflags)
+3030 1326 if _text_mode(encoding, errors, text, universal_newlines):
+3033 1327 if isinstance(given, bytes):
+3035 1328 raise TypeError("input is bytes, and the files are of text")
+3043 1329 return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+3055 1332 if isinstance(given, str):
+3057 1333 raise TypeError("a bytes-like object is required, not 'str'")
+3065 1334 return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+3079 8 """Subprocesses with accessible I/O streams
+3084 48 import os
+3089 8 """Subprocesses with accessible I/O streams
 file std_subprocess_failed.cppm std_subprocess_failed.py
 file std_subprocess_failed.impl.cpp std_subprocess_failed.py
 39 10 def empty() -> None:

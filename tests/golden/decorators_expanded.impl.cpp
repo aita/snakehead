@@ -343,7 +343,7 @@ void main()
     decorators_expanded::nothing();  SNK_CHECK(90);
     fn<Int(Int)> g = decorators_expanded::inc;  SNK_KEEP(g);
     // L92: print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(92);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -352,7 +352,7 @@ void main()
         }
     }
             SNK_DROP(g);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* tmp_1 = py::map_iter(decorators_expanded::inc, py::iter_list(list<Int>{5, 6}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(92);

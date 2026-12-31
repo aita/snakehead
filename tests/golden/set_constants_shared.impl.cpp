@@ -63,7 +63,7 @@ void g()
     h();  SNK_DROP(h); SNK_CHECK_GC(13);
     // L14: print({4, 68, 100}, [{8, 72, 136} for _ in range(1)], {136, 72, 8})
     set<Int> snk_u = py::set_constant<Int>({4, 68, 100});  SNK_KEEP(snk_u); SNK_GC();
-    list<set<Int>> comp;  SNK_KEEP(comp);
+    list<set<Int>> comp = list<set<Int>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu14_24 = 0; ZuZu14_24 < 1; ZuZu14_24++) {  SNK_GC();
         comp.append(py::set_constant<Int>({8, 72, 136}));
     }
@@ -97,7 +97,7 @@ void snk_h_top()
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
 
     // L17: k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
 
     Int elt;  SNK_KEEP(elt);
 

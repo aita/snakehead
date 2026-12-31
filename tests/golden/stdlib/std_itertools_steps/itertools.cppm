@@ -1000,7 +1000,7 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        pools = list<list<T>>();
+        pools = list<list<T>>::to_fill();
         _from_1 = Int(0);
         _to_1 = repeat;
         _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
@@ -1653,7 +1653,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
         }
         snk_h_comp_684_14 = py::range_list(0, n, 1);
         indices = snk_h_comp_684_14;
-        snk_h_comp_685_13 = list<Int>();
+        snk_h_comp_685_13 = list<Int>::to_fill();
         // L685: [n - i for i in range(r)]
         snk_h_v_i_685_13_from_1 = Int(0);
         snk_h_v_i_685_13_to_1 = r;
@@ -1669,7 +1669,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
         }
                 SNK_LEAVE_PASS();
         cycles = snk_h_comp_685_13;
-        snk_h_comp_686_13 = list<T>();
+        snk_h_comp_686_13 = list<T>::to_fill();
         // L686: [pool[k] for k in range(r)]
         snk_h_v_k_686_13_from_1 = Int(0);
         snk_h_v_k_686_13_to_1 = r;
@@ -2154,7 +2154,7 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(tuple_of<T
         }
         snk_h_comp_760_14 = list<Int>::same(r, 0);
         indices = snk_h_comp_760_14;
-        snk_h_comp_761_13 = list<T>();
+        snk_h_comp_761_13 = list<T>::to_fill();
         // L761: [pool[0] for _ in range(r)]
         snk_h_v_ZuZu761_13_from_1 = Int(0);
         snk_h_v_ZuZu761_13_to_1 = r;
@@ -2610,7 +2610,7 @@ template <class T, class K> bool GroupByKey_Zugrouper<T, K>::snk_h_step(T& out)
                 return py::raised_out(this);
             }
             v = item_1;
-            self->value = py::stored<list<T>>(self, list<T>());
+            self->value = py::stored<list<T>>(self, list<T>::to_fill());
             // L340: yield v
             out = v;  SNK_KEEP(out);
             state = 1;
@@ -2787,11 +2787,11 @@ namespace snk::itertools {
 template <class T> void GroupBy_<T>::init_(Iterator<T>* it, fn<T(T)> key)
 {
     this->it = py::stored<Iterator<T>*>(this, it);
-    this->key = py::stored<fn<T(T)>>(this, key);  SNK_ROOTS_IN(py::ctx(), this);
-    this->value = py::stored<list<T>>(this, list<T>());
+    this->key = py::stored<fn<T(T)>>(this, key);
+    this->value = py::stored<list<T>>(this, list<T>::to_fill());
     this->fresh = false;
-    this->currkey = py::stored<list<T>>(this, list<T>());
-    this->tgtkey = py::stored<list<T>>(this, list<T>());
+    this->currkey = py::stored<list<T>>(this, list<T>::to_fill());
+    this->tgtkey = py::stored<list<T>>(this, list<T>::to_fill());
     this->same = false;
     this->id = 0;
 }
@@ -2863,10 +2863,10 @@ template <class T> Iterator<T>* GroupBy_<T>::grouper(Int id)
 template <class T, class K> void GroupByKey_<T, K>::init_(Iterator<T>* it, fn<K(T)> key)
 {
     this->it = py::stored<Iterator<T>*>(this, it);
-    this->key = py::stored<fn<K(T)>>(this, key);  SNK_ROOTS_IN(py::ctx(), this);
-    this->value = py::stored<list<T>>(this, list<T>());
-    this->currkey = py::stored<list<K>>(this, list<K>());
-    this->tgtkey = py::stored<list<K>>(this, list<K>());
+    this->key = py::stored<fn<K(T)>>(this, key);
+    this->value = py::stored<list<T>>(this, list<T>::to_fill());
+    this->currkey = py::stored<list<K>>(this, list<K>::to_fill());
+    this->tgtkey = py::stored<list<K>>(this, list<K>::to_fill());
     this->same = false;
     this->id = 0;
 }
@@ -3051,8 +3051,8 @@ template <class T> list<T> _take(Iterator<T>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(459);
-    return list<T>();
+            SNK_KEEP(x); SNK_CHECK(459);
+    return list<T>::to_fill();
 }
 
 }  // namespace snk::itertools
@@ -3090,7 +3090,7 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
     list<list<T>> pools = list<list<T>>::with_room(py::room_of(iterables));  SNK_KEEP(pools);
     for (Iterator<T>* it : iterables) {  SNK_KEEP(it);
         // L592: pools.append([x for x in it])
-        list<T> comp;  SNK_KEEP(comp);
+        list<T> comp = list<T>::to_fill();  SNK_KEEP(comp);
         T x = py::unset<T>();  SNK_KEEP(x);
         Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1);
         while (generator_1->next(x)) {  SNK_KEEP(x);
@@ -3110,7 +3110,7 @@ template <class A, class B> Iterator<std::pair<A, B>>* _snk_product_mixed_2(Iter
     SNK_LIB_FRAME(Iterator<std::pair<A, B>>*);
 
     // L632: return _product_2([x for x in a], [y for y in b])
-    list<A> comp;
+    list<A> comp = list<A>::to_fill();
     A x = py::unset<A>();
     Iterator<A>* generator_1 = a;
             SNK_ROOTS_IN(py::ctx(), b, comp, x, generator_1, (list<B>) comp_2, (B) y,
@@ -3119,7 +3119,7 @@ template <class A, class B> Iterator<std::pair<A, B>>* _snk_product_mixed_2(Iter
         comp.append(x);
     }
             SNK_DROP(generator_1, x); SNK_CHECK(632);
-    list<B> comp_2;  SNK_KEEP(comp_2);
+    list<B> comp_2 = list<B>::to_fill();  SNK_KEEP(comp_2);
     B y = py::unset<B>();  SNK_KEEP(y);
     Iterator<B>* generator_2 = b;  SNK_KEEP(generator_2); SNK_DROP(b);
     while (generator_2->next(y)) {  SNK_KEEP(y);
@@ -3138,7 +3138,7 @@ template <class A, class B,
     SNK_LIB_FRAME(Iterator<std::tuple<A, B, C>>*);
 
     // L642: return _product_3([x for x in a], [y for y in b], [z for z in c])
-    list<A> comp;
+    list<A> comp = list<A>::to_fill();
     A x = py::unset<A>();
     Iterator<A>* generator_1 = a;
             SNK_ROOTS_IN(py::ctx(), b, c, comp, x, generator_1, (list<B>) comp_2, (B) y,
@@ -3148,14 +3148,14 @@ template <class A, class B,
         comp.append(x);
     }
             SNK_DROP(generator_1, x); SNK_CHECK(642);
-    list<B> comp_2;  SNK_KEEP(comp_2);
+    list<B> comp_2 = list<B>::to_fill();  SNK_KEEP(comp_2);
     B y = py::unset<B>();  SNK_KEEP(y);
     Iterator<B>* generator_2 = b;  SNK_KEEP(generator_2); SNK_DROP(b);
     while (generator_2->next(y)) {  SNK_KEEP(y);
         comp_2.append(y);
     }
             SNK_DROP(generator_2, y); SNK_CHECK(642);
-    list<C> comp_3;  SNK_KEEP(comp_3);
+    list<C> comp_3 = list<C>::to_fill();  SNK_KEEP(comp_3);
     C z = py::unset<C>();  SNK_KEEP(z);
     Iterator<C>* generator_3 = c;  SNK_KEEP(generator_3); SNK_DROP(c);
     while (generator_3->next(z)) {  SNK_KEEP(z);
@@ -3174,7 +3174,7 @@ template <class A, class B, class C,
     SNK_LIB_FRAME(Iterator<std::tuple<A, B, C, D>>*);
 
     // L653: return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
-    list<A> comp;
+    list<A> comp = list<A>::to_fill();
     A x = py::unset<A>();
     Iterator<A>* generator_1 = a;
             SNK_ROOTS_IN(py::ctx(), b, c, d, comp, x, generator_1, (list<B>) comp_2, (B) y,
@@ -3184,21 +3184,21 @@ template <class A, class B, class C,
         comp.append(x);
     }
             SNK_DROP(generator_1, x); SNK_CHECK(653);
-    list<B> comp_2;  SNK_KEEP(comp_2);
+    list<B> comp_2 = list<B>::to_fill();  SNK_KEEP(comp_2);
     B y = py::unset<B>();  SNK_KEEP(y);
     Iterator<B>* generator_2 = b;  SNK_KEEP(generator_2); SNK_DROP(b);
     while (generator_2->next(y)) {  SNK_KEEP(y);
         comp_2.append(y);
     }
             SNK_DROP(generator_2, y); SNK_CHECK(653);
-    list<C> comp_3;  SNK_KEEP(comp_3);
+    list<C> comp_3 = list<C>::to_fill();  SNK_KEEP(comp_3);
     C z = py::unset<C>();  SNK_KEEP(z);
     Iterator<C>* generator_3 = c;  SNK_KEEP(generator_3); SNK_DROP(c);
     while (generator_3->next(z)) {  SNK_KEEP(z);
         comp_3.append(z);
     }
             SNK_DROP(generator_3, z); SNK_CHECK(653);
-    list<D> comp_4;  SNK_KEEP(comp_4);
+    list<D> comp_4 = list<D>::to_fill();  SNK_KEEP(comp_4);
     D w = py::unset<D>();  SNK_KEEP(w);
     Iterator<D>* generator_4 = d;  SNK_KEEP(generator_4); SNK_DROP(d);
     while (generator_4->next(w)) {  SNK_KEEP(w);
@@ -3223,7 +3223,7 @@ template <class T> Iterator<tuple_of<T>>* permutations(Iterator<T>* iterable,
     if (r != none) {
         itertools::_size(*r);  SNK_CHECK(670);
     }
-    list<T> comp;  SNK_KEEP(comp);
+    list<T> comp = list<T>::to_fill();  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
     // L671: [x for x in iterable]
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
@@ -3259,7 +3259,7 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 719);
     }
     // L720: return _combinations([x for x in iterable], r)
-    list<T> comp;  SNK_KEEP(comp);
+    list<T> comp = list<T>::to_fill();  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
     while (generator_1->next(x)) {  SNK_KEEP(x);
@@ -3291,7 +3291,7 @@ template <class T> Iterator<tuple_of<T>>* combinations_with_replacement(Iterator
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 752);
     }
     // L753: return _combinations_with_replacement([x for x in iterable], r)
-    list<T> comp;  SNK_KEEP(comp);
+    list<T> comp = list<T>::to_fill();  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
     while (generator_1->next(x)) {  SNK_KEEP(x);

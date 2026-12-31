@@ -29,7 +29,7 @@ void churn(dict<Int, Int> d, Int n)
 {
     SNK_DEF("churn", 5, void);
 
-    list<Int> seen;  SNK_ROOTS(d, n, seen, (Int) k, (str) tmp_1);
+    list<Int> seen = list<Int>::to_fill();  SNK_ROOTS(d, n, seen, (Int) k, (str) tmp_1);
     SNK_TRY {
         for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(8);
             seen.append(k);

@@ -149,8 +149,8 @@ void snk_h_top()
     class_attributes::snk_h_class_CounterZd_made = 0;
     class_attributes::snk_h_class_CounterZd_total = 0.5;
     class_attributes::snk_h_class_CounterZd_last = py::stored_global<Counter*>(nullptr);
-    class_attributes::snk_h_class_CounterZd_names = py::stored_global<list<str>>(list<str>());
-            SNK_GC();
+    class_attributes::snk_h_class_CounterZd_names =
+            py::stored_global<list<str>>(list<str>::to_fill());
     class_attributes::snk_h_class_CounterZd_label = py::stored_global<str>("x");
     class_attributes::snk_h_class_CounterZd_big =
             py::stored_global<Int>(class_attributes::snk_h_class_CounterZd_made + 1);

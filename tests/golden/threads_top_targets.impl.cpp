@@ -246,7 +246,7 @@ void snk_h_top()
     // L55: for word in ["x" + str(k) for k in range(3)]:
     //          churn(400)
     //          print(seen())
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t k_2 = 0; k_2 < 3; k_2++) {  SNK_GC();
         comp.append(py::format("x", k_2), py::Asked{comp_own_1});

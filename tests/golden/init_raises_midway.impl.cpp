@@ -43,14 +43,14 @@ SNK_SMALL void Part::init_(str name, Int size, list<Part*> seen)
     SNK_DEF("__init__", 16, void);
 
     this->name = py::stored<str>(this, name);
-    this->size = 0;  SNK_ROOTS(this, name, size, seen);
-    this->parts = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
-    seen.append(this);  SNK_DROP(seen);
+    this->size = 0;
+    this->parts = py::stored<list<Int>>(this, list<Int>::to_fill());
+    seen.append(this);
     this->parts.append(size);
     // L22: self.size = self.check(size)
-    Int check_1 = check(size);  SNK_DROP(size); SNK_CHECK(22);
+    Int check_1 = check(size);  SNK_CHECK(22);
     this->size = py::stored<Int>(this, check_1);
-    this->name = py::stored<str>(this, name + "!");  SNK_DROP(name); SNK_GC();
+    this->name = py::stored<str>(this, name + "!");  SNK_GC();
 }
 
 // L25: def check(self, size: int) -> int:
@@ -113,7 +113,7 @@ void main()
 {
     SNK_DEF("main", 49, void);
 
-    list<Part*> seen;
+    list<Part*> seen = list<Part*>::to_fill();
             SNK_ROOTS(seen, (Part*) p, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (Part*) p_item_1, (list<Strict*>) comp,
                     (Part*) p_2, (list<Strict*>) strict, (list<Int>) comp_2, (Strict*) s,
@@ -141,7 +141,7 @@ void main()
         py::print(p->name, p->size, p->parts);  SNK_CHECK(58);
     }
             SNK_DROP(p);
-    list<Strict*> comp;  SNK_KEEP(comp);
+    list<Strict*> comp = list<Strict*>::to_fill();  SNK_KEEP(comp);
     for (Part* p_2 : seen) {  SNK_KEEP(p_2); SNK_POLL(59);
         if (py::is<Strict>(p_2)) {  SNK_GC();
             comp.append(static_cast<Strict*>(p_2));

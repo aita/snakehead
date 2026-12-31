@@ -32,7 +32,8 @@ str R::repr_()
     SNK_DEF("__repr__", 6, str);
 
     py::Unrooted unrooted_;
-    list<list<Int>> comp;  SNK_ROOTS(this, comp, (list<list<Int>>) junk, (str) value_1);
+    list<list<Int>> comp = list<list<Int>>::to_fill();
+            SNK_ROOTS(this, comp, (list<list<Int>>) junk, (str) value_1);
     for (std::int64_t i = 0; i < 300; i++) {  SNK_GC();
         comp.append(list<Int>{i});
     }
@@ -48,7 +49,7 @@ list<R*> mk(Int n)
 {
     SNK_DEF("mk", 11, list<R*>);
 
-    list<R*> comp;
+    list<R*> comp = list<R*>::to_fill();
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(n, comp); SNK_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(n, comp);

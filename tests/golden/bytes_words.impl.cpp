@@ -584,7 +584,7 @@ void main()
     SNK_DEF("main", 89, void);
 
     // L90: data = bytes(i * 37 % 256 for i in range(64))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(comp, (bytes) data, (std::tuple<Int, Int, Int>) total_1,
                     (std::tuple<Int, Int, Int>) total_2, (std::tuple<Int, Int, Int>) total_3,
                     (Int) past_the_end_1, (Int) i, (py::shadow::ErasedWide) held, (Int) i_item_1,

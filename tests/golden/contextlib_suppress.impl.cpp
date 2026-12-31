@@ -351,7 +351,7 @@ void main()
     }
             SNK_PASS();
     // L87: print(list(lookups()))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     contextlib_suppress::lookups* lookups_1 = py::make<contextlib_suppress::lookups>();
             SNK_KEEP(lookups_1);

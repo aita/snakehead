@@ -224,7 +224,7 @@ void main()
                     (Int) item_4, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
                     (Any) tmp_44);
     held = dynamic_ids::objects();  SNK_KEEP(held); SNK_CHECK_GC(21);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     // L22: [id(x) for x in held]
     py::dyn::Loop loop_1 = py::dyn::loop(held);  SNK_KEEP(loop_1); SNK_CHECK_GC(22);

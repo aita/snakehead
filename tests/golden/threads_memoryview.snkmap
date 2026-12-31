@@ -575,21 +575,21 @@ f 75 102 11 total
 126 20 data = bytearray(4 * n)
 127 21 whole = memoryview(data)
 132 22 parts = [whole[k * n : (k + 1) * n] for k in range(4)]
-145 23 threads = [threading.Thread(target=fill, args=(parts[k], k + 1)) for k in range(4)]
-166 24 for t in threads:
-168 25 t.start()
-170 26 for t in threads:
-172 27 t.join()
-174 28 out = [0] * 4
-175 29 threads = [threading.Thread(target=total, args=(parts[k], out, k)) for k in range(4)]
-195 30 for t in threads:
-197 31 t.start()
-199 32 for t in threads:
-201 33 t.join()
-204 34 want = [bytes((i * (k + 1) + 2) & 255 for i in range(n)) for k in range(4)]
-224 35 print([parts[k] == want[k] for k in range(4)], out, len(data), data == b"".join(want))
-f 106 242 18 main
-245 1 """Threads that write and read the parts of one bytearray through views."""
-252 38 main()
-f 246 253 1 <module>
-257 1 """Threads that write and read the parts of one bytearray through views."""
+146 23 threads = [threading.Thread(target=fill, args=(parts[k], k + 1)) for k in range(4)]
+168 24 for t in threads:
+170 25 t.start()
+172 26 for t in threads:
+174 27 t.join()
+176 28 out = [0] * 4
+177 29 threads = [threading.Thread(target=total, args=(parts[k], out, k)) for k in range(4)]
+198 30 for t in threads:
+200 31 t.start()
+202 32 for t in threads:
+204 33 t.join()
+207 34 want = [bytes((i * (k + 1) + 2) & 255 for i in range(n)) for k in range(4)]
+227 35 print([parts[k] == want[k] for k in range(4)], out, len(data), data == b"".join(want))
+f 106 245 18 main
+248 1 """Threads that write and read the parts of one bytearray through views."""
+255 38 main()
+f 249 256 1 <module>
+260 1 """Threads that write and read the parts of one bytearray through views."""

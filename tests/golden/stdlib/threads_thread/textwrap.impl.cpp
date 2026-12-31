@@ -55,7 +55,7 @@ str dedent(str text)
             (str) ln_2);
 
     list<str> lines = text.split("\n");  SNK_KEEP(lines); SNK_DROP(text); SNK_CHECK(350);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     py::ListNote lines_own_1 = lines.look();
     py::ListNote comp_own_1 = comp.look();
     for (str ln : lines.each_asked(lines_own_1)) {  SNK_KEEP(ln);

@@ -3853,7 +3853,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 72 91 def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
 76 92 self._sep = sep     # a character * and ? do not match
 77 93 self._fold = fold   # without regard to case
-81 94 self._pieces: list[Piece] = []
+78 94 self._pieces: list[Piece] = []
 82 95 if fold:
 83 96 pattern = pattern.lower()
 85 98 self._ends = sep == "" and pattern.count("*") == 1 and "?" not in pattern and "[" not in pattern
@@ -4380,36 +4380,36 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 1013 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
 1020 623 """Decompress one or more frames of Zstandard compressed *data*.
 1021 632 results: list[bytes] = []
-1022 633 while True:
-1024 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1028 635 results.append(decomp.decompress(data))
-1035 636 if not decomp.eof:
-1040 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1045 638 data = decomp.unused_data
-1046 639 if not data:
-1047 640 break
-1051 641 return b"".join(results)
-1058 367 def bounds(self) -> tuple[int, int]:
-1063 372 return _bounds(self.value, True)
-1071 380 def bounds(self) -> tuple[int, int]:
-1076 385 return _bounds(self.value, False)
-1081 0 
-1086 150 zstd_version: str = _version()
-1090 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1097 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1102 0 
-g 1215
-g 1220
-g 1260
-g 1266
-g 1269
-g 1313
-g 1328
-g 1333
-g 1339
-g 1344
-g 1408
-g 1420
+1023 633 while True:
+1025 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1029 635 results.append(decomp.decompress(data))
+1036 636 if not decomp.eof:
+1041 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1046 638 data = decomp.unused_data
+1047 639 if not data:
+1048 640 break
+1052 641 return b"".join(results)
+1059 367 def bounds(self) -> tuple[int, int]:
+1064 372 return _bounds(self.value, True)
+1072 380 def bounds(self) -> tuple[int, int]:
+1077 385 return _bounds(self.value, False)
+1082 0 
+1087 150 zstd_version: str = _version()
+1091 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1098 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1103 0 
+g 1216
+g 1221
+g 1261
+g 1267
+g 1270
+g 1314
+g 1329
+g 1334
+g 1340
+g 1345
+g 1409
+g 1421
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):

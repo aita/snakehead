@@ -116,7 +116,7 @@ void main()
     SNK_DEF("main", 61, void);
 
     Int total = 0;
-    list<Node*> nodes;
+    list<Node*> nodes = list<Node*>::to_fill();
             SNK_ROOTS(total, nodes, (Int) add_1, (list<Int>) comp, (py::shadow::ErasedWide) held,
                     (Node*) p, (list<Int>) comp_2, (Node*) p_2);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(64);
@@ -156,9 +156,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    value_operator_keeps::KEPT = py::stored_global<list<Node*>>(list<Node*>());  SNK_GC();
+    value_operator_keeps::KEPT = py::stored_global<list<Node*>>(list<Node*>::to_fill());
 
-    value_operator_keeps::main();  SNK_CHECK(71);
+    value_operator_keeps::main();  SNK_CHECK_GC(71);
 }
 
 // The module's initialisation (value_operator_keeps.py's top): it runs once, at the first import of

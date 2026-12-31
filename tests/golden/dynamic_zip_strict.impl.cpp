@@ -441,7 +441,7 @@ void snk_h_top()
             SNK_KEEP(held53); SNK_CHECK_GC(53);
     Any held53_2 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_zip_strict::z});
             SNK_KEEP(held53_2); SNK_CHECK_GC(53);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = dynamic_zip_strict::first;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(53);

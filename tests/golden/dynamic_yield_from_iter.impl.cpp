@@ -663,7 +663,7 @@ void snk_h_top()
             SNK_DROP(held66_2, held66_3, held66); SNK_CHECK_GC(66);
     SNK_TRY {
         // L68: print(list(always(None)))
-        list<Int> comp_2;  SNK_KEEP(comp_2);
+        list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
         Int elt;  SNK_KEEP(elt);
         dynamic_yield_from_iter::always* always_1 =
                 py::make<dynamic_yield_from_iter::always>(nullptr);  SNK_KEEP(always_1);
@@ -682,7 +682,7 @@ void snk_h_top()
         py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(70);
     } SNK_END_TRY
     // L71: print(list(always(make(3, 5))))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_2;  SNK_KEEP(elt_2);
     Any make_7 = dynamic_yield_from_iter::make(3, 5, py::dyn::omitted_value());
             SNK_KEEP(make_7); SNK_CHECK_GC(71);

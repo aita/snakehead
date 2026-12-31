@@ -170,14 +170,14 @@ g 126
 145 26 one = Never()
 148 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
 167 28 old = list(itertools.groupby([1, 1, 2]))
-l 175 179
-l 180 181
-185 29 print([(k, list(g)) for k, g in old])
-204 30 both = itertools.groupby([1, 1, 2, 2])
-210 31 k, g = next(both)
-218 32 print(k, next(g), next(both)[0], list(g))
-f 83 233 1 <module>
-237 0 
-g 281
-g 284
-g 287
+l 176 180
+l 181 182
+186 29 print([(k, list(g)) for k, g in old])
+205 30 both = itertools.groupby([1, 1, 2, 2])
+211 31 k, g = next(both)
+219 32 print(k, next(g), next(both)[0], list(g))
+f 83 234 1 <module>
+238 0 
+g 282
+g 285
+g 288

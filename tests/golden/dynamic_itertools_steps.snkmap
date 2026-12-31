@@ -426,12 +426,12 @@ l 332 333
 l 414 434
 l 435 436
 438 41 print([x for x in it.zip_longest([1, 2, 3], [4], fillvalue=0)])
-450 42 print([x for x in it.zip_longest([1], [4, 5, 6])])
-462 43 print([x for x in it.zip_longest([1][:0], [4][:0])])
-474 44 g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
-482 45 k, a = next(g)
-488 46 k, b = next(g)
-494 47 k, c = next(g)
-500 48 print([x for x in b], [x for x in c], [x for x in a], [x for x, q in g])
-f 41 533 1 <module>
-537 3 import itertools as it
+451 42 print([x for x in it.zip_longest([1], [4, 5, 6])])
+464 43 print([x for x in it.zip_longest([1][:0], [4][:0])])
+477 44 g = it.groupby([1, 1, 2, 2, 3], key=lambda x: x)
+485 45 k, a = next(g)
+491 46 k, b = next(g)
+497 47 k, c = next(g)
+503 48 print([x for x in b], [x for x in c], [x for x in a], [x for x, q in g])
+f 41 536 1 <module>
+540 3 import itertools as it

@@ -60,7 +60,7 @@ list<Int> lines(py::Traceback* tb)
 {
     SNK_DEF("lines", 9, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(tb, out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(tb, out_);
     while (tb != none) {  SNK_GC_POLL(11);
         out_.append(py::traceback_lineno(tb));
         tb = py::traceback_next(tb);  SNK_KEEP(tb);
@@ -73,7 +73,7 @@ list<str> names(BaseException* e)
 {
     SNK_DEF("names", 17, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(e, comp, (list<::snk::traceback::FrameSummary*>) extract_tb_1,
                     (::snk::traceback::FrameSummary*) f);
     // L18: [f.name for f in traceback.extract_tb(e.__traceback__)]

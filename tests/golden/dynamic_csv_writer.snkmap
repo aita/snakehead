@@ -1820,189 +1820,189 @@ file re.cppm ../../stdlib/re/__init__.py
 1028 374 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
 1030 375 self._nothing: list[i64] = []   # the list of marks of a match that needs none
 1031 376 self._states: list[State] = []   # what matches run in, kept for the next ones
-1036 379 def groupindex(self) -> dict[str, int]:
-1040 381 return dict(self._names)
-1044 383 def _program(self) -> Program:
-1048 384 program = self._linked
-1049 385 if program is None:   # (two threads may both make one: either will do)
-1050 386 program = Program(self._code, self.groups, self._istext)
-1052 387 self._linked = program
-1054 388 return program
-1058 390 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
-1066 391 if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
-1071 392 raise OverflowError("Python int too large to convert to C ssize_t")
-1074 394 if len(self._states) > 0:
-1076 395 try:
-1077 396 st = self._states.pop()
-l 1077 1078
-1080 398 return _state_of(self._program(), None, string, pos, endpos)
-l 1079 1086
-1087 395 try:
-1090 399 return _state_of(self._program(), st, string, pos, endpos)
-1097 400 return _state_of(self._program(), None, string, pos, endpos)
-1104 402 def _left(self, st: State) -> None:
-1108 404 st.text = None
-1109 405 if len(self._states) < 4:
-1110 406 self._states.append(st)
-1123 412 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1129 414 st = self._state(string, pos, endpos)
-1131 415 found = self._found(string, pos, endpos, st) if st.match() else None
-1141 416 self._left(st)
-1142 417 return found
-1148 419 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1155 421 st = self._state(string, pos, endpos)
-1156 422 st.match_all = True
-1158 423 found = self._found(string, pos, endpos, st) if st.match() else None
-1168 424 self._left(st)
-1169 425 return found
-1177 427 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1183 431 st = self._state(string, pos, endpos)
-1185 432 found = self._found(string, pos, endpos, st) if st.search() else None
-1195 433 self._left(st)
-1196 434 return found
-1204 436 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
-1219 460 def _counted(self, right: bool) -> None:
-1223 462 if not right:
-1226 463 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
-1235 465 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
-1240 467 self._counted(self.groups <= 1)
-1242 468 st = self._state(string, pos, endpos)
-1243 469 out: list[AnyStr] = []
-1250 470 while st.search():
-1254 471 if self.groups == 0:
-1255 472 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-1259 474 out.append(_marked(string, st, 0))
-1262 475 st.advance()
-1265 476 self._left(st)
-1266 477 return out
-1271 479 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
-1276 481 self._counted(self.groups > 1)
-1280 482 st = self._state(string, pos, endpos)
-1281 483 out: list[tuple[AnyStr, ...]] = []
-1288 484 while st.search():
-1292 485 parts: list[AnyStr] = []
-1295 486 for i in range(self.groups):
-1308 487 parts.append(_marked(string, st, i))
-1318 488 out.append(tuple(parts))
-1319 489 st.advance()
-1322 490 self._left(st)
-1323 491 return out
-1328 493 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
-1335 495 st = self._state(string, 0, _FAR)
-1336 496 out: list[AnyStr | Any] = []
-1337 497 last = st.begin
-1338 498 n = 0
-1350 499 while (maxsplit == 0 or n < maxsplit) and st.search():
-1358 500 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1366 502 for i in range(self.groups):
-1383 503 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1396 504 out.append(_marked(string, st, i))
-1399 506 out.append(None)
-1409 503 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1422 504 out.append(_marked(string, st, i))
-1425 506 out.append(None)
-1429 507 n += 1
-1430 508 last = st.ptr
-1431 509 st.advance()
-1434 510 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1437 511 self._left(st)
-1438 512 return out
-1442 514 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
-1446 516 self._counted(self.groups == 0)
-1449 517 st = self._state(string, 0, _FAR)
-1450 518 out: list[AnyStr] = []
-1451 519 last = st.begin
-1452 520 n = 0
-1458 521 while (maxsplit == 0 or n < maxsplit) and st.search():
-1466 522 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1468 523 n += 1
-1469 524 last = st.ptr
-1470 525 st.advance()
-1473 526 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1475 527 self._left(st)
-1476 528 return out
-1483 530 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
-1489 532 return self.subn(repl, string, count)[0]
-1506 569 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
-1512 570 known = self._templates.get(repl)
-1513 571 if known is not None:
-1514 572 return known
-1516 573 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
-1520 574 t = _Template([_encoded(repl, x) for x in literals], groups)
-1527 575 if len(self._templates) >= _MAXTEMPLATES:
-1528 576 self._templates.clear()
-1530 577 self._templates[repl] = t
-1531 578 return t
-1543 588 def __repr__(self) -> str:
-1548 590 flags = self.flags
-1549 591 if self._istext and flags & (4 | 32 | 256) == 32:
-1550 592 flags &= ~32
-1555 593 text = repr(self.pattern)[:200]
-1559 594 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
-1578 599 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1580 601 return True
-1583 599 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1585 603 return False
-1591 606 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1596 607 n = len(string)
-1598 609 text = text_of_str(string)
-1599 610 begin = str_start()
-1600 611 start = begin
-1601 612 end = begin + str_size(string)
-1602 613 if pos > 0:
-1603 614 start = begin + offset_of_index(string, i64(min(pos, n)))
-1608 615 if endpos < n:
-1609 616 end = begin + offset_of_index(string, i64(max(0, endpos)))
-1614 622 if st is None:
-1616 623 return State(program, text, begin, start, end)
-1620 624 st.again(text, begin, start, end)
-1621 625 return st
-1624 606 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1629 607 n = len(string)
-1631 618 text = text_of_bytes(string)
-1632 619 begin = bytes_start()
-1633 620 start = begin + i64(max(0, min(pos, n)))
-1636 621 end = begin + i64(max(0, min(endpos, n)))
-1639 622 if st is None:
-1641 623 return State(program, text, begin, start, end)
-1645 624 st.again(text, begin, start, end)
-1646 625 return st
-1651 628 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1653 631 return part_of(string, a, b)
-1656 628 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1660 633 return string[int(a):int(b)]
-1665 636 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1671 638 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1678 639 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1685 640 return string[:0]
-1688 636 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1694 638 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1701 639 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1708 640 return string[:0]
-1713 643 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1715 645 if at < 0:
-1716 646 return -1
-1718 648 return int(index_of_offset(string, at))
-1721 643 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1723 645 if at < 0:
-1724 646 return -1
-1726 650 return int(at)
-1731 653 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1733 654 if len(parts) == 1:
-1734 655 return parts[0]
-1737 656 return like[:0].join(parts)
-1740 653 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1742 654 if len(parts) == 1:
-1743 655 return parts[0]
-1746 656 return like[:0].join(parts)
-1751 659 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1753 661 return s
-1756 659 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1760 663 return s.decode("latin-1")
-1765 666 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1767 668 return s
-1770 666 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1775 670 return s.encode("latin-1")
+1037 379 def groupindex(self) -> dict[str, int]:
+1041 381 return dict(self._names)
+1045 383 def _program(self) -> Program:
+1049 384 program = self._linked
+1050 385 if program is None:   # (two threads may both make one: either will do)
+1051 386 program = Program(self._code, self.groups, self._istext)
+1053 387 self._linked = program
+1055 388 return program
+1059 390 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
+1067 391 if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
+1072 392 raise OverflowError("Python int too large to convert to C ssize_t")
+1075 394 if len(self._states) > 0:
+1077 395 try:
+1078 396 st = self._states.pop()
+l 1078 1079
+1081 398 return _state_of(self._program(), None, string, pos, endpos)
+l 1080 1087
+1088 395 try:
+1091 399 return _state_of(self._program(), st, string, pos, endpos)
+1098 400 return _state_of(self._program(), None, string, pos, endpos)
+1105 402 def _left(self, st: State) -> None:
+1109 404 st.text = None
+1110 405 if len(self._states) < 4:
+1111 406 self._states.append(st)
+1124 412 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1130 414 st = self._state(string, pos, endpos)
+1132 415 found = self._found(string, pos, endpos, st) if st.match() else None
+1142 416 self._left(st)
+1143 417 return found
+1149 419 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1156 421 st = self._state(string, pos, endpos)
+1157 422 st.match_all = True
+1159 423 found = self._found(string, pos, endpos, st) if st.match() else None
+1169 424 self._left(st)
+1170 425 return found
+1178 427 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1184 431 st = self._state(string, pos, endpos)
+1186 432 found = self._found(string, pos, endpos, st) if st.search() else None
+1196 433 self._left(st)
+1197 434 return found
+1205 436 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
+1220 460 def _counted(self, right: bool) -> None:
+1224 462 if not right:
+1227 463 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
+1236 465 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
+1241 467 self._counted(self.groups <= 1)
+1243 468 st = self._state(string, pos, endpos)
+1244 469 out: list[AnyStr] = []
+1251 470 while st.search():
+1255 471 if self.groups == 0:
+1256 472 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+1260 474 out.append(_marked(string, st, 0))
+1263 475 st.advance()
+1266 476 self._left(st)
+1267 477 return out
+1272 479 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
+1277 481 self._counted(self.groups > 1)
+1281 482 st = self._state(string, pos, endpos)
+1282 483 out: list[tuple[AnyStr, ...]] = []
+1289 484 while st.search():
+1293 485 parts: list[AnyStr] = []
+1296 486 for i in range(self.groups):
+1309 487 parts.append(_marked(string, st, i))
+1319 488 out.append(tuple(parts))
+1320 489 st.advance()
+1323 490 self._left(st)
+1324 491 return out
+1329 493 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
+1336 495 st = self._state(string, 0, _FAR)
+1337 496 out: list[AnyStr | Any] = []
+1338 497 last = st.begin
+1339 498 n = 0
+1351 499 while (maxsplit == 0 or n < maxsplit) and st.search():
+1359 500 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1367 502 for i in range(self.groups):
+1384 503 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1397 504 out.append(_marked(string, st, i))
+1400 506 out.append(None)
+1410 503 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1423 504 out.append(_marked(string, st, i))
+1426 506 out.append(None)
+1430 507 n += 1
+1431 508 last = st.ptr
+1432 509 st.advance()
+1435 510 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1438 511 self._left(st)
+1439 512 return out
+1443 514 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
+1447 516 self._counted(self.groups == 0)
+1450 517 st = self._state(string, 0, _FAR)
+1451 518 out: list[AnyStr] = []
+1452 519 last = st.begin
+1453 520 n = 0
+1459 521 while (maxsplit == 0 or n < maxsplit) and st.search():
+1467 522 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1469 523 n += 1
+1470 524 last = st.ptr
+1471 525 st.advance()
+1474 526 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1476 527 self._left(st)
+1477 528 return out
+1484 530 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
+1490 532 return self.subn(repl, string, count)[0]
+1507 569 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
+1513 570 known = self._templates.get(repl)
+1514 571 if known is not None:
+1515 572 return known
+1517 573 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
+1521 574 t = _Template([_encoded(repl, x) for x in literals], groups)
+1528 575 if len(self._templates) >= _MAXTEMPLATES:
+1529 576 self._templates.clear()
+1531 577 self._templates[repl] = t
+1532 578 return t
+1544 588 def __repr__(self) -> str:
+1549 590 flags = self.flags
+1550 591 if self._istext and flags & (4 | 32 | 256) == 32:
+1551 592 flags &= ~32
+1556 593 text = repr(self.pattern)[:200]
+1560 594 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
+1579 599 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1581 601 return True
+1584 599 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1586 603 return False
+1592 606 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1597 607 n = len(string)
+1599 609 text = text_of_str(string)
+1600 610 begin = str_start()
+1601 611 start = begin
+1602 612 end = begin + str_size(string)
+1603 613 if pos > 0:
+1604 614 start = begin + offset_of_index(string, i64(min(pos, n)))
+1609 615 if endpos < n:
+1610 616 end = begin + offset_of_index(string, i64(max(0, endpos)))
+1615 622 if st is None:
+1617 623 return State(program, text, begin, start, end)
+1621 624 st.again(text, begin, start, end)
+1622 625 return st
+1625 606 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1630 607 n = len(string)
+1632 618 text = text_of_bytes(string)
+1633 619 begin = bytes_start()
+1634 620 start = begin + i64(max(0, min(pos, n)))
+1637 621 end = begin + i64(max(0, min(endpos, n)))
+1640 622 if st is None:
+1642 623 return State(program, text, begin, start, end)
+1646 624 st.again(text, begin, start, end)
+1647 625 return st
+1652 628 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1654 631 return part_of(string, a, b)
+1657 628 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1661 633 return string[int(a):int(b)]
+1666 636 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1672 638 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1679 639 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1686 640 return string[:0]
+1689 636 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1695 638 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1702 639 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1709 640 return string[:0]
+1714 643 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1716 645 if at < 0:
+1717 646 return -1
+1719 648 return int(index_of_offset(string, at))
+1722 643 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1724 645 if at < 0:
+1725 646 return -1
+1727 650 return int(at)
+1732 653 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1734 654 if len(parts) == 1:
+1735 655 return parts[0]
+1738 656 return like[:0].join(parts)
+1741 653 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1743 654 if len(parts) == 1:
+1744 655 return parts[0]
+1747 656 return like[:0].join(parts)
+1752 659 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1754 661 return s
+1757 659 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1761 663 return s.decode("latin-1")
+1766 666 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1768 668 return s
+1771 666 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1776 670 return s.encode("latin-1")
 file re.impl.cpp ../../stdlib/re/__init__.py
 147 408 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 152 409 n = len(string)
@@ -3999,200 +3999,200 @@ l 96 97
 172 52 self.size = 0
 173 53 self.state = _START_RECORD
 177 55 def reset(self) -> None:
-181 56 self.fields = []
-182 57 self._chars.clear()
-183 58 self.size = 0
-184 59 self.state = _START_RECORD
-188 61 def _add(self, c: str) -> None:
-194 62 if self.size >= field_size_limit():
-201 63 raise Error(f"field larger than field limit ({field_size_limit()})")
-207 64 self._chars.append(c)
-208 65 self.size += 1
-212 67 def save(self) -> None:
-216 68 self.fields.append("".join(self._chars))
-217 69 self._chars.clear()
-218 70 self.size = 0
-223 72 def process(self, c: str) -> None:
-227 74 d = self.dialect
-228 75 state = self.state
-229 76 eol = c == ""
-230 77 if state == _START_RECORD:
-231 78 if eol:
-232 79 return  # an empty line: []
-234 80 if c == "\n" or c == "\r":
-235 81 self.state = _EAT_CRNL
-236 82 return
-238 83 state = _START_FIELD
-239 84 self.state = state
-247 85 if state == _START_FIELD:
-248 86 if c == "\n" or c == "\r" or eol:
-249 87 self.save()
-250 88 self.state = _START_RECORD if eol else _EAT_CRNL
-263 89 elif c == d.quotechar and d.quoting != QUOTE_NONE:
-287 90 self.state = _IN_QUOTED_FIELD
-298 91 elif c == d.escapechar:
-310 92 self.state = _ESCAPED_CHAR
-319 93 elif c == " " and d.skipinitialspace:
-340 95 elif c == d.delimiter:
-352 96 self.save()
-354 98 self._add(c)
-355 99 self.state = _IN_FIELD
-363 100 return
-365 101 if state == _ESCAPED_CHAR:
-366 102 if c == "\n" or c == "\r":
-367 103 self._add(c)
-368 104 self.state = _AFTER_ESCAPED_CRNL
-369 105 return
-371 106 self._add("\n" if eol else c)
-372 107 self.state = _IN_FIELD
-373 108 return
-375 109 if state == _AFTER_ESCAPED_CRNL:
-376 110 if eol:
-377 111 return
-379 112 state = _IN_FIELD
-381 113 if state == _IN_FIELD:
-382 114 if c == "\n" or c == "\r" or eol:
-383 115 self.save()
-384 116 self.state = _START_RECORD if eol else _EAT_CRNL
-393 117 elif c == d.escapechar:
-405 118 self.state = _ESCAPED_CHAR
-412 119 elif c == d.delimiter:
-423 120 self.save()
-424 121 self.state = _START_FIELD
-426 123 self._add(c)
-430 124 elif state == _IN_QUOTED_FIELD:
-431 125 if eol:
-439 127 elif c == d.escapechar:
-451 128 self.state = _ESCAPE_IN_QUOTED_FIELD
-457 129 elif c == d.quotechar and d.quoting != QUOTE_NONE:
-482 130 self.state = _QUOTE_IN_QUOTED_FIELD if d.doublequote else _IN_FIELD
-494 132 self._add(c)
-498 133 elif state == _ESCAPE_IN_QUOTED_FIELD:
-499 134 self._add("\n" if eol else c)
-500 135 self.state = _IN_QUOTED_FIELD
-501 136 elif state == _QUOTE_IN_QUOTED_FIELD:
-516 137 if d.quoting != QUOTE_NONE and c == d.quotechar:
-538 138 self._add(c)
-539 139 self.state = _IN_QUOTED_FIELD
-552 140 elif c == d.delimiter:
-563 141 self.save()
-564 142 self.state = _START_FIELD
-565 143 elif c == "\n" or c == "\r" or eol:
-566 144 self.save()
-567 145 self.state = _START_RECORD if eol else _EAT_CRNL
-574 146 elif not d.strict:
-584 147 self._add(c)
-585 148 self.state = _IN_FIELD
-588 150 raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
-616 151 elif state == _EAT_CRNL:
-617 152 if c == "\n" or c == "\r":
-618 154 elif eol:
-619 155 self.state = _START_RECORD
-624 157 raise Error("new-line character seen in unquoted field - do you need to open the file with "
-638 213 def __init__(self, lines: Iterable[str], dialect: Dialect) -> None:
-640 214 self._lines = iter(lines)
-642 215 self._parser = _Parser(dialect)
-643 216 self.dialect = dialect
-644 217 self.line_num = 0
-648 219 def __iter__(self) -> "Reader":
-650 220 return self
-654 222 def __next__(self) -> list[str]:
-658 223 parser = self._parser
-659 224 dialect = self.dialect
-662 225 parser.reset()
-663 226 while True:
-664 227 line = next(self._lines, None)
-666 228 if line is None:
-667 229 if parser.size or parser.state == _IN_QUOTED_FIELD:
-670 230 if dialect.strict:
-681 231 raise Error("unexpected end of data")
-684 232 parser.save()
-685 233 fields = parser.fields
-686 234 parser.reset()
-687 235 return fields
-690 236 raise StopIteration
-692 237 self.line_num += 1
-693 238 if parser.state == _START_RECORD:
-694 239 whole = _whole_line(line, dialect)
-696 240 if whole is not None:
-697 241 return whole
-701 242 for c in line:
-704 243 parser.process(c)
-707 244 parser.process("")  # the end of the line
-708 245 if parser.state == _START_RECORD:
-709 246 return parser.fields
-717 222 def __next__(self) -> list[str]:
-729 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
-733 164 n = len(line)
-734 165 if n > 0 and line[n - 1] == "\n":
-735 166 n -= 1
-736 167 if n > 0 and line[n - 1] == "\r":
-737 168 n -= 1
-739 169 elif n > 0 and line[n - 1] == "\r":
-740 170 n -= 1
-746 171 body = line[:n]
-750 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
-775 173 return None
-778 174 escape = d.escapechar
-788 175 if escape is not None and escape in body:
-789 176 return None
-793 177 quote = d.quotechar
-803 178 delimiter = d.delimiter
-814 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
-831 180 return body.split(delimiter)
-834 181 fields: list[str] = []
-835 182 at = 0
-836 183 pair = quote + quote
-838 184 double = d.doublequote
-848 185 while True:
-850 186 if at < n and body[at] == quote:
-851 188 start = at + 1
-852 189 end = body.find(quote, start)
-853 190 doubled = False
-854 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
-856 192 doubled = True
-857 193 end = body.find(quote, end + 2)
-859 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
-860 195 return None
-862 196 text = body[start:end]
-863 197 fields.append(text.replace(pair, quote) if doubled else text)
-864 198 at = end + 1
-866 200 end = body.find(delimiter, at)
-867 201 if end < 0:
-868 202 end = n
-870 203 fields.append(body[at:end])
-871 204 at = end
-873 205 if at >= n:
-874 206 return fields
-876 207 at += 1  # the delimiter
-891 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
-900 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
-904 256 how = made.quoting
-914 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
-918 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
-924 260 return Reader(csvfile, made)
-928 20 import re
-934 22 from io import StringIO
-936 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
-937 28 from ._writer import Writer, writer
-940 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
-948 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
-954 42 _AFTER_ESCAPED_CRNL = 8
-959 20 import re
-g 1045
-1046 20 import re
-g 1049
-1050 20 import re
-g 1052
-1053 20 import re
-g 1055
-1056 20 import re
-g 1085
-1086 20 import re
-g 1088
-1089 20 import re
-g 1091
-1092 20 import re
+179 56 self.fields = []
+181 57 self._chars.clear()
+182 58 self.size = 0
+183 59 self.state = _START_RECORD
+187 61 def _add(self, c: str) -> None:
+193 62 if self.size >= field_size_limit():
+200 63 raise Error(f"field larger than field limit ({field_size_limit()})")
+206 64 self._chars.append(c)
+207 65 self.size += 1
+211 67 def save(self) -> None:
+215 68 self.fields.append("".join(self._chars))
+216 69 self._chars.clear()
+217 70 self.size = 0
+222 72 def process(self, c: str) -> None:
+226 74 d = self.dialect
+227 75 state = self.state
+228 76 eol = c == ""
+229 77 if state == _START_RECORD:
+230 78 if eol:
+231 79 return  # an empty line: []
+233 80 if c == "\n" or c == "\r":
+234 81 self.state = _EAT_CRNL
+235 82 return
+237 83 state = _START_FIELD
+238 84 self.state = state
+246 85 if state == _START_FIELD:
+247 86 if c == "\n" or c == "\r" or eol:
+248 87 self.save()
+249 88 self.state = _START_RECORD if eol else _EAT_CRNL
+262 89 elif c == d.quotechar and d.quoting != QUOTE_NONE:
+286 90 self.state = _IN_QUOTED_FIELD
+297 91 elif c == d.escapechar:
+309 92 self.state = _ESCAPED_CHAR
+318 93 elif c == " " and d.skipinitialspace:
+339 95 elif c == d.delimiter:
+351 96 self.save()
+353 98 self._add(c)
+354 99 self.state = _IN_FIELD
+362 100 return
+364 101 if state == _ESCAPED_CHAR:
+365 102 if c == "\n" or c == "\r":
+366 103 self._add(c)
+367 104 self.state = _AFTER_ESCAPED_CRNL
+368 105 return
+370 106 self._add("\n" if eol else c)
+371 107 self.state = _IN_FIELD
+372 108 return
+374 109 if state == _AFTER_ESCAPED_CRNL:
+375 110 if eol:
+376 111 return
+378 112 state = _IN_FIELD
+380 113 if state == _IN_FIELD:
+381 114 if c == "\n" or c == "\r" or eol:
+382 115 self.save()
+383 116 self.state = _START_RECORD if eol else _EAT_CRNL
+392 117 elif c == d.escapechar:
+404 118 self.state = _ESCAPED_CHAR
+411 119 elif c == d.delimiter:
+422 120 self.save()
+423 121 self.state = _START_FIELD
+425 123 self._add(c)
+429 124 elif state == _IN_QUOTED_FIELD:
+430 125 if eol:
+438 127 elif c == d.escapechar:
+450 128 self.state = _ESCAPE_IN_QUOTED_FIELD
+456 129 elif c == d.quotechar and d.quoting != QUOTE_NONE:
+481 130 self.state = _QUOTE_IN_QUOTED_FIELD if d.doublequote else _IN_FIELD
+493 132 self._add(c)
+497 133 elif state == _ESCAPE_IN_QUOTED_FIELD:
+498 134 self._add("\n" if eol else c)
+499 135 self.state = _IN_QUOTED_FIELD
+500 136 elif state == _QUOTE_IN_QUOTED_FIELD:
+515 137 if d.quoting != QUOTE_NONE and c == d.quotechar:
+537 138 self._add(c)
+538 139 self.state = _IN_QUOTED_FIELD
+551 140 elif c == d.delimiter:
+562 141 self.save()
+563 142 self.state = _START_FIELD
+564 143 elif c == "\n" or c == "\r" or eol:
+565 144 self.save()
+566 145 self.state = _START_RECORD if eol else _EAT_CRNL
+573 146 elif not d.strict:
+583 147 self._add(c)
+584 148 self.state = _IN_FIELD
+587 150 raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
+615 151 elif state == _EAT_CRNL:
+616 152 if c == "\n" or c == "\r":
+617 154 elif eol:
+618 155 self.state = _START_RECORD
+623 157 raise Error("new-line character seen in unquoted field - do you need to open the file with "
+637 213 def __init__(self, lines: Iterable[str], dialect: Dialect) -> None:
+639 214 self._lines = iter(lines)
+641 215 self._parser = _Parser(dialect)
+642 216 self.dialect = dialect
+643 217 self.line_num = 0
+647 219 def __iter__(self) -> "Reader":
+649 220 return self
+653 222 def __next__(self) -> list[str]:
+657 223 parser = self._parser
+658 224 dialect = self.dialect
+661 225 parser.reset()
+662 226 while True:
+663 227 line = next(self._lines, None)
+665 228 if line is None:
+666 229 if parser.size or parser.state == _IN_QUOTED_FIELD:
+669 230 if dialect.strict:
+680 231 raise Error("unexpected end of data")
+683 232 parser.save()
+684 233 fields = parser.fields
+685 234 parser.reset()
+686 235 return fields
+689 236 raise StopIteration
+691 237 self.line_num += 1
+692 238 if parser.state == _START_RECORD:
+693 239 whole = _whole_line(line, dialect)
+695 240 if whole is not None:
+696 241 return whole
+700 242 for c in line:
+703 243 parser.process(c)
+706 244 parser.process("")  # the end of the line
+707 245 if parser.state == _START_RECORD:
+708 246 return parser.fields
+716 222 def __next__(self) -> list[str]:
+728 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
+732 164 n = len(line)
+733 165 if n > 0 and line[n - 1] == "\n":
+734 166 n -= 1
+735 167 if n > 0 and line[n - 1] == "\r":
+736 168 n -= 1
+738 169 elif n > 0 and line[n - 1] == "\r":
+739 170 n -= 1
+745 171 body = line[:n]
+749 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
+774 173 return None
+777 174 escape = d.escapechar
+787 175 if escape is not None and escape in body:
+788 176 return None
+792 177 quote = d.quotechar
+802 178 delimiter = d.delimiter
+813 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
+830 180 return body.split(delimiter)
+833 181 fields: list[str] = []
+834 182 at = 0
+835 183 pair = quote + quote
+837 184 double = d.doublequote
+847 185 while True:
+849 186 if at < n and body[at] == quote:
+850 188 start = at + 1
+851 189 end = body.find(quote, start)
+852 190 doubled = False
+853 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
+855 192 doubled = True
+856 193 end = body.find(quote, end + 2)
+858 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
+859 195 return None
+861 196 text = body[start:end]
+862 197 fields.append(text.replace(pair, quote) if doubled else text)
+863 198 at = end + 1
+865 200 end = body.find(delimiter, at)
+866 201 if end < 0:
+867 202 end = n
+869 203 fields.append(body[at:end])
+870 204 at = end
+872 205 if at >= n:
+873 206 return fields
+875 207 at += 1  # the delimiter
+890 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
+899 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
+903 256 how = made.quoting
+913 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
+917 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
+923 260 return Reader(csvfile, made)
+927 20 import re
+933 22 from io import StringIO
+935 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+936 28 from ._writer import Writer, writer
+939 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
+947 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
+953 42 _AFTER_ESCAPED_CRNL = 8
+958 20 import re
+g 1044
+1045 20 import re
+g 1048
+1049 20 import re
+g 1051
+1052 20 import re
+g 1054
+1055 20 import re
+g 1084
+1085 20 import re
+g 1087
+1088 20 import re
+g 1090
+1091 20 import re
 file _dyn_csv.cppm ../../stdlib/_dyn_csv.py
 47 15 class _writer:
 71 37 class DictReader:

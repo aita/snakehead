@@ -6,145 +6,145 @@ file _snakehead_diff.impl.cpp ../../stdlib/_snakehead_diff.py
 36 17 self.b = b
 37 18 self.sought = sought
 38 19 self.names: list[str] = []   # of a str's characters, by their numbers
-39 20 self._numbers: dict[str, int] = {}
-40 21 self._junk = junk
-41 22 self._count: list[int] = []
-42 23 self._a: list[int] = []
-44 25 self._first = [-1] * len(junk)
-47 26 self._next = [-1] * len(b)
-49 27 for j in range(len(b) - 1, -1, -1):
-50 28 x = b[j]
-52 29 self._next[j] = self._first[x]
-55 30 self._first[x] = j
-58 32 self._was = [0] * (len(b) + 1)
-61 33 self._now = [0] * (len(b) + 1)
-67 35 def set_a(self, a: list[int]) -> None:
-69 37 self._a = a
-74 39 def set_text(self, a: str) -> None:
-76 41 numbers = self._numbers
-77 42 self._a = [numbers.get(c, -1) for c in a]
-90 44 def in_both(self) -> int:
-95 46 if not self._count:
-97 47 self._count = [0] * len(self._junk)
-99 48 for x in self.b:
-102 49 self._count[x] += 1
-108 50 left = self._count[:]
-109 51 matches = 0
-110 52 for x in self._a:
-112 53 if x >= 0:
-115 54 if left[x] > 0:
-118 55 matches += 1
-120 56 left[x] -= 1
-123 57 return matches
-128 59 def matched(self) -> int:
-133 61 return sum([k for _, _, k in self.blocks()])
-145 63 def blocks(self) -> list[tuple[int, int, int]]:
-149 65 found: list[tuple[int, int, int]] = []
-150 66 queue = [(0, len(self._a), 0, len(self.b))]
-156 67 while queue:
-157 68 alo, ahi, blo, bhi = queue.pop()
-159 69 i, j, k = self.longest(alo, ahi, blo, bhi)
-161 70 if k:
-162 71 found.append((i, j, k))
-163 72 if alo < i and blo < j:
-164 73 queue.append((alo, i, blo, j))
-166 74 if i + k < ahi and j + k < bhi:
-167 75 queue.append((i + k, ahi, j + k, bhi))
-172 76 found.sort()
-173 77 i1 = j1 = k1 = 0
-176 78 out: list[tuple[int, int, int]] = []
-178 79 for i2, j2, k2 in found:
-180 80 if i1 + k1 == i2 and j1 + k1 == j2:
-181 81 k1 += k2
-183 83 if k1:
-184 84 out.append((i1, j1, k1))
-187 85 i1, j1, k1 = i2, j2, k2
-194 86 if k1:
-195 87 out.append((i1, j1, k1))
-197 88 return out
-202 90 def longest(self, alo: int, ahi: int, blo: int, bhi: int) -> tuple[int, int, int]:
-206 92 a, b, junk, sought, following = self._a, self.b, self._junk, self.sought, self._next
-209 93 was, now = self._was, self._now
-211 94 besti, bestj, bestsize = alo, blo, 0
-213 95 before = -1   # the first place written in `was`
-214 96 for i in range(alo, ahi):
-228 97 x = a[i]
-231 98 started = -1
-243 99 if x >= 0 and sought[x]:
-248 100 j = self._first[x]
-251 101 while j >= 0 and j < blo:
-253 102 j = following[j]
-257 103 started = j if j < bhi else -1
-258 104 while j >= 0 and j < bhi:
-270 105 k = was[j] + 1
-278 106 now[j + 1] = k
-279 107 if k > bestsize:
-281 108 besti, bestj, bestsize = i - k + 1, j - k + 1, k
-289 104 while j >= 0 and j < bhi:
-293 109 j = following[j]
-297 104 while j >= 0 and j < bhi:
-303 105 k = was[j] + 1
-306 106 now[j + 1] = k
-307 107 if k > bestsize:
-309 108 besti, bestj, bestsize = i - k + 1, j - k + 1, k
-318 109 j = following[j]
-325 110 while before >= 0 and before < bhi:
-326 111 was[before + 1] = 0
-328 112 before = following[before]
-332 113 before = started
-334 114 was, now = now, was
-339 115 while before >= 0 and before < bhi:
-340 116 was[before + 1] = 0
-342 117 before = following[before]
-347 121 for of_junk in (False, True):
-354 122 while besti > alo and bestj > blo and junk[b[bestj - 1]] == of_junk and a[besti - 1] == b[bestj - 1]:
-374 123 besti, bestj, bestsize = besti - 1, bestj - 1, bestsize + 1
-381 124 while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj + bestsize]] == of_junk
-409 125 and a[besti + bestsize] == b[bestj + bestsize]):
-416 124 while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj + bestsize]] == of_junk
-420 126 bestsize += 1
-422 124 while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj + bestsize]] == of_junk
-442 125 and a[besti + bestsize] == b[bestj + bestsize]):
-449 126 bestsize += 1
-454 127 return besti, bestj, bestsize
-459 130 def text_places(b: str, autojunk: bool) -> Places:
-463 132 numbers: dict[str, int] = {}
-464 133 names: list[str] = []
-465 134 places: list[int] = []
-466 135 count: list[int] = []
-469 136 for c in b:
-472 137 x = numbers.get(c, -1)
-473 138 if x < 0:
-474 139 x = len(names)
-475 140 numbers[c] = x
-476 141 names.append(c)
-477 142 count.append(0)
-479 143 places.append(x)
-481 144 count[x] += 1
-486 145 n = len(b)
-488 146 sought = [True] * len(names)
-490 147 if autojunk and n >= 200:
-491 148 ntest = n // 100 + 1
-492 149 sought = [k <= ntest for k in count]
-499 150 made = Places(places, [False] * len(names), sought)
-502 151 made.names = names
-503 152 made._numbers = numbers
-504 153 made._count = count
-505 154 return made
-g 566
-567 154 return made
-g 576
-577 154 return made
-g 581
-582 154 return made
-g 585
-586 154 return made
-g 588
-589 154 return made
-g 591
-592 154 return made
-g 595
-596 154 return made
+40 20 self._numbers: dict[str, int] = {}
+41 21 self._junk = junk
+42 22 self._count: list[int] = []
+43 23 self._a: list[int] = []
+45 25 self._first = [-1] * len(junk)
+48 26 self._next = [-1] * len(b)
+50 27 for j in range(len(b) - 1, -1, -1):
+51 28 x = b[j]
+53 29 self._next[j] = self._first[x]
+56 30 self._first[x] = j
+59 32 self._was = [0] * (len(b) + 1)
+62 33 self._now = [0] * (len(b) + 1)
+68 35 def set_a(self, a: list[int]) -> None:
+70 37 self._a = a
+75 39 def set_text(self, a: str) -> None:
+77 41 numbers = self._numbers
+78 42 self._a = [numbers.get(c, -1) for c in a]
+91 44 def in_both(self) -> int:
+96 46 if not self._count:
+98 47 self._count = [0] * len(self._junk)
+100 48 for x in self.b:
+103 49 self._count[x] += 1
+109 50 left = self._count[:]
+110 51 matches = 0
+111 52 for x in self._a:
+113 53 if x >= 0:
+116 54 if left[x] > 0:
+119 55 matches += 1
+121 56 left[x] -= 1
+124 57 return matches
+129 59 def matched(self) -> int:
+134 61 return sum([k for _, _, k in self.blocks()])
+146 63 def blocks(self) -> list[tuple[int, int, int]]:
+150 65 found: list[tuple[int, int, int]] = []
+151 66 queue = [(0, len(self._a), 0, len(self.b))]
+157 67 while queue:
+158 68 alo, ahi, blo, bhi = queue.pop()
+160 69 i, j, k = self.longest(alo, ahi, blo, bhi)
+162 70 if k:
+163 71 found.append((i, j, k))
+164 72 if alo < i and blo < j:
+165 73 queue.append((alo, i, blo, j))
+167 74 if i + k < ahi and j + k < bhi:
+168 75 queue.append((i + k, ahi, j + k, bhi))
+173 76 found.sort()
+174 77 i1 = j1 = k1 = 0
+177 78 out: list[tuple[int, int, int]] = []
+180 79 for i2, j2, k2 in found:
+182 80 if i1 + k1 == i2 and j1 + k1 == j2:
+183 81 k1 += k2
+185 83 if k1:
+186 84 out.append((i1, j1, k1))
+189 85 i1, j1, k1 = i2, j2, k2
+196 86 if k1:
+197 87 out.append((i1, j1, k1))
+199 88 return out
+204 90 def longest(self, alo: int, ahi: int, blo: int, bhi: int) -> tuple[int, int, int]:
+208 92 a, b, junk, sought, following = self._a, self.b, self._junk, self.sought, self._next
+211 93 was, now = self._was, self._now
+213 94 besti, bestj, bestsize = alo, blo, 0
+215 95 before = -1   # the first place written in `was`
+216 96 for i in range(alo, ahi):
+230 97 x = a[i]
+233 98 started = -1
+245 99 if x >= 0 and sought[x]:
+250 100 j = self._first[x]
+253 101 while j >= 0 and j < blo:
+255 102 j = following[j]
+259 103 started = j if j < bhi else -1
+260 104 while j >= 0 and j < bhi:
+272 105 k = was[j] + 1
+280 106 now[j + 1] = k
+281 107 if k > bestsize:
+283 108 besti, bestj, bestsize = i - k + 1, j - k + 1, k
+291 104 while j >= 0 and j < bhi:
+295 109 j = following[j]
+299 104 while j >= 0 and j < bhi:
+305 105 k = was[j] + 1
+308 106 now[j + 1] = k
+309 107 if k > bestsize:
+311 108 besti, bestj, bestsize = i - k + 1, j - k + 1, k
+320 109 j = following[j]
+327 110 while before >= 0 and before < bhi:
+328 111 was[before + 1] = 0
+330 112 before = following[before]
+334 113 before = started
+336 114 was, now = now, was
+341 115 while before >= 0 and before < bhi:
+342 116 was[before + 1] = 0
+344 117 before = following[before]
+349 121 for of_junk in (False, True):
+356 122 while besti > alo and bestj > blo and junk[b[bestj - 1]] == of_junk and a[besti - 1] == b[bestj - 1]:
+376 123 besti, bestj, bestsize = besti - 1, bestj - 1, bestsize + 1
+383 124 while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj + bestsize]] == of_junk
+411 125 and a[besti + bestsize] == b[bestj + bestsize]):
+418 124 while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj + bestsize]] == of_junk
+422 126 bestsize += 1
+424 124 while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj + bestsize]] == of_junk
+444 125 and a[besti + bestsize] == b[bestj + bestsize]):
+451 126 bestsize += 1
+456 127 return besti, bestj, bestsize
+461 130 def text_places(b: str, autojunk: bool) -> Places:
+465 132 numbers: dict[str, int] = {}
+466 133 names: list[str] = []
+467 134 places: list[int] = []
+468 135 count: list[int] = []
+471 136 for c in b:
+474 137 x = numbers.get(c, -1)
+475 138 if x < 0:
+476 139 x = len(names)
+477 140 numbers[c] = x
+478 141 names.append(c)
+479 142 count.append(0)
+481 143 places.append(x)
+483 144 count[x] += 1
+488 145 n = len(b)
+490 146 sought = [True] * len(names)
+492 147 if autojunk and n >= 200:
+493 148 ntest = n // 100 + 1
+494 149 sought = [k <= ntest for k in count]
+501 150 made = Places(places, [False] * len(names), sought)
+504 151 made.names = names
+505 152 made._numbers = numbers
+506 153 made._count = count
+507 154 return made
+g 568
+569 154 return made
+g 578
+579 154 return made
+g 583
+584 154 return made
+g 587
+588 154 return made
+g 590
+591 154 return made
+g 593
+594 154 return made
+g 597
+598 154 return made
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 178 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py

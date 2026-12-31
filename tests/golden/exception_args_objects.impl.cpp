@@ -327,9 +327,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exception_args_objects::KEPT = py::stored_global<list<Bad*>>(list<Bad*>());  SNK_GC();
+    exception_args_objects::KEPT = py::stored_global<list<Bad*>>(list<Bad*>::to_fill());
 
-    exception_args_objects::main();  SNK_CHECK(112);
+    exception_args_objects::main();  SNK_CHECK_GC(112);
 }
 
 // The module's initialisation (exception_args_objects.py's top): it runs once, at the first import

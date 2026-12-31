@@ -49,7 +49,7 @@ void snk_h_top()
             C* print_arg0 = c_1;  SNK_KEEP(print_arg0);
             C* c_2 = loop_variable_comprehension::c;
             str print_arg1 = c_2->str_();  SNK_KEEP(print_arg1);
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t ZuZu10_21 = 0; ZuZu10_21 < 2; ) {  SNK_GC_POLL(10);
                 const std::int64_t ZuZu10_21_end_1 = py::range_block_end(ZuZu10_21, 2, 1);
                 for (; ZuZu10_21 < ZuZu10_21_end_1; ZuZu10_21++) {  SNK_GC();
@@ -73,7 +73,7 @@ void snk_h_top()
                     loop_variable_comprehension::j = j_item_1;  SNK_POLL(12);
                     loop_variable_comprehension::snk_h_set_j = true;
                     // L13: print([i + j + k for k in range(2)], sum(i * j for _ in range(3)))
-                    list<Int> comp_2;  SNK_KEEP(comp_2);
+                    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
                     for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
                         Int i_1 = loop_variable_comprehension::i;
                         Int j_1 = loop_variable_comprehension::j;

@@ -62,7 +62,7 @@ list<bool> answers(double x, double y)
 {
     SNK_DEF("answers", 27, list<bool>);
 
-    list<bool> out_;
+    list<bool> out_ = list<bool>::to_fill();
     if (x == x) {
         out_.append(true);
     } else {

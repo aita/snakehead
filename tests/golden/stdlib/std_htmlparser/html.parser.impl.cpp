@@ -617,7 +617,8 @@ Int HTMLParser::parse_starttag(Int i)
     this->_starttag_text = py::stored<Optional<str>>(this,
             Optional<str>{py::some, rawdata.slice(i, endpos)});
 
-    list<std::pair<str, Optional<str>>> attrs;  SNK_KEEP(attrs);
+    list<std::pair<str, Optional<str>>> attrs = list<std::pair<str, Optional<str>>>::to_fill();
+            SNK_KEEP(attrs);
     ::snk::re::Match<str>* match = parser::tagfind_tolerant->match(rawdata, i + 1,
             std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(477);
     if (!(match != none)) {

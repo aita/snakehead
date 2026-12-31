@@ -38,7 +38,7 @@ void snk_h_top()
         for (; n_i_1 < n_i_1_end_1; n_i_1++) {  SNK_GC();
             std_math_comb::n = n_i_1;
             std_math_comb::snk_h_set_n = true;
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             // L8: [math.comb(n, k) for k in range(n + 2)]
             Int n_1 = std_math_comb::n;  SNK_KEEP(n_1);
             for (std::int64_t k_4 = 0; k_4 < n_1.value() + 2; ) {  SNK_GC_POLL(8);
@@ -80,7 +80,7 @@ void snk_h_top()
             //              assert row[k] == before[k - 1] + before[k]
             Int n_5 = std_math_comb::n;  SNK_KEEP(n_5);
             if (n_5 > 0) {
-                list<Int> comp_2;  SNK_KEEP(comp_2);
+                list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
                 Int n_6 = std_math_comb::n;  SNK_KEEP(n_6);
                 for (std::int64_t k_5 = 0; k_5 < n_6.value() + 1; ) {  SNK_GC_POLL(11);
                     const std::int64_t k_end_1_2 = py::range_block_end(k_5, n_6.value() + 1, 1);

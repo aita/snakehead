@@ -233,7 +233,7 @@ void snk_h_top()
     //          sum([Num(x) for x in range(4)], Num(0)).n,
     //          sum((V(x) for x in range(3)), start=V(0)).n,
     //      )
-    list<Num*> comp;  SNK_KEEP(comp);
+    list<Num*> comp = list<Num*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t x = 0; x < 4; ) {  SNK_GC_POLL(53);
         const std::int64_t x_end_1 = py::range_block_end(x, 4, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
@@ -250,7 +250,7 @@ void snk_h_top()
             SNK_DROP(part_sum_items_5);
     Int snk_u_2 =
             part_sum_of_5->n;  SNK_KEEP(snk_u_2); SNK_DROP(part_sum_of_5);
-    list<V*> comp_2;  SNK_KEEP(comp_2);
+    list<V*> comp_2 = list<V*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t x_2 = 0; x_2 < 3; ) {  SNK_GC_POLL(54);
         const std::int64_t x_end_1_2 = py::range_block_end(x_2, 3, 1);
         for (; x_2 < x_end_1_2; x_2++) {  SNK_GC();
@@ -278,7 +278,7 @@ void snk_h_top()
         part_sum_of_7 = part_sum_of_7.operator+(part_sum_item_7);  SNK_KEEP(part_sum_of_7);
     }
     list<list<Int>> part_sum_items_8{list<Int>{1}, list<Int>{2, 3}};  SNK_KEEP(part_sum_items_8);
-    list<Int> part_sum_of_8;  SNK_KEEP(part_sum_of_8);
+    list<Int> part_sum_of_8 = list<Int>::to_fill();  SNK_KEEP(part_sum_of_8);
     for (list<Int> part_sum_item_8 : part_sum_items_8) {
                 SNK_KEEP(part_sum_item_8); SNK_GC_POLL(58);
         part_sum_of_8 = part_sum_of_8 + part_sum_item_8;  SNK_KEEP(part_sum_of_8);

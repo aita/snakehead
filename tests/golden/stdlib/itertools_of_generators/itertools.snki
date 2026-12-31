@@ -10,4 +10,4 @@ def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, RecursionError, 
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def pairwise[T](iterable: Iterator[T]) -> Iterator[tuple[T, T]]: generator; may raise ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes iterable
 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes predicate, iterable
-cpp-interface 8a69adc0f8220c059f80dc168bb5d509
+cpp-interface d5d9a3424132c9e32b578fe55a9f7cce

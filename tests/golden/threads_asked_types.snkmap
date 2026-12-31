@@ -226,48 +226,48 @@ f 345 410 109 by_object
 528 130 return t
 f 415 529 122 grid
 532 133 def found(which: int) -> list[Item]:
-538 134 if which == 0:
-539 135 shape = WORLD.shape
-541 136 return shape.items if isinstance(shape, Bag) else []
-543 137 if which == 1:
-544 138 small = WORLD.small
-546 139 return small.items if small is not None else []
-548 140 if which == 2:
-550 141 below = WORLD.pairs[-1][1].below
-555 142 bag = below.bag if below is not None else None
-557 143 return bag.items if bag is not None else []
-560 144 held = WORLD.any
-562 145 return held.items if isinstance(held, Bag) else []
-f 533 571 133 found
-574 148 def drain(which: int, turn: int) -> None:
-578 149 while WORLD.ready != turn:
-580 150 sleep(0)
-583 151 items = found(which)
-585 152 while len(items) > 0:
-587 153 items.pop()
-f 575 589 148 drain
-592 156 def main() -> None:
-596 157 items = [Item(i) for i in range(50)]
-608 158 print(picks(items), grid([items, items, []]))
-612 159 for round_ in range(3):
-615 160 for which in range(4):
-618 161 turn = round_ * 4 + which + 1
-620 162 t = Thread(target=drain, args=(which, turn))
-627 163 t.start()
-628 164 own = [Item(i) for i in range(2000)]
-636 165 bag = SmallBag(own)
-639 166 if which == 0:
-640 167 good = by_subclass(own, bag, turn)
-642 168 elif which == 1:
-643 169 good = by_base(own, bag, turn)
-645 170 elif which == 2:
-646 171 good = deeper(own, Link(None, Link(bag, None)), turn)
-651 173 good = by_object(own, bag, turn)
-655 174 t.join()
-656 175 print(round_, which, good, len(own))
-f 593 661 156 main
-664 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
-671 55 WORLD = World()
-675 178 main()
-f 665 676 1 <module>
-680 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+536 134 if which == 0:
+537 135 shape = WORLD.shape
+538 136 return shape.items if isinstance(shape, Bag) else []
+541 137 if which == 1:
+542 138 small = WORLD.small
+543 139 return small.items if small is not None else []
+547 140 if which == 2:
+549 141 below = WORLD.pairs[-1][1].below
+554 142 bag = below.bag if below is not None else None
+556 143 return bag.items if bag is not None else []
+559 144 held = WORLD.any
+561 145 return held.items if isinstance(held, Bag) else []
+f 533 570 133 found
+573 148 def drain(which: int, turn: int) -> None:
+577 149 while WORLD.ready != turn:
+579 150 sleep(0)
+582 151 items = found(which)
+584 152 while len(items) > 0:
+586 153 items.pop()
+f 574 588 148 drain
+591 156 def main() -> None:
+595 157 items = [Item(i) for i in range(50)]
+607 158 print(picks(items), grid([items, items, []]))
+611 159 for round_ in range(3):
+614 160 for which in range(4):
+617 161 turn = round_ * 4 + which + 1
+619 162 t = Thread(target=drain, args=(which, turn))
+626 163 t.start()
+627 164 own = [Item(i) for i in range(2000)]
+635 165 bag = SmallBag(own)
+638 166 if which == 0:
+639 167 good = by_subclass(own, bag, turn)
+641 168 elif which == 1:
+642 169 good = by_base(own, bag, turn)
+644 170 elif which == 2:
+645 171 good = deeper(own, Link(None, Link(bag, None)), turn)
+650 173 good = by_object(own, bag, turn)
+654 174 t.join()
+655 175 print(round_, which, good, len(own))
+f 592 660 156 main
+663 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+670 55 WORLD = World()
+674 178 main()
+f 664 675 1 <module>
+679 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an

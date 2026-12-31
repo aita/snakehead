@@ -75,7 +75,7 @@ void Statement_::init_(str sql, Any handle, Int flags)
 
     this->sql = py::stored<str>(this, sql);
     this->handle = py::stored<Any>(this, handle);
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L486: [_parameter_name(handle, i) for i in range(1, _parameter_count(handle) + 1)]
     Int i_from_1 = Int(1);
             SNK_ROOTS_IN(py::ctx(), this, handle, flags, comp, i_from_1, (Int) i_to_1,
@@ -953,9 +953,9 @@ void Row::init_(Cursor* cursor, tuple_of<Any> data)
     //         described]
     list<str> value_1 = py::unset<list<str>>();  SNK_KEEP(value_1);
     if (described == none) {
-        value_1 = list<str>();  SNK_KEEP(value_1);
+        value_1 = list<str>::to_fill();  SNK_KEEP(value_1);
     } else {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         {
             auto&& held = *described;  SNK_KEEP(held);
             for (Any d : held) {  SNK_KEEP(d);

@@ -107,7 +107,7 @@ void main()
     Int pick_1 = raise_fault::pick(dict<str, Int>{{"a", 1}, {"b", 2}}, "b");  SNK_CHECK(46);
     py::print(pick_1);  SNK_CHECK_GC(46);
     {
-        auto&& held = list<list<Int>>{list<Int>{4, 5}, list<Int>()};  SNK_KEEP(held); SNK_GC();
+        auto&& held = list<list<Int>>{list<Int>{4, 5}, list<Int>::to_fill()};  SNK_KEEP(held);
         for (list<Int> xs : held) {  SNK_KEEP(xs); SNK_GC_POLL(47);
             SNK_TRY {
                 // L49: print(first(xs))

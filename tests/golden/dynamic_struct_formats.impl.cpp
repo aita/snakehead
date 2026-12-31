@@ -57,7 +57,7 @@ list<std::pair<Int, Int>> pairs(bytes data, Int n)
 {
     SNK_DEF("pairs", 16, list<std::pair<Int, Int>>);
 
-    list<std::pair<Int, Int>> out_;
+    list<std::pair<Int, Int>> out_ = list<std::pair<Int, Int>>::to_fill();
     // L18: for i in range(n):
     //          x, y = struct.unpack_from(FMT, data, 8 + i * 4)
     //          out.append((x, y))
@@ -144,13 +144,13 @@ list<Int> each(bytes data)
 {
     SNK_DEF("each", 30, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     std::pair<Int, Int> item31_22;
     // L31: [a * b for a, b in struct.iter_unpack("<BB", data)]
     bytes part_struct_buffer = data;
     Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer), 2);
             SNK_CHECK(31);
-    list<std::pair<Int, Int>> part_struct_all;
+    list<std::pair<Int, Int>> part_struct_all = list<std::pair<Int, Int>>::to_fill();
     Int part_struct_record_from_1 = Int(0);
     Int part_struct_record_to_1 = part_struct_records;
     std::int64_t part_struct_record_a_1 = 0;
@@ -342,8 +342,7 @@ void snk_h_top()
             (std::tuple<Int>) tmp_4, (Any) d_3, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
             (tuple_of<Any>) unpack_from_2, (std::tuple<Int>) tmp_7, (Any) tmp_8, (Any) tmp_9,
             (Any) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_3, (Any) bad_item_1,
-            (str) print_arg0, (bytes) join_1, (bytes) packed_1, (bytes) packed_2, (bytes) join_2,
-            (str) tmp_13);
+            (str) print_arg0, (bytes) join_1, (bytes) packed_1, (bytes) packed_2, (str) tmp_13);
 
     ::snk::struct_::snk_h_init();  SNK_GC();
 
@@ -546,8 +545,8 @@ void snk_h_top()
         // L78: print(join([(1, 2, 3)], []))
         bytes join_2 = dynamic_struct_formats::join<std::tuple<Int, Int, Int>>(
                 list<std::tuple<Int, Int, Int>>{std::tuple<Int, Int, Int>{1, 2, 3}},
-                list<list<Int>>());  SNK_KEEP(join_2); SNK_CHECK_GC(78);
-        py::print(join_2);  SNK_DROP(join_2); SNK_GC();
+                list<list<Int>>::to_fill());  SNK_CHECK(78);
+        py::print(join_2);  SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L80: print(e)
         str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(80);

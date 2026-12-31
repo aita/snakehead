@@ -447,7 +447,7 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, str, std::m
     this->_name = py::stored<str>(this, name);  SNK_DROP(name);
     this->_writes = !kind.startswith("r");  SNK_DROP(kind);
     this->_crc = 0;
-    this->_waiting = py::stored<list<bytes>>(this, list<bytes>());
+    this->_waiting = py::stored<list<bytes>>(this, list<bytes>::to_fill());
     this->_waits = 0;
     this->_deflate = deflate;
     // L252: self._gzip: _GzipReader | None = None if self._writes else _GzipReader(self._fp)
@@ -605,7 +605,7 @@ bytes GzipFile::_pack_waiting()
         return py::bytes_literal<"">();
     }
     bytes data = py::bytes_literal<"">().join(this->_waiting);  SNK_KEEP(data);
-    this->_waiting = py::stored<list<bytes>>(this, list<bytes>());
+    this->_waiting = py::stored<list<bytes>>(this, list<bytes>::to_fill());
     this->_waits = 0;
     this->_crc = py::stored<Int>(this, ::snk::zlib::crc32(data, this->_crc));
     // L312: return self._deflate.compress(data)

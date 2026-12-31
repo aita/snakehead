@@ -92,7 +92,7 @@ void main()
     py::print(tmp_9, tmp_10, tmp_11);  SNK_GC();
     list<Node*> seen{a, b};  SNK_KEEP(seen);
     // L37: print([n.name for n in seen if n is b])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (Node* n : seen) {  SNK_KEEP(n); SNK_POLL(37);
         bool tmp_12 = py::same_object(n, b);  SNK_CHECK(37);
         if (tmp_12) {  SNK_GC();

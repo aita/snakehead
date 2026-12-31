@@ -48,13 +48,13 @@ void snk_h_top()
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(6);
     // L7: con.executemany("insert into t values (?, ?)", [(i * 3, "text " + str(i)) for i in
     //         range(5)])
-    list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, str>> comp = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 5; i++) {  SNK_GC();
         comp.append(std::pair<Int, str>{i * 3, py::format("text ", i)});
     }
     std_sqlite3_many::con->executemany("insert into t values (?, ?)", py::dyn::box_copy(comp));
             SNK_CHECK_GC(7);
-    list<std::pair<Int, str>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, str>> comp_2 = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 2; i_2++) {  SNK_GC();
         comp_2.append(std::pair<Int, str>{i_2 * 3 + 1, py::format("kept ", i_2)});
     }
@@ -63,7 +63,8 @@ void snk_h_top()
     Any tmp_1 = py::dyn::box_list(std_sqlite3_many::rows, "list[tuple[int, str]]");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     std_sqlite3_many::con->executemany("insert into t values (?, ?)", tmp_1);  SNK_CHECK_GC(9);
-    list<std::pair<Int, Optional<str>>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Optional<str>>> comp_3 = list<std::pair<Int, Optional<str>>>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t n = 0; n < 2; n++) {  SNK_GC();
         comp_3.append(std::pair<Int, Optional<str>>{n, Optional<str>{py::nothing}});
     }

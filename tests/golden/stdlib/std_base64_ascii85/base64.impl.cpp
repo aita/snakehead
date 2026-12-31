@@ -712,7 +712,7 @@ bytes a85encode(std::variant<bytearray, bytes> b, bool foldspaces, Int wrapcol, 
     }
     if (wrapcol != 0) {
         Int width = py::max_of<Int>(adobe ? Int(2) : Int(1), wrapcol);  SNK_KEEP(width);
-        list<bytes> comp;  SNK_KEEP(comp);
+        list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
         std::int64_t part_range_start = 0;
         std::int64_t part_range_stop = py::len(result).value();
         Int part_range_step = width;  SNK_KEEP(part_range_step);
@@ -1168,7 +1168,7 @@ void snk_h_top()
     // L194: _a85alphabet = b"".join([bytes([i]) for i in range(33, 118)])
     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
 
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 33; i < 118; i++) {
         bytes tmp_3 = bytes::of_ints(list<Int>{i});  SNK_CHECK(194);

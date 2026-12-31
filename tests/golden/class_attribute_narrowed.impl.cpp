@@ -271,6 +271,14 @@ void snk_h_top()
     class_attribute_narrowed::snk_h_class_NodeZd_tag =
             py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<0>, 0});
+    class_attribute_narrowed::snk_h_class_NodeZd_items =
+            py::stored_global<list<Int>>(list<Int>::to_fill());
+
+    // L55: a, b = Node(1), Node(9)
+    std::pair<Node*, Node*> values_1 =
+            std::pair<Node*, Node*>{py::init(py::make<Node>(), 1), py::init(py::make<Node>(), 9)};
+    class_attribute_narrowed::a = py::stored_global<Node*>(values_1.first);
+    class_attribute_narrowed::b = py::stored_global<Node*>(values_1.second);
             SNK_ROOTS((Int) total_1, (str) bad_1, (std::variant<Int, str>) attribute_value_10,
                     (std::variant<Int, str>) attribute_value_11, (Int) tagged_1,
                     (std::variant<Int, str>) attribute_value_12, (list<Int>) attribute_value_13,
@@ -281,15 +289,7 @@ void snk_h_top()
                     (Iterator<std::pair<Node*, Node*>>*) generator_1, (Node*) item_1,
                     (Temp*) print_arg0, (Temp*) print_arg1, (str) attribute_value_34,
                     (str) attribute_value_35);
-    class_attribute_narrowed::snk_h_class_NodeZd_items = py::stored_global<list<Int>>(list<Int>());
-            SNK_GC();
-
-    // L55: a, b = Node(1), Node(9)
-    std::pair<Node*, Node*> values_1 =
-            std::pair<Node*, Node*>{py::init(py::make<Node>(), 1), py::init(py::make<Node>(), 9)};
-    class_attribute_narrowed::a = py::stored_global<Node*>(values_1.first);
-    class_attribute_narrowed::b = py::stored_global<Node*>(values_1.second);
-    class_attribute_narrowed::a->link(class_attribute_narrowed::b);  SNK_CHECK(56);
+    class_attribute_narrowed::a->link(class_attribute_narrowed::b);  SNK_CHECK_GC(56);
     // L57: print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
     Int total_1 = class_attribute_narrowed::a->total();  SNK_KEEP(total_1); SNK_CHECK(57);
     Int total_2 = class_attribute_narrowed::b->total();  SNK_CHECK(57);
@@ -473,7 +473,7 @@ void snk_h_top()
         py::print(snk_u, total_3);  SNK_CHECK_GC(72);
     }
             SNK_DROP(attribute_value_21);
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(73);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

@@ -27,9 +27,9 @@ Pipe_int_::Pipe_int_(Int& size) : size(size) {}
 // L40: def __init__(self) -> None:
 SNK_SMALL void Queue::init_()
 {
-    SNK_DEF("__init__", 40, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 40, void);
 
-    this->xs = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->xs = py::stored<list<Int>>(this, list<Int>::to_fill());
     this->size = 0;
 }
 
@@ -224,7 +224,7 @@ void main()
     Int get_1 = item_1->get();  SNK_KEEP(get_1); SNK_CHECK(158);
     list<Int> value_1 = py::unset<list<Int>>();  SNK_KEEP(value_1);
     if (q->size != 0) {
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
             auto&& held = d.values();  SNK_KEEP(held); SNK_GC();
             for (Source_int_* s : held) {  SNK_KEEP(s); SNK_GC_POLL(158);
@@ -235,7 +235,7 @@ void main()
                 SNK_CHECK(158);
         value_1 = comp;  SNK_KEEP(value_1); SNK_DROP(comp);
     } else {
-        value_1 = list<Int>();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = list<Int>::to_fill();  SNK_KEEP(value_1);
     }
             SNK_DROP(q);
     py::print(get_1, value_1);  SNK_DROP(value_1); SNK_CHECK_GC(158);

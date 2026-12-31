@@ -49,7 +49,7 @@ list<Int> lines(py::Traceback* tb)
 {
     SNK_DEF("lines", 7, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(tb, out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(tb, out_);
     while (tb != none) {  SNK_GC_POLL(9);
         out_.append(py::traceback_lineno(tb));
         tb = py::traceback_next(tb);  SNK_KEEP(tb);
@@ -62,7 +62,8 @@ list<str> strip(list<str> parts)
 {
     SNK_DEF("strip", 15, list<str>);
 
-    list<str> out_;  SNK_ROOTS(parts, out_, (str) part, (list<str>) tmp_1, (str) ln, (Int) tmp_2);
+    list<str> out_ = list<str>::to_fill();
+            SNK_ROOTS(parts, out_, (str) part, (list<str>) tmp_1, (str) ln, (Int) tmp_2);
     for (str part : parts) {  SNK_KEEP(part); SNK_GC_POLL(17);
         // L18: for ln in part.split("\n"):
         //          if ln.strip() != "" and ln.strip().strip("~^") == "":
@@ -178,7 +179,7 @@ void main()
         py::print(lines_2);  SNK_DROP(lines_2); SNK_CHECK_GC(70);
     } SNK_END_TRY
     SNK_TRY {
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
             auto&& held = list<Int>{1, 0};  SNK_KEEP(held);
             for (Int k : held) {  SNK_KEEP(k); SNK_GC_POLL(72);

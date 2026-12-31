@@ -187,9 +187,9 @@ struct Sorted : Object {
 // L111: def __init__(self) -> None:
 template <class T> SNK_SMALL void Sorted<T>::init_()
 {
-    SNK_DEF("__init__", 111, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 111, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->items = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L114: def add(self, x: T) -> None:

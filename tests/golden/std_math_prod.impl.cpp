@@ -38,7 +38,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::math::snk_h_init();  SNK_CHECK(2);
-            SNK_ROOTS((Int) prod_1, (list<Int>) comp, (Int) prod_3, (Int) prod_4, (Int) total_1,
+            SNK_ROOTS((Int) prod_1, (list<Int>) comp, (Int) prod_3, (Int) prod_4,
                     (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x, (Int) prod_6,
                     (Int) prod_8);
     // L10: print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4),
@@ -56,10 +56,10 @@ void snk_h_top()
             SNK_KEEP(prod_4); SNK_CHECK_GC(10);
     double prod_5 = ::snk::math::prod<double>(py::iter_list(list<double>{2.0}), 3.0);
             SNK_CHECK_GC(10);
-    Int total_1 = std_math_prod::total(list<Int>());  SNK_KEEP(total_1); SNK_CHECK_GC(10);
+    Int total_1 = std_math_prod::total(list<Int>::to_fill());  SNK_CHECK(10);
     py::print(prod_1, prod_2, prod_3, prod_4, prod_5, total_1);  SNK_CHECK_GC(10);
     // L11: print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(11);

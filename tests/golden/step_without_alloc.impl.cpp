@@ -411,7 +411,7 @@ void main()
             SNK_KEEP(held);
     auto& [o, p] = held;
     Enters* e = enters_obj.make();  SNK_KEEP(e); SNK_GC();
-    list<Derived*> comp;  SNK_KEEP(comp);
+    list<Derived*> comp = list<Derived*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 100; i < 105; ) {  SNK_GC_POLL(215);
         const std::int64_t i_end_1 = py::range_block_end(i, 105, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -430,7 +430,7 @@ void main()
     }
             SNK_DROP(derived);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(216);
-    list<Below*> comp_3;  SNK_KEEP(comp_3);
+    list<Below*> comp_3 = list<Below*>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t i_2 = 100; i_2 < 105; ) {  SNK_GC_POLL(217);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 105, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -448,7 +448,7 @@ void main()
     }
             SNK_DROP(below);
     py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(218);
-    list<PostBelow*> comp_5;  SNK_KEEP(comp_5);
+    list<PostBelow*> comp_5 = list<PostBelow*>::to_fill();  SNK_KEEP(comp_5);
     for (std::int64_t i_3 = 100; i_3 < 105; ) {  SNK_GC_POLL(219);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 105, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
@@ -466,7 +466,7 @@ void main()
     }
             SNK_DROP(posts);
     py::print(comp_6);  SNK_DROP(comp_6); SNK_CHECK_GC(220);
-    list<Operators*> comp_7;  SNK_KEEP(comp_7);
+    list<Operators*> comp_7 = list<Operators*>::to_fill();  SNK_KEEP(comp_7);
     for (std::int64_t i_4 = 100; i_4 < 105; ) {  SNK_GC_POLL(221);
         const std::int64_t i_end_1_4 = py::range_block_end(i_4, 105, 1);
         for (; i_4 < i_end_1_4; i_4++) {  SNK_GC();
@@ -484,7 +484,7 @@ void main()
     }
             SNK_DROP(operators);
     py::print(comp_8);  SNK_DROP(comp_8); SNK_CHECK_GC(222);
-    list<Calls*> comp_9;  SNK_KEEP(comp_9);
+    list<Calls*> comp_9 = list<Calls*>::to_fill();  SNK_KEEP(comp_9);
     for (std::int64_t i_5 = 100; i_5 < 105; ) {  SNK_GC_POLL(223);
         const std::int64_t i_end_1_5 = py::range_block_end(i_5, 105, 1);
         for (; i_5 < i_end_1_5; i_5++) {  SNK_GC();
@@ -501,7 +501,7 @@ void main()
     }
             SNK_DROP(calls);
     py::print(comp_10);  SNK_DROP(comp_10); SNK_CHECK_GC(224);
-    list<Withs*> comp_11;  SNK_KEEP(comp_11);
+    list<Withs*> comp_11 = list<Withs*>::to_fill();  SNK_KEEP(comp_11);
     for (std::int64_t i_6 = 100; i_6 < 105; ) {  SNK_GC_POLL(225);
         const std::int64_t i_end_1_6 = py::range_block_end(i_6, 105, 1);
         for (; i_6 < i_end_1_6; i_6++) {  SNK_GC();
@@ -519,7 +519,7 @@ void main()
     }
             SNK_DROP(withs);
     py::print(comp_12);  SNK_DROP(comp_12); SNK_CHECK_GC(226);
-    list<Runtime*> comp_13;  SNK_KEEP(comp_13);
+    list<Runtime*> comp_13 = list<Runtime*>::to_fill();  SNK_KEEP(comp_13);
     for (std::int64_t i_7 = 100; i_7 < 105; ) {  SNK_GC_POLL(227);
         const std::int64_t i_end_1_7 = py::range_block_end(i_7, 105, 1);
         for (; i_7 < i_end_1_7; i_7++) {  SNK_GC();
@@ -537,7 +537,7 @@ void main()
     }
             SNK_DROP(runtime);
     py::print(comp_14);  SNK_DROP(comp_14); SNK_CHECK_GC(228);
-    list<Makes*> comp_15;  SNK_KEEP(comp_15);
+    list<Makes*> comp_15 = list<Makes*>::to_fill();  SNK_KEEP(comp_15);
     for (std::int64_t i_8 = 100; i_8 < 105; ) {  SNK_GC_POLL(229);
         const std::int64_t i_end_1_8 = py::range_block_end(i_8, 105, 1);
         for (; i_8 < i_end_1_8; i_8++) {  SNK_GC();
@@ -554,7 +554,7 @@ void main()
     }
             SNK_DROP(makes);
     py::print(comp_16);  SNK_DROP(comp_16); SNK_CHECK_GC(230);
-    list<Control*> comp_17;  SNK_KEEP(comp_17);
+    list<Control*> comp_17 = list<Control*>::to_fill();  SNK_KEEP(comp_17);
     for (std::int64_t i_9 = 100; i_9 < 105; ) {  SNK_GC_POLL(231);
         const std::int64_t i_end_1_9 = py::range_block_end(i_9, 105, 1);
         for (; i_9 < i_end_1_9; i_9++) {  SNK_GC();

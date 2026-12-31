@@ -325,7 +325,7 @@ void reads()
             w->_part(Optional<Int>{py::nothing}, Optional<Int>{py::nothing});
             SNK_KEEP(_part_10); SNK_CHECK(34);
     list<Int> tolist_1 = _part_10->tolist();  SNK_KEEP(tolist_1); SNK_DROP(_part_10); SNK_CHECK(34);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     ::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu* memoryview_iter_1 =
             py::make<::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu>(w);
@@ -334,7 +334,7 @@ void reads()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(memoryview_iter_1); SNK_CHECK(34);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     ::snk::snakehead_memoryview::memoryview_ZuZureversed_Zu* memoryview_reversed_1 =
             py::make<::snk::snakehead_memoryview::memoryview_ZuZureversed_Zu>(w);
@@ -363,7 +363,7 @@ void reads()
     }
             SNK_KEEP(elt_3); SNK_DROP(memoryview_iter_2); SNK_CHECK(36);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(36);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(36);
     }
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt_4;  SNK_KEEP(elt_4);
@@ -374,7 +374,7 @@ void reads()
         sum_of_comp += elt_4;  SNK_KEEP(sum_of_comp);
     }
             SNK_KEEP(elt_4); SNK_DROP(memoryview_iter_3); SNK_CHECK(36);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_5;  SNK_KEEP(elt_5);
     ::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu* memoryview_iter_4 =
             py::make<::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu>(v);
@@ -410,7 +410,7 @@ void reads()
             SNK_DROP(hex_1, hex_2, hex_3, tobytes_8); SNK_CHECK_GC(41);
     memoryview_bytes::error("tobytes", lambda_closure_5{v});  SNK_CHECK(42);
     // L43: print([v[:5].hex("-", n) for n in (-3, -2, -1, 0, 2, 3, 4, 5, 9)], v[:0].hex(":"))
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     {
         auto&& held_2 = [] {
             static constexpr std::int32_t snk_rows_[] = {

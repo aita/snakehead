@@ -142,7 +142,7 @@ list<str> names(list<std::variant<Int, str>> xs)
 {
     SNK_DEF("names", 60, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     for (std::variant<Int, str> x : xs) {  SNK_POLL(61);
         // L61: [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
         std::variant<Int, str> part_typed = x;
@@ -304,7 +304,7 @@ void snk_h_top()
             SNK_CHECK(72);
     py::print(names_1, first_1, first_2);  SNK_DROP(first_1, names_1); SNK_CHECK_GC(72);
     // L73: print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 =
                 list<Holder*>{py::init(py::make<Holder>(),

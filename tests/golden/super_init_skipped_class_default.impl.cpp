@@ -136,7 +136,7 @@ list<str> names(Pair* p)
 {
     SNK_DEF("names", 26, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
             SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L28: for k, v in vars(p).items():
@@ -187,7 +187,7 @@ list<str> pnames(Point* p)
 {
     SNK_DEF("pnames", 70, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
             SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L72: for k, v in vars(p).items():

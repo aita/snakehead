@@ -85,7 +85,7 @@ void main()
     list<str> a = str("one\ntwo\nthree\n").splitlines(true);  SNK_KEEP(a); SNK_GC();
     list<str> b = str("ore\ntree\nemu\n").splitlines(true);  SNK_KEEP(b); SNK_GC();
     // L19: delta: list[str] = list(difflib.ndiff(a, b))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Any tmp_2 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
     Any tmp_3 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
@@ -103,7 +103,7 @@ void main()
     list<str> delta = comp;  SNK_KEEP(delta);
     py::print_with(" ", "", str("").join(delta));  SNK_CHECK_GC(20);
     // L21: print("".join(difflib.restore(delta, 1)), end="")
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     Any tmp_4 = py::dyn::box_list(delta, "list[str]");  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
     ::snk::difflib::restore* restore_1 = py::make<::snk::difflib::restore>(tmp_4, 1);
@@ -134,7 +134,7 @@ void main()
         py::close_generator(unified_diff_1);  SNK_GC();
     } SNK_END_TRY
     // L24: print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
     Any tmp_7 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
     Any tmp_8 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);

@@ -580,8 +580,8 @@ void snk_h_top()
     py::store_global(threads_vars::LOCK,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
-    py::store_global(threads_vars::OUT_, py::stored_global<list<str>>(list<str>()));  SNK_GC();
-    list<Note*> comp;  SNK_KEEP(comp);
+    py::store_global(threads_vars::OUT_, py::stored_global<list<str>>(list<str>::to_fill()));
+    list<Note*> comp = list<Note*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(35);
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

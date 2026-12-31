@@ -90,7 +90,7 @@ void main()
     Int count_2 = comprehension_none::count(slots);  SNK_KEEP(count_2); SNK_CHECK(40);
     py::print(slots, count_2);  SNK_CHECK_GC(40);
 
-    list<list<Node*>> comp;  SNK_KEEP(comp);
+    list<list<Node*>> comp = list<list<Node*>>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t ZuZu42_36 = 0; ZuZu42_36 < 2; ) {  SNK_GC_POLL(42);
 
@@ -152,7 +152,7 @@ void main()
     }
             SNK_DROP(calls);
 
-    list<Node*> comp_7;  SNK_KEEP(comp_7);
+    list<Node*> comp_7 = list<Node*>::to_fill();  SNK_KEEP(comp_7);
 
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(59);
 

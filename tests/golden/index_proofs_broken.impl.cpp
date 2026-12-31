@@ -168,34 +168,31 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
     list<Popper*> ps{p};
     // L57: d = {p: 1} if k == 100 else {Popper([], 1): 1}
     dict<Popper*, Int> value_1 = py::unset<dict<Popper*, Int>>();
-            SNK_ROOTS(k, xs, p, f, t, ys, ps, value_1, (dict<Popper*, Int>) tmp_2,
-                    (dict<Popper*, Int>) d, (Iterator<Int>*) g, (Int) i,
-                    (py::RangeLoop<true>) i_range_1, (py::RangeLoop<true>) i_range_2,
-                    (py::RangeLoop<true>) i_range_3, (str) _format_1,
-                    (py::RangeLoop<true>) i_range_4, (py::RangeLoop<true>) i_range_5,
-                    (py::RangeLoop<true>) i_range_6, (Int) q, (py::RangeLoop<true>) i_range_7,
-                    (py::RangeLoop<true>) i_range_8, (py::RangeLoop<true>) i_range_9,
-                    (Int) sum_of_comp, (py::RangeLoop<true>) i_range_10,
-                    (py::RangeLoop<true>) i_range_11, (py::RangeLoop<true>) i_range_12,
-                    (py::RangeLoop<true>) i_range_13, (Int) j_from_1, (Int) j_to_1,
-                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
+    if (k == 100) {
+        dict<Popper*, Int> tmp_1 = dict<Popper*, Int>{{p, 1}};  SNK_CHECK(57);
+        value_1 = tmp_1;
+    } else {
+        dict<Popper*, Int> tmp_2 = dict<Popper*, Int>{
+                {py::init(py::make<Popper>(), list<Int>::to_fill(), 1), 1}};  SNK_CHECK(57);
+        value_1 = tmp_2;
+    }
+    dict<Popper*, Int> d = value_1;
+    Iterator<Int>* g = py::make<index_proofs_broken::popping>(xs);
+    std::int64_t n = py::len(xs).value();
+    Int i;
+            SNK_ROOTS(k, xs, p, f, t, ys, ps, value_1, d, g, i, (py::RangeLoop<true>) i_range_1,
+                    (py::RangeLoop<true>) i_range_2, (py::RangeLoop<true>) i_range_3,
+                    (str) _format_1, (py::RangeLoop<true>) i_range_4,
+                    (py::RangeLoop<true>) i_range_5, (py::RangeLoop<true>) i_range_6, (Int) q,
+                    (py::RangeLoop<true>) i_range_7, (py::RangeLoop<true>) i_range_8,
+                    (py::RangeLoop<true>) i_range_9, (Int) sum_of_comp,
+                    (py::RangeLoop<true>) i_range_10, (py::RangeLoop<true>) i_range_11,
+                    (py::RangeLoop<true>) i_range_12, (py::RangeLoop<true>) i_range_13,
+                    (Int) j_from_1, (Int) j_to_1, (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
                     (py::RangeLoop<true>) i_range_14, (Int) i_from_17, (Int) i_to_17, (Int) i_by_1,
                     (Int) tmp_9, (str) _str_2, (str) _format_2, (list<Int>) comp, (Int) a,
                     (Int) counted178_20, (Int) sum_of_comp_2, (Int) elt,
                     (Iterator<Int>*) generator_1);
-    if (k == 100) {
-        dict<Popper*, Int> tmp_1 = dict<Popper*, Int>{{p, 1}};  SNK_CHECK(57);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
-        dict<Popper*, Int> tmp_2 = dict<Popper*, Int>{
-                {py::init(py::make<Popper>(), list<Int>(), 1), 1}};
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
-    }
-    dict<Popper*, Int> d = value_1;  SNK_KEEP(d); SNK_DROP(value_1);
-    Iterator<Int>* g = py::make<index_proofs_broken::popping>(xs);  SNK_KEEP(g);
-    std::int64_t n = py::len(xs).value();
-    Int i;  SNK_KEEP(i);
     if (k == 0) {
         for (std::int64_t i_i_1 = 0; i_i_1 < n; ) {  SNK_GC_POLL(61);
             const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, n, 1);
@@ -595,7 +592,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 Int item_25{};
                 SNK_REQUIRE(xs.item(i, item_25), 166);
                 t += item_25;  SNK_KEEP(t);
-                list<Int> comp;  SNK_KEEP(comp);
+                list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
                 for (Int a : xs) {  SNK_KEEP(a); SNK_POLL(167);
                     if (a != i) {  SNK_GC();
                         comp.append(a);
@@ -767,7 +764,7 @@ void main()
     for (std::int64_t k = 0; k < 30; ) {  SNK_GC_POLL(213);
         const std::int64_t k_end_1 = py::range_block_end(k, 30, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 6; i++) {  SNK_GC();
                 comp.append(py::small(i * i + 1));
             }

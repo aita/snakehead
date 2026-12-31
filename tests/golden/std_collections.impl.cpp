@@ -67,7 +67,7 @@ list<str> bfs(dict<str, list<str>> g, str start)
 
     py::stack<::snk::collections::deque<str>> deque_obj;  SNK_KEEP(deque_obj);
     set<str> seen = set<str>{start};  SNK_KEEP(seen);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     ::snk::collections::deque<str>* q =
             py::init_rooted(deque_obj.make(), py::iter_list(list<str>{start}),
             Optional<Int>{py::nothing});  SNK_KEEP(q); SNK_DROP(start); SNK_CHECK_GC(21);
@@ -172,7 +172,7 @@ void snk_h_top()
             (py::stack<::snk::collections::deque<str>>) deque_obj_4,
             (::snk::collections::deque<str>*) deque_1, (py::shadow::ErasedWide) held,
             (str) w_item_1, (::snk::collections::deque<str>*) print_arg0, (Int) print_arg1,
-            (list<str>) bfs_1, (::snk::collections::deque<Int>*) deque_2,
+            (::snk::collections::deque<Int>*) deque_2,
             (::snk::collections::deque<std::pair<Int, str>>*) deque_3, (Node*) node_1,
             (::snk::collections::deque<Node*>*) self_1, (Node*) node_2, (Node*) print_arg0_2,
             (str) print_arg1_2, (::snk::collections::deque<Optional<Int>>*) deque_4,
@@ -228,8 +228,8 @@ void snk_h_top()
     // L52: print(bfs({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}, "a"))
     list<str> bfs_1 = std_collections::bfs(
             dict<str, list<str>>{{"a", list<str>{"b", "c"}}, {"b", list<str>{"d"}},
-            {"c", list<str>{"d"}}, {"d", list<str>()}}, "a");  SNK_KEEP(bfs_1); SNK_CHECK_GC(52);
-    py::print(bfs_1);  SNK_DROP(bfs_1); SNK_CHECK_GC(52);
+            {"c", list<str>{"d"}}, {"d", list<str>::to_fill()}}, "a");  SNK_CHECK(52);
+    py::print(bfs_1);  SNK_CHECK_GC(52);
     // L53: print(total(collections.deque([1, 2, 3])))
     ::snk::collections::deque<Int>* deque_2 =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(),
@@ -397,7 +397,7 @@ void snk_h_top()
     ::snk::collections::deque<str>* print_arg1_6 =
             py::init_rooted(deque_obj_2.make(), _iter_2, Optional<Int>{py::nothing});
             SNK_KEEP(print_arg1_6); SNK_DROP(_iter_2); SNK_CHECK_GC(74);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt_2;  SNK_KEEP(elt_2);
     Iterator<str>* _iter_3 = std_collections::HISTORY->snk_u_ZuZuiter_Zu();
     Iterator<str>* generator_2 = _iter_3;  SNK_KEEP(generator_2);

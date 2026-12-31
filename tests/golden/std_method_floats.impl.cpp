@@ -106,7 +106,7 @@ void snk_h_top()
     ::snk::datetime::timedelta* print_arg1 =
             timedelta_1->operator*(std::variant<double, Int>{std::in_place_index<1>, 2});
             SNK_KEEP(print_arg1); SNK_DROP(timedelta_1); SNK_CHECK(21);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     ::snk::collections::Counter<str>* counter_1 =
             py::init_rooted(counter_obj.make(), py::iter_list(str("aab").chars()),

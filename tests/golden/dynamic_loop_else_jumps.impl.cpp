@@ -34,7 +34,7 @@ Any next_round(Any i)
     SNK_DEF("next_round", 7, Any);
 
     Any y = py::dyn::unbound();
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
             SNK_ROOTS(i, y, out_, (Int) _, (Int) ZuZu12_8, (Int) i_2, (Any) tmp_2, (Any) tmp_5,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_10);
     y = py::box(2.5);  SNK_KEEP(y); SNK_GC();
@@ -537,7 +537,7 @@ std::pair<list<std::pair<Int, Int>>, Int> finds(Int limit)
 {
     SNK_DEF("finds", 47, std::pair<list<std::pair<Int, Int>>, Int>);
 
-    list<std::pair<Int, Int>> found;
+    list<std::pair<Int, Int>> found = list<std::pair<Int, Int>>::to_fill();
     Int last = 0;
     // L50: for a in range(2, limit):
     //          for b in range(2, a):

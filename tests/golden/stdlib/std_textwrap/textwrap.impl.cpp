@@ -55,7 +55,7 @@ str dedent(str text)
             (str) ln_2);
 
     list<str> lines = text.split("\n");  SNK_KEEP(lines); SNK_DROP(text); SNK_CHECK(350);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (str ln : lines) {  SNK_KEEP(ln);
         if (py::len(ln) != 0 && !ln.isspace_()) {
             comp.append(ln);
@@ -120,7 +120,7 @@ str indent(str text, str prefix, fn<bool(str)> predicate)
 {
     SNK_LIB_FRAME(str);
 
-    list<str> prefixed_lines;
+    list<str> prefixed_lines = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), text, prefix, predicate, prefixed_lines,
                     (py::shadow::ErasedWide) held, (str) line);
     {

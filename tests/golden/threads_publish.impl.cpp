@@ -31,8 +31,8 @@ SNK_SMALL void Box::init_()
     SNK_DEF("__init__", 8, void);
 
     py::store(this, this->n, 0);
-    py::store(this, this->s, py::stored<str>(this, ""));  SNK_ROOTS(this);
-    py::store(this, this->xs, py::stored<list<str>>(this, list<str>()));  SNK_GC();
+    py::store(this, this->s, py::stored<str>(this, ""));
+    py::store(this, this->xs, py::stored<list<str>>(this, list<str>::to_fill()));
 }
 
 // L17: def churn(n: int) -> int:

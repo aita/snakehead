@@ -80,13 +80,13 @@ void main()
     Int reduce_6 = ::snk::functools::reduce<Int>(::snk::operator_::add<Int>,
             py::iter_list(list<Int>{7}), tuple_of<Int>());  SNK_KEEP(reduce_6); SNK_CHECK_GC(13);
     py::print(reduce_4, reduce_5, reduce_6);  SNK_CHECK_GC(13);
-    list<Int> empty;  SNK_KEEP(empty);
+    list<Int> empty = list<Int>::to_fill();  SNK_KEEP(empty);
     // L15: print(reduce(operator.add, empty, 0))
     Int reduce_7 = ::snk::functools::reduce<Int>(::snk::operator_::add<Int>, py::iter_list(empty),
             tuple_of<Int>{0});  SNK_KEEP(reduce_7); SNK_CHECK_GC(15);
     py::print(reduce_7);  SNK_CHECK_GC(15);
     // L16: print([x for x in accumulate(xs, operator.mul)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int x;  SNK_KEEP(x);
     ::snk::itertools::accumulate<Int>* accumulate_1 =
             py::make<::snk::itertools::accumulate<Int>>(py::iter_list(xs),
@@ -147,7 +147,7 @@ void main()
     py::print(b, c);  SNK_GC();
     // L35: print(True & False, True | False, True ^ True, [x & y for x in (True, False) for y in
     //         (True, False)])
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
         for (bool x_2 : held) {  SNK_GC_POLL(35);

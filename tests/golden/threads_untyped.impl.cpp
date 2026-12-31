@@ -285,7 +285,7 @@ void snk_h_top()
     py::store_global(threads_untyped::lock,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
-    py::store_global(threads_untyped::done, py::stored_global<list<Int>>(list<Int>()));  SNK_GC();
+    py::store_global(threads_untyped::done, py::stored_global<list<Int>>(list<Int>::to_fill()));
     // L31: box = Box(1)
     Box* box_1 = py::init_rooted(py::make<Box>(), py::box(Int(1)));
             SNK_KEEP(box_1); SNK_CHECK_GC(31);
@@ -312,7 +312,8 @@ void snk_h_top()
             list<Any>{py::load_global(threads_untyped::box), tmp_2, tmp_3})));
             SNK_DROP(tmp_2, tmp_3); SNK_GC();
 
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
 
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(59);
 

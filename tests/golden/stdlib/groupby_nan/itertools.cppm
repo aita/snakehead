@@ -454,7 +454,7 @@ template <class T, class K> bool GroupByKey_Zugrouper<T, K>::snk_h_step(T& out)
                 return py::raised_out(this);
             }
             v = item_1;
-            self->value = py::stored<list<T>>(self, list<T>());
+            self->value = py::stored<list<T>>(self, list<T>::to_fill());
             // L340: yield v
             out = v;  SNK_KEEP(out);
             state = 1;
@@ -631,11 +631,11 @@ namespace snk::itertools {
 template <class T> void GroupBy_<T>::init_(Iterator<T>* it, fn<T(T)> key)
 {
     this->it = py::stored<Iterator<T>*>(this, it);
-    this->key = py::stored<fn<T(T)>>(this, key);  SNK_ROOTS_IN(py::ctx(), this);
-    this->value = py::stored<list<T>>(this, list<T>());
+    this->key = py::stored<fn<T(T)>>(this, key);
+    this->value = py::stored<list<T>>(this, list<T>::to_fill());
     this->fresh = false;
-    this->currkey = py::stored<list<T>>(this, list<T>());
-    this->tgtkey = py::stored<list<T>>(this, list<T>());
+    this->currkey = py::stored<list<T>>(this, list<T>::to_fill());
+    this->tgtkey = py::stored<list<T>>(this, list<T>::to_fill());
     this->same = false;
     this->id = 0;
 }
@@ -707,10 +707,10 @@ template <class T> Iterator<T>* GroupBy_<T>::grouper(Int id)
 template <class T, class K> void GroupByKey_<T, K>::init_(Iterator<T>* it, fn<K(T)> key)
 {
     this->it = py::stored<Iterator<T>*>(this, it);
-    this->key = py::stored<fn<K(T)>>(this, key);  SNK_ROOTS_IN(py::ctx(), this);
-    this->value = py::stored<list<T>>(this, list<T>());
-    this->currkey = py::stored<list<K>>(this, list<K>());
-    this->tgtkey = py::stored<list<K>>(this, list<K>());
+    this->key = py::stored<fn<K(T)>>(this, key);
+    this->value = py::stored<list<T>>(this, list<T>::to_fill());
+    this->currkey = py::stored<list<K>>(this, list<K>::to_fill());
+    this->tgtkey = py::stored<list<K>>(this, list<K>::to_fill());
     this->same = false;
     this->id = 0;
 }
@@ -800,8 +800,8 @@ template <class T> list<T> _take(Iterator<T>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(459);
-    return list<T>();
+            SNK_KEEP(x); SNK_CHECK(459);
+    return list<T>::to_fill();
 }
 
 }  // namespace snk::itertools

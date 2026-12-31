@@ -1730,8 +1730,8 @@ template <class T> void deque<T>::init_(Iterator<T>* iterable, Optional<Int> max
                     88);
         }
     }
-    this->_left = py::stored<list<T>>(this, list<T>());
-    this->_right = py::stored<list<T>>(this, list<T>());
+    this->_left = py::stored<list<T>>(this, list<T>::to_fill());
+    this->_right = py::stored<list<T>>(this, list<T>::to_fill());
     this->_limit = py::stored<Int>(this, maxlen == none ? Int(-1) : *maxlen);  SNK_DROP(maxlen);
     this->_state = 0;
     this->_in_repr = false;
@@ -3088,7 +3088,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
     bool value_1 = py::py_eq(this->_d, other->_d);  SNK_CHECK(757);
     bool and_1 = value_1;
     if (and_1) {
-        list<K> comp;  SNK_KEEP(comp);
+        list<K> comp = list<K>::to_fill();  SNK_KEEP(comp);
         K elt = py::unset<K>();  SNK_KEEP(elt);
         Iterator<K>* _iter_1 = snk_u_ZuZuiter_Zu();
         Iterator<K>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
@@ -3100,7 +3100,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         } SNK_FINALLY {
             py::close_generator(generator_1);
         } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(757);
-        list<K> comp_2;  SNK_KEEP(comp_2);
+        list<K> comp_2 = list<K>::to_fill();  SNK_KEEP(comp_2);
         K elt_2 = py::unset<K>();  SNK_KEEP(elt_2);
         Iterator<K>* _iter_2 = other->snk_u_ZuZuiter_Zu();
         Iterator<K>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
@@ -3751,7 +3751,7 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
 
     // L975: for elem in [elem for elem, count in self._d.items() if not count > 0]:
     //           del self._d[elem]
-    list<K> comp;
+    list<K> comp = list<K>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (K) elem);
     {

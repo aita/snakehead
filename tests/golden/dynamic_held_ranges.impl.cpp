@@ -81,7 +81,7 @@ Any b(Int n)
 
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(0)), py::box(n)});
             SNK_KEEP(r); SNK_CHECK_GC(13);
-    list<Int> k;  SNK_KEEP(k);
+    list<Int> k = list<Int>::to_fill();  SNK_KEEP(k);
     Any i;  SNK_KEEP(i);
     // L15: for i in r:
     //          k.append(i)
@@ -179,7 +179,7 @@ std::pair<list<Int>, list<Int>> twice(Int n)
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
             SNK_KEEP(r); SNK_DROP(n); SNK_CHECK_GC(43);
     // L44: return [i for i in r], [i * 2 for i in r]
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Any i;  SNK_KEEP(i);
     py::dyn::Loop loop_1 = py::dyn::loop(r);  SNK_KEEP(loop_1); SNK_CHECK_GC(44);
     while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(44);
@@ -187,7 +187,7 @@ std::pair<list<Int>, list<Int>> twice(Int n)
         comp.append(tmp_1);
     }
             SNK_DROP(loop_1, i); SNK_CHECK_GC(44);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Any i_2;  SNK_KEEP(i_2);
     py::dyn::Loop loop_2 = py::dyn::loop(r);  SNK_KEEP(loop_2); SNK_DROP(r); SNK_CHECK_GC(44);
     while (loop_2.next(i_2)) {  SNK_KEEP(i_2); SNK_GC_POLL(44);
@@ -237,7 +237,7 @@ list<std::pair<Int, Int>> later(Int n)
 
     Int r = n;
     n = 0;
-    list<std::pair<Int, Int>> out_;
+    list<std::pair<Int, Int>> out_ = list<std::pair<Int, Int>>::to_fill();
     // L61: for i in r:
     //          out.append((i, n))
     //          n -= 1

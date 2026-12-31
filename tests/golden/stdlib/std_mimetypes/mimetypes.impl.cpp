@@ -141,7 +141,7 @@ void MimeTypes::add_type(str type_, str ext, bool strict)
     dict<str, list<str>> item_2 = py::unfilled<dict<str, list<str>>>();
     SNK_REQUIRE(this->types_map_inv.item(which, item_2), 350);
             SNK_ROOTS_IN(py::ctx(), type_, ext, item_2, (list<str>) exts);
-    list<str> exts = item_2.setdefault(type_, list<str>());
+    list<str> exts = item_2.setdefault(type_, list<str>::to_fill());
             SNK_KEEP(exts); SNK_DROP(item_2, type_);
     if (!exts.contains(ext)) {
         exts.append(ext);
@@ -314,11 +314,12 @@ list<str> MimeTypes::guess_all_extensions(str type_, bool strict)
     // L443: extensions = list(self.types_map_inv[1].get(type, []))
     dict<str, list<str>> item_1 = py::unfilled<dict<str, list<str>>>();
     SNK_REQUIRE(this->types_map_inv.item(1, item_1), 443);  SNK_KEEP(item_1);
-    list<str> extensions = item_1.get(type_, list<str>()).copy();
+    list<str> extensions = item_1.get(type_, list<str>::to_fill()).copy();
             SNK_KEEP(extensions); SNK_DROP(item_1);
     if (!strict) {
         {
-            auto&& held = this->types_map_inv.unchecked(0).get(type_, list<str>());  SNK_KEEP(held);
+            auto&& held = this->types_map_inv.unchecked(0).get(type_, list<str>::to_fill());
+                    SNK_KEEP(held);
             for (str ext : held) {  SNK_KEEP(ext);
                 if (!extensions.contains(ext)) {
                     extensions.append(ext);

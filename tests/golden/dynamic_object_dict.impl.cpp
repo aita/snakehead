@@ -63,7 +63,7 @@ str Bag::repr_()
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L18: return "Bag(" + ", ".join(f"{k}={v!r}" for k, v in self.__dict__.items()) + ")"
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;
             SNK_ROOTS(this, comp, (Any) item18_67, (Any) tmp_1, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (str) tmp_3, (str) tmp_4);

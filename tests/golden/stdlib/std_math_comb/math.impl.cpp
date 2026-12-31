@@ -99,7 +99,7 @@ Int comb(Int n, Int k)
         }
         return r;
     }
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L782: [n - k + j for j in range(1, k + 1)]
     Int j_from_1 = Int(1);
     Int j_to_1 = k + 1;

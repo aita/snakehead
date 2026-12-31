@@ -136,7 +136,7 @@ list<str> with_ctx(dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, 
 {
     SNK_DEF("with_ctx", 30, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     str k;
             SNK_ROOTS(d, out_, k, (py::shadow::ErasedWide) held,
                     (
@@ -198,7 +198,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> comp;
+    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> comp =
+            list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>::to_fill();
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held,
                     (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) item40_4,
                     (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) values_1,
@@ -369,7 +370,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_1, item46_4); SNK_CHECK(46);
     // L48: print(list(gen(xs)), with_ctx({str(i): t(i) for i in range(3)}))
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt;  SNK_KEEP(elt);
     unpack_wide_loops::gen* gen_1 = py::make<unpack_wide_loops::gen>(unpack_wide_loops::xs);
             SNK_KEEP(gen_1);

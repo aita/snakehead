@@ -237,9 +237,7 @@ namespace snk::_snakehead_log {
 // L430: def __init__(self) -> None:
 SNK_SMALL void Capture::init_()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
-    py::store(this, this->records, py::stored<list<Record*>>(this, list<Record*>()));
+    py::store(this, this->records, py::stored<list<Record*>>(this, list<Record*>::to_fill()));
 }
 
 // L433: def messages(self) -> list[str]:
@@ -743,7 +741,7 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
     }
     if (redact != none) {
         // L360: _set_redact("".join([k.lower() + "\n" for k in redact]))
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         py::ListNote comp_own_1 = comp.look();
         {
             auto held_2 = *redact;  SNK_KEEP(held_2);
@@ -761,7 +759,7 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
     }
     if (levels != none) {
         // L366: _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
         py::ListNote comp_own_1_2 = comp_2.look();
         {
             auto held_3 = (*levels).items();  SNK_KEEP(held_3);
@@ -933,7 +931,8 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    py::store_global(_snakehead_log::_made, py::stored_global<list<BuiltIn_*>>(list<BuiltIn_*>()));
+    py::store_global(_snakehead_log::_made,
+            py::stored_global<list<BuiltIn_*>>(list<BuiltIn_*>::to_fill()));
 
     // L348: _state: Final = _State()
     State_* _state_1 = py::init_rooted(py::make<State_>());  SNK_CHECK(348);

@@ -81,8 +81,9 @@ void main()
 
     ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
             Optional<Int>{py::some, 7});  SNK_KEEP(rng); SNK_CHECK_GC(17);
-    list<bool> out_;  SNK_KEEP(out_);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<bool> out_ = list<bool>::to_fill();  SNK_KEEP(out_);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu19_9 = 0; ZuZu19_9 < 4; ) {  SNK_GC_POLL(19);
         const std::int64_t ZuZu19_9_end_1 = py::range_block_end(ZuZu19_9, 4, 1);
         for (; ZuZu19_9 < ZuZu19_9_end_1; ZuZu19_9++) {  SNK_GC();

@@ -292,7 +292,7 @@ list<str> glob(str pathname,
 
     // L45: return list(iglob(pathname, root_dir=root_dir, recursive=recursive,
     //         include_hidden=include_hidden))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     glob::iglob* iglob_1 = py::make<glob::iglob>(pathname, root_dir, recursive, include_hidden);
             SNK_ROOTS_IN(py::ctx(), root_dir, comp, elt, iglob_1);
@@ -336,10 +336,10 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
             value_1 = isdir_1;
         }
         bool there = value_1;
-        return there ? list<str>{basename} : list<str>();
+        return there ? list<str>{basename} : list<str>::to_fill();
     }
     if (recursive && basename == "**") {
-        list<str> found;  SNK_KEEP(found);
+        list<str> found = list<str>::to_fill();  SNK_KEEP(found);
         // L117: if not dirname or os.path.isdir(dirname):
         //           found.append("")
         bool or_1 = py::len(dirname) == 0;
@@ -370,7 +370,7 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
     ::snk::snakehead_pattern::Pattern* pattern =
             py::init_rooted(pattern_obj.make(), normcase_1, false, "");
             SNK_KEEP(pattern); SNK_DROP(normcase_1); SNK_CHECK(122);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     // L123: [name for name in _names(dirname, dironly)
     //        if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
     list<str> _names_1 = glob::_names(dirname, dironly);
@@ -407,7 +407,7 @@ list<str> _names(str dirname, bool dironly)
             SNK_ROOTS_IN(py::ctx(), dirname, result, (list<str>) comp, (::snk::os::DirEntry*) entry,
                     (::snk::os::ScandirIterator_Zusnk_iterate*) ScandirIterator_snk_iterate_1);
     SNK_TRY {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         ::snk::os::DirEntry* entry = nullptr;
         // L130: [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not
         //         dironly or entry.is_dir()]
@@ -434,7 +434,7 @@ list<str> _names(str dirname, bool dironly)
                 SNK_KEEP(entry); SNK_CHECK(130);
         result = comp;  SNK_KEEP(result);
     } SNK_EXCEPT(OSError) {
-        result = list<str>();  SNK_KEEP(result);
+        result = list<str>::to_fill();  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }

@@ -141,7 +141,7 @@ void main()
     // L39: print(joined(9))
     bytes joined_1 = bytes_literals::joined(9);  SNK_KEEP(joined_1); SNK_CHECK(39);
     py::print(joined_1);  SNK_GC();
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(40);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -152,7 +152,7 @@ void main()
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(41);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            list<bytes> comp_2;  SNK_KEEP(comp_2);
+            list<bytes> comp_2 = list<bytes>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t ZuZu42_18 = 0; ZuZu42_18 < 2000; ZuZu42_18++) {  SNK_GC();
                 comp_2.append(py::bytes_literal<"x">() * 1000);
             }
@@ -197,7 +197,7 @@ void main()
     py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(52);
     SNK_TRY {
         py::Executor* pool = executor;  SNK_KEEP(pool);
-        list<py::Future<str>*> comp_4;  SNK_KEEP(comp_4);
+        list<py::Future<str>*> comp_4 = list<py::Future<str>*>::to_fill();  SNK_KEEP(comp_4);
         for (std::int64_t k_3 = 0; k_3 < 4; k_3++) {  SNK_GC();
             // L53: [pool.submit(in_a_job, k) for k in range(4)]
             py::Future<str>* tmp_1 = py::submit_job(pool,

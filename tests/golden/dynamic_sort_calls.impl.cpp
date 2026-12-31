@@ -306,7 +306,7 @@ str shown(Any vs)
 
     static constinit const py::dyn::Site site_n_1{"n"};
     // L44: return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;  SNK_ROOTS(vs, comp, (Any) v, (py::dyn::Loop) loop_1, (str) tmp_1);
     SNK_TRY {
         Any v;  SNK_KEEP(v);
@@ -591,7 +591,7 @@ void snk_h_top()
                 SNK_DROP(print_arg1_2); SNK_CHECK_GC(79);
     } SNK_END_TRY
 
-    list<Grows*> comp_4;  SNK_KEEP(comp_4);
+    list<Grows*> comp_4 = list<Grows*>::to_fill();  SNK_KEEP(comp_4);
 
     {
         auto&& held_3 = list<Int>{5, 6, 7, 8};  SNK_KEEP(held_3);
@@ -756,7 +756,7 @@ void snk_h_top()
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
             {dynamic_sort_calls::xs, py::box(true)});  SNK_KEEP(tmp_21); SNK_CHECK_GC(128);
     py::print(tmp_21);  SNK_CHECK_GC(128);
-    list<std::pair<Int, Int>> comp_9;  SNK_KEEP(comp_9);
+    list<std::pair<Int, Int>> comp_9 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_9);
     for (std::int64_t i = 0; i < 150; ) {  SNK_GC_POLL(129);
         const std::int64_t i_end_1 = py::range_block_end(i, 150, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -776,7 +776,7 @@ void snk_h_top()
             SNK_KEEP(tmp_23); SNK_CHECK_GC(130);
     list<std::pair<Int, Int>> snk_u_1 = tmp_23.slice(0, 30);  SNK_KEEP(snk_u_1); SNK_GC();
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(130);
-    list<Int> comp_10;  SNK_KEEP(comp_10);
+    list<Int> comp_10 = list<Int>::to_fill();  SNK_KEEP(comp_10);
     for (std::int64_t ZuZu131_5 = 0; ZuZu131_5 < 500; ) {  SNK_GC_POLL(131);
         const std::int64_t ZuZu131_5_end_1 = py::range_block_end(ZuZu131_5, 500, 1);
         for (; ZuZu131_5 < ZuZu131_5_end_1; ZuZu131_5++) {  SNK_GC();
@@ -791,7 +791,7 @@ void snk_h_top()
             py::sorted(py::sorted(dynamic_sort_calls::zs, false), false));  SNK_GC();
     list<Int> tmp_24 = py::sorted(dynamic_sort_calls::zs, false).slice(nullptr, nullptr, 50);
             SNK_KEEP(tmp_24); SNK_CHECK_GC(132);
-    list<str> comp_11;  SNK_KEEP(comp_11);
+    list<str> comp_11 = list<str>::to_fill();  SNK_KEEP(comp_11);
     str elt;  SNK_KEEP(elt);
     fn<str(Int)> snk_u_3 = lambda_closure_4{};  SNK_KEEP(snk_u_3);
     Iterator<str>* tmp_25 = py::map_iter(snk_u_3, py::iter_list(dynamic_sort_calls::zs));
@@ -807,7 +807,7 @@ void snk_h_top()
     dynamic_sort_calls::count = py::stored_global<list<Int>>(list<Int>{0});
 
     // L147: print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-    list<Int> comp_12;  SNK_KEEP(comp_12);
+    list<Int> comp_12 = list<Int>::to_fill();  SNK_KEEP(comp_12);
 
     list<C*> comp_13 = list<C*>::with_room(py::room_of(dynamic_sort_calls::zs));  SNK_KEEP(comp_13);
 
@@ -860,7 +860,7 @@ void snk_h_top()
             SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_15, tmp_16, tmp_17, tmp_2, tmp_20);
             SNK_DROP(tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_3);
             SNK_DROP(tmp_5, tmp_7, tmp_8, tmp_9); SNK_PASS();
-    list<C*> comp_14;  SNK_KEEP(comp_14);
+    list<C*> comp_14 = list<C*>::to_fill();  SNK_KEEP(comp_14);
     {
         auto&& held_6 = dynamic_sort_calls::zs.slice(0, 80);  SNK_KEEP(held_6); SNK_GC();
         for (Int z_2 : held_6) {  SNK_KEEP(z_2); SNK_GC_POLL(156);

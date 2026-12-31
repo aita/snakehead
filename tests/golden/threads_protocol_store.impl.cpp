@@ -79,7 +79,7 @@ void work(Int turn)
     SNK_DEF("work", 36, void);
 
     // L37: named: list[Named] = [*bags, *ropes]
-    list<Named*> part_display;
+    list<Named*> part_display = list<Named*>::to_fill();
     list<Named*> comp = list<Named*>::with_room(
             py::room_of(py::load_global(threads_protocol_store::bags)));
             SNK_ROOTS(turn, part_display, comp, (py::shadow::ErasedWide) held, (Bag*) elt,
@@ -124,12 +124,12 @@ void main()
             t->start();  SNK_CHECK(44);
             t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(45);
             ::snk::gc::collect(2);  SNK_CHECK(46);
-            list<list<str>> comp;  SNK_KEEP(comp);
+            list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
             py::ListNote comp_own_1 = comp.look();
             for (std::int64_t i = 0; i < 500; ) {  SNK_GC_POLL(47);
                 const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
-                    list<str> comp_2;  SNK_KEEP(comp_2);
+                    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
                     py::ListNote comp_own_1_2 = comp_2.look();
                     for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
                         comp_2.append(py::format("junk ", i, " ", j), py::Asked{comp_own_1_2});
@@ -170,7 +170,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<Bag*> comp;  SNK_KEEP(comp);
+    list<Bag*> comp = list<Bag*>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(26);
 
@@ -185,7 +185,7 @@ void snk_h_top()
 
     py::store_global(threads_protocol_store::bags, py::stored_global<list<Bag*>>(comp));
             SNK_DROP(comp);
-    list<Rope*> comp_2;  SNK_KEEP(comp_2);
+    list<Rope*> comp_2 = list<Rope*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(27);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();

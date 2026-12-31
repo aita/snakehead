@@ -162,7 +162,7 @@ void main()
             SNK_DROP(Reader_snk_iterate_1, row); SNK_CHECK(39);
     // L41: print(list(csv.reader(["a|b"], Pipes())), list(csv.reader(["a; b"], Semi())),
     //         list(csv.reader(["a;b"], delimiter=";")))
-    list<list<str>> comp;  SNK_KEEP(comp);
+    list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
     list<str> elt = py::unset<list<str>>();  SNK_KEEP(elt);
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(list<str>{"a|b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<0>,
@@ -177,7 +177,7 @@ void main()
         comp.append(elt);
     }
             SNK_DROP(Reader_snk_iterate_2, elt); SNK_CHECK(41);
-    list<list<str>> comp_2;  SNK_KEEP(comp_2);
+    list<list<str>> comp_2 = list<list<str>>::to_fill();  SNK_KEEP(comp_2);
     list<str> elt_2 = py::unset<list<str>>();  SNK_KEEP(elt_2);
     ::snk::csv::Reader* reader_2 = ::snk::csv::reader(py::iter_list(list<str>{"a; b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<0>,
@@ -192,7 +192,7 @@ void main()
         comp_2.append(elt_2);
     }
             SNK_DROP(Reader_snk_iterate_3, elt_2); SNK_CHECK(41);
-    list<list<str>> comp_3;  SNK_KEEP(comp_3);
+    list<list<str>> comp_3 = list<list<str>>::to_fill();  SNK_KEEP(comp_3);
     list<str> elt_3 = py::unset<list<str>>();  SNK_KEEP(elt_3);
     ::snk::csv::Reader* reader_3 = ::snk::csv::reader(py::iter_list(list<str>{"a;b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
@@ -321,7 +321,7 @@ void main()
     }
             SNK_DROP(DictReader_snk_iterate_1, item); SNK_CHECK(56);
     ::snk::csv::DictReader* empty = py::init_rooted(py::make<::snk::csv::DictReader>(),
-            py::iter_list(list<str>()), Optional<list<str>>{py::nothing},
+            py::iter_list(list<str>::to_fill()), Optional<list<str>>{py::nothing},
             Optional<str>{py::nothing},
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
@@ -330,7 +330,7 @@ void main()
             SNK_KEEP(empty); SNK_CHECK_GC(58);
     // L59: print(empty.fieldnames, list(empty))
     Optional<list<str>> fieldnames_2 = empty->fieldnames();  SNK_KEEP(fieldnames_2); SNK_CHECK(59);
-    list<dict<str, str>> comp_4;  SNK_KEEP(comp_4);
+    list<dict<str, str>> comp_4 = list<dict<str, str>>::to_fill();  SNK_KEEP(comp_4);
     dict<str, str> elt_4 = py::unset<dict<str, str>>();  SNK_KEEP(elt_4);
     ::snk::csv::DictReader_Zusnk_iterate* DictReader_snk_iterate_2 =
             py::make<::snk::csv::DictReader_Zusnk_iterate>(empty->snk_u_ZuZuiter_Zu());
@@ -359,7 +359,7 @@ void main()
         auto&& held_2 = list<str>{"", "ab"};  SNK_KEEP(held_2);
         for (str bad : held_2) {  SNK_KEEP(bad); SNK_GC_POLL(62);
             SNK_TRY {
-                ::snk::csv::reader(py::iter_list(list<str>()),
+                ::snk::csv::reader(py::iter_list(list<str>::to_fill()),
                         std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>,
                         "excel"}, Optional<str>{py::some, bad}, Optional<str>{py::some, ""},
                         Optional<str>{py::some, ""}, Optional<bool>{py::nothing},
@@ -463,7 +463,7 @@ void main()
                 py::print(snk_u_3, snk_u_4, snk_u_5, attribute_value_25, attribute_value_26,
                         snk_u_6, attribute_value_28);  SNK_DROP(snk_u_3, snk_u_4); SNK_CHECK(71);
                 // L73: print(list(csv.reader(sample.split("\n"), found)))
-                list<list<str>> comp_5;  SNK_KEEP(comp_5);
+                list<list<str>> comp_5 = list<list<str>>::to_fill();  SNK_KEEP(comp_5);
                 list<str> elt_5 = py::unset<list<str>>();  SNK_KEEP(elt_5);
                 list<str> tmp_3 = sample.split("\n");  SNK_KEEP(tmp_3); SNK_CHECK(73);
                 ::snk::csv::Reader* reader_4 =
@@ -622,7 +622,7 @@ void main()
                 bool has_header_2 = sniffer->has_header(sample);  SNK_CHECK(96);
                 py::print(has_header_2);
                 // L97: print(list(csv.reader(sample.split("\n"), found)))
-                list<list<str>> comp_6;  SNK_KEEP(comp_6);
+                list<list<str>> comp_6 = list<list<str>>::to_fill();  SNK_KEEP(comp_6);
                 list<str> elt_6 = py::unset<list<str>>();  SNK_KEEP(elt_6);
                 list<str> tmp_5 = sample.split("\n");  SNK_KEEP(tmp_5); SNK_CHECK(97);
                 ::snk::csv::Reader* reader_5 =

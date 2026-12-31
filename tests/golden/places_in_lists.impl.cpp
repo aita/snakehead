@@ -137,12 +137,11 @@ void main()
     SNK_DEF("main", 40, void);
 
     std::int64_t far_ = std::int64_t{9223372036854775807};
-            SNK_ROOTS((list<list<Int>>) lists, (list<Int>) xs, (py::shadow::ErasedWide) held,
-                    (Int) i, (str) at_1, (str) put_1, (list<std::pair<Int, str>>) comp, (Int) x,
-                    (list<Int>) ys, (list<Int>) comp_2, (Int) i_from_1, (Int) i_to_1,
+    list<list<Int>> lists{list<Int>::to_fill(), list<Int>{5}, list<Int>{5, 6, 7}};
+            SNK_ROOTS(lists, (list<Int>) xs, (py::shadow::ErasedWide) held, (Int) i, (str) at_1,
+                    (str) put_1, (list<std::pair<Int, str>>) comp, (Int) x, (list<Int>) ys,
+                    (list<Int>) comp_2, (Int) i_from_1, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1);
-    list<list<Int>> lists{list<Int>(), list<Int>{5}, list<Int>{5, 6, 7}};
-            SNK_KEEP(lists); SNK_GC();
     for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(43);
         {
             auto&& held = list<Int>{0, 1, 2, 3, -1, -2, -3, -4, far_, -far_, -far_ - 1,
@@ -182,7 +181,7 @@ void main()
             SNK_DROP(lists);
     list<Int> ys{0, 1, 0, 0, 3, 0};  SNK_KEEP(ys);
     // L50: print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = py::len(ys);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
