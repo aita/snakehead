@@ -25,14 +25,17 @@ module E = Semantic.Effects
 (* What a call names, where its code is known: the key, the parameters and the body, what it gives, its name and line, its module *)
 type callee = { key : string; params : var list; self : cls option; code : stmt list; ret : ty; shown : string; at : loc; md : string }
 
-let of_call = function
+(* [leaf] false: one that begins an activation too *)
+let of_call ?(leaf = true) =
+  let fits key = (not leaf) || Hashtbl.mem E.leaves key in
+  function
   | Func f when f.extern = None && f.generator = None && f.mono = [] && f.fast.type_params = [] && f.captures = [] && f.captures_self = None
-                && not (Semantic.Names.is_made f.name) && Hashtbl.mem E.leaves (func_key f) ->
+                && not (Semantic.Names.is_made f.name) && fits (func_key f) ->
     Some { key = func_key f; params = List.map (fun (p : param) -> p.pvar) f.fsig.params; self = None; code = f.body; ret = f.fsig.ret;
            shown = f.name; at = f.floc_; md = f.fmod }
   | (Method m | Super m) as c when (not m.mvirtual || (match c with Super _ -> true | _ -> false)) && m.mhost = None && m.mmono = [] && m.mast.type_params = [] && m.mcls.tparams = []
                                    && m.mcls.origin = None && not (is_class_level m) && not m.mcls.value && m.mcls.ckind = CKPlain
-                                   && Hashtbl.mem E.leaves (meth_key m) ->
+                                   && fits (meth_key m) ->
     Some { key = meth_key m; params = List.map (fun (p : param) -> p.pvar) m.msig.params; self = Some m.mcls; code = m.mbody; ret = m.msig.ret;
            shown = shown_method m; at = m.mloc; md = m.mcls.cmod }
   | _ -> None
@@ -113,8 +116,41 @@ let bare (x : expr) = match x.e with
   | Local v -> plain v && not (Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, x.loc))
   | _ -> false
 
-(* The statements that a call becomes, and what gives its value, if it is asked for ([value]) *)
-let expand (c : callee) (x : expr) args order ~value : stmt list * expr option =
+(* The short way of a function that calls itself: the test it begins with, whether the way is where it holds, and what runs then *)
+type short = { test : expr; holds : bool; way : stmt list }
+
+(* A function that calls itself, whose body begins with a test of its parameters, with statements before it at most that call
+   nothing, and one side of it calls nothing: that side *)
+let short_of ~params (body : stmt list) =
+  let leaf b = E.begins_nothing ~known:(fun k -> of_call k <> None) b in
+  let rec go before = function
+    | { s = If (test, a, b); _ } :: rest ->
+      (* (where statements stand before it, it is asked before them: it reads parameters alone, which they do not write) *)
+      let reads_params = ref true in
+      iter_expr (fun y -> match y.e with
+          | Local v -> if not (List.memq v params) || not (plain v) || writes v before then reads_params := false
+          | Int _ | Float _ | Str _ | Bool _ | None_ | Compare _ | IsNone _ | Not _ | And _ | Or _ | Truth _ -> ()
+          | Self | Field _ -> if before <> [] then reads_params := false
+          | _ -> reads_params := false) test;
+      let way side = List.rev before @ (if ends side then side else side @ rest) in
+      if not !reads_params || E.expr_raises test <> [] || E.expr_fails test then None
+      else (match leaf (way a), leaf (way b) with
+          | true, false -> Some { test; holds = true; way = way a }
+          | false, true -> Some { test; holds = false; way = way b }
+          | _ -> None)
+    | s :: rest when leaf [ s ] && not (returns s) -> go (s :: before) rest
+    | _ -> None in
+  go [] body
+
+(* Whether one more activation has room (snakehead::quick_room): it counts none, and where there is no room the call is made, and
+   raises RecursionError as it did *)
+let room loc =
+  let info = { bcall = CFunc "snakehead::quick_room"; bfails = false; balloc = None; bwaits = false; level = Pure; writes_receiver = false; args_escape = ArgsPrinted } in
+  mk (Call (Builtin { bk = Runtime; info }, [ mk (Int 1L) TInt loc ], [ 0 ])) TBool loc
+
+(* The statements that a call becomes, and what gives its value, if it is asked for ([value]). [short]: only that way of the function
+   is put there, and the call stays for the others *)
+let expand ?short ?(inner = Fun.id) (c : callee) (x : expr) args order ~value : stmt list * expr option =
   if size c > most then refuse "%s is not small" c.shown;
   if c.md <> !cur_mod then refuse "%s is another module's" c.shown;
   if value && (x.ty = TNone || not (equal_ty x.ty c.ret) || not (held x.ty)) then refuse "its value is kept in no name";
@@ -192,13 +228,25 @@ let expand (c : callee) (x : expr) args order ~value : stmt list * expr option =
     | Pass -> []
     | SuperInit | BaseInit _ | While _ | ForRange _ | ForList _ | ForIter _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ -> refuse "it is no plain code"
     | _ -> [ s' ] in
-  let code = block c.code in
+  let code = inner (block c.code) in
+  (* [made] where the short way is taken, and the call with the arguments' names elsewhere; [set] keeps its value *)
+  let or_call made set = match short with
+    | None -> made
+    | Some s ->
+      let test = if s.holds then expr s.test else mk (Not (expr s.test)) TBool x.loc in
+      let test = { test with loc = x.loc } in
+      let args = List.mapi (fun i (a : expr) ->
+          let kept = match params.(i) with Some (v : var) -> Hashtbl.find names v.vid | None -> Option.get !self in
+          { kept with loc = a.loc }) (Array.to_list args) in
+      let call = match x.e with Call (k, _, _) -> { x with e = Call (k, args, positions) } | _ -> assert false in
+      let made = if made = [] then [ stmt_at x.loc Pass ] else made in
+      [ stmt_at x.loc (If (mk (And [ test; room x.loc ]) TBool x.loc, made, [ set call ])) ] in
   let none () = [] in
   let made, given =
     if value then
       match code with
       (* (what may raise keeps a statement, whose place a test after it has) *)
-      | [ { s = Return (Some y); _ } ] when !before = [] && equal_ty y.ty x.ty && E.expr_raises y = [] && not (E.expr_fails y) && not (text_raises y) -> ([], Some y)
+      | [ { s = Return (Some y); _ } ] when short = None && !before = [] && equal_ty y.ty x.ty && E.expr_raises y = [] && not (E.expr_fails y) && not (text_raises y) -> ([], Some y)
       | _ ->
         let res = new_local "result" x.ty in
         let give at = function Some y -> [ stmt_at at (Assign (res, y)) ] | None -> refuse "it ends without a value" in
@@ -211,14 +259,14 @@ let expand (c : callee) (x : expr) args order ~value : stmt list * expr option =
         let set v y = stmt_at x.loc (Assign (v, y)) and read v = mk (Local v) x.ty x.loc in
         (match ways made with
          | false, _ -> refuse "it always raises"
-         | true, false -> (made, Some (read res))
+         | true, false -> (or_call made (set res), Some (read res))
          | true, true ->
            (* (a name that one branch alone sets is that block's, unless a statement after it reads it) *)
            let out = new_local "value" x.ty in
-           (made @ [ set out (read res) ], Some (read out)))
+           (or_call made (set res) @ [ set out (read res) ], Some (read out)))
     else
       let give at = function Some (y : expr) when not (bare y) -> [ stmt_at at (ExprStmt y) ] | _ -> [] in
-      (tail ~give ~falls:none code, None) in
+      (or_call (tail ~give ~falls:none code) (fun call -> stmt_at x.loc (ExprStmt call)), None) in
   (List.rev !before @ made, given)
 
 (* Whether the code reads or writes an array's item: a loop over a range that calls such a method has a copy of its own, with
@@ -243,6 +291,14 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
     iter_exprs (fun x -> match x.e with Local v -> is v | _ -> ()) c.code;
     List.iter (iter_stmt (fun s -> List.iter is (written s))) c.code;
     !found in
+  (* the short way of the function whose body this is, where it calls itself *)
+  let found = ref None in
+  let itself callee =
+    match of_call ~leaf:false callee with
+    | Some c when c.key = owner && not making && not top && not (Hashtbl.mem E.leaves owner) ->
+      let s = match !found with Some s -> s | None -> let s = short_of ~params:c.params b in found := Some s; s in
+      Option.map (fun (s : short) -> (s, { c with key = c.key ^ "#short"; code = s.way })) s
+    | _ -> None in
   let known callee (args : expr list) = match of_call callee with
     | Some c when top && names_global c -> None
     | Some c when making && (match args with { e = Self; _ } :: _ -> true | _ -> false) -> ignore c; None
@@ -258,7 +314,14 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
     match x.e with
     | Call (callee, args, order) when x.ty <> TNone -> (
       match known callee args with
-      | None -> x
+      | None -> (
+        match itself callee with
+        | None -> x
+        | Some (short, c) ->
+          candidate cx ~at:x.loc ~what:("the short way of " ^ c.shown) ~keep:x (fun () ->
+              match expand ~short ~inner:block c x args order ~value:true with
+              | made, Some { e = Local v; _ } -> { x with e = Comp (made, v) }
+              | _ -> assert false))
       | Some c ->
         candidate cx ~at:x.loc ~what:(what c) ~keep:x (fun () ->
             if !looping && of_arrays c then refuse "the loop's quick copy has it";
@@ -279,6 +342,12 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
           match block (fst (expand c x args order ~value:false)) with
           | [] -> [ { s with s = Pass } ]
           | made -> made)
+    | ExprStmt ({ e = Call (callee, args, order); _ } as x) when itself callee <> None ->
+      let short, c = Option.get (itself callee) in
+      let args = List.map expr args in
+      let x = { x with e = Call (callee, args, order) } in
+      candidate cx ~at:x.loc ~what:("the short way of " ^ c.shown) ~keep:[ { s with s = ExprStmt x } ] (fun () ->
+          fst (expand ~short ~inner:block c x args order ~value:false))
     | ForRange (v, a, b, step, inner) ->
       let a = expr a in
       let b = expr b in

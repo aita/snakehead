@@ -77,6 +77,23 @@ class Box:
         return a - self.at(
             j)
 
+    def deep(self, n: int, v: int) -> int:
+        self.n += 1
+        if n > 0:
+            return self.deep(n - 1, v + 1) + self.deep(n - 2, v)
+        if v % 7 == 6:
+            raise ValueError("at the end")
+        return self.items[v % 9]
+
+    def down(self, n: int) -> None:
+        if n <= 1:
+            self.put(n, n // (self.n % 4))
+            return
+        self.down(n - 2)
+        self.swap(n % 5, 1)
+        self.down(
+            n - 1)
+
     def link(self) -> "Box | None":
         return self.other
 
@@ -110,6 +127,14 @@ def early(b: Box, i: int) -> None:
     b.put(i, i)
 
 
+def walk(n: int, v: int, b: Box) -> int:
+    if n == 0 or v > 90:
+        return v
+    elif n == 3:
+        v = b.at(v % 11)
+    return walk(b=b, v=walk(n - 1, v + n, b), n=n - 1) - n
+
+
 def said(s: str, v: int) -> int:
     print(s, v)
     return v
@@ -131,7 +156,7 @@ def expr(r: random.Random, depth: int) -> str:
     return r.choice([
         lambda: f"b.at({small()})", lambda: f"b.take({small()})", lambda: f"b.bump({e()})", lambda: f"half({e()})",
         lambda: f"div({e()}, {e()})", lambda: f"pick({e()}, {e()}, {e()} > 2)", lambda: f"b.inner({small()}, {small()})",
-        lambda: f"b.at2({small()})", lambda: f"({e()} + {e()})", lambda: f"({e()} * 2 - {e()})", lambda: f"said('{r.randrange(9)}', {e()})",
+        lambda: f"b.at2({small()})", lambda: f"b.deep({r.randrange(5)}, {e()})", lambda: f"walk({r.randrange(6)}, {e()}, b)", lambda: f"({e()} + {e()})", lambda: f"({e()} * 2 - {e()})", lambda: f"said('{r.randrange(9)}', {e()})",
         lambda: f"(x := {e()})", lambda: f"({e()} if b.count() > 3 else {e()})", lambda: f"int(b.ratio({e()}))",
         lambda: f"pick(b=x, a=(x := {e()}), c={e()} < 4)",
         # (a call on a line below that of the call it is an argument of moves the outer one's line, with this rewrite or without)
@@ -142,7 +167,7 @@ def statement(r: random.Random) -> list[str]:
     e = expr(r, r.choice([1, 1, 2]))
     return r.choice([
         lambda: [f"x = {e}"], lambda: [f"x += {e}"], lambda: [f"b.put({expr(r, 1)}, {e})"], lambda: [f"b.swap(k, {expr(r, 1)})"],
-        lambda: [f"nothing({e})"], lambda: [f"early(b, {e})"], lambda: [f"if {e} > k and b.at(k) > {expr(r, 0)}:", "    x -= 1", "else:", f"    x = {expr(r, 1)}"],
+        lambda: [f"nothing({e})"], lambda: [f"b.down({r.randrange(6)})"], lambda: [f"early(b, {e})"], lambda: [f"if {e} > k and b.at(k) > {expr(r, 0)}:", "    x -= 1", "else:", f"    x = {expr(r, 1)}"],
         lambda: ["w = 0", f"while b.clamp({expr(r, 1)}, 0, 3) >= w:", "    w += 1", f"    x += b.at(w % {r.choice([5, 9])})"],
         lambda: ["try:", f"    x = {e}", "except (IndexError, KeyError):", f"    x = {expr(r, 1)}", "finally:", "    b.bump(1)"],
         lambda: ["o = b.link()", "if o is not None:", f"    x += o.at({expr(r, 0)})"],
@@ -200,7 +225,23 @@ class D:
         return not self.even(leaf(n))
 
 
+# (its short way is put into it: at which depth it is still taken, and the call made)
+def short(n: int) -> int:
+    if n == 0:
+        return 0
+    return short(n - 1) + 1
+
+
+def ends(n: int) -> str:
+    try:
+        return str(short(n))
+    except RecursionError:
+        return "too deep"
+
+
 def main() -> None:
+    for n in range(985, 1005):
+        print(n, ends(n))
     d = D()
     try:
         d.down(0)
