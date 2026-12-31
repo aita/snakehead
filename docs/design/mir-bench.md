@@ -276,5 +276,5 @@ The same measurement (0.7 s a run) with [mir-functions.md](mir-functions.md), se
 | NBody | 58.8 (83.0) | 35.1 (61.9) | 33.4 (55.6) | 99.8 (120.2) | 40.3 (48.1) | 2.85 | 1.15 | 2.99 | 1.21 |
 
 - **Only `Json` gained for certain**: 95 ms where it was 119, by turns with today's JIT, which stayed at about 120. It is level with PyPy and LuaJIT now, within the noise.
-- **The means are as they were**: 1.49 and 1.45 without hints (1.65 and 1.55), 1.98 and 1.78 with them (2.08 and 1.80).
+- **The means are lower: 1.49 and 1.45 without hints (1.65 and 1.55), 1.98 and 1.78 with them (2.08 and 1.80). How much of that is the noise cannot be told.** Against today's JIT, which both runs have, MIR's went from 1.50 to 1.48. The two VMs by turns, 15 runs of 8 programs without hints: medians between 0.92 and 1.37, and `Mandelbrot`, whose code is the same, 0.97 by the median and 0.83 by the fastest. So no loss is shown, and one of some per cent, by the test at each stored reference, is not excluded.
 - `Richards` without hints may be some 5 to 10% slower than by today's JIT (0.91 here, 0.91 to 1.02 in shorter runs): its functions are tried and given up.
