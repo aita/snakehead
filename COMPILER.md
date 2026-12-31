@@ -102,6 +102,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The recursion limit and the native stack | built | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Threads: collecting the shared heap while they run | built | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
 | Threads: an owner for shared objects | dropped | [docs/design/threads-owner.md](docs/design/threads-owner.md) |
+| `asyncio`, a system of tasks on several cores, and the I/O runtime below both (for 0.7) | proposed, not built | [docs/design/asyncio.md](docs/design/asyncio.md) |
 | A moving mini collector: mostly-copying compaction | built in part | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | The mini collector in short steps: a mark and a sweep beside the program | a trial | [docs/design/mini-steps.md](docs/design/mini-steps.md) |
 | `gc.freeze()`: a scene that no collection looks at | a trial | [docs/design/freeze.md](docs/design/freeze.md) |
