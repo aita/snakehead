@@ -151,6 +151,17 @@ let make (k : kind) dir =
   let g = Build.generate ~project:Semantic.Project.empty root in
   (* (one whose code holds its file's name, which a program has from where it lies: that is each program's own) *)
   let placed n = List.exists (fun (n', h, c) -> n = n' && (Build.contains h "\"stdlib/" || Build.contains (Option.value c ~default:"") "\"stdlib/")) g.headers in
+  (* (with threads a module may include the header of one whose class its Protocols meet, the first module's, and name nothing of it. The line
+     stays, empty: the source map counts lines) *)
+  let own = "#include \"" ^ g.root_name ^ ".hpp\"" in
+  let apart text = String.concat "\n" (List.map (fun l -> if l = own then "" else l) (String.split_on_char '\n' text)) in
+  let g = { g with
+            headers = List.map (fun (n, h, c) -> if n = g.root_name then (n, h, c) else (n, apart h, Option.map apart c)) g.headers;
+            imports = List.map (fun (n, is) -> (n, List.filter (( <> ) g.root_name) is)) g.imports } in
+  let space = "::" ^ Hir.namespace_of g.root_name ^ "::" in
+  List.iter (fun (n, h, c) ->
+      if n <> g.root_name && (Build.contains h space || Build.contains (Option.value c ~default:"") space) then
+        failwith ("internal error: the library's " ^ n ^ " names the class that stands for its users")) g.headers;
   let std n = n <> g.root_name && not (placed n) in
   List.iter (fun (n, h, c) ->
       if std n then begin

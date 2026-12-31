@@ -2,13 +2,48 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided by the owner for 0.5 in the seven points of section 11, nothing built** (2026-12-30). What section 11 does not name is **[Proposed]**. The owner's words: 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく / C++のコードをいつ生成するかは検討」: the results of the checks, the types among them, can be
+**Status: decided by the owner for 0.5 in the seven points of section 11; built in part** (2026-12-31: section 0 says what, and what is not). What section 11 does not name is **[Proposed]**. The owner's words: 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく / C++のコードをいつ生成するかは検討」: the results of the checks, the types among them, can be
 kept; libraries can be built beforehand; when the C++ is generated is to be looked at.
 Marks: **measured** (here, section 2, or on the page linked), **read** (in the code at `827bbb5d`), *est.* (a guess).
 
 It builds on [separate-compilation.md](separate-compilation.md), called *SC* here, and does not repeat it: the unit (SC 3), the remedies O, S, T, G, J for what later code can undo (SC 5), and the test that
 a lost fact is found (SC 11) hold as they are. **Inference across a border (SC 6) does not**: the owner decided two language modes the same day, `snakehead` and `cpython` (`types-and-options.md` (`claude/05-types-design`), called *TO* here), and with them what a unit shows to others; sections 3, 4, 6 and 8 follow that. New here: what exactly is kept now that the HIR is H1 and H2, libraries as something one can build, the choice of when the C++ is made, and figures.
 Pages on other branches: `hir-check.md` (`claude/05-hir-check`), `ir-layers.md` (`claude/05-bytecode-design`), and `loading.md` as it is on `claude/05-loading` (its sections 9 to 13).
+
+## 0. What is built
+
+| step of section 10 | state |
+|---|---|
+| 0 | on `claude/05-speed-misc`, not here |
+| 1, 2: units kept in memory, the format | **not built** (below) |
+| 3: the library shipped | **its C++ is** (`snakehead prebuild -o`, `library-cpp` beside the compiler), its H2 is not |
+| 4: the library's C++ once for dev | **built**, another way than planned (below) |
+| 5: the program's units, third-party packages, `prebuild` | `prebuild` is **built**, and what `check` said is kept **for a whole program**; units are not |
+| 6: release from kept H2 | not built, as there is none |
+| 7: `app.exports` | **built**: `Driver.Given_out`, `vm --module --against` |
+
+**The shared C++ of the library** ([build.md](../build.md#the-library-of-a-development-build)). The plan was to give each analysis an open form (SC, remedy O) and so to have each module's text
+come out the same in every program. Built instead: the whole library is compiled once as a program of its own, all of it reached, and its text taken by every
+development build. What its users may do comes from a class in that program's first module, whose methods keep what they are given, call what is not known and
+raise what they like (`Driver.Shared_library.root_text`): it stands where a type parameter or a Protocol does, so the analyses that see a whole program find the worst by
+themselves. Function values raise anything, as in a program that loads modules. Every method that is written on demand is written (remedy T).
+
+What the program's own analyses say of a library function stays true of the shared text, since both compile the same Python; what must agree is the **shape** of the C++:
+layouts, signatures, names, virtual functions. That is compared, header against header, for each module and program (`Cppgen.Declared`), and a module that lacks
+something keeps the program's own C++, with those that import it (remedy J, for these modules alone). A name that the C++ hides another by is chosen module by
+module for this.
+
+**`check` keeps what it said, for a program and not for a unit**: every file read or looked for is noted with the answer (`Syntax.Seen`), so nothing that a check rests on
+is left out by oversight, and an edit makes all of the program checked again.
+
+**Why no units of the check.** The inference and the search for names that are `Any`s go over the whole program again and again, with the library in it, and leave their findings in tables that no
+module owns; steps 1 and 2 need those taken apart first. For `check` of a program with `re` (0.17 s) the parts that they would save are: loading 0.06, inference 0.03, bodies 0.03, analyses 0.04.
+
+**Units with no path between them at the same time** (SC 3): `prebuild` checks each package in a process of its own, several at once. Within one program it would lose: of 400 modules (3.3 s without the
+order of initialisation, which step 0 mends) the check of all modules is 0.36 s, loading 0.47 and the analyses of the whole program 2.43; a process for each unit would have to
+send its checked trees back, which takes longer than the 0.36 s.
+
+FIGURES
 
 ## 1. In short
 

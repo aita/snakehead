@@ -477,7 +477,7 @@ let library_setting () = Sys.getenv_opt "SNAKEHEAD_LIBRARY_SHARED"
 let may_share ~modules (project : Semantic.Project.t) =
   library_setting () <> Some "0" && not modules && project.main = None && project.runner = None && project.entry = None && project.register = Reg_none
   && !Syntax.Int_mode.bigint && !Syntax.Int_mode.eager_free && not !Syntax.Int_mode.assert_ranges && not !Semantic.Relations.host_threads
-  && !Semantic.Context.test_names = None && !Opt.off = [] && Semantic.Value_classes.setting () = None
+  && !Semantic.Context.test_names = None && !Opt.off = [] && (match Semantic.Value_classes.setting () with None | Some "check" -> true | Some _ -> false)
   && Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = None && not !Semantic.Ffi.web && not (Semantic.Project.has_host project)
 
 (* [generate] for such a program: its own C++, the library's shared *)
@@ -1522,7 +1522,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
               (* a standard module: its object from the shared cache, or compiled there *)
               let shared = match std_cache_root t ~modules with
                 | Some root when Semantic.Stdmods.is_std_module name || List.mem name g.shared ->
-                  let text d = let _, h, c = List.find (fun (n, _, _) -> n = d) g.headers in (d, h, c) in
+                  let text d = match List.find_opt (fun (n, _, _) -> n = d) g.headers with Some (_, h, c) -> (d, h, c) | None -> failwith ("internal error: " ^ name ^ " includes " ^ d ^ ", which the program has not") in
                   let hs = List.map text (List.sort_uniq compare (closure name)) in
                   let id = Summary.digest (String.concat "\n"
                       ("std 1" :: object_opts @ runtime_stamps

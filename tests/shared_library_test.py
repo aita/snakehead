@@ -116,6 +116,7 @@ def main() -> int:
                 other = texts(dirs[1] / k)
                 failed += [f"{k}/{n} is another text the second time" for n in sorted(other.keys() | lib.files[k].keys()) if other.get(n) != lib.files[k].get(n)]
             here = str(ROOT).encode()
+            failed += [f"{k}/{n} names the module that stands for the library's users" for k in KINDS for n, t in lib.files[k].items() if b"snk_library" in t]
             failed += [f"{k}/{n} names the directory it was made in" for k in KINDS for n, t in lib.files[k].items() if here in t or tmp.encode() in t]
             program = Path(tmp, "overrides.py")
             program.write_text(OVERRIDES)
