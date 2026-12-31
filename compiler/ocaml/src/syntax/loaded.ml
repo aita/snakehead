@@ -42,6 +42,9 @@
 
 module A = Ast
 
+(* A digest of its sources, which each form of it has in it: two in one directory that were made of others are told apart (runtime/vm/loading.inc) *)
+let source = ref ""
+
 let compiled = [ "typing"; "typing_extensions"; "__future__"; "dataclasses"; "enum"; "abc"; "collections"; "collections.abc"; "functools"; "itertools";
                  "operator"; "bisect"; "heapq"; "importlib"; "math"; "time"; "sys"; "string"; "textwrap"; "pprint"; "graphlib"; "colorsys"; "snakehead"; "snakehead_sys" ]
 

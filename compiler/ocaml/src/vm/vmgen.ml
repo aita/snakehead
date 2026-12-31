@@ -5056,6 +5056,7 @@ let exports_table ~name (p : program) =
   let shown = !Semantic.Front.exports in
   u32 b (instructions_hash ());
   str b name;
+  str b (if name = "" || !Syntax.Loaded.source = "" then "" else "snakehead-source " ^ !Syntax.Loaded.source ^ "\n");   (* (found in the file by that) *)
   u32 b (List.length shown);
   List.iter (fun (e : Semantic.Front.export) ->
       str b e.of_module;
@@ -5153,7 +5154,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 35;
+  u16 b 36;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

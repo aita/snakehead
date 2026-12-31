@@ -592,6 +592,7 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
   let libs_to_ship = if o.libs = None && project.libs = None then Driver.Native.Static else libs in
   if o.pgo && form <> Native then failwith "--pgo is of a program compiled to C++ for this machine";
   if o.args <> [] && not o.pgo then failwith "build runs nothing, so it takes no arguments after --: they are for --pgo, or for snakehead run";
+  if o.out = Some file then failwith (Printf.sprintf "-o %s is the program itself" file);
   (* a program built to be moved finds its files beside itself; one run here, or a dev build, by
      the source's path (Syntax.Place) *)
   let release = Option.value o.release ~default:(o.pgo || project.release) in
@@ -738,6 +739,8 @@ let of_program cmd o =
     | "build" -> form_of_build o project
     | "run" | "test" -> if o.target <> None then Wasm else if o.vm = Some false || (cmd = "run" && o.vm = None && project.run_native) then Native else Image
     | _ -> if o.target <> None || (project.target <> None && not formed) then Wasm else Native in
+  (* (the VM's threads take turns, whatever is said of those of C++) *)
+  if cmd <> "check" && Kinds.on_vm form then Syntax.Threads.racy := false;
   (* (a VM image runs on any system) *)
   Syntax.Implicit_import.target :=
     (match form with Wasm -> Some "WebAssembly" | Image -> None | Native | Standalone -> if Sys.win32 then Some "Windows" else None);

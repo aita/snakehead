@@ -54,7 +54,7 @@ ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "held", "refused", "library")
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", "keeps.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
 
 DERIVES = "derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet"
 # With --native: the plugins that are loaded as bytecode all the same, and what the compiler says of them
@@ -478,7 +478,7 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions")),
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("keeps_app", "keeps.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions")),
                                     ("open_all_app", "open_all.build", ["open_bare", "open_hinted"])]:
             if self.wraps and name == "std_app":   # (it imports decimal, which needs ints of any size)
                 continue
@@ -650,6 +650,26 @@ class Suite:
         self.expect("renamed", self.call(d, "renamed", "f"), "librenamed.so: it is the module loud")
         (d / "loud.shbc").write_bytes(b"no image")
         self.expect("both", self.call(d, "loud", "f"), "it ran\ncalled")
+        # one that does not go with the program: the bytecode beside it, which the log says; not where the library is broken, or one of the two is old
+        r = self.module(d / "loud.py", d / "bytecode.shbc")
+        if r.returncode != 0:
+            self.fail("bytecode.shbc", r.stderr)
+        shutil.copy(d / "bytecode.shbc", d / "loud.shbc")
+        self.expect("both, whole", self.call(d, "loud", "f"), "it ran\ncalled")
+        for what in ("runtime", "text", "two"):
+            shutil.copy(d / "bytecode.shbc", d / what / "loud.shbc")
+            self.expect(f"{what}, with bytecode", self.call(d / what, "loud", "f"), "it ran\ncalled")
+        logged = subprocess.run([*self.program(self.out / "caller", "caller"), str(d / "runtime"), "loud", "f"], capture_output=True, text=True, env={**self.env, "SNAKEHEAD_LOAD_LOG": "1"}, timeout=60)
+        self.expect("log", logged.stderr, f"snakehead: {d}/runtime/libloud.so is not used: it does not go with this program: runtime ")
+        self.expect("log", logged.stderr, f"snakehead: the module loud is {d}/runtime/loud.shbc\n")
+        shutil.copy(d / "bytecode.shbc", d / "cut" / "loud.shbc")
+        self.expect("cut, with bytecode", self.call(d / "cut", "loud", "f"), "the file is cut")
+        (d / "later").mkdir()
+        (d / "later" / "loud.py").write_text("print('it ran again')\n\n\ndef f():\n    return 2\n", encoding="utf-8")
+        for place in ("runtime", "."):
+            self.module(d / "later" / "loud.py", d / place / "loud.shbc")
+            self.expect("another source", self.call(d / place, "loud", "f"), "were made of different sources, so that it matters which of them is used: build both again, or remove one")
+        shutil.copy(d / "bytecode.shbc", d / "loud.shbc")
         # other options than the program's; and a program that refuses such modules
         for own in (["--no-debug"], ["--release", "--no-debug"]):   # (these change nothing that the two must agree on)
             r = subprocess.run([str(self.snakehead), "build", "--lib", *[o for o in options if o != "--release"], *own, str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)

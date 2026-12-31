@@ -152,27 +152,35 @@ bool is_cut(const std::string& bytes)
     return head.e_shoff > bytes.size() || std::size_t{head.e_shnum} * head.e_shentsize > bytes.size() - head.e_shoff;
 }
 
-std::string open_library(const std::string& file, const std::string& name)
+Native look_at(const std::string& file, const std::string& name)
 {
     const int f = detail::open_file(file.c_str(), false);
     if (f < 0)
-        return "it cannot be read";
+        return {"it cannot be read", ""};
     const std::string bytes = detail::read_rest(f);
     detail::close_file(f);
     if (std::string why = wrong_file(bytes); !why.empty())
-        return why;
+        return {why, ""};
     const std::string before = mark();
     const std::size_t at = bytes.find(before);
     if (at == std::string::npos)
-        return "it is no compiled module of Snakehead's";
+        return {"it is no compiled module of Snakehead's", ""};
     const char* const text = bytes.data() + at + before.size();
     std::string_view key(text, strnlen(text, bytes.size() - at - before.size()));
+    const std::string_view last = "source ";
+    const std::size_t digest = key.rfind(last);
+    const std::string source(digest == std::string_view::npos ? std::string_view() : key.substr(digest + last.size(), key.find('\n', digest) - digest - last.size()));
     if (const std::string_view module = line_of(key); module != "module " + name)
-        return "it is the " + std::string(module);
-    if (std::string why = differs(key, snakehead_native_key); !why.empty())
-        return "it does not go with this program: " + why + ". Build it again with this Snakehead (`snakehead build --lib`) and the program's options";
+        return {"it is the " + std::string(module), ""};
+    if (const std::string why = differs(key, snakehead_native_key); !why.empty())
+        return {"it does not go with this program: " + why + ". Build it again with this Snakehead (`snakehead build --lib`) and the program's options", source};
     if (is_cut(bytes))
-        return "the file is cut";
+        return {"the file is cut", source, true};
+    return {"", source};
+}
+
+std::string open_library(const std::string& file)
+{
     // (global: what two libraries have of one template of the runtime's is one, as its address says a type. Their own names are not in it)
     // By its whole path: a name alone is looked for among the system's libraries, which may have one of that name (libssl.so)
     const std::unique_ptr<char, decltype(&std::free)> path(realpath(file.c_str(), nullptr), &std::free);
@@ -194,7 +202,7 @@ std::string open_library(const std::string& file, const std::string& name)
     return "";
 }
 
-[[maybe_unused]] const bool there = (open_native = open_library, true);
+[[maybe_unused]] const bool there = (look_at_native = look_at, open_native = open_library, true);
 
 }  // namespace
 }  // namespace snakehead::vm::border

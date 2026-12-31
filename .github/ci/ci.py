@@ -240,6 +240,7 @@ JOBS = [
         py("tests/loading_test.py", "--compiled", "--release", "--fuzz", "300", "--corpus", "12"),
         py("tests/loading_test.py", "--native", "--corpus", "12"),   # (modules compiled to C++ too)
         py("tests/loading_test.py", "--native", "--release", "--corpus", "40"),
+        py("tests/loading_test.py", "--native", "--vm", "--corpus", "12"),
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
         # the program's tests on the VM, and against its compiled C++
         py("tests/test_command_test.py"),

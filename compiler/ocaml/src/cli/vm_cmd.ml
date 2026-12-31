@@ -312,6 +312,7 @@ let module_files file =
 let import_all ~name ~root ?(rewrite = fun _ -> None) files =
   let text = String.concat "" (List.map (fun (m, _) -> "import " ^ m ^ "\n") files) in
   Semantic.Front.loaded := Some (name, List.map snd files);
+  Syntax.Loaded.source := Digest.to_hex (Digest.string (String.concat "\000" (List.concat_map (fun (m, f) -> [ m; Syntax.Parse.read_file f ]) (List.sort compare files))));
   Semantic.Front.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else rewrite path);
   Semantic.Dynamic.forced := List.map snd files
 
@@ -373,6 +374,8 @@ let build_module ?out file build =
   let out = Filename.concat place made_name in
   (* (under another name first: a program that runs may have the one that is there open) *)
   if not (Sys.file_exists out && Digest.file out = Digest.file made) then begin
+    if Driver.Loadable.key_of out <> Driver.Loadable.key_of made && Driver.Loadable.key_of out <> None then
+      Printf.eprintf "note: %s was for programs of another Snakehead, compiler or options, and is replaced\n%!" out;
     Driver.Build.copy_file_atomic made out;
     if not (Sys.file_exists out && Digest.file out = Digest.file made) then failwith (out ^ " cannot be written")
   end;

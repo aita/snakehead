@@ -13,6 +13,15 @@ let file_name name = if Sys.win32 then name ^ ".dll" else if Lazy.force Toolchai
 (* What is in a library before its key (native.cpp) *)
 let mark = "\nsnakehead-module-key\n"
 
+(* What the library [path] says that it was made with, without its sources: None for another file *)
+let key_of path =
+  if not (Sys.file_exists path) then None else
+    let text = In_channel.with_open_bin path In_channel.input_all in
+    match Str.search_forward (Str.regexp_string mark) text 0 with
+    | exception Not_found -> None
+    | at -> let from = at + String.length mark in
+      Some (String.split_on_char '\n' (String.sub text from (String.index_from text from '\000' - from)) |> List.filter (fun l -> not (String.starts_with ~prefix:"source " l)))
+
 (* What stands in the way of the library of [name] in [dir]: on Linux CPython would take it for the module lib[name]; and a library that is not
    Snakehead's is not written over (libssl.so) *)
 let check_place ~dir name =
@@ -74,7 +83,7 @@ let key (t : Toolchain.t) ~checks ~runtime =
                        "flags " ^ flags;
                        "runtime " ^ digest runtime ] ^ "\n"
 
-(* What the processor must have for the module's code, as the compiler says it by its macros (--cpu): the last line of the module's key *)
+(* What the processor must have for the module's code, as the compiler says it by its macros (--cpu): the last line of the module's key, but for its sources' digest *)
 let cpu_line =
   let features = [ ("SSE3", "sse3"); ("SSSE3", "ssse3"); ("SSE4_1", "sse4.1"); ("SSE4_2", "sse4.2"); ("POPCNT", "popcnt"); ("AVX", "avx"); ("AVX2", "avx2"); ("BMI", "bmi"); ("BMI2", "bmi2");
                    ("FMA", "fma"); ("F16C", "f16c"); ("LZCNT", "lzcnt"); ("MOVBE", "movbe"); ("AVX512F", "avx512f"); ("AVX512CD", "avx512cd"); ("AVX512BW", "avx512bw"); ("AVX512DQ", "avx512dq");
@@ -101,7 +110,8 @@ extern const char snakehead_module_key[];
 const char snakehead_module_key[] =
     "\nsnakehead-module-key\n"
 %s
-%s;
+%s
+    "source %s\n";
 struct snakehead_module_source {
     const char* file;
     const char* text;
@@ -112,7 +122,7 @@ const snakehead_module_source snakehead_module_sources[] = {
 };
 void snakehead_module_start() { %s::snk_h_start(); }
 }
-|} name root (literal ("module " ^ name ^ "\n" ^ key)) cpu_line
+|} name root (literal ("module " ^ name ^ "\n" ^ key)) cpu_line !Syntax.Loaded.source
     (String.concat "" (List.map (fun (file, source) -> Printf.sprintf "    {%s,\n%s},\n" (String.trim (literal ~line:"" file)) (text source)) sources)) (Hir.namespace_of root)
 
 let program_key key =

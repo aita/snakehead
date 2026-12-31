@@ -154,15 +154,21 @@ can check: like CPython's extension modules, they may do whatever the program ma
   `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead build --lib --vm plugins/pack` makes
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
 - **Compiled to C++** (Linux, clang or GCC): `snakehead build --lib plugins/greet.py` makes `plugins/libgreet.so`, a shared library, which the program
-  loads as it does the `.shbc`, and before one in the same directory. The module does the same in either form, but for what is listed below.
-  - **Build both with the same Snakehead, C++ compiler and options** (`--release`, `--int`, `--no-debug`, ...). A module made otherwise is an `ImportError` that names what differs, before anything of it runs.
-    So it is for modules you build together with the program: while you develop them, or shipped with it. For others, use bytecode.
+  loads as it does the `.shbc`, and before one in the same directory. The module does the same in either form, but for what is listed below. One file goes with the program on the VM (`snakehead run`),
+  compiled to C++, and compiled with `--release`, whatever profile it has itself.
+  - **Before it is opened, the program compares what both were built with**: the version of Snakehead, the C++ compiler and its version, `--int`, the garbage collector, threads, the runtime's own
+    sources and what the project file or `SNAKEHEAD_CLANG_FLAGS` adds to the compiler's options; that the file is whole and of this system; and that the processor has each instruction set that it was compiled for (`--cpu`). A library that does not go with the
+    program is left alone, and **the `greet.shbc` beside it, or further on `sys.path`, is loaded instead**; with none, an `ImportError` names each thing with both values, before anything of the module runs. `SNAKEHEAD_LOAD_LOG=1` in the environment
+    says on stderr which library was not used and why, as bytecode is slower. A library built with `--debug-checks` needs a program that has them too.
+  - So a module can be shipped with the program, or on its own, for programs made by the **same version of Snakehead with the same C++ compiler**. Any other needs it built again; bytecode needs the same version of Snakehead alone.
+  - Where both forms are in one directory, build both again when the source changes: two that were made of different sources are an `ImportError`, as it would matter which of them is used.
+    `snakehead run` builds its VM with clang, or with the compiler that `CXX` names: with `CXX=g++` it takes what GCC compiled.
   - **Nothing can check what it does**, as an image is checked: it is machine code, and may do whatever the program may. Load only what you trust as the program itself. A program that loads what others wrote
     refuses such modules with `build(load_native=False)` in its project file.
   - Keep the libraries in a directory of their own, not beside the executable: a module `ssl` is `libssl.so`, as the system's is. `build --lib` stops where a module `libgreet.py` is beside
     `greet.py`, as CPython would take the library for that one.
   - A module that has a class deriving from one of the program's, of another module's or of the library's does not compile so yet: load that one as bytecode. No class of another
-    module derives from one of a compiled module either. Not with `--static-cxx`.
+    module derives from one of a compiled module either. Not with `--static-cxx`, nor in the file that `build --vm --standalone` makes: such a program loads the `.shbc`, or says why it cannot load the library.
   - A changed module is found by the next run of the program, not by one that is running.
   - What it does otherwise than the same module as bytecode: its functions and classes are there from the start of its top, also for a module that it imports and that imports it back; `memoryview()`
     and what else dynamic code compiled to C++ does not have is a `TypeError`; and the standard modules that it imports, but for the small ones that are copies in it, are the VM's. So a generic method of an object

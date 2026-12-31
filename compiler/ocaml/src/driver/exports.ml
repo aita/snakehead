@@ -271,14 +271,15 @@ let with_users ~(project : Semantic.Project.t) load =
    returns. What the module gives there goes through it, so that typed code gets values of the type (steps_of and typed_function in
    runtime/vm/dynamic.inc; compiled to C++: Dyn_conv.to_text). The program is loaded still, whose types these are *)
 let steps library =
-  let found = Hashtbl.create 8 and yields = ref [] and calls = ref [] and others = ref [] in
+  let found = Hashtbl.create 8 and yields = ref [] and any = ref false and calls = ref [] and others = ref [] in
   let other py = match List.assoc_opt py !others with
     | Some n -> n
     | None -> let n = Printf.sprintf "_y%d" (List.length !others) in others := !others @ [ (py, n) ]; n in
   let takes t = t = TNone || Lowering.Dyn_conv.to_text t "x" <> None in
   let once key f = if not (Hashtbl.mem found key) then (Hashtbl.replace found key (); f ()) in
   let rec ty (t : ty) = match t with
-    | TIter y | TGen (y, _, _) when y <> TAny ->
+    | TIter TAny | TGen (TAny, _, _) -> any := true
+    | TIter y | TGen (y, _, _) ->
       ty y;
       (match Adapters.hint other y with
        | h when takes y -> once ("i" ^ h) (fun () -> yields := h :: !yields)
@@ -311,13 +312,20 @@ let steps library =
             | Semantic.Context.GClass c when c.cmod = cmod -> cls c
             | Semantic.Context.GVar v -> ty v.vty
             | _ -> ())) (Hashtbl.find_opt Semantic.Context.pctx.module_globals cmod)) mod_pynames);
-  if !yields = [] && !calls = [] then ""
+  if !yields = [] && not !any && !calls = [] then ""
   else begin
     let b = Buffer.create 256 in
     let line fmt = Printf.ksprintf (fun s -> Buffer.add_string b s; Buffer.add_char b '\n') fmt in
     line ""; line "from collections.abc import Callable, Iterator"; line "from typing import TYPE_CHECKING, Any"; line "from importlib import _keep";
     if !others <> [] then line "if TYPE_CHECKING:";
     List.iter (fun (py, n) -> line "    import %s as %s" py n) !others;
+    if !any then begin
+      line ""; line "";
+      line "def _snk_steps_any(xs: Any) -> Iterator[Any]:";
+      line "    for x in xs:"; line "        yield x";
+      line ""; line "";
+      line "_keep(_snk_steps_any)"
+    end;
     List.iteri (fun i h ->
         line ""; line "";
         line "def _snk_steps%d(xs: Any) -> Iterator[%s]:" i h;
