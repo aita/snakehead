@@ -498,6 +498,8 @@ PROGRAMS += [
     ("dynamic_statistics_means", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", []),
     ("dynamic_short_ways", "tests/modules/dynamic_short_ways/dynamic_short_ways.py", "tests/modules/dynamic_short_ways/dynamic_short_ways.py", []),
     ("spent_texts", "tests/modules/spent_texts/spent_texts.py", "tests/modules/spent_texts/spent_texts.py", []),
+    ("bytearray_slices", "tests/modules/bytearray_slices/bytearray_slices.py", "tests/modules/bytearray_slices/bytearray_slices.py", []),
+    ("std_shlex_split", "tests/modules/std_shlex_split/std_shlex_split.py", "tests/modules/std_shlex_split/std_shlex_split.py", []),
     ("dynamic_std_operators", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", []),
     ("dynamic_issubclass", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
@@ -536,6 +538,8 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{p}", f"tests/cycles/{d}/{p}", []
 PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.py", [])
              for d in ("early", "classread", "earlycall", "callback", "virtual", "pkgcycle", "copied", "flagok", "dynamic",
                        "globalset", "fncopy", "solo", "threeway", "paramdefault")]
+# a cycle that only the C++ has: a method's copy for a class of a module that imports its own
+PROGRAMS += [("cycle_copiedbox", "tests/cycles/copiedbox/copiedbox.py", "tests/cycles/copiedbox/copiedbox.py", [])]
 # an exception raised in a generic function (inline in the cycle's unit) of each module of a cycle:
 # the traceback's line comes from that module's section of the unit's source map
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]

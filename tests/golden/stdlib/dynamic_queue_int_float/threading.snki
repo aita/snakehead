@@ -47,4 +47,4 @@ class Condition: heap
   def notify_all() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError; may allocate
 def _time() -> float: noalloc
 def $init() -> None: may allocate
-cpp-interface b5824027ffd34248eeb9249ece9c33fe
+cpp-interface 7729590ce1bc6db79b89109cca0cb4b9

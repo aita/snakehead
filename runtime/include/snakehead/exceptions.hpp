@@ -5,7 +5,7 @@
 // generators.hpp, which raises GeneratorExit and StopIteration; not on its own.
 //
 // The fields that would need types defined after core.hpp (a tuple of Any, a list of str) are
-// kept as their heap objects: `args_` is a ListObject<Any> (the tuple; null for ()), `notes_` a
+// kept as their heap objects: `args()` is a ListObject<Any> (the tuple; null for ()), `notes_` a
 // ListObject<str> (null until add_note()). StopIteration.value and SystemExit.code are read from
 // args; an OSError's own attributes are `os_error_`, since its file names are not in its args.
 #pragma once
@@ -34,6 +34,18 @@ struct Traceback : Object {
     inline void trace_fields(Tracer& t) const { t.edge(next); }
 };
 
+struct BaseException;
+namespace detail {
+// (errors.cpp) what a read of e.args or of e.__traceback__ makes, the first time
+SNAKEHEAD_COLD Object* make_lone_args(const BaseException* e);
+SNAKEHEAD_COLD void make_traceback(BaseException* e);
+// The entry of a frame whose line, and whether it stands for several, takes a search (the register VM's): made by
+// entries(e, f, place), which calls add_trace for each, once something looks at the traceback.
+using LateEntries = void (*)(BaseException* e, const Function* f, std::int32_t place);
+SNAKEHEAD_COLD void tb_later(const Function* f, std::int32_t place, LateEntries entries);
+SNAKEHEAD_COLD void add_trace(BaseException* e, const Function* f, std::int32_t line);
+}  // namespace detail
+
 // -- the exception object -------------------------------------------------------------------
 
 // Every exception, the runtime's and the script's. Its fields are CPython's attributes:
@@ -45,11 +57,24 @@ struct Traceback : Object {
 struct BaseException : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    Object* args_ = nullptr;                // a ListObject<Any>: the tuple of args; null for ()
+    // Most exceptions are caught by their class and dropped, so what only a look at one needs is made then: the
+    // tuple of a single argument, a str or a small int (args()), and the first entries of the traceback (trace()).
+    enum class Lone : std::uint8_t { none, text /* a constant's address */, string /* a StrObject */, number };
+    Object* made_args_ = nullptr;           // a ListObject<Any>: the tuple of args; null for (), and until args() makes it of lone_
+    Object* lone_string_ = nullptr;
+    std::int64_t lone_number_ = 0;          // (or the constant's address)
     BaseException* cause = nullptr;         // __cause__
     BaseException* context = nullptr;       // __context__
-    Traceback* traceback = nullptr;         // __traceback__: the outermost entry, or null
+    Traceback* made_traceback_ = nullptr;   // __traceback__ (trace()): the outermost entry, or null
     Object* notes_ = nullptr;               // a ListObject<str>: __notes__, null until add_note()
+    // the entries added since, not made yet: those of a raise caught here or by the caller
+#if !defined(SNAKEHEAD_THREADS)   // (there another thread may look at the exception too)
+    static constexpr int near_frames = 2;
+    const Function* near_function_[near_frames] = {};
+    std::int32_t near_line_[near_frames] = {};   // (< 0: tb_later's)
+    std::uint8_t near_ = 0;
+#endif
+    Lone lone_ = Lone::none;
     bool suppress_context = false;          // __suppress_context__, set by `raise ... from`
     bool was_raised = false;                // raise() had it: a host hands it on as it is (raise_from_host)
     // The text a KeyError's key had when it was raised (a StrObject; raise_key_with_text): its repr, for
@@ -62,14 +87,61 @@ struct BaseException : Object {
     // there, None or not. A StopIteration's: its value, a SystemExit's: its code, set so.
     Object* os_error_ = nullptr;
 
+    // e.args as its heap object, or null for ()
+    inline Object* args() const
+    {
+        Object* const made = load(made_args_);
+        return made != nullptr || lone_ == Lone::none ? made : detail::make_lone_args(this);
+    }
+    inline void set_args(Object* args)
+    {
+        store(made_args_, stored(this, args));
+        lone_ = Lone::none;
+    }
+    // the same of one argument
+    inline void set_lone(Object* a_str)
+    {
+        set_args(nullptr);
+        store(lone_string_, stored(this, a_str));
+        lone_ = Lone::string;
+    }
+    inline void set_lone(std::int64_t small_int)
+    {
+        set_args(nullptr);
+        lone_number_ = small_int;
+        lone_ = Lone::number;
+    }
+    inline void set_lone_constant(const char* text)   // (of static storage, not empty; in an exception just made)
+    {
+        lone_number_ = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(text));
+        lone_ = Lone::text;
+    }
+    // e.__traceback__
+    inline Traceback* trace() const
+    {
+#if !defined(SNAKEHEAD_THREADS)
+        if (near_ != 0)
+            detail::make_traceback(const_cast<BaseException*>(this));
+#endif
+        return load(made_traceback_);
+    }
+    inline void set_trace(Traceback* tb)
+    {
+#if !defined(SNAKEHEAD_THREADS)
+        near_ = 0;
+#endif
+        store(made_traceback_, stored(this, tb));
+    }
+
     // the fields above, for trace_object (each subclass's trace_fields traces its own)
     inline void trace_exception(Tracer& t) const
     {
         t.edge(key_text_);
-        t.edge(args_);
+        t.edge(made_args_);
+        t.edge(lone_string_);
         t.edge(cause);
         t.edge(context);
-        t.edge(traceback);
+        t.edge(made_traceback_);
         t.edge(notes_);
         t.edge(os_error_);
     }

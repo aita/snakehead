@@ -39,7 +39,7 @@ struct Node : Object {
     static constexpr std::int64_t count = 0;
     Int n{};
     py::member<Node> below{};
-    dict<str, list<Int>> more{};
+    dict<str, list<Int>> more = py::unfilled<dict<str, list<Int>>>();
 
     // L12: def __init__(self, n: int, below: "Node | None" = None) -> None:
     SNK_SMALL void init_(Int n, Node* below = nullptr);

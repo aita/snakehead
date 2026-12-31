@@ -475,28 +475,28 @@ void use5()
 // L145: def use6() -> None:
 void use6()
 {
-    SNK_DEF("use6", 145, void);  SNK_ROOTS((py::stack<B6>) b6_obj, (V6*) v, (B6*) b, (B6*) same);
+    SNK_DEF("use6", 145, void);
 
-    py::stack<B6> b6_obj;  SNK_KEEP(b6_obj);
-    V6* v = py::init(py::make<V6>(), 1);  SNK_KEEP(v);
+    V6* v = py::init(py::make<V6>(), 1);  SNK_ROOTS(v, (B6*) b);
     B6* b = py::init_rooted(py::make<B6>(), v, 1);  SNK_KEEP(b); SNK_GC();
-    B6* same = py::init_rooted(b6_obj.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    V6* snk_u_sameZdv = v;  SNK_DROP(v);
+    std::int64_t snk_u_sameZdn = 1;
     py::print(py::len(set<B6*>{b, b}),
-            value_classes_held::union_text_(dict<B6*, Int>{{b, 1}}.get_or_none(b)), same->n);
-            SNK_DROP(b, same); SNK_CHECK_GC(149);
+            value_classes_held::union_text_(dict<B6*, Int>{{b, 1}}.get_or_none(b)), snk_u_sameZdn);
+            SNK_DROP(b); SNK_CHECK_GC(149);
 }
 
 // L169: def use7() -> None:
 SNK_SMALL void use7()
 {
-    SNK_DEF("use7", 169, void);  SNK_ROOTS((py::stack<B7>) b7_obj, (V7*) v, (B7*) b, (B7*) same);
+    SNK_DEF("use7", 169, void);
 
-    py::stack<B7> b7_obj;  SNK_KEEP(b7_obj);
-    V7* v = py::init(py::make<V7>(), 1);  SNK_KEEP(v);
+    V7* v = py::init(py::make<V7>(), 1);  SNK_ROOTS(v, (B7*) b);
     B7* b = py::init_rooted(py::make<B7>(), v, 1);  SNK_KEEP(b); SNK_GC();
-    B7* same = py::init_rooted(b7_obj.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    V7* snk_u_sameZdv = v;  SNK_DROP(v);
+    std::int64_t snk_u_sameZdn = 1;
     py::print(py::py_eq(std::pair<B7*, Int>{b, 1}, std::pair<B7*, Int>{b, 1}),
-            py::py_eq(list<B7*>{b}, list<B7*>{b}), same->n);  SNK_DROP(b, same); SNK_CHECK_GC(173);
+            py::py_eq(list<B7*>{b}, list<B7*>{b}), snk_u_sameZdn);  SNK_DROP(b); SNK_GC();
 }
 
 // L193: def use8() -> None:

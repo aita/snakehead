@@ -29,7 +29,7 @@ struct Key2;
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Key*, Int> d{};
+    dict<Key*, Int> d = py::unfilled<dict<Key*, Int>>();
     bool armed{};
 
     SNK_SMALL void init_();
@@ -59,7 +59,7 @@ inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 struct Clear : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Key2*, Int> d{};
+    dict<Key2*, Int> d = py::unfilled<dict<Key2*, Int>>();
     bool armed{};
 
     SNK_SMALL void init_();

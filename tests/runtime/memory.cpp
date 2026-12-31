@@ -26,7 +26,7 @@ void expect(bool ok, const char* what)
 bool is_memory_error(const Outcome& o)
 {
     return !o && o.stopped == Fatal::none && o.raised != nullptr && descriptor_of(o.raised) == &MemoryError::descriptor &&
-           o.raised->args_ == nullptr;   // MemoryError(): no message, as CPython's PyErr_NoMemory
+           o.raised->args() == nullptr;   // MemoryError(): no message, as CPython's PyErr_NoMemory
 }
 
 bool stopped_for_memory(const Outcome& o)

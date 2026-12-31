@@ -45,10 +45,10 @@ struct C : Object {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> ss{};
-    list<Int> xs{};
-    list<double> fs{};
-    list<C*> cs{};
+    list<str> ss = py::unfilled<list<str>>();
+    list<Int> xs = py::unfilled<list<Int>>();
+    list<double> fs = py::unfilled<list<double>>();
+    list<C*> cs = py::unfilled<list<C*>>();
     Any dyn_attrs_{};
 
     // L15: def __init__(self):

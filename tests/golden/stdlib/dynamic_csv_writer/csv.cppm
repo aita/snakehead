@@ -81,8 +81,8 @@ struct Parser_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<csv::_core::Dialect> dialect{};
-    list<str> fields{};
-    list<str> _chars{};
+    list<str> fields = py::unfilled<list<str>>();
+    list<str> _chars = py::unfilled<list<str>>();
     Int size{};
     Int state_{};
 

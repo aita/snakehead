@@ -43,8 +43,9 @@ class shlex: heap
   def error_leader(infile: str | None, lineno: int | None) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes infile, lineno
   def __iter__() -> Any: noalloc; escapes self
   def __next__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes self
-def split(s: str, comments: bool, posix: bool) -> list[str]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s, posix
+def _posix_words(s: str, comments: bool) -> list[str]: may raise ValueError; may allocate; escapes s
+def split(s: str, comments: bool, posix: bool) -> list[str]: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s, posix
 def join(split_command: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, LookupError, StopIteration; may allocate; escapes split_command
 def quote(s: str) -> str: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
 def $init() -> None: noalloc
-cpp-interface 5922311be1826724fe8b7da6443fa72a
+cpp-interface 5f8ff4b565d6767286ef1ea8cf28f4fa

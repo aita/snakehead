@@ -234,12 +234,13 @@ let at_end fl b =
   thrown fl b live;
   live
 
+let print_reads = ref true
 let back fn fl b i live =
   let d = defines i in
   if d >= 0 then remove live d;
   (match clobbers i with Some r -> Bytes.fill live r (256 - r) '\000' | None -> ());
   uses i (fun r -> if r > 255 then raise (Give "registers"); add live r);
-  if i.op = "TOSTR" then Bytes.fill live 0 (min 256 fn.nregs) '\001';   (* (a print()'s other arguments are read where it raises) *)
+  if i.op = "TOSTR" && !print_reads then Bytes.fill live 0 (min 256 fn.nregs) '\001';   (* (a print()'s other arguments are read where it raises) *)
   if fl.throws.(b) <> [] then thrown fl b live
 
 let flow fn =
@@ -448,16 +449,136 @@ let rec optimise find fn =
     end
   end
 
-(* The program's functions with small ones in the place of their calls. [refs]: a reference's name *)
-let run ~ops ~op_of ~refs (funcs : raw list) =
+(* -- strs that grow --
+
+   `s += t` in a loop makes a new str each time, of all of s. Where nothing but the local's register holds the object, the text goes
+   into it instead, as compiled code does (../lower/eager.ml; snakehead::own::append): APPEND, with a register beside the local's for its
+   room, the bytes the object may hold, or 0 where it may be held elsewhere too. A read that only looks at the text leaves the room (looks_at); before
+   any other, SHARE sets it to 0, so that the next APPEND copies; so does a write of another value. This is by registers, after
+   all else is done to the code: a read not known to look alone is a SHARE. *)
+
+let looks_at = set "CONCAT EQS NES LTS LES GTS GES SIN STRLEN SGET STRMUL SLICE TRUTH PARSEI PARSEF JOIN PRINT"
+let looks_native = ref (fun _ -> false)   (* a native that keeps no str it is given, nor gives it back *)
+let looks i = looks_at i.op || (i.op = "CALLN" && !looks_native (List.hd i.words))
+
+let uses_reg i r = let found = ref false in uses i (fun x -> if x = r then found := true); !found
+
+let grow fn =
+  number fn;
+  let n = Array.length fn.code in
+  let loops = List.filter_map (fun i -> match i.dest with Some d when d.k <= i.k -> Some (d.k, i.k) | _ -> None) (Array.to_list fn.code) in
+  let in_loop k = List.exists (fun (s, e) -> s <= k && k <= e) loops in
+  let grows i = i.op = "CONCAT" && List.mem i.a fn.typed in
+  if not (Array.exists (fun i -> grows i && in_loop i.k) fn.code) then false
+  else begin
+    let fl = flow fn in
+    let block = Array.make n 0 in
+    Array.iteri (fun b s -> Array.fill block s (fl.till.(b) - s) b) fl.from;
+    let live_after k r =
+      let b = block.(k) in
+      let live = at_end fl b in
+      for m = fl.till.(b) - 1 downto k + 1 do back fn fl b fn.code.(m) live done;
+      live_at live r in
+    let over i = if i.op = "CALLN" then Some i.a else clobbers i in
+    (* the CONCATs that together add to r, the one that writes it last: r = r + a + b is t = r + a; r = t + b *)
+    let chain k =
+      let last = fn.code.(k) in
+      let r = last.a and b = block.(k) in
+      let rec from_ k acc =
+        let t = fn.code.(k).b in
+        if t = r then Some (k :: acc)
+        else if fn.code.(k).c = r || fn.code.(k).c = t || live_after k t then None
+        else begin
+          let rec up j =
+            if j < fl.from.(b) then None
+            else
+              let i = fn.code.(j) in
+              if defines i = t then (if i.op = "CONCAT" then from_ j (k :: acc) else None)
+              else if uses_reg i t || uses_reg i r || defines i = r || (match over i with Some c -> t >= c | None -> false) then None
+              else up (j - 1) in
+          up (k - 1)
+        end in
+      match from_ k [] with
+      | Some (first :: _ :: _ as ks) ->
+        (* (r is longer before what follows is evaluated: nothing may see that where it raises) *)
+        let calm i = List.mem i.k ks || pure i.op || (i.op = "TOSTR" && !plain_type (List.hd i.words)) in
+        if List.for_all (fun (t, _) -> not (live_at fl.live_in.(t) r)) fl.throws.(b)
+           || List.for_all (fun j -> calm fn.code.(j)) (List.init (k - first) (fun j -> first + j)) then Some ks else None
+      | ks -> ks in
+    let chains = List.filter_map (fun k -> if grows fn.code.(k) then Option.map (fun ks -> (fn.code.(k).a, k, ks)) (chain k) else None) (List.init n Fun.id) in
+    let grown = List.sort_uniq compare (List.filter_map (fun (r, k, _) -> if in_loop k then Some r else None) chains) in
+    let m = List.length grown in
+    (* the rooms' registers come after the locals': what lies above is the frames' that are called *)
+    let first = List.fold_left (fun top r -> max top (r + 1)) fn.raw.params fn.typed in
+    let apart i =
+      (match over i with Some c -> c >= first | None -> true)
+      && (match window i with Some (w, n) -> n = 0 || w >= first || w + n <= first | None -> true)
+      && (i.dest = None || not (List.mem (defines i) grown)) in
+    if m = 0 || fn.nregs + m > 250 || List.exists (fun h -> List.mem h.hr grown) fn.handlers || not (Array.for_all apart fn.code) then false
+    else begin
+      let added = Array.make n false in
+      List.iter (fun (r, _, ks) -> if List.mem r grown then List.iter (fun k -> added.(k) <- true) ks) chains;
+      let into = Array.make n (-1) in
+      List.iter (fun (r, _, ks) -> if List.mem r grown then List.iter (fun k -> into.(k) <- r) ks) chains;
+      (* a copy made for a call's window or a text's, which only looks at it, before r changes *)
+      let lent k r =
+        let i = fn.code.(k) in
+        looks i || (i.op = "MOV" && i.a <> r && begin
+            let w = i.a and till = fl.till.(block.(k)) in
+            let rec on m =
+              m < till && begin
+                let y = fn.code.(m) in
+                if uses_reg y w then looks y && (defines y = w || not (live_after m w))
+                else defines y <> w && defines y <> r && into.(m) <> r && (match over y with Some c -> w < c | None -> true) && on (m + 1)
+              end in
+            on (k + 1)
+          end) in
+      let shares = Array.init n (fun k -> if added.(k) then [] else List.filter (fun r -> uses_reg fn.code.(k) r && not (lent k r)) grown) in
+      let moved r = if r >= first then r + m else r in
+      let room r = let rec at k = function x :: xs -> if x = r then first + k else at (k + 1) xs | [] -> assert false in at 0 grown in
+      let made op a b bx pos = { op; a; b; c = 0; bx; words = []; dest = None; pos; k = 0 } in
+      let out = ref [] in
+      let put i = out := i :: !out in
+      let none r pos = put (made "LOADI" (room r) 0 32768 pos) in
+      List.iter (fun r -> none r fn.code.(0).pos) grown;
+      Array.iteri (fun k i ->
+          rename i moved;
+          if added.(k) then begin
+            i.op <- "APPEND"; i.a <- into.(k); i.b <- i.c; i.c <- room into.(k);
+            put i
+          end else begin
+            let pos = i.pos in
+            let d = defines i in
+            (match shares.(k) with
+             | [] -> put i
+             | r :: rest ->   (* (what jumped to i goes to the first SHARE) *)
+               let own = { i with k = 0 } in
+               i.op <- "SHARE"; i.a <- r; i.b <- room r; i.c <- 0; i.bx <- 0; i.words <- []; i.dest <- None;
+               put i;
+               List.iter (fun r -> put (made "SHARE" r (room r) 0 pos)) rest;
+               put own);
+            if List.mem d grown then none d pos
+          end) fn.code;
+      fn.code <- Array.of_list (List.rev !out);
+      fn.handlers <- List.map (fun h -> { h with hr = moved h.hr }) fn.handlers;
+      fn.nregs <- fn.nregs + m;
+      true
+    end
+  end
+
+(* The program's functions with small ones in the place of their calls (where [calls]), and the strs that grow in place. [refs]: a reference's name *)
+let run ~calls ~ops ~op_of ~refs (funcs : raw list) =
   let by_name = Hashtbl.create 256 in
   let fns = List.map (fun r ->
       let fn = try Some (read ops r) with Give _ -> None in
       Option.iter (fun fn -> Hashtbl.replace by_name r.name fn) fn;
       (r, fn)) funcs in
   let find r = Hashtbl.find_opt by_name refs.(r) in
-  List.iter (fun (_, fn) -> Option.iter (fun fn -> try optimise find fn with Give _ -> fn.state <- 3) fn) fns;
+  if calls then List.iter (fun (_, fn) -> Option.iter (fun fn -> try optimise find fn with Give _ -> fn.state <- 3) fn) fns;
   List.map (fun (r, fn) ->
-      match fn with
-      | Some fn when fn.state = 2 && fn.changed -> (try write op_of fn with Give _ -> r)
-      | _ -> r) fns
+      try
+        let fn = match fn with Some fn when fn.state = 2 && fn.changed -> fn | _ -> read ops r in
+        print_reads := false;
+        let grew = Fun.protect ~finally:(fun () -> print_reads := true) (fun () -> try grow fn with Give _ -> false) in
+        if grew || fn.changed then write op_of fn else r
+      with Give _ -> r) fns

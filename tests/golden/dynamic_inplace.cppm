@@ -26,9 +26,9 @@ Int pick();
 struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::set<Int> s{};
-    list<Int> xs{};
-    list<Int> first{};
+    py::set<Int> s = py::unfilled<py::set<Int>>();
+    list<Int> xs = py::unfilled<list<Int>>();
+    list<Int> first = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L56: def __init__(self):

@@ -39,4 +39,4 @@ def by_text(o: Maker, n: int) -> Any: may raise TypeError, AttributeError, Value
 def Flat_indexes(self: Flat) -> Iterator[tuple[int, int]]: generator; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError, UnicodeEncodeError; may allocate
-cpp-interface 5929b4d3bc09356e279e3ba058d1a88c
+cpp-interface 79a53ad960c343fafc339ec93afcc6f6

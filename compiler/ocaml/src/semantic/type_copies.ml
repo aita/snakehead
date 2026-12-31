@@ -17,6 +17,7 @@
    whatever types the solver finds from that call on, so isinstance() of it is asked as in the function. *)
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
+module H = H1.Tree
 module C = Const_params
 
 let most = 4   (* (of a function; of a program: Const_params.in_all. A call in a copy may have one of its own, C.rounds deep) *)
@@ -69,10 +70,10 @@ let several_solved cname (l : A.loc) n = sets false @@ fun s ->
 
 let note_wanted (r : Infer.result) =
   Hashtbl.reset wanted;
-  let note (u : Infer.unit_in) (s : A.stmt) (f : A.funcdef) params =
+  let note (u : Infer.unit_in) (s : H.stmt) (f : H.funcdef) params =
     if Hashtbl.mem Types.mixed_mods u.cname || Hashtbl.mem Types.marked_mods u.cname then begin
       let a = f.fargs in
-      let ps = List.filter_map (fun (x : A.arg) ->
+      let ps = List.filter_map (fun (x : H.arg) ->
           let is = match List.assoc_opt x.aloc params with
             | Some t -> several t
             | None -> Hashtbl.mem Anys.names (Anys.Local (u.path, Anys.at s.sloc, x.name)) && Infer.narrows f x.name && several_solved u.cname s.sloc x.name in
@@ -84,10 +85,10 @@ let note_wanted (r : Infer.result) =
       | fm :: _ -> Hashtbl.replace filled (ff.fu.cname, ff.fstmt.sloc) fm.params
       | [] -> ()) r.fns;
   List.iter (fun (u : Infer.unit_in) ->
-      let def (s : A.stmt) = match s.s with
-        | A.FunctionDef f -> note u s f (Option.value (Hashtbl.find_opt filled (u.cname, s.sloc)) ~default:[])
+      let def (s : H.stmt) = match s.s with
+        | H.FunctionDef f -> note u s f (Option.value (Hashtbl.find_opt filled (u.cname, s.sloc)) ~default:[])
         | _ -> () in
-      List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> List.iter def c.cbody | _ -> def s) u.ast.body) r.units
+      List.iter (fun (s : H.stmt) -> match s.s with H.ClassDef c -> List.iter def c.cbody | _ -> def s) u.ast.body) r.units
 
 (* The one built-in type that the solver has for the expression at [l]; and for an argument, which in a copy may be one of its
    parameters, [known] *)

@@ -26,7 +26,7 @@ struct Held : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();

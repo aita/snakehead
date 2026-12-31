@@ -32,12 +32,12 @@ export namespace snk::threads_lent {
 struct Table : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
-    list<Int> log{};
-    list<std::pair<Int, Int>> pairs{};
-    dict<Int, Int> counts{};
-    dict<str, Int> names{};
-    set<Int> seen{};
+    list<Int> items = py::unfilled<list<Int>>();
+    list<Int> log = py::unfilled<list<Int>>();
+    list<std::pair<Int, Int>> pairs = py::unfilled<list<std::pair<Int, Int>>>();
+    dict<Int, Int> counts = py::unfilled<dict<Int, Int>>();
+    dict<str, Int> names = py::unfilled<dict<str, Int>>();
+    set<Int> seen = py::unfilled<set<Int>>();
     bytearray raw{};
 
     // L11: def __init__(self) -> None:

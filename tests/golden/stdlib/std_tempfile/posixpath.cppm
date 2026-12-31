@@ -29,6 +29,8 @@ namespace snk::posixpath {
 namespace py = snakehead;
 using py::Int, py::Optional, py::str, py::tuple_of;
 
+Int _head_end(str name, Int i);
+
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
@@ -59,15 +61,28 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
 // everything after the final slash.  Either part may be empty.
 std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L110: def basename(p: StrPath) -> str:
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L115: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L116: def dirname(p: StrPath) -> str:
+// L121: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L136: def expanduser(path: StrPath) -> str:
+// L142: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path);
@@ -76,14 +91,14 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 namespace snk::posixpath {
 
-// L152: def _is_word(c: str) -> bool:
+// L158: def _is_word(c: str) -> bool:
 SNK_SMALL bool _is_word(str c);
 
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
 
-// L156: def expandvars(path: StrPath) -> str:
+// L162: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
 str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path);
@@ -92,38 +107,38 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 namespace snk::posixpath {
 
-// L189: def _normal(name: str, /) -> str:
+// L195: def _normal(name: str, /) -> str:
 SNK_SMALL str _normal(str name);
 
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
 
-// L192: def normpath(path: StrPath) -> str:
+// L198: def normpath(path: StrPath) -> str:
 // Normalize path, eliminating double slashes, etc.
 SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L197: def abspath(path: StrPath) -> str:
+// L203: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L306: def exists(path: StrPath | int) -> bool:
+// L312: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 
-// L315: def lexists(path: StrPath) -> bool:
+// L321: def lexists(path: StrPath) -> bool:
 // Test whether a path exists.  Returns True for broken symbolic links
 bool lexists(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L333: def isdir(s: StrPath | int) -> bool:
+// L339: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s);
 
-// L349: def islink(path: StrPath) -> bool:
+// L355: def islink(path: StrPath) -> bool:
 // Test whether a path is a symbolic link
 bool islink(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L358: def getsize(filename: StrPath | int) -> int:
+// L364: def getsize(filename: StrPath | int) -> int:
 // Return the size of a file, reported by os.stat().
 SNK_SMALL Int getsize(std::variant<::snk::snakehead_files::PathLike*, Int, str> filename);
 

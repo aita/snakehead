@@ -3,9 +3,10 @@ module posixpath (../../stdlib/posixpath.py)
 imports errno_ snakehead_files snakehead_osbase
 def normcase(s: PathLike | str) -> str: noalloc; escapes s
 def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
-def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
+def _head_end(name: str, i: int) -> int: may raise IndexError; may allocate; escapes i
 def basename(p: PathLike | str) -> str: may allocate; escapes p
-def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
 def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, KeyError; may allocate; escapes filename
 def exists(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
 def isfile(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
@@ -15,4 +16,4 @@ def getsize(filename: PathLike | int | str) -> int: may raise Exception, IndexEr
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 4624e0b4728e5873349d8a8a22a8da5b
+cpp-interface e95354c3b87738cf3d8865dee29ef785

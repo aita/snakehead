@@ -964,7 +964,7 @@ namespace detail {
 SNAKEHEAD_COLD inline bool function_stopped(Object* owner, Object*& args)
 {
     if (raised_is<StopIteration>())
-        store(args, stored(owner, take_raised()->args_));
+        store(args, stored(owner, take_raised()->args()));
     return false;
 }
 }  // namespace detail

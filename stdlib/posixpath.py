@@ -65,10 +65,15 @@ def split(p: StrPath) -> tuple[str, str]:
     everything after the final slash.  Either part may be empty."""
     name = fspath(p)
     i = name.rfind("/") + 1
-    head = name[:i]
-    if head and head != "/" * len(head):
-        head = head.rstrip("/")
-    return head, name[i:]
+    return name[: _head_end(name, i)], name[i:]
+
+
+def _head_end(name: str, i: int) -> int:
+    """Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it has nothing else."""
+    end = i
+    while end > 0 and name[end - 1] == "/":
+        end -= 1
+    return end if end > 0 else i
 
 
 def splitext(p: StrPath) -> tuple[str, str]:
@@ -115,7 +120,8 @@ def basename(p: StrPath) -> str:
 
 def dirname(p: StrPath) -> str:
     """Returns the directory component of a pathname"""
-    return split(p)[0]
+    name = fspath(p)
+    return name[: _head_end(name, name.rfind("/") + 1)]
 
 
 def ismount(path: StrPath) -> bool:

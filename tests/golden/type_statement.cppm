@@ -61,7 +61,7 @@ struct Rect : Object {
 struct Held : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, std::pair<Int, str>> t{};
+    dict<str, std::pair<Int, str>> t = py::unfilled<dict<str, std::pair<Int, str>>>();
     std::variant<Circle*, Rect*, std::monostate> last{};
 
     // L55: def __init__(self, t: Table) -> None:

@@ -7,7 +7,8 @@
      each member's own interface would (Split). A module's declarations keep their order; those
      of the members are interleaved where one needs another's: a base class, a value field, a
      constant, an Enum (what C++ needs complete, or defined, before its use). Every class of the
-     cycle is declared first, so a pointer to another member's class needs nothing more.
+     cycle is declared first, so a pointer to another member's class needs nothing more in a
+     declaration. A body needs the class itself, so the bodies come after every class ([body_last]).
    - Each member keeps its implementation unit (`module <first>.cycle_;`), or its source in the
      header form, which reads the whole unit: an edit of a body recompiles that member alone.
    - Each member keeps its module name through a forwarding module (`export module m; export
@@ -144,19 +145,45 @@ let uses_of ns text =
     else go (i + 1) acc in
   List.rev (go 0 [])
 
+(* An atom that defines a function an importer compiles (inline, a template or a specialisation), as what stays in
+   its place, a declaration, and the definition, which comes after every declaration of the cycle. Where another
+   member's class is only declared, a pointer to it is no pointer to an Object: C++ takes it for a bool, with no
+   error, in snakehead::box(p) and wherever else an overload takes either. What C++ must see defined before
+   its use stays: a constexpr function, one whose result's type its body gives. *)
+let body_last a : atom list * atom option =
+  match List.rev a.decls with
+  | DFunc f :: before
+    when not (List.exists (fun w -> List.mem w [ "constexpr"; "consteval"; "auto"; "decltype(auto)" ]) (Split.words f.prefix @ Split.words f.ret)) ->
+    let definition = { a with decls = List.rev (DFunc { f with params = List.map Split.strip_default f.params } :: before); defines = None } in
+    (* a generic class's member function is declared in its class; a specialisation of one is not *)
+    if Split.is_member_definition f && not (starts "template <> " f.prefix) then ([], Some definition)
+    else
+      let decls = [ DText (f.prefix ^ Emit.signature f ^ ";") ] in
+      ([ { a with decls; text = String.concat "" (List.map Emit.decl_text decls) } ], Some definition)
+  | _ -> ([ a ], None)
+
 let rec trim_blanks = function DBlank :: r -> trim_blanks r | r -> r
 let trim ds = List.rev (trim_blanks (List.rev (trim_blanks ds)))
 
 (* [members]' declarations (each member's namespace and its interface file's, or header's,
    declarations), in one order C++ accepts: the forward declarations of their classes, then
    their atoms, a member's in its own order, the next atom taken from the member being emitted
-   while it can be, else from the first member whose next atom has what it needs. [names]
+   while it can be, else from the first member whose next atom has what it needs; then the
+   bodies of their functions ([body_last]). [names]
    names the cycle's modules in the error. *)
 let merge_decls ~names (members : (string * decl list) list) : decl list =
   let per = Array.of_list (List.map (fun (ns, ds) ->
       (ns, Array.of_list (List.concat_map (function
            | DNamespace (n, exported, inner) -> atoms n exported inner
            | d -> [ make_atom ns false [ d ] ]) ds))) members) in
+  let bodies = ref [] in
+  let per = Array.map (fun (ns, ats) ->
+      (ns, Array.of_list (List.concat_map (fun a ->
+           let here, last = body_last a in
+           Option.iter (fun b -> bodies := b :: !bodies) last;
+           (* (a specialisation may be declared already: Lowering.Decls) *)
+           if last = None then here
+           else List.filter (fun d -> not (List.exists (fun b -> b.decls = d.decls) (Array.to_list ats))) here) (Array.to_list ats)))) per in
   let m = Array.length per in
   (* the atom defining each member's name (a class's definition first) *)
   let defs = Hashtbl.create 64 in
@@ -196,7 +223,7 @@ let merge_decls ~names (members : (string * decl list) list) : decl list =
   let ordered = List.rev !out in
   let fwd = List.concat_map (fun (_, ats) ->
       List.filter_map (fun a -> Option.map (fun c -> (a.ns, a.exported, [ DText c ])) a.cls) (Array.to_list ats)) (Array.to_list per) in
-  let body = List.map (fun a -> (a.ns, a.exported, a.decls)) ordered in
+  let body = List.map (fun a -> (a.ns, a.exported, a.decls)) (ordered @ List.rev !bodies) in
   (* consecutive pieces of one namespace and visibility share one namespace block *)
   let rec group = function
     | [] -> []

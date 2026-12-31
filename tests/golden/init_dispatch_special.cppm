@@ -28,7 +28,7 @@ export namespace snk::init_dispatch_special {
 struct Seq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
     Int total{};
     Int n{};
 

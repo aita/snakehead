@@ -15,7 +15,6 @@
 // users (no pwd module).
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -50,16 +49,24 @@ inline str devnull{};
 str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
         tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>> p);
 
-// L63: def split(p: StrPath) -> tuple[str, str]:
-// Split a pathname.  Returns tuple "(head, tail)" where "tail" is
-// everything after the final slash.  Either part may be empty.
-std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
+}  // namespace snk::posixpath
 
-// L116: def dirname(p: StrPath) -> str:
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L121: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L306: def exists(path: StrPath | int) -> bool:
+// L312: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 

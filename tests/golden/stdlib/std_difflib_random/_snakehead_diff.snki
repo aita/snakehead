@@ -21,4 +21,4 @@ class Places: heap
   def blocks() -> list[tuple[int, int, int]]: may raise IndexError; may allocate
   def longest(alo: int, ahi: int, blo: int, bhi: int) -> tuple[int, int, int]: may raise IndexError; may allocate; escapes alo, blo
 def text_places(b: str, autojunk: bool) -> Places: may raise IndexError, MemoryError; may allocate
-cpp-interface 51f2cdd3089629c88a49e8cfee8a9cc0
+cpp-interface 76eef6351e3b802a0659296457a64619

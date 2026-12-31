@@ -166,7 +166,7 @@ struct Logger : Object {
     Int _snk_least{};
     Any parent{};
     Any propagate{};
-    list<Any> handlers{};
+    list<Any> handlers = py::unfilled<list<Any>>();
     Any disabled{};
     Any dyn_attrs_{};
 

@@ -44,7 +44,7 @@ export namespace snk::range_proofs {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
 
     // L110: def __init__(self, items: list[int]) -> None:
     SNK_SMALL void init_(list<Int> items);

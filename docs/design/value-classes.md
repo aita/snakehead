@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built** (2026-12-25), but for an `__init__` that computes. For 0.4 (SPEC.md section 10, item 2).
+**Status: built** (2026-12-25), but for an `__init__` that computes; a base of methods alone and generic code since 2026-12-31. For 0.4 (SPEC.md section 10, item 2).
 The compiler's part is `compiler/ocaml/src/semantic/value_classes.ml`.
 
 A frozen dataclass whose fields are all values (ints, floats, bools, plain Enum members, fixed widths, other such classes) is a C++
@@ -43,14 +43,14 @@ be checked again and again).
 | Asked of the class | Because |
 |---|---|
 | of a module of the program itself, in a program that the compiler sees whole: a main program, no host API, no `register`, not `@export`ed, no dynamic module, not the REPL, not an image for the VM | a host, `Any` or an unseen module may store a field, compare by identity or derive a class. `stdlib/`'s objects are in a cache that programs share |
-| no base, no subclass, no decorator, no keyword, no type parameters | virtual calls, and an object that is more than its static type says |
+| no base but one of methods alone (below), no subclass, no decorator, no keyword, no type parameters | virtual calls, and an object that is more than its static type says |
 | nothing in its body but methods, a docstring and bare annotations | class attributes are objects of the class's own |
 | none of `__new__`, `__del__`, `__setattr__`, `__delattr__`, `__getattr__`, `__getattribute__`, `__init_subclass__`, `__slots__`, `__dict__`, `__weakref__`, `__post_init__`, `__match_args__` | each sees the object, or its end |
-| an `__init__` of `self.x = x` alone, one for each parameter, with constant defaults | then no `self` escapes, nothing raises half way, and no field is unset. This is the shape a generated `__init__` has |
+| an `__init__` of `self.x = x` or `self._x = x` alone, one for each parameter, with constant defaults; where a field has another name than its parameter, no call gives a parameter by name | then no `self` escapes, nothing raises half way, and no field is unset. This is the shape a generated `__init__` has |
 | no other store to a field of `self` in the class | cheap to see before the walk |
 | fields that are values by today's rule | so no recursion, no `Optional`, `str` or list: those are heap objects as frozen dataclasses too |
 
-An `__init__` that computes (`self.r2 = r * r`) or renames (`self._x = x`) is a second step: of 652 ordinary classes without stores
+An `__init__` that computes (`self.r2 = r * r`) is a second step: of 652 ordinary classes without stores
 outside `__init__` in the repository's programs 389 only copy, 8 rename and 255 compute. It needs a function that makes the struct.
 
 ## What may be done with an object
@@ -69,7 +69,7 @@ Everything else drops the class. What that covers, by name:
 - **In what holds it**: a dataclass's or a NamedTuple's `==`, `hash()` and text ask those of its fields, so what would drop the class
   drops it where such a one with it in a field is compared, looked for, a key or shown.
 - **The address**: `print()`, `str()`, `repr()` and an f-string of a class without a `__repr__`, or of a container of its objects.
-- **Losing its type**: into an `Any`, an `object`, a Protocol, a type parameter; `type()`, `getattr()`, the class itself as a value;
+- **Losing its type**: into an `Any`, an `object`, a Protocol; `type()`, `getattr()`, the class itself as a value;
   `copy`, `dataclasses`.
 - **Unpickling** does not exist yet; `pickle`'s table of classes will have to drop the class.
 
@@ -84,6 +84,47 @@ of the class and `==` of the same fields of both that are no floats, in a tuple 
 `__eq__` it is an object. (Comparing the fields' bits first was tried: it finds `K(1) in [K(1)]`, two objects of which CPython says no.)
 
 A property that is stored to, and an `__eq__` or `__ne__` whose other operand stays an `object` (it would be boxed), drop the class as well.
+
+## Given to generic code
+
+`Vector[Point]`, `Box(p)`, `least(p, q)`. The body of generic code is walked as any other, and what it does with a value of a type parameter counts for
+that parameter: `x in xs` of a `list[T]` spoils `T`, and with it each class given for it, also through another generic class or function that passes it on.
+A parameter with a bound takes the class the bound names, or a class with that base (next). For a Protocol, constraints or another bound the class stays an object.
+A class that is given for a type parameter counts as held by a field and by a container.
+
+## A base of methods alone
+
+`class Point(Ordered)`, where `Ordered` has methods and nothing else, and `Point` overrides each of them. Nothing of a `Point` is its base's then, and it is
+held by value as if it had none, if no variable, field, parameter or result of the program is an `Ordered`, and no expression names `Ordered`
+(`isinstance(x, Ordered)`). Two places name the base where a `Point` comes all the same, and are written for it before the second check:
+
+- **A parameter of an overriding method** (`def compare_to(self, other: Ordered)`) is a `Point`, and `isinstance(other, Point)` of it is true.
+- **Generic code whose type parameter has the bound** (`class Tree[K: Ordered, V]`, `def least[K: Ordered](...)`) gets a copy for the class, in which `K` is
+  `Point`: `Tree$9001[V]`. The calls and the annotations that give `Point` for `K` name the copy, in the copies too. The rest use the generic code as it is.
+  A traceback and a message show the name without the number. There is no copy of a class that has a base, a subclass or a decorator, whose text or type the program asks for, or of another
+  module than `Point`'s, and of no generic method; at most 100 in a program.
+
+Both change types alone, and the second check says whether they are right: a `Point` where another class's method asks for an `Ordered` is an error there, and
+the program is checked once more with the other classes as values, without those that have a base.
+
+are-we-fast-yet's CD with hints, whose tree of aircraft and voxels is such code, in instructions of one iteration: 37.1M to 23.9M.
+
+## Objects taken apart
+
+An object of any fields, lists and other objects among them, need not be made at all where it is only read (`split_objects.ml`; built 2026-12-31). Two places:
+
+- **A result.** Every `return` of a function makes an object of one class, `return Result(True, node)`, and each call of it in the program is
+  `x = f(...)` with a local `x` that is only read by its fields, or drops the result. The function gives a tuple of the fields, and `x` is a local for each.
+- **A local.** `x = C(...)` with such an `x` is a local for each field.
+
+The class has an `__init__` that only copies its parameters, or is a plain `@dataclass`; it has no base, no subclass and none of the methods in the table
+above, and is defined in the function's module. For a local it is not generic. `x` is bound once in its function, before its reads and in their block or one around it; no nested function or
+lambda names it, and no field of it is stored. The function has no decorator, is no generator, overrides nothing and is not overridden, and is never used as a value. Anything else leaves the object as it is.
+
+This too is written into the tree for the second check, and left out first where that check fails. `SNAKEHEAD_SPLIT_OBJECTS=off` turns it off, `=show` prints what is taken apart.
+
+CD with hints makes a `_InsertResult` for each insertion. With integers and collections as on `claude/05-typed-speed` and `claude/05-gc-speed`, the mean of ten iterations:
+18.6M instructions with values alone, 16.7M with this too, 1.6 times the C++ program's 10.3M. Its time was 1.05 to 1.5 times C++'s on a shared machine.
 
 ## Size
 

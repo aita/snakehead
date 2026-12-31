@@ -61,7 +61,7 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
 // L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-SNK_SMALL std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p)
+std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     SNK_LIB_FRAME(std::pair<str, str>);
 

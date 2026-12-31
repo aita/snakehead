@@ -35,9 +35,9 @@ void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 // e.args as a list (empty for ())
 list<Any> args_of(const BaseException* e)
 {
-    if (e->args_ == nullptr)
+    if (e->args() == nullptr)
         return list<Any>();
-    return list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_));
+    return list<Any>::of_object(static_cast<ListObject<Any>*>(e->args()));
 }
 
 // a KeyError whose key is `key` (args = (key,))

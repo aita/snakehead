@@ -31,6 +31,25 @@ no depth), the order of two operands that can only fail (question 6), worker tas
 - *A host entry* (`enter`, `enter_each`, `guarded_call`) has a record, for a fatal error alone, and
   takes what is pending at its end (`Outcome::raised`, `fault_exception()`, `fault_name()`).
 
+**What is made late.** Most exceptions are caught by their class and dropped. So an exception holds what a look at it needs, and makes it at the first
+look: the tuple `args` of one str or small int (`BaseException::args()`; a runtime's constant text is not even a str until then), the text of a
+KeyError's key where it is a str or a small int (its repr is then that of `args[0]`), and the traceback's last two entries (`trace()`; for the VM's the place in the code, whose line and
+functions taken in are searched for then: `detail::tb_later`). With free threads the entries are made at once, as another thread may look at the exception too. Nanoseconds of one raise and except with the
+loop around it (bench/vm_jit/excs.py, every second turn raises; one shared machine):
+
+| | item | key | here | called | deep | own | cleanup |
+|---|---|---|---|---|---|---|---|
+| C++ before | 69 | 61 | 52 | 67 | 270 | 72 | 92 |
+| C++ now | 23 | 24 | 23 | 30 | 245 | 41 | 72 |
+| VM before | 108 | 102 | 77 | 105 | 364 | 105 | 157 |
+| VM now | 47 | 55 | 46 | 61 | 347 | 56 | 90 |
+| PyPy 7.3 | 15 | 16 | 8 | 11 | 3139 | 14 | 18 |
+| CPython 3.14 | 164 | 173 | 167 | 331 | 1990 | 612 | 772 |
+
+*A branch in the place of the raise*, where the function itself catches it, the clause has no name and its body cannot see the exception (it raises nothing, calls nothing that could ask
+`sys.exception()` or raise with a `__context__`), is not built. Measured by hand-written tests in the same loops, it could take a `d[k]` from 25 to 6 ns in C++ and 62 to 25 on the VM, and a `raise` in the
+very function from 20 to 2 and 50 to 5: a bound, as the operations would each need a form that says it failed without raising, and a `raise` caught in its own function is rare.
+
 **What is built (C1: errors of operations are catchable).** The compiler knows CPython 3.14's whole built-in hierarchy (no groups): an except
 names any class, a tuple of classes or nothing (bare: `BaseException`); `except ()` and a
 clause that names no class are rejected at compile time; a built-in class is raised and

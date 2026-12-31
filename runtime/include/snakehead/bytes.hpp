@@ -135,12 +135,23 @@ std::string_view bytes_strip(std::string_view s, bool left, bool right);   // AS
 std::string_view bytes_strip(std::string_view s, std::string_view chars, bool left, bool right);
 std::string bytes_upper(std::string_view s);
 std::string bytes_lower(std::string_view s);
-std::string bytes_hex(std::string_view s);
+str bytes_hex(std::string_view s);
 // each byte outside `deleted`, through a table of 256 bytes or (null) as it is
 std::string bytes_translate(std::string_view s, const char* table, std::string_view deleted);
 std::string bytes_fromhex(std::string_view text);   // a str's UTF-8: ValueError at a non-hex digit
-std::vector<std::string_view> bytes_split_whitespace(std::string_view s, std::int64_t maxsplit);
-std::vector<std::string_view> bytes_split(std::string_view s, std::string_view separator, std::int64_t maxsplit);
+// The pieces of a split, one after the other: next() gives each, false after the last. (A walk, so that no list of them is kept.)
+class ByteSplit {
+public:
+    ByteSplit(std::string_view s, std::int64_t maxsplit) : s_(s), left_(maxsplit), blanks_(true) {}   // on runs of ASCII whitespace
+    ByteSplit(std::string_view s, std::string_view separator, std::int64_t maxsplit) : s_(s), by_(separator), left_(maxsplit), blanks_(false) {}
+    bool next(std::string_view& piece);
+
+private:
+    std::string_view s_, by_;
+    std::size_t from_ = 0;
+    std::int64_t left_;   // the splits left (less than 0: any number)
+    bool blanks_, done_ = false;
+};
 std::string bytes_repr(std::string_view s, bool array = false);   // b'...', as CPython writes it (array: inside bytearray())
 str decode_utf8(std::string_view s);    // UnicodeDecodeError as CPython raises it
 str decode_ascii(std::string_view s);
@@ -160,6 +171,7 @@ SNAKEHEAD_INLINE bool separator_ok(std::string_view separator)
 }
 }  // namespace detail
 
+class bytes;
 // What a bytes and a bytearray share, the result of the same type as the receiver (Self, which
 // gives view() and from(std::string_view)): CPython's methods of both.
 template <class Self>
@@ -217,7 +229,7 @@ public:
         std::int64_t most;
         if (!detail::value_fits(count, most)) [[unlikely]]
             return unfilled<Self>();
-        return Self::from(detail::bytes_replace(self().view(), old.view(), replacement.view(), most));
+        return Self::replaced(self().view(), old.view(), replacement.view(), most);
     }
     Self strip() const { return Self::from(detail::bytes_strip(self().view(), true, true)); }
     Self lstrip() const { return Self::from(detail::bytes_strip(self().view(), true, false)); }
@@ -225,8 +237,8 @@ public:
     Self strip(ByteView chars) const { return Self::from(detail::bytes_strip(self().view(), chars.view(), true, true)); }
     Self lstrip(ByteView chars) const { return Self::from(detail::bytes_strip(self().view(), chars.view(), true, false)); }
     Self rstrip(ByteView chars) const { return Self::from(detail::bytes_strip(self().view(), chars.view(), false, true)); }
-    Self upper() const { return Self::from(detail::bytes_upper(self().view())); }
-    Self lower() const { return Self::from(detail::bytes_lower(self().view())); }
+    Self upper() const { return Self::cased(self().view(), true); }
+    Self lower() const { return Self::cased(self().view(), false); }
 
     // translate(table), translate(table, deleted) and, delete_bytes(deleted), translate(None, deleted)
     SNAKEHEAD_RAISES SNAKEHEAD_INLINE Self translate(ByteView table, ByteView deleted = {}) const
@@ -241,20 +253,20 @@ public:
 
     // split() on runs of ASCII whitespace; split(sep), split(sep, maxsplit): an empty separator
     // is CPython's ValueError
-    list<Self> split() const { return parts(detail::bytes_split_whitespace(self().view(), -1)); }
+    list<Self> split() const { return parts(detail::ByteSplit(self().view(), -1)); }
     SNAKEHEAD_INLINE list<Self> split(ByteView separator, Int maxsplit = -1) const
     {
         std::int64_t most;
         if (!detail::separator_ok(separator.view()) || !detail::value_fits(maxsplit, most)) [[unlikely]]
             return unfilled<list<Self>>();
-        return parts(detail::bytes_split(self().view(), separator.view(), most));
+        return parts(detail::ByteSplit(self().view(), separator.view(), most));
     }
     list<Self> split_whitespace(Int maxsplit) const
     {
         std::int64_t most;
         if (!detail::value_fits(maxsplit, most)) [[unlikely]]
             return unfilled<list<Self>>();
-        return parts(detail::bytes_split_whitespace(self().view(), most));
+        return parts(detail::ByteSplit(self().view(), most));
     }
 
     // sep.join(parts) of bytes or bytearrays
@@ -263,6 +275,8 @@ public:
     {
         const list<P> items = given.stable();
         const std::string_view sep = self().view();
+        if constexpr (std::is_same_v<Self, bytes> && std::is_same_v<P, bytes>)
+            return Self::joined(sep, items);
         std::string out;
         bool first = true;
         for (const P& x : items) {
@@ -276,8 +290,7 @@ public:
 
     str hex() const
     {
-        const std::string text = detail::bytes_hex(self().view());
-        return str::of_counted(text, static_cast<std::int64_t>(text.size()));
+        return detail::bytes_hex(self().view());
     }
     SNAKEHEAD_INLINE str decode_utf8() const
     {
@@ -337,10 +350,10 @@ private:
             raise_kind(FaultKind::ValueError, "subsection not found");
         return i;
     }
-    static list<Self> parts(const std::vector<std::string_view>& pieces)
+    static list<Self> parts(detail::ByteSplit pieces)
     {
         list<Self> out;
-        for (const std::string_view p : pieces)
+        for (std::string_view p; pieces.next(p);)
             out.append(Self::from(p));
         return out;
     }
@@ -354,6 +367,10 @@ public:
     static inline bytes from(std::string_view raw) { return bytes(raw); }
     // each byte of raw as the table of 256 has it
     static bytes mapped(std::string_view raw, const char* table);
+    // ... in upper or lower case; replace()'s and join()'s result: each written once, into the new object
+    static bytes cased(std::string_view raw, bool upper);
+    static bytes replaced(std::string_view raw, std::string_view old, std::string_view replacement, std::int64_t count);
+    static bytes joined(std::string_view separator, const list<bytes>& items);
 
     // bytes(n), bytes(xs) of ints (CPython's ValueError for one that is no byte), bytes(b)
     SNAKEHEAD_INLINE static bytes of_count(Int n)
@@ -498,6 +515,11 @@ public:
     }
     static inline bytearray from(std::string_view raw) { return bytearray(raw); }
     static inline bytearray mapped(std::string_view raw, const char* table) { return from(detail::bytes_translate(raw, table, {})); }
+    static inline bytearray cased(std::string_view raw, bool upper) { return from(upper ? detail::bytes_upper(raw) : detail::bytes_lower(raw)); }
+    static inline bytearray replaced(std::string_view raw, std::string_view old, std::string_view replacement, std::int64_t count)
+    {
+        return from(detail::bytes_replace(raw, old, replacement, count));
+    }
 
     SNAKEHEAD_INLINE static bytearray of_count(Int n)
     {
@@ -864,7 +886,7 @@ public:
     // deletes them: ValueError otherwise)
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, ByteView values) const
     {
-        if (!replace_slice(start, stop, 1, std::string(values.view()))) [[unlikely]]
+        if (!replace_slice(start, stop, 1, values)) [[unlikely]]
             detail::raise_lent();
     }
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
@@ -880,7 +902,7 @@ public:
             if (static_cast<std::int64_t>(values.size) != count) [[unlikely]]
                 return raise_built(FaultKind::ValueError, [&] { return extended_slice_message(static_cast<std::int64_t>(values.size), count); });
         }
-        if (!replace_slice(start, stop, step, std::string(values.view()))) [[unlikely]]
+        if (!replace_slice(start, stop, step, values)) [[unlikely]]
             detail::raise_lent();
     }
 
@@ -976,7 +998,7 @@ private:
     static bytearray make_count(Int n);
     static bytearray make_ints(const list<Int>& xs);
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
-    bool replace_slice(Bound start, Bound stop, Int step, const std::string& values) const;
+    bool replace_slice(Bound start, Bound stop, Int step, ByteView values) const;
     // the place index names, or -1 (the bytearray's lock held)
     SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const { return position_in(i, o_->items.size()); }
     // the same by the length shown: -1 of a shared one
@@ -1188,6 +1210,7 @@ SNAKEHEAD_INLINE R spent(const T& t, R r)
     return r;
 }
 }  // namespace own
+void put_bytes(const bytearray& to, const bytes& from, const Int& start, const Int& n);   // from[start:start + n] over to's first bytes, as many as fit
 void give_back(const bytes& b);   // b's memory, which nothing refers to any more (a small one is left to the collector)
 
 namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)
