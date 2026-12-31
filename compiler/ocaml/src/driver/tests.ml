@@ -262,6 +262,42 @@ let read path =
 
 let own_pytest = "_snk_pytest"
 
+(* An assert whose values are kept, so that its message says them: `assert a == b, m` becomes `_snk_left = a`,
+   `_snk_right = b`, `assert _snk_left == _snk_right, _snk_pytest._explain("==", m, _snk_left, _snk_right)`. The two are
+   evaluated as CPython does, the message only where it fails. Not one with `and`, `or`, `is` or a chain (or an
+   `isinstance()`, which narrows), and not in a class's body *)
+let explained own (tree : A.module_) : A.module_ * bool =
+  let changed = ref false in
+  let rec stmts ~in_class l = List.concat_map (stmt ~in_class) l
+  and stmt ~in_class (s : A.stmt) =
+    let mk d = A.mk d s.sloc in
+    let name n = mk (A.Name n) in
+    let keep n v = { A.s = A.Assign ([ name n ], v); sloc = s.sloc } in
+    let said op values (msg : A.expr option) =
+      let msg = match msg with
+        | None -> mk (A.Constant A.None_)
+        | Some m -> m in
+      mk (A.Call (mk (A.Attribute (name own, "_explain")), mk (A.Constant (A.Str op)) :: msg :: values, [])) in
+    match s.s with
+    | A.Assert ({ desc = A.Compare (a, [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE | A.In | A.NotIn) as op ], [ b ]); _ } as test, msg) when not in_class ->
+      changed := true;
+      let l = name "_snk_left" and r = name "_snk_right" in
+      let text = match op with
+        | A.Eq -> "==" | A.NotEq -> "!=" | A.Lt -> "<" | A.LtE -> "<=" | A.Gt -> ">" | A.GtE -> ">="
+        | A.Is | A.IsNot -> "" | A.In -> "in" | A.NotIn -> "not in" in
+      [ keep "_snk_left" a; keep "_snk_right" b;
+        { s with A.s = A.Assert ({ test with desc = A.Compare (l, [ op ], [ r ]) }, Some (said text [ l; r ] msg)) } ]
+    | A.Assert ({ desc = (A.Name _ | A.Attribute _ | A.Call _ | A.Subscript _); _ } as test, msg)
+      when not in_class && (match test.desc with A.Call ({ desc = A.Name "isinstance"; _ }, _, _) -> false | _ -> true) ->
+      changed := true;
+      let v = name "_snk_left" in
+      [ keep "_snk_left" test; { s with A.s = A.Assert (v, Some (said "" [ v ] msg)) } ]
+    | A.ClassDef c -> [ { s with A.s = A.ClassDef { c with cbody = stmts ~in_class:true c.cbody } } ]
+    | A.FunctionDef f -> [ { s with A.s = A.FunctionDef { f with body = stmts ~in_class:false f.body } } ]
+    | _ -> [ W.map_blocks (stmts ~in_class) s ] in
+  let body = stmts ~in_class:false tree.body in
+  ({ body }, !changed)
+
 (* A test file as it is compiled. Dynamic code has no decorators of methods, and few of classes: a mark there becomes a
    call after the class (`_snk_pytest._on(TestA, "test_x", pytest.mark.slow)`, the nearest first) *)
 let rewrite (tree : A.module_) : A.module_ =
@@ -309,7 +345,9 @@ let rewrite (tree : A.module_) : A.module_ =
         changed := true;
         [ { s with s = A.FunctionDef { f with decorators = own_call "_takes" (taken ~is_method:false f (List.hd f.decorators).loc) (List.hd f.decorators).loc :: f.decorators } } ]
       | _ -> [ s ]) tree.body in
-  if not !changed then tree
+  let body, asserted = explained own_pytest { body } in
+  let body = body.body in
+  if not (!changed || asserted) then tree
   else begin
     let first (s : A.stmt) = match s.s with
       | A.ImportFrom (Some "__future__", _, _) | A.Expr { desc = A.Constant (A.Str _); _ } -> true

@@ -88,6 +88,11 @@ def plain(report: str) -> str:
     return "\n".join(line for line in lines if not re.fullmatch(r"\s*[~^]+\s*", line))
 
 
+def unexplained(report: str) -> str:
+    """Without the values that a failed assert's message says here, which CPython's traceback does not have"""
+    return re.sub(r"AssertionError: assert .*", "AssertionError", re.sub(r"(AssertionError: .*)\nassert .*", r"\1", report, flags=re.DOTALL), flags=re.DOTALL)
+
+
 def oracle(name: str) -> dict[str, str]:
     r = subprocess.run([sys.executable, "-B", "-c", CPYTHON, str(HERE), name], capture_output=True, text=True, encoding="utf-8", timeout=60)
     if r.returncode != 0:
@@ -256,7 +261,8 @@ def compare(output: str, refused: dict[str, str]) -> None:
             elif verdict == "refused":
                 check(False, f"{name} is refused: {said}")
             else:
-                check(plain(said) == want.get(name), f"{name}: {verdict}\n--- here\n{plain(said)}\n--- CPython\n{want.get(name)}")
+                here = unexplained(plain(said))
+                check(here == want.get(name), f"{name}: {verdict}\n--- here\n{here}\n--- CPython\n{want.get(name)}")
     check(set(refused) <= seen, f"not seen: {sorted(set(refused) - seen)}")
 
 

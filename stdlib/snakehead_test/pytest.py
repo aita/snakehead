@@ -281,6 +281,73 @@ def approx(expected, rel=None, abs=None, nan_ok=False):
     return ApproxScalar(expected, rel, abs, nan_ok)
 
 
+# -- the message of an assert -----------------------------------------------------------------------------------
+
+
+_WIDTH = 240
+
+
+def _shown(value):
+    try:
+        text = repr(value)
+    except BaseException as e:
+        text = f"<{type(value).__name__}: repr() raised {type(e).__name__}>"
+    if len(text) > _WIDTH:
+        text = text[: _WIDTH // 2] + "..." + text[-_WIDTH // 2 :]
+    return text
+
+
+def _differs(left, right):
+    """The lines that say where two values that are not equal differ"""
+    if isinstance(left, str) and isinstance(right, str) or isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
+        for i in range(min(len(left), len(right))):
+            if left[i] != right[i]:
+                return [f"At index {i} diff: {_shown(left[i])} != {_shown(right[i])}"]
+        if len(left) != len(right):
+            side, longer, n = ("Left", left, len(right)) if len(left) > len(right) else ("Right", right, len(left))
+            return [f"{side} contains {len(longer) - n} more items, first extra item: {_shown(longer[n])}"]
+    elif isinstance(left, dict) and isinstance(right, dict):
+        out = []
+        differing = [k for k in left if k in right and left[k] != right[k]]
+        if differing:
+            out.append("Differing items:")
+            out += [f"  {_shown(k)}: {_shown(left[k])} != {_shown(right[k])}" for k in differing[:5]]
+        for side, one, other in (("Left", left, right), ("Right", right, left)):
+            more = {k: v for k, v in one.items() if k not in other}
+            if more:
+                out.append(f"{side} contains {len(more)} more items: {_shown(more)}")
+        return out
+    elif isinstance(left, (set, frozenset)) and isinstance(right, (set, frozenset)):
+        out = []
+        for side, more in (("left", left - right), ("right", right - left)):
+            if more:
+                out.append(f"Extra items in the {side} set: {_shown(more)}")
+        return out
+    return []
+
+
+def _explain(op, msg, *values):
+    """What a failed assert of a test file says (Driver.Tests.explained): `assert 3 == 4`, then where the two differ; the
+    test's own message first. pytest's wording is not promised"""
+    own = None if msg is None else str(msg)
+    before = _tools["refused"]()
+    if before:  # (what was refused in the test stays so)
+        _refuse_again(before)
+    if op:
+        left, right = values
+        lines = [f"assert {_shown(left)} {op} {_shown(right)}"]
+        if op == "==":
+            try:
+                lines += _differs(left, right)
+            except BaseException:
+                pass
+    else:
+        lines = [f"assert {_shown(values[0])}"]
+    _tools["refused"]()  # (of what was asked for the message alone)
+    text = "\n".join(lines)
+    return text if own is None else own + "\n" + text
+
+
 # -- marks --------------------------------------------------------------------------------------------------------
 
 

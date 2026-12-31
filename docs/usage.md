@@ -254,7 +254,8 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
 - **One process** imports all the files and then runs all their tests, as pytest does: a test sees what those before it did to the program. If a file raises when it is
   imported, no test runs, but with `--continue-on-collection-errors` those of the other files do. `--each-file` gives each file
   a process of its own, for tests that must not depend on another file. If a test ends the process, the run says which one and fails.
-- **An exception that is expected** is written with `try`, `except` and `else`, as above, or with `pytest.raises`. `assert`'s message is a `str`.
+- **An exception that is expected** is written with `try`, `except` and `else`, as above, or with `pytest.raises`. A failed `assert` of a comparison says its values and where they differ, as
+  `assert [1, 2] == [1, 3]` and `At index 1 diff: 2 != 3`, after the test's own message, which is a `str`.
 - **`import pytest`** gives a module of Snakehead's own with pytest's core ([design/test-pytest.md](design/test-pytest.md)); CPython finds the real one for the same file:
   - `pytest.raises(E, match=...)`, also with a tuple and as `raises(E, f, *args)`; `pytest.approx` of numbers and of lists, tuples and dicts of them;
   - `pytest.mark.parametrize`, stacked, with `ids=` and `pytest.param`, and with pytest's names (`test_x[1-a]`); `mark.skip`, `skipif`, `xfail`, marks of your own; `skip()`, `fail()`, `xfail()`;

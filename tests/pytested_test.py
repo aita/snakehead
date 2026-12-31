@@ -131,6 +131,11 @@ def main() -> int:
                 what = f"{mode} {' '.join(run)}".strip()
                 compare(what, got, why, want, REFUSED[mode])
                 check(got_status == status or (status == 0 and any(o == "refused" for _, o in got)), f"{what}: status {got_status}, where pytest has {status}\n{output[-800:]}")
+            # a failed assert says its values, and where they differ
+            _, _, _, output = by_snakehead(exe, here, options, "tests/test_asserts.py")
+            for said in ("AssertionError: assert [1, 2] == [1, 3]\nAt index 1 diff: 2 != 3", "AssertionError: said by the test\nassert {'a': 1} == {'a': 2, 'b': 3}\nDiffering items:\n  'a': 1 != 2\nRight contains 1 more items: {'b': 3}",
+                         "AssertionError: assert 'hello' != 'hello'", "assert <Odd: repr() raised ValueError> == <Odd: repr() raised ValueError>"):
+                check(said in output, f"{mode}: an assert's message, {said!r}:\n{output[-2000:]}")
             # what pytest has and this has not yet, at a file's import: the file is refused, and says by what
             for name, line in (("fixture(params=...)", "@pytest.fixture(params=[1])\ndef x():\n    return 1\n"), ("fixture(scope='package')", '@pytest.fixture(scope="package")\ndef x():\n    return 1\n'),
                                ("mark.filterwarnings", '@pytest.mark.filterwarnings("error")\ndef test_y():\n    pass\n')):

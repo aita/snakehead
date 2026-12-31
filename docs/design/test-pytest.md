@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: steps 1 and 2 of the order below are built**; step 3 is to be built in 0.5. What `snakehead test` does already is in [usage.md](../usage.md), "Tests", and [test-native.md](test-native.md).
+**Status: built** (the order below). What `snakehead test` does already is in [usage.md](../usage.md), "Tests", and [test-native.md](test-native.md).
 
 One test file runs three ways: by pytest on CPython, on the register VM, and against the compiled C++. It writes `import pytest`. CPython finds pytest; `snakehead test` gives a module of its own of
 that name, plain Python compiled like a test file and run on the VM, so the program's C++ does not change by it. None of pytest's code is in it.
@@ -23,7 +23,9 @@ noted, never an `AttributeError` that a test can catch. The first to come after 
 
 ## The message of an assert
 
-Test files are compiled with an option that keeps the value of each side: `assert 3 == 4`, then the first index, key or character that differs. pytest's wording is not promised.
+`Tests.rewrite` keeps the value of each side of a test file's comparison in a variable, so that the message is `assert 3 == 4`, then the first index, key or character that differs, after the test's own
+message. Each side is evaluated once and in order, the message only where the assert fails, as in CPython. pytest's wording is not promised. Asserts with `and`, `or`, `is`, a chain of comparisons or
+an `isinstance()`, and those in a class's body, are left as they are.
 
 ## How
 
@@ -59,4 +61,4 @@ judged wrongly.
 (From here on in 0.5: decided, 2026-12-26.)
 
 2. (Built.) Fixtures, `conftest.py`, `capsys`, `tmp_path`.
-3. The message of an assert.
+3. (Built.) The message of an assert.
