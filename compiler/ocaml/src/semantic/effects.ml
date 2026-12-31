@@ -331,10 +331,12 @@ let keep_answer table (c : cls) name f =
     match List.find_opt (fun (d, _) -> d == c) (Hashtbl.find_all t k) with
     | Some (_, r) -> r
     | None -> let r = f () in Hashtbl.add t k (c, r); r
+let forget_kept = ref (fun () -> ())   (* (kept_dunders, below) *)
 let keeping_answers f =
   let before = !kept_answers in
   kept_answers := [ Hashtbl.create 256; Hashtbl.create 256 ];
-  Fun.protect ~finally:(fun () -> kept_answers := before) f
+  !forget_kept ();
+  Fun.protect ~finally:(fun () -> kept_answers := before; !forget_kept ()) f
 
 (* What the runtime runs of the program's code: classes_in, runtime_dunder, default_runs *)
 include Runtime_calls
@@ -1171,16 +1173,39 @@ let op_raises (e : expr) =
 (* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
    __format__ where it makes their text, __eq__ and __hash__ where it compares or hashes them
    (the same methods Callgraph's edges name, calls_of). *)
+(* What it is made of: a class raised, or what a function or a method raises, each where it is met first *)
+type raised_by = Raised of cls | By_func of func | By_meth of meth
+let same_raised a b = match a, b with
+  | Raised c, Raised d -> c == d
+  | By_func f, By_func g -> f == g
+  | By_meth m, By_meth n -> m == n
+  | (Raised _ | By_func _ | By_meth _), _ -> false
+(* (within [keeping_answers] by the type: a union of a hundred classes asks each of them for each method, to find a few) *)
+let kept_dunders : (int * bool option * string list, ty * raised_by list) Hashtbl.t = Hashtbl.create 64
+let () = forget_kept := fun () -> Hashtbl.reset kept_dunders
+let dunders_raised ?repr names (t : ty) =
+  let found = ref [] in
+  let add r = if not (List.exists (same_raised r) !found) then found := r :: !found in
+  if List.mem "__repr__" names then List.iter (fun f -> add (By_func f)) (enum_texts ?repr t);
+  List.iter (fun c ->
+      List.iter (fun n ->
+          let name = generated_dunder_name n in
+          if generated_reads_unset c name then add (Raised Exceptions.attribute_error);
+          if generates c name && is_recursive_generated c name then add (Raised Exceptions.recursion_error);
+          List.iter (function Callgraph.V m -> add (By_meth m) | _ -> ()) (runtime_dunder c n)) names) (classes_for names t);
+  List.rev !found
 let dunders_raises ?repr names (x : expr) =
-  List.fold_left (fun acc c ->
-      List.fold_left (fun acc n ->
-          let acc = if generated_reads_unset c (generated_dunder_name n) then union acc [ Exceptions.attribute_error ] else acc in
-          let acc = if generates c (generated_dunder_name n) && is_recursive_generated c (generated_dunder_name n)
-            then union acc [ Exceptions.recursion_error ] else acc in
-          List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
-        acc names)
-    (if List.mem "__repr__" names then List.fold_left (fun acc f -> union acc (callee_raises (Func f))) [] (enum_texts ?repr x.ty) else [])
-    (classes_for names x.ty)
+  let by =
+    if !kept_answers = [] then dunders_raised ?repr names x.ty
+    else
+      let key = (Types.shape 3 x.ty, repr, names) in
+      match List.find_opt (fun (u, _) -> u == x.ty || equal_ty u x.ty) (Hashtbl.find_all kept_dunders key) with
+      | Some (_, l) -> l
+      | None -> let l = dunders_raised ?repr names x.ty in Hashtbl.add kept_dunders key (x.ty, l); l in
+  List.fold_left (fun acc r -> match r with
+      | Raised c -> union acc [ c ]
+      | By_func f -> union acc (callee_raises (Func f))
+      | By_meth m -> union acc (callee_raises (Method m))) [] by
 
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
 let key_dunders = [ "__eq__"; "__hash__" ]
