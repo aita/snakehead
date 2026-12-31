@@ -237,7 +237,7 @@ void kept()
     // L98: print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d,
     //         "ab".zfill(n + 2))
     Int tmp_7 = xs.pop(static_cast<std::int64_t>(n));  SNK_KEEP(tmp_7); SNK_CHECK_GC(98);
-    bool snk_u_1 = xs.contains(static_cast<std::int64_t>(n));  SNK_GC();
+    bool snk_u_1 = xs.contains(static_cast<std::int64_t>(n));
     Int tmp_8 = xs.index(static_cast<std::int64_t>(n));  SNK_KEEP(tmp_8); SNK_CHECK_GC(98);
     Int snk_u_2 = xs.count(static_cast<std::int64_t>(n));  SNK_KEEP(snk_u_2); SNK_GC();
     Int snk_u_3 = d.get(static_cast<std::int64_t>(n), 0);  SNK_KEEP(snk_u_3); SNK_GC();

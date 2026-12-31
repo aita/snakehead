@@ -150,40 +150,40 @@ f 134 138 51 <lambda>
 f 141 145 51 <lambda>
 148 2 import itertools
 153 36 print(list(Color), tuple(Color), len(Color))
-225 37 print(list(zip(Color, "abc")), list(zip(Level, Color)))
-269 38 for i, c in enumerate(Color, 1):
-281 39 print(i, c, end=" ")
-287 40 print(sorted(Color, key=lambda c: c.value), sorted(Level, key=lambda v: -v))
-307 41 for c, n in zip(Color, [7, 8, 9]):
-327 42 print(c.name, n, end=" ")
-335 43 for c in reversed(Color):
-347 44 print(c.name, end=" ")
-352 45 print(list(reversed(Color)), list(enumerate(Level)))
-380 46 print(list(map(lambda c: c.name.lower(), Color)), list(filter(lambda c: c.value > 1, Color)))
-418 47 print(max(Color, key=lambda c: c.value), min(Color, key=lambda c: c.value))
-438 48 print(len(set(Color)), Color.RED in set(Color), len(frozenset(Color)))
-467 49 print([*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
-502 50 print(sorted(Level), sorted(Level, reverse=True), min(Level), max(Level), sorted(Word), min(Word), max(Word))
-565 51 print(sorted([Level.HIGH, Level.LOW, Level.HIGH]), max([Level.LOW, Level.MID]))
-574 52 it = iter(Color)
-584 53 print(next(it), next(it), next(it, None), next(it, None))
-593 54 xs = [Color.BLUE]
-594 55 print(xs)
-596 56 members = list(Color)
-605 57 members.pop()
-607 58 print(members, list(Color))
-616 59 print(list(Perm), len(Perm), list(zip(Perm, "xyz")))
-644 60 print(list(map(pair, Color, [1, 2, 3])))
-665 61 print({c: i for i, c in enumerate(Color)}, dict(zip(Color, [7, 8, 9])))
-699 62 print(len(list(itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
-l 724 727
-l 728 729
-l 744 747
-l 748 749
-752 63 print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
-l 768 772
-l 773 774
-l 789 792
-l 793 794
-f 149 796 1 <module>
-800 2 import itertools
+224 37 print(list(zip(Color, "abc")), list(zip(Level, Color)))
+268 38 for i, c in enumerate(Color, 1):
+280 39 print(i, c, end=" ")
+286 40 print(sorted(Color, key=lambda c: c.value), sorted(Level, key=lambda v: -v))
+306 41 for c, n in zip(Color, [7, 8, 9]):
+326 42 print(c.name, n, end=" ")
+334 43 for c in reversed(Color):
+346 44 print(c.name, end=" ")
+351 45 print(list(reversed(Color)), list(enumerate(Level)))
+379 46 print(list(map(lambda c: c.name.lower(), Color)), list(filter(lambda c: c.value > 1, Color)))
+417 47 print(max(Color, key=lambda c: c.value), min(Color, key=lambda c: c.value))
+437 48 print(len(set(Color)), Color.RED in set(Color), len(frozenset(Color)))
+466 49 print([*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
+501 50 print(sorted(Level), sorted(Level, reverse=True), min(Level), max(Level), sorted(Word), min(Word), max(Word))
+564 51 print(sorted([Level.HIGH, Level.LOW, Level.HIGH]), max([Level.LOW, Level.MID]))
+573 52 it = iter(Color)
+583 53 print(next(it), next(it), next(it, None), next(it, None))
+592 54 xs = [Color.BLUE]
+593 55 print(xs)
+595 56 members = list(Color)
+604 57 members.pop()
+606 58 print(members, list(Color))
+615 59 print(list(Perm), len(Perm), list(zip(Perm, "xyz")))
+643 60 print(list(map(pair, Color, [1, 2, 3])))
+664 61 print({c: i for i, c in enumerate(Color)}, dict(zip(Color, [7, 8, 9])))
+698 62 print(len(list(itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
+l 723 726
+l 727 728
+l 743 746
+l 747 748
+751 63 print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
+l 767 771
+l 772 773
+l 788 791
+l 792 793
+f 149 795 1 <module>
+799 2 import itertools

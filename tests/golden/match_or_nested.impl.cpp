@@ -677,20 +677,17 @@ list<Int> table(dict<str, list<Int>> d)
     bool matched_alt = false;
     Int part_capture_x;
     Int part_capture_y;
-            SNK_ROOTS(d, out_, part_capture_x, part_capture_y, (Int) x, (Int) part_capture_x_2,
-                    (list<Int>) part_capture_rest);
     if (d.contains("a")) {
         // L123: [x, y]
         list<Int> item_1 = py::unfilled<list<Int>>();
         SNK_REQUIRE(d.item("a", item_1), 123);
         list<Int> part_value = item_1;
         if (py::len(part_value) == 2) {
-            part_capture_x = part_value.unchecked(0);  SNK_KEEP(part_capture_x);
-            part_capture_y = part_value.unchecked(1);  SNK_KEEP(part_capture_y);
+            part_capture_x = part_value.unchecked(0);
+            part_capture_y = part_value.unchecked(1);
             matched_alt = true;
         }
     }
-            SNK_GC();
     if (!matched_alt) {
         if (d.contains("b")) {
             // L123: [y, x]
@@ -698,34 +695,32 @@ list<Int> table(dict<str, list<Int>> d)
             SNK_REQUIRE(d.item("b", item_2), 123);
             list<Int> part_value_2 = item_2;
             if (py::len(part_value_2) == 2) {
-                part_capture_y = part_value_2.unchecked(0);  SNK_KEEP(part_capture_y);
-                part_capture_x = part_value_2.unchecked(1);  SNK_KEEP(part_capture_x);
+                part_capture_y = part_value_2.unchecked(0);
+                part_capture_x = part_value_2.unchecked(1);
                 matched_alt = true;
             }
         }
-                SNK_GC();
     }
-    Int x;  SNK_KEEP(x);
+    Int x;
     if (matched_alt) {
-        x = part_capture_x;  SNK_KEEP(x);
+        x = part_capture_x;
         Int y = part_capture_y;
         matched = true;
-        out_ = list<Int>{x, y};  SNK_KEEP(out_);
+        out_ = list<Int>{x, y};
     }
     if (!matched) {
         bool matched_alt_2 = false;
-        Int part_capture_x_2;  SNK_KEEP(part_capture_x_2);
+        Int part_capture_x_2;
         if (d.contains("a")) {
             // L125: [x]
             list<Int> item_3 = py::unfilled<list<Int>>();
             SNK_REQUIRE(d.item("a", item_3), 125);
             list<Int> part_value_3 = item_3;
             if (py::len(part_value_3) == 1) {
-                part_capture_x_2 = part_value_3.unchecked(0);  SNK_KEEP(part_capture_x_2);
+                part_capture_x_2 = part_value_3.unchecked(0);
                 matched_alt_2 = true;
             }
         }
-                SNK_GC();
         if (!matched_alt_2) {
             if (d.contains("b") && d.contains("c")) {
                 // L125: [x]
@@ -733,30 +728,28 @@ list<Int> table(dict<str, list<Int>> d)
                 SNK_REQUIRE(d.item("b", item_4), 125);
                 list<Int> part_value_4 = item_4;
                 if (py::len(part_value_4) == 1) {
-                    part_capture_x_2 = part_value_4.unchecked(0);  SNK_KEEP(part_capture_x_2);
+                    part_capture_x_2 = part_value_4.unchecked(0);
                     matched_alt_2 = true;
                 }
             }
-                    SNK_GC();
         }
         if (matched_alt_2) {
-            x = part_capture_x_2;  SNK_KEEP(x);
+            x = part_capture_x_2;
             if (x > 5) {
                 matched = true;
-                out_ = list<Int>{x};  SNK_KEEP(out_);
+                out_ = list<Int>{x};
             }
         }
         if (!matched) {
             bool matched_alt_3 = false;
-            list<Int> part_capture_rest = py::unset<list<Int>>();  SNK_KEEP(part_capture_rest);
+            list<Int> part_capture_rest = py::unset<list<Int>>();
             if (d.contains("c")) {
                 // L127: rest
                 list<Int> item_5 = py::unfilled<list<Int>>();
                 SNK_REQUIRE(d.item("c", item_5), 127);
-                part_capture_rest = item_5;  SNK_KEEP(part_capture_rest);
+                part_capture_rest = item_5;
                 matched_alt_3 = true;
             }
-                    SNK_GC();
             if (!matched_alt_3) {
                 if (d.contains("d")) {
                     // L127: [_, *rest]
@@ -766,11 +759,10 @@ list<Int> table(dict<str, list<Int>> d)
                     if (py::len(part_value_5) >= 1) {
                         part_capture_rest = part_value_5.slice(1,
                                 py::int_constant<std::int64_t{9223372036854775807}>());
-                                SNK_KEEP(part_capture_rest); SNK_GC();
+                                SNK_GC_WITH(out_, part_capture_rest);
                         matched_alt_3 = true;
                     }
                 }
-                        SNK_GC();
             }
             if (matched_alt_3) {
                 list<Int> rest = part_capture_rest;

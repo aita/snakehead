@@ -3541,105 +3541,105 @@ file csv.cppm ../../stdlib/csv/__init__.py
 297 222 def __next__(self) -> list[str]:
 323 288 def __next__(self) -> dict[str, str]:
 352 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-359 344 if self.extrasaction == "raise":
-360 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-367 346 if wrong:
-369 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-376 348 how = self._dialect.quoting
-387 349 fields: list[str] = []
-388 350 quoted: list[bool] = []
-389 351 nulls: list[bool] = []
-390 352 for name in self.fieldnames:
-391 353 is_str = True
-392 354 text = self.restval
-393 355 if name in rowdict:
-395 356 value = rowdict[name]
-398 357 text = str(value)
-399 358 is_str = _is_str(value)
-402 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-403 360 wrap = True
-404 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-405 362 wrap = is_str
-407 364 wrap = False
-409 365 fields.append(text)
-410 366 quoted.append(wrap)
-411 367 nulls.append(False)
-415 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-421 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-428 344 if self.extrasaction == "raise":
-429 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-436 346 if wrong:
-438 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-445 348 how = self._dialect.quoting
-456 349 fields: list[str] = []
-457 350 quoted: list[bool] = []
-458 351 nulls: list[bool] = []
-459 352 for name in self.fieldnames:
-460 353 is_str = True
-461 354 text = self.restval
-462 355 if name in rowdict:
-464 356 value = rowdict[name]
-467 357 text = str(value)
-468 358 is_str = _is_str(value)
-471 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-472 360 wrap = True
-473 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-474 362 wrap = is_str
-476 364 wrap = False
-478 365 fields.append(text)
-479 366 quoted.append(wrap)
-480 367 nulls.append(False)
-484 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-490 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-497 344 if self.extrasaction == "raise":
-498 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-505 346 if wrong:
-507 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-514 348 how = self._dialect.quoting
-525 349 fields: list[str] = []
-526 350 quoted: list[bool] = []
-527 351 nulls: list[bool] = []
-528 352 for name in self.fieldnames:
-529 353 is_str = True
-530 354 text = self.restval
-531 355 if name in rowdict:
-533 356 value = rowdict[name]
-536 357 text = str(value)
-537 358 is_str = _is_str(value)
-540 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-541 360 wrap = True
-542 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-543 362 wrap = is_str
-545 364 wrap = False
-547 365 fields.append(text)
-548 366 quoted.append(wrap)
-549 367 nulls.append(False)
-553 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-559 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-566 344 if self.extrasaction == "raise":
-567 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-574 346 if wrong:
-576 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-583 348 how = self._dialect.quoting
-594 349 fields: list[str] = []
-595 350 quoted: list[bool] = []
-596 351 nulls: list[bool] = []
-597 352 for name in self.fieldnames:
-598 353 is_str = True
-599 354 text = self.restval
-600 355 if name in rowdict:
-602 356 value = rowdict[name]
-605 357 text = str(value)
-606 358 is_str = _is_str(value)
-609 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-610 360 wrap = True
-611 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-612 362 wrap = is_str
-614 364 wrap = False
-616 365 fields.append(text)
-617 366 quoted.append(wrap)
-618 367 nulls.append(False)
-622 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+358 344 if self.extrasaction == "raise":
+359 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+366 346 if wrong:
+368 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+375 348 how = self._dialect.quoting
+386 349 fields: list[str] = []
+387 350 quoted: list[bool] = []
+388 351 nulls: list[bool] = []
+389 352 for name in self.fieldnames:
+390 353 is_str = True
+391 354 text = self.restval
+392 355 if name in rowdict:
+394 356 value = rowdict[name]
+397 357 text = str(value)
+398 358 is_str = _is_str(value)
+401 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+402 360 wrap = True
+403 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+404 362 wrap = is_str
+406 364 wrap = False
+408 365 fields.append(text)
+409 366 quoted.append(wrap)
+410 367 nulls.append(False)
+414 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+419 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+426 344 if self.extrasaction == "raise":
+427 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+434 346 if wrong:
+436 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+443 348 how = self._dialect.quoting
+454 349 fields: list[str] = []
+455 350 quoted: list[bool] = []
+456 351 nulls: list[bool] = []
+457 352 for name in self.fieldnames:
+458 353 is_str = True
+459 354 text = self.restval
+460 355 if name in rowdict:
+462 356 value = rowdict[name]
+465 357 text = str(value)
+466 358 is_str = _is_str(value)
+469 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+470 360 wrap = True
+471 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+472 362 wrap = is_str
+474 364 wrap = False
+476 365 fields.append(text)
+477 366 quoted.append(wrap)
+478 367 nulls.append(False)
+482 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+488 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+495 344 if self.extrasaction == "raise":
+496 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+503 346 if wrong:
+505 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+512 348 how = self._dialect.quoting
+523 349 fields: list[str] = []
+524 350 quoted: list[bool] = []
+525 351 nulls: list[bool] = []
+526 352 for name in self.fieldnames:
+527 353 is_str = True
+528 354 text = self.restval
+529 355 if name in rowdict:
+531 356 value = rowdict[name]
+534 357 text = str(value)
+535 358 is_str = _is_str(value)
+538 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+539 360 wrap = True
+540 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+541 362 wrap = is_str
+543 364 wrap = False
+545 365 fields.append(text)
+546 366 quoted.append(wrap)
+547 367 nulls.append(False)
+551 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+557 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+564 344 if self.extrasaction == "raise":
+565 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+572 346 if wrong:
+574 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+581 348 how = self._dialect.quoting
+592 349 fields: list[str] = []
+593 350 quoted: list[bool] = []
+594 351 nulls: list[bool] = []
+595 352 for name in self.fieldnames:
+596 353 is_str = True
+597 354 text = self.restval
+598 355 if name in rowdict:
+600 356 value = rowdict[name]
+603 357 text = str(value)
+604 358 is_str = _is_str(value)
+607 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+608 360 wrap = True
+609 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+610 362 wrap = is_str
+612 364 wrap = False
+614 365 fields.append(text)
+615 366 quoted.append(wrap)
+616 367 nulls.append(False)
+620 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 53 322 def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise",
 63 327 self.fieldnames = list(fieldnames)

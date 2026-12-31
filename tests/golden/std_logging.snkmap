@@ -1942,8 +1942,8 @@ l 444 445
 888 303 if self.isEnabledFor(ERROR):
 890 304 self._log(ERROR, msg, args, kwargs)
 896 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-902 308 if "exc_info" not in kwargs:
-903 309 kwargs["exc_info"] = True
+901 308 if "exc_info" not in kwargs:
+902 309 kwargs["exc_info"] = True
 906 310 self.error(msg, *args, **kwargs)
 917 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
 923 314 if self.isEnabledFor(CRITICAL):

@@ -306,12 +306,12 @@ Int lam(Int n)
 // L107: def cmps(n: int, xs: list[int], d: dict[int, int]) -> list[bool]:
 SNK_SMALL list<bool> cmps(Int n, list<Int> xs, dict<Int, Int> d)
 {
-    SNK_DEF("cmps", 107, list<bool>);  SNK_ROOTS(n, xs, d);
+    SNK_DEF("cmps", 107, list<bool>);
 
     // L108: return [n < TOP, TOP > n, n == LOW, LOW <= n <= TOP, TOP in xs, TOP in d, n in (1, 2),
     //         n != MID, xs[0] == TOP]
-    bool tmp_1 = xs.contains(py::int_constant<TOP>());  SNK_GC();
-    bool tmp_2 = d.contains(py::int_constant<TOP>());  SNK_DROP(d); SNK_GC();
+    bool tmp_1 = xs.contains(py::int_constant<TOP>());
+    bool tmp_2 = d.contains(py::int_constant<TOP>());
     Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 108);
     return list<bool>{n < TOP, TOP > n, n == LOW, LOW <= n && n <= TOP, tmp_1, tmp_2,

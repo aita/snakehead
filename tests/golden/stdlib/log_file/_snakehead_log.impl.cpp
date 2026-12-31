@@ -72,7 +72,7 @@ Record* Record::_with_values(dict<str, Any> values)
 
     dict<str, Any> merged;
     str k;
-    Any v;  SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v, (py::shadow::ErasedWide) held_2);
+    Any v;  SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v);
     {
         auto&& held = values.items();
         for (std::pair<str, Any> item151_12 : held) {
@@ -85,11 +85,11 @@ Record* Record::_with_values(dict<str, Any> values)
     }
             SNK_CHECK(151);
     {
-        auto&& held_2 = this->values.items();  SNK_KEEP(held_2);
+        auto&& held_2 = this->values.items();
         for (std::pair<str, Any> item153_12 : held_2) {
             // L153: for k, v in self.values.items():
             std::pair<str, Any> values_2 = item153_12;
-            k = values_2.first;  SNK_KEEP(k);
+            k = values_2.first;
             v = values_2.second;  SNK_KEEP(v);
             if (!merged.contains(k)) {
                 merged.set(k, v);
@@ -295,11 +295,9 @@ Logger* Logger::_bind(dict<str, Any> values)
     SNK_LIB_FRAME(Logger*);
 
     // L509: for k, v in self._values.items():
-    {
-                SNK_ROOTS_IN(py::ctx(), this, values, (py::shadow::ErasedWide) held,
-                        (py::shadow::ErasedWide) held_2);
-        auto&& held = this->_values.items();  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+    {  SNK_ROOTS_IN(py::ctx(), this, values);
+        auto&& held = this->_values.items();
+        for (auto held_2 : held) {
             auto& [k, v] = held_2;
             if (!values.contains(k)) {
                 values.set(k, v);

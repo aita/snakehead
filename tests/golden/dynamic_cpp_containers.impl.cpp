@@ -312,8 +312,8 @@ void groups()
     // L57: print(s, len(s), 33 in s, 4 not in s, sorted(s), set(), set("aa"), {x % 3 for x in
     //         range(10)})
     std::int64_t held57 = py::len(s).value();
-    bool held57_2 = s.contains(33);  SNK_GC();
-    bool held57_3 = !s.contains(4);  SNK_GC();
+    bool held57_2 = s.contains(33);
+    bool held57_3 = !s.contains(4);
     list<Int> held57_4 = s.sorted();  SNK_KEEP(held57_4); SNK_GC();
     Any held57_5 = py::dyn::empty_set();  SNK_KEEP(held57_5); SNK_CHECK_GC(57);
     Any held57_6 = py::dyn::run(py::dyn::Op(49), "set", {py::box(str("aa"))});

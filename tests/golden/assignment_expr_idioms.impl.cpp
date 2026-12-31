@@ -127,26 +127,24 @@ Int find(dict<str, Int> d, str k)
 {
     SNK_DEF("find", 21, Int);
 
-    Optional<Int> v;  SNK_ROOTS(d, k, (Optional<Int>) v, (Int) w);
+    Optional<Int> v;
     // L22: if (v := d.get(k)) is not None:
     //          return v
-    v = d.get_or_none(k);  SNK_KEEP(v); SNK_GC();
+    v = d.get_or_none(k);
     if (v != none) {
         return *v;
     }
-            SNK_DROP(v);
-    Int w;  SNK_KEEP(w);
+    Int w;
     // L24: if k in d and (w := d[k]) > 3:
     //          return w
     if (d.contains(k)) {
         Int item_1{};
         SNK_REQUIRE(d.item(k, item_1), 24);
-        w = item_1;  SNK_KEEP(w);
+        w = item_1;
         if (w > 3) {
             return w;
         }
     }
-            SNK_DROP(d, k); SNK_GC();
     return -1;
 }
 

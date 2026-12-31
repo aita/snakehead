@@ -109,38 +109,38 @@ void main()
     py::print(dict_methods::union_text_(counts.get_or_none("a")),
             dict_methods::union_text_(counts.get_or_none("z")));  SNK_CHECK_GC(31);
     py::print(counts.keys_view().list(), counts.values_view().list());  SNK_CHECK_GC(33);
-    Optional<Int> missing = counts.get_or_none("z");  SNK_KEEP(missing); SNK_GC();
+    Optional<Int> missing = counts.get_or_none("z");  SNK_KEEP(missing);
     if (missing == none) {
         py::print("missing");  SNK_GC();
     }
             SNK_DROP(missing);
-    Optional<Int> found = counts.get_or_none("b");  SNK_KEEP(found); SNK_DROP(counts); SNK_GC();
+    Optional<Int> found = counts.get_or_none("b");  SNK_KEEP(found); SNK_DROP(counts);
     if (found != none) {
         py::print("found", *found + 10);  SNK_CHECK_GC(39);
     }
             SNK_DROP(found);
     dict<str, Box*> boxes = dict<str, Box*>{{"b", py::init(py::make<Box>(), 3)}};  SNK_KEEP(boxes);
-    Box* box = boxes.get_or_none("b");  SNK_KEEP(box); SNK_GC();
+    Box* box = boxes.get_or_none("b");  SNK_KEEP(box);
     if (box != none) {
         py::print(box->n);  SNK_CHECK_GC(44);
     }
             SNK_DROP(box);
     py::print(boxes.get_or_none("q") == none);  SNK_DROP(boxes); SNK_GC();
     dict<str, str> names = dict<str, str>{{"a", "x"}};  SNK_KEEP(names);
-    Optional<str> a = names.get_or_none("a");  SNK_KEEP(a); SNK_GC();
+    Optional<str> a = names.get_or_none("a");  SNK_KEEP(a);
     if (a != none) {
         py::print((*a).upper());  SNK_CHECK_GC(50);
     }
     py::print(names.get_or_none("z") == none);  SNK_DROP(names); SNK_GC();
     dict<str, Point> points = dict<str, Point>{{"p", Point{1, 2}}};  SNK_KEEP(points);
-    Optional<Point> p = points.get_or_none("p");  SNK_KEEP(p); SNK_GC();
+    Optional<Point> p = points.get_or_none("p");  SNK_KEEP(p);
     if (p != none) {
         py::print(*p);  SNK_CHECK_GC(55);
     }
             SNK_DROP(p);
     py::print(points.get_or_none("q") == none);  SNK_DROP(points); SNK_GC();
     dict<str, list<Int>> lists = dict<str, list<Int>>{{"l", list<Int>{1, 2}}};  SNK_KEEP(lists);
-    Optional<list<Int>> l = lists.get_or_none("l");  SNK_KEEP(l); SNK_GC();
+    Optional<list<Int>> l = lists.get_or_none("l");  SNK_KEEP(l);
     if (l != none) {
         py::print(*l, py::len(*l));  SNK_CHECK_GC(60);
     }

@@ -71,7 +71,7 @@ Record* Record::_with_values(dict<str, Any> values)
 
     dict<str, Any> merged;
     str k;
-    Any v;  SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v, (py::shadow::ErasedWide) held_2);
+    Any v;  SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v);
     {
         auto&& held = values.items();
         for (std::pair<str, Any> item151_12 : held) {
@@ -84,12 +84,12 @@ Record* Record::_with_values(dict<str, Any> values)
     }
             SNK_CHECK(151);
     {
-        auto&& held_2 = this->values.items();  SNK_KEEP(held_2);
+        auto&& held_2 = this->values.items();
         for (std::pair<str, Any> item153_12 : held_2) {
             // L153: for k, v in self.values.items():
             std::pair<str, Any> values_2 = item153_12;
-            k = values_2.first;  SNK_KEEP(k);
-            v = values_2.second;  SNK_KEEP(v);
+            k = values_2.first;
+            v = values_2.second;
             if (!merged.contains(k)) {
                 merged.set(k, v);
             }
@@ -364,11 +364,9 @@ Logger* Logger::_bind(dict<str, Any> values)
     SNK_LIB_FRAME(Logger*);
 
     // L509: for k, v in self._values.items():
-    {
-                SNK_ROOTS_IN(py::ctx(), this, values, (py::shadow::ErasedWide) held,
-                        (py::shadow::ErasedWide) held_2);
-        auto&& held = this->_values.items();  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+    {  SNK_ROOTS_IN(py::ctx(), this, values);
+        auto&& held = this->_values.items();
+        for (auto held_2 : held) {
             auto& [k, v] = held_2;
             if (!values.contains(k)) {
                 values.set(k, v);
@@ -759,10 +757,10 @@ namespace snk::_snakehead_log {
 // L387: def _push(sink: Sink) -> None:
 void _push(fn<void(Record*)> sink)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), sink, (BuiltIn_*) b, (Int) thread);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), sink, (BuiltIn_*) b);
 
     BuiltIn_* b = _snakehead_log::_known(sink);  SNK_KEEP(b);
-    Int thread = py::log::thread();  SNK_KEEP(thread);
+    Int thread = py::log::thread();
     Optional<list<fn<void(Record*)>>> stack = _snakehead_log::_state->stacks.get_or_none(thread);
     if (stack == none) {
         _snakehead_log::_state->stacks.set(thread, list<fn<void(Record*)>>{sink});

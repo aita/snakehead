@@ -39,13 +39,13 @@ void main()
     d.set(2.5, "x");
     // L18: print(d, len(d), 0.5 in d, -0.0 in d, d.get(3.0, "none"), d[0.0])
     Int snk_u = py::len(d);
+    bool snk_u_1 = d.contains(0.5);
+    bool snk_u_2 = d.contains(-0.0);
             SNK_ROOTS(d, snk_u, (dict<std::pair<Int, Int>, str>) grid,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (set<std::pair<Int, str>>) seen, (set<double>) fs, (Int) snk_u_6, (Int) item_3,
                     (set<std::tuple<Int, Int, Int>>) comp_2,
                     (dict<std::tuple<Int, double, str>, bool>) tri, (dict<double, Int>) sq);
-    bool snk_u_1 = d.contains(0.5);  SNK_GC();
-    bool snk_u_2 = d.contains(-0.0);  SNK_GC();
     str snk_u_3 = d.get(3.0, "none");  SNK_GC_WITH(snk_u_3);
     str item_1{};
     SNK_REQUIRE(d.item(0.0, item_1), 18);
@@ -60,8 +60,8 @@ void main()
     grid.set(std::pair<Int, Int>{2, 1}, "b");
     grid.set(std::pair<Int, Int>{1, 2}, "c");
     // L24: print(grid, (1, 2) in grid, (2, 2) in grid, grid[(2, 1)])
-    bool snk_u_4 = grid.contains(std::pair<Int, Int>{1, 2});  SNK_GC();
-    bool snk_u_5 = grid.contains(std::pair<Int, Int>{2, 2});  SNK_GC();
+    bool snk_u_4 = grid.contains(std::pair<Int, Int>{1, 2});
+    bool snk_u_5 = grid.contains(std::pair<Int, Int>{2, 2});
     str item_2{};
     SNK_REQUIRE(grid.item(std::pair<Int, Int>{2, 1}, item_2), 24);
     py::print(grid, snk_u_4, snk_u_5, item_2);  SNK_CHECK_GC(24);

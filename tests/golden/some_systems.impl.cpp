@@ -117,7 +117,7 @@ void main()
     SNK_DEF("main", 45, void);
 
     // L46: print(missing in KNOWN, caught() == missing, told() == missing)
-    bool snk_u = some_systems::KNOWN.contains(some_systems::missing);  SNK_GC();
+    bool snk_u = some_systems::KNOWN.contains(some_systems::missing);
     str caught_1 = some_systems::caught();  SNK_CHECK(46);
     bool snk_u_1 = caught_1 == some_systems::missing;
     str told_1 = some_systems::told();  SNK_CHECK(46);

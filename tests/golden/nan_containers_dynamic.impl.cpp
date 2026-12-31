@@ -91,8 +91,8 @@ void dicts(double n)
     Int snk_u = py::len(d);  SNK_KEEP(snk_u);
     Int item_2{};
     SNK_REQUIRE(d.item(n, item_2), 38);  SNK_KEEP(item_2);
-    Optional<Int> snk_u_1 = d.get_or_none(n);  SNK_KEEP(snk_u_1); SNK_GC();
-    bool snk_u_2 = d.contains(n);  SNK_GC();
+    Optional<Int> snk_u_1 = d.get_or_none(n);  SNK_KEEP(snk_u_1);
+    bool snk_u_2 = d.contains(n);
     Int snk_u_3 = d.setdefault(n, 9);  SNK_KEEP(snk_u_3); SNK_GC();
     py::print(d, snk_u, item_2, nan_containers_dynamic::union_text_(snk_u_1), snk_u_2, snk_u_3);
             SNK_CHECK_GC(38);

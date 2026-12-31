@@ -508,31 +508,29 @@ void _compile_literal(list<Int> code, Int op, Int av, Int flags, Int mode)
         if (mode == ASCII_CASE) {
             code.append(::snk::re::_constants::op_ignore(op));
             code.append(lo);
-        } else {  SNK_ROOTS_IN(py::ctx(), code, op, lo);
-            if (!::snk::re::_casefix::EXTRA_CASES.contains(lo)) {
-                code.append(::snk::re::_constants::op_unicode_ignore(op));
-                code.append(lo);
-            } else {
-                code.append(::snk::re::_constants::IN_UNI_IGNORE);
-                std::int64_t skip = py::len(code).value();
-                code.append(0);
-                if (op == ::snk::re::_constants::NOT_LITERAL) {
-                    code.append(::snk::re::_constants::NEGATE);
-                }
-                code.append(::snk::re::_constants::LITERAL);
-                code.append(lo);
-                // L96: for k in EXTRA_CASES[lo]:
-                //          code.append(LITERAL)
-                //          code.append(k)
-                tuple_of<Int> item_1 = py::unfilled<tuple_of<Int>>();
-                SNK_REQUIRE(::snk::re::_casefix::EXTRA_CASES.item(lo, item_1), 96);
-                for (Int k : item_1) {
-                    code.append(::snk::re::_constants::LITERAL);
-                    code.append(k);
-                }
-                code.append(::snk::re::_constants::FAILURE);
-                code.set_unchecked(skip, py::small(py::len(code).value() - skip));
+        } else if (!::snk::re::_casefix::EXTRA_CASES.contains(lo)) {
+            code.append(::snk::re::_constants::op_unicode_ignore(op));
+            code.append(lo);
+        } else {
+            code.append(::snk::re::_constants::IN_UNI_IGNORE);
+            std::int64_t skip = py::len(code).value();
+            code.append(0);
+            if (op == ::snk::re::_constants::NOT_LITERAL) {
+                code.append(::snk::re::_constants::NEGATE);
             }
+            code.append(::snk::re::_constants::LITERAL);
+            code.append(lo);
+            // L96: for k in EXTRA_CASES[lo]:
+            //          code.append(LITERAL)
+            //          code.append(k)
+            tuple_of<Int> item_1 = py::unfilled<tuple_of<Int>>();
+            SNK_REQUIRE(::snk::re::_casefix::EXTRA_CASES.item(lo, item_1), 96);
+            for (Int k : item_1) {
+                code.append(::snk::re::_constants::LITERAL);
+                code.append(k);
+            }
+            code.append(::snk::re::_constants::FAILURE);
+            code.set_unchecked(skip, py::small(py::len(code).value() - skip));
         }
     }
 }
@@ -874,9 +872,8 @@ bool _put_range(bytearray charmap, Int lo, Int hi, Int mode)
     Int i_from_2 = lo;
     Int i_to_2 = hi + 1;
     py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-            SNK_ROOTS_IN(py::ctx(), charmap, mode, i, i_range_2, (Int) c);
-    for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2);
-        Int c = _compiler::snk_u_Zutolower(mode, i);  SNK_KEEP(c);
+    for (; i_range_2.next(i); ) {
+        Int c = _compiler::snk_u_Zutolower(mode, i);
         if (c >= py::small(size)) {
             return false;
         }

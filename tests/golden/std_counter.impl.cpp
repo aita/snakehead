@@ -155,7 +155,7 @@ void main()
     //         bool(Counter("")))
     bool snk_u = c->snk_u_ZuZucontains_Zu("a");
     bool snk_u_1 = c->snk_u_ZuZucontains_Zu("b");
-    Optional<Int> snk_u_2 = c->_dict().get_or_none("b");  SNK_KEEP(snk_u_2); SNK_GC();
+    Optional<Int> snk_u_2 = c->_dict().get_or_none("b");  SNK_KEEP(snk_u_2);
     Int snk_u_3 = c->_dict().get("b", 7);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_1 = c->_dict().pop("new");  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     bool snk_u_4 = c->snk_u_ZuZulen_Zu() != 0;  SNK_KEEP(counter_obj_3);

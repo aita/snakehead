@@ -450,17 +450,17 @@ str settings(dict<str, Int> d)
 {
     SNK_DEF("settings", 190, str);
 
-    Int w;  SNK_ROOTS(d, w, (Int) h, (dict<str, Int>) comp, (dict<str, Int>) others);
+    Int w;
     if (d.contains("width") && d.contains("height")) {
         // L192: w
         Int item_1{};
         SNK_REQUIRE(d.item("width", item_1), 192);
-        w = item_1;  SNK_KEEP(w);
+        w = item_1;
         // L192: h
         Int item_2{};
         SNK_REQUIRE(d.item("height", item_2), 192);
-        Int h = item_2;  SNK_KEEP(h);
-        dict<str, Int> comp;  SNK_KEEP(comp);
+        Int h = item_2;
+        dict<str, Int> comp;  SNK_ROOTS(d, w, h, comp, (dict<str, Int>) others);
         // L192: {"width": w, "height": h, **others}
         {
             auto held = d.items();  SNK_GC_WITH(held);
@@ -479,7 +479,7 @@ str settings(dict<str, Int> d)
         return value_1;
     } else {
         // L194: {"width": 0}
-        bool and_1 = d.contains("width");  SNK_GC();
+        bool and_1 = d.contains("width");
         if (and_1) {
             Int item_3{};
             SNK_REQUIRE(d.item("width", item_3), 194);
@@ -491,11 +491,11 @@ str settings(dict<str, Int> d)
             // L196: w
             Int item_4{};
             SNK_REQUIRE(d.item("width", item_4), 196);
-            w = item_4;  SNK_KEEP(w);
+            w = item_4;  SNK_ROOTS(d);
             // L197: return f"width {w}"
             str value_2 = py::format("width ", w);  SNK_CHECK(197); SNK_GC_WITH(value_2);
             return value_2;
-        } else {
+        } else {  SNK_ROOTS(d);
             return py::format(py::len(d), " other settings");
         }
     }

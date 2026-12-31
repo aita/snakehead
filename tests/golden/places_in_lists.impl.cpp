@@ -101,7 +101,7 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
     //          n += 10
     if (i < py::small(py::len(xs).value() - 1)) {
         Int item_2{};
-        SNK_REQUIRE(xs.item(i + 1, item_2), 31);  SNK_ROOTS(xs, i, d, item_2);
+        SNK_REQUIRE(xs.item(i + 1, item_2), 31);
         if (item_2 == 0 && d.contains(i)) {
             Int item_3{};
             SNK_REQUIRE(d.item(i, item_3), 31);
@@ -109,7 +109,6 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
                 n += 10;
             }
         }
-                SNK_DROP(d); SNK_GC();
     }
     // L33: if xs[i] == 0 and i >= 0 and xs[-i] == 0:
     //          n += 100

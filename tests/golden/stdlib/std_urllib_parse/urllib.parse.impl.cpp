@@ -592,9 +592,7 @@ dict<str, list<str>> parse_qs(str qs, bool keep_blank_values, bool strict_parsin
 {
     SNK_LIB_FRAME(dict<str, list<str>>);
 
-    dict<str, list<str>> result;
-            SNK_ROOTS_IN(py::ctx(), result, (list<std::pair<str, str>>) parse_qsl_1,
-                    (py::shadow::ErasedWide) held);
+    dict<str, list<str>> result;  SNK_ROOTS_IN(py::ctx(), result);
     // L235: for name, value in parse_qsl(qs, keep_blank_values, strict_parsing, encoding, errors,
     //         max_num_fields, separator):
     //           if name in result:
@@ -603,8 +601,8 @@ dict<str, list<str>> parse_qs(str qs, bool keep_blank_values, bool strict_parsin
     //               result[name] = [value]
     list<std::pair<str, str>> parse_qsl_1 =
             parse::parse_qsl(qs, keep_blank_values, strict_parsing, encoding, errors,
-            max_num_fields, separator);  SNK_KEEP(parse_qsl_1); SNK_CHECK(235);
-    for (auto held : parse_qsl_1) {  SNK_KEEP(held);
+            max_num_fields, separator);  SNK_CHECK(235);
+    for (auto held : parse_qsl_1) {
         auto& [name, value] = held;
         if (result.contains(name)) {
             // L237: result[name].append(value)

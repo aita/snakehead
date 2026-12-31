@@ -87,8 +87,8 @@ list<str> bfs(dict<str, list<str>> g, str start)
         //              q.append(m)
         list<str> item_1 = py::unfilled<list<str>>();
         SNK_REQUIRE(g.item(n, item_1), 25);  SNK_KEEP(item_1);
-        for (str m : item_1) {  SNK_KEEP(m); SNK_GC_POLL(25);
-            if (!seen.contains(m)) {
+        for (str m : item_1) {  SNK_KEEP(m); SNK_POLL(25);
+            if (!seen.contains(m)) {  SNK_GC();
                 seen.add(m);
                 q->append(m);  SNK_CHECK(28);
             }

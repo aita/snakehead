@@ -383,7 +383,7 @@ void lists()
     list<P> ws = py::sorted_by(zs, lambda_closure_2{}, false);
             SNK_KEEP(ws); SNK_DROP(zs); SNK_CHECK_GC(180);
     dict<str, P> d = dict<str, P>{{"a", a}};  SNK_KEEP(d);
-    Optional<P> g = d.get_or_none("a");  SNK_KEEP(g); SNK_GC();
+    Optional<P> g = d.get_or_none("a");  SNK_KEEP(g);
     // L183: print(d.pop("a").x, [w.x for w in ws], big.x, len(t), first.x, len(rest), a.x, b.x)
     P tmp_1 = d.pop("a");  SNK_DROP(d); SNK_CHECK(183); SNK_GC_WITH(tmp_1);
     Int snk_u = tmp_1.x;  SNK_KEEP(snk_u);

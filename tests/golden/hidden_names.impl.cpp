@@ -425,7 +425,7 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
         py::print("pair", a, b);  SNK_CHECK_GC(100);
     }
     // L102: {"a": 1, **rest}
-    bool and_1 = d.contains("a");  SNK_GC();
+    bool and_1 = d.contains("a");
     if (and_1) {
         Int item_1{};
         SNK_REQUIRE(d.item("a", item_1), 102);

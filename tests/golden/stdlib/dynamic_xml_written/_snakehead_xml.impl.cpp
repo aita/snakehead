@@ -1113,10 +1113,10 @@ void XMLScanner::_start()
                     (list<str>) values, (str) key, (Attribute_*) d, (Int) i_from_1, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) value,
                     (py::shadow::ErasedWide) held, (list<str>) comp,
-                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-                    (str) prefix, (str) item_11, (str) item_12, (Int) i_from_4, (Int) i_to_4,
-                    (py::RangeLoop<true>) i_range_4, (Int) i_big_4);
+                    (py::shadow::ErasedWide) held_2, (Int) i_from_2, (Int) i_to_2,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (str) prefix, (str) item_11,
+                    (str) item_12, (Int) i_from_4, (Int) i_to_4, (py::RangeLoop<true>) i_range_4,
+                    (Int) i_big_4);
     Int end = _name_at(pos, true);  SNK_KEEP(end); SNK_CHECK(689);
     bytes raw = data.slice(pos, end);  SNK_KEEP(raw);
     list<bytes> names;  SNK_KEEP(names);
@@ -1320,9 +1320,9 @@ void XMLScanner::_start()
         }
         if (declared != none) {
             {
-                auto&& held_3 = *declared;  SNK_KEEP(held_3);
+                auto&& held_3 = *declared;
                 for (Attribute_* d_item_3 : held_3) {
-                    d = d_item_3;  SNK_KEEP(d);
+                    d = d_item_3;
                     if (d->default_ != none && !given.contains(d->name)) {
                         given.append(d->name);
                         // L762: values.append(d.default)
@@ -1849,10 +1849,10 @@ Int XMLScanner::_space(Int pos)
 // L883: def _decoded(self, raw: bytes) -> str:
 str XMLScanner::_decoded(bytes raw)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, raw);
+    SNK_LIB_FRAME(str);
 
     Optional<str> found = this->_names.get_or_none(raw);
-    if (found == none) {
+    if (found == none) {  SNK_ROOTS_IN(py::ctx(), this, raw);
         // L886: found = raw.decode("utf-8")
         str tmp_1 = raw.decode_utf8();  SNK_CHECK(886);
         found = Optional<str>{py::some, tmp_1};
@@ -3099,7 +3099,7 @@ Int XMLScanner::_entity(Int at)
         }
     }
             SNK_DROP(data);
-    at = _close_declaration(at);  SNK_KEEP(at); SNK_CHECK(1376);
+    at = _close_declaration(at);  SNK_CHECK(1376);
     if (!parameter && !this->_entities.contains(name) &&
             py::len(_snakehead_xml::_predefined(name)) == 0) {
         this->_entities.set(name, py::init(py::make<Entity_>(), text, external));

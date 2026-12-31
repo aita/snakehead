@@ -80,7 +80,6 @@ Int snk_h_cached_square(Int how, Int x, str name)
     SNK_LIB_FRAME(Int);
 
     std::tuple<Int, Int, str> key = std::tuple<Int, Int, str>{how, x, name};
-            SNK_ROOTS_IN(py::ctx(), x, name, key);
 
     if (cachelib::snk_h_cache_square.contains(key)) {
         cachelib::snk_h_hits_square += 1;
@@ -153,11 +152,12 @@ Int snk_h_cached_Zuprivate(Int how, Int x)
     SNK_LIB_FRAME(Int);
 
     std::pair<Int, Int> key = std::pair<Int, Int>{how, x};
-    Int result;  SNK_ROOTS_IN(py::ctx(), x, key, result);
+    Int result;
 
     if (cachelib::snk_h_cache_Zuprivate.contains(key)) {
         cachelib::snk_h_hits_Zuprivate += 1;
         cachelib::snk_h_hits_Zuprivate = py::stored_global<Int>(cachelib::snk_h_hits_Zuprivate);
+                SNK_ROOTS_IN(py::ctx(), key, result);
 
         result = cachelib::snk_h_cache_Zuprivate.pop(key);  SNK_CHECK(13);
 
@@ -169,11 +169,11 @@ Int snk_h_cached_Zuprivate(Int how, Int x)
     cachelib::snk_h_misses_Zuprivate += 1;
     cachelib::snk_h_misses_Zuprivate = py::stored_global<Int>(cachelib::snk_h_misses_Zuprivate);
 
-    result = cachelib::snk_u_Zudecorated_Zuprivate(x);
-            SNK_KEEP(result); SNK_DROP(x); SNK_CHECK(13);
+    result = cachelib::snk_u_Zudecorated_Zuprivate(x);  SNK_CHECK(13);
 
     if (!cachelib::snk_h_cache_Zuprivate.contains(key)) {
-        if (py::len(cachelib::snk_h_cache_Zuprivate) >= 1) {
+        if (py::len(cachelib::snk_h_cache_Zuprivate) >= 1) {  SNK_ROOTS_IN(py::ctx(), key, result);
+
             cachelib::snk_h_cache_Zuprivate.drop_first();
         }
 

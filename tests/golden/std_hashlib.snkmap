@@ -634,89 +634,89 @@ file random.impl.cpp ../../stdlib/random.py
 file std_hashlib.cppm std_hashlib.py
 file std_hashlib.impl.cpp std_hashlib.py
 28 7 def main() -> None:
-62 8 rng = random.Random(3)
-64 9 names = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"]
-81 10 texts = [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-143 11 for name in names:
-145 12 whole = hashlib.new(name)
-147 13 print(name, whole.name, whole.digest_size, whole.block_size)
-148 14 for text in texts:
-150 15 print(hashlib.new(name, text).hexdigest())
-155 16 whole.update(text)
-156 17 before = whole.copy()
-157 18 whole.update(b"more")
-160 19 print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() == whole.digest())
-176 20 print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(), hashlib.sha256(usedforsecurity=False).name)
-191 21 for shake in (hashlib.shake_128(b"abc"), hashlib.shake_256(b"abc")):
-202 22 print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
-220 23 print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(), hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
-242 24 print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9], hashlib.sha3_256(b"a").hexdigest()[:9])
-259 25 print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
-272 26 print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for n in names]))
-287 27 big = b"0123456789abcdef" * 70000
-289 28 print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
-302 30 b = hashlib.blake2b(b"text", digest_size=20, key=b"a key", salt=b"salt", person=b"person", fanout=2, depth=3, leaf_size=2**32 - 1,
-310 32 print(b.name, b.digest_size, b.hexdigest(), b.copy().digest_size)
-317 33 s = hashlib.blake2s(b"text", digest_size=7, key=b"k" * 32, salt=b"8 octets", person=b"p", fanout=0, depth=255, leaf_size=1,
-322 35 print(s.name, s.digest_size, s.hexdigest())
-326 36 for size in (1, 32, 64):
-330 37 print(hashlib.blake2b(digest_size=size).hexdigest())
-340 39 for name in names[:10]:
-346 40 for rounds in (1, 2, 50):
-352 41 print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
-f 29 370 7 main
-373 44 def errors() -> None:
-377 45 for turn in range(21):
-380 46 try:
-381 47 if turn == 0:
-382 48 hashlib.new("nope")
-383 49 elif turn == 1:
-384 50 hashlib.new("Sha3_256")
-385 51 elif turn == 2:
-386 52 hashlib.blake2b(digest_size=0)
-389 53 elif turn == 3:
-390 54 hashlib.blake2s(digest_size=33)
-393 55 elif turn == 4:
-394 56 hashlib.blake2b(key=b"x" * 65)
-397 57 elif turn == 5:
-398 58 hashlib.blake2b(salt=b"x" * 17)
-401 59 elif turn == 6:
-402 60 hashlib.blake2s(person=b"x" * 9)
-405 61 elif turn == 7:
-406 62 hashlib.blake2b(fanout=256)
-409 63 elif turn == 8:
-410 64 hashlib.blake2b(depth=0)
-413 65 elif turn == 9:
-414 66 hashlib.blake2b(leaf_size=2**32)
-417 67 elif turn == 10:
-418 68 hashlib.blake2s(node_offset=2**48)
-421 69 elif turn == 11:
-422 70 hashlib.blake2b(node_depth=256)
-425 71 elif turn == 12:
-426 72 hashlib.blake2b(inner_size=65)
-429 73 elif turn == 13:
-430 74 hashlib.blake2b(node_offset=-1)
-433 75 elif turn == 14:
-434 76 hashlib.pbkdf2_hmac("sha1", b"", b"", 0)
-436 77 elif turn == 15:
-437 78 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 0)
-439 79 elif turn == 16:
-440 80 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 2**31)
-443 81 elif turn == 17:
-444 82 hashlib.pbkdf2_hmac("sha1", b"", b"", 2**63)
-451 83 elif turn == 18:
-452 84 hashlib.blake2b(leaf_size=-1)
-455 85 elif turn == 19:
-456 86 hashlib.blake2s(key=b"x" * 33)
-460 88 hashlib.blake2s(inner_size=-1)
-464 89 print(turn, "no error")
-l 381 465
-468 92 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
-l 466 477
-f 374 480 44 errors
-483 3 import hashlib
-488 4 import random
-490 95 main()
-491 96 errors()
-f 484 492 1 <module>
-496 3 import hashlib
+61 8 rng = random.Random(3)
+63 9 names = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"]
+80 10 texts = [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
+142 11 for name in names:
+144 12 whole = hashlib.new(name)
+146 13 print(name, whole.name, whole.digest_size, whole.block_size)
+147 14 for text in texts:
+149 15 print(hashlib.new(name, text).hexdigest())
+154 16 whole.update(text)
+155 17 before = whole.copy()
+156 18 whole.update(b"more")
+159 19 print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() == whole.digest())
+175 20 print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(), hashlib.sha256(usedforsecurity=False).name)
+190 21 for shake in (hashlib.shake_128(b"abc"), hashlib.shake_256(b"abc")):
+201 22 print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
+219 23 print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(), hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
+241 24 print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9], hashlib.sha3_256(b"a").hexdigest()[:9])
+258 25 print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
+271 26 print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for n in names]))
+284 27 big = b"0123456789abcdef" * 70000
+286 28 print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
+299 30 b = hashlib.blake2b(b"text", digest_size=20, key=b"a key", salt=b"salt", person=b"person", fanout=2, depth=3, leaf_size=2**32 - 1,
+307 32 print(b.name, b.digest_size, b.hexdigest(), b.copy().digest_size)
+314 33 s = hashlib.blake2s(b"text", digest_size=7, key=b"k" * 32, salt=b"8 octets", person=b"p", fanout=0, depth=255, leaf_size=1,
+319 35 print(s.name, s.digest_size, s.hexdigest())
+323 36 for size in (1, 32, 64):
+327 37 print(hashlib.blake2b(digest_size=size).hexdigest())
+337 39 for name in names[:10]:
+343 40 for rounds in (1, 2, 50):
+349 41 print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
+f 29 367 7 main
+370 44 def errors() -> None:
+374 45 for turn in range(21):
+377 46 try:
+378 47 if turn == 0:
+379 48 hashlib.new("nope")
+380 49 elif turn == 1:
+381 50 hashlib.new("Sha3_256")
+382 51 elif turn == 2:
+383 52 hashlib.blake2b(digest_size=0)
+386 53 elif turn == 3:
+387 54 hashlib.blake2s(digest_size=33)
+390 55 elif turn == 4:
+391 56 hashlib.blake2b(key=b"x" * 65)
+394 57 elif turn == 5:
+395 58 hashlib.blake2b(salt=b"x" * 17)
+398 59 elif turn == 6:
+399 60 hashlib.blake2s(person=b"x" * 9)
+402 61 elif turn == 7:
+403 62 hashlib.blake2b(fanout=256)
+406 63 elif turn == 8:
+407 64 hashlib.blake2b(depth=0)
+410 65 elif turn == 9:
+411 66 hashlib.blake2b(leaf_size=2**32)
+414 67 elif turn == 10:
+415 68 hashlib.blake2s(node_offset=2**48)
+418 69 elif turn == 11:
+419 70 hashlib.blake2b(node_depth=256)
+422 71 elif turn == 12:
+423 72 hashlib.blake2b(inner_size=65)
+426 73 elif turn == 13:
+427 74 hashlib.blake2b(node_offset=-1)
+430 75 elif turn == 14:
+431 76 hashlib.pbkdf2_hmac("sha1", b"", b"", 0)
+433 77 elif turn == 15:
+434 78 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 0)
+436 79 elif turn == 16:
+437 80 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 2**31)
+440 81 elif turn == 17:
+441 82 hashlib.pbkdf2_hmac("sha1", b"", b"", 2**63)
+448 83 elif turn == 18:
+449 84 hashlib.blake2b(leaf_size=-1)
+452 85 elif turn == 19:
+453 86 hashlib.blake2s(key=b"x" * 33)
+457 88 hashlib.blake2s(inner_size=-1)
+461 89 print(turn, "no error")
+l 378 462
+465 92 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
+l 463 474
+f 371 477 44 errors
+480 3 import hashlib
+485 4 import random
+487 95 main()
+488 96 errors()
+f 481 489 1 <module>
+493 3 import hashlib

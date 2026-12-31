@@ -219,7 +219,7 @@ void main()
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     bool print_arg3 = d->snk_u_ZuZucontains_Zu("h");  SNK_CHECK(26);
     bool print_arg4 = d->snk_u_ZuZucontains_Zu("z");  SNK_CHECK(26);
-    Optional<Int> print_arg5 = d->_dict().get_or_none("z");  SNK_KEEP(print_arg5); SNK_GC();
+    Optional<Int> print_arg5 = d->_dict().get_or_none("z");  SNK_KEEP(print_arg5);
     Int print_arg6 = d->snk_u_ZuZugetitem_Zu("z");  SNK_KEEP(print_arg6); SNK_CHECK(26);
     bool print_arg7 = d->snk_u_ZuZucontains_Zu("z");  SNK_CHECK(26);
     str print_text0 = d->str_();  SNK_KEEP(print_text0); SNK_CHECK(26);

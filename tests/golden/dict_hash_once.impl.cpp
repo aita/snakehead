@@ -161,7 +161,7 @@ void main()
     // L54: print(pairs[(7, "7")], (7, "8") in pairs, pairs.pop((3, "3")), len(pairs))
     Int item_5{};
     SNK_REQUIRE(pairs.item(std::pair<Int, str>{7, "7"}, item_5), 54);  SNK_KEEP(item_5);
-    bool snk_u_1 = pairs.contains(std::pair<Int, str>{7, "8"});  SNK_GC();
+    bool snk_u_1 = pairs.contains(std::pair<Int, str>{7, "8"});
     Int tmp_9 = pairs.pop(std::pair<Int, str>{3, "3"});  SNK_KEEP(tmp_9); SNK_CHECK_GC(54);
     py::print(item_5, snk_u_1, tmp_9, py::len(pairs));  SNK_DROP(pairs); SNK_CHECK_GC(54);
     dict<Key*, Int> none;  SNK_KEEP(none);

@@ -85,8 +85,8 @@ file struct_.impl.cpp ../../stdlib/struct.py
 341 234 return _native_pointer()
 343 235 return 0
 349 242 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-355 244 known = _known.get(format)
-357 245 if known is None:
+353 244 known = _known.get(format)
+355 245 if known is None:
 359 246 known = _read_groups(format)
 363 247 if len(_known) >= 100:
 364 248 _known.clear()

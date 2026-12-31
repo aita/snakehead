@@ -100,7 +100,7 @@ void ops(bool p, bool q, Int n, str s)
     c = n < 5 && 5 < (c ? Int(10) : Int(3));
     py::print(c);  SNK_GC();
     c = p;
-    c = list<Int>{1, 2}.contains(n) && list<Int>{2, 3}.contains(n) && c;  SNK_GC();
+    c = list<Int>{1, 2}.contains(n) && list<Int>{2, 3}.contains(n) && c;
     py::print(c);  SNK_GC();
     list<Int> xs{1, 2};
     xs = list<Int>{py::len(xs), py::len(xs)} + xs;  SNK_KEEP(xs); SNK_GC();

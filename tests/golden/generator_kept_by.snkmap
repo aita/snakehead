@@ -108,76 +108,76 @@ f 140 144 119 __init__
 161 10 return iter([n, n + 1, n + 2])
 f 158 162 8 cached
 169 8 @cache
-f 209 215 8 cached
-236 65 def same(g: Iterator[int]) -> Iterator[int]:
-238 66 return g
-241 91 def step() -> int:
-246 92 return next(g)
-f 242 248 91 step
-251 88 def captured() -> tuple[Iterator[int], Callable[[], int]]:
-255 89 g = numbers()
-257 91 def step() -> int:
-259 94 return g, step
-f 252 260 88 captured
-262 100 def step() -> int:
-267 101 return next(g)
-f 263 269 100 step
-272 97 def both() -> Iterator[int]:
-276 98 g = numbers()
-278 100 def step() -> int:
-280 103 steps.append(step)
-281 104 return g
-f 273 282 97 both
-285 2 from collections.abc import Callable, Iterator
-303 8 @cache
-313 13 for x in cached(1):
-320 14 break
-322 13 for x in cached(1):
-324 15 print(list(cached(1)))
-336 52 p = P()
-340 53 for x in p.items:
-343 54 break
-345 53 for x in p.items:
-347 55 print(list(p.g))
-356 56 p = P()
-360 57 for x in p:
-363 58 break
-365 57 for x in p:
-367 59 print(list(p.g))
-376 60 q = Q()
-378 61 use(q)
-380 62 print(list(q.g))
-389 69 g = numbers()
-393 70 for x in same(g):
-397 71 break
-399 70 for x in same(g):
-401 72 print(list(g))
-409 73 g = numbers()
-411 74 for x in chain(same(g), [9]):
-418 75 break
-l 416 421
-l 422 423
-425 76 print(list(g))
-433 77 g = numbers()
-437 78 for x in islice(same(g), 2):
-445 79 break
-l 443 447
-l 448 449
-451 80 print(list(g))
-459 81 stack = [numbers()]
-461 82 last = stack[0]
-465 83 for x in stack.pop():
-468 84 break
-470 83 for x in stack.pop():
-472 85 print(list(last))
-481 107 steps: list[Callable[[], int]] = []
-489 108 for x in both():
-493 109 break
-497 110 print(steps[0]())
-503 130 h = Below()
-505 131 b: Base = h
-508 132 for x in b.items():
-512 133 break
-516 134 print(list(h.g))
-f 286 524 1 <module>
-528 2 from collections.abc import Callable, Iterator
+f 210 216 8 cached
+237 65 def same(g: Iterator[int]) -> Iterator[int]:
+239 66 return g
+242 91 def step() -> int:
+247 92 return next(g)
+f 243 249 91 step
+252 88 def captured() -> tuple[Iterator[int], Callable[[], int]]:
+256 89 g = numbers()
+258 91 def step() -> int:
+260 94 return g, step
+f 253 261 88 captured
+263 100 def step() -> int:
+268 101 return next(g)
+f 264 270 100 step
+273 97 def both() -> Iterator[int]:
+277 98 g = numbers()
+279 100 def step() -> int:
+281 103 steps.append(step)
+282 104 return g
+f 274 283 97 both
+286 2 from collections.abc import Callable, Iterator
+304 8 @cache
+314 13 for x in cached(1):
+321 14 break
+323 13 for x in cached(1):
+325 15 print(list(cached(1)))
+337 52 p = P()
+341 53 for x in p.items:
+344 54 break
+346 53 for x in p.items:
+348 55 print(list(p.g))
+357 56 p = P()
+361 57 for x in p:
+364 58 break
+366 57 for x in p:
+368 59 print(list(p.g))
+377 60 q = Q()
+379 61 use(q)
+381 62 print(list(q.g))
+390 69 g = numbers()
+394 70 for x in same(g):
+398 71 break
+400 70 for x in same(g):
+402 72 print(list(g))
+410 73 g = numbers()
+412 74 for x in chain(same(g), [9]):
+419 75 break
+l 417 422
+l 423 424
+426 76 print(list(g))
+434 77 g = numbers()
+438 78 for x in islice(same(g), 2):
+446 79 break
+l 444 448
+l 449 450
+452 80 print(list(g))
+460 81 stack = [numbers()]
+462 82 last = stack[0]
+466 83 for x in stack.pop():
+469 84 break
+471 83 for x in stack.pop():
+473 85 print(list(last))
+482 107 steps: list[Callable[[], int]] = []
+490 108 for x in both():
+494 109 break
+498 110 print(steps[0]())
+504 130 h = Below()
+506 131 b: Base = h
+509 132 for x in b.items():
+513 133 break
+517 134 print(list(h.g))
+f 287 525 1 <module>
+529 2 from collections.abc import Callable, Iterator

@@ -346,10 +346,10 @@ namespace snk::hashlib {
 // the algorithm of a name, or of SHA256 and the like, which are names too
 Int _number_of(str name)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), name, (str) known);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), name);
 
     str known = list<str>{"MD5", "SHA1", "SHA224", "SHA256", "SHA384", "SHA512"}.contains(name)
-            ? name.lower() : name;  SNK_KEEP(known);
+            ? name.lower() : name;
     if (!hashlib::NAMES_.contains(known)) {
         // L253: raise ValueError("unsupported hash type " + name)
         SNK_RAISE(py::exception_with<ValueError>(py::box("unsupported hash type " + name)), 253);

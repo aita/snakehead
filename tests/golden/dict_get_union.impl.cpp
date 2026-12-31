@@ -93,8 +93,8 @@ void main()
     }
     py::print(comp);  SNK_CHECK_GC(27);
     // L28: print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
-    str show_2 = dict_get_union::show(d.get_or_none("a"));  SNK_KEEP(show_2); SNK_CHECK_GC(28);
-    str show_3 = dict_get_union::show(d.get_or_none("e"));  SNK_KEEP(show_3); SNK_CHECK_GC(28);
+    str show_2 = dict_get_union::show(d.get_or_none("a"));  SNK_KEEP(show_2); SNK_CHECK(28);
+    str show_3 = dict_get_union::show(d.get_or_none("e"));  SNK_KEEP(show_3); SNK_CHECK(28);
     str show_4 = dict_get_union::show(
             std::visit([](const auto& x) {
              return std::variant<P*, Int, list<Int>, str, std::monostate>{
@@ -102,8 +102,7 @@ void main()
             d.get("e", std::variant<P*, Int, list<Int>, str>{std::in_place_index<3>, "other"})));
             SNK_DROP(comp); SNK_CHECK(28); SNK_GC_WITH(show_4);
     py::print(show_2, show_3, show_4);  SNK_DROP(show_2, show_3); SNK_CHECK_GC(28);
-    std::variant<P*, Int, list<Int>, str, std::monostate> v = d.get_or_none("a");
-            SNK_KEEP(v); SNK_GC();
+    std::variant<P*, Int, list<Int>, str, std::monostate> v = d.get_or_none("a");  SNK_KEEP(v);
     if (v.index() == 1) {
         py::print(*std::get_if<1>(&v) + 1);  SNK_CHECK_GC(31);
     }
@@ -111,14 +110,14 @@ void main()
     std::variant<P*, Int, list<Int>, str, std::monostate> w;
     // L32: if (w := d.get("e")) is None:
     //          print("no e")
-    w = d.get_or_none("e");  SNK_KEEP(w); SNK_GC();
+    w = d.get_or_none("e");  SNK_KEEP(w);
     if (w == none) {
         py::print("no e");  SNK_GC();
     }
     // L34: print(show(w), type(d.get("b")).__name__)
     str show_5 = dict_get_union::show(w);  SNK_KEEP(show_5); SNK_DROP(w); SNK_CHECK(34);
     std::variant<P*, Int, list<Int>, str, std::monostate> part_typed = d.get_or_none("b");
-            SNK_KEEP(part_typed); SNK_GC();
+            SNK_KEEP(part_typed);
     str part_type_name;
     if (part_typed.index() == 0) {
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
@@ -174,7 +173,7 @@ void main()
             dict_get_union::union_text_(g.get(3, Optional<list<Int>>{py::nothing})));
             SNK_DROP(g); SNK_CHECK_GC(41);
     dict<Int, P*> h = dict<Int, P*>{{1, py::init(py::make<P>(), 6)}, {2, nullptr}};  SNK_KEEP(h);
-    P* p = h.get_or_none(1);  SNK_KEEP(p); SNK_GC();
+    P* p = h.get_or_none(1);  SNK_KEEP(p);
     py::print(p != none ? p->n : Int(0), h.get_or_none(2) == none, h.get_or_none(3) == none);
             SNK_DROP(h, p); SNK_CHECK_GC(44);
 }

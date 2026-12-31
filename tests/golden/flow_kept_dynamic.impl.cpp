@@ -49,7 +49,7 @@ SNK_SMALL str Sheets::get(str k)
 
     // L17: if k not in self.cache:
     //          self.cache[k] = self.parts[k]
-    SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 17);  SNK_ROOTS(this, k);
+    SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 17);
     if (!py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache").contains(k)) {
         // L18: self.cache[k] = self.parts[k]
         SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 0, "parts"), 18);
@@ -59,7 +59,6 @@ SNK_SMALL str Sheets::get(str k)
         SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 18);
         py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache").set(k, item_1);
     }
-            SNK_GC();
     // L19: return self.cache[k]
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 19);
     str item_2{};

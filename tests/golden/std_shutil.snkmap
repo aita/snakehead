@@ -3150,12 +3150,12 @@ l 2688 2688
 2848 552 found = os.path.join(place, thefile)
 2856 553 if _access_check(found, mode):
 2858 554 return found
-2865 555 return None
-2869 2 """Utility functions for copying and archiving files and directory trees.
-2876 12 import fnmatch
-2877 13 import os
-2879 23 _BUFSIZE = 256 * 1024
-2884 2 """Utility functions for copying and archiving files and directory trees.
+2864 555 return None
+2868 2 """Utility functions for copying and archiving files and directory trees.
+2875 12 import fnmatch
+2876 13 import os
+2878 23 _BUFSIZE = 256 * 1024
+2883 2 """Utility functions for copying and archiving files and directory trees.
 file std_shutil.cppm std_shutil.py
 76 66 attempt("same", lambda: shutil.copyfile(a, a))
 84 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))

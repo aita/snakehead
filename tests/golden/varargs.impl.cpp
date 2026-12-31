@@ -377,8 +377,8 @@ void main()
                     (std::pair<Int, Int>) pair, (Int) total_8, (str) describe_1, (str) describe_2,
                     (std::tuple<Int, Int, Int>) stats_1, (tuple_of<Int>) rest_1,
                     (tuple_of<Int>) rest_2, (tuple_of<Int>) rest_3, (Int) forward_1, (Int) pick_1,
-                    (tuple_of<Int>) t, (Int) snk_u, (list<Int>) snk_u_1, (list<Int>) snk_u_2,
-                    (Logger*) lg, (tuple_of<str>) snk_u_4, (list<str>) comp_2, (str) s,
+                    (tuple_of<Int>) t, (Int) snk_u, (list<Int>) snk_u_1, (Logger*) lg,
+                    (tuple_of<str>) snk_u_4, (list<str>) comp_2, (str) s,
                     (varargs::Logger_numbers*) Logger_numbers_1, (list<Int>) comp_3, (Int) q,
                     (varargs::squares*) squares_1, (list<Int>) comp_4, (Int) q_2,
                     (varargs::squares*) squares_2, (std::pair<Int, Int>) xy,
@@ -455,14 +455,13 @@ void main()
     // L147: print(t, len(t), list(t), sorted(t, reverse=True), 20 in t, [x * 2 for x in t])
     Int snk_u = py::len(t);  SNK_KEEP(snk_u);
     list<Int> snk_u_1 = t.copy();  SNK_KEEP(snk_u_1); SNK_GC();
-    list<Int> snk_u_2 = py::sorted(t, true);  SNK_KEEP(snk_u_2); SNK_GC();
-    bool snk_u_3 = t.contains(20);  SNK_GC();
+    list<Int> snk_u_2 = py::sorted(t, true);  SNK_GC_WITH(snk_u_2);
+    bool snk_u_3 = t.contains(20);
     list<Int> comp;
-    for (Int x : t) {  SNK_GC_WITH(comp, x); SNK_POLL(147);
+    for (Int x : t) {  SNK_GC_WITH(snk_u_2, comp, x); SNK_POLL(147);
         comp.append(x * 2);
     }
-    py::print(t, snk_u, snk_u_1, snk_u_2, snk_u_3, comp);
-            SNK_DROP(snk_u_1, snk_u_2, t); SNK_CHECK_GC(147);
+    py::print(t, snk_u, snk_u_1, snk_u_2, snk_u_3, comp);  SNK_DROP(snk_u_1, t); SNK_CHECK_GC(147);
     Logger* lg = py::init(py::make<Logger>(), "[x]", tuple_of<str>{"net", "io"});  SNK_KEEP(lg);
     lg->log(tuple_of<Part*>{py::init(py::make<Part>(), "hello"),
             py::init(py::make<Part>(), "world")}, 2);  SNK_CHECK(149);

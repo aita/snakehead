@@ -221,8 +221,8 @@ void main()
     //         o.setdefault("y", 9), o.setdefault("w", 9))
     Int pop_1 = o->pop("x", tuple_of<Int>());  SNK_KEEP(pop_1); SNK_CHECK_GC(65);
     Int pop_2 = o->pop("zz", tuple_of<Int>{-1});  SNK_KEEP(pop_2); SNK_CHECK(65);
-    Optional<Int> snk_u = o->_dict().get_or_none("y");  SNK_KEEP(snk_u); SNK_GC();
-    Optional<Int> snk_u_1 = o->_dict().get_or_none("zz");  SNK_KEEP(snk_u_1); SNK_GC();
+    Optional<Int> snk_u = o->_dict().get_or_none("y");  SNK_KEEP(snk_u);
+    Optional<Int> snk_u_1 = o->_dict().get_or_none("zz");  SNK_KEEP(snk_u_1);
     Int snk_u_2 = o->_dict().get("zz", 3);  SNK_KEEP(snk_u_2); SNK_GC();
     Int setdefault_1 = o->setdefault("y", 9);  SNK_KEEP(setdefault_1); SNK_CHECK(65);
     Int setdefault_2 = o->setdefault("w", 9);  SNK_KEEP(setdefault_2); SNK_CHECK(65);

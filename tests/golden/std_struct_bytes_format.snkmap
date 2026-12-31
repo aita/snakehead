@@ -117,8 +117,8 @@ g 63
 529 234 return _native_pointer()
 531 235 return 0
 537 242 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-543 244 known = _known.get(format)
-545 245 if known is None:
+541 244 known = _known.get(format)
+543 245 if known is None:
 547 246 known = _read_groups(format)
 551 247 if len(_known) >= 100:
 552 248 _known.clear()

@@ -253,7 +253,6 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
         SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
                 py::format("option --", opt, " not recognized"), opt), 137);
     }
-            SNK_ROOTS_IN(py::ctx(), opt, possibilities);
     if (possibilities.contains(opt)) {
         return {getopt::NONE_, opt};
     } else if (possibilities.contains(opt + "=")) {
@@ -261,7 +260,7 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
     } else if (possibilities.contains(opt + "=?")) {
         return {getopt::MAYBE_, opt};
     }
-    if (py::len(possibilities) > 1) {
+    if (py::len(possibilities) > 1) {  SNK_ROOTS_IN(py::ctx(), opt, possibilities);
         // L147: raise GetoptError(f"option --{opt} not a unique prefix; possible options: {',
         //         '.join(possibilities)}", opt)
         SNK_RAISE(py::init_rooted(py::make<GetoptError>(),

@@ -1261,18 +1261,14 @@ Item* _escape(Tokenizer* source, str escape, State* state_)
 list<Item*> _uniq(list<Item*> items)
 {
     py::set<std::tuple<Int, Int, Int, Int>> seen;
-    list<Item*> result;
-            SNK_ROOTS_IN(py::ctx(), items, seen, result, (Item*) item,
-                    (std::tuple<Int, Int, Int, Int>) key);
+    list<Item*> result;  SNK_ROOTS_IN(py::ctx(), items, seen, result, (Item*) item);
     for (Item* item : items) {  SNK_KEEP(item);
         std::tuple<Int, Int, Int, Int> key =
                 std::tuple<Int, Int, Int, Int>{item->op, item->arg, item->lo, item->hi};
-                SNK_KEEP(key);
         if (!seen.contains(key)) {
             seen.add(key);
             result.append(item);
         }
-                SNK_DROP(key);
     }
     return result;
 }
@@ -2418,7 +2414,6 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, Int nes
             state_->grouprefpos.set(condgroup,
                     py::own::sub<1>(source->tell() - py::len(condname), Int(1)));
         }
-                SNK_GC();
     }
             SNK_DROP(condname); SNK_GC();
     state_->checklookbehindgroup(condgroup, source);  SNK_CHECK(939);

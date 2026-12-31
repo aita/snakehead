@@ -213,7 +213,7 @@ str shown(Any o)
                                         }
                                                 SNK_DROP(part_value); SNK_GC();
                                     }
-                                            SNK_DROP(tmp_8); SNK_GC();
+                                            SNK_DROP(tmp_8);
                                 }
                                         SNK_GC();
                                 if (!matched) {

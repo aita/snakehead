@@ -169,16 +169,15 @@ void snk_h_top()
                     (Color) elt_17, (fn<bool(Color)>) snk_u_9, (list<Color>) comp_18,
                     (Iterator<Color>*) generator_7, (list<Color>) comp_19, (Color) tmp_3,
                     (list<Color>) comp_20, (list<Color>) comp_21, (Int) snk_u_11, (Color) snk_u_12,
-                    (list<Color>) comp_22, (set<Color>) tmp_6, (list<Color>) comp_23,
-                    (list<Color>) part_display, (list<Color>) comp_24, (list<Color>) part_display_2,
-                    (list<Color>) comp_25, (list<Color>) snk_u_15, (list<Level>) part_display_3,
-                    (list<Level>) comp_26, (list<Level>) comp_27, (list<Level>) comp_28,
-                    (list<Level>) comp_29, (Level) tmp_7, (list<Level>) comp_30, (Level) tmp_8,
-                    (list<Word>) comp_31), ((list<Word>) comp_32, (Word) tmp_9,
-                    (list<Word>) comp_33, (list<Level>) tmp_11, (list<Color>) comp_34,
-                    (Color) tmp_13, (Color) tmp_14, (Optional<Color>) tmp_15,
-                    (Optional<Color>) tmp_16, (list<Color>) comp_35, (list<Color>) comp_36,
-                    (list<Perm>) comp_37, (list<Perm>) snk_u_20,
+                    (list<Color>) comp_22, (list<Color>) comp_23, (list<Color>) part_display,
+                    (list<Color>) comp_24, (list<Color>) part_display_2, (list<Color>) comp_25,
+                    (list<Color>) snk_u_15, (list<Level>) part_display_3, (list<Level>) comp_26,
+                    (list<Level>) comp_27, (list<Level>) comp_28, (list<Level>) comp_29,
+                    (Level) tmp_7, (list<Level>) comp_30, (Level) tmp_8, (list<Word>) comp_31,
+                    (list<Word>) comp_32), ((Word) tmp_9, (list<Word>) comp_33,
+                    (list<Level>) tmp_11, (list<Color>) comp_34, (Color) tmp_13, (Color) tmp_14,
+                    (Optional<Color>) tmp_15, (Optional<Color>) tmp_16, (list<Color>) comp_35,
+                    (list<Color>) comp_36, (list<Perm>) comp_37, (list<Perm>) snk_u_20,
                     (list<std::pair<Perm, str>>) comp_38, (std::pair<Perm, str>) elt_38,
                     (list<Perm>) comp_39, (Iterator<Perm>*) snk_u_21,
                     (Iterator<std::pair<Perm, str>>*) generator_8, (list<str>) comp_40,
@@ -452,8 +451,8 @@ void snk_h_top()
             comp_22.append(elt_22);
         }
     }
-    set<Color> tmp_6 = py::set_of(comp_22);  SNK_KEEP(tmp_6); SNK_DROP(comp_22); SNK_CHECK_GC(48);
-    bool snk_u_13 = tmp_6.contains(snk_u_12);  SNK_DROP(snk_u_12, tmp_6); SNK_GC();
+    set<Color> tmp_6 = py::set_of(comp_22);  SNK_DROP(comp_22); SNK_CHECK(48); SNK_GC_WITH(tmp_6);
+    bool snk_u_13 = tmp_6.contains(snk_u_12);  SNK_DROP(snk_u_12);
     list<Color> comp_23;  SNK_KEEP(comp_23);
     {
         auto held_19 = enum_members_(Color{});  SNK_GC_WITH(held_19);

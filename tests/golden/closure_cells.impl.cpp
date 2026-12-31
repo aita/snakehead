@@ -207,16 +207,15 @@ Int fib_closure_5::operator()(Int k)
     if (k < 2) {
         return k;
     }
-            SNK_ROOTS(k, (Int) result_1);
     if (memo.contains(k)) {
         // L59: return memo[k]
         Int item_1{};
         SNK_REQUIRE(memo.item(k, item_1), 59);
         return item_1;
     }
-            SNK_GC();
+            SNK_ROOTS(k, (Int) result_1);
     // L60: r = fib(k - 1) + fib(k - 2)
-    Int result_1 = fib->value(k - 1);  SNK_KEEP(result_1); SNK_CHECK(60);
+    Int result_1 = fib->value(k - 1);  SNK_KEEP(result_1); SNK_CHECK_GC(60);
     Int result_2 = fib->value(k - 2);  SNK_CHECK(60);
     Int r = result_1 + result_2;
     memo.set(k, r);

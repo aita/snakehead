@@ -203,7 +203,7 @@ void main()
     //         mimetypes.suffix_map[".tgz"],
     //            mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
     bool snk_u_1 = ::snk::mimetypes::inited;
-    bool snk_u_2 = ::snk::mimetypes::types_map.contains(".py");  SNK_GC();
+    bool snk_u_2 = ::snk::mimetypes::types_map.contains(".py");
     str item_3{};
     SNK_REQUIRE(::snk::mimetypes::encodings_map.item(".gz", item_3), 33);  SNK_KEEP(item_3);
     str item_4{};

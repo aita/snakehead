@@ -150,17 +150,17 @@ str seq(list<Int> xs)
 // L89: def mapping(d: dict[str, int]) -> str:
 str mapping(dict<str, Int> d)
 {
-    SNK_DEF("mapping", 89, str);  SNK_ROOTS(d, (dict<str, Int>) comp, (dict<str, Int>) rest);
+    SNK_DEF("mapping", 89, str);
 
     // L91: {"kind": 1, **rest}
-    bool and_1 = d.contains("kind");  SNK_GC();
+    bool and_1 = d.contains("kind");
     if (and_1) {
         Int item_1{};
         SNK_REQUIRE(d.item("kind", item_1), 91);
         and_1 = item_1 == 1;
     }
     if (and_1) {
-        dict<str, Int> comp;  SNK_KEEP(comp);
+        dict<str, Int> comp;  SNK_ROOTS(d, comp, (dict<str, Int>) rest);
         // L91: {"kind": 1, **rest}
         {
             auto held = d.items();  SNK_GC_WITH(held);
@@ -178,7 +178,7 @@ str mapping(dict<str, Int> d)
         // L93: k
         Int item_2{};
         SNK_REQUIRE(d.item("kind", item_2), 93);
-        Int k = item_2;
+        Int k = item_2;  SNK_ROOTS(d);
         // L94: return "kind " + str(k)
         str value_1 = py::format("kind ", k);  SNK_CHECK(94); SNK_GC_WITH(value_1);
         return value_1;

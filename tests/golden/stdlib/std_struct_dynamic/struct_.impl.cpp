@@ -537,12 +537,12 @@ Int _item_size(str code, bool native)
 SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format)
 {
     SNK_LIB_FRAME(std::pair<list<std::tuple<str, Int, Int, Int>>, Int>);
-    SNK_ROOTS_IN(py::ctx(), format,
-            (Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>) known);
 
     Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> known =
             struct_::_known.get_or_none(format);
     if (known == none) {
+                SNK_ROOTS_IN(py::ctx(), format,
+                        (Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>) known);
         // L246: known = _read_groups(format)
         std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups_1 =
                 struct_::_read_groups(format);  SNK_CHECK(246);
@@ -634,16 +634,16 @@ str _text(std::variant<bytes, str> format)
 {
     SNK_LIB_FRAME(str);
 
-    str text;  SNK_ROOTS_IN(py::ctx(), format, (str) text);
+    str text;
     if (format.index() == 0) {
-        text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text);
+        text = (*std::get_if<0>(&format)).decode_latin1();
     } else if (struct_::_known.contains(*std::get_if<1>(&format))) {
         return *std::get_if<1>(&format);
     } else {
         py::encode_ascii(*std::get_if<1>(&format));  SNK_CHECK(299);
-        text = *std::get_if<1>(&format);  SNK_KEEP(text);
+        text = *std::get_if<1>(&format);
     }
-            SNK_DROP(format);
+            SNK_ROOTS_IN(py::ctx(), text);
     if (text.contains(str(std::string_view("\000", 1)))) {
         // L302: raise error("embedded null character")
         SNK_RAISE(py::exception_with<error>(py::box(str("embedded null character"))), 302);

@@ -1814,12 +1814,13 @@ template <class AnyStr> SNK_SMALL Pattern<AnyStr>* _compile(AnyStr pattern, Int 
 
 template <> inline Pattern<str>* _compile<str>(str pattern, Int flags)
 {
-    SNK_LIB_FRAME(Pattern<str>*);  SNK_ROOTS_IN(py::ctx(), pattern, flags, (Pattern<str>*) p);
+    SNK_LIB_FRAME(Pattern<str>*);
 
     Pattern<str>* known = re::_strs.get_or_none(std::pair<str, Int>{pattern, flags});
     if (known != none) {
         return known;
     }
+            SNK_ROOTS_IN(py::ctx(), pattern, flags, (Pattern<str>*) p);
     Pattern<str>* p = re::_make<str>(pattern, pattern, flags);  SNK_KEEP(p); SNK_CHECK(795);
     if (static_cast<std::int64_t>(flags.low_bits() & 128ULL) == 0) {
         if (py::len(re::_strs) >= MAXCACHE_) {
@@ -1837,13 +1838,12 @@ template <> inline Pattern<bytes>* _compile<bytes>(bytes pattern, Int flags)
     SNK_LIB_FRAME(Pattern<bytes>*);
 
     str text = pattern.decode_latin1();
-            SNK_ROOTS_IN(py::ctx(), pattern, flags, text, (Pattern<bytes>*) q);
     Pattern<bytes>* found = re::_bytes.get_or_none(std::pair<str, Int>{text, flags});
     if (found != none) {
         return found;
     }
-    Pattern<bytes>* q = re::_make<bytes>(pattern, text, flags);
-            SNK_KEEP(q); SNK_DROP(pattern); SNK_CHECK(807);
+            SNK_ROOTS_IN(py::ctx(), flags, text, (Pattern<bytes>*) q);
+    Pattern<bytes>* q = re::_make<bytes>(pattern, text, flags);  SNK_KEEP(q); SNK_CHECK(807);
     if (static_cast<std::int64_t>(flags.low_bits() & 128ULL) == 0) {
         if (py::len(re::_bytes) >= MAXCACHE_) {
             // L810: del _bytes[_oldest(_bytes)]

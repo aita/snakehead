@@ -140,9 +140,8 @@ void MimeTypes::add_type(str type_, str ext, bool strict)
     // L350: exts = self.types_map_inv[which].setdefault(type, [])
     dict<str, list<str>> item_2 = py::unfilled<dict<str, list<str>>>();
     SNK_REQUIRE(this->types_map_inv.item(which, item_2), 350);
-            SNK_ROOTS_IN(py::ctx(), type_, ext, item_2, (list<str>) exts);
+            SNK_ROOTS_IN(py::ctx(), type_, ext, item_2);
     list<str> exts = item_2.setdefault(type_, list<str>());
-            SNK_KEEP(exts); SNK_DROP(item_2, type_);
     if (!exts.contains(ext)) {
         exts.append(ext);
     }
@@ -232,7 +231,7 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::_guess_file_type(str path, bo
 {
     SNK_LIB_FRAME(std::pair<Optional<str>, Optional<str>>);
     SNK_ROOTS_IN(py::ctx(), this, splitext, (py::shadow::ErasedWide) held, (str) ext_lower,
-            (str) item_1, (Optional<str>) encoding, (dict<str, str>) types_map);
+            (str) item_1, (Optional<str>) encoding);
 
     // L411: base, ext = splitext(path)
     std::pair<str, str> result_1 = splitext(path);  SNK_CHECK(411);
@@ -266,11 +265,11 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::_guess_file_type(str path, bo
         base = values_2.first;
         ext = values_2.second;  SNK_KEEP(held);
     }
-    ext = ext.lower();  SNK_KEEP(held);
+    ext = ext.lower();
     // L420: types_map = self.types_map[1]
     dict<str, str> item_3 = py::unfilled<dict<str, str>>();
     SNK_REQUIRE(this->types_map.item(1, item_3), 420);
-    dict<str, str> types_map = item_3;  SNK_KEEP(types_map);
+    dict<str, str> types_map = item_3;
     if (types_map.contains(ext)) {
         // L422: return types_map[ext], encoding
         str item_4{};
@@ -279,7 +278,7 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::_guess_file_type(str path, bo
     } else if (strict) {
         return {Optional<str>{py::nothing}, encoding};
     }
-    types_map = this->types_map.unchecked(0);  SNK_KEEP(types_map);
+    types_map = this->types_map.unchecked(0);
     if (types_map.contains(ext)) {
         // L427: return types_map[ext], encoding
         str item_5{};
@@ -303,8 +302,7 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::_guess_file_type(str path, bo
 list<str> MimeTypes::guess_all_extensions(str type_, bool strict)
 {
     SNK_LIB_FRAME(list<str>);
-    SNK_ROOTS_IN(py::ctx(), this, type_, (dict<str, list<str>>) item_1, (list<str>) extensions,
-            (py::shadow::ErasedWide) held, (str) ext);
+    SNK_ROOTS_IN(py::ctx(), this, type_, (dict<str, list<str>>) item_1, (list<str>) extensions);
 
     type_ = type_.lower();  SNK_KEEP(type_);
     // L443: extensions = list(self.types_map_inv[1].get(type, []))
@@ -314,8 +312,8 @@ list<str> MimeTypes::guess_all_extensions(str type_, bool strict)
             SNK_KEEP(extensions); SNK_DROP(item_1);
     if (!strict) {
         {
-            auto&& held = this->types_map_inv.unchecked(0).get(type_, list<str>());  SNK_KEEP(held);
-            for (str ext : held) {  SNK_KEEP(ext);
+            auto&& held = this->types_map_inv.unchecked(0).get(type_, list<str>());
+            for (str ext : held) {
                 if (!extensions.contains(ext)) {
                     extensions.append(ext);
                 }

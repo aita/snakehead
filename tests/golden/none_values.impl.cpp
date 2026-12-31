@@ -135,7 +135,7 @@ void main()
             dict<std::pair<Int, str>, py::NoneType>{{std::pair<Int, str>{1, "a"}, nullptr},
             {std::pair<Int, str>{2, "b"}, nullptr}};  SNK_KEEP(c);
     // L36: print((1, "a") in c, len(c), list(c)[0])
-    bool snk_u_2 = c.contains(std::pair<Int, str>{1, "a"});  SNK_GC();
+    bool snk_u_2 = c.contains(std::pair<Int, str>{1, "a"});
     Int snk_u_3 = py::len(c);  SNK_KEEP(snk_u_3);
     std::pair<Int, str> item_7{};
     SNK_REQUIRE(c.keys_view().list().item(0, item_7), 36);  SNK_KEEP(item_7); SNK_DROP(c); SNK_GC();

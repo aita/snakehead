@@ -112,7 +112,7 @@ template <> inline void all_ways<Int>(list<Int> l, Int v)
     Int item_1{};
     SNK_REQUIRE(l.item(0, item_1), 39);  SNK_KEEP(item_1);
     Int snk_u_1 = l[-1];  SNK_KEEP(snk_u_1);
-    bool snk_u_2 = l.contains(v);  SNK_GC();
+    bool snk_u_2 = l.contains(v);
     Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(39);
     py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
@@ -138,7 +138,7 @@ template <> inline void all_ways<double>(list<double> l, double v)
     double item_1{};
     SNK_REQUIRE(l.item(0, item_1), 39);
     double snk_u_1 = l[-1];
-    bool snk_u_2 = l.contains(v);  SNK_GC();
+    bool snk_u_2 = l.contains(v);
     Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
     py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
@@ -165,7 +165,7 @@ template <> inline void all_ways<str>(list<str> l, str v)
     str item_1{};
     SNK_REQUIRE(l.item(0, item_1), 39);  SNK_KEEP(item_1);
     str snk_u_1 = l[-1];  SNK_KEEP(snk_u_1);
-    bool snk_u_2 = l.contains(v);  SNK_GC();
+    bool snk_u_2 = l.contains(v);
     Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(39);
     py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);

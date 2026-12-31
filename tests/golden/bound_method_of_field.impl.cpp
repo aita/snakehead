@@ -33,12 +33,11 @@ SNK_SMALL void Inner::init_(Int limit)
 // L13: def ask(self, n: int) -> bool:
 bool Inner::ask(Int n)
 {
-    SNK_DEF("ask", 13, bool);  SNK_ROOTS(this, n);
+    SNK_DEF("ask", 13, bool);
 
     if (this->seen.contains(n)) {
         return false;
     }
-            SNK_GC();
     this->seen.set(n, true);
     return n > this->limit;
 }

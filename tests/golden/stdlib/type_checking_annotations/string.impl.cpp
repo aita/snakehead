@@ -225,13 +225,13 @@ list<str> Template::get_identifiers()
     list<str> ids;
     Int i = 0;
     std::int64_t n = py::len(this->template_).value();
-            SNK_ROOTS_IN(py::ctx(), this, ids, i, (Int) j, (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), this, ids, i, (Int) j);
     while (i < py::small(n)) {
         Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
             break;
         }
-        auto held = _match(py::small(j.value() + 1));  SNK_KEEP(held);
+        auto held = _match(py::small(j.value() + 1));
         auto& [kind, name, k] = held;  SNK_CHECK(181);
         if ((kind == "named" || kind == "braced") && !ids.contains(name)) {
             ids.append(name);

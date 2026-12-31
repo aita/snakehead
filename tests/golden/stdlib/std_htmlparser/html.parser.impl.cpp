@@ -817,9 +817,9 @@ namespace snk::html::parser {
 // L103: def _replace_attr_charref(match: re.Match[str]) -> str:
 str _replace_attr_charref(::snk::re::Match<str>* match)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), match, (str) ref);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), match);
 
-    str ref = match->_whole();  SNK_KEEP(ref); SNK_DROP(match);
+    str ref = match->_whole();  SNK_DROP(match);
     if (ref.startswith("&#")) {
         // L107: return unescape(ref)
         str unescape_1 = ::snk::html::unescape(ref);  SNK_CHECK(107);
