@@ -51,6 +51,7 @@ let init = function
 let test = function
   | `List [ `String "TCheck"; l ] -> TCheck (int l)
   | `List [ `String "TRequire"; e; l ] -> TRequire (expr e, int l)
+  | `List [ `String "TMissed"; e; `String f ] -> TMissed (expr e, f)
   | `List [ `String "TPass" ] -> TPass
   | `List [ `String "TSafepoint"; l ] -> TSafepoint (int l)
   | `List [ `String "TRaise"; e; l ] -> TRaise (expr e, int l)

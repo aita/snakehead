@@ -32,6 +32,7 @@ aug_reflected
 aug_stores_back
 aug_target_first
 bare_local_outside
+barrier_moves
 big_displays
 big_int_owners
 bigint_exception_args
@@ -216,10 +217,12 @@ dict_pop_none
 dict_pop_none_calls
 dict_repr_changes
 dict_reversed
+dict_small_tables
 dict_union_other_keys
 dict_unpack
 dict_views
 dict_views_key_errors
+displays_kept
 divmod_reflected
 driven
 dyn_any_text_order
@@ -469,6 +472,7 @@ dynamic_itertools_of_generators
 dynamic_itertools_steps
 dynamic_json_raw_index
 dynamic_json_shared_keys
+dynamic_keys_of_tuples
 dynamic_lambda_defaults
 dynamic_len_large
 dynamic_lent_pairs
@@ -482,6 +486,7 @@ dynamic_list_unions
 dynamic_lists_by_reference
 dynamic_lists_common_base
 dynamic_lists_of_tuples_held
+dynamic_literals_looked_into
 dynamic_local_class_attribute
 dynamic_local_classes
 dynamic_log_enums
@@ -513,6 +518,7 @@ dynamic_namedtuple_hash_kept
 dynamic_namedtuple_values
 dynamic_names_computed
 dynamic_nested_class_names
+dynamic_nested_generators
 dynamic_next_genexp
 dynamic_none
 dynamic_none_lists
@@ -580,6 +586,7 @@ dynamic_seen_dels
 dynamic_self_by_name
 dynamic_set_changed_by_eq
 dynamic_set_looked_for
+dynamic_set_operators_sizes
 dynamic_set_small_table
 dynamic_set_strs
 dynamic_short_lists
@@ -750,6 +757,7 @@ exception_args_kinds
 exception_args_objects
 exception_args_outlive
 exception_args_unboxed
+exception_branches
 exception_chaining
 exception_context_narrowing
 exception_in_args
@@ -830,6 +838,7 @@ from_iterables
 frozenset_keys
 fstring_counter_and_call
 function_values_in_comprehension
+functions_by_type
 functools_cache
 functools_cache_calls
 functools_cache_depth
@@ -1099,6 +1108,7 @@ keyerror_class_key
 keyerror_enum_key
 keyerror_tuple_key
 keys
+keys_of_tuples
 kinds
 large_tuple_list
 launch
@@ -1123,6 +1133,7 @@ list_starred
 lists
 literal_in_comprehension
 literals
+literals_looked_into
 local_classes
 local_declared
 locals
@@ -1410,6 +1421,7 @@ set_difference_sizes
 set_dunder_calls
 set_eq_changes_table
 set_of_objects_hashes
+set_operators_sizes
 set_order
 set_text
 severalbases
@@ -1433,6 +1445,7 @@ sort_key_fault
 sort_listsort
 sort_modified_empty
 sorted_set_kinds
+sorted_sets_nan
 sorting_inherited
 sorting_objects
 special_methods

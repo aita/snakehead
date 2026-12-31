@@ -47,7 +47,8 @@ let kind (t : Front.export_target) =
     | Some (GVar v) -> if boxed v.vty then ('v', "") else ('x', "it is of type " ^ ty_name v.vty)
     | Some (GConst c) -> if boxed c.kty then ('f', "") else ('x', "it is of type " ^ ty_name c.kty)
     | Some (GFunc f) ->
-      if f.fast.type_params <> [] then (match instance Fun.id f with Some (Error why) -> ('x', why) | _ -> ('f', ""))
+      if Hashtbl.mem Semantic.Context.overloads (func_key f) then ('x', "it has overloads")
+      else if f.fast.type_params <> [] then (match instance Fun.id f with Some (Error why) -> ('x', why) | _ -> ('f', ""))
       else if f.mono <> [] then ('x', "it is generic")
       else if f.extern <> None then ('x', "it is a C++ function")
       else if f.fast.is_async then ('x', "it is a coroutine function")
