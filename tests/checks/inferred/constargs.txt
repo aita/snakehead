@@ -4,9 +4,9 @@
 ./recs.py:9: def rows(data: bytes, fmt: str, size: int) -> list[tuple[bytes]]
 ./recs.py:9: def rows(data: bytes, fmt: str, size: int) -> list[tuple[int]]
 ./recs.py:10: out: list[Any]
-./recs.py:10: out: list[tuple[int, int]]
-./recs.py:10: out: list[tuple[bytes]]
 ./recs.py:10: out: list[tuple[int]]
+./recs.py:10: out: list[tuple[bytes]]
+./recs.py:10: out: list[tuple[int, int]]
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> Any
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> bytes
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> float
@@ -32,6 +32,7 @@
 ./recs.py:50: def Other.peek(self: Other, fmt: str) -> tuple[int, int]
 ./recs.py:50: def Other.peek(self: Other, fmt: str) -> tuple[bytes]
 constargs.py:11: DATA: bytes
+constargs.py:13: total: int
 constargs.py:30: r: Reader
 constargs.py:34: o: Other
 constargs.py:85: def local(first: Callable[[bytes, str], tuple[int, str]]) -> tuple[int, str]

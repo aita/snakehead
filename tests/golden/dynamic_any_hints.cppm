@@ -63,7 +63,7 @@ struct Vec : Object {
             std::variant<double, Int>{std::in_place_index<1>, 0});
 
     // L17: def dot(self, o: Any) -> Any:
-    SNK_SMALL Any dot(Vec* o);
+    std::variant<double, Int> dot(Vec* o);
 
     // L20: def scaled(self, k: Any) -> Any:
     SNK_SMALL Vec* scaled(Int k);

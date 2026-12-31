@@ -307,6 +307,8 @@ python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` cha
 python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type that a name holds under CPython is outside the solver's set for it;
                                                     # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
                                                     # (design/flow-types.md)
+python tests/anys_count.py [--groups G ...] [--examples N] [--list] [--json F] [--compare F]  # how many names of the programs without hints are an `Any`, and why
+                                                    # (design/flow-types.md, 19); a count, not a test
 python tests/index_apart_random_test.py [--seeds A:B] [--cpp]  # random classes whose index or field is of two kinds (Apart) against CPython
 python tests/table_calls_test.py                               # functions called by name or out of a table, in each form: their loops have quick copies
 python tests/quick_loops_random_test.py [--seeds A:B] [--release]  # random loops over arrays of floats, compiled (design/quick-loops.md), against CPython

@@ -299,15 +299,14 @@ Any lambda_closure_92::operator()(Any _value)
 
 Any lambda_closure_93::operator()()
 {
-    SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) snk_u, (Any) tmp_3);
+    SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
 
     // L143: [shop.nums, next(each)][1] in s
     Any tmp_1 = py::dyn::boxed(shop->nums);  SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {each});  SNK_KEEP(tmp_2); SNK_CHECK_GC(143);
-    Any snk_u = list<Any>{tmp_1, tmp_2}.unchecked(1);  SNK_KEEP(snk_u);
-    Any tmp_3 = py::dyn::boxed(s);  SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(143);
-    bool tmp_4 = py::dyn::is_in(snk_u, tmp_3);  SNK_DROP(snk_u, tmp_3); SNK_CHECK(143);
-    return py::box(tmp_4);
+    Int tmp_3 = py::unbox_int(list<Any>{tmp_1, tmp_2}.unchecked(1), nullptr);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(143);
+    return py::box(s.contains(tmp_3));
 }
 
 // L123: def main():

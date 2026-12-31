@@ -159,10 +159,6 @@ Any note(dict<str, Any> _dyn_kw)
     return tmp_1;
 }
 
-}  // namespace snk::dynamic_decorated_attributes
-
-namespace snk::dynamic_decorated_attributes {
-
 void in1_closure_6::operator()() {}
 
 Any _snk_lambda_15_27_closure_7::operator()(tuple_of<Any> _dyn_a)
@@ -460,10 +456,6 @@ Any _snk_function_dynamic_decorated_attributes_L_snk_as_bad()
             SNK_KEEP(tmp_1); SNK_DROP(bad); SNK_CHECK_GC(48);
     return tmp_1;
 }
-
-}  // namespace snk::dynamic_decorated_attributes
-
-namespace snk::dynamic_decorated_attributes {
 
 Any lambda_closure_0::operator()()
 {

@@ -719,10 +719,6 @@ bool _dyn_co_no_awaitable::next(Any& out)
     return yielded_;
 }
 
-}  // namespace snk::dynamic_coroutines_driven
-
-namespace snk::dynamic_coroutines_driven {
-
 Wait_ZuZuawait_Zu::Wait_ZuZuawait_Zu(Wait* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).

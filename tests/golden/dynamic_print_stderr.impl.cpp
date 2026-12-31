@@ -49,10 +49,6 @@ SNK_SMALL void f(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     py::dyn::call_spread(tmp_1, a, tmp_2);  SNK_CHECK(4);
 }
 
-}  // namespace snk::dynamic_print_stderr
-
-namespace snk::dynamic_print_stderr {
-
 // L8: lambda *a:
 SNK_SMALL Any _snk_lambda_8_4(tuple_of<Any> _dyn_a)
 {
@@ -83,10 +79,6 @@ SNK_SMALL Any _snk_lambda_8_4(tuple_of<Any> _dyn_a)
     Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(8);
     return tmp_4;
 }
-
-}  // namespace snk::dynamic_print_stderr
-
-namespace snk::dynamic_print_stderr {
 
 // dynamic_print_stderr.py's top, which the initialisation runs.
 void snk_h_top()

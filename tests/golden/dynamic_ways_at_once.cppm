@@ -43,7 +43,7 @@ struct Canvas : Object {
     SNK_SMALL void init_();
 
     // L19: def plot(self, x, y, r, g, b):
-    SNK_SMALL Any plot(Any x, Any y, Any r, Any g, Any b);
+    SNK_SMALL Int plot(Any x, Any y, Any r, Any g, Any b);
 
     // L23: def any_number(self, *args):
     SNK_SMALL Any any_number(tuple_of<Any> _dyn_args);
@@ -91,7 +91,7 @@ struct Holder : Object {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L194: def __init__(self, n):
@@ -100,12 +100,12 @@ struct Item : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any g{};
-inline bool snk_h_set_g{};
 inline Any t{};
 inline Canvas* c{};
 inline Any colour{};
 inline bool snk_h_set_colour{};
+inline Generator<Any, Any, py::NoneType>* g{};
+inline bool snk_h_set_g{};
 inline ::snk::_dyn_collections::Counter* counter{};
 inline str word{};
 inline bool snk_h_set_word{};
@@ -122,7 +122,7 @@ struct inner final : Generator<Any, Any, Any> {
     Int n;
     Any got;
     Int i;
-    Any snk_h_held165_25_48;
+    Any snk_h_held165_25_37;
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
@@ -183,16 +183,8 @@ struct outer final : Generator<Any, Any, py::NoneType> {
 // L8: def attempt(f, *args):
 void attempt(Any f, tuple_of<Any> _dyn_args);
 
-}  // namespace snk::dynamic_ways_at_once
-
-namespace snk::dynamic_ways_at_once {
-
 // L37: lot = lambda *args:
 SNK_SMALL Any _snk_lambda_37_9(tuple_of<Any> _dyn_args);
-
-}  // namespace snk::dynamic_ways_at_once
-
-export namespace snk::dynamic_ways_at_once {
 
 // L53: def walk(xs):
 Any walk(::snk::_dyn_bases::ListObject* xs);
@@ -201,7 +193,7 @@ Any walk(::snk::_dyn_bases::ListObject* xs);
 Any lists(Any xs, dict<str, Int> d);
 
 // L89: def grows(xs):
-Any grows(list<Int> xs);
+list<Int> grows(list<Int> xs);
 
 // L101: def sorts():
 void sorts();
@@ -264,10 +256,10 @@ struct lambda_closure_6 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, g);
     py::trace(tracer, t);
     py::trace(tracer, c);
     py::trace(tracer, colour);
+    py::trace(tracer, g);
     py::trace(tracer, counter);
     py::trace(tracer, word);
     py::trace(tracer, one);

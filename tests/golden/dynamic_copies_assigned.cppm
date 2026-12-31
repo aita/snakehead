@@ -77,7 +77,16 @@ struct Box : Object {
 };
 
 // L7: def collatz(a, n):
-Any collatz(Any a, Int n);
+Any collatz(Any a, Any n);
+
+// L7: def collatz(a, n):
+std::pair<Int, Int> snk_h_ov200_collatz(Int a, Int n);
+
+// L7: def collatz(a, n):
+std::pair<Int, double> snk_h_ov250_collatz(double a, Int n);
+
+// L7: def collatz(a, n):
+std::pair<Int, str> snk_h_ov300_collatz(Any a, Int n);
 
 // L21: def becomes(x, n):
 Any becomes(Any x, Any n);

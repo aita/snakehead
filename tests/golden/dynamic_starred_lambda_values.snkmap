@@ -13,13 +13,13 @@ g 69
 70 4 g = lambda *a, k=o + 1: (a, k)
 76 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
 f 48 84 3 f
-91 7 h = lambda *a, k=[1]: k
-f 92 109 7 <lambda>
-116 0 
-123 6 print(f(4))
-125 7 h = lambda *a, k=[1]: k
-g 135
-136 7 h = lambda *a, k=[1]: k
-144 8 print(h())
-f 117 146 1 <module>
-150 0 
+87 7 h = lambda *a, k=[1]: k
+f 88 105 7 <lambda>
+108 0 
+115 6 print(f(4))
+117 7 h = lambda *a, k=[1]: k
+g 127
+128 7 h = lambda *a, k=[1]: k
+136 8 print(h())
+f 109 138 1 <module>
+142 0 

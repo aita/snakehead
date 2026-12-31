@@ -323,10 +323,6 @@ SNK_SMALL str N::format_(str spec)
     return tmp_4;
 }
 
-}  // namespace snk::dynamic_import_names
-
-namespace snk::dynamic_import_names {
-
 // L9: ass In:
 SNK_SMALL list<Any> _snk_factory_Out_In_xs()
 {
@@ -374,10 +370,6 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x)
 
     return py::box(str("str"));
 }
-
-}  // namespace snk::dynamic_import_names
-
-namespace snk::dynamic_import_names {
 
 // dynamic_import_names.py's top, which the initialisation runs.
 void snk_h_top()

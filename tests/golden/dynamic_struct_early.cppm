@@ -10,6 +10,7 @@
 module;
 
 #include <string_view>
+#include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_struct_early {
 
 namespace py = snakehead;
-using py::Any, py::bytes, py::fn, py::str;
+using py::Any, py::Int, py::bytes, py::fn, py::str;
 
 }  // namespace snk::dynamic_struct_early
 
@@ -31,10 +32,10 @@ inline str LAST{};
 inline bool snk_h_set_LAST{};
 
 // L9: def field():
-SNK_SMALL Any field();
+SNK_SMALL std::tuple<Int> field();
 
 // L13: def tried(f):
-Any tried(fn<Any()> f);
+Any tried(fn<std::tuple<Int>()> f);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

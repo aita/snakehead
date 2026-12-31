@@ -132,10 +132,6 @@ inline bool snk_h_set_Zudyncls_SZd_A{};
 inline N* snk_u_Zudyncls_NZd_ONE{};
 inline bool snk_h_set_Zudyncls_NZd_ONE{};
 
-}  // namespace snk::dynamic_import_names
-
-namespace snk::dynamic_import_names {
-
 // L9: ass In:
 SNK_SMALL list<Any> _snk_factory_Out_In_xs();
 
@@ -153,10 +149,6 @@ SNK_SMALL Any _decorated_show2(Any x);
 
 // L22: @show2.register def _(x: str):
 SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x);
-
-}  // namespace snk::dynamic_import_names
-
-export namespace snk::dynamic_import_names {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

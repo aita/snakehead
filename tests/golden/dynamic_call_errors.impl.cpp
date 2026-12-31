@@ -78,19 +78,15 @@ void main()
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_c_1{"c"};
-    Any f = py::dyn::unbound();
-    Any args = py::dyn::unbound();
-    Any kw = py::dyn::unbound();
     fn<void(Any, Any)> inner = inner_closure_0{};
 
     A* a = py::make<A>();
-            SNK_ROOTS(f, args, kw, inner, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_11, (py::shadow::ErasedWide) held, (Any) _dyn_f_46_4,
-                    (py::shadow::ErasedWide) held_2, (Any) _dyn_args_47_8, (Any) tmp_12,
-                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (py::shadow::ErasedWide) held_3, (Any) _dyn_kw_48_12);
+            SNK_ROOTS(inner, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (py::shadow::ErasedWide) held, (Any) f, (py::shadow::ErasedWide) held_2,
+                    (Any) args, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_22, (py::shadow::ErasedWide) held_3, (Any) kw);
     // L46: for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
     //          for args in ((), (1,), (1, 2), (1, 2, 3)):
     //              for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b":
@@ -183,14 +179,12 @@ void main()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
                 tmp_10, tmp_11};  SNK_KEEP(held);
-        for (Any _dyn_f_46_4 : held) {  SNK_KEEP(_dyn_f_46_4); SNK_GC_POLL(46);
-            f = _dyn_f_46_4;  SNK_KEEP(f);
+        for (Any f : held) {  SNK_KEEP(f); SNK_GC_POLL(46);
             {
                 auto&& held_2 = list<Any>{py::box(std::tuple<>{}), py::box(std::tuple<Int>{1}),
                         py::box(std::pair<Int, Int>{1, 2}),
                         py::box(std::tuple<Int, Int, Int>{1, 2, 3})};  SNK_KEEP(held_2);
-                for (Any _dyn_args_47_8 : held_2) {  SNK_KEEP(_dyn_args_47_8); SNK_GC_POLL(47);
-                    args = _dyn_args_47_8;  SNK_KEEP(args);
+                for (Any args : held_2) {  SNK_KEEP(args); SNK_GC_POLL(47);
                     // L48: for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1,
                     //         "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1,
                     //         "data": 2}, {"name_of": 1, "count": 2}):
@@ -230,9 +224,7 @@ void main()
                     {
                         auto&& held_3 = list<Any>{tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17,
                                 tmp_18, tmp_19, tmp_20, tmp_21, tmp_22};  SNK_KEEP(held_3);
-                        for (Any _dyn_kw_48_12 : held_3) {
-                                    SNK_KEEP(_dyn_kw_48_12); SNK_GC_POLL(48);
-                            kw = _dyn_kw_48_12;  SNK_KEEP(kw);
+                        for (Any kw : held_3) {  SNK_KEEP(kw); SNK_GC_POLL(48);
                             SNK_TRY {
                                 // L50: f(*args, **kw)
                                 Any tmp_23 = py::dyn::keywords_of(kw);  SNK_CHECK(50);

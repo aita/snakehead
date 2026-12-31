@@ -481,6 +481,7 @@ let check o ~(project : Semantic.Project.t) file =
         | u :: _ -> set_binary_mode_out stdout true; print_string (Semantic.Infer.annotated_source r u)
         | [] -> ())
    | None -> ());
+  if has "types" && Semantic.Anys_list.on then Semantic.Anys_list.print p;
   if has "types" then List.iter print_endline (Semantic.Anys_report.lines p @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
   if o.emit_annotated then (Driver.Check_cache.ended := Some 0; exit 0);
   (* a program of several modules: each module's lines under its name *)

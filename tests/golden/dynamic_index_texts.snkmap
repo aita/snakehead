@@ -162,20 +162,20 @@ f 125 135 40 put
 193 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
 199 56 made = "{0[a]}".format
 203 57 print(k[5] + 1, made({"a": "of a dict"}))
-215 58 print(k[6] + 1, made(k))
-f 139 220 1 <module>
-224 5 import string
-g 298
-299 5 import string
-g 315
-316 5 import string
-g 318
-319 5 import string
-g 331
-332 5 import string
-g 344
-345 5 import string
-g 358
-359 5 import string
-g 361
-362 5 import string
+214 58 print(k[6] + 1, made(k))
+f 139 219 1 <module>
+223 5 import string
+g 297
+298 5 import string
+g 314
+315 5 import string
+g 317
+318 5 import string
+g 330
+331 5 import string
+g 343
+344 5 import string
+g 357
+358 5 import string
+g 360
+361 5 import string

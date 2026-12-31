@@ -3695,7 +3695,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       (* (... and the parameters with the solver's hint that a call by name reaches, which does not convert to their type. A field
          set by its name tests the value) *)
-      else if (Anys.flow_postponed := List.filter (function Anys.Local _ -> true | _ -> false) !Anys.flow_postponed; lay_back None) then go false
+      else if (Anys.flow_postponed := List.filter (function Anys.Local _ -> true | Anys.Field x -> Hashtbl.mem Anys.remade x | _ -> false) !Anys.flow_postponed; lay_back None) then go false
       else if !Anys.trial then (Anys.trial := false; go false)
       else if !Anys.imports_asked then go false   (* (the program asks for an identity: Types.note_identity) *)
       else if Whose.disproved () then go false
@@ -4000,7 +4000,11 @@ and dynamic_copies () =
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
         (* (a field with a hint keeps its type: a list goes by reference) *)
         List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || hidden f.fty && reached f.fname) then
-                      Anys.reach (Anys.Set f.fname)) c.fields;
+                      begin
+                        (* (and `o.t is o.t`, where the program asks, would say False: its hint goes too) *)
+                        if tuple f.fty then (if !Types.identity_asked then Hashtbl.replace Anys.remade f.fname () else Types.tuples_made := true);
+                        Anys.reach (Anys.Set f.fname)
+                      end) c.fields;
         List.iter (fun (m : meth) -> if hidden m.msig.ret && reached m.mname then
                       Anys.reach (Anys.Result_of m.mname)) c.methods
       end) !all_classes

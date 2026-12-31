@@ -236,8 +236,8 @@ let module_ ~file (m : A.module_) : A.module_ =
 let kinds = function
   | Top -> None
   | Of s ->
-    if S.for_all (function Tup _ | Int | Bool | Float | Str | Bytes | None_ -> true | _ -> false) s
-    then Some (S.exists (function Tup _ -> true | _ -> false) s, S.exists (function Tup _ -> false | _ -> true) s)
+    if S.for_all (function Tup _ | Tups _ | Int | Bool | Float | Str | Bytes | None_ -> true | _ -> false) s
+    then Some (S.exists (function Tup _ | Tups _ -> true | _ -> false) s, S.exists (function Tup _ | Tups _ -> false | _ -> true) s)
     else None
 
 exception Unsure
@@ -245,7 +245,7 @@ exception Unsure
 (* What a field's value is, as far as two fields differ: objects of two classes meet in a class above both *)
 let type_of_atom = function
   | Obj _ -> "object"
-  | Fn _ | Bound _ | Bound_cls _ | Cls _ | Iter _ | Exc _ | Not_impl -> raise Unsure
+  | Fn _ | Bound _ | Bound_cls _ | Cls _ | Iter _ | Exc _ | Not_impl | Std _ | Meth _ -> raise Unsure
   | Arr floats -> if floats then "array of floats" else "array of ints"
   | a -> type_name a
 

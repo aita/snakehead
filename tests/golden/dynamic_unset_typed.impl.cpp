@@ -73,8 +73,8 @@ bool gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_read69_10_32 = q;
-        out = py::box(Int(snk_h_read69_10_32));  SNK_KEEP(out); SNK_GC();
+        snk_h_read69_10_45 = q;
+        out = py::box(Int(snk_h_read69_10_45));  SNK_KEEP(out); SNK_GC();
         state = 2;
         return true;
     case 2:;
@@ -686,7 +686,7 @@ void gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->q);
     py::trace(t, this->snk_h_is_set_q);
-    py::trace(t, this->snk_h_read69_10_32);
+    py::trace(t, this->snk_h_read69_10_45);
     py::trace(t, this->tmp_1);
 }
 

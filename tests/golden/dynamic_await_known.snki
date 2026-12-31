@@ -32,4 +32,4 @@ def drive(coro: Any, answers: Any) -> Any: may raise TypeError, AttributeError, 
 def Wait___await__(self: Wait) -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc; escapes self
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 89c81e1a85e7f4af323f139d54bdd75b
+cpp-interface c3e4c595be6be206bef66818981b6df5

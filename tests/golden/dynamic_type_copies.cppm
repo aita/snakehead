@@ -145,18 +145,10 @@ struct yields final : Generator<Int, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-}  // namespace snk::dynamic_type_copies
-
-namespace snk::dynamic_type_copies {
-
 // L0: """A function that some calls give an int and others a str: a copy for each type that a
 //         call's argument has.""" import functools import traceback def size(x, k):
 Any snk_u_Zudyn_attr_countedZdcallsZdof(Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
-
-}  // namespace snk::dynamic_type_copies
-
-export namespace snk::dynamic_type_copies {
 
 // L7: def size(x, k):
 Int snk_h_ov200_size(Int x, Int k);
@@ -357,27 +349,19 @@ SNK_SMALL std::variant<Int, str> snk_u_twiceZd1(std::variant<Int, str> x);
 // L115: def twice(x):
 SNK_SMALL std::variant<Int, str> snk_u_twiceZd2(std::variant<Int, str> x);
 
-}  // namespace snk::dynamic_type_copies
-
-namespace snk::dynamic_type_copies {
-
 // L119: @functools.cache def cached(x):
 Any _decorated_cached(Any x);
-
-}  // namespace snk::dynamic_type_copies
-
-export namespace snk::dynamic_type_copies {
 
 // L126: def inner(y):
 struct inner_closure_0 {
     std::variant<Int, str> x;
-    Any operator()(Int y);
+    std::variant<Int, str> operator()(Int y);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L125: def closes(x):
-fn<Any(Int)> closes(std::variant<Int, str> x);
+fn<std::variant<Int, str>(Int)> closes(std::variant<Int, str> x);
 
 // L141: def adds(x):
 SNK_SMALL Int adds(std::variant<Int, str> x);

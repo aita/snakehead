@@ -147,10 +147,6 @@ double B::snk_u_ZuZufloat_Zu()
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("float"))), 17);
 }
 
-}  // namespace snk::dynamic_raising_operations
-
-namespace snk::dynamic_raising_operations {
-
 // L81: for n in ["a3", "a4", "b2", "b3", "d2"]:
 Any _dyn_global(Any name, Any other, Any has_other, Any there)
 {
@@ -1062,10 +1058,6 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             SNK_DROP(other);
     SNK_RAISE(py::exception_with<KeyError>(name), 81);
 }
-
-}  // namespace snk::dynamic_raising_operations
-
-namespace snk::dynamic_raising_operations {
 
 // L18: def t(name, g, *a):
 void t(Any name, Any g, tuple_of<Any> _dyn_a)

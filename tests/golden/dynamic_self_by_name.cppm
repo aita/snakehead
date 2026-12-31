@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_self_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::str;
 
 }  // namespace snk::dynamic_self_by_name
 
@@ -35,7 +35,7 @@ struct A : Object {
     SNK_SMALL Any func(dict<str, Any> _dyn_kw);
 
     // L9: def two(self, a, **kw):
-    SNK_SMALL Any two(Any a, dict<str, Any> _dyn_kw);
+    SNK_SMALL Any two(Int a, dict<str, Any> _dyn_kw);
 
     // L13: def made(cls, **kw):
     SNK_SMALL Any made(dict<str, Any> _dyn_kw);

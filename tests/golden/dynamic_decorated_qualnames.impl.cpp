@@ -60,10 +60,6 @@ Any told(Any fn)
     return tmp_1;
 }
 
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
-
 // L10: @told def area(w, h):
 SNK_SMALL Any _decorated_area(Any w, Any h)
 {
@@ -91,10 +87,6 @@ SNK_SMALL Any _decorated_area(Any w, Any h)
     Any tmp_1 = py::dyn::mul(w, h);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     return tmp_1;
 }
-
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
 
 Any _decorated_nested_closure_1::operator()(Any x)
 {
@@ -131,19 +123,11 @@ SNK_SMALL Any plain(Any fn)
     return fn;
 }
 
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
-
 // L20: @plain def same(x):
 SNK_SMALL Any _decorated_same(Any x)
 {
     return x;
 }
-
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
 
 Any inner_closure_2::operator()(tuple_of<Any> _dyn_args)
 {
@@ -179,10 +163,6 @@ Any names(Any fn)
     return tmp_1;
 }
 
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
-
 // L29: @names def size(w, h):
 SNK_SMALL Any _decorated_size(Any w, Any h)
 {
@@ -210,10 +190,6 @@ SNK_SMALL Any _decorated_size(Any w, Any h)
     Any tmp_1 = py::dyn::mul(w, h);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     return tmp_1;
 }
-
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
 
 Any snk_u_Zudecorated_nestedZd_2_closure_3::operator()(Any x)
 {
