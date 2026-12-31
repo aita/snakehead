@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""x86-64's instructions, a line for each: what `asm.py` makes bytes of, `listing.py` text, and `tests/insts_test.py` its tests.
+"""x86-64's instructions, a line for each: what `encode.py` makes bytes of, `listing.py` text, and `tests/insts_test.py` its tests.
 
     form("add", "b:r64 r:rm64", "W 03 /r", "wf")
 
@@ -22,6 +22,8 @@ BYTE_RM = 1 << 13  # sil, dil and their like need a REX: as the operand that may
 BYTE_REG = 1 << 14
 PREFIX = 16  # eight bits
 TAIL = 24  # four bits: how many bytes of a number are behind it
+SHORT = 1 << 28  # its register is in its last byte
+BARE = 1 << 29  # it has no operand
 INDEX = 32
 
 
@@ -36,7 +38,7 @@ class Form:
 
 
 def word_of(operands: list[str], encoding: str) -> int:
-    out = 0
+    out = 0 if operands else BARE
     parts = encoding.split()
     for i in range(len(parts)):
         p = parts[i]
@@ -48,7 +50,9 @@ def word_of(operands: list[str], encoding: str) -> int:
             out |= int(p, 16) << PREFIX
         elif p[0] == "/":
             out |= 0 if p == "/r" else int(p[1:]) << DIGIT
-        elif p != "+r":
+        elif p == "+r":
+            out |= SHORT
+        else:
             out |= int(p, 16)
     for o in operands:
         out |= BYTE_RM if o == "rm8" else BYTE_REG if o == "r8" else int(o[1:]) // 8 << TAIL if o[0] == "i" else 0
@@ -78,6 +82,8 @@ MOVZX8 = form("movzx", "w:r32 r:rm8", "0F B6 /r")
 LEA = form("lea", "w:r64 r:m", "W 8D /r")
 PUSH = form("push", "r:r64", "50 +r", "b:rsp")
 POP = form("pop", "w:r64", "58 +r", "b:rsp")
+PUSHF = form("pushf", "", "9C", "b:rsp rf")
+POPF = form("popf", "", "9D", "b:rsp wf")
 
 # these by the digit that x86 has for them
 ADD_, OR_, ADC_, SBB_, AND_, SUB_, XOR_, CMP_ = range(8)

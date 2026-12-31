@@ -22,7 +22,7 @@ from snkbe.parser import parse
 from snkbe.passes import run_passes
 from snkbe.table import Table
 from snkbe.ty import CODE, DATA, F32, F64, I8, Type, is_int
-from snkx64.alloc import Refused
+from snkgen.target import Refused
 from snkx64.emit import compile_module
 
 REGISTERS = [99, 1, 0]  # all; rcx alone, which shifts want; none

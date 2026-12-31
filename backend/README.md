@@ -27,7 +27,8 @@ says what it found, and [another](../docs/design/mir-step1.md) how ops and types
 | `snkpy/` | an extension: Python's operations, and the VM's bytecode to MIR ([report](../docs/design/mir-step3.md), [guards](../docs/design/mir-step4.md), [`Any`](../docs/design/mir-any.md)). `snkbe` knows nothing of it |
 | `snkbe/flat.py`, `shape.py`, `tidy.py` | a function held in numbers, for whoever has microseconds ([report](../docs/design/mir-fast.md)) |
 | `snkpy/unit.py`, `mir_lib.py`, `vm/` | a loop as a unit that the VM enters, and what the VM holds of it ([report](../docs/design/mir-vm.md)) |
-| `snkx64/` | x86-64 machine code from MIR, a trial ([report](../docs/design/mir-x64.md)) |
+| `snkgen/` | what back ends for machine code share: rules chosen, registers, rows of instructions, a check ([layout](../docs/design/mir-x64.md)) |
+| `snkx64/` | x86-64: its instructions, its rules, bytes and text |
 
 The tool (CPython 3.14, from this directory):
 
@@ -53,12 +54,12 @@ python tests/natives_test.py [IMAGES]     # the natives' signatures, against the
 python tests/types_count.py IMAGES       # how many registers' types the bytecode tells; coverage_count.py: functions translated
 python tests/x64_test.py --seeds 0:200   # machine code against the interpreter and the VM (x86-64 alone)
 python tests/insts_test.py               # x86-64's instructions, a line each in `snkx64/insts.py`: their bytes against LLVM's, what they read and write by running them
-python tests/alloc_test.py [IMAGES]      # every value is where it is looked for (`snkx64/check.py`); --show SEED: an allocation as text
+python tests/alloc_test.py [IMAGES]      # every value is where it is looked for (`snkgen/check.py`), and rules write what they say (`snkx64/check.py`); --show SEED: an allocation as text
 python tests/linking_test.py        # layering, two modules, line table, deep graphs, same bytes
 python bench/measure.py             # sizes and times
 python bench/anys.py SHVM           # dynamic code through C, and by the VM with its JIT
 python bench/x64.py SHVM            # machine code against clang and the VM with its JIT
-mypy --strict -p snkbe -p snkpy -p snkx64
+mypy --strict -p snkbe -p snkgen -p snkpy -p snkx64
 ```
 
 `tests/subset_main.py` is the library as one program of Snakehead's subset. With `snkbe/` copied

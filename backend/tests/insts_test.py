@@ -28,14 +28,15 @@ from x64_test import Gen
 from snkbe.flat import Kit, flatten
 from snkbe.table import core_table
 from snkx64.asm import *
-from snkx64.emit import compile_flat
+from snkx64.emit import write_rows
+from snkx64.encode import Encoder
 from snkx64.insts import FORMS, Form
-from snkx64.listing import Listing
+from snkx64.listing import text_of
 
 NUMBERS = [0, 1, 7, 8, 127, 128, -1, -128, -129, 4096, (1 << 31) - 1, -(1 << 31)]
 
 
-def taken(f: Form, k: int, rng: random.Random, asm: Listing) -> bool:
+def taken(f: Form, k: int, rng: random.Random, asm: Asm) -> bool:
     """One instruction of this line, its operand that may be memory of the k-th kind: whether it takes that."""
     kinds = f.operands
     size = next((int(x[1:]) for x in kinds if x[0] == "i"), 0)
@@ -110,8 +111,8 @@ def of_bytes(code: bytes) -> str:
     return "\n".join([".byte " + ", ".join(map(str, code[k : k + 32])) for k in range(0, len(code), 32)]) + "\n"
 
 
-def compare(folder: Path, asm: Listing, code: bytes, what: str) -> int:
-    ours, theirs = read(folder, "ours", of_bytes(code), len(asm.pool)), read(folder, "theirs", asm.text(), len(asm.pool))
+def compare(folder: Path, asm: Asm, code: bytes, what: str) -> int:
+    ours, theirs = read(folder, "ours", of_bytes(code), len(asm.pool)), read(folder, "theirs", text_of(asm), len(asm.pool))
     if ours != theirs:
         k = next((k for k in range(min(len(ours), len(theirs))) if ours[k] != theirs[k]), min(len(ours), len(theirs)))
         raise SystemExit(f"{what}: instruction {k}: our bytes are '{ours[k:k + 1]}', the text is '{theirs[k:k + 1]}'")
@@ -120,13 +121,13 @@ def compare(folder: Path, asm: Listing, code: bytes, what: str) -> int:
 
 def check_table(folder: Path, each: int) -> int:
     rng = random.Random(1)
-    asm = Listing()
+    asm = Asm()
     for f in FORMS:
         for k in range(4):
             for _ in range(each):
                 if not taken(f, k, rng, asm):
                     break
-    return compare(folder, asm, asm.finish(), "the table")
+    return compare(folder, asm, Encoder(asm).run(), "the table")
 
 
 def check_functions(folder: Path, seeds: range) -> int:
@@ -135,9 +136,8 @@ def check_functions(folder: Path, seeds: range) -> int:
     for seed in seeds:
         m = Gen(seed).make()
         for registers in [99, 2]:
-            asm = Listing()
-            code, _, _ = compile_flat([flatten(kit, m.functions[0], m)], registers, None, asm)
-            done += compare(folder, asm, code, f"seed {seed}, {registers} registers")
+            asm, _ = write_rows([flatten(kit, m.functions[0], m)], registers)
+            done += compare(folder, asm, Encoder(asm).run(), f"seed {seed}, {registers} registers")
     return done
 
 
@@ -157,7 +157,7 @@ def state_code(f: Form, regs: list[int]) -> bytes:
         asm.at(MOVSD, x, R15, 8 * (16 + x))
     asm.at(MOV, RAX, R15, 8 * 32)
     asm.short(PUSH, RAX)
-    asm.byte(0x9D)  # popfq
+    asm.bare(POPF)
     for r in GENERAL:
         if r != R15:
             asm.at(MOV, r, R15, 8 * r)
@@ -175,7 +175,7 @@ def state_code(f: Form, regs: list[int]) -> bytes:
     for r in GENERAL:
         if r != R15:
             asm.at(MOV_TO, r, R15, 8 * r)
-    asm.byte(0x9C)  # pushfq
+    asm.bare(PUSHF)
     asm.short(POP, RAX)
     asm.at(MOV_TO, RAX, R15, 8 * 32)
     for x in range(16):
@@ -183,7 +183,7 @@ def state_code(f: Form, regs: list[int]) -> bytes:
     for r in reversed(saved):
         asm.short(POP, r)
     asm.bare(RET_)
-    return asm.finish()
+    return Encoder(asm).run()
 
 
 FLAGS = 0x8D5  # O S Z A P C
@@ -195,7 +195,7 @@ def check_effects() -> int:
     done = 0
     for f in FORMS:
         kinds = f.operands
-        if f.name in ["push", "pop", "call", "ret", "ud2", "int3"] or "m" in kinds or "m64" in kinds or "" in kinds:
+        if f.name in ["push", "pop", "pushf", "popf", "call", "ret", "ud2", "int3"] or "m" in kinds or "m64" in kinds or "" in kinds:
             continue  # (where the stack or the code is: not on random registers)
         reads: set[int] = set()
         writes: set[int] = set()

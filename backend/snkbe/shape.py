@@ -71,6 +71,7 @@ class Shapes:
         self.ids: dict[str, int] = {}
         self.machine = Machine(Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], []).layouts())
         self.nothing = Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [])
+        self.rules: dict[str, list[int]] = {}  # by back end and shape: its rule there (snkgen/target.py)
         self.returns: dict[int, int] = {}  # `ret`, by the types of what it gives as one number
         self.br = self.brif = self.unreachable = -1
         for t in COMMON:

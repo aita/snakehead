@@ -9,7 +9,7 @@ It asks whether a JIT can go from MIR straight to machine code, with no level be
 
 ## 1. How
 
-`snkx64/` has 3 files: an encoder (`asm.py`), the registers (`alloc.py`), and the instructions (`emit.py`).
+`snkx64/` had 3 files: an encoder (`asm.py`), the registers (`alloc.py`), and the instructions (`emit.py`); section 5a has what became of them.
 
 - **Order**: a loop's blocks stand together. An exit (a call of the general form, then a return) is placed for the allocation right behind the last block that goes there, so that what it needs does not live through the loop; its code is written at the end.
 - **Registers**: linear scan. A value has one interval and one place, a register or the stack, for all its life. Hints put a block's parameter where its argument is, so that a loop's edge mostly moves nothing.
@@ -89,11 +89,30 @@ So the proposal is: no new level for now; **first give MIR a form that is held i
   Those of `i8` are refused now, `srem` asks for -1 first. **No code of the VM's JIT had them**: a bool is all that is an `i8` there, and of 27,757 pieces of code (the images of `test.py corpus`) none was refused for it; its divisors are tagged ints, which are even.
 - **every instruction of the processor's that is used** (`tests/insts_test.py`): `snkx64/insts.py` has a line for each, with its operands, its encoding as Intel's manual writes it, and what else it reads and writes. 16,800 of them, with registers, words of the frame,
   memory with an index, constants and random numbers, are what LLVM's assembler makes of their text (`snkx64/listing.py`), and so are whole random functions, jumps and constants included. What a line says is read and written is tested by running it. A new line is tested with nothing written;
-- **the allocation of registers** (`tests/alloc_test.py`, `snkx64/check.py`): the code is walked with what is in each register and slot, whoever placed it there. 1,800 allocations of random functions and those of the JIT's units of some images are right. Of 3,600 that were broken on purpose, those that it does not
+- **the allocation of registers** (`tests/alloc_test.py`, `snkgen/check.py`): the code is walked with what is in each register and slot, whoever placed it there. 1,800 allocations of random functions and those of the JIT's units of some images are right. Of 3,600 that were broken on purpose, those that it does not
   notice do no harm: their code was run. **It does notice a value in `rax`.**
 
-These two are stages 1 and 2 of the plan for the back end (`backend-structure.md`, on `claude/05-backend-design`), as far as nothing had to be decided for them: `asm.py` writes bytes from the table at once, as before, and there is **no list of instructions between** (its D1 and D4).
-2,644 units of the JIT had the same bytes as before the table; then two forms became shorter. Compiling took 0 to 2% longer (`deltablue` 374 to 381 ms, the fastest of 11).
+## 5a. How it is laid out since 2026-12-31
+
+By the plan `backend-structure.md` (on `claude/05-backend-design`; its D1 to D7 are the owner's decisions), stages 0 to 3. `snkgen/` knows no processor, and imports nothing of `snkx64/`.
+
+```text
+ MIR (Flat)
+   | snkgen/select.py    which rule writes each instruction, what it takes in, folded addresses: a table beside the function. What has no rule is refused here
+   | snkgen/alloc.py     where each value is
+   | snkgen/write.py     rows: blocks, frame, edges, calls; each instruction by its rule (snkx64/rules.py, with snkx64/write.py)
+   v
+ rows (snkgen/rows.py) --> snkx64/encode.py --> bytes, and where they want an address: the JIT
+                       +-> snkx64/listing.py -> text for an assembler
+```
+
+- **To add an instruction of the processor's**: a line in `snkx64/insts.py`. **To take one of MIR's**: a line in the table at the end of `snkx64/rules.py`, and a function if none does; `tests/conformance.py --backend x64` tests it, with nothing written.
+  **Several that become one**: a rule with no types, and where it applies in `X64.fuse`. They have to be neighbours still.
+- `TARGET.takes(shapes, shape)` says beforehand whether there is a rule. Two things are said of a function alone, and also before anything is written: a loop with two ways in, and an index of fewer than 64 bits that is not constant.
+- **A rule says which registers it writes beside its results** (`breaks`), and which it borrows (`lends`: shifts, `rcx`). `snkx64/check.py` compares that with the rows, by what `insts.py` says of each instruction; `alloc_test.py` runs it. Today's allocation does not need it: three registers are kept free.
+- **The same code to the byte** as before stage 3, in 2,644 units of the JIT and 1,000 allocations of random functions. **Compiling takes 2 to 5% less** (`deltablue` 367 to 347 ms, the fastest of 11, by turns): the rows cost 3 to 7% at first; one list that is kept,
+  5 numbers a row, and addresses folded in one walk with lists in place of dicts more than paid for them.
+- By the way: a comparison of 32 bits, or of `f32`, just before its branch was taken and compared 64 bits. It is refused now. The JIT has none.
 
 ## 6. Not done
 

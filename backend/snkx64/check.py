@@ -1,171 +1,121 @@
 # SPDX-License-Identifier: MIT
-"""Whether a function's values are where its instructions look for them, whoever placed them: a check of an `Allocation`, for tests; and its text.
+"""Whether the rows of a function do what the rules' table says of them: a check for tests.
 
-It walks the code with what is in each register and slot, and does not look at intervals, hints or weights. Where ways meet, a place holds what it
-does on all of them. What it cannot see is what `emit.py` does within one instruction, or with two that it makes one.
+Of each instruction of MIR, by what `insts.py` says of the processor's:
+
+- it writes no register but those of its results, of a value's that it moves on, and its rule's `breaks`;
+- it reads no register but those of its operands, what it wrote itself, and the stack pointer;
+- flags are read where the same instruction has set them, and nothing since has changed them.
 """
 
 from __future__ import annotations
 
-from snkbe.flat import INT, MADE, SYM, Flat
-from snkbe.shape import CALL, Shape
-from snkx64.alloc import CALLEE_SAVED, CALLER_SAVED, FLOATS, Allocation
-from snkx64.listing import R64
+from snkbe.flat import MADE
+from snkbe.shape import CALL, RET
+from snkgen.alloc import Allocation
+from snkgen.rows import *
+from snkgen.target import NO_CALL
+from snkx64.asm import RSP
+from snkx64.insts import FORMS, INDEX
+from snkx64.listing import line
+
+NAMES = {"rax": 0, "rcx": 1, "rdx": 2, "rsp": 4}
 
 
-def where(a: Allocation, v: int) -> int:
-    """A place as one number: ints' registers, 16 and up floats', negative a slot of the frame, which either may be in."""
-    p = a.place[v]
-    return p + 16 if p >= 0 and a.f.shapes.floats[a.f.type[v]] else p
+def effects(rows: Rows, k: int) -> tuple[set[int], set[int], bool, bool]:
+    """What a row reads and writes (16 and up: floats'), and whether it reads and sets the flags."""
+    first, what, b = rows.all[k], rows.all[k + 1], rows.all[k + 2]
+    kind, index, a = first & (1 << KIND) - 1, first >> KIND & 255, (first >> WHO) - 1
+    reads: set[int] = set()
+    writes: set[int] = set()
+    if kind == ADDRESS:
+        writes.add(a)
+    if kind == JUMP_IF:
+        return reads, writes, True, False
+    if kind not in [REG, MEM, NEAR_]:
+        return reads, writes, False, False
+    f = FORMS[what >> INDEX]
+    if kind == MEM:
+        reads.add(b)
+        if index:
+            reads.add((index & 31) - 1)
+    for how, o in zip(f.how, f.operands):
+        if o == "cl":
+            reads.add(1)
+            continue
+        if o[0] == "i":
+            continue
+        other = o[:2] in ["rm", "xm"] or o[0] == "m"
+        if other and (kind != REG or not 0 <= b < 16):
+            continue
+        r = (b if other else a) + (16 if o[0] == "x" else 0)
+        reads |= {r} if how in "rb" else set()
+        writes |= {r} if how in "wb" else set()
+    if f.name in ["xorpd", "pxor"] and a == b:  # (nothing, whatever it holds)
+        reads.clear()
+    for x in f.more:
+        how, _, name = x.partition(":")
+        if name:
+            reads |= {NAMES[name]} if how in "rb" else set()
+            writes |= {NAMES[name]} if how in "wb" else set()
+    return reads, writes, "rf" in f.more, "wf" in f.more
 
 
-def named(p: int) -> str:
-    return "nowhere" if p == -1 else f"[{-2 - p}]" if p < 0 else R64[p] if p < 16 else f"xmm{p - 16}"
-
-
-def operand(a: Allocation, v: int) -> str:
-    f = a.f
-    if f.what[v] == MADE:
-        return f"v{v}:{named(where(a, v))}"
-    return f.symbols[f.num[v]] if f.what[v] == SYM else f"{f.num[v]}" if f.what[v] == INT else f"float {f.num[v]:#x}"
-
-
-def show_inst(a: Allocation, i: int) -> str:
-    f = a.f
-    sh = f.shapes.all[f.shape[i]]
-    results = [operand(a, f.first[i] + k) for k in range(len(sh.results))]
-    words = [", ".join(results) + " ="] if results else []
-    words += [x for x in [sh.inst.op, sh.inst.pred, sh.inst.callee] if x] + [", ".join([operand(a, v) for v in f.args[i]])]
-    if i in a.across:
-        words.append("saves " + ", ".join([operand(a, v) for v in a.across[i]]))
-    return " ".join(words).rstrip()
-
-
-def show_allocation(a: Allocation) -> str:
-    """The function in the order that its code will have, with the place of every value."""
-    f = a.f
-    lines = [f"{f.name}({', '.join([operand(a, p) for p in f.params])}): {a.slots} slots, {a.saves} saved"]
-    for b in a.order:
-        lines.append(f"b{b}({', '.join([operand(a, p) for p in f.takes[b]])}):" + (" cold" if a.cold[b] else ""))
-        lines += ["    " + show_inst(a, i) for i in f.insts[b]]
-        first = f.edges[f.insts[b][-1]]
-        lines += [f"        -> b{f.to[e]}({', '.join([operand(a, v) for v in f.given[e]])})" for e in range(first, first + f.ways_out(b))]
-    return "\n".join(lines) + "\n"
-
-
-class Check:
-    def __init__(self, a: Allocation) -> None:
+class RowCheck:
+    def __init__(self, rows: Rows, a: Allocation) -> None:
+        self.rows = rows
         self.a = a
-        self.f = a.f
         self.faults: list[str] = []
-        self.telling = False  # (what is wrong is said once what is known no longer changes)
+        self.broke: dict[int, set[int]] = {}  # by rule: what it was seen to write beside its results
 
-    def fault(self, i: int, why: str) -> None:
-        if self.telling:
-            self.faults.append(f"{self.f.name}: {show_inst(self.a, i)}: {why}")
+    def register(self, v: int) -> int:
+        p = self.a.place[v]
+        return p + 16 if self.a.f.shapes.floats[self.a.f.type[v]] else p
 
-    def read(self, i: int, holds: dict[int, int], v: int) -> None:
-        if self.f.what[v] != MADE:
-            return
-        p = where(self.a, v)
-        if holds.get(p, -1) != v:
-            self.fault(i, f"v{v} is not in {named(p)}" + (f", where v{holds[p]} is" if p in holds else ""))
+    def held(self, some: list[int]) -> set[int]:
+        f = self.a.f
+        return {self.register(v) for v in some if f.what[v] == MADE and self.a.place[v] >= 0}
 
-    def write(self, i: int, holds: dict[int, int], some: list[int]) -> None:
-        """Values that are made at once."""
-        places = [where(self.a, v) for v in some]
-        for k in range(len(some)):
-            if places[k] in places[:k]:
-                self.fault(i, f"v{some[k]} is made in {named(places[k])} with another")
-            holds[places[k]] = some[k]
+    def of(self, n: int, start: int, end: int) -> None:
+        """The rows from start to end are instruction n's."""
+        f, s = self.a.f, self.a.s
+        r = s.rule[n]
+        rule = s.target.rules[r]
+        may_read, may_write = {RSP, *rule.lends}, {RSP, *rule.lends}
+        for i in [n, *s.took.get(n, [])]:
+            may_read |= self.held(f.args[i])
+            may_write |= self.held([f.first[i] + k for k in range(len(s.shape(i).results))])
+        e = f.edges[n]
+        for x in range(e, e + self.ways(n)):
+            may_read |= self.held(f.given[x])
+            may_write |= self.held(f.takes[f.to[x]])
+        kept = self.held(self.a.across.get(n, []))
+        may_read |= kept
+        call = s.shape(n).kind == CALL
+        flags = False
+        for k in range(start, end, WIDTH):
+            reads, writes, rf, wf = effects(self.rows, k)
+            what = f"{f.name}, {rule.name} ({s.shape(n).inst.op}): {line(self.rows, k).strip()}"
+            if not reads <= may_read:
+                self.faults.append(f"{what}: it reads {sorted(reads - may_read)}")
+            if rf and not flags:
+                self.faults.append(f"{what}: it reads flags that it has not set")
+            flags = flags or wf
+            beside = writes - may_write
+            self.broke.setdefault(r, set()).update(beside)
+            if not beside <= set(rule.breaks) and not (call and rule.calls != NO_CALL or s.shape(n).kind == RET):
+                self.faults.append(f"{what}: it writes {sorted(beside - set(rule.breaks))}, which its rule does not say")
+            may_read |= writes
+            if call and self.rows.all[k] & (1 << KIND) - 1 in [CALL_LABEL, CALL_NEAR] or call and "call" in what.rsplit(": ", 1)[1]:
+                may_read |= set(range(32))  # (the results; and what was kept is written back)
 
-    def call(self, i: int, sh: Shape, holds: dict[int, int]) -> None:
-        if sh.inst.callee[0] == "!":  # (it leaves every register as it was)
-            return
-        kept = self.a.across.get(i, [])
-        if len(kept) > self.a.saves:
-            self.fault(i, "more is saved than there is room for")
-        # (a value may be saved whose interval covers the call and which does not live there: what its register holds comes back)
-        before = [holds.get(where(self.a, v), -1) for v in kept]
-        for p in CALLER_SAVED + [16 + x for x in FLOATS]:
-            holds.pop(p, None)
-        made = [where(self.a, self.f.first[i] + k) for k in range(len(sh.results))]
-        for k in range(len(kept)):
-            p = where(self.a, kept[k])
-            if p in made:
-                self.fault(i, f"v{kept[k]} is written back over the result")
-            if before[k] >= 0:
-                holds[p] = before[k]
-
-    def block(self, b: int, holds: dict[int, int]) -> None:
-        f = self.f
-        for i in f.insts[b]:
-            sh = f.shapes.all[f.shape[i]]
-            for v in f.args[i]:
-                self.read(i, holds, v)
-            if sh.kind == CALL:
-                self.call(i, sh, holds)
-            self.write(i, holds, [f.first[i] + k for k in range(len(sh.results))])
-
-    def edge(self, b: int, e: int, holds: dict[int, int]) -> dict[int, int]:
-        """What is where behind an edge; all that it passes on is moved at once."""
-        f = self.f
-        last = f.insts[b][-1]
-        for v in f.given[e]:
-            self.read(last, holds, v)
-        out = dict(holds)
-        self.write(last, out, f.takes[f.to[e]])
-        return out
-
-    def places(self) -> None:
-        """Whether each value has a place of its kind that is not the emitter's own."""
-        f, a = self.f, self.a
-        for v in a.values:
-            p = a.place[v]
-            floats = f.shapes.floats[f.type[v]]
-            fits = p in FLOATS if floats else p in CALLER_SAVED or p in CALLEE_SAVED
-            if p >= 0 and not fits or p == -1 or p < -1 - a.slots:
-                self.faults.append(f"{f.name}: v{v} is in {named(where(a, v))}, which no value may be in")
-            if p in CALLEE_SAVED and not floats and not a.used[p]:
-                self.faults.append(f"{f.name}: v{v} is in {named(p)}, which is not saved for the caller")
+    def ways(self, n: int) -> int:
+        kind = self.a.f.shapes.all[self.a.f.shape[n]].inst.op
+        return 1 if kind == "br" else 2 if kind == "brif" else 0
 
     def run(self) -> list[str]:
-        f, a = self.f, self.a
-        self.places()
-        known: list[dict[int, int] | None] = [None] * len(f.insts)
-        first: dict[int, int] = {}
-        self.telling = True
-        self.write(f.insts[a.order[0]][0], first, f.params)
-        self.telling = False
-        known[a.order[0]] = first
-        todo = [a.order[0]]
-        while todo:
-            b = todo.pop()
-            at = known[b]
-            assert at is not None
-            holds = dict(at)
-            self.block(b, holds)
-            some = f.edges[f.insts[b][-1]]
-            for e in range(some, some + f.ways_out(b)):
-                new, old = self.edge(b, e, holds), known[f.to[e]]
-                if old is not None:
-                    new = {p: old[p] for p in old if new.get(p, -1) == old[p]}
-                if old is None or len(new) < len(old):
-                    known[f.to[e]] = new
-                    if f.to[e] not in todo:
-                        todo.append(f.to[e])
-        self.telling = True
-        for b in a.order:
-            at = known[b]
-            if at is not None:
-                holds = dict(at)
-                self.block(b, holds)
-                some = f.edges[f.insts[b][-1]]
-                for e in range(some, some + f.ways_out(b)):
-                    self.edge(b, e, holds)
+        """The rows are of one function, and tell what they are of (`telling`)."""
+        at = [k for k in range(0, self.rows.used, WIDTH) if self.rows.all[k] & (1 << KIND) - 1 == SOURCE]
+        for i in range(len(at)):
+            self.of((self.rows.all[at[i]] >> WHO) - 1, at[i] + WIDTH, at[i + 1] if i + 1 < len(at) else self.rows.used)
         return self.faults
-
-
-def check_allocation(a: Allocation) -> list[str]:
-    """What is wrong with it."""
-    return Check(a).run()

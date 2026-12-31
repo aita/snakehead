@@ -18,8 +18,7 @@ from snkpy.front import begin
 from snkpy.image import read_image
 from snkpy.kinds import Kinds
 from snkpy.ops import extend
-from snkx64.alloc import Allocation
-from snkx64.emit import compile_flat
+from snkx64.emit import allocate, compile_flat
 
 NAMES = ["translate", "ranges", "exits and tidy", "registers", "registers and code"]
 
@@ -34,7 +33,7 @@ def once(kinds: Kinds, name: str, seen: dict[str, dict[int, list[str]]], times: 
     front.write_exits(r)
     tidy(f)
     t3 = time.perf_counter()
-    a = Allocation(f)
+    a = allocate(f)
     t4 = time.perf_counter()
     code, _, _ = compile_flat([f])
     t5 = time.perf_counter()

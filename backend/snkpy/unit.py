@@ -36,7 +36,7 @@ from snkpy.inline import LONGEST, Inliner
 from snkpy.natives import passed, read_signatures
 from snkpy.opcodes import *
 from snkpy.ops import extend
-from snkx64.alloc import Refused as NoCode
+from snkgen.target import Refused as NoCode
 from snkx64.emit import compile_flat
 
 ALLOWED = [False] * 256

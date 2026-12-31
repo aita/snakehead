@@ -53,7 +53,7 @@ from snkbe.ty import CODE, DATA, F64, I8, I64, Type
 from snkbe.verify import verify
 from snkpy.front import translate
 from snkpy.ops import extend
-from snkx64.alloc import Refused
+from snkgen.target import Refused
 from snkx64.emit import compile_module
 
 REGISTERS = [99, 5, 2]

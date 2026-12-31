@@ -285,7 +285,7 @@ Compiling takes about 10% longer than before these (0.31 s for `Havlak`'s 102 pi
 - **A tuple of numbers, strs and objects that goes to an `Any` is boxed only there** (`boxed_tuple`); `UNBOX` to a tuple looks at its items' types.
 - **`isinstance`, `len`, method calls on an `Any`** have a cell for up to four types each (`instance`, `length`, `mir_target`).
 - **The collector takes its steps while code is under way** (`collects`, `mir_step_gc`): the call keeps every register, the C stack is scanned, and the code goes on behind it. Before, all units under way were left.
-  `CD` and `Havlak` gain most. Such calls lie behind the rest of the code (`snkx64/emit.py`); within it they made `Sieve` and `Richards` slower.
+  `CD` and `Havlak` gain most. Such calls lie behind the rest of the code (`snkgen/write.py`); within it they made `Sieve` and `Richards` slower.
 - **Objects are made in the code while the collector sweeps too** (`Q_TAKEN`): a cell of a page that it has not come to is marked. Only while it marks does the VM make them.
 - **A parameter that is a union** is passed as an `Any`, and tested once, by a cell (`for_any`, `mir_param`). `DeltaBlue` had 45 ms, and has 19.
 - **An error found in `ranges.py`**: what is no int, given for an int's parameter, counted as 0. It has the full range now.
@@ -354,9 +354,9 @@ The times are in [mir-bench.md](mir-bench.md), section 13. Both by a profile tha
 
 - **`x ** y` where `2 * y` is a whole number of up to 8** (`mir.inc`, `mir_pow_fma`) is worked out from `sqrt`, products and a division, each with the error that it has, by FMA: some 100 bits of the result. **The bits are always the library's**: glibc's `pow` is wrong by at most 0.5132 of a unit of
   the last place there, by what its source says, so it can only be another number than ours where the result lies nearly in the middle between two floats. Within 0.014 of it (4 of 100) the library is asked. 1.4 billion numbers with 15 exponents: none differs. 13.4 to 5.4 ns for `-1.5`.
-  It rests on that bound: a library whose `pow` is less exact would give other bits than the code does. Only the JIT has it; `library_pow` (`int.hpp`) could, for the C++ and the interpreter.
+  It rests on that bound, so it is there **with glibc alone**; with another library the code calls its `pow`. Only the JIT has it; `library_pow` (`int.hpp`) could, for the C++ and the interpreter.
 - **An unpacked list is not asked for its length again**: `[x, y, z]` compares the length as a tagged int, `shl(n, 1)`. `ranges.py` now says of `n` what a branch says of `shl(n, k)`, where `n` is small enough; that it is, the load says (`of: count`: 0 to 2^47).
-- **An index that is a number is a part of the address** (`alloc.py`, `fold`): `xs[1]` was a `lea` and a load. The three pieces of code are 7.1 KB where they were 10.7.
+- **An index that is a number is a part of the address** (`snkgen/select.py`): `xs[1]` was a `lea` and a load. The three pieces of code are 7.1 KB where they were 10.7.
 
 **`nqueens`: the VM was asked fourteen times for each permutation**, eight of them for `pool[i]`, a tuple's item whose index is not known to be small. In the code now:
 

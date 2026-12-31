@@ -10,33 +10,25 @@ the loop; what a loop reads and does not write lives to its end, by liveness.
 
 from __future__ import annotations
 
-from snkbe.flat import INT, MADE, SYM, Flat
-from snkbe.shape import ADDR, CALL, ITOP, LOAD, PTOI, PTRADD, RET, STORE, T_I64
-from snkx64.asm import *
+from snkbe.flat import MADE
+from snkbe.shape import CALL, RET
+from snkgen.select import Selection
+from snkgen.target import CHANGES, LEAVES, Refused
 
-
-class Refused(Exception):
-    pass
-
-
-# rax, rdx and r11, xmm14 and xmm15 are the emitter's own
-CALLER_SAVED = [RCX, RSI, RDI, R8, R9, R10]
-CALLEE_SAVED = [RBX, R12, R13, R14, R15, RBP]
-FLOATS = list(range(14))
 NOWHERE = -1  # a place: a register's number, or -2, -3 .. for the first and second slot of the frame
 
 
 class Allocation:
-    def __init__(self, f: Flat, registers: int = 99, near: list[str] | None = None) -> None:
-        """`near`: symbols that an instruction reaches by itself, from where it is."""
-        self.f = f
-        self.near = [] if near is None else near
+    def __init__(self, s: Selection, registers: int = 99) -> None:
+        self.s = s
+        self.f = s.f
+        self.target = s.target
         self.registers = registers  # no more of each kind than so many (to test what spills)
-        self.graph = f.graph()
+        self.graph = s.graph
+        f = self.f
         n = len(f.type)
         self.order: list[int] = []
         self.cold = [False] * len(f.insts)  # the exits: a block that calls and returns, what a guard leaves by
-        self.uses = [0] * n
         self.start = [-1] * n
         self.end = [0] * n
         self.crosses = [False] * n  # a call that comes back is within it
@@ -50,88 +42,10 @@ class Allocation:
         self.values: list[int] = []  # by where they start
         self.slots = 0
         self.todo: list[int] = []
-        self.used = [False] * 16  # callee-saved registers
-        self.offset: dict[int, int] = {}  # by load or store: how far behind its address, which is what a constant was added to
-        self.scale: dict[int, int] = {}  # ... and what its last operand, an index, is multiplied by: 2 to that power
-        self.fold()
+        self.used = [False] * 32  # callee-saved registers
         self.arrange()
         self.live()
         self.scan()
-
-    # ---- addresses
-
-    def fold(self) -> None:
-        """An address that is another and a constant is worked out where it is read or written, by the instruction itself."""
-        f = self.f
-        base: dict[int, int] = {}
-        far: dict[int, int] = {}
-        index: dict[int, int] = {}
-        sizes: dict[int, int] = {}
-        for b in self.graph.order:  # (an address as a number, and the other way: in the same register)
-            rest = [n for n in f.insts[b] if f.shapes.all[f.shape[n]].kind not in [ITOP, PTOI] or f.what[f.find(f.args[n][0])] != MADE]
-            if len(rest) < len(f.insts[b]):
-                for n in f.insts[b]:
-                    if f.shapes.all[f.shape[n]].kind in [ITOP, PTOI] and f.what[f.find(f.args[n][0])] == MADE:
-                        f.same[f.first[n]] = f.find(f.args[n][0])
-                f.insts[b] = rest
-        for b in self.graph.order:
-            for n in f.insts[b]:
-                kind = f.shapes.all[f.shape[n]].kind
-                a = f.args[n]
-                if kind == PTRADD:
-                    p, k = f.find(a[0]), f.find(a[1])
-                    if f.what[k] == INT and p not in index and (f.what[p] == MADE or f.what[p] == SYM and f.symbols[f.num[p]] in self.near):
-                        at = f.num[k] + far.get(p, 0)
-                        if -(1 << 30) <= at < 1 << 30:
-                            base[f.first[n]], far[f.first[n]] = base.get(p, p), at
-                elif kind == ADDR:
-                    plan = f.shapes.all[f.shape[n]].plan
-                    p = f.find(a[0])
-                    at = plan[0] + far.get(p, 0)  # (indexes that are numbers are a part of the offset)
-                    fixed = all([f.what[f.find(a[k])] == INT for k in range(1, len(plan))])
-                    if fixed:
-                        for k in range(1, len(plan)):
-                            at += f.num[f.find(a[k])] * plan[k]
-                    if fixed and f.what[p] == MADE and p not in index and -(1 << 30) <= at < 1 << 30:
-                        base[f.first[n]], far[f.first[n]] = base.get(p, p), at
-                    if not fixed and len(plan) == 2 and plan[1] in [1, 2, 4, 8] and f.what[p] == MADE:
-                        i = f.find(a[1])
-                        if f.what[i] == MADE and f.type[i] == T_I64 and p not in index:
-                            base[f.first[n]], far[f.first[n]] = base.get(p, p), plan[0] + far.get(p, 0)
-                            index[f.first[n]], sizes[f.first[n]] = i, [1, 2, 4, 8].index(plan[1])
-                elif kind == LOAD or kind == STORE:
-                    i = 0 if kind == LOAD else 1
-                    p = f.find(a[i])
-                    if p in base:
-                        f.args[n] = [base[p]] if i == 0 else [a[0], base[p]]
-                        self.offset[n] = far[p]
-                        if p in index:
-                            f.args[n].append(index[p])
-                            self.scale[n] = sizes[p]
-        # (what only they had read)
-        read: dict[int, bool] = {}
-        for b in reversed(self.graph.order):
-            e = f.edges[f.insts[b][-1]]
-            for i in range(e, e + f.ways_out(b)):
-                for v in f.given[i]:
-                    read[f.find(v)] = True
-        for b in self.graph.order:
-            for n in f.insts[b]:
-                if f.first[n] not in base:
-                    for v in f.args[n]:
-                        read[f.find(v)] = True
-        for b in reversed(self.graph.order):
-            left: list[int] = []
-            for n in reversed(f.insts[b]):
-                r = f.first[n]
-                if r in base and f.shapes.all[f.shape[n]].kind in [PTRADD, ADDR]:
-                    if r not in read:
-                        continue
-                    for v in f.args[n]:
-                        read[f.find(v)] = True
-                left.append(n)
-            left.reverse()
-            f.insts[b] = left
 
     # ---- the order
 
@@ -189,8 +103,8 @@ class Allocation:
 
     def asks(self, i: int) -> bool:
         """A call of the runtime's: longer than what is done around it."""
-        sh = self.f.shapes.all[self.f.shape[i]]
-        return sh.kind == CALL and sh.inst.callee[0] not in "!@"
+        r = self.target.rules[self.s.rule[i]] if self.s.rule[i] >= 0 else None
+        return r is not None and r.calls == CHANGES and not r.pointer
 
     # ---- liveness
 
@@ -228,10 +142,8 @@ class Allocation:
                 at += 2
                 args = f.args[i]
                 for k in range(len(args)):
-                    v = f.find(args[k])
-                    args[k] = v
+                    v = args[k]
                     if f.what[v] == MADE:
-                        self.uses[v] += 1
                         self.weight[v] += often
                         if home[v] == b:
                             if at > self.end[v]:
@@ -246,16 +158,14 @@ class Allocation:
                     self.weight[r + k] += often
                 if r >= 0 and args and f.type[args[0]] == f.type[r]:
                     self.hint[r] = args[0]
-                if sh.kind == CALL and not self.cold[b] and sh.inst.callee[0] != "!":
+                if sh.kind == CALL and not self.cold[b] and self.target.rules[self.s.rule[i]].calls != LEAVES:
                     calls.append((at, i, 2 * often))
             some = f.edges[f.insts[b][-1]]
             for e in range(some, some + f.ways_out(b)):
                 given = f.given[e]
                 for k in range(len(given)):
-                    v = f.find(given[k])
-                    given[k] = v
+                    v = given[k]
                     if f.what[v] == MADE:
-                        self.uses[v] += 1
                         self.weight[v] += often
                         if home[v] == b:
                             if at > self.end[v]:
@@ -333,13 +243,14 @@ class Allocation:
     def scan(self) -> None:
         f = self.f
         floats_of = f.shapes.floats
-        saved = CALLEE_SAVED[: self.registers]
-        any_int = (CALLER_SAVED + CALLEE_SAVED)[: self.registers]
-        changed = [r for r in CALLER_SAVED if r in any_int]
-        any_float = FLOATS[: self.registers]
+        target = self.target
+        saved = target.saved[: self.registers]
+        any_int = (target.changed + target.saved)[: self.registers]
+        changed = [r for r in target.changed if r in any_int]
+        any_float = target.floats[: self.registers]
         none: list[int] = []
         until: list[int] = []  # by slot of the frame: where the last value in it ends
-        holds = [[-1] * 16, [-1] * 16]  # by register, of ints and of floats: the value in it
+        holds = [[-1] * 32, [-1] * 32]  # by register, of ints and of floats: the value in it
         for v in self.values:
             at = self.start[v]
             floats = floats_of[f.type[v]]
@@ -385,5 +296,5 @@ class Allocation:
             until[slot] = self.end[last]
             self.place[last] = -2 - slot
         for i in self.across:
-            self.across[i] = [v for v in self.across[i] if self.place[v] >= 0 and (floats_of[f.type[v]] or self.place[v] not in CALLEE_SAVED)]
+            self.across[i] = [v for v in self.across[i] if self.place[v] >= 0 and (floats_of[f.type[v]] or self.place[v] not in target.saved)]
             self.saves = max(self.saves, len(self.across[i]))
