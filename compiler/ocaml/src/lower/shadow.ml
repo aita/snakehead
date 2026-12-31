@@ -10,9 +10,8 @@
      holds its value in which a collection may run (Live below), and for each object in the
      function's frame; no frame without a slot; the frame pushed before the first statement of
      the body in which a collection may run; a slot emptied once its local is not used again; and
-     no frame where collections run only at safe points of the function's own, each given what it
-     keeps (without_frame below);
-   - "check": as "live", and a function without a frame ends the program when a collection runs under it
+     no frame where only safe points of the function's own have something to keep, each given it (without_frame below);
+   - "check": as "live", and a function without a frame that says no collection runs under it ends the program when one does
      (tests/corpus_test.py --stress);
    - "alloc": as "live", but a slot for every local of a type that is not a number, and the
      frame pushed at the function's start (measured: docs/memory.md);
@@ -736,8 +735,8 @@ and after_tests = function
   | x :: rest -> x :: after_tests rest
   | [] -> []
 
-(* A function under which collections run only at safe points of its own (it calls nothing that
-   reaches one, and a try's or a with's body is not in it) has no frame: each safe point is given
+(* A function in which a reference is live only across safe points of its own (it calls nothing that reaches one, or nothing that
+   leaves a local used after it: `return self.f(x)`; a try's or a with's body is not in it) has no frame: each safe point is given
    the references live across it, safe_point_with(xs, ys), and puts them into a frame only where it
    takes a step. On the way round a loop nothing is stored, and the locals stay in registers.
    [slotted]: the locals that need a slot (needed), by name; [kept]: those among them that count as used to

@@ -211,3 +211,33 @@ recorded run's at every name.
 tuple of constructor types; write the solver in OCaml and again in Python; hoist or merge tests instead of
 copying the loop; unroll in the compiler; prove 64-bit ranges that remove no test or root; a JIT before the
 recorded run is measured; judge by PyPy alone (typed Bounce still loses to it: 7.2 against 4.9).
+
+## 6. Where it stands
+
+The suite as it is measured now (`bench/awfy/measure.py`: its harness, larger inner counts, the fastest iteration in ms) on another machine
+(4 cores, Xeon 2.1 GHz), times that move by about 10%. "before" is the tree before this work (2026-12-31); "together" has beside it the calls put in
+place, the machine integers over the whole program and the value classes, each a work of its own.
+
+| program | before | now | together | together, with hints | Node | together / Node |
+|---|---:|---:|---:|---:|---:|---:|
+| Richards | 52.1 | 49.9 | 49.6 | 40.9 | 53.2 | 0.93 |
+| DeltaBlue | 33.6 | 11.0 | 10.8 | - | 7.7 | 1.40 |
+| Json | 27.1 | 28.3 | 25.3 | - | 32.3 | 0.78 |
+| CD | 39.3 | 21.7 | 20.6 | 15.7 | 28.7 | 0.72 |
+| Havlak | 383.8 | 253.6 | 221.9 | 172.5 | 110.8 | 2.00 |
+| Bounce | 31.2 | 34.4 | 26.0 | 29.4 | 53.5 | 0.49 |
+| List | 7.2 | 7.0 | 7.0 | 5.9 | 8.7 | 0.80 |
+| Permute | 23.2 | 24.2 | 8.0 | 7.0 | 12.6 | 0.63 |
+| Queens | 15.0 | 15.1 | 9.2 | 5.9 | 19.7 | 0.47 |
+| Sieve | 29.6 | 31.4 | 15.4 | 18.7 | 45.4 | 0.34 |
+| Storage | 34.2 | 23.8 | 24.4 | 23.7 | 20.3 | 1.20 |
+| Towers | 13.2 | 11.3 | 8.7 | 8.1 | 9.5 | 0.92 |
+| Mandelbrot | 41.1 | 41.1 | 41.3 | 40.9 | 39.3 | 1.05 |
+| NBody | 15.2 | 15.1 | 15.2 | 15.1 | 17.7 | 0.86 |
+| geometric mean against Node | 1.26 | 0.98 | 0.81 | | | |
+
+What did it here, without hints: a copy of a container's class for each kind of contents (DeltaBlue, CD, Havlak, Json: [flow-types.md](flow-types.md), 19); quick ways that store into lists
+([quick-functions.md](quick-functions.md)); functions given as they are to methods that only call them; no root for the receiver of a last call, and no frame where nothing is used after a call
+(`Lower.Shadow`); no depth counted where only such functions are called; 8 MiB before a small heap's first mark ([memory.md](../memory.md)).
+
+What is left is the collector and the allocation path: Havlak and Storage, and half of what DeltaBlue still loses.
