@@ -2,6 +2,7 @@
 
 An option can be given on the command line, in a comment at the top of a file, or in the project file
 `snakehead.toml`. The command line wins over the comment, and the comment over the project file.
+Any setting of the project file can be given for once on the command line: [`--config`](#for-once).
 [Commands](usage.md) lists the commands.
 
 ## In the source
@@ -73,7 +74,7 @@ pedantic = true
 | Table | Says |
 |---|---|
 | `[build]` | what the program is built as, and what its code means |
-| `[profile.release]` | how a release build is optimised |
+| `[profile.NAME]` | [how a build is optimised](#profiles) |
 | `[bin.NAME]` | a program of the project, by a name |
 | `[lints]` | the levels of the [warnings](#warnings) |
 | `[[overrides]]` | what holds for some modules alone |
@@ -83,13 +84,13 @@ pedantic = true
 | `[ffi]` | C libraries: [Calling C](ffi.md) |
 | `[vm]` | the register VM's own options: [Building](build.md) |
 
-### [build] and [profile.release]
+### [build]
 
 A key has the name of its option on the command line.
 
 | In `[build]` | Same as |
 |---|---|
-| `profile = "release"` | `--release` |
+| `profile = "release"` | `--profile release`, or `--release` |
 | `dynamic = true`, or an array of modules | `--dynamic` |
 | `int = 64`, `threads = "racy"`, `gc = "mini"` | `--int 64`, `--threads=racy`, `--gc mini` |
 | `vm = true`, `standalone = true`, `target = "wasm"`, `pack = "appimage"` | the options of the same names, of `build` |
@@ -97,11 +98,44 @@ A key has the name of its option on the command line.
 | `paths = [...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 | `files = true` or `false` | whether the program has files, where it has a [host](hosts.md) |
 
-| In `[profile.release]` | Same as |
-|---|---|
-| `opt-level = "s"` | `--size=small`: size before speed. The default is `3` |
-| `cpu = "x86-64-v3"` | `--cpu` |
-| `separate-methods = true` | `--separate-methods` |
+### Profiles
+
+A profile says how a program is optimised, not what it does. `dev` is the default of `build` and `run --native`, `release` is for what is
+shipped, and `test` is what `test --native` uses. Write `[profile.NAME]` to change one, or to have another:
+
+```toml
+[profile.release]
+cpu = "x86-64-v3"
+
+[profile.tiny]
+inherits = "release"
+opt-level = "s"
+debug = "none"
+```
+
+`snakehead build --profile tiny app.py` uses it, and `profile = "tiny"` in `[build]` or in a `[bin.NAME]` makes it that program's default.
+
+| Key | Values | In `dev` | In `release` |
+|---|---|---|---|
+| `opt-level` | `0`: quick to compile; `3`: for speed; `"s"`: for size | `0` | `3` |
+| `debug` | `"full"`, or `"none"`: no debug information | `"full"` | `"full"` |
+| `debug-checks` | `true`, `false`: the runtime's own checks | `true` | `false` |
+| `cpu` | a processor whose instructions may all be used (`"x86-64-v3"`, `"native"`) | | any of the target's |
+| `separate-methods` | `true`: a release without link-time optimisation compiles each method once | | `false` |
+
+- What a profile does not say is as in the one that it inherits. `test` inherits `release` unless you write another.
+- `check --report=options` prints the profile and what it has otherwise than `dev` or `release`.
+
+### For once
+
+```bash
+snakehead run --config build.int=64 app.py
+snakehead build --release --config 'profile.release.debug="none"' app.py
+snakehead check --config 'lints.untyped="warn"' --config 'build.gc="mini"' app.py
+```
+
+`--config KEY=VALUE` sets one key, written as in the file: a string has its quotes, so the shell needs another pair around all of it. It
+wins over the project file, `[bin.NAME]` and the comments in the source. It cannot name a program (`[bin.NAME]`).
 
 ### Several programs
 
