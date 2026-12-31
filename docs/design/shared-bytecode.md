@@ -11,24 +11,24 @@ Marks: **measured** (for this page, section 9 says how), **read** (in the code a
 
 **No. So a module runs in the mode it was built in, in the REPL as everywhere [Decided].**
 
-- **It can be done in one way only: with the `cpython` code.** Code that is right for any value is right for a `snakehead` module too, once its literals are marked and its hints are tested at the border. The reverse is not so: typed code has dropped what the other mode needs.
+- **It can be done in one way only: with the `python` code.** Code that is right for any value is right for a `snakehead` module too, once its literals are marked and its hints are tested at the border. The reverse is not so: typed code has dropped what the other mode needs.
 - **The price falls on `snakehead` modules, which gain nothing by it.** On the VM they would take **2.3 times as long**, with the JIT and without (geometric mean of 14 programs; from the same time up to 7 times), and up to 28 times where ints are longer than 48 bits (**measured**). Boards pay too, and never have a REPL of the other mode.
 - **"A typed instruction that falls back when it meets something else" is that same form**, not a cheaper one. An int in a register is a bare word today; nothing tells it from an address. To be able to ask, every value has to carry its type, and then nothing is left of the typed form but a guess about which type comes first.
 - **What the choice gives up is small and already accepted in two places**: the standard library keeps its modes in the REPL (TO 12, line 15), and so does every module that a program loads (TO 8). With this it is one rule without exceptions, images carry no tree, and the REPL needs no second lowering.
-- **What it costs the user**: at a `cpython` prompt, a `snakehead` module refuses a value that its hints refuse. The one case that would be met daily is an int for a `float`, `geometry.area(2)`: there the literal is converted (section 7).
+- **What it costs the user**: at a `python` prompt, a `snakehead` module refuses a value that its hints refuse. The one case that would be met daily is an int for a `float`, `geometry.area(2)`: there the literal is converted (section 7).
 
 ## 2. What the one code would have to be
 
 The two modes ask for different things at the same place in the text (TO 5, 6, 8):
 
-| | `snakehead` | `cpython` | in one code |
+| | `snakehead` | `python` | in one code |
 |---|---|---|---|
 | a value in a register | known when compiling | anything | the value says what it is |
 | `x: float = 0` | `0.0` | `0` | a mark at the constant |
 | a misfit from outside | `TypeError` | runs on, as CPython | a test that is asked in one mode |
 | a text that is no `snakehead` program | the build fails | accepted | a flag: "passes" or the errors |
 
-So it would be the `cpython` module's code, with a table beside it: hints for a parameter and a result, the marks of literals, whether the text passed. Four of the points asked about are then settled easily, and two are not.
+So it would be the `python` module's code, with a table beside it: hints for a parameter and a result, the marks of literals, whether the text passed. Four of the points asked about are then settled easily, and two are not.
 
 ## 3. Point by point
 
@@ -37,17 +37,17 @@ So it would be the `cpython` module's code, with a table beside it: hints for a 
 | **Typed instructions with a way back** | An `int` is twice its value, or the address of a big one plus 1; a `float` is its 64 bits; an object its address. No tag. `ADDI` on a str's address adds. The verifier and the compiler's types are what keeps it right | **Only by giving up bare words**: every register, field, item and global becomes an `Any` (a NaN box, [microcontroller.md](microcontroller.md), 9.7), and `ADDI` is then `DYN2 Add` with ints asked first, which is what the JIT's `DADD` is already |
 | **Types and the check's result beside the code** | Images have types of registers, parameters, results and fields | **Yes, and cheap.** As hints they choose a guard. The result of the check is a flag, and its errors can be kept |
 | **The mark for `0` and `0.0`** | An int literal at a float is `LOADI` and `I2F`, or a float constant | **Mostly.** One mark at each such constant, applied when the image is loaded. It fails where one function has several types: `t = 0; for x in xs: t += x` without hints is one body for `list[int]` and `list[float]` in the shared code, and the literal is a float in one of the two. Such a function keeps a copy for each, or passes the answer along |
-| **A method by its slot** | `CALLV` takes slot *n* of the object's class | **No.** The object may be of any class, and in `cpython` code `C.m = f` must be seen. A look-up by name with a cache; the JIT's `DCALL` is that. (A loaded module's functions and classes cannot be replaced from outside today, [loading.md](loading.md), 9) |
+| **A method by its slot** | `CALLV` takes slot *n* of the object's class | **No.** The object may be of any class, and in `python` code `C.m = f` must be seen. A look-up by name with a cache; the JIT's `DCALL` is that. (A loaded module's functions and classes cannot be replaced from outside today, [loading.md](loading.md), 9) |
 | **The shape of a class** | Fields at a fixed place, of a type; a dictionary beside it for names that no class declares | **The places yes, the types no.** Each field is a boxed word and each access has a cache. `Box[int]` and `Box[str]` are two classes with two sets of methods in typed code and one class in CPython |
 | **How an int is held** | A register or a list has 63 bits in place, then a big int | **No.** An `Any` has 48 bits, and a longer int is an object on the heap. Hashes, random numbers and masks of 64 bits live there |
 | **Lists and dicts** | `list[int]` is bare words, with an instruction for each kind | **Only as lists of `Any`**, or with the kind asked at each access. A `snakehead` list that refuses a misfit at the store then needs its type in the object, as today |
-| **Fixed widths** | `i32` wraps | No, but they need not: a `cpython` module that has one fails its build (TO 7) |
+| **Fixed widths** | `i32` wraps | No, but they need not: a `python` module that has one fails its build (TO 7) |
 
 **What typed code has already thrown away** (**measured** on small programs). This is why the shared code cannot be the typed one with something added when it is loaded:
 
 - **Branches.** `if isinstance(x, int): ... elif isinstance(x, str): ... else: print("neither")` with `x: int | str`: the image has no `else`, and does not ask the second question. Run as it is with `1.5`, it would answer as for a str, where CPython prints `neither`.
 - **The general body.** A function without hints that is called with ints and with strs is there twice, `first[int]` and `first[str]`, and there is none for a tuple.
-- **Functions that nothing calls** are not compiled, but `cpython` must have them.
+- **Functions that nothing calls** are not compiled, but `python` must have them.
 - **Which method was meant.** `d.get` is a native found when compiling (585 natives, `bytecode-aot.md`). Each would need its way back to a name.
 
 ## 4. What it costs
@@ -140,9 +140,9 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 | **S1** | one content, general, for both modes | met, but for literals in functions of several types | 2.3 times the time of `snakehead` modules on the VM, 1.24 times the size | no |
 | **S2** | typed instructions with a way back, on boxed values | the same | 1.26 at the very best in an interpreter; ints of 48 bits. It is S1 with another order of tests | no |
 | **S3** | typed code turned into general code when the image is loaded | not met: section 3, what is thrown away | a table for 585 natives and most of the 157 instructions, in C++ | no |
-| **S4** | both codes in an image, one chosen at import | met for a `snakehead` image at a `cpython` prompt, which is the usual case, and without the compiler; the reverse needs the check | every image 2.2 times as large | no; better than the tree if the requirement is wanted after all |
+| **S4** | both codes in an image, one chosen at import | met for a `snakehead` image at a `python` prompt, which is the usual case, and without the compiler; the reverse needs the check | every image 2.2 times as large | no; better than the tree if the requirement is wanted after all |
 | **S5** | the tree in the image, lowered again (TO 9 as it stood) | met | 1.8 times the size; the compiler; 30 to 50 ms for a module of 50 to 140 lines (**measured**, `vm --module` from source, the process's start included); two results for one image | no |
-| **B** | **a module keeps the mode it was built in** | **given up** for built modules | `TypeError`s of a `snakehead` module at a `cpython` prompt | **decided** |
+| **B** | **a module keeps the mode it was built in** | **given up** for built modules | `TypeError`s of a `snakehead` module at a `python` prompt | **decided** |
 
 ## 7. Decided: B, the mode it was built in
 
@@ -151,19 +151,19 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 | Image | Prompt | What happens |
 |---|---|---|
 | the prompt's mode | | the image's code as it is |
-| `snakehead` | `cpython` | the image's code as it is. Its functions refuse what their hints refuse, a `TypeError` that names the parameter; its lists refuse a misfit. What it gives back is used freely |
-| `cpython` | `snakehead` | the image's code as it is; it is never checked as `snakehead`, so **the import no longer fails**. A result has the type of its hint and is tested as it comes back; without a hint it is an `Any`, which the prompt narrows |
+| `snakehead` | `python` | the image's code as it is. Its functions refuse what their hints refuse, a `TypeError` that names the parameter; its lists refuse a misfit. What it gives back is used freely |
+| `python` | `snakehead` | the image's code as it is; it is never checked as `snakehead`, so **the import no longer fails**. A result has the type of its hint and is tested as it comes back; without a hint it is an `Any`, which the prompt narrows |
 
 **What got simpler in TO**: P2 holds without "the REPL is the one place"; the four rows about rebuilding, the `ImportError`s for an image without a tree or of a text that does not pass, and the exception for the standard library all go; an image has no tree (`check-cache.md`'s H1 stays in the compiler's cache alone); the REPL needs no second code beside an image.
 
-**What the user loses**: trying a `snakehead` module with values that it was not written for. The way to do that is to build the source as `cpython`, where its text does not say `mode=snakehead`.
+**What the user loses**: trying a `snakehead` module with values that it was not written for. The way to do that is to build the source as `python`, where its text does not say `mode=snakehead`.
 
 **Three things to settle with it** (1 and 2 were TO 13's questions 10 and 11, now decided):
 
-1. **A module found as source, not as an image, that says no mode.** There the REPL is what builds it, and TO 5.2 has the order already: the file, the project file, `--mode`, whose default in the REPL is `cpython`. **[Decided]** A source that the REPL imports directly and that says no mode is taken in the REPL's mode. A script without hints can then be imported at a `cpython` prompt as in CPython, which keeps most of line 7. The other answer, `snakehead` as in
+1. **A module found as source, not as an image, that says no mode.** There the REPL is what builds it, and TO 5.2 has the order already: the file, the project file, `--mode`, whose default in the REPL is `python`. **[Decided]** A source that the REPL imports directly and that says no mode is taken in the REPL's mode. A script without hints can then be imported at a `python` prompt as in CPython, which keeps most of line 7. The other answer, `snakehead` as in
    `run`, gives a file one mode in both, but refuses such scripts at a prompt that is there for them.
-2. **An int for a `float`.** `geometry.area(2)` at a `cpython` prompt is a `TypeError` by TO 6 ("at a border there is no literal"), and mypy and CPython both take it. **[Decided]** Where the compiler knows the callee and its parameter is a `float`, an integer *literal* that a `cpython` caller gives it is converted to a `float`, since the place is the `snakehead` module's; `n = 2; area(n)` stays a `TypeError` that says to write
-   `float(n)`. This holds for any `cpython` module that calls a `snakehead` one, not at the prompt alone, and it is needed for the standard library's `float` parameters whatever is chosen here. It is an exception to the policy of line 10 (「互換は 0 のまま」).
+2. **An int for a `float`.** `geometry.area(2)` at a `python` prompt is a `TypeError` by TO 6 ("at a border there is no literal"), and mypy and CPython both take it. **[Decided]** Where the compiler knows the callee and its parameter is a `float`, an integer *literal* that a `python` caller gives it is converted to a `float`, since the place is the `snakehead` module's; `n = 2; area(n)` stays a `TypeError` that says to write
+   `float(n)`. This holds for any `python` module that calls a `snakehead` one, not at the prompt alone, and it is needed for the standard library's `float` parameters whatever is chosen here. It is an exception to the policy of line 10 (「互換は 0 のまま」).
 3. **To see which it is.** The `TypeError` says that the module is `snakehead`, and the REPL shows a module's mode when asked. Without that the rule is right and puzzling.
 
 **What would turn this round**: that running `snakehead` modules freely at the prompt matters more than the size of images. Then S4 for `snakehead` images, not S1: only the size is paid, and only where it is asked for (an option of the build).
