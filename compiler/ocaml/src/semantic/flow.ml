@@ -161,6 +161,7 @@ type state = {
   methods_named : (string, int) Hashtbl.t;
   sides : (string * A.loc, bool) Hashtbl.t;   (** the first statements of the sides of an `if` that some copy of a function has settled (settled): whether one comes there *)
   positioned : (int, unit) Hashtbl.t;   (** the lists whose items are known by their places too, `[x, y, name]` and list() of a tuple, by the place itself (at_place) *)
+  tags : (int * int, string option list) Hashtbl.t;   (** the texts that are written at a place of a tuple's displays, `("line", x, y)`; None: something else is (tagged) *)
   rests : (int, int * (string * int) list) Hashtbl.t;   (** what `f, *args = t` leaves for args, of each tuple t may be: that tuple, and the names beside with their items *)
   lone_given : (key, v) Hashtbl.t;   (** what the assignments give whose values are not in the name's place yet (lone) *)
   mutable cur : int;   (** the function being looked at *)
@@ -252,18 +253,17 @@ let touch k = Hashtbl.iter (fun id () -> enqueue id) (place k).readers
 
 (* [add k v]: the place holds [v] too. What comes into a place that holds anything has left. *)
 (* The members of a set that is over the cap, each as whichever of its kind *)
-let squeeze (x : S.t) =
+let rec whole_atom a =
   let st = s () in
-  if Hashtbl.length st.ctxs = 0 then x
-  else begin
-    let o g = match Hashtbl.find_opt st.site_orig g with Some o -> o | None -> g in
-    let rec atom = function
-      | Obj (c, _) -> Obj (c, 0) | Bound (c, _, f) -> Bound (c, 0, f)
-      | Lst g -> Lst (o g) | Dct g -> Dct (o g) | St g -> St (o g) | Tup (g, n) -> Tup (o g, n) | Tups g -> Tups (o g) | Iter g -> Iter (o g)
-      | Meth (a, n) -> Meth (atom a, n)
-      | a -> a in
-    S.map atom x
-  end
+  let o g = match Hashtbl.find_opt st.site_orig g with Some o -> o | None -> g in
+  match a with
+  | Obj (c, _) -> Obj (c, 0) | Bound (c, _, f) -> Bound (c, 0, f)
+  | Lst g -> Lst (o g) | Dct g -> Dct (o g) | St g -> St (o g) | Tup (g, n) -> Tup (o g, n) | Tups g -> Tups (o g) | Iter g -> Iter (o g)
+  | Meth (a, n) -> Meth (whole_atom a, n)
+  | a -> a
+let squeeze (x : S.t) = if Hashtbl.length (s ()).ctxs = 0 then x else S.map whole_atom x
+(* Whether a value is one of [x], a name's set may have it without its context *)
+let among (x : S.t) = let x = S.map whole_atom x in fun a -> S.mem (whole_atom a) x
 (* A set of tuples, lists and the like and a few others beside, or of named functions and classes, as the entries of a table are, may have a few more *)
 let too_many s =
   let n = S.cardinal s in
@@ -916,6 +916,7 @@ let lone id (l : A.loc) =
 type ctx = { f : int; in_cls : int option; comp : (string * key) list;
              narrow : (string * (atom -> bool)) list;   (** what a test lets through of a local, where the tests holds *)
              last : (string * (bool * v Lazy.t)) list;   (** what the statement that bound a name last gave it, up to the next that may; whether only what follows there reads it (lone) *)
+             loops : (A.expr * A.expr * A.stmt list) list;   (** the for loops around, the innermost first: their targets, what they go over, their bodies *)
              spreading : bool;   (** among the arguments of a call that is looked at once for each tuple it spreads *)
              beside : (int * int) option   (** a function whose `*args` is spread in the call looked at, and the tuple it is taken as *) }
 
@@ -1908,6 +1909,54 @@ and narrowed ctx n v =
     | Top -> Top
     | Of s -> Of (List.fold_left (fun s (m, p) -> if m = n then S.filter p s else s) s ctx.narrow)
 
+(* (a str or an int that is written: an int's text begins with what no text of a str's tag does here) *)
+and tag_text (x : A.expr) = match x.desc with
+  | A.Constant (A.Str t) -> Some ("s" ^ t)
+  | A.Constant (A.Int t) -> Option.map (fun n -> "i" ^ string_of_int n) (int_of_string_opt t)
+  | _ -> None
+
+(* `for depth, kind, thing in seen:`: in the loop, the tuples of which [k] is an item, the place there, and the other names with theirs, where
+   nothing in the body binds them: they are of one tuple there *)
+and unpacked_with ctx (x : A.expr) =
+  match x.desc with
+  | A.Name k when narrowable ctx k ->
+    (match List.find_opt (fun ((t : A.expr), _, _) -> List.mem k (W.target_names t)) ctx.loops with
+     | Some ({ desc = (A.Tuple ts | A.List ts); _ }, it, body)
+       when W.binding_sites body k = 0 && List.exists (fun (t : A.expr) -> t.desc = A.Name k) ts
+            && not (List.exists (fun (t : A.expr) -> match t.desc with A.Starred _ -> true | _ -> false) ts) ->
+       let own n = narrowable ctx n && W.binding_sites body n = 0 in
+       let places = List.filter_map Fun.id (List.mapi (fun i (t : A.expr) -> match t.desc with A.Name n when own n -> Some (n, i) | _ -> None) ts) in
+       let n = List.length ts in
+       (match items (eval ctx it) with
+        | Of v when S.for_all (function Tup (g, m) -> m = n && not (is_rest g) | None_ -> true | _ -> false) v ->
+          Some (List.assoc k places, List.remove_assoc k places, List.filter_map (function Tup (g, _) -> Some g | _ -> None) (S.elements v))
+        | _ -> None)
+     | _ -> None)
+  | _ -> None
+
+(* The name and the place that an expression reads of a tuple in it: `op[0]`, or k of `for op in ops: k = op[0]`, where nothing else in the
+   loop binds either *)
+and tagged ctx (x : A.expr) =
+  let place (x : A.expr) = match x.desc with
+    | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Constant (A.Int i); _ }) when narrowable ctx n -> Option.map (fun i -> (n, i)) (int_of_string_opt i)
+    | _ -> None in
+  match x.desc with
+  | A.Name k when narrowable ctx k ->
+    (* (`k = op[0]` at the top of the loop's own body, or of the function's for a parameter) *)
+    let given (b : A.stmt list) = List.find_map (fun (st : A.stmt) -> match st.s with
+        | A.Assign ([ { desc = A.Name m; _ } ], v) when m = k -> place v
+        | _ -> None) b in
+    let in_loop = List.find_map (fun ((t : A.expr), _, body) ->
+        if W.binding_sites body k = 0 then None
+        else Some (match given body with
+            | Some (n, i) when W.binding_sites body k = 1 && List.mem n (W.target_names t) && W.binding_sites body n = 0 -> Some (n, i)
+            | _ -> None)) ctx.loops in
+    (match in_loop, (fn_of ctx.f).body with
+     | Some found, _ -> found
+     | None, Def d when W.binding_sites d.body k = 1 -> (match given d.body with Some (n, i) when fixed ctx.f n -> Some (n, i) | _ -> None)
+     | _ -> None)
+  | _ -> place x
+
 (* What a condition lets through of the locals it tests, where it is true and where it is false: `x is None`,
    `x is not None`, `x` (no None where true), isinstance(x, C), `not`, `and`, `or` *)
 and cond ctx (c : A.expr) : (string * (atom -> bool)) list * (string * (atom -> bool)) list =
@@ -1921,6 +1970,35 @@ and cond ctx (c : A.expr) : (string * (atom -> bool)) list * (string * (atom -> 
        if op = A.Is then (yes, no) else (no, yes)
      | None -> ([], []))
   | A.Name _ -> (match name c with Some n -> ([ (n, fun a -> not (is_none a)) ], []) | None -> ([], []))
+  (* (`op[0] == "line"` of a tuple whose displays say what is there) *)
+  | A.Compare ({ desc = A.Constant (A.Str _ | A.Int _); _ } as t, [ (A.Eq | A.NotEq) as op ], [ x ]) when (match x.desc with A.Constant _ -> false | _ -> true) ->
+    cond ctx { c with desc = A.Compare (x, [ op ], [ t ]) }
+  | A.Compare (x, [ (A.Eq | A.NotEq | A.In | A.NotIn) as op ], [ t ]) ->
+    let texts = match op, t.desc with
+      | (A.Eq | A.NotEq), A.Constant (A.Str _ | A.Int _) -> Option.map (fun t -> [ t ]) (tag_text t)
+      | (A.In | A.NotIn), (A.Tuple ts | A.List ts | A.Set ts) ->
+        let texts = List.filter_map tag_text ts in
+        if List.compare_lengths texts ts = 0 then Some texts else None
+      | _ -> None in
+    let is_ = function Some t -> List.mem t (Option.value texts ~default:[]) | None -> false in
+    let tags_at (g, i) = Hashtbl.find_opt (s ()).tags (whole_site g, i) in
+    let may (g, i) = match tags_at (g, i) with Some ts -> List.exists (fun t -> t = None || is_ t) ts | None -> true
+    and may_not (g, i) = match tags_at (g, i) with Some ts -> not (List.for_all is_ ts) | None -> true in
+    let turned (yes, no) = if op = A.Eq || op = A.In then (yes, no) else (no, yes) in
+    (match (if texts = None then None else unpacked_with ctx x) with
+    | Some (i, beside, gs) ->
+      (* (what the other names hold where it is so: the items of the tuples that have it) *)
+      let side which = List.map (fun (m, j) ->
+          match joins (List.filter_map (fun g -> if which (g, i) then Some (get (Item (g, j))) else None) gs) with
+          | Top -> (m, fun _ -> true)
+          | Of held -> (m, among held)) beside in
+      turned (side may, side may_not)
+    | None ->
+    (match texts, (if texts = None then None else tagged ctx x) with
+     | Some _, Some (n, i) ->
+       let at which = function Tup (g, k) when i < k && not (is_rest g) -> which (g, i) | _ -> true in
+       turned ([ (n, at may) ], [ (n, at may_not) ])
+     | _ -> ([], [])))
   | A.UnaryOp (A.Not, x) -> let yes, no = cond ctx x in (no, yes)
   | A.BoolOp (A.And, xs) -> (List.concat_map (fun x -> fst (cond ctx x)) xs, [])
   | A.BoolOp (A.Or, xs) -> ([], List.concat_map (fun x -> snd (cond ctx x)) xs)
@@ -2166,7 +2244,11 @@ and eval_ ctx (e : A.expr) : v =
     if List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs then (List.iter (fun x -> leave (ev x)) xs; Top)
     else begin
       let g = site u e.loc 0 in
-      List.iteri (fun i x -> add (Item (g, i)) (ev x)) xs;
+      List.iteri (fun i (x : A.expr) ->
+          let tag = tag_text x in
+          let known = Option.value (Hashtbl.find_opt (s ()).tags (whole_site g, i)) ~default:[] in
+          if not (List.mem tag known) then Hashtbl.replace (s ()).tags (whole_site g, i) (tag :: known);
+          add (Item (g, i)) (ev x)) xs;
       one (Tup (g, List.length xs))
     end
   | A.Dict (ks, vs) ->
@@ -2885,7 +2967,22 @@ and stmt ctx (st : A.stmt) =
       if on false b then stmts (under_ ctx no) b
     | A.While (c, a, b) -> ignore (ev c); let yes, no = cond ctx c in stmts (under_ ctx yes) a; stmts (under_ ctx no) b
     | A.For (t, it, a, b) ->
-      note_target ctx t; assign ctx t (items (ev it)); stmts ctx a; stmts ctx b
+      let v = items (ev it) in
+      note_target ctx t; assign ctx t v;
+      (* (in the body its targets hold what this loop gives them, not what other loops of the function give the same names) *)
+      let part = match t.desc, v with
+        | A.Name _, _ -> [ (t, v) ]
+        | (A.Tuple ts | A.List ts), Of x when not (List.exists (fun (t : A.expr) -> match t.desc with A.Starred _ -> true | _ -> false) ts) ->
+          let n = List.length ts in
+          List.mapi (fun i t -> (t, joins (List.map (function
+              | Tup (g, m) -> if m = n then get (Item (g, i)) else none
+              | Lst g -> at_place g i
+              | x -> items (one x)) (S.elements x)))) ts
+        | _ -> [] in
+      let held = List.filter_map (fun ((t : A.expr), v) -> match t.desc, v with
+          | A.Name n, Of x when narrowable ctx n && W.binding_sites a n = 0 -> Some (n, among x)
+          | _ -> None) part in
+      stmts (under_ { ctx with loops = (t, it, a) :: ctx.loops } held) a; stmts ctx b
     | A.With (its, b) ->
       List.iter (fun (w : A.withitem) -> let v = ev w.context_expr in
                   Option.iter (fun t ->
@@ -3143,7 +3240,7 @@ let run_fn id =
   s.cur <- id;
   s.steps <- s.steps + 1;
   if s.steps > s.limit then raise Too_much;
-  let ctx = { f = id; in_cls = None; comp = []; narrow = []; last = []; spreading = false; beside = None } in
+  let ctx = { f = id; in_cls = None; comp = []; narrow = []; last = []; loops = []; spreading = false; beside = None } in
   if !doubt && not f.u.std then
     (match f.body with Def { body = b; _ } | Module b -> doubt_names ctx b | Lam (_, e) -> doubt_names ctx [ { A.s = A.Expr e; sloc = e.loc } ]);
   (match f.body with
@@ -3290,7 +3387,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
             made_as = Hashtbl.create 8; site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
             cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; targets = Hashtbl.create 16; receivers = Hashtbl.create 256;
             leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; all_index = false; any_index = false; gone_through = Hashtbl.create 4; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; spread = Hashtbl.create 8; replaced = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
-            named = Hashtbl.create 64; methods_named = Hashtbl.create 64; sides = Hashtbl.create 16; positioned = Hashtbl.create 16; rests = Hashtbl.create 4; lone_given = Hashtbl.create 4; cur = -1; steps = 0 } in
+            named = Hashtbl.create 64; methods_named = Hashtbl.create 64; sides = Hashtbl.create 16; positioned = Hashtbl.create 16; tags = Hashtbl.create 16; rests = Hashtbl.create 4; lone_given = Hashtbl.create 4; cur = -1; steps = 0 } in
   st := Some s;
   List.iter (fun (u : unit_in) ->
       Hashtbl.replace s.units u.py u; Hashtbl.replace s.by_cname u.cname u;
@@ -3723,6 +3820,9 @@ and members_text u depth (l : atom list) =
   (* (a few built-in types, or some and objects: an int | str) *)
   (* (a bool is an int to isinstance(): no union of the two) *)
   | _ when unions_kept && of_dynamic_code u && not !with_contexts && not (List.mem Bool l && List.mem Int l)
+           (* (a float and a text are what one place of records of several shapes holds, of which each use wants one: a union costs more there
+              to read than an Any) *)
+           && not (List.mem Float l && (List.mem Str l || List.mem Bytes l))
            && List.length (List.filter (function Lst _ -> false | _ -> true) l) <= (if List.exists (function Lst _ -> true | _ -> false) l then 3 else 4)
            && List.exists (function Lst _ -> false | _ -> true) l
            && List.for_all (function
