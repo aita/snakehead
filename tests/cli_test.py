@@ -438,7 +438,7 @@ __attribute__((constructor)) static void sum() {
 
 
 def no_debug_link(snakehead: Path) -> int:
-    """--release --no-debug leaves the symbol table and what nothing refers to out of the program
+    """--release --debug=none leaves the symbol table and what nothing refers to out of the program
     (Linux): not a library's registry, and the program's reports are the same."""
     if not sys.platform.startswith("linux"):
         return 0
@@ -453,10 +453,10 @@ def no_debug_link(snakehead: Path) -> int:
                 continue
             subprocess.run([driver, "-c", "registry.cpp", "-o", "registry.o"], cwd=t, check=True)
             for debug in (True, False):
-                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "-o", str(t / "out"), *([] if debug else ["--no-debug"])],
+                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "-o", str(t / "out"), *([] if debug else ["--debug=none"])],
                                    capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
                 if r.returncode != 0:
-                    print(f"FAIL --no-debug link, {cc}, debug {debug}: {r.stderr}")
+                    print(f"FAIL --debug=none link, {cc}, debug {debug}: {r.stderr}")
                     failed += 1
                     continue
                 exe = t / r.stdout.split("\n")[-2]
@@ -464,7 +464,7 @@ def no_debug_link(snakehead: Path) -> int:
                 ran = subprocess.run([str(exe)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
                 error = ran.stderr.strip().split("\n")[-1]
                 if symbols != debug or (ran.returncode, ran.stdout, error) != (1, "registry 42\n1\n", "ZeroDivisionError: division by zero"):
-                    print(f"FAIL --no-debug link, {cc}, debug {debug}: a symbol table {symbols}, exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
+                    print(f"FAIL --debug=none link, {cc}, debug {debug}: a symbol table {symbols}, exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
                     failed += 1
     return failed
 

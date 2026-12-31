@@ -99,8 +99,10 @@ class Snakehead:
 
     def build(self, source: Path, out: Path, *options: str) -> list[str]:
         """The command that builds a program, in the release profile."""
+        options_ml = self.tree / "compiler" / "ocaml" / "src" / "syntax" / "options.ml"
+        no_debug = "--debug=none" if options_ml.is_file() and 'Profile "debug"' in options_ml.read_text() else "--no-debug"   # (its name before 0.5)
         return [str(self.exe), "build", str(source), *options, *WAYS[self.way], "--runtime", str(self.tree / "runtime"),
-                *([] if self.vm else ["--cc", "clang", "--release", "--no-debug"]), "-o", str(out)]
+                *([] if self.vm else ["--cc", "clang", "--release", no_debug]), "-o", str(out)]
 
     def command(self, source: Path, out: Path) -> list[str]:
         """The command that runs what build made."""

@@ -25,7 +25,7 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
 
 - **C++:** `clang++ -std=c++20 -ffp-contract=off` at `-O2` and at `-O3`, the level of the release profile. The C and Rust versions in
   `tools/bench_drafts/langs` are not run here.
-- **Snakehead:** `snakehead build --cc clang --release --no-debug` (the release profile: `-O3`,
+- **Snakehead:** `snakehead build --cc clang --release --debug=none` (the release profile: `-O3`,
   ThinLTO with lld).
 - **CPython:** the same `.py` file.
 - **Times** are the program's own, printed on its stderr (the work, not process start).

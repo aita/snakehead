@@ -100,7 +100,7 @@ def build(load: str, tree: Path, label: str) -> Path:
     # (up to 0.2.6 the compiler was in compiler/bin)
     places = [tree / "_build/default/compiler" / place / "main.exe" for place in ("ocaml/src/cli", "bin")]
     must([str(next((p for p in places if p.exists()), places[0])), "build", str(here / f"{load}.py"), "--project", str(here / f"{load}.build"),
-          "--cc", "clang", "--release", "--modules", "--no-debug", "-o", str(out)], cwd=tree)
+          "--cc", "clang", "--release", "--modules", "--debug=none", "-o", str(out)], cwd=tree)
     return sorted(out.glob(f"*-release/{load}.exe"))[0]
 
 

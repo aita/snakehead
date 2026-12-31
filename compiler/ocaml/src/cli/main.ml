@@ -100,13 +100,13 @@ options:
   --debug=full|lines|none
                      build, run: the debug information. full: all of it, for a C++ debugger; lines: the lines and the
                      inlined calls alone, which the report of a fatal error reads, and which a large program links in
-                     half the time; none (also --no-debug): the report may then lack the Python line (a traceback has
+                     half the time; none: the report may then lack the Python line (a traceback has
                      its lines all the same). Without it: full, and lines in a release build of more than 8 MB of C++;
                      also build(debug="lines") in snakehead.build
   --debug-checks     build, run: the runtime's debug checks (a host that breaks its contract, a
                      missing test of an exception, freed objects filled with a pattern) in the
                      release profile too, which leaves them out; the dev profile has them unless
-                     --no-debug is given
+                     --debug=none is given
   --gc mini|incremental|default
                      the collector. mini: the microcontrollers', which stops the program while it collects
                      (docs/design/microcontroller.md); incremental: in small steps beside the program. default: what no
@@ -225,7 +225,7 @@ type opts = {
   mutable kind : string option;  (** --kind *)
   mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
   mutable runtime : string option;
-  mutable debug : string option;  (** --debug=full, lines or none; --no-debug is none *)
+  mutable debug : string option;  (** --debug=full, lines or none; or None: by the program's size *)
   mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
   mutable release : bool option;
   mutable cpu : string option;  (** --cpu *)
@@ -306,7 +306,6 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "shvm" -> o.shvm <- value
   | "kind" -> o.kind <- value
   | "runtime" -> o.runtime <- value
-  | "no-debug" -> o.debug <- Some "none"
   | "debug" -> o.debug <- value
   | "debug-checks" -> o.debug_checks <- true
   | "dump-cpp-tree" -> Driver.Tree_dump.path := value
@@ -395,7 +394,11 @@ let parse_opts ?tests args =
       | None ->
         if String.length x > 0 && x.[0] <> '-' && o.file = None then (o.file <- Some x; go rest)
         else if String.length x > 0 && x.[0] <> '-' && o.tests <> None then (o.tests <- Option.map (fun ts -> ts @ [ x ]) o.tests; go rest)
-        else (prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2)
+        else begin
+          match Syntax.Options.renamed (if String.starts_with ~prefix:"--" x then String.sub x 2 (String.length x - 2) else x) with
+          | Some now -> prerr_endline (Printf.sprintf "no option %s: write --%s" x now); exit 2
+          | None -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
+        end
       | exception Syntax.Options.Wrong why -> prerr_endline why; exit 2
   in
   go args;

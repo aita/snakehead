@@ -93,7 +93,7 @@ name of them has a type:
 |---|---:|---:|---:|---:|---:|
 | CPython 3.14 | 0.0132 | 0.0618 | 0.0173 | 0.0710 | 0.0526 |
 | `snakehead vm --run` | 0.0099 | 0.0193 | 0.0075 | 0.0298 | 0.0228 |
-| `snakehead build --release --no-debug` | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
+| `snakehead build --release --debug=none` | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
 | the same with every name an `Any` | 0.0031 | 0.0087 | 0.0085 | 0.0100 | 0.0186 |
 
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer
@@ -220,7 +220,7 @@ the optimised build, the one to ship and to time:
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O3` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
 | GCC | `-O0`; lld when found | `-O3`; lld when found (no link-time optimisation) |
-| Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
+| Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--debug=none` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
 MSVC compiles generated C++ with its standard preprocessor, `/Zc:preprocessor` (`snakehead/roots.hpp` stops with an error without it):
 a host with a build of its own that includes a generated header needs the option too.
@@ -258,7 +258,7 @@ a host with a build of its own that includes a generated header needs the option
   `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
   for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
 - **Debug information is a separate choice**, `--debug=full`, `lines` or `none`, in both profiles (or `build(debug="lines")` in
-  snakehead.build, which the command line overrides; `--no-debug` is `none`): `-g` (and on Windows
+  snakehead.build, which the command line overrides): `-g` (and on Windows
   `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a fatal error's report its line
   numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
@@ -271,7 +271,7 @@ a host with a build of its own that includes a generated header needs the option
   ([design/build-speed.md](design/build-speed.md#a-large-program)). MSVC has no such kind: there `lines` is `full`.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
-  tests of an optimised build. (`--no-debug` leaves them out of a dev build too, unless
+  tests of an optimised build. (`--debug=none` leaves them out of a dev build too, unless
   `--debug-checks` is given.) They look for mistakes of a host, of the runtime and of the compiler,
   never of a script, and stop the program with the fatal error "a host broke its contract" or the
   like:
@@ -350,7 +350,7 @@ a host with a build of its own that includes a generated header needs the option
   bitcode is not linked by GNU ld once lld is gone, nor one built without the debug checks with a
   program built with them. `--explain` prints their compiles as `compile (runtime) NAME`.
 - Run times are measured on `release`: the build commands of `tools/bench_drafts` pass `--release`
-  (with `--no-debug`).
+  (with `--debug=none`).
 
 Only what is reachable from the roots (`main`, or for a module a host drives its public names)
 is checked and compiled. `tests/hosts/reentry` is a script against a

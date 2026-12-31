@@ -158,7 +158,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   | | dev | 5.13 | 0.60 | 0.28 |
   | | release | 7.43 | 0.77 | 0.53 |
 
-  Run time (best of five, `--no-debug`): aobench 128x128 0.123 s before, 0.397 s dev, 0.121 s
+  Run time (best of five, `--debug=none`): aobench 128x128 0.123 s before, 0.397 s dev, 0.121 s
   release. Release is as fast as before, dev
   about three times slower, as expected of `-O0`.
 
@@ -224,7 +224,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     alone (an inferred signature, the file's new place) compiles that unit again, not its
     importers, whose keys hold the interface with its comments blanked.
   - **Decision 2's check.** `reentry` (tests/hosts/reentry) and `aobench`, `--release
-    --no-debug`, in WSL2 with clang 21.1.8 and ld.lld (a load of about 8 from other work), 15
+    --debug=none`, in WSL2 with clang 21.1.8 and ld.lld (a load of about 8 from other work), 15
     alternating runs each, new time over old (best runs), in two rounds:
     reentry 0.983 and 1.024 (10000 x 3000), aobench 0.989 and 1.098 (256,
     2): noise. The executables agree: `aobench` has `.text` sections of the same
@@ -234,7 +234,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   - **Across modules, without link-time optimisation** (the review of B4b): those
     three are one module each, so they did not see what the split costs a call into another
     module. `tests/modules/vecbench` calls `vec.Vec`'s `dot` and `getx` from another module in
-    a loop (`vecbench.py 200000000`, `--release --no-debug`, WSL2, best of 5 runs, seconds;
+    a loop (`vecbench.py 200000000`, `--release --debug=none`, WSL2, best of 5 runs, seconds;
     "before" is the code before the split, "split" the split before the rule below,
     "now" with it; "no lld" is clang with `ld.lld` hidden, so `Toolchain.lto` is false):
 
@@ -358,7 +358,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     compile, which the program's keys read instead of the runtime objects' times (those are
     not known before the jobs run). A build holds the build directory's lock
     (`<dir>/snakehead.lock`, released when the process ends) from its first look at the cache to
-    its link: two builds into one directory, as a build with and one without `--no-debug`
+    its link: two builds into one directory, as a build with and one without `--debug=none`
     are, run one after the other (`note: waiting for another build in DIR`), so neither
     compiles an object the other is writing or keys it (cache_test runs two at once). Where the
     file system has no locks (`lockf` fails with ENOLCK, EINVAL, EOPNOTSUPP or ENOSYS) the build

@@ -227,7 +227,7 @@ type t = {
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
   cpu : string option;  (** the processor a release build is for: build(cpu="x86-64-v3") (--cpu overrides it) *)
   separate_methods : bool;  (** a release build's methods compiled in their module alone: build(separate_methods=True) *)
-  debug : string option;  (** full, lines or none: build(debug=...) (--debug and --no-debug override it) *)
+  debug : string option;  (** full, lines or none: build(debug=...) (--debug overrides it) *)
   small : bool;  (** a release build for size before speed: build(size="small") (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)

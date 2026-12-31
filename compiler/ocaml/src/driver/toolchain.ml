@@ -22,7 +22,7 @@ let msvc_flags =
    optimisation (-O0, /Od) and links with lld where it is found (not with clang on Windows:
    link.exe, incremental); [Release] (--release) is -O3
    (-O2 with Emscripten, whose programs are downloaded; /O2) with link-time optimisation: ThinLTO with clang (which needs lld), /GL and /LTCG with
-   MSVC. Debug information (-g, /Zi), which gives a fatal error's report its lines, is --no-debug's choice in
+   MSVC. Debug information (-g, /Zi), which gives a fatal error's report its lines, is --debug=none's choice in
    both; the runtime's debug checks (SNAKEHEAD_DEBUG) are [Dev]'s, with it, and [Release]'s only
    with --debug-checks. *)
 type profile = Dev | Release
@@ -241,7 +241,7 @@ let write_file_atomic path text =
     if not same then raise e
 
 (* [f] with the build directory [dir] locked (dir/snakehead.lock): two builds into the same directory
-   (say, with and without --no-debug, which share it) run one after the other, so that neither
+   (say, with and without --debug=none, which share it) run one after the other, so that neither
    compiles an object the other is writing or keys it. The lock goes with the process. A file
    system without locks (ENOLCK and the like) builds unlocked, and says so, since two builds
    into one directory are then not serialised. *)

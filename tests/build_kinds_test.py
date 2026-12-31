@@ -388,7 +388,7 @@ class Test:
         moved = tmp / "moved \xe9"
         built = {}
         for kind in self.kinds:
-            options = [f"--kind={kind}"] + (["--release", "--no-debug"] if kind in ("native", "wasm") else [])
+            options = [f"--kind={kind}"] + (["--release", "--debug=none"] if kind in ("native", "wasm") else [])
             b = run([str(self.snakehead), "build", str(app), "-o", str(tmp / "data"), *options], cwd=tmp, env=self.env)
             if b.returncode != 0:
                 self.fail(f"a program with data as {kind}: {b.stderr[-1000:]}")

@@ -56,7 +56,6 @@ let table =
     valued Profile "size" (One [ "small"; "normal" ]) ~cpp:true ~key:"size=...";
     flag Profile "debug-checks" ~cpp:true;
     valued Profile "debug" (One [ "full"; "lines"; "none" ]) ~cpp:true ~key:"debug=...";
-    flag Profile "no-debug" ~cpp:true;
     valued Machine "project" (Text "a project file");
     valued Machine "cc" (Text "a C++ compiler");
     valued Machine "runtime" (Text "a directory");
@@ -78,6 +77,9 @@ let table =
   @ List.map (flag Machine) [ "run"; "module"; "for-tests"; "from-hir"; "analyse"; "typed"; "no-ast-compare"; "effects"; "escapes"; "checks"; "no-relations"; "relations"; "ranges";
                               "opts"; "values"; "show-inferred"; "emit-annotated"; "show-options" ]
 
+(* What an option of before is called now, for the error that names it *)
+let renamed = function "no-debug" -> Some "debug=none" | _ -> None
+
 let find name = List.find_opt (fun o -> o.name = name) table
 
 (* "big, native, 64 or 32" *)
@@ -91,7 +93,6 @@ let says o value =
   let value = Option.value value ~default:"on" in
   match o.name with
   | "no-bigint" -> ("int", "native")
-  | "no-debug" -> ("debug", "none")
   | "no-pedantic" -> ("pedantic", "off")
   | "no-modules" -> ("modules", "off")
   | "dev" -> ("release", "off")

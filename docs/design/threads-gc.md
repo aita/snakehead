@@ -528,7 +528,7 @@ loads with nothing shared, before the first `start()` and after it.
 - *`b.life -= 1`, then `if b.life <= 0`* is one operation, as in a program without threads (`shadow::update_test_at`).
 - *`len(xs)`* had lost that its answer is a small int, where the shared read's path met the other.
 
-Against the same load without threads, clang 18, `--release --no-debug`, nothing shared; time is the median of four rounds in turn:
+Against the same load without threads, clang 18, `--release --debug=none`, nothing shared; time is the median of four rounds in turn:
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
@@ -637,7 +637,7 @@ walk and no list. A cycle that marks has nothing to trace in it, so it is marked
 promotion added to the counts that all threads share and asked for a step of the collector at the next safe point; now each KiB
 promoted does.
 
-Against no threads, time of a frame (instructions in brackets), clang 18, `--release --no-debug`:
+Against no threads, time of a frame (instructions in brackets), clang 18, `--release --debug=none`:
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
@@ -756,7 +756,7 @@ stopping point and does not block: it spins, and when it gives up it drops the p
 - *A key met on the way* may have left the dict. It is an object that was reachable when the read began, so it is
   there until this thread stops, and following it is safe before the count is looked at.
 
-**Measured**: compiled code, `--release --no-debug`, clang 18, 4 cores (x86-64), 1000 elements read and
+**Measured**: compiled code, `--release --debug=none`, clang 18, 4 cores (x86-64), 1000 elements read and
 written at random places; nanoseconds an operation in each thread with the loop around it (about 10), the median of nine
 runs in turn. The noise with 4 threads and writes is 10 to 20%.
 

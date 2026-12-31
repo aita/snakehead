@@ -270,7 +270,7 @@ def main() -> int:
     # it): both succeed, and the builds after them find the cache as the last one left it
     procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(out), *form, *extra],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=sp_env)
-             for extra in ([], ["--no-debug"])]
+             for extra in ([], ["--debug=none"])]
     for proc, what in zip(procs, ("with debug information", "without")):
         stdout, stderr = proc.communicate()
         got = run_exe(stdout.strip().splitlines()[-1]) if proc.returncode == 0 else None

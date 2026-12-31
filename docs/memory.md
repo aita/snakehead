@@ -371,7 +371,7 @@ inner loop without its safe points takes the same time.
 
 **What threads cost the work of one thread** (clang 18, Linux, 4 cores; the least of several runs, which move by several per cent). A
 stand-alone program that imports `threading` and makes no `Thread` is built as one of one thread. Here a thread that
-does nothing was started and ended first, and shares nothing (`--release --no-debug`):
+does nothing was started and ended first, and shares nothing (`--release --debug=none`):
 
 | program | default (T7) | `--threads=racy` |
 |---|---|---|
@@ -848,7 +848,7 @@ what is live from one collection's end to the next, whatever the clock says
 (`tests/runtime/steps_in_pieces.cpp`); in practice the peak is two to two and a half times what is live
 (`tests/memory_rounds_test.py`).
 
-Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`: a list of N nodes of which one
+Measured on a virtual machine of 4 cores, clang 18, `--release --debug=none`: a list of N nodes of which one
 after another is replaced (three runs or more), then other programs (one run). Longest step in ms
 of CPU time, before and after:
 

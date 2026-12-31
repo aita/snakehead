@@ -217,7 +217,7 @@ def outcome(program: Path, want: bytes, cc: str | None) -> tuple[str, str]:
     if cc is None:
         command = [SNAKEHEAD, "vm", program.name, "--run", "--dynamic", "-o", program.stem + ".shbc"]
     else:
-        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--cc", cc, "--no-debug", "-o", program.stem + "_" + cc]
+        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--cc", cc, "--debug=none", "-o", program.stem + "_" + cc]
     _, out, err = run([*command], program.parent, timeout=600)
     if out == want:
         return "same", ""

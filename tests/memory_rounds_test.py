@@ -138,7 +138,7 @@ def main() -> int:
         for name, text, programs in (("rounds", SOURCE, PROGRAMS), ("waits", WAITING, WAITS)):
             source = Path(tmp) / f"{name}.py"
             source.write_text(text, encoding="utf-8")
-            built = subprocess.run([str(SNAKEHEAD), "build", str(source), "--cc", args.cc, "--release", "--no-debug", "-o", str(Path(tmp) / name)],
+            built = subprocess.run([str(SNAKEHEAD), "build", str(source), "--cc", args.cc, "--release", "--debug=none", "-o", str(Path(tmp) / name)],
                                    capture_output=True, text=True)
             if built.returncode != 0:
                 print(built.stderr)

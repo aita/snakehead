@@ -14,7 +14,7 @@ check Snakehead adds can be left out where the program asks for it, by name.
 ## 1. What costs what today
 
 Seconds, the median of 5 runs; one cloud machine (Xeon 2.1 GHz with AVX2, 4 cores), clang 18, `--release
---no-debug`, 4096 floats 50,000 times, 1 MiB of bytes 50 times. "Proven" is the same loop after
+--debug=none`, 4096 floats 50,000 times, 1 MiB of bytes 50 times. "Proven" is the same loop after
 `if n != len(b): raise ValueError`.
 
 | Loop | Snakehead 0.3 | C++ `-O2` | C++ `-O3 -march=native -ffast-math` |
