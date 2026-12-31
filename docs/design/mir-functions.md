@@ -350,11 +350,9 @@ two differ that print a set of strs, as they do without any JIT; `tests/vm_jit_t
 
 The times are in [mir-bench.md](mir-bench.md), section 13. Both by a profile that names the pieces of code: where the time was is said first.
 
-**`nbody`: 63% was the library's `pow`**, for `x ** -1.5`.
+**`nbody`: 63% is the library's `pow`**, for `x ** -1.5`, and stays so. For some hours (`774c000e1` to `a27a8d96c`) such powers were worked out by `sqrt` and FMA, to the same bits, which took `nbody` to 3.8 ms. **The owner had it taken out** (2026-12-31:
+「powのコードを変えるのはずるでは」, 「powの置き換えを外して」): what a program's `pow` is worked out by is not to be exchanged for a benchmark's sake. What is left is the compiler's:
 
-- **`x ** y` where `2 * y` is a whole number of up to 8** (`mir.inc`, `mir_pow_fma`) is worked out from `sqrt`, products and a division, each with the error that it has, by FMA: some 100 bits of the result. **The bits are always the library's**: glibc's `pow` is wrong by at most 0.5132 of a unit of
-  the last place there, by what its source says, so it can only be another number than ours where the result lies nearly in the middle between two floats. Within 0.014 of it (4 of 100) the library is asked. 1.4 billion numbers with 15 exponents: none differs. 13.4 to 5.4 ns for `-1.5`.
-  It rests on that bound, so it is there **with glibc alone**; with another library the code calls its `pow`. Only the JIT has it; `library_pow` (`int.hpp`) could, for the C++ and the interpreter.
 - **An unpacked list is not asked for its length again**: `[x, y, z]` compares the length as a tagged int, `shl(n, 1)`. `ranges.py` now says of `n` what a branch says of `shl(n, k)`, where `n` is small enough; that it is, the load says (`of: count`: 0 to 2^47).
 - **An index that is a number is a part of the address** (`snkgen/select.py`): `xs[1]` was a `lea` and a load. The three pieces of code are 7.1 KB where they were 10.7.
 
@@ -366,7 +364,8 @@ The times are in [mir-bench.md](mir-bench.md), section 13. Both by a profile tha
 
 **Compiling** takes 0 to 4% longer, by the fastest of 7 to 9 (`deltablue` 380 to 388 ms, `nqueens` 68 to 71).
 
-**Tested**: `backend/vm/test.py` has `powers` in `values` and `items`, `sizes`, `backwards` in `mixed`; all sixteen programs in 146 ways; 600 random programs over the three states; the repository's programs; `cases`, `mixed`, `makes` and `generators` with the stress collector; `are-we-fast-yet`, with its own check of the results.
-Not tested: several threads, a processor without FMA.
+**Tested**: `backend/vm/test.py` has `powers` in `values` (which stays) and `items`, `sizes`, `backwards` in `mixed`; all sixteen programs in 146 ways; 600 random programs over the three states; the repository's programs; `cases`, `mixed`, `makes` and `generators` with the stress collector; `are-we-fast-yet`, with its own check of the results.
+Not tested: several threads.
 
-**What is left**: `nqueens`: `set.add` is 19% (`mir_method`), and a set grows from 8 slots each time; a new list grows at its first item (`LAPPEND`, once for each permutation). `nbody`: half is the code now, a third `pow`; the call saves ten registers around it.
+**What is left**: `nqueens`: `set.add` is 19% (`mir_method`), and a set grows from 8 slots each time; a new list grows at its first item (`LAPPEND`, once for each permutation). `nbody`: 60% is `pow`, 31% the code, 7% `mir_pow`, which asks whether the operands and the result are finite;
+the call saves ten registers around it. By the compiler alone: those questions in the code, and the call straight to the library; values that live across a call in registers that it keeps, where there are free ones.

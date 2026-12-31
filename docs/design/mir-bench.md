@@ -443,19 +443,20 @@ Fastest iterations, ms; a ratio above 1: MIR's JIT is ahead. **The time in which
 - `DeltaBlue` compiles for 0.8 s in all, longer than one of these runs lasts: the table does not show how fast it gets.
 - **The machine is noisy**: the medians are up to 1.4 times the fastest, and the same program by C++ took 3.8 ms once and 4.9 another time (`nbody`). Within 20% nothing is said.
 
-## 13. With powers, and items of tuples (2026-12-31, `claude/05-mir-objects`)
+## 13. With items of tuples, and lengths that are told (2026-12-31, `claude/05-mir-objects`)
 
-[mir-functions.md](mir-functions.md), section 18 (`822a36786`). Another machine of the same kind, and slower, than section 12's: its times are not to be compared with those there. `pyperformance`, the fastest of five turns, ms; "before" is `f59d97e09`, by the same command an hour earlier.
+[mir-functions.md](mir-functions.md), section 18. Another machine of the same kind, and slower, than section 12's: its times are not to be compared with those there. `pyperformance`, the fastest of five turns, ms; "before" is `f59d97e09`, by the same command some two hours earlier.
+**`pow` is the library's again** in "MIR"; the version that worked some powers out by itself, and was taken out, had 3.769 ms for `nbody` and 1.99 in the mean.
 
 | | MIR before | MIR | PyPy, before | PyPy | PyPy / MIR before | PyPy / MIR |
 |---|---:|---:|---:|---:|---:|---:|
-| richards | 0.688 | 0.713 | 1.174 | 1.171 | 1.71 | 1.64 |
-| nqueens | 23.488 | 17.392 | 36.332 | 37.254 | 1.55 | 2.14 |
-| fannkuch | 44.782 | 45.371 | 77.852 | 77.444 | 1.74 | 1.71 |
-| nbody | 6.114 | 3.769 | 7.790 | 7.830 | 1.27 | 2.08 |
-| chaos | 2.255 | 2.300 | 7.703 | 7.268 | 3.42 | 3.16 |
-| deltablue | 0.201 | 0.198 | 0.312 | 0.309 | 1.55 | 1.56 |
+| richards | 0.688 | 0.714 | 1.174 | 1.180 | 1.71 | 1.65 |
+| nqueens | 23.488 | 17.729 | 36.332 | 38.133 | 1.55 | 2.15 |
+| fannkuch | 44.782 | 45.455 | 77.852 | 79.864 | 1.74 | 1.76 |
+| nbody | 6.114 | 5.495 | 7.790 | 7.963 | 1.27 | 1.45 |
+| chaos | 2.255 | 2.252 | 7.703 | 7.775 | 3.42 | 3.45 |
+| deltablue | 0.201 | 0.199 | 0.312 | 0.326 | 1.55 | 1.64 |
 
-- **The mean is 1.99 of PyPy** (1.77 before, on this machine). Three are twice as fast: `chaos`, `nqueens`, `nbody`. The furthest from it are `deltablue`, `richards` and `fannkuch`.
-- The two VMs by turns, the fastest of five: `nbody` 6.11 to 3.76, `nqueens` 23.6 to 17.5; the other four within 2%.
-- `are-we-fast-yet` without hints, by turns, the fastest of three runs: thirteen within 2%, `Towers` 5.1 and 5.5. No PyPy, LuaJIT or C++ beside them this time.
+- **The mean is 1.93 of PyPy** (1.77 before, on this machine). Two are twice as fast: `chaos` and `nqueens`. The furthest from it is `nbody`, of whose time 60% is the C library's `pow`, which PyPy calls too.
+- The two VMs by turns, the fastest of five: `nbody` 6.13 to 5.50, `nqueens` 23.6 to 17.5; the other four within 2%.
+- `are-we-fast-yet` without hints, by turns, the fastest of three runs (with the powers still in): thirteen within 2%, `Towers` 5.1 and 5.5. No PyPy, LuaJIT or C++ beside them this time.
