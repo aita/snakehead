@@ -97,7 +97,7 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
             // L24: r = "%f" % n
             double value_4{};
             SNK_REQUIRE(py::to_float(n, value_4), 24);
-            r = py::format(py::format_float(value_4, "f"));  SNK_KEEP(r); SNK_GC();
+            r = py::format_float(value_4, "f");  SNK_KEEP(r); SNK_GC();
         } else if (k == 12) {
             // L25: r = "%c" % n
             str tmp_7 = py::percent_chr(n);  SNK_KEEP(tmp_7); SNK_CHECK_GC(25);

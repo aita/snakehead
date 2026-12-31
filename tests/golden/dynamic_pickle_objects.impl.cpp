@@ -255,8 +255,8 @@ void show(str what, Any value, bool load)
                 value_1 = py::box(data);  SNK_KEEP(value_1);
             } else {
                 Int tmp_1 = py::int_from_bytes(data, "big", false);  SNK_KEEP(tmp_1); SNK_CHECK(77);
-                value_1 = py::box(py::format(py::format_int(
-                        tmp_1 % std::int64_t{2305843009213693951}, "#x")));  SNK_KEEP(value_1);
+                value_1 = py::box(py::format_int(
+                        tmp_1 % std::int64_t{2305843009213693951}, "#x"));  SNK_KEEP(value_1);
             }
             py::print(what, p, snk_u, value_1);  SNK_DROP(value_1); SNK_CHECK(77);
             // L79: assert not load or type(pickle.loads(data)) is type(value)

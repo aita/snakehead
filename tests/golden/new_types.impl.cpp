@@ -118,7 +118,7 @@ void main()
     const py::Descriptor* print_arg6 = &py::int_type;  SNK_KEEP(print_arg6);
     str print_arg7 = py::to_str(b);  SNK_KEEP(print_arg7); SNK_GC();
     str print_arg8 = py::to_str(a);  SNK_KEEP(print_arg8); SNK_GC();
-    str print_arg9 = py::format(py::format_int(b, "03d"));  SNK_KEEP(print_arg9); SNK_GC();
+    str print_arg9 = py::format_int(b, "03d");  SNK_KEEP(print_arg9); SNK_GC();
     py::print_with(" ", " ", print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,
             print_arg5);  SNK_CHECK_GC(46);
     str print_text6 = py::type_repr(print_arg6);

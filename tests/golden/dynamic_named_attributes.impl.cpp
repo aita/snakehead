@@ -452,10 +452,10 @@ void snk_h_top()
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return py::bigint::constant_int(k);
                 }())};  SNK_KEEP(held_3);
         for (Int v : held_3) {  SNK_KEEP(v); SNK_GC_POLL(82);
-            comp_3.append(py::format(py::format_int(v, "#x")));
+            comp_3.append(py::format_int(v, "#x"));
         }
     }
-    py::print(comp_3, py::format(py::format_int(10, "#b")), py::format(py::format_int(-9, "#o")));
+    py::print(comp_3, py::format_int(10, "#b"), py::format_int(-9, "#o"));
             SNK_DROP(comp_3); SNK_CHECK_GC(82);
 }
 

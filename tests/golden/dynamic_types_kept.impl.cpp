@@ -454,7 +454,7 @@ void snk_h_top()
     str held58_7 = py::chr(97);  SNK_KEEP(held58_7); SNK_CHECK_GC(58);
     Int tmp_5 = py::ord("a");  SNK_KEEP(tmp_5); SNK_CHECK(58);
     std::int64_t held58_8 = tmp_5.value();
-    str held58_9 = py::format(py::format_int(255, "#x"));  SNK_KEEP(held58_9); SNK_GC();
+    str held58_9 = py::format_int(255, "#x");  SNK_KEEP(held58_9); SNK_GC();
     py::print_in_turn(held58, held58_2, held58_3, held58_4, held58_5, true, held58_6, held58_7,
             held58_8, held58_9);  SNK_CHECK_GC(58);
     // L59: print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)),

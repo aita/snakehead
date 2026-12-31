@@ -32,7 +32,7 @@ SNK_SMALL str show(double x)
 {
     SNK_DEF("show", 9, str);
 
-    return py::format(py::format_float(x, ".12g"));
+    return py::format_float(x, ".12g");
 }
 
 // L13: def powers() -> None:

@@ -460,15 +460,14 @@ void text()
 {
     SNK_DEF("text", 91, void);  SNK_ROOTS((str) spec, (str) tmp_1);
 
-    py::print(py::format(py::format_int(255, "#x")), py::format(py::format_int(-255, "#x")),
-            py::format(py::format_int(0, "#x")), py::format(py::format_int(10, "#b")),
-            py::format(py::format_int(-3, "#b")), py::format(py::format_int(8, "#o")),
-            py::format(py::format_int(-64, "#o")), py::format(py::format_bool(true, "#x")),
-            py::format(py::format_int(enum_value_(Level::HIGH), "#x")));  SNK_CHECK_GC(92);
-    py::print(py::format(py::fixed(3.14159, 2)), py::format(py::format_int(42, "08b")),
-            py::format(py::format_str("ab", ">5")), py::format(py::format_int(1234567, ",")),
-            py::format(7), py::format(2.5));  SNK_CHECK_GC(93);
-    str spec = py::len(py::format(py::format_int(1, "#x"))) > 0 ? str(">6") : str("");
+    py::print(py::format_int(255, "#x"), py::format_int(-255, "#x"), py::format_int(0, "#x"),
+            py::format_int(10, "#b"), py::format_int(-3, "#b"), py::format_int(8, "#o"),
+            py::format_int(-64, "#o"), py::format_bool(true, "#x"),
+            py::format_int(enum_value_(Level::HIGH), "#x"));  SNK_CHECK_GC(92);
+    py::print(py::format(py::fixed(3.14159, 2)), py::format_int(42, "08b"),
+            py::format(py::format_str("ab", ">5")), py::format_int(1234567, ","), py::format(7),
+            py::format(2.5));  SNK_CHECK_GC(93);
+    str spec = py::len(py::format_int(1, "#x")) > 0 ? str(">6") : str("");
             SNK_KEEP(spec); SNK_GC();
     // L95: print(format(12, spec) + "|", format(1.5, ""), format(True, ""))
     str tmp_1 = py::format_int(12, py::format(spec));

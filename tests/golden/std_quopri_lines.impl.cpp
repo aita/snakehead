@@ -36,7 +36,7 @@ SNK_SMALL str crc(list<bytes> parts)
     // L34: return f"{binascii.crc32(b'|'.join(parts)):08x}"
     Int crc32_1 = ::snk::binascii::crc32(py::bytes_literal<"|">().join(parts), 0);
             SNK_KEEP(crc32_1); SNK_DROP(parts); SNK_CHECK_GC(34);
-    return py::format(py::format_int(crc32_1, "08x"));
+    return py::format_int(crc32_1, "08x");
 }
 
 // std_quopri_lines.py's top, which the initialisation runs.

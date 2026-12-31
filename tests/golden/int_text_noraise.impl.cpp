@@ -113,9 +113,8 @@ void bounded(Int n, list<Int> xs, str s)
     SNK_DEF("bounded", 53, void);
     SNK_ROOTS(n, xs, s, (Int) counted55_16, (py::shadow::ErasedWide) held);
 
-    py::print(py::format(py::format_int(n, "x")).slice(0, 5),
-            py::format(py::format_int(n, "#b")).slice(0, 5),
-            py::format(py::format_int(n, "#x")).slice(0, 5), xs.count(1), s.find("b"));
+    py::print(py::format_int(n, "x").slice(0, 5), py::format_int(n, "#b").slice(0, 5),
+            py::format_int(n, "#x").slice(0, 5), xs.count(1), s.find("b"));
             SNK_DROP(s); SNK_CHECK_GC(54);
     std::int64_t count55_16 = 1;
     for (Int counted55_16 : xs) {  SNK_KEEP(counted55_16); SNK_GC_POLL(55);

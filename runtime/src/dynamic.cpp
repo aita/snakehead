@@ -5049,27 +5049,28 @@ Any make_iter(const Any& v, bool stepped = true)
 bool items_here(const Any& a);
 list<Any> values_of(const Any& v, const char* no_items)   // (no_items: not_iterable's text)
 {
-    list<Any> out;
-    if (is_seq(v)) {
+    // (those that make their list themselves)
+    if (is_seq(v))
         return list_of(v).copy();   // (at one moment, T7)
-    } else if (v.kind() == Kind::Str) {
+    if (is_dict(v))
+        return dict_list(v, 0);
+    if (is_set(v))
+        return set_list(set_read(v));
+    if (view_kind(v) >= 0)
+        return dict_list(view_dict(v), view_kind(v));
+    if (is_array(v))
+        return array_items(v);
+    list<Any> out;
+    if (v.kind() == Kind::Str) {
         const str s = str_of(v);
         const std::int64_t n = s.size().value();
         for (std::int64_t i = 0; i < n; i++)
             out.append(of_str(s[Int(i)]));
     } else if (Any members; enum_members(v, members)) {
         out = enum_list(members);
-    } else if (is_array(v)) {
-        return array_items(v);
     } else if (is_bytes_like(v)) {
         for (const char c : byte_view(v))
             out.append(Any::of_int(static_cast<std::int64_t>(static_cast<unsigned char>(c))));
-    } else if (is_dict(v)) {
-        out = dict_list(v, 0);
-    } else if (is_set(v)) {
-        out = set_list(set_read(v));
-    } else if (view_kind(v) >= 0) {
-        out = dict_list(view_dict(v), view_kind(v));
     } else if (is_range(v)) {
         const RangeObj* r = range_obj(v);
         const std::uint64_t n = range_len(r);

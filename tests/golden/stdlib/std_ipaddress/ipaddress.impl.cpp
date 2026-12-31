@@ -586,7 +586,7 @@ str IPv6Address::_full()
         str _str_1 = str_();  SNK_CHECK(448);
         ipaddress::_v6_from_string(_str_1);  SNK_CHECK(448);
     }
-    str hex_str = py::format(py::format_int(this->_ip, "032x"));  SNK_KEEP(hex_str);
+    str hex_str = py::format_int(this->_ip, "032x");  SNK_KEEP(hex_str);
     // L450: return ":".join([hex_str[x * 4:x * 4 + 4] for x in range(8)])
     list<str> comp;  SNK_KEEP(comp);
     for (std::int64_t x = 0; x < 8; x++) {
@@ -1009,12 +1009,9 @@ Int _v6_from_string(str text)
                     py::box(py::format(tmp_1, " in ", py::repr(text)))), nullptr), 318);
         } SNK_END_TRY
         parts.append(
-                py::format(
                 py::format_int(static_cast<std::int64_t>(
-                py::own::low_bits(py::rshift(v4, Int(16))) & 65535ULL), "x")));
-        parts.append(
-                py::format(py::format_int(static_cast<std::int64_t>(v4.low_bits() & 65535ULL),
-                "x")));
+                py::own::low_bits(py::rshift(v4, Int(16))) & 65535ULL), "x"));
+        parts.append(py::format_int(static_cast<std::int64_t>(v4.low_bits() & 65535ULL), "x"));
     }
     if (py::len(parts) > py::small(max_parts)) {
         // L322: raise AddressValueError(f"At most {max_parts - 1} colons permitted in {text!r}")
@@ -1148,9 +1145,7 @@ str _v6_to_string(Int ip, Int count)
         std::int64_t ip_2 = ip.value();
         std::int64_t count_2 = count.value();
         for (std::int64_t i = 0; i < count_2; i++) {
-            comp.append(
-                    py::format(py::format_int(py::rshift64(ip_2, 16 * (count_2 - 1 - i)) & 65535,
-                    "x")));
+            comp.append(py::format_int(py::rshift64(ip_2, 16 * (count_2 - 1 - i)) & 65535, "x"));
         }
     } else {
         // L367: [f"{ip >> (16 * (count - 1 - i)) & 0xFFFF:x}" for i in range(count)]
@@ -1167,20 +1162,18 @@ str _v6_to_string(Int ip, Int count)
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                 comp.append(
-                        py::format(py::format_int(
-                        static_cast<std::int64_t>(
+                        py::format_int(static_cast<std::int64_t>(
                         py::own::low_bits(py::rshift(ip,
                         py::own::mul<2>(Int(16), py::own::sub<1>(count - 1, i_big_1)))) & 65535ULL),
-                        "x")));
+                        "x"));
             }
         } else {
             for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; i_2++) {
                 comp.append(
-                        py::format(py::format_int(
-                        static_cast<std::int64_t>(
+                        py::format_int(static_cast<std::int64_t>(
                         py::own::low_bits(py::rshift(ip,
                         py::own::mul<2>(Int(16), py::own::sub<1>(count - 1,
-                        py::small(i_2))))) & 65535ULL), "x")));
+                        py::small(i_2))))) & 65535ULL), "x"));
             }
         }
     }

@@ -1791,7 +1791,7 @@ void files()
         // L127: print(oct(d.stat().st_mode), Path("/a b/é").as_uri(), repr(Path("a")))
         ::snk::snakehead_osbase::stat_result* stat_2 = d->stat(true);
                 SNK_KEEP(stat_2); SNK_CHECK(127);
-        str snk_u_12 = py::format(py::format_int(stat_2->st_mode, "#o"));
+        str snk_u_12 = py::format_int(stat_2->st_mode, "#o");
                 SNK_KEEP(snk_u_12); SNK_DROP(stat_2); SNK_GC();
         ::snk::pathlib::Path* path_5 = py::init_rooted(path_obj_2.make(),
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,

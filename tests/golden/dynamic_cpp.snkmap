@@ -72,51 +72,51 @@ f 99 127 26 words
 365 82 print(sorted(vals), sorted(["b", "a", "c"]), sorted([]), sum(vals), sum([1.5, 2], 10), min(vals), max(vals), min(4, x, 9))
 380 83 print(max("abc"), any([0, "", None]), any(vals), all(vals), all([]), list("ab"), list(), list(d)[:0] == [])
 420 84 print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
-426 86 try:
-428 87 print(x + s)
-l 427 430
-431 89 print("TypeError:", e)
-l 431 432
-433 90 try:
-435 91 print(xs[10])
-l 434 438
-439 93 print("IndexError:", e)
-l 439 440
-441 94 try:
-443 95 print(d["dog"])
-l 442 445
-446 97 print("KeyError:", e)
-l 446 447
-448 98 try:
-450 99 print(x < s)
-l 449 452
-453 101 print("TypeError:", e)
-l 453 454
-455 102 try:
-457 103 print(x / 0)
-l 456 460
-461 105 print("ZeroDivisionError:", e)
-l 461 462
-463 106 try:
-465 107 print(s.nope())
-l 464 467
-468 109 print("AttributeError:", e)
-l 468 469
-470 110 try:
-472 111 print(sorted([1, "a"]))
-l 471 476
-477 113 print("TypeError:", e)
-l 477 478
-479 114 try:
-481 115 print(max([]))
-l 480 484
-485 117 print("ValueError:", e)
-l 485 486
-494 118 try:
-496 119 print(int("x1"))
-l 495 498
-499 121 print("ValueError:", e)
-l 499 500
-f 131 501 37 main
-504 124 main()
-f 505 509 1 <module>
+425 86 try:
+427 87 print(x + s)
+l 426 429
+430 89 print("TypeError:", e)
+l 430 431
+432 90 try:
+434 91 print(xs[10])
+l 433 437
+438 93 print("IndexError:", e)
+l 438 439
+440 94 try:
+442 95 print(d["dog"])
+l 441 444
+445 97 print("KeyError:", e)
+l 445 446
+447 98 try:
+449 99 print(x < s)
+l 448 451
+452 101 print("TypeError:", e)
+l 452 453
+454 102 try:
+456 103 print(x / 0)
+l 455 459
+460 105 print("ZeroDivisionError:", e)
+l 460 461
+462 106 try:
+464 107 print(s.nope())
+l 463 466
+467 109 print("AttributeError:", e)
+l 467 468
+469 110 try:
+471 111 print(sorted([1, "a"]))
+l 470 475
+476 113 print("TypeError:", e)
+l 476 477
+478 114 try:
+480 115 print(max([]))
+l 479 483
+484 117 print("ValueError:", e)
+l 484 485
+493 118 try:
+495 119 print(int("x1"))
+l 494 497
+498 121 print("ValueError:", e)
+l 498 499
+f 131 500 37 main
+503 124 main()
+f 504 508 1 <module>

@@ -419,9 +419,8 @@ void main()
     // L84: print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
     str tmp_21 = py::chr(65 + y);  SNK_KEEP(tmp_21); SNK_CHECK_GC(84);
     Int tmp_22 = py::ord("a");  SNK_KEEP(tmp_22); SNK_CHECK(84);
-    py::print(tmp_21, tmp_22.value() + x, py::format(py::format_int(x * 40, "#x")),
-            py::format(py::format_int(x, "#o")), py::format(py::format_int(-x, "#b")));
-            SNK_CHECK_GC(84);
+    py::print(tmp_21, tmp_22.value() + x, py::format_int(x * 40, "#x"), py::format_int(x, "#o"),
+            py::format_int(-x, "#b"));  SNK_CHECK_GC(84);
 
     SNK_TRY {
         // L87: print(x + s)

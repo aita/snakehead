@@ -737,29 +737,29 @@ l 829 833
 901 188 print(list(set(ys)), list(frozenset(ys + ys)), sum(ys), hex(n * 77 - 300), oct(n), bin(-n))
 932 189 print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) == tuple(list(ys)))
 971 190 print(sum([2**60, 2**61, 2**62, 2**62, 5]), sum([True, 2]), sum([1, 2.5]), hex(2**70), hex(True), bin(-(2**62)))
-997 191 print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61), 2**63, -(2**64))])
-1016 192 print([bytes(list(range(n)))[-3:] for n in (0, 1, 64, 65, 200)], bytes([True, 2]))
-1041 193 print({k: v for k, v in [(1, 2), (1.0, 3), ("a", 4), ((1, 2), 5), (None, 6)]}, {i % 7: i for i in range(100)})
-1061 194 try:
-1063 195 print({k: 1 for k in [[1]]})
-l 1062 1072
-1074 197 print(e)
-l 1073 1076
-f 281 1077 1 <module>
-1081 6 import enum
-g 1191
-1192 6 import enum
-g 1195
-1196 6 import enum
-g 1218
-1219 6 import enum
-g 1291
-1292 6 import enum
-g 1295
-1296 6 import enum
-g 1310
-1311 6 import enum
-g 1326
-1327 6 import enum
-g 1329
-1330 6 import enum
+996 191 print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61), 2**63, -(2**64))])
+1015 192 print([bytes(list(range(n)))[-3:] for n in (0, 1, 64, 65, 200)], bytes([True, 2]))
+1040 193 print({k: v for k, v in [(1, 2), (1.0, 3), ("a", 4), ((1, 2), 5), (None, 6)]}, {i % 7: i for i in range(100)})
+1060 194 try:
+1062 195 print({k: 1 for k in [[1]]})
+l 1061 1071
+1073 197 print(e)
+l 1072 1075
+f 281 1076 1 <module>
+1080 6 import enum
+g 1190
+1191 6 import enum
+g 1194
+1195 6 import enum
+g 1217
+1218 6 import enum
+g 1290
+1291 6 import enum
+g 1294
+1295 6 import enum
+g 1309
+1310 6 import enum
+g 1325
+1326 6 import enum
+g 1328
+1329 6 import enum

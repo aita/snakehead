@@ -377,8 +377,8 @@ void smallest_int()
     std::int64_t best = (-std::int64_t{9223372036854775807} - 1);  SNK_GC();
     list<Int> xs{py::int_constant<LOWEST>(), best, std::int64_t{-4611686018427387904}};
             SNK_KEEP(xs);
-    py::print(best, xs, best + 1, py::format(py::format_int(py::int_constant<LOWEST>(), "x")),
-            LOWEST == best);  SNK_DROP(xs); SNK_CHECK_GC(95);
+    py::print(best, xs, best + 1, py::format_int(py::int_constant<LOWEST>(), "x"), LOWEST == best);
+            SNK_DROP(xs); SNK_CHECK_GC(95);
     // L96: for i in range(LOWEST, LOWEST + 2):
     //          print(i)
     Int i_from_1 = py::int_constant<LOWEST>();  SNK_KEEP(i_from_1);

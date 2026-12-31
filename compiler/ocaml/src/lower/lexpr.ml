@@ -2327,7 +2327,10 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
         let n = List.length args - 199 in
         let first = List.filteri (fun i _ -> i < n) args and rest = List.filteri (fun i _ -> i >= n) args in
         C.Call (C.Id "snakehead::format", format first :: rest) in
-    (pre, format args, KNone)
+    (pre, (match args with
+         (* (a number's text by its spec, as hex() is: a new str already) *)
+         | [ C.Call (C.Id ("snakehead::format_int" | "snakehead::format_i64" | "snakehead::format_u64" | "snakehead::format_float" | "snakehead::format_bool"), _) as made ] -> made
+         | _ -> format args), KNone)
   | ToFloat x -> (
     match x.e with
     | Int n -> ([], C.Id (Int64.to_string n ^ ".0"), KNone)
