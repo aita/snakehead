@@ -1,27 +1,22 @@
 # SPDX-License-Identifier: MIT
-"""x86-64's instructions as bytes: those that `emit.py` uses.
+"""x86-64's instructions as bytes: any of `insts.py`, and short names for what `emit.py` says often.
 
 The half of an instruction that may be a register or memory is one number, a **place**: 0 to 15 a register, -1 and below a word of the
-frame (-1 is at rsp), POOL and above a constant behind the code. Memory elsewhere is said by `at_`, a register and an offset.
+frame (-1 is at rsp), POOL and above a constant behind the code. Memory elsewhere is said by `at`, a register and an offset, or by `near`, a symbol.
+Every instruction is written by one of `put`, `at`, `near`, `short`, `bare`, `symbol`, `align` and the jumps: `listing.py` adds their text.
 """
 
 from __future__ import annotations
 
+from snkx64.insts import *
+
 RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI, R8, R9, R10, R11, R12, R13, R14, R15 = range(16)
 POOL = 1 << 20
-
-# an instruction's number for `op r, r/m`; `op r/m, imm` is the digit
-ADD_, OR_, AND_, SUB_, XOR_, CMP_ = 0x03, 0x0B, 0x23, 0x2B, 0x33, 0x3B  # the digit is bits 3 to 5
-# conditions
-O, NO, B, AE, E, NE_, BE, A, S, NS, P, NP, L, GE, LE, G = range(16)
-SHL_, SHR_, SAR_ = 4, 5, 7
-ADDSD, MULSD, SUBSD, DIVSD, SQRTSD = 0x58, 0x59, 0x5C, 0x5E, 0x51
 NOTHING = [
     [0x90], [0x66, 0x90], [0x0F, 0x1F, 0x00], [0x0F, 0x1F, 0x40, 0x00], [0x0F, 0x1F, 0x44, 0x00, 0x00], [0x66, 0x0F, 0x1F, 0x44, 0x00, 0x00],
     [0x0F, 0x1F, 0x80, 0x00, 0x00, 0x00, 0x00], [0x0F, 0x1F, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00], [0x66, 0x0F, 0x1F, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00],
 ]  # fmt: skip
 NEAR = 1 << 40  # with the place of a symbol: how far it is, in four bytes, and not its address
-TWO = 0x100  # an instruction's number with 0x0F before it
 
 
 class Asm:
@@ -57,18 +52,34 @@ class Asm:
             self.pooled[bits] = k
         return POOL + k
 
-    def op(self, prefix: int, wide: int, code: int, reg: int, rm: int, tail: int = 0, byte: bool = False) -> None:
-        """[prefix] REX code modrm: `reg` in the middle; `wide`: 8 or 0; `tail`: bytes of an immediate behind it."""
+    # ---- any instruction. `reg`: the operand that is a register; -1 where it has none but the other. `imm`: its number, if it has one
+
+    def head(self, form: int, rex: int, small: bool) -> None:
+        """All before the operands. `small`: a register whose lowest byte only a REX can say."""
         out = self.code
+        prefix = form >> PREFIX & 255
         if prefix:
             out.append(prefix)
-        rex = 0x40 | wide | (4 if reg > 7 else 0) | (1 if 7 < rm < 16 else 0)
-        # (sil, dil and their like need one)
-        if rex != 0x40 or byte and (3 < rm < 16 or reg > 3):
-            out.append(rex)
-        if code >= TWO:
+        rex |= form >> 9 & 8
+        if rex or small:
+            out.append(0x40 | rex)
+        if form & TWO:
             out.append(0x0F)
-        out.append(code & 255)
+        out.append(form & 255)
+
+    def tail(self, form: int, imm: int) -> None:
+        size = form >> TAIL & 15
+        if size == 1:
+            self.code.append(imm & 255)
+        elif size == 4:
+            self.four(imm)
+
+    def put(self, form: int, reg: int, rm: int, imm: int = 0) -> None:
+        """`rm`: a place."""
+        if reg < 0:
+            reg = form >> DIGIT & 7
+        self.head(form, (4 if reg > 7 else 0) | (1 if 7 < rm < 16 else 0), form & BYTE_RM != 0 and 3 < rm < 16 or form & BYTE_REG != 0 and reg > 3)
+        out = self.code
         mid = (reg & 7) << 3
         if rm < 0:
             at = -8 * (rm + 1)
@@ -84,40 +95,27 @@ class Asm:
             out.append(0xC0 | mid | rm & 7)
         else:
             out.append(mid | 5)
-            self.loads.append((len(out), rm - POOL, tail))
+            self.loads.append((len(out), rm - POOL, form >> TAIL & 15))
             self.four(0)
+        if form >> TAIL & 15:
+            self.tail(form, imm)
 
-    def near(self, prefix: int, wide: int, code: int, reg: int, name: str, offset: int, tail: int = 0, byte: bool = False) -> None:
-        """The same with memory at a symbol that is near the code."""
-        out = self.code
-        if prefix:
-            out.append(prefix)
-        rex = 0x40 | wide | (4 if reg > 7 else 0)
-        if rex != 0x40 or byte and reg > 3:
-            out.append(rex)
-        if code >= TWO:
-            out.append(0x0F)
-        out.append(code & 255)
-        out.append((reg & 7) << 3 | 5)
-        self.symbols.append((len(out) + NEAR, name))
-        self.four(offset - 4 - tail)
-
-    def call_near(self, name: str) -> None:
-        self.byte(0xE8)
+    def near(self, form: int, reg: int, name: str, offset: int, imm: int = 0) -> None:
+        """With memory at a symbol that is near the code."""
+        if reg < 0:
+            reg = form >> DIGIT & 7
+        self.head(form, 4 if reg > 7 else 0, form & BYTE_REG != 0 and reg > 3)
+        self.code.append((reg & 7) << 3 | 5)
         self.symbols.append((len(self.code) + NEAR, name))
-        self.four(-4)
+        self.four(offset - 4 - (form >> TAIL & 15))
+        self.tail(form, imm)
 
-    def at_(self, prefix: int, wide: int, code: int, reg: int, base: int, offset: int, byte: bool = False, index: int = -1, scale: int = 0) -> None:
-        """The same with memory at a register and an offset, and an index if there is one."""
+    def at(self, form: int, reg: int, base: int, offset: int, index: int = -1, scale: int = 0, imm: int = 0) -> None:
+        """With memory at a register and an offset, and an index times 2^scale if there is one."""
+        if reg < 0:
+            reg = form >> DIGIT & 7
+        self.head(form, (4 if reg > 7 else 0) | (2 if index > 7 else 0) | (1 if base > 7 else 0), form & BYTE_REG != 0 and reg > 3)
         out = self.code
-        if prefix:
-            out.append(prefix)
-        rex = 0x40 | wide | (4 if reg > 7 else 0) | (2 if index > 7 else 0) | (1 if base > 7 else 0)
-        if rex != 0x40 or byte and reg > 3:
-            out.append(rex)
-        if code >= TWO:
-            out.append(0x0F)
-        out.append(code & 255)
         small = -128 <= offset < 128
         none = offset == 0 and base & 7 != 5
         how = 0 if none else 0x40 if small else 0x80
@@ -134,132 +132,78 @@ class Asm:
             out.append(offset & 255)
         else:
             self.four(offset)
+        if form >> TAIL & 15:
+            self.tail(form, imm)
+
+    def short(self, form: int, r: int, imm: int = 0) -> None:
+        """One with its register in the last byte (`+r`)."""
+        self.head(form + (r & 7), 1 if r > 7 else 0, False)
+        if form >> TAIL & 15 == 8:
+            self.eight(imm)
+        else:
+            self.tail(form, imm)
+
+    def bare(self, form: int) -> None:
+        self.head(form, 0, False)
+
+    def symbol(self, to: int, name: str) -> None:
+        """The address of something outside."""
+        self.head(MOV_I64 + (to & 7), 1 if to > 7 else 0, False)
+        self.symbols.append((len(self.code), name))
+        self.eight(0)
 
     # ---- integers
 
     def mov(self, to: int, rm: int) -> None:
         if to != rm:
-            self.op(0, 8, 0x8B, to, rm)
-
-    def mov32(self, to: int, rm: int) -> None:
-        """The low half, with zeros above."""
-        self.op(0, 0, 0x8B, to, rm)
+            self.put(MOV, to, rm)
 
     def store(self, to: int, r: int) -> None:
         """A register into a word of the frame."""
-        self.op(0, 8, 0x89, r, to)
+        self.put(MOV_TO, r, to)
 
     def set(self, to: int, n: int) -> None:
         """A number, leaving the flags."""
         if 0 <= n < 1 << 32:
-            if to > 7:
-                self.byte(0x41)
-            self.byte(0xB8 | to & 7)
-            self.four(n)
+            self.short(MOV32_I, to, n)
         elif -(1 << 31) <= n < 0:
-            self.op(0, 8, 0xC7, 0, to)
-            self.four(n)
+            self.put(MOV_I, -1, to, n)
         else:
-            self.byte(0x49 if to > 7 else 0x48)
-            self.byte(0xB8 | to & 7)
-            self.eight(n)
-
-    def symbol(self, to: int, name: str) -> None:
-        self.byte(0x49 if to > 7 else 0x48)
-        self.byte(0xB8 | to & 7)
-        self.symbols.append((len(self.code), name))
-        self.eight(0)
+            self.short(MOV_I64, to, n)
 
     def alu(self, op: int, to: int, rm: int) -> None:
-        self.op(0, 8, op, to, rm)
+        self.put(ALU[op], to, rm)
 
     def alu_imm(self, op: int, to: int, n: int) -> None:
-        if -128 <= n < 128:
-            self.op(0, 8, 0x83, op >> 3, to, 1)
-            self.byte(n & 255)
-        else:
-            self.op(0, 8, 0x81, op >> 3, to, 4)
-            self.four(n)
+        self.put(ALU_I8[op] if -128 <= n < 128 else ALU_I32[op], -1, to, n)
 
     def test(self, a: int, b: int) -> None:
-        self.op(0, 8, 0x85, b, a)
+        self.put(TEST, b, a)
 
     def test_imm(self, a: int, n: int) -> None:
-        self.op(0, 8 if n < 0 else 0, 0xF7, 0, a, 4)
-        self.four(n)
-
-    def imul(self, to: int, rm: int) -> None:
-        self.op(0, 8, TWO | 0xAF, to, rm)
-
-    def imul_imm(self, to: int, rm: int, n: int) -> None:
-        self.op(0, 8, 0x69, to, rm, 4)
-        self.four(n)
-
-    def shift(self, digit: int, r: int, n: int) -> None:
-        self.op(0, 8, 0xC1, digit, r)
-        self.byte(n)
-
-    def shift_by_cl(self, digit: int, r: int) -> None:
-        self.op(0, 8, 0xD3, digit, r)
+        self.put(TEST_I if n < 0 else TEST32_I, -1, a, n)
 
     def idiv(self, rm: int) -> None:
         """rax by rm: rax the quotient, rdx the rest."""
-        self.byte(0x48)
-        self.byte(0x99)
-        self.op(0, 8, 0xF7, 7, rm)
+        self.bare(CQO)
+        self.put(IDIV, -1, rm)
 
     def setcc(self, cond: int, to: int, wide: int = -1) -> None:
         """1 or 0 in the register, by its byte; or in `wide` in the end."""
-        self.op(0, 0, TWO | 0x90 | cond, 0, to, 0, True)
-        self.op(0, 0, TWO | 0xB6, wide if wide >= 0 else to, to, 0, True)
-
-    def cmov(self, cond: int, to: int, rm: int) -> None:
-        self.op(0, 8, TWO | 0x40 | cond, to, rm)
-
-    def low_byte(self, to: int, rm: int) -> None:
-        self.op(0, 0, TWO | 0xB6, to, rm, 0, 0 <= rm < 16)
-
-    def lea(self, to: int, base: int, offset: int) -> None:
-        self.at_(0, 8, 0x8D, to, base, offset)
-
-    def lea_scaled(self, to: int, base: int, index: int, scale: int, at: int) -> None:
-        """to = base + index * 2^scale + at"""
-        self.byte(0x48 | (4 if to > 7 else 0) | (2 if index > 7 else 0) | (1 if base > 7 else 0))
-        self.byte(0x8D)
-        self.byte(0x84 | (to & 7) << 3)
-        self.byte(scale << 6 | (index & 7) << 3 | base & 7)
-        self.four(at)
+        self.put(SETCC + cond, -1, to)
+        self.put(MOVZX8, wide if wide >= 0 else to, to)
 
     # ---- floats
 
     def movsd(self, to: int, rm: int) -> None:
-        if 0 <= rm < 16:
-            if to != rm:
-                self.op(0, 0, TWO | 0x28, to, rm)
-        else:
-            self.op(0xF2, 0, TWO | 0x10, to, rm)
-
-    def store_sd(self, to: int, x: int) -> None:
-        self.op(0xF2, 0, TWO | 0x11, x, to)
-
-    def sse(self, op: int, to: int, rm: int) -> None:
-        self.op(0xF2, 0, TWO | op, to, rm)
-
-    def compare_sd(self, a: int, rm: int) -> None:
-        self.op(0x66, 0, TWO | 0x2E, a, rm)
-
-    def logic_sd(self, op: int, to: int, rm: int) -> None:
-        self.op(0x66, 0, TWO | op, to, rm)
+        if not 0 <= rm < 16:
+            self.put(MOVSD, to, rm)
+        elif to != rm:
+            self.put(MOVAPS, to, rm)
 
     def to_float(self, to: int, rm: int) -> None:
-        self.logic_sd(0xEF, to, to)  # (or it waits for what the register held)
-        self.op(0xF2, 8, TWO | 0x2A, to, rm)
-
-    def float_bits(self, to: int, x: int) -> None:
-        self.op(0x66, 8, TWO | 0x7E, x, to)
-
-    def bits_float(self, to: int, r: int) -> None:
-        self.op(0x66, 8, TWO | 0x6E, to, r)
+        self.put(PXOR, to, to)  # (or it waits for what the register held)
+        self.put(CVTSI2SD, to, rm)
 
     # ---- where it goes
 
@@ -296,31 +240,23 @@ class Asm:
         self.byte(0xE8)
         self.wait(label)
 
-    def call_register(self, r: int) -> None:
-        self.op(0, 0, 0xFF, 2, r)
+    def call_near(self, name: str) -> None:
+        self.byte(0xE8)
+        self.symbols.append((len(self.code) + NEAR, name))
+        self.four(-4)
 
-    def push(self, r: int) -> None:
-        if r > 7:
-            self.byte(0x41)
-        self.byte(0x50 | r & 7)
-
-    def pop(self, r: int) -> None:
-        if r > 7:
-            self.byte(0x41)
-        self.byte(0x58 | r & 7)
-
-    def put(self, at: int, n: int) -> None:
+    def fill(self, at: int, n: int) -> None:
         for i in range(4):
             self.code[at + i] = n >> (8 * i) & 255
 
     def finish(self) -> bytes:
         for at, label in self.jumps:
-            self.put(at, self.labels[label] - at - 4)
+            self.fill(at, self.labels[label] - at - 4)
         while len(self.code) % 16:
             self.byte(0xCC)
         start = len(self.code)
         for bits in self.pool:
             self.eight(bits)
         for at, k, tail in self.loads:
-            self.put(at, start + 8 * k - at - 4 - tail)
+            self.fill(at, start + 8 * k - at - 4 - tail)
         return bytes(self.code)

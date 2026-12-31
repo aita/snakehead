@@ -52,6 +52,8 @@ python tests/any_test.py --table    # dynamic code, in the general and the guard
 python tests/natives_test.py [IMAGES]     # the natives' signatures, against the VM's own and against calls
 python tests/types_count.py IMAGES       # how many registers' types the bytecode tells; coverage_count.py: functions translated
 python tests/x64_test.py --seeds 0:200   # machine code against the interpreter and the VM (x86-64 alone)
+python tests/insts_test.py               # x86-64's instructions, a line each in `snkx64/insts.py`: their bytes against LLVM's, what they read and write by running them
+python tests/alloc_test.py [IMAGES]      # every value is where it is looked for (`snkx64/check.py`); --show SEED: an allocation as text
 python tests/linking_test.py        # layering, two modules, line table, deep graphs, same bytes
 python bench/measure.py             # sizes and times
 python bench/anys.py SHVM           # dynamic code through C, and by the VM with its JIT

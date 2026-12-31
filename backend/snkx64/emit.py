@@ -135,8 +135,7 @@ class Emitter:
                 if to >= 0:
                     asm.set(to, n)
                 elif -(1 << 31) <= n < 1 << 31:
-                    asm.op(0, 8, 0xC7, 0, to, 4)
-                    asm.four(n)
+                    asm.put(MOV_I, -1, to, n)
                 else:
                     asm.set(RAX, n)
                     asm.store(to, RAX)
@@ -150,7 +149,7 @@ class Emitter:
             else:
                 x = source if 0 <= source < 16 else X1
                 asm.movsd(x, source)
-                asm.store_sd(to, x)
+                asm.put(MOVSD_TO, x, to)
         elif to >= 0:
             asm.mov(to, source)
         else:
@@ -200,7 +199,7 @@ class Emitter:
         asm = self.asm
         f = self.f
         for r in self.saved:
-            asm.push(r)
+            asm.short(PUSH, r)
         if self.frame:
             asm.alu_imm(SUB_, RSP, self.frame)
         moves = Moves()
@@ -297,8 +296,8 @@ class Emitter:
         if self.frame:
             self.asm.alu_imm(ADD_, RSP, self.frame)
         for r in reversed(self.saved):
-            self.asm.pop(r)
-        self.asm.byte(0xC3)
+            self.asm.short(POP, r)
+        self.asm.bare(RET_)
 
     def results(self, types: list[int]) -> list[int]:
         """The registers that a function's results are in."""
@@ -335,11 +334,7 @@ class Emitter:
                 number = 0 if test < 0 else self.word(f.args[test][1])
                 byte = self.shapes.all[f.shape[polled]].bits == 8
                 short = byte or -128 <= number < 128
-                self.memory(polled, 0, RAX, RDX, 0, 0 if byte else 8, 0x80 if byte else 0x83 if short else 0x81, 7, 1 if short else 4)
-                if short:
-                    asm.byte(number & 255)
-                else:
-                    asm.four(number)
+                self.memory(polled, 0, RAX, RDX, CMP8_I if byte else ALU_I8[CMP_] if short else ALU_I32[CMP_], -1, number)
                 conds = [NE_ if test < 0 else CONDITIONS[self.shapes.all[f.shape[test]].pred]]
             elif told >= 0:
                 if self.shapes.all[f.shape[told]].kind == ICMP:
@@ -382,8 +377,7 @@ class Emitter:
             self.moves(no_moves)
             self.go(no)
         elif kind == TRAP or kind == UNREACHABLE:
-            asm.byte(0x0F)
-            asm.byte(0x0B)
+            asm.bare(UD2)
         else:
             raise Refused(f"the branch {self.shapes.all[f.shape[last]].inst.op}")
 
@@ -427,7 +421,7 @@ class Emitter:
             p1 = self.float_place(x)
             r1 = p1 if 0 <= p1 < 16 else X1
             asm.movsd(r1, p1)
-            asm.compare_sd(r1, self.float_place(y))
+            asm.put(UCOMISD, r1, self.float_place(y))
             if sh.pred <= NE:
                 return [E, NP] if sh.pred == EQ else [NE_, P]
             return [A if sh.pred == SLT or sh.pred == SGT else AE]
@@ -455,7 +449,7 @@ class Emitter:
         other = self.int_place(a[1], R11)
         w = to if to >= 0 and to != other else RAX
         self.move(w, self.source(a[2]), False)
-        self.asm.cmov(cond, w, other)
+        self.asm.put(CMOVCC + cond, w, other)
         return w
 
     # ---- instructions
@@ -476,18 +470,18 @@ class Emitter:
         number = self.word(b) if f.what[b] == INT else 0
         imm = self.immediate(b)
         if kind == MUL and imm:
-            asm.imul_imm(w, self.int_place(a, RAX), number)
+            asm.put(IMUL_I, w, self.int_place(a, RAX), number)
             self.move(to, w, False)
             return
         if kind == AND and f.what[b] == INT and number == (1 << 32) - 1:
-            asm.mov32(w, self.int_place(a, RAX))
+            asm.put(MOV32, w, self.int_place(a, RAX))
             self.move(to, w, False)
             return
         right = 0 if imm else self.int_place(b, R11)
         w = to if to >= 0 and (imm or right != to) else RAX
         self.move(w, self.source(a), False)
         if kind == MUL:
-            asm.imul(w, right)
+            asm.put(IMUL, w, right)
         else:
             op = ADD_ if kind == ADD else SUB_ if kind == SUB else AND_ if kind == AND else OR_ if kind == OR else XOR_
             if imm:
@@ -540,12 +534,12 @@ class Emitter:
                 self.move(RDX, self.source(a[1]), False)
                 asm.mov(R11, RCX)
                 asm.mov(RCX, RDX)
-                asm.shift_by_cl(how, RAX)
+                asm.put(SHIFT_CL[how], -1, RAX)
                 asm.mov(RCX, R11)
                 self.move(to, RAX, False)
                 return
             self.move(w, self.source(a[0]), False)
-            asm.shift(how, w, f.num[a[1]] & 63)
+            asm.put(SHIFT_I[how], -1, w, f.num[a[1]] & 63)
         elif kind == SDIV or kind == SREM:
             self.move(RAX, self.source(a[0]), False)
             by = self.int_place(a[1], R11)
@@ -571,7 +565,7 @@ class Emitter:
             asm.test(RDX, RDX)
             w = self.choose(n, NE_)
         elif kind == ZEXT or kind == TRUNC:
-            asm.low_byte(w, self.int_place(a[0], RAX))
+            asm.put(MOVZX8, w, self.int_place(a[0], RAX))
         elif FADD <= kind <= FDIV:
             left, right = a
             if (kind == FADD or kind == FMUL) and (f.what[left] == FLOAT or self.float_place(right) == to):
@@ -580,13 +574,13 @@ class Emitter:
             if p == w:
                 w = X1
             asm.movsd(w, self.float_place(left))
-            asm.sse(ADDSD if kind == FADD else SUBSD if kind == FSUB else MULSD if kind == FMUL else DIVSD, w, p)
+            asm.put(ADDSD if kind == FADD else SUBSD if kind == FSUB else MULSD if kind == FMUL else DIVSD, w, p)
         elif kind == FSQRT:
-            asm.sse(SQRTSD, w, self.float_place(a[0]))
+            asm.put(SQRTSD, w, self.float_place(a[0]))
         elif kind == FNEG or kind == FABS:
             asm.movsd(X2, asm.constant(-(1 << 63) if kind == FNEG else (1 << 63) - 1))
             asm.movsd(w, self.float_place(a[0]))
-            asm.logic_sd(0x57 if kind == FNEG else 0x54, w, X2)
+            asm.put(XORPD if kind == FNEG else ANDPD, w, X2)
         elif kind == STOF:
             asm.to_float(w, self.int_place(a[0], RAX))
         elif kind == BITSF:
@@ -595,31 +589,31 @@ class Emitter:
             else:
                 p = self.place[a[0]]
                 if p >= 0:
-                    asm.float_bits(w, p)
+                    asm.put(MOVQ_TO, p, w)
                 else:
                     asm.mov(w, p)
         elif kind == FBITS:
             q = self.int_place(a[0], RAX)
             if q >= 0:
-                asm.bits_float(w, q)
+                asm.put(MOVQ, w, q)
             else:
                 asm.movsd(w, q)
         elif kind == ITOP or kind == PTOI:
             self.move(w, self.source(a[0]), False)
         elif kind == LOAD:
             if floats:
-                self.memory(n, 0, RAX, RDX, 0xF2, 0, TWO | 0x10, w)
+                self.memory(n, 0, RAX, RDX, MOVSD, w)
             elif sh.bits == 8:
-                self.memory(n, 0, RAX, RDX, 0, 0, TWO | 0xB6, w)
+                self.memory(n, 0, RAX, RDX, MOVZX8, w)
             else:
-                self.memory(n, 0, RAX, RDX, 0, 8, 0x8B, w)
+                self.memory(n, 0, RAX, RDX, MOV, w)
         elif kind == ADDR:
             self.address(a, sh.plan, w)
         else:
             raise Refused(f"the instruction {sh.inst.op}")
         self.move(to, w, floats)
 
-    def memory(self, n: int, first: int, scratch: int, other: int, prefix: int, wide: int, code: int, reg: int, tail: int = 0, byte: bool = False) -> None:
+    def memory(self, n: int, first: int, scratch: int, other: int, form: int, reg: int, imm: int = 0) -> None:
         """An instruction with the memory that load or store n means, whose address is its operand `first`; the index behind it, in a slot, goes
         to `other`."""
         asm = self.asm
@@ -628,13 +622,13 @@ class Emitter:
         offset = self.a.offset.get(n, 0)
         p = a[first]
         if f.what[p] == SYM and f.symbols[f.num[p]] in self.a.near:
-            asm.near(prefix, wide, code, reg, f.symbols[f.num[p]], offset, tail, byte)
+            asm.near(form, reg, f.symbols[f.num[p]], offset, imm)
             return
         base = self.int_register(p, scratch)
         if n in self.a.scale:
-            asm.at_(prefix, wide, code, reg, base, offset, byte, self.int_register(a[first + 1], other), self.a.scale[n])
+            asm.at(form, reg, base, offset, self.int_register(a[first + 1], other), self.a.scale[n], imm)
         else:
-            asm.at_(prefix, wide, code, reg, base, offset, byte)
+            asm.at(form, reg, base, offset, -1, 0, imm)
 
     def store(self, n: int) -> None:
         asm = self.asm
@@ -644,14 +638,13 @@ class Emitter:
             q = self.float_place(x)
             r = q if 0 <= q < 16 else X1
             asm.movsd(r, q)
-            self.memory(n, 1, R11, RDX, 0xF2, 0, TWO | 0x11, r)
+            self.memory(n, 1, R11, RDX, MOVSD_TO, r)
         elif t == T_I8:
-            self.memory(n, 1, R11, RDX, 0, 0, 0x88, self.int_register(x, RAX), 0, True)
+            self.memory(n, 1, R11, RDX, MOV8_TO, self.int_register(x, RAX))
         elif self.immediate(x):
-            self.memory(n, 1, R11, RDX, 0, 8, 0xC7, 0, 4)
-            asm.four(self.word(x))
+            self.memory(n, 1, R11, RDX, MOV_I, -1, self.word(x))
         else:
-            self.memory(n, 1, R11, RDX, 0, 8, 0x89, self.int_register(x, RAX))
+            self.memory(n, 1, R11, RDX, MOV_TO, self.int_register(x, RAX))
 
     def address(self, a: list[int], plan: list[int], w: int) -> None:
         """A path of fields and indexes: what is constant is summed, each index is scaled and added."""
@@ -660,7 +653,7 @@ class Emitter:
         offset = plan[0]
         base = self.int_register(a[0], RAX)
         if len(plan) == 2 and plan[1] in [1, 2, 4, 8] and f.what[a[1]] != INT and self.shapes.bits[f.type[a[1]]] == 64:
-            asm.lea_scaled(w, base, self.int_register(a[1], R11), [1, 2, 4, 8].index(plan[1]), offset)
+            asm.at(LEA, w, base, offset, self.int_register(a[1], R11), [1, 2, 4, 8].index(plan[1]))
             return
         for k in range(1, len(plan)):
             i, size = a[k], plan[k]
@@ -671,13 +664,13 @@ class Emitter:
                 raise Refused("an index of fewer bits")
             r = self.int_register(i, R11)
             if size in [1, 2, 4, 8]:
-                asm.lea_scaled(RAX, base, r, [1, 2, 4, 8].index(size), 0)
+                asm.at(LEA, RAX, base, 0, r, [1, 2, 4, 8].index(size))
             else:
-                asm.imul_imm(RDX, r, size)
-                asm.lea_scaled(RAX, base, RDX, 0, 0)
+                asm.put(IMUL_I, RDX, r, size)
+                asm.at(LEA, RAX, base, 0, RDX)
             base = RAX
         if offset:
-            asm.lea(w, base, offset)
+            asm.at(LEA, w, base, offset)
         else:
             asm.mov(w, base)
 
@@ -693,7 +686,7 @@ class Emitter:
             moves.add(RAX, self.source(args[0]), False)
             self.moves(moves)
             asm.symbol(R11, sh.inst.callee[1:])
-            asm.call_register(R11)
+            asm.put(CALL_R, -1, R11)
             return
         there = 1 if sh.inst.callee[0] == "@" else 0  # (the first argument is the function's address)
         where = convention(self.shapes, sh.args[there:])
@@ -706,17 +699,16 @@ class Emitter:
         if label >= 0:
             asm.call(label)
         elif there:
-            asm.call_register(RAX)
+            asm.put(CALL_R, -1, RAX)
         elif sh.inst.callee[0] == "*":  # (the word at an address says where the function is)
             asm.symbol(RAX, sh.inst.callee[1:])
-            asm.byte(0xFF)
-            asm.byte(0x10)
+            asm.at(CALL_R, -1, RAX, 0)
         else:
             if sh.inst.callee in self.a.near:
                 asm.call_near(sh.inst.callee)
             else:
                 asm.symbol(RAX, sh.inst.callee)
-                asm.call_register(RAX)
+                asm.put(CALL_R, -1, RAX)
         got = self.results(sh.results)
         back = Moves()
         for i in range(len(got)):
@@ -726,16 +718,16 @@ class Emitter:
             self.move(self.place[kept[i]], self.kept - i, self.shapes.floats[f.type[kept[i]]])
 
 
-def compile_flat(functions: list[Flat], registers: int = 99, near: list[str] | None = None) -> tuple[bytes, dict[str, int], list[tuple[int, str]]]:
+def compile_flat(functions: list[Flat], registers: int = 99, near: list[str] | None = None, asm: Asm | None = None) -> tuple[bytes, dict[str, int], list[tuple[int, str]]]:
     """The code of the functions, one after another; where each begins; and where the address of a function outside is to be written. A symbol of
     `near` is reached from the code: where one is to be written, NEAR is added, for four bytes, which are how far it is from their own
-    place, and hold what is to be added to that."""
-    asm = Asm()
+    place, and hold what is to be added to that. `asm`: one that does more than write the bytes (`listing.py`)."""
+    asm = Asm() if asm is None else asm
     known = {f.name: asm.label() for f in functions}
     starts: dict[str, int] = {}
     for f in functions:
         while len(asm.code) % 16:
-            asm.byte(0xCC)
+            asm.bare(INT3)
         starts[f.name] = len(asm.code)
         asm.here(known[f.name])
         Emitter(asm, f, known, registers, near).run()

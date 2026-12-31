@@ -87,6 +87,13 @@ So the proposal is: no new level for now; **first give MIR a form that is held i
 - **every instruction that computes, on every type and on edge values** (`tests/conformance.py --backend x64`, 2026-12-31): the interpreter's results, for each function that `snkx64` takes, with all registers, with `rcx` alone and with none, and
   again with each edge value as a constant. It found what the random programs do not make: `sdiv`, `srem`, `ashr`, `lshr` of `i8` and `stof` from `i8` were worked out as if the byte had no sign, and `srem` of the least `i64` by -1 stopped the program.
   Those of `i8` are refused now, `srem` asks for -1 first. **No code of the VM's JIT had them**: a bool is all that is an `i8` there, and of 27,757 pieces of code (the images of `test.py corpus`) none was refused for it; its divisors are tagged ints, which are even.
+- **every instruction of the processor's that is used** (`tests/insts_test.py`): `snkx64/insts.py` has a line for each, with its operands, its encoding as Intel's manual writes it, and what else it reads and writes. 16,800 of them, with registers, words of the frame,
+  memory with an index, constants and random numbers, are what LLVM's assembler makes of their text (`snkx64/listing.py`), and so are whole random functions, jumps and constants included. What a line says is read and written is tested by running it. A new line is tested with nothing written;
+- **the allocation of registers** (`tests/alloc_test.py`, `snkx64/check.py`): the code is walked with what is in each register and slot, whoever placed it there. 1,800 allocations of random functions and those of the JIT's units of some images are right. Of 3,600 that were broken on purpose, those that it does not
+  notice do no harm: their code was run. **It does notice a value in `rax`.**
+
+These two are stages 1 and 2 of the plan for the back end (`backend-structure.md`, on `claude/05-backend-design`), as far as nothing had to be decided for them: `asm.py` writes bytes from the table at once, as before, and there is **no list of instructions between** (its D1 and D4).
+2,644 units of the JIT had the same bytes as before the table; then two forms became shorter. Compiling took 0 to 2% longer (`deltablue` 374 to 381 ms, the fastest of 11).
 
 ## 6. Not done
 

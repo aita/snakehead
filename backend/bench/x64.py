@@ -23,7 +23,7 @@ import any_test
 from anys import RUNTIME, runtime
 from py_runtime import load_image
 from py_test import COMPILER, ROOT
-from x64_test import Code
+from machine_code import Code
 
 from snkbe.cgen import COptions, mangle, write_c
 from snkbe.ir import Module
