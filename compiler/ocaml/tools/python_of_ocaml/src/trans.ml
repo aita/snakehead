@@ -2409,8 +2409,6 @@ and stdcall ?result ~params env n f args : block * pe =
       let pre, vs = arguments ~perm env (List.map (fun a -> (Option.get a, true)) args) in
       (* (a table's key stays as it is, for the keys it gives back; the text it is bucketed by comes beside it) *)
       let g, pre, vs = if keyed then match vs with
-        (* (a string is looked up in a dict: OCaml's hash is worked out where the order of a walk needs it) *)
-        | tbl :: k :: r when fst (head key_ty) = "string" -> (rt ("hashtbl_" ^ String.sub n 8 (String.length n - 8) ^ "_text"), pre, tbl :: k :: r)
         | tbl :: k :: r ->
           let env, pre, k = if k.k = Const then (env, pre, k) else let env, b, k = spill env "k" key_ty k in (env, pre @ b, k) in
           (* (the OCaml hash of the key, or its text where its type is only known at run time; the text says
