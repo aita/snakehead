@@ -7052,6 +7052,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     if (name == "__put__") {   // (y, name, x): setattr() of a copy being made; and True: x, and what is in it, is to be y's alone (pickle)
         if (npos == 4)
             snakehead::dyn::hand_list(nullptr, -100, nframes);
+        if (any_kind(x[1]) != A_OBJ || x[1].p->type != &StrObject::gc_type)
+            return throw_text<TypeError>(std::string("attribute name must be string, not '") + any_tp_name(x[1]) + "'"), Word();
         dyn_setattr(x[0], as_str(x[1]).view(), x[2], true);
         snakehead::handed_now = 0;
         return wp(nullptr);

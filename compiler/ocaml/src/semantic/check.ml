@@ -4930,10 +4930,19 @@ and few_or_many fs (f : A.expr) args : string option = match f.desc with
      | _ -> None)
   | _ -> None
 
+(* Whether [f] is a function value whose parameters' default values its type does not say: another load of the program has it as an Any *)
+and of_unknown_defaults fs (f : A.expr) =
+  (match f.desc with
+   | A.Name n -> (match lookup_local fs n with
+       | Some v -> local_func fs v = None && not (List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef d -> d.fname = n | _ -> false) fs.body_ast) | None -> (match global_of fs n with Some (GVar _) -> true | _ -> false))
+   | _ -> true)
+  && (match (check_any fs f).ty with TFunc _ -> true | _ -> false | exception Syntax.Diag.Error _ -> true)
+
 and called_so fs (f : A.expr) args (kws : A.keyword list) =
   not (spreads_args args kws)
   && (match f.desc with
-      | A.Name n -> n <> "super" && not (String.starts_with ~prefix:"$" n)
+      | A.Name n -> n <> "super" && not (String.starts_with ~prefix:"$" n) && not (of_unknown_defaults fs f)
+      | A.Call _ | A.Subscript _ | A.IfExp _ -> not (of_unknown_defaults fs f)
       | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ }, attr) -> super_arguments fs attr args kws <> None
       | _ -> true)
 
