@@ -2602,6 +2602,18 @@ template <class T>
 SNAKEHEAD_INLINE std::int64_t quick_size(const list<T>& l) { return static_cast<std::int64_t>(l.object()->items.size()); }
 template <class T>
 SNAKEHEAD_INLINE const T& quick_item(const list<T>& l, std::int64_t i) { return snakehead::detail::ListSlot<T>::get(l.object()->items.begin()[i]); }
+// A list that is changed as it is: no copy of a list of dynamic code's (own_list)
+template <class T>
+SNAKEHEAD_INLINE bool quick_owned(const list<T>& l)
+{
+    const Object* const o = l.object();
+    return o != nullptr && o->type == &ListObject<T>::gc_type;
+}
+template <class T>
+SNAKEHEAD_INLINE void quick_put(const list<T>& l, std::int64_t i, std::type_identity_t<T> v)
+{
+    l.object()->items.in_place(static_cast<std::size_t>(i)) = typename snakehead::detail::ListSlot<T>::type(l.in_place(v));
+}
 
 // A local of dynamic code before its first assignment: a value no script makes. bound: its read
 // where that may come first (an UnboundLocalError pending); free: the same in a closure.

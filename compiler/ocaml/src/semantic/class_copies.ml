@@ -233,7 +233,6 @@ let decide (units : unit_in list) used =
       if not (of_whichever k) then begin
         List.iter (fun (c, x) -> if x = 0 && (cls_of c).split then (if !Dynamic.why && not (Hashtbl.mem whole c) then prerr_endline (Printf.sprintf "class copies: %s of whichever place, in %s" (cls_of c).cdef.cname (key_text k)); Hashtbl.replace whole c ())) (objs p.v);
         let os = known (objs p.v) in
-        if Sys.getenv_opt "DBGK" <> None && List.length os > 1 && List.exists (fun (c,_) -> (cls_of c).cdef.cname = Sys.getenv "DBGK") os then prerr_endline ("MEET " ^ key_text k ^ " " ^ String.concat " " (List.map (fun (_, x) -> string_of_int x) os));
         together os
       end) s.places;
   Hashtbl.iter (fun c () -> together (List.filter (fun (d, _) -> d = c) all)) whole;
@@ -383,14 +382,10 @@ let decide (units : unit_in list) used =
         match List.find_opt (fun (g, _, j) -> g = f && (as_one i j || not (fn_ok f))) taken with
         | Some (_, y, _) -> unite (Of_fn (f, x)) (Of_fn (f, y)); taken
         | None -> (f, x, i) :: taken) [] fn_places) in
-  let dbg w = if Sys.getenv_opt "DBGK" <> None then List.iter (fun c -> if (cls_of c).cdef.cname = Sys.getenv "DBGK" then
-      let rec t (Kind (n, ps)) = n ^ (if ps = [] then "" else "(" ^ String.concat "; " (List.map (fun ks -> String.concat "|" (List.map t ks)) ps) ^ ")") in
-      List.iter (fun (_, os) -> prerr_endline (w ^ " GROUP " ^ String.concat "," (List.map (fun (_, x) -> string_of_int x ^ "@" ^ (match place_of x with (Some (m, l), a) -> Printf.sprintf "%s:%d/%d" m l.A.line a | _ -> "?")) os) ^ " :: " ^ String.concat " " (List.map (fun (n, ks) -> n ^ "=" ^ String.concat "|" (List.map t ks)) (List.fold_left (fun acc o -> join_sigs acc (sig_of o)) [] os)))) (groups_of c)) classes in
-  dbg "0";
-  settle (); dbg "1";
-  List.iter merge_alike classes; dbg "2";
+  settle ();
+  List.iter merge_alike classes;
   merge_fns ();
-  settle (); dbg "3";
+  settle ();
   List.iter merge_alike classes;
   settle ();
   (* (too many kinds: all of them as one) *)

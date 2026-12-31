@@ -360,6 +360,9 @@ let of_this s =
           | Some i when i > 1 && s.[i - 1] = ':' -> Hashtbl.mem members (String.sub s (i + 1) (String.length s - i - 1))
           | _ -> false))
 
+(* The locals of the function being lowered that hold an object of a class of the program's own, whose methods are all the program's *)
+let objects : (string, unit) Hashtbl.t = Hashtbl.create 16
+
 let rec uses x (e : C.expr) =
   match e with
   | C.Id s -> s = x || opaque s || mentions x s || (x = "this" && of_this s)  (* text with a call: maybe *)
@@ -419,6 +422,7 @@ let passed_only v (x : C.stmt) =
   && (let rec ncalls (e : C.expr) = match e with
       | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
       (* (print() that makes its arguments' texts one after the other keeps none of them itself: str.hpp) *)
+      | C.Call (C.Id "snakehead::not_none", [ C.Id _ ]) -> 0
       | C.Call (C.Id ("snakehead::print_in_turn" | "snakehead::print_in_turn_with" | "snakehead::print_stderr_in_turn_with"), _) -> 2
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if opaque s then 2 else 0
@@ -437,6 +441,10 @@ let passed_only v (x : C.stmt) =
           List.exists (function C.Id s -> s = v | _ -> false) args || List.exists direct args
         (* (a call of a method of `this`: its receiver, which the method keeps as an argument) *)
         | C.Call (C.Id m, _) when v = "this" && of_this m -> true
+        (* (and one of another object of the program's) *)
+        | C.Call ((C.Arrow (o, _) | C.Lined (_, C.Arrow (o, _))), _)
+          when Hashtbl.mem objects v && (match o with C.Id o | C.Call (C.Id "snakehead::not_none", [ C.Id o ]) | C.Lined (_, C.Id o) -> o = v | _ -> false) ->
+          true
         | C.Call (_, xs) -> List.exists (function C.Id s -> s = v | _ -> false) xs || List.exists direct xs
         | C.Bin (_, a, b) -> direct a || direct b
         | C.Un (_, a) | C.Lined (_, a) -> direct a

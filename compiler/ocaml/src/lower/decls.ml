@@ -348,8 +348,14 @@ let shadow_frame ?this ~recursive ~allocates ~enter ~(hir : stmt list) (params :
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    let owned = Shadow.kept_vars (collect_vars (List.map (fun (p : param) -> p.pvar) params) hir) in
-    let frame params = Shadow.frame ~owned ~recursive ~allocates ~enter ~params body in
+    let vars = collect_vars (List.map (fun (p : param) -> p.pvar) params) hir in
+    let owned = Shadow.kept_vars vars in
+    let frame params =
+      Hashtbl.reset Shadow.objects;
+      List.iter (fun (v : var) -> match v.vty with
+          | (TClass c | TOptional (TClass c)) when not v.boxed && List.for_all Twin.plain_class (c :: Twin.above c) -> Hashtbl.replace Shadow.objects v.cname_ ()
+          | _ -> ()) vars;
+      Fun.protect ~finally:(fun () -> Hashtbl.reset Shadow.objects) (fun () -> Shadow.frame ~owned ~recursive ~allocates ~enter ~params body) in
     let body = match this with
       | None -> frame ps
       | Some (c : cls) ->
