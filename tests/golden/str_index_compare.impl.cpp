@@ -303,7 +303,7 @@ std::tuple<Int, Int, Int> grow(str piece, Int n)
                     // L76: if s[i // 2] != "a":
                     //          same += 1
                     char32_t code_8{};
-                    SNK_REQUIRE(s.code(py::floordiv(Int(i), Int(2)), code_8), 76);
+                    SNK_REQUIRE(s.code(Int(py::floordiv64(i, 2)), code_8), 76);
                     if (code_8 != U'a') {
                         same += 1;  SNK_KEEP(same);
                     }

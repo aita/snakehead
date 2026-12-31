@@ -163,7 +163,7 @@ list<double> make(str kind, Int n, Int seed)
                     SNK_REQUIRE(py::to_float(n - i, value_3), 53);
                     out_.append(value_3);
                 } else if (kind == "sawtooth") {
-                    out_.append(py::to_float(Int(i) % 23));
+                    out_.append(py::to_float(py::small(py::mod64(i, 23))));
                 } else if (kind == "nan") {
                     out_.append(r % 9 == 0 ? nan : py::to_float(r % 1000));
                 } else {

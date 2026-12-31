@@ -317,7 +317,7 @@ void move(World* w, Int me, Int rounds)
                 held = unpacked58_2;  SNK_KEEP(held);
                 threads_marked_words::check(held);  SNK_CHECK(59);
                 Slot* after = py::load(a->next);  SNK_KEEP(after);
-                py::store(a, a->next, Int(r) % 3 != 0 ? b : nullptr);
+                py::store(a, a->next, py::small(py::mod64(r, 3)) != 0 ? b : nullptr);
                 if (after != none && !py::load(after->text).startswith("slot")) {
                     py::load_global(threads_marked_words::WRONG).append("a slot");
                 }

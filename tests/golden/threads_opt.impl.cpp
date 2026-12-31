@@ -151,14 +151,14 @@ void own(Int k, Int rounds)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(39);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                std::int64_t n = (Int(i) % 10).value();
+                std::int64_t n = py::mod64(i, 10);
                 {
                     auto held_2 = py::load_global(threads_opt::LOCK);  SNK_KEEP(held_2);
                     SNK_WITH(held_2, 41, bool) {
                         // L42: TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) +
                         //         ">"
                         str value_3;  SNK_KEEP(value_3);
-                        if (Int(i) % 40 != 0) {
+                        if (py::small(py::mod64(i, 40)) != 0) {
                             value_3 = py::format(py::load_global(threads_opt::TEXTS).get(k, "<"),
                                     n);  SNK_KEEP(value_3);
                         } else {
@@ -183,11 +183,11 @@ void own(Int k, Int rounds)
                     for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
                         py::load_global(threads_opt::OWN).set(
                                 py::own::add<1>(py::own::add<1>(k * 1000,
-                                py::small((Int(i) % 50).value() * 4)), py::small(j)),
+                                py::small(py::mod64(i, 50) * 4)), py::small(j)),
                                 py::own::add<1>(py::load_global(threads_opt::OWN).get(
                                 py::own::add<1>(py::own::add<1>(k * 1000,
-                                py::small((Int(i) % 50).value() * 4)), py::small(j)), 0) +
-                                py::small(j), Int(1)));
+                                py::small(py::mod64(i, 50) * 4)), py::small(j)), 0) + py::small(j),
+                                Int(1)));
                     }
                 }
             }

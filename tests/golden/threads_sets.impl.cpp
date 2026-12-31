@@ -209,7 +209,8 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(33);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                Int mine = py::own::add<3>(who * 10000, Int(i) % 50);  SNK_KEEP(mine);
+                Int mine = py::own::add<3>(who * 10000, py::small(py::mod64(i, 50)));
+                        SNK_KEEP(mine);
                 py::load(s->ints).add(mine);
                 // L36: s.words.add(f"w{mine}")
                 set<str> snk_u = py::load(s->words);  SNK_KEEP(snk_u);
@@ -250,7 +251,7 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                             SNK_DROP(value_10);
                 }
                 bool ok = and_3;
-                if (Int(i) % 3 == 0) {
+                if (py::small(py::mod64(i, 3)) == 0) {
                     py::load(s->ints).remove(mine);  SNK_CHECK(46);
                     // L47: s.words.discard(f"w{mine}")
                     set<str> snk_u_9 = py::load(s->words);  SNK_KEEP(snk_u_9);

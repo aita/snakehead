@@ -1464,35 +1464,35 @@ f 40 51 24 __eq__
 79 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
 80 11 print("wrong", i)
 88 9 s += str(i % 10)
-89 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
-90 11 print("wrong", i)
-95 12 return s
-f 55 96 6 grown
-99 28 def main() -> None:
-104 29 s = "alphabet"
-113 30 first = hash(s)
-114 31 print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"), hash(s[5:]) == hash("bet"))
-118 32 print(len(s), len(s[1:]), s[-1], len(""), hash("") == hash(s[:0]))
-125 33 print(grown(10))
-127 35 for t in ["", "a", "\x7f", "\x80", "é", "naïve", "日本語", "x" * 200, "é" * 200]:
-131 36 h = hash(t)
-132 37 print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :] if t else True)
-138 38 d = {}
-139 39 for i, w in enumerate("one two three two one naïve naïve".split()):
-148 40 d[w] = d.get(w, 0) + i
-155 41 print(d)
-157 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
-161 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
-172 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
-179 45 sys.stdout.flush()
-f 100 182 28 main
-185 3 import sys
-191 48 main()
-f 186 192 1 <module>
-196 3 import sys
-g 239
-240 3 import sys
-g 243
-244 3 import sys
-g 246
-247 3 import sys
+90 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
+91 11 print("wrong", i)
+96 12 return s
+f 55 97 6 grown
+100 28 def main() -> None:
+105 29 s = "alphabet"
+114 30 first = hash(s)
+115 31 print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"), hash(s[5:]) == hash("bet"))
+119 32 print(len(s), len(s[1:]), s[-1], len(""), hash("") == hash(s[:0]))
+126 33 print(grown(10))
+128 35 for t in ["", "a", "\x7f", "\x80", "é", "naïve", "日本語", "x" * 200, "é" * 200]:
+132 36 h = hash(t)
+133 37 print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :] if t else True)
+139 38 d = {}
+140 39 for i, w in enumerate("one two three two one naïve naïve".split()):
+149 40 d[w] = d.get(w, 0) + i
+156 41 print(d)
+158 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
+162 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
+173 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
+180 45 sys.stdout.flush()
+f 101 183 28 main
+186 3 import sys
+192 48 main()
+f 187 193 1 <module>
+197 3 import sys
+g 240
+241 3 import sys
+g 244
+245 3 import sys
+g 247
+248 3 import sys

@@ -227,7 +227,7 @@ Node* chain(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(head); SNK_POLL(85);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(head);
-                head = py::init(py::make<Node>(), Int(i) % 10, head);
+                head = py::init(py::make<Node>(), py::small(py::mod64(i, 10)), head);
             }
         }
     }

@@ -342,7 +342,7 @@ std::pair<Int, Int> fibs(Int n)
             std::pair<Int, Int> values_1 = std::pair<Int, Int>{b, a + b};
             a = values_1.first;
             b = values_1.second;
-            if (Int(i) % 50 == 7) {
+            if (py::small(py::mod64(i, 50)) == 7) {
                 p = a;
             }
             if (i == n - 3) {

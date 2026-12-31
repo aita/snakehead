@@ -500,6 +500,7 @@ PROGRAMS += [
     ("spent_texts", "tests/modules/spent_texts/spent_texts.py", "tests/modules/spent_texts/spent_texts.py", []),
     ("opt_spread", "tests/modules/opt_spread/opt_spread.py", "tests/modules/opt_spread/opt_spread.py", []),
     ("opt_spread_own", "tests/modules/opt_spread_own/opt_spread_own.py", "tests/modules/opt_spread_own/opt_spread_own.py", []),
+    ("int_counter_divided", "tests/modules/int_counter_divided/int_counter_divided.py", "tests/modules/int_counter_divided/int_counter_divided.py", []),
     ("dynamic_deque_reversed", "tests/modules/dynamic_deque_reversed/dynamic_deque_reversed.py", "tests/modules/dynamic_deque_reversed/dynamic_deque_reversed.py", []),
     ("dynamic_enum_members", "tests/modules/dynamic_enum_members/dynamic_enum_members.py", "tests/modules/dynamic_enum_members/dynamic_enum_members.py", []),
     ("std_graphlib_random", "tests/modules/std_graphlib_random/std_graphlib_random.py", "tests/modules/std_graphlib_random/std_graphlib_random.py", []),

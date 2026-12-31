@@ -56,7 +56,8 @@ list<Node*> fill(dict<Node*, Int> d, Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(d, comp); SNK_POLL(13);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(d, comp);
-                comp.append(Int(i) % 3 == 0 ? static_cast<Node*>(py::init(py::make<Leaf>(), i))
+                comp.append(py::small(py::mod64(i, 3)) == 0
+                        ? static_cast<Node*>(py::init(py::make<Leaf>(), i))
                         : py::init(py::make<Node>(), i));
             }
         }

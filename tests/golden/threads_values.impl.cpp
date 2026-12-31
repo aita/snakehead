@@ -231,7 +231,7 @@ void write(Int sign, Int rounds)
                         std::pair<str, Int>{tmp_3, n}));
                 py::store(b, b->four, py::stored<Four>(b, Four{n, n + 1, n + 2, n + 3}));
                 py::store(b, b->either, py::stored<Optional<std::pair<Int, Int>>>(b,
-                        Int(i) % 5 == 0 ? Optional<std::pair<Int, Int>>{py::nothing}
+                        py::small(py::mod64(i, 5)) == 0 ? Optional<std::pair<Int, Int>>{py::nothing}
                         : Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{n, n}}));
                 // L74: b.mixed = str(n) if i % 2 == 0 else n
                 std::variant<Int, str> value_14;  SNK_KEEP(value_14);

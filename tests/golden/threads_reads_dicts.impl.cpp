@@ -284,7 +284,7 @@ void write(Int rounds)
                         py::load(py::load_global(threads_reads_dicts::ALL)->by_pair), by_pair,
                         places, r);  SNK_CHECK(90);
                 py::load(py::load_global(threads_reads_dicts::ALL)->numbers).add_or(1000, 0, 7);
-                if (Int(k) % 50 == 0) {
+                if (py::small(py::mod64(k, 50)) == 0) {
                     dict<str, Node*> comp_12;  SNK_KEEP(comp_12);
                     Int count93_48 = 0;  SNK_KEEP(count93_48);
                     for (str counted93_48 : names) {  SNK_KEEP(counted93_48); SNK_GC_POLL(93);

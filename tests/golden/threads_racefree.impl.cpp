@@ -192,14 +192,16 @@ void pay(Int rounds)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(71);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                py::load_global(threads_racefree::ACCOUNT)->add(Int(i) % 7);  SNK_CHECK(72);
+                py::load_global(threads_racefree::ACCOUNT)->add(py::small(py::mod64(i, 7)));
+                        SNK_CHECK(72);
                 {
                     auto held_2 = py::load_global(threads_racefree::COUNT_LOCK);  SNK_KEEP(held_2);
                     SNK_WITH(held_2, 73, bool) {
                         py::store_global(threads_racefree::COUNT,
                                 py::stored_global<Int>(py::load_global(threads_racefree::COUNT) +
                                 1));
-                        py::load_global(threads_racefree::WORDS).add(py::to_str(Int(i) % 50));
+                        py::load_global(threads_racefree::WORDS).add(
+                                py::to_str(py::small(py::mod64(i, 50))));
                     } SNK_END_WITH
                 }
                         SNK_PASS();
