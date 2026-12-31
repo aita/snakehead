@@ -172,6 +172,12 @@ class Flat:
                 return args[0]
             if sh.kind != PTRADD and sh.kind != SUB and self.what[args[0]] == INT and self.num[args[0]] == 0 and sh.kind not in [SHL, ASHR, LSHR]:
                 return args[1]
+        if sh.kind == AND and not self.plain and self.what[args[1]] == INT and self.what[args[0]] == MADE and self.num[args[0]] >= 0:
+            i = self.num[args[0]]  # (x | 8) & 1: x & 1
+            if self.shapes.all[self.shape[i]].kind == OR:
+                k = self.find(self.args[i][1])
+                if self.what[k] == INT and self.num[k] & self.num[args[1]] == 0:
+                    args = [self.find(self.args[i][0]), args[1]]
         n = self.inst(s, args)
         out = -1
         for t in sh.results:

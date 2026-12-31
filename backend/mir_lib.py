@@ -16,7 +16,7 @@ def open_image(data: list[int], signatures: list[int]) -> int:
 
 
 def compile_loop(image: int, name: list[int], head: int, held: list[int], fail: int, every: int, registers: int, lose: int, layout: int, seen: list[int]) -> list[int]:
-    return session.compile(image, bytes(name).decode("utf-8", "surrogateescape"), head, held, fail, every, registers, lose != 0, layout, seen)
+    return session.compile(image, bytes(name).decode("utf-8", "surrogateescape"), head, held, fail, every, registers, lose & 1 != 0, layout, seen + ([-1, 1] if lose & 2 else []))
 
 
 def said() -> list[int]:

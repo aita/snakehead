@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""What was read before, or just written, is not read again.
+"""What was read before, or just written, is not read again; nor is what was worked out before, or a branch asked whose answer is known.
 
 Only loads that say of which memory they are (`mem: field`) are looked at: one that says nothing may be asked anew for a reason.
 
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from snkbe.cfg import Graph
 from snkbe.flat import INT, MADE, SYM, Flat
-from snkbe.shape import ADDR, LOAD, PTRADD, STORE
+from snkbe.shape import ADD, ADDR, ICMP, LOAD, MUL_OVF, ADD_OVF, LSHR, PTRADD, STORE
 
 ANYWHERE = "any"
 
@@ -25,7 +25,7 @@ class Loads:
         self.apart = apart
         self.gone = 0
         # places: a base, an offset, a type and a region, by number
-        self.ids: dict[tuple[int, int, int], int] = {}
+        self.ids: dict[tuple[int, int, int, str], int] = {}
         self.offset: list[int] = []
         self.region: list[str] = []
         self.base = -1
@@ -35,6 +35,9 @@ class Loads:
         # where ways with different values meet: the block, the place, and what each way in has (a value, or -2 and below: another of these)
         self.meet: list[tuple[int, int, list[tuple[int, int]]]] = []
         self.met: dict[int, int] = {}  # ... those that have a parameter
+        self.graph = f.graph()
+        self.had: dict[tuple[int, int, int], tuple[int, int]] = {}  # by an instruction and its operands: its first result, and the block that has it
+        self.asked: dict[int, list[tuple[int, int]]] = {}  # by a truth value: blocks that are reached only if it is true (1) or not (0)
 
     def address(self, v: int) -> None:
         """Its base and the bytes behind it."""
@@ -59,7 +62,7 @@ class Loads:
 
     def place(self, address: int, t: int, region: str) -> int:
         self.address(address)
-        key = (self.base, self.bytes, t)
+        key = (self.base, self.bytes, t, region)
         n = self.ids.get(key, -1)
         if n < 0:
             n = len(self.offset)
@@ -114,7 +117,7 @@ class Loads:
 
     def run(self) -> None:
         f = self.f
-        g = f.graph()
+        g = self.graph
         for v in range(len(f.type)):
             if f.what[v] == SYM and f.same[v] == v:
                 name = f.symbols[f.num[v]]
@@ -122,6 +125,14 @@ class Loads:
                     f.same[v] = self.symbols[name]
                 else:
                     self.symbols[name] = v
+        numbers: dict[tuple[int, int], int] = {}  # (a large number is a new value each time that it is written)
+        for v in range(len(f.type)):
+            if f.what[v] == INT and f.same[v] == v:
+                n = numbers.get((f.type[v], f.num[v]), -1)
+                if n < 0:
+                    numbers[(f.type[v], f.num[v])] = v
+                else:
+                    f.same[v] = n
         all_shapes = f.shapes.all
         writes: list[list[tuple[str, int]]] = [[] for _ in f.insts]
         for b in g.order:
@@ -130,6 +141,7 @@ class Loads:
                     writes[b] += self.written(i)
         none: dict[int, int] = {}
         after = [none for _ in f.insts]
+        decided = False
         for b in g.order:
             state: dict[int, int] = {}
             above = [p for p in g.preds[b] if not g.back_edge(p, b)]
@@ -153,6 +165,7 @@ class Loads:
             if all_shapes[f.shape[f.insts[b][0]]].kind != f.shapes.all[f.shapes.unreachable].kind:
                 self.block(b, state)
             after[b] = state
+            decided = self.branch(b) or decided
         for b in g.order:
             for i in f.insts[b]:
                 args = f.args[i]
@@ -162,6 +175,31 @@ class Loads:
                 given = f.given[e]
                 for k in range(len(given)):
                     given[k] = f.find(given[k])
+        if decided:
+            f.drop_unreached()
+
+    def branch(self, b: int) -> bool:
+        """What a branch says to the blocks that it alone leads to; or that it is known where it goes: then it does."""
+        f = self.f
+        last = f.insts[b][-1]
+        if f.shape[last] != f.shapes.brif:
+            return False
+        c = f.find(f.args[last][0])
+        e = f.edges[last]
+        for at, true in self.asked.get(c, []):
+            if self.graph.dominates(at, b):
+                f.shape[last] = f.shapes.br
+                f.args[last] = []
+                f.edges[last] = e if true else e + 1
+                return True
+        if f.to[e] != f.to[e + 1]:
+            for i in range(2):
+                to = f.to[e + i]
+                if len(self.graph.preds[to]) == 1:
+                    if c not in self.asked:
+                        self.asked[c] = []
+                    self.asked[c].append((to, 1 - i))
+        return False
 
     def loop_writes(self, g: Graph, head: int, writes: list[list[tuple[str, int]]]) -> list[tuple[str, int]]:
         seen = {head: True}
@@ -193,6 +231,15 @@ class Loads:
                         self.gone += 1
                         continue
                     state[n] = r
+            elif ADD <= sh.kind <= LSHR or ADD_OVF <= sh.kind <= MUL_OVF or sh.kind in [ICMP, PTRADD]:
+                key = (f.shape[i], args[0], args[1])
+                have = self.had.get(key, (-1, -1))
+                if have[0] >= 0 and self.graph.dominates(have[1], b):
+                    for k in range(len(sh.results)):
+                        f.same[r + k] = f.find(have[0] + k)
+                    self.gone += 1
+                    continue
+                self.had[key] = (r, b)
             elif sh.writes:
                 for w, at in self.written(i):
                     self.kill(state, w, at)

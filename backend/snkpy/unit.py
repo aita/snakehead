@@ -72,6 +72,9 @@ SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
 FUNCTION = 1 << 40  # and up: its functions' records, and
+NEGATIVE = 1 << 45  # with a pc: ... that an index was negative there, or none of the list's
+NO_MORE = -1  # in what is known: nothing is asked for
+MET = 1 << 44  # with a pc: in what is known, a type
 MADE = 1 << 44  # and up: what new objects need: 1 << 40 times which of these
 # a class's type, the free cells for its objects, a list's type by its kind, that of a list's items' block, the free cells of a size; type.ref(n)
 # and that as an Any; a function as a value; what a tuple of a type has behind its number of fields, and a tuple's type;
@@ -140,7 +143,8 @@ class Unit(Front):
         self.vtable = layout >> 32 & 0xFFFF
         self.unit_at = layout >> 48  # where a function's record has its unit; its form is 16 bytes further
         self.frame = -1  # the VM's, of the function
-        self.seen_words = seen
+        self.seen_words = seen  # (and MET and a pc: the type that all had that an UNBOX met; 0: not all)
+        self.settles = NO_MORE not in seen  # it is made anew once it has recorded enough
         self.recorded: list[int] = []  # the pcs whose words are recorded
         self.forms = forms
         self.result = self.k.at(func.result)
@@ -1017,6 +1021,21 @@ class Unit(Front):
         self.guards += 1
         return self.op(name, args, way.block)
 
+    def item(self, xs: int, i: int) -> int:
+        """The place of an item. A negative index is not looked for until one was met here."""
+        m = self.b
+        x = m.find(i)
+        if self.pc | NEGATIVE in self.seen_words or m.what[x] == INT and m.num[x] < 0:
+            return super().item(xs, i)
+        before = self.failed
+        self.failed = self.leaves(self.pc, self.regs, True)
+        self.failed.last = self.pc | NEGATIVE
+        self.guard(self.core("set", [self.core("and", [i, m.number(T_I64, 1)]), m.number(T_I64, 0)]))
+        k = self.core("ashr", [i, m.number(T_I64, 1)])
+        self.guard(self.core("not under", [k, self.core("load word in size", [self.offset(xs, 16)])]))
+        self.failed = before
+        return k
+
     def guard(self, failed: int) -> None:
         way = self.fails()
         if self.forces():
@@ -1043,7 +1062,7 @@ class Unit(Front):
     def core_shape(self, name: str) -> int:
         kit = self.kit
         i64 = kit.types[T_I64]
-        if name in ["add", "and", "mul", "shl", "xor", "sub", "lshr"]:
+        if name in ["add", "and", "mul", "shl", "xor", "sub", "lshr", "ashr"]:
             return kit.simple(name, i64, [T_I64, T_I64], [T_I64])
         if name == "above":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "ugt")
@@ -1552,10 +1571,17 @@ class Unit(Front):
         return [differ, m.go(-1, [self.core("is set" if turned else "none of", [apart, m.number(T_I64, 0)])])]
 
     def open_any(self, pc: int) -> None:
-        """The object itself, if its type is the one that was met here first; else the VM looks."""
+        """The object itself, if its type is the one that was met here first; else the VM looks. If all had one type the code asks for that alone."""
         m = self.b
         _, a, b, _ = self.parts(pc)
         x = self.have(b)
+        t = self.seen_words.get(MET + pc, 0)
+        if t:
+            self.fails()
+            self.guard(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]))
+            self.guard(self.core("is set", [self.core("load word in fixed", [x]), m.number(T_I64, t)]))
+            self.env[a] = x
+            return
         no: list[int] = []
         slow: list[int] = []
         far, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
@@ -1874,16 +1900,16 @@ class Unit(Front):
                 self.recorded.append(pc)
             if pc in self.recorded:
                 self.core("store any in vm", [x, self.place(SEEN + self.recorded.index(pc))])
-                # (a number is worth other code: left once it was often met)
+                # (left once enough was met here, for code that records nothing; a number is worth it much sooner)
                 m = self.b
                 no: list[int] = []
                 way = self.fails()
-                number, other = m.branch(self.core("above", [x, m.number(T_I64, 0xFFFFFFFFFFFF)]), -1, no, -1, no)
-                m.enter([number] if number >= 0 else no, no, 0)
-                left = self.core("add", [self.core("load word", [self.place(FAILS)]), m.number(T_I64, -1)])
+                number = self.core("above", [x, m.number(T_I64, 0xFFFFFFFFFFFF)])
+                by = self.core("select", [number, m.number(T_I64, -64), m.number(T_I64, -1 if self.settles else 0)])
+                left = self.core("add", [self.core("load word", [self.place(FAILS)]), by])
                 self.core("store word in vm", [left, self.place(FAILS)])
                 on, _ = m.branch(self.core("not below", [left, m.number(T_I64, 0)]), -1, no, way.block, no)
-                m.enter([on, other], no, 0)
+                m.enter([on], no, 0)
         return x
 
     def stored(self, r: int, t: int) -> int:
@@ -2326,7 +2352,7 @@ class Unit(Front):
             m.here = w.block
             if w.counts:
                 at = self.place(FAILS)
-                left = self.core("add", [self.core("load word", [at]), m.number(T_I64, -1)])
+                left = self.core("add", [self.core("load word", [at]), m.number(T_I64, -64)])
                 self.core("store word in vm", [m.number(T_I64, -1) if w.asks and self.recorded else left, at])
                 # (the VM asks: another code for this loop is of no use where an instruction is not taken)
                 self.core("store word in vm", [m.number(T_I64, -1 - w.last if w.asks else w.last), self.place(LAST)])

@@ -87,6 +87,8 @@ class Allocation:
                 elif kind == ADDR:
                     plan = f.shapes.all[f.shape[n]].plan
                     p = f.find(a[0])
+                    if len(plan) == 1 and f.what[p] == MADE and p not in index:
+                        base[f.first[n]], far[f.first[n]] = base.get(p, p), plan[0] + far.get(p, 0)
                     if len(plan) == 2 and plan[1] in [1, 2, 4, 8] and f.what[p] == MADE:
                         i = f.find(a[1])
                         if f.what[i] == MADE and f.type[i] == T_I64 and p not in index:
@@ -324,6 +326,7 @@ class Allocation:
         changed = [r for r in CALLER_SAVED if r in any_int]
         any_float = FLOATS[: self.registers]
         none: list[int] = []
+        until: list[int] = []  # by slot of the frame: where the last value in it ends
         holds = [[-1] * 16, [-1] * 16]  # by register, of ints and of floats: the value in it
         for v in self.values:
             at = self.start[v]
@@ -361,8 +364,14 @@ class Allocation:
             if last != v:
                 self.place[v] = self.place[last]
                 held[self.place[v]] = v
-            self.slots += 1
-            self.place[last] = -1 - self.slots
+            slot = 0
+            while slot < self.slots and until[slot] >= self.start[last]:
+                slot += 1
+            if slot == self.slots:
+                self.slots += 1
+                until.append(0)
+            until[slot] = self.end[last]
+            self.place[last] = -2 - slot
         for i in self.across:
             self.across[i] = [v for v in self.across[i] if self.place[v] >= 0 and (floats_of[f.type[v]] or self.place[v] not in CALLEE_SAVED)]
             self.saves = max(self.saves, len(self.across[i]))

@@ -213,7 +213,10 @@ class Emitter:
         order = [b for b in self.a.order if not self.a.cold[b]] + [b for b in self.a.order if self.a.cold[b]]
         for b in order:
             self.labels[b] = asm.label()
+        g = self.a.graph
         for i in range(len(order)):
+            if any([g.back_edge(p, order[i]) for p in g.preds[order[i]]]):
+                asm.align()
             asm.here(self.labels[order[i]])
             self.next = order[i + 1] if i + 1 < len(order) else -1
             self.block(order[i])
@@ -230,8 +233,12 @@ class Emitter:
             if count and self.is_mask(insts[count - 1], fused):
                 count -= 1
                 masked = insts[count]
+        told = -1  # a comparison that others read too: its flags are there for the branch
+        if count and fused < 0 and self.shapes.all[f.shape[last]].kind == BRIF and f.first[insts[count - 1]] == f.args[last][0] and self.shapes.all[f.shape[insts[count - 1]]].kind == ICMP:
+            count -= 1
+            told = insts[count]
         polled = -1  # a load of which the branch behind it asks alone whether it is 0, or less
-        if count and self.shapes.all[f.shape[last]].kind == BRIF and masked < 0 and self.polls(insts[count - 1], last, fused):
+        if count and self.shapes.all[f.shape[last]].kind == BRIF and masked < 0 and told < 0 and self.polls(insts[count - 1], last, fused):
             count -= 1
             polled = insts[count]
         k = 0
@@ -244,7 +251,7 @@ class Emitter:
                 self.move(self.place[f.first[n]], self.choose(n, by[0]), False)
                 continue
             self.inst(n)
-        self.end(last, fused, masked, polled)
+        self.end(last, fused, masked, polled, told)
 
     def selects(self, n: int, by: int) -> bool:
         """Whether a comparison is read by the select behind it alone."""
@@ -300,7 +307,7 @@ class Emitter:
             raise Refused("many results")
         return out
 
-    def end(self, last: int, test: int, masked: int, polled: int) -> None:
+    def end(self, last: int, test: int, masked: int, polled: int, told: int) -> None:
         asm = self.asm
         f = self.f
         kind = self.shapes.all[f.shape[last]].kind
@@ -326,9 +333,11 @@ class Emitter:
                 else:
                     asm.four(number)
                 conds = [NE_ if test < 0 else CONDITIONS[self.shapes.all[f.shape[test]].pred]]
+            elif told >= 0:
+                conds = self.flag(told, self.place[f.first[told]])
             else:
                 conds = [NE_] if test < 0 else self.test(test, masked)
-            if test < 0 and polled < 0:
+            if test < 0 and polled < 0 and told < 0:
                 r = self.int_register(f.args[last][0], RAX)
                 asm.test(r, r)
             e = f.edges[last]
@@ -413,18 +422,19 @@ class Emitter:
         self.binary(n, sh)
         return [O]
 
-    def flag(self, n: int, to: int) -> None:
-        """The same as a value, 1 or 0."""
+    def flag(self, n: int, to: int) -> list[int]:
+        """The same as a value, 1 or 0. The flags of a comparison of ints stay."""
         asm = self.asm
         conds = self.test(n, -1)
         if len(conds) == 1 and to >= 0:
             asm.setcc(conds[0], RAX, to)
-            return
+            return conds
         asm.setcc(conds[0], RAX)
         if len(conds) == 2:
             asm.setcc(conds[1], RDX)
             asm.alu(AND_ if conds[0] == E else OR_, RAX, RDX)
         self.move(to, RAX, False)
+        return conds
 
     def choose(self, n: int, cond: int) -> int:
         """A select, by the flags: where it is worked out."""

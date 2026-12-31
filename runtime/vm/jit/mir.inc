@@ -13,7 +13,7 @@ extern "C" [[gnu::weak]] long snkmir_loop(long image, const char* name, std::siz
                                           std::int64_t* out, std::size_t room, char* said, std::size_t said_room);
 
 constexpr std::size_t mir_room = std::size_t{1} << 20;
-constexpr std::int64_t mir_fails = 200;   // the guards of a loop's code that may fail before it is given up
+constexpr std::int64_t mir_fails = 200 * 64;   // the guards of a loop's code that may fail before it is given up, 64 each (and each word that it records)
 constexpr int mir_learns = 8;             // ... and how often again at once, for what an Any turned out to hold
 constexpr int mir_turns = 8;              // ... and because it is entered with other types than before (a function that is called with several)
 constexpr int mir_tries = 3;              // how often a loop is compiled, each time for what it holds then
@@ -478,7 +478,7 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
     if (std::exchange(mir_under_way.deep, false)) {
     } else if (absent != nullptr) {
         if (absent->no_unit || absent->unit != nullptr || loop->waits > mir_waits) {
-            loop->fails--;
+            loop->fails -= 64;
             loop->last = -1 - static_cast<std::int64_t>(static_cast<std::uint32_t>(status));
         } else if (absent->jit == nullptr) {
             absent->met = true;
@@ -748,10 +748,17 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         constexpr std::int64_t no_number = 4096;
         bool mixed = false;
         for (std::size_t i = 0; i < before && loop->known.size() == before && !mixed; i += 2)
-            if (loop->known[i] == loop->last && (loop->known[i + 1] >> 48) != 0) {
+            if (loop->known[i] == (loop->last | std::int64_t{1} << 44) && loop->last >= 0 && loop->known[i + 1] != 0) {
+                mixed = true;   // (an object of another type: below)
+            } else if (loop->known[i] == loop->last && (loop->known[i + 1] >> 48) != 0) {
                 loop->known[i + 1] = no_number;
                 mixed = true;
             }
+        if (loop->last > 0 && (loop->last >> 45) == 1) {   // (an index that is negative, or beyond the end: unit.py, item)
+            loop->known.push_back(std::exchange(loop->last, loop->last & 0xffffffff));
+            loop->known.push_back(1);
+            mixed = true;
+        }
         if (loop->known.size() == before && !mixed) {
             mir.dropped++;
             const bool entered = loop->last == static_cast<std::int64_t>(loop->pc == whole_pc ? 0 : loop->pc);
@@ -774,6 +781,21 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
             // (with the types it is entered with now)
         }
         loop->learns += mixed ? 0 : 1;
+        // (the types that an UNBOX met, where it was one: the next code asks for that alone; 0 once that failed)
+        constexpr std::int64_t met = std::int64_t{1} << 44;
+        for (std::size_t i = 0; i < loop->known.size(); i += 2)
+            if (loop->known[i] == (loop->last | met) && loop->last >= 0)
+                loop->known[i + 1] = 0;
+        for (const auto& [which, c] : loop->cells) {
+            const std::int64_t at = which & 0x1fffffff;
+            bool there = false;
+            for (std::size_t i = 0; i < loop->known.size(); i += 2)
+                there = there || loop->known[i] == (at | met);
+            if (!there && which >> 43 == 1 && (which >> 29 & 1) == 0 && c->place[0] != 0 && c->place[0] >> 48 == 0 && c->place[1] == 0) {
+                loop->known.push_back(at | met);
+                loop->known.push_back(static_cast<std::int64_t>(c->place[0]));
+            }
+        }
         mir.learnt++;
     }
     loop->left = INT64_MAX;
@@ -796,7 +818,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     std::fill(std::begin(none_known), std::end(none_known), std::int64_t{4096});
     const std::int64_t* const held = loop->pc == whole_pc && loop->turned >= 2 ? none_known : reinterpret_cast<const std::int64_t*>(R);
     const long n = snkmir_loop(image, fn->name.data(), fn->name.size(), loop->pc == whole_pc ? -1 : long{loop->pc}, held, fn->nregs, mir.fail, mir.every, mir.regs,
-                               mir.lose, mir_layout(), loop->known.data(), loop->known.size(), out.get(), mir_room, said, sizeof said);
+                               mir.lose | (loop->learns < mir_learns - 2 ? 0 : 2), mir_layout(), loop->known.data(), loop->known.size(), out.get(), mir_room, said, sizeof said);
     if (mir.why)
         snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + (n > 0 ? ": compiled" : std::string(": ") + said));
     if (n <= 0) {

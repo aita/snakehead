@@ -16,6 +16,10 @@ ADD_, OR_, AND_, SUB_, XOR_, CMP_ = 0x03, 0x0B, 0x23, 0x2B, 0x33, 0x3B  # the di
 O, NO, B, AE, E, NE_, BE, A, S, NS, P, NP, L, GE, LE, G = range(16)
 SHL_, SHR_, SAR_ = 4, 5, 7
 ADDSD, MULSD, SUBSD, DIVSD, SQRTSD = 0x58, 0x59, 0x5C, 0x5E, 0x51
+NOTHING = [
+    [0x90], [0x66, 0x90], [0x0F, 0x1F, 0x00], [0x0F, 0x1F, 0x40, 0x00], [0x0F, 0x1F, 0x44, 0x00, 0x00], [0x66, 0x0F, 0x1F, 0x44, 0x00, 0x00],
+    [0x0F, 0x1F, 0x80, 0x00, 0x00, 0x00, 0x00], [0x0F, 0x1F, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00], [0x66, 0x0F, 0x1F, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00],
+]  # fmt: skip
 NEAR = 1 << 40  # with the place of a symbol: how far it is, in four bytes, and not its address
 TWO = 0x100  # an instruction's number with 0x0F before it
 
@@ -258,6 +262,15 @@ class Asm:
         self.op(0x66, 8, TWO | 0x6E, to, r)
 
     # ---- where it goes
+
+    def align(self) -> None:
+        """To a multiple of 16, by instructions that do nothing (of up to 9 bytes)."""
+        n = -len(self.code) & 15
+        while n:
+            k = min(n, 9)
+            for b in NOTHING[k - 1]:
+                self.byte(b)
+            n -= k
 
     def label(self) -> int:
         self.labels.append(-1)

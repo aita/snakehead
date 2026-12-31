@@ -15,6 +15,7 @@ from snkpy.kinds import *
 from snkpy.opcodes import *
 
 LONGEST = 80  # instructions, with what it calls
+ITSELF = 60  # ... of a function whose own body goes in where it calls itself, once: the calls within that body stay
 DEEPEST = 3  # calls that are open at once
 A_READ = [R_A, R_AB, R_ABC, R_AC, R_FROM_A, R_CHECK]
 B_READ = [R_B, R_BC, R_AB, R_ABC, R_FROM_B, R_SLICE]
@@ -117,16 +118,24 @@ class Inliner:
         self.lengths[name] = n
         return n
 
+    def calls_itself(self, func: Func, sites: list[int], types: list[list[int]]) -> bool:
+        """Whether its body goes in where it calls itself: a short one, at few places."""
+        code = Code(func)
+        code.decode()
+        n = sum([len(code.block(s)) for s in code.starts if not self.ends_in_raise(code, s)])
+        return not func.handlers and n <= ITSELF and 0 < len([pc for pc in sites if self.callee(func, pc, types) == func.name]) <= 3
+
     def put(self, func: Func, sites: list[int], types: dict[str, list[list[int]]]) -> Func:
         """The function with bodies in place of these calls, where they can go in; `types`: of every function that is asked for."""
         out = Func(func.name, func.nregs, func.params, func.result, list(func.code), func.lines, func.handlers, func.declared)
         todo = [(pc, -1) for pc in reversed(sites)]
+        itself = self.calls_itself(func, sites, types[func.name])
         while todo:
             pc, parent = todo.pop()
             inside = func if parent < 0 else self.image.functions[out.regions[parent].name]
             own = pc if parent < 0 else pc - out.regions[parent].start
             name = self.callee(inside, own, types[inside.name])
-            if not name or self.length(name, types) < 0:
+            if not name or self.length(name, types) < 0 and not (itself and parent < 0 and name == func.name):
                 continue
             f = self.image.functions[name]
             shift = out.code[pc] >> 8 & 255

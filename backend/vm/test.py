@@ -1441,6 +1441,24 @@ def objects(n: int) -> int:
     return s
 
 
+def two_names(n: int, at: One) -> int:
+    """One object by two names, made here: what is written by the one is read by the other."""
+    s = 0
+    for i in range(n):
+        a = One(i)
+        b = a if i & 1 else at
+        a.x = 5
+        b.x = i + 7
+        s += a.x * 3 + b.x
+        xs = [i, 1]
+        ys = xs if i & 2 else [3, 4]
+        xs[0] = 5
+        ys[0] = i
+        ys.append(2)
+        s += xs[0] + len(xs) * 10 + ys[0]
+    return s
+
+
 def ints(n: int) -> int:
     s = 0
     last = [0]
@@ -1499,7 +1517,7 @@ def raises(n: int) -> int:
 
 def main() -> None:
     for n in (0, 1, 30, 1500):
-        print(objects(n), ints(n), others(n))
+        print(objects(n), two_names(n, One(1)), ints(n), others(n))
         print(raises(n), rest(n))
     for d in range(9):
         print(total(tree(d, 1)))
