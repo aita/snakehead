@@ -126,6 +126,7 @@ let module_ (m : A.module_) : A.module_ =
           | A.FunctionDef ({ decorators = []; _ } as f) when List.mem_assoc f.fname methods ->
             let n = List.assoc f.fname methods in
             Hashtbl.replace Diag.shown_names n f.fname;
+            Ctxmgr.name_source n b.sloc.line f.fname;
             [ { b with s = A.FunctionDef { f with fname = n } } ]
           | _ -> [ b ]) c.cbody in
       let above = List.concat_map (fun (b : A.expr) -> match b.desc with A.Name n -> Option.value (Hashtbl.find_opt owners n) ~default:[] | _ -> []) c.bases in

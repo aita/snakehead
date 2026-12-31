@@ -164,6 +164,9 @@ class Given:
         self.slots: dict[str, list[str]] = {}
         # what a function stores in its first parameter, one inside it too: as a class's decorator, in the class
         self.first: dict[str, list[str]] = {}
+        self.brought: dict[str, str] = {}  # from m import C as D: C's own name
+        for s in ss:
+            self.imports(s)
         for s in ss:
             self.firsts([], s)
         self.classes(ss)
@@ -174,6 +177,23 @@ class Given:
         held = table.setdefault(key, [])
         if value not in held:
             held.append(value)
+
+    def imports(self, s: Stmt) -> None:
+        match s.s:
+            case ImportFrom(_, als, _):
+                for a in als:
+                    if a.asname is not None:
+                        self.brought[a.asname] = a.name
+            case FunctionDef() as f:
+                for t in f.body:
+                    self.imports(t)
+            case _:
+                for block in blocks(s):
+                    for t in block:
+                        self.imports(t)
+
+    def own_name(self, k: str) -> str:
+        return last_name(self.brought.get(k, k))
 
     def firsts(self, outer: list[str], s: Stmt) -> None:
         match s.s:
@@ -287,14 +307,14 @@ class Given:
             case Name(k):
                 if own is not None and cls == k:
                     self.add(self.below_it, own, n)
-                elif last_name(k) in self.bound:  # (by its own name: a class of another or of a function too)
-                    self.add(self.own, last_name(k), n)
+                elif self.own_name(k) in self.bound:  # (by its own name: a class of another or of a function too)
+                    self.add(self.own, self.own_name(k), n)
             case Call(Expr(e=Name("type")), [Expr(e=Name(k))], []) | Attribute(Expr(e=Name(k)), "__class__"):
                 if own is not None and me == k:
                     self.add(self.below_it, own, n)
             case Attribute(_, k):
-                if last_name(k) in self.bound:
-                    self.add(self.own, last_name(k), n)
+                if self.own_name(k) in self.bound:
+                    self.add(self.own, self.own_name(k), n)
             case _:
                 pass
 
@@ -314,8 +334,8 @@ class Given:
         match x.e:
             case Call(Expr(e=Name("setattr")), [o, Expr(e=Constant("str", text)), _], []):
                 self.give(own, cls, me, o, text.decode("utf-8", "replace"))
-            case Call(f, [Expr(e=Name(k))], []) if last_name(k) in self.bound:
-                self.decorated(f, last_name(k))
+            case Call(f, [Expr(e=Name(k))], []) if self.own_name(k) in self.bound:
+                self.decorated(f, self.own_name(k))
             case _:
                 pass
         for y in children(x):

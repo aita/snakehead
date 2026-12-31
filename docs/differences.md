@@ -236,8 +236,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
-  and they are not called). Dynamic code has `__getattr__` (`tests/cases/dynamic_getattr_method.py`) and
-  `__init_subclass__`, which is called where a class statement writes its base by the name of the base's own class
+  and they are not called). Dynamic code has all four (`tests/cases/dynamic_getattr_method.py`, `tests/vm/cases/dynamic_setattr_forms.py`,
+  `dynamic_getattribute.py`): the statements and reads of the program's dynamic modules ask the object's class, those of typed modules and of the
+  standard library do not, and such a method's `__name__` is Snakehead's own. A dataclass with a `__setattr__` is a compile-time error, but a frozen
+  one's `object.__setattr__(self, "x", v)` works. It has too `__init_subclass__`, which is called where a class statement writes its base by the name of the base's own class
   statement or of an import of it (another name is an error). In dynamic code errors too are `x.__class__ = C`, `x.__dict__ = d` and a special
   method taken away by `__iadd__ = None` in a class body (`tests/rejects/dynamic_class_assigned.py`,
   `dynamic_dunder_none.py`).

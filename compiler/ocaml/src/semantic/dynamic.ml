@@ -1515,6 +1515,14 @@ let note_given (body : A.stmt list) =
       Hashtbl.add t k v;
       if Hashtbl.length given_below + Hashtbl.length given_own > 0 then found_more := true
     end in
+  (* (from m import C as D: C's own name) *)
+  let brought = Hashtbl.create 4 in
+  let rec imports (s : A.stmt) = match s.s with
+    | A.ImportFrom (_, als, _) -> List.iter (fun (a : A.alias) -> Option.iter (fun n -> Hashtbl.replace brought n a.aname) a.asname) als
+    | A.FunctionDef f -> List.iter imports f.body
+    | _ -> List.iter (List.iter imports) (Ast_walk.blocks s) in
+  List.iter imports body;
+  let own_name k = Syntax.Nested.own_name (Option.value (Hashtbl.find_opt brought k) ~default:k) in
   let rec firsts outer (s : A.stmt) = match s.s with
     | A.FunctionDef f ->
       let names = f.fname :: outer in
@@ -1565,7 +1573,7 @@ let note_given (body : A.stmt list) =
       | Some c, _ when is cls o -> add given_below c n
       | Some c, (A.Call ({ desc = A.Name "type"; _ }, [ x ], []) | A.Attribute (x, "__class__")) when is self x -> add given_below c n
       (* (by its own name, as all of them: a class of another or of a function too) *)
-      | _, (A.Name k | A.Attribute (_, k)) when Hashtbl.mem bound_in (Syntax.Nested.own_name k) -> add given_own (Syntax.Nested.own_name k) n
+      | _, (A.Name k | A.Attribute (_, k)) when Hashtbl.mem bound_in (own_name k) -> add given_own (own_name k) n
       | _ -> () in
     let rec target (t : A.expr) = match t.desc with
       | A.Attribute (o, n) -> give o n
@@ -1576,9 +1584,9 @@ let note_given (body : A.stmt list) =
       (match e.desc with
        | A.Call ({ desc = A.Name "setattr"; _ }, [ o; { desc = A.Constant (A.Str n); _ }; _ ], []) -> give o n
        (* (a class's decorator is a call of it by now: Syntax.Decorate) *)
-       | A.Call (f, [ { desc = A.Name k; _ } ], []) when Hashtbl.length given_first > 0 && Hashtbl.mem bound_in (Syntax.Nested.own_name k) ->
+       | A.Call (f, [ { desc = A.Name k; _ } ], []) when Hashtbl.length given_first > 0 && Hashtbl.mem bound_in (own_name k) ->
          (match (match f.desc with A.Call (g, _, _) -> g | _ -> f).desc with
-          | A.Name f | A.Attribute (_, f) -> List.iter (add given_own (Syntax.Nested.own_name k)) (Hashtbl.find_all given_first f)
+          | A.Name f | A.Attribute (_, f) -> List.iter (add given_own (own_name k)) (Hashtbl.find_all given_first f)
           | _ -> ())
        (* (a __set_name__, which is given the class: Syntax.Descriptors) *)
        | A.Call ({ desc = A.Attribute (_, "_snk_descr_name"); _ }, [ { desc = A.Name k; _ }; _ ], []) ->
@@ -2232,8 +2240,8 @@ let note_stores ~std (body : A.stmt list) =
     | A.Starred t -> target t
     | _ -> () in
   let rec expr (e : A.expr) = match e.desc with
-    | A.Call ({ desc = A.Name "setattr"; _ }, o :: name :: rest, kws) | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, ([ o; name; _ ] as rest), kws)
-    | A.Call ({ desc = A.Attribute (o, "__setattr__"); _ }, name :: ([ _ ] as rest), kws) ->
+    | A.Call ({ desc = A.Name ("setattr" | "_snk_of_attributes_put" | "_snk_of_attributes_store"); _ }, o :: name :: rest, kws) | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, ([ o; name; _ ] as rest), kws)
+    | A.Call ({ desc = A.Attribute (o, ("__setattr__" | "_snk_set_attr")); _ }, name :: ([ _ ] as rest), kws) ->
       (match name.desc, of_self o with
        | A.Constant (A.Str n), c -> store n; give c n
        | _, Some c when not std -> Hashtbl.replace any_own c (); any_own_stored := true

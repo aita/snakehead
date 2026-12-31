@@ -1233,7 +1233,7 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   (* its parameters are the InitVars, checked once the fields are known (dc_fields_of) *)
   if f.fname = "__post_init__" && msig.ret <> TNone then
     error s.sloc "__post_init__ must be annotated -> None";
-  if f.fname = "__post_init__" && cls.frozen then error s.sloc "__post_init__ in a frozen dataclass is not supported yet";
+  if f.fname = "__post_init__" && cls.frozen && not (dynamic_now ()) then error s.sloc "__post_init__ in a frozen dataclass is not supported yet";
   if f.fname = "__eq__" && (List.length msig.params <> 1 || msig.ret <> TBool) then
     error s.sloc "__eq__ must be `def __eq__(self, other: object) -> bool`";
   if f.fname = "__hash__" && (msig.params <> [] || msig.ret <> TInt) then
@@ -2094,7 +2094,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       cls.dhash <- false
     end;
     if List.memq cls !dc_unsafe_hash && not cls.deq then error cls.cloc "@dataclass(unsafe_hash=True, eq=False) is not supported yet";
-    if cls.frozen && List.exists (fun (f : field) -> f.fopts.finitvar) cls.dfields then
+    if cls.frozen && not (dynamic_now ()) && List.exists (fun (f : field) -> f.fopts.finitvar) cls.dfields then
       error cls.cloc "an InitVar in a frozen dataclass is not supported yet (it has no __post_init__ to take it)";
     (* @dataclass generates __repr__ and __eq__ even where a base class wrote its own, which
        the C++ would not override yet *)
