@@ -210,6 +210,11 @@ let rec package_files name dir =
       let d = within dir f in
       if Sys.is_directory d && Sys.file_exists (Filename.concat d "__init__.py") then package_files (name ^ "." ^ f) d else []) entries
 
+(* The table of places of the image [out], beside it (docs/design/bytecode-aot.md, 5.1) *)
+let places_file out = out ^ ".places"
+let write_places out =
+  if !Vmgen.Places.wanted then Out_channel.with_open_bin (places_file out) (fun oc -> output_string oc !Vmgen.places)
+
 (* `snakehead build --lib --vm FILE`: the image of a module, or of the package in a directory, alone, which a program
    loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
    program that has no other statement, and that program is left out. *)
@@ -260,6 +265,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
          | Some o -> o
          | None -> Filename.concat dir (name ^ ".shbc") in
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
+       write_places out;
        print_endline out
 
 (* The image of the standard modules that a program gives those that it loads (Semantic.Given_std).
@@ -295,8 +301,32 @@ let write_glue ~(project : Semantic.Project.t) ~out glue =
     let host = write ".host.cpp" text in
     host :: (if project.main = None then [] else [ write ".entry.cppm" (Vmgen.Host_glue.entry_module ~abs:absolute program program.root) ])
 
-(* The program's image [out] run on shvm, or on one with its host's glue: the exit status *)
-let run ?runtime ~libs ~(project : Semantic.Project.t) ~out ~args glue =
+(* `snakehead merge-pgo FILE... -o PATH`: one file of PGO data, of raw records, tables of places and other such files.
+   What is in it so far is the types that came (docs/design/bytecode-aot.md, 5.2) *)
+let merge_pgo ~out files =
+  let types, figures = Vmgen.Seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
+  List.iter (fun d -> prerr_endline ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
+    (List.sort_uniq compare figures.unknown);
+  let text = Vmgen.Seen.to_text types in
+  match out with
+  | Some o -> Out_channel.with_open_bin o (fun oc -> output_string oc text)
+  | None -> print_string text
+
+(* What runs with [go env] writes its PGO data to [path]: each process a raw record beside it, which are then joined *)
+let recording ~path ~out go =
+  let dir = Filename.dirname path in
+  Driver.Toolchain.mkdir_p dir;
+  let raw = absolute (Filename.temp_file ~temp_dir:dir (Filename.basename path ^ ".") ".raw") in
+  let code = go (Array.append (Unix.environment ()) [| "SNAKEHEAD_PGO_GENERATE=" ^ raw |]) in
+  let written = List.filter_map (fun f -> if String.starts_with ~prefix:(Filename.basename raw ^ ".") f then Some (Filename.concat dir f) else None)
+      (List.sort compare (Array.to_list (Sys.readdir dir))) in
+  if written <> [] then merge_pgo ~out:(Some path) (places_file out :: written)
+  else prerr_endline ("note: " ^ path ^ " is not written: the program did not end by itself, or its VM records nothing");
+  List.iter Sys.remove (raw :: written);
+  code
+
+(* The program's image [out] run on shvm, or on one with its host's glue: the exit status. [pgo]: where its PGO data goes *)
+let run ?runtime ?pgo ~libs ~(project : Semantic.Project.t) ~out ~args glue =
   let loading = Vmgen.loads_modules () in
   let building () = prerr_endline "note: building the register VM with runtime/vm/build.py, once" in
   let exe = match glue, write_glue ~project ~out glue with
@@ -305,7 +335,10 @@ let run ?runtime ~libs ~(project : Semantic.Project.t) ~out ~args glue =
       shvm_with_host ?runtime ?entry ~loading ~libs ~project ~program ~glue:(absolute host) ~modules (Filename.remove_extension out ^ ".shvm")
     | _ -> shvm ?runtime ~project ~libs ~loading ~building () in
   (* (the host's driver runs the image linked into it: no image argument) *)
-  Driver.Toolchain.run ~program:true exe (if project.main <> None then args else out :: args)
+  let args = if project.main <> None then args else out :: args in
+  match pgo with
+  | None -> Driver.Toolchain.run ~program:true exe args
+  | Some path -> recording ~path ~out (fun env -> Driver.Toolchain.run ~env ~program:true exe args)
 
 (* The REPL (Repl), after the program [program] (a file and its arguments, or []), on shvm, or on another device: a command that speaks its protocol. *)
 let repl ~project ?runtime ~device ~dynamic ~program () =

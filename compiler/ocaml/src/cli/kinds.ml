@@ -132,6 +132,7 @@ let image_path ?out ~build_dir file =
 let write_image ?runtime ~project ~out image =
   let same = Sys.file_exists out && read out = image in
   if not same then Out_channel.with_open_bin out (fun oc -> output_string oc image);
+  Vm_cmd.write_places out;
   Driver.Build.write_notices ~runtime:(Driver.Build.find_runtime ?runtime ()) ~natives:[] ~project (Filename.dirname out)
 
 (* DIR/bundle-SYSTEM/PROGRAM: [shvm] with the image attached, and the notices of both beside it *)

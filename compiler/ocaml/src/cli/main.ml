@@ -22,6 +22,7 @@ type opts = {
   mutable release : bool option;
   mutable cpu : string option;  (** --cpu *)
   mutable pgo : bool;  (** --pgo *)
+  mutable pgo_generate : string option option;  (** --pgo-generate, and the path that run gives it *)
   mutable small : bool option;  (** --size=small, --size=normal *)
   mutable separate_methods : bool;  (** --separate-methods, or the project's build(separate_methods=True) *)
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
@@ -120,6 +121,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "size" -> o.small <- Some (text = "small")
   | "cpu" -> o.cpu <- value
   | "pgo" -> o.pgo <- true
+  | "pgo-generate" -> o.pgo_generate <- Some value
   | "static-cxx" -> o.static_cxx <- true
   | "separate-methods" -> o.separate_methods <- true
   | "no-interrupt-checks" -> o.shipping <- true
@@ -155,7 +157,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
 
 let no_options () =
   { files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None; shvm = None;
-    cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; cpu = None; pgo = false; small = None; separate_methods = false; static_cxx = false;
+    cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; cpu = None; pgo = false; pgo_generate = None; small = None; separate_methods = false; static_cxx = false;
     shipping = false; ast_compare = true; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
     jobs = None; for_tests = false; uses = None; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
     from_hir = false; analyse = false; check = false; diff = false; each_file = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
@@ -330,6 +332,12 @@ let fmt o =
 
 (* snakehead symbolize PROG.js [REPORT]: for a report printed where `snakehead run` did not run the program (node
    directly, a browser, a host embedding it) *)
+let merge_pgo o =
+  guarded ~file:"" @@ fun () ->
+  if o.files = [] then wrong ~cmd:"merge-pgo" "it needs a FILE";
+  Vm_cmd.merge_pgo ~out:o.out o.files;
+  exit 0
+
 let symbolize o =
   guarded ~file:"" @@ fun () ->
   let prog, report = match o.files with
@@ -531,6 +539,12 @@ let form_of_build o (project : Semantic.Project.t) : Kinds.form =
   | None, true, None when project.vm -> Standalone
   | _, true, _ -> failwith "--standalone is of the VM: write --vm --standalone. A program compiled to C++ is one file already"
 
+(* build --vm --pgo-generate: the table of places beside the image, which merge-pgo reads *)
+let prepare_pgo o = match o.pgo_generate with
+  | Some (Some path) -> failwith (Printf.sprintf "--pgo-generate=%s: build runs nothing, so it takes no path: snakehead run writes the file, or SNAKEHEAD_PGO_GENERATE=%s shvm" path path)
+  | Some None -> Vmgen.Places.wanted := true
+  | None -> ()
+
 (* snakehead build --lib FILE: a module, or a package's directory, that programs load while they run (docs/design/loading.md) *)
 let library o ~project (form : Kinds.form) file =
   let no what = failwith (what ^ ": a library is loaded by a program, and is no program itself") in
@@ -539,6 +553,7 @@ let library o ~project (form : Kinds.form) file =
   match form with
   | Image | Standalone ->
     Kinds.check_options ~what:"--lib --vm" ~cpp_options:o.cpp_options Image;
+    prepare_pgo o;
     (* (a module's image is one for every size of int: the program's that loads it. The library's has the modules that fit that) *)
     Syntax.Options.of_loaded := true;
     Semantic.Given_std.for_fixed := not !Syntax.Int_mode.bigint;
@@ -576,6 +591,10 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
   (* (what goes to another machine has its C libraries in it, unless --c-libs says otherwise) *)
   let libs_to_ship = if o.libs = None && project.libs = None then Driver.Native.Static else libs in
   if o.pgo && form <> Native then failwith "--pgo is of a program compiled to C++ for this machine";
+  if o.pgo_generate <> None && form <> Image then
+    failwith (if Kinds.on_vm form then "--pgo-generate is of an image, --vm alone: a --standalone program has no table of places beside it"
+              else "--pgo-generate records on the VM so far: write --vm, or --pgo for a program compiled to C++");
+  prepare_pgo o;
   if o.args <> [] && not o.pgo then failwith "build runs nothing, so it takes no arguments after --: they are for --pgo, or for snakehead run";
   if o.out = Some file then failwith (Printf.sprintf "-o %s is the program itself" file);
   (* a program built to be moved finds its files beside itself; one run here, or a dev build, by
@@ -624,14 +643,18 @@ let run o ?program ~libs ~(project : Semantic.Project.t) file =
      | g :: _ -> failwith (Printf.sprintf "%s is of a program compiled to C++, and `snakehead run` uses the VM: write snakehead run --native %s" g g)
      | [] -> ());
     use_shvm o;
+    let pgo = Option.map (function
+        | Some path -> Vmgen.Places.wanted := true; path
+        | None -> failwith "--pgo-generate needs the file to write: --pgo-generate=PATH") o.pgo_generate in
     let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
     let image, glue = Kinds.image ?program ~host:true ~board:false ~without:(Printf.sprintf "`snakehead run --native %s` compiles it to C++" file) ~project file in
     let out = Kinds.image_path ~build_dir file in
     Kinds.write_image ?runtime:o.runtime ~project ~out image;
-    exit (Vm_cmd.run ?runtime:o.runtime ~libs ~project ~out ~args:o.args glue)
+    exit (Vm_cmd.run ?runtime:o.runtime ?pgo ~libs ~project ~out ~args:o.args glue)
   | _, target ->
     if o.shvm <> None then failwith "--shvm is the VM, which a program compiled to C++ does not run on";
     if o.from_hir then failwith "-X from-hir: a program's HIR runs on the VM alone";
+    if o.pgo_generate <> None then failwith "--pgo-generate records on the VM so far: for a program compiled to C++, snakehead build --pgo FILE -- ARGS runs it and uses what it measured";
     compile_with_gc o project;
     let t = program_toolchain o ~wasm:(target <> None) ~release:project.release ~static_cxx:project.static_cxx project ~build_dir in
     let modules = Option.value o.modules ~default:project.modules in
@@ -769,6 +792,7 @@ let () =
     | "annotate" -> annotate o
     | "fmt" -> fmt o
     | "symbolize" -> symbolize o
+    | "merge-pgo" -> merge_pgo o
     | "stubgen" -> stubgen o
     | "repl" -> repl o
     | "prebuild" -> prebuild o

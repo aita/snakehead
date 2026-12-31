@@ -28,12 +28,12 @@ let table = [
     about = "The program runs on Snakehead's register VM, which starts at once and needs no C++ compiler.\n\
              With --native it is compiled to C++ first: give --release too where speed is measured.\n\
              What the VM cannot run is an error that says so; it is never compiled to C++ unasked.\n";
-    takes = [ "vm"; "native"; "target"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir" ] @ compiling @ reading };
+    takes = [ "vm"; "native"; "target"; "shvm"; "pgo-generate"; "no-interrupt-checks"; "timings"; "from-hir" ] @ compiling @ reading };
   { name = "build"; args = "FILE"; summary = "compile a program to an executable, or to another form"; sources = true;
     about = "Prints where the result is: in DIR/<compiler>-<system>-<profile>/ (--build-dir DIR, default build), or\n\
              where -o says. Without --vm or --target=wasm it is an executable compiled from C++.\n\
              A second build compiles only what changed. `build --pgo FILE -- ARGS` runs the program with ARGS.\n";
-    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests" ] @ compiling @ reading };
+    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "pgo-generate"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests" ] @ compiling @ reading };
   { name = "check"; args = "FILE"; summary = "report what would not compile; build nothing"; sources = true;
     about = "The tree is compared with CPython's ast when python is present.\n";
     takes = [ "report"; "target"; "native-bits"; "certificates"; "write-record"; "emit-annotated"; "no-ast-compare" ] @ reading };
@@ -61,6 +61,11 @@ let table = [
     takes = [ "check"; "project"; "runtime"; "cc"; "build-dir" ] };
   { name = "symbolize"; args = "PROG.js [REPORT]"; summary = "name the lines in an error report of a WebAssembly build"; sources = false;
     about = "REPORT is a file, or the standard input: a report printed where `snakehead run` did not run the program.\n"; takes = [] };
+  { name = "merge-pgo"; args = "FILE..."; summary = "join the PGO data of several runs into one file"; sources = false;
+    about = "FILEs are what `snakehead run --pgo-generate=PATH` wrote, or what shvm wrote with SNAKEHEAD_PGO_GENERATE=PATH\n\
+             in its environment (PATH.PID) and the tables beside the images (build --vm --pgo-generate: IMAGE.places).\n\
+             To -o PATH, or the standard output. It is text, for you to read: the compiler does not use it yet.\n";
+    takes = [ "o" ] };
   { name = "prebuild"; args = ""; summary = "build what is otherwise built when it is first needed"; sources = false;
     about = "The VM that run, test and repl use, and the standard library for the modules that programs load. For the\n\
              image of a CI or an installer. Prints the files.\n";
@@ -111,6 +116,7 @@ let options = [
   ("size", "--size=small|normal", "small: a release for size before speed");
   ("cpu", "--cpu NAME", "a release that uses all instructions of this processor (x86-64-v3, native);\nbaseline: any of the target's, the default");
   ("pgo", "--pgo", "a release optimised by a run of the program with the arguments after --");
+  ("pgo-generate", "--pgo-generate[=PATH]", "run: also write to PATH what types came to each place of the source, on\nthe VM; for you to read: the compiler does not use it yet\nbuild --vm: also write IMAGE.places, which snakehead merge-pgo needs");
   ("cc", "--cc NAME[=PATH]", "the C++ compiler: clang (the default), gcc or msvc");
   ("static-cxx", "--static-cxx", "link the C++ standard library into the program");
   ("separate-methods", "--separate-methods", "a release without link-time optimisation compiles each method once: faster\nto build");

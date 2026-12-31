@@ -14,6 +14,7 @@ options. Options can also be written in the source or in `snakehead.build`: [Opt
 | `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`), and records them in [`snakehead.hints`](no-hints.md#when-a-type-is-found) |
 | `emit cpp FILE -o DIR` | writes the C++ to read or to build yourself (`emit hir`: the checked program as JSON) |
 | `prebuild` | builds beforehand what `run`, `test` and `repl` build when they first need it: for the image of a CI |
+| `merge-pgo` | joins the PGO data of several runs ("The register VM and the REPL", below) |
 | `stubgen`, `symbolize` | [a C++ host's stubs](hosts.md); the lines of a [WebAssembly](packaging.md) error report |
 
 For CI: `fmt` and `annotate` with `--check` or `--diff` change nothing; `fmt` exits with 1 where a file
@@ -93,6 +94,11 @@ language than the compiler: what it lacks is an error that says `not supported b
 The VM itself, `shvm`, is built with Python and clang the first time it is needed (`--shvm` or `SNAKEHEAD_SHVM` names
 one you have; `snakehead prebuild` builds it beforehand). On x86-64 Linux it compiles hot functions to machine code as it runs
 (`SNAKEHEAD_VM_JIT=off` turns that off).
+
+`snakehead run --pgo-generate=app.pgo app.py` also writes what types came to each place of the source while it ran, and how often: which
+classes an attribute was read of, whether a parameter was ever a float. It is text, sorted, and the same for two like runs but for the counts. It
+is a sample, for you to read; **the compiler does not use it yet** ([design/bytecode-aot.md](design/bytecode-aot.md), 5.2). `snakehead merge-pgo
+a.pgo b.pgo -o app.pgo` joins the files of several runs. `build --pgo` is another thing so far: it measures a program compiled to C++, and uses that at once.
 
 `snakehead repl` is a prompt:
 
