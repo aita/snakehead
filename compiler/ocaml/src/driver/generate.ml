@@ -52,7 +52,7 @@ let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_su
 (* The header form includes the runtime and the hosts as headers: a host given as a C++ module
    (__cpp_module__, or a module interface in sources(...)) needs the module build. *)
 let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
-  let fail what = failwith (what ^ " is a C++ module: the header form (the default, build(modules=False), \
+  let fail what = failwith (what ^ " is a C++ module: the header form (the default, build(cxx_modules=False), \
                             or --cc gcc) needs its host API as a header (__cpp_header__)") in
   List.iter (fun (m : Hir.module_) ->
       List.iter (function Hir.HostModule n -> fail ("the host API " ^ n ^ " that " ^ m.file ^ " imports") | Hir.HostHeader _ -> ())
@@ -63,7 +63,7 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
    it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
    like, for host classes deriving snakehead::Object) would declare them again in the global
    module, which clang refuses ("different definitions in different modules"). Such a program
-   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. (Where the
+   is built in the header form, with a note (build); `snakehead emit cpp --cxx-modules` reports it. (Where the
    compiler merges the two, [header_hosts], a program whose host has main() is too: main's unit is no
    module's, so the header has no global module fragment there, and clang 19 does not merge.) A
    header that includes only snakehead/host.h (the C interface) builds in both forms. *)
@@ -262,7 +262,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
         | Some u -> (n, [ u ])
         | None -> (n, List.assoc n module_imports)) order in
   let closure name = closure_headers ~order ~imports:unit_imports name in
-  (* snakehead cpp --dump-cpp-tree: the trees below *)
+  (* snakehead emit cpp -X dump-cpp-tree: the trees below *)
   Option.iter (fun tell ->
       tell { of_program = p.name; root = p.root.mod_name; in_modules = modules; split_members; units = order;
              unit_cycles = List.map (fun (u, ms) -> (u, ms, closure u)) cycles;

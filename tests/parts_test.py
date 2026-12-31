@@ -57,7 +57,7 @@ def precompiled(snakehead: Path, d: Path, env: dict[str, str]) -> bool:
     """Three builds in one directory: with the program's headers precompiled, again unchanged, and after an edit of a class"""
     env = {**env, "SNAKEHEAD_PROGRAM_PCH_FROM": "1"}
     out = d / "build" / "precompiled"
-    build = [str(snakehead), "build", "--explain", "--no-cpython-may-diff-warnings", "--runtime", str(ROOT / "runtime"), "-o", str(out), str(d / "unions.py")]
+    build = [str(snakehead), "build", "--explain", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(d / "unions.py")]
     for step, made in ("first", True), ("unchanged", False), ("edited", True):
         if step == "edited":
             (d / "shapes.py").write_text(SHAPES + "\n    def twice(self) -> int:\n        return self.n * 2\n")
