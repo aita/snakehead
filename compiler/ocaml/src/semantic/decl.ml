@@ -783,6 +783,7 @@ let enum_decl menv ~check_value (c : A.classdef) (s : A.stmt) : enum_ * (A.stmt 
       | A.Pass -> ()
       | A.Assign ([ { desc = A.Name n; loc } ], v) ->
         if n <> "" && n.[0] = '_' then error loc "Enum members starting with _ are not supported";
+        if n = "mro" then error loc "invalid enum member name(s) 'mro' (CPython raises ValueError)";
         let rec flag_value (e : A.expr) =
           (* R | W of earlier members, or ints *)
           match e.desc with
@@ -1334,7 +1335,7 @@ let overload_signature menv ~const ~is_method (s : A.stmt) (f : A.funcdef) (impl
                    | TOptional t -> equal_ty t sg.ret
                    (* an implementation giving Any: its box read as the overload's type,
                       its tag checked (a TypeError if it holds another) *)
-                   | TAny -> any_reads_as sg.ret
+                   | TAny -> any_reads_as sg.ret || (match sg.ret with TOptional t -> any_reads_as t | TUnion ts -> List.for_all (fun t -> t = TNone || any_reads_as t) ts | _ -> false)
                    | _ -> false) in
   if not ok_ret && impl.ret = TAny then
     error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);

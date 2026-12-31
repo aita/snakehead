@@ -6711,7 +6711,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         return set_method(self, name, args, n);
     if (is_iter(self) && std::string_view(self.type()->name) == "generator" && (name == "send" || name == "throw" || name == "close")) {
         if (name == "close")
-            return dyn_iter(self)->close(), Any();
+            return dyn_iter(self)->close();
         if (name == "throw") {
             if (n == 0 || n > 3)
                 return type_error(n == 0 ? "throw expected at least 1 argument, got 0" : "throw expected at most 3 arguments, got " + std::to_string(n)), Any();

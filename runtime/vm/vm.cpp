@@ -3861,7 +3861,7 @@ std::string object_text(Object* o, bool as_str)
         }
         return s + ")";
     }
-    return "<" + c->module + "." + c->name + " object at " + snakehead::detail::address_text(o) + ">";
+    return "<" + (c->module == "builtins" ? std::string() : std::string(c->module) + ".") + c->name + " object at " + snakehead::detail::address_text(o) + ">";
 }
 
 }  // namespace
@@ -8188,7 +8188,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const std::uint32_t mode_word = *ip++;
             auto mode = static_cast<ResumeMode>(mode_word & 0x7f);
             Object* const resumed = R[opB(ins)].p;
-            if (resumed->type == &dyniter_class.gctype) {
+            if (is_dyniter_type(resumed->type)) {
                 // a for loop of dynamic code: a list, str or dict walked by index here, or a
                 // generator resumed below with its values boxed
                 auto* it = static_cast<DynIter*>(resumed);
@@ -8223,7 +8223,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     mode = M_FORANY;
                 }
             }
-            auto* g = static_cast<GenObj*>(resumed->type == &dyniter_class.gctype ? static_cast<DynIter*>(resumed)->src.p : resumed);
+            auto* g = static_cast<GenObj*>(is_dyniter_type(resumed->type) ? static_cast<DynIter*>(resumed)->src.p : resumed);
             Word sent = R[opC(ins)];
             if ((mode_word & 0x100) != 0 && mode == M_FOR && sent.u != 0 && converts_sent(g)) [[unlikely]] {   // (an Any into another type)
                 sent = sent_as(g, sent);

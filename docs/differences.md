@@ -290,6 +290,13 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   WebAssembly has the seed 0 and reads no variable ([Options](options.md#the-seed-of-the-hashes)).
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
+- In typed code the iterators of `itertools` are over after an exception of what they walk; in dynamic code the next `next()`
+  goes on, as in CPython (`stdlib/_dyn_itertools.py`).
+- `type(iter(xs)).__name__` is `iterator` for a list, a tuple, a str, a dict, a set or bytes, and for `reversed()` of them, where CPython has a type for
+  each (`list_iterator`, `dict_keyiterator`); those of `enumerate`, `zip`, `map`, `filter` and a range have CPython's names. The repr of a
+  generator has its function's name on the VM, not on the C++ path.
+- `generator.close()` gives what the generator returned in dynamic code (Python 3.13), and None in typed code.
+- `subprocess.TimeoutExpired.timeout` is a float; the text has the number as it was given.
 - On the VM, an iterator built-in that takes from another (`map(f, map(g, xs))`) is over where the inner one's function
   raised StopIteration; in CPython a later `next()` asks it again. (The inner one itself goes on, as CPython's.)
 - A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
@@ -628,7 +635,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
-  CPython, and so are those of a typed module that dynamic code imports. Not yet: `Flag` and `IntFlag`, and
+  CPython, and so are those of a typed module that dynamic code imports. Not yet: a member called `name` or `value`, `Flag` and `IntFlag`, and
   the Enums of a standard module or of one in an import cycle with the dynamic one, whose members dynamic
   code does not hold in an untyped name; `_missing_`, `__new__`, `_generate_next_value_` and `_ignore_`;
   another base class beside `Enum`; a base `Enum` of another module; an Enum made by a call but for

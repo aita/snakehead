@@ -366,30 +366,34 @@ bool keep_suspended(const snakehead::gc::Object* o) noexcept
 // but an exception its cleanups leave is pending afterwards (close() raises it), and a yield
 // instead of finishing is CPython's RuntimeError("generator ignored GeneratorExit"), the
 // generator suspended at that yield, as in CPython. A running generator: ValueError.
+// True where it caught the GeneratorExit and returned: close() then gives what it returned.
 template <class Y>
-void close_by_hand(Iterator<Y>* g)
+bool close_by_hand(Iterator<Y>* g)
 {
     if (elsewhere(g)) [[unlikely]] {
         resumed_elsewhere(g);
-        return;
+        return false;
     }
     if (g->state == running_state) {
         detail::already_executing();
-        return;
+        return false;
     }
     if (g->state <= 0) {
         g->state = -1;
-        return;
+        return false;
     }
     raise(make<GeneratorExit>());
     Y out{};
     if (g->next(out)) {
         raise_text<RuntimeError>("generator ignored GeneratorExit");
-        return;
+        return false;
     }
     g->state = -1;
-    if (raised_is<GeneratorExit>())
+    if (raised_is<GeneratorExit>()) {
         ctx().raised = nullptr;
+        return false;
+    }
+    return !raised();
 }
 
 // next(g): the next value, or StopIteration (pending) when the generator has finished.

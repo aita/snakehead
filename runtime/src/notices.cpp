@@ -131,7 +131,8 @@ R"notice(- snakehead/stdlib/itertools.py: Modules/itertoolsmodule.c (islice, gro
 - snakehead/stdlib/_dyn_contextlib.py: Lib/contextlib.py (contextmanager and _GeneratorContextManager). Changes: dynamic code; no functools.wraps.
 - snakehead/stdlib/_dyn_csv.py: Lib/csv.py (DictReader and DictWriter). Changes: dynamic code; the formatting parameters are written out.
 - snakehead/stdlib/_dyn_dataclasses.py: Lib/dataclasses.py (asdict, astuple, fields, replace and is_dataclass). Changes: dynamic code; the fields are asked of the runtime.
-- snakehead/stdlib/_dyn_random.py: Lib/random.py (choice, sample and choices, with their docstrings). Changes: dynamic code; sample() has no counts.
+- snakehead/stdlib/_dyn_colorsys.py: Lib/colorsys.py. Changes: a docstring of its own.
+- snakehead/stdlib/_dyn_random.py: Lib/random.py (choice, sample, choices and triangular, with their docstrings). Changes: dynamic code; sample() has no counts.
 - snakehead/stdlib/_dyn_statistics.py: Lib/statistics.py (the averages, the spread, quantiles, mode and multimode, with their docstrings). Changes: dynamic code; an exact sum is two ints, not a Fraction.
 - snakehead/stdlib/_dyn_string.py: Lib/string/__init__.py (Template: the messages and the docstrings). Changes: dynamic code; a scanner instead of the compiled regular expression.
 - snakehead/stdlib/_dyn_re.py: Lib/re/__init__.py and Modules/_sre/sre.c (the functions and the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: dynamic code; each class holds one of stdlib/re.
@@ -139,9 +140,9 @@ R"notice(- snakehead/stdlib/itertools.py: Modules/itertoolsmodule.c (islice, gro
 - snakehead/stdlib/re/_constants.py: Lib/re/_constants.py and Modules/_sre/sre_constants.h (Copyright (c) 1998-2001 by Secret Labs AB). Changes: plain ints written out, with lists of their names, instead of named int objects made from a list; functions instead of the replacement dicts.
 - snakehead/stdlib/re/_parser.py: Lib/re/_parser.py (Copyright (c) 1998-2001 by Secret Labs AB). Changes: type annotations; the tree's (op, av) pairs as objects of one class; a bytes pattern given as its latin-1 text; no FutureWarning; no named characters; a template's literals and groups as two lists.
 - snakehead/stdlib/re/_compiler.py: Lib/re/_compiler.py (Copyright (c) 1997-2001 by Secret Labs AB). Changes: type annotations; a mode instead of the case functions; a range put into the character map in one loop; the bit maps computed with shifts; dis() as a class.
-- snakehead/stdlib/re/_engine.py: Modules/_sre/sre_lib.h (at, charset, count, match, search; Copyright (c) 1997-2001 by Secret Labs AB). Changes: written in Python in the Snakehead subset; the code linked into nodes, literals in a row as one, sets as tables; contexts as a chain of objects; places as byte offsets of UTF-8; the first bytes of a match found for more patterns.
 )notice",
-R"notice(- snakehead/stdlib/re/_casefix.py: Lib/re/_casefix.py. Changes: a type annotation.
+R"notice(- snakehead/stdlib/re/_engine.py: Modules/_sre/sre_lib.h (at, charset, count, match, search; Copyright (c) 1997-2001 by Secret Labs AB). Changes: written in Python in the Snakehead subset; the code linked into nodes, literals in a row as one, sets as tables; contexts as a chain of objects; places as byte offsets of UTF-8; the first bytes of a match found for more patterns.
+- snakehead/stdlib/re/_casefix.py: Lib/re/_casefix.py. Changes: a type annotation.
 - snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp; m_tgamma and m_lgamma with lanczos_sum and m_sinpi). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; gamma's and lgamma's special cases in modules.hpp; std::fma and std::nextafter.
 - snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; frexp and modf as two functions each.
 - snakehead/runtime/src/core_hash.cpp: Python/pyhash.c (_Py_HashDouble, siphash13), Python/bootstrap_hash.c (lcg_urandom). Changes: a float by its bits, without a loop; words read whole; the seed's bytes made a word at a time.
@@ -253,7 +254,8 @@ Footnotes:
     is "not incompatible" with the GPL.
 
 Thanks to the many outside volunteers who have worked under Guido's
-direction to make these releases possible.
+)notice",
+R"notice(direction to make these releases possible.
 
 
 B. TERMS AND CONDITIONS FOR ACCESSING OR OTHERWISE USING PYTHON
@@ -264,8 +266,7 @@ Python Software Foundation License Version 2.
 
 Starting with Python 3.8.6, examples, recipes, and other code in
 the documentation are dual licensed under the PSF License Version 2
-)notice",
-R"notice(and the Zero-Clause BSD license.
+and the Zero-Clause BSD license.
 
 Some software incorporated into Python is under different licenses.
 The licenses are listed with code falling under that license.
@@ -496,7 +497,8 @@ or init_by_array(init_key, key_length).
 Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura,
 All rights reserved.
 
-Redistribution and use in source and binary forms, with or without
+)notice",
+R"notice(Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions
 are met:
 
@@ -505,8 +507,7 @@ are met:
 
   2. Redistributions in binary form must reproduce the above copyright
  notice, this list of conditions and the following disclaimer in the
-)notice",
-R"notice( documentation and/or other materials provided with the distribution.
+ documentation and/or other materials provided with the distribution.
 
   3. The names of its contributors may not be used to endorse or promote
  products derived from this software without specific prior written
@@ -737,14 +738,14 @@ SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
 TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
 DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
 
-Permission is hereby granted, free of charge, to any person obtaining a
+)notice",
+R"notice(Permission is hereby granted, free of charge, to any person obtaining a
 copy of data files and any associated documentation (the "Data Files") or
 software and any associated documentation (the "Software") to deal in the
 Data Files or Software without restriction, including without limitation
 the rights to use, copy, modify, merge, publish, distribute, and/or sell
 copies of the Data Files or Software, and to permit persons to whom the
-)notice",
-R"notice(Data Files or Software are furnished to do so, provided that either (a)
+Data Files or Software are furnished to do so, provided that either (a)
 this copyright and permission notice appear with all copies of the Data
 Files or Software, or (b) this copyright and permission notice appear in
 associated Documentation.

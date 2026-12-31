@@ -712,8 +712,10 @@ bool any_repr_into(std::string& out, const Any& a)
         const std::string_view name = type_qual_name(d);
         const std::string address = detail::address_text(a.object());
         out += '<';
-        out += d->module != nullptr ? d->module : "builtins";
-        out += '.';
+        if (d->module != nullptr && std::string_view(d->module) != "builtins") {   // (a built-in type's name stands alone)
+            out += d->module;
+            out += '.';
+        }
         out += name;
         out += " object at ";
         out += address;

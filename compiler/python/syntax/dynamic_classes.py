@@ -585,6 +585,10 @@ class Enums:
         out.append(at.assign(class_attr(c.name, MEMBERS), at.e(Dict([], []))))
         for name, value, where in e.members:
             out.extend(e.made(name, value, where))
+        if e.order is not None:
+            m = At(e.order_at)
+            given = [m.name(class_attr(c.name, MEMBERS)), e.order]
+            out.append(m.s(ExprStmt(m.call(m.attribute(m.name(c.name), "_in_order_"), given))))
         return out
 
 
@@ -594,6 +598,8 @@ class EnumClass:
         self.has_init = has_init
         self.scope: list[Loc] = []
         self.making = ""  # the member whose value is written
+        self.order: Expr | None = None  # what _order_ is, and the place of its statement
+        self.order_at = NO_LOC
         self.members: list[tuple[str, Expr, Loc]] = []
         self.seen: Names = {}
 
@@ -614,7 +620,9 @@ class EnumClass:
                     return [s]
                 self.members.append((n, given, s.loc))
                 return []
-            case Assign([Expr(e=Name("_order_"))], _):
+            case Assign([Expr(e=Name("_order_"))], v):
+                self.order = v
+                self.order_at = s.loc
                 return []
             case Assign([Expr(e=Name(n))], _):
                 if n.startswith("_") and n.endswith("_") and not n.startswith("__"):
@@ -670,6 +678,10 @@ class EnumClass:
         self.making = n
         self.scope = class_scope(given)
         v = Mapper(self.value).expr(given)
+        if n == "mro":
+            raise SourceError(loc, "invalid enum member name(s) 'mro' (CPython raises ValueError)")
+        if n in ["name", "value"]:
+            raise SourceError(loc, f"an Enum's member called {n} is not supported in dynamic code yet")
         if n in self.seen:
             what = f"'{n}' already defined as a member of {self.name} (CPython raises TypeError)"
             raise SourceError(loc, what)

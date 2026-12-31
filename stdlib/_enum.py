@@ -65,6 +65,16 @@ class Enum:
             values.append(m._value_)
         return max(values) + 1 if values else start
 
+    @staticmethod
+    def _in_order_(members, order):
+        """`_order_` in the class: the names of its members, but the aliases, as they are defined."""
+        if isinstance(order, str):
+            order = order.replace(",", " ").split()
+        names = [n for n, m in members.items() if m._name_ == n]
+        order = [n for n in order if n not in members or n in names]
+        if order and order != names:
+            raise TypeError(f"member order does not match _order_:\n  {names!r}\n  {order!r}")
+
 
 def own(x):
     """Whether x is an object that may have a reflected operator of its own, which is given the member itself."""

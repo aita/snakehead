@@ -29,15 +29,19 @@ let names = [
   ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager" ]);
   ("math", [ "prod" ]);
   ("string", [ "Template" ]);
-  ("random", [ "choice"; "choices"; "sample" ]);
+  ("random", [ "choice"; "choices"; "sample"; "triangular" ]);
+  ("colorsys", [ "rgb_to_yiq"; "yiq_to_rgb"; "rgb_to_hls"; "hls_to_rgb"; "rgb_to_hsv"; "hsv_to_rgb" ]);
   ("statistics", [ "mean"; "harmonic_mean"; "median"; "median_low"; "median_high"; "mode"; "multimode"; "quantiles"; "variance"; "pvariance";
                    "stdev"; "pstdev"; "fmean"; "geometric_mean"; "median_grouped" ]);
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
   ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType" ]);
-  ("itertools", [ "accumulate"; "chain"; "count"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
+  ("itertools", [ "accumulate"; "chain"; "count"; "cycle"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
 ]
+
+(* Those that `from m import *` does not give *)
+let hidden = [ ("contextlib", "RedirectStream"); ("contextlib", "GeneratorContextManager") ]
 
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
@@ -79,6 +83,12 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
           let n = plain_operator a.aname in if n = a.aname then a else { a with aname = n; asname = Some (Option.value a.asname ~default:a.aname) }) aliases in
       let to_, ns = Option.value (twin from) ~default:("", []) in
       let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname ns) aliases in
+      (* (`import *`: those that the module reads, but what it binds itself, which it may do further down) *)
+      let ours = match aliases with
+        | [ ({ aname = "*"; _ } as star) ] ->
+          List.filter_map (fun n ->
+              if not (List.mem (from, n) hidden) && (Implicit_import.reads n m.body || Implicit_import.annotates n m.body) && not (Implicit_import.binds n m.body) then Some { star with A.aname = n } else None) ns
+        | _ -> ours in
       if generic from then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
       let modules = List.filter_map (fun (a : A.alias) ->
           let sub = from ^ "." ^ a.aname in

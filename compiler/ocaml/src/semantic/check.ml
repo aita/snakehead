@@ -9517,14 +9517,19 @@ and dunder_truth fs loc (b : expr) (c : cls) =
 (* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
 and dunder_iter fs ?(name = "__iter__") loc (b : expr) (c : cls) =
   (* (its class's __next__ may have no hint: Iterclass's generator then has no item type) *)
+  (* (in dynamic code such an object is walked as one in an Any is) *)
+  let untyped = dynamic_now () && name = "__iter__" && Hashtbl.mem Types.dynamic_mods c.cmod in
+  let walked () = dyn "iter" (TIter TAny) loc [ to_any loc b ] in
   let known (of_ : expr) (it : expr) = match it.ty with
     | TIter _ | TGen _ -> it
+    | _ when untyped -> walked ()
     | _ -> error loc "iterating %s: the type of its items is not known: annotate the result of its __next__" (ty_name of_.ty) in
   if name = "__iter__" && unnamed_file b && iterate_object b <> None then known b (Option.get (iterate_object b)) else
   let it = dunder_of fs loc b c name [] ~order:[ 0 ] in
   match (it.ty, iterate_object it) with
   | (TIter _ | TGen _), _ -> it
   | _, Some items -> known it items
+  | _ when untyped -> walked ()
   | _ -> error loc "%s of %s must give an iterator: an Iterator[T] (a generator, or iter() of something), or an object of a class with __next__" name c.cname
 
 (* x op= v where x's class has the in-place method (__iadd__): what x becomes *)
@@ -9726,6 +9731,7 @@ and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.exp
   | ("throw" | "close"), _, TIter _ when dynamic_now () -> method_by_name fs loc (to_any loc b) attr args kws
   | ("throw" | "close"), _, TIter _ ->
     error loc "an Iterator has no %s(): annotate the generator Generator[Y, S, R]" attr
+  | "close", [], _ when dynamic_now () -> method_by_name fs loc (to_any loc b) attr args kws   (* (it gives what the generator returned) *)
   | "close", [], _ -> call_builtin (GenOp "close") TNone loc [ b ]
   | "send", [ a ], TGen (_, s, _) ->
     let x = expect_ty a.loc ~target:s (check_expr fs ~expected:s a) in
@@ -9932,6 +9938,25 @@ and method_overloads (c : cls) (m : meth) =
    [pos] and [named]; [call] makes it of the implementation's arguments and their order. *)
 and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : signature) (pos : expr list) (named : (string * expr) list) call =
   (* the arguments by the overload's parameters, converted to them, in source order *)
+  (* (dynamic code: where another overload takes any value, one that would change the argument, or ask its type, is not the call's) *)
+  let marked = Hashtbl.mem marked_mods !cur_mod in
+  let free = if dynamic_now () || marked then List.concat_map (fun (sg : signature) -> List.filter_map (fun p -> if p.pty = TAny then Some p.pname else None) sg.params) sigs else [] in
+  let changes (p : param) (x : expr) =
+    List.mem p.pname free && p.pty <> TAny
+    && (let into = match p.pty with TOptional t -> [ t ] | TUnion ts -> ts | t -> [ t ] in
+        match x.ty with
+        | TAny -> true
+        | TInt -> not (List.mem TInt into) && List.mem TFloat into
+        | TBool -> not (List.mem TBool into) && (List.mem TInt into || List.mem TFloat into)
+        | _ -> false) in
+  (* (in a module with the marker that is checked as typed code so far, such a call makes it dynamic code) *)
+  let changes = if not marked then changes else begin
+      let changed = List.exists (fun (sg : signature) -> List.exists (fun (n, x) -> match List.find_opt (fun p -> p.pname = n) sg.params with
+          | Some p -> changes p x | None -> false) (named @ List.mapi (fun i x ->
+              ((match List.nth_opt sg.params i with Some p -> p.pname | None -> ""), x)) pos)) sigs in
+      if changed then ignore (known_when_run loc (Printf.sprintf "the type of what %s() gives" name));
+      fun _ _ -> false
+    end in
   let try_sig (sg : signature) =
     let n = List.length (List.filter (fun p -> p.pkind <> KwOnly) sg.params) in
     if List.length pos > n then None else
@@ -9942,7 +9967,7 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
                       | Some p -> (p, x)
                       | None -> raise Not_found) named in
       let names = List.map (fun ((p : param), _) -> p.pname) given in
-      if List.length (List.sort_uniq compare names) <> List.length names then raise Not_found;
+      if List.length (List.sort_uniq compare names) <> List.length names || List.exists (fun (p, x) -> changes p x) given then raise Not_found;
       List.iter (fun p -> if p.pdefault = None && not (List.mem p.pname names) then raise Not_found) sg.params;
       Some (List.map (fun ((p : param), (x : expr)) ->
           (p.pname, into ?who:(param p.pvar) (hinted_var p.pvar) (fun () -> expect_ty x.loc ~target:p.pty (if std then std_float fs p.pty x else x)))) given)
@@ -9977,6 +10002,7 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
       let k = Option.get (List.find_index (equal_ty r) ts) in
       call_rt (runtime ~allocates:nothing ~fails:true (CFunc (Printf.sprintf "snakehead::overload_member<%d>" k))) r loc [ call ]
     | TOptional _, r -> call_rt (runtime ~allocates:nothing ~fails:true (CFunc "snakehead::overload_not_none")) r loc [ call ]
+    | TAny, ((TOptional _ | TUnion _) as r) -> dyn_to loc ~target:r call
     | TAny, r -> any_get call r   (* the box read as the overload's type, its tag checked *)
     | _ -> assert false
 
@@ -10007,9 +10033,15 @@ and objects_function fs (fn : func) (args : A.expr list) =
 (* A function of a standard module that typed code has of floats, where CPython's result takes the types of
    its data (statistics.mean([1, 2, 3]) is 2): dynamic code's own (stdlib/_dyn_*.py), so a module with the marker is not typed *)
 and result_by_values loc (fn : func) =
-  if Stdmods.is_std_module fn.fmod && fn.fmod = "statistics"
-     && List.mem fn.name (Option.value (List.assoc_opt fn.fmod Syntax.Twins.names) ~default:[]) && not (Stdmods.in_std_module ()) then
-    ignore (known_when_run loc (Printf.sprintf "the type of what %s.%s() gives" fn.fmod fn.name))
+  let by_values = match fn.fmod with
+    | "statistics" | "colorsys" -> List.mem fn.name (Option.value (List.assoc_opt fn.fmod Syntax.Twins.names) ~default:[])
+    | "random" -> fn.name = "triangular"
+    | _ -> false in
+  if by_values && Stdmods.is_std_module fn.fmod && not (Stdmods.in_std_module ()) then begin
+    let what = Printf.sprintf "the type of what %s.%s() gives" fn.fmod fn.name in
+    (* (nor is one with a name or two that are Anys, whose imports are typed code's: all of it is dynamic code then) *)
+    if known_when_run loc what && not (Hashtbl.mem dynamic_mods !cur_mod && not (Hashtbl.mem mixed_mods !cur_mod)) then error loc "%s is known only when it runs" what
+  end
 
 and range_parts fs (args : A.expr list) = match args with
   | { desc = A.Call ({ desc = A.Name "range"; _ }, parts, []); loc } :: rest

@@ -160,7 +160,7 @@ module was the root.
   seeds from the clocks, so two runs differ. `choice`, `shuffle`, `sample`, `choices` are
   generic over a list's items; a str or a tuple given to `choice`, `choices` or `sample`, and a `range(...)` given to
   `sample`, is a list first (CPython takes it as it is, so a huge range costs memory there). Dynamic code's take any value with a
-  length and an item at each index (`stdlib/_dyn_random.py`).
+  length and an item at each index, and its `triangular()` gives back `low` as it got it (`stdlib/_dyn_random.py`).
   Dynamic code finds a `Random`'s generic methods by name too: a generic method of a standard
   module's class has an instance for Anys in a program with dynamic code
   (`Decl.dynamic_instances`, `tests/vm/cases/dynamic_generic_methods.py`). Tests:
@@ -171,7 +171,7 @@ module was the root.
   (`snakehead::structs`), for the calls a constant format is compiled to. What typed and dynamic code
   may do is in [the table](#what-names-and-where-it-stands). Tests: `tests/cases/std_struct.py`.
 - `colorsys` (CPython 3.14's, typed): the six conversions, of floats (an int argument is
-  converted, where CPython's arithmetic keeps it an int in a few results).
+  converted, where CPython's arithmetic keeps it an int in a few results, and dynamic code's too: `stdlib/_dyn_colorsys.py`).
   `tests/cases/std_colorsys.py`; the 7 tests of `test_colorsys.py`.
 - `keyword`: `kwlist`, `softkwlist`, `iskeyword` and `issoftkeyword` of a str.
   `tests/cases/std_keyword.py`; 6 of the 11 tests of `test_keyword.py`.

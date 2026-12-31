@@ -996,16 +996,16 @@ std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void
     auto mode = static_cast<ResumeMode>(ip[1] & 0x7f);
     const std::uint32_t a = opA(ins);
     if (mode == M_DROP) {
-        if (o->type == &dyniter_class.gctype && static_cast<DynIter*>(o)->kind == DI_GEN)
+        if (is_dyniter_type(o->type) && static_cast<DynIter*>(o)->kind == DI_GEN)
             o = static_cast<DynIter*>(o)->src.p;
-        if (o->type != &dyniter_class.gctype && static_cast<GenObj*>(o)->state != G_FINISHED)
+        if (!is_dyniter_type(o->type) && static_cast<GenObj*>(o)->state != G_FINISHED)
             return 0;
         R[a].u = 0;
         return reinterpret_cast<std::uint64_t>(on);
     }
     if (mode != M_FOR && mode != M_FORANY && mode != M_NEXT && mode != M_SEND)
         return 0;
-    if (o->type == &dyniter_class.gctype) {
+    if (is_dyniter_type(o->type)) {
         if (static_cast<DynIter*>(o)->kind != DI_GEN) {
             Word x;
             if (dyn_step(static_cast<DynIter*>(o), &x)) {

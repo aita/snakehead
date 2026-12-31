@@ -921,11 +921,11 @@ let enums (body : A.stmt list) =
           let is_member n =
             let l = String.length n in
             not ((l > 2 && n.[0] = '_' && n.[l - 1] = '_') || String.starts_with ~prefix:"__" n || String.starts_with ~prefix:("_" ^ c.cname ^ "__") n) in
-          let made = ref [] in
+          let made = ref [] and order = ref None in
           let rest = List.filter_map (fun (b : A.stmt) ->
               match b.s with
               | (A.Assign ([ { desc = A.Name n; _ } ], v) | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _)) when is_member n && not (is_method v) -> made := (n, v, b.sloc) :: !made; None
-              | A.Assign ([ { desc = A.Name "_order_"; _ } ], _) -> None
+              | A.Assign ([ { desc = A.Name "_order_"; _ } ], v) -> order := Some (v, b.sloc); None
               | A.Assign ([ { desc = A.Name n; _ } ], _) when String.starts_with ~prefix:"_" n && String.ends_with ~suffix:"_" n && not (String.starts_with ~prefix:"__" n) ->
                 Syntax.Diag.error b.sloc "%s in an Enum is not supported yet" n
               | A.Assign (ts, _) when List.length ts > 1 || List.exists (fun (t : A.expr) -> match t.desc with A.Name _ -> false | _ -> true) ts ->
@@ -962,6 +962,8 @@ let enums (body : A.stmt list) =
                   | A.Call ({ desc = A.Name "auto" | A.Attribute ({ desc = A.Name _; _ }, "auto"); _ }, [], []) -> hook "_auto_" e.loc [ var members e.loc; mk (A.Constant (A.Str n)) e.loc; mk (A.Constant (A.Int "1")) e.loc ]
                   | A.Call ({ desc = A.Name m; _ }, [ start ], []) when m = made_auto -> hook "_auto_" e.loc [ var members e.loc; mk (A.Constant (A.Str n)) e.loc; start ]
                   | _ -> e) v in
+              if n = "mro" then Syntax.Diag.error l "invalid enum member name(s) 'mro' (CPython raises ValueError)";
+              if n = "name" || n = "value" then Syntax.Diag.error l "an Enum's member called %s is not supported in dynamic code yet" n;
               if List.mem n !seen then Syntax.Diag.error l "'%s' already defined as a member of %s (CPython raises TypeError)" n c.cname;
               seen := n :: !seen;
               let str = mk (A.Constant (A.Str n)) l in
@@ -978,6 +980,9 @@ let enums (body : A.stmt list) =
             { s with s = A.ClassDef { c with cbody = (if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest) } }
             :: assign members s.sloc (mk (A.Dict ([], [])) s.sloc)
             :: List.concat_map one (List.rev !made)
+            @ (match !order with
+                | None -> []
+                | Some (v, l) -> [ { A.s = A.Expr (hook "_in_order_" l [ var members l; v ]); sloc = l } ])
           end
         | _ -> [ s ]) body
   end

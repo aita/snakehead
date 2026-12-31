@@ -350,7 +350,28 @@ struct DynIter : Object {
     Object* theirs;            // what the program that holds the VM has for it (border.inc)
 #endif
 };
-VClass dyniter_class;
+// (one class for each name type(x) gives: the kinds of the runtime's own iterators, runtime/src/dynamic.cpp)
+VClass dyniter_classes[7];
+struct DynIterName {
+    std::size_t at;
+    const char* name;
+};
+constexpr DynIterName dyniter_name(DynIterKind kind)
+{
+    switch (kind) {
+    case DI_ENUM: return {1, "enumerate"};
+    case DI_ZIP: return {2, "zip"};
+    case DI_MAP: return {3, "map"};
+    case DI_FILTER: return {4, "filter"};
+    case DI_CALL: return {5, "callable_iterator"};
+    case DI_RANGE: return {6, "range_iterator"};
+    default: return {0, "iterator"};
+    }
+}
+bool is_dyniter_type(const snakehead::gc::Type* t)
+{
+    return reinterpret_cast<std::uintptr_t>(t) - reinterpret_cast<std::uintptr_t>(&dyniter_classes[0]) < sizeof dyniter_classes;
+}
 // A range object of dynamic code (range(5) as a value): the same struct, its start in index;
 // iter() makes a DI_RANGE iterator of it, so that it can be walked again.
 VClass range_class;
@@ -371,7 +392,7 @@ bool is_dynamic_iterator(const Object* o) { return o->type->trace == trace_dynit
 VClass native_bound_class;
 bool is_native_bound(Word w) { return any_kind(w) == A_OBJ && w.p->type == &native_bound_class.gctype; }
 
-bool is_dyniter(Word w) { return any_kind(w) == A_OBJ && w.p->type == &dyniter_class.gctype; }
+bool is_dyniter(Word w) { return any_kind(w) == A_OBJ && is_dyniter_type(w.p->type); }
 bool is_range(Word w) { return any_kind(w) == A_OBJ && w.p->type == &range_class.gctype; }
 
 DynIter* new_dyniter_of(VClass& c, const char* name, Word src, DynIterKind kind, std::int64_t index)
@@ -3841,7 +3862,7 @@ bool function_attr(Word v, std::string_view name, Word* out)
 }
 
 Word gen_throw(GenObj* g, BaseException* e);
-void gen_close(GenObj* g);
+Word gen_close(GenObj* g);
 // an exception's own attributes (snakehead::dyn::exception_attr)
 bool exception_attr(Word v, std::string_view name, Word* out)
 {
@@ -5680,7 +5701,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return gen_send(static_cast<GenObj*>(static_cast<Object*>(v.p)), args[1]);
         auto* const g = static_cast<GenObj*>(static_cast<Object*>(v.p));
         if (name == "close" && n == 1)
-            return gen_close(g), Word();
+            return gen_close(g);
         if (name == "throw" && (n == 1 || n > 4))
             return throw_text<TypeError>(n == 1 ? "throw expected at least 1 argument, got 0" : "throw expected at most 3 arguments, got " + std::to_string(n - 1)), Word();
         if (name == "throw") {
@@ -5821,16 +5842,27 @@ Word gen_throw(GenObj* g, BaseException* e)
         return out;
     return raised() ? Word() : (gen_ended(out), Word());
 }
-// g.close()
-void gen_close(GenObj* g)
+// g.close(): what the generator returned, where it caught the GeneratorExit
+Word gen_close(GenObj* g)
 {
     if (g->state == G_CREATED || g->state == G_FINISHED)
-        return finish_gen(g);
+        return finish_gen(g), Word();
     Word out;
     if (gen_next(g, &out, nullptr, make<GeneratorExit>()))
-        return throw_text<RuntimeError>("generator ignored GeneratorExit");
+        return throw_text<RuntimeError>("generator ignored GeneratorExit"), Word();
+    if (!raised())
+        return out;
     if (snakehead::raised_is<GeneratorExit>())
         snakehead::take_raised();
+    return Word();
+}
+
+// callable(v)
+bool callable_w(Word v)
+{
+    const VClass* c = script_class(v);
+    return (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype()) || is_native_bound(v) || is_typebox(v)
+           || (c != nullptr && find_method(c, "__call__") != nullptr);
 }
 
 // for x in v of dynamic code: a DynIter, which RESUME steps (vm.cpp): a list walked by index
@@ -5838,7 +5870,8 @@ void gen_close(GenObj* g)
 // generator, resumed one value at a time
 Word new_dyniter(Word src, DynIterKind kind, std::int64_t index)
 {
-    return wp(new_dyniter_of(dyniter_class, "iterator", src, kind, index));
+    const DynIterName n = dyniter_name(kind);
+    return wp(new_dyniter_of(dyniter_classes[n.at], n.name, src, kind, index));
 }
 
 // iter(v): an iterator is itself, and so is an object with a __next__, or `stepped` a DynIter
@@ -5868,7 +5901,7 @@ Word dyn_iter(Word v, bool stepped)
     }
     if (is_range(v)) {
         const auto* r = static_cast<const DynIter*>(v.p);
-        DynIter* it = new_dyniter_of(dyniter_class, "iterator", wp(nullptr), DI_RANGE, r->index);
+        DynIter* it = new_dyniter_of(dyniter_classes[6], "range_iterator", wp(nullptr), DI_RANGE, r->index);
         it->stop = r->stop;
         it->step = r->step;
         return wp(it);
@@ -5877,7 +5910,7 @@ Word dyn_iter(Word v, bool stepped)
         return stepped ? new_dyniter(v, DI_GEN, 0) : v;
     if (is_set(v) || is_dict_w(v) || is_dview(v)) {
         const Word over = is_dview(v) ? fields_of(v.p)[0] : v;
-        auto* it = new_dyniter_of(dyniter_class, "iterator", over, is_set(v) ? DI_SET : DI_DICT, 0);
+        auto* it = new_dyniter_of(dyniter_classes[0], "iterator", over, is_set(v) ? DI_SET : DI_DICT, 0);
         it->mode = is_dview(v) ? dview_kind(v.p) : 0;
         it->stop = it->step = is_set(v) ? set_used(v.p) : is_dict_a(over) ? static_cast<VDictA*>(over.p)->table.used : static_cast<VDictS*>(over.p)->table.used;
         return wp(it);
@@ -6063,8 +6096,10 @@ bool dyn_step(DynIter* it, Word* out)
         const Word f = fields_of(it->src.p)[0];
         if (any_kind(f) == A_OBJ && f.p->type == &fn_class_gctype())
             *out = dyn_call_value(f, nullptr, 0);
-        else if (!dunder(f, "__call__", nullptr, 0, out))
-            snakehead::dyn::not_callable(to_any(f));
+        else {   // (a type, a method, an object with a __call__)
+            Word call[1] = {f};
+            *out = dyn_call_any(call, 1, no_names);
+        }
         if (raised()) {   // (f's StopIteration ends the iterator)
             if (!snakehead::raised_is<StopIteration>())
                 return false;
@@ -6663,7 +6698,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (npos == 0 || npos > 2)
             return throw_text<TypeError>("iter expected at " + std::string(npos == 0 ? "least 1 argument, got 0" : "most 2 arguments, got " + std::to_string(npos))), Word();
         if (npos == 2) {
-            if (!(any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype()) && !has_method(x[0], "__call__"))
+            if (!callable_w(x[0]))
                 return throw_text<TypeError>("iter(v, w): v must be callable"), Word();
             Object* t = new_tuple(2, TREF_ANY);
             shade_word(fields_of(t)[0] = x[0]);
@@ -6708,7 +6743,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                 const std::int64_t m = dyn_len(x[0]);
                 if (raised())
                     return Word();
-                it = new_dyniter_of(dyniter_class, "iterator", x[0], DI_GETITEM, m - 1);
+                it = new_dyniter_of(dyniter_classes[0], "iterator", x[0], DI_GETITEM, m - 1);
             } else {
                 it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
                 if (raised())
@@ -7070,10 +7105,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return wi(below ? 1 : 0);
     }
     if (name == "callable") {
-        const Word v = x[0];
-        const VClass* c = script_class(v);
-        return box_bool((any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype()) || is_native_bound(v) || is_typebox(v)
-                        || (c != nullptr && find_method(c, "__call__") != nullptr));
+        return box_bool(callable_w(x[0]));
     }
     // a local of dynamic code before its first assignment: a word no Any is (Dynamic.local_declaration)
     if (name == "give_back") {   // (a list, the typed one made of it by reference): the end of the call it was made for

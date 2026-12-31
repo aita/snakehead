@@ -2050,7 +2050,7 @@ struct DynIterator : Iterator<Any> {
     SNAKEHEAD_INLINE virtual bool send(const Any&, Any&) { return false; }
     // g.throw(e) and g.close() of a generator
     SNAKEHEAD_INLINE virtual Any throw_in(BaseException*) { return Any(); }
-    SNAKEHEAD_INLINE virtual void close() {}
+    SNAKEHEAD_INLINE virtual Any close() { return Any(); }
 };
 
 template <class T>
@@ -2111,10 +2111,12 @@ struct GenAdapter final : DynIterator {
         else
             return boxed(v);
     }
-    void close() override
+    Any close() override
     {
-        close_by_hand(it);
+        const bool returned = close_by_hand(it);
         ended = ended || it->state == -1;
+        Object* const args = returned ? it->stop_args() : nullptr;
+        return args == nullptr ? Any() : tuple_of<Any>::of_object(static_cast<ListObject<Any>*>(args))[0];
     }
     Object* stop_args() override { return told ? nullptr : it->stop_args(); }
     void trace_fields(Tracer& t) const { t.edge(it); }
