@@ -15,8 +15,8 @@ namespace snakehead::vm::border {
 const char* load(const std::uint8_t* bytes, std::size_t size);
 // A function of a loaded image ("mod.f") as a value of the program's; None where there is none.
 snakehead::Any function(const char* name);
-// Opens the file of a compiled module (NAME.shso) and runs what hands its modules over (snakehead::loading::provide). "", also with an
-// exception pending, or why it cannot be loaded. Null in a program built without --load-native (native.cpp).
+// Opens the file of a compiled module (libNAME.so) and runs what hands its modules over (snakehead::loading::provide). "", also with an
+// exception pending, or why it cannot be loaded. Null in a program built without load_native=True (native.cpp).
 extern std::string (*open_native)(const std::string& file, const std::string& name);
 // The image of the standard modules that the program gives those that it loads (standard.cpp)
 const std::uint8_t* standard_image(std::size_t* size);

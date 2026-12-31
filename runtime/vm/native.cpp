@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
-// Compiled modules in a program built with --load-native (docs/design/loading.md, 4): NAME.shso, a shared library that `snakehead build
-// --module` made. It has nothing of the runtime's: it calls the program's, and shares its layouts, inline functions and templates. So both have to
+// Compiled modules in a program built with load_native=True (docs/design/loading.md, 4): libNAME.so, a shared library that `snakehead build
+// --lib` made. It has nothing of the runtime's: it calls the program's, and shares its layouts, inline functions and templates. So both have to
 // be made by the same Snakehead, runtime, C++ compiler and options, which a text in each of them says (the build writes both:
 // compiler/ocaml/src/driver/loadable.ml), a line for each: "NAME VALUE". The library's is read in the file, before anything of it runs.
 #include "border.hpp"
 
+#include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <string_view>
 #include <vector>
 
@@ -107,13 +109,15 @@ std::string open_library(const std::string& file, const std::string& name)
     if (const std::string_view module = line_of(key); module != "module " + name)
         return "it is the " + std::string(module);
     if (std::string why = differs(key, snakehead_native_key); !why.empty())
-        return why + ": build it again with `snakehead build --module` and the program's options";
+        return why + ": build it again with `snakehead build --lib` and the program's options";
     if (is_cut(bytes))
         return "the file is cut";
     // (global: what two libraries have of one template of the runtime's is one, as its address says a type. Their own names are not in it)
-    void* const library = dlopen((file.find('/') == std::string::npos ? "./" + file : file).c_str(), RTLD_NOW | RTLD_GLOBAL);
+    // By its whole path: a name alone is looked for among the system's libraries, which may have one of that name (libssl.so)
+    const std::unique_ptr<char, decltype(&std::free)> path(realpath(file.c_str(), nullptr), &std::free);
+    void* const library = path == nullptr ? nullptr : dlopen(path.get(), RTLD_NOW | RTLD_GLOBAL);
     if (library == nullptr) {
-        const char* const why = dlerror();
+        const char* const why = path == nullptr ? "its path cannot be read" : dlerror();
         return why == nullptr ? "the system does not say why" : why;
     }
     if (void* const sources = dlsym(library, "snakehead_module_sources"); sources != nullptr) {

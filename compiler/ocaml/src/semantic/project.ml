@@ -250,7 +250,7 @@ type t = {
       (** build(open_exports=True), or a list of modules' Python names, and --open-exports: of those that register= names, the ones
           whose containers a module loaded while the program runs may put anything in, whatever their hints say (Syntax.Open_containers) *)
   load_native : bool;
-      (** build(load_native=True) (--load-native): the program loads modules that are compiled to C++ too (Driver.Loadable) *)
+      (** build(load_native=True): the program loads modules that are compiled to C++ too (Driver.Loadable), which nobody can check *)
   pedantic : bool;  (** build(pedantic=True) (--pedantic and --no-pedantic override it) *)
   warnings : (Syntax.Diag.tag * Syntax.Diag.mode) list;
       (** warnings(always_raises="error", ...): the mode of a tag, which the tag's own option overrides *)

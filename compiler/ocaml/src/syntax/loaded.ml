@@ -223,7 +223,7 @@ let handlers ~scope names (hs : A.handler list) =
         | Some t -> [ { A.s = A.If (call "isinstance" [ name caught h.hloc; t ] h.hloc, body, tests rest); sloc = h.hloc } ] in
     known @ [ { A.htype = Some (name "BaseException" at); hname = Some caught; hbody = tests later; hloc = at } ]
 
-(* Whether the module is compiled to C++ (`snakehead build --module`), and not to an image: its classes are then C++'s, and what makes a class as the
+(* Whether the module is compiled to C++ (`snakehead build --lib`), and not to an image: its classes are then C++'s, and what makes a class as the
    module runs (runtime/vm/derived.inc) takes the VM's *)
 let native = ref false
 (* Its private names are kept, as others read them of a module (m._x): but for those that the compiler wrote *)

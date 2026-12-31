@@ -1,20 +1,41 @@
 (* SPDX-License-Identifier: MIT *)
-(* A module compiled to C++ that a program loads while it runs (docs/design/loading.md, 4): `snakehead build --module FILE` makes NAME.shso of
-   it, a shared library, and a program built with --load-native opens it (runtime/vm/native.cpp).
+(* A module compiled to C++ that a program loads while it runs (docs/design/loading.md, 4): `snakehead build --lib FILE` makes libNAME.so of
+   it, a shared library, and a program built with load_native=True opens it (runtime/vm/native.cpp).
 
    It is what `vm --module` makes an image of, dynamic code compiled alone (Syntax.Loaded), and hands itself over as a program's modules are
    handed to those that it loads (Exports.load_module). It holds nothing of the runtime's: it calls the program's functions, by the
    names that the program's linker keeps for it, and shares the layouts, the inline functions and the templates of its headers. So the two are
    compiled by the same compiler with the same options from the same runtime, which the key says that each has in it. *)
 
-let ending = ".shso"
+(* The system's own name for a library, which CPython takes for no module (docs/design/libraries.md, 5.2); as runtime/vm/loading.inc has it *)
+let file_name name = if Sys.win32 then name ^ ".dll" else if Lazy.force Toolchain.elf then "lib" ^ name ^ ".so" else "lib" ^ name ^ ".dylib"
+
+(* What is in a library before its key (native.cpp) *)
+let mark = "\nsnakehead-module-key\n"
+
+(* What stands in the way of the library of [name] in [dir]: on Linux CPython would take it for the module lib[name]; and a library that is not
+   Snakehead's is not written over (libssl.so) *)
+let check_place ~dir name =
+  let file = file_name name in
+  let path = Filename.concat dir file in
+  let other = "lib" ^ name in
+  if Filename.check_suffix file ".so" then
+    List.iter (fun f ->
+        if Sys.file_exists (Filename.concat dir f) then
+          failwith (Printf.sprintf "build --lib: %s cannot be beside %s: `import %s` of CPython's would take the library for that module: rename one, or put them in two directories"
+                      path (Filename.concat dir f) other)) [ other ^ ".py"; other ];
+  if Sys.file_exists path then
+    let text = In_channel.with_open_bin path In_channel.input_all in
+    match Str.search_forward (Str.regexp_string mark) text 0 with
+    | _ -> ()
+    | exception Not_found -> failwith (Printf.sprintf "build --lib: %s is there already, and is no library of Snakehead's: it is not written over" path)
 
 (* What a module's units are compiled with beside a program's. The state of a thread is the program's (errors.hpp, gc.hpp: SNAKEHEAD_NATIVE_MODULE),
    which was there when the thread began: reached without a call *)
 let flags = [ "-DSNAKEHEAD_NATIVE_MODULE=1"; "-fPIC"; "-fno-semantic-interposition"; "-ftls-model=initial-exec" ]
 
 let check (t : Toolchain.t) ~modules =
-  let no fmt = Printf.ksprintf (fun s -> failwith ("compiled modules (--load-native, build --module) " ^ s)) fmt in
+  let no fmt = Printf.ksprintf (fun s -> failwith ("compiled modules (build --lib, load_native=True) " ^ s)) fmt in
   (match t.kind with
    | Msvc _ | Emscripten _ -> no "are built by clang and GCC alone: a program loads bytecode there (snakehead vm --module)"
    | Clang _ | Gcc _ -> ());

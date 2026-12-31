@@ -50,7 +50,6 @@ let table =
     flag Build "no-eager-free" ~cpp:true;
     flag Build "assert-ranges" ~cpp:true;
     valued Build "hash-seed" (Text "a number, 0 to 4294967295") ~cpp:true ~key:"hash_seed=...";
-    flag Build "load-native" ~cpp:true ~key:"load_native=True";
     flag Build "host-threads" ~key:"host_threads=True";
     flag Build "host-shares" ~key:"host_shares=True";
     flag Build "host-enters" ~key:"host_enters=True";
@@ -78,7 +77,7 @@ let table =
     valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt=...";
     flag Machine "explain" ~cpp:true;
     flag Machine "timings" ~cpp:true ]
-  @ List.map (flag Machine) [ "run"; "module"; "for-tests"; "from-hir"; "analyse"; "typed"; "no-ast-compare"; "effects"; "escapes"; "checks"; "no-relations"; "relations"; "ranges";
+  @ List.map (flag Machine) [ "run"; "module"; "lib"; "for-tests"; "from-hir"; "analyse"; "typed"; "no-ast-compare"; "effects"; "escapes"; "checks"; "no-relations"; "relations"; "ranges";
                               "opts"; "values"; "show-inferred"; "emit-annotated"; "show-options" ]
 
 let find name = List.find_opt (fun o -> o.name = name) table

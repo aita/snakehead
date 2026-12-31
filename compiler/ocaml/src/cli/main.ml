@@ -32,9 +32,8 @@ let usage =
                      formats (the one mode for now)
   vm --module FILE   compile a module, or a package's directory, alone: for a program on the register VM
                      to load while it runs, with importlib.import_module (FILE.shbc, -o PATH)
-  build --module FILE
-                     the same compiled to C++, as a shared library (FILE.shso beside it; -o: the build directory),
-                     for a program built with --load-native, with that program's options; Linux
+  build --lib FILE   the same compiled to C++, as a shared library (libNAME.so beside it; -o: the build directory),
+                     for a program whose snakehead.build says load_native=True, with that program's options; Linux
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
                      instructions and natives it uses, a header for a firmware with no others
@@ -132,9 +131,6 @@ options:
                      dicts and sets of the modules that build(register=...) names take what a loaded
                      module puts in them, whatever their hints say, as in CPython. Without it a value of
                      another type than the hint's is a TypeError. Also build(open_exports=True or a list)
-  --load-native      build, run: a program that loads modules (importlib.import_module) loads those that build --module
-                     compiled to C++ too, made by the same Snakehead, C++ compiler and options (docs/usage.md). Also
-                     build(load_native=True)
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
   --hash-seed N      build, run: the seed of the hashes of strs and bytes (0 to 4294967295) is a constant of
@@ -273,7 +269,7 @@ type opts = {
   mutable libs : string option;  (** --libs=...; the project's build(libs=...) otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int, --no-bigint; the project's build(int=...) otherwise *)
   mutable open_exports : Semantic.Project.dynamic option;  (** --open-exports; the project's build(open_exports=...) otherwise *)
-  mutable load_native : bool;  (** --load-native, or the project's build(load_native=True) *)
+  mutable lib : bool;  (** build --lib: a module compiled to C++ for importlib.import_module *)
   mutable dynamic : Semantic.Project.dynamic option;  (** --dynamic; the project's build(dynamic=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
@@ -337,7 +333,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "native-bits" -> Syntax.Int_mode.native_bits := int_of_string text
   | "dynamic" -> o.dynamic <- dynamic_option ("--" ^ Syntax.Options.shown option.name value)
   | "open-exports" -> o.open_exports <- dynamic_option ~name:"--open-exports" ("--" ^ Syntax.Options.shown option.name value)
-  | "load-native" -> o.load_native <- true
+  | "lib" -> o.lib <- true
   | "threads" -> if text = "always" then Syntax.Threads.always := true else Syntax.Threads.racy := text = "racy"   (* (always: a test's) *)
   | "assert-ranges" -> Syntax.Int_mode.assert_ranges := true
   | "hash-seed" ->
@@ -398,7 +394,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
 let parse_opts ?tests args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; open_exports = None; load_native = false; from_hir = false; analyse = false;
+            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; open_exports = None; lib = false; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
   let rec go args =
     match args with
@@ -691,8 +687,12 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --from-hir reads a program for cpp, vm or hir");
     exit 2
   end;
-  if o.vm_module && not ((cmd = "vm" || cmd = "build") && not (o.vm_run || o.from_hir || o.kind <> None || o.pack <> None || o.pgo || o.shipping || o.args <> [])) then begin
-    prerr_endline "--module compiles a module for a program to load: to bytecode, snakehead vm --module FILE [-o PATH], or for a program built with --load-native, snakehead build --module FILE";
+  if o.vm_module && (cmd <> "vm" || o.vm_run || o.from_hir) then begin
+    prerr_endline "--module compiles a module for a program to load: snakehead vm --module FILE [-o PATH]";
+    exit 2
+  end;
+  if o.lib && (cmd <> "build" || o.kind <> None || o.pack <> None || o.pgo || o.shipping || o.args <> []) then begin
+    prerr_endline "--lib compiles a module to C++ for a program to load: snakehead build --lib FILE, without --kind, --pack, --pgo and --shipping";
     exit 2
   end;
   if o.from_hir && o.int_size <> None then begin
@@ -726,7 +726,6 @@ let () =
     let project = Semantic.Project.load ?project:o.project file in
     let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
     let project = match o.open_exports with Some d -> { project with open_exports = d } | None -> project in
-    let project = if o.load_native then { project with load_native = true } else project in
     Syntax.Diag.project.pedantic <- Some project.pedantic;
     Syntax.Diag.project.modes <- project.warnings;
     if program = None then begin
@@ -863,7 +862,7 @@ let () =
         Option.iter (fun f -> Out_channel.with_open_gen [ Open_append; Open_binary ] 0o644 f (fun oc ->
             output_string oc "\n// size: small\n")) main_cpp;
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ Option.to_list register_cpp @ [ smap ] @ spis)
-    | "build" when o.vm_module ->
+    | "build" when o.lib ->
       let build_dir = Option.value o.out ~default:"build" in
       compile_with_gc o;
       Syntax.Place.moved := false;

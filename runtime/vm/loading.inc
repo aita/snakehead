@@ -377,16 +377,16 @@ void trace_modules(Tracer& t) noexcept
 }
 #endif
 
-// The file NAME.ENDING on sys.path, of several endings the first that a directory has: its descriptor, or -1 where there is none
-int found_on_path(const std::string& name, std::initializer_list<const char*> endings, std::string* file)
+// The first directory on sys.path that has one of the files, the first of them there: its descriptor, or -1 where there is none
+int found_on_path(std::initializer_list<std::string> names, std::string* file)
 {
     const list<str> dirs = list<str>::of_object(static_cast<ListObject<str>*>(search_path()));
     for (std::int64_t i = 0; i < dirs.size().value(); i++) {
         const std::string dir = dirs[Int(i)].text();
         if (dir.find('\0') != std::string::npos)
             continue;
-        for (const char* const ending : endings) {
-            *file = dir + (dir.empty() || dir.back() == '/' || (SNAKEHEAD_VM_BACKSLASH && dir.back() == '\\') ? "" : "/") + name + ending;
+        for (const std::string& name : names) {
+            *file = dir + (dir.empty() || dir.back() == '/' || (SNAKEHEAD_VM_BACKSLASH && dir.back() == '\\') ? "" : "/") + name;
 #if defined(_WIN32)
             wchar_t wide[4096];
             const int f = MultiByteToWideChar(CP_UTF8, 0, file->c_str(), -1, wide, 4096) == 0 ? -1 : snakehead::detail::open_file(wide);
@@ -402,8 +402,20 @@ int found_on_path(const std::string& name, std::initializer_list<const char*> en
 
 void not_loaded(const std::string& file, const std::string& why) { throw_refused<ImportError>("cannot load " + file + ": " + why); }
 
+// The file of a compiled module, by the system's own name for a library (compiler/ocaml/src/driver/loadable.ml, file_name)
+std::string library_name(const std::string& name)
+{
+#if defined(_WIN32)
+    return name + ".dll";
+#elif defined(__APPLE__)
+    return "lib" + name + ".dylib";
+#else
+    return "lib" + name + ".so";
+#endif
+}
+
 #if SNAKEHEAD_VM_BORDER
-// The modules of the compiled file NAME.shso (docs/design/loading.md, 4), which its code hands over as the program's own are: provide_module
+// The modules of the compiled file libNAME.so (docs/design/loading.md, 4), which its code hands over as the program's own are: provide_module
 bool open_compiled(const std::string& name, const std::string& file)
 {
     const std::size_t before = module_entries().size();
@@ -422,25 +434,25 @@ bool open_compiled(const std::string& name, const std::string& file)
 }
 #endif
 
-// The modules of the image NAME.shbc on sys.path among the entries, or of the compiled NAME.shso where the program loads those, which goes
+// The modules of the image NAME.shbc on sys.path among the entries, or of the compiled libNAME.so where the program loads those, which goes
 // first in a directory that has both; false: an exception is pending
 bool find_image(const std::string& name)
 {
     std::string file;
 #if SNAKEHEAD_VM_BORDER
-    const int f = border::open_native != nullptr ? found_on_path(name, {".shso", ".shbc"}, &file) : found_on_path(name, {".shbc"}, &file);
-    if (f >= 0 && file.ends_with(".shso")) {
+    const int f = border::open_native != nullptr ? found_on_path({library_name(name), name + ".shbc"}, &file) : found_on_path({name + ".shbc"}, &file);
+    if (f >= 0 && !file.ends_with(".shbc")) {
         snakehead::detail::close_file(f);
         return open_compiled(name, file);
     }
 #else
-    const int f = found_on_path(name, {".shbc"}, &file);
+    const int f = found_on_path({name + ".shbc"}, &file);
 #endif
     if (f < 0) {
-        if (const int compiled = found_on_path(name, {".shso"}, &file); compiled >= 0) {
+        if (const int compiled = found_on_path({library_name(name)}, &file); compiled >= 0) {
             snakehead::detail::close_file(compiled);
-            throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but only a program built with --load-native loads compiled modules)");
-        } else if (const int source = found_on_path(name, {".py"}, &file); source >= 0) {
+            throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but the program loads no modules compiled to C++, which nothing checks: build(load_native=True) in its snakehead.build allows them)");
+        } else if (const int source = found_on_path({name + ".py"}, &file); source >= 0) {
             snakehead::detail::close_file(source);
             throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but a program loads bytecode: make it with `snakehead vm --module "
                                             + file + "`)");

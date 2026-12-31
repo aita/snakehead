@@ -13,7 +13,7 @@
 - Those of them that it accepts are imported by a program: they print what they do under CPython.
 - The common loops of tests/vm_jit_test.py in modules: the JIT's compiled code is not left there either.
 - With --compiled, the programs that load are compiled to C++ and hold the VM; the rest is the same.
-- With --native, the modules are compiled to C++ too (`snakehead build --module`), but for those of BYTECODE; and what is refused of such files.
+- With --native, the modules are compiled to C++ too (`snakehead build --lib`), but for those of BYTECODE; and what is refused of such files.
 - Whole images that lie (LIED): one function given code written here, honest and with one thing wrong. The honest one runs, the
   other is refused by name.
 - --fuzz: N damaged images (default 3000), each loaded and its functions called in a process of its own. It is refused
@@ -379,13 +379,19 @@ class Suite:
         """The command that runs the program `name` of a directory: on the VM, or compiled to C++."""
         if name not in self.programs:
             options = ["--project", project] if project else []
+            if self.native:   # (the project's file with load_native=True)
+                own = directory / (project or "snakehead.build")
+                made = self.out / "projects" / name / own.name
+                made.parent.mkdir(parents=True, exist_ok=True)
+                made.write_text((own.read_text(encoding="utf-8") if own.exists() else "") + "\nbuild(load_native=True)\n", encoding="utf-8")
+                options = ["--project", str(made)]
             if self.compiled is None:
                 image = self.out / f"{name}.shbc"
                 r = subprocess.run([str(self.snakehead), "vm", *options, f"{name}.py", "-o", str(image)], cwd=directory, capture_output=True, text=True, timeout=120)
                 self.programs[name] = [str(self.shvm), str(image)]
             else:
                 # (a build directory for all of them: it has the VM's objects)
-                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *(["--load-native"] if self.native else []), *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
+                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
                                    capture_output=True, text=True, encoding="utf-8", timeout=1200)
                 self.programs[name] = r.stdout.splitlines()[-1:]
             if r.returncode != 0:
@@ -413,16 +419,16 @@ class Suite:
         print(f"FAIL {what}" + (f"\n{detail}" if detail else ""))
 
     def compiled_module(self, source: Path, image: Path) -> subprocess.CompletedProcess[str]:
-        """`snakehead build --module` of a copy of the source, as what it makes is beside that; the .shso in the image's place."""
+        """`snakehead build --lib` of a copy of the source, as what it makes is beside that; the library in the image's place."""
         assert self.compiled is not None
         place = self.out / "sources" / f"{image.parent.name}-{image.stem}"
         shutil.rmtree(place, ignore_errors=True)
         place.mkdir(parents=True)
         copy = place / (source.name if source.is_dir() else f"{image.stem}.py")
         shutil.copytree(source, copy) if source.is_dir() else shutil.copy(source, copy)
-        r = subprocess.run([str(self.snakehead), "build", "--module", *self.compiled, str(copy), "-j", "1", "-o", str(place / "build")], capture_output=True, text=True, encoding="utf-8", timeout=600)
+        r = subprocess.run([str(self.snakehead), "build", "--lib", *self.compiled, str(copy), "-j", "1", "-o", str(place / "build")], capture_output=True, text=True, encoding="utf-8", timeout=600)
         if r.returncode == 0:
-            shutil.move(place / f"{image.stem}.shso", image.with_suffix(".shso"))
+            shutil.move(place / f"lib{image.stem}.so", image.parent / f"lib{image.stem}.so")
         return r
 
     def module(self, source: Path, image: Path) -> subprocess.CompletedProcess[str]:
@@ -591,7 +597,7 @@ class Suite:
         r = self.compiled_module(d / "loud.py", d / "loud.shbc")
         if r.returncode != 0:
             return self.fail("loud", r.stderr)
-        good = (d / "loud.shso").read_bytes()
+        good = (d / "libloud.so").read_bytes()
         key = b"\nsnakehead-module-key\n"
         at = good.index(key) + len(key)
         lines = good[at:good.index(b"\0", at)].decode().splitlines()
@@ -610,35 +616,51 @@ class Suite:
         for what, (data, says) in cases.items():
             place = d / what
             place.mkdir()
-            (place / "loud.shso").write_bytes(data)
+            (place / "libloud.so").write_bytes(data)
             got = self.call(place, "loud", "f")
-            self.expect(what, got, f"ImportError cannot load {place}/loud.shso: ")
+            self.expect(what, got, f"ImportError cannot load {place}/libloud.so: ")
             self.expect(what, got, says)
             if "it ran" in got:
                 self.fail(what, got)
         self.expect("loud", self.call(d, "loud", "f"), "it ran\ncalled")
+        (d / "relative").mkdir()
+        (d / "relative" / "libloud.so").write_bytes(good)
         # another file's name, and the first of two in one directory
-        (d / "renamed.shso").write_bytes(good)
-        self.expect("renamed", self.call(d, "renamed", "f"), "renamed.shso: it is the module loud")
+        (d / "librenamed.so").write_bytes(good)
+        self.expect("renamed", self.call(d, "renamed", "f"), "librenamed.so: it is the module loud")
         (d / "loud.shbc").write_bytes(b"no image")
         self.expect("both", self.call(d, "loud", "f"), "it ran\ncalled")
         # other options than the program's; and a program that has not asked for such modules
-        r = subprocess.run([str(self.snakehead), "build", "--module", *self.compiled, "--no-debug", str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=600)
-        if r.stdout.strip() != f"{d}/loud.shso":
+        r = subprocess.run([str(self.snakehead), "build", "--lib", *self.compiled, "--no-debug", str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=600)
+        if r.stdout.strip() != f"{d}/libloud.so":
             self.fail("--no-debug", r.stdout + r.stderr)
         self.expect("--no-debug", self.call(d, "loud", "f"), "it was made with another options " + wrong)
         (d / "loud.shbc").unlink()
         self.native = False
         self.programs.pop("caller")
-        self.expect("without --load-native", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/loud.shso is there, but only a program built with --load-native loads compiled modules)")
+        self.expect("without load_native=True", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/libloud.so is there, but the program loads no modules compiled to C++, which nothing checks: build(load_native=True) in its snakehead.build allows them)")
         self.native = True
         self.programs.pop("caller")
         for options, says in ((["--static-cxx"], "need the C++ standard library that the program shares with them: not with --static-cxx"), (["--modules"], "are not built as C++ modules")):
-            r = subprocess.run([str(self.snakehead), "build", "--module", *options, str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=120)
+            r = subprocess.run([str(self.snakehead), "build", "--lib", *options, str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=120)
             self.expect(" ".join(options), r.stderr, says)
+        # what else has the library's name: CPython's module libloud, and a library that is not Snakehead's
+        for f, says in (("libloud.py", "cannot be beside"), ("libloud.so", "is no library of Snakehead's: it is not written over")):
+            place = d / f"beside-{f}"
+            place.mkdir()
+            shutil.copy(d / "loud.py", place)
+            (place / f).write_bytes(b"x = 1\n")
+            r = subprocess.run([str(self.snakehead), "build", "--lib", *self.compiled, str(place / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=120)
+            self.expect(f, r.stderr, says)
+            if (place / f).read_bytes() != b"x = 1\n":
+                self.fail(f, "it was written over")
+        # a relative directory on sys.path
+        got = subprocess.run([*self.program(self.out / "caller", "caller"), ".", "loud", "f"], cwd=d / "relative", capture_output=True, text=True, env=self.env, timeout=60)
+        self.expect("relative", got.stdout + got.stderr, "it ran\ncalled")
         (d / "plain.py").write_text("print(1)\n", encoding="utf-8")
-        r = subprocess.run([str(self.snakehead), "build", "--load-native", "plain.py", "-o", "build"], cwd=d, capture_output=True, text=True, timeout=120)
-        self.expect("plain", r.stderr, "--load-native (load_native= in snakehead.build) is of a program that loads modules")
+        (d / "plain.build").write_text("build(load_native=True)\n", encoding="utf-8")
+        r = subprocess.run([str(self.snakehead), "build", "--project", "plain.build", "plain.py", "-o", "build"], cwd=d, capture_output=True, text=True, timeout=120)
+        self.expect("plain", r.stderr, "load_native= in snakehead.build is of a program that loads modules")
 
     # -- the corpus ------------------------------------------------------------------------------
 
@@ -881,7 +903,7 @@ def main() -> int:
     ap.add_argument("--stress", action="store_true", help="with --compiled: a whole collection at every safe point, and freed cells poisoned")
     ap.add_argument("--gc", choices=["mini", "checked"], help="the collector (default: the one that shvm has by itself); checked: the incremental collector, at work at every safe point, each mark "
                     "checked by a second one (runtime/vm/build.py --gc-stress)")
-    ap.add_argument("--native", action="store_true", help="the modules are compiled to C++ too, and the programs built with --load-native (Linux); implies --compiled")
+    ap.add_argument("--native", action="store_true", help="the modules are compiled to C++ too, and the programs built with load_native=True (Linux); implies --compiled")
     a = ap.parse_args()
     a.compiled = a.compiled or a.native
     if a.sanitize and a.gc == "checked":

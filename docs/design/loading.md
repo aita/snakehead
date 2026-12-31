@@ -14,7 +14,7 @@ chosen at run time, a module as bytecode, and a compiled module in a development
 |---|---|---|---|
 | A | a C library, its functions known from a cdef | any program | Windows, Linux, macOS, Android |
 | B | a Python module as VM bytecode (an image) | a program with the VM linked in | everywhere, the web and iOS included |
-| C | a module Snakehead compiled, while it is being developed | a program built with `--load-native`, in the dev profile | Linux; Windows not yet |
+| C | a module Snakehead compiled, while it is being developed | a program built with `load_native=True`, in the dev profile | Linux; Windows not yet |
 | D | a module Snakehead compiled, shipped apart from the program | the same in the release profile, where both are made by one version and one toolchain | as C; see section 5 |
 
 Each has its own mechanism because each has a different thing in common with the program: A shares the
@@ -111,13 +111,17 @@ for name in names:
 toolchain, checked by a key. What the building settled is **[Proposed]**:
 
 ```bash
-snakehead build --load-native app.py              # the program; or build(load_native=True)
-snakehead build --module plugins/greet.py         # plugins/greet.shso, with the program's options
+snakehead build app.py                  # snakehead.build: build(register=["api"], load_native=True)
+snakehead build --lib plugins/greet.py  # plugins/libgreet.so, with the program's options
 ```
 
+The names are the owner's (2026-12-31; `docs/design/libraries.md`): `--lib`, the system's own name for the file, and `load_native=` in the project file. A program that does not say it takes no
+compiled module, as nothing checks one.
+
 1. **It is the same module as B's.** What `vm --module` makes an image of, dynamic code compiled alone (`Syntax.Loaded`), goes to the C++ back end. So it finds the
-   program by name, takes and gives the same values, and may be loaded as `.shbc` or as `.shso`; a directory that has both gives the `.shso`. (`NAME.so` would be CPython's
-   own ending, which it takes before `NAME.py`.)
+   program by name, takes and gives the same values, and may be loaded as `greet.shbc` or as `libgreet.so`; a directory that has both gives the library. (`greet.so` would be CPython's
+   own module, which it takes before `greet.py`. `libgreet.so` is that for a module `libgreet`: `build --lib` makes none beside a `libgreet.py`, and none over a library that is not Snakehead's.
+   It is opened by its whole path, as the system may have a library of the name.)
 2. **How it hands itself over**: as the program's own modules are handed to those that it loads. The library has the module of `Driver.Exports` in it, whose call of
    `importlib._provide` gives the names and a function for their values. The VM's side needed nothing new for that, so there is no second record of what a
    module exports, and no thunk of its own: a call of `greet.register` is one of a function value of compiled dynamic code.

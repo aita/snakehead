@@ -270,15 +270,16 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
        print_endline out
 
-(* `snakehead build --module FILE`: the same module or package as a shared library, for a program built with --load-native (Driver.Loadable):
-   NAME.shso beside it. [build ~loadable root] compiles it *)
+(* `snakehead build --lib FILE`: the same module or package as a shared library, for a program built with load_native=True (Driver.Loadable):
+   libNAME.so beside it. [build ~loadable root] compiles it *)
 let build_module file build =
   let name, dir, _, files = module_files file in
   let root = within dir "_snk_load.py" in
   import_all ~name ~root files;
+  Driver.Loadable.check_place ~dir name;
   Syntax.Loaded.native := true;
   let made = build ~loadable:name root in
-  let out = Filename.concat dir (name ^ Driver.Loadable.ending) in
+  let out = Filename.concat dir (Driver.Loadable.file_name name) in
   (* (under another name first: a program that runs may have the one that is there open) *)
   if not (Sys.file_exists out && Digest.file out = Digest.file made) then begin
     Driver.Build.copy_file_atomic made out;

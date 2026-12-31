@@ -135,11 +135,13 @@ CPython runs the same files, from `greet.py`.
 - **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
   `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead vm --module plugins/pack` makes
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
-- **Compiled to C++** (Linux, clang or GCC): `snakehead build --module plugins/greet.py` makes `plugins/greet.shso`, a shared library, which a program built with `--load-native`
-  (or `build(load_native=True)`) loads as it does the `.shbc`, and before one in the same directory. The module does the same in either form, but for what is listed below.
+- **Compiled to C++** (Linux, clang or GCC): `snakehead build --lib plugins/greet.py` makes `plugins/libgreet.so`, a shared library, which a program whose project file says
+  `build(load_native=True)` loads as it does the `.shbc`, and before one in the same directory. Others refuse it. The module does the same in either form, but for what is listed below.
   - **Build both with the same Snakehead, C++ compiler and options** (`--release`, `--int`, `--no-debug`, ...). A module made otherwise is an `ImportError` that names what differs, before anything of it runs.
     So it is for modules you build together with the program: while you develop them, or shipped with it. For others, use bytecode.
-  - It is **not checked** as an image is: load only what you built yourself.
+  - It is **not checked** as an image is: load only what you trust as the program itself.
+  - Keep the libraries in a directory of their own, not beside the executable: a module `ssl` is `libssl.so`, as the system's is. `build --lib` stops where a module `libgreet.py` is beside
+    `greet.py`, as CPython would take the library for that one.
   - A module that has a class deriving from one of the program's, of another module's or of the library's does not compile so yet: load that one as bytecode. No class of another
     module derives from one of a compiled module either. Not with `--static-cxx`.
   - A changed module is found by the next run of the program, not by one that is running.

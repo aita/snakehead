@@ -1128,7 +1128,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   Toolchain.mkdir_p dir;
   Toolchain.with_lock dir @@ fun () ->
   let _, _, _, _, prog_name, _ = Semantic.Front.root_of file in
-  let exe = Filename.concat dir (match loadable with Some name -> name ^ Loadable.ending | None -> prog_name ^ Toolchain.exe_ext t) in
+  let exe = Filename.concat dir (match loadable with Some name -> Loadable.file_name name | None -> prog_name ^ Toolchain.exe_ext t) in
   let inputs_file = Filename.concat dir (prog_name ^ ".inputs") in
   (* the C libraries whose code is in the program, one a line, for its notices *)
   let natives_file = Filename.concat dir (prog_name ^ ".natives") in
@@ -1204,7 +1204,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     let loads = !Semantic.Front.loads && loadable = None in
     if loads || loadable <> None then check_loads t ~modules;
     if project.load_native && loadable = None && not loads then
-      failwith "--load-native (load_native= in snakehead.build) is of a program that loads modules (importlib.import_module)";
+      failwith "load_native= in snakehead.build is of a program that loads modules (importlib.import_module)";
     Toolchain.vm_flags := (if loads || loadable <> None then vm_flags else []);
     (* what the program and a compiled module that it loads must have the same of (of the flags without those that the module has beside) *)
     let native_key = if loadable <> None || project.load_native then Loadable.key t ~runtime else "" in
@@ -1487,7 +1487,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
         @ n.objects) natives in
     let native_jobs = List.concat_map (fun (n : Native.found) -> n.jobs) natives in
     if loadable <> None && (natives <> [] || Semantic.Ffi.used () <> []) then
-      failwith "build --module: the module needs a C library, which a program gives to the modules that it loads";
+      failwith "build --lib: the module needs a C library, which a program gives to the modules that it loads";
     let output = match loadable with
       | Some _ ->
         let script = Filename.concat dir "names.map" in
