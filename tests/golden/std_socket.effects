@@ -432,7 +432,7 @@ SocketIO._put: may raise TimeoutError, Exception, IndexError, RuntimeError, Over
 SocketIO._flush_pending: may raise TimeoutError, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 295 allocates a bytes
 SocketIO._end: may raise TimeoutError, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, UnsupportedOperation, gaierror, herror; may allocate: line 305 calls SocketIO._flush_pending, which allocates a bytes (line 295)
 $init: noraise; noalloc
-[../../<snakehead_sockets.py> (its Enums in dynamic code)]
+[<snakehead_sockets.py> (its Enums in dynamic code)]
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, gaierror, herror, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError; may allocate: line 25 runs a dynamic operation, which may do anything
 [../../stdlib/threading.py]
 get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

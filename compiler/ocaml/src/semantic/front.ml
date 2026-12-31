@@ -820,6 +820,7 @@ let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
     let package = if is_pkg then Some n else (match String.rindex_opt n '.' with Some k -> Some (String.sub n 0 k) | None -> None) in
     (* a module of another search directory: named from the program's directory *)
     let rel = match st.dirs with
+      | _ when String.starts_with ~prefix:"<" path -> path   (* (made here: Enum_twins) *)
       | first :: _ when find_in [ first ] n = Some (path, is_pkg) -> rel_path n is_pkg
       | _ -> relative_to st.root_dir path in
     let v = new_unit ~pyname:n ~cname:(cpp_module_name n) ~path ~display:path ~rel ~package (A.{ body = [] }) in
