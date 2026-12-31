@@ -29,7 +29,7 @@ list<Int> Team::ids()
 {
     SNK_DEF("ids", 46, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Team* container47_30 = this;
     // L47: [p.id for p in self]
     Int index47_30_from_1 = Int(0);
@@ -276,8 +276,7 @@ Int garbage(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(len_of_comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(len_of_comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -397,7 +396,7 @@ void basics()
     Int tmp_6 = py::len_result(_len_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(88);
     py::print(tmp_1, tmp_2, tmp_3 != 0, tmp_4 != 0, snk_u, !(tmp_6 != 0));  SNK_CHECK_GC(88);
     // L89: print([index(pads, i) for i in (0, 2, 3, -1, -3, -4)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Int>{0, 2, 3, -1, -3, -4};  SNK_KEEP(held);
         for (Int i_2 : held) {  SNK_KEEP(i_2); SNK_GC_POLL(89);
@@ -745,12 +744,11 @@ void changing()
             (py::RangeLoop<true>) index116_13_range_1, (Int) index116_13_big_1, (pads::Pad*) a,
             (pads::Pads*) container117_17, (Int) index117_17_from_2, (Int) index117_17_to_2,
             (py::RangeLoop<true>) index117_17_range_2, (Int) index117_17_big_2, (pads::Pad*) b,
-            (Int) tmp_4, (Int) tmp_5, (Int) index117_17_from_1, (Int) index117_17_to_1,
-            (py::RangeLoop<true>) index117_17_range_1, (Int) index117_17_big_1, (Int) tmp_6,
-            (Int) tmp_7, (Int) tmp_8, (Int) tmp_9);
+            (Int) index117_17_from_1, (Int) index117_17_to_1,
+            (py::RangeLoop<true>) index117_17_range_1, (Int) index117_17_big_1);
 
     pads::Pads* pads = players::ports(4);  SNK_KEEP(pads); SNK_CHECK_GC(105);
-    list<Int> seen;  SNK_KEEP(seen);
+    list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
     pads::Pads* container107_15 = pads;  SNK_KEEP(container107_15);
     pads::Pad* pad;
     // L107: for pad in pads:   # shorter as the loop goes: it ends early
@@ -943,8 +941,8 @@ void changing()
                             py::host_int(index117_17_big_2));  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_4 = a->id;  SNK_KEEP(tmp_4);
-                    Int tmp_5 = b->id;  SNK_KEEP(tmp_5);
+                    Int tmp_4 = a->id;
+                    Int tmp_5 = b->id;
                     if (tmp_4 > tmp_5 && tmp_5 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }
@@ -998,8 +996,8 @@ void changing()
                             py::host_int(index117_17_big_1));  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_6 = a->id;  SNK_KEEP(tmp_6);
-                    Int tmp_7 = b->id;  SNK_KEEP(tmp_7);
+                    Int tmp_6 = a->id;
+                    Int tmp_7 = b->id;
                     if (tmp_6 > tmp_7 && tmp_7 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }
@@ -1020,8 +1018,8 @@ void changing()
                             index117_17);  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_8 = a->id;  SNK_KEEP(tmp_8);
-                    Int tmp_9 = b->id;  SNK_KEEP(tmp_9);
+                    Int tmp_8 = a->id;
+                    Int tmp_9 = b->id;
                     if (tmp_8 > tmp_9 && tmp_9 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }
@@ -1072,7 +1070,7 @@ void as_iterable()
 
     pads::Pads* pads = players::ports(3);  SNK_KEEP(pads); SNK_CHECK_GC(124);
     // L125: print([p.id * 2 for p in pads if p.id != 2], {p.id: p.x for p in pads})
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     pads::Pads* container125_29 = pads;  SNK_KEEP(container125_29);
     Int index125_29_from_1 = Int(0);  SNK_KEEP(index125_29_from_1);
     Int index125_29_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -1164,8 +1162,8 @@ void as_iterable()
     }
     py::print(comp, comp_2);  SNK_CHECK_GC(125);
     // L126: print([p.id for p in list(pads)], sum(p.id for p in pads), max(p.x for p in pads))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    list<pads::Pad*> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
+    list<pads::Pad*> comp_4 = list<pads::Pad*>::to_fill();  SNK_KEEP(comp_4);
     pads::Pads* container126_30 = pads;  SNK_KEEP(container126_30);
     Int index126_30_from_1 = Int(0);  SNK_KEEP(index126_30_from_1);
     Int index126_30_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -1323,7 +1321,7 @@ void as_iterable()
                 py::box(str("generator raised StopIteration"))), part_stop_2), 126);
     } SNK_END_TRY
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<double>());  SNK_CHECK_GC(126);
+        max_of_comp = py::list_max(list<double>::to_fill());  SNK_CHECK_GC(126);
     }
     py::print(comp_3, sum_of_comp, max_of_comp);  SNK_CHECK_GC(126);
     // L127: print(any(p.id == 3 for p in pads), all(p.id < 3 for p in pads))
@@ -1560,7 +1558,7 @@ void as_iterable()
     }
     py::print();  SNK_GC();
     // L133: print(sorted(Axes(), reverse=True), sum(Axes(), 0.0), min(Names()), ",".join(Names()))
-    list<double> comp_7;  SNK_KEEP(comp_7);
+    list<double> comp_7 = list<double>::to_fill();  SNK_KEEP(comp_7);
     pads::Axes* container133_17 = py::make<pads::Axes>();  SNK_KEEP(container133_17);
     Int index133_17_from_1 = Int(0);  SNK_KEEP(index133_17_from_1);
     Int index133_17_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -1724,9 +1722,9 @@ void as_iterable()
         }
     }
     if (!seen_of_comp_2) {
-        min_of_comp = py::list_min(list<str>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(133);
+        min_of_comp = py::list_min(list<str>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(133);
     }
-    list<str> comp_8;  SNK_KEEP(comp_8);
+    list<str> comp_8 = list<str>::to_fill();  SNK_KEEP(comp_8);
     pads::Names* container133_81 = py::make<pads::Names>();  SNK_KEEP(container133_81);
     Int index133_81_from_1 = Int(0);  SNK_KEEP(index133_81_from_1);
     Int index133_81_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -1934,7 +1932,7 @@ void made_as_asked()
     }
     py::print(total, snk_u, snk_u_1, comp);  SNK_CHECK_GC(143);
     // L144: print([garbage(s.id) + s.id for s in slots], [s.x for s in list(slots)])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     pads::Slots* container144_41 = slots;  SNK_KEEP(container144_41);
     Int index144_41_from_1 = Int(0);  SNK_KEEP(index144_41_from_1);
     Int index144_41_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -1981,8 +1979,8 @@ void made_as_asked()
             comp_2.append(garbage_2 + s_2->id);  SNK_DROP(s_2);
         }
     }
-    list<double> comp_3;  SNK_KEEP(comp_3);
-    list<pads::Pad*> comp_4;  SNK_KEEP(comp_4);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
+    list<pads::Pad*> comp_4 = list<pads::Pad*>::to_fill();  SNK_KEEP(comp_4);
     pads::Slots* container144_68 = slots;  SNK_KEEP(container144_68);
     Int index144_68_from_1 = Int(0);  SNK_KEEP(index144_68_from_1);
     Int index144_68_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -2399,7 +2397,7 @@ void others()
     py::print(_getitem_1, _getitem_2, comp, comp_2);  SNK_CHECK_GC(155);
     pads::Axes* axes = py::make<pads::Axes>();  SNK_KEEP(axes);
     // L157: print([a for a in axes], 0.5 in axes, 1 in axes)
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
     pads::Axes* container157_22 = axes;  SNK_KEEP(container157_22);
     Int index157_22_from_1 = Int(0);  SNK_KEEP(index157_22_from_1);
     Int index157_22_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -2547,7 +2545,7 @@ void others()
     py::print(comp_3, comp_4, comp_5);  SNK_GC();
     py::host_call([](const auto& o, auto... a) { return o->break_at(a...); }, axes, 2);
             SNK_CHECK_GC(158);
-    list<double> got;  SNK_KEEP(got);
+    list<double> got = list<double>::to_fill();  SNK_KEEP(got);
     SNK_TRY {
         pads::Axes* container161_17 = axes;  SNK_KEEP(container161_17);
         // L161: for a in axes:
@@ -2613,7 +2611,7 @@ void others()
     py::host_call([](const auto& o, auto... a) { return o->sit(a...); }, seats, pad_1);
             SNK_CHECK_GC(170);
     // L171: print([s.id if s is not None else None for s in seats], None in seats)
-    list<Optional<Int>> comp_6;  SNK_KEEP(comp_6);
+    list<Optional<Int>> comp_6 = list<Optional<Int>>::to_fill();  SNK_KEEP(comp_6);
     pads::Seats* container171_52 = seats;  SNK_KEEP(container171_52);
     Int index171_52_from_1 = Int(0);  SNK_KEEP(index171_52_from_1);
     Int index171_52_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -2839,7 +2837,7 @@ void claimed()
         }
     }
     // L192: print([n for n in names], len(seats))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     pads::Names* container192_22 = names;  SNK_KEEP(container192_22);
     Int index192_22_from_1 = Int(0);  SNK_KEEP(index192_22_from_1);
     Int index192_22_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -2925,7 +2923,7 @@ void squads()
             [](pads::Pads* o, std::int64_t i) { return py::host_in_range(i, o->len()) ? o->at(i)
             : decltype(o->at(i))(); }, a, 0);  SNK_KEEP(_getitem_1); SNK_CHECK_GC(198);
     Int snk_u_4 = _getitem_1->id;  SNK_KEEP(snk_u_4);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Squad* container198_79 = a;  SNK_KEEP(container198_79);
     Int index198_79_from_1 = Int(0);  SNK_KEEP(index198_79_from_1);
     Int index198_79_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
@@ -3041,7 +3039,7 @@ void main()
     Int garbage_1 = players::garbage(5);  SNK_KEEP(garbage_1); SNK_CHECK(215);
     py::print(swap_1, garbage_1);  SNK_CHECK_GC(215);
     // L216: print([Deck(n).last() for n in range(1, 4)], len(Deck()))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t n = 1; n < 4; ) {  SNK_GC_POLL(216);
         const std::int64_t n_end_1 = py::range_block_end(n, 4, 1);
         for (; n < n_end_1; n++) {  SNK_GC();

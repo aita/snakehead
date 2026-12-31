@@ -211,8 +211,8 @@ void snk_h_top()
         }
     }
     {
-        auto&& held_5 = list<list<str>>{list<str>{"/a", "a"}, list<str>()};
-                SNK_KEEP(held_5); SNK_GC();
+        auto&& held_5 = list<list<str>>{list<str>{"/a", "a"}, list<str>::to_fill()};
+                SNK_KEEP(held_5);
         for (list<str> bad_item_1 : held_5) {  SNK_KEEP(bad_item_1); SNK_GC();
             std_posixpath::bad = bad_item_1;  SNK_POLL(18);
             std_posixpath::snk_h_set_bad = true;
@@ -230,7 +230,7 @@ void snk_h_top()
         }
     }
     // L23: print(repr(posixpath.commonprefix([])))
-    str commonprefix_2 = ::snk::posixpath::commonprefix(py::iter_list(list<str>()));
+    str commonprefix_2 = ::snk::posixpath::commonprefix(py::iter_list(list<str>::to_fill()));
             SNK_KEEP(commonprefix_2); SNK_CHECK_GC(23);
     py::print(py::repr(commonprefix_2));  SNK_DROP(commonprefix_2); SNK_CHECK_GC(23);
     py::print(::snk::posixpath::sep, ::snk::posixpath::curdir, ::snk::posixpath::pardir,

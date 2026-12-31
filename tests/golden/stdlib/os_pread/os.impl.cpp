@@ -1604,14 +1604,13 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, str> path, Int mode)
     SNK_LIB_FRAME(void);
 
     str p = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, mode, p, (bytes) encode_path_1, (Int) r);
+            SNK_ROOTS_IN(py::ctx(), path, mode, p, (bytes) encode_path_1);
     // L94: r = lib.sys_mkdir(encode_path(p), mode)
     bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
             SNK_KEEP(encode_path_1); SNK_CHECK(94);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_mkdir_,
-            py::ffi::of_bytes(encode_path_1), mode));
-            SNK_KEEP(r); SNK_DROP(encode_path_1, mode); SNK_CHECK(94);
+            py::ffi::of_bytes(encode_path_1), mode));  SNK_DROP(encode_path_1, mode); SNK_CHECK(94);
     if (r < 0) {
         // L96: raise path_error(r, p)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);  SNK_CHECK(96);
@@ -1695,14 +1694,13 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, str> path)
     SNK_LIB_FRAME(void);
 
     str p = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, p, (bytes) encode_path_1, (Int) r);
+            SNK_ROOTS_IN(py::ctx(), path, p, (bytes) encode_path_1);
     // L372: r = lib.sys_unlink(encode_path(p))
     bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);
             SNK_KEEP(encode_path_1); SNK_CHECK(372);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_unlink_,
-            py::ffi::of_bytes(encode_path_1)));
-            SNK_KEEP(r); SNK_DROP(encode_path_1); SNK_CHECK(372);
+            py::ffi::of_bytes(encode_path_1)));  SNK_DROP(encode_path_1); SNK_CHECK(372);
     if (r < 0) {
         // L374: raise path_error(r, p)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);  SNK_CHECK(374);
@@ -1726,16 +1724,16 @@ Int open(std::variant<::snk::snakehead_files::PathLike*, str> path, Int flags, I
     SNK_LIB_FRAME(Int);
 
     str p = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, flags, mode, p, (bytes) encoded, (Int) r);
+            SNK_ROOTS_IN(py::ctx(), path, flags, mode, p, (bytes) encoded);
     bytes encoded = ::snk::snakehead_files::encode_path(p);  SNK_KEEP(encoded); SNK_CHECK(504);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_open_as_,
-            py::ffi::of_bytes(encoded), flags, mode));  SNK_KEEP(r); SNK_CHECK(505);
+            py::ffi::of_bytes(encoded), flags, mode));  SNK_CHECK(505);
     while (r == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(507);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_open_as_,
-                py::ffi::of_bytes(encoded), flags, mode));  SNK_KEEP(r); SNK_CHECK(508);
+                py::ffi::of_bytes(encoded), flags, mode));  SNK_CHECK(508);
     }
             SNK_DROP(encoded, flags, mode);
     if (r < 0) {
@@ -1750,10 +1748,10 @@ Int open(std::variant<::snk::snakehead_files::PathLike*, str> path, Int flags, I
 // Close a file descriptor.
 void close(Int fd)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), fd, (Int) r);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), fd);
 
     Int r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_close_, fd));
-            SNK_KEEP(r); SNK_DROP(fd); SNK_CHECK(516);
+            SNK_DROP(fd); SNK_CHECK(516);
     if (r < 0) {
         // L518: raise os_error(r)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(518);
@@ -1765,18 +1763,18 @@ void close(Int fd)
 // Read from a file descriptor.  Returns a bytes object.
 bytes read(Int fd, Int length)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, length, (Int) waits, (Int) n);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, length, (Int) waits);
 
     Int waits = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_check_, fd));
             SNK_KEEP(waits); SNK_CHECK(523);
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, fd, length,
-            waits > 0 ? Int(1) : Int(0)));  SNK_KEEP(n); SNK_CHECK(524);
+            waits > 0 ? Int(1) : Int(0)));  SNK_CHECK(524);
     while (n == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(526);
         n =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, fd, length,
-                waits > 0 ? Int(1) : Int(0)));  SNK_KEEP(n); SNK_CHECK(527);
+                waits > 0 ? Int(1) : Int(0)));  SNK_CHECK(527);
     }
             SNK_DROP(fd, length);
     if (n < 0) {
@@ -1828,7 +1826,7 @@ Int write(Int fd, bytes data)
 // the beginning of the file.  The file offset remains unchanged.
 bytes pread(Int fd, Int length, Int offset)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, length, offset, (Int) n);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, length, offset);
 
     if (::snk::snakehead_osbase::on_windows) {
         // L552: raise AttributeError("module 'os' has no attribute 'pread'")
@@ -1837,12 +1835,12 @@ bytes pread(Int fd, Int length, Int offset)
     }
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pread_, fd, length,
-            offset));  SNK_KEEP(n); SNK_CHECK(553);
+            offset));  SNK_CHECK(553);
     while (n == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(555);
         n =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pread_, fd, length,
-                offset));  SNK_KEEP(n); SNK_CHECK(556);
+                offset));  SNK_CHECK(556);
     }
             SNK_DROP(fd, length, offset);
     if (n < 0) {
@@ -1864,8 +1862,7 @@ bytes pread(Int fd, Int length, Int offset)
 Int pwrite(Int fd, bytes data, Int offset)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), fd, data, offset, (py::ffi::CData*) a1, (Int) n,
-            (py::ffi::CData*) a1_1);
+    SNK_ROOTS_IN(py::ctx(), fd, data, offset, (py::ffi::CData*) a1, (py::ffi::CData*) a1_1);
 
     if (::snk::snakehead_osbase::on_windows) {
         // L569: raise AttributeError("module 'os' has no attribute 'pwrite'")
@@ -1876,14 +1873,14 @@ Int pwrite(Int fd, bytes data, Int offset)
     py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1);
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pwrite_, fd, a1,
-            py::len(data), offset));  SNK_KEEP(n); SNK_DROP(a1); SNK_CHECK(570);
+            py::len(data), offset));  SNK_DROP(a1); SNK_CHECK(570);
     while (n == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(572);
         // L573: n = lib.sys_pwrite(fd, data, len(data), offset)
         py::ffi::CData* a1_1 = py::ffi::of_bytes(data);  SNK_KEEP(a1_1);
         n =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pwrite_, fd, a1_1,
-                py::len(data), offset));  SNK_KEEP(n); SNK_DROP(a1_1); SNK_CHECK(573);
+                py::len(data), offset));  SNK_DROP(a1_1); SNK_CHECK(573);
     }
             SNK_DROP(data, fd, offset);
     if (n < 0) {
@@ -1901,11 +1898,11 @@ Int pwrite(Int fd, bytes data, Int offset)
 // file.
 Int lseek(Int fd, Int position, Int whence)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), fd, position, whence, (Int) r);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), fd, position, whence);
 
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_seek_, fd, position,
-            whence));  SNK_KEEP(r); SNK_DROP(fd, position, whence); SNK_CHECK(584);
+            whence));  SNK_DROP(fd, position, whence); SNK_CHECK(584);
     if (r < 0) {
         // L586: raise os_error(r)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(586);
@@ -1921,10 +1918,9 @@ Int lseek(Int fd, Int position, Int whence)
 // (read_fd, write_fd)
 std::pair<Int, Int> pipe()
 {
-    SNK_LIB_FRAME(std::pair<Int, Int>);  SNK_ROOTS_IN(py::ctx(), (Int) r);
+    SNK_LIB_FRAME(std::pair<Int, Int>);
 
-    Int r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pipe_));
-            SNK_KEEP(r); SNK_CHECK(623);
+    Int r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pipe_));  SNK_CHECK(623);
     if (r < 0) {
         // L625: raise os_error(r)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(625);

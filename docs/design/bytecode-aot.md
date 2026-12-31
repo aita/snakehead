@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: weighed and not taken: ahead of time, MIR is made from the HIR** (decided by the owner, 2026-12-30; section 11 and [ir-layers.md](ir-layers.md)). What holds of this page is 5.1, the JIT's record, 6.3, the ledger, and the measurements. Nothing is built. What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
+**Status: weighed and not taken: ahead of time, MIR is made from the HIR** (decided by the owner, 2026-12-30; section 11 and [ir-layers.md](ir-layers.md)). What holds of this page is 5.1, the JIT's record, 6.3, the ledger, and the measurements. **Built** (2026-12-31): the record in the VM and what writes and reads it, P0 and P1 of 5.1 (5.2 says how); nothing else. **P2 is not taken in 0.5** (decided by the owner, 2026-12-31, after 5.3's measurements). What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
 He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5). And, as a requirement: 「バイトコードからのAOTで必要な情報が失われないようにして」, no information that ahead of time needs is to be lost on the way through bytecode (section 6). And: 「jitのプロファイルをaotでも使えるようにしたい」, what the JIT records is to serve ahead of time as well (5.1).
 The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 9 and 11 name proposed texts on other pages that this changes; they are not edited here.
 
@@ -251,7 +251,7 @@ A test needs something to look at. **The VM's registers have no tags** ([microco
 ### 5.1 The JIT's record, for ahead of time too
 
 **The requirement** (the owner, 2026-12-30): the JIT's profile can be used ahead of time. Decided before: a build from a recorded run comes before the optimising JIT and shares one record with it ([SPEC.md](../../SPEC.md) 10, "After 0.4", item 2; [jit.md](jit.md) 9.9, step 1; 9.10).
-**The profile is that record written to a file, and nothing of its own.** How it is done is **[Proposed]**.
+**The profile is that record written to a file, and nothing of its own.** What follows is the plan; 5.2 is what was built of it, and where that differs.
 
 ```text
 the VM and its JIT --> raw record: by pc --+--> snakehead's reader --> the profile: by the source --+--> HIR --> C++
@@ -272,7 +272,7 @@ the VM and its JIT --> raw record: by pc --+--> snakehead's reader --> the profi
 
 **How it is written out**
 
-- **Asked for by name**, by an option of the run or the environment, never by itself: a profile says what the program worked on. The options' names are open; `--record` is taken, by the record of inferred hints, and `profile` means dev and release.
+- **Asked for by name**, by an option of the run or the environment, never by itself: a profile says what the program worked on. `--record` is the record of inferred hints, and `profile` means dev and release, so the names are PGO's (5.2).
 - **When**: at the program's end, also by `sys.exit()` or an uncaught exception; and when the program is asked, for one that does not end. A crash writes nothing.
 - **What the JIT lets go is kept.** `forget` and `free_retired` free a function's cells with its code; their content is first joined to the function's record. A function that was only interpreted has the interpreter's slots (`QSlot`).
 - **By the VM, and simple**: the image's digest; then for each function its name, counts and kinds; for each `pc` its bits and the names of its classes and functions. Pointers become names here, as only the VM can do that. It knows nothing of the source.
@@ -319,13 +319,13 @@ For **MIR** two things stay: the counts go along as hints of blocks, and an imag
 - **The build says how much was used**: "412 of 430 functions, 96% of the calls", and warns below half. An old profile is slow in silence otherwise.
 - **A build stays repeatable**: the profile is an input like a source file, its digest is in the build cache's key, and its text is sorted, so that it can be kept beside the source and compared. A build never takes one that it was not given.
 
-**When.** Decided by the owner (2026-12-30): 「記録と書き出しは 0.5、C++ は測ってから決める」, P0 and P1 in 0.5, P2 after a measurement. It waits for no full image, and is the same whichever way leads to MIR:
+**When.** Decided by the owner (2026-12-30): 「記録と書き出しは 0.5、C++ は測ってから決める」, P0 and P1 in 0.5, P2 after a measurement. After it (2026-12-31): 「推奨どおりで」, P2 is left out of 0.5. It waits for no full image, and is the same whichever way leads to MIR:
 
 | | step | when | goes on if |
 |---|---|---|---|
-| P0 | **the record in the VM** (jit.md 9.9, step 1), with ints' sizes and "more than four" | 0.5 | the JIT and the interpreter are not slower by section 7's rule, with recording off and on |
-| P1 | **writing it out**, the table of places, the reader that makes the profile | 0.5, after P0 | two runs of a program give the same text but for counts; over the corpora every recorded `pc` has one place, or is named as the compiler's own; the freed code's cells are there |
-| P2 | **the route to C++ reads it**, in the HIR: first the order and choice of classes and the loops' kinds, then versions of functions | **decided once its gain is measured with P1's records**; the build that SPEC.md 10 has decided | the programs without hints of are-we-fast-yet, with and without a profile, beside their typed copies; **the same output with a right, an old, a shuffled and an empty profile**; growth of the program's size |
+| P0 | **the record in the VM** (jit.md 9.9, step 1), with ints' sizes and "more than four". **Built** (5.2) | 0.5 | the JIT and the interpreter are not slower by section 7's rule, with recording off and on |
+| P1 | **writing it out**, the table of places, the reader that makes the profile. **Built** (5.2) | 0.5, after P0 | two runs of a program give the same text but for counts; over the corpora every recorded `pc` has one place, or is named as the compiler's own; the freed code's cells are there |
+| P2 | **the route to C++ reads it**, in the HIR (5.3 has what was measured): first the order and choice of classes and the loops' kinds, then versions of functions | **not in 0.5** (the owner, 2026-12-31, after 5.3); if it is taken up again: the build that SPEC.md 10 has decided | the programs without hints of are-we-fast-yet, with and without a profile, beside their typed copies; **the same output with a right, an old, a shuffled and an empty profile**; growth of the program's size |
 | P3 | **MIR has it too**: from the HIR at once, by the full image if there is one | with ahead of time by MIR, no work of its own but the counts | the ledger (6.3) has what the profile gave, by both routes |
 | P4 | raw records on MIR, for images without source; the JIT starts warm | with step 6; after the optimising JIT | |
 
@@ -334,6 +334,124 @@ For **MIR** two things stay: the counts go along as hints of blocks, and an imag
 P0 and P1 are one piece of work with the JIT's plan, and no second one. **Not known: what it gains.** jit.md's step 0 asks the same first. With hints the 12 programs run 3.01 times as fast compiled ([jit.md](jit.md) 9.9), which bounds what better types can do, not what tests reach of it.
 
 **Not one file for both.** A profile lives for many builds, may come from users' machines and is never believed. Facts live for one image and are proven. In one file, a reader would have to ask of each line which it is. What they share is the reader's code and the way to write a type.
+
+### 5.2 As built: P0 and P1
+
+```bash
+snakehead run --pgo-generate=app.pgo app.py            # run it, and write what types came, by the source
+snakehead build --vm --pgo-generate app.py -o app.shbc # app.shbc, and beside it app.shbc.places: the table of places
+SNAKEHEAD_PGO_GENERATE=runs/r shvm app.shbc            # writes runs/r.PID, the raw record, at the end
+kill -USR1 PID                                         # ... or now, for a program that does not end
+snakehead merge-pgo app.shbc.places runs/r.* old.pgo -o app.pgo   # joined
+```
+
+The names are PGO's, as the record is a part of its data (the owner, 2026-12-31): the first line of a `.pgo` file says its version and what is in it, `types` so far. `--pgo-use=PATH`, for a build that reads it, comes with P2; `build --pgo` stays as it is. Files: `runtime/vm/record.inc`, the stencils `COUNT` and `COUNTED`, `compiler/ocaml/src/vm/places.ml` and `seen.ml`; test: `tests/vm_record_test.py`.
+
+```text
+function  k2  read  64ee19a30d5de9f2  4025              module, qualified name, digest of its text, calls
+param     0   class:k2.A  class:k2.B
+result    int31
+at        1   11  getattr x  0  4025                    line from the def, column, operation, number; how often
+first     class:k2.A  class:k2.B  class:k2.C  class:k2.D  more
+```
+(fields are parted by tabs)
+
+**It is a sample, not a record of everything.** The plan was that compiled code sets a bit where a float or a helper's case comes. Built so, operations that are always a helper's were slower by up to 1.33 times (`x ** 2`), which the rule of section 7 forbids. Instead:
+
+| | |
+|---|---|
+| **with the JIT** | a run that records has a copy of the dispatch loop of its own. While a **window** of a function is open, another jump table leads each instruction to `note()` first; outside one nothing is asked |
+| **a window** | a function's first 64 counts (a call, a return into it, a loop's round), then 8 counts after every 63, 127, ... 32,767. The numbers are odd, so that what a program does by turns of two or four is not always met at the same turn |
+| **compiled code** | counts down, one instruction and a jump at a function's entry and at a loop's end. At the end of a period it leaves for the interpreter, which opens a window |
+| **typed code** | a loop, or a function, without a dynamic operation in it, or with tests and conversions of an `Any` alone, is not counted once it is compiled: tight loops were 1.15 times slower. Its count is "at least" (`1003+`), and its types are those of before |
+| **without the JIT** | the plain loop runs, and another copy in a window, which is for all functions then. The first instruction of each function is a trap until it is called: that opens a window of 64 counts; every 16,384th round of a loop and every 4,096th return, which the plain loop counts anyway, one of 16. How often something ran is about what the windows say (`2094~`). A loop that recorded with counters of its own was 1.09 to 1.19 times slower |
+| **classes at a cell** | no sample: one that is new to a cell is noted where the cell learns of it. So the freed code's cells need no joining: what they held is with the function already |
+| what is noted | of each dynamic operation the kinds of its operands (ints by size: 31 bits, 47, more) and of its result, the classes, the functions called; each up to four and `more`; of a function its parameters and its result |
+
+So a kind that comes seldom may be missing, an operation that no window met has no entry, and none of this can make a program wrong, since the test decides. The windows go by counts, not by time or addresses: two runs give the same text.
+
+**The conditions of P0 and P1**
+
+| | |
+|---|---|
+| **P0**: not slower | the fastest of 6 to 15 runs in turns, against `claude/05-next` at `4a2f323a9`, a machine with 4 CPUs. **32 public programs**, JIT: off 1.002, on 1.005 of the time; interpreted (without the JIT in the VM), 26 to 31 of them: off 0.97 to 1.00, on 0.98 to 1.01. **`bench/vm_jit`**, 41 parts, JIT: off 1.003, on 1.003; interpreted: off 0.98, on 0.98. Over 2% in every measurement, with the stack at another place too: `pyp.richards` with the JIT (off 1.03, on 1.04), whose instructions are the same but for 0.01% (counted): the place where the VM's code lands; interpreted `DeltaBlue` (off 1.02, on 1.05). Parts of 2 to 6 ms move by their clock's step of 0.1. (The means with the JIT are of the build before two last changes, which count less; what was over 2% was measured again after them.) The VM's code is 4% larger (142 KB; 3% without the JIT); a board's VM has none of it |
+| **P1**: two runs, one text but for the counts | the corpora, 2,122 of 2,155 programs, those that compile and run, with the JIT as always and with every function compiled at its first call: the same. Half of them without the JIT too. Not compared are 171 with threads, random numbers or other processes, which are different programs each time |
+| **P1**: each recorded `pc` has one place, or is the compiler's own | the reader refuses a record with an instruction that has none: no program of the corpora had one. Of the instructions that may be recorded 193,221 have a place in the source and 27,611 are the compiler's own, most of them the test whether a local has a value |
+| **P1**: the freed code's cells are there | a REPL's function that was compiled for `A`, met `B` once and was defined anew: both are in the record |
+
+- **An image is the same with and without a table of places**, and the VM's image version stays.
+- **How often an instruction ran** is not counted but taken from the loop around it, or the calls: an operation behind an `if` has more than it ran.
+- **A function that stands in the place of its calls** (`inline.ml`) has its places and its count by the loops around these.
+- **The digest of a module's own code is that of the whole file**: any change drops its entries. What runs there runs once, as a rule.
+- **A body of `finally`** is written once for each way out and has no mark in its columns: its copies have the numbers 0, 1, ... and are not joined.
+- **Not there**: a VM for a board, which has no record; the REPL has no table of places; a program compiled to C++ writes what the modules that it loads met, not its own code. `compiler/python/vm` makes the same images and no table of places.
+
+### 5.3 What P2 would gain: measured, not built
+
+The 14 programs without hints of are-we-fast-yet, recorded on the VM (2 to 4 iterations), the operations weighted by how often they ran.
+
+**How much is there, and is it of one kind?** "One" is one class or kind of each operand (the sizes of ints are one kind), and one function called.
+
+| program | `Any` operations that ran | met one | tests and conversions of the compiler's guess | the general way |
+|---|---:|---:|---:|---:|
+| Havlak | 61,800,000 | 91% | 15% | 85% |
+| Queens, Permute, Towers | 26,000,000; 8,800,000; 3,900,000 | 100% | 100% | 0% |
+| Richards | 6,600,000 | 58% | 25% | 75% |
+| CD | 5,700,000 | 88% | 48% | 52% |
+| DeltaBlue | 1,000,000 | 66% | 29% | 71% |
+| Json | 240,000 | 100% | 0% | 100% |
+| Bounce, List, Sieve, Storage, Mandelbrot, NBody | 1,800 or fewer | | | |
+
+In six of the 14 inference leaves no `Any` that matters. How often is an upper bound (5.2), and so are the shares of what stands behind an `if`.
+
+**What did the compiler guess, and was it right?** The classes that `known_classes.ml` asks for in the C++ of the same programs, at each attribute and method of an `Any`, against the classes that came:
+
+| | right | asks for a part of them | wrong | no guess; what came was one class |
+|---|---:|---:|---:|---:|
+| Json, CD | 100% | 0% | 0% | 0% |
+| Richards | 90% | 0% | 0% | 10% |
+| Havlak | 81% | 0% | 0% | 19% |
+| DeltaBlue | 77% | 0% | 0% | 23% |
+
+The guess was never wrong. Where there is none, the class is of a module that the place's does not import (`custom_hash` in `som/dictionary.py`, which meets `havlak._BasicBlock`), or the method takes arguments that `plain` refuses (DeltaBlue's `_Strength`).
+
+**With the C++ edited by hand**, so that these places ask for the class that came (the general way behind it), `--release`, the fastest of 35 iterations in 7 processes, in turns:
+
+| ms | as it is | edited | |
+|---|---:|---:|---|
+| DeltaBlue, 6000: 8 calls of `stronger`, `weaker`, `weakest`, the looks before them, and 4 places in the methods | 49.7 | 46.6 | 1.07 |
+| Havlak, 1: `custom_hash` | 629 | 648 | 0.97, within the noise (629 to 719) |
+
+**So the first part of P2, the order and choice of classes, gains little on these programs**: what a profile knows of classes the compiler mostly knows already.
+
+**The other two gains**, measured the same way (4a2f323a9, the fastest iteration of 4 to 14 processes in turns, the outputs compared). The same source built twice differs by up to 5% here, so only what is above that says something.
+
+*The function that a function value is*, by hand in the C++: `run_task` of Richards tests for the four functions that came and calls them directly. `for_each` (and `has_some` of Havlak) is made once for each caller, which calls its closure directly.
+
+| ms | as it is | direct calls | |
+|---|---:|---:|---|
+| DeltaBlue, 6000: 6 callers of `for_each` | 47.9 | 42.0 | **1.14**; 1.05 to 1.12 by the medians |
+| Havlak, 1: 9 callers of `for_each`, 2 of `has_some` | 632 | 594 | 1.06, 1.03 by the medians: within the noise |
+| Richards, 10: one of four | 14.2 | 14.5 | 0.98, within the noise |
+
+*Functions in two versions*, by the source: each function that ran 1,000 times or more and met one class for a parameter, where inference has `Any` or a wider class, has its body twice, the first behind `isinstance` of these parameters. What inference finds for the rest of the program stayed the same.
+
+| ms | as it is | two versions | | the typed copy of the program |
+|---|---:|---:|---|---:|
+| Richards, 10: 4 closures | 14.3 | 12.9 | **1.10** | 1.09 |
+| DeltaBlue, 6000: 5 functions | 47.7 | 47.2 | 1.01 | none |
+| Havlak, 1: 7 functions | 615 | 622 | 0.99 | 1.40 |
+| CD, 100: 11 functions | 53.9 | 55.3 | 0.97 | 2.29 |
+
+Json has no such function. The modules' object files grow by 2 to 5%. The compiler already writes such a version for some functions ("the quick way" in the C++, with its own guess of the class: `compare_to` of CD), which is one reason why a second one adds little. Not in it: three functions of CD, `_Vector2D.plus` among them, whose second body made inference lose types elsewhere, and parameters whose class the module cannot name (`_Sym`, `_BasicBlock` in `som`).
+
+- **What makes the typed copies faster is not the parameters.** What is left are the types of results, fields and items, which neither gain gives; how much each of them is worth was not measured. With the general body replaced by a `raise`, so that results may have a type too, CD stays at 0.97, Havlak at 1.03, and Richards comes to 1.15.
+- **A profile is not the whole truth**: with that `raise`, DeltaBlue ended with the TypeError, since `add_constraint` meets a class that the record, a sample, did not see. The general way behind a test must stay.
+- **A few hints from a profile, written into a source, can make it slower**: inference then found less of the rest of the module. Richards with the profile's parameters as hints took 155 ms in place of 15.6.
+
+Not looked at: programs that load modules, and larger ones, where a name has more classes than `known_classes.ml` asks for (3, or 6 for a method).
+**In short**: each of the two gains is there in one program of those tried (1.14 and 1.10), and within the noise in the others.
+**Decided** by the owner (2026-12-31), on the recommendation made with these figures: P2 is not built in 0.5. What to look at next, if anything, is the types of results, fields and items.
 
 ### Compared
 
@@ -622,7 +740,7 @@ would not have been needed.
 | | why |
 |---|---|
 | **the table of instructions and natives with types and effects** (4.4; step 0) | the JIT's front end has 4 natives by hand and `verify.cpp` 224 of 585; the HIR's built-ins need the same signatures for MIR |
-| **the JIT's record**: P0, P1, and P2 after its measurement (5.1) | the owner's requirement; the HIR's way makes it simpler |
+| **the JIT's record**: P0 and P1; P2 was measured and is not in 0.5 (5.1, 5.3) | the owner's requirement; the HIR's way makes it simpler |
 | **`self`'s type** in a generated `__init__`; `for` over bytes without a list | the JIT and the VM gain |
 | **the ledger** (6.3) | C++ and MIR from the HIR ask the same analyses, so it is a cheap test that MIR's front end asks for all of them |
 | calls taken in (6.5) | apart from all this |
@@ -646,7 +764,7 @@ would not have been needed.
 
 ## 10. Steps, and what each has to show
 
-These are the steps of the way through bytecode. If 9.1 is followed, step 0 is left of them, and P0 to P2 of 5.1.
+These are the steps of the way through bytecode. If 9.1 is followed, step 0 is left of them, and P0 and P1 of 5.1.
 
 The profile has steps of its own, P0 to P4 in 5.1, which wait for none of these but P3. Each is useful if the next is never taken. Step 0 serves the JIT and the VM's check by itself.
 
@@ -675,7 +793,7 @@ By the owner, 2026-12-30, as passed on by the session that coordinates the work.
 
 - **B9. Ahead of time, MIR is made from the HIR**, by the measure of 9.1 and with the layers of [ir-layers.md](ir-layers.md) (I1, L2): from H2, by way of a flat form in the compiler's memory. The VM and the JIT start from the VM's image, as now.
 - **No rich bytecode as a file** (I4 there), so none of A, B and C of 6.4 is built (B8). What was good in C, one form and one generator, is the flat form.
-- **The JIT's record serves ahead of time too**, C++ included (5.1): P0 and P1 in 0.5, P2 once its gain is measured.
+- **The JIT's record serves ahead of time too**, C++ included (5.1): P0 and P1 in 0.5; P2 was measured and is not in 0.5 (5.3).
 - **No information is lost** (section 6). It is met by facts that are handed over in memory; the ledger of 6.3 is its test.
 
 **What was decided first and has no object any more**: B1, bytecode as the one way into MIR, is replaced by B9. B2 (claims with a check), B3 (every image is checked), B4 (no promise for old images, where it was about ahead of time) and B7 (where the facts stand) were about compiling images. They count again if images without source are ever to be compiled.

@@ -169,12 +169,12 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    inplace_stores_back::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>());  SNK_GC();
+    inplace_stores_back::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>::to_fill());
     // L25: G = {K(1), K(2)}
     set<K*> tmp_1 = set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)};  SNK_CHECK(25);
     inplace_stores_back::G = py::stored_global<set<K*>>(tmp_1);  SNK_CHECK(25);
 
-    inplace_stores_back::main();  SNK_CHECK(65);
+    inplace_stores_back::main();  SNK_CHECK_GC(65);
 }
 
 // The module's initialisation (inplace_stores_back.py's top): it runs once, at the first import of

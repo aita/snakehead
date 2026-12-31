@@ -7,9 +7,9 @@
 //
 // http: the status codes and the methods of HTTP.
 //
-// CPython 3.14's HTTPStatus and HTTPMethod, with their phrases and descriptions. Snakehead: the two
-// enums only (no http.client, http.server or http.cookies: a program has no network), and an enum
-// class is not a value (no `in`), but the iterable of a loop or a built-in (`for s in HTTPStatus`,
+// CPython 3.14's HTTPStatus and HTTPMethod, with their phrases and descriptions. Snakehead: an
+// enum class is not a value (no `in`), but the iterable of a loop or a built-in (`for s in
+//         HTTPStatus`,
 // `list(HTTPStatus)`).
 //
 // The members, their texts and the properties are CPython 3.14's Lib/http/__init__.py.
@@ -37,7 +37,7 @@ using py::Int, py::dict, py::str;
 
 export namespace snk::http {
 
-// L163: class HTTPStatus(IntEnum):
+// L162: class HTTPStatus(IntEnum):
 // HTTP status codes and reason phrases
 enum class HTTPStatus { CONTINUE, SWITCHING_PROTOCOLS, PROCESSING, EARLY_HINTS, OK, CREATED,
         ACCEPTED, NON_AUTHORITATIVE_INFORMATION, NO_CONTENT, RESET_CONTENT, PARTIAL_CONTENT,
@@ -160,7 +160,7 @@ inline std::string repr_text(HTTPStatus c)
 inline std::uint64_t hash_key(HTTPStatus c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(HTTPStatus a, HTTPStatus b) { return a == b; }
 
-// L262: class HTTPMethod(StrEnum):
+// L261: class HTTPMethod(StrEnum):
 // HTTP methods and descriptions
 enum class HTTPMethod { CONNECT, DELETE_, GET, HEAD, OPTIONS, PATCH, POST, PUT, TRACE };
 inline constexpr py::Descriptor HTTPMethod_type_{"HTTPMethod", nullptr, nullptr, "http",
@@ -228,31 +228,31 @@ inline dict<Int, str> PHRASES_ = dict<Int, str>::of_object(nullptr);
 inline dict<Int, str> DESCRIPTIONS_ = dict<Int, str>::of_object(nullptr);
 inline dict<str, str> METHODS_ = dict<str, str>::of_object(nullptr);
 
-// L234: def phrase(self) -> str:
+// L233: def phrase(self) -> str:
 SNK_SMALL str HTTPStatus_phrase(HTTPStatus self);
 
-// L238: def description(self) -> str:
+// L237: def description(self) -> str:
 SNK_SMALL str HTTPStatus_description(HTTPStatus self);
 
-// L242: def is_informational(self) -> bool:
+// L241: def is_informational(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_informational(HTTPStatus self);
 
-// L246: def is_success(self) -> bool:
+// L245: def is_success(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_success(HTTPStatus self);
 
-// L250: def is_redirection(self) -> bool:
+// L249: def is_redirection(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_redirection(HTTPStatus self);
 
-// L254: def is_client_error(self) -> bool:
+// L253: def is_client_error(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_client_error(HTTPStatus self);
 
-// L258: def is_server_error(self) -> bool:
+// L257: def is_server_error(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_server_error(HTTPStatus self);
 
-// L279: def description(self) -> str:
+// L278: def description(self) -> str:
 SNK_SMALL str HTTPMethod_description(HTTPMethod self);
 
-// L275: def __repr__(self) -> str:
+// L274: def __repr__(self) -> str:
 SNK_SMALL str HTTPMethod_repr_(HTTPMethod self);
 
 // The module variables that hold references: roots of the collector.

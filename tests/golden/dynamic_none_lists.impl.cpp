@@ -47,7 +47,7 @@ SNK_SMALL void Piles::init_()
 // L8: def push(self, d, i):
 void Piles::push(D* d, Int i)
 {
-    SNK_DEF("push", 8, void);
+    SNK_DEF_LEAF("push", 8, void);
 
     // L9: top = self.piles[i]
     SNK_REQUIRE(py::not_none_or(this->piles, "'NoneType' object is not subscriptable"), 9);
@@ -69,7 +69,7 @@ void Piles::push(D* d, Int i)
 // L13: def pop(self, i):
 D* Piles::pop(Int i)
 {
-    SNK_DEF("pop", 13, D*);
+    SNK_DEF_LEAF("pop", 13, D*);
 
     // L14: top = self.piles[i]
     SNK_REQUIRE(py::not_none_or(this->piles, "'NoneType' object is not subscriptable"), 14);
@@ -129,13 +129,13 @@ SNK_SMALL void Late::init_()
 // L27: def go(self):
 SNK_SMALL Int Late::go()
 {
-    SNK_DEF("go", 27, Int);  SNK_ROOTS(this);
+    SNK_DEF("go", 27, Int);
 
-    this->v = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::some, list<Int>()});
-            SNK_GC();
+    this->v = py::stored<Optional<list<Int>>>(this,
+            Optional<list<Int>>{py::some, list<Int>::to_fill()});
     // L29: self.v.append(3)
     SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Late'", "list", "list|NoneType"), 29);
-    (*this->v).append(3);  SNK_GC();
+    (*this->v).append(3);  SNK_GC_WITH(this);
     // L30: return len(self.v)
     SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Late'", "list", "list|NoneType"), 30);
     return py::len(*this->v);
@@ -146,7 +146,7 @@ void Cells::init_(Int n)
 {
     SNK_DEF("__init__", 33, void);
 
-    list<Optional<Int>> comp;
+    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();
     // L34: [None for _ in range(n)]
     Int ZuZu34_21_from_1 = Int(0);
     Int ZuZu34_21_to_1 = n;
@@ -251,7 +251,7 @@ list<Optional<str>> table(Int n)
 {
     SNK_DEF("table", 41, list<Optional<str>>);
 
-    list<Optional<str>> comp;
+    list<Optional<str>> comp = list<Optional<str>>::to_fill();
     // L42: [None for _ in range(n)]
     Int ZuZu42_8_from_1 = Int(0);
     Int ZuZu42_8_to_1 = n;
@@ -260,10 +260,8 @@ list<Optional<str>> table(Int n)
     bool ZuZu42_8_cut_1 = false;
     py::range_bounds(ZuZu42_8_from_1, ZuZu42_8_to_1, 1, ZuZu42_8_a_1, ZuZu42_8_b_1, nullptr,
             &ZuZu42_8_cut_1);
-            SNK_ROOTS(n, comp, ZuZu42_8_from_1, ZuZu42_8_to_1,
-                    (py::RangeLoop<true>) ZuZu42_8_range_1, (Int) ZuZu42_8_big_1,
-                    (list<Optional<str>>) t, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(n, comp, (py::RangeLoop<true>) ZuZu42_8_range_1, (Int) ZuZu42_8_big_1,
+                    (list<Optional<str>>) t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (ZuZu42_8_cut_1) {
         py::RangeLoop<true> ZuZu42_8_range_1 =
                 py::RangeLoop<true>(ZuZu42_8_from_1, ZuZu42_8_to_1, 1);
@@ -284,13 +282,12 @@ list<Optional<str>> table(Int n)
     }
     list<Optional<str>> t = comp;  SNK_KEEP(t); SNK_DROP(comp);
     // L43: for i in range(n): t[i] = str(i)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

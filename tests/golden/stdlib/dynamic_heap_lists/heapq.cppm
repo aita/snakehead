@@ -61,13 +61,13 @@ template <class T> SNK_SMALL void heappush(list<T> heap, T item)
 // Pop the smallest item off the heap, maintaining the heap invariant.
 template <class T> T heappop(list<T> heap)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) lastelt, (T) returnitem);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
 
     if (py::len(heap) == 0) {
         // L41: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 41);
     }
-    T lastelt = heap.pop();  SNK_KEEP(lastelt);
+    T lastelt = heap.pop();
     if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);

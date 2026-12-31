@@ -55,7 +55,7 @@ list<Int> values(Link* ring)
 {
     SNK_DEF("values", 27, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Link* at = ring->next;
     while (!py::same_object(at, ring)) {  SNK_GC_WITH(ring, out_, at); SNK_POLL(30);
         out_.append(at->value);

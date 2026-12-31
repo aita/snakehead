@@ -102,7 +102,7 @@ void main()
                             std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, "z"}}));
                     SNK_DROP(dirname_1, snk_u, snk_u_1, snk_u_2, snk_u_4, split_1, splitext_1);
-                    SNK_CHECK(18);
+                    SNK_CHECK(17);
             // L19: print("  ", ntpath.split(p), ntpath.splitext(p), ntpath.splitroot(p),
             //         ntpath.normpath(p), ntpath.isabs(p), ntpath.basename(p),
             //            ntpath.splitdrive(p), ntpath.normcase(p), ntpath.expanduser(p),
@@ -188,7 +188,7 @@ void main()
             ::snk::ntpath::curdir, ::snk::ntpath::pardir, ::snk::ntpath::extsep);  SNK_CHECK_GC(24);
     // L25: print([p for p in ["nul", "nul .txt", "a/NUL", "com1.x", "com0", "a.", "a ", "..",
     //         "a:b", "a\x1f", "a*", "lpt\xb9", "c:/x", "conin$", "con1"] if ntpath.isreserved(p)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -237,7 +237,7 @@ void main()
             SNK_CHECK(28);
     py::print(commonpath_4, commonpath_5, commonprefix_2, snk_u_7,
             py::line_arg(isjunction_1));
-            SNK_DROP(commonpath_4, commonpath_5, commonprefix_2); SNK_CHECK_GC(28);
+            SNK_DROP(commonpath_4, commonpath_5, commonprefix_2); SNK_CHECK_GC(27);
     // L29: print(os.path.ALLOW_MISSING, os.path.isjunction("none"))
     ::snk::snakehead_osbase::AllowMissing* print_arg0 = ::snk::snakehead_osbase::ALLOW_MISSING;
             SNK_KEEP(print_arg0);
@@ -245,7 +245,7 @@ void main()
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "none"});
             SNK_CHECK(29);
     py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(29);
-    list<str> none;  SNK_KEEP(none);
+    list<str> none = list<str>::to_fill();  SNK_KEEP(none);
     {
         auto&& held_3 = list<list<str>>{list<str>{"/a", "b"}, none};  SNK_KEEP(held_3);
         for (list<str> paths : held_3) {  SNK_KEEP(paths); SNK_GC_POLL(31);

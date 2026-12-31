@@ -33,7 +33,7 @@ void main()
 {
     SNK_DEF("main", 9, void);
 
-    list<P*> comp;
+    list<P*> comp = list<P*>::to_fill();
             SNK_ROOTS(comp, (list<P*>) ps, (dict<P*, Int>) comp_2, (P*) p_2, (dict<P*, Int>) d,
                     (list<P*>) comp_3, (P*) p_3, (dict<P*, Int>) comp_4, (P*) p_4, (Int) item_1,
                     (list<P*>) comp_5, (P*) p, (Int) snk_u, (P*) p_5, (Int) item_2,
@@ -55,7 +55,7 @@ void main()
     for (std::int64_t r = 0; r < 3; ) {  SNK_GC_POLL(12);
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
-            list<P*> comp_3;  SNK_KEEP(comp_3);
+            list<P*> comp_3 = list<P*>::to_fill();  SNK_KEEP(comp_3);
             for (P* p_3 : ps) {  SNK_KEEP(p_3); SNK_GC_POLL(13);
                 if (p_3->n % 3 != py::small(r)) {
                     comp_3.append(p_3);
@@ -71,7 +71,7 @@ void main()
             }
             d = comp_4;  SNK_KEEP(d); SNK_DROP(comp_4);
             // L15: ps += [P(-1 - i) for i in range(8000)]
-            list<P*> comp_5;  SNK_KEEP(comp_5);
+            list<P*> comp_5 = list<P*>::to_fill();  SNK_KEEP(comp_5);
             for (std::int64_t i_2 = 0; i_2 < 8000; ) {  SNK_GC_POLL(15);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 8000, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -99,7 +99,7 @@ void main()
         }
     }
             SNK_DROP(d);
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     {
         auto&& held = ps.slice(0, 20);  SNK_KEEP(held); SNK_GC();
         for (P* p_6 : held) {  SNK_KEEP(p_6); SNK_GC_POLL(20);
@@ -107,7 +107,7 @@ void main()
         }
     }
     list<Int> few = comp_7;  SNK_KEEP(few); SNK_DROP(comp_7);
-    list<list<Int>> comp_8;  SNK_KEEP(comp_8);
+    list<list<Int>> comp_8 = list<list<Int>>::to_fill();  SNK_KEEP(comp_8);
     for (std::int64_t i_3 = 0; i_3 < 60000; ) {  SNK_GC_POLL(21);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 60000, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
@@ -120,7 +120,7 @@ void main()
     //          len(set(id(p) for p in ps)) == len(ps),
     //          len(junk),
     //      )
-    list<Int> comp_9;  SNK_KEEP(comp_9);
+    list<Int> comp_9 = list<Int>::to_fill();  SNK_KEEP(comp_9);
     {
         auto&& held_2 = ps.slice(0, 20);  SNK_KEEP(held_2); SNK_GC();
         for (P* p_7 : held_2) {  SNK_KEEP(p_7); SNK_GC_POLL(23);

@@ -91,69 +91,69 @@ f 858 892 78 total
 895 85 def grows(k):
 899 86 a, out = 1, []
 905 87 for i in range(k):
-920 88 a = a * 1000003 if i % 40 else a * 1.5
-931 89 a = 3 if a > 1e30 else a
-933 90 out.append(a)
-938 91 return out[-3:]
-f 896 939 85 grows
-942 94 def big_kept(n):
-946 96 held = 2**200 if n % 2 == 0 else 0.5
-952 97 junk = [str(i) * 3 for i in range(2000)]
-962 98 more = held + (2**201 if n % 2 == 0 else 1.5)
-971 99 junk = [str(i) + "x" for i in range(2000)]
-977 100 return more - held, len(junk)
-f 943 979 94 big_kept
-982 103 def least(xs):
-989 104 best = xs[0]
-995 105 for x in xs:
-999 106 if x < best:
-1002 107 best = x
-1007 108 return best, min(xs), max(xs), sum(xs), sorted(xs)
-f 983 1015 103 least
-1018 111 def main():
-1022 112 a, b = Vec(1, 2), Vec(0.5)
-1051 113 print(a + b, a - b, a.scale(2), a.scale(0.5), b.scale(3), a.dot(b), a.dot(a), b.dot(b))
-1066 114 a.x += 1
-1069 115 b.x += 1
-1072 116 a.y -= 0.5
-1076 117 b.y *= 2
-1078 118 print(a, b)
-1079 119 for x in VALUES:
-1084 120 for y in VALUES:
-1089 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 1102
-1103 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 1119
-1120 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 1136
-1137 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 1153
-1154 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 1170
-1171 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-g 1187
-1188 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
-1215 122 print(tried(with_constants, x, 3), tried(alone, x, x))
-g 1237
-1238 122 print(tried(with_constants, x, 3), tried(alone, x, x))
-1253 123 print(total(5, 2), total(5, 0.5), total(0, 1.5), total(3, 2**70))
-1268 124 print(grows(100))
-1271 125 print([big_kept(n) for n in range(4)])
-1282 126 print(least([3, 1.5, 2]), least([1, 2, 3]), least([2.5]))
-f 1019 1292 111 main
-1295 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-1332 129 main()
-f 1296 1333 1 <module>
-1337 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 1392
-1393 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 1400
-1401 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 1404
-1405 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 1408
-1409 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 1411
-1412 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
-g 1415
-1416 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+919 88 a = a * 1000003 if i % 40 else a * 1.5
+929 89 a = 3 if a > 1e30 else a
+931 90 out.append(a)
+936 91 return out[-3:]
+f 896 937 85 grows
+940 94 def big_kept(n):
+944 96 held = 2**200 if n % 2 == 0 else 0.5
+950 97 junk = [str(i) * 3 for i in range(2000)]
+960 98 more = held + (2**201 if n % 2 == 0 else 1.5)
+969 99 junk = [str(i) + "x" for i in range(2000)]
+975 100 return more - held, len(junk)
+f 941 977 94 big_kept
+980 103 def least(xs):
+987 104 best = xs[0]
+993 105 for x in xs:
+997 106 if x < best:
+1000 107 best = x
+1005 108 return best, min(xs), max(xs), sum(xs), sorted(xs)
+f 981 1013 103 least
+1016 111 def main():
+1020 112 a, b = Vec(1, 2), Vec(0.5)
+1049 113 print(a + b, a - b, a.scale(2), a.scale(0.5), b.scale(3), a.dot(b), a.dot(a), b.dot(b))
+1064 114 a.x += 1
+1067 115 b.x += 1
+1070 116 a.y -= 0.5
+1074 117 b.y *= 2
+1076 118 print(a, b)
+1077 119 for x in VALUES:
+1082 120 for y in VALUES:
+1087 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 1100
+1101 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 1117
+1118 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 1134
+1135 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 1151
+1152 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 1168
+1169 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+g 1185
+1186 121 print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv, mod)], compared(x, y))
+1213 122 print(tried(with_constants, x, 3), tried(alone, x, x))
+g 1235
+1236 122 print(tried(with_constants, x, 3), tried(alone, x, x))
+1251 123 print(total(5, 2), total(5, 0.5), total(0, 1.5), total(3, 2**70))
+1266 124 print(grows(100))
+1269 125 print([big_kept(n) for n in range(4)])
+1281 126 print(least([3, 1.5, 2]), least([1, 2, 3]), least([2.5]))
+f 1017 1291 111 main
+1294 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+1331 129 main()
+f 1295 1332 1 <module>
+1336 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1391
+1392 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1399
+1400 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1403
+1404 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1407
+1408 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1410
+1411 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+g 1414
+1415 75 VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]

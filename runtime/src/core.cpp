@@ -115,6 +115,16 @@ void* detail::new_buffer(std::size_t bytes)
     detail::construct_typed<Buffer>(p);
     return p;
 }
+void* detail::new_buffer_unfilled(std::size_t bytes)
+{
+    if (bytes > max_own_bytes) [[unlikely]]
+        gc_failed(snakehead::gc::Status::out_of_memory);
+    void* p = allocate_text(buffer_header + bytes, buffer_header, bytes);
+    Object* b = detail::typed_cell<Buffer>(p);
+    detail::adopt(p, b);
+    detail::construct_typed<Buffer>(p);
+    return p;
+}
 
 namespace {
 // The pending user exception is a root of the collector.
@@ -747,7 +757,22 @@ static void collector_step()
         snakehead::gc::postpone_step();
         return;
     }
-#if defined(SNAKEHEAD_GC_STRESS)
+#if defined(SNAKEHEAD_GC_STRESS_STEPS) && !defined(SNAKEHEAD_GC_MINI)
+    // With SNAKEHEAD_GC_STRESS, the marks by steps in place of whole ones: a few steps at every safe point, each of which marks one object or
+    // sweeps one page, so that nearly every store of the program is one beside a mark; and each mark is checked by a whole one as it
+    // ends (Status::mark_missed). What the write barrier leaves out is found so: a whole collection never sees a store.
+    snakehead::gc::set_unrooted_frames(0);
+    snakehead::gc::set_test_mode(true);
+    const detail::PauseTimer pause;
+    const bool whole = whole_collection_asked;
+    whole_collection_asked = false;
+    snakehead::gc::Status status = whole ? snakehead::gc::collect() : snakehead::gc::collect_step();
+    for (int i = 1; i < 6 && !whole && (status == snakehead::gc::Status::ok || status == snakehead::gc::Status::cross_heap); ++i)   // (more than a statement allocates, or no mark would end)
+        status = snakehead::gc::collect_step();
+    snakehead::gc::set_test_mode(false);   // (a shared cycle marks regions too)
+    if (status == snakehead::gc::Status::cross_heap)   // (a job that its caller's thread runs has its frames, of its own heap, on that thread's stack)
+        status = snakehead::gc::Status::ok;
+#elif defined(SNAKEHEAD_GC_STRESS)
     // The stress mode: a whole collection at every safe point while the heap is small (4 MiB
     // live); past that, once a quarter of what is live was allocated since the last one, so that a
     // program that builds a large heap (a chain of a million objects) stays linear.

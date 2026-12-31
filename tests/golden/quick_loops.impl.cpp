@@ -149,7 +149,7 @@ SNK_SMALL void Checked::init_(Int n)
 // L52: def put(self, i: int, v: float) -> None:
 void Checked::put(Int i, double v)
 {
-    SNK_DEF("put", 52, void);
+    SNK_DEF_LEAF("put", 52, void);
 
     if (i < 0 || i == this->n - 2) {
         // L54: raise ValueError("not there")
@@ -338,7 +338,7 @@ list<double> shown(py::array<double> xs)
 {
     SNK_DEF("shown", 73, list<double>);
 
-    list<double> comp;  SNK_ROOTS(xs, comp);
+    list<double> comp = list<double>::to_fill();  SNK_ROOTS(xs, comp);
     for (double v : xs) {  SNK_GC_POLL(74);
         // L74: [round(v, 6) for v in xs]
         double tmp_1 = py::round_float_digits(v, 6);  SNK_CHECK(74);
@@ -361,7 +361,8 @@ void raised(fn<void()> f)
         // L81: print(type(e).__name__, e, [(t.name, t.lineno) for t in
         //         traceback.extract_tb(e.__traceback__)][2:])
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        list<std::pair<str, Optional<Int>>> comp;  SNK_KEEP(comp);
+        list<std::pair<str, Optional<Int>>> comp = list<std::pair<str, Optional<Int>>>::to_fill();
+                SNK_KEEP(comp);
         list<::snk::traceback::FrameSummary*> extract_tb_1 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
                 Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(81);
@@ -687,8 +688,7 @@ void put_two(Checked* c, Int a, Int b)
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
     std::int64_t i_quick_1 = 0;
     std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1) &&
-            py::quick_room(1)) {
+    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(140);
             double* items_1 = nullptr;
             std::int64_t items_len_1 = 0;
@@ -749,7 +749,7 @@ void put_all(Int a, Int b)
 // L185: def deep(n: int, g: Grid) -> int:
 Int deep(Int n, Grid* g)
 {
-    SNK_DEF_RECURSIVE("deep", 185, Int);  SNK_ROOTS(n, g, (Int) deep_1);
+    SNK_DEF_RECURSIVE("deep", 185, Int);  SNK_ROOTS(n, (Int) deep_1);
 
     if (n > 0) {
         // L187: return deep(n - 1, g)
@@ -757,7 +757,7 @@ Int deep(Int n, Grid* g)
         return deep_1;
     }
             SNK_DROP(n);
-    quick_loops::relax(1.0, g, 1, 5, 1, 4);  SNK_DROP(g); SNK_CHECK_GC(188);
+    quick_loops::relax(1.0, g, 1, 5, 1, 4);  SNK_CHECK_GC(188);
     return 0;
 }
 
@@ -936,7 +936,7 @@ void snk_h_top()
             py::stored<py::array<double>>(quick_loops::g, tmp_3);  SNK_DROP(tmp_3);
     quick_loops::relax(1.0, quick_loops::g, 1, 3, 1, 3);  SNK_CHECK(115);
     // L116: print([str(v) for v in g.data])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     SNK_REQUIRE(py::field_set_ok(quick_loops::g, &Grid::fields_set_, 2, "data"), 116);
     {
         auto&& held_3 = py::get_field(quick_loops::g, &Grid::data, &Grid::fields_set_, 2, "data");

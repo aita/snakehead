@@ -86,8 +86,7 @@ SNK_SMALL bytes Compress_::flush(Int mode)
 
     // L196: if _c_int(mode) == Z_NO_FLUSH:
     //           return b""
-    Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);
-            SNK_ROOTS_IN(py::ctx(), this, mode, _c_int_1);
+    Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);  SNK_ROOTS_IN(py::ctx(), this, mode);
     if (_c_int_1 == Z_NO_FLUSH) {
         return py::bytes_literal<"">();
     }
@@ -192,7 +191,7 @@ bytes Decompress_::decompress(bytes data, Int max_length)
     // L255: if _c_ssize_t(max_length) < 0:
     //           raise ValueError("max_length must be non-negative")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(max_length);  SNK_CHECK(255);
-            SNK_ROOTS_IN(py::ctx(), this, data, max_length, _c_ssize_t_1, (Any) reply);
+            SNK_ROOTS_IN(py::ctx(), this, data, max_length, (Any) reply);
     if (_c_ssize_t_1 < 0) {
         // L256: raise ValueError("max_length must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("max_length must be non-negative"))),
@@ -225,7 +224,7 @@ bytes Decompress_::flush(Int length)
     // L270: if _c_ssize_t(length) <= 0:
     //           raise ValueError("length must be greater than zero")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(length);  SNK_CHECK(270);
-            SNK_ROOTS_IN(py::ctx(), this, length, _c_ssize_t_1, (bytes) data, (Any) reply);
+            SNK_ROOTS_IN(py::ctx(), this, length, (bytes) data, (Any) reply);
     if (_c_ssize_t_1 <= 0) {
         // L271: raise ValueError("length must be greater than zero")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("length must be greater than zero"))),

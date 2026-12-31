@@ -345,7 +345,7 @@ let proven_bounds (r : Semantic.Ranges.range) =
 let proven ~line (r : Semantic.Ranges.range) c exact =
   match proven_bounds r with
   | Some (lo, hi) when !Syntax.Int_mode.assert_ranges ->
-    C.Call (C.Id "snakehead::proven", [ exact; C.Id (int_literal lo); C.Id (int_literal hi); C.Id (string_of_int line) ])
+    C.Call (C.Id "snakehead::proven", [ exact; C.Id (int_literal lo); C.Id (int_literal hi); C.Id (string_of_int (Syntax.Ast.line_written line)) ])
   | _ -> c
 
 (* An int past the small ints (big integers on): a constant with a Big's layout in the program's data
@@ -753,7 +753,7 @@ let unchecked_index (l : expr) (_ : expr) = An.unchecked l
    proven_at and the others): an index proven to be inside, or not to raise; a container proven not
    to be empty; a divisor not 0; a count not negative. *)
 let asserted () = !Syntax.Int_mode.assert_ranges
-let proven_call f args (l : loc) = C.Call (C.Id ("snakehead::" ^ f), args @ [ C.Id (string_of_int l.line) ])
+let proven_call f args (l : loc) = C.Call (C.Id ("snakehead::" ^ f), args @ [ C.Id (string_of_int (Syntax.Ast.line_written l.line)) ])
 
 let proven_operand (op : Syntax.Ast.binop) (b : expr) c =
   if not (asserted ()) || Semantic.Types.const_value b <> None then c
@@ -817,6 +817,33 @@ let item_at fx (l : expr) (cl : C.expr) (ci : C.expr) k ~u64 (out : C.expr) =
   | Some own when An.unchecked_unshared l -> C.Call (C.Dot (cl, "item_proven"), [ C.Id own; unchecked_arg ci k; out ])
   | Some own -> C.Call (C.Dot (cl, "item_asked"), [ C.Id own; ci; out ])
   | None -> runs (C.Call (C.Dot (text_of l cl, "item"), [ ci; out ]))
+
+(* The container and the index in temporaries where item_tests names them twice *)
+let twice_for_miss fx sx (l : expr) (i : expr) cl ci ki ~u64 =
+  match (l.ty, Semantic.Quiet.missing_item l) with
+  | TDict _, _ | _, None -> ([], cl, ci)
+  | _, Some c when u64 || sx.miss c = None -> ([], cl, ci)
+  | _ ->
+    let once ty hint c = if rereadable c then ([], c) else let t = fresh_temp fx hint in ([ C.s (C.Decl (ty, t, C.Eq c)) ], C.Id t) in
+    let p1, cl = once (cty l.ty) "items" cl in
+    let p2, ci = once (temp_ty i ki) "at" ci in
+    (p1 @ p2, cl, ci)
+
+(* The tests of an item read into [out] by [read]: before it, where the try's clause cannot tell an IndexError from a jump
+   (Semantic.Quiet), whether there is such an item; a dict's says so in one lookup. The container and the index are named
+   twice (twice_for_miss). What goes before the declaration of [out], and what follows it. *)
+let item_tests fx sx (l : expr) (cl : C.expr) (ci : C.expr) ~u64 (out : C.expr) (read : C.expr) =
+  let quiet = match Semantic.Quiet.missing_item l with
+    | Some c when not u64 && sx.miss c <> None -> (
+      match l.ty with
+      | TDict _ ->
+        let args = [ ci; out ] @ (match asked fx l with Some own -> [ asked_arg own ] | None -> []) in
+        Option.map (fun t -> ([], [ t ])) (missed sx c (lazy (C.Call (C.Dot (cl, "found"), args))))
+      | _ when rereadable cl && rereadable ci ->
+        Option.map (fun t -> ([ t ], [ require_stmt fx sx read ])) (missed sx c (lazy (C.Call (C.Id "snakehead::reaches", [ cl; ci ]))))
+      | _ -> None)
+    | _ -> None in
+  Option.value quiet ~default:([], [ require_stmt fx sx read ])
 
 (* Whether [get] (std::get<k>) of x, l[i], reads one value of a tuple in a list that no other thread
    changes, at an index that is tested (Lexpr.lexpr_k: snakehead::item_part). *)
@@ -1279,11 +1306,12 @@ let only_compared (x : expr) (with_ : expr) =
   match (x.e, with_.e) with
   | Index ({ ty = TStr; _ }, _), Str s when code_point_literal s <> None && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
   | _ -> ()
-(* ... or looked for in a literal (builtin_call's Contains) *)
+(* ... or looked for in a literal (builtin_call's Contains), or given to ord() *)
 let only_looked_for (callee : callee) (args : expr list) =
   match (callee, args) with
   | Builtin { bk = Contains _; _ }, [ { e = Str s; _ }; ({ e = Index ({ ty = TStr; _ }, _); _ } as x) ]
     when (not (String.contains s '\000')) && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
+  | Builtin { bk = Ord; _ }, [ ({ e = Index ({ ty = TStr; _ }, _); _ } as x) ] when Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
   | _ -> ()
 
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
@@ -1325,6 +1353,11 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     | _ -> cargs in
   let first_ty = match args with a :: _ -> a.ty | [] -> TNone in
   match (b.info.bcall, b.bk) with
+  | CFunc ("snakehead::ord" as f), Ord ->
+    (* ord(s[i]): the code point, no str made of s[i] *)
+    (match (args, cargs) with
+     | [ x ], [ c ] -> (match code_of_index x c with Some c -> C.Call (C.Id "snakehead::ord_code", [ c ]) | None -> C.Call (C.Id f, [ c ]))
+     | _ -> C.Call (C.Id f, cargs))
   | CFunc n, _ when String.starts_with ~prefix:"snakehead::overload_" n ->
     (* an overloaded function's result as its chosen overload gives it (SPEC.md 4.3 row 12): the
        function's name and the types, for the TypeError's text *)
@@ -1543,6 +1576,9 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
       let rest = String.sub text (at + 1) (String.length text - at - 2) in   (* ", more" of f(x, more) *)
       C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ (if rest = "" then [] else [ C.Id (String.sub rest 2 (String.length rest - 2)) ]))
     else C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.to_text t "v"))), cargs)
+  (* a function of dynamic code's: one that calls it by what it holds *)
+  | CForm, DynTo ((TFunc _ | TOptional (TFunc _)) as t, _) when Dyn_conv.callable_text t "" <> None ->
+    C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.callable_text t "v"))), cargs)
   | CForm, DynTo (t, l) ->
     let f = match t with
       | TDict (TStr, TAny) when l = LRead -> "to_dict_read"
@@ -1611,8 +1647,8 @@ let assigned_test fx (v : var) =
 (* An expression inside another: the statements that must run first, its C++ and its int kind.
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
-(* [] of dynamic values, which is appended to soon: list<T>::to_fill *)
-let to_fill (e : expr) = e.e = ListLit [] && e.ty = TList TAny
+(* [], which is appended to soon: list<T>::to_fill *)
+let to_fill (e : expr) = e.e = ListLit [] && (match e.ty with TList _ -> true | _ -> false)
 
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   let e = Option.value (number_operation e) ~default:e in
@@ -1651,11 +1687,14 @@ let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   if operation && first > 0 && l > !cur_line && l > first && l <= last then begin
     (* an operation on a later line of its statement (a continuation line): its C++ gets that
        line in the source map, as CPython reports an error at the line of the failing operation
-       (SPEC.md 4.8); the operations after it on that line go with it *)
+       (SPEC.md 4.8). What it is part of has its own line again, when its tests are written after
+       this one's *)
+    let around = !cur_line in
     cur_line := l;
     let id = fresh_id () in
     Hashtbl.replace fx.m.stmt_locs id e.loc;
     let pre, c, k = lexpr_checked fx sx ?text e in
+    cur_line := around;
     (with_src id pre, C.Lined (id, c), k)
   end else lexpr_checked fx sx ?text e
 
@@ -2019,6 +2058,13 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
           let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
           let f = if op = Syntax.Ast.FloorDiv then "floordiv" else "mod" in
           (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" f mask), [ as_int ia ika; as_int ib ikb ]), KInt)
+        | Syntax.Ast.(FloorDiv | Mod) when !Syntax.Int_mode.bigint && ika = KRaw && positive_constant b && ikb <> KInt ->
+          (* a machine integer, such as a loop's counter, whose range is not known, by a constant above 0: neither can
+             leave 64 bits, and what is left of a small divisor is small *)
+          let small = match Semantic.Check.const_value b with Some v -> small_int v | None -> false in
+          let call f = C.Call (C.Id ("snakehead::" ^ f), [ ia; to64 ib ikb ]) in
+          if op = FloorDiv then (pre, C.Call (C.Id "snakehead::Int", [ call "floordiv64" ]), KInt)
+          else (pre, C.Call (C.Id (if small then "snakehead::small" else "snakehead::Int"), [ call "mod64" ]), KInt)
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
           (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ia ika; as_int ib ikb ]), KInt)
@@ -2643,13 +2689,16 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let key = u64_key l i in
     let pre, xs = seq_k fx sx [ (l, "", false); (Option.value key ~default:i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
+    let pre_q, cl, ci = twice_for_miss fx sx l (Option.value key ~default:i) cl ci ki ~u64:(key <> None) in
+    let pre = pre @ pre_q in
     let coded = An.Phys.mem compared_codes e in
     (* (the container's element: the expression's own type may be a wider one) *)
     let elem = match l.ty with TList t | TTupleOf t | TArray t | TDict (_, t) -> t | _ -> e.ty in
     let t = fresh_temp fx (if coded then "code" else "item") in
     if coded then Hashtbl.replace code_temps t ();
     let read = if coded then C.Call (C.Dot (as_str_object l cl, "code"), [ ci; C.Id t ]) else item_at fx l (as_str_object l cl) ci ki ~u64:(key <> None) (C.Id t) in
-    (pre @ [ (if coded then C.s (C.Decl ("char32_t", t, C.Brace [])) else unfilled elem t); require_stmt fx sx read ], C.Id t, if coded then KNone else int_k { e with ty = elem })
+    let before, tests = item_tests fx sx l (as_str_object l cl) ci ~u64:(key <> None) (C.Id t) read in
+    (pre @ before @ (if coded then C.s (C.Decl ("char32_t", t, C.Brace [])) else unfilled elem t) :: tests, C.Id t, if coded then KNone else int_k { e with ty = elem })
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
 
 (* An operation that leaves its exception pending (Effects.result_tested): its value in a temporary, tested at once
@@ -2691,7 +2740,12 @@ and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
       | _ -> (cty e.ty, KNone))
     | _ -> internal "line %d: %s, which says nothing of its failure" e.loc.line f in
   let t = fresh_temp fx base in
-  (pre @ [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ])) ], C.Id t, k)
+  (* by zero, where the try's clause cannot tell (Semantic.Quiet) *)
+  let by_zero = match (e.e, args) with
+    | Arith ((Syntax.Ast.Div | FloorDiv | Mod), { ty = TInt | TFloat; _ }, b), [ _; cb ] when rereadable cb && not (Semantic.Effects.nonzero b) ->
+      Option.to_list (missed sx Semantic.Exceptions.zero_division (lazy (C.Call (C.Id "snakehead::divides", [ cb ]))))
+    | _ -> [] in
+  (pre @ by_zero @ [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ])) ], C.Id t, k)
 
 and lexpr fx sx ?text (e : expr) : C.stmt list * C.expr =
   let pre, c, _ = lexpr_k fx sx ?text e in
@@ -2916,6 +2970,13 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod "append"; _ }; _ } ->
       List.map2 (fun x ck -> int_value fx.place x ck) args kargs
     | _ -> kargs in
+  (* a function value for a parameter that takes it by its type: a closure's struct as it is, or a fn *)
+  let kargs = if Hashtbl.length By_type.taken = 0 then kargs else
+      let first = match callee with Method _ | GenericMethod _ | Super _ -> 1 | _ -> 0 in
+      List.mapi (fun i ((x : expr), (c, k)) -> match x.ty, x.e with
+          | TFunc _, (Closure _ | Local _ | BoundMethod (_, { mhost = None; _ })) -> (c, k)
+          | TFunc _, _ when By_type.takes callee (i - first) -> (C.Call (C.Id (cty x.ty), [ c ]), k)
+          | _ -> (c, k)) (List.combine args kargs) in
   let cargs = List.map fst kargs in
   let mark = call_mark callee in
   let ce =

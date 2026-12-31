@@ -1,0 +1,8 @@
+snakehead-interface 1
+module _http_codes (../../stdlib/_http_codes.py)
+imports http
+def member_of(code: int) -> HTTPStatus: may raise ValueError; noalloc; escapes code
+def phrase_of(code: int) -> str: may raise ValueError, KeyError; noalloc; escapes code
+def description_of(code: int) -> str: may raise ValueError, KeyError; noalloc; escapes code
+def $init() -> None: may allocate
+cpp-interface a1e39f784ec52f71a3e39a3be79c6c0c

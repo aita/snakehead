@@ -151,8 +151,7 @@ Int quotients()
             SNK_ROOTS(total, (py::shadow::ErasedWide) held, (Int) bits, (Int) b,
                     (py::shadow::ErasedWide) held_2, (Int) q, (py::shadow::ErasedWide) held_3,
                     (Int) r, (Int) a, (py::shadow::ErasedWide) held_4,
-                    (py::shadow::ErasedWide) held_5, (Int) floordiv_2, (Int) mod_1,
-                    (Int) floordiv_3);
+                    (py::shadow::ErasedWide) held_5);
     {
         auto&& held = list<Int>{70, 90, 91, 150, 330, 1000, 1801};  SNK_KEEP(held);
         for (Int bits : held) {  SNK_KEEP(bits); SNK_GC_POLL(41);
@@ -200,9 +199,8 @@ Int quotients()
                                             //          print("wrong", bits, seed, q)
                                             Int floordiv_2{};
                                             SNK_REQUIRE(py::floordiv(x, y, floordiv_2), 49);
-                                                    SNK_KEEP(floordiv_2);
                                             Int mod_1{};
-                                            SNK_REQUIRE(py::mod(x, y, mod_1), 49);  SNK_KEEP(mod_1);
+                                            SNK_REQUIRE(py::mod(x, y, mod_1), 49);
                                             if (py::own::add<3>(py::own::mul<1>(floordiv_2, y),
                                                     mod_1) != x) {
                                                 py::print("wrong", bits, seed, q);  SNK_CHECK(50);
@@ -213,7 +211,6 @@ Int quotients()
                                     //          print("wrong", bits, seed, q)
                                     Int floordiv_3{};
                                     SNK_REQUIRE(py::floordiv(a, b, floordiv_3), 51);
-                                            SNK_KEEP(floordiv_3);
                                     if (floordiv_3 != q) {
                                         py::print("wrong", bits, seed, q);  SNK_CHECK(52);
                                     }

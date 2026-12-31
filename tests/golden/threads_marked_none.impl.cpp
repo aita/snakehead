@@ -72,8 +72,8 @@ void move(list<Slot*> shared, Int rounds)
     py::ListNote shared_own_1 = shared.look();
     py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(shared, rounds, comp, (Slot*) slot_2, (list<Slot*>) slots,
-                    (dict<Int, Leaf*>) held, (Int) r_from_1, (Int) r_to_1,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Leaf*) leaf, (Int) i);
+                    (dict<Int, Leaf*>) held, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
+                    (Leaf*) leaf, (Int) i);
     for (Slot* slot_2 : shared.each_asked(shared_own_1)) {  SNK_KEEP(slot_2); SNK_GC_POLL(30);
         comp.append(slot_2, py::Asked{comp_own_1});
     }
@@ -92,13 +92,12 @@ void move(list<Slot*> shared, Int rounds)
     //              leaf = held.pop(back)
     //              check(leaf)
     //              slots[back].leaf = leaf
-    Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
-    Int r_to_1 = rounds;  SNK_KEEP(r_to_1); SNK_DROP(rounds);
+    Int r_from_1 = Int(0);
+    Int r_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
@@ -179,11 +178,11 @@ void snk_h_top()
             (::snk::threading::Thread*) t_1, (py::shadow::ErasedWide) held_3,
             (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2,
             (py::shadow::ErasedWide) held_4, (list<Slot*>) slots_value, (list<Slot*>) slots_1,
-            (Slot*) slot_value, (Slot*) slot_3, (Leaf*) value_1);
+            (Slot*) slot_value, (Leaf*) value_1);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<Slot*> comp;  SNK_KEEP(comp);
+    list<Slot*> comp = list<Slot*>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 600; ) {  SNK_GC_POLL(19);
 
@@ -198,11 +197,11 @@ void snk_h_top()
 
     py::store_global(threads_marked_none::MANY, py::stored_own_global<list<Slot*>>(comp));
             SNK_DROP(comp);
-    list<list<Slot*>> comp_2;  SNK_KEEP(comp_2);
+    list<list<Slot*>> comp_2 = list<list<Slot*>>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu20_8 = 0; ZuZu20_8 < 3; ) {  SNK_GC_POLL(20);
         const std::int64_t ZuZu20_8_end_1 = py::range_block_end(ZuZu20_8, 3, 1);
         for (; ZuZu20_8 < ZuZu20_8_end_1; ZuZu20_8++) {  SNK_GC();
-            list<Slot*> comp_3;  SNK_KEEP(comp_3);
+            list<Slot*> comp_3 = list<Slot*>::to_fill();  SNK_KEEP(comp_3);
             for (std::int64_t i_2 = 0; i_2 < 32; ) {  SNK_GC_POLL(20);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 32, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -217,8 +216,8 @@ void snk_h_top()
     }
     py::store_global(threads_marked_none::SLOTS, py::stored_own_global<list<list<Slot*>>>(comp_2));
             SNK_DROP(comp_2);
-    py::store_global(threads_marked_none::WRONG, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
+    py::store_global(threads_marked_none::WRONG,
+            py::stored_global<list<str>>(list<str>::to_fill()));
 
     list<::snk::threading::Thread*> comp_4 =
             list<::snk::threading::Thread*>::with_room(
@@ -292,7 +291,7 @@ void snk_h_top()
                 // L56: if slot.leaf is not None:
                 //          check(slot.leaf)
                 //          left += 1
-                Slot* slot_3 = py::load_own_global(threads_marked_none::slot);  SNK_KEEP(slot_3);
+                Slot* slot_3 = py::load_own_global(threads_marked_none::slot);
                 if (py::load(slot_3->leaf) != none) {  SNK_GC();
                     // L57: check(slot.leaf)
                     Slot* slot_4 = py::load_own_global(threads_marked_none::slot);
@@ -304,7 +303,6 @@ void snk_h_top()
                             py::stored_own_global<Int>(
                             py::load_own_global(threads_marked_none::left) + 1));
                 }
-                        SNK_DROP(slot_3);
             }
                     SNK_DROP(slots_1);
         }

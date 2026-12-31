@@ -226,8 +226,9 @@ void main()
     double tmp_24 = py::parse_float("nan");  SNK_CHECK_GC(45);
     {
         auto&& held = list<Any>{tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15,
-                tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_23, py::box(tmp_24),
-                py::box(py::make<Own>()), py::box(py::make<Plain>())};  SNK_KEEP(held); SNK_GC();
+                tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_23, py::box(
+                py::line_arg(tmp_24)), py::box(py::make<Own>()), py::box(py::make<Plain>())};
+                SNK_KEEP(held); SNK_GC();
         for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
             v = v_item_1;  SNK_KEEP(v); SNK_POLL(44);
             for (Any f_item_1 : fs) {  SNK_KEEP(f_item_1); SNK_GC();

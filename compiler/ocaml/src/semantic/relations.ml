@@ -2292,15 +2292,63 @@ let has_questions (body : stmt list) =
        | _ -> false)
       || List.exists (exists_expr wanted) (stmt_exprs s)))) body
 
+(* -- a program analysed again --------------------------------------------------------------------- *)
+
+(* The bodies walked, by their first statement's place: the program is analysed again where a rewrite changed some of them
+   (Passes.analyse_again), and one that is as it was, whose calls may change what they might, has the answers it got: they are about the same
+   nodes, and stay in the tables. An expression and a statement never change; what else a walk goes by is told by Touches, of the types' and
+   the variables' own facts, which are the checker's, and of the additions that it may make ([spent]; [cut]: it came to that bound). Lifetime: one program. *)
+type walked = { of_body : stmt list; answers_of : (string * Touches.t) list; spent : int; cut : bool; were_alone : bool }
+let walked : (loc, walked) Hashtbl.t = Hashtbl.create 256
+
+(* SNAKEHEAD_RELATIONS_AGAIN=1: every body is walked each time, the reference; =verify: too, and an answer that is not as it was is told of *)
+let again_setting = lazy (Sys.getenv_opt "SNAKEHEAD_RELATIONS_AGAIN")
+
+let as_before (body : stmt list) =
+  match body with
+  | [] -> None
+  | s :: _ ->
+    List.find_opt (fun w -> w.of_body == body && not w.cut && w.were_alone = !alone && w.spent <= min max_spent !left
+                            && List.for_all (fun (k, t) -> Touches.same (Touches.answer k) t) w.answers_of) (Hashtbl.find_all walked s.sloc)
+
+(* (the answers about the nodes of a body that is walked anew: some of them may be of the body before it) *)
+let take_back (body : stmt list) =
+  List.iter (iter_expr (fun (y : expr) ->
+      Phys.remove indexes y; Phys.remove expr_bounds y;
+      List.iter (fun t -> Phys.remove t y) [ nonzeros; counts; filled ])) (block_exprs body);
+  List.iter (iter_stmt (fun (s : stmt) -> Hashtbl.remove aug_bounds s.id)) body
+
+let walk ~again ~name ~text ~params body =
+  let anew () =
+    if again then take_back body;
+    Touches.given := [];
+    walk ~name ~text ~params body;
+    let answers_of = List.sort_uniq (fun (a, _) (b, _) -> compare a b) !Touches.given in
+    Touches.given := [];
+    match body with
+    | s :: _ -> Hashtbl.add walked s.sloc { of_body = body; answers_of; spent = !L.spent; cut = !L.spent > !budget; were_alone = !alone }
+    | [] -> () in
+  match if again && Lazy.force again_setting <> Some "1" then as_before body else None with
+  | None -> anew ()
+  | Some _ when Lazy.force again_setting = Some "verify" ->
+    let before = answers body in
+    anew ();
+    if answers body <> before then prerr_endline (Printf.sprintf "%s: internal error: what is proven of %s is not as it was" !Syntax.Diag.file name)
+  | Some w -> left := max 0 (!left - w.spent)
+
 (* The whole program: what each function may change, then each function on its own. A function
-   checked once per combination of its constrained types is its instances. *)
-let program ~(text : string -> loc -> string) (p : program) =
+   checked once per combination of its constrained types is its instances. [again]: of a program that it ran on, some of whose bodies are others now *)
+let program ?(again = false) ~(text : string -> loc -> string) (p : program) =
+  let again = again && Hashtbl.length walked > 0 && !C.file = None && not !keep_proofs in
+  if not again then begin
+  Hashtbl.reset walked;
   Phys.reset indexes;
   Phys.reset nonzeros;
   Phys.reset counts;
   Phys.reset filled;
   Phys.reset expr_bounds;
-  Hashtbl.reset aug_bounds;
+  Hashtbl.reset aug_bounds
+  end;
   Phys.reset narrowed;
   Hashtbl.reset narrowed_aug;
   Phys.reset nodes;
@@ -2316,7 +2364,7 @@ let program ~(text : string -> loc -> string) (p : program) =
       let () = enter_mod m.mod_name in
       left := max_module;
       let text = text m.source in
-      let one name params body = if has_questions body then walk ~name ~text ~params body in
+      let one name params body = if has_questions body then walk ~again ~name ~text ~params body else if again then take_back body in
       let func name (f : func) =
         if f.extern = None then
           match f.mono with

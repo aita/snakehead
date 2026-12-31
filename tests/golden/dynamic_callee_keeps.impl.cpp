@@ -23,8 +23,8 @@ import snakehead;
 namespace snk::dynamic_callee_keeps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::ValueError, py::dict, py::fn, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::ValueError, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_callee_keeps.py";
 
@@ -215,8 +215,7 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) tmp_1, (str) tmp_2);
+            SNK_ROOTS(t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1, (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -317,7 +316,7 @@ Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
     // L73: return node.name + "".join([a.name for a in args]) + "".join([kw[k].name for k in
     //         sorted(kw)])
     str tmp_1 = node->name;  SNK_KEEP(tmp_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
     py::dyn::Loop loop_1 = py::dyn::loop(args);  SNK_KEEP(loop_1); SNK_CHECK_GC(73);
     while (loop_1.next(a)) {  SNK_KEEP(a); SNK_GC_POLL(73);
@@ -327,7 +326,7 @@ Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
     }
             SNK_KEEP(a); SNK_CHECK_GC(73);
     str tmp_3 = str("").join(comp);  SNK_KEEP(tmp_3); SNK_GC();
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     Any k;  SNK_KEEP(k);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sorted", {kw});
             SNK_KEEP(tmp_4); SNK_DROP(_dyn_args, _dyn_kw, args, loop_1, comp, a); SNK_CHECK_GC(73);
@@ -494,9 +493,8 @@ void main()
                     (fn<str(Holder*, Node*)>) part_none_called_151_31,
                     (Node*) part_none_argument1_151_31, (Any) raises_1, (Any) tmp_42,
                     (Node*) node_33, (Node*) node_34, (Node*) node_35, (list<Node*>) tmp_44,
-                    (Node*) item_1, (list<str>) comp, (Node*) v, (fn<Node*(Node*)>) snk_u_11,
-                    (Node*) node_36, (Node*) node_37, (Iterator<Node*>*) snk_u_12,
-                    (Iterator<Node*>*) tmp_45, (Iterator<Node*>*) generator_1));
+                    (Node*) item_1, (list<str>) comp, (fn<Node*(Node*)>) made1_v, (Node*) node_36,
+                    (Node*) node_37, (list<Node*>) from2_v, (Node*) now1_v));
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     for (std::int64_t r = 0; r < 3; ) {  SNK_GC_POLL(122);
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
@@ -792,20 +790,17 @@ void main()
     SNK_REQUIRE(tmp_44.item(0, item_1), 159);  SNK_KEEP(item_1); SNK_DROP(tmp_44);
     py::print(item_1->name);  SNK_DROP(item_1); SNK_CHECK_GC(159);
     // L160: print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-    list<str> comp;  SNK_KEEP(comp);
-    Node* v = nullptr;
-    fn<Node*(Node*)> snk_u_11 = lambda_closure_5{};  SNK_KEEP(snk_u_11);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
+    fn<Node*(Node*)> made1_v = lambda_closure_5{};  SNK_KEEP(made1_v);
     Node* node_36 = py::init_rooted(py::make<Node>(), "p");  SNK_KEEP(node_36); SNK_CHECK_GC(160);
     Node* node_37 = py::init_rooted(py::make<Node>(), "q");  SNK_KEEP(node_37); SNK_CHECK_GC(160);
-    Iterator<Node*>* snk_u_12 = py::iter_list(list<Node*>{node_36, node_37});
-            SNK_KEEP(snk_u_12); SNK_DROP(node_36, node_37); SNK_GC();
-    Iterator<Node*>* tmp_45 = py::map_iter(snk_u_11, snk_u_12);
-            SNK_KEEP(tmp_45); SNK_DROP(snk_u_11, snk_u_12); SNK_CHECK_GC(160);
-    Iterator<Node*>* generator_1 = tmp_45;  SNK_KEEP(generator_1); SNK_DROP(tmp_45);
-    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(160);
+    list<Node*> from2_v{node_36, node_37};  SNK_KEEP(from2_v); SNK_DROP(node_36, node_37);
+    for (Node* now1_v : from2_v) {  SNK_KEEP(now1_v); SNK_GC_POLL(160);
+        Node* result_2 = made1_v(now1_v);  SNK_CHECK(160);
+        Node* v = result_2;
         comp.append(v->name);
     }
-            SNK_DROP(generator_1, v); SNK_CHECK(160);
+            SNK_DROP(from2_v, made1_v);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(160);
 }
 

@@ -56,102 +56,102 @@ g 32
 513 159 def __rsub__(self, other):
 544 160 return other - self._value_ if number(other) else NotImplemented
 559 162 def __mul__(self, other):
-567 163 if other is None or own(other) and hasattr(other, "__rmul__"):
-583 164 return NotImplemented
-586 165 return self._value_ * plain(other)
-633 167 def __rmul__(self, other):
-658 168 return other * self._value_
-667 170 def __truediv__(self, other):
-673 171 return self._value_ / plain(other) if number(other) else NotImplemented
-689 173 def __rtruediv__(self, other):
-712 174 return other / self._value_ if number(other) else NotImplemented
-727 176 def __floordiv__(self, other):
-732 177 return self._value_ // plain(other) if number(other) else NotImplemented
-748 179 def __rfloordiv__(self, other):
-771 180 return other // self._value_ if number(other) else NotImplemented
-786 182 def __mod__(self, other):
-791 183 return self._value_ % plain(other) if number(other) else NotImplemented
-807 185 def __rmod__(self, other):
-830 186 return other % self._value_ if number(other) else NotImplemented
-845 188 def __pow__(self, other):
-850 189 return self._value_ ** plain(other) if number(other) else NotImplemented
-866 191 def __rpow__(self, other):
-871 192 return other**self._value_ if number(other) else NotImplemented
-886 194 def __lshift__(self, other):
-891 195 return self._value_ << plain(other) if number(other) else NotImplemented
-907 197 def __rlshift__(self, other):
-930 198 return other << self._value_ if number(other) else NotImplemented
-945 200 def __rshift__(self, other):
-950 201 return self._value_ >> plain(other) if number(other) else NotImplemented
-966 203 def __rrshift__(self, other):
-989 204 return other >> self._value_ if number(other) else NotImplemented
-1004 206 def __and__(self, other):
-1009 207 return self._value_ & plain(other) if number(other) else NotImplemented
-1025 209 def __rand__(self, other):
-1046 210 return other & self._value_ if number(other) else NotImplemented
-1061 212 def __or__(self, other):
-1066 213 return self._value_ | plain(other) if number(other) else NotImplemented
-1082 215 def __ror__(self, other):
-1103 216 return other | self._value_ if number(other) else NotImplemented
-1118 218 def __xor__(self, other):
-1123 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
-1139 221 def __rxor__(self, other):
-1160 222 return other ^ self._value_ if number(other) else NotImplemented
-1175 224 def __divmod__(self, other):
-1180 225 return divmod(self._value_, plain(other))
-1189 227 def __rdivmod__(self, other):
-1194 228 return divmod(other, self._value_)
-1203 231 def real(self):
-1208 232 return self._value_
-1213 235 def imag(self):
-1215 236 return 0
-1219 239 def numerator(self):
-1224 240 return self._value_
-1229 243 def denominator(self):
-1231 244 return 1
-1235 246 def conjugate(self):
-1241 247 return self._value_.conjugate()
-1250 249 def is_integer(self):
-1256 250 return self._value_.is_integer()
-1265 252 def as_integer_ratio(self):
-1271 253 return self._value_.as_integer_ratio()
-1280 255 def bit_length(self):
-1286 256 return self._value_.bit_length()
-1295 258 def bit_count(self):
-1301 259 return self._value_.bit_count()
-1310 261 def to_bytes(self, *args, **kwds):
-1322 262 return self._value_.to_bytes(*args, **kwds)
-1333 269 def _auto_(members, name, start):
-1339 271 return name.lower()
-1344 273 def __str__(self):
-1349 274 return self._value_
-1357 276 def __format__(self, spec):
-1363 277 return format(self._value_, spec)
-1373 279 def __hash__(self):
-1379 280 return hash(self._value_)
-1389 282 def __len__(self):
-1403 283 return len(self._value_)
-1411 285 def __iter__(self):
-1416 286 return iter(self._value_)
-1424 288 def __contains__(self, part):
-1442 289 return plain(part) in self._value_
-1450 291 def __getitem__(self, key):
-1471 292 return self._value_[key]
-1480 294 def __eq__(self, other):
-1499 295 return self._value_ == plain(other)
-1508 297 def __ne__(self, other):
-1526 298 return self._value_ != plain(other)
-1535 300 def __lt__(self, other):
-1541 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
-1558 303 def __le__(self, other):
-1565 304 return (
-1567 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
-1579 304 return (
-1583 308 def __gt__(self, other):
-1588 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
-1605 311 def __ge__(self, other):
-1612 312 return (
-1614 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
+566 163 if other is None or own(other) and hasattr(other, "__rmul__"):
+582 164 return NotImplemented
+585 165 return self._value_ * plain(other)
+631 167 def __rmul__(self, other):
+656 168 return other * self._value_
+665 170 def __truediv__(self, other):
+671 171 return self._value_ / plain(other) if number(other) else NotImplemented
+687 173 def __rtruediv__(self, other):
+710 174 return other / self._value_ if number(other) else NotImplemented
+725 176 def __floordiv__(self, other):
+730 177 return self._value_ // plain(other) if number(other) else NotImplemented
+746 179 def __rfloordiv__(self, other):
+769 180 return other // self._value_ if number(other) else NotImplemented
+784 182 def __mod__(self, other):
+789 183 return self._value_ % plain(other) if number(other) else NotImplemented
+805 185 def __rmod__(self, other):
+828 186 return other % self._value_ if number(other) else NotImplemented
+843 188 def __pow__(self, other):
+848 189 return self._value_ ** plain(other) if number(other) else NotImplemented
+864 191 def __rpow__(self, other):
+869 192 return other**self._value_ if number(other) else NotImplemented
+884 194 def __lshift__(self, other):
+889 195 return self._value_ << plain(other) if number(other) else NotImplemented
+905 197 def __rlshift__(self, other):
+928 198 return other << self._value_ if number(other) else NotImplemented
+943 200 def __rshift__(self, other):
+948 201 return self._value_ >> plain(other) if number(other) else NotImplemented
+964 203 def __rrshift__(self, other):
+987 204 return other >> self._value_ if number(other) else NotImplemented
+1002 206 def __and__(self, other):
+1007 207 return self._value_ & plain(other) if number(other) else NotImplemented
+1023 209 def __rand__(self, other):
+1044 210 return other & self._value_ if number(other) else NotImplemented
+1059 212 def __or__(self, other):
+1064 213 return self._value_ | plain(other) if number(other) else NotImplemented
+1080 215 def __ror__(self, other):
+1101 216 return other | self._value_ if number(other) else NotImplemented
+1116 218 def __xor__(self, other):
+1121 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
+1137 221 def __rxor__(self, other):
+1158 222 return other ^ self._value_ if number(other) else NotImplemented
+1173 224 def __divmod__(self, other):
+1178 225 return divmod(self._value_, plain(other))
+1187 227 def __rdivmod__(self, other):
+1192 228 return divmod(other, self._value_)
+1201 231 def real(self):
+1206 232 return self._value_
+1211 235 def imag(self):
+1213 236 return 0
+1217 239 def numerator(self):
+1222 240 return self._value_
+1227 243 def denominator(self):
+1229 244 return 1
+1233 246 def conjugate(self):
+1239 247 return self._value_.conjugate()
+1248 249 def is_integer(self):
+1254 250 return self._value_.is_integer()
+1263 252 def as_integer_ratio(self):
+1269 253 return self._value_.as_integer_ratio()
+1278 255 def bit_length(self):
+1284 256 return self._value_.bit_length()
+1293 258 def bit_count(self):
+1299 259 return self._value_.bit_count()
+1308 261 def to_bytes(self, *args, **kwds):
+1320 262 return self._value_.to_bytes(*args, **kwds)
+1331 269 def _auto_(members, name, start):
+1337 271 return name.lower()
+1342 273 def __str__(self):
+1347 274 return self._value_
+1355 276 def __format__(self, spec):
+1361 277 return format(self._value_, spec)
+1371 279 def __hash__(self):
+1377 280 return hash(self._value_)
+1387 282 def __len__(self):
+1401 283 return len(self._value_)
+1409 285 def __iter__(self):
+1414 286 return iter(self._value_)
+1422 288 def __contains__(self, part):
+1440 289 return plain(part) in self._value_
+1448 291 def __getitem__(self, key):
+1469 292 return self._value_[key]
+1478 294 def __eq__(self, other):
+1497 295 return self._value_ == plain(other)
+1506 297 def __ne__(self, other):
+1524 298 return self._value_ != plain(other)
+1533 300 def __lt__(self, other):
+1539 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
+1556 303 def __le__(self, other):
+1563 304 return (
+1565 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
+1578 304 return (
+1582 308 def __gt__(self, other):
+1587 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
+1604 311 def __ge__(self, other):
+1611 312 return (
+1613 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
 1626 312 return (
 1630 316 def __add__(self, other):
 1672 317 if own(other) and hasattr(other, "__radd__"):
@@ -610,104 +610,104 @@ f 169 178 79 member
 181 83 def words():
 183 84 return "w"
 187 87 def numbers():
-216 88 show(an_int(Box(sum([], start=IE.A)).v))
-229 89 show(an_int(Box(sum([], True)).v))
-234 90 show(an_int(Box(sum([1, 2], start=0.5)).v))
-240 91 show(an_int(Box(sum([1, 2], 0.5)).v))
-246 92 show(a_float(Box(round(3.7, None)).v))
-250 93 show(a_float(Box(round(3.7, ndigits=None)).v))
-254 94 show(a_float(Box(round(3.7, 1)).v))
-258 95 show(an_int(Box(round(3.7)).v))
-261 96 show(an_int(Box(one(True) & one(True)).v))
-265 97 show(an_int(Box(one(True) ^ one(True)).v))
-269 98 show(an_int(Box(one(True) | one(False)).v))
-273 99 show(an_int(Box(one(True) + one(True)).v))
-277 100 flag = True
-278 101 flag &= one(True)
-280 102 show(an_int(Box(flag).v))
-283 103 show(an_int(Box(max([], default=2.5)).v))
-288 104 show(an_int(Box(min(True, 3)).v))
-293 105 show(an_int(Box({1: 2}.get(5, "none")).v))
-f 188 300 87 numbers
-303 108 def iterators():
-320 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
-g 325
-326 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
-334 110 show(an_int(Box(next(iter(words, 5), 7)).v))
-g 339
-340 110 show(an_int(Box(next(iter(words, 5), 7)).v))
-348 111 show(an_int(Box(next(iter([]), 1.5)).v))
-355 112 show(an_int(Box(next(iter([IE.A]), 7)).v))
-366 113 show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
-381 114 show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
-f 304 400 108 iterators
-403 117 def used(x):
-405 118 return x is None
-409 121 def walrus():
-413 122 x = N(1, N(0, None))
-431 123 if x is not None and ((x := x.nx) is None or x.v) and used(x):
-435 124 show(a_node(x))
-438 125 show(type(a_node(x)).__name__)
-441 126 y = N(1, None)
-444 127 if y is not None and ((y := y.nx) is None or y.v) and used(y):
-448 128 show(a_node(y))
-f 410 451 121 walrus
-454 131 def calls_back():
-465 132 s = Sink()
-466 133 print("a", 1, file=s, end="", flush=True)
-468 134 show(an_int(Box(s.text).v))
-470 135 show(an_int(Box(s.flushed).v))
-472 136 a = Asked()
-474 137 show(hasattr(a, "p"))
-477 138 show(a_str(Box(a.times).v))
-f 455 479 131 calls_back
-482 154 def through_an_else(k):
-536 155 while True:
-537 156 for _ in range(k):
-553 157 if k > 1:
-554 158 break
-560 157 if k > 1:
-561 158 break
-566 156 for _ in range(k):
-567 160 break
-569 161 return "a"
-571 155 while True:
-f 483 572 154 through_an_else
-575 6 from enum import IntEnum, StrEnum
-584 0 
-593 9 class IE(IntEnum):
-599 10 A = 1
-614 13 class SE(StrEnum):
-620 14 A = "x"
-633 141 others = [Other(1), Other("s"), Other(None)]
-641 142 print([o.v for o in others])
-651 143 show(an_int(1))
-652 144 show(a_float(1.5))
-653 145 show(a_str("s"))
-655 146 show(a_node(N(3, None)).v)
-660 147 numbers()
-661 148 iterators()
-662 149 walrus()
-663 150 calls_back()
-666 164 show(a_str(Box(through_an_else(2)).v))
-672 165 none = Box(through_an_else(1))
-677 166 show(none.v is None)
-680 167 show(none.v)
-f 576 682 1 <module>
-686 6 from enum import IntEnum, StrEnum
-g 826
-827 6 from enum import IntEnum, StrEnum
-g 848
-849 6 from enum import IntEnum, StrEnum
-g 876
-877 6 from enum import IntEnum, StrEnum
-g 880
-881 6 from enum import IntEnum, StrEnum
-g 901
-902 6 from enum import IntEnum, StrEnum
-g 904
-905 6 from enum import IntEnum, StrEnum
-g 908
-909 6 from enum import IntEnum, StrEnum
-g 924
-925 6 from enum import IntEnum, StrEnum
+215 88 show(an_int(Box(sum([], start=IE.A)).v))
+228 89 show(an_int(Box(sum([], True)).v))
+233 90 show(an_int(Box(sum([1, 2], start=0.5)).v))
+239 91 show(an_int(Box(sum([1, 2], 0.5)).v))
+245 92 show(a_float(Box(round(3.7, None)).v))
+249 93 show(a_float(Box(round(3.7, ndigits=None)).v))
+253 94 show(a_float(Box(round(3.7, 1)).v))
+257 95 show(an_int(Box(round(3.7)).v))
+260 96 show(an_int(Box(one(True) & one(True)).v))
+264 97 show(an_int(Box(one(True) ^ one(True)).v))
+268 98 show(an_int(Box(one(True) | one(False)).v))
+272 99 show(an_int(Box(one(True) + one(True)).v))
+276 100 flag = True
+277 101 flag &= one(True)
+279 102 show(an_int(Box(flag).v))
+282 103 show(an_int(Box(max([], default=2.5)).v))
+289 104 show(an_int(Box(min(True, 3)).v))
+294 105 show(an_int(Box({1: 2}.get(5, "none")).v))
+f 188 298 87 numbers
+301 108 def iterators():
+318 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
+g 323
+324 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
+332 110 show(an_int(Box(next(iter(words, 5), 7)).v))
+g 337
+338 110 show(an_int(Box(next(iter(words, 5), 7)).v))
+346 111 show(an_int(Box(next(iter([]), 1.5)).v))
+353 112 show(an_int(Box(next(iter([IE.A]), 7)).v))
+364 113 show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
+379 114 show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
+f 302 398 108 iterators
+401 117 def used(x):
+403 118 return x is None
+407 121 def walrus():
+411 122 x = N(1, N(0, None))
+429 123 if x is not None and ((x := x.nx) is None or x.v) and used(x):
+433 124 show(a_node(x))
+436 125 show(type(a_node(x)).__name__)
+439 126 y = N(1, None)
+442 127 if y is not None and ((y := y.nx) is None or y.v) and used(y):
+446 128 show(a_node(y))
+f 408 449 121 walrus
+452 131 def calls_back():
+463 132 s = Sink()
+464 133 print("a", 1, file=s, end="", flush=True)
+466 134 show(an_int(Box(s.text).v))
+468 135 show(an_int(Box(s.flushed).v))
+470 136 a = Asked()
+472 137 show(hasattr(a, "p"))
+475 138 show(a_str(Box(a.times).v))
+f 453 477 131 calls_back
+480 154 def through_an_else(k):
+534 155 while True:
+535 156 for _ in range(k):
+551 157 if k > 1:
+552 158 break
+558 157 if k > 1:
+559 158 break
+564 156 for _ in range(k):
+565 160 break
+567 161 return "a"
+569 155 while True:
+f 481 570 154 through_an_else
+573 6 from enum import IntEnum, StrEnum
+582 0 
+591 9 class IE(IntEnum):
+597 10 A = 1
+612 13 class SE(StrEnum):
+618 14 A = "x"
+631 141 others = [Other(1), Other("s"), Other(None)]
+639 142 print([o.v for o in others])
+649 143 show(an_int(1))
+650 144 show(a_float(1.5))
+651 145 show(a_str("s"))
+653 146 show(a_node(N(3, None)).v)
+658 147 numbers()
+659 148 iterators()
+660 149 walrus()
+661 150 calls_back()
+664 164 show(a_str(Box(through_an_else(2)).v))
+670 165 none = Box(through_an_else(1))
+675 166 show(none.v is None)
+678 167 show(none.v)
+f 574 680 1 <module>
+684 6 from enum import IntEnum, StrEnum
+g 824
+825 6 from enum import IntEnum, StrEnum
+g 846
+847 6 from enum import IntEnum, StrEnum
+g 874
+875 6 from enum import IntEnum, StrEnum
+g 878
+879 6 from enum import IntEnum, StrEnum
+g 899
+900 6 from enum import IntEnum, StrEnum
+g 902
+903 6 from enum import IntEnum, StrEnum
+g 906
+907 6 from enum import IntEnum, StrEnum
+g 922
+923 6 from enum import IntEnum, StrEnum

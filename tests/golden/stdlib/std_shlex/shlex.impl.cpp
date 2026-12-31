@@ -79,13 +79,12 @@ Any Text_::readline()
     static constinit const py::dyn::Site site_find_1{"find"};
     static constinit const py::dyn::Site site_find_2{"find"};
     Any end = py::dyn::unbound();
-    Any line = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, end, line, (Any) tmp_1, (Any) value_1, (Any) value_2);
+    Any line = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, end, (Any) tmp_1);
     // L41: end = self.text.find("\n", self.pos)
     Any tmp_1 = py::dyn::method_there(site_find_1, this->text);  SNK_KEEP(tmp_1); SNK_CHECK(41);
     end = py::dyn::callmethod(site_find_2, tmp_1, {py::box(str("\n")), this->pos});
             SNK_KEEP(end); SNK_DROP(tmp_1); SNK_CHECK(41);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     while (!quick_1) {
         bool is_1 = false;
@@ -122,21 +121,20 @@ Any Text_::readline()
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_1);
     if (!quick_1) {
         bool tmp_2 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(42);
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         if (tmp_2) {
             Int tmp_3 = py::dyn::len(this->text);  SNK_CHECK(42);
-            value_2 = py::box(tmp_3);  SNK_KEEP(value_2);
+            value_2 = py::box(tmp_3);
         } else {
             Any tmp_4 = py::dyn::add(end, py::box(Int(1)));  SNK_CHECK(42);
-            value_2 = tmp_4;  SNK_KEEP(value_2);
+            value_2 = tmp_4;
         }
-        value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+        value_1 = value_2;
     }
-    end = value_1;  SNK_KEEP(end); SNK_DROP(value_1);
-    line = py::dyn::getslice(this->text, this->pos, end, Any());  SNK_KEEP(line); SNK_CHECK(43);
+    end = value_1;  SNK_KEEP(end);
+    line = py::dyn::getslice(this->text, this->pos, end, Any());  SNK_CHECK(43);
     this->pos = py::stored<Any>(this, end);
     return line;
 }
@@ -361,8 +359,9 @@ void shlex::pop_source()
         //             % (self.instream, self.lineno))
         Any tmp_3 = py::dyn::mod(py::box(str("shlex: popping to %s, line %d")),
                 py::box(std::pair<Any, Any>{
-                this->instream, py::box(this->lineno)}));  SNK_CHECK(142);
-        py::print(tmp_3);  SNK_CHECK(142);
+                this->instream, py::box(
+                py::line_arg(this->lineno))}));  SNK_CHECK(141);
+        py::print(tmp_3);  SNK_CHECK(141);
     }
     this->state_ = py::stored<Any>(this, py::box(str(" ")));
 }
@@ -560,7 +559,7 @@ Optional<str> shlex::read_token()
             str tmp_7 = py::dyn::as_str(py::dyn::repr_text(nextchar));
                     SNK_KEEP(tmp_7); SNK_CHECK(189);
             py::print(py::format("shlex: in state ", tmp_6, " I see character: ",
-                    py::line_arg(tmp_7)));  SNK_DROP(tmp_6, tmp_7); SNK_CHECK(189);
+                    py::line_arg(tmp_7)));  SNK_DROP(tmp_6, tmp_7); SNK_CHECK(188);
         }
         if (this->state_.is_none()) {
             this->token = py::stored<Any>(this, py::box(str("")));
@@ -1217,7 +1216,8 @@ Optional<str> shlex::read_token()
                             if (
                                     tmp_34) {
                                 bool tmp_35 = py::dyn::ne(nextchar, escapedstate);  SNK_CHECK(258);
-                                if (tmp_35) {
+                                if (
+                                        tmp_35) {
                                     Any aug_item259_20 = this->token;  SNK_KEEP(aug_item259_20);
                                     aug_item259_20 = py::dyn::iadd(aug_item259_20, this->state_);
                                             SNK_KEEP(aug_item259_20); SNK_CHECK(259);
@@ -1863,7 +1863,7 @@ list<str> _posix_words(str s, bool comments)
     SNK_LIB_FRAME(list<str>);
 
     std::uint64_t word_room = 0;
-    list<str> words;
+    list<str> words = list<str>::to_fill();
     std::int64_t n = py::len(s).value();
     std::int64_t i = 0;
     word_room = 0;
@@ -2000,7 +2000,7 @@ str join(Any split_command)
     SNK_LIB_FRAME(str);
 
     // L424: return ' '.join(quote(arg) for arg in split_command)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;
             SNK_ROOTS_IN(py::ctx(), split_command, comp, (Any) arg, (py::dyn::Loop) loop_1);
     SNK_TRY {
@@ -2034,7 +2034,7 @@ str quote(str s)
     if (py::len(s) == 0) {
         return "''";
     }
-            SNK_ROOTS_IN(py::ctx(), s, safe, c, (bytes) tmp_1, (Int) _dyn_c_433_4);
+            SNK_ROOTS_IN(py::ctx(), s, safe, c, (bytes) tmp_1);
 
     safe = py::box(true);  SNK_KEEP(safe);
     // L433: for c in s.encode("utf-8", "surrogatepass"):
@@ -2044,7 +2044,7 @@ str quote(str s)
     //               safe = False
     //               break
     bytes tmp_1 = py::encode_named(s, "utf-8", "surrogatepass");  SNK_KEEP(tmp_1); SNK_CHECK(433);
-    for (Int _dyn_c_433_4 : tmp_1) {  SNK_KEEP(_dyn_c_433_4);
+    for (Int _dyn_c_433_4 : tmp_1) {
         c = py::box(_dyn_c_433_4);  SNK_KEEP(c);
         bool value_1;
         bool quick_1 = false;

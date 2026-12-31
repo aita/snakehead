@@ -23,7 +23,7 @@ constexpr const char* snk_file_ = "decorators_raise.py";
 
 fn<Int(Int)> deco_closure_0::operator()(fn<Int(Int)> f)
 {
-    SNK_DEF("deco", 7, fn<Int(Int)>);
+    SNK_DEF_LEAF("deco", 7, fn<Int(Int)>);
 
     if (k == 2) {
         // L9: raise ValueError(k)

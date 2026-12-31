@@ -72,19 +72,18 @@ SNK_SMALL bool is_int(Any x)
 // L26: def last(v: int | str) -> str:
 str last(std::variant<Int, str> v)
 {
-    SNK_DEF("last", 26, str);  SNK_ROOTS(v, (std::variant<Int, str>) value_1);
+    SNK_DEF("last", 26, str);  SNK_ROOTS(v);
 
     while (v.index() == 0) {  SNK_GC_POLL(27);
         // L28: v = str(v) if v > 2 else v + 1
-        std::variant<Int, str> value_1;  SNK_KEEP(value_1);
+        std::variant<Int, str> value_1;
         if (*std::get_if<0>(&v) > 2) {
             str tmp_1 = py::to_str(*std::get_if<0>(&v));  SNK_CHECK(28);
-            value_1 = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(value_1);
+            value_1 = std::variant<Int, str>{std::in_place_index<1>, tmp_1};
         } else {
             value_1 = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&v) + 1};
-                    SNK_KEEP(value_1);
         }
-        v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
+        v = value_1;  SNK_KEEP(v);
     }
     return *std::get_if<1>(&v) + "!";
 }
@@ -105,24 +104,24 @@ str told(std::variant<Int, str> v)
 // L38: def first_big(n: Node | None) -> int:
 Int first_big(Node* n)
 {
-    SNK_DEF("first_big", 38, Int);  SNK_ROOTS(n, (Node*) value_1, (Node*) value_2);
+    SNK_DEF("first_big", 38, Int);  SNK_ROOTS(n);
 
     while (n == none || n->n < 3) {  SNK_GC_POLL(39);
         // L40: n = Node(1) if n is None else n.next if n.next is not None else Node(9)
         Node* value_1;
         if (n == none) {
-            value_1 = py::init(py::make<Node>(), 1, nullptr);  SNK_KEEP(value_1);
+            value_1 = py::init(py::make<Node>(), 1, nullptr);
         } else {
             Node* value_2;
             if (n->next != none) {
                 SNK_REQUIRE(py::not_none_ok(n->next, "field 'next' of 'Node'", "Node"), 40);
-                value_2 = py::not_none(n->next);  SNK_KEEP(value_2);
+                value_2 = py::not_none(n->next);
             } else {
-                value_2 = py::init(py::make<Node>(), 9, nullptr);  SNK_KEEP(value_2);
+                value_2 = py::init(py::make<Node>(), 9, nullptr);
             }
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            value_1 = value_2;
         }
-        n = value_1;  SNK_KEEP(n); SNK_DROP(value_1);
+        n = value_1;  SNK_KEEP(n);
     }
     return n->n;
 }
@@ -144,22 +143,21 @@ Int length(Node* n)
 // L53: def broken(v: int | str) -> str:
 str broken(std::variant<Int, str> v)
 {
-    SNK_DEF("broken", 53, str);  SNK_ROOTS(v, (std::variant<Int, str>) value_1, (str) tmp_2);
+    SNK_DEF("broken", 53, str);  SNK_ROOTS(v, (str) tmp_2);
 
     while (v.index() == 0) {  SNK_GC_POLL(54);
         if (*std::get_if<0>(&v) > 5) {
             break;
         }
         // L57: v = str(v) if v > 2 else v + 1
-        std::variant<Int, str> value_1;  SNK_KEEP(value_1);
+        std::variant<Int, str> value_1;
         if (*std::get_if<0>(&v) > 2) {
             str tmp_1 = py::to_str(*std::get_if<0>(&v));  SNK_CHECK(57);
-            value_1 = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(value_1);
+            value_1 = std::variant<Int, str>{std::in_place_index<1>, tmp_1};
         } else {
             value_1 = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&v) + 1};
-                    SNK_KEEP(value_1);
         }
-        v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
+        v = value_1;  SNK_KEEP(v);
     }
     // L58: return str(v)
     str tmp_2 = str(narrowing_after_while::union_text_(v));

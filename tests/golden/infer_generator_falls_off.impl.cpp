@@ -273,7 +273,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L22: print(list(through(1)), list(through(5)), list(twice(3)))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     Int elt;
 
@@ -288,7 +288,7 @@ void snk_h_top()
     }
             SNK_KEEP(elt); SNK_DROP(through_1); SNK_CHECK_GC(22);
 
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
 
     infer_generator_falls_off::through* through_2 = py::make<infer_generator_falls_off::through>(5);
@@ -300,7 +300,7 @@ void snk_h_top()
     }
             SNK_KEEP(elt_2); SNK_DROP(through_2); SNK_CHECK(22);
 
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
 
     infer_generator_falls_off::twice* twice_1 = py::make<infer_generator_falls_off::twice>(3);

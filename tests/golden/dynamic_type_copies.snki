@@ -30,7 +30,7 @@ def counted(x: int | str) -> Any: may raise TypeError, AttributeError, ValueErro
 def twice$1(x: int | str) -> int | str: may allocate; escapes x
 def twice$2(x: int | str) -> int | str: may raise MemoryError, OverflowError; may allocate; escapes x
 def _decorated_cached(x: Any) -> Any: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
-def closes(x: int | str) -> Callable[[int], Any]: may raise RecursionError; may allocate; escapes x
+def closes(x: int | str) -> Callable[[int], int | str]: may raise RecursionError; may allocate; escapes x
 def yields(x: int | list[int]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes x
 def adds(x: int | str) -> int: may allocate; escapes x
 class Box: heap
@@ -49,7 +49,7 @@ def $ov200_fails(x: int) -> int: may raise ZeroDivisionError; noalloc
 def $ov250_fails(x: str) -> int: may raise ValueError, RecursionError; may allocate; escapes x
 def $ov200_deep(x: int) -> Any: may raise RecursionError, KeyboardInterrupt; may allocate
 def $ov250_deep(x: str) -> Any: may raise RecursionError, KeyboardInterrupt; noalloc
-def main() -> None: may raise KeyboardInterrupt, RecursionError, TypeError, OverflowError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 213a30dc246bb0bad55c0a544e7cc474
+def main() -> None: may raise KeyboardInterrupt, RecursionError, TypeError, OverflowError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, BaseException; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
+cpp-interface 85144a8f0bd61302824445371044166b

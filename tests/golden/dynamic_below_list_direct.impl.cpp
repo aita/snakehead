@@ -513,10 +513,9 @@ void only(Int n)
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_only_1{"only"};
-            SNK_ROOTS(n, (Quiet*) q, (Quiet*) r, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) attribute_of_4,
-                    (Any) tmp_2, (Any) tmp_4, (Any) x, (py::dyn::Loop) loop_1, (Any) s,
-                    (py::dyn::Loop) loop_2);
+            SNK_ROOTS(n, (Quiet*) q, (Quiet*) r, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Any) attribute_of_4, (Any) tmp_2, (Any) tmp_4, (Any) x, (py::dyn::Loop) loop_1,
+                    (Any) s, (py::dyn::Loop) loop_2);
     Quiet* q = py::init_rooted(py::make<Quiet>(), py::dyn::omitted_value());
             SNK_KEEP(q); SNK_CHECK_GC(98);
     Quiet* r = py::init_rooted(py::make<Quiet>(), py::dyn::omitted_value());
@@ -524,13 +523,12 @@ void only(Int n)
     // L100: for i in range(n):
     //           q.append(Sub(i) if i % 2 else Sub2(i))
     //           r.append("s")
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

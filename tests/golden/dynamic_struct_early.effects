@@ -53,6 +53,6 @@ Struct.$get0_size: noraise; noalloc
 $init: noraise; may allocate: line 241 allocates a dict
 [dynamic_struct_early.py]
 field: may raise NameError, UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 10 calls Struct.__init__, which calls _text, which allocates a str (line 297)
-tried: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 15 calls a function value, which may do anything
-$init: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 4 calls $init, which allocates a dict (line 241)
-$start: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 4 calls $init, which calls $init, which allocates a dict (line 241)
+tried: may raise BaseException, UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 15 calls a function value, which may do anything
+$init: may raise BaseException, UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 4 calls $init, which allocates a dict (line 241)
+$start: may raise BaseException, UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 4 calls $init, which calls $init, which allocates a dict (line 241)

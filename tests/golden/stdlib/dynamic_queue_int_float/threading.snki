@@ -42,7 +42,7 @@ class Condition: heap
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError, AssertionError; may allocate
   def _is_owned() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError; may allocate
   def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
-  def wait_for(predicate: Callable[[], bool], timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
+  def wait_for(predicate: Callable[[], bool], timeout: float | None) -> bool: may raise BaseException, ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, TypeError, KeyError; may allocate
   def notify(n: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError; may allocate
   def notify_all() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, AssertionError, IndexError, KeyError; may allocate
 def _time() -> float: noalloc

@@ -47,6 +47,6 @@ class Dropper: heap
 class Own(Exception): heap
   field n: int
   def __init__(v: Kept) -> None: noalloc
-def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
-def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt; may allocate
 cpp-interface 022ec6b5710e4de22958ebce09a497dd

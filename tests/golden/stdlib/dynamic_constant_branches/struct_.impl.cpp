@@ -194,7 +194,7 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
 {
     SNK_LIB_FRAME(std::pair<list<std::tuple<str, Int, Int, Int>>, Int>);
 
-    list<std::tuple<str, Int, Int, Int>> groups;
+    list<std::tuple<str, Int, Int, Int>> groups = list<std::tuple<str, Int, Int, Int>>::to_fill();
     bool native = true;
     std::int64_t i = 0;
     std::int64_t n = py::len(format).value();
@@ -217,7 +217,7 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
             count = py::small(tmp_1.value() - tmp_2.value());
             while (i < n && py::text_has("0123456789", format.code_unchecked(i))) {
                 // L273: digit = ord(format[i]) - ord("0")
-                Int tmp_3 = py::ord(format.unchecked(i));  SNK_CHECK(273);
+                Int tmp_3 = py::ord_code(format.code_unchecked(i));  SNK_CHECK(273);
                 Int tmp_4 = py::ord("0");  SNK_CHECK(273);
                 std::int64_t digit = tmp_3.value() - tmp_4.value();
                 if (count >
@@ -312,7 +312,7 @@ list<Any> _items(str format, bytes buffer, Int start)
     SNK_ROOTS_IN(py::ctx(), format, buffer, start, (list<Any>) out_,
             (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
-            (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+            (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
     list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
@@ -357,13 +357,12 @@ list<Any> _items(str format, bytes buffer, Int start)
                 //               out.append(_read_int(buffer, at + k * size, size, little))
                 //           else:
                 //               out.append(_read_uint(buffer, at + k * size, size, little))
-                Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-                Int k_to_1 = count;  SNK_KEEP(k_to_1);
+                Int k_from_1 = Int(0);
+                Int k_to_1 = count;
                 std::int64_t k_a_1 = 0;
                 std::int64_t k_b_1 = 0;
                 bool k_cut_1 = false;
                 py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                        SNK_KEEP(k_from_1, k_to_1);
                 if (k_cut_1) {
                     py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                             SNK_KEEP(k_range_1);

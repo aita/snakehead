@@ -46,9 +46,14 @@ namespace detail {
 // safe point (interrupt_pass: threading::wait_for_readers). On the register VM a thread waits for its turn (interrupt_turn:
 // runtime/vm/threads.inc).
 enum : std::uint32_t {
-    interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u, interrupt_output = 16u, interrupt_pass = 32u, interrupt_turn = 64u
+    interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u, interrupt_output = 16u, interrupt_pass = 32u, interrupt_turn = 64u,
+    interrupt_record = 128u
 };
 inline constinit std::atomic<std::uint32_t> interrupt_state{0};
+#if !defined(SNAKEHEAD_MCU)
+// (interrupt_record: the register VM is to write what types came, by this: runtime/vm/record.inc)
+inline constinit void (*record_wanted)() = nullptr;
+#endif
 // a signal handler may touch it: it must be lock-free on every target (a microcontroller has no
 // signals; Cortex-M0+ has no atomic read-modify-write, and the board port's atomics turn
 // interrupts off around one: docs/design/microcontroller.md)

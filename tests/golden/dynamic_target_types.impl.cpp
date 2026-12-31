@@ -225,10 +225,10 @@ void chain(Int n)
     static constinit const py::dyn::Site site_next_2{"next"};
     static constinit const py::dyn::Site site_next_3{"next"};
     static constinit const py::dyn::Site site_grow_2{"grow"};
-            SNK_ROOTS(n, (std::tuple<Any, Any, Any>) held, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Shape*) value_2, (Shape*) s,
-                    (Any) tmp_3, (Any) held46, (Int) held46_2, (Any) held46_3, (Int) held46_4,
-                    (Any) boolop, (Shape*) tmp_6, (Any) tmp_7, (str) tmp_8);
+            SNK_ROOTS(n, (std::tuple<Any, Any, Any>) held, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (Shape*) s, (Any) tmp_3, (Any) held46, (Int) held46_2,
+                    (Any) held46_3, (Int) held46_4, (Any) boolop, (Shape*) tmp_6, (Any) tmp_7,
+                    (str) tmp_8);
     std::tuple<Any, Any, Any> held = std::tuple<Any, Any, Any>{Any(), Any(), Any()};
             SNK_KEEP(held); SNK_GC();
     auto& [prev, first, last] = held;
@@ -240,13 +240,12 @@ void chain(Int n)
     //              first = s
     //          last = s
     //          prev = s
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -258,13 +257,13 @@ void chain(Int n)
             if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
                 str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(37);
                 Round* round_1 = py::init(py::make<Round>(), tmp_1);  SNK_CHECK(37);
-                value_2 = static_cast<Shape*>(round_1);  SNK_KEEP(value_2);
+                value_2 = static_cast<Shape*>(round_1);
             } else {
                 str tmp_2 = py::to_str(i_big_1);  SNK_CHECK(37);
                 Shape* shape_1 = py::init(py::make<Shape>(), tmp_2);  SNK_CHECK(37);
-                value_2 = shape_1;  SNK_KEEP(value_2);
+                value_2 = shape_1;
             }
-            Shape* s = value_2;  SNK_KEEP(s); SNK_DROP(value_2);
+            Shape* s = value_2;  SNK_KEEP(s);
             if (!prev.is_none()) {
                 static_cast<void>(py::dyn::is_a<Shape>(prev)
                         ? static_cast<void>(py::dyn::as_a<Shape>(prev)->next =

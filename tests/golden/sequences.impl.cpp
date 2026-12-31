@@ -213,7 +213,7 @@ void main()
             py::init_rooted(py::make<Unit>(), "c", 5, 0.5),
             py::init_rooted(py::make<Unit>(), "d", 1, 2.5)};  SNK_KEEP(units); SNK_GC();
     // L54: print([u.name for u in sorted(units, key=lambda u: u.hp)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<Unit*> tmp_19 = py::sorted_by(units, lambda_closure_3{}, false);
             SNK_KEEP(tmp_19); SNK_CHECK_GC(54);
     for (Unit* u : tmp_19) {  SNK_KEEP(u); SNK_GC_POLL(54);
@@ -222,7 +222,7 @@ void main()
             SNK_DROP(tmp_19);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(54);
     // L55: print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<Unit*> tmp_20 = py::sorted_by(units, lambda_closure_4{}, true);
             SNK_KEEP(tmp_20); SNK_CHECK_GC(55);
     for (Unit* u_2 : tmp_20) {  SNK_KEEP(u_2); SNK_GC_POLL(55);
@@ -242,8 +242,8 @@ void main()
     Unit* tmp_24 = py::list_min_by(units, lambda_closure_7{});  SNK_KEEP(tmp_24); SNK_CHECK_GC(57);
     str snk_u_3 = tmp_24->name;  SNK_DROP(tmp_24);
     py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(57);
-    list<Unit*> empty;  SNK_KEEP(empty);
-    list<Int> noints;  SNK_KEEP(noints);
+    list<Unit*> empty = list<Unit*>::to_fill();  SNK_KEEP(empty);
+    list<Int> noints = list<Int>::to_fill();  SNK_KEEP(noints);
     Unit* best = py::list_max_by(empty, lambda_closure_8{}, nullptr);
             SNK_KEEP(best); SNK_CHECK_GC(60);
     // L61: print(best is None, max(empty, default=units[0], key=score).name)

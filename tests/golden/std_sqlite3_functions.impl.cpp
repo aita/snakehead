@@ -112,9 +112,9 @@ SNK_SMALL Any F::finalize()
 // L107: def __init__(self):
 void Joined::init_()
 {
-    SNK_DEF("__init__", 107, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 107, void);
 
-    this->parts = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->parts = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L110: def step(self, x):
@@ -216,7 +216,7 @@ SNK_SMALL Any many(tuple_of<Any> _dyn_a)
 // L23: def bad(x):
 void bad(Any x)
 {
-    SNK_DEF("bad", 23, void);
+    SNK_DEF_LEAF("bad", 23, void);
 
     // L23: raise ValueError("no")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no"))), 23);
@@ -225,7 +225,7 @@ void bad(Any x)
 // L25: def over(x):
 void over(Any x)
 {
-    SNK_DEF("over", 25, void);
+    SNK_DEF_LEAF("over", 25, void);
 
     // L25: raise OverflowError("no")
     SNK_RAISE(py::exception_with<OverflowError>(py::box(str("no"))), 25);
@@ -234,7 +234,7 @@ void over(Any x)
 // L27: def memo(x):
 void memo(Any x)
 {
-    SNK_DEF("memo", 27, void);
+    SNK_DEF_LEAF("memo", 27, void);
 
     // L27: raise MemoryError("no")
     SNK_RAISE(py::exception_with<MemoryError>(py::box(str("no"))), 27);

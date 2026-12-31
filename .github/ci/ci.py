@@ -57,7 +57,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-RELEASE_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
+RELEASE_BRANCHES = ("0.2", "0.3", "0.4", "0.5")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 PUSH = "push"                    # at once, on every push to a release branch: under about 12 minutes of waiting
 SAMPLE = "sample"                # with it: of the other toolchains and variants the programs that changed, and a part in turn
 NIGHT = "night"                  # every night on which the branch moved: what often fails, or takes little
@@ -67,7 +67,9 @@ BY_HAND = "by hand"              # in no set: runs only where its name is asked 
 FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
 AT_NIGHT = (10, 5)               # machines a night takes of the 20 that GitHub gives at once: Linux, Windows
 
-LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
+LINUX, WINDOWS, ARM, MAC = "ubuntu-24.04", "windows-2022", "ubuntu-24.04-arm", "macos-15"
+# (ci.yml's job that builds the compiler on each system, and the one that runs the tests there at once)
+SYSTEMS = {LINUX: ("compiler", "test"), WINDOWS: ("compiler-windows", "windows"), ARM: ("compiler-arm", "arm"), MAC: ("compiler-mac", "mac")}
 
 
 @dataclass(frozen=True)
@@ -90,6 +92,9 @@ GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld 
 WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
+ARM64 = Tools(ARM, ("llvm", "pip"))
+APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
+DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
 
@@ -144,6 +149,12 @@ JOBS = [
             "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "infer_random_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         # (a part of them: the rest every night)
         py("tests/check_again_test.py", "--shard", "1/20"),
+        py("tests/check_cache_test.py", "--shard", "1/20"),
+        py("tests/shared_library_test.py", "--fraction", "10"),
+        py("tests/given_out_test.py"),
+        py("tests/library_store_test.py", "--parts", "files"),
+        py("tests/library_store_test.py", "--parts", "programs", "--shard", "1/40"),
+        py("tests/relations_again_test.py", "--shard", "1/40"),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -156,6 +167,10 @@ JOBS = [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
         py("tests/check_again_test.py", sharded=True),
+        py("tests/check_cache_test.py", sharded=True),
+        py("tests/shared_library_test.py", sharded=True),
+        py("tests/library_store_test.py", "--parts", "state,programs", sharded=True),
+        py("tests/relations_again_test.py", sharded=True),
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
         py("tests/flow_random_test.py", "--count", "60"),
@@ -286,7 +301,8 @@ JOBS = [
     Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
                                   py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"), py("tests/vm_fixed_test.py"),
                                   py("tests/vm_inline_test.py", "--seeds", "60"),
-                                  py("tests/str_grow_random_test.py")], 2),
+                                  py("tests/str_grow_random_test.py"), py("tests/vm_record_test.py"), py("tests/branch_random_test.py"),
+                                  py("tests/inline_test.py", "--seeds", "12")], 2),
     # (the boards' collector, whole: the VM here has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_INLINE="0", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
@@ -380,6 +396,25 @@ JOBS = [
     # (the release profile alone: corpus-msvc runs these programs in the dev profile, as all others. Link-time code
     # generation of the runtime in each: an hour on one machine)
     Job("threads-msvc", TURN[0], MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True)], 3),
+    # arm64 Linux: the VM's JIT, whose code is another there, and what depends on the processor's order of memory (threads)
+    Job("arm64", NIGHT, ARM64, [
+        py("tests/runtime_test.py"),
+        py("runtime/tests/gc/build.py"),
+        py("tests/vm_jit_test.py"),
+        py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
+        py("tests/loading_test.py", "--compiled", "--fuzz", "300", "--corpus", "12", SNAKEHEAD_VM_JIT="1"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", sharded=True),
+    ], 2),
+    corpus("arm64", TURN[0], ARM64, "--cc", "clang", machines=4),
+    # macOS: in no set, as GitHub does not always give a Mac, for which a release would wait. night.sh starts it on Sundays, a run of its own
+    Job("macos", BY_HAND, APPLE, [
+        py("runtime/tests/gc/build.py"),
+        py("tests/vm_jit_test.py"),
+        py("tests/vm_test.py"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
+    ], 2),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", NIGHT, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
@@ -401,6 +436,10 @@ JOBS = [
         some("--cc", "clang", "--modules", turn=(1,)),
         some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
     ], 3),
+    # the files of a release (docs/releases.md): each made on its system, and tried by itself. What a release's run leaves is what
+    # release.sh puts on GitHub, so these are never carried. macOS's is in no set, as `macos`: by hand, for the commit of the release
+    *(Job(f"dist-{name}", BY_HAND if system == MAC else WEEK, DIST[system], [py("tests/dist_test.py")])
+      for name, system in (("linux", LINUX), ("arm64", ARM), ("windows", WINDOWS), ("macos", MAC))),
     # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
     Job("boards", WEEK, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
@@ -442,7 +481,7 @@ def requested() -> str:
 # a push has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last
 LONG = ("corpus-clang", "vm-corpus", "build-clang", "formal-corpus", "programs-clang", "front-end")
 SHORT = ("docs", "re", "loading", "runtime-clang", "expect-clang", "formal-hint-free")
-STAGES = ("test", "windows", "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
+STAGES = (*(stage for _, stage in SYSTEMS.values()), "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
 
 
 def matrix_text(entries: list[dict[str, Any]]) -> str:
@@ -466,7 +505,7 @@ def matrix() -> int:
     # whether a commit that passes this run may be tagged: every job of every set is in it
     whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
-               **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for stage, system in (("test", LINUX), ("windows", WINDOWS))},
+               **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for system, (_, stage) in SYSTEMS.items()},
                "later": matrix_text(later),
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
@@ -502,7 +541,8 @@ UNSEEN = (
 UNSEEN_BY_PROGRAMS = re.compile(
     r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|h1|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
     r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
-FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites", "suites-cpp")   # (from the network: never carried)
+FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites", "suites-cpp",   # (from the network: never carried)
+           "dist-linux", "dist-arm64", "dist-windows", "dist-macos")   # (and what leaves a file that is asked for by its commit)
 
 
 @cache
@@ -600,10 +640,11 @@ def verdict(name: str) -> tuple[str, str]:
 def carry(images: Path) -> int:
     """The matrices of the plan without the parts that have passed already, and a line for each of those."""
     known = {f.stem: f.read_text(encoding="utf-8").strip() for f in images.rglob("*.txt")}
-    # (Windows' compiler takes minutes, for which the Linux jobs do not wait: its image is the last one that a run saw)
-    if WINDOWS not in known and (seen := artifacts(f"image-{WINDOWS}")):
-        with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{seen[0]['id']}/zip"))) as z:
-            known[WINDOWS] = z.read(z.namelist()[0]).decode().strip()
+    # (the other systems' compilers take minutes, for which the Linux jobs do not wait: their images are the last ones that a run saw)
+    for system in {e["os"] for stage in STAGES if (text := os.environ.get(f"CI_{stage.upper()}", "")) for e in json.loads(text)["include"]} - known.keys():
+        if seen := artifacts(f"image-{system}"):
+            with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{seen[0]['id']}/zip"))) as z:
+                known[system] = z.read(z.namelist()[0]).decode().strip()
     jobs = {j.name: j for j in JOBS}
     outputs, rows = {}, []
 
@@ -613,7 +654,7 @@ def carry(images: Path) -> int:
             return entry, "", ""
         return (entry, *verdict(part_name(job.name, entry["shard"]) + "-" + key(job, entry["shard"], known[entry["os"]])))
 
-    for which, text in ((stage, os.environ[f"CI_{stage.upper()}"]) for stage in STAGES):
+    for which, text in ((stage, os.environ.get(f"CI_{stage.upper()}", "")) for stage in STAGES):
         with ThreadPoolExecutor(8) as pool:
             looked = list(pool.map(look, json.loads(text)["include"] if text else []))
         rows += [f"| {e['title']} | {'carried from ' + why if how == 'passed' else 'runs here' + (f': flaky, {why}' if how else '')} |" for e, how, why in looked]
@@ -634,7 +675,7 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
     plan, looked = needs["plan"], needs["compiler"].get("outputs", {})
     if plan["result"] != "success":
         return False
-    for compiler, system in (("compiler", LINUX), ("compiler-windows", WINDOWS)):
+    for system, (compiler, _) in SYSTEMS.items():
         if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
             print(f"{compiler}: {needs[compiler]['result']}")
             return False

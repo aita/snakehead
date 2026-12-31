@@ -43,8 +43,8 @@ Int queens(Int n, Int row, list<Int> cols)
     std::int64_t c_b_1 = 0;
     bool c_cut_1 = false;
     py::range_bounds(c_from_1, c_to_1, 1, c_a_1, c_b_1, nullptr, &c_cut_1);
-            SNK_ROOTS(n, row, cols, count, c_from_1, c_to_1, (py::RangeLoop<true>) c_range_1,
-                    (Int) c_big_1, (Int) counted9_60, (py::shadow::ErasedWide) held);
+            SNK_ROOTS(n, row, cols, count, (py::RangeLoop<true>) c_range_1, (Int) c_big_1,
+                    (Int) counted9_60, (py::shadow::ErasedWide) held);
     {
         py::RangeLoop<true> c_range_1 = py::RangeLoop<true>(c_from_1, c_to_1, 1);
                 SNK_KEEP(c_range_1); SNK_GC();
@@ -169,7 +169,7 @@ void snk_h_top()
             (Any) held35, (Any) tmp_2, (Any) held35_2);
 
     // L12: print(queens(6, 0, []))
-    Int queens_1 = dynamic_recursion_displays::queens(6, 0, list<Int>());
+    Int queens_1 = dynamic_recursion_displays::queens(6, 0, list<Int>::to_fill());
             SNK_KEEP(queens_1); SNK_CHECK_GC(12);
     py::print(queens_1);  SNK_CHECK_GC(12);
     // L26: print(walk(3, set()), fill(3, {}), last(4, None))

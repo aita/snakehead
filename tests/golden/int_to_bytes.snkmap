@@ -32,5 +32,6 @@ f 26 42 6 show
 111 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
 112 45 print(
 113 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
-114 45 print(
-f 46 116 13 main
+115 45 print(
+116 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
+f 46 117 13 main

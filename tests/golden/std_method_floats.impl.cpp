@@ -81,7 +81,7 @@ void snk_h_top()
             py::line_arg(uniform_1),
             py::line_arg(gauss_1),
             py::line_arg(triangular_1),
-            py::line_arg(choices_1));  SNK_DROP(choices_1); SNK_CHECK_GC(19);
+            py::line_arg(choices_1));  SNK_DROP(choices_1); SNK_CHECK_GC(15);
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     ::snk::datetime::timedelta* print_arg0 =
             py::init_rooted(timedelta_obj.make(),
@@ -106,7 +106,7 @@ void snk_h_top()
     ::snk::datetime::timedelta* print_arg1 =
             timedelta_1->operator*(std::variant<double, Int>{std::in_place_index<1>, 2});
             SNK_KEEP(print_arg1); SNK_DROP(timedelta_1); SNK_CHECK(21);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     ::snk::collections::Counter<str>* counter_1 =
             py::init_rooted(counter_obj.make(), py::iter_list(str("aab").chars()),

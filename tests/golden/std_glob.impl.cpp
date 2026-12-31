@@ -68,7 +68,8 @@ void show(str pattern, bool recursive, bool hidden, Optional<str> root)
 {
     SNK_DEF("show", 21, void);
 
-    list<str> comp;  SNK_ROOTS(pattern, root, comp, (list<str>) glob_1, (str) p, (list<str>) found);
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS(pattern, root, comp, (list<str>) glob_1, (str) p, (list<str>) found);
     // L22: [p.replace(os.sep, "/") for p in glob.glob(pattern, recursive=recursive,
     //         include_hidden=hidden, root_dir=root)]
     list<str> glob_1 = ::snk::glob::glob(pattern,
@@ -151,7 +152,7 @@ void main()
             pat = pat_item_1;  SNK_KEEP(pat); SNK_POLL(37);
             // L38: print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
             str snk_u = py::repr(pat);  SNK_KEEP(snk_u);
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             {
                 auto&& held_2 = std_glob::NAMES;  SNK_KEEP(held_2);
                 for (str n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(38);
@@ -282,7 +283,7 @@ void main()
                     SNK_KEEP(translate_4); SNK_CHECK(54);
             py::print(translate_1, translate_2, translate_3,
                     py::line_arg(translate_4));
-                    SNK_DROP(translate_1, translate_2, translate_3, translate_4); SNK_CHECK(54);
+                    SNK_DROP(translate_1, translate_2, translate_3, translate_4); SNK_CHECK(53);
         }
     }
             SNK_DROP(pat);

@@ -174,16 +174,8 @@ SNK_SMALL Any through(Any o);
 // L32: def register(f):
 SNK_SMALL Any register_(Any f);
 
-}  // namespace snk::dynamic_early_calls
-
-namespace snk::dynamic_early_calls {
-
 // L37: @register def reg():
 SNK_SMALL Int _decorated_reg();
-
-}  // namespace snk::dynamic_early_calls
-
-export namespace snk::dynamic_early_calls {
 
 // L42: def runs():
 void runs();

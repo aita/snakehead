@@ -121,9 +121,9 @@ SNK_SMALL bool Named::exit_(BaseException*)
 // L234: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 234, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 234, void);
 
-    this->items = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->items = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 chunks::chunks(Int n) : n(n) {}
@@ -139,7 +139,7 @@ bool chunks::snk_h_step(list<str>& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        acc = list<str>();  SNK_GC();
+        acc = list<str>::to_fill();
         i_from_1 = Int(0);
         i_to_1 = n;
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
@@ -155,7 +155,7 @@ bool chunks::snk_h_step(list<str>& out)
                 state = 1;
                 return true;
             case 1:;  SNK_LEAVE_CHECK(27);
-                acc = list<str>();
+                acc = list<str>::to_fill();
             }
         }
                 SNK_GC();
@@ -272,8 +272,7 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1);
+            SNK_ROOTS(t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -546,9 +545,8 @@ Int dead(Int n, Resource* first)
     SNK_DEF("dead", 143, Int);
 
     Int total = py::len(first->name);
-            SNK_ROOTS(n, total, (list<Int>) before, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) a, (list<Int>) b,
-                    (list<Int>) c);
+            SNK_ROOTS(n, total, (list<Int>) before, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (list<Int>) a, (list<Int>) b, (list<Int>) c);
     list<Int> before = shadow_roots::made(n);  SNK_KEEP(before); SNK_CHECK_GC(146);
     total += py::len(before);  SNK_KEEP(total);
     // L148: for i in range(n):
@@ -562,13 +560,12 @@ Int dead(Int n, Resource* first)
     //           churn(1)
     //           c = b if i % 2 == 0 else a
     //           total += churn(1) + len(c)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -598,7 +595,7 @@ Int dead(Int n, Resource* first)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 list<Int> a = shadow_roots::made(i);  SNK_KEEP(a); SNK_CHECK(149);
-                if (Int(i) % 3 == 0) {
+                if (py::small(py::mod64(i, 3)) == 0) {
                     total += py::len(a);  SNK_KEEP(total);
                     continue;
                 }
@@ -627,7 +624,7 @@ str nested(Quiet* q, Mgr* m, bool flag)
     SNK_DEF("nested", 189, str);
 
     str result = {};
-    std::int64_t t = 0;  SNK_ROOTS(q, m, result, (Res*) r);
+    std::int64_t t = 0;  SNK_ROOTS(m, result, (Res*) r);
     if (flag) {
         py::with_(q, [&](str) {
             t = 1;
@@ -647,7 +644,7 @@ str text_first(Quiet* q, Mgr* m, bool flag)
     SNK_DEF("text_first", 211, str);
 
     str result = {};
-    str out_ = "";  SNK_ROOTS(q, m, result, out_, (str) x, (Res*) r);
+    str out_ = "";  SNK_ROOTS(m, result, out_, (str) x, (Res*) r);
     if (flag) {
         py::with_(q, [&](str x) {
                     SNK_KEEP(x);
@@ -691,7 +688,7 @@ list<str> fresh(Int k)
 {
     SNK_DEF("fresh", 241, list<str>);
 
-    list<str> comp;  SNK_ROOTS(k, comp);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(k, comp);
     for (std::int64_t i = 0; i < 6; i++) {  SNK_GC();
         // L242: ["item" + str(k + i) for i in range(6)]
         str value_1 = py::format("item", k + py::small(i));  SNK_CHECK(242);
@@ -875,7 +872,7 @@ str text()
     out_room = 0;
     str out_ = "";  SNK_KEEP(out_);
     {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(313);
             s = "x";  SNK_KEEP(s);
             shadow_roots::churn(3);  SNK_CHECK(315);
@@ -930,7 +927,7 @@ void snk_h_top()
     py::stack<Mgr> mgr_obj_1;  SNK_KEEP(mgr_obj_1);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
 
-    shadow_roots::GLOBAL = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    shadow_roots::GLOBAL = py::stored_global<list<str>>(list<str>::to_fill());
 
     // L330: print(dead(100, Resource("first")))
     Int dead_1 = shadow_roots::dead(100, py::init(resource_obj.make(), "first"));

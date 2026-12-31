@@ -2060,6 +2060,21 @@ SNAKEHEAD_INLINE bool placed(std::int64_t at, std::int64_t n, std::int64_t& i)
     i = at + n;
     return i >= 0;
 }
+// Whether a container of n items has one at a place, and whether a number divides: asked before the operation where a
+// try's clause cannot tell its exception from a jump (branch: docs/design/exceptions.md)
+template <class I>
+SNAKEHEAD_INLINE bool in_reach(I index, std::int64_t n)
+{
+    std::int64_t at, i;
+    if constexpr (std::is_same_v<I, Int>) {
+        if (!index.is_small()) [[unlikely]]
+            return false;
+        at = index.value();
+    } else {
+        at = static_cast<std::int64_t>(index);
+    }
+    return placed(at, n, i);
+}
 // ... an argument (a place in a list, a width), and a repeat count (s * n, bytes(n)): OverflowError with
 // CPython's text for a Py_ssize_t, and for an index
 SNAKEHEAD_INLINE bool value_fits(Int v, std::int64_t& out)

@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress [--stress-steps]] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -75,7 +75,8 @@ every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check, unles
 names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
 (SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Locals
 declared without a value are filled with a pattern (-ftrivial-auto-var-init), which a slot refuses. Built without the cache,
-in their own directories.
+in their own directories. With --stress-steps as well, each safe point takes one step of a mark in place of a whole collection
+(SNAKEHEAD_GC_STRESS_STEPS), and each mark is checked by a whole one: the test of the write barrier, which a whole collection never needs.
 
 With -X assert-ranges every operation the compiler computes as a machine integer because the range
 rules (docs/design/integers.md section 2) proved its range is computed as an int and checked
@@ -500,6 +501,13 @@ PROGRAMS += [
     ("spent_texts", "tests/modules/spent_texts/spent_texts.py", "tests/modules/spent_texts/spent_texts.py", []),
     ("bytearray_slices", "tests/modules/bytearray_slices/bytearray_slices.py", "tests/modules/bytearray_slices/bytearray_slices.py", []),
     ("std_shlex_split", "tests/modules/std_shlex_split/std_shlex_split.py", "tests/modules/std_shlex_split/std_shlex_split.py", []),
+    ("opt_spread", "tests/modules/opt_spread/opt_spread.py", "tests/modules/opt_spread/opt_spread.py", []),
+    ("opt_spread_own", "tests/modules/opt_spread_own/opt_spread_own.py", "tests/modules/opt_spread_own/opt_spread_own.py", []),
+    ("int_counter_divided", "tests/modules/int_counter_divided/int_counter_divided.py", "tests/modules/int_counter_divided/int_counter_divided.py", []),
+    ("dynamic_deque_reversed", "tests/modules/dynamic_deque_reversed/dynamic_deque_reversed.py", "tests/modules/dynamic_deque_reversed/dynamic_deque_reversed.py", []),
+    ("dynamic_enum_members", "tests/modules/dynamic_enum_members/dynamic_enum_members.py", "tests/modules/dynamic_enum_members/dynamic_enum_members.py", []),
+    ("std_graphlib_random", "tests/modules/std_graphlib_random/std_graphlib_random.py", "tests/modules/std_graphlib_random/std_graphlib_random.py", []),
+    ("std_itertools_stops", "tests/modules/std_itertools_stops/std_itertools_stops.py", "tests/modules/std_itertools_stops/std_itertools_stops.py", []),
     ("dynamic_std_operators", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", []),
     ("dynamic_issubclass", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
@@ -617,6 +625,12 @@ def replace_innermost_source(report: str, py_report: str) -> str:
     if i + 1 < len(lines) and j + 1 < len(py_lines):
         lines[i + 1] = py_lines[j + 1]
     return "\n".join(lines)
+
+
+# Programs whose threads CPython itself lets change what they are to change as one operation (list.remove() with a class's __eq__ lets go of
+# its lock between the comparison and the removal): CPython runs them with no turn taken from a thread that computes
+ONE_TURN = {"threads_remove_equal"}
+ONE_TURN_RUN = "import runpy, sys; sys.setswitchinterval(1000); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
 
 
 def python_command(py_file: str) -> tuple[list[str], Path, Path]:
@@ -1153,6 +1167,11 @@ STRESS_NOT_RUN: dict[str, str] = {
     "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
 }
 
+# ... and with --stress-steps
+STEPS_NOT_RUN = {
+    "std_sqlite3": "a mark is always under way, and keeps a dropped cursor, and its lock, past the collection that the blocked call makes (docs/differences.md)",
+}
+
 # Programs that are not run on Windows, and why
 WINDOWS_NOT_RUN = {
     "dynamic_equal_raises": "CPython ends there without a message, hashing a tuple 80,000 deep: its stack is smaller",
@@ -1181,6 +1200,8 @@ DEBUG_CHECK_PROGRAMS = {"poison"}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     "released_int_slots": "it holds more objects than the arena",
+    "set_operators_sizes": "its sets of 308 elements, two and their results at once, need more than the arena in one piece",
+    "dynamic_set_operators_sizes": "its sets of 307 elements, as set_operators_sizes's",
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
     # pointer on the stack and keeps the object
     "poison": "reads a freed object through a pointer with no root",
@@ -1214,7 +1235,7 @@ MINI_ARENA_NEEDS = {
 # that what they print is still compared
 MINI_GROW = {
     "bytes_literals", "compressed_unclosed", "dataclass_key_object_field", "default_text_raises",
-    "dict_changed_in_eq", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
+    "dict_changed_in_eq", "dict_tables", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
     "exception_text_deep", "functools_cache_full", "identity_numbers", "int_huge_positions", "io_binary", "io_held",
     "io_in_scope", "io_large", "io_memoryview", "io_mixed", "io_pieces", "io_text", "io_unclosed", "io_unnamed",
     "log_file", "log_inject", "log_limits", "os_pread", "recursion_limit_deep", "set_of_objects_hashes",
@@ -1371,6 +1392,8 @@ def main() -> int:
                     help="with --release: keep the runtime's debug checks (snakehead build --debug-checks)")
     ap.add_argument("--stress", action="store_true",
                     help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
+    ap.add_argument("--stress-steps", action="store_true",
+                    help="with --stress: a step of a mark at each safe point, and each mark checked by a whole one (SNAKEHEAD_GC_STRESS_STEPS): what the write barrier leaves out is found")
     ap.add_argument("--sanitize", choices=["thread", "address"],
                     help="build with ThreadSanitizer or AddressSanitizer (clang and GCC); a report fails the program")
     ap.add_argument("--threads", action="store_true", help="only the programs that import threading")
@@ -1417,6 +1440,8 @@ def main() -> int:
     ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
     ap.add_argument("--record", type=Path, metavar="FILE", help="write the keys of the builds that passed and failed to FILE")
     args = ap.parse_args()
+    if args.stress_steps and not args.stress:
+        ap.error("--stress-steps goes with --stress")
     if args.stress:
         global LIMIT
         LIMIT = 1200
@@ -1443,6 +1468,7 @@ def main() -> int:
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS", "-ftrivial-auto-var-init=pattern"] if args.stress else [])
+               + (["-DSNAKEHEAD_GC_STRESS_STEPS"] if args.stress_steps else [])
                + (["-DSNAKEHEAD_SHARE_AT_CALL"] if args.share_at_call else ["-DSNAKEHEAD_THREADS_MET"] if args.all_threads and not args.one_thread else [])
                + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else [])
                + ([f"-fsanitize={args.sanitize}"] if args.sanitize else []))
@@ -1505,6 +1531,9 @@ def main() -> int:
         if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
             rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")
             continue
+        if args.stress_steps and program in STEPS_NOT_RUN:
+            rows.append(f"| {program} | | not run under --stress-steps: {STEPS_NOT_RUN[program]} | | | |")
+            continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
             continue
@@ -1515,6 +1544,8 @@ def main() -> int:
             rows.append(f"| {program} | | skipped: CPython {needs[0]}.{needs[1]} | | | |")
             continue
         py_cmd, py_cwd, program_dir = python_command(py_file)
+        if program in ONE_TURN:
+            py_cmd = [py_cmd[0], "-c", ONE_TURN_RUN, *py_cmd[1:]]
         py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
         extra_env = program_env(py_file)
         py_env.update(extra_env)
@@ -1534,7 +1565,7 @@ def main() -> int:
             headers = not args.modules or cc.split("=")[0] == "gcc"
             grows = args.gc_mini is not None and (args.gc_mini_grow or program in MINI_GROW)
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
-                         + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
+                         + ("-store" if args.store_entry else "") + ("-steps" if args.stress_steps else "-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-steps" if args.gc_steps else "")

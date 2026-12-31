@@ -371,6 +371,7 @@ class Suite:
         self.wraps = False   # (--int 64)
         self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
         self.stress = False
+        self.sanitized = False
         self.slow = False   # (a collection at every safe point)
         self.programs: dict[str, list[str]] = {}
         self.native = False   # (the modules are compiled to C++ too: --native)
@@ -410,7 +411,8 @@ class Suite:
         cache = Path(os.environ.get("SNAKEHEAD_CACHE_DIR") or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "snakehead")
         made = sorted((cache / "stencils").glob("*/jit_stencils.h"), key=lambda f: f.stat().st_mtime)
         if made and shutil.which("clang++") is not None:
-            r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "jit" / "build_stencils.py"), "-o", str(scripts / "jit_stencils.h"), "--gc", "incremental", "--border"],
+            r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "jit" / "build_stencils.py"), "-o", str(scripts / "jit_stencils.h"), "--gc", "incremental", "--border",
+                                "--machine", "aarch64" if platform.machine() in ("aarch64", "arm64") else "x86_64"],
                                capture_output=True, text=True, timeout=300)
             if r.returncode == 0 and (scripts / "jit_stencils.h").read_bytes() != made[-1].read_bytes():
                 self.fail("jit_stencils.h: compiler/ocaml/src/driver/stencils.ml does not make what runtime/vm/jit/build_stencils.py does")
@@ -464,7 +466,7 @@ class Suite:
         def plain(text: str) -> str:
             return re.sub(r"(?m)^ +[~^]+\n", "", re.sub(r'File "[^"]*?([^"/\\]+)"', r'File "\1"', text))
         through = self.program(HERE, "through", "sides.build")
-        for what in ("through", "cause", "own") if self.stress else ("depths", "through", "cause", "own"):   # (depths: each level collects)
+        for what in ("through", "cause", "own") if self.stress or self.sanitized else ("depths", "through", "cause", "own"):   # (depths: each level collects, or has a sanitizer's frames, for which the C stack is short)
             w = subprocess.run([sys.executable, "-B", "through.py", "plugins", what], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*through, str(images), what], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout, plain(w.stderr)) != (g.returncode, g.stdout, plain(g.stderr)):
@@ -969,6 +971,7 @@ def main() -> int:
         shvm = Path(r.stdout.strip().splitlines()[-1])
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         s = Suite(a.snakehead.resolve(), shvm.resolve(), Path(tmp).resolve())
+        s.sanitized = a.sanitize is not None
         s.slow = a.stress or a.gc == "checked"
         s.native = a.native
         if a.compiled:
@@ -983,7 +986,7 @@ def main() -> int:
             s.native_refusals()
         elif a.compiled:
             s.made_files()
-        if not a.native and not s.slow and a.int is None and sys.platform == "linux" and platform.machine() == "x86_64" and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
+        if not a.native and not s.slow and a.int is None and sys.platform == "linux" and platform.machine() in ("x86_64", "aarch64") and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
             s.loops()
         if not a.native:
             s.refusals()

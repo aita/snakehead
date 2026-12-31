@@ -70,9 +70,9 @@ str snk_h_ov250_g(Int a)
 {
     SNK_DEF("g", 9, str);
 
-    a = a;  SNK_ROOTS(a, (str) value_1);
+    a = a;  SNK_ROOTS((str) value_1);
     // L12: return str(a) + f"{a}"
-    str value_1 = py::format(a, a);  SNK_KEEP(value_1); SNK_DROP(a); SNK_CHECK_GC(12);
+    str value_1 = py::format(a, a);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
     return value_1;
 }
 

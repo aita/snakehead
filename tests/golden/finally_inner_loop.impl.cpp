@@ -38,11 +38,11 @@ Int cleanup(list<Int> items)
 {
     SNK_DEF("cleanup", 5, Int);
 
-    Int total = 0;  SNK_ROOTS(items, total, (Int) i, (fn<Int(list<Int>)>) first, (Int) result_1);
+    Int total = 0;  SNK_ROOTS(items, total, (fn<Int(list<Int>)>) first, (Int) result_1);
     SNK_TRY {
         total = py::list_sum(items);  SNK_KEEP(total); SNK_GC();
     } SNK_FINALLY {
-        for (Int i : items) {  SNK_KEEP(i); SNK_POLL(10);
+        for (Int i : items) {  SNK_POLL(10);
             if (i < 0) {
                 continue;
             }
@@ -94,7 +94,7 @@ void nested()
 // finally_inner_loop.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) cleanup_1, (Int) cleanup_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) cleanup_1);
 
     // L42: print(cleanup([1, -2, 3, 20, 4]))
 
@@ -102,8 +102,7 @@ void snk_h_top()
             SNK_KEEP(cleanup_1); SNK_CHECK_GC(42);
     py::print(cleanup_1);  SNK_CHECK_GC(42);
     // L43: print(cleanup([]))
-    Int cleanup_2 = finally_inner_loop::cleanup(list<Int>());
-            SNK_KEEP(cleanup_2); SNK_CHECK_GC(43);
+    Int cleanup_2 = finally_inner_loop::cleanup(list<Int>::to_fill());  SNK_CHECK(43);
     py::print(cleanup_2);  SNK_CHECK_GC(43);
     finally_inner_loop::nested();  SNK_CHECK(44);
 }

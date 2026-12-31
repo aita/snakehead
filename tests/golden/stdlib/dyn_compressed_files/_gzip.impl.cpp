@@ -82,18 +82,18 @@ SNK_SMALL Int _past_text(bytes data, Int start)
 // The length of the gzip header that data begins with.
 Int _header_end(bytes data)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), data, (Int) at, (Int) item_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), data);
 
     if (data.slice(0, 2) != py::bytes_literal<"\037\213">()) {
         // L53: raise BadGzipFile(f"Not a gzipped file ({data[:2]!r})")
         SNK_RAISE(py::exception_with<BadGzipFile>(
                 py::box(py::format("Not a gzipped file (", data.slice(0, 2), ")"))), 53);
     }
-    Int at = _gzip::_past(data, 2, 8);  SNK_KEEP(at); SNK_CHECK(54);
+    Int at = _gzip::_past(data, 2, 8);  SNK_CHECK(54);
     // L55: if data[2] != 8:
     //          raise BadGzipFile("Unknown compression method")
     Int item_1{};
-    SNK_REQUIRE(data.item(2, item_1), 55);  SNK_KEEP(item_1);
+    SNK_REQUIRE(data.item(2, item_1), 55);
     if (item_1 != 8) {
         // L56: raise BadGzipFile("Unknown compression method")
         SNK_RAISE(py::exception_with<BadGzipFile>(py::box(str("Unknown compression method"))), 56);
@@ -104,23 +104,23 @@ Int _header_end(bytes data)
     Int flag = item_2;
     if ((flag.value() & FEXTRA) != 0) {
         Int start = at;
-        at = _gzip::_past(data, start, 2);  SNK_KEEP(at); SNK_CHECK(61);
+        at = _gzip::_past(data, start, 2);  SNK_CHECK(61);
         // L62: at = _past(data, at, data[start] | data[start + 1] << 8)
         Int item_3{};
         SNK_REQUIRE(data.item(start, item_3), 62);
         Int item_4{};
         SNK_REQUIRE(data.item(start.value() + 1, item_4), 62);
         at = _gzip::_past(data, at, py::small(item_3.value() | py::lshift64(item_4.value(), 8)));
-                SNK_KEEP(at); SNK_CHECK(62);
+                SNK_CHECK(62);
     }
     if ((flag.value() & FNAME) != 0) {
-        at = _gzip::_past_text(data, at);  SNK_KEEP(at);
+        at = _gzip::_past_text(data, at);
     }
     if ((flag.value() & FCOMMENT) != 0) {
-        at = _gzip::_past_text(data, at);  SNK_KEEP(at);
+        at = _gzip::_past_text(data, at);
     }
     if ((flag.value() & FHCRC) != 0) {
-        at = _gzip::_past(data, at, 2);  SNK_KEEP(at); SNK_CHECK(70);
+        at = _gzip::_past(data, at, 2);  SNK_CHECK(70);
     }
     return at;
 }
@@ -136,9 +136,9 @@ bytes decompress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    list<bytes> decompressed_members;
+    list<bytes> decompressed_members = list<bytes>::to_fill();
             SNK_ROOTS_IN(py::ctx(), data, decompressed_members, (Int) start,
-                    (::snk::zlib::Decompress_*) do_, (bytes) decompressed, (Int) crc, (Int) length);
+                    (::snk::zlib::Decompress_*) do_, (Int) length);
     while (py::len(data) != 0) {
         Int start = _gzip::_header_end(data);  SNK_KEEP(start); SNK_CHECK(98);
         ::snk::zlib::Decompress_* do_ =
@@ -146,7 +146,7 @@ bytes decompress(bytes data)
                 SNK_KEEP(do_); SNK_CHECK(99);
         bytes decompressed = do_->decompress(
                 data.slice(start, py::int_constant<std::int64_t{9223372036854775807}>()), 0);
-                SNK_KEEP(decompressed); SNK_CHECK(101);
+                SNK_CHECK(101);
         if (!do_->eof || py::len(do_->unused_data) < 8) {
             // L103: raise EOFError("Compressed file ended before the end-of-stream marker was
             //         reached")
@@ -155,7 +155,7 @@ bytes decompress(bytes data)
                     str("Compressed file ended before the end-of-stream marker was reached"))),
                     103);
         }
-        Int crc = _gzip::_number(do_->unused_data, 0);  SNK_KEEP(crc); SNK_CHECK(104);
+        Int crc = _gzip::_number(do_->unused_data, 0);  SNK_CHECK(104);
         Int length = _gzip::_number(do_->unused_data, 4);  SNK_KEEP(length); SNK_CHECK(105);
         if (crc != ::snk::zlib::crc32(decompressed, 0)) {
             // L107: raise BadGzipFile("CRC check failed")
@@ -166,7 +166,7 @@ bytes decompress(bytes data)
             SNK_RAISE(py::exception_with<BadGzipFile>(
                     py::box(str("Incorrect length of data produced"))), 109);
         }
-        decompressed_members.append(decompressed);  SNK_DROP(decompressed);
+        decompressed_members.append(decompressed);
         data = do_->unused_data.slice(8,
                 py::int_constant<std::int64_t{9223372036854775807}>()).lstrip(
                 py::bytes_literal<"\000">());  SNK_KEEP(data);

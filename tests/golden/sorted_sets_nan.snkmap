@@ -1,0 +1,27 @@
+snakehead-sourcemap 1
+file sorted_sets_nan.cppm sorted_sets_nan.py
+file sorted_sets_nan.impl.cpp sorted_sets_nan.py
+29 8 def shown(xs: list[float]) -> str:
+34 9 return " ".join("nan" if x != x else f"{x:g}" for x in xs)
+f 30 40 8 shown
+43 12 def numbers(n: int, every: int) -> list[float]:
+47 13 out: list[float] = []
+50 14 for i in range(n):
+64 15 out.append(float("nan") if i % every == 0 else float((i * 7919) % 101 - 50))
+96 16 return out
+f 44 97 12 numbers
+100 5 NAN = float("nan")
+113 19 for n, every in ((3, 2), (10, 3), (70, 2), (300, 5)):
+130 20 xs = numbers(n, every)
+136 21 s = set(xs)
+141 22 f = frozenset(xs)
+146 24 a = sorted(s)
+150 25 b = sorted(f)
+154 26 print(len(a) == len(s), len(b) == len(f), any(x != x for x in a))
+172 27 print(sorted(x for x in a if x == x) == sorted({x for x in xs if x == x}))
+193 28 print(shown(sorted({3.5, -1.0, 2.25, 0.0})), shown(sorted(frozenset([2.0, 1.0]))))
+198 29 pairs = {(float("nan") if i % 3 == 0 else i / 2, i) for i in range(90)}
+212 30 print(len(sorted(pairs)) == len(pairs))
+214 31 print(sorted({(2, "b"), (1, "z"), (2, "a")}), sorted(frozenset({"b", "a", "ab"})))
+f 101 218 1 <module>
+222 5 NAN = float("nan")

@@ -1976,7 +1976,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
         }
         onexc(what == "u" ? py::fn<void(str)>(shutil::_unlink) : what == "r"
                 ? py::fn<void(str)>(shutil::_rmdir) : py::fn<void(str)>(shutil::_list), failed, e);
-                SNK_DROP(e, failed, tmp_2, what);
+                SNK_DROP(e, failed, tmp_2, what); SNK_CHECK(345);
     }
 }
 

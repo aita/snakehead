@@ -239,7 +239,7 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> opt(Optional<str> pre)
 
 Int inner_closure_15::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("inner", 83, Int);  SNK_ROOTS(x, (Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("inner", 83, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
 
     if (n == 0) {
         // L85: return -f(x)
@@ -247,7 +247,7 @@ Int inner_closure_15::operator()(Int x)
         return -result_1;
     }
     // L86: return f(x) // n + int(scale)
-    Int result_2 = f(x);  SNK_KEEP(result_2); SNK_DROP(x); SNK_CHECK_GC(86);
+    Int result_2 = f(x);  SNK_KEEP(result_2); SNK_CHECK_GC(86);
     Int floordiv_1{};
     SNK_REQUIRE(py::floordiv(result_2, n, floordiv_1), 86);
     Int tmp_1 = py::to_int(scale);  SNK_CHECK(86);
@@ -504,10 +504,10 @@ void bye(str s)
 
     // L108: def show() -> None:
     //           print("result", r)
-    fn<void()> show = show_closure_17{};  SNK_ROOTS(s, show, (str) subject);
+    fn<void()> show = show_closure_17{};  SNK_ROOTS(s, show);
 
     show();  SNK_DROP(show); SNK_CHECK_GC(111);
-    str subject = "bye";  SNK_KEEP(subject);
+    str subject = "bye";
     if (subject == "bye") {
         decorators_shadowing::_decorated_bye(s);  SNK_CHECK(114);
         bool t = true;

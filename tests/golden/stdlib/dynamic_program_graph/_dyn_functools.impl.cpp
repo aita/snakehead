@@ -183,7 +183,7 @@ str partial::repr_()
     Any item160_38;  SNK_KEEP(item160_38);
     Any tmp_6 = py::dyn::callmethod(site_items_1, this->keywords, {});
             SNK_KEEP(tmp_6); SNK_CHECK(160);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(160);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(160);
     while (loop_2.next(item160_38)) {  SNK_KEEP(item160_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item160_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(160);

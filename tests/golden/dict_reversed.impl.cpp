@@ -59,7 +59,7 @@ void snk_h_top()
             SNK_DROP(generator_1); SNK_CHECK(7);
     dict_reversed::d.pop("b");  SNK_CHECK_GC(9);
     // L10: print(list(reversed(d)), [k + "!" for k in reversed(d)], next(reversed(d)))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* generator_2 = py::reversed_view(dict_reversed::d.keys_view());
             SNK_KEEP(generator_2); SNK_GC();
@@ -67,7 +67,7 @@ void snk_h_top()
         comp.append(elt);
     }
             SNK_DROP(generator_2, elt); SNK_CHECK(10);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str k_2;  SNK_KEEP(k_2);
     Iterator<str>* generator_3 = py::reversed_view(dict_reversed::d.keys_view());
             SNK_KEEP(generator_3); SNK_GC();
@@ -80,7 +80,7 @@ void snk_h_top()
     py::print(comp, comp_2, tmp_1);  SNK_DROP(comp, comp_2, tmp_1); SNK_CHECK_GC(10);
     dict_reversed::e = py::stored_global<dict<Int, list<Int>>>(dict<Int, list<Int>>());  SNK_GC();
     // L12: print(list(reversed(e)))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_4 = py::reversed_view(dict_reversed::e.keys_view());
             SNK_KEEP(generator_4); SNK_GC();
@@ -111,7 +111,7 @@ void snk_h_top()
         while (generator_5->next(n)) {  SNK_GC_POLL(18);
             dict_reversed::snk_h_set_n = true;
             // L19: e[n + 10] = []
-            list<Int> snk_u_1 = list<Int>();
+            list<Int> snk_u_1 = list<Int>::to_fill();
             Int n_3 = dict_reversed::n;
             dict_reversed::e.set(n_3 + 10, snk_u_1);
         }
@@ -150,7 +150,7 @@ void snk_h_top()
     aug_item25_0 += 1;
     object25_0->snk_u_ZuZusetitem_Zu("y", aug_item25_0);  SNK_DROP(object25_0);
     // L26: print(list(reversed(c)))
-    list<str> comp_5;  SNK_KEEP(comp_5);
+    list<str> comp_5 = list<str>::to_fill();  SNK_KEEP(comp_5);
     str elt_3;  SNK_KEEP(elt_3);
     Iterator<str>* generator_7 = dict_reversed::c->snk_u_ZuZureversed_Zu();  SNK_KEEP(generator_7);
     while (generator_7->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(26);

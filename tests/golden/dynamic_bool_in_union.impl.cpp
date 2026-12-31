@@ -65,8 +65,7 @@ Int many(list<Any> vs, Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(vs, total, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Any) v);
+            SNK_ROOTS(vs, total, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Any) v);
     {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

@@ -69,28 +69,28 @@ f 297 355 28 __mul__
 383 32 return Num(self.n * other)
 f 359 385 31 __rmul__
 388 46 def main():
-395 47 for n in (1, 10, 25):
-401 48 for r in (product(Num(n), 1), product(1, n), product(Num(1), n), product(1, Num(n))):
-415 49 print(r.n if isinstance(r, Num) else r, end=" ")
-425 50 print()
-f 389 428 46 main
-431 53 main()
-f 432 436 1 <module>
-g 488
-489 53 main()
-g 491
-492 53 main()
-g 494
-495 53 main()
-g 497
-498 53 main()
-g 500
-501 53 main()
-g 503
-504 53 main()
-g 506
-507 53 main()
-g 509
-510 53 main()
-g 512
-513 53 main()
+394 47 for n in (1, 10, 25):
+400 48 for r in (product(Num(n), 1), product(1, n), product(Num(1), n), product(1, Num(n))):
+414 49 print(r.n if isinstance(r, Num) else r, end=" ")
+424 50 print()
+f 389 427 46 main
+430 53 main()
+f 431 435 1 <module>
+g 487
+488 53 main()
+g 490
+491 53 main()
+g 493
+494 53 main()
+g 496
+497 53 main()
+g 499
+500 53 main()
+g 502
+503 53 main()
+g 505
+506 53 main()
+g 508
+509 53 main()
+g 511
+512 53 main()

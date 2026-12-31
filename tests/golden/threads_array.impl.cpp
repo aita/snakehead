@@ -24,8 +24,7 @@ constexpr const char* snk_file_ = "threads_array.py";
 // L9: def add(n: int, k: int) -> None:
 void add(Int n, Int k)
 {
-    SNK_DEF("add", 9, void);
-    SNK_ROOTS(n, k, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_DEF("add", 9, void);  SNK_ROOTS(n, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     py::load_global(threads_array::ready)->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(10);
     // L11: for i in range(n):
@@ -34,13 +33,12 @@ void add(Int n, Int k)
     //          if i % 10 == 9:
     //              shared.extend([k] * 3)
     //              shared.extend(array("I", [k]))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -71,7 +69,7 @@ void add(Int n, Int k)
                 double item_2{};
                 SNK_REQUIRE(py::load_global(threads_array::floats).item(k, item_2), 13);
                 SNK_REQUIRE(py::load_global(threads_array::floats).put(k, item_2 + 1.0), 13);
-                if (Int(i) % 10 == 9) {
+                if (py::small(py::mod64(i, 10)) == 9) {
                     py::array_extend(py::load_global(threads_array::shared), list<Int>{k} * 3);
                             SNK_CHECK(15);
                     // L16: shared.extend(array("I", [k]))
@@ -89,8 +87,7 @@ void add(Int n, Int k)
 void shuffle(Int n)
 {
     SNK_DEF("shuffle", 19, void);
-    SNK_ROOTS(n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (py::array<Int>) part);
+    SNK_ROOTS(n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::array<Int>) part);
 
     py::load_global(threads_array::ready)->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(20);
     // L21: for i in range(n):
@@ -101,13 +98,12 @@ void shuffle(Int n)
     //          part = shared[-4:]
     //          if len(part) > 4 or len(shared.tolist()) == 0 or len(repr(shared)) < 5:
     //              print("torn")
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -172,8 +168,8 @@ void main()
 {
     SNK_DEF("main", 42, void);
 
-    list<Int> out_;
-    list<::snk::threading::Thread*> comp;
+    list<Int> out_ = list<Int>::to_fill();
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(out_, comp, (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
                     (fn<void()>) _call2_2, (::snk::threading::Thread*) thread_2,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
@@ -216,7 +212,7 @@ void main()
             SNK_KEEP(rest); SNK_DROP(out_); SNK_GC();
     // L52: print(len(rest), [rest.count(k) for k in range(4)], floats)
     Int snk_u = py::len(rest);  SNK_KEEP(snk_u);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t k_2 = 0; k_2 < 4; k_2++) {  SNK_GC();
         comp_2.append(rest.count(k_2), py::Asked{comp_own_1});

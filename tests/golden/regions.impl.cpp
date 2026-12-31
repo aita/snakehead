@@ -36,7 +36,7 @@ void Payload::init_(Int seed)
 {
     SNK_DEF("__init__", 18, void);
 
-    list<Int> comp;  SNK_ROOTS(this, seed, comp, (str) value_1);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(this, seed, comp, (str) value_1);
     for (std::int64_t k = 0; k < 6; k++) {  SNK_GC();
         comp.append(py::own::add<1>(seed * py::small(k), Int(1)));
     }
@@ -95,9 +95,9 @@ SNK_SMALL bool Scope::exit_(BaseException*)
 // L92: def __init__(self) -> None:
 SNK_SMALL void Saved::init_()
 {
-    SNK_DEF("__init__", 92, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 92, void);
 
-    this->payloads = py::stored<list<Payload*>>(this, list<Payload*>());  SNK_GC();
+    this->payloads = py::stored<list<Payload*>>(this, list<Payload*>::to_fill());
 }
 
 held::held(Int seed) : seed(seed) {}
@@ -1018,7 +1018,7 @@ Int churn(Int r)
 {
     SNK_DEF("churn", 146, Int);
 
-    list<str> junk;  SNK_ROOTS(r, junk, (Int) total, (str) s);
+    list<str> junk = list<str>::to_fill();  SNK_ROOTS(r, junk, (Int) total, (str) s);
     for (std::int64_t k = 0; k < 200; k++) {  SNK_GC();
         // L150: junk.append(f"j{r}-{k}")
         str value_1 = py::format("j", r, "-", k);  SNK_CHECK(150);

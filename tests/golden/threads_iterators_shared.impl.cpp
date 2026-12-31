@@ -207,11 +207,12 @@ void main()
     Iterator<str>* last = py::reversed_view(
             py::load_global(threads_iterators_shared::TABLE).keys_view());
             SNK_KEEP(last); SNK_GC();
-    list<str> bad;  SNK_KEEP(bad);
+    list<str> bad = list<str>::to_fill();  SNK_KEEP(bad);
 
     fn<void()> rest = rest_closure_0{last, bad};  SNK_KEEP(rest);
 
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
 
     for (std::int64_t ZuZu58_9 = 0; ZuZu58_9 < 3; ) {  SNK_GC_POLL(58);
 
@@ -230,7 +231,8 @@ void main()
 
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     // L59: ts += [Thread(target=walk, args=(bad,)) for _ in range(2)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu59_10 = 0; ZuZu59_10 < 2; ) {  SNK_GC_POLL(59);
         const std::int64_t ZuZu59_10_end_1 = py::range_block_end(ZuZu59_10, 2, 1);
         for (; ZuZu59_10 < ZuZu59_10_end_1; ZuZu59_10++) {  SNK_GC();
@@ -244,7 +246,8 @@ void main()
     }
     ts += comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2); SNK_GC();
     // L60: ts += [Thread(target=rest) for _ in range(2)]
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t ZuZu60_10 = 0; ZuZu60_10 < 2; ) {  SNK_GC_POLL(60);
         const std::int64_t ZuZu60_10_end_1 = py::range_block_end(ZuZu60_10, 2, 1);
         for (; ZuZu60_10 < ZuZu60_10_end_1; ZuZu60_10++) {  SNK_GC();
@@ -268,7 +271,7 @@ void main()
     }
             SNK_DROP(t, ts);
     // L65: print(bad, list(FORWARD), list(held.words), list(last))
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* generator_1 = py::load_global(threads_iterators_shared::FORWARD);
             SNK_KEEP(generator_1);
@@ -276,14 +279,14 @@ void main()
         comp_4.append(elt);
     }
             SNK_DROP(generator_1, elt); SNK_CHECK(65);
-    list<str> comp_5;  SNK_KEEP(comp_5);
+    list<str> comp_5 = list<str>::to_fill();  SNK_KEEP(comp_5);
     str elt_2;  SNK_KEEP(elt_2);
     Iterator<str>* generator_2 = py::load(held->words);  SNK_KEEP(generator_2); SNK_DROP(held);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(65);
         comp_5.append(elt_2);
     }
             SNK_DROP(generator_2, elt_2); SNK_CHECK(65);
-    list<str> comp_6;  SNK_KEEP(comp_6);
+    list<str> comp_6 = list<str>::to_fill();  SNK_KEEP(comp_6);
     str elt_3;  SNK_KEEP(elt_3);
     Iterator<str>* generator_3 = last;  SNK_KEEP(generator_3); SNK_DROP(last);
     while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(65);
@@ -303,7 +306,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
 
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();

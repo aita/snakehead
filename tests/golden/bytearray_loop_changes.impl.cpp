@@ -29,7 +29,7 @@ void main()
             (Int) x_item_3, (list<Int>) comp, (Int) y, (list<Int>) comp_2, (Int) y_2);
 
     bytearray a = bytearray::of_view(py::bytes_literal<"abcdef">());  SNK_KEEP(a); SNK_GC();
-    list<Int> seen;  SNK_KEEP(seen);
+    list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
     Int x;  SNK_KEEP(x);
     {
         auto&& held = a;  SNK_KEEP(held);
@@ -59,11 +59,11 @@ void main()
         }
     }
     // L20: print(b, [y + 1 for y in b], [y for y in b if y > 110])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (Int y : b) {  SNK_KEEP(y); SNK_GC_POLL(20);
         comp.append(py::small(y.value() + 1));
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (Int y_2 : b) {  SNK_KEEP(y_2); SNK_POLL(20);
         if (y_2 > 110) {  SNK_GC();
             comp_2.append(y_2);

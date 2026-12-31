@@ -150,8 +150,7 @@ std::variant<double, Int> total(Int n, const py::Descriptor* make)
     SNK_DEF("total", 25, std::variant<double, Int>);
     SNK_ROOTS(n, (py::stack<Named>) named_obj, (py::stack<Grid>) grid_obj, (Grid*) tcall_value,
             (const py::Descriptor*) tcall_type, (Int) tcall_arg0, (Int) tcall_arg1, (Grid*) g,
-            (list<Any>) comp, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (Any) tmp_1);
+            (list<Any>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1);
 
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
@@ -177,13 +176,12 @@ std::variant<double, Int> total(Int n, const py::Descriptor* make)
     // L27: return sum(g[i, i] for i in range(n))
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     SNK_TRY {
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = n;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();

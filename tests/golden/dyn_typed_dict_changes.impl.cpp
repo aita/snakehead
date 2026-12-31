@@ -42,12 +42,11 @@ void Shop::init_()
     this->words = py::stored<dict<str, Int>>(this, dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}});
     this->names = py::stored<dict<Int, str>>(this, dict<Int, str>{{3, "x"}, {1, "y"}, {-1, "z"}});
     this->costs = py::stored<dict<str, double>>(this, dict<str, double>{{"a", 1.5}, {"b", 2.0}});
-            SNK_ROOTS(this);
     this->lists = py::stored<dict<str, list<Int>>>(this,
-            dict<str, list<Int>>{{"a", list<Int>{1, 2}}, {"b", list<Int>()}});  SNK_GC();
+            dict<str, list<Int>>{{"a", list<Int>{1, 2}}, {"b", list<Int>::to_fill()}});
     this->places = py::stored<dict<std::pair<Int, Int>, str>>(this,
             dict<std::pair<Int, Int>, str>{{std::pair<Int, Int>{0, 1}, "p"},
-            {std::pair<Int, Int>{1, 0}, "q"}});
+            {std::pair<Int, Int>{1, 0}, "q"}});  SNK_ROOTS(this);
     this->nested = py::stored<dict<str, dict<str, Int>>>(this,
             dict<str, dict<str, Int>>{{"a", dict<str, Int>{{"b", 1}}}, {"c", dict<str, Int>()}});
             SNK_GC();
@@ -205,7 +204,7 @@ void both(str name, Any get, Any plain, Any ops)
     //          two = result(f, own) + " " + repr(own)
     //          print(name, op, one if one == two else "differs: " + one + " and " + two,
     //         repr(get(shop)) in shop.seen(), get(shop) is held)
-    py::dyn::Loop loop_1 = py::dyn::loop(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
     while (loop_1.next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_2);
         auto& [op, _dyn_f_76_4] = held_2;  SNK_CHECK(76);

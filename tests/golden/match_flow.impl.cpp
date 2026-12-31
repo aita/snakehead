@@ -60,7 +60,7 @@ SNK_SMALL str Machine::step()
 {
     SNK_DEF("step", 47, str);
 
-    State subject = this->state_;  SNK_ROOTS(this, subject, (str) value_1);
+    State subject = this->state_;  SNK_ROOTS(this, (str) value_1);
     if (subject == State::IDLE) {
         this->state_ = State::RUNNING;
         return "start";
@@ -176,7 +176,7 @@ SNK_SMALL str evaluated_once(Int n)
 {
     SNK_DEF("evaluated_once", 72, str);
 
-    Int subject = match_flow::next_value(n);  SNK_CHECK(73);  SNK_ROOTS(subject, (str) value_1);
+    Int subject = match_flow::next_value(n);  SNK_CHECK(73);  SNK_ROOTS((str) value_1);
     if (subject == 10) {
         return "ten";
     } else if (subject == 20) {
@@ -335,7 +335,7 @@ void main()
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
             py::init_rooted(py::make<Move>(), 1, 1)}});  SNK_KEEP(run_2); SNK_CHECK_GC(146);
     py::print(run_2);  SNK_CHECK_GC(146);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     str t;  SNK_KEEP(t);
     match_flow::tokens* tokens_1 = py::make<match_flow::tokens>(
             list<str>{"(", "a", "+", "12", ")", "-"});

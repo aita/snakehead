@@ -137,15 +137,18 @@ void go(L* l, P* b, P* ob)
     py::stack<Own> own_obj;
     py::print(
             l->p->eq_(b),
-            l->p->eq_(l->p), b->eq_(
+            l->p->eq_(
+            py::line_arg(l->p)), b->eq_(
             py::line_arg(l->p)), !py::objects_eq(
             py::line_arg(l->p), ob), py::py_eq(ob,
             py::line_arg(l->p)), py::py_eq(
             py::line_arg(l->op), b), py::objects_eq(b,
             py::line_arg(l->op)), py::py_eq(
             py::line_arg(l->op), ob), py::py_eq(
-            py::line_arg(l->op), l->p), py::objects_eq(
-            py::line_arg(l->p), l->op));
+            py::line_arg(l->op),
+            py::line_arg(l->p)), py::objects_eq(
+            py::line_arg(l->p),
+            py::line_arg(l->op)));
     py::print(l->q->eq_(l->p), l->p->eq_(l->q), l->q->eq_(l->qq), l->qq->eq_(l->q), l->qq->eq_(b));
     Own* o = py::init(own_obj.make(), 1, nullptr);
     // L68: print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
@@ -213,21 +216,22 @@ void snk_h_top()
     //          {"a": l.head} == {"a": n},
     //      )
     SNK_REQUIRE(py::not_none_ok(
-            py::line_arg(eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 83);  SNK_GC();
+            py::line_arg(eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 82);  SNK_GC();
     bool value_4 = py::py_eq(eq_of_fields::t, std::pair<Node*, P*>{py::not_none(
-            py::line_arg(eq_of_fields::l->head)), eq_of_fields::l->p});  SNK_CHECK_GC(83);
+            py::line_arg(eq_of_fields::l->head)),
+            eq_of_fields::l->p});  SNK_CHECK_GC(82);
     bool snk_u = py::py_eq(std::pair<P*, Int>{
             eq_of_fields::l->p, 1}, std::pair<P*, Int>{py::init_rooted(py::make<P>(), 1), 1});
             SNK_GC();
     bool snk_u_1 = py::py_eq(list<P*>{
             eq_of_fields::l->p}, list<P*>{py::init_rooted(py::make<P>(), 1)});
     SNK_REQUIRE(py::not_none_ok(
-            py::line_arg(eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 86);
+            py::line_arg(eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 82);
             SNK_GC(); SNK_GC();
     dict<str, Node*> tmp_1 = dict<str, Node*>{{"a", py::not_none(
-            py::line_arg(eq_of_fields::l->head))}};  SNK_CHECK(86);
-    dict<str, Node*> tmp_2 = dict<str, Node*>{{"a", eq_of_fields::n}};  SNK_CHECK(86);
-    bool value_5 = py::py_eq(tmp_1, tmp_2);  SNK_CHECK_GC(86);
+            py::line_arg(eq_of_fields::l->head))}};  SNK_CHECK(82);
+    dict<str, Node*> tmp_2 = dict<str, Node*>{{"a", eq_of_fields::n}};  SNK_CHECK(82);
+    bool value_5 = py::py_eq(tmp_1, tmp_2);  SNK_CHECK_GC(82);
     py::print(value_4, snk_u, snk_u_1, value_5);  SNK_GC();
 }
 

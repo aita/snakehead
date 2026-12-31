@@ -74,7 +74,7 @@ list<str> names(Iterator<::snk::pathlib::Path*>* paths)
     SNK_DEF("names", 27, list<str>);
 
     // L28: return sorted([p.as_posix() for p in paths])
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(paths, comp, (::snk::pathlib::Path*) p,
                     (Iterator<::snk::pathlib::Path*>*) generator_1);
     ::snk::pathlib::Path* p = nullptr;
@@ -117,7 +117,7 @@ void show(::snk::pathlib::PurePath* p)
     // L33: print("  ", repr(p.parent), [str(q) for q in p.parents])
     ::snk::pathlib::PurePath* parent_1 = p->parent();  SNK_KEEP(parent_1); SNK_CHECK(33);
     str snk_u_9 = str(repr_text(parent_1));  SNK_KEEP(snk_u_9); SNK_DROP(parent_1); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<::snk::pathlib::PurePath*> parents_1 = p->parents();
             SNK_KEEP(parents_1); SNK_DROP(p); SNK_CHECK(33);
     for (::snk::pathlib::PurePath* q : parents_1) {  SNK_KEEP(q); SNK_GC_POLL(33);
@@ -1410,7 +1410,7 @@ void files()
     Iterator<::snk::pathlib::Path*>* iterdir_1 = std_pathlib::ROOT->iterdir();
             SNK_KEEP(iterdir_1); SNK_CHECK(92);
     list<str> names_1 = std_pathlib::names(iterdir_1);  SNK_KEEP(names_1); SNK_CHECK(92);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     ::snk::pathlib::Path* p = nullptr;
     Iterator<::snk::pathlib::Path*>* iterdir_2 = std_pathlib::ROOT->iterdir();
             SNK_KEEP(iterdir_2); SNK_CHECK(92);

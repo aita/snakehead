@@ -131,7 +131,7 @@ Int Clearing::make(Int w)
     SNK_DEF("make", 83, Int);
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
-            SNK_ROOTS(this, w, (Clearing*) new_0_Clearing);
+            SNK_ROOTS(this, (Clearing*) new_0_Clearing);
     if (global_narrowed_dunders::cur != none) {
         // L87: c = (cls(), cur.k)
         Clearing* new_0_Clearing = snk_h_new_0_Clearing_0();

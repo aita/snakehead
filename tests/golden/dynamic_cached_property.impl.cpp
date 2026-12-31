@@ -87,18 +87,17 @@ Any g(Any n)
     Int r = 1;
     // L5: for i in range(2, n + 1): r *= i
     Int i_from_1 = Int(2);
-            SNK_ROOTS(n, r, i_from_1, (Any) tmp_1, (Any) tmp_2, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(n, r, i_from_1, (Any) tmp_1, (Any) tmp_2, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(5);
     Any tmp_2 = py::box(py::dyn::index_value(tmp_1));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(5);
     Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(5);
-    Int i_to_1 = tmp_3;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_3;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

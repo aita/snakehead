@@ -130,7 +130,7 @@ SNK_SMALL str q(std::variant<P*, str> v)
 {
     SNK_DEF("q", 50, str);
 
-    Int x;  SNK_ROOTS(v, x, (P*) value_1, (P*) value_2, (str) value_3, (str) value_4);
+    Int x;  SNK_ROOTS(v, x, (P*) value_1, (P*) value_2, (Int) y, (str) value_3, (str) value_4);
     if (v.index() == 0 && py::is<Q>(*std::get_if<0>(&v))) {
         // L52: x
         P* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1);
@@ -139,7 +139,7 @@ SNK_SMALL str q(std::variant<P*, str> v)
         // L52: y
         P* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2);
         SNK_REQUIRE((py::narrowed_ok<Q, P>(value_2, nullptr, "y", false)), 52);  SNK_GC();
-        Int y = py::narrowed_cast<Q, P>(value_2)->y;  SNK_DROP(value_2);
+        Int y = py::narrowed_cast<Q, P>(value_2)->y;  SNK_KEEP(y); SNK_DROP(value_2);
         // L53: return f"Q{x},{y}"
         str value_3 = py::format("Q", x, ",", y);  SNK_KEEP(value_3); SNK_CHECK_GC(53);
         return value_3;

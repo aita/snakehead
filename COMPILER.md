@@ -89,8 +89,8 @@ experiment (made to measure, not a part of a release); dropped.
 | Relations between values: the prover behind index checks, ranges and claims | built | [docs/design/relations.md](docs/design/relations.md) |
 | Ranges of ints over the whole program | built in part | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |
-| Separate compilation by package: what is kept, what later code can undo, dev and release | proposed, for 0.5 | [docs/design/separate-compilation.md](docs/design/separate-compilation.md) |
-| Keeping the checker's results, libraries built beforehand, and when the C++ is made | decided, for 0.5; not built | [docs/design/check-cache.md](docs/design/check-cache.md) |
+| Separate compilation by package: what is kept, what later code can undo, dev and release | proposed, for 0.5; the library's C++ in dev built | [docs/design/separate-compilation.md](docs/design/separate-compilation.md) |
+| Keeping the checker's results, libraries built beforehand, and when the C++ is made | decided, for 0.5; built in part | [docs/design/check-cache.md](docs/design/check-cache.md) |
 | Hints: what they bind, an option that ignores them, and unhinted code compiled faster | proposed, for 0.5 | [docs/design/trust-hints.md](docs/design/trust-hints.md) |
 | The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
@@ -111,7 +111,8 @@ experiment (made to measure, not a part of a release); dropped.
 | Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |
 | Language features CPython has and Snakehead lacks, by what they stop in CPython's own tests | a list | [docs/design/language-gaps.md](docs/design/language-gaps.md) |
 | Several base classes (0.5) | built in part | [docs/design/multiple-inheritance.md](docs/design/multiple-inheritance.md) |
-| A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
+| mypy compiled with Snakehead: what is missing, what speed to expect | a study | [docs/design/mypy-study.md](docs/design/mypy-study.md) |
+| A baseline JIT for the register VM (on by default on x86-64 Linux, arm64 Linux and arm64 macOS) | built | [docs/design/jit.md](docs/design/jit.md) |
 | An optimising tier for hot loops, built to measure what it gives | experiment, its code not taken in | [docs/design/opt-jit.md](docs/design/opt-jit.md) |
 | Units of recorded ways above the JIT (tracing), and objects that a loop need not make | experiment, its code not taken in | [docs/design/trace-jit.md](docs/design/trace-jit.md) |
 | Item kinds and int ranges noted in the bytecode for the JIT, built to measure what they give | experiment, its code not taken in | [docs/design/typed-bytecode.md](docs/design/typed-bytecode.md) |
@@ -124,7 +125,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The runtime: C++ with a border in C; in Snakehead's own languages, weighed | decided, not built | [docs/design/own-runtime.md](docs/design/own-runtime.md) |
 | The standard library in the runtime: what it costs in programs and in builds, measured | experiment | [docs/design/no-std-experiment.md](docs/design/no-std-experiment.md) |
 | The compiler's forms of a program, from the syntax tree to MIR, looked at together | decided, not built | [docs/design/ir-layers.md](docs/design/ir-layers.md) |
-| Bytecode as the way into MIR ahead of time: weighed against the HIR; the JIT's record written out for both | not taken; the record decided, not built | [docs/design/bytecode-aot.md](docs/design/bytecode-aot.md) |
+| Bytecode as the way into MIR ahead of time: weighed against the HIR; the JIT's record written out for both | not taken; the record built | [docs/design/bytecode-aot.md](docs/design/bytecode-aot.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
 | Faster than PyPy and Node, without hints: what it takes | proposed | [docs/design/faster-than-node.md](docs/design/faster-than-node.md) |
 | Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
@@ -133,6 +134,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
+| How fast dicts are: every basic operation against CPython, PyPy, Node and C++, and what made them faster | built | [docs/design/dict-speed.md](docs/design/dict-speed.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
 | Compiler options written in the source | built | [docs/design/source-options.md](docs/design/source-options.md) |
 | A C compiler that lowers to MIR | planned | [docs/design/c-compiler.md](docs/design/c-compiler.md) |
@@ -153,6 +155,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Typed dicts and sets in dynamic code, by reference | built in part (not the VM's dicts) | [docs/design/typed-tables.md](docs/design/typed-tables.md) |
 | `snakehead test`: tests on the register VM, against the release build's C++ with `--native` | built in part | [docs/design/test-native.md](docs/design/test-native.md) |
 | Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |
+| Sockets, TLS and HTTP: `socket`, `ssl`, `http`, `wsgiref` | built (Windows and macOS: not tested) | [docs/design/socket.md](docs/design/socket.md) |
 | Files and the operating system | built | [docs/design/files.md](docs/design/files.md) |
 | subprocess (Windows: not built) | built in part | [docs/design/subprocess.md](docs/design/subprocess.md) |
 | The module `re`: its sources, its engine, its types | built | [docs/design/re.md](docs/design/re.md) |
@@ -170,6 +173,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Programs where speed is the point: spans, unchecked code, parallel loops, SIMD, GPU kernels | built in part | [docs/design/performance.md](docs/design/performance.md) |
 | A str's UTF-8 as a `memoryview`: an earlier proposal with a trial | proposed | [docs/design/memoryview.md](docs/design/memoryview.md) |
 | `utf8_view`: a str read as its UTF-8 bytes (recommended: not now) | proposed | [docs/design/utf8-view.md](docs/design/utf8-view.md) |
+| Speed of str indexing and of small lists: measured, with causes and fixes | built | [docs/design/str-list-speed.md](docs/design/str-list-speed.md) |
 
 ## Titles inside a section
 

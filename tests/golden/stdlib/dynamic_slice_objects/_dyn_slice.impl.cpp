@@ -155,8 +155,8 @@ Any slice::indices(Any length)
     Any upper = py::dyn::unbound();
     Any start = py::dyn::unbound();
     Any stop = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, length, step, lower, upper, start, stop, (Any) value_1,
-                    (Any) value_2, (Any) value_3, (Any) x, (Any) x_1);
+            SNK_ROOTS_IN(py::ctx(), this, length, step, lower, upper, start, stop, (Any) x,
+                    (Any) x_1);
     // L40: if length < 0:
     //          raise ValueError("length should not be negative")
     bool tmp_1 = py::dyn::lt(length, py::box(Int(0)));  SNK_CHECK(40);
@@ -166,14 +166,14 @@ Any slice::indices(Any length)
                 41);
     }
     // L42: step = 1 if self.step is None else _index(self.step)
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (this->step.is_none()) {
-        value_1 = py::box(Int(1));  SNK_KEEP(value_1);
+        value_1 = py::box(Int(1));
     } else {
         Any _index_1 = _dyn_slice::_index(this->step);  SNK_CHECK(42);
-        value_1 = _index_1;  SNK_KEEP(value_1);
+        value_1 = _index_1;
     }
-    step = value_1;  SNK_KEEP(step); SNK_DROP(value_1);
+    step = value_1;  SNK_KEEP(step);
     // L43: if step == 0:
     //          raise ValueError("slice step cannot be zero")
     bool tmp_2 = py::dyn::eq(step, py::box(Int(0)));  SNK_CHECK(43);
@@ -184,7 +184,7 @@ Any slice::indices(Any length)
     // L45: lower = -1 if step < 0 else 0
     bool tmp_3 = py::dyn::lt(step, py::box(Int(0)));  SNK_CHECK(45);
     lower = py::box(tmp_3 ? Int(-1) : Int(0));  SNK_KEEP(lower);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     bool quick_1 = false;
     while (!quick_1) {
         bool is_1 = false;
@@ -212,19 +212,18 @@ Any slice::indices(Any length)
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_2);
     if (!quick_1) {
         bool tmp_4 = py::dyn::lt(step, py::box(Int(0)));  SNK_CHECK(46);
-        Any value_3;  SNK_KEEP(value_3);
+        Any value_3;
         if (tmp_4) {
             Any tmp_5 = py::dyn::sub(length, py::box(Int(1)));  SNK_CHECK(46);
-            value_3 = tmp_5;  SNK_KEEP(value_3);
+            value_3 = tmp_5;
         } else {
-            value_3 = length;  SNK_KEEP(value_3);
+            value_3 = length;
         }
-        value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+        value_2 = value_3;
     }
-    upper = value_2;  SNK_KEEP(upper); SNK_DROP(value_2);
+    upper = value_2;  SNK_KEEP(upper);
     // L47: start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
     Any x = this->start;  SNK_KEEP(x);
     bool tmp_6 = py::dyn::lt(step, py::box(Int(0)));  SNK_CHECK(47);

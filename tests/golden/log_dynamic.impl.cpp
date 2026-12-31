@@ -94,7 +94,7 @@ Any work(Any a, Any b)
                 SNK_KEEP(made_27_98_); SNK_CHECK_GC(27);
         if (made_27_98_ != none) {
             ::snk::_snakehead_log::_deliver(*made_27_98_, "log_dynamic", 20, "work",
-                    "log_dynamic.py", 27, "work");  SNK_GC();
+                    "log_dynamic.py", 27, "work");  SNK_CHECK_GC(27);
         }
                 SNK_DROP(made_27_98_);
     }
@@ -112,7 +112,7 @@ Any work(Any a, Any b)
                     "work", e);  SNK_KEEP(made_31_36_); SNK_GC();
             if (made_31_36_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_31_36_, "log_dynamic", 40, "failed",
-                        "log_dynamic.py", 31, "work");  SNK_GC();
+                        "log_dynamic.py", 31, "work");  SNK_CHECK_GC(31);
             }
                     SNK_DROP(made_31_36_);
         }
@@ -155,7 +155,7 @@ Optional<double> snk_h_ov200_work(Int a, Int b)
                 SNK_KEEP(made_27_20000098_); SNK_CHECK_GC(27);
         if (made_27_20000098_ != none) {
             ::snk::_snakehead_log::_deliver(*made_27_20000098_, "log_dynamic", 20, "work",
-                    "log_dynamic.py", 27, "work");  SNK_GC();
+                    "log_dynamic.py", 27, "work");  SNK_CHECK_GC(27);
         }
                 SNK_DROP(made_27_20000098_);
     }
@@ -174,7 +174,7 @@ Optional<double> snk_h_ov200_work(Int a, Int b)
                     "work", e);  SNK_KEEP(made_31_20000036_); SNK_GC();
             if (made_31_20000036_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_31_20000036_, "log_dynamic", 40, "failed",
-                        "log_dynamic.py", 31, "work");  SNK_GC();
+                        "log_dynamic.py", 31, "work");  SNK_CHECK_GC(31);
             }
                     SNK_DROP(made_31_20000036_);
         }
@@ -217,7 +217,7 @@ Optional<double> snk_h_ov250_work(Int a, double b)
                 SNK_KEEP(made_27_25000098_); SNK_CHECK_GC(27);
         if (made_27_25000098_ != none) {
             ::snk::_snakehead_log::_deliver(*made_27_25000098_, "log_dynamic", 20, "work",
-                    "log_dynamic.py", 27, "work");  SNK_GC();
+                    "log_dynamic.py", 27, "work");  SNK_CHECK_GC(27);
         }
                 SNK_DROP(made_27_25000098_);
     }
@@ -238,7 +238,7 @@ Optional<double> snk_h_ov250_work(Int a, double b)
                     "work", e);  SNK_KEEP(made_31_25000036_); SNK_GC();
             if (made_31_25000036_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_31_25000036_, "log_dynamic", 40, "failed",
-                        "log_dynamic.py", 31, "work");  SNK_GC();
+                        "log_dynamic.py", 31, "work");  SNK_CHECK_GC(31);
             }
                     SNK_DROP(made_31_25000036_);
         }
@@ -303,7 +303,7 @@ void main()
                             v);  SNK_KEEP(made_40_30_); SNK_CHECK(40);
                     if (made_40_30_ != none) {
                         ::snk::_snakehead_log::_deliver(*made_40_30_, "log_dynamic", 20, "x",
-                                "log_dynamic.py", 40, "main");
+                                "log_dynamic.py", 40, "main");  SNK_CHECK(40);
                     }
                             SNK_DROP(made_40_30_);
                 }
@@ -323,7 +323,7 @@ void main()
                 SNK_KEEP(made_45_28_); SNK_CHECK_GC(45);
         if (made_45_28_ != none) {
             ::snk::_snakehead_log::_deliver(*made_45_28_, "log_dynamic", 20, "a cycle",
-                    "log_dynamic.py", 45, "main");  SNK_GC();
+                    "log_dynamic.py", 45, "main");  SNK_CHECK_GC(45);
         }
                 SNK_DROP(made_45_28_);
     }
@@ -340,7 +340,7 @@ void main()
                 SNK_KEEP(made_49_25_); SNK_CHECK_GC(49);
         if (made_49_25_ != none) {
             ::snk::_snakehead_log::_deliver(*made_49_25_, "log_dynamic", 20, "deep",
-                    "log_dynamic.py", 49, "main");  SNK_GC();
+                    "log_dynamic.py", 49, "main");  SNK_CHECK_GC(49);
         }
                 SNK_DROP(made_49_25_);
     }
@@ -360,7 +360,7 @@ void main()
                 "main", more_51_42_);  SNK_KEEP(made_51_42_); SNK_GC();
         if (made_51_42_ != none) {
             ::snk::_snakehead_log::_deliver(*made_51_42_, x->_name, 30, "bound", "log_dynamic.py",
-                    51, "main");  SNK_GC();
+                    51, "main");  SNK_CHECK_GC(51);
         }
                 SNK_DROP(made_51_42_);
     }
@@ -376,7 +376,7 @@ void main()
                 "main", 1);  SNK_KEEP(made_53_23_); SNK_GC();
         if (made_53_23_ != none) {
             ::snk::_snakehead_log::_deliver(*made_53_23_, x->_name, 20, "kept", "log_dynamic.py",
-                    53, "main");  SNK_GC();
+                    53, "main");  SNK_CHECK_GC(53);
         }
                 SNK_DROP(made_53_23_);
     }
@@ -387,7 +387,7 @@ void main()
                 "main");  SNK_KEEP(made_54_18_); SNK_GC();
         if (made_54_18_ != none) {
             ::snk::_snakehead_log::_deliver(*made_54_18_, x->_name, 10, "off", "log_dynamic.py", 54,
-                    "main");  SNK_GC();
+                    "main");  SNK_CHECK_GC(54);
         }
                 SNK_DROP(made_54_18_);
     }

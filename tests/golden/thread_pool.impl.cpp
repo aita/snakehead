@@ -42,7 +42,7 @@ SNK_SMALL Int slow(::snk::threading::Event* ev)
 // L16: def boom() -> int:
 Int boom()
 {
-    SNK_DEF("boom", 16, Int);
+    SNK_DEF_LEAF("boom", 16, Int);
 
     // L17: raise KeyError("k")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 17);
@@ -110,7 +110,7 @@ void main()
             ::snk::concurrent::futures::thread::_submit1<::snk::threading::Event*, Int>(part_pool_2,
             thread_pool::slow, ev);  SNK_CHECK(24);
     ::snk::concurrent::futures::_base::Future<Int>* b = part_pool_result_2;  SNK_KEEP(b);
-    list<str> log;  SNK_KEEP(log);
+    list<str> log = list<str>::to_fill();  SNK_KEEP(log);
     // L26: b.add_done_callback(lambda f: log.append("b cancelled " + str(f.cancelled())))
     ::snk::concurrent::futures::_base::Future<Int>* part_pool_3 = b;  SNK_KEEP(part_pool_3);
     // L26: b.add_done_callback(lambda f: log.append("b cancelled " + str(f.cancelled())))

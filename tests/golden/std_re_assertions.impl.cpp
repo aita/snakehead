@@ -61,8 +61,8 @@ void main()
                     (py::shadow::ErasedWide) held_2, (str) last, (str) value_1,
                     (py::shadow::ErasedWide) held_3, (str) text_item_2, (::snk::re::Match<str>*) m,
                     (std::pair<Int, Int>) span_3, (tuple_of<Optional<str>>) groups_1,
-                    (Optional<Int>) snk_u_3, (list<std::pair<Int, Int>>) comp_3, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (Optional<Int>) snk_u_3, (list<std::pair<Int, Int>>) comp_3,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     list<str> shapes{"(?<={})", "(?<!{})", "(?={})", "(?!{})"};  SNK_KEEP(shapes); SNK_GC();
     list<str> texts{"", "a", "é", "abab", "xéaüb é\nab", "ba é.a"};  SNK_KEEP(texts);
     ::snk::re::Pattern<str>* p;
@@ -83,7 +83,8 @@ void main()
                         // L17: print(whole, [m.span() for m in p.finditer(text)], p.match(text, 1)
                         //         is not None, p.fullmatch(text) is not None,
                         //            p.search(text, 1, n - 1) is not None)
-                        list<std::pair<Int, Int>> comp;  SNK_KEEP(comp);
+                        list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();
+                                SNK_KEEP(comp);
                         ::snk::re::Match<str>* m_2 = nullptr;
                         ::snk::re::Pattern_finditer<str>* Pattern_finditer_1 =
                                 py::make<::snk::re::Pattern_finditer<str>>(p, text, 0,
@@ -108,7 +109,7 @@ void main()
                                 SNK_CHECK(18);
                         bool snk_u_2 =
                                 search_1 != none;
-                        py::print(whole, comp, snk_u, snk_u_1, snk_u_2);  SNK_CHECK(18);
+                        py::print(whole, comp, snk_u, snk_u_1, snk_u_2);  SNK_CHECK(17);
                     }
                 }
             }
@@ -119,7 +120,7 @@ void main()
             py::bytes_literal<"(\?<=\\xe9)[\\x80-\\xff]|(\?<!a)b">()}, 0);
             SNK_KEEP(b); SNK_CHECK_GC(19);
     // L20: print([m.span() for m in b.finditer(b"\xe9\xe9bab")])
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     ::snk::re::Match<bytes>* m_3 = nullptr;
     ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_2 =
             py::make<::snk::re::Pattern_finditer<bytes>>(b, py::bytes_literal<"\351\351bab">(), 0,
@@ -161,14 +162,15 @@ void main()
                                         m->groups(Optional<str>{py::nothing});
                                         SNK_KEEP(groups_1); SNK_CHECK(28);
                                 Optional<Int> snk_u_3 = m->lastindex;  SNK_KEEP(snk_u_3);
-                                list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
-                                Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                                Int i_to_1 = p->groups + 1;  SNK_KEEP(i_to_1);
+                                list<std::pair<Int, Int>> comp_3 =
+                                        list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_3);
+                                Int i_from_1 = Int(0);
+                                Int i_to_1 = p->groups + 1;
                                 std::int64_t i_a_1 = 0;
                                 std::int64_t i_b_1 = 0;
                                 bool i_cut_1 = false;
                                 py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr,
-                                        &i_cut_1);  SNK_KEEP(i_from_1, i_to_1);
+                                        &i_cut_1);
                                 if (i_cut_1) {
                                     py::RangeLoop<true> i_range_1 =
                                             py::RangeLoop<true>(i_from_1, i_to_1, 1);

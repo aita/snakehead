@@ -313,7 +313,7 @@ list<double> B::halves()
 {
     SNK_DEF("halves", 35, list<double>);
 
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     double v;  SNK_ROOTS(this, comp, (Iterator<double>*) values_1, (Iterator<double>*) generator_1);
     // L36: [v for v in super().values()]
     Iterator<double>* values_1 = A::values();  SNK_KEEP(values_1); SNK_CHECK_GC(36);
@@ -334,7 +334,7 @@ void main()
     SNK_DEF("main", 39, void);
 
     B* b = py::make<B>();
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int x;
     super_view_methods::B_items* B_items_1 = py::make<super_view_methods::B_items>(b);
             SNK_ROOTS(b, comp, x, B_items_1, (list<Int>) tens, (Int) total_1, (str) names_1,

@@ -53,28 +53,24 @@ Int naive(bytes s, bytes p, Int start)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((::snk::random::Random*) random_1, (list<Int>) comp, (Int) ZuZu20_14_from_1,
-            (Int) ZuZu20_14_to_1, (py::RangeLoop<true>) ZuZu20_14_range_1, (Int) ZuZu20_14_big_1,
-            (list<Int>) comp_2, (Int) ZuZu21_14_from_1, (Int) ZuZu21_14_to_1,
-            (py::RangeLoop<true>) ZuZu21_14_range_1, (Int) ZuZu21_14_big_1, (bytes) s_1,
-            (Int) tmp_3, (Int) start_2, (Int) n_2, (Int) value_1, (bytes) s_3, (str) tmp_4,
-            (bytes) p_3, (Int) tmp_6, (bytes) s_4, (bytes) p_4, (Int) start_5, (bytes) p_5,
-            (bytes) s_5, (bytes) p_6, (bytes) tmp_7, (bytes) snk_u, (bytes) s_6,
-            (list<bytes>) tmp_8, (bytes) s_7, (Int) tmp_9, (bytes) s_8, (list<bytes>) tmp_10,
-            (bytes) tmp_11, (list<Int>) comp_3, (Int) ZuZu32_14_from_1, (Int) ZuZu32_14_to_1,
+    SNK_ROOTS_GROUPS(((::snk::random::Random*) random_1, (list<Int>) comp,
+            (py::RangeLoop<true>) ZuZu20_14_range_1, (Int) ZuZu20_14_big_1, (list<Int>) comp_2,
+            (Int) ZuZu21_14_from_1, (py::RangeLoop<true>) ZuZu21_14_range_1, (Int) ZuZu21_14_big_1,
+            (bytes) s_1, (Int) tmp_3, (bytes) s_3, (str) tmp_4, (bytes) p_3, (Int) tmp_6,
+            (bytes) s_4, (bytes) p_4, (Int) start_5, (bytes) s_5, (bytes) p_6, (bytes) tmp_7,
+            (bytes) snk_u, (bytes) s_6, (list<bytes>) tmp_8, (bytes) s_7, (Int) tmp_9, (bytes) s_8,
+            (bytes) tmp_11, (list<Int>) comp_3, (Int) ZuZu32_14_from_1,
             (py::RangeLoop<true>) ZuZu32_14_range_1, (Int) ZuZu32_14_big_1, (list<Int>) comp_4,
-            (Int) ZuZu33_14_from_1, (Int) ZuZu33_14_to_1, (py::RangeLoop<true>) ZuZu33_14_range_1,
-            (Int) ZuZu33_14_big_1, (bytes) s_9, (Int) tmp_14, (Int) naive_2, (list<Int>) comp_5,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (bytes) b_1, (bytes) b_3, (list<str>) comp_6, (Int) i_from_1_2, (Int) i_to_1_2,
+            (Int) ZuZu33_14_from_1, (py::RangeLoop<true>) ZuZu33_14_range_1, (Int) ZuZu33_14_big_1,
+            (bytes) s_9, (Int) tmp_14, (list<Int>) comp_5, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (bytes) b_1, (bytes) b_3, (list<str>) comp_6,
             (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (Int) n_7, (Int) n_8,
-            (py::RangeLoop<true>) at_range_1, (str) a_1),
-            ((str) tmp_20, (str) a_2, (Int) at_2, (str) a_3, (bytes) tmp_21, (str) a_4, (Int) at_3,
-            (bytes) tmp_25, (bytes) tmp_26, (str) a_5, (Int) at_4, (str) a_6, (bytes) tmp_27,
-            (Int) tmp_28, (Int) at_5, (bytes) tmp_29, (str) tmp_30, (str) a_8,
-            (py::shadow::ErasedWide) held, (Int) n_item_1, (list<str>) comp_7, (Int) i_from_1_3,
-            (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3, (str) s2_1,
-            (str) s2_3, (str) tmp_38, (str) want_2));
+            (py::RangeLoop<true>) at_range_1, (str) a_1, (str) tmp_20, (str) a_2, (Int) at_2,
+            (str) a_3, (bytes) tmp_21, (str) a_4, (Int) at_3, (bytes) tmp_25, (bytes) tmp_26,
+            (str) a_5, (Int) at_4, (str) a_6, (bytes) tmp_27, (bytes) tmp_29,
+            (py::shadow::ErasedWide) held),
+            ((Int) n_item_1, (list<str>) comp_7, (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3,
+            (str) s2_1, (str) s2_3, (str) tmp_38, (str) want_2));
 
     ::snk::random::snk_h_init();  SNK_CHECK_GC(5);
 
@@ -97,15 +93,15 @@ void snk_h_top()
             bytes_find_places::n = py::stored_global<Int>(randrange_1);  SNK_CHECK(19);
             bytes_find_places::snk_h_set_n = true;
             // L20: s = bytes([97 + r.randrange(3) for _ in range(n)])
-            list<Int> comp;  SNK_KEEP(comp);
-            Int ZuZu20_14_from_1 = Int(0);  SNK_KEEP(ZuZu20_14_from_1);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+            Int ZuZu20_14_from_1 = Int(0);
             Int n_1 = bytes_find_places::n;
-            Int ZuZu20_14_to_1 = n_1;  SNK_KEEP(ZuZu20_14_to_1);
+            Int ZuZu20_14_to_1 = n_1;
             std::int64_t ZuZu20_14_a_1 = 0;
             std::int64_t ZuZu20_14_b_1 = 0;
             bool ZuZu20_14_cut_1 = false;
             py::range_bounds(ZuZu20_14_from_1, ZuZu20_14_to_1, 1, ZuZu20_14_a_1, ZuZu20_14_b_1,
-                    nullptr, &ZuZu20_14_cut_1);  SNK_KEEP(ZuZu20_14_from_1, ZuZu20_14_to_1);
+                    nullptr, &ZuZu20_14_cut_1);
             if (ZuZu20_14_cut_1) {
                 py::RangeLoop<true> ZuZu20_14_range_1 =
                         py::RangeLoop<true>(ZuZu20_14_from_1, ZuZu20_14_to_1, 1);
@@ -134,16 +130,16 @@ void snk_h_top()
             bytes_find_places::s = py::stored_global<bytes>(tmp_1);  SNK_CHECK(20);
             bytes_find_places::snk_h_set_s = true;
             // L21: p = bytes([97 + r.randrange(3) for _ in range(r.randrange(5))])
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int ZuZu21_14_from_1 = Int(0);  SNK_KEEP(ZuZu21_14_from_1);
             Int randrange_4 = bytes_find_places::r->randrange(5, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(21);
-            Int ZuZu21_14_to_1 = randrange_4;  SNK_KEEP(ZuZu21_14_to_1);
+            Int ZuZu21_14_to_1 = randrange_4;
             std::int64_t ZuZu21_14_a_1 = 0;
             std::int64_t ZuZu21_14_b_1 = 0;
             bool ZuZu21_14_cut_1 = false;
             py::range_bounds(ZuZu21_14_from_1, ZuZu21_14_to_1, 1, ZuZu21_14_a_1, ZuZu21_14_b_1,
-                    nullptr, &ZuZu21_14_cut_1);  SNK_KEEP(ZuZu21_14_from_1, ZuZu21_14_to_1);
+                    nullptr, &ZuZu21_14_cut_1);  SNK_KEEP(ZuZu21_14_from_1);
             if (ZuZu21_14_cut_1) {
                 py::RangeLoop<true> ZuZu21_14_range_1 =
                         py::RangeLoop<true>(ZuZu21_14_from_1, ZuZu21_14_to_1, 1);
@@ -181,17 +177,17 @@ void snk_h_top()
             bytes p_1 = bytes_find_places::p;
             Int start_1 = bytes_find_places::start;
             Int tmp_3 = s_1.find(p_1, start_1);  SNK_KEEP(tmp_3); SNK_DROP(s_1);
-            Int start_2 = bytes_find_places::start;  SNK_KEEP(start_2);
-            Int n_2 = bytes_find_places::n;  SNK_KEEP(n_2);
-            Int value_1;  SNK_KEEP(value_1);
+            Int start_2 = bytes_find_places::start;
+            Int n_2 = bytes_find_places::n;
+            Int value_1;
             if (start_2 <= n_2) {
                 bytes s_2 = bytes_find_places::s;
                 bytes p_2 = bytes_find_places::p;
                 Int start_3 = bytes_find_places::start;
                 Int naive_1 = bytes_find_places::naive(s_2, p_2, start_3);  SNK_CHECK(23);
-                value_1 = naive_1;  SNK_KEEP(value_1);
+                value_1 = naive_1;
             } else {
-                value_1 = Int(-1);  SNK_KEEP(value_1);
+                value_1 = Int(-1);
             }
             if (!(tmp_3 == value_1)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(23);
@@ -214,7 +210,7 @@ void snk_h_top()
             //          assert s.replace(p, b"xy") == b"xy".join(s.split(p))
             //          assert s.count(p) == len(s.split(p)) - 1
             //          checked += 1
-            bytes p_5 = bytes_find_places::p;  SNK_KEEP(p_5);
+            bytes p_5 = bytes_find_places::p;
             if (py::len(p_5) != 0) {
                 // L26: assert s.replace(p, b"xy") == b"xy".join(s.split(p))
                 bytes s_5 = bytes_find_places::s;  SNK_KEEP(s_5);
@@ -235,16 +231,13 @@ void snk_h_top()
                 Int tmp_9 = s_7.count(p_8);  SNK_KEEP(tmp_9); SNK_DROP(s_7);
                 bytes s_8 = bytes_find_places::s;  SNK_KEEP(s_8);
                 bytes p_9 = bytes_find_places::p;
-                list<bytes> tmp_10 = s_8.split(p_9);
-                        SNK_KEEP(tmp_10); SNK_DROP(s_8); SNK_CHECK(27);
+                list<bytes> tmp_10 = s_8.split(p_9);  SNK_DROP(s_8); SNK_CHECK(27);
                 if (!(tmp_9 == py::small(py::len(tmp_10).value() - 1))) {
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(27);
                 }
-                        SNK_DROP(tmp_10);
                 bytes_find_places::checked += 1;
                 bytes_find_places::checked = py::stored_global<Int>(bytes_find_places::checked);
             }
-                    SNK_DROP(p_5);
         }
     }
     py::print(bytes_find_places::checked);  SNK_CHECK_GC(29);
@@ -258,16 +251,16 @@ void snk_h_top()
             bytes_find_places::_ = _i_2;
             bytes_find_places::snk_h_set_Zu = true;
             // L32: s = bytes([odd[r.randrange(6)] for _ in range(r.randrange(30))])
-            list<Int> comp_3;  SNK_KEEP(comp_3);
+            list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
             Int ZuZu32_14_from_1 = Int(0);  SNK_KEEP(ZuZu32_14_from_1);
             Int randrange_8 = bytes_find_places::r->randrange(30, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(32);
-            Int ZuZu32_14_to_1 = randrange_8;  SNK_KEEP(ZuZu32_14_to_1);
+            Int ZuZu32_14_to_1 = randrange_8;
             std::int64_t ZuZu32_14_a_1 = 0;
             std::int64_t ZuZu32_14_b_1 = 0;
             bool ZuZu32_14_cut_1 = false;
             py::range_bounds(ZuZu32_14_from_1, ZuZu32_14_to_1, 1, ZuZu32_14_a_1, ZuZu32_14_b_1,
-                    nullptr, &ZuZu32_14_cut_1);  SNK_KEEP(ZuZu32_14_from_1, ZuZu32_14_to_1);
+                    nullptr, &ZuZu32_14_cut_1);  SNK_KEEP(ZuZu32_14_from_1);
             if (ZuZu32_14_cut_1) {
                 py::RangeLoop<true> ZuZu32_14_range_1 =
                         py::RangeLoop<true>(ZuZu32_14_from_1, ZuZu32_14_to_1, 1);
@@ -300,16 +293,16 @@ void snk_h_top()
             bytes_find_places::s = py::stored_global<bytes>(tmp_12);  SNK_CHECK(32);
             bytes_find_places::snk_h_set_s = true;
             // L33: p = bytes([odd[r.randrange(6)] for _ in range(1 + r.randrange(3))])
-            list<Int> comp_4;  SNK_KEEP(comp_4);
+            list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
             Int ZuZu33_14_from_1 = Int(0);  SNK_KEEP(ZuZu33_14_from_1);
             Int randrange_11 = bytes_find_places::r->randrange(3, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(33);
-            Int ZuZu33_14_to_1 = 1 + randrange_11;  SNK_KEEP(ZuZu33_14_to_1);
+            Int ZuZu33_14_to_1 = 1 + randrange_11;
             std::int64_t ZuZu33_14_a_1 = 0;
             std::int64_t ZuZu33_14_b_1 = 0;
             bool ZuZu33_14_cut_1 = false;
             py::range_bounds(ZuZu33_14_from_1, ZuZu33_14_to_1, 1, ZuZu33_14_a_1, ZuZu33_14_b_1,
-                    nullptr, &ZuZu33_14_cut_1);  SNK_KEEP(ZuZu33_14_from_1, ZuZu33_14_to_1);
+                    nullptr, &ZuZu33_14_cut_1);  SNK_KEEP(ZuZu33_14_from_1);
             if (ZuZu33_14_cut_1) {
                 py::RangeLoop<true> ZuZu33_14_range_1 =
                         py::RangeLoop<true>(ZuZu33_14_from_1, ZuZu33_14_to_1, 1);
@@ -347,8 +340,7 @@ void snk_h_top()
             Int tmp_14 = s_9.find(p_10);  SNK_KEEP(tmp_14); SNK_DROP(s_9);
             bytes s_10 = bytes_find_places::s;
             bytes p_11 = bytes_find_places::p;
-            Int naive_2 = bytes_find_places::naive(s_10, p_11, 0);
-                    SNK_KEEP(naive_2); SNK_CHECK(34);
+            Int naive_2 = bytes_find_places::naive(s_10, p_11, 0);  SNK_CHECK(34);
             if (!(tmp_14 == naive_2)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(34);
             }
@@ -360,15 +352,14 @@ void snk_h_top()
             bytes_find_places::n = n_i_1;
             bytes_find_places::snk_h_set_n = true;
             // L36: b = bytes([(i * 37 + n) % 256 for i in range(n)])
-            list<Int> comp_5;  SNK_KEEP(comp_5);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+            list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
+            Int i_from_1 = Int(0);
             Int n_3 = bytes_find_places::n;
-            Int i_to_1 = n_3;  SNK_KEEP(i_to_1);
+            Int i_to_1 = n_3;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -405,15 +396,14 @@ void snk_h_top()
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(37);
             }
             // L38: a = "".join([chr(32 + (i * 7 + n) % 90) for i in range(n)])
-            list<str> comp_6;  SNK_KEEP(comp_6);
-            Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
+            list<str> comp_6 = list<str>::to_fill();  SNK_KEEP(comp_6);
+            Int i_from_1_2 = Int(0);
             Int n_6 = bytes_find_places::n;
-            Int i_to_1_2 = n_6;  SNK_KEEP(i_to_1_2);
+            Int i_to_1_2 = n_6;
             std::int64_t i_a_1_2 = 0;
             std::int64_t i_b_1_2 = 0;
             bool i_cut_1_2 = false;
             py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-                    SNK_KEEP(i_from_1_2, i_to_1_2);
             if (i_cut_1_2) {
                 py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                         SNK_KEEP(i_range_1_2);
@@ -490,8 +480,8 @@ void snk_h_top()
                     (tmp_26 + tmp_27).decode_utf8();  SNK_DROP(tmp_26, tmp_27); SNK_CHECK(43);
                 } SNK_EXCEPT(UnicodeDecodeError, e) {
                     // L45: assert e.start == at
-                    Int tmp_28 = py::unicode_error_start(e);  SNK_KEEP(tmp_28); SNK_CHECK(45);
-                    Int at_5 = bytes_find_places::at;  SNK_KEEP(at_5);
+                    Int tmp_28 = py::unicode_error_start(e);  SNK_CHECK(45);
+                    Int at_5 = bytes_find_places::at;
                     if (!(tmp_28 == at_5)) {
                         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(45);
                     }
@@ -501,12 +491,11 @@ void snk_h_top()
             str a_7 = bytes_find_places::a;
             bytes tmp_29 = py::encode_utf8(a_7);  SNK_KEEP(tmp_29); SNK_CHECK(46);
             str tmp_30 = py::own::spent(tmp_29, tmp_29.decode_utf8());
-                    SNK_KEEP(tmp_30); SNK_DROP(tmp_29); SNK_CHECK(46);
-            str a_8 = bytes_find_places::a;  SNK_KEEP(a_8);
+                    SNK_DROP(tmp_29); SNK_CHECK(46);
+            str a_8 = bytes_find_places::a;
             if (!(tmp_30 == a_8)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(46);
             }
-                    SNK_DROP(a_8, tmp_30);
         }
     }
     // L47: table = {ord("a"): "xy", ord("b"): None, ord("c"): "C", ord("é"): "e"}
@@ -524,15 +513,14 @@ void snk_h_top()
             bytes_find_places::n = n_item_1;  SNK_POLL(48);
             bytes_find_places::snk_h_set_n = true;
             // L49: s2 = "".join([chr(97 + (i * i) % 7) for i in range(n)])
-            list<str> comp_7;  SNK_KEEP(comp_7);
-            Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
+            list<str> comp_7 = list<str>::to_fill();  SNK_KEEP(comp_7);
+            Int i_from_1_3 = Int(0);
             Int n_11 = bytes_find_places::n;
-            Int i_to_1_3 = n_11;  SNK_KEEP(i_to_1_3);
+            Int i_to_1_3 = n_11;
             std::int64_t i_a_1_3 = 0;
             std::int64_t i_b_1_3 = 0;
             bool i_cut_1_3 = false;
             py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_3, i_b_1_3, nullptr, &i_cut_1_3);
-                    SNK_KEEP(i_from_1_3, i_to_1_3);
             if (i_cut_1_3) {
                 py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
                         SNK_KEEP(i_range_1_3);

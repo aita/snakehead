@@ -69,43 +69,43 @@ file type_as_function.cppm type_as_function.py
 f 105 111 19 of
 127 23 def read_all[T](parse: Callable[[str], T], text: str) -> list[T]:
 131 24 return [parse(x) for x in text.split()]
-f 128 141 23 read_all
-144 27 def best[T: Ordered](text: str, parse: Callable[[str], T]) -> T:
-149 28 return max(read_all(parse, text))
-f 145 153 27 best
-156 31 def convert[S, T](xs: list[S], f: Callable[[S], T]) -> list[T]:
-160 32 return [f(x) for x in xs]
-f 157 167 31 convert
-170 35 def first[S, T](f: Callable[[S], T], xs: list[S]) -> T:
-175 36 return f(xs[0])
-f 171 179 35 first
-182 39 def make[T](f: Callable[[], T]) -> T:
-186 40 return f()
-f 183 187 39 make
-190 43 def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:
-195 44 return None if f is None else f(text)
-f 191 203 43 maybe
-206 48 read_all(int, "1 2 3"),
-213 49 read_all(float, "1 2.5"),
-220 50 read_all(str, "a b"),
-227 51 read_all(bool, "x"),
-234 54 read_all(Name, "ann bob"),
-241 55 best("3 20 1", int),
-248 56 best("3 20 1", str),
-255 57 best("3 20.5", float),
-262 60 convert([1.5, -2.5], int),
-269 61 convert(["1", "2"], float),
-276 62 convert([1, 0], bool),
-283 63 convert([1, 2], str),
-290 66 first(int, ["7"]),
-297 67 first(float, [3]),
-304 68 first(str, [2.0]),
-311 69 make(int),
-318 70 make(float),
-325 71 make(str) == "",
-332 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
-353 74 counts = defaultdict(int, {"a": 1})
-360 78 read_all(int, "1 x")
+f 128 142 23 read_all
+145 27 def best[T: Ordered](text: str, parse: Callable[[str], T]) -> T:
+150 28 return max(read_all(parse, text))
+f 146 154 27 best
+157 31 def convert[S, T](xs: list[S], f: Callable[[S], T]) -> list[T]:
+161 32 return [f(x) for x in xs]
+f 158 168 31 convert
+171 35 def first[S, T](f: Callable[[S], T], xs: list[S]) -> T:
+176 36 return f(xs[0])
+f 172 180 35 first
+183 39 def make[T](f: Callable[[], T]) -> T:
+187 40 return f()
+f 184 188 39 make
+191 43 def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:
+196 44 return None if f is None else f(text)
+f 192 204 43 maybe
+207 48 read_all(int, "1 2 3"),
+214 49 read_all(float, "1 2.5"),
+221 50 read_all(str, "a b"),
+228 51 read_all(bool, "x"),
+235 54 read_all(Name, "ann bob"),
+242 55 best("3 20 1", int),
+249 56 best("3 20 1", str),
+256 57 best("3 20.5", float),
+263 60 convert([1.5, -2.5], int),
+270 61 convert(["1", "2"], float),
+277 62 convert([1, 0], bool),
+284 63 convert([1, 2], str),
+291 66 first(int, ["7"]),
+298 67 first(float, [3]),
+305 68 first(str, [2.0]),
+312 69 make(int),
+319 70 make(float),
+326 71 make(str) == "",
+333 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
+354 74 counts = defaultdict(int, {"a": 1})
+361 78 read_all(int, "1 x")
 file type_as_function.impl.cpp type_as_function.py
 g 31
 g 37

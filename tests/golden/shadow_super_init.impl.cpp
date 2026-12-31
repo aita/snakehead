@@ -86,7 +86,7 @@ void Checked::init_(Int k)
 {
     SNK_DEF("__init__", 69, void);
 
-    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, k, (str) text_1);
+    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, (str) text_1);
     if (k < 0) {
         // L72: raise ValueError(text(k))
         str text_1 = shadow_super_init::text(k);  SNK_KEEP(text_1); SNK_CHECK_GC(72);
@@ -139,9 +139,9 @@ void main()
 {
     SNK_DEF("main", 81, void);
 
-    list<Derived*> made;
-    list<Below*> below;
-    list<Point*> points;
+    list<Derived*> made = list<Derived*>::to_fill();
+    list<Below*> below = list<Below*>::to_fill();
+    list<Point*> points = list<Point*>::to_fill();
     std::int64_t i;
             SNK_ROOTS(made, below, points, (list<Int>) comp, (Derived*) d,
                     (list<std::pair<Int, Int>>) comp_2, (Below*) b,
@@ -190,7 +190,7 @@ void main()
     }
             SNK_DROP(points);
     py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(92);
-    list<Strict*> kept;  SNK_KEEP(kept);
+    list<Strict*> kept = list<Strict*>::to_fill();  SNK_KEEP(kept);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(94);
         const std::int64_t i_end_2 = py::range_block_end(i, 4, 1);
         for (; i < i_end_2; i++) {  SNK_GC();

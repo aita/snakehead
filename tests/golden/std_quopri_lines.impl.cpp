@@ -45,11 +45,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::random::Random*) random_1, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (bytes) snk_u,
-            (list<bytes>) comp, (Int) ZuZu43_20_from_1, (Int) ZuZu43_20_to_1,
-            (py::RangeLoop<true>) ZuZu43_20_range_1, (Int) ZuZu43_20_big_1, (bytes) data_1,
-            (list<bytes>) out_2, (bytes) text_2, (list<bytes>) out_3, (bytes) data_2, (Int) n_1,
-            (bytes) tmp_1, (Int) n_2, (bytes) value_1, (bytes) snk_u_1, (bytes) tmp_2, (Int) n_3,
-            (bytes) value_2, (list<Int>) comp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) unhexlify_1,
+            (list<bytes>) comp, (Int) ZuZu43_20_from_1, (py::RangeLoop<true>) ZuZu43_20_range_1,
+            (Int) ZuZu43_20_big_1, (bytes) data_1, (list<bytes>) out_2, (bytes) text_2,
+            (list<bytes>) out_3, (bytes) data_2, (Int) n_1, (bytes) tmp_1, (Int) n_2,
+            (bytes) value_1, (bytes) snk_u_1, (bytes) tmp_2, (Int) n_3, (bytes) value_2,
+            (list<Int>) comp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) unhexlify_1,
             (list<Int>) comp_3, (bytes) tmp_5, (bytes) unhexlify_2, (list<Int>) comp_4,
             (bytes) tmp_6, (py::RangeLoop<true>) at_range_1, (py::shadow::ErasedWide) held_4,
             (Int) c_item_1, (bytes) tmp_7, (Int) c_1, (bytes) tmp_8, (Int) at_2);
@@ -91,7 +91,8 @@ void snk_h_top()
                         for (bool header_item_1 : held_3) {  SNK_GC();
                             std_quopri_lines::header = header_item_1;  SNK_POLL(39);
                             std_quopri_lines::snk_h_set_header = true;
-                            std_quopri_lines::out_ = py::stored_global<list<bytes>>(list<bytes>());
+                            std_quopri_lines::out_ =
+                                    py::stored_global<list<bytes>>(list<bytes>::to_fill());
                             std_quopri_lines::snk_h_set_out = true;
                             for (std::int64_t _i_1 = 0; _i_1 < 3000; ) {  SNK_GC_POLL(41);
                                 const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 3000, 1);
@@ -103,20 +104,19 @@ void snk_h_top()
                                     //         range(r.randrange(12))]
                                     //      )
                                     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
-                                    list<bytes> comp;  SNK_KEEP(comp);
+                                    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
                                     // L43: [PIECES[r.randrange(len(PIECES))] for _ in
                                     //         range(r.randrange(12))]
                                     Int ZuZu43_20_from_1 = Int(0);  SNK_KEEP(ZuZu43_20_from_1);
                                     Int randrange_1 = std_quopri_lines::r->randrange(12,
                                             Optional<Int>{py::nothing}, 1);  SNK_CHECK(43);
-                                    Int ZuZu43_20_to_1 = randrange_1;  SNK_KEEP(ZuZu43_20_to_1);
+                                    Int ZuZu43_20_to_1 = randrange_1;
                                     std::int64_t ZuZu43_20_a_1 = 0;
                                     std::int64_t ZuZu43_20_b_1 = 0;
                                     bool ZuZu43_20_cut_1 = false;
                                     py::range_bounds(ZuZu43_20_from_1, ZuZu43_20_to_1, 1,
                                             ZuZu43_20_a_1, ZuZu43_20_b_1, nullptr,
-                                            &ZuZu43_20_cut_1);
-                                            SNK_KEEP(ZuZu43_20_from_1, ZuZu43_20_to_1);
+                                            &ZuZu43_20_cut_1);  SNK_KEEP(ZuZu43_20_from_1);
                                     if (ZuZu43_20_cut_1) {
                                         py::RangeLoop<true> ZuZu43_20_range_1 =
                                                 py::RangeLoop<true>(ZuZu43_20_from_1,
@@ -240,8 +240,10 @@ void snk_h_top()
     list<Int> comp_4 = py::range_list(0, 256, 1);  SNK_KEEP(comp_4); SNK_GC();
     bytes tmp_6 = bytes::of_ints(comp_4);  SNK_KEEP(tmp_6); SNK_DROP(comp_4); SNK_CHECK_GC(55);
     py::print(
-            unhexlify_1 == tmp_5,
-            unhexlify_2 == tmp_6);  SNK_DROP(tmp_5, tmp_6, unhexlify_1, unhexlify_2); SNK_GC();
+            unhexlify_1 ==
+            tmp_5,
+            unhexlify_2 ==
+            tmp_6);  SNK_DROP(tmp_5, tmp_6, unhexlify_1, unhexlify_2); SNK_GC();
     std_quopri_lines::bad = 0;
     Int at_from_1 = Int(0);
     Int at_to_1 = py::len(std_quopri_lines::good);

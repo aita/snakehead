@@ -95,7 +95,7 @@ str methodcaller::repr_()
     Any item365_38;  SNK_KEEP(item365_38);
     Any tmp_5 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
             SNK_KEEP(tmp_5); SNK_CHECK(365);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(365);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(365);
     while (loop_2.next(item365_38)) {  SNK_KEEP(item365_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item365_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(365);

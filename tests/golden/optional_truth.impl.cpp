@@ -46,7 +46,7 @@ list<str> names(Node* n)
 {
     SNK_DEF("names", 16, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     while (n != none) {  SNK_GC_WITH(n, out_); SNK_POLL(18);
         out_.append(n->name);
         n = n->next;
@@ -104,7 +104,7 @@ list<str> picked(list<Optional<str>> xs)
 {
     SNK_DEF("picked", 45, list<str>);
 
-    list<str> comp;  SNK_ROOTS(xs, comp, (Optional<str>) x);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(xs, comp, (Optional<str>) x);
     for (Optional<str> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(46);
         if (py::truthy(x)) {
             comp.append((*x).upper());
@@ -119,7 +119,7 @@ void main()
     SNK_DEF("main", 49, void);
     SNK_ROOTS((py::stack<Node>) node_obj, (Node*) n, (list<str>) names_1, (str) text_1, (str) r,
             (Optional<str>) part_operand, (str) part_chosen, (Optional<str>) part_operand_2,
-            (str) part_chosen_2, (Int) k, (Optional<str>) last, (Optional<str>) value_1,
+            (str) part_chosen_2, (Optional<str>) last, (Optional<str>) value_1,
             (Optional<str>) give_1);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
@@ -167,9 +167,9 @@ void main()
             SNK_KEEP(part_chosen_2); SNK_DROP(part_operand_2); SNK_GC();
     r = part_chosen_2;  SNK_KEEP(r); SNK_DROP(part_chosen_2);
     py::print(r);  SNK_DROP(r); SNK_CHECK_GC(61);
-    Int k = 3;  SNK_KEEP(k);
-    k = k != 0 ? k - 1 : k;  SNK_KEEP(k);
-    k = 0 != 0 ? Int(0) : k;  SNK_KEEP(k);
+    Int k = 3;
+    k = k != 0 ? k - 1 : k;
+    k = 0 != 0 ? Int(0) : k;
     py::print(k);  SNK_CHECK_GC(65);
     Optional<str> last = Optional<str>{py::some, "z"};  SNK_KEEP(last);
     // L67: last = last and give(last + "!")

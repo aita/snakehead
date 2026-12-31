@@ -82,8 +82,8 @@ l 215 222
 224 52 node.next = Node(8)
 227 53 churn(400)
 229 54 print(node.next.text, KINDS, threading.get_ident() > 0)
-249 55 for word in ["x" + str(k) for k in range(3)]:
-257 56 churn(400)
-259 57 print(seen())
-f 112 262 1 <module>
-266 4 import threading
+246 55 for word in ["x" + str(k) for k in range(3)]:
+254 56 churn(400)
+256 57 print(seen())
+f 112 259 1 <module>
+263 4 import threading

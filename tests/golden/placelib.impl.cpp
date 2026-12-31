@@ -23,7 +23,7 @@ constexpr const char* snk_file_ = "placelib.py";
 // L11: def f(x: int) -> int:
 Int f(Int x)
 {
-    SNK_DEF("f", 11, Int);
+    SNK_DEF_LEAF("f", 11, Int);
 
     if (x > 1) {
         // L13: raise ValueError(x)

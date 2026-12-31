@@ -111,6 +111,9 @@ Traceback* exception_traceback(const BaseException* e);
 Traceback* exception_traceback_read(BaseException* e);
 // The traceback entry of a frame the pending exception passes (exceptions.hpp).
 SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
+// The same for code that the compiler put in the place of its call (SNK_IN, check.hpp; TakenIn, exceptions.hpp)
+struct TakenIn;
+SNAKEHEAD_COLD void tb_here(const Function* f, const TakenIn* at);
 
 // -- recovery points ---------------------------------------------------------------------
 

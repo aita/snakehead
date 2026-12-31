@@ -31,7 +31,7 @@ void refuse(Int k)
     SNK_DEF("refuse", 9, void);
 
     Int big = py::lshift(Int(1), py::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)));
-            SNK_ROOTS(k, big, (list<Int>) tmp_1);
+            SNK_ROOTS(big, (list<Int>) tmp_1);
     if (k == 0) {
         py::load_global(threads_faults::LIST).insert(big, 1);  SNK_CHECK_GC(12);
     } else if (k == 1) {
@@ -111,7 +111,7 @@ void main()
 {
     SNK_DEF("main", 57, void);
 
-    list<list<str>> comp;
+    list<list<str>> comp = list<list<str>>::to_fill();
     py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
                     (list<str>) out_Zu59_9, (fn<void()>) _call1_1,
@@ -120,7 +120,7 @@ void main()
                     (list<str>) item_2, (str) tmp_1, (list<str>) item_3, (str) tmp_2,
                     (list<str>) item_4);
     for (std::int64_t ZuZu58_28 = 0; ZuZu58_28 < 3; ZuZu58_28++) {  SNK_GC();
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
     list<::snk::threading::Thread*> comp_2 =
@@ -161,12 +161,14 @@ void main()
     bool chain_1 = false;
     list<str> item_3 = py::unfilled<list<str>>();
     SNK_REQUIRE(outs.item(1, item_3), 66);  SNK_KEEP(item_3);
-    str tmp_2 = str(" ").join(item_3);  SNK_KEEP(tmp_2); SNK_DROP(item_3); SNK_GC();
+    str tmp_2 = str(" ").join(
+            py::line_arg(item_3));  SNK_KEEP(tmp_2); SNK_DROP(item_3); SNK_GC();
     chain_1 = tmp_1 == tmp_2;  SNK_DROP(tmp_1);
     if (chain_1) {
         list<str> item_4 = py::unfilled<list<str>>();
         SNK_REQUIRE(outs.item(2, item_4), 66);  SNK_KEEP(item_4);
-        chain_1 = tmp_2 == str(" ").join(item_4);  SNK_DROP(item_4); SNK_GC();
+        chain_1 = tmp_2 == str(" ").join(
+                py::line_arg(item_4));  SNK_DROP(item_4); SNK_GC();
     }
             SNK_DROP(outs, tmp_2);
     py::print(chain_1, py::len(py::load_global(threads_faults::LIST)),

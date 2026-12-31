@@ -796,9 +796,10 @@ void fragile::snk_h_release()
 void main()
 {
     SNK_DEF("main", 87, void);
-    SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Iterator<Int>*) unstarted, (Int) _,
-            (Iterator<Int>*) generator_1, (Iterator<Int>*) a, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
-            (Int) tmp_6, (Int) tmp_7, (Int) tmp_8, (Int) tmp_9, (Int) last, (Int) x,
+    SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Iterator<Int>*) unstarted, (Iterator<Int>*) done, (Int) _,
+            (Iterator<Int>*) generator_1, (Iterator<Int>*) a, (Int) tmp_3, (Int) tmp_4,
+            (Iterator<Int>*) s, (Int) tmp_5, (Iterator<Int>*) o, (Int) tmp_6, (Iterator<Int>*) lp,
+            (Int) tmp_7, (Iterator<Int>*) c, (Int) tmp_8, (Int) tmp_9, (Int) last, (Int) x,
             (Iterator<Int>*) generator_2);
 
     // L88: print(next(first))
@@ -810,11 +811,11 @@ void main()
     py::print(tmp_2);  SNK_CHECK_GC(90);
     Iterator<Int>* unstarted = py::make<generator_dropped::counted>("unstarted");
             SNK_KEEP(unstarted);
-    Iterator<Int>* done = py::make<generator_dropped::counted>("done");
+    Iterator<Int>* done = py::make<generator_dropped::counted>("done");  SNK_KEEP(done);
     Int _;  SNK_KEEP(_);
     // L93: for _ in done:
     //          pass
-    Iterator<Int>* generator_1 = done;  SNK_KEEP(generator_1);
+    Iterator<Int>* generator_1 = done;  SNK_KEEP(generator_1); SNK_DROP(done);
     while (generator_1->next(_)) {  SNK_KEEP(_); SNK_GC_POLL(93);
     }
             SNK_KEEP(_); SNK_DROP(generator_1); SNK_CHECK(93);
@@ -824,21 +825,21 @@ void main()
     Int tmp_3 = py::next_or_stop(a);  SNK_KEEP(tmp_3); SNK_CHECK_GC(97);
     Int tmp_4 = py::next_or_stop(a);  SNK_KEEP(tmp_4); SNK_DROP(a); SNK_CHECK_GC(97);
     py::print(tmp_3, tmp_4);  SNK_CHECK_GC(97);
-    Iterator<Int>* s = py::make<generator_dropped::scoped>("s");
+    Iterator<Int>* s = py::make<generator_dropped::scoped>("s");  SNK_KEEP(s);
     // L99: print(next(s))
-    Int tmp_5 = py::next_or_stop(s);  SNK_KEEP(tmp_5); SNK_CHECK_GC(99);
+    Int tmp_5 = py::next_or_stop(s);  SNK_KEEP(tmp_5); SNK_DROP(s); SNK_CHECK_GC(99);
     py::print(tmp_5);  SNK_CHECK_GC(99);
-    Iterator<Int>* o = py::make<generator_dropped::outer>("o");
+    Iterator<Int>* o = py::make<generator_dropped::outer>("o");  SNK_KEEP(o);
     // L101: print(next(o))
-    Int tmp_6 = py::next_or_stop(o);  SNK_KEEP(tmp_6); SNK_CHECK_GC(101);
+    Int tmp_6 = py::next_or_stop(o);  SNK_KEEP(tmp_6); SNK_DROP(o); SNK_CHECK_GC(101);
     py::print(tmp_6);  SNK_CHECK_GC(101);
-    Iterator<Int>* lp = py::make<generator_dropped::looping>("lp");
+    Iterator<Int>* lp = py::make<generator_dropped::looping>("lp");  SNK_KEEP(lp);
     // L103: print(next(lp))
-    Int tmp_7 = py::next_or_stop(lp);  SNK_KEEP(tmp_7); SNK_CHECK_GC(103);
+    Int tmp_7 = py::next_or_stop(lp);  SNK_KEEP(tmp_7); SNK_DROP(lp); SNK_CHECK_GC(103);
     py::print(tmp_7);  SNK_CHECK_GC(103);
-    Iterator<Int>* c = py::make<generator_dropped::caught>("c");
+    Iterator<Int>* c = py::make<generator_dropped::caught>("c");  SNK_KEEP(c);
     // L105: print(next(c))
-    Int tmp_8 = py::next_or_stop(c);  SNK_KEEP(tmp_8); SNK_CHECK_GC(105);
+    Int tmp_8 = py::next_or_stop(c);  SNK_KEEP(tmp_8); SNK_DROP(c); SNK_CHECK_GC(105);
     py::print(tmp_8);  SNK_CHECK_GC(105);
     Iterator<Int>* f = py::make<generator_dropped::fragile>();
     // L107: print(next(f))

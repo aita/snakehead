@@ -32,7 +32,7 @@ void World::init_(Int n)
 {
     SNK_DEF("__init__", 11, void);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     // L12: [Node(i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -83,12 +83,12 @@ Int World::big()
 {
     SNK_DEF("big", 22, Int);
 
-    Int t = 1;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Node*) e);
+    Int t = 1;
     {
-        auto&& held = this->events;  SNK_KEEP(held);
-        for (Node* e : held) {  SNK_KEEP(e); SNK_GC_POLL(24);
-            this->events = py::stored<list<Node*>>(this, list<Node*>());
-            py::replace(t, py::own::add<1>(t * 1000000000, e->v));  SNK_KEEP(t);
+        auto held = this->events;
+        for (Node* e : held) {  SNK_GC_WITH(this, t, held, e); SNK_POLL(24);
+            this->events = py::stored<list<Node*>>(this, list<Node*>::to_fill());
+            py::replace(t, py::own::add<1>(t * 1000000000, e->v));
         }
     }
     return t;
@@ -99,7 +99,7 @@ Int local()
 {
     SNK_DEF("local", 42, Int);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     for (std::int64_t i = 1; i < 9; ) {  SNK_GC_WITH(comp); SNK_POLL(43);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
@@ -110,7 +110,7 @@ Int local()
     Int t = 0;
     {
         auto held = xs;
-        for (Node* x : held) {  SNK_GC_WITH(xs, t, held, x); SNK_POLL(45);
+        for (Node* x : held) {  SNK_GC_WITH(t, held, x); SNK_POLL(45);
             xs = list<Node*>{py::init(py::make<Node>(), 5)};
             py::replace(t, py::own::add<1>(t * 1000, x->v));
         }
@@ -123,7 +123,7 @@ Int numbered()
 {
     SNK_DEF("numbered", 51, Int);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     for (std::int64_t i_2 = 1; i_2 < 9; ) {  SNK_GC_WITH(comp); SNK_POLL(52);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 9, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC_WITH(comp);
@@ -135,7 +135,7 @@ Int numbered()
     std::int64_t count54_16 = 0;
     {
         auto held = xs;
-        for (Node* counted54_16 : held) {  SNK_GC_WITH(xs, t, held, counted54_16); SNK_POLL(54);
+        for (Node* counted54_16 : held) {  SNK_GC_WITH(t, held, counted54_16); SNK_POLL(54);
             auto held_2 = std::pair<Int, Node*>{count54_16, counted54_16};
             auto& [i, x] = held_2;
             count54_16 += 1;
@@ -209,7 +209,7 @@ void main()
     Int big_1 = world_2->big();  SNK_DROP(world_2); SNK_CHECK(82);
     py::print(run_1, big_1);  SNK_CHECK_GC(82);
     // L83: print(Pile([str(i) * 3 for i in range(9)]).walk())
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 9; i++) {  SNK_GC();
         str value_1 = py::to_str(Int(i)) * 3;  SNK_CHECK(83);
         comp.append(value_1);
@@ -230,7 +230,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
 
     for (std::int64_t i = 1; i < 9; ) {  SNK_GC_WITH(comp); SNK_POLL(69);
 

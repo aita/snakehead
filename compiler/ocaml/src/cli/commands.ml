@@ -28,15 +28,15 @@ let table = [
     about = "The program runs on Snakehead's register VM, which starts at once and needs no C++ compiler.\n\
              With --native it is compiled to C++ first: give --release too where speed is measured.\n\
              What the VM cannot run is an error that says so; it is never compiled to C++ unasked.\n";
-    takes = [ "vm"; "native"; "target"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir" ] @ compiling @ reading };
+    takes = [ "vm"; "native"; "target"; "shvm"; "pgo-generate"; "no-interrupt-checks"; "timings"; "from-hir" ] @ compiling @ reading };
   { name = "build"; args = "FILE"; summary = "compile a program to an executable, or to another form"; sources = true;
     about = "Prints where the result is: in DIR/<compiler>-<system>-<profile>/ (--build-dir DIR, default build), or\n\
              where -o says. Without --vm or --target=wasm it is an executable compiled from C++.\n\
              A second build compiles only what changed. `build --pgo FILE -- ARGS` runs the program with ARGS.\n";
-    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests" ] @ compiling @ reading };
+    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "pgo-generate"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests"; "against" ] @ compiling @ reading };
   { name = "check"; args = "FILE"; summary = "report what would not compile; build nothing"; sources = true;
-    about = "The tree is compared with CPython's ast when python is present.\n";
-    takes = [ "report"; "target"; "native-bits"; "certificates"; "write-record"; "emit-annotated"; "no-ast-compare" ] @ reading };
+    about = "A program that has not changed since its last check is not checked again: what was said is said again.\n";
+    takes = [ "report"; "target"; "native-bits"; "certificates"; "write-record"; "emit-annotated"; "ast-compare"; "no-ast-compare" ] @ reading };
   { name = "test"; args = "FILE [TESTS...]"; summary = "run a program's tests, on the VM or with --native against its C++"; sources = true;
     about = "TESTS are the functions test* of the files test_*.py and *_test.py: those named (a file, a directory, or\n\
              FILE.py::NAME), or all beside FILE and below. Tests run on the VM; with --native they test the program\n\
@@ -61,15 +61,24 @@ let table = [
     takes = [ "check"; "project"; "runtime"; "cc"; "build-dir" ] };
   { name = "symbolize"; args = "PROG.js [REPORT]"; summary = "name the lines in an error report of a WebAssembly build"; sources = false;
     about = "REPORT is a file, or the standard input: a report printed where `snakehead run` did not run the program.\n"; takes = [] };
-  { name = "prebuild"; args = ""; summary = "build what is otherwise built when it is first needed"; sources = false;
-    about = "The VM that run, test and repl use, and the standard library for the modules that programs load. For the\n\
-             image of a CI or an installer. Prints the files.\n";
-    takes = [ "project"; "runtime"; "gc" ] };
+  { name = "merge-pgo"; args = "FILE..."; summary = "join the PGO data of several runs into one file"; sources = false;
+    about = "FILEs are what `snakehead run --pgo-generate=PATH` wrote, or what shvm wrote with SNAKEHEAD_PGO_GENERATE=PATH\n\
+             in its environment (PATH.PID) and the tables beside the images (build --vm --pgo-generate: IMAGE.places).\n\
+             To -o PATH, or the standard output. It is text, for you to read: the compiler does not use it yet.\n";
+    takes = [ "o" ] };
+  { name = "prebuild"; args = "[NAME...]"; summary = "make beforehand what the first runs, builds and checks would make"; sources = false;
+    about = "For the image of a CI, an installer or a new checkout: the VM that run, test and repl use, the standard\n\
+             library for the modules that programs load, and its C++ that development builds share. Then it checks\n\
+             the packages and modules NAME whole, each of their functions, called or not: without a name all on\n\
+             the project's paths.\n\
+             With names it does that and the library's C++ alone. It exits with 1 where one of them has errors.\n";
+    takes = [ "o"; "objects"; "gc"; "cc"; "no-debug"; "debug-checks"; "jobs"; "library-cpp"; "unit"; "pedantic" ] @ reading
+            @ List.map (fun (k : Syntax.Diag.kind) -> k.name ^ "-warnings") Syntax.Diag.kinds };
   { name = "emit"; args = "cpp|hir|ast FILE"; summary = "write what the compiler makes on the way: C++, HIR, syntax tree"; sources = true;
     about = "cpp: the C++, the entry point and the source map, into the directory -o DIR (default .).\n\
              hir: the checked program as JSON (docs/design/hir-json.md), to -o PATH or the standard output.\n\
              ast: the normalised syntax tree, to the standard output; it takes no options.\n";
-    takes = [ "o"; "size"; "target"; "value-classes"; "native-bits"; "dump-cpp-tree"; "from-hir"; "analyse" ] @ reading };
+    takes = [ "o"; "size"; "target"; "explain"; "value-classes"; "native-bits"; "dump-cpp-tree"; "from-hir"; "analyse" ] @ reading };
 ]
 
 let find name = List.find_opt (fun c -> c.name = name) table
@@ -94,6 +103,7 @@ let options = [
   ("standalone", "--standalone", "with --vm: one executable file of the VM and the image");
   ("target", "--target=wasm", "compiled to C++ for WebAssembly (Emscripten; run by node)");
   ("lib", "--lib", "FILE is a module, or a package's directory, that programs load while they run:\nlibNAME.so, beside it (Linux); with --vm: NAME.shbc");
+  ("against", "--against APP.exports", "with --lib --vm: an error where the module asks the program for a name it does\nnot give, or calls it with other arguments (build --vm writes the file)");
   ("pack", "--pack=file|appimage|app", "what an executable is packed in: nothing (file), an .AppImage for Linux, an\n.app for macOS; several with commas");
   ("o", "-o PATH", "where the result goes: a file, or a directory that is there or ends in /");
   ("report", "--report=NAME[,NAME]", "print also:\n\
@@ -111,6 +121,7 @@ let options = [
   ("size", "--size=small|normal", "small: a release for size before speed");
   ("cpu", "--cpu NAME", "a release that uses all instructions of this processor (x86-64-v3, native);\nbaseline: any of the target's, the default");
   ("pgo", "--pgo", "a release optimised by a run of the program with the arguments after --");
+  ("pgo-generate", "--pgo-generate[=PATH]", "run: also write to PATH what types came to each place of the source, on\nthe VM; for you to read: the compiler does not use it yet\nbuild --vm: also write IMAGE.places, which snakehead merge-pgo needs");
   ("cc", "--cc NAME[=PATH]", "the C++ compiler: clang (the default), gcc or msvc");
   ("static-cxx", "--static-cxx", "link the C++ standard library into the program");
   ("separate-methods", "--separate-methods", "a release without link-time optimisation compiles each method once: faster\nto build");
@@ -139,6 +150,7 @@ let options = [
       ^ ",\n" ^ String.concat ", " (List.filteri (fun i _ -> i >= 3) Syntax.Diag.tag_names));
   ("explain", "--explain", "print each file compiled again");
   ("timings", "--timings", "print the seconds of each stage; <program>.timings.json has the parts");
+  ("objects", "--objects", "compile the library's C++ too, for --cc's compiler");
   ("jobs", "-j N, --jobs N", "compiles at a time (default SNAKEHEAD_JOBS, or the number of cores)");
   ("build-dir", "--build-dir DIR", "where compiled files are kept between builds (default build)");
   ("project", "--project FILE", "the project file (default: snakehead.build, found upward from FILE)");
@@ -163,7 +175,9 @@ let internal = [
   ("host-shares", "build(host_shares=True): the host makes objects any thread's");
   ("host-enters", "build(host_enters=True): the host keeps to its entries and to Handles");
   ("certificates=FILE", "check: the proofs about relations as JSON (docs/design/relations.md)");
-  ("no-ast-compare", "check: no comparison with CPython's ast");
+  ("ast-compare", "check: also compare each module's tree with the one of CPython's ast, where python is present");
+  ("library-cpp=KIND", "prebuild: the library's C++ of one kind alone, into -o DIR");
+  ("unit", "prebuild: the check of one NAME, in this process");
   ("emit-annotated", "check: print FILE with the inferred hints written in");
   ("record=FILE", "the record of hints written by inference");
   ("write-record=FILE", "check: write that record");

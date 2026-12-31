@@ -1,0 +1,10 @@
+3: literals: a set of constants that `in` looks into
+3: literals: a list of constants that `in` looks into
+4: literals: a dict of constants that a key is looked up in
+4: literals: a dict of constants that a key is looked up in
+5: literals: a dict of constants that a key is looked up in
+6: literals: a set of constants that `in` looks into
+7: literals: a dict of constants that a key is looked up in: not rewritten: a value is no constant
+8: literals: a dict of constants that a key is looked up in: not rewritten: a key is written twice
+9: literals: a set of constants that `in` looks into: not rewritten: an element is no int, str or float constant
+10: literals: a dict of constants that a key is looked up in: not rewritten: a value is no constant

@@ -147,8 +147,7 @@ void main()
 {
     SNK_DEF("main", 54, void);
     SNK_ROOTS((py::stack<Holder>) holder_obj, (py::shadow::ErasedWide) held, (M) _floordiv_1,
-            (M) _pow_1, (M) _lshift_1, (M) _rshift_1, (Holder*) h, (M) aug_item61_4,
-            (M) aug_item62_4);
+            (M) _pow_1, (M) _lshift_1, (M) _rshift_1, (Holder*) h);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     auto held = std::pair<M, M>{M{2.0}, M{5.0}};  SNK_KEEP(held);
@@ -167,16 +166,16 @@ void main()
     py::print(a, b.snk_u_ZuZurmatmul_Zu(3.0), b.snk_u_ZuZuradd_Zu(1.5),
             a.snk_u_ZuZumatmul_Zu(b).snk_u_ZuZumatmul_Zu(b));  SNK_CHECK_GC(59);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(60);
-    M aug_item61_4 = h->m;  SNK_KEEP(aug_item61_4);
-    aug_item61_4 = aug_item61_4.snk_u_ZuZumatmul_Zu(b);  SNK_KEEP(aug_item61_4);
-    h->m = aug_item61_4;  SNK_DROP(aug_item61_4);
+    M aug_item61_4 = h->m;
+    aug_item61_4 = aug_item61_4.snk_u_ZuZumatmul_Zu(b);
+    h->m = aug_item61_4;
     list<M> object62_4 = h->ms;
     // L62: h.ms[1] @= h.m
     M item_1{};
     SNK_REQUIRE(object62_4.item(1, item_1), 62);
-    M aug_item62_4 = item_1;  SNK_KEEP(aug_item62_4);
-    aug_item62_4 = aug_item62_4.snk_u_ZuZumatmul_Zu(h->m);  SNK_KEEP(aug_item62_4);
-    object62_4.set_unchecked(1, aug_item62_4);  SNK_DROP(aug_item62_4);
+    M aug_item62_4 = item_1;
+    aug_item62_4 = aug_item62_4.snk_u_ZuZumatmul_Zu(h->m);
+    object62_4.set_unchecked(1, aug_item62_4);
     py::print(h->m, h->ms, h->m.snk_u_ZuZumatmul_Zu(M{2.0}).x);  SNK_DROP(h); SNK_CHECK_GC(63);
 }
 

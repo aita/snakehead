@@ -177,7 +177,7 @@ Any objects()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"function", nullptr, 0}; return &info; }(),
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
-            SNK_KEEP(tmp_13); SNK_GC();
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(16);
     Any tmp_14 = py::box(&Plain::descriptor);  SNK_KEEP(tmp_14); SNK_GC();
     Any tmp_15 = py::dyn::type_of(py::box(plain));  SNK_KEEP(tmp_15); SNK_CHECK_GC(17);
     Any tmp_16 = py::box(py::exception_with<ValueError>(py::box(str("x"))));
@@ -200,7 +200,8 @@ Any objects()
             SNK_KEEP(genexpr_17_77); SNK_DROP(result_1); SNK_GC();
     return py::box(list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
             tmp_11, tmp_12, tmp_13, tmp_14,
-            tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, genexpr_17_77});
+            tmp_15, tmp_16, tmp_17, tmp_18,
+            tmp_19, genexpr_17_77});
 }
 
 // L20: def main():
@@ -224,7 +225,7 @@ void main()
                     (Int) item_4, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
                     (Any) tmp_44);
     held = dynamic_ids::objects();  SNK_KEEP(held); SNK_CHECK_GC(21);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     // L22: [id(x) for x in held]
     py::dyn::Loop loop_1 = py::dyn::loop(held);  SNK_KEEP(loop_1); SNK_CHECK_GC(22);

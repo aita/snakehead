@@ -22,11 +22,12 @@ type opts = {
   mutable release : bool option;
   mutable cpu : string option;  (** --cpu *)
   mutable pgo : bool;  (** --pgo *)
+  mutable pgo_generate : string option option;  (** --pgo-generate, and the path that run gives it *)
   mutable small : bool option;  (** --size=small, --size=normal *)
   mutable separate_methods : bool;  (** --separate-methods, or the project's build(separate_methods=True) *)
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;  (** --no-interrupt-checks *)
-  mutable ast_compare : bool;
+  mutable ast_compare : bool;  (** -X ast-compare *)
   mutable reports : string list;  (** check --report *)
   mutable value_classes : bool;  (** emit cpp -X value-classes *)
   mutable no_opt : string option;  (** -X no-opt (""), -X no-opt=NAMES *)
@@ -37,9 +38,13 @@ type opts = {
   mutable write_record : string option;
   mutable jobs : int option;
   mutable for_tests : bool;  (** the library is a test file (Tests.rewrite) *)
+  mutable against : string option;  (** build --lib --vm --against PATH: what the program gives (Given_out) *)
   mutable uses : string option;  (** build --vm -X uses=PATH *)
   mutable host_glue : bool;  (** build --vm -X host-glue *)
   mutable device : string option;  (** repl --device CMD *)
+  mutable objects : bool;  (** prebuild --objects *)
+  mutable library_cpp : string option;  (** prebuild -X library-cpp=KIND *)
+  mutable unit : bool;  (** prebuild -X unit *)
   mutable typed_repl : bool;  (** repl --typed *)
   mutable libs : string option;  (** --c-libs=...; the project's build(c_libs=...) otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int; the project's build(int=...) otherwise *)
@@ -98,6 +103,10 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "dump-cpp-tree" -> Driver.Tree_dump.path := value
   | "for-tests" -> o.for_tests <- true
   | "uses" -> o.uses <- value
+  | "against" -> o.against <- value
+  | "objects" -> o.objects <- true
+  | "library-cpp" -> o.library_cpp <- value
+  | "unit" -> o.unit <- true
   | "host-glue" -> o.host_glue <- true
   | "device" -> o.device <- value
   | "from-hir" -> o.from_hir <- true
@@ -120,10 +129,12 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "size" -> o.small <- Some (text = "small")
   | "cpu" -> o.cpu <- value
   | "pgo" -> o.pgo <- true
+  | "pgo-generate" -> o.pgo_generate <- Some value
   | "static-cxx" -> o.static_cxx <- true
   | "separate-methods" -> o.separate_methods <- true
   | "no-interrupt-checks" -> o.shipping <- true
   | "gc" -> o.gc <- value
+  | "ast-compare" -> o.ast_compare <- true
   | "no-ast-compare" -> o.ast_compare <- false
   | "no-relations" -> Semantic.Relations.off := true
   | "host-shares" -> Semantic.Project.host_shares := true
@@ -155,9 +166,9 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
 
 let no_options () =
   { files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None; shvm = None;
-    cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; cpu = None; pgo = false; small = None; separate_methods = false; static_cxx = false;
-    shipping = false; ast_compare = true; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
-    jobs = None; for_tests = false; uses = None; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
+    cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; cpu = None; pgo = false; pgo_generate = None; small = None; separate_methods = false; static_cxx = false;
+    shipping = false; ast_compare = false; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
+    jobs = None; for_tests = false; against = None; uses = None; objects = false; library_cpp = None; unit = false; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
     from_hir = false; analyse = false; check = false; diff = false; each_file = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
     given = []; from_comment = [] }
 
@@ -275,7 +286,7 @@ let guarded ?(explain = false) ~file f =
     let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
     (* an import of a module Snakehead does not support: the error that names what to use *)
     let l, msg = if explain then Semantic.Stdmods.explain ~file l msg else (l, msg) in
-    prerr_endline (Syntax.Diag.format ~file l msg); exit 1
+    prerr_endline (Syntax.Diag.format ~file l msg); Driver.Check_cache.ended := Some 1; exit 1
   | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
 
 (* -- the commands of files ---------------------------------------------------------------- *)
@@ -330,6 +341,12 @@ let fmt o =
 
 (* snakehead symbolize PROG.js [REPORT]: for a report printed where `snakehead run` did not run the program (node
    directly, a browser, a host embedding it) *)
+let merge_pgo o =
+  guarded ~file:"" @@ fun () ->
+  if o.files = [] then wrong ~cmd:"merge-pgo" "it needs a FILE";
+  Vm_cmd.merge_pgo ~out:o.out o.files;
+  exit 0
+
 let symbolize o =
   guarded ~file:"" @@ fun () ->
   let prog, report = match o.files with
@@ -392,18 +409,51 @@ let repl o =
   let project = if o.device <> None then project else Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
   Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program:(match file with Some f -> f :: o.args | None -> []) ()
 
-(* snakehead prebuild: what run, test and repl build when they first need it (docs/design/check-cache.md, 5, adds the
-   project's packages) *)
+(* snakehead prebuild [NAME...]: what the first runs, builds and checks would make: the VM and the standard library for modules that
+   programs load, the library's C++ that development builds share, a whole check of packages (docs/design/check-cache.md, 5) *)
 let prebuild o =
   guarded ~file:"" @@ fun () ->
-  if o.files <> [] then wrong ~cmd:"prebuild" "it takes no FILE";
-  let project = Option.value (project_here o) ~default:Semantic.Project.empty in
-  let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
-  let building () = prerr_endline "note: building the register VM with runtime/vm/build.py" in
-  print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~building ());
-  print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~loading:true ~building ());
-  print_endline (Lazy.force Driver.Standard.path);
-  exit 0
+  match o.library_cpp with
+  | Some k ->
+    let dir = match o.out with Some d -> d | None -> wrong ~cmd:"prebuild" "-X library-cpp=KIND goes with -o DIR" in
+    (match Driver.Library_files.kind_of_name k with
+     | Some k -> Driver.Shared_library.make k dir
+     | None -> failwith ("-X library-cpp: " ^ k ^ " is none of " ^ String.concat ", " (List.map Driver.Library_files.kind_name Driver.Library_files.kinds)));
+    exit 0
+  | None ->
+    (* (a program of no file, beside the project's) *)
+    let here = Filename.concat (Sys.getcwd ()) "snk_prebuild.py" in
+    if o.unit then begin
+      Option.iter exit (Driver.Check_cache.again ());
+      Driver.Check_cache.start ~prune:Driver.Build.prune_cache
+    end;
+    let project = Semantic.Project.load ?project:o.project here in
+    let root = match project.pfile with Some f -> Filename.concat (Filename.dirname f) "snk_prebuild.py" | None -> here in
+    Syntax.Diag.project.pedantic <- Some project.pedantic;
+    Syntax.Diag.project.modes <- project.warnings;
+    if o.unit then begin
+      let n = one_file ~cmd:"prebuild" o in
+      let failed = Driver.Prebuild.check_unit ~project ~root n in
+      List.iter prerr_endline failed;
+      print_endline (if failed = [] then n ^ ": ok" else Printf.sprintf "%s: %d error%s" n (List.length failed) (if List.length failed = 1 then "" else "s"));
+      let code = if failed = [] then 0 else 1 in
+      Driver.Check_cache.ended := Some code;
+      exit code
+    end;
+    if o.files = [] && o.out = None then begin
+      let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
+      let building () = prerr_endline "note: building the register VM with runtime/vm/build.py" in
+      print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~building ());
+      print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~loading:true ~building ());
+      print_endline (Lazy.force Driver.Standard.path);
+      flush stdout
+    end;
+    let jobs = match o.jobs with Some n -> n | None -> Driver.Jobs.default_count () in
+    (* (what goes to each part: the options that are not of the whole) *)
+    let words = List.concat_map (fun ((g : Syntax.Options.t), v) ->
+        if List.mem g.name [ "objects"; "jobs"; "gc" ] then []
+        else if g.internal then [ "-X"; Syntax.Options.shown g.name v ] else [ Syntax.Options.as_given g v ]) o.given in
+    exit (if Driver.Prebuild.run ~project ~root ~jobs ~objects:o.objects ~out:o.out ~words o.files > 0 then 1 else 0)
 
 (* -- the commands of a program -------------------------------------------------------------- *)
 
@@ -431,8 +481,9 @@ let check o ~(project : Semantic.Project.t) file =
         | u :: _ -> set_binary_mode_out stdout true; print_string (Semantic.Infer.annotated_source r u)
         | [] -> ())
    | None -> ());
+  if has "types" && Semantic.Anys_list.on then Semantic.Anys_list.print p;
   if has "types" then List.iter print_endline (Semantic.Anys_report.lines p @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
-  if o.emit_annotated then exit 0;
+  if o.emit_annotated then (Driver.Check_cache.ended := Some 0; exit 0);
   (* a program of several modules: each module's lines under its name *)
   if has "values" then List.iter print_endline (Semantic.Value_classes.lines ());
   if has "effects" then
@@ -490,7 +541,8 @@ let check o ~(project : Semantic.Project.t) file =
        in
        go (List.combine files dumps));
   if has "options" then show_options o ~project file p;
-  print_endline (file ^ ": ok")
+  print_endline (file ^ ": ok");
+  Driver.Check_cache.ended := Some 0
 
 let emit_hir o ?program ~project file =
   let p = match program with
@@ -507,7 +559,8 @@ let emit_hir o ?program ~project file =
 let emit_cpp o ?program ~(project : Semantic.Project.t) file =
   let modules = Option.value o.modules ~default:project.modules in
   Semantic.Value_classes.enabled := o.value_classes;
-  let g = try Driver.Build.generate ?program ~project ~modules file
+  let share = Driver.Build.library_setting () = Some "1" && program = None && Driver.Build.may_share ~modules project in
+  let g = try (if share then Driver.Build.generate_shared ~explain:o.explain ~file else fun make -> make ()) (fun () -> Driver.Build.generate ?program ~project ~modules file)
     with Driver.Build.Runtime_header_host why ->
       failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
   let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
@@ -531,6 +584,12 @@ let form_of_build o (project : Semantic.Project.t) : Kinds.form =
   | None, true, None when project.vm -> Standalone
   | _, true, _ -> failwith "--standalone is of the VM: write --vm --standalone. A program compiled to C++ is one file already"
 
+(* build --vm --pgo-generate: the table of places beside the image, which merge-pgo reads *)
+let prepare_pgo o = match o.pgo_generate with
+  | Some (Some path) -> failwith (Printf.sprintf "--pgo-generate=%s: build runs nothing, so it takes no path: snakehead run writes the file, or SNAKEHEAD_PGO_GENERATE=%s shvm" path path)
+  | Some None -> Vmgen.Places.wanted := true
+  | None -> ()
+
 let build_dir_of o = Option.value o.build_dir ~default:"build"
 
 (* The toolchain of a program's build *)
@@ -541,20 +600,23 @@ let program_toolchain o ~wasm ~release ~static_cxx (project : Semantic.Project.t
 let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
   let no what = failwith (what ^ ": a library is loaded by a program, and is no program itself") in
   if form = Wasm then no "--target=wasm";
+  if o.against <> None && form = Native then failwith "--against is of a library for the VM: build --lib --vm --against APP.exports FILE";
   List.iter (fun n -> if gives o n then no (Syntax.Options.as_given (Option.get (Syntax.Options.find n)) None)) [ "standalone"; "pack"; "pgo"; "shvm"; "gc"; "from-hir"; "uses"; "host-glue" ];
   match form with
   | Image | Standalone ->
     Kinds.check_options ~what:"--lib --vm" ~cpp_options:o.cpp_options Image;
+    prepare_pgo o;
     (* (a module's image is one for every size of int: the program's that loads it. The library's has the modules that fit that) *)
     Syntax.Options.of_loaded := true;
     Semantic.Given_std.for_fixed := not !Syntax.Int_mode.bigint;
     Syntax.Int_mode.set Syntax.Int_mode.Big;
     (* (what Driver.Standard runs) *)
     if file = Driver.Standard.name then Vm_cmd.vm_standard ~out:(Option.get o.out)
-    else Vm_cmd.vm_module ~project ~for_tests:o.for_tests ~out:o.out file
+    else Vm_cmd.vm_module ~project ~for_tests:o.for_tests ~against:o.against ~out:o.out file
   | Native | Wasm ->
     let build_dir = build_dir_of o in
     if o.shipping then no "--no-interrupt-checks";
+    if o.pgo_generate <> None then no "--pgo-generate";
     compile_with_gc o project;
     Syntax.Place.moved := false;
     let t = program_toolchain o ~wasm:false ~release:project.release ~static_cxx:project.static_cxx project ~build_dir in
@@ -587,6 +649,10 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
   (* (what goes to another machine has its C libraries in it, unless --c-libs says otherwise) *)
   let libs_to_ship = if o.libs = None && project.libs = None then Driver.Native.Static else libs in
   if o.pgo && form <> Native then failwith "--pgo is of a program compiled to C++ for this machine";
+  if o.pgo_generate <> None && form <> Image then
+    failwith (if Kinds.on_vm form then "--pgo-generate is of an image, --vm alone: a --standalone program has no table of places beside it"
+              else "--pgo-generate records on the VM so far: write --vm, or --pgo for a program compiled to C++");
+  prepare_pgo o;
   if o.args <> [] && not o.pgo then failwith "build runs nothing, so it takes no arguments after --: they are for --pgo, or for snakehead run";
   if o.out = Some file then failwith (Printf.sprintf "-o %s is the program itself" file);
   (* a program built to be moved finds its files beside itself; one run here, or a dev build, by
@@ -635,14 +701,18 @@ let run o ?program ~libs ~(project : Semantic.Project.t) file =
      | g :: _ -> failwith (Printf.sprintf "%s is of a program compiled to C++, and `snakehead run` uses the VM: write snakehead run --native %s" g g)
      | [] -> ());
     use_shvm o;
+    let pgo = Option.map (function
+        | Some path -> Vmgen.Places.wanted := true; path
+        | None -> failwith "--pgo-generate needs the file to write: --pgo-generate=PATH") o.pgo_generate in
     let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
     let image, glue = Kinds.image ?program ~host:true ~board:false ~without:(Printf.sprintf "`snakehead run --native %s` compiles it to C++" file) ~project file in
     let out = Kinds.image_path ~build_dir file in
     Kinds.write_image ?runtime:o.runtime ~project ~out image;
-    exit (Vm_cmd.run ?runtime:o.runtime ~libs ~project ~out ~args:o.args glue)
+    exit (Vm_cmd.run ?runtime:o.runtime ?pgo ~libs ~project ~out ~args:o.args glue)
   | _, target ->
     if o.shvm <> None then failwith "--shvm is the VM, which a program compiled to C++ does not run on";
     if o.from_hir then failwith "-X from-hir: a program's HIR runs on the VM alone";
+    if o.pgo_generate <> None then failwith "--pgo-generate records on the VM so far: for a program compiled to C++, snakehead build --pgo FILE -- ARGS runs it and uses what it measured";
     compile_with_gc o project;
     let t = program_toolchain o ~wasm:(target <> None) ~release:project.release ~static_cxx:project.static_cxx project ~build_dir in
     let modules = Option.value o.modules ~default:project.modules in
@@ -701,6 +771,12 @@ let of_program cmd o =
   if o.analyse && not (cmd = "hir" && o.from_hir) then no "-X analyse" "goes with emit hir -X from-hir (a program just checked is analysed)";
   if o.from_hir && o.int_size <> None then no "--int" "is of a program's check: its HIR says what int is";
   if o.from_hir && o.dynamic <> None then no "--dynamic" "is of a program's check: its HIR says which modules are dynamic code";
+  if o.against <> None && not o.lib then no "--against" "is of a module for a program to load: build --lib --vm --against APP.exports FILE";
+  (* (not where it writes a file, or asks a CPython that may be another next time) *)
+  if cmd = "check" && not o.ast_compare && o.write_record = None && !Semantic.Certificates.file = None then begin
+    Option.iter exit (Driver.Check_cache.again ());
+    Driver.Check_cache.start ~prune:Driver.Build.prune_cache
+  end;
   guarded ~explain:true ~file @@ fun () ->
   (* a program read from its HIR: its source's name stands for FILE from here on *)
   let program, file =
@@ -740,8 +816,11 @@ let of_program cmd o =
   (* (a VM image runs on any system) *)
   Syntax.Implicit_import.target :=
     (match form with Wasm -> Some "WebAssembly" | Image -> None | Native | Standalone -> if Sys.win32 then Some "Windows" else None);
-  Opt.configure ~small:(Option.value o.small ~default:project.small) ~command:o.no_opt ~project:project.opt;
+  let small = Option.value o.small ~default:project.small in
+  let inline = (Option.value o.release ~default:false || o.pgo || project.release || cmd = "test") && not small && form <> Wasm in
+  Opt.configure ~inline ~small ~command:o.no_opt ~project:project.opt;
   Lowering.Quick.enabled := Opt.quick_loops ();
+  Semantic.Quiet.on := Opt.branches ();
   let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in
   let proves = List.exists (fun r -> List.mem r o.reports) [ "effects"; "bounds"; "relations"; "ranges"; "escapes"; "rewrites" ] || !Semantic.Certificates.file <> None in
   if ((cmd = "build" || cmd = "run") && form = Image) || (cmd = "check" && not proves) then
@@ -762,6 +841,24 @@ let emit_ast o =
   | text -> print_endline text
   | exception Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1
 
+(* The files of the standard modules (Driver.Library_units), which every command takes: `library-unit`, one module's, is what a process of
+   the compiler runs for them, and `library-units [-o DIR]` makes all, beside the compiler, for a package of Snakehead *)
+let () =
+  match List.tl (Array.to_list Sys.argv) with
+  | [ "library-unit"; options; root; name ] ->
+    Semantic.Library_store.compiler := Compiler_digest.value;
+    Driver.Library_units.write (Semantic.Library_store.options_of_text options) root name;
+    exit 0
+  | "library-units" :: ([] | [ "-o"; _ ] as rest) ->
+    Semantic.Library_store.compiler := Compiler_digest.value;
+    if Sys.win32 then Syntax.Implicit_import.target := Some "Windows";
+    let root = match rest with [ _; d ] -> d | _ -> Driver.Library_units.beside in
+    (match Driver.Library_units.write_all ~jobs:(max 1 (Domain.recommended_domain_count ())) root with
+     | n, [] -> Printf.printf "%d modules: %s\n" n root; exit 0
+     | _, failed -> prerr_endline ("snakehead library-units: failed: " ^ String.concat ", " failed); exit 1
+     | exception (Failure m | Sys_error m) -> prerr_endline ("snakehead library-units: " ^ m); exit 1)
+  | _ -> Driver.Library_units.use ~compiler:Compiler_digest.value
+
 let () =
   Driver.Loadable.version := Version.number;
   match List.tl (Array.to_list Sys.argv) with
@@ -781,6 +878,7 @@ let () =
     | "annotate" -> annotate o
     | "fmt" -> fmt o
     | "symbolize" -> symbolize o
+    | "merge-pgo" -> merge_pgo o
     | "stubgen" -> stubgen o
     | "repl" -> repl o
     | "prebuild" -> prebuild o

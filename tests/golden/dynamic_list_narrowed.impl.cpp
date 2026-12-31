@@ -97,7 +97,7 @@ Int snk_h_ov200_refuses(Any xs, Optional<Int> v)
 // L24: def refuses(xs, v):
 void snk_h_ov250_refuses(std::pair<Int, Int> xs, Int v)
 {
-    SNK_DEF("refuses", 24, void);
+    SNK_DEF_LEAF("refuses", 24, void);
 
     // L26: raise TypeError("no list")
     SNK_RAISE(py::exception_with<TypeError>(py::box(str("no list"))), 26);
@@ -108,7 +108,7 @@ void heaps()
 {
     SNK_DEF("heaps", 31, void);
 
-    list<Int> h;
+    list<Int> h = list<Int>::to_fill();
             SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) x, (Int) heappushpop_1, (Int) t,
                     (list<std::pair<double, str>>) k, (std::pair<double, str>) item_1,
                     (std::pair<double, str>) heappop_2, (list<str>) s);

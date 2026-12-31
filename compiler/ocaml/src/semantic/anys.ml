@@ -214,7 +214,10 @@ let kept () =
   let ns = copy names and cs = copy causes in
   fun () -> back names ns; back causes cs; Hashtbl.reset added
 
-let reset () = reset_names (); Hashtbl.reset type_imports; Twins.reset (); List.iter Hashtbl.reset [ std_modules; std_added ]; Hashtbl.reset std_uses; imports_asked := false
+(* The fields of tuples that an operation on an Any reads, in a program that asks which object a value is: each read makes another tuple of a typed
+   one. Found by a load (Front.dynamic_copies), for the next *)
+let remade : (string, unit) Hashtbl.t = Hashtbl.create 4
+let reset () = reset_names (); Hashtbl.reset remade; Hashtbl.reset type_imports; Twins.reset (); List.iter Hashtbl.reset [ std_modules; std_added ]; Hashtbl.reset std_uses; imports_asked := false
 
 let at (l : A.loc) = (l.line, l.col)
 let is_display file l = Hashtbl.length names > 0 && Hashtbl.mem names (Display (file, at l))

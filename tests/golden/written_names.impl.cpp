@@ -280,7 +280,7 @@ void main()
             SNK_DROP(a, b); SNK_GC();
     py::print(Point{1, 2}.lt_(Point{1, 3}), Point{1, 3}.le_(Point{1, 2}));  SNK_GC();
     // L58: print(list(counter(3)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     written_names::counter* counter_1 = py::make<written_names::counter>(3);  SNK_KEEP(counter_1);
     while (counter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(58);

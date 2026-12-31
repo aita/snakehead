@@ -189,8 +189,8 @@ void snk_h_top()
         }
     }
 
-    py::print(dynamic_hint_fits::size(list<Int>()), dynamic_hint_fits::size(list<Int>{1, 2}));
-            SNK_CHECK_GC(62);
+    py::print(dynamic_hint_fits::size(list<Int>::to_fill()),
+            dynamic_hint_fits::size(list<Int>{1, 2}));  SNK_CHECK_GC(62);
     // L77: send = str
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(77);

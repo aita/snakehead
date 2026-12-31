@@ -104,7 +104,7 @@ Vec* Point::operator-(Point* o)
     //      else:
     //          return Point(self.x - o.x, self.y - o.y)
     SNK_REQUIRE(py::not_none_attr_ok(o, "is_point"), 33);
-            SNK_ROOTS(this, o, (std::variant<double, Int>) x_7, (std::variant<double, Int>) snk_u,
+            SNK_ROOTS(o, (std::variant<double, Int>) x_7, (std::variant<double, Int>) snk_u,
                     (std::variant<double, Int>) tmp_2, (Int) x_8,
                     (std::variant<double, Int>) snk_u_1, (std::variant<double, Int>) tmp_4,
                     (Vec*) tmp_5);

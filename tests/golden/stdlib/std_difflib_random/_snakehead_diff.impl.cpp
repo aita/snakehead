@@ -34,12 +34,13 @@ void Places::init_(list<Int> b, list<bool> junk, list<bool> sought)
     SNK_LIB_FRAME(void);
 
     this->b = py::stored<list<Int>>(this, b);
-    this->sought = py::stored<list<bool>>(this, sought);  SNK_ROOTS_IN(py::ctx(), this, b, junk);
-    this->names = py::stored<list<str>>(this, list<str>());
+    this->sought = py::stored<list<bool>>(this, sought);
+    this->names = py::stored<list<str>>(this, list<str>::to_fill());
+            SNK_ROOTS_IN(py::ctx(), this, b, junk);
     this->_numbers = py::stored<dict<str, Int>>(this, dict<str, Int>());
     this->_junk = py::stored<list<bool>>(this, junk);
-    this->_count = py::stored<list<Int>>(this, list<Int>());
-    this->_a = py::stored<list<Int>>(this, list<Int>());
+    this->_count = py::stored<list<Int>>(this, list<Int>::to_fill());
+    this->_a = py::stored<list<Int>>(this, list<Int>::to_fill());
     // L25: self._first = [-1] * len(junk)
     list<Int> value_1 = list<Int>::filled(py::len(junk), -1);  SNK_DROP(junk); SNK_CHECK(25);
     this->_first = py::stored<list<Int>>(this, value_1);
@@ -74,10 +75,10 @@ SNK_SMALL void Places::set_a(list<Int> a)
 void Places::set_text(str a)
 {
     dict<str, Int> numbers = this->_numbers;
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, a, numbers, comp, (py::shadow::ErasedWide) held, (str) c);
     {
-        auto&& held = a.chars();  SNK_KEEP(held);
+        auto&& held = a.each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             comp.append(numbers.get(c, -1));
         }
@@ -146,11 +147,11 @@ list<std::tuple<Int, Int, Int>> Places::blocks()
 {
     SNK_LIB_FRAME(list<std::tuple<Int, Int, Int>>);
 
-    list<std::tuple<Int, Int, Int>> found;
+    list<std::tuple<Int, Int, Int>> found = list<std::tuple<Int, Int, Int>>::to_fill();
     list<std::tuple<Int, Int, Int, Int>> queue{
             std::tuple<Int, Int, Int, Int>{0, py::len(this->_a), 0, py::len(this->b)}};
             SNK_ROOTS_IN(py::ctx(), this, found, queue, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Int) i1, (Int) j1, (Int) k1,
+                    (py::shadow::ErasedWide) held_2, (Int) i1, (Int) j1,
                     (list<std::tuple<Int, Int, Int>>) out_, (py::shadow::ErasedWide) held_3,
                     (std::tuple<Int, Int, Int>) values_1);
     while (py::len(queue) != 0) {
@@ -172,13 +173,14 @@ list<std::tuple<Int, Int, Int>> Places::blocks()
     found.sort(false);
     Int i1 = 0;  SNK_KEEP(i1);
     Int j1 = 0;  SNK_KEEP(j1);
-    Int k1 = 0;  SNK_KEEP(k1);
-    list<std::tuple<Int, Int, Int>> out_;  SNK_KEEP(out_);
+    Int k1 = 0;
+    list<std::tuple<Int, Int, Int>> out_ = list<std::tuple<Int, Int, Int>>::to_fill();
+            SNK_KEEP(out_);
     // L79: for i2, j2, k2 in found:
     for (auto held_3 : found) {  SNK_KEEP(held_3);
         auto& [i2, j2, k2] = held_3;
         if (i1 + k1 == i2 && j1 + k1 == j2) {
-            k1 += k2;  SNK_KEEP(k1);
+            k1 += k2;
         } else {
             if (k1 != 0) {
                 out_.append(std::tuple<Int, Int, Int>{i1, j1, k1});
@@ -188,7 +190,7 @@ list<std::tuple<Int, Int, Int>> Places::blocks()
                     SNK_KEEP(values_1);
             i1 = std::get<0>(values_1);  SNK_KEEP(i1);
             j1 = std::get<1>(values_1);  SNK_KEEP(j1);
-            k1 = std::get<2>(values_1);  SNK_KEEP(k1); SNK_DROP(values_1);
+            k1 = std::get<2>(values_1);  SNK_DROP(values_1);
         }
     }
     if (k1 != 0) {
@@ -215,10 +217,10 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
     Int i_to_1 = ahi;
             SNK_ROOTS_IN(py::ctx(), this, alo, ahi, blo, bhi, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) before,
-                    (py::RangeLoop<true>) i_range_1, (Int) i, (Int) x, (Int) started, (Int) j,
-                    (Int) bestsize_2, (Int) j_2, (Int) new_k, (std::tuple<Int, Int, Int>) values_1,
-                    (Int) besti_2, (Int) bestj_2, (Int) k, (std::tuple<Int, Int, Int>) values_2,
-                    (py::shadow::ErasedWide) held_4, (std::tuple<Int, Int, Int>) values_4);
+                    (py::RangeLoop<true>) i_range_1, (Int) i, (Int) started, (Int) j, (Int) j_2,
+                    (std::tuple<Int, Int, Int>) values_1, (Int) besti_2, (Int) bestj_2,
+                    (std::tuple<Int, Int, Int>) values_2, (py::shadow::ErasedWide) held_4,
+                    (std::tuple<Int, Int, Int>) values_4);
             SNK_KEEP(held, held_2, held_3, before);
     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_KEEP(i_range_1);
     {
@@ -227,7 +229,7 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
             // L97: x = a[i]
             Int item_1{};
             SNK_REQUIRE(a.item(i, item_1), 97);
-            Int x = item_1;  SNK_KEEP(x);
+            Int x = item_1;
             Int started = -1;  SNK_KEEP(started);
             // L99: if x >= 0 and sought[x]:
             //          j = self._first[x]
@@ -263,13 +265,13 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                         rest = false;
                         std::int64_t bhi_2 = bhi.value();
                         std::int64_t i_2 = i.value();
-                        Int bestsize_2 = bestsize;  SNK_KEEP(bestsize_2);
+                        Int bestsize_2 = bestsize;
                         Int j_2 = j;  SNK_KEEP(j_2);
                         while (j_2 >= 0 && j_2 < py::small(bhi_2)) {
                             // L105: k = was[j] + 1
                             Int item_5{};
                             SNK_REQUIRE(was.item(j_2, item_5), 105);
-                            Int new_k = item_5 + 1;  SNK_KEEP(new_k);
+                            Int new_k = item_5 + 1;
                             if (!py::within<61>(new_k)) {
                                 rest = true;
                                 break;
@@ -284,8 +286,7 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                                         SNK_KEEP(values_1);
                                 Int besti_2 = std::get<0>(values_1);  SNK_KEEP(besti_2);
                                 Int bestj_2 = std::get<1>(values_1);  SNK_KEEP(bestj_2);
-                                bestsize_2 = std::get<2>(values_1);
-                                        SNK_KEEP(bestsize_2); SNK_DROP(values_1);
+                                bestsize_2 = std::get<2>(values_1);  SNK_DROP(values_1);
                                 besti = besti_2;  SNK_KEEP(held_3);
                                 bestj = bestj_2;  SNK_KEEP(held_3);
                             }
@@ -302,7 +303,7 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                             // L105: k = was[j] + 1
                             Int item_7{};
                             SNK_REQUIRE(was.item(j, item_7), 105);
-                            Int k = item_7 + 1;  SNK_KEEP(k);
+                            Int k = item_7 + 1;
                             SNK_REQUIRE(now.put(j.value() + 1, k), 106);
                             if (k > bestsize) {
                                 // L108: besti, bestj, bestsize = i - k + 1, j - k + 1, k
@@ -409,7 +410,8 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                         Int item_16{};
                         SNK_REQUIRE(a.item(besti_3 + bestsize_3, item_16), 125);
                         and_2 =
-                                item_16 == b[bestj_3 + bestsize_3];
+                                item_16 ==
+                                b[bestj_3 + bestsize_3];
                     }
                     if (!and_2)
                         break;
@@ -442,7 +444,8 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                         Int item_19{};
                         SNK_REQUIRE(a.item(besti + bestsize, item_19), 125);
                         and_3 =
-                                item_19 == b[bestj + bestsize];
+                                item_19 ==
+                                b[bestj + bestsize];
                     }
                     if (!and_3)
                         break;
@@ -461,17 +464,17 @@ Places* text_places(str b, bool autojunk)
     SNK_LIB_FRAME(Places*);
 
     dict<str, Int> numbers;
-    list<str> names;
-    list<Int> places;
-    list<Int> count;
+    list<str> names = list<str>::to_fill();
+    list<Int> places = list<Int>::to_fill();
+    list<Int> count = list<Int>::to_fill();
             SNK_ROOTS_IN(py::ctx(), b, numbers, names, places, count, (py::shadow::ErasedWide) held,
-                    (str) c, (Int) x, (list<bool>) sought, (list<bool>) value_2);
+                    (str) c, (list<bool>) sought, (list<bool>) value_2);
     {
-        auto&& held = b.chars();  SNK_KEEP(held);
+        auto&& held = b.each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
-            Int x = numbers.get(c, -1);  SNK_KEEP(x);
+            Int x = numbers.get(c, -1);
             if (x < 0) {
-                x = py::len(names);  SNK_KEEP(x);
+                x = py::len(names);
                 numbers.set(c, x);
                 names.append(c);
                 count.append(0);

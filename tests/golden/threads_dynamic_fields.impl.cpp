@@ -35,7 +35,7 @@ SNK_SMALL void Node::init_(Any v)
     py::store(this, this->n, 0);
     py::store(this->f, 0.0);
     py::store(this, this->s, py::stored<str>(this, ""));
-    py::store(this, this->xs, py::stored<list<Int>>(this, list<Int>()));  SNK_GC();
+    py::store(this, this->xs, py::stored<list<Int>>(this, list<Int>::to_fill()));
 }
 
 // L21: def work(o, k, bad):
@@ -277,7 +277,8 @@ void main()
                     (Any) tmp_1, (Int) tmp_2, (str) tmp_3);
     Node* o = py::init_rooted(py::make<Node>(), py::box(Int(0)));  SNK_KEEP(o); SNK_CHECK_GC(53);
     bad = py::box(list<Any>::to_fill());  SNK_KEEP(bad); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(55);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();

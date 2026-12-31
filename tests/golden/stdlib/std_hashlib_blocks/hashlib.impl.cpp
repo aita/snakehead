@@ -512,8 +512,8 @@ Int _number_of(str name)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), name, (str) known);
 
-    str known = list<str>{"MD5", "SHA1", "SHA224", "SHA256", "SHA384", "SHA512"}.contains(name)
-            ? name.lower() : name;  SNK_KEEP(known);
+    str known = name == "MD5" || name == "SHA1" || name == "SHA224" || name == "SHA256" ||
+            name == "SHA384" || name == "SHA512" ? name.lower() : name;  SNK_KEEP(known);
     if (!hashlib::NAMES_.contains(known)) {
         // L253: raise ValueError("unsupported hash type " + name)
         SNK_RAISE(py::exception_with<ValueError>(py::box("unsupported hash type " + name)), 253);

@@ -47,7 +47,7 @@ namespace snk::decorplaces {
 // L11: @d def f(x: int) -> int:
 SNK_SMALL Int _decorated_f(Int x)
 {
-    SNK_DEF("f", 11, Int);
+    SNK_DEF_LEAF("f", 11, Int);
 
     // L13: return placelib.f(x)
     Int f_1 = ::snk::placelib::f(x);  SNK_CHECK(13);
@@ -61,7 +61,7 @@ namespace snk::decorplaces {
 // L11: d def f(x: int) -> int:
 SNK_SMALL Int f(Int x)
 {
-    SNK_DEF("wrapped", 11, Int);
+    SNK_DEF_LEAF("wrapped", 11, Int);
 
     // L8: return f(x)
     Int _decorated_f_1 = decorplaces::_decorated_f(x);  SNK_CHECK(8);

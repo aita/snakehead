@@ -11,7 +11,8 @@ How the tables under
 ## What there is
 
 - `detail::Table<K, V>` (`dict.hpp`): entries in insertion order and an index of their positions, probed one slot after
-  another. The hash is Snakehead's own (`hash_key`): no order shows it.
+  another. The hash is Snakehead's own (`TableHash`): no order shows it. (Since 2026-12-31 a slot is 4 bytes, with bits of the
+  hash above the position, here and in `HashedTable`: [dict-speed.md](dict-speed.md), "The index".)
 - A dict whose keys run the program's `__hash__` or `__eq__` has CPython 3.14's table (`HashedTable`), since
   the calls are results of the program and their order is CPython's (SPEC.md 4.2, decided).
 - CPython's set table, slot for slot, for every set: a set prints in its order. It is written three times: `SetTable<K>`

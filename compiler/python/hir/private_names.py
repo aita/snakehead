@@ -81,6 +81,7 @@ NAMES: dict[str, str] = {
     "gzip._GzipReader": "_exactly _fill _next _read_header _skip_text _take _at _data _decoder _end _finished _from _held _length",
     "hashlib._Hash": "_algorithm _state",
     "html.parser.HTMLParser": "_starttag_text",
+    "http.client.HTTPResponse": "_check_closed _enter _own_repr _piece _closed _held _holder",
     "io.BufferedFile": (
         "_check_closed _drop _end_buffer _enter _enter_open _own_repr _piece _settle _shown _shut _at _closed _data "
         "_held _holder _pos _size"
@@ -172,6 +173,13 @@ NAMES: dict[str, str] = {
     "snakehead_pattern.Pattern": "_after _before _ends _fold _pieces _sep _star",
     "snakehead_rational.Rational": "_snakehead_ratio",
     "snakehead_slice.slice": "_start _step _stop",
+    "snakehead_sockets.SocketIO": (
+        "_all_that_comes _check_closed _end _enter _flush_pending _gave _once _own_repr _pending _put _size_left "
+        "_start_buffer _take _take_into _whole _closed _fd _file _flags _held _holder _left _name _parts _seekable "
+        "_size _waiting _waits"
+    ),
+    "socket._Pair": "_check_closed _enter _own_repr _piece _closed _held _holder",
+    "socketserver._SocketWriter": "_check_closed _enter _own_repr _piece _closed _held _holder",
     "string.Template": "_match _substitute",
     "subprocess.CompletedProcess": "_errors _output _stderr _stdout",
     "subprocess.Popen": (
@@ -203,6 +211,10 @@ NAMES: dict[str, str] = {
     "threading.Lock": "_state",
     "threading.RLock": "_acquire_restore _is_owned _release_save _block _count _owner",
     "threading.Thread": "_done",
+    "urllib.response.addbase": "_check_closed _enter _own_repr _piece _closed _held _holder",
+    "urllib.response.addclosehook": "_check_closed _enter _own_repr _piece _closed _held _holder",
+    "urllib.response.addinfo": "_check_closed _enter _own_repr _piece _closed _held _holder",
+    "urllib.response.addinfourl": "_check_closed _enter _own_repr _piece _closed _held _holder",
     "zlib._Compress": "_stream",
     "zlib._Decompress": "_save _stream _zdict",
     "zlib._ZlibDecompressor": "_input _stream",

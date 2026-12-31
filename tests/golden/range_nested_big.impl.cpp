@@ -25,7 +25,7 @@ list<Int> up(Int a, Int b, Int c)
 {
     SNK_DEF("up", 3, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int i_from_1 = a;
     Int i_to_1 = a + 2;
     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -82,7 +82,7 @@ list<Int> down(Int a, Int b, Int c)
 {
     SNK_DEF("down", 13, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     // L15: for i in reversed(range(a, a + 2)):
     //          for j in range(b, b - 3, -1):
     //              if j % 5 == 4:
@@ -188,7 +188,7 @@ list<Int> down(Int a, Int b, Int c)
                             std::uint64_t k_left_1 = py::range_count(k_from_1, k_to_1, k_by_1);
                             for (std::int64_t k = py::range_last(k_from_1, k_to_1, k_by_1).value();
                                     k_left_1-- != 0; k = py::range_next(k, -1)) {  SNK_GC_POLL(19);
-                                if (Int(k) % 3 == 0) {
+                                if (py::small(py::mod64(k, 3)) == 0) {
                                     break;
                                 }
                                 out_.append(py::own::add<1>(i - j, Int(k)));

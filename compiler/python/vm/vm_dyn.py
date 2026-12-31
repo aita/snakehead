@@ -44,7 +44,7 @@ from vm.vm_expr import any_box, box_reg, compare, expr, full_order, int_expr, in
 from vm.vm_iter import dict_iterator, dict_walked, item_of, iterator_op
 from vm.vm_native_table import KNOWN
 from vm.vm_natives import DYN2_OPS, OP_CODES
-from vm.vm_ops import BOX, CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST
+from vm.vm_ops import BOX, CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST, NOT
 from vm.vm_types import (
     ANY,
     BOOL,
@@ -102,9 +102,75 @@ def cmp_op(op: str) -> str:
             return op
 
 
+def typed_tuple(of: Expr, key: Expr) -> Expr | None:
+    """The tuple of typed code that key boxes, of 8 items at most, where of is a dict of dynamic code."""
+    if not is_adict(of.ty):
+        return None
+    match key.e:
+        case Call(CBuiltin(Builtin("any_box")), [x], _):
+            match base_ty(x.ty):
+                case TTuple(items) if 0 < len(items) <= 8:
+                    return x
+                case _:
+                    return None
+        case _:
+            return None
+
+
+def tuple_key(name: str, args: list[Expr]) -> tuple[int, str] | None:
+    """Where the key of an operation on a dict of dynamic code is among args, and the native that looks it up as the
+    tuple of typed code that it is (vm/dynamic.inc, TupleKey)."""
+    n = len(args)
+    if name in ("contains", "notcontains") and n == 2:
+        return None if typed_tuple(args[1], args[0]) is None else (0, "dict.tuple_in")
+    native_of = ""
+    if name == "getitem" and n == 2:
+        native_of = "dict.tuple_item"
+    elif name == "callmethod:get" and n in (2, 3):
+        native_of = "dict.tuple_get"
+    elif name == "setitem" and n == 3:
+        native_of = "dict.tuple_set"
+    elif name == "delitem" and n == 2:
+        native_of = "dict.tuple_del"
+    if native_of == "" or typed_tuple(args[0], args[1]) is None:
+        return None
+    return (1, native_of)
+
+
+def by_tuple(g: Gen, code: Code, line: int, name: str, args: list[Expr], at: int, native_of: str, d: int) -> None:
+    """A dict of dynamic code by a tuple of typed code: no tuple of Anys is made to look it up."""
+    of = args[0] if at == 1 else args[1]
+    given: list[Expr] = []
+    kind: Ty = NONE
+    for i in range(len(args)):
+        key = typed_tuple(of, args[i]) if i == at else None
+        if key is None:
+            given.append(args[i])
+        else:
+            given.append(key)
+            kind = key.ty
+    if name == "callmethod:get" and len(args) == 2:
+        given.append(Expr(Leaf("none"), NONE, line))
+    n = len(given)
+    base = code.temps(n + 1, line)
+    for i in range(n):
+        into(g, code, given[i], base + i)
+    code.abx(LOADI, base + n, type_index(g, kind, line) + BIAS)
+    native(g, code, base, n + 1, native_of)
+    if name == "notcontains":
+        code.abc(NOT, d, base, 0)
+    else:
+        code.move(d, base)
+
+
 def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: list[int], d: int) -> None:
     """A dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window."""
     line = x.line
+    if full_order(len(args), order) == list(range(len(args))):
+        by = tuple_key(name, args)
+        if by is not None:
+            by_tuple(g, code, line, name, args, by[0], by[1], d)
+            return
     if name == "boxlist":
         match args[0].ty:
             case TList() if typed_inside(g, args[0].ty):

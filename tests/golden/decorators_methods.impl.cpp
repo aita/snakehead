@@ -266,7 +266,7 @@ Int C::more(Int x)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(this, x, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS(this, x, t, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -317,12 +317,12 @@ Int C::_decorated_decorators_methods_1_C_fact(Int n)
     SNK_DEF_RECURSIVE("fact", 75, Int);
 
     // L77: return 1 if n <= 1 else n * self.fact(n - 1)
-    Int value_1;  SNK_ROOTS(this, n, value_1, (Int) fact_1);
+    Int value_1;  SNK_ROOTS(this, n, (Int) fact_1);
     if (n <= 1) {
-        value_1 = Int(1);  SNK_KEEP(value_1);
+        value_1 = Int(1);
     } else {
         Int fact_1 = fact(n - 1);  SNK_KEEP(fact_1); SNK_CHECK_GC(77);
-        value_1 = n * fact_1;  SNK_KEEP(value_1);
+        value_1 = n * fact_1;
     }
     return value_1;
 }
@@ -393,7 +393,7 @@ Int inner_closure_5::operator()(C* c, Int x)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(c, x, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS(c, x, t, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

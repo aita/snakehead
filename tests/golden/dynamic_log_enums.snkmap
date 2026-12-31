@@ -56,102 +56,102 @@ g 32
 513 159 def __rsub__(self, other):
 544 160 return other - self._value_ if number(other) else NotImplemented
 559 162 def __mul__(self, other):
-567 163 if other is None or own(other) and hasattr(other, "__rmul__"):
-583 164 return NotImplemented
-586 165 return self._value_ * plain(other)
-633 167 def __rmul__(self, other):
-658 168 return other * self._value_
-667 170 def __truediv__(self, other):
-673 171 return self._value_ / plain(other) if number(other) else NotImplemented
-689 173 def __rtruediv__(self, other):
-712 174 return other / self._value_ if number(other) else NotImplemented
-727 176 def __floordiv__(self, other):
-732 177 return self._value_ // plain(other) if number(other) else NotImplemented
-748 179 def __rfloordiv__(self, other):
-771 180 return other // self._value_ if number(other) else NotImplemented
-786 182 def __mod__(self, other):
-791 183 return self._value_ % plain(other) if number(other) else NotImplemented
-807 185 def __rmod__(self, other):
-830 186 return other % self._value_ if number(other) else NotImplemented
-845 188 def __pow__(self, other):
-850 189 return self._value_ ** plain(other) if number(other) else NotImplemented
-866 191 def __rpow__(self, other):
-871 192 return other**self._value_ if number(other) else NotImplemented
-886 194 def __lshift__(self, other):
-891 195 return self._value_ << plain(other) if number(other) else NotImplemented
-907 197 def __rlshift__(self, other):
-930 198 return other << self._value_ if number(other) else NotImplemented
-945 200 def __rshift__(self, other):
-950 201 return self._value_ >> plain(other) if number(other) else NotImplemented
-966 203 def __rrshift__(self, other):
-989 204 return other >> self._value_ if number(other) else NotImplemented
-1004 206 def __and__(self, other):
-1009 207 return self._value_ & plain(other) if number(other) else NotImplemented
-1025 209 def __rand__(self, other):
-1046 210 return other & self._value_ if number(other) else NotImplemented
-1061 212 def __or__(self, other):
-1066 213 return self._value_ | plain(other) if number(other) else NotImplemented
-1082 215 def __ror__(self, other):
-1103 216 return other | self._value_ if number(other) else NotImplemented
-1118 218 def __xor__(self, other):
-1123 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
-1139 221 def __rxor__(self, other):
-1160 222 return other ^ self._value_ if number(other) else NotImplemented
-1175 224 def __divmod__(self, other):
-1180 225 return divmod(self._value_, plain(other))
-1189 227 def __rdivmod__(self, other):
-1194 228 return divmod(other, self._value_)
-1203 231 def real(self):
-1208 232 return self._value_
-1213 235 def imag(self):
-1215 236 return 0
-1219 239 def numerator(self):
-1224 240 return self._value_
-1229 243 def denominator(self):
-1231 244 return 1
-1235 246 def conjugate(self):
-1241 247 return self._value_.conjugate()
-1250 249 def is_integer(self):
-1256 250 return self._value_.is_integer()
-1265 252 def as_integer_ratio(self):
-1271 253 return self._value_.as_integer_ratio()
-1280 255 def bit_length(self):
-1286 256 return self._value_.bit_length()
-1295 258 def bit_count(self):
-1301 259 return self._value_.bit_count()
-1310 261 def to_bytes(self, *args, **kwds):
-1322 262 return self._value_.to_bytes(*args, **kwds)
-1333 269 def _auto_(members, name, start):
-1339 271 return name.lower()
-1344 273 def __str__(self):
-1349 274 return self._value_
-1357 276 def __format__(self, spec):
-1363 277 return format(self._value_, spec)
-1373 279 def __hash__(self):
-1379 280 return hash(self._value_)
-1389 282 def __len__(self):
-1403 283 return len(self._value_)
-1411 285 def __iter__(self):
-1416 286 return iter(self._value_)
-1424 288 def __contains__(self, part):
-1442 289 return plain(part) in self._value_
-1450 291 def __getitem__(self, key):
-1471 292 return self._value_[key]
-1480 294 def __eq__(self, other):
-1499 295 return self._value_ == plain(other)
-1508 297 def __ne__(self, other):
-1526 298 return self._value_ != plain(other)
-1535 300 def __lt__(self, other):
-1541 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
-1558 303 def __le__(self, other):
-1565 304 return (
-1567 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
-1579 304 return (
-1583 308 def __gt__(self, other):
-1588 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
-1605 311 def __ge__(self, other):
-1612 312 return (
-1614 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
+566 163 if other is None or own(other) and hasattr(other, "__rmul__"):
+582 164 return NotImplemented
+585 165 return self._value_ * plain(other)
+631 167 def __rmul__(self, other):
+656 168 return other * self._value_
+665 170 def __truediv__(self, other):
+671 171 return self._value_ / plain(other) if number(other) else NotImplemented
+687 173 def __rtruediv__(self, other):
+710 174 return other / self._value_ if number(other) else NotImplemented
+725 176 def __floordiv__(self, other):
+730 177 return self._value_ // plain(other) if number(other) else NotImplemented
+746 179 def __rfloordiv__(self, other):
+769 180 return other // self._value_ if number(other) else NotImplemented
+784 182 def __mod__(self, other):
+789 183 return self._value_ % plain(other) if number(other) else NotImplemented
+805 185 def __rmod__(self, other):
+828 186 return other % self._value_ if number(other) else NotImplemented
+843 188 def __pow__(self, other):
+848 189 return self._value_ ** plain(other) if number(other) else NotImplemented
+864 191 def __rpow__(self, other):
+869 192 return other**self._value_ if number(other) else NotImplemented
+884 194 def __lshift__(self, other):
+889 195 return self._value_ << plain(other) if number(other) else NotImplemented
+905 197 def __rlshift__(self, other):
+928 198 return other << self._value_ if number(other) else NotImplemented
+943 200 def __rshift__(self, other):
+948 201 return self._value_ >> plain(other) if number(other) else NotImplemented
+964 203 def __rrshift__(self, other):
+987 204 return other >> self._value_ if number(other) else NotImplemented
+1002 206 def __and__(self, other):
+1007 207 return self._value_ & plain(other) if number(other) else NotImplemented
+1023 209 def __rand__(self, other):
+1044 210 return other & self._value_ if number(other) else NotImplemented
+1059 212 def __or__(self, other):
+1064 213 return self._value_ | plain(other) if number(other) else NotImplemented
+1080 215 def __ror__(self, other):
+1101 216 return other | self._value_ if number(other) else NotImplemented
+1116 218 def __xor__(self, other):
+1121 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
+1137 221 def __rxor__(self, other):
+1158 222 return other ^ self._value_ if number(other) else NotImplemented
+1173 224 def __divmod__(self, other):
+1178 225 return divmod(self._value_, plain(other))
+1187 227 def __rdivmod__(self, other):
+1192 228 return divmod(other, self._value_)
+1201 231 def real(self):
+1206 232 return self._value_
+1211 235 def imag(self):
+1213 236 return 0
+1217 239 def numerator(self):
+1222 240 return self._value_
+1227 243 def denominator(self):
+1229 244 return 1
+1233 246 def conjugate(self):
+1239 247 return self._value_.conjugate()
+1248 249 def is_integer(self):
+1254 250 return self._value_.is_integer()
+1263 252 def as_integer_ratio(self):
+1269 253 return self._value_.as_integer_ratio()
+1278 255 def bit_length(self):
+1284 256 return self._value_.bit_length()
+1293 258 def bit_count(self):
+1299 259 return self._value_.bit_count()
+1308 261 def to_bytes(self, *args, **kwds):
+1320 262 return self._value_.to_bytes(*args, **kwds)
+1331 269 def _auto_(members, name, start):
+1337 271 return name.lower()
+1342 273 def __str__(self):
+1347 274 return self._value_
+1355 276 def __format__(self, spec):
+1361 277 return format(self._value_, spec)
+1371 279 def __hash__(self):
+1377 280 return hash(self._value_)
+1387 282 def __len__(self):
+1401 283 return len(self._value_)
+1409 285 def __iter__(self):
+1414 286 return iter(self._value_)
+1422 288 def __contains__(self, part):
+1440 289 return plain(part) in self._value_
+1448 291 def __getitem__(self, key):
+1469 292 return self._value_[key]
+1478 294 def __eq__(self, other):
+1497 295 return self._value_ == plain(other)
+1506 297 def __ne__(self, other):
+1524 298 return self._value_ != plain(other)
+1533 300 def __lt__(self, other):
+1539 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
+1556 303 def __le__(self, other):
+1563 304 return (
+1565 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
+1578 304 return (
+1582 308 def __gt__(self, other):
+1587 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
+1604 311 def __ge__(self, other):
+1611 312 return (
+1613 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
 1626 312 return (
 1630 316 def __add__(self, other):
 1672 317 if own(other) and hasattr(other, "__radd__"):
@@ -579,181 +579,183 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 105 158 def _holding(self, values: dict[str, Any]) -> Record:
 109 159 return Record(self.time_ns, self.level, self.logger, self.msg, values, self.file, self.line, self.func, self.thread, self.span,
 111 160 self.trace_id, self.span_id)
-119 176 def __init__(self, sink: Sink, plan: int, low: int) -> None:
-121 177 self.sink = sink
-122 178 self.plan = plan
-123 179 self.low = low
-127 208 def __init__(self, plan: int) -> None:
-129 209 self.plan = plan
-133 211 def write(self, r: Record) -> None:
-137 212 _write(self.plan, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func, r.thread, r.span, r.trace_id, r.span_id)
-142 227 def __init__(self, stream: SupportsWrite, kind: int, color: bool, time: bool) -> None:
-144 228 self.stream = stream
-145 229 self.kind = kind
-146 230 self.color = color
-147 231 self.time = time
-151 233 def write(self, r: Record) -> None:
-158 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
-161 235 r.thread, r.span, r.trace_id, r.span_id))
-162 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
-170 241 def __init__(self, number: int) -> None:
-172 242 self.number = number
-176 244 def write(self, s: str, /) -> int:
-178 245 return 0
-186 343 def __init__(self) -> None:
-191 344 self.sink: Sink = stderr()
-193 345 self.stacks: dict[int, list[Sink]] = {}  # of each thread in a `with log.to(...)`
-202 472 def __init__(self, name: str, values: dict[str, Any]) -> None:
-204 473 self._name = name
-205 474 self._values = values
-209 477 def name(self) -> str:
-211 478 return self._name
-215 480 def debug(self, msg: str, /) -> None:
-219 481 _untyped()
-220 482 _deliver({}, self._name, DEBUG, msg, "", 0, "")
-224 484 def info(self, msg: str, /) -> None:
-228 485 _untyped()
-229 486 _deliver({}, self._name, INFO, msg, "", 0, "")
-233 488 def warning(self, msg: str, /) -> None:
-237 489 _untyped()
-238 490 _deliver({}, self._name, WARNING, msg, "", 0, "")
-242 492 def error(self, msg: str, /) -> None:
-246 493 _untyped()
-247 494 _deliver({}, self._name, ERROR, msg, "", 0, "")
-251 496 def log(self, level: int, msg: str, /) -> None:
-255 497 _untyped()
-256 498 _deliver({}, self._name, level, msg, "", 0, "")
-260 500 def enabled(self, level: int, /) -> bool:
-262 501 return _wanted(self._name, level)
-267 503 def bind(self) -> Logger:
-272 505 return self._bind({})
-277 507 def _bind(self, values: dict[str, Any]) -> Logger:
-284 509 for k, v in self._values.items():
-288 510 if k not in values:
-289 511 values[k] = v
-293 509 for k, v in self._values.items():
-294 512 return Logger(self._name, values)
-303 32 def _level(n: int) -> int:
-305 34 return max(1 - _NEVER, min(n, _NEVER - 1))
-310 43 def _set_level(level: int) -> None: ...
-316 47 def _set_levels(spec: str) -> None: ...
-322 51 def _set_redact(keys: str) -> None: ...
-328 55 def _set_values(values: dict[str, Any]) -> None: ...
-336 59 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
-342 75 def _set_route(plan: int, low: int) -> None: ...
-348 79 def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
-354 91 def _enter_sink() -> bool: ...
-360 95 def _leave_sink() -> None: ...
-366 99 def _complain(kind: int, text: str) -> None: ...
-372 103 def _wanted(name: str, level: int) -> bool: ...
-378 107 def _now() -> int: ...
-384 111 def _thread() -> int: ...
-392 115 def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str,
-404 120 def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str,
-420 125 def _safe_str(exc: BaseException, /) -> str: ...
-426 190 def _same(a: Sink, b: Sink) -> bool: ...
-432 193 def _known(sink: Sink) -> _BuiltIn:
-436 194 for b in _made:
-439 195 if _same(b.sink, sink):
-440 196 return b
-444 197 return _BuiltIn(sink, 0, -_NEVER)
-449 200 def _remember(sink: Sink, plan: int, low: int) -> Sink:
-453 201 if len(_made) >= _KEPT:
-454 202 del _made[0]
-456 203 _made.append(_BuiltIn(sink, plan, low))
-457 204 return sink
-461 215 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
-466 216 return _sink_of(_plan(kind, stream, color, time))
-472 219 def _sink_of(plan: int) -> Sink:
-476 220 for b in _made:
-477 221 if b.plan == plan and b.low == _NEVER:
-478 222 return b.sink
-483 223 return _remember(_Planned(plan).write, plan, _NEVER)
-495 248 def stderr() -> Sink:
-500 250 return _planned(1, 2, False, True)
-506 253 def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
-510 255 if isinstance(stream, _Std):
-512 256 return _planned(2, stream.number, color, time)
-516 257 return _Streamed(stream, 2, color, time).write
-525 280 def _said(e: Exception) -> str:
-529 281 name, text = type(e).__name__, _safe_str(e)
-532 282 return f"{name}: {text}" if text else name
-536 285 def _sink_raised(e: Exception) -> None:
-540 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
-552 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
-561 355 if values is not None:
-562 356 for k in values:
-565 357 if k in _OWN_KEYS:
-568 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-574 356 for k in values:
-576 359 if redact is not None:
-578 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-587 361 if values is not None:
-588 362 _set_values(values)
-590 363 if level is not None:
-591 364 _set_level(level)
-593 365 if levels is not None:
-595 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-608 367 if sink is not None:
-609 368 b = _known(sink)
-610 369 _state.sink = sink
-611 370 _set_deliver(_deliver)
-612 371 _set_route(b.plan, b.low)
-618 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-624 375 if _enter_sink():
-625 376 try:
-627 377 thread = _thread()
-628 378 stack = _state.stacks.get(thread)
-631 379 sink = stack[-1] if stack is not None else _state.sink
-641 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 626 643
-644 382 _sink_raised(e)
-l 644 645
-646 384 _leave_sink()
-l 646 647
-656 464 def _untyped() -> None:
-662 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-674 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-676 516 return Logger(name, values)
-680 524 def info(msg: str, /) -> None:
-684 525 _untyped()
-685 526 _deliver({}, "", INFO, msg, "", 0, "")
-689 552 def logger(name: str, /) -> Logger:
-693 553 return _logger(name, {})
-697 185 _made: Final[list[_BuiltIn]] = []
-704 348 _state: Final = _State()
-706 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-715 185 _made: Final[list[_BuiltIn]] = []
-g 870
-871 185 _made: Final[list[_BuiltIn]] = []
-g 939
-940 185 _made: Final[list[_BuiltIn]] = []
-g 943
-944 185 _made: Final[list[_BuiltIn]] = []
-g 977
-978 185 _made: Final[list[_BuiltIn]] = []
-g 998
-999 185 _made: Final[list[_BuiltIn]] = []
-g 1002
-1003 185 _made: Final[list[_BuiltIn]] = []
-g 1025
-1026 185 _made: Final[list[_BuiltIn]] = []
+120 176 def __init__(self, sink: Sink, plan: int, low: int) -> None:
+122 177 self.sink = sink
+123 178 self.plan = plan
+124 179 self.low = low
+128 208 def __init__(self, plan: int) -> None:
+130 209 self.plan = plan
+134 211 def write(self, r: Record) -> None:
+138 212 _write(self.plan, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func, r.thread, r.span, r.trace_id, r.span_id)
+143 227 def __init__(self, stream: SupportsWrite, kind: int, color: bool, time: bool) -> None:
+145 228 self.stream = stream
+146 229 self.kind = kind
+147 230 self.color = color
+148 231 self.time = time
+152 233 def write(self, r: Record) -> None:
+159 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
+162 235 r.thread, r.span, r.trace_id, r.span_id))
+166 234 self.stream.write(_format(self.kind, self.color, self.time, r.time_ns, r.level, r.logger, r.msg, r.values, r.file, r.line, r.func,
+174 241 def __init__(self, number: int) -> None:
+176 242 self.number = number
+180 244 def write(self, s: str, /) -> int:
+182 245 return 0
+190 343 def __init__(self) -> None:
+195 344 self.sink: Sink = stderr()
+197 345 self.stacks: dict[int, list[Sink]] = {}  # of each thread in a `with log.to(...)`
+206 472 def __init__(self, name: str, values: dict[str, Any]) -> None:
+208 473 self._name = name
+209 474 self._values = values
+213 477 def name(self) -> str:
+215 478 return self._name
+219 480 def debug(self, msg: str, /) -> None:
+223 481 _untyped()
+224 482 _deliver({}, self._name, DEBUG, msg, "", 0, "")
+228 484 def info(self, msg: str, /) -> None:
+232 485 _untyped()
+233 486 _deliver({}, self._name, INFO, msg, "", 0, "")
+237 488 def warning(self, msg: str, /) -> None:
+241 489 _untyped()
+242 490 _deliver({}, self._name, WARNING, msg, "", 0, "")
+247 492 def error(self, msg: str, /) -> None:
+251 493 _untyped()
+252 494 _deliver({}, self._name, ERROR, msg, "", 0, "")
+257 496 def log(self, level: int, msg: str, /) -> None:
+261 497 _untyped()
+262 498 _deliver({}, self._name, level, msg, "", 0, "")
+266 500 def enabled(self, level: int, /) -> bool:
+268 501 return _wanted(self._name, level)
+273 503 def bind(self) -> Logger:
+278 505 return self._bind({})
+283 507 def _bind(self, values: dict[str, Any]) -> Logger:
+290 509 for k, v in self._values.items():
+294 510 if k not in values:
+295 511 values[k] = v
+299 509 for k, v in self._values.items():
+300 512 return Logger(self._name, values)
+309 32 def _level(n: int) -> int:
+311 34 return max(1 - _NEVER, min(n, _NEVER - 1))
+316 43 def _set_level(level: int) -> None: ...
+322 47 def _set_levels(spec: str) -> None: ...
+328 51 def _set_redact(keys: str) -> None: ...
+334 55 def _set_values(values: dict[str, Any]) -> None: ...
+342 59 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
+348 75 def _set_route(plan: int, low: int) -> None: ...
+354 79 def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
+360 91 def _enter_sink() -> bool: ...
+366 95 def _leave_sink() -> None: ...
+372 99 def _complain(kind: int, text: str) -> None: ...
+378 103 def _wanted(name: str, level: int) -> bool: ...
+384 107 def _now() -> int: ...
+390 111 def _thread() -> int: ...
+398 115 def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str,
+410 120 def _format(kind: int, color: bool, time: bool, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str,
+426 125 def _safe_str(exc: BaseException, /) -> str: ...
+432 190 def _same(a: Sink, b: Sink) -> bool: ...
+438 193 def _known(sink: Sink) -> _BuiltIn:
+442 194 for b in _made:
+445 195 if _same(b.sink, sink):
+446 196 return b
+450 197 return _BuiltIn(sink, 0, -_NEVER)
+455 200 def _remember(sink: Sink, plan: int, low: int) -> Sink:
+459 201 if len(_made) >= _KEPT:
+460 202 del _made[0]
+462 203 _made.append(_BuiltIn(sink, plan, low))
+463 204 return sink
+467 215 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
+472 216 return _sink_of(_plan(kind, stream, color, time))
+478 219 def _sink_of(plan: int) -> Sink:
+482 220 for b in _made:
+483 221 if b.plan == plan and b.low == _NEVER:
+484 222 return b.sink
+489 223 return _remember(_Planned(plan).write, plan, _NEVER)
+501 248 def stderr() -> Sink:
+506 250 return _planned(1, 2, False, True)
+512 253 def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
+516 255 if isinstance(stream, _Std):
+518 256 return _planned(2, stream.number, color, time)
+522 257 return _Streamed(stream, 2, color, time).write
+531 280 def _said(e: Exception) -> str:
+535 281 name, text = type(e).__name__, _safe_str(e)
+538 282 return f"{name}: {text}" if text else name
+542 285 def _sink_raised(e: Exception) -> None:
+546 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
+558 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
+567 355 if values is not None:
+568 356 for k in values:
+571 357 if k in _OWN_KEYS:
+574 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
+580 356 for k in values:
+582 359 if redact is not None:
+584 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+593 361 if values is not None:
+594 362 _set_values(values)
+596 363 if level is not None:
+597 364 _set_level(level)
+599 365 if levels is not None:
+601 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+614 367 if sink is not None:
+615 368 b = _known(sink)
+616 369 _state.sink = sink
+617 370 _set_deliver(_deliver)
+618 371 _set_route(b.plan, b.low)
+624 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+631 375 if _enter_sink():
+632 376 try:
+633 377 thread = _thread()
+634 378 stack = _state.stacks.get(thread)
+637 379 sink = stack[-1] if stack is not None else _state.sink
+647 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 633 649
+650 382 _sink_raised(e)
+l 650 651
+652 384 _leave_sink()
+l 652 653
+662 464 def _untyped() -> None:
+668 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+680 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+682 516 return Logger(name, values)
+686 524 def info(msg: str, /) -> None:
+690 525 _untyped()
+691 526 _deliver({}, "", INFO, msg, "", 0, "")
+695 552 def logger(name: str, /) -> Logger:
+699 553 return _logger(name, {})
+703 185 _made: Final[list[_BuiltIn]] = []
+710 348 _state: Final = _State()
+712 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+721 185 _made: Final[list[_BuiltIn]] = []
+g 876
+877 185 _made: Final[list[_BuiltIn]] = []
+g 927
+928 185 _made: Final[list[_BuiltIn]] = []
+g 958
+959 185 _made: Final[list[_BuiltIn]] = []
+g 962
+963 185 _made: Final[list[_BuiltIn]] = []
+g 996
+997 185 _made: Final[list[_BuiltIn]] = []
+g 1017
+1018 185 _made: Final[list[_BuiltIn]] = []
+g 1021
+1022 185 _made: Final[list[_BuiltIn]] = []
 g 1044
 1045 185 _made: Final[list[_BuiltIn]] = []
-g 1048
-1049 185 _made: Final[list[_BuiltIn]] = []
-g 1052
-1053 185 _made: Final[list[_BuiltIn]] = []
-g 1056
-1057 185 _made: Final[list[_BuiltIn]] = []
-g 1060
-1061 185 _made: Final[list[_BuiltIn]] = []
-g 1064
-1065 185 _made: Final[list[_BuiltIn]] = []
-g 1068
-1069 185 _made: Final[list[_BuiltIn]] = []
-g 1072
-1073 185 _made: Final[list[_BuiltIn]] = []
+g 1063
+1064 185 _made: Final[list[_BuiltIn]] = []
+g 1067
+1068 185 _made: Final[list[_BuiltIn]] = []
+g 1071
+1072 185 _made: Final[list[_BuiltIn]] = []
+g 1075
+1076 185 _made: Final[list[_BuiltIn]] = []
+g 1079
+1080 185 _made: Final[list[_BuiltIn]] = []
+g 1083
+1084 185 _made: Final[list[_BuiltIn]] = []
+g 1087
+1088 185 _made: Final[list[_BuiltIn]] = []
+g 1091
+1092 185 _made: Final[list[_BuiltIn]] = []
 file dynamic_log_enums.cppm dynamic_log_enums.py
 27 10 class Color(Enum):
 35 15 class Level(IntEnum):

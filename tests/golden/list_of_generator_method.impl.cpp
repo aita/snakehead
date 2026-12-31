@@ -217,7 +217,7 @@ list<Int> C::both()
     SNK_DEF("both", 18, list<Int>);
 
     // L19: return list(self.gen()) + [len(set(self.it()))]
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int elt;
     list_of_generator_method::C_gen* C_gen_1 = py::make<list_of_generator_method::C_gen>(this);
             SNK_ROOTS(this, comp, elt, C_gen_1, (set<str>) comp_2, (str) elt_2,
@@ -244,7 +244,7 @@ list<str> local()
 
     C* c = py::init(py::make<C>());
     // L28: return list(c.it())
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     list_of_generator_method::C_it* C_it_1 = py::make<list_of_generator_method::C_it>(c);
             SNK_ROOTS(comp, elt, C_it_1);
@@ -262,7 +262,7 @@ void snk_h_top()
 
     list_of_generator_method::obj = py::stored_global<C*>(py::init(py::make<C>()));
     // L32: print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int elt;
     list_of_generator_method::C_gen* C_gen_1 =
             py::make<list_of_generator_method::C_gen>(list_of_generator_method::obj);
@@ -273,7 +273,7 @@ void snk_h_top()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(C_gen_1); SNK_CHECK_GC(32);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     list_of_generator_method::gen* gen_1 = py::make<list_of_generator_method::gen>();
             SNK_KEEP(gen_1);

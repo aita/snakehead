@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::numeric_bound {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Object, py::list;
+using py::Int, py::Object, py::list;
 
 }  // namespace snk::numeric_bound
 
@@ -147,19 +147,29 @@ template <> inline Int dot<Int>(list<Int> a, list<Int> b, Int zero)
     SNK_DEF("dot", 17, Int);
 
     // L18: return total([x * y for x, y in zip(a, b)], zero)
-    list<Int> comp;
-    std::pair<Int, Int> item18_28;
-            SNK_ROOTS(a, b, zero, comp, item18_28, (Iterator<std::pair<Int, Int>>*) generator_1,
-                    (py::shadow::ErasedWide) held);
-    Iterator<std::pair<Int, Int>>* generator_1 = py::zip_iter(py::iter_list(a), py::iter_list(b));
-            SNK_KEEP(generator_1); SNK_DROP(a, b); SNK_GC();
-    while (generator_1->next(item18_28)) {  SNK_KEEP(item18_28); SNK_GC_POLL(18);
+    list<Int> comp = list<Int>::to_fill();
+    list<Int> from0_1_item18_28 = a;
+    list<Int> from1_1_item18_28 = b;
+            SNK_ROOTS(zero, comp, from0_1_item18_28, from1_1_item18_28,
+                    (py::shadow::ErasedWide) held, (Int) total_1);
+    for (std::int64_t k1_item18_28 = 0; k1_item18_28 < std::int64_t{1152921504606846975};
+            k1_item18_28++) {  SNK_GC_POLL(18);
+        if (py::small(k1_item18_28) >= py::len(from0_1_item18_28)) {
+            break;
+        }
+        Int now0_1_item18_28 = from0_1_item18_28.unchecked(k1_item18_28);
+        if (py::small(k1_item18_28) >= py::len(from1_1_item18_28)) {
+            break;
+        }
+        Int now1_1_item18_28 = from1_1_item18_28.unchecked(k1_item18_28);
+        std::pair<Int, Int> item18_28 = std::pair<Int, Int>{now0_1_item18_28, now1_1_item18_28};
         auto held = item18_28;  SNK_KEEP(held);
         auto& [x, y] = held;
         comp.append(x * y);
     }
-            SNK_DROP(generator_1, item18_28); SNK_CHECK(18);
-    Int total_1 = numeric_bound::total<Int>(comp, zero);  SNK_CHECK(18);
+            SNK_DROP(from0_1_item18_28, from1_1_item18_28);
+    Int total_1 = numeric_bound::total<Int>(comp, zero);
+            SNK_KEEP(total_1); SNK_DROP(comp, zero); SNK_CHECK_GC(18);
     return total_1;
 }
 
@@ -169,21 +179,29 @@ template <> inline std::int8_t dot<std::int8_t>(list<std::int8_t> a, list<std::i
     SNK_DEF("dot", 17, std::int8_t);
 
     // L18: return total([x * y for x, y in zip(a, b)], zero)
-    list<std::int8_t> comp;
-    std::pair<std::int8_t, std::int8_t> item18_28;
-            SNK_ROOTS(a, b, comp, item18_28,
-                    (Iterator<std::pair<std::int8_t, std::int8_t>>*) generator_1,
-                    (py::shadow::ErasedWide) held);
-    Iterator<std::pair<std::int8_t, std::int8_t>>* generator_1 =
-            py::zip_iter(py::iter_list(a), py::iter_list(b));
-            SNK_KEEP(generator_1); SNK_DROP(a, b); SNK_GC();
-    while (generator_1->next(item18_28)) {  SNK_KEEP(item18_28); SNK_GC_POLL(18);
+    list<std::int8_t> comp = list<std::int8_t>::to_fill();
+    list<std::int8_t> from0_1_item18_28 = a;
+    list<std::int8_t> from1_1_item18_28 = b;
+            SNK_ROOTS(comp, from0_1_item18_28, from1_1_item18_28, (py::shadow::ErasedWide) held);
+    for (std::int64_t k1_item18_28 = 0; k1_item18_28 < std::int64_t{1152921504606846975};
+            k1_item18_28++) {  SNK_GC_POLL(18);
+        if (py::small(k1_item18_28) >= py::len(from0_1_item18_28)) {
+            break;
+        }
+        std::int8_t now0_1_item18_28 = from0_1_item18_28.unchecked(k1_item18_28);
+        if (py::small(k1_item18_28) >= py::len(from1_1_item18_28)) {
+            break;
+        }
+        std::int8_t now1_1_item18_28 = from1_1_item18_28.unchecked(k1_item18_28);
+        std::pair<std::int8_t, std::int8_t> item18_28 =
+                std::pair<std::int8_t, std::int8_t>{now0_1_item18_28, now1_1_item18_28};
         auto held = item18_28;  SNK_KEEP(held);
         auto& [x, y] = held;
         comp.append(py::fixed_mul<std::int8_t>(x, y));
     }
-            SNK_DROP(generator_1, item18_28); SNK_CHECK(18);
-    std::int8_t total_1 = numeric_bound::total<std::int8_t>(comp, zero);  SNK_CHECK(18);
+            SNK_DROP(from0_1_item18_28, from1_1_item18_28);
+    std::int8_t total_1 = numeric_bound::total<std::int8_t>(comp, zero);
+            SNK_DROP(comp); SNK_CHECK_GC(18);
     return total_1;
 }
 

@@ -181,8 +181,8 @@ template <> list<Any> Pattern<str>::findall(str string, Int pos, Int endpos)
     SNK_LIB_FRAME(list<Any>);
 
     list<Any> out_ = list<Any>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, out_, (list<str>) _findall_texts_1,
-                    (str) text, (list<tuple_of<str>>) _findall_groups_1, (tuple_of<str>) groups);
+            SNK_ROOTS_IN(py::ctx(), this, out_, (list<str>) _findall_texts_1, (str) text,
+                    (list<tuple_of<str>>) _findall_groups_1, (tuple_of<str>) groups);
     if (this->groups <= 1) {
         // L453: for text in self._findall_texts(string, pos, endpos):
         //           out.append(text)
@@ -211,9 +211,8 @@ template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
     SNK_LIB_FRAME(list<Any>);
 
     list<Any> out_ = list<Any>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, out_, (list<bytes>) _findall_texts_1,
-                    (bytes) text, (list<tuple_of<bytes>>) _findall_groups_1,
-                    (tuple_of<bytes>) groups);
+            SNK_ROOTS_IN(py::ctx(), this, out_, (list<bytes>) _findall_texts_1, (bytes) text,
+                    (list<tuple_of<bytes>>) _findall_groups_1, (tuple_of<bytes>) groups);
     if (this->groups <= 1) {
         // L453: for text in self._findall_texts(string, pos, endpos):
         //           out.append(text)
@@ -245,13 +244,13 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
 
     Template_<str>* template_ = nullptr;
             SNK_ROOTS_IN(py::ctx(), this, repl, string, count, template_, (re::_engine::State*) st,
-                    (list<str>) out_, (Int) n, (Match<str>*) _found_1, (Int) k_from_1, (Int) k_to_1,
+                    (list<str>) out_, (Int) n, (Match<str>*) _found_1,
                     (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
     if (repl.index() == 1) {
         template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(538);
     }
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(539);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     std::int64_t last = st->begin;
     Int n = 0;  SNK_KEEP(n);
     // L543: while (count == 0 or n < count) and st.search():
@@ -305,13 +304,12 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
             //           else:
             //               out.append(_marked(string, st, i - 1))
             //           out.append(template.literals[k + 1])
-            Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-            Int k_to_1 = py::len(template_->groups);  SNK_KEEP(k_to_1);
+            Int k_from_1 = Int(0);
+            Int k_to_1 = py::len(template_->groups);
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
             py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    SNK_KEEP(k_from_1, k_to_1);
             if (k_cut_1) {
                 py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                         SNK_KEEP(k_range_1);
@@ -381,13 +379,13 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
 
     Template_<bytes>* template_ = nullptr;
             SNK_ROOTS_IN(py::ctx(), this, repl, string, count, template_, (re::_engine::State*) st,
-                    (list<bytes>) out_, (Int) n, (Match<bytes>*) _found_1, (Int) k_from_1,
-                    (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
+                    (list<bytes>) out_, (Int) n, (Match<bytes>*) _found_1,
+                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
     if (repl.index() == 1) {
         template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(538);
     }
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(539);
-    list<bytes> out_;  SNK_KEEP(out_);
+    list<bytes> out_ = list<bytes>::to_fill();  SNK_KEEP(out_);
     std::int64_t last = st->begin;
     Int n = 0;  SNK_KEEP(n);
     // L543: while (count == 0 or n < count) and st.search():
@@ -441,13 +439,12 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
             //           else:
             //               out.append(_marked(string, st, i - 1))
             //           out.append(template.literals[k + 1])
-            Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-            Int k_to_1 = py::len(template_->groups);  SNK_KEEP(k_to_1);
+            Int k_from_1 = Int(0);
+            Int k_to_1 = py::len(template_->groups);
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
             py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    SNK_KEEP(k_from_1, k_to_1);
             if (k_cut_1) {
                 py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                         SNK_KEEP(k_range_1);
@@ -545,7 +542,7 @@ namespace snk::re {
 // L192: def _flags_text(flags: int) -> str:
 str _flags_text(Int flags)
 {
-    list<str> names;
+    list<str> names = list<str>::to_fill();
     // L194: for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16,
     //         "re.DOTALL"),
     {

@@ -40,9 +40,9 @@ void main()
     SNK_DEF("main", 15, void);
     SNK_ROOTS((dict<str, Int>) counts, (Int) n, (py::shadow::ErasedWide) held,
             (std::pair<str, Int>) item17_8, (Int) snk_u, (Int) item_1, (Int) total,
-            (py::shadow::ErasedWide) held_2, (Int) n_item_1, (str) k, (Int) removed,
-            (set<Int>) seen, (py::shadow::ErasedWide) held_3, (Int) x, (set<Int>) odd,
-            (dict<Int, Int>) squares, (dict<Int, Int>) empty);
+            (py::shadow::ErasedWide) held_2, (Int) removed, (set<Int>) seen,
+            (py::shadow::ErasedWide) held_3, (Int) x, (set<Int>) odd, (dict<Int, Int>) squares,
+            (dict<Int, Int>) empty);
 
     dict<str, Int> counts = containers::word_counts(list<str>{"b", "a", "b", "c", "a", "b"});
             SNK_KEEP(counts); SNK_CHECK_GC(16);
@@ -67,12 +67,12 @@ void main()
     Int total = 0;  SNK_KEEP(total);
     {
         auto&& held_2 = counts.values();  SNK_KEEP(held_2); SNK_GC();
-        for (Int n_item_1 : held_2) {  SNK_KEEP(n_item_1);
+        for (Int n_item_1 : held_2) {
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(22);
             total += n;  SNK_KEEP(total); SNK_GC_BIG(total);
         }
     }
-    for (str k : counts) {  SNK_KEEP(k); SNK_POLL(24);
+    for (str k : counts) {  SNK_POLL(24);
         total += py::len(k);  SNK_KEEP(total); SNK_GC_BIG(total);
     }
     py::print("total", total);  SNK_CHECK_GC(26);

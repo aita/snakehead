@@ -148,7 +148,7 @@ Int garbage(Int turns)
 {
     SNK_DEF("garbage", 34, Int);
 
-    list<list<Int>> kept;
+    list<list<Int>> kept = list<list<Int>>::to_fill();
     Int n = 0;
     // L37: for i in range(turns):
     //          kept.append([i, i + 1])
@@ -161,7 +161,7 @@ Int garbage(Int turns)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(kept, n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -171,7 +171,7 @@ Int garbage(Int turns)
             kept.append(list<Int>{i_big_1, i_big_1 + 1});
             if (py::len(kept) > 100) {
                 n = py::own::add<1>(n, py::len(kept));  SNK_KEEP(n);
-                kept = list<list<Int>>();  SNK_KEEP(kept);
+                kept = list<list<Int>>::to_fill();  SNK_KEEP(kept);
             }
         }
                 SNK_GC();
@@ -182,7 +182,7 @@ Int garbage(Int turns)
                 kept.append(list<Int>{i, Int(i) + 1});
                 if (py::len(kept) > 100) {
                     n = py::own::add<1>(n, py::len(kept));  SNK_KEEP(n);
-                    kept = list<list<Int>>();  SNK_KEEP(kept);
+                    kept = list<list<Int>>::to_fill();  SNK_KEEP(kept);
                 }
             }
         }
@@ -195,7 +195,7 @@ void main()
 {
     SNK_DEF("main", 45, void);
 
-    list<Runs*> comp;
+    list<Runs*> comp = list<Runs*>::to_fill();
             SNK_ROOTS(comp, (list<Runs*>) threads, (Runs*) t, (Runs*) t_item_1, (Int) garbage_1,
                     (Runs*) t_item_2, (list<Int>) comp_2, (Runs*) t_2,
                     (::snk::subprocess::_snk_class_Popen_bytes*) child, (list<Waits*>) comp_3,
@@ -252,7 +252,7 @@ void main()
     ::snk::subprocess::_snk_class_Popen_bytes* child =
             py::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_bytes",
             "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_KEEP(child); SNK_CHECK_GC(53);
-    list<Waits*> comp_3;  SNK_KEEP(comp_3);
+    list<Waits*> comp_3 = list<Waits*>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t ZuZu54_12 = 0; ZuZu54_12 < 4; ) {  SNK_GC_POLL(54);
         const std::int64_t ZuZu54_12_end_1 = py::range_block_end(ZuZu54_12, 4, 1);
         for (; ZuZu54_12 < ZuZu54_12_end_1; ZuZu54_12++) {  SNK_GC();

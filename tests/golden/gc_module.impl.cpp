@@ -46,8 +46,7 @@ Int churn(Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Node*) node);
+            SNK_ROOTS(total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Node*) node);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -132,9 +131,9 @@ void main()
     bool snk_u = ::snk::gc::isenabled();
     bool snk_u_1 = ::snk::gc::isenabled();
             SNK_ROOTS((list<Node*>) comp, (list<Node*>) keep, (Int) held_1, (Int) sum_of_comp,
-                    (Node*) node, (py::shadow::ErasedWide) held, (Int) generation);
+                    (py::shadow::ErasedWide) held, (Int) generation);
     py::print(snk_u, snk_u_1);  SNK_GC();
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -154,7 +153,7 @@ void main()
     // L62: print(isenabled(), sum(node.n for node in keep))
     bool snk_u_2 = ::snk::gc::isenabled();
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Node* node : keep) {  SNK_KEEP(node); SNK_POLL(62);
+    for (Node* node : keep) {  SNK_POLL(62);
         sum_of_comp += node->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(keep);

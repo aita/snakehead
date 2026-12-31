@@ -10,9 +10,9 @@ _islice: may raise ValueError, IndexError, MemoryError, OverflowError; may alloc
 _advance: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 453 resumes a generator, which may do anything
 permutations: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 671 allocates a list
 _permutations: may raise IndexError; may allocate: line 679 is a generator, whose call allocates its frame
-combinations: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 720 allocates a list
-_combinations: may raise IndexError; may allocate: line 723 is a generator, whose call allocates its frame
-starmap: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 778 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 721 allocates a list
+_combinations: may raise IndexError; may allocate: line 724 is a generator, whose call allocates its frame
+starmap: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 781 is a generator, whose call allocates its frame
 [std_itertools_inline.py]
 add: noraise; may allocate: line 9 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 label: may raise MemoryError, OverflowError; may allocate: line 13 allocates a str

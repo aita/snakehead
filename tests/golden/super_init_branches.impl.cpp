@@ -84,7 +84,7 @@ SNK_SMALL void Matched::init_(str kind)
 {
     SNK_DEF("__init__", 41, void);
 
-    this->kind = py::stored<str>(this, kind);  SNK_ROOTS(this, kind);
+    this->kind = py::stored<str>(this, kind);
     if (kind == "one") {
         Base::init_(1);  SNK_CHECK_GC(45);
     } else {
@@ -252,9 +252,9 @@ void churn(Int count)
 
     Int made = 0;
     Int bad = 0;
-    list<Checked*> kept;
-            SNK_ROOTS(made, bad, kept, (Checked*) p, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) t, (Checked*) p_item_1);
+    list<Checked*> kept = list<Checked*>::to_fill();
+            SNK_ROOTS(made, bad, kept, (Checked*) p, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Int) t);
     Checked* p;
     // L142: for i in range(count):
     //           try:
@@ -266,13 +266,12 @@ void churn(Int count)
     //                   kept.append(p)
     //           except Bad as e:
     //               bad += e.code % 7
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = count;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = count;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -305,13 +304,13 @@ void churn(Int count)
                     // L144: p: Checked = Picky(i)
                     Picky* picky_2 = py::init_rooted(py::make<Picky>(), i);  SNK_CHECK(144);
                     p = picky_2;  SNK_KEEP(p);
-                    if (Int(i) % 5 == 0) {
+                    if (py::small(py::mod64(i, 5)) == 0) {
                         // L146: p = Lazy(i)
                         Lazy* lazy_2 = py::init_rooted(py::make<Lazy>(), i);  SNK_CHECK(146);
                         p = lazy_2;  SNK_KEEP(p);
                     }
                     made += 1;  SNK_KEEP(made);
-                    if (Int(i) % 997 == 0) {
+                    if (py::small(py::mod64(i, 997)) == 0) {
                         kept.append(p);
                     }
                 } SNK_EXCEPT(Bad, e) {
@@ -321,7 +320,7 @@ void churn(Int count)
         }
     }
     Int t = 0;  SNK_KEEP(t);
-    for (Checked* p_item_1 : kept) {  SNK_KEEP(p_item_1);
+    for (Checked* p_item_1 : kept) {
         p = p_item_1;  SNK_KEEP(p); SNK_POLL(153);
         if (py::is<Lazy>(p)) {
             t += py::len(static_cast<Lazy*>(p)->mine);  SNK_KEEP(t); SNK_GC_BIG(t);

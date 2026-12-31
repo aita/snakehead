@@ -83,8 +83,9 @@ list<str> lam()
 
     py::Cell<ValueError*>* e = py::make<py::Cell<ValueError*>>();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
-    list<str> out_;
-    list<fn<str()>> fs;  SNK_ROOTS(e, clause_e, out_, fs, (fn<str()>) f);
+    list<str> out_ = list<str>::to_fill();
+    list<fn<str()>> fs = list<fn<str()>>::to_fill();
+            SNK_ROOTS(e, clause_e, out_, fs, (fn<str()>) f);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(19);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

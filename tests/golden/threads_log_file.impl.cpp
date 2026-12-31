@@ -49,8 +49,8 @@ void work(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(k, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) pad_16_51_, (Optional<dict<str, Any>>) made_16_51_);
+            SNK_ROOTS(k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) pad_16_51_,
+                    (Optional<dict<str, Any>>) made_16_51_);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -78,7 +78,7 @@ void work(Int k)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L16: log.info("m", k=k, i=i, pad="x" * (i % 40))
-                str value_2 = str("x") * (Int(i) % 40);  SNK_CHECK(16);
+                str value_2 = str("x") * py::small(py::mod64(i, 40));  SNK_CHECK(16);
                 str pad_16_51_ = value_2;  SNK_KEEP(pad_16_51_);
                 if (py::log::on<"threads_log_file", 20>()) {
                     Optional<dict<str, Any>> made_16_51_ =
@@ -163,7 +163,8 @@ void main()
         ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
                 Optional<dict<str, Int>>{py::nothing}, File_1, Optional<list<str>>{py::nothing},
                 Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(23);
-        list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+        list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+                SNK_KEEP(comp);
         // L24: [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
         Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
         Int k_to_1 = py::load_global(threads_log_file::THREADS);  SNK_KEEP(k_to_1);

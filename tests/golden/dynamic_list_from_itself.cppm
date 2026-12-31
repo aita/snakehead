@@ -100,7 +100,7 @@ list<std::variant<double, Int>> numbers(Int n);
 list<std::variant<double, Int>> halves(Int n);
 
 // L73: def later(n):
-Any later(Int n);
+list<std::variant<double, Int, str>> later(Int n);
 
 // L82: def flags(n):
 Any flags(Int n);

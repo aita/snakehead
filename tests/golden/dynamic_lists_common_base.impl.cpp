@@ -189,7 +189,7 @@ list<Any> base_first(Int n)
 {
     SNK_DEF("base_first", 35, list<Any>);
 
-    list<Item*> items;
+    list<Item*> items = list<Item*>::to_fill();
     // L37: for i in range(n):
     //          if i % 2 == 0:
     //              items.append(Item(i))
@@ -201,8 +201,8 @@ list<Any> base_first(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, items, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Item*) item_1, (list<Any>) comp, (Item*) x);
+            SNK_ROOTS(n, items, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Item*) item_1,
+                    (list<Any>) comp, (Item*) x);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -247,7 +247,7 @@ list<Any> base_last(Int n)
 {
     SNK_DEF("base_last", 46, list<Any>);
 
-    list<Item*> items;  SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
+    list<Item*> items = list<Item*>::to_fill();  SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
     items.append(py::init(py::make<Special>(), py::box(n)));  SNK_GC();
     items.append(py::init(py::make<Item>(), py::box(n)));  SNK_GC();
     dynamic_lists_common_base::poke(py::box(items.unchecked(0)), n != 0 ? str("n") : str("m"));
@@ -266,7 +266,7 @@ list<Any> siblings(Int n)
 {
     SNK_DEF("siblings", 54, list<Any>);
 
-    list<Item*> items;  SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
+    list<Item*> items = list<Item*>::to_fill();  SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
     items.append(py::init(py::make<Special>(), py::box(n)));  SNK_GC();
     items.append(py::init(py::make<Other>(), py::box(n)));  SNK_GC();
     dynamic_lists_common_base::poke(py::box(items.unchecked(1)), n != 0 ? str("n") : str("m"));

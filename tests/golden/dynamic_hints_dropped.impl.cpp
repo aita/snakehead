@@ -274,7 +274,7 @@ void snk_h_top()
     py::print(snk_u_3, any_big_1, any_big_2, any_big_3);  SNK_DROP(snk_u_3); SNK_CHECK_GC(54);
     // L55: print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
     double snk_u_4 = dynamic_hints_dropped::kept(2.5, 1);
-    list<Optional<Int>> comp;  SNK_KEEP(comp);
+    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();  SNK_KEEP(comp);
     Optional<Int> elt;  SNK_KEEP(elt);
     dynamic_hints_dropped::gen* gen_1 = py::make<dynamic_hints_dropped::gen>(list<Int>{0, 1});
             SNK_KEEP(gen_1);

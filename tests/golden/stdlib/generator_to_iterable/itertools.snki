@@ -8,4 +8,4 @@ def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]
 def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def pairwise[T](iterable: Iterator[T]) -> Iterator[tuple[T, T]]: generator; may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes iterable
-cpp-interface 180c4b2866b0e71f3faa1657dcc3a518
+cpp-interface a644d1c085520ea85a9a25455e91bac0

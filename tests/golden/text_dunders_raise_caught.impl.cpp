@@ -41,7 +41,7 @@ str Bad::format_(str)
 // L8: def __repr__(self) -> str:
 str Bad::repr_()
 {
-    SNK_DEF("__repr__", 8, str);
+    SNK_DEF_LEAF("__repr__", 8, str);
 
     // L9: raise ValueError("no repr")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no repr"))), 9);
@@ -56,7 +56,7 @@ SNK_SMALL void Odd::init_(Int n)
 // L16: def __eq__(self, o: object) -> bool:
 bool Odd::eq_(Odd* o)
 {
-    SNK_DEF("__eq__", 16, bool);
+    SNK_DEF_LEAF("__eq__", 16, bool);
 
     if (this->n == 3) {
         // L18: raise RuntimeError("no eq")
@@ -68,7 +68,7 @@ bool Odd::eq_(Odd* o)
 // L21: def __hash__(self) -> int:
 Int Odd::hash_()
 {
-    SNK_DEF("__hash__", 21, Int);
+    SNK_DEF_LEAF("__hash__", 21, Int);
 
     if (this->n == 4) {
         // L23: raise KeyError("no hash")

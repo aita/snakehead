@@ -32,6 +32,8 @@ type file = {
   imports : string list;  (** the names of the modules that it may import *)
   mentions : string list;  (** the private names in it *)
   sets : (string * string) list;  (** the attributes that it sets, `X.name = v`, by X's last name *)
+  binds : string list;  (** what its top binds, where its fixtures are found *)
+  hooks : string option;  (** a hook or a setting of pytest's that it has, by name *)
 }
 
 (* pytest's names: a function's and a method's, and a class's *)
@@ -63,6 +65,20 @@ let marks_in (tree : A.module_) =
       | A.ImportFrom (Some "pytest", l, 0) -> List.iter (fun (a : A.alias) -> if a.aname = "mark" then marks := Option.value a.asname ~default:"mark" :: !marks) l
       | A.Assign (ts, v) when is v -> List.iter (fun (t : A.expr) -> match t.desc with A.Name n -> names := n :: !names | _ -> ()) ts
       | _ -> ()) tree.body;
+  is
+
+(* Whether a decorator makes a fixture (`pytest.fixture`, `fixture(scope="module")`): by the names that the module binds *)
+let fixtures_in (tree : A.module_) =
+  let modules = ref [] and names = ref [] in
+  List.iter (fun (s : A.stmt) -> match s.s with
+      | A.Import l -> List.iter (fun (a : A.alias) -> if a.aname = "pytest" then modules := Option.value a.asname ~default:"pytest" :: !modules) l
+      | A.ImportFrom (Some "pytest", l, 0) -> List.iter (fun (a : A.alias) -> if a.aname = "fixture" then names := Option.value a.asname ~default:"fixture" :: !names) l
+      | _ -> ()) tree.body;
+  let rec is (e : A.expr) = match e.desc with
+    | A.Name n -> List.mem n !names
+    | A.Attribute ({ desc = A.Name m; _ }, "fixture") -> List.mem m !modules
+    | A.Call (f, _, _) -> is f
+    | _ -> false in
   is
 
 let has_name n (e : A.expr) = match e.desc with A.Name m -> m = n | _ -> false
@@ -100,7 +116,8 @@ let read path =
   Syntax.Diag.file := path;
   let tree = Syntax.Parse.module_ (Syntax.Parse.read_file path) in
   Syntax.Diag.file := "";
-  let is_mark = marks_in tree in
+  let is_mark = marks_in tree and is_fixture = fixtures_in tree in
+  let fixture (f : A.funcdef) = List.exists is_fixture f.decorators in
   let tests = ref [] and whole = ref None and imports = ref [] and mentions = ref [] and sets = ref [] and arounds = ref [] and derived = ref [] in
   let import m = if not (List.mem m !imports) then imports := m :: !imports in
   let mention n = if W.is_private n && not (List.mem n !mentions) then mentions := n :: !mentions in
@@ -155,6 +172,9 @@ let read path =
         let own = ref [] in
         let put n x = if not (List.mem n !seen) then own := List.filter (fun (m, _) -> m <> n) !own @ [ (n, x) ] in
         List.iter (fun (m : A.stmt) -> match m.s with
+            | A.FunctionDef f when fixture f ->
+              if f.is_async then whole := Some (f.fname ^ "() is a fixture that is a coroutine function");
+              put f.fname []
             | A.FunctionDef f when is_test f.fname -> put f.fname [ case ~is_mark ~owner ~classes:path f ]
             | A.FunctionDef f when List.mem f.fname around_class ->
               if not (List.mem f.fname !seen) then around (shown ^ "::") ~is_method:true f;
@@ -176,6 +196,10 @@ let read path =
   let rec top ?(nested = false) (s : A.stmt) =
     let add n k = add ~nested n k in
     match s.s with
+    | A.FunctionDef f when fixture f ->
+      if nested then whole := Some (f.fname ^ "() is a fixture that is defined in a branch");
+      if f.is_async then whole := Some (f.fname ^ "() is a fixture that is a coroutine function");
+      tests := List.remove_assoc f.fname !tests
     | A.FunctionDef f when is_test f.fname -> add f.fname [ case ~is_mark ~classes:[] f ]
     | _ when false_test s -> off := true
     | A.Assign ([ { desc = A.Attribute ({ desc = A.Name n; _ }, "__test__"); _ } ], { desc = A.Constant (A.Bool false); _ }) ->
@@ -215,22 +239,76 @@ let read path =
         (match e.desc with A.Attribute (_, n) | A.Constant (A.Str n) -> mention n | _ -> ()); false) e)) (W.stmt_exprs s);
     List.iter (List.iter all) (W.blocks s) in
   List.iter all tree.body;
-  { path; name; tests = List.concat_map snd !tests; whole = !whole; syntax = None; around = !arounds; derived = !derived; imports = List.rev !imports; mentions = !mentions; sets = !sets }
+  let binds = ref [] and hooks = ref None in
+  let bind n =
+    if (String.starts_with ~prefix:"pytest_" n && n <> "pytest_configure_node") || List.mem n [ "collect_ignore"; "collect_ignore_glob" ] then hooks := Some n;
+    if not (List.mem n !binds) then binds := n :: !binds in
+  let rec bound (s : A.stmt) = match s.s with
+    | A.FunctionDef f -> bind f.fname
+    | A.ClassDef c -> bind c.cname
+    | A.Assign (ts, _) -> List.iter (fun (t : A.expr) -> match t.desc with A.Name n -> bind n | _ -> ()) ts
+    | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> bind n
+    | A.Import l | A.ImportFrom (_, l, _) -> List.iter (fun (a : A.alias) -> if a.aname <> "*" then bind (Option.value a.asname ~default:a.aname)) l
+    | _ -> List.iter (List.iter bound) (W.blocks s) in
+  List.iter bound tree.body;
+  { binds = List.rev !binds; hooks = !hooks; path; name; tests = List.concat_map snd !tests; whole = !whole; syntax = None; around = !arounds; derived = !derived; imports = List.rev !imports; mentions = !mentions; sets = !sets }
 
 (* ... of one that does not parse, that *)
 let read path =
   try read path with Syntax.Diag.Error (loc, msg) ->
     Syntax.Diag.file := "";
     { path; name = Filename.remove_extension (Filename.basename path); tests = []; whole = None; syntax = Some (Printf.sprintf "%s (%s, line %d)" msg (Filename.basename path) loc.line);
-      around = []; derived = []; imports = []; mentions = []; sets = [] }
+      around = []; derived = []; imports = []; mentions = []; sets = []; binds = []; hooks = None }
 
 let own_pytest = "_snk_pytest"
+
+(* An assert whose values are kept, so that its message says them: `assert a == b, m` becomes `_snk_left = a`,
+   `_snk_right = b`, `assert _snk_left == _snk_right, _snk_pytest._explain("==", m, _snk_left, _snk_right)`. The two are
+   evaluated as CPython does, the message only where it fails. Not one with `and`, `or`, `is` or a chain (or an
+   `isinstance()`, which narrows), and not in a class's body *)
+let explained own (tree : A.module_) : A.module_ * bool =
+  let changed = ref false in
+  let rec stmts ~in_class l = List.concat_map (stmt ~in_class) l
+  and stmt ~in_class (s : A.stmt) =
+    let mk d = A.mk d s.sloc in
+    let name n = mk (A.Name n) in
+    let keep n v = { A.s = A.Assign ([ name n ], v); sloc = s.sloc } in
+    let said op values (msg : A.expr option) =
+      let msg = match msg with
+        | None -> mk (A.Constant A.None_)
+        | Some m -> m in
+      mk (A.Call (mk (A.Attribute (name own, "_explain")), mk (A.Constant (A.Str op)) :: msg :: values, [])) in
+    match s.s with
+    | A.Assert ({ desc = A.Compare (a, [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE | A.In | A.NotIn) as op ], [ b ]); _ } as test, msg) when not in_class ->
+      changed := true;
+      let l = name "_snk_left" and r = name "_snk_right" in
+      let text = match op with
+        | A.Eq -> "==" | A.NotEq -> "!=" | A.Lt -> "<" | A.LtE -> "<=" | A.Gt -> ">" | A.GtE -> ">="
+        | A.Is | A.IsNot -> "" | A.In -> "in" | A.NotIn -> "not in" in
+      [ keep "_snk_left" a; keep "_snk_right" b;
+        { s with A.s = A.Assert ({ test with desc = A.Compare (l, [ op ], [ r ]) }, Some (said text [ l; r ] msg)) } ]
+    | A.Assert ({ desc = (A.Name _ | A.Attribute _ | A.Call _ | A.Subscript _); _ } as test, msg)
+      when not in_class && (match test.desc with A.Call ({ desc = A.Name "isinstance"; _ }, _, _) -> false | _ -> true) ->
+      changed := true;
+      let v = name "_snk_left" in
+      [ keep "_snk_left" test; { s with A.s = A.Assert (v, Some (said "" [ v ] msg)) } ]
+    | A.ClassDef c -> [ { s with A.s = A.ClassDef { c with cbody = stmts ~in_class:true c.cbody } } ]
+    | A.FunctionDef f -> [ { s with A.s = A.FunctionDef { f with body = stmts ~in_class:false f.body } } ]
+    | _ -> [ W.map_blocks (stmts ~in_class) s ] in
+  let body = stmts ~in_class:false tree.body in
+  ({ body }, !changed)
 
 (* A test file as it is compiled. Dynamic code has no decorators of methods, and few of classes: a mark there becomes a
    call after the class (`_snk_pytest._on(TestA, "test_x", pytest.mark.slow)`, the nearest first) *)
 let rewrite (tree : A.module_) : A.module_ =
-  let is_mark = marks_in tree in
+  let is_mark = marks_in tree and is_fixture = fixtures_in tree in
   let changed = ref false in
+  (* What a fixture's function takes, which dynamic code cannot ask it: ["a"], and whether it yields *)
+  let taken ~is_method (f : A.funcdef) loc =
+    let mk d = A.mk d loc in
+    let required, _ = parameters ~is_method f in
+    [ mk (A.List (List.map (fun n -> mk (A.Constant (A.Str n))) required)); mk (A.Constant (A.Bool (List.exists yields f.body))) ] in
+  let own_call name args loc = let mk d = A.mk d loc in mk (A.Call (mk (A.Attribute (mk (A.Name own_pytest), name)), args, [])) in
   let on (of_ : A.expr) name marks loc =
     changed := true;
     let mk d = A.mk d loc in
@@ -242,6 +320,11 @@ let rewrite (tree : A.module_) : A.module_ =
     let body = List.map (fun (m : A.stmt) -> match m.s with
         | A.FunctionDef f ->
           let marks, rest = List.partition is_mark f.decorators in
+          let fixtures, rest = List.partition is_fixture rest in
+          List.iter (fun d ->
+              changed := true;
+              let call = own_call "_fix" ([ at; A.mk (A.Constant (A.Str f.fname)) m.sloc ] @ taken ~is_method:true f m.sloc @ [ d ]) m.sloc in
+              calls := !calls @ [ { A.s = A.Expr call; sloc = m.sloc } ]) fixtures;
           if marks <> [] then calls := !calls @ [ on at f.fname marks m.sloc ];
           { m with s = A.FunctionDef { f with decorators = rest } }
         | A.ClassDef i ->
@@ -258,8 +341,13 @@ let rewrite (tree : A.module_) : A.module_ =
         let marks, rest = List.partition is_mark c.cdecorators in
         let c, calls = of_class name { c with cdecorators = rest } in
         ({ s with s = A.ClassDef c } :: calls) @ (if marks = [] then [] else [ on name "" marks (after c s) ])
+      | A.FunctionDef f when List.exists is_fixture f.decorators ->
+        changed := true;
+        [ { s with s = A.FunctionDef { f with decorators = own_call "_takes" (taken ~is_method:false f (List.hd f.decorators).loc) (List.hd f.decorators).loc :: f.decorators } } ]
       | _ -> [ s ]) tree.body in
-  if not !changed then tree
+  let body, asserted = explained own_pytest { body } in
+  let body = body.body in
+  if not (!changed || asserted) then tree
   else begin
     let first (s : A.stmt) = match s.s with
       | A.ImportFrom (Some "__future__", _, _) | A.Expr { desc = A.Constant (A.Str _); _ } -> true
@@ -422,11 +510,14 @@ type options = {
   expression : string option;  (** -k *)
   stop_at_first : bool;  (** -x *)
 }
-let plan (o : options) ~runs files =
+let plan (o : options) ~runs ~tmp ~initial ~conftests files =
   let line l = String.concat "\t" l ^ "\n" in
   (if o.go_on then line [ "go on" ] else "") ^ (if o.stop_at_first then line [ "-x" ] else "")
   ^ (match o.expression with Some e -> line [ "-k"; e ] | None -> "")
-  ^ String.concat "" (List.map (fun (f, where) ->
+  ^ line [ "tmp"; tmp ]
+  ^ String.concat "" (List.map (fun ((c : file), where) -> line [ "conftest"; c.name; where; c.path; String.concat "," c.binds ]
+                                                          ^ (if List.mem c.path initial then line [ "initial"; c.path ] else "")) conftests)
+  ^ String.concat "" (List.map (fun (f, where, uses) ->
       let path = String.concat "::" in
       line [ "file"; f.path ]
       ^ match where with
@@ -434,6 +525,7 @@ let plan (o : options) ~runs files =
       | Error why -> line [ "module"; f.name ] ^ line [ "whole"; why ]
       | Ok dir ->
         line [ "dir"; dir ] ^ line [ "module"; f.name ]
+        ^ line [ "names"; String.concat "," f.binds ] ^ (if uses = [] then "" else line ("uses" :: uses))
         ^ String.concat "" (List.map (fun (n, takes) -> line [ "around"; n; (if takes then "1" else "0") ]) f.around)
         ^ String.concat "" (List.map (fun (n, l) -> line [ "bases"; n; String.concat "," l ]) f.derived)
         ^ String.concat "" (List.map (function
@@ -441,23 +533,29 @@ let plan (o : options) ~runs files =
             | Bound n -> line [ "bound"; n ]
             | Yields p -> line [ "yields"; path p ]
             | Refused (p, why) -> line [ "refused"; path p; why ]) f.tests)) files)
-  ^ String.concat "" (List.filter_map (fun (p, node) -> if List.exists (fun (f, _) -> f.path = p) files then Some (line [ "run"; p; node ]) else None) runs)
+  ^ String.concat "" (List.filter_map (fun (p, node) -> if List.exists (fun (f, _, _) -> f.path = p) files then Some (line [ "run"; p; node ]) else None) runs)
 
-(* The files that pytest would read for [tests] and that choose or set up what it runs: each conftest.py in their directories
-   and those above, up to the program's, and pytest's settings there *)
-let conftests ~program tests =
+(* The conftest.py files that pytest reads for a test file: in its directory and in those above, up to the program's; the
+   outermost first *)
+let conftests_of ~program path =
   let top = Unix.realpath (Filename.dirname program) in
   let rec above d = d :: (if d = top || Filename.dirname d = d then [] else above (Filename.dirname d)) in
-  let near path =
-    let d = Unix.realpath (Filename.dirname path) in
-    if d = top || String.starts_with ~prefix:(top ^ Filename.dir_sep) d then above d else [ d ] in
+  let d = Unix.realpath (Filename.dirname path) in
+  let near = if d = top || String.starts_with ~prefix:(top ^ Filename.dir_sep) d then above d else [ d ] in
+  List.filter Sys.file_exists (List.rev_map (fun d -> Filename.concat d "conftest.py") near)
+
+(* pytest's settings in the program's directory, which choose what it runs and are not read *)
+let settings ~program =
+  let top = Unix.realpath (Filename.dirname program) in
   let says part f = Sys.file_exists f && Str.string_match (Str.regexp (".*" ^ Str.quote part)) (String.map (fun c -> if c = '\n' then ' ' else c) (Syntax.Parse.read_file f)) 0 in
-  List.filter Sys.file_exists (List.map (fun d -> Filename.concat d "conftest.py") (List.sort_uniq compare (List.concat_map near tests)))
-  @ List.filter_map (fun (n, part) -> let f = Filename.concat top n in if says part f then Some f else None)
+  List.filter_map (fun (n, part) -> let f = Filename.concat top n in if says part f then Some f else None)
     [ ("pytest.ini", ""); (".pytest.ini", ""); ("pyproject.toml", "[tool.pytest"); ("tox.ini", "[pytest]"); ("setup.cfg", "[tool:pytest]") ]
 
 type t = {
-  conftests : string list;  (** files that pytest reads and this command does not *)
+  settings : string list;  (** files that pytest reads and this command does not *)
+  conftests : (file * file list) list;  (** the conftest.py files of the test files, each with a module's name of its own, and what it imports beside it *)
+  uses : (string * string list) list;  (** of each test file's path those that it has, the outermost first *)
+  initial : string list;  (** those that pytest reads before it collects: no test runs where one raises *)
   source : string;  (** the runner's path, where no file is *)
   project : Semantic.Project.t;
   files : (file * file list) list;  (** each test file, and the modules beside it that it imports *)
@@ -489,7 +587,12 @@ let prepare ~(project : Semantic.Project.t) ~given program =
           if List.exists (fun f -> same path f.path) files then None
           else try Some (read path) with Syntax.Diag.Error _ -> None) (found_beside program) in
   Syntax.Diag.file := "";
-  let tests = List.map (fun f -> f.path) (files @ others) in
+  let uses = List.map (fun (f : file) -> (f.path, conftests_of ~program f.path)) (files @ others) in
+  (* (the outermost is `conftest`, as a test imports it) *)
+  let depth p = List.length (String.split_on_char '/' p) in
+  let conftest_paths = List.sort (fun a b -> compare (depth a, a) (depth b, b)) (List.sort_uniq compare (List.concat_map snd uses)) in
+  let conftests = List.mapi (fun i p -> { (read p) with name = if i = 0 then "conftest" else "_snk_conftest" ^ string_of_int (i + 1) }) conftest_paths in
+  let tests = List.map (fun f -> f.path) (files @ others) @ conftest_paths in
   let is_program m = match place m with Some p -> not (List.exists (same p) tests) | None -> false in
   let files = List.map (fun f ->
       let hs = helpers ~is_program f in
@@ -504,7 +607,8 @@ let prepare ~(project : Semantic.Project.t) ~given program =
       | h :: _ when package && f.whole = None ->
         ({ f with whole = Some (Printf.sprintf "it imports %s, a file beside it, which pytest does not find: the directory has an __init__.py" h.name) }, [])
       | _ -> (f, hs)) files in
-  let all = List.concat_map (fun (f, hs) -> f :: hs) files
+  let conftests = List.map (fun c -> (c, try helpers ~is_program c with Syntax.Diag.Error _ -> [])) conftests in
+  let all = List.concat_map (fun (f, hs) -> f :: hs) (files @ conftests)
             @ List.concat_map (fun f -> f :: (try helpers ~is_program f with Syntax.Diag.Error _ -> [])) others in
   (* (a module that the tests alone import is in the program too) *)
   let modules = List.sort_uniq compare (List.filter (fun m -> m <> first && is_program m) (List.concat_map (fun f -> f.imports) all)) in
@@ -550,4 +654,11 @@ let prepare ~(project : Semantic.Project.t) ~given program =
   Semantic.Context.test_names := Some (guard :: List.sort_uniq compare (List.concat_map (fun f -> f.mentions) all));
   let cwd = Unix.realpath (Sys.getcwd ()) ^ Filename.dir_sep in
   let shown p = if String.starts_with ~prefix:cwd p then String.sub p (String.length cwd) (String.length p - String.length cwd) else p in
-  { conftests = List.map shown (conftests ~program (List.map (fun (f, _) -> f.path) files)); source; project = { project with register = Semantic.Project.Reg_all }; files; runs; regexps }
+  (* (pytest's: of what is asked for, the directories above each and its own, and those `test*` directly in it) *)
+  let asked = List.map (fun a -> let a = List.hd (Str.split (Str.regexp_string "::") a) in Unix.realpath (if Sys.is_directory a then a else Filename.dirname a))
+      (if given = [] then [ dir ] else given) in
+  let initial = List.filter (fun p ->
+      let d = Unix.realpath (Filename.dirname p) in
+      List.exists (fun a -> a = d || String.starts_with ~prefix:(d ^ Filename.dir_sep) a
+                            || (Filename.dirname d = a && String.starts_with ~prefix:"test" (Filename.basename d))) asked) conftest_paths in
+  { initial; settings = List.map shown (settings ~program); conftests; uses; source; project = { project with register = Semantic.Project.Reg_all }; files; runs; regexps }

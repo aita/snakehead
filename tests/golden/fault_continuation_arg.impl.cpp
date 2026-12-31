@@ -57,7 +57,7 @@ void main()
         Int item_1{};
         SNK_REQUIRE((list<Int>{1, 2}.item(5, item_1)), 23);  SNK_KEEP(item_1);
         py::print(fault_continuation_arg::total(1,
-                py::line_arg(item_1)));  SNK_CHECK_GC(23);
+                py::line_arg(item_1)));  SNK_CHECK_GC(22);
     } SNK_EXCEPT(IndexError, e) {
         py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(25);
     } SNK_END_TRY

@@ -102,7 +102,7 @@ Int total(Int limit)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -172,12 +172,12 @@ Int first_big(list<Int> xs, Int bound)
 
     Int result = 0;
     bool returning = false;
-            SNK_ROOTS(xs, bound, result, (py::shadow::ErasedWide) held, (Scope*) sc, (Int) x);
+            SNK_ROOTS(xs, bound, result, (py::shadow::ErasedWide) held, (Scope*) sc);
     {
         auto&& held = py::init(py::make<Scope>(), "search");  SNK_KEEP(held);
         SNK_WITH(held, 59, Scope* sc) {
                     SNK_KEEP(sc);
-            for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
+            for (Int x : xs) {  SNK_POLL(60);
                 if (x > bound) {
                     result = x * py::small(sc->depth);  SNK_KEEP(result); SNK_GC_BIG(result);
                     returning = true;

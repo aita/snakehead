@@ -92,7 +92,7 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
     K item_1 = py::unfilled<K>();
     SNK_REQUIRE(keys.item(below_1, item_1), 41);
     K key = item_1;
-            SNK_ROOTS(d, more, keys, r, k, key, (V) item_2, (V) item_3, (V) item_4,
+            SNK_ROOTS(d, more, keys, key, (V) item_2, (V) item_3, (V) item_4,
                     (py::shadow::ErasedWide) held, (K) other);
     if (k < 4) {
         // L43: d[key] = more[key]

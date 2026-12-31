@@ -25,6 +25,7 @@
 //         above.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -40,8 +41,8 @@ import time;
 namespace snk::concurrent::futures::thread {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::Iterator, py::NotImplementedError, py::Optional,
-        py::RuntimeError, py::ValueError, py::list, py::none, py::str;
+using py::Any, py::BaseException, py::Int, py::NotImplementedError, py::Optional, py::RuntimeError,
+        py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 // L46: def run(self) -> None:
@@ -70,9 +71,8 @@ namespace snk::concurrent::futures::thread {
 SNK_SMALL void Pools_::init_()
 {
     py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
-            SNK_ROOTS_IN(py::ctx(), this);
     py::store(this, this->open, py::stored<list<ThreadPoolExecutor*>>(this,
-            list<ThreadPoolExecutor*>()));
+            list<ThreadPoolExecutor*>::to_fill()));
     py::store(this, this->made, 0);
     py::store(this->told, false);
     py::store(this->ended, false);
@@ -163,8 +163,7 @@ namespace snk::concurrent::futures::thread {
 // thread_name_prefix: An optional name prefix to give our threads.
 void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, max_workers, thread_name_prefix, (str) value_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, max_workers, thread_name_prefix);
 
     if (max_workers == none) {
         max_workers = Optional<Int>{py::some,
@@ -187,16 +186,16 @@ void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix
             std::in_place_index<0>, py::init(py::make<::snk::threading::Lock>())}));
     py::store(this, this->_idle, 0);
     py::store(this, this->_threads, py::stored<list<::snk::threading::Thread*>>(this,
-            list<::snk::threading::Thread*>()));
+            list<::snk::threading::Thread*>::to_fill()));
     py::store(this->_shutdown, false);
     // L91: self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (py::len(thread_name_prefix) != 0) {
-        value_1 = thread_name_prefix;  SNK_KEEP(value_1);
+        value_1 = thread_name_prefix;
     } else {
         Int number_1 = py::load_global(thread::_pools)->number();  SNK_CHECK(91);
         str value_2 = py::format("ThreadPoolExecutor-", number_1);  SNK_CHECK(91);
-        value_1 = value_2;  SNK_KEEP(value_1);
+        value_1 = value_2;
     }
     py::store(this, this->_thread_name_prefix, py::stored<str>(this, value_1));
 }
@@ -322,30 +321,45 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
 {
     SNK_LIB_FRAME(void);
 
-    list<Work_*> dropped;
-            SNK_ROOTS_IN(py::ctx(), this, dropped, (py::shadow::ErasedWide) held,
-                    (list<Work_*>) comp, (Work_*) elt, (Iterator<Work_*>*) generator_1,
-                    (Work_*) work, (py::shadow::ErasedWide) held_2,
-                    (::snk::threading::Thread*) thread);
+    list<Work_*> dropped = list<Work_*>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), this, dropped, (py::shadow::ErasedWide) held, (Work_*) work,
+                    (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) thread);
     {
         auto held = py::load(this->_changed);  SNK_KEEP(held);
         SNK_WITH(held, 146, bool) {
             py::store(this->_shutdown, true);
             if (cancel_futures) {
                 // L149: dropped = list(self._work)
-                list<Work_*> comp;  SNK_KEEP(comp);
-                Work_* elt = nullptr;
-                Iterator<Work_*>* _iter_1 = py::load(this->_work)->snk_u_ZuZuiter_Zu();
-                Iterator<Work_*>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
-                SNK_TRY {
-                    while (generator_1->next(elt)) {  SNK_KEEP(elt);
-                        comp.append(elt);
+                list<Work_*> comp = list<Work_*>::to_fill();
+                ::snk::collections::deque<Work_*>* from1_elt = py::load(this->_work);
+                Int state1_elt = py::load(from1_elt->_state);
+                std::int64_t n1_elt = py::len(py::load(from1_elt->_left)).value() +
+                        py::len(py::load(from1_elt->_right)).value();
+                for (std::int64_t k1_elt = 0; k1_elt < n1_elt + 1; k1_elt++) {
+                    if (py::load(from1_elt->_state) != state1_elt) {
+                        SNK_RAISE(py::exception_with<RuntimeError>(
+                                py::box(str("deque mutated during iteration"))), 149);
                     }
-                            SNK_KEEP(elt);
-                } SNK_FINALLY {
-                    py::close_generator(generator_1);
-                } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(149);
-                dropped = comp;  SNK_KEEP(dropped); SNK_DROP(comp);
+                    if (k1_elt == n1_elt) {
+                        break;
+                    }
+                    std::int64_t i1_elt = k1_elt;
+                    std::int64_t left1_elt = py::len(py::load(from1_elt->_left)).value();
+                    Work_* elt;
+                    if (i1_elt < left1_elt) {
+                        Work_* item_1 = nullptr;
+                        SNK_REQUIRE(py::load(from1_elt->_left).item(left1_elt - 1 - i1_elt, item_1),
+                                149);
+                        elt = item_1;
+                    } else {
+                        Work_* item_2 = nullptr;
+                        SNK_REQUIRE(py::load(from1_elt->_right).item(i1_elt - left1_elt, item_2),
+                                149);
+                        elt = item_2;
+                    }
+                    comp.append(elt);
+                }
+                dropped = comp;  SNK_KEEP(dropped);
                 py::load(this->_work)->clear();
             }
             py::load(this->_changed)->notify_all();  SNK_CHECK(151);

@@ -26,7 +26,7 @@ str run(Int k, Int w)
     SNK_DEF("run", 3, str);
 
     str s = "ab";
-            SNK_ROOTS(k, w, s, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1,
+            SNK_ROOTS(w, s, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1,
                     (str) tmp_5, (str) value_2, (str) tmp_6, (str) value_3, (str) tmp_7,
                     (str) value_4, (str) tmp_8, (str) tmp_9, (str) tmp_10, (str) tmp_11,
                     (str) value_5, (str) tmp_12, (str) tmp_13, (str) tmp_14, (str) tmp_15);

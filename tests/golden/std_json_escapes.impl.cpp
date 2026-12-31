@@ -33,7 +33,7 @@ void shown(str s)
 {
     SNK_DEF("shown", 7, void);
     SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) text, (str) whole, (Any) loads_1,
-            (str) dumps_1, (bytes) tmp_1);
+            (bytes) tmp_1);
 
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
@@ -56,11 +56,10 @@ void shown(str s)
             str dumps_1 = ::snk::json::dumps(loads_1, false, ascii, true, true, Any(),
                     std::visit([](const auto& v) { return py::box(v); },
                     ascii ? Optional<Int>{py::some, 1} : Optional<Int>{py::nothing}), Any(), Any(),
-                    false, dict<str, Any>());  SNK_KEEP(dumps_1); SNK_DROP(loads_1); SNK_CHECK(11);
+                    false, dict<str, Any>());  SNK_DROP(loads_1); SNK_CHECK(11);
             if (!(dumps_1 == whole)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(11);
             }
-                    SNK_DROP(dumps_1);
             // L12: print(ascii, text.encode("utf-8", "surrogatepass"), len(whole))
             bytes tmp_1 = py::encode_named(text, "utf-8", "surrogatepass");
                     SNK_KEEP(tmp_1); SNK_DROP(text); SNK_CHECK(12);
@@ -87,7 +86,7 @@ void main()
         }
     }
     // L20: print("".join(json.dumps(chr(c)) for c in range(256)))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     SNK_TRY {
         for (std::int64_t c = 0; c < 256; ) {  SNK_GC_POLL(20);
             const std::int64_t c_end_1 = py::range_block_end(c, 256, 1);
@@ -106,7 +105,7 @@ void main()
     } SNK_END_TRY
     py::print(str("").join(comp));  SNK_DROP(comp); SNK_CHECK_GC(20);
     // L21: print("".join(json.dumps(chr(c), ensure_ascii=False) for c in range(128)))
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     SNK_TRY {
         for (std::int64_t c_2 = 0; c_2 < 128; ) {  SNK_GC_POLL(21);
             const std::int64_t c_end_1_2 = py::range_block_end(c_2, 128, 1);

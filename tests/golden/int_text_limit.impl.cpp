@@ -261,7 +261,7 @@ Int lambda_closure_0::operator()(str x)
 void run(Int k, Int n)
 {
     SNK_DEF("run", 59, void);
-    SNK_ROOTS(k, n, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (str) value_1, (str) s,
+    SNK_ROOTS(n, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (str) value_1, (str) s,
             (str) _format_1, (str) tmp_1, (str) value_2, (str) g, (int_text_limit::gen*) gen_1,
             (str) value_3, (str) tmp_2, (str) tmp_3);
 
@@ -282,7 +282,7 @@ void run(Int k, Int n)
             s = str(repr_text(list<Int>{1, n}));  SNK_KEEP(s); SNK_CHECK_GC(68);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 4) {
-            s = str(repr_text(py::init_rooted(d_obj.make(), n, list<Int>())));
+            s = str(repr_text(py::init_rooted(d_obj.make(), n, list<Int>::to_fill())));
                     SNK_KEEP(s); SNK_CHECK_GC(71);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 5) {
@@ -407,11 +407,12 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()));
+    int_text_limit::log = py::stored_global<list<str>>(list<str>::to_fill());
             SNK_ROOTS((str) direct_1, (Int) k_2, (str) tmp_1);
-    int_text_limit::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
-
     // L97: print(direct(BIG), direct(5), log)
-    str direct_1 = int_text_limit::direct(int_text_limit::BIG);  SNK_KEEP(direct_1); SNK_CHECK(97);
+
+    str direct_1 = int_text_limit::direct(int_text_limit::BIG);
+            SNK_KEEP(direct_1); SNK_CHECK_GC(97);
     str direct_2 = int_text_limit::direct(5);  SNK_CHECK(97);
     py::print(direct_1, direct_2, int_text_limit::log);  SNK_DROP(direct_1); SNK_CHECK_GC(97);
     for (std::int64_t k_i_1 = 0; k_i_1 < 12; ) {  SNK_GC_POLL(98);

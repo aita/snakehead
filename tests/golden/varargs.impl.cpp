@@ -291,7 +291,8 @@ list<str> counts(tuple_of<str> words)
 {
     SNK_DEF("counts", 55, list<str>);
 
-    list<str> comp;  SNK_ROOTS(words, comp, (py::shadow::ErasedWide) held, (str) w, (Int) tmp_1);
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS(words, comp, (py::shadow::ErasedWide) held, (str) w, (Int) tmp_1);
     {
         auto&& held = py::sorted(words, false);  SNK_KEEP(held); SNK_GC();
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(56);
@@ -477,7 +478,7 @@ void main()
     //         [q for q in squares()])
     tuple_of<str> snk_u_4 = py::init(logger_obj.make(), "[y]", tuple_of<str>())->tags;
             SNK_KEEP(snk_u_4); SNK_GC();
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str s;  SNK_KEEP(s);
     varargs::Logger_numbers* Logger_numbers_1 =
             py::make<varargs::Logger_numbers>(lg, tuple_of<Int>{1, 2});
@@ -486,7 +487,7 @@ void main()
         comp_2.append(s);
     }
             SNK_DROP(Logger_numbers_1, s); SNK_CHECK(151);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int q;  SNK_KEEP(q);
     varargs::squares* squares_1 = py::make<varargs::squares>(tuple_of<Int>::of(py::spread(nums)));
             SNK_KEEP(squares_1); SNK_GC();
@@ -494,7 +495,7 @@ void main()
         comp_3.append(q);
     }
             SNK_KEEP(q); SNK_DROP(squares_1); SNK_CHECK(151);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int q_2;  SNK_KEEP(q_2);
     varargs::squares* squares_2 = py::make<varargs::squares>(tuple_of<Int>());
             SNK_KEEP(squares_2); SNK_GC();

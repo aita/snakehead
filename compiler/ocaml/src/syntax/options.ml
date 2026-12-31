@@ -75,12 +75,14 @@ let table =
     valued Machine "device" (Text "a command");
     valued Machine "cpu" (Text "a processor's name") ~cpp:true ~key:"cpu=...";
     flag Machine "pgo" ~cpp:true;
+    valued Machine "pgo-generate" (Flag_or "a file");
     flag Machine "no-interrupt-checks" ~cpp:true;
     valued Machine "jobs" (Text "a number");
     flag Machine "explain" ~cpp:true;
     flag Machine "timings" ~cpp:true;
-    valued Machine "report" (Several reports) ]
-  @ List.map (flag Machine) [ "typed"; "check"; "diff"; "each-file"; "continue-on-collection-errors" ]
+    valued Machine "report" (Several reports);
+    valued Machine "against" (Text "a file") ]
+  @ List.map (flag Machine) [ "typed"; "objects"; "check"; "diff"; "each-file"; "continue-on-collection-errors" ]
   @ List.map internal
     ([ valued Machine "native-bits" (One [ "32"; "64" ]);
        valued Machine "record" (Text "a file");
@@ -88,8 +90,9 @@ let table =
        valued Machine "certificates" (Text "a file");
        valued Machine "dump-cpp-tree" (Text "a file");
        valued Machine "uses" (Text "a file");
+       valued Machine "library-cpp" (Text "a kind of the library's C++");
        valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt=..." ]
-     @ List.map (flag Machine) [ "for-tests"; "from-hir"; "analyse"; "host-glue"; "value-classes"; "no-ast-compare"; "no-relations"; "emit-annotated" ])
+     @ List.map (flag Machine) [ "for-tests"; "from-hir"; "analyse"; "host-glue"; "value-classes"; "ast-compare"; "no-ast-compare"; "no-relations"; "emit-annotated"; "unit" ])
 
 let find name = List.find_opt (fun o -> o.name = name) table
 

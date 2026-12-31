@@ -687,7 +687,8 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
     yield _as_tuple(*result)
     if n == 0:
         return
-    last = r - 1 if r < n else n - 2   # (the last of all n places has nothing after it to change with)
+    count = len(result)   # (r, as a length)
+    last = count - 1 if count < n else n - 2   # (the last of all n places has nothing after it to change with)
     i = last
     while i >= 0:
         j = cycles[i] - 1
@@ -704,7 +705,7 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
             swapped = indices[i]
             indices[i] = indices[n - j]
             indices[n - j] = swapped
-            for k in range(i, r):
+            for k in range(i, count):
                 result[k] = pool[indices[k]]
             yield _as_tuple(*result)
             i = last
@@ -727,16 +728,18 @@ def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
     indices = [i for i in range(r)]
     result = [pool[i] for i in indices]
     yield _as_tuple(*result)
+    count = len(indices)   # (r, as a length)
     while True:
         found = -1
-        for i in reversed(range(r)):
-            if indices[i] != i + n - r:
+        for back in range(count):
+            i = count - 1 - back
+            if indices[i] != n - 1 - back:
                 found = i
                 break
         if found < 0:
             return
         v = indices[found] + 1
-        for j in range(found, r):
+        for j in range(found, count):
             indices[j] = v
             result[j] = pool[v]
             v += 1

@@ -84,11 +84,11 @@ SNK_SMALL Int D::m()
 // L45: def __init__(self, many: bool) -> None:
 SNK_SMALL void Keep::init_(bool many)
 {
-    SNK_DEF("__init__", 45, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 45, void);
 
-    this->keep = py::stored<list<A*>>(this, list<A*>());  SNK_GC();
+    this->keep = py::stored<list<A*>>(this, list<A*>::to_fill());
     this->many = many;
-    this->t = py::stored<list<A*>>(this, list<A*>());  SNK_GC();
+    this->t = py::stored<list<A*>>(this, list<A*>::to_fill());
     this->n = 0;
 }
 
@@ -118,7 +118,7 @@ Int Keep::f(Int v)
         }
     }
     if (this->many) {
-        list<A*> comp;  SNK_KEEP(comp);
+        list<A*> comp = list<A*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i_2 = 0; i_2 < 30000; ) {  SNK_GC_POLL(59);
             const std::int64_t i_end_1_2 = py::range_block_end(i_2, 30000, 1);
             for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -159,11 +159,11 @@ SNK_SMALL void One::init_(Int v)
 // L89: def __init__(self) -> None:
 SNK_SMALL void Pages::init_()
 {
-    SNK_DEF("__init__", 89, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 89, void);
 
-    this->pad = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
-    this->five = py::stored<list<Five*>>(this, list<Five*>());  SNK_GC();
-    this->one = py::stored<list<One*>>(this, list<One*>());  SNK_GC();
+    this->pad = py::stored<list<Int>>(this, list<Int>::to_fill());
+    this->five = py::stored<list<Five*>>(this, list<Five*>::to_fill());
+    this->one = py::stored<list<One*>>(this, list<One*>::to_fill());
 }
 
 // L94: def f(self, v: int) -> int:
@@ -175,12 +175,13 @@ SNK_SMALL Int Pages::f(Int v)
 // L98: def heavy(self, q: int) -> int:
 Int Pages::heavy(Int q)
 {
-    SNK_DEF("heavy", 98, Int);  SNK_ROOTS(this, q, (list<Five*>) comp, (list<One*>) comp_2);
+    SNK_DEF("heavy", 98, Int);
 
-    this->pad = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
-    ::snk::gc::collect(2);  SNK_CHECK(100);
+    this->pad = py::stored<list<Int>>(this, list<Int>::to_fill());
+            SNK_ROOTS(this, q, (list<Five*>) comp, (list<One*>) comp_2);
+    ::snk::gc::collect(2);  SNK_CHECK_GC(100);
     ::snk::gc::collect(2);  SNK_CHECK(101);
-    list<Five*> comp;  SNK_KEEP(comp);
+    list<Five*> comp = list<Five*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(102);
         const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -189,9 +190,9 @@ Int Pages::heavy(Int q)
     }
     this->five = py::stored<list<Five*>>(this, comp);  SNK_DROP(comp);
     ::snk::gc::collect(2);  SNK_CHECK(103);
-    this->five = py::stored<list<Five*>>(this, list<Five*>());  SNK_GC();
+    this->five = py::stored<list<Five*>>(this, list<Five*>::to_fill());
     ::snk::gc::collect(2);  SNK_CHECK(105);
-    list<One*> comp_2;  SNK_KEEP(comp_2);
+    list<One*> comp_2 = list<One*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 20000; ) {  SNK_GC_POLL(106);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 20000, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -200,7 +201,7 @@ Int Pages::heavy(Int q)
     }
     this->one = py::stored<list<One*>>(this, comp_2);  SNK_DROP(comp_2);
     ::snk::gc::collect(2);  SNK_CHECK(107);
-    this->one = py::stored<list<One*>>(this, list<One*>());  SNK_GC();
+    this->one = py::stored<list<One*>>(this, list<One*>::to_fill());
     return q;
 }
 
@@ -219,8 +220,8 @@ Int products(Int a, Keep* k, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(a, k, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Int) tmp_1, (Int) tmp_2);
+            SNK_ROOTS(a, k, t, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Int) tmp_1,
+                    (Int) tmp_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -264,7 +265,7 @@ Int paged(Int a, Pages* k)
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(114);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t j = 0; j < 300; j++) {  SNK_GC();
                 comp.append(py::own::add<1>(py::own::mul<1>(a * a, a), py::small(j)));
             }

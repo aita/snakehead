@@ -22,8 +22,7 @@ import snakehead;
 namespace snk::next_genexp_order {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::dict, py::list,
-        py::str;
+using py::Generator, py::Int, py::RuntimeError, py::StopIteration, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "next_genexp_order.py";
 
@@ -48,7 +47,7 @@ list<Int> Box::changing()
 
     next_genexp_order::total += 10;
     next_genexp_order::total = py::stored_global<Int>(next_genexp_order::total);
-    return list<Int>();
+    return list<Int>::to_fill();
 }
 
 // L24: def fresh(self, n: int) -> list[int]:
@@ -130,7 +129,7 @@ SNK_SMALL list<Int> items()
 
     next_genexp_order::total += 1;
     next_genexp_order::total = py::stored_global<Int>(next_genexp_order::total);
-    return list<Int>();
+    return list<Int>::to_fill();
 }
 
 // L28: def fail(x: int) -> int:
@@ -173,9 +172,9 @@ Int pick(list<Int> xs, Int n, Int d)
 
     // L50: return next((x for x in xs if x > n), d)
     Int part_default = d;
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (Int x : xs) {  SNK_POLL(50);
-        if (x > n) {  SNK_GC_WITH(xs, n, part_default, comp, x);
+        if (x > n) {  SNK_GC_WITH(part_default, comp, x);
             comp.append(x);
             break;
         }
@@ -198,26 +197,25 @@ void defaults(list<S*> ss, T* t)
     //          next((x for x in [[1]] if len(x) > 1), []),
     //      )
     T* part_default = t;
-    list<S*> comp;
-            SNK_ROOTS(ss, part_default, comp, (S*) s, (S*) part_next, (Int) snk_u,
-                    (list<double>) comp_2, (py::shadow::ErasedWide) held,
-                    (std::variant<double, Int>) part_next_2, (list<list<Int>>) comp_3,
-                    (py::shadow::ErasedWide) held_2, (list<Int>) x_2, (list<Int>) part_next_3);
+    list<S*> comp = list<S*>::to_fill();
+            SNK_ROOTS(part_default, comp, (S*) s, (Int) snk_u, (list<double>) comp_2,
+                    (py::shadow::ErasedWide) held, (std::variant<double, Int>) part_next_2,
+                    (list<list<Int>>) comp_3, (py::shadow::ErasedWide) held_2, (list<Int>) x_2,
+                    (list<Int>) part_next_3);
     for (S* s : ss) {  SNK_KEEP(s); SNK_POLL(69);
         if (s->n > 5) {  SNK_GC();
             comp.append(s);
             break;
         }
     }
-            SNK_DROP(ss);
-    S* part_next = part_default;  SNK_KEEP(part_next); SNK_DROP(part_default);
+    S* part_next = part_default;  SNK_DROP(part_default);
     for (S* part_found : comp) {  SNK_POLL(69);
-        part_next = part_found;  SNK_KEEP(part_next);
+        part_next = part_found;
     }
             SNK_DROP(comp);
     Int snk_u =
-            part_next->n;  SNK_KEEP(snk_u); SNK_DROP(part_next);
-    list<double> comp_2;  SNK_KEEP(comp_2);
+            part_next->n;  SNK_KEEP(snk_u);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = list<double>{1.5};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(70);
@@ -234,7 +232,7 @@ void defaults(list<S*> ss, T* t)
                 SNK_KEEP(part_next_2);
     }
             SNK_DROP(comp_2);
-    list<list<Int>> comp_3;  SNK_KEEP(comp_3);
+    list<list<Int>> comp_3 = list<list<Int>>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_2 = list<list<Int>>{list<Int>{1}};  SNK_KEEP(held_2);
         for (list<Int> x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(71);
@@ -244,41 +242,37 @@ void defaults(list<S*> ss, T* t)
             }
         }
     }
-    list<Int> part_next_3;  SNK_KEEP(part_next_3);
+    list<Int> part_next_3 = list<Int>::to_fill();  SNK_KEEP(part_next_3);
     for (list<Int> part_found_3 : comp_3) {  SNK_POLL(71);
         part_next_3 = part_found_3;  SNK_KEEP(part_next_3);
     }
             SNK_DROP(comp_3);
     py::print(snk_u, next_genexp_order::union_text_(part_next_2), part_next_3);
-            SNK_DROP(part_next_2, part_next_3); SNK_CHECK_GC(69);
+            SNK_DROP(part_next_2, part_next_3); SNK_CHECK_GC(68);
 }
 
 // L75: def main() -> None:
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS_GROUPS(((py::stack<T>) t_obj, (py::stack<Box>) box_obj, (Box*) b,
-            (list<Int>) part_iterable, (Int) part_default, (list<Int>) comp, (Int) x,
-            (Int) part_next, (list<Int>) part_iterable_2, (Int) part_default_2, (list<Int>) comp_2,
-            (Int) x_2, (Int) part_next_2, (Int) part_default_3, (list<Int>) comp_3, (Int) x_from_1,
-            (Int) x_to_1, (py::RangeLoop<true>) x_range_1, (Int) x_big_1, (Int) part_next_3,
-            (list<Int>) part_iterable_4, (Int) part_default_4, (list<Int>) comp_4, (Int) x_4,
-            (Int) part_next_4, (list<Int>) part_iterable_5, (Int) part_default_5,
-            (list<Int>) comp_5, (Int) x_5, (Int) part_next_5, (list<Int>) comp_6, (Int) part_next_6,
+    SNK_ROOTS((py::stack<T>) t_obj, (py::stack<Box>) box_obj, (Box*) b, (Int) part_default,
+            (list<Int>) comp, (Int) x, (Int) part_default_2, (list<Int>) comp_2, (Int) x_2,
+            (Int) part_next_2, (Int) part_default_3, (list<Int>) comp_3,
+            (py::RangeLoop<true>) x_range_1, (Int) x_big_1, (Int) part_default_4,
+            (list<Int>) comp_4, (Int) x_4, (Int) part_next_4, (Int) part_default_5,
+            (list<Int>) comp_5, (Int) x_5, (Int) part_next_5, (list<Int>) comp_6,
             (list<Int>) comp_7, (py::shadow::ErasedWide) held, (Int) counted90_32,
             (py::shadow::ErasedWide) held_2, (Int) part_next_7, (Int) pick_1,
             (dict<str, Int>) part_iterable_7, (str) part_default_7, (list<str>) comp_8,
-            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (str) part_next_8,
-            (list<Int>) part_iterable_8, (list<Int>) part_iterable_9, (Int) part_default_8,
-            (list<Int>) comp_9, (std::pair<Int, Int>) item94_22,
-            (Iterator<std::pair<Int, Int>>*) generator_1, (py::shadow::ErasedWide) held_5,
-            (Int) part_next_9, (list<Int>) comp_10, (py::shadow::ErasedWide) held_6, (Int) x_6,
-            (str) print_arg2, (str) print_arg3, (list<Int>) comp_11, (list<Int>) fail_list_1,
-            (Int) x_7, (Int) part_next_11, (list<Int>) comp_12, (py::shadow::ErasedWide) held_7,
-            (Int) x_8), ((Int) y, (next_genexp_order::fail_gen*) fail_gen_1, (Int) part_next_12,
-            (list<Int>) comp_13, (py::shadow::ErasedWide) held_8, (Int) x_9,
-            (list<Int>) fail_list_2, (Int) y_2, (Int) part_next_13, (list<double>) comp_14,
-            (py::shadow::ErasedWide) held_9));
+            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
+            (list<Int>) part_iterable_8, (Int) part_default_8, (list<Int>) comp_9,
+            (list<Int>) from0_1_item94_22, (list<Int>) from1_1_item94_22,
+            (py::shadow::ErasedWide) held_5, (list<Int>) comp_10, (py::shadow::ErasedWide) held_6,
+            (Int) x_6, (str) print_arg2, (str) print_arg3, (list<Int>) comp_11, (Int) x_7,
+            (list<Int>) comp_12, (py::shadow::ErasedWide) held_7, (Int) x_8, (Int) y,
+            (next_genexp_order::fail_gen*) fail_gen_1, (list<Int>) comp_13,
+            (py::shadow::ErasedWide) held_8, (Int) x_9, (list<Int>) fail_list_2, (Int) y_2,
+            (list<double>) comp_14, (py::shadow::ErasedWide) held_9);
 
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
@@ -286,17 +280,16 @@ void main()
             SNK_CHECK_GC(76);
     Box* b = py::init_rooted(box_obj.make());  SNK_KEEP(b); SNK_CHECK_GC(78);
     // L79: print(next((x for x in b.changing), total), total)
-    list<Int> part_iterable = b->changing();  SNK_KEEP(part_iterable); SNK_CHECK(79);
+    list<Int> part_iterable = b->changing();  SNK_CHECK(79);
     Int part_default = next_genexp_order::total;  SNK_KEEP(part_default);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (Int x : part_iterable) {  SNK_KEEP(x); SNK_GC_POLL(79);
         comp.append(x);
         break;
     }
-            SNK_DROP(part_iterable);
-    Int part_next = part_default;  SNK_KEEP(part_next);
+    Int part_next = part_default;
     for (Int part_found : comp) {  SNK_POLL(79);
-        part_next = part_found;  SNK_KEEP(part_next);
+        part_next = part_found;
     }
             SNK_DROP(comp);
     py::print(part_next, next_genexp_order::total);  SNK_CHECK_GC(79);
@@ -304,15 +297,13 @@ void main()
     //          next((x for x in items()), total),
     //          next((x for x in range(total) if x > 100), total),
     //      )
-    list<Int> part_iterable_2 = next_genexp_order::items();
-            SNK_KEEP(part_iterable_2); SNK_CHECK(81);
+    list<Int> part_iterable_2 = next_genexp_order::items();  SNK_CHECK(81);
     Int part_default_2 = next_genexp_order::total;  SNK_KEEP(part_default_2);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (Int x_2 : part_iterable_2) {  SNK_KEEP(x_2); SNK_GC_POLL(81);
         comp_2.append(x_2);
         break;
     }
-            SNK_DROP(part_iterable_2);
     Int part_next_2 = part_default_2;  SNK_KEEP(part_next_2);
     for (Int part_found_2 : comp_2) {  SNK_POLL(81);
         part_next_2 = part_found_2;  SNK_KEEP(part_next_2);
@@ -320,14 +311,13 @@ void main()
             SNK_DROP(comp_2);
     Int part_iterable_3 = next_genexp_order::total;
     Int part_default_3 = next_genexp_order::total;  SNK_KEEP(part_default_3);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
-    Int x_to_1 = part_iterable_3;  SNK_KEEP(x_to_1);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
+    Int x_from_1 = Int(0);
+    Int x_to_1 = part_iterable_3;
     std::int64_t x_a_1 = 0;
     std::int64_t x_b_1 = 0;
     bool x_cut_1 = false;
     py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-            SNK_KEEP(x_from_1, x_to_1);
     if (x_cut_1) {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
                 SNK_KEEP(x_range_1); SNK_GC();
@@ -348,9 +338,9 @@ void main()
             }
         }
     }
-    Int part_next_3 = part_default_3;  SNK_KEEP(part_next_3);
+    Int part_next_3 = part_default_3;
     for (Int part_found_3 : comp_3) {  SNK_POLL(82);
-        part_next_3 = part_found_3;  SNK_KEEP(part_next_3);
+        part_next_3 = part_found_3;
     }
             SNK_DROP(comp_3);
     py::print(part_next_2, part_next_3);  SNK_CHECK_GC(80);
@@ -359,29 +349,27 @@ void main()
     //          next((x for x in b.fresh(4)), say(4)),
     //          next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
     //      )
-    list<Int> part_iterable_4 = b->xs;  SNK_KEEP(part_iterable_4);
+    list<Int> part_iterable_4 = b->xs;
     Int part_default_4 = next_genexp_order::say(3);  SNK_KEEP(part_default_4); SNK_CHECK(85);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     for (Int x_4 : part_iterable_4) {  SNK_KEEP(x_4); SNK_POLL(85);
         if (x_4 > 5) {  SNK_GC();
             comp_4.append(x_4);
             break;
         }
     }
-            SNK_DROP(part_iterable_4);
     Int part_next_4 = part_default_4;  SNK_KEEP(part_next_4);
     for (Int part_found_4 : comp_4) {  SNK_POLL(85);
         part_next_4 = part_found_4;  SNK_KEEP(part_next_4);
     }
             SNK_DROP(comp_4);
-    list<Int> part_iterable_5 = b->fresh(4);  SNK_KEEP(part_iterable_5); SNK_CHECK(86);
+    list<Int> part_iterable_5 = b->fresh(4);  SNK_CHECK(86);
     Int part_default_5 = next_genexp_order::say(4);  SNK_KEEP(part_default_5); SNK_CHECK(86);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     for (Int x_5 : part_iterable_5) {  SNK_KEEP(x_5); SNK_GC_POLL(86);
         comp_5.append(x_5);
         break;
     }
-            SNK_DROP(part_iterable_5);
     Int part_next_5 = part_default_5;  SNK_KEEP(part_next_5);
     for (Int part_found_5 : comp_5) {  SNK_POLL(86);
         part_next_5 = part_found_5;  SNK_KEEP(part_next_5);
@@ -389,16 +377,16 @@ void main()
             SNK_DROP(comp_5);
     std::int64_t part_iterable_6 = py::len(b->xs).value();
     std::int64_t part_default_6 = py::len(b->xs).value();
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     for (std::int64_t i = 0; i < part_iterable_6; i++) {  SNK_POLL(87);
         if (i > 7) {  SNK_GC();
             comp_6.append(py::small(i));
             break;
         }
     }
-    Int part_next_6 = py::small(part_default_6);  SNK_KEEP(part_next_6);
+    Int part_next_6 = py::small(part_default_6);
     for (Int part_found_6 : comp_6) {  SNK_POLL(87);
-        part_next_6 = part_found_6;  SNK_KEEP(part_next_6);
+        part_next_6 = part_found_6;
     }
             SNK_DROP(comp_6);
     py::print(part_next_4, part_next_5, part_next_6);  SNK_CHECK_GC(84);
@@ -407,7 +395,7 @@ void main()
     //          pick([1], 2, 7),
     //          next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
     //      )
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     std::int64_t count90_32 = 0;
     {
         auto&& held = b->xs;  SNK_KEEP(held);
@@ -430,7 +418,7 @@ void main()
     dict<str, Int> part_iterable_7 = dict<str, Int>{{"a", 1}};  SNK_KEEP(part_iterable_7);
     str part_default_7 = py::to_str(next_genexp_order::total);
             SNK_KEEP(part_default_7); SNK_CHECK_GC(92);
-    list<str> comp_8;  SNK_KEEP(comp_8);
+    list<str> comp_8 = list<str>::to_fill();  SNK_KEEP(comp_8);
     {
         auto&& held_3 = part_iterable_7.items();  SNK_KEEP(held_3); SNK_GC();
         for (auto held_4 : held_3) {  SNK_KEEP(held_4);
@@ -441,24 +429,32 @@ void main()
             }
         }
     }
-    str part_next_8 = part_default_7;  SNK_KEEP(part_next_8); SNK_DROP(part_default_7);
+    str part_next_8 = part_default_7;  SNK_DROP(part_default_7);
     for (str part_found_8 : comp_8) {  SNK_POLL(92);
-        part_next_8 = part_found_8;  SNK_KEEP(part_next_8);
+        part_next_8 = part_found_8;
     }
             SNK_DROP(comp_8);
     py::print(part_next_7,
-            py::line_arg(pick_1), part_next_8);  SNK_DROP(part_next_8); SNK_CHECK_GC(91);
+            py::line_arg(pick_1), part_next_8);  SNK_CHECK_GC(89);
     // L94: print(next((a for a, c in zip(b.xs, items()) if a == c), total))
     list<Int> part_iterable_8 = b->xs;  SNK_KEEP(part_iterable_8);
-    list<Int> part_iterable_9 = next_genexp_order::items();
-            SNK_KEEP(part_iterable_9); SNK_CHECK(94);
+    list<Int> part_iterable_9 = next_genexp_order::items();  SNK_CHECK(94);
     Int part_default_8 = next_genexp_order::total;  SNK_KEEP(part_default_8);
-    list<Int> comp_9;  SNK_KEEP(comp_9);
-    std::pair<Int, Int> item94_22;  SNK_KEEP(item94_22);
-    Iterator<std::pair<Int, Int>>* generator_1 =
-            py::zip_iter(py::iter_list(part_iterable_8), py::iter_list(part_iterable_9));
-            SNK_KEEP(generator_1); SNK_DROP(part_iterable_8, part_iterable_9); SNK_GC();
-    while (generator_1->next(item94_22)) {  SNK_KEEP(item94_22); SNK_GC_POLL(94);
+    list<Int> comp_9 = list<Int>::to_fill();  SNK_KEEP(comp_9);
+    list<Int> from0_1_item94_22 = part_iterable_8;
+            SNK_KEEP(from0_1_item94_22); SNK_DROP(part_iterable_8);
+    list<Int> from1_1_item94_22 = part_iterable_9;  SNK_KEEP(from1_1_item94_22);
+    for (std::int64_t k1_item94_22 = 0; k1_item94_22 < std::int64_t{1152921504606846975};
+            k1_item94_22++) {  SNK_GC_POLL(94);
+        if (py::small(k1_item94_22) >= py::len(from0_1_item94_22)) {
+            break;
+        }
+        Int now0_1_item94_22 = from0_1_item94_22.unchecked(k1_item94_22);
+        if (py::small(k1_item94_22) >= py::len(from1_1_item94_22)) {
+            break;
+        }
+        Int now1_1_item94_22 = from1_1_item94_22.unchecked(k1_item94_22);
+        std::pair<Int, Int> item94_22 = std::pair<Int, Int>{now0_1_item94_22, now1_1_item94_22};
         auto held_5 = item94_22;  SNK_KEEP(held_5);
         auto& [a, c] = held_5;
         if (a == c) {
@@ -466,10 +462,10 @@ void main()
             break;
         }
     }
-            SNK_DROP(generator_1, item94_22); SNK_CHECK(94);
-    Int part_next_9 = part_default_8;  SNK_KEEP(part_next_9);
+            SNK_DROP(from0_1_item94_22, from1_1_item94_22);
+    Int part_next_9 = part_default_8;
     for (Int part_found_9 : comp_9) {  SNK_POLL(94);
-        part_next_9 = part_found_9;  SNK_KEEP(part_next_9);
+        part_next_9 = part_found_9;
     }
             SNK_DROP(comp_9);
     py::print(part_next_9);  SNK_CHECK_GC(94);
@@ -479,7 +475,7 @@ void main()
         for (; n < n_end_1; n++) {  SNK_GC();
             SNK_TRY {
                 // L97: print(next(x for x in [1, 2, 3] if fail(x) > n))
-                list<Int> comp_10;  SNK_KEEP(comp_10);
+                list<Int> comp_10 = list<Int>::to_fill();  SNK_KEEP(comp_10);
                 SNK_TRY {
                     {
                         auto&& held_6 = list<Int>{1, 2, 3};  SNK_KEEP(held_6);
@@ -521,18 +517,17 @@ void main()
         for (; n < n_end_2; n++) {  SNK_GC();
             SNK_TRY {
                 // L106: print(next((fail(x) for x in fail_list(n)), 9))
-                list<Int> comp_11;  SNK_KEEP(comp_11);
+                list<Int> comp_11 = list<Int>::to_fill();  SNK_KEEP(comp_11);
                 bool part_running = false;
                 SNK_TRY {
                     list<Int> fail_list_1 = next_genexp_order::fail_list(py::small(n));
-                            SNK_KEEP(fail_list_1); SNK_CHECK(106);
+                            SNK_CHECK(106);
                     for (Int x_7 : fail_list_1) {  SNK_KEEP(x_7); SNK_GC_POLL(106);
                         part_running = true;
                         Int fail_2 = next_genexp_order::fail(x_7);  SNK_CHECK(106);
                         comp_11.append(fail_2);
                         break;
                     }
-                            SNK_DROP(fail_list_1);
                 } SNK_EXCEPT(StopIteration, part_stop_2) {
                     if (!part_running) {
                         py::raise(part_stop_2);  SNK_PASS();
@@ -541,9 +536,9 @@ void main()
                             py::with_cause(py::exception_with<RuntimeError>(
                             py::box(str("generator raised StopIteration"))), part_stop_2), 106);
                 } SNK_END_TRY
-                Int part_next_11 = 9;  SNK_KEEP(part_next_11);
+                Int part_next_11 = 9;
                 for (Int part_found_10 : comp_11) {  SNK_POLL(106);
-                    part_next_11 = part_found_10;  SNK_KEEP(part_next_11);
+                    part_next_11 = part_found_10;
                 }
                         SNK_DROP(comp_11);
                 py::print(part_next_11);  SNK_CHECK(106);
@@ -555,7 +550,7 @@ void main()
         }
     }
     // L111: print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
-    list<Int> comp_12;  SNK_KEEP(comp_12);
+    list<Int> comp_12 = list<Int>::to_fill();  SNK_KEEP(comp_12);
     {
         auto&& held_7 = list<Int>{5, 6};  SNK_KEEP(held_7);
         for (Int x_8 : held_7) {  SNK_KEEP(x_8); SNK_GC_POLL(111);
@@ -574,15 +569,15 @@ void main()
             }
         }
     }
-    Int part_next_12 = 0;  SNK_KEEP(part_next_12);
+    Int part_next_12 = 0;
     for (Int part_found_11 : comp_12) {  SNK_POLL(111);
-        part_next_12 = part_found_11;  SNK_KEEP(part_next_12);
+        part_next_12 = part_found_11;
     }
             SNK_DROP(comp_12);
     py::print(part_next_12);  SNK_CHECK_GC(111);
     SNK_TRY {
         // L113: print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
-        list<Int> comp_13;  SNK_KEEP(comp_13);
+        list<Int> comp_13 = list<Int>::to_fill();  SNK_KEEP(comp_13);
         SNK_TRY {
             {
                 auto&& held_8 = list<Int>{5, 6};  SNK_KEEP(held_8);
@@ -606,9 +601,9 @@ void main()
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_3), 113);
         } SNK_END_TRY
-        Int part_next_13 = 0;  SNK_KEEP(part_next_13);
+        Int part_next_13 = 0;
         for (Int part_found_12 : comp_13) {  SNK_POLL(113);
-            part_next_13 = part_found_12;  SNK_KEEP(part_next_13);
+            part_next_13 = part_found_12;
         }
                 SNK_DROP(comp_13);
         py::print(part_next_13);  SNK_CHECK_GC(113);
@@ -617,7 +612,7 @@ void main()
     } SNK_END_TRY
     double f = 0.5;
     // L117: g: float = next((x for x in [f] if x > 1), 0.0)
-    list<double> comp_14;  SNK_KEEP(comp_14);
+    list<double> comp_14 = list<double>::to_fill();  SNK_KEEP(comp_14);
     {
         auto&& held_9 = list<double>{f};  SNK_KEEP(held_9);
         for (double x_10 : held_9) {  SNK_GC_POLL(117);
@@ -643,8 +638,7 @@ void snk_h_top()
 
     next_genexp_order::total = 0;
             SNK_ROOTS((list<Int>) part_iterable, (Int) part_default, (list<Int>) comp, (Int) x,
-                    (Int) part_next, (Box*) box_1, (list<Int>) part_iterable_2,
-                    (Int) part_default_2, (list<Int>) comp_2, (Int) x_2, (Int) part_next_2);
+                    (Box*) box_1, (Int) part_default_2, (list<Int>) comp_2, (Int) x_2);
     // L53: print(next((x for x in items()), total), total)
 
     list<Int> part_iterable = next_genexp_order::items();
@@ -652,7 +646,7 @@ void snk_h_top()
 
     Int part_default = next_genexp_order::total;  SNK_KEEP(part_default);
 
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
 
     for (Int x : part_iterable) {  SNK_KEEP(x); SNK_GC_POLL(53);
 
@@ -663,11 +657,11 @@ void snk_h_top()
     }
             SNK_DROP(part_iterable);
 
-    Int part_next = part_default;  SNK_KEEP(part_next);
+    Int part_next = part_default;
 
     for (Int part_found : comp) {  SNK_POLL(53);
 
-        part_next = part_found;  SNK_KEEP(part_next);
+        part_next = part_found;
     }
             SNK_DROP(comp);
 
@@ -676,18 +670,16 @@ void snk_h_top()
     Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(54);
     next_genexp_order::box = py::stored_global<Box*>(box_1);  SNK_DROP(box_1); SNK_CHECK(54);
     // L55: print(next((x for x in box.changing), total), total)
-    list<Int> part_iterable_2 = next_genexp_order::box->changing();
-            SNK_KEEP(part_iterable_2); SNK_CHECK(55);
+    list<Int> part_iterable_2 = next_genexp_order::box->changing();  SNK_CHECK(55);
     Int part_default_2 = next_genexp_order::total;  SNK_KEEP(part_default_2);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (Int x_2 : part_iterable_2) {  SNK_KEEP(x_2); SNK_GC_POLL(55);
         comp_2.append(x_2);
         break;
     }
-            SNK_DROP(part_iterable_2);
-    Int part_next_2 = part_default_2;  SNK_KEEP(part_next_2);
+    Int part_next_2 = part_default_2;
     for (Int part_found_2 : comp_2) {  SNK_POLL(55);
-        part_next_2 = part_found_2;  SNK_KEEP(part_next_2);
+        part_next_2 = part_found_2;
     }
             SNK_DROP(comp_2);
     py::print(part_next_2, next_genexp_order::total);  SNK_CHECK_GC(55);

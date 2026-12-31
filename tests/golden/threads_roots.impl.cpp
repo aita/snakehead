@@ -40,9 +40,9 @@ SNK_SMALL void Node::init_(Int v)
 // L16: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 16, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 16, void);
 
-    py::store(this, this->held, py::stored<list<Node*>>(this, list<Node*>()));  SNK_GC();
+    py::store(this, this->held, py::stored<list<Node*>>(this, list<Node*>::to_fill()));
 }
 
 // L39: def wait(self) -> None:
@@ -130,7 +130,7 @@ list<Node*> make(Int n, Int base)
 {
     SNK_DEF("make", 27, list<Node*>);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     // L28: [Node(base + i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -138,7 +138,7 @@ list<Node*> make(Int n, Int base)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(base, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(base, comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -309,20 +309,18 @@ list<Node*> by_with()
 void churn(Int n)
 {
     SNK_DEF("churn", 150, void);
-    SNK_ROOTS(n, (Box*) b, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1);
+    SNK_ROOTS(n, (Box*) b, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(152);
     py::load_global(threads_roots::SHARED).append(b);
     // L154: for i in range(n):
     //           b.held = make(200, i)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -372,7 +370,7 @@ void main()
             (py::stack<Above>) above_obj, (list<Node*>) make_1, (Int) want, (Waits*) waits,
             (Spins*) spins, (Above*) above, (list<str>) bad, (::snk::threading::Event*) started,
             (fn<void()>) _call2_1, (::snk::threading::Thread*) t, (list<Node*>) xs,
-            (list<Node*>) ys, (Int) got);
+            (list<Node*>) ys);
 
     py::stack<Waits> waits_obj;  SNK_KEEP(waits_obj);
     py::stack<Spins> spins_obj;  SNK_KEEP(spins_obj);
@@ -383,7 +381,7 @@ void main()
     Waits* waits = waits_obj.make();  SNK_KEEP(waits); SNK_GC();
     Spins* spins = py::init(spins_obj.make());  SNK_KEEP(spins); SNK_GC();
     Above* above = above_obj.make();  SNK_KEEP(above); SNK_GC();
-    list<str> bad;  SNK_KEEP(bad);
+    list<str> bad = list<str>::to_fill();  SNK_KEEP(bad);
     for (std::int64_t r = 0; r < 2; ) {  SNK_GC_POLL(175);
         const std::int64_t r_end_1 = py::range_block_end(r, 2, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
@@ -428,8 +426,7 @@ void main()
                         xs = threads_roots::by_with();  SNK_KEEP(xs); SNK_CHECK(201);
                     }
                     list<Node*> ys = threads_roots::make(200, 1000);  SNK_KEEP(ys); SNK_CHECK(202);
-                    Int got = threads_roots::total(xs);
-                            SNK_KEEP(got); SNK_DROP(xs); SNK_CHECK(203);
+                    Int got = threads_roots::total(xs);  SNK_DROP(xs); SNK_CHECK(203);
                     if (got != want || py::len(ys) != 200) {
                         // L205: bad.append(f"round {r}, {which}: {got} for {want}")
                         str value_1 = py::format("round ", r, ", ", which, ": ", got, " for ",
@@ -462,12 +459,11 @@ void snk_h_top()
     py::store_global(threads_roots::ROUNDS, 12);
     // L23: BOX = Box()
     Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(23);
-    py::store_global(threads_roots::BOX, py::stored_own_global<Box*>(box_1));
-            SNK_DROP(box_1); SNK_CHECK(23);
-    py::store_global(threads_roots::EMPTY, py::stored_own_global<list<Node*>>(list<Node*>()));
-            SNK_GC();
+    py::store_global(threads_roots::BOX, py::stored_own_global<Box*>(box_1));  SNK_CHECK(23);
+    py::store_global(threads_roots::EMPTY,
+            py::stored_own_global<list<Node*>>(list<Node*>::to_fill()));
 
-    py::store_global(threads_roots::SHARED, py::stored_global<list<Box*>>(list<Box*>()));  SNK_GC();
+    py::store_global(threads_roots::SHARED, py::stored_global<list<Box*>>(list<Box*>::to_fill()));
 }
 
 // The module's initialisation (threads_roots.py's top): it runs once, at the first import of the

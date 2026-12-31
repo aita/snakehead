@@ -124,7 +124,7 @@ void loops()
         }
     }
     // L43: print([m for _, m, _ in [ints(), (4, 5, 6)]])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_4 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
                 std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held_4);
@@ -180,8 +180,8 @@ SNK_SMALL void nested()
     k = values_1.first;
     Int m = values_1.second;
     k = unpacked51_3;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k, (py::shadow::ErasedWide) held_2);
-            SNK_KEEP(held, k);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+            SNK_KEEP(held);
     py::print(k, m);  SNK_CHECK_GC(52);
     auto held_2 = std::pair<Noisy*, Noisy*>{py::init(py::make<Noisy>(), "one"),
             py::init(py::make<Noisy>(), "two")};  SNK_KEEP(held_2);

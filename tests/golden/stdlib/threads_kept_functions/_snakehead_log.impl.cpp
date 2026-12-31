@@ -73,7 +73,7 @@ Record* Record::_with_values(dict<str, Any> values)
     str k;
     Any v;
             SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (std::pair<str, Any>) item153_12);
+                    (py::shadow::ErasedWide) held_2);
     {
         auto held = values.items();  SNK_KEEP(held);
         for (std::pair<str, Any> item151_12 : held) {
@@ -87,7 +87,7 @@ Record* Record::_with_values(dict<str, Any> values)
             SNK_DROP(values); SNK_CHECK(151);
     {
         auto held_2 = py::load(this->values).items();  SNK_KEEP(held_2);
-        for (std::pair<str, Any> item153_12 : held_2) {  SNK_KEEP(item153_12);
+        for (std::pair<str, Any> item153_12 : held_2) {
             // L153: for k, v in self.values.items():
             std::pair<str, Any> values_2 = item153_12;
             k = values_2.first;  SNK_KEEP(k);
@@ -110,7 +110,8 @@ SNK_SMALL Record* Record::_holding(dict<str, Any> values)
             py::load(this->logger), py::load(this->msg), values, py::load(this->file),
             py::load(this->line), py::load(this->func), py::load(this->thread),
             py::load(this->span),
-            py::line_arg(py::load(this->trace_id)), py::load(this->span_id));
+            py::line_arg(py::load(this->trace_id)),
+            py::line_arg(py::load(this->span_id)));
 }
 
 }  // namespace snk::_snakehead_log
@@ -501,7 +502,7 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
     }
     if (redact != none) {
         // L360: _set_redact("".join([k.lower() + "\n" for k in redact]))
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         py::ListNote comp_own_1 = comp.look();
         {
             auto held_2 = *redact;  SNK_KEEP(held_2);
@@ -519,7 +520,7 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
     }
     if (levels != none) {
         // L366: _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
         py::ListNote comp_own_1_2 = comp_2.look();
         {
             auto held_3 = (*levels).items();  SNK_KEEP(held_3);
@@ -547,8 +548,8 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
 void _deliver(dict<str, Any> values, str logger, Int level, str msg, str file, Int line, str func)
 {
     SNK_ROOTS_IN(py::ctx(), values, logger, level, msg, file, line, func, (Int) thread,
-            (Optional<list<fn<void(Record*)>>>) stack, (fn<void(Record*)>) value_1,
-            (fn<void(Record*)>) item_1, (fn<void(Record*)>) sink);
+            (Optional<list<fn<void(Record*)>>>) stack, (fn<void(Record*)>) item_1,
+            (fn<void(Record*)>) sink);
 
     if (py::log::enter_sink()) {
         SNK_TRY {
@@ -558,17 +559,16 @@ void _deliver(dict<str, Any> values, str logger, Int level, str msg, str file, I
                     py::load(py::load_global(_snakehead_log::_state)->stacks).get_or_none(thread);
                     SNK_KEEP(stack);
             // L379: sink = stack[-1] if stack is not None else _state.sink
-            fn<void(Record*)> value_1;  SNK_KEEP(value_1);
+            fn<void(Record*)> value_1;
             if (stack != none) {
                 fn<void(Record*)> item_1{};
                 SNK_REQUIRE((*stack).item(-1, item_1), 379);  SNK_KEEP(item_1);
-                value_1 = item_1;  SNK_KEEP(value_1); SNK_DROP(item_1);
+                value_1 = item_1;  SNK_DROP(item_1);
             } else {
                 value_1 = py::load(py::load_global(_snakehead_log::_state)->sink);
-                        SNK_KEEP(value_1);
             }
                     SNK_DROP(stack);
-            fn<void(Record*)> sink = value_1;  SNK_KEEP(sink); SNK_DROP(value_1);
+            fn<void(Record*)> sink = value_1;  SNK_KEEP(sink);
             sink(py::init_rooted(py::make<Record>(), py::log::now(), level, logger, msg, values,
                     file, line, func, thread, "", "", ""));  SNK_DROP(sink); SNK_CHECK(380);
         } SNK_EXCEPT(Exception, e) {
@@ -629,7 +629,8 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    py::store_global(_snakehead_log::_made, py::stored_global<list<BuiltIn_*>>(list<BuiltIn_*>()));
+    py::store_global(_snakehead_log::_made,
+            py::stored_global<list<BuiltIn_*>>(list<BuiltIn_*>::to_fill()));
 
     // L348: _state: Final = _State()
     State_* _state_1 = py::init_rooted(py::make<State_>());  SNK_CHECK(348);

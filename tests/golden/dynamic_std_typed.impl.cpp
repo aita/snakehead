@@ -91,7 +91,7 @@ list<Int> shortest(list<list<std::pair<Int, Int>>> edges, Int start, Int n)
     SNK_DEF("shortest", 23, list<Int>);
     SNK_ROOTS(edges, start, n, (list<Int>) value_1, (list<Int>) dist,
             (list<std::pair<Int, Int>>) heap, (py::shadow::ErasedWide) held,
-            (list<std::pair<Int, Int>>) item_2, (py::shadow::ErasedWide) held_2, (Int) item_3);
+            (list<std::pair<Int, Int>>) item_2, (py::shadow::ErasedWide) held_2);
 
     // L24: dist = [10**9] * n
     list<Int> value_1 = list<Int>{1000000000} * n;
@@ -121,7 +121,7 @@ list<Int> shortest(list<list<std::pair<Int, Int>>> edges, Int start, Int n)
             //          dist[v] = d + w
             //          heapq.heappush(heap, (d + w, v))
             Int item_3{};
-            SNK_REQUIRE(dist.item(v, item_3), 32);  SNK_KEEP(item_3);
+            SNK_REQUIRE(dist.item(v, item_3), 32);
             if (d + w < item_3) {
                 dist.set(v, d + w);
                 ::snk::heapq::heappush<std::pair<Int, Int>>(heap, std::pair<Int, Int>{d + w, v});
@@ -383,8 +383,9 @@ void places()
     Any names = py::dyn::unbound();
     list<Int> ints{1, 3, 5};
             SNK_ROOTS(names, ints, (list<Any>) some, (Any) held99, (Int) held99_2, (Any) held99_3,
-                    (Int) held100, (Any) held100_2, (Int) held100_3, (Any) choice_2,
-                    (Any) sample_1);
+                    (list<Int>) from2_product, (Int) total1_product, (Int) held100, (Any) held100_2,
+                    (list<Int>) from4_product, (Int) total3_product, (Int) held100_3,
+                    (Any) choice_2, (Any) sample_1);
     ::snk::bisect::insort<Int>(ints, 4, 0, Optional<Int>{py::nothing});  SNK_CHECK_GC(95);
     list<Any> some{py::box(Int(1)), py::box(2.5), py::box(Int(7))};  SNK_KEEP(some); SNK_GC();
     ::snk::_dyn_bisect::insort(py::box(some),
@@ -400,15 +401,27 @@ void places()
             py::box(Int(0)), Any(), Any());  SNK_KEEP(held99_3); SNK_CHECK_GC(99);
     py::print_in_turn(ints, held99, held99_2, held99_3);  SNK_CHECK_GC(99);
     // L100: print(math.prod([2, 3]), math.prod([2, odd(True), 1.5]), math.prod(ints, start=2))
-    Int held100 = ::snk::math::prod<Int>(py::iter_list(list<Int>{2, 3}), 1);
-            SNK_KEEP(held100); SNK_CHECK_GC(100);
+    list<Int> from2_product{2, 3};  SNK_KEEP(from2_product);
+
+    Int total1_product = 1;  SNK_KEEP(total1_product);
+    for (Int now1_product : from2_product) {  SNK_POLL(100);
+        total1_product = total1_product * now1_product;
+                SNK_KEEP(total1_product); SNK_GC_BIG(total1_product);
+    }
+    Int held100 = total1_product;  SNK_KEEP(held100);
     Any held100_2 = ::snk::_dyn_math::prod(
             py::box(list<Any>{py::box(Int(2)),
             std::visit([](const auto& v) { return py::box(v); }, dynamic_std_typed::odd(true)),
             py::box(1.5)}), py::box(Int(1)));
-            SNK_KEEP(held100_2); SNK_DROP(held99, held99_3, some); SNK_CHECK_GC(100);
-    Int held100_3 = ::snk::math::prod<Int>(py::iter_list(ints), 2);
-            SNK_KEEP(held100_3); SNK_CHECK_GC(100);
+            SNK_KEEP(held100_2); SNK_DROP(from2_product, held99, held99_3, some); SNK_CHECK_GC(100);
+    list<Int> from4_product = ints;  SNK_KEEP(from4_product);
+    Int total3_product = 2;  SNK_KEEP(total3_product);
+    for (Int now3_product : from4_product) {  SNK_POLL(100);
+        total3_product = total3_product * now3_product;
+                SNK_KEEP(total3_product); SNK_GC_BIG(total3_product);
+    }
+            SNK_DROP(from4_product);
+    Int held100_3 = total3_product;  SNK_KEEP(held100_3);
     py::print_in_turn(held100, held100_2, held100_3);  SNK_DROP(held100_2); SNK_CHECK_GC(100);
     ::snk::random::seed(Optional<Int>{py::some, 3});
     // L102: print(random.choice(ints) in ints, random.choice(["x", 1]) in ("x", 1),
@@ -457,7 +470,7 @@ void snk_h_top()
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 4}, std::pair<Int, Int>{2, 1}},
             list<std::pair<Int, Int>>{std::pair<Int, Int>{3, 1}},
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}, std::pair<Int, Int>{3, 5}},
-            list<std::pair<Int, Int>>()}, 0, 4);  SNK_KEEP(shortest_1); SNK_CHECK_GC(105);
+            list<std::pair<Int, Int>>::to_fill()}, 0, 4);  SNK_KEEP(shortest_1); SNK_CHECK(105);
     py::print(shortest_1);  SNK_CHECK_GC(105);
     // L106: print(mixed_heap([3, 1.5, 2]), shadowed(lambda h, x: h.append(x * 2), [1]), tasks())
     list<Any> mixed_heap_1 = dynamic_std_typed::mixed_heap(

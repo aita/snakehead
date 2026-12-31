@@ -203,7 +203,7 @@ void ordered()
     Any b;  SNK_KEEP(b);
     // L50: for a, b in od.items(): print(a, b)
     Any items_2 = od->items();  SNK_KEEP(items_2); SNK_CHECK(50);
-    py::dyn::Loop loop_2 = py::dyn::loop(items_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(50);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(items_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(50);
     while (loop_2.next(item50_8)) {  SNK_KEEP(item50_8); SNK_GC_POLL(50);
         // L50: for a, b in od.items(): print(a, b)
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(item50_8, 2));
@@ -486,7 +486,7 @@ void snk_h_top()
             ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(dynamic_mapping_views::c)->items()
             : py::dyn::callmethod(site_items_2, dynamic_mapping_views::c, {});
             SNK_KEEP(tmp_25); SNK_CHECK(14);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_25);  SNK_KEEP(loop_1); SNK_CHECK_GC(14);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_25);  SNK_KEEP(loop_1); SNK_CHECK_GC(14);
     while (loop_1.next(item14_4)) {  SNK_KEEP(item14_4); SNK_GC_POLL(14);
         // L14: for a, b in c.items(): print(a, b)
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item14_4, 2));

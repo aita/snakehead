@@ -236,7 +236,7 @@ void show(str what, Any value, bool load)
 {
     SNK_DEF("show", 70, void);
     SNK_ROOTS(what, value, (py::shadow::ErasedWide) held, (Int) p, (bytes) data, (Int) snk_u,
-            (Any) value_1, (Int) tmp_1, (Any) tmp_2);
+            (Int) tmp_1, (Any) tmp_2);
 
     {
         auto&& held = list<Int>{4, 5};  SNK_KEEP(held);
@@ -250,15 +250,15 @@ void show(str what, Any value, bool load)
             //          data if len(data) < 400 else hex(int.from_bytes(data, "big") % (2**61 - 1)),
             //      )
             Int snk_u = py::len(data);  SNK_KEEP(snk_u);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (py::len(data) < 400) {
-                value_1 = py::box(data);  SNK_KEEP(value_1);
+                value_1 = py::box(data);
             } else {
                 Int tmp_1 = py::int_from_bytes(data, "big", false);  SNK_KEEP(tmp_1); SNK_CHECK(77);
                 value_1 = py::box(py::format_int(
-                        tmp_1 % std::int64_t{2305843009213693951}, "#x"));  SNK_KEEP(value_1);
+                        tmp_1 % std::int64_t{2305843009213693951}, "#x"));
             }
-            py::print(what, p, snk_u, value_1);  SNK_DROP(value_1); SNK_CHECK(77);
+            py::print(what, p, snk_u, value_1);  SNK_CHECK(73);
             // L79: assert not load or type(pickle.loads(data)) is type(value)
             bool or_1 = !load;
             if (!or_1) {
@@ -297,15 +297,16 @@ void typed()
     // L108: held = Table(
     //           ints, [ints, [], ints, [7]], [(1, "k"), (2, "l")], {"m": ints, "o": ints}
     //       )
-    list<list<Int>> rows = list<list<Int>>{ints, list<Int>(), ints, list<Int>{7}};
-            SNK_KEEP(rows); SNK_GC();
+    list<list<Int>> rows = list<list<Int>>{ints, list<Int>::to_fill(), ints, list<Int>{7}};
+            SNK_KEEP(rows);
     list<std::pair<Int, str>> pairs =
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "k"}, std::pair<Int, str>{2, "l"}};
             SNK_KEEP(pairs);
     Any tmp_2 = py::dyn::box_list(ints, "list[int]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(109);
     Any tmp_3 = py::dyn::box_list(ints, "list[int]");  SNK_KEEP(tmp_3); SNK_CHECK_GC(109);
     dict<str, Any> table = dict<str, Any>{{"m",
-            tmp_2}, {"o", tmp_3}};  SNK_KEEP(table);
+            tmp_2}, {"o",
+            tmp_3}};  SNK_KEEP(table);
     Table* held = py::init_rooted(py::make<Table>(), ints, rows, pairs, table);
             SNK_KEEP(held); SNK_GC();
     dynamic_pickle_objects::show("table", py::box(held), false);  SNK_CHECK_GC(111);
@@ -315,7 +316,7 @@ void typed()
     Any tmp_6 = py::dyn::box_list(ints, "list[int]");  SNK_KEEP(tmp_6); SNK_CHECK_GC(112);
     dynamic_pickle_objects::show("all", py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_6}),
             true);  SNK_CHECK_GC(112);
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 2500; i++) {  SNK_GC();
         comp.append(py::truediv(i, 3));
     }
@@ -412,8 +413,8 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
 
     dynamic_pickle_objects::show("point",
-            py::box(py::init_rooted(py::make<Point>(), 1, 2.5, "p", list<str>(), dict<str, Any>())),
-            true);  SNK_CHECK_GC(82);
+            py::box(py::init_rooted(py::make<Point>(), 1, 2.5, "p", list<str>::to_fill(),
+            dict<str, Any>())), true);  SNK_CHECK_GC(82);
     // L83: show(
     //          "points",
     //          [Point(i, i / 2, f"p{i % 3}", ["t"] * (i % 4), {"k": i}) for i in range(30)],
@@ -438,7 +439,7 @@ void snk_h_top()
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
             comp_2.append(
                     py::box(py::init_rooted(py::make<Point>(), py::small(i_2), 0.0, "p",
-                    list<str>(), dict<str, Any>())));  SNK_CHECK(87);
+                    list<str>::to_fill(), dict<str, Any>())));  SNK_CHECK(87);
         }
     }
     dynamic_pickle_objects::show("many", py::box(comp_2), true);  SNK_CHECK_GC(87);
@@ -504,12 +505,12 @@ void snk_h_top()
             SNK_CHECK_GC(100);
     dynamic_pickle_objects::show("types",
             py::box(list<Any>{py::box(&Point::descriptor),
-            py::box(py::init_rooted(py::make<Point>(), 1, 1.0, "p", list<str>(), dict<str, Any>())),
-            py::box(&Point::descriptor)}), true);  SNK_CHECK_GC(101);
+            py::box(py::init_rooted(py::make<Point>(), 1, 1.0, "p", list<str>::to_fill(),
+            dict<str, Any>())), py::box(&Point::descriptor)}), true);  SNK_CHECK_GC(101);
     dynamic_pickle_objects::show("strs",
             py::box(list<Any>{py::box(str("w")),
-            py::box(py::init_rooted(py::make<Point>(), 1, 1.0, "p", list<str>(), dict<str, Any>())),
-            py::box(str("v")), py::box(str("w"))}), true);  SNK_CHECK_GC(102);
+            py::box(py::init_rooted(py::make<Point>(), 1, 1.0, "p", list<str>::to_fill(),
+            dict<str, Any>())), py::box(str("v")), py::box(str("w"))}), true);  SNK_CHECK_GC(102);
 
     dynamic_pickle_objects::typed();  SNK_CHECK(121);
     // L122: show("set", [{7}, set(), frozenset({"q"}), frozenset(), {frozenset({3})}])
@@ -843,7 +844,7 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         5, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_float(a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("p") : py::dyn::to_str(a[2]));
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<list<str>>(list<str>())
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<list<str>>(list<str>::to_fill())
         : py::dyn::given<py::dyn::Given::Keep>(a[3],
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); }));
         const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<dict<str, Any>>(dict<str, Any>())

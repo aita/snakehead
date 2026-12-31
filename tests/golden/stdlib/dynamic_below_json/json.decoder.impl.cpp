@@ -622,8 +622,9 @@ Any JSONObject(Any decoder, Any s, Any end)
                 JSONDecodeError* jsondecodeerror_1 =
                         py::init_rooted(py::make<JSONDecodeError>(),
                         "Expecting property name enclosed in double quotes",
-                        py::line_arg(tmp_12), tmp_13);
-                        SNK_KEEP(jsondecodeerror_1); SNK_DROP(tmp_12); SNK_CHECK_GC(118);
+                        py::line_arg(tmp_12),
+                        py::line_arg(tmp_13));
+                        SNK_KEEP(jsondecodeerror_1); SNK_DROP(tmp_12); SNK_CHECK_GC(117);
                 SNK_RAISE(jsondecodeerror_1, 117);
             }
         }
@@ -810,7 +811,8 @@ Any JSONObject(Any decoder, Any s, Any end)
             JSONDecodeError* jsondecodeerror_6 =
                     py::init_rooted(py::make<JSONDecodeError>(),
                     "Expecting property name enclosed in double quotes",
-                    py::line_arg(tmp_54), tmp_56);  SNK_DROP(tmp_54); SNK_CHECK(164);
+                    py::line_arg(tmp_54),
+                    py::line_arg(tmp_56));  SNK_DROP(tmp_54); SNK_CHECK(163);
             SNK_RAISE(jsondecodeerror_6, 163);
         }
     }

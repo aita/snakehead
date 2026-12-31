@@ -206,7 +206,8 @@ builtins and the C++ code compiled ahead of time.
   then cached in a per-image table. The image itself stays read-only.
 - **Exceptions.** Each function has a table of handlers, each covering a pc range. A raise sets the
   runtime's pending exception, as compiled code does. The VM then unwinds to the innermost handler
-  whose range contains the pc.
+  whose range contains the pc. A handler with the register 0xffff (image version 36) is of a clause that cannot tell
+  whether there is an exception: an instruction that fails under it goes there and makes none ([exceptions.md](exceptions.md)).
 
 ## 4. Registers
 
@@ -412,7 +413,7 @@ What the bytecode has for a JIT:
 - **Frames are plain register windows,** so a side exit can rebuild an interpreter frame.
 - **Type feedback** for dynamic opcodes is collected in their cache slots.
 
-A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option, for x86-64 Linux: [jit.md](jit.md)
+A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option, for x86-64 Linux and arm64 Linux and macOS: [jit.md](jit.md)
 has how it works and what it measured. It is decided to be on by default in 0.4.
 
 ### One bytecode for the interpreter and a JIT

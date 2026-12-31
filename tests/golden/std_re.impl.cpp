@@ -134,7 +134,7 @@ void functions()
     py::print(_split_texts_1, split_1, _split_texts_2, _split_texts_3);  SNK_CHECK_GC(16);
     // L17: print([m.group() for m in re.finditer(r"\w+", "It's a test")], [m.start() for m in
     //         re.finditer("x*", "axb")])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     ::snk::re::Match<str>* m = nullptr;
     Iterator<::snk::re::Match<str>*>* finditer_1 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
@@ -149,7 +149,7 @@ void functions()
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(17);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     ::snk::re::Match<str>* m_2 = nullptr;
     Iterator<::snk::re::Match<str>*>* finditer_2 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
@@ -323,7 +323,7 @@ void wide()
 
     str text = "naïve café – 日本語 テキスト 😀 end";
     // L49: print([m.span() for m in re.finditer(r"\w+", text)])
-    list<std::pair<Int, Int>> comp;
+    list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();
             SNK_ROOTS(text, comp, (::snk::re::Match<str>*) m,
                     (Iterator<::snk::re::Match<str>*>*) finditer_1,
                     (Iterator<::snk::re::Match<str>*>*) generator_1, (list<str>) comp_2,
@@ -353,7 +353,7 @@ void wide()
     py::print(comp);  SNK_CHECK_GC(49);
     // L50: print([m.group() for m in re.finditer(r"é|語|😀", text)],
     //         shown(re.search("(?<=日本)語", text)))
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     ::snk::re::Match<str>* m_2 = nullptr;
     Iterator<::snk::re::Match<str>*>* finditer_2 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
@@ -475,7 +475,8 @@ void of_bytes()
             p->sub(std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
             py::bytes_literal<"\\2=\\1">()}, py::bytes_literal<"a=1 b=22">(), 0);
             SNK_KEEP(print_arg1); SNK_CHECK_GC(61);
-    list<tuple_of<Optional<bytes>>> comp;  SNK_KEEP(comp);
+    list<tuple_of<Optional<bytes>>> comp = list<tuple_of<Optional<bytes>>>::to_fill();
+            SNK_KEEP(comp);
     ::snk::re::Match<bytes>* m_2 = nullptr;
     ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_1 =
             py::make<::snk::re::Pattern_finditer<bytes>>(p, py::bytes_literal<"a=1 b= \377=3">(), 0,

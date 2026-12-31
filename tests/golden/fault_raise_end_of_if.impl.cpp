@@ -26,7 +26,7 @@ SNK_SMALL void Box::init_(Int a)
 // L9: def get(self, limit: int) -> int:
 Int Box::get(Int limit)
 {
-    SNK_DEF("get", 9, Int);
+    SNK_DEF_LEAF("get", 9, Int);
 
     if (this->a > limit) {
         // L11: raise ValueError("too big")

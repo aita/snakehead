@@ -61,9 +61,9 @@ SNK_SMALL str Text::exit_(BaseException*)
 // L28: def __init__(self) -> None:
 SNK_SMALL void Items::init_()
 {
-    SNK_DEF("__init__", 28, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 28, void);
 
-    this->seen = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->seen = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L31: def __enter__(self) -> None:

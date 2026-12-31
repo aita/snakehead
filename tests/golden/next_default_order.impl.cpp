@@ -91,7 +91,7 @@ SNK_SMALL Int d(Int n)
 // L19: def bad() -> int:
 Int bad()
 {
-    SNK_DEF("bad", 19, Int);
+    SNK_DEF_LEAF("bad", 19, Int);
 
     next_default_order::LOG.append("bad");
     // L21: raise ValueError("bad")
@@ -106,8 +106,7 @@ Int lambda_closure_0::operator()(Int x)
 // L24: def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
 void mx(list<Int> xs, list<double> fs, list<str> ss)
 {
-    SNK_DEF("mx", 24, void);
-    SNK_ROOTS(xs, fs, ss, (Int) max_of_comp, (Int) max_of_comp_2, (str) print_arg1);
+    SNK_DEF("mx", 24, void);  SNK_ROOTS(xs, fs, ss, (Int) max_of_comp_2, (str) print_arg1);
 
     for (std::int64_t k = 0; k < 8; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 8, 1);
@@ -136,21 +135,21 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                     py::print(tmp_6);  SNK_CHECK(31);
                 } else if (k == 5) {
                     // L32: print(max([x for x in xs if x > 100]))
-                    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+                    Int max_of_comp = 0;
                     bool seen_of_comp = false;
                     for (Int x : xs) {  SNK_POLL(32);
                         if (x > 100) {
                             if (!seen_of_comp) {
-                                max_of_comp = x;  SNK_KEEP(max_of_comp);
+                                max_of_comp = x;
                                 seen_of_comp = true;
                             } else if (max_of_comp < x) {
-                                max_of_comp = x;  SNK_KEEP(max_of_comp);
+                                max_of_comp = x;
                             }
                         }
                     }
                     if (!seen_of_comp) {
-                        Int tmp_7 = py::list_max(list<Int>());  SNK_CHECK(32);
-                        max_of_comp = tmp_7;  SNK_KEEP(max_of_comp);
+                        Int tmp_7 = py::list_max(list<Int>::to_fill());  SNK_CHECK(32);
+                        max_of_comp = tmp_7;
                     }
                     py::print(max_of_comp);  SNK_CHECK(32);
                 } else if (k == 6) {
@@ -169,7 +168,7 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                         }
                     }
                     if (!seen_of_comp_2) {
-                        Int tmp_8 = py::list_max(list<Int>());  SNK_CHECK(34);
+                        Int tmp_8 = py::list_max(list<Int>::to_fill());  SNK_CHECK(34);
                         max_of_comp_2 = tmp_8;  SNK_KEEP(max_of_comp_2);
                     }
                     py::print(max_of_comp_2);  SNK_CHECK(34);
@@ -230,7 +229,8 @@ void main()
     Int d_7 = next_default_order::d(9);  SNK_CHECK(52);
     Int tmp_9 = py::next_or(m, d_7);  SNK_KEEP(tmp_9); SNK_DROP(m); SNK_CHECK_GC(52);
     py::print(tmp_8, tmp_9, next_default_order::LOG);  SNK_CHECK_GC(52);
-    next_default_order::mx(list<Int>(), list<double>(), list<str>());  SNK_CHECK_GC(53);
+    next_default_order::mx(list<Int>::to_fill(), list<double>::to_fill(), list<str>::to_fill());
+            SNK_CHECK(53);
     next_default_order::mx(list<Int>{1, 2}, list<double>{1.5}, list<str>{"a"});  SNK_CHECK(54);
 }
 
@@ -239,9 +239,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    next_default_order::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    next_default_order::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
-    next_default_order::main();  SNK_CHECK(57);
+    next_default_order::main();  SNK_CHECK_GC(57);
 }
 
 // The module's initialisation (next_default_order.py's top): it runs once, at the first import of

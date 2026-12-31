@@ -67,8 +67,8 @@ void snk_h_top()
     alias_beside_module_var::scale = 2.0;
     alias_beside_module_var::scale = alias_beside_module_var::scale * 1.5;
     alias_beside_module_var::history =
-            py::stored_global<list<std::pair<double, double>>>(list<std::pair<double, double>>());
-            SNK_GC();
+            py::stored_global<list<std::pair<double, double>>>(
+            list<std::pair<double, double>>::to_fill());
 }
 
 // The module's initialisation (alias_beside_module_var.py's top): it runs once, at the first import

@@ -12,6 +12,6 @@ class Other: heap
   field given: int | str
   def __init__() -> None: noalloc
 def give(o: Box | Other, v: int) -> None: noalloc; escapes v
-def $init() -> None: may raise NameError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error; may allocate
-def $start() -> None: may raise NameError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error; may allocate
+def $init() -> None: may raise NameError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, BaseException; may allocate
+def $start() -> None: may raise NameError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, BaseException; may allocate
 cpp-interface 89f14a14a7aec8ef312ac609abec707a

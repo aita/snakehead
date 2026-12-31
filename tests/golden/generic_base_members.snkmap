@@ -71,18 +71,18 @@ f 53 70 102 held
 129 90 t.set("r")
 131 91 print(t.get())
 134 92 maybe = Below(2).when(True)
-147 93 if maybe is not None:
-149 94 print(maybe.get(), Below(2).when(False) is None)
-165 95 with Below(5) as w:
-174 96 print(w.get(), w.items)
-l 167 176
-177 97 print(w.items)
-180 98 with Text("in") as tw:
-187 99 print(tw.again().get())
-l 181 192
-195 107 print(held())
-199 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
-211 110 boxes: list[Box[int]] = [IntBox(7)]
-216 111 print(first(boxes))
-f 74 218 1 <module>
-222 83 b = IntBox(1)
+146 93 if maybe is not None:
+148 94 print(maybe.get(), Below(2).when(False) is None)
+163 95 with Below(5) as w:
+172 96 print(w.get(), w.items)
+l 165 174
+175 97 print(w.items)
+178 98 with Text("in") as tw:
+185 99 print(tw.again().get())
+l 179 190
+193 107 print(held())
+197 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
+209 110 boxes: list[Box[int]] = [IntBox(7)]
+214 111 print(first(boxes))
+f 74 216 1 <module>
+220 83 b = IntBox(1)

@@ -61,10 +61,10 @@ str A::snk_h_dflt_f(Int mask, Int x, str y)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         y = "a";
     }
-            SNK_ROOTS(this, x, y, (str) f_1);
+            SNK_ROOTS(this, (str) f_1);
     // L5: def f(self, x: int = 1, y: str = "a") -> str:
     //         return "A" + str(x) + y
-    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(5);
+    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_CHECK_GC(5);
     return f_1;
 }
 
@@ -145,10 +145,10 @@ str B::snk_h_dflt_f(Int mask, Int x, str y)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         y = "a";
     }
-            SNK_ROOTS(this, x, y, (str) f_1);
+            SNK_ROOTS(this, (str) f_1);
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
     //          return "B" + str(x) + y
-    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(19);
+    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_CHECK_GC(19);
     return f_1;
 }
 
@@ -205,10 +205,10 @@ SNK_SMALL str C::snk_h_dflt_f(Int mask, Int x, str y)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         y = "c";
     }
-            SNK_ROOTS(this, x, y, (str) f_1);
+            SNK_ROOTS(this, (str) f_1);
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
     //          return "C" + str(x) + y
-    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(33);
+    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_CHECK_GC(33);
     return f_1;
 }
 

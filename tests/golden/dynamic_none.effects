@@ -8,7 +8,7 @@ Vec.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyErro
 Item.__init__: noraise; noalloc
 Item.heavy: noraise; noalloc
 Box.__init__: noraise; noalloc
-Box.fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 57 allocates a list
+Box.fill: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 57 allocates a list
 Box.e0: may raise AttributeError; noalloc
 Box.e1: may raise AttributeError; noalloc
 Box.e2: may raise AttributeError; noalloc
@@ -96,10 +96,10 @@ Box.s22: may raise AttributeError; may allocate: line 341 makes an int that has 
 Box.s23: noraise; noalloc
 Box.loop: may raise TypeError; may allocate: line 351 makes an int that has no range (`t` has no range), which may be a big int, which allocates
 Box.show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 364 runs a dynamic operation, which may do anything
-tried: may raise IndexError, KeyError, ValueError, OverflowError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 371 calls a function value, which may do anything
-run: may raise IndexError, KeyError, ValueError, OverflowError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, TypeError, AttributeError; may allocate: line 377 makes a function value, which allocates
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 466 allocates a Box object (its field xs is a list[int] | None)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 466 calls $init, which allocates a Box object (its field xs is a list[int] | None) (line 466)
+tried: may raise BaseException, IndexError, KeyError, ValueError, OverflowError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 371 calls a function value, which may do anything
+run: may raise BaseException, IndexError, KeyError, ValueError, OverflowError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, TypeError, AttributeError; may allocate: line 377 makes a function value, which allocates
+$init: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 466 allocates a Box object (its field xs is a list[int] | None)
+$start: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 466 calls $init, which allocates a Box object (its field xs is a list[int] | None) (line 466)
 lambda (line 377): may raise AttributeError; noalloc
 lambda (line 378): may raise AttributeError; noalloc
 lambda (line 379): may raise AttributeError; noalloc

@@ -124,7 +124,7 @@ loading, but for one conversion: an `Any` becomes a typed `Callable` (`dyn::to_c
 asked for once, a variable at each read. The program's first module imports it before all others, since one of them may load a module at its top; so it imports none of
 the program's modules itself. A loaded module's import of one does, through that function, and runs it where the program has not yet. The names are known only once the program has been loaded, so the front end
 runs twice. `Driver.Build` compiles `runtime/vm`'s three units with the runtime's, into the same cache, all with `SNAKEHEAD_VM_BORDER`,
-`SNAKEHEAD_VM_LOADING` and `SNAKEHEAD_GC_CONSERVATIVE`; the JIT's stencils are made once for each clang, where the target is x86-64 Linux.
+`SNAKEHEAD_VM_LOADING` and `SNAKEHEAD_GC_CONSERVATIVE`; the JIT's stencils are made once for each clang, where the target is x86-64 Linux, arm64 Linux or arm64 macOS.
 
 **Recursion.** Both count into the context's depth, so that 500 calls of one side and 500 of the other are 1,000: when the program calls the VM, the VM may push
 as many frames as the context has levels left, and when the VM calls the program, what it pushed is taken from the context. The VM's array of

@@ -1267,28 +1267,27 @@ str Scene::clear(Vec* o, Vec* to)
     static constexpr py::Function fn_{"clear", snk_file_, 57};
     SNK_FRAME(str);
     SNK_ENTER();
-            SNK_ROOTS(this, o, to, (py::shadow::ErasedWide) held, (Optional<double>) value_1,
-                    (Vec*) minus_1, (Vec*) unit_1, (Vec*) minus_2, (Vec*) unit_2,
-                    (Optional<double>) t);
+            SNK_ROOTS(this, o, to, (py::shadow::ErasedWide) held, (Vec*) minus_1, (Vec*) unit_1,
+                    (Vec*) minus_2, (Vec*) unit_2, (Optional<double>) t);
     // L58: for thing, name in self.things:
     for (auto held : this->things) {  SNK_KEEP(held); SNK_GC();
         auto& [thing, name] = held;  SNK_POLL(58);
         // L59: t = thing.hit(o, to.minus(o).unit())
-        Optional<double> value_1;  SNK_KEEP(value_1);
+        Optional<double> value_1;
         if (thing.index() == 0) {
             Vec* minus_1 = to->minus(o);  SNK_KEEP(minus_1); SNK_CHECK(59);
             Vec* unit_1 = minus_1->unit();  SNK_KEEP(unit_1); SNK_DROP(minus_1); SNK_CHECK(59);
             Optional<double> hit_1 = (*std::get_if<0>(&thing))->hit(o, unit_1);
                     SNK_DROP(unit_1); SNK_CHECK(59);
-            value_1 = hit_1;  SNK_KEEP(value_1);
+            value_1 = hit_1;
         } else {
             Vec* minus_2 = to->minus(o);  SNK_KEEP(minus_2); SNK_CHECK(59);
             Vec* unit_2 = minus_2->unit();  SNK_KEEP(unit_2); SNK_DROP(minus_2); SNK_CHECK(59);
             Optional<double> hit_2 = (*std::get_if<1>(&thing))->hit(o, unit_2);
                     SNK_DROP(unit_2); SNK_CHECK(59);
-            value_1 = hit_2;  SNK_KEEP(value_1);
+            value_1 = hit_2;
         }
-        Optional<double> t = value_1;  SNK_KEEP(t); SNK_DROP(value_1);
+        Optional<double> t = value_1;  SNK_KEEP(t);
         if (t != none && *t > 0.001) {
             return name;
         }
@@ -1354,7 +1353,8 @@ std::pair<list<std::variant<double, Int>>, list<str>> weights(Int n)
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(78);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            list<std::variant<double, Int>> comp;  SNK_KEEP(comp);
+            list<std::variant<double, Int>> comp = list<std::variant<double, Int>>::to_fill();
+                    SNK_KEEP(comp);
             // L79: [sum(a * 0.5 for a in u) + i for i in range(n)]
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int i_to_1 = n;  SNK_KEEP(i_to_1);
@@ -1388,7 +1388,7 @@ std::pair<list<std::variant<double, Int>>, list<str>> weights(Int n)
     }
             SNK_DROP(n, value_1);
     // L80: return u, [type(x).__name__ for x in [1] * 2]
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held = list<Int>::filled(2, 1);  SNK_KEEP(held); SNK_GC();
         for (Int x : held) {  SNK_GC_POLL(80);
@@ -1412,7 +1412,7 @@ std::variant<double, Int> total(Any xs)
         // L86: s += x * 2
         Any snk_u = std::visit([](const auto& v) { return py::box(v); }, s);  SNK_KEEP(snk_u);
         Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(86);
-        Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(86);
+        Any tmp_2 = py::dyn::iadd(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(86);
         s = py::num::read(tmp_2);  SNK_KEEP(s); SNK_CHECK(86);
     }
             SNK_DROP(loop_1, x, xs); SNK_CHECK_GC(85);

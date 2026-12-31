@@ -27,7 +27,7 @@ constexpr const char* snk_file_ = "local_declared.py";
 // L4: def pick(n: int) -> str:
 str pick(Int n)
 {
-    SNK_DEF("pick", 4, str);
+    SNK_DEF_LEAF("pick", 4, str);
 
     str out_;
     if (n > 2) {
@@ -67,7 +67,7 @@ list<str> words()
 {
     SNK_DEF("words", 30, list<str>);
 
-    list<str> got;
+    list<str> got = list<str>::to_fill();
     dict<str, Int> seen;  SNK_ROOTS(got, seen, (py::shadow::ErasedWide) held, (str) w);
     {
         auto&& held = list<str>{"a", "b", "a"};  SNK_KEEP(held);

@@ -17,15 +17,15 @@ import snakehead;
 namespace snk::dynamic_typed_set_changes {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::KeyError, py::RuntimeError, py::StopIteration,
-        py::TypeError, py::ValueError, py::fn, py::list, py::set, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::KeyError, py::RuntimeError,
+        py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dynamic_typed_set_changes.py";
 
 some_gen::some_gen() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool some_gen::snk_h_step(Any& out)
+bool some_gen::snk_h_step(Int& out)
 {
     SNK_PART_OF("some", 48);
 
@@ -36,7 +36,7 @@ bool some_gen::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         // L49: yield 1
-        out = py::box(Int(1));  SNK_KEEP(out); SNK_GC();
+        out = 1;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
@@ -45,7 +45,6 @@ bool some_gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
         // L50: raise ValueError("stops")
         py::raise(py::exception_with<ValueError>(py::box(str("stops"))));  SNK_GC();
         py::tb_here(&fn_, 50);  SNK_GC();
@@ -57,7 +56,7 @@ bool some_gen::snk_h_step(Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool some_gen::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool some_gen::snk_h_next(Int& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -70,7 +69,7 @@ SNK_ALWAYS_INLINE bool some_gen::snk_h_next(Any& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool some_gen::next(Any& out)
+bool some_gen::next(Int& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -248,9 +247,9 @@ void updates()
     py::print(s);  SNK_DROP(s); SNK_CHECK_GC(41);
 }
 
-Generator<Any, Any, Any>* some_closure_0::operator()()
+Iterator<Int>* some_closure_0::operator()()
 {
-    SNK_DEF("some", 48, Generator<Any, Any, Any>*);
+    SNK_DEF("some", 48, Iterator<Int>*);
 
     return py::make<dynamic_typed_set_changes::some_gen>();
 }
@@ -269,15 +268,15 @@ void raises()
     static constinit const py::dyn::Site site_symmetric_difference_update_2{
             "symmetric_difference_update"};
     Any s = py::dyn::unbound();
-            SNK_ROOTS(s, (fn<Generator<Any, Any, Any>*()>) some, (Any) change, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) change_item_1,
-                    (Generator<Any, Any, Any>*) result_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+            SNK_ROOTS(s, (fn<Iterator<Int>*()>) some, (Any) change, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) change_item_1,
+                    (Iterator<Int>*) result_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
                     (py::shadow::ErasedWide) held_2, (Any) change_item_2);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});  SNK_KEEP(s); SNK_CHECK_GC(45);
     py::print(s);  SNK_CHECK_GC(46);
 
-    fn<Generator<Any, Any, Any>*()> some = some_closure_0{};  SNK_KEEP(some);
+    fn<Iterator<Int>*()> some = some_closure_0{};  SNK_KEEP(some);
     Any change;  SNK_KEEP(change);
 
     // L52: for change in (s.intersection_update, s.symmetric_difference_update,
@@ -298,8 +297,8 @@ void raises()
 
             SNK_TRY {
                 // L54: change(some())
-                Generator<Any, Any, Any>* result_1 = some();  SNK_KEEP(result_1); SNK_CHECK(54);
-                py::dyn::call(change, {py::dyn::from_generator(result_1)});
+                Iterator<Int>* result_1 = some();  SNK_KEEP(result_1); SNK_CHECK(54);
+                py::dyn::call(change, {py::dyn::from_iterator(result_1)});
                         SNK_DROP(result_1); SNK_CHECK(54);
             } SNK_EXCEPT(ValueError, e) {
                 // L56: print(e, s)
@@ -437,7 +436,7 @@ void snk_h_start()
 
 void some_gen::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(some_gen, "some_gen");

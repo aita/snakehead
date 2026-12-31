@@ -844,6 +844,11 @@ Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_v
         return *source;
     if (is_buffer(*source))
         return make(std::string(byte_view(*source)));
+    if (Any own; !array && host.as_bytes(*source, own)) {
+        if (!raised() && !is_bytes(own))
+            return bad_type(std::string("__bytes__ returned non-bytes (type ") + tp_name(own) + ")"), Any();
+        return own;
+    }
     const Any n = source->type() == &ListObject<Any>::descriptor || source->type() == &tuple_type ? Any() : host.index(*source);
     if (raised())
         return Any();

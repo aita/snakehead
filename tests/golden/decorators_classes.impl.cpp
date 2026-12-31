@@ -102,7 +102,7 @@ void snk_h_top()
 
     decorators_classes::registry = py::stored_global<dict<str, const py::Descriptor*>>(
             dict<str, const py::Descriptor*>());  SNK_GC();
-    decorators_classes::order = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    decorators_classes::order = py::stored_global<list<str>>(list<str>::to_fill());
     decorators_classes::plain(&A::descriptor);  SNK_CHECK(38);
 
     decorators_classes::register_<A*>(&A::descriptor);  SNK_CHECK(37);
@@ -131,7 +131,7 @@ void snk_h_top()
     list<str> snk_u = py::sorted(decorators_classes::registry.keys_view().list(), false);
             SNK_KEEP(snk_u); SNK_GC();
 
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
 
     {
         auto&& held = py::sorted(decorators_classes::registry.keys_view().list(), false);

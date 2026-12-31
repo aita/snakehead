@@ -1,0 +1,4 @@
+shown: noraise; may allocate: line 9 allocates a list
+numbers: may raise ZeroDivisionError, ValueError; may allocate: line 13 allocates a list
+$init: may raise ValueError, NameError, ZeroDivisionError, Exception; may allocate: line 19 allocates a list
+$start: may raise ValueError, NameError, ZeroDivisionError, Exception; may allocate: line 5 calls $init, which allocates a list (line 19)

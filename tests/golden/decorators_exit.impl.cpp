@@ -145,7 +145,7 @@ bool Plain::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
             SNK_ROOTS(a, b, c, (list<str>) comp, (list<str>) junk, (ValueError*) print_arg1);
     py::print("exit", a.is_none(), decorators_exit::none(a), decorators_exit::none(b),
             decorators_exit::none(c));  SNK_DROP(a, c); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }

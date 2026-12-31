@@ -86,7 +86,7 @@ void snk_h_top()
 
             datetime_divided::snk_h_set_td = true;
             // L5: print([str(td / x) for x in (0.7, 0.5, 2.0, 1e-3, -3.25, 1e9, 1e25, 14.0, 0.1)])
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             {
                 auto&& held_2 = [] {
                     static constexpr double snk_rows_[] = {

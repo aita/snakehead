@@ -35,7 +35,7 @@ SNK_SMALL Exit* Exit::enter_()
 //         | None) -> None:
 bool Exit::exit_(BaseException*)
 {
-    SNK_DEF("__exit__", 19, bool);
+    SNK_DEF_LEAF("__exit__", 19, bool);
 
     // L20: raise LookupError("from __exit__")
     SNK_RAISE(py::exception_with<LookupError>(py::box(str("from __exit__"))), 20);
@@ -60,7 +60,7 @@ SNK_SMALL void describe(BaseException* e)
 // L11: def fail_inside() -> None:
 void fail_inside()
 {
-    SNK_DEF("fail_inside", 11, void);
+    SNK_DEF_LEAF("fail_inside", 11, void);
 
     // L12: raise RuntimeError("from a call")
     SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("from a call"))), 12);

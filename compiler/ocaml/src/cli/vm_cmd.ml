@@ -7,6 +7,20 @@
 
 let runtime_root ?runtime () = Filename.dirname (Driver.Build.find_runtime ?runtime ())
 
+(* Where the shvm of the runtime in [root] are built: build/ of the source tree. An unpacked release is not written to, as it may be the system's: there it is a directory of the
+   user's cache, for each release *)
+let released = Semantic.Place_of_compiler.released
+let built_in root =
+  match if released root then Driver.Build.cache_root () else None with
+  | Some cache ->
+    let absolute = if Filename.is_relative root then Filename.concat (Sys.getcwd ()) root else root in
+    let what = absolute ^ "\n" ^ Syntax.Parse.read_file (Filename.concat root "snakehead-release.txt") in
+    Filename.concat (Filename.concat cache "release") (String.sub (Digest.to_hex (Digest.string what)) 0 16)
+  | None -> Filename.concat root "build"
+(* (runtime/vm/build.py keeps what it shares between them in build/vm of the source tree by itself) *)
+let python_args root script = if released root then [ "-B"; script ] else [ script ]   (* (-B: nor does Python write __pycache__ there) *)
+let shared root = if released root then [ "--shared"; Filename.concat (built_in root) "vm" ] else []
+
 (* The VM's options the project file asks for (build(vm_profile=..., vm_options=[...])), as
    runtime/vm/build.py takes them. *)
 let vm_option_args (project : Semantic.Project.t) =
@@ -78,12 +92,13 @@ let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) 
 (* The shvm runtime/vm/build.py makes in [out] with the options [opts] *)
 let make_shvm ~building root out opts =
     let script = Filename.concat root "runtime/vm/build.py" in
-    match built root out ([ "-o"; out ] @ opts) with
+    let args = [ "-o"; out ] @ shared root @ opts in
+    match built root out args with
     | Some exe -> exe
     | None ->
     building ();
     let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
-    let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
+    let cmd = Filename.quote_command python (python_args root script @ args) in
     let ic = Unix.open_process_in cmd in
     let path = try String.trim (input_line ic) with End_of_file -> "" in
     (match Unix.close_process_in ic with
@@ -112,7 +127,20 @@ let native_key_args ?runtime ~(project : Semantic.Project.t) dir =
       if not (Sys.file_exists file) then Driver.Toolchain.write_file_atomic file text;
       [ "--native-key"; file ]
 
-(* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
+(* The shvm that a release has beside the compiler (bin/shvm), built to be shipped and with what programs that load modules
+   need: for a program that asks for no other options and needs no C library that this one lacks. None in the source tree. *)
+let shvm_of_release root ~opts ~libs =
+  let exe = Filename.concat root (if Sys.win32 then "bin/shvm.exe" else "bin/shvm") in
+  let has () =
+    match Driver.Native.needed () with
+    | [] -> true
+    | needed ->
+      let there = Driver.Bundle.libraries exe in
+      (* (it has them linked in: not what --c-libs=system asks for, but for one that is kept in the repository) *)
+      List.for_all (fun (l : Driver.Native.t) -> List.mem l.name there && (libs <> Driver.Native.System || Driver.Native.in_repository l)) needed in
+  if opts = [] && released root && Sys.file_exists exe && has () then Some exe else None
+
+(* shvm: SNAKEHEAD_SHVM, a release's own, or built from the runtime (runtime/vm/build.py) into build/vm (with
    the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
    build/vm-native-zlib). *)
 let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Auto) ?(building = fun () -> ()) ?(loading = false) () =
@@ -121,11 +149,16 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
   | None ->
     let root = runtime_root ?runtime () in
     let opts = vm_option_args project in
-    let out = Filename.concat root (match opts with
-        | [] -> "build/vm"
+    (* (a release's takes no modules compiled to C++, whose key names the compiler that made both: a program that says load_native=True has one built here) *)
+    let native = loading && project.load_native = Some true in
+    match if native then None else shvm_of_release root ~opts ~libs with
+    | Some exe -> exe
+    | None ->
+    let out = Filename.concat (built_in root) (match opts with
+        | [] -> "vm"
         | _ ->
           (* build/vm-PROFILE-NAME-VALUE... *)
-          "build/vm-" ^ String.concat "-" ((match project.vm_profile with Some p -> p | None -> "desktop")
+          "vm-" ^ String.concat "-" ((match project.vm_profile with Some p -> p | None -> "desktop")
                                            :: List.map (String.map (fun c -> if c = '=' || c = '_' then '-' else c)) project.vm_options)) in
     let out = match Driver.Native.needed () with
       | [] -> out
@@ -133,6 +166,7 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
                                      @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
     let out, opts = if not loading then (out, opts) else
         match native_key_args ?runtime ~project (out ^ "-loading") with
+        | [] when native -> failwith "load_native=True in snakehead.build: a VM that loads modules compiled to C++ is built on Linux, by clang++ or the compiler that CXX names, and not with --gc mini"
         | [] -> (out ^ "-loading-bytecode", "--loading" :: opts)
         | key -> (out ^ "-loading", "--loading" :: key @ opts) in
     make_shvm ~building root out (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
@@ -145,12 +179,15 @@ let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
   | Some p, _ | None, Some p -> p
   | None, None ->
     let root = runtime_root ?runtime () in
+    match shvm_of_release root ~opts:(vm_option_args project) ~libs with
+    | Some exe -> exe
+    | None ->
     let opts = "--ship" :: (if loading then [ "--loading" ] else []) @ vm_option_args project in
     let out = match Driver.Build.cache_root () with
       | Some cache ->
         let key = Digest.to_hex (Digest.string (String.concat "\n" (absolute root :: Driver.Native.mode_name libs :: opts @ List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ())))) in
         Filename.concat (Filename.concat cache "shvm") (String.sub key 0 16)
-      | None -> Filename.concat root "build/vm-ship" in
+      | None -> Filename.concat (built_in root) "vm-ship" in
     Driver.Toolchain.mkdir_p out;
     Driver.Toolchain.with_lock out @@ fun () ->
     make_shvm ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") root out
@@ -201,7 +238,7 @@ let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic
   let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
   let dirs = List.sort_uniq compare (header_dirs @ List.map (fun t -> Filename.dirname (absolute t)) traces
                                      @ List.map absolute project.include_dirs) in
-  let args = [ script; "-o"; dir; "--host-glue"; glue ]
+  let args = python_args root script @ [ "-o"; dir ] @ shared root @ [ "--host-glue"; glue ]
              @ List.concat_map (fun s -> [ "--host-source"; absolute s ]) (project.sources @ traces)
              @ List.concat_map (fun d -> [ "--include"; d ]) dirs
              @ List.concat_map (fun d -> [ "--define"; d ]) project.defines
@@ -234,17 +271,26 @@ let rec package_files name dir =
       let d = within dir f in
       if Sys.is_directory d && Sys.file_exists (Filename.concat d "__init__.py") then package_files (name ^ "." ^ f) d else []) entries
 
-(* A module that is compiled alone: its name, its directory, its file, or its package's directory, and the modules in it with their files *)
-let module_files file =
+(* The table of places of the image [out], beside it (docs/design/bytecode-aot.md, 5.1) *)
+let places_file out = out ^ ".places"
+let write_places out =
+  if !Vmgen.Places.wanted then Out_channel.with_open_bin (places_file out) (fun oc -> output_string oc !Vmgen.places)
+
+(* A module that is compiled alone: its name, its directory, its file, or its package's directory, and the modules in it with their files.
+   [image]: where the image of a test file goes, whose name its module has: the conftest.py files have one each (snakehead test) *)
+let module_files ?image file =
   let rec strip d = if String.length d > 1 && (Filename.check_suffix d "/" || Filename.check_suffix d Filename.dir_sep) then strip (String.sub d 0 (String.length d - 1)) else d in
   let file = strip file in
   let package = Sys.file_exists file && Sys.is_directory file in
   if package && not (Sys.file_exists (Filename.concat file "__init__.py")) then failwith (file ^ " is a directory without __init__.py");
   let name = if package then Filename.basename file else Filename.remove_extension (Filename.basename file) in
+  let own = name in
+  let name = match image with Some o when not package -> Filename.remove_extension (Filename.basename o) | _ -> name in
   let ident = name <> "" && not (name.[0] >= '0' && name.[0] <= '9') && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || Char.code c >= 128) name in
   if not ident then failwith (Printf.sprintf "%s: %S is not a module's name" file name);
   let dir = Filename.dirname file in
   let file = within dir (Filename.basename file) in
+  if name <> own then Semantic.Front.made_modules := [ (name, file) ];
   (name, dir, file, if package then package_files name file else [ (name, file) ])
 
 (* The program that imports [files], which is in no file: [root]. [rewrite]: a module's tree, where it is another than its file's *)
@@ -258,8 +304,12 @@ let import_all ~name ~root ?(rewrite = fun _ -> None) files =
 (* `snakehead build --lib --vm FILE`: the image of a module, or of the package in a directory, alone, which a program
    loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
    program that has no other statement, and that program is left out. *)
-let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
-  let name, dir, file, files = module_files file in
+let vm_module ~(project : Semantic.Project.t) ~for_tests ?against ~out file =
+  let name, dir, file, files = module_files ?image:(if for_tests then out else None) file in
+  (* (before it is compiled, by its source alone: the image does not depend on what the file says) *)
+  Option.iter (fun path ->
+      let given = Driver.Given_out.read path in
+      List.iter (fun (_, f) -> Syntax.Diag.file := f; Driver.Given_out.check given (Syntax.Parse.module_ (Syntax.Parse.read_file f))) files) (Option.join against);
   let root = Filename.concat dir "<load>.py" in
   import_all ~name ~root files ~rewrite:(fun path ->
       if for_tests && path = file then let source = Syntax.Parse.read_file path in Some (source, Driver.Tests.rewrite (Syntax.Parse.module_ source))
@@ -292,6 +342,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
          | Some o -> o
          | None -> Filename.concat dir (name ^ ".shbc") in
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
+       write_places out;
        print_endline out
 
 (* `snakehead build --lib FILE`: the same module or package as a shared library, for a program that loads modules (Driver.Loadable):
@@ -353,8 +404,32 @@ let write_glue ~(project : Semantic.Project.t) ~out glue =
     let host = write ".host.cpp" text in
     host :: (if project.main = None then [] else [ write ".entry.cppm" (Vmgen.Host_glue.entry_module ~abs:absolute program program.root) ])
 
-(* The program's image [out] run on shvm, or on one with its host's glue: the exit status *)
-let run ?runtime ~libs ~(project : Semantic.Project.t) ~out ~args glue =
+(* `snakehead merge-pgo FILE... -o PATH`: one file of PGO data, of raw records, tables of places and other such files.
+   What is in it so far is the types that came (docs/design/bytecode-aot.md, 5.2) *)
+let merge_pgo ~out files =
+  let types, figures = Vmgen.Seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
+  List.iter (fun d -> prerr_endline ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
+    (List.sort_uniq compare figures.unknown);
+  let text = Vmgen.Seen.to_text types in
+  match out with
+  | Some o -> Out_channel.with_open_bin o (fun oc -> output_string oc text)
+  | None -> print_string text
+
+(* What runs with [go env] writes its PGO data to [path]: each process a raw record beside it, which are then joined *)
+let recording ~path ~out go =
+  let dir = Filename.dirname path in
+  Driver.Toolchain.mkdir_p dir;
+  let raw = absolute (Filename.temp_file ~temp_dir:dir (Filename.basename path ^ ".") ".raw") in
+  let code = go (Array.append (Unix.environment ()) [| "SNAKEHEAD_PGO_GENERATE=" ^ raw |]) in
+  let written = List.filter_map (fun f -> if String.starts_with ~prefix:(Filename.basename raw ^ ".") f then Some (Filename.concat dir f) else None)
+      (List.sort compare (Array.to_list (Sys.readdir dir))) in
+  if written <> [] then merge_pgo ~out:(Some path) (places_file out :: written)
+  else prerr_endline ("note: " ^ path ^ " is not written: the program did not end by itself, or its VM records nothing");
+  List.iter Sys.remove (raw :: written);
+  code
+
+(* The program's image [out] run on shvm, or on one with its host's glue: the exit status. [pgo]: where its PGO data goes *)
+let run ?runtime ?pgo ~libs ~(project : Semantic.Project.t) ~out ~args glue =
   let loading = Vmgen.loads_modules () in
   let building () = prerr_endline "note: building the register VM with runtime/vm/build.py, once" in
   let exe = match glue, write_glue ~project ~out glue with
@@ -363,7 +438,10 @@ let run ?runtime ~libs ~(project : Semantic.Project.t) ~out ~args glue =
       shvm_with_host ?runtime ?entry ~loading ~libs ~project ~program ~glue:(absolute host) ~modules (Filename.remove_extension out ^ ".shvm")
     | _ -> shvm ?runtime ~project ~libs ~loading ~building () in
   (* (the host's driver runs the image linked into it: no image argument) *)
-  Driver.Toolchain.run ~program:true exe (if project.main <> None then args else out :: args)
+  let args = if project.main <> None then args else out :: args in
+  match pgo with
+  | None -> Driver.Toolchain.run ~program:true exe args
+  | Some path -> recording ~path ~out (fun env -> Driver.Toolchain.run ~env ~program:true exe args)
 
 (* The REPL (Repl), after the program [program] (a file and its arguments, or []), on shvm, or on another device: a command that speaks its protocol. *)
 let repl ~project ?runtime ~device ~dynamic ~program () =

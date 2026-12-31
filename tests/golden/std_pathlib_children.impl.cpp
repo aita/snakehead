@@ -208,7 +208,8 @@ void main()
                     std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
                     std::in_place_index<2>, text}});  SNK_KEEP(base); SNK_CHECK(24);
             // L25: shown(list(base.iterdir()))
-            list<::snk::pathlib::Path*> comp;  SNK_KEEP(comp);
+            list<::snk::pathlib::Path*> comp = list<::snk::pathlib::Path*>::to_fill();
+                    SNK_KEEP(comp);
             ::snk::pathlib::Path* elt = nullptr;
             Iterator<::snk::pathlib::Path*>* iterdir_1 = base->iterdir();  SNK_CHECK(25);
             Iterator<::snk::pathlib::Path*>* generator_1 = iterdir_1;  SNK_KEEP(generator_1);
@@ -242,7 +243,8 @@ void main()
                 }();  SNK_KEEP(held_3);
                 for (str pattern : held_3) {  SNK_KEEP(pattern); SNK_GC_POLL(26);
                     // L27: shown(list(base.glob(pattern)))
-                    list<::snk::pathlib::Path*> comp_2;  SNK_KEEP(comp_2);
+                    list<::snk::pathlib::Path*> comp_2 = list<::snk::pathlib::Path*>::to_fill();
+                            SNK_KEEP(comp_2);
                     ::snk::pathlib::Path* elt_2 = nullptr;
                     Iterator<::snk::pathlib::Path*>* glob_1 =
                             base->glob(pattern, Optional<bool>{py::nothing}, false);  SNK_CHECK(27);
@@ -263,7 +265,7 @@ void main()
     }
     // L28: shown([p / "z" for p in Path(top).iterdir()] + [p.with_name("w") for p in
     //         Path(top).glob("*.py")])
-    list<::snk::pathlib::Path*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::pathlib::Path*> comp_3 = list<::snk::pathlib::Path*>::to_fill();  SNK_KEEP(comp_3);
     ::snk::pathlib::Path* p = nullptr;
     ::snk::pathlib::Path* path_1 = py::init_rooted(path_obj.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
@@ -287,7 +289,7 @@ void main()
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(28);
-    list<::snk::pathlib::Path*> comp_4;  SNK_KEEP(comp_4);
+    list<::snk::pathlib::Path*> comp_4 = list<::snk::pathlib::Path*>::to_fill();  SNK_KEEP(comp_4);
     ::snk::pathlib::Path* p_2 = nullptr;
     ::snk::pathlib::Path* path_2 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
@@ -315,7 +317,7 @@ void main()
             top});  SNK_CHECK(30);
     // L31: shown(list(Path(".").iterdir()) + list(Path().glob("*.py")) +
     //         list(Path("deep").iterdir()))
-    list<::snk::pathlib::Path*> comp_5;  SNK_KEEP(comp_5);
+    list<::snk::pathlib::Path*> comp_5 = list<::snk::pathlib::Path*>::to_fill();  SNK_KEEP(comp_5);
     ::snk::pathlib::Path* elt_3 = nullptr;
     ::snk::pathlib::Path* path_3 = py::init_rooted(path_obj_1.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
@@ -332,7 +334,7 @@ void main()
     } SNK_FINALLY {
         py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(31);
-    list<::snk::pathlib::Path*> comp_6;  SNK_KEEP(comp_6);
+    list<::snk::pathlib::Path*> comp_6 = list<::snk::pathlib::Path*>::to_fill();  SNK_KEEP(comp_6);
     ::snk::pathlib::Path* elt_4 = nullptr;
     ::snk::pathlib::Path* path_4 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
@@ -350,7 +352,7 @@ void main()
         py::close_generator(generator_6);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(31);
     list<::snk::pathlib::Path*> tmp_4 = comp_5 + comp_6;  SNK_KEEP(tmp_4); SNK_GC();
-    list<::snk::pathlib::Path*> comp_7;  SNK_KEEP(comp_7);
+    list<::snk::pathlib::Path*> comp_7 = list<::snk::pathlib::Path*>::to_fill();  SNK_KEEP(comp_7);
     ::snk::pathlib::Path* elt_5 = nullptr;
     ::snk::pathlib::Path* path_5 = py::init_rooted(path_obj_2.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
@@ -449,7 +451,7 @@ void main()
             name = name_item_2;  SNK_KEEP(name); SNK_POLL(35);
             // L36: print(name, [fnmatch.fnmatchcase(name, p) for p in ["a*b", "*b", "a*", "*",
             //         "ab*ab", "", "a**b", "a*b*", "ab"]], fnmatch.filter([name], "a*b"))
-            list<bool> comp_9;  SNK_KEEP(comp_9);
+            list<bool> comp_9 = list<bool>::to_fill();  SNK_KEEP(comp_9);
             {
                 auto&& held_5 = [] {
                     static constexpr py::TextRow snk_rows_[] = {

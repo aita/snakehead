@@ -110,7 +110,7 @@ void show()
             Any tmp_3 = py::dyn::getitem(dynamic_any_of_nested::ROWS, py::box(Int(0)));
                     SNK_CHECK(11);
             Any tmp_4 = py::dyn::zip_of(g_3, tmp_3);  SNK_CHECK(11);
-            py::dyn::Loop loop_6 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_6); SNK_CHECK(11);
+            py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_4);  SNK_KEEP(loop_6); SNK_CHECK(11);
             while (loop_6.next(item11_43)) {  SNK_KEEP(item11_43); SNK_GC_POLL(11);
                 auto held = py::dyn::as_pair(py::dyn::unpacked(item11_43, 2));  SNK_KEEP(held);
                 auto& [x_3, y] = held;  SNK_CHECK(11);

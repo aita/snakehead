@@ -83,7 +83,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<P> comp;  SNK_KEEP(comp);
+    list<P> comp = list<P>::to_fill();  SNK_KEEP(comp);
 
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 1200; ) {  SNK_GC_POLL(22);
@@ -96,7 +96,7 @@ void snk_h_top()
     }
 
     py::store_global(threads_remove_equal::PS, py::stored_global<list<P>>(comp));  SNK_DROP(comp);
-    list<Same*> comp_2;  SNK_KEEP(comp_2);
+    list<Same*> comp_2 = list<Same*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 1000; ) {  SNK_GC_POLL(23);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 1000, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -105,7 +105,7 @@ void snk_h_top()
     }
     py::store_global(threads_remove_equal::SS, py::stored_global<list<Same*>>(comp_2));
             SNK_DROP(comp_2);
-    list<std::variant<P, str>> comp_3;  SNK_KEEP(comp_3);
+    list<std::variant<P, str>> comp_3 = list<std::variant<P, str>>::to_fill();  SNK_KEEP(comp_3);
     py::ListNote comp_own_1_2 = comp_3.look();
     for (std::int64_t i_3 = 0; i_3 < 1000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 1000, 1);
@@ -118,7 +118,7 @@ void snk_h_top()
     }
     py::store_global(threads_remove_equal::US,
             py::stored_global<list<std::variant<P, str>>>(comp_3));  SNK_DROP(comp_3);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     py::ListNote comp_own_1_3 = comp_4.look();
     for (std::int64_t i_4 = 0; i_4 < 1400; i_4++) {  SNK_GC();
         comp_4.append(py::small(py::mod64(i_4, 7)), py::Asked{comp_own_1_3});
@@ -126,7 +126,8 @@ void snk_h_top()
     py::store_global(threads_remove_equal::NS, py::stored_global<list<Int>>(comp_4));
             SNK_DROP(comp_4);
 
-    list<::snk::threading::Thread*> comp_5;  SNK_KEEP(comp_5);
+    list<::snk::threading::Thread*> comp_5 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_5);
 
     for (std::int64_t ZuZu38_5 = 0; ZuZu38_5 < 4; ) {  SNK_GC_POLL(38);
 

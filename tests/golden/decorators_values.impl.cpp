@@ -56,7 +56,7 @@ Int wrapper_closure_1::operator()(Int x)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(x, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS(x, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -146,13 +146,13 @@ Int _decorated_fib(Int n)
     SNK_DEF_RECURSIVE("fib", 48, Int);
 
     // L50: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) result_1);
+    Int value_1;  SNK_ROOTS(n, (Int) result_1);
     if (n < 2) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     } else {
         Int result_1 = decorators_values::fib(n - 1);  SNK_KEEP(result_1); SNK_CHECK_GC(50);
         Int result_2 = decorators_values::fib(n - 2);  SNK_CHECK(50);
-        value_1 = result_1 + result_2;  SNK_KEEP(value_1);
+        value_1 = result_1 + result_2;
     }
     return value_1;
 }

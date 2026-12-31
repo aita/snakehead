@@ -6,15 +6,15 @@ class P: heap
   def __init__(x: Any) -> None: noalloc; escapes x
   def m() -> Any: noalloc
   def twice() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-  def none() -> None: may raise AttributeError, RecursionError; noalloc
+  def none() -> None: may raise AttributeError; noalloc
 class F: heap dataclass frozen
   field x: int
   dataclass eq hash repr; init(x: int)
 class S: heap
   field x: Any
   def __init__(x: int) -> None: may raise RecursionError; noalloc; escapes x
-def tried(f: Callable[[], Any]) -> Any: may raise NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Exception, TypeError, AttributeError; may allocate
-def look(o: Any) -> Any: may raise NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Exception, TypeError, AttributeError; may allocate; escapes o
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, Exception, KeyboardInterrupt, MemoryError; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, Exception, KeyboardInterrupt, MemoryError; may allocate
+def tried(f: Callable[[], Any]) -> Any: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Exception, TypeError, AttributeError; may allocate
+def look(o: Any) -> Any: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Exception, TypeError, AttributeError; may allocate; escapes o
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt, MemoryError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt, MemoryError; may allocate
 cpp-interface f0c48181e90fb91d0f378080349fc93f

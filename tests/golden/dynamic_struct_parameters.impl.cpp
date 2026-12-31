@@ -278,7 +278,7 @@ Any h(bytes d, str fmt_arg)
     Any tmp_4 = py::box(result_4);  SNK_KEEP(tmp_4); SNK_GC();
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = str("ab").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("ab").each_char();  SNK_KEEP(held); SNK_GC();
         for (str fmt_2 : held) {  SNK_KEEP(fmt_2); SNK_GC_POLL(39);
             comp.append(py::box(fmt_2));  SNK_CHECK(39);
         }
@@ -290,7 +290,7 @@ Any h(bytes d, str fmt_arg)
             py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any>{a, tmp_1, tmp_2, tmp_3, tmp_4,
             tmp_5, result_5});
             SNK_KEEP(r); SNK_DROP(a, result_5, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_GC();
-    nn();  SNK_DROP(nn); SNK_GC();
+    nn();  SNK_DROP(nn); SNK_CHECK_GC(40);
     return py::box(std::pair<Any, Any>{r, py::box(fmt->value)});
 }
 

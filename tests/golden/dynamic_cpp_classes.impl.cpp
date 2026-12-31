@@ -347,8 +347,8 @@ Money* Money::scaled(std::variant<double, Int> k, str rounding)
 
     Any value_1;
     bool quick_1 = false;
-            SNK_ROOTS(this, k, rounding, value_1, (Any) tmp_1, (Any) tmp_2, (Any) v, (Int) value_3,
-                    (Any) tmp_4, (Any) cents_7);
+            SNK_ROOTS(this, k, rounding, value_1, (Any) tmp_1, (Any) tmp_2, (Any) v, (Any) tmp_4,
+                    (Any) cents_7);
     while (!quick_1) {
         const Any cents_5 = this->cents;
         const Any k_5 = py::dyn::quick_boxed(k);
@@ -387,14 +387,14 @@ Money* Money::scaled(std::variant<double, Int> k, str rounding)
             SNK_DROP(k);
     Any v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
     // L46: return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
-    Int value_3;  SNK_KEEP(value_3);
+    Int value_3;
     if (rounding == "down") {
         Int tmp_3 = py::dyn::whole_of(v);  SNK_CHECK(46);
-        value_3 = tmp_3;  SNK_KEEP(value_3);
+        value_3 = tmp_3;
     } else {
         Any tmp_4 = py::dyn::add(v, py::box(0.5));  SNK_KEEP(tmp_4); SNK_CHECK_GC(46);
         Int tmp_5 = py::dyn::whole_of(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(46);
-        value_3 = tmp_5;  SNK_KEEP(value_3);
+        value_3 = tmp_5;
     }
             SNK_DROP(rounding, v);
     Any cents_7 = py::box(value_3);  SNK_KEEP(cents_7); SNK_GC();

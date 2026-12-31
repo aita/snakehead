@@ -251,16 +251,15 @@ Any snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep::get(Any k)
     // L115: return k + sum(i for i in range(k))
     Int sum_of_comp = 0;
     Int i_from_1 = Int(0);
-            SNK_ROOTS(k, sum_of_comp, i_from_1, (Any) tmp_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_3);
+            SNK_ROOTS(k, sum_of_comp, i_from_1, (Any) tmp_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (Any) tmp_3);
     Any tmp_1 = py::box(py::dyn::index_value(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(115);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(115);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -514,12 +513,19 @@ Any outer(Int k)
 
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     fn<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*()> inner = inner_closure_0{};
-            SNK_ROOTS(k, inner, (Any) get_1, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(k, inner, (snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*) result_1,
+                    (Any) get_1, (snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*) result_2,
+                    (Any) tmp_1, (Any) tmp_2);
     // L119: return inner().get(k), inner().__class__.__qualname__
 
-    Any get_1 = inner()->get(py::box(k));  SNK_KEEP(get_1); SNK_DROP(k); SNK_CHECK_GC(119);
-    Any tmp_1 = py::dyn::type_of(py::box(inner()));
-            SNK_KEEP(tmp_1); SNK_DROP(inner); SNK_CHECK_GC(119);
+    snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep* result_1 = inner();
+            SNK_KEEP(result_1); SNK_CHECK_GC(119);
+    Any get_1 = result_1->get(py::box(k));
+            SNK_KEEP(get_1); SNK_DROP(k, result_1); SNK_CHECK_GC(119);
+    snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep* result_2 = inner();
+            SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(119);
+    Any tmp_1 = py::dyn::type_of(py::box(result_2));
+            SNK_KEEP(tmp_1); SNK_DROP(result_2); SNK_CHECK_GC(119);
     Any tmp_2 = py::dyn::getattr(site_qualname_1, tmp_1);
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(119);
     return py::box(std::pair<Any, Any>{get_1, tmp_2});

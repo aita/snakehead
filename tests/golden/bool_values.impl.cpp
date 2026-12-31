@@ -127,69 +127,63 @@ void main()
 {
     SNK_DEF("main", 55, void);
     SNK_ROOTS((py::stack<Tree>) tree_obj, (py::stack<Tree>) tree_obj_1, (str) part_operand,
-            (str) value_1, (str) part_operand_2, (str) value_2, (str) part_operand_3, (str) value_3,
-            (str) part_operand_4, (str) value_4, (str) part_chosen_3, (str) part_operand_5,
-            (str) value_5, (str) label_1, (str) label_2, (list<Int>) first_1, (list<Int>) first_2,
-            (Optional<list<Int>>) empty, (list<Int>) ys, (Optional<dict<str, Int>>) d, (Named*) n,
-            (Optional<str>) name, (str) text_1, (str) text_2, (str) found_1, (str) found_2,
-            (str) found_4, (str) found_5);
+            (str) part_chosen_3, (str) label_1, (str) label_2, (list<Int>) first_1,
+            (list<Int>) first_2, (Optional<list<Int>>) empty, (list<Int>) ys,
+            (Optional<dict<str, Int>>) d, (Named*) n, (Optional<str>) name, (str) text_1,
+            (str) text_2, (str) found_1, (str) found_2, (str) found_4, (str) found_5);
 
     py::stack<Tree> tree_obj;  SNK_KEEP(tree_obj);
     py::stack<Tree> tree_obj_1;  SNK_KEEP(tree_obj_1);
     // L56: print(said("") or said("b") or said("c"))
     str part_operand = bool_values::said("");  SNK_KEEP(part_operand); SNK_CHECK_GC(56);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (py::len(part_operand) != 0) {
-        value_1 = part_operand;  SNK_KEEP(value_1);
+        value_1 = part_operand;
     } else {
-        str part_operand_2 = bool_values::said("b");  SNK_KEEP(part_operand_2); SNK_CHECK(56);
-        str value_2;  SNK_KEEP(value_2);
+        str part_operand_2 = bool_values::said("b");  SNK_CHECK(56);
+        str value_2;
         if (py::len(part_operand_2) != 0) {
-            value_2 = part_operand_2;  SNK_KEEP(value_2);
+            value_2 = part_operand_2;
         } else {
             str said_1 = bool_values::said("c");  SNK_CHECK(56);
-            value_2 = said_1;  SNK_KEEP(value_2);
+            value_2 = said_1;
         }
-                SNK_DROP(part_operand_2);
-        str part_chosen = value_2;  SNK_DROP(value_2);
-        value_1 = part_chosen;  SNK_KEEP(value_1);
+        str part_chosen = value_2;
+        value_1 = part_chosen;
     }
             SNK_DROP(part_operand);
-    str part_chosen = value_1;  SNK_DROP(value_1);
+    str part_chosen = value_1;
     py::print(part_chosen);  SNK_CHECK_GC(56);
     // L57: print(said("a") or said("b"))
-    str part_operand_3 = bool_values::said("a");  SNK_KEEP(part_operand_3); SNK_CHECK(57);
-    str value_3;  SNK_KEEP(value_3);
+    str part_operand_3 = bool_values::said("a");  SNK_CHECK(57);
+    str value_3;
     if (py::len(part_operand_3) != 0) {
-        value_3 = part_operand_3;  SNK_KEEP(value_3);
+        value_3 = part_operand_3;
     } else {
         str said_2 = bool_values::said("b");  SNK_CHECK(57);
-        value_3 = said_2;  SNK_KEEP(value_3);
+        value_3 = said_2;
     }
-            SNK_DROP(part_operand_3);
-    str part_chosen_2 = value_3;  SNK_DROP(value_3);
+    str part_chosen_2 = value_3;
     py::print(part_chosen_2);  SNK_CHECK_GC(57);
     // L58: print(said("a") and said("b"), said("") and said("b"))
-    str part_operand_4 = bool_values::said("a");  SNK_KEEP(part_operand_4); SNK_CHECK(58);
-    str value_4;  SNK_KEEP(value_4);
+    str part_operand_4 = bool_values::said("a");  SNK_CHECK(58);
+    str value_4;
     if (py::len(part_operand_4) != 0) {
         str said_3 = bool_values::said("b");  SNK_CHECK(58);
-        value_4 = said_3;  SNK_KEEP(value_4);
+        value_4 = said_3;
     } else {
-        value_4 = part_operand_4;  SNK_KEEP(value_4);
+        value_4 = part_operand_4;
     }
-            SNK_DROP(part_operand_4);
-    str part_chosen_3 = value_4;  SNK_KEEP(part_chosen_3); SNK_DROP(value_4);
-    str part_operand_5 = bool_values::said("");  SNK_KEEP(part_operand_5); SNK_CHECK(58);
-    str value_5;  SNK_KEEP(value_5);
+    str part_chosen_3 = value_4;  SNK_KEEP(part_chosen_3);
+    str part_operand_5 = bool_values::said("");  SNK_CHECK(58);
+    str value_5;
     if (py::len(part_operand_5) != 0) {
         str said_4 = bool_values::said("b");  SNK_CHECK(58);
-        value_5 = said_4;  SNK_KEEP(value_5);
+        value_5 = said_4;
     } else {
-        value_5 = part_operand_5;  SNK_KEEP(value_5);
+        value_5 = part_operand_5;
     }
-            SNK_DROP(part_operand_5);
-    str part_chosen_4 = value_5;  SNK_DROP(value_5);
+    str part_chosen_4 = value_5;
     py::print(part_chosen_3, part_chosen_4);  SNK_DROP(part_chosen_3); SNK_CHECK_GC(58);
     // L59: print(Named(None).label(), Named("").label(), Named("n").label())
     str label_1 = py::init(py::make<Named>(), Optional<str>{py::nothing})->label();
@@ -202,8 +196,8 @@ void main()
     // L60: print(first(None), first([]), first([3]))
     list<Int> first_1 = bool_values::first(Optional<list<Int>>{py::nothing});
             SNK_KEEP(first_1); SNK_CHECK(60);
-    list<Int> first_2 = bool_values::first(Optional<list<Int>>{py::some, list<Int>()});
-            SNK_KEEP(first_2); SNK_CHECK_GC(60);
+    list<Int> first_2 = bool_values::first(Optional<list<Int>>{py::some, list<Int>::to_fill()});
+            SNK_KEEP(first_2); SNK_CHECK(60);
     list<Int> first_3 = bool_values::first(Optional<list<Int>>{py::some, list<Int>{3}});
             SNK_CHECK(60);
     py::print(first_1, first_2, first_3);  SNK_DROP(first_1, first_2); SNK_CHECK_GC(60);
@@ -214,7 +208,7 @@ void main()
     std::int64_t y = x != 0 ? x + 1 : x;
     py::print(x, y);  SNK_GC();
     Optional<list<Int>> empty = Optional<list<Int>>{py::nothing};  SNK_KEEP(empty);
-    list<Int> ys = py::truthy(empty) ? *empty : list<Int>();  SNK_KEEP(ys); SNK_GC();
+    list<Int> ys = py::truthy(empty) ? *empty : list<Int>::to_fill();  SNK_KEEP(ys); SNK_GC();
     ys.append(1);
     py::print(ys, bool_values::union_text_(empty));  SNK_DROP(empty, ys); SNK_CHECK_GC(68);
     Optional<dict<str, Int>> d = Optional<dict<str, Int>>{py::nothing};  SNK_KEEP(d);

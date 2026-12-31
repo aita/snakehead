@@ -100,7 +100,8 @@ OP(YIELD)    /* yield R[A] to the resumer; if C, R[B] takes the value sent when 
 OP(RESUME)   /* W mode: resume the generator R[B], sending R[C]; the value it yields into R[A].
                 Mode 0 next (its end: StopIteration), 1 a for loop (R[A+1] = 1 at its end,
                 R[A] its return value), 2 send, 3 throw (R[C] raised at its yield), 4 close,
-                5 a for loop letting go of it (close; what it raises is reported as ignored) */
+                5 a for loop letting go of it (close; what it raises is reported as ignored).
+                0x200 more: what it gives is taken apart at once and used for nothing else */
 /* Function values (docs/design/microcontroller.md, 9.5) */
 OP(FUNC)     /* W func: R[A] = the function as a value, capturing R[B], ..., R[B+C-1] (each copied
                 after its parameters when it is called); B = 1, C = 0: a module's function, whose

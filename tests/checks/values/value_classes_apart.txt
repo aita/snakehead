@@ -1,7 +1,7 @@
-value_classes_apart.py:5: Node is an object: its __init__ does more than copy its parameters into fields
-value_classes_apart.py:11: Found is an object: it is generic
-value_classes_apart.py:18: Table is an object: it is generic
-value_classes_apart.py:77: Ends is an object: its field _first is no value (value_classes_apart.py:79)
-value_classes_apart.py:96: Pair is an object: its field a is no value (value_classes_apart.py:98)
-value_classes_apart.py:113: Kept is an object: a field is assigned outside __init__ (value_classes_apart.py:128)
-value_classes_apart.py:143: Shown is an object: its field xs is no value (value_classes_apart.py:145)
+value_classes_apart.py:6: Node is an object: its __init__ does more than copy its parameters into fields
+value_classes_apart.py:12: Found is an object: it is generic
+value_classes_apart.py:19: Table is an object: it is generic
+value_classes_apart.py:78: Ends is an object: its field _first is no value (value_classes_apart.py:80)
+value_classes_apart.py:97: Pair is an object: its field a is no value (value_classes_apart.py:99)
+value_classes_apart.py:114: Kept is an object: a field is assigned outside __init__ (value_classes_apart.py:129)
+value_classes_apart.py:144: Shown is an object: its field xs is no value (value_classes_apart.py:146)

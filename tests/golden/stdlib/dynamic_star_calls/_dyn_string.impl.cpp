@@ -271,7 +271,7 @@ bool Template_Zusnk_pieces::next(Any& out)
 // L26: def __init__(self, template):
 void Template::init_(Any template_)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, template_);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (py::type_of(this) != &Template::descriptor) {
         // L28: raise TypeError("a class derived from string.Template is not supported by Snakehead
@@ -282,7 +282,7 @@ void Template::init_(Any template_)
                 28);
     }
     py::set_field(this, &Template::template_, &Template::fields_set_, 0) =
-            py::stored<Any>(this, template_);  SNK_DROP(template_);
+            py::stored<Any>(this, template_);
     py::set_field(this, &Template::_snk_read, &Template::fields_set_, 1) =
             py::stored<Any>(this, Any());
     py::set_field(this, &Template::_snk_parts, &Template::fields_set_, 2) =
@@ -420,7 +420,7 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     //          else:
     //              out.append(str(mapping[name]))
     Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(86);
-    py::dyn::Loop loop_1 = py::dyn::loop(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(86);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(86);
     while (loop_1.next(item86_12)) {  SNK_KEEP(item86_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -522,7 +522,7 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
     //              except KeyError:
     //                  out.append(text)
     Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(99);
-    py::dyn::Loop loop_1 = py::dyn::loop(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(99);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(99);
     while (loop_1.next(item99_12)) {  SNK_KEEP(item99_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -605,7 +605,7 @@ Any Template::is_valid()
     //           if not valid:
     //               return False
     Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(114);
-    py::dyn::Loop loop_1 = py::dyn::loop(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(114);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(114);
     while (loop_1.next(item114_12)) {  SNK_KEEP(item114_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -644,7 +644,7 @@ Any Template::get_identifiers()
     //           if name is not None and name not in ids:
     //               ids.append(name)
     Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(121);
-    py::dyn::Loop loop_1 = py::dyn::loop(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(121);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(121);
     while (loop_1.next(item121_12)) {  SNK_KEEP(item121_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),

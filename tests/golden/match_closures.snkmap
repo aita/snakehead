@@ -10,14 +10,14 @@ f 26 32 11 <lambda>
 34 13 fs.append(lambda: "str " + s)
 40 6 def describe_all(xs: list[int | str]) -> None:
 46 7 fs: list[Callable[[], str]] = []
-47 8 for x in xs:
-48 10 case int(n):
-50 11 fs.append(lambda: f"int {n}")
-52 12 case str(s):
-53 13 fs.append(lambda: "str " + s)
-57 14 for g in fs:
-59 15 print(g())
-f 41 62 6 describe_all
-65 18 def main() -> None:
-69 19 describe_all([1, "a", 2, "b"])
-f 66 74 18 main
+48 8 for x in xs:
+49 10 case int(n):
+51 11 fs.append(lambda: f"int {n}")
+53 12 case str(s):
+54 13 fs.append(lambda: "str " + s)
+58 14 for g in fs:
+60 15 print(g())
+f 41 63 6 describe_all
+66 18 def main() -> None:
+70 19 describe_all([1, "a", 2, "b"])
+f 67 75 18 main

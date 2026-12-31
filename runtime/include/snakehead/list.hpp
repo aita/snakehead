@@ -396,11 +396,16 @@ public:
         return out;
     }
 
-    // []: a list that is appended to soon, nearly always. Its first items have their place in its own cell
+    // []: a list that is appended to soon, nearly always. Its first 4 items have their place in its own cell,
+    // where they are small (64 bytes of them at most: one that stays empty holds that room for nothing)
     static list to_fill()
     {
 #if defined(SNAKEHEAD_ITEMS_INSIDE)
-        return with_room(4);
+        using Item = typename Slot::type;
+        if constexpr (alignof(Item) <= 8 && sizeof(Item) <= 16)
+            return with_room(4);
+        else
+            return list();
 #else
         return list();
 #endif

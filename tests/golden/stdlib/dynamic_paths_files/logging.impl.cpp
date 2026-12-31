@@ -294,7 +294,7 @@ str Formatter::format(Any record)
             tmp_5});
             SNK_KEEP(values);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_5);
-            SNK_CHECK(128);
+            SNK_CHECK(127);
     // L129: if self.usesTime():
     //           values["asctime"] = self.formatTime(record, self.datefmt)
     bool usesTime_1 = usesTime();  SNK_CHECK(129);
@@ -836,8 +836,8 @@ void Logger::handle(Any record)
     Any found = py::dyn::unbound();
     Any hdlr = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, record, found, hdlr, (Any) c, (Any) _dyn_hdlr_293_12,
-                    (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) value_1,
-                    (Any) tmp_10, (Any) tmp_12, (Any) value_3, (Any) snk_u);
+                    (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_10,
+                    (Any) tmp_12, (Any) snk_u);
     // L288: if self.disabled:
     //           return
     bool tmp_1 = py::dyn::truth(this->disabled);  SNK_CHECK(288);
@@ -901,15 +901,15 @@ void Logger::handle(Any record)
         Any tmp_6 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->propagate
                 : py::dyn::getattr(site_propagate_1, c);  SNK_CHECK(297);
         bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(297);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (tmp_7) {
             Any tmp_8 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->parent
                     : py::dyn::getattr(site_parent_1, c);  SNK_CHECK(297);
-            value_1 = tmp_8;  SNK_KEEP(value_1);
+            value_1 = tmp_8;
         } else {
-            value_1 = Any();  SNK_KEEP(value_1);
+            value_1 = Any();
         }
-        c = value_1;  SNK_KEEP(c); SNK_DROP(value_1);
+        c = value_1;  SNK_KEEP(c);
     }
     bool value_2;
     bool quick_2 = false;
@@ -965,18 +965,18 @@ void Logger::handle(Any record)
                 ? py::dyn::as_a<LogRecord>(record)->exc_text
                 : py::dyn::getattr(site_exc_text_1, record);  SNK_CHECK(300);
         bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(300);
-        Any value_3;  SNK_KEEP(value_3);
+        Any value_3;
         if (tmp_14) {
             Any snk_u = py::box(str("\n"));  SNK_KEEP(snk_u);
             Any tmp_15 = py::dyn::is_exactly<LogRecord>(record)
                     ? py::dyn::as_a<LogRecord>(record)->exc_text
                     : py::dyn::getattr(site_exc_text_2, record);  SNK_CHECK(300);
             Any tmp_16 = py::dyn::add(snk_u, tmp_15);  SNK_DROP(snk_u); SNK_CHECK(300);
-            value_3 = tmp_16;  SNK_KEEP(value_3);
+            value_3 = tmp_16;
         } else {
-            value_3 = py::box(str(""));  SNK_KEEP(value_3);
+            value_3 = py::box(str(""));
         }
-        Any tmp_17 = py::dyn::add(tmp_12, value_3);  SNK_DROP(tmp_12, value_3); SNK_CHECK(300);
+        Any tmp_17 = py::dyn::add(tmp_12, value_3);  SNK_DROP(tmp_12); SNK_CHECK(300);
         py::print_stderr(tmp_17);
     }
 }
@@ -1370,8 +1370,7 @@ Logger* getLogger(Optional<str> name)
     bool or_1 = name == none;
             SNK_ROOTS_IN(py::ctx(), name, logger, i, above, prefix, other, child, (Any) snk_u,
                     (Any) item_1, (Logger*) logger_1, (str) part_sliced, (Int) value_1, (str) tmp_9,
-                    (Any) item_2, (py::shadow::ErasedWide) held, (str) _dyn_other_370_4,
-                    (Any) tmp_19);
+                    (Any) item_2, (py::shadow::ErasedWide) held, (Any) tmp_19);
     if (!or_1) {
         or_1 = *name == "";
     }
@@ -1481,7 +1480,7 @@ Logger* getLogger(Optional<str> name)
             "name '_loggers' is not defined"), 370);
     {
         auto&& held = logging::_loggers;  SNK_KEEP(held);
-        for (str _dyn_other_370_4 : held) {  SNK_KEEP(_dyn_other_370_4);
+        for (str _dyn_other_370_4 : held) {
             other = py::box(_dyn_other_370_4);  SNK_KEEP(other);
             // L371: child = _loggers[other]
             SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,

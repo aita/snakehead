@@ -42,7 +42,7 @@ SNK_SMALL void Table::init_(Int w, Int h)
 // L14: def index(self, x: int, y: int) -> int:
 Int Table::index(Int x, Int y)
 {
-    SNK_DEF("index", 14, Int);
+    SNK_DEF_LEAF("index", 14, Int);
 
     if (0 <= x && x < this->w && (0 <= y && y < this->h)) {
         return py::own::add<1>(y * this->w, x);
@@ -54,7 +54,7 @@ Int Table::index(Int x, Int y)
 // L19: def get(self, xy: tuple[int, int]) -> float:
 SNK_SMALL double Table::get(std::pair<Int, Int> xy)
 {
-    SNK_DEF("get", 19, double);
+    SNK_DEF_LEAF("get", 19, double);
 
     auto [x, y] = xy;
     // L21: return self.data[self.index(x, y)]
@@ -68,7 +68,7 @@ SNK_SMALL double Table::get(std::pair<Int, Int> xy)
 // L23: def put(self, x: int, y: int, v: float) -> None:
 SNK_SMALL void Table::put(Int x, Int y, double v)
 {
-    SNK_DEF("put", 23, void);
+    SNK_DEF_LEAF("put", 23, void);
 
     // L24: self.data[self.index(x, y)] = v
     py::array<double> tmp_1 = this->data;
@@ -79,7 +79,7 @@ SNK_SMALL void Table::put(Int x, Int y, double v)
 // L26: def add(self, x: int, y: int, v: float) -> float:
 double Table::add(Int x, Int y, double v)
 {
-    SNK_DEF("add", 26, double);
+    SNK_DEF_LEAF("add", 26, double);
 
     // L27: self.put(x, y, self.get((x, y)) + v)
     double get_1 = get(std::pair<Int, Int>{x, y});  SNK_CHECK(27);
@@ -193,7 +193,7 @@ void snk_h_top()
         small_functions_depth::t->add(3, 0, 1.0);  SNK_CHECK(61);
     } SNK_EXCEPT(IndexError, e) {
         // L63: print(e, [f.name for f in traceback.extract_tb(e.__traceback__)])
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         list<::snk::traceback::FrameSummary*> extract_tb_1 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
                 Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(63);
@@ -248,7 +248,7 @@ void snk_h_top()
             py::array<double> a_4 = small_functions_depth::a;
             double item_3{};
             SNK_REQUIRE(a_4.item(2, item_3), 79);
-            list<double> comp_2;  SNK_KEEP(comp_2);
+            list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
             py::array<double> a_5 = small_functions_depth::a;  SNK_KEEP(a_5);
             for (double x : a_5) {  SNK_GC_POLL(79);
                 comp_2.append(x);
@@ -295,7 +295,10 @@ void snk_h_top()
             SNK_KEEP(tmp_12); SNK_CHECK_GC(82);
     {
         auto&& held_2 = list<py::array<Int>>{tmp_3, tmp_4, tmp_5, tmp_6, tmp_7,
-                tmp_8, tmp_9, tmp_10, tmp_11,
+                tmp_8,
+                tmp_9,
+                tmp_10,
+                tmp_11,
                 tmp_12};  SNK_KEEP(held_2);
         for (py::array<Int> whole_item_1 : held_2) {  SNK_KEEP(whole_item_1); SNK_GC();
             small_functions_depth::whole = whole_item_1;  SNK_POLL(80);
