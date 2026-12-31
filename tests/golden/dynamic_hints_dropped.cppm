@@ -122,7 +122,7 @@ SNK_SMALL Any half(Any xs);
 SNK_SMALL double kept(double x, Int n);
 
 // L38: def grouped(xs):
-Any grouped(list<Int> xs);
+Any grouped(Any xs);
 
 // L59: def again(y, *rest, k=2):
 SNK_SMALL Any again(Any y, tuple_of<Any> _dyn_rest, Any k = py::box(Int(2)));

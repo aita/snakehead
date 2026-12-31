@@ -10,7 +10,5 @@ tried: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 32 makes a function value, which allocates
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 0 calls $init, which makes a function value, which allocates (line 32)
 lambda (line 33): may raise NameError; noalloc
-lambda (line 33): may raise NameError; noalloc
-lambda (line 33): may raise NameError; noalloc
 lambda (line 35): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything
 lambda (line 45): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything

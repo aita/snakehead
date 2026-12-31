@@ -19,7 +19,7 @@ import _dyn_collections;
 namespace snk::dynamic_re_lexer {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str;
+using py::Any, py::Object;
 
 }  // namespace snk::dynamic_re_lexer
 
@@ -29,7 +29,7 @@ export namespace snk::dynamic_re_lexer {
 struct Lexer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    str text{};
+    Any text{};
     Any pat{};
     Any rx{};
     Any m{};
@@ -37,7 +37,7 @@ struct Lexer : Object {
     Any dyn_attrs_{};
 
     // L7: def __init__(self, text, pat=None):
-    SNK_SMALL void init_(str text, Any pat = Any());
+    SNK_SMALL void init_(Any text, Any pat = Any());
 
     // L13: def run(self):
     Any run();
@@ -45,7 +45,7 @@ struct Lexer : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Lexer* l{};
+inline Any l{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

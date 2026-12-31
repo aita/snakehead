@@ -202,6 +202,26 @@ let make_instance_attribute ~standard md c x =
       end) (x :: mine);
   raise Load_again
 
+(* What a module's tree goes by here (Front.key_now): its attributes held as variables and as fields, its classes given a text *)
+type held = { as_variables : (string * string) list; as_fields : (string * string) list; texts : string list; every_text : bool }
+let held ~md =
+  let mine t = List.sort compare (Hashtbl.fold (fun (m, c, x) () l -> if m = md then (c, x) :: l else l) t []) in
+  { as_variables = mine assigned; as_fields = mine Hir.instance_attributes;
+    texts = List.sort compare (Hashtbl.fold (fun (m, c) () l -> if m = md then c :: l else l) printed_plain []); every_text = !all_plain }
+
+(* What the rewriting of a module's classes told the others, to be told again in a load that takes the tree of the one before (Front.take_kept) *)
+type told = { t_binders : (string * (string * string * bool) list) list; t_changeable : (string * string * string) list; t_only : (string * string * string) list }
+let told ~md =
+  { t_binders = List.sort compare (Hashtbl.fold (fun n l acc -> match List.filter (fun (m, _, _) -> m = md) l with [] -> acc | mine -> (n, mine) :: acc) binders []);
+    t_changeable = List.filter (fun (m, _, _) -> m = md) !changeable;
+    t_only = List.sort compare (Hashtbl.fold (fun ((m, _, _) as k) () l -> if m = md then k :: l else l) class_only []) }
+let tell t =
+  List.iter (fun (n, mine) ->
+      let l = Option.value (Hashtbl.find_opt binders n) ~default:[] in
+      Hashtbl.replace binders n (List.filter (fun k -> not (List.mem k l)) mine @ l)) t.t_binders;
+  changeable := t.t_changeable @ !changeable;
+  List.iter (fun k -> Hashtbl.replace class_only k ()) t.t_only
+
 (* The class and the constant a hidden name holds. Lifetime: the process. *)
 let constant_of : (string, string * string) Hashtbl.t = Hashtbl.create 16
 

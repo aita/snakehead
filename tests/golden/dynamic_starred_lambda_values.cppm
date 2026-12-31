@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_starred_lambda_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_starred_lambda_values
 
@@ -43,7 +43,7 @@ struct _snk_lambda_5_18_closure_1 {
 };
 
 // L3: def f(o):
-Any f(Int o);
+Any f(Any o);
 
 }  // namespace snk::dynamic_starred_lambda_values
 

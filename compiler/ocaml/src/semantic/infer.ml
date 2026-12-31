@@ -131,16 +131,19 @@ let constrained_fields (c : A.classdef) =
         sets f.body
       | _ -> false) c.cbody
 
+(* An object of a generic class of the program's, made with nothing: `s = Stack()` *)
+let makes_empty (program : A.module_ list) =
+  let generic = List.concat_map (fun (m : A.module_) -> List.filter_map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c when c.ctype_params <> [] -> Some c.cname | _ -> None) m.body) program in
+  fun (v : A.expr) -> match v.desc with
+    | A.Call (f, [], []) -> (match W.dotted_name f with Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) generic | None -> false)
+    | _ -> false
+
 (* Whether any module leaves out a hint the checker needs: a parameter or a result, or an
    empty container bound to a name or a field. Where none does, no inference run happens and
    the program is checked exactly as written. *)
 let has_gaps (units : unit_in list) =
-  (* (an object of a generic class of the program's, made with nothing: `s = Stack()`) *)
-  let generic = List.concat_map (fun (u : unit_in) -> List.filter_map (fun (s : A.stmt) -> match s.s with
-      | A.ClassDef c when c.ctype_params <> [] -> Some c.cname | _ -> None) u.ast.body) units in
-  let makes_empty (v : A.expr) = match v.desc with
-    | A.Call (f, [], []) -> (match W.dotted_name f with Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) generic | None -> false)
-    | _ -> false in
+  let makes_empty = makes_empty (List.map (fun (u : unit_in) -> u.ast) units) in
   let rec fn ~is_method (f : A.funcdef) =
     f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || body f.body
   and body (b : A.stmt list) =
@@ -156,6 +159,12 @@ let has_gaps (units : unit_in list) =
         | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
         | _ -> List.exists body (W.blocks s)) b in
   List.exists (fun (u : unit_in) -> body u.ast.body) units
+
+(* Whether what the module [m] of the [program] declares waits for no record (Unchanged) *)
+let is_settled (program : A.module_ list) (m : A.module_) =
+  let makes_empty = makes_empty program in
+  not (Unchanged.declares_gaps ~constrained:constrained_fields
+         ~empty:(fun v -> W.empty_or_none v || W.displays_lambda v || makes_empty v || (match v.desc with A.Lambda _ -> true | _ -> false)) m)
 
 (* -- the functions of the program ---------------------------------------------------------- *)
 

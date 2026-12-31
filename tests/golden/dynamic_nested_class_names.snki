@@ -3,7 +3,7 @@ module dynamic_nested_class_names (dynamic_nested_class_names.py)
 imports _enum
 class Outer.Item.Deep: heap
   field v: Any
-  def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
+  def __init__(v: Any) -> None: noalloc; escapes v
 class Outer.Item: heap dataclass
   field k: int
   field n: int
@@ -19,4 +19,4 @@ def attempt(f: Callable[[], Any]) -> None: may raise UnicodeEncodeError, ValueEr
 def main() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 3cfa988e782623db0571ff0a41eb3a92
+cpp-interface 648d802956e0272dfd309d5613f69b1e

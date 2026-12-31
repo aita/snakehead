@@ -56,15 +56,13 @@ str Rec::str_()
 // L18: def __init__(self, data):
 SNK_SMALL void Free::init_(Any data)
 {
-    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this, data, (bytes) tmp_1, (Any) tmp_2);
+    SNK_DEF("__init__", 18, void);
 
-    // L19: self.data = data
-    bytes tmp_1 = py::unbox_bytes(data, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    this->data = py::stored<bytes>(this, tmp_1);
+    this->data = py::stored<Any>(this, data);  SNK_ROOTS(this, data, (Any) tmp_1);
     // L20: self.parts = [data, bytearray(data)]
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "bytearray", {data});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
-    this->parts = py::stored<list<Any>>(this, list<Any>{data, tmp_2});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray", {data});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    this->parts = py::stored<list<Any>>(this, list<Any>{data, tmp_1});
 }
 
 // L24: def __init__(self, i):
@@ -254,7 +252,7 @@ SNK_SMALL list<bytes> parts()
 // L101: def run(b):
 void run(Any b)
 {
-    SNK_LARGE_FRAME(276400, void);
+    SNK_LARGE_FRAME(276472, void);
     SNK_DEF("run", 101, void);
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
@@ -952,9 +950,7 @@ static const py::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_Rec_fiel
 static const bool snk_dyn_Rec_registered_ = py::dyn::register_class(&snk_dyn_Rec_);
 // the names of class Free for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Free_fields_[] = {
-    {"data", [](Object* o) -> Any { return py::box(static_cast<Free*>(o)->data); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
-        static_cast<Free*>(o)->data = py::stored<bytes>(o, x); }, true},
+    py::dyn::any_field("data", [](Object* o) -> Any* { return &static_cast<Free*>(o)->data; }),
     {"parts", [](Object* o) -> Any { return py::box(static_cast<Free*>(o)->parts); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
         static_cast<Free*>(o)->parts = py::stored<list<Any>>(o, x); }},

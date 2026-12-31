@@ -46,7 +46,7 @@ struct gen final : Generator<Any, Any, Any> {
     Any n;
     std::int64_t q = 0;
     bool snk_h_is_set_q;
-    std::int64_t snk_h_read69_10_32 = 0;
+    std::int64_t snk_h_read69_10_18 = 0;
     bool tmp_1;
 
     explicit gen(Any n);
@@ -72,9 +72,8 @@ str walrus(Any xs);
 
 // L23: def g():
 struct g_closure_0 {
-    double k;
-    bool snk_h_is_set_k;
-    double operator()();
+    py::Cell<Any>* k;
+    Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };

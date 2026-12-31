@@ -76,7 +76,7 @@ inline Any DICT{};
 str result(Any f, tuple_of<Any> _dyn_args);
 
 // L46: def both(name, typed, plain, ops):
-void both(str name, Any typed, Any plain, Any ops);
+void both(Any name, Any typed, Any plain, Any ops);
 
 // L53: def loop(d):
 Any loop(Any d);

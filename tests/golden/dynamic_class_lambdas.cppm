@@ -137,7 +137,7 @@ struct P : Object {
     Any dyn_attrs_{};
 
     // L92: def x(self, a):
-    virtual Any x(Any a);
+    virtual Any x(Int a);
 
     // L95: def y(self):
     SNK_SMALL str y();
@@ -167,7 +167,7 @@ struct U : T {
     static const py::Descriptor descriptor;
 
     // L113: def x(self, a):
-    SNK_SMALL Any x(Any a) override;
+    SNK_SMALL Any x(Int a) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -202,6 +202,8 @@ inline Any snk_u_Zudyncls_LZd_ZuZuiter_Zu{};
 inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu{};
 inline Any snk_u_Zudyncls_LZd_ZuZuhash_Zu{};
 inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu{};
+inline Any o{};
+inline bool snk_h_set_o{};
 inline Any snk_u_Zudyncls_QZd_ZuZuradd_Zu{};
 inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu{};
 inline Any snk_u_Zudyncls_QZd_ZuZurepr_Zu{};
@@ -236,15 +238,15 @@ inline Any snk_u_Zudyncls_TZd_y{};
 inline bool snk_h_set_Zudyncls_TZd_y{};
 inline Any snk_u_Zudyncls_VZd_x{};
 inline bool snk_h_set_Zudyncls_VZd_x{};
-inline L* o{};
-inline bool snk_h_set_o{};
+inline L* _dyn_o_37_0{};
+inline bool snk_h_set_Zudyn_o_37_0{};
 inline Q* q{};
 inline bool snk_h_set_q{};
 inline P* s{};
 inline bool snk_h_set_s{};
 
 // L20: def f(o):
-Any f(L* o);
+Any f(Any o);
 
 // L65: def g(q):
 list<Any> g(Any q);
@@ -253,7 +255,7 @@ list<Any> g(Any q);
 SNK_SMALL std::pair<str, Int> other(T* self, Int a);
 
 // L125: def k(o):
-SNK_SMALL Any k(Any o);
+Any k(P* o);
 
 // L7: lambda self, o:
 struct lambda_closure_0 {
@@ -462,6 +464,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu);
     py::trace(tracer, snk_u_Zudyncls_LZd_ZuZuhash_Zu);
     py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu);
+    py::trace(tracer, o);
     py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuradd_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_ZuZurepr_Zu);
@@ -492,7 +495,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_TZd_x);
     py::trace(tracer, snk_u_Zudyncls_TZd_y);
     py::trace(tracer, snk_u_Zudyncls_VZd_x);
-    py::trace(tracer, o);
+    py::trace(tracer, _dyn_o_37_0);
     py::trace(tracer, q);
     py::trace(tracer, s);
 }

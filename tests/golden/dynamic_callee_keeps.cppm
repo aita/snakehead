@@ -48,7 +48,7 @@ struct Node : Object {
 
     Any many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more);
 
-    SNK_SMALL Any defaulted(Node* a, Any b = Any(), Any c = py::box(str("c")));
+    SNK_SMALL Any defaulted(Node* a, Any b = Any(), str c = "c");
 
     SNK_SMALL Any snk_u_ZuZucall_Zu(Any x);
 

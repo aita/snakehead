@@ -46,6 +46,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check.log_call` writes them out (stdlib.md, "The log library") |
 | `compiler/ocaml/src/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/ocaml/src/semantic/infer.ml`, `implicit.ml` | type inference (types.md, "Inference") |
+| `compiler/ocaml/src/semantic/unchanged.ml` | the bodies that a run of the inference need not check again (types.md, "Bodies left out of a run") |
 | `compiler/ocaml/src/semantic/dropped_hints.ml` | the hints of dynamic code that count as none, as their types cannot be made ([no-hints.md](no-hints.md)) |
 | `compiler/ocaml/src/semantic/module_values.ml` | a module as a value of dynamic code (`stdlib/_dyn_modules.py`) |
 | `compiler/ocaml/src/semantic/flow.ml` | the flow of types over the whole program ([design/flow-types.md](design/flow-types.md)): the set of what each parameter, local, result, field and module variable can hold, found before the checker runs and without regard to the order of the definitions; the objects of a class used as a container kept apart by the place that makes them, in a second solving; what the object of an attribute or a call can be (`Flow.receiver`); the types it gives the names that the inference leaves `Any`, tried in loads of their own (`Front.load_program`) |
@@ -325,6 +326,8 @@ python tests/model_test.py [NAME ...] [--seed S] [--count N] [--steps K] [--rele
                                                     # by CPython and by a build of the same program; a difference is reduced to the steps it needs
 python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on ints against CPython, with every proven range checked
 python tests/field_ranges_random_test.py [--seed S] [--count N] [--stores N]  # the same of classes with int fields; --stores: programs that are not built, whose stores CPython records
+python tests/check_again_test.py [--verify] [--shard K/N] [NAME ...]  # the bodies that inference's runs leave out, and the trees kept from load to load, change nothing: every program of the tests, as it is, without
+                                                    # hints and as dynamic code, gives the same HIR and messages with every body checked in every run (8 minutes on 4 cores)
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/infer_random_test.py [-n N --seed S]  # random programs without hints: inference ends, and gives what starting over at each record gives
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format

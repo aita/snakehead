@@ -25,8 +25,8 @@ export namespace snk::dynamic_init_again {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    Int y{};
+    Any x{};
+    Any y{};
     Any dyn_attrs_{};
 
     // L5: def __init__(self, x, y=2):

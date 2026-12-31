@@ -76,10 +76,12 @@ struct Counter : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any x{};
+inline bool snk_h_set_x{};
 inline Widget* w{};
 inline bool snk_h_set_w{};
-inline Node* x{};
-inline bool snk_h_set_x{};
+inline Node* _dyn_x_106_0{};
+inline bool snk_h_set_Zudyn_x_106_0{};
 inline Counter* c{};
 inline Int _{};
 inline bool snk_h_set_Zu{};
@@ -121,8 +123,9 @@ list<str> texts(Int n);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, w);
     py::trace(tracer, x);
+    py::trace(tracer, w);
+    py::trace(tracer, _dyn_x_106_0);
     py::trace(tracer, c);
     py::trace(tracer, _);
 }
@@ -134,7 +137,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L104: for w in widgets(4):
+// L0: from dataclasses import dataclass @dataclass class Widget:
 void snk_h_start();
 
 }  // namespace snk::dynamic_list_from_itself

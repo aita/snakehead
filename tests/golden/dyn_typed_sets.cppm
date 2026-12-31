@@ -58,7 +58,7 @@ inline list<std::pair<Any, Any>> NUMS = list<std::pair<Any, Any>>::of_object(nul
 str result(Any f, tuple_of<Any> _dyn_args);
 
 // L35: def both(name, typed, plain, ops):
-void both(str name, Any typed, Any plain, Any ops);
+void both(Any name, Any typed, Any plain, Any ops);
 
 // L42: def loop(d):
 Any loop(Any d);

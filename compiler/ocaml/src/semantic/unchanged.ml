@@ -1,0 +1,111 @@
+(* SPDX-License-Identifier: MIT *)
+(* The bodies that a run of the inference need not check again (docs/types.md, "Bodies left out of a run").
+
+   A run of the inference (Infer.run) checks the program to settle records and to find names that are Anys; what it makes of
+   a body with written types is thrown away, and the check that counts comes after the last run and leaves nothing out. So a body is
+   checked in one run, and in no later one, of this load of the program or of the next, where
+
+   - its module is settled: every def of it has its hints, no field's type is a record's, it is no dynamic module, and so with
+     each module that it imports ([note]); its tree, and those before it, are those of the run that checked it (a stamp stands for them);
+   - that check left nothing behind but numbers: no error, no warning, no record read, no instance, nothing asked for
+     (Check.checked_once compares).
+
+   The one thing in a run that reads the body of another function is Check.check_init_order: it asks for one left out
+   ([ask]), which is checked then.
+
+   SNAKEHEAD_CHECK_AGAIN=1: every run checks every body, the reference this is tested against (tests/check_again_test.py). =verify: every run
+   checks every body, and one that would have been left out and is not as it was is told of. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+let setting = lazy (Sys.getenv_opt "SNAKEHEAD_CHECK_AGAIN")
+let enabled = lazy (match Lazy.force setting with None | Some "verify" -> true | Some _ -> false)
+let verified = lazy (Lazy.force setting = Some "verify")
+
+(* The modules settled in this run, by their C++ names: the stamp of each. Lifetime: one check of the program *)
+let stamps : (string, int) Hashtbl.t = Hashtbl.create 16
+
+(* A module as it was when it got its stamp: its tree, the modules checked before it, each with its stamp (0: it has none), and what of
+   the program's state a typed body's check may go by. By the path; the newest first. Lifetime: one program *)
+type seen = { tree : A.module_; before : (string * int) list; state : bool list; stamp : int }
+let known : (string, seen list) Hashtbl.t = Hashtbl.create 16
+let last = ref 0
+
+(* The bodies checked that left nothing behind: the stamp, the name, the place. [counted]: how far each of the checker's counters went
+   (Check.reuse_counters); [made]: the classes of C types that there were. Lifetime: one program *)
+type pass = { counted : int array; made : (string * Hir.cls * Cdata_check.data) list }
+let passed : (int * string * A.loc, pass) Hashtbl.t = Hashtbl.create 256
+
+(* Those left out of this run, by the module, the name and the place: what checks each. Lifetime: one check of the program *)
+let waiting : (string * string * A.loc, unit -> unit) Hashtbl.t = Hashtbl.create 256
+
+(* The modules of this check so far, the last first *)
+let so_far : (string * int) list ref = ref []
+
+let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting
+let reset () = start_check (); Hashtbl.reset known; Hashtbl.reset passed
+
+let ask md name loc =
+  match Hashtbl.find_opt waiting (md, name, loc) with
+  | Some check -> Hashtbl.remove waiting (md, name, loc); check ()
+  | None -> ()
+
+(* Whether what the module declares waits for a record: a def without a hint, a variable of its top or a class's that is given an empty
+   container or None, or a field that an __init__ declares so. (A store of one elsewhere is into the type that the field has, and a local's
+   record is found as its body is checked.) *)
+let declares_gaps ~(empty : A.expr -> bool) ~(constrained : A.classdef -> bool) (m : A.module_) =
+  let hinted (a : A.arg) = a.annotation <> None in
+  (* the attributes that a class's body or its methods declare with a hint *)
+  let declared (c : A.classdef) =
+    let out = Hashtbl.create 16 in
+    let rec stmt (s : A.stmt) =
+      (match s.s with
+       | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, n); _ }, _, _, _) -> Hashtbl.replace out n ()
+       | A.FunctionDef f -> List.iter stmt f.body
+       | _ -> ());
+      List.iter (List.iter stmt) (W.blocks s) in
+    List.iter stmt c.cbody;
+    out in
+  (* [place]: the module's top or a class's body, an __init__ with its class's attributes, or another def *)
+  let rec fn ~place ~is_method (f : A.funcdef) =
+    let a = f.fargs in
+    let own = a.posonlyargs @ a.args in
+    let static = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators in
+    let own = if is_method && not static then (match own with _ :: r -> r | [] -> []) else own in
+    f.returns = None
+    || not (List.for_all hinted (own @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
+    || List.exists (stmt ~place) f.body
+  and stmt ~place (s : A.stmt) = match s.s with
+    | A.FunctionDef f -> fn ~place:`Def ~is_method:false f
+    | A.ClassDef c ->
+      constrained c || List.exists (fun (m : A.stmt) -> match m.s with
+          | A.FunctionDef f -> fn ~place:(if f.fname = "__init__" then `Init (declared c) else `Def) ~is_method:true f
+          | _ -> stmt ~place:`Top m) c.cbody
+    | A.AnnAssign (_, ann, None, _) when Late_attributes.is_mark ann -> true
+    | A.Assign (ts, v) when empty v -> (
+        match place with
+        | `Top -> true
+        | `Init known -> List.exists (fun (t : A.expr) -> match t.desc with A.Attribute (_, n) -> not (Hashtbl.mem known n) | _ -> false) ts
+        | `Def -> false)
+    | _ -> List.exists (List.exists (stmt ~place)) (W.blocks s) in
+  List.exists (stmt ~place:`Top) m.body
+
+(* The module [cname] at [path] is about to be checked with [tree]; [deps]: the C++ names of those it imports; [settled]: whether it may be
+   (None: it may not) *)
+let note ~path ~cname ~(tree : A.module_) ~deps ~state settled =
+  if Lazy.force enabled then begin
+    let stamp = match settled with
+      | Some settled when List.for_all (Hashtbl.mem stamps) deps ->
+        let known_as = Option.value (Hashtbl.find_opt known path) ~default:[] in
+        let same s = s.before = !so_far && s.state = state && (s.tree == tree || compare s.tree tree = 0) in
+        (match List.find_opt same known_as with
+         | Some s -> s.stamp
+         | None ->
+           let stamp = if settled () then (incr last; !last) else 0 in
+           Hashtbl.replace known path ({ tree; before = !so_far; state; stamp } :: known_as);
+           stamp)
+      | _ -> 0 in
+    if stamp > 0 then Hashtbl.replace stamps cname stamp;
+    so_far := (cname, stamp) :: !so_far
+  end

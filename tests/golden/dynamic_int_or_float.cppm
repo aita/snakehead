@@ -90,7 +90,7 @@ struct Vec : Object {
 inline list<std::variant<double, Int>> VALUES = list<std::variant<double, Int>>::of_object(nullptr);
 
 // L28: def tried(f, a, b):
-Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b);
+Any tried(Any f, Any a, Any b);
 
 // L28: def tried(f, a, b):
 Any snk_h_ov200_tried(
@@ -118,8 +118,7 @@ SNK_SMALL std::variant<double, Int> floordiv(std::variant<double, Int> a,
 SNK_SMALL std::variant<double, Int> mod(std::variant<double, Int> a, std::variant<double, Int> b);
 
 // L63: def compared(a, b):
-std::tuple<bool, bool, bool, bool, bool, bool> compared(std::variant<double, Int> a,
-        std::variant<double, Int> b);
+SNK_SMALL std::tuple<bool, bool, bool, bool, bool, bool> compared(Any a, Any b);
 
 // L67: def with_constants(a, b):
 std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>, double,

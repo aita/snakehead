@@ -38,6 +38,8 @@ struct K : Object {
 };
 
 inline Any fs{};
+inline Any GIVEN{};
+inline bool snk_h_set_GIVEN{};
 inline K* k{};
 inline Int LATER{};
 inline bool snk_h_set_LATER{};
@@ -45,8 +47,6 @@ inline Int ADDED{};
 inline bool snk_h_set_ADDED{};
 inline Int SHOWN{};
 inline bool snk_h_set_SHOWN{};
-inline Int GIVEN{};
-inline bool snk_h_set_GIVEN{};
 
 // L6: def apply(f, *a):
 SNK_SMALL Any apply(Any f, tuple_of<Any> _dyn_a);
@@ -64,29 +64,15 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L33: lambda:
-struct lambda_closure_1 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L33: lambda:
-struct lambda_closure_2 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
 // L35: lambda a:
-struct lambda_closure_3 {
+struct lambda_closure_1 {
     Any operator()(Any a);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L45: lambda a:
-struct lambda_closure_4 {
+struct lambda_closure_2 {
     Any operator()(Any a);
 
     void trace_fields(py::Tracer&) const;
@@ -96,11 +82,11 @@ struct lambda_closure_4 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, fs);
+    py::trace(tracer, GIVEN);
     py::trace(tracer, k);
     py::trace(tracer, LATER);
     py::trace(tracer, ADDED);
     py::trace(tracer, SHOWN);
-    py::trace(tracer, GIVEN);
 }
 
 // dynamic_early_reads.py's top, which the initialisation runs.

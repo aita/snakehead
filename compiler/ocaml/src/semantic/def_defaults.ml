@@ -24,6 +24,8 @@ let computed : (string * int * int, unit) Hashtbl.t = Hashtbl.create 8
 let reset ~again ~standard =
   if not again then Hashtbl.filter_map_inplace (fun (file, _, _) () -> if standard file then Some () else None) computed
 
+let computed_in file = List.sort compare (Hashtbl.fold (fun ((f, _, _) as k) () l -> if f = file then k :: l else l) computed [])
+
 let place (loc : A.loc) = (!Syntax.Diag.file, loc.line, loc.col)
 
 (* The default being checked, if a signature's is (Decl.signature): the program is loaded again

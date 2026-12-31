@@ -70,10 +70,10 @@ struct Movie : Object {
 inline Movie* m{};
 
 // L23: def total(shapes):
-Int total(list<Square*> shapes);
+Any total(list<Square*> shapes);
 
 // L27: def either(x):
-SNK_SMALL std::pair<bool, bool> either(Any x);
+SNK_SMALL Any either(Any x);
 
 // L27: def either(x):
 std::pair<bool, bool> snk_h_ov200_either(Int x);

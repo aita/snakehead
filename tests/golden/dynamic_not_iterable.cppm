@@ -9,7 +9,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_not_iterable;
@@ -19,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_not_iterable {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::tuple_of;
+using py::Any, py::tuple_of;
 
 }  // namespace snk::dynamic_not_iterable
 
@@ -33,7 +32,7 @@ SNK_SMALL Any f(tuple_of<Any> _dyn_a);
 
 // L8: lambda:
 struct lambda_closure_0 {
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -41,7 +40,7 @@ struct lambda_closure_0 {
 
 // L9: lambda:
 struct lambda_closure_1 {
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -49,7 +48,7 @@ struct lambda_closure_1 {
 
 // L10: lambda:
 struct lambda_closure_2 {
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -57,7 +56,7 @@ struct lambda_closure_2 {
 
 // L11: lambda:
 struct lambda_closure_3 {
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -66,7 +65,7 @@ struct lambda_closure_3 {
 // L12: def s():
 struct s_closure_4 {
     py::Cell<Any>* xs;
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -75,7 +74,7 @@ struct s_closure_4 {
 // L14: def s2():
 struct s2_closure_5 {
     py::Cell<Any>* xs;
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -83,7 +82,7 @@ struct s2_closure_5 {
 
 // L16: def u():
 struct u_closure_6 {
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -91,7 +90,7 @@ struct u_closure_6 {
 
 // L19: def u2():
 struct u2_closure_7 {
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -99,7 +98,7 @@ struct u2_closure_7 {
 
 // L22: lambda:
 struct lambda_closure_8 {
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -107,7 +106,7 @@ struct lambda_closure_8 {
 
 // L23: lambda:
 struct lambda_closure_9 {
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -117,7 +116,7 @@ struct lambda_closure_9 {
 // L24: def e():
 struct e_closure_10 {
     py::Cell<Any>* xs;
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -126,14 +125,14 @@ struct e_closure_10 {
 // L26: def e2():
 struct e2_closure_11 {
     py::Cell<Any>* xs;
-    std::variant<double, Int, std::monostate> x;
+    Any x;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def h(x, xs):
-void h(std::variant<double, Int, std::monostate> x, Any xs_arg);
+void h(Any x, Any xs_arg);
 
 // dynamic_not_iterable.py's top, which the initialisation runs.
 void snk_h_top();
