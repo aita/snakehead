@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+"""The program of tests/loading/shares_app.py."""
+
+build(register=["shares_api"])

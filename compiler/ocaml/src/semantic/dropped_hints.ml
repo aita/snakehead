@@ -17,7 +17,16 @@ let dropped : (string * (int * int), string * string) Hashtbl.t = Hashtbl.create
 (* The trees of the program's dynamic modules, by path, with the name errors give each (Anys.trees has not those whose every
    name is an Any) *)
 let trees : (string, string * A.module_) Hashtbl.t = Hashtbl.create 4
-let reset () = Hashtbl.reset dropped; Hashtbl.reset trees
+(* What stands for one that is not left out whole: a Callable that takes or gives a list of dynamic code (without_lists) *)
+let in_place : (string * (int * int), A.expr) Hashtbl.t = Hashtbl.create 4
+(* Those of lists that typed code is given (given_to_typed): they stay, by the same places. And the names of those that do not *)
+let kept : (string * (int * int), unit) Hashtbl.t = Hashtbl.create 4
+type owner =
+  | Variable of string * A.loc option  (** and the function whose it is; None: a module's *)
+  | Attribute of string
+  | Gives of string  (** the result of a function or a method *)
+let owners : (string * (int * int), owner) Hashtbl.t = Hashtbl.create 4
+let reset () = Hashtbl.reset dropped; Hashtbl.reset trees; Hashtbl.reset in_place; Hashtbl.reset kept; Hashtbl.reset owners
 
 (* what a wrapper holds: `ClassVar[T]` *)
 let inner (h : A.expr) = match h.desc with
@@ -38,40 +47,6 @@ let only_declared (f : A.funcdef) n =
   not (List.exists (fun (x : A.arg) -> x.name = n) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
   && W.binding_sites f.body n = List.fold_left (fun k s -> k + bare s) 0 f.body
 
-(* The module without them *)
-let without path (m : A.module_) : A.module_ =
-  if not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) dropped false) then m
-  else begin
-    let hint = function Some h when gone path h -> None | h -> h in
-    let any (h : A.expr) = { h with desc = A.Name "Any" } in
-    let arg (a : A.arg) = { a with annotation = hint a.annotation } in
-    (* (within: the function around, none in a class or at the top) *)
-    let rec stmts ?within ~in_class ss = List.concat_map (fun (s : A.stmt) -> match s.s with
-        (* (`y: range` alone makes y the function's own, which a read before a value finds unbound) *)
-        | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, _) when gone path h && Option.fold ~none:false ~some:(fun f -> only_declared f n) within ->
-          [ { s with s = A.Assign ([ t ], { h with desc = A.Constant A.None_ }) }; { s with s = A.Delete [ t ] } ]
-        | _ -> [ stmt ?within ~in_class s ]) ss
-    and stmt ?within ~in_class (s : A.stmt) : A.stmt =
-      match s.s with
-      | A.FunctionDef f ->
-        let a = f.fargs in
-        let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
-                             kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
-        { s with s = A.FunctionDef { f with fargs; returns = hint f.returns; body = stmts ~within:f ~in_class:false f.body } }
-      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (stmt ~in_class:true) c.cbody } }
-      | A.AnnAssign (t, h, v, simple) -> (
-        match inner h with
-        | Some i when gone path i ->
-          let class_var = match h.desc with A.Subscript ({ desc = A.Name n | A.Attribute (_, n); _ }, _) -> n = "ClassVar" | _ -> false in
-          if class_var && v <> None then { s with s = A.Assign ([ t ], Option.get v) } else
-          { s with s = A.AnnAssign (t, (match h.desc with A.Subscript (w, _) -> { h with desc = A.Subscript (w, any i) } | _ -> h), v, simple) }
-        | _ when not (gone path h) -> s
-        | _ when in_class -> { s with s = A.AnnAssign (t, any h, v, simple) }
-        | _ -> { s with s = (match v with Some v -> A.Assign ([ t ], v) | None -> A.Pass) })
-      | _ -> W.map_blocks (stmts ?within ~in_class) s in
-    { A.body = List.map (stmt ~in_class:false) m.body }
-  end
-
 (* The hints of a module, each with whose it is *)
 let hints (m : A.module_) =
   let out = ref [] in
@@ -90,6 +65,61 @@ let hints (m : A.module_) =
     | _ -> List.iter (List.iter stmt) (W.blocks s) in
   List.iter stmt m.body;
   !out
+
+(* The module without them *)
+let without path (m : A.module_) : A.module_ =
+  if not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) dropped false) then m
+  else begin
+    let other h = Hashtbl.find_opt in_place (key path h) in
+    let hint = function Some h when gone path h -> other h | h -> h in
+    let any (h : A.expr) = { h with desc = A.Name "Any" } in
+    let arg (a : A.arg) = { a with annotation = hint a.annotation } in
+    (* (`Rows = list[Row]` that only such hints name is an alias all the same, and no variable) *)
+    let named = Hashtbl.create 4 in
+    let rec of_hint (h : A.expr) =
+      ignore (W.exists_expr (fun (e : A.expr) -> (match e.desc with
+          | A.Name n when not (Hashtbl.mem named n) ->
+            Hashtbl.replace named n ();
+            List.iter (fun (s : A.stmt) -> match s.s with A.Assign ([ { desc = A.Name x; _ } ], v) when x = n && W.type_alias m.body s <> None -> of_hint v | _ -> ()) m.body
+          | A.Constant (A.Str s) -> (match W.parse_string_annotation e.loc s with e -> of_hint e | exception Diag.Error _ -> ())
+          | _ -> ()); false) h) in
+    List.iter (fun (h, _) -> if gone path h then of_hint h) (hints m);
+    let alias (s : A.stmt) = match s.s with
+      | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) when Hashtbl.mem named n && W.type_alias m.body s <> None ->
+        { s with s = A.AnnAssign (t, A.mk (A.Name "TypeAlias") A.no_loc, Some v, true) }
+      | _ -> s in
+    (* (a class whose hints are its fields; the value of another's is an attribute of the class, with a hint or without) *)
+    let by_hints (c : A.classdef) =
+      c.cdecorators <> [] || List.exists (fun (b : A.expr) -> match b.desc with
+          | A.Name n | A.Attribute (_, n) | A.Call ({ desc = A.Name n | A.Attribute (_, n); _ }, _, _) -> List.mem n [ "NamedTuple"; "TypedDict"; "Protocol" ]
+          | _ -> false) c.bases in
+    (* (within: the function around, none in a class or at the top) *)
+    let rec stmts ?within ~in_class ss = List.concat_map (fun (s : A.stmt) -> match s.s with
+        (* (`y: range` alone makes y the function's own, which a read before a value finds unbound) *)
+        | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, _) when gone path h && Option.fold ~none:false ~some:(fun f -> only_declared f n) within ->
+          [ { s with s = A.Assign ([ t ], { h with desc = A.Constant A.None_ }) }; { s with s = A.Delete [ t ] } ]
+        | _ -> [ stmt ?within ~in_class s ]) ss
+    and stmt ?within ~in_class (s : A.stmt) : A.stmt =
+      match s.s with
+      | A.FunctionDef f ->
+        let a = f.fargs in
+        let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
+                             kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
+        { s with s = A.FunctionDef { f with fargs; returns = hint f.returns; body = stmts ~within:f ~in_class:`No f.body } }
+      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (stmt ~in_class:(if by_hints c then `Fields else `Attributes)) c.cbody } }
+      | A.AnnAssign (t, h, v, simple) -> (
+        match inner h with
+        | Some i when gone path i ->
+          let class_var = match h.desc with A.Subscript ({ desc = A.Name n | A.Attribute (_, n); _ }, _) -> n = "ClassVar" | _ -> false in
+          if class_var && v <> None then { s with s = A.Assign ([ t ], Option.get v) } else
+          { s with s = A.AnnAssign (t, (match h.desc with A.Subscript (w, _) -> { h with desc = A.Subscript (w, any i) } | _ -> h), v, simple) }
+        | _ when not (gone path h) -> s
+        | _ when other h <> None -> { s with s = A.AnnAssign (t, Option.get (other h), v, simple) }
+        | _ when in_class = `Fields || (in_class = `Attributes && v = None) -> { s with s = A.AnnAssign (t, any h, v, simple) }
+        | _ -> { s with s = (match v with Some v -> A.Assign ([ t ], v) | None -> A.Pass) })
+      | _ -> W.map_blocks (stmts ?within ~in_class) s in
+    { A.body = List.map (fun s -> stmt ~in_class:`No (alias s)) m.body }
+  end
 
 let holds (l : A.loc) (h : A.expr) =
   let o = A.written h.loc and l = A.written l in
@@ -135,6 +165,219 @@ let unreadable (file, (l : A.loc), msg, _) =
          (List.filter_map (fun (x : A.arg) -> if x.name = n then x.annotation else None) args @ List.concat_map declared body)
      | _ -> false)
   | _ -> false
+
+(* -- the lists of a program that loads modules ----------------------------------------------------
+
+   A `list[int]` has another layout than a list of dynamic code, and one is made into the other by copying (docs/design/dynamic-speed.md, 4). What a
+   module that is loaded while the program runs does with a list is not known here: it keeps one that it puts into the program's `dict[int, list[str]]`,
+   and changes it later. So in such a program's own dynamic code a hint that gives the type of a list's items, wherever in it (`rows: dict[str, list[int]]`),
+   counts as none: the names hold the one list that the module has too, as in CPython. A list that no loaded module can reach is found to be a list[int]
+   as one without a hint is. The hints of typed modules bind, at their border. *)
+
+(* Whether such hints stay, as the program does not compile without them; and whether the load has left out any, or made a name of a typed list an Any *)
+let keep_lists = ref false
+let lists_dropped = ref false
+
+let lists = [ "list"; "List"; "Sequence"; "MutableSequence"; "Collection"; "Iterable"; "Reversible"; "Container" ]
+
+(* Whether a type holds a list of other items than Anys *)
+let rec holds_list (t : Hir.ty) = match t with
+  | TList e -> e <> TAny
+  | TDict (a, b) -> holds_list a || holds_list b
+  | TOptional t | TMaybe t | TTupleOf t | TSet t | TFrozenSet t | TIter t -> holds_list t
+  | TUnion ts | TTuple ts -> List.exists holds_list ts
+  | TFunc (ps, r) -> List.exists holds_list (r :: ps)
+  | _ -> false
+
+(* Whether the hint [h] says the items of a list. [alias n]: the type that the name n stands for; [params]: type parameters, whose lists stay *)
+let gives_items ~alias ~params (h : A.expr) =
+  let name (e : A.expr) = match e.desc with A.Name n | A.Attribute (_, n) -> Some n | _ -> None in
+  let rec any_param (e : A.expr) = W.exists_expr (fun (e : A.expr) -> match e.desc with
+      | A.Name n -> List.mem n params
+      | A.Constant (A.Str s) -> (match W.parse_string_annotation e.loc s with e -> any_param e | exception Diag.Error _ -> false)
+      | _ -> false) e in
+  let rec look (e : A.expr) = match e.desc with
+    | A.Constant (A.Str s) -> (match W.parse_string_annotation e.loc s with e -> look e | exception Diag.Error _ -> false)
+    | A.Subscript (g, args) when (match name g with Some n -> List.mem n lists | None -> false) -> name args <> Some "Any" || look args
+    | A.Subscript ({ desc = A.Name "Literal" | A.Attribute (_, "Literal"); _ }, _) -> false
+    | A.Subscript (_, args) -> look args
+    | A.Tuple es | A.List es -> List.exists look es
+    | A.BinOp (a, A.BitOr, b) -> look a || look b
+    | A.Name n | A.Attribute (_, n) -> (match alias n with Some t -> holds_list t | None -> false)
+    | _ -> false in
+  look h && not (any_param h)
+
+(* A Callable, or one or None, with Anys for the types in it that [gone] says; None: another hint *)
+let rec callable gone (h : A.expr) : A.expr option =
+  let part (e : A.expr) = if gone e then { e with desc = A.Name "Any" } else e in
+  match h.desc with
+  | A.Subscript (({ desc = A.Name "Callable" | A.Attribute (_, "Callable"); _ } as c), ({ desc = A.Tuple [ ps; r ]; _ } as args)) ->
+    let ps = match ps.desc with A.List ts -> { ps with desc = A.List (List.map part ts) } | _ -> ps in
+    Some { h with desc = A.Subscript (c, { args with desc = A.Tuple [ ps; part r ] }) }
+  | A.BinOp (a, A.BitOr, ({ desc = A.Constant A.None_; _ } as n)) -> Option.map (fun a -> { h with A.desc = A.BinOp (a, A.BitOr, n) }) (callable gone a)
+  | _ -> None
+
+(* The names of the type parameters in a module *)
+let type_params (m : A.module_) =
+  let rec stmt (s : A.stmt) =
+    let own = match s.s with
+      | A.FunctionDef f -> List.map (fun (p : A.type_param) -> p.tname) f.type_params @ List.concat_map stmt f.body
+      | A.ClassDef c -> List.map (fun (p : A.type_param) -> p.tname) c.ctype_params @ List.concat_map stmt c.cbody
+      | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Call ({ desc = A.Name "TypeVar" | A.Attribute (_, "TypeVar"); _ }, _, _); _ }) -> [ n ]
+      | _ -> [] in
+    own @ List.concat_map (List.concat_map stmt) (W.blocks s) in
+  List.concat_map stmt m.body
+
+(* The hints of a module, each with the name it is of *)
+let owned (m : A.module_) =
+  let out = ref [] in
+  let add o (h : A.expr) = out := (Option.value (inner h) ~default:h, o) :: !out in
+  let rec stmt ~fn ~in_class (s : A.stmt) = match s.s with
+    | A.FunctionDef f ->
+      let a = f.fargs in
+      List.iter (fun (x : A.arg) -> Option.iter (add (Variable (x.name, Some s.sloc))) x.annotation)
+        (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg);
+      Option.iter (add (Gives f.fname)) f.returns;
+      List.iter (stmt ~fn:(Some s.sloc) ~in_class:false) f.body
+    | A.ClassDef c -> List.iter (stmt ~fn ~in_class:true) c.cbody
+    | A.AnnAssign ({ desc = A.Name n; _ }, h, _, _) -> add (if in_class then Attribute n else Variable (n, fn)) h
+    | A.AnnAssign ({ desc = A.Attribute (_, n); _ }, h, _, _) -> add (Attribute n) h
+    | _ -> List.iter (List.iter (stmt ~fn ~in_class)) (W.blocks s) in
+  List.iter (stmt ~fn:None ~in_class:false) m.body;
+  !out
+
+(* Drops those of a module; whether there was one that had not been *)
+let without_lists path ~alias (m : A.module_) =
+  let params = type_params m in
+  List.iter (fun (h, o) -> if gives_items ~alias ~params h then Hashtbl.replace owners (key path h) o) (owned m);
+  List.fold_left (fun any (h, what) ->
+      (gives_items ~alias ~params h && not (Hashtbl.mem kept (key path h))
+       && drop path h what "a list of that type would be a copy of the one that a module loaded while the program runs has"
+       && (Option.iter (Hashtbl.replace in_place (key path h)) (callable (gives_items ~alias ~params) h); lists_dropped := true; true))
+      || any) false (hints m)
+
+(* The classes whose objects a loaded module may come to have, which then sets their fields and calls their methods: of the values that are made
+   into Anys anywhere in the program, of what it gives by name ([given]), and of what these hold *)
+let handed_out ~(given : Hir.ty list) (p : Hir.program) =
+  let open Hir in
+  let found = Hashtbl.create 16 in
+  let rec ty (t : ty) = match t with
+    | TClass c -> cls c
+    | TOptional t | TMaybe t | TList t | TTupleOf t | TSet t | TFrozenSet t | TIter t | TType t -> ty t
+    | TDict (a, b) -> ty a; ty b
+    | TGen (a, b, c) -> List.iter ty [ a; b; c ]
+    | TUnion ts | TTuple ts -> List.iter ty ts
+    | TFunc (ps, r) -> List.iter ty (r :: ps)
+    | _ -> ()
+  and cls c =
+    if not (Hashtbl.mem found (c.cmod, c.cname)) then begin
+      Hashtbl.replace found (c.cmod, c.cname) c;
+      Option.iter cls c.base; Option.iter cls c.origin;
+      List.iter cls c.subclasses;
+      List.iter ty c.targs;
+      List.iter (fun (f : field) -> ty f.fty) c.fields;
+      List.iter (fun (m : meth) -> ty m.msig.ret) c.methods
+    end in
+  let rec body b = List.iter (iter_expr (fun (x : expr) -> match x.e with
+      | Call (Builtin { bk = AnyBox | Dyn _; _ }, xs, _) -> List.iter (fun (y : expr) -> match y.e with TypeRef t -> ty t | _ -> ty y.ty) xs
+      | Closure f -> body f.body
+      | _ -> ())) (block_exprs b) in
+  List.iter ty given;
+  List.iter (fun (f : func) -> body f.body) (program_funcs p);
+  List.iter (fun (m : meth) -> body m.mbody) (program_meths p);
+  Hashtbl.fold (fun _ c l -> c :: l) found []
+
+(* The hints of a list that the name [o] has, in the module [path] or in any: they are back. Whether there was one *)
+let back path o =
+  let found = Hashtbl.fold (fun ((q, _) as k) owner l -> if owner = o && (path = None || path = Some q) && Hashtbl.mem dropped k then k :: l else l) owners [] in
+  List.iter (fun k -> Hashtbl.replace kept k (); Hashtbl.remove dropped k; Hashtbl.remove in_place k) found;
+  found <> []
+(* ... of a variable at a place: of the functions around, the innermost that gives the name a hint *)
+let variable path (l : A.loc) n =
+  let l = A.written l in
+  let around = Hashtbl.fold (fun (q, _) o acc -> match o with
+      | Variable (x, Some f) when q = path && x = n && holds l { A.desc = A.Constant A.None_; loc = f } -> f :: acc
+      | _ -> acc) owners [] in
+  match List.sort (fun (a : A.loc) (b : A.loc) -> compare (b.line, b.col) (a.line, a.col)) around with
+  | f :: _ -> back (Some path) (Variable (n, Some f))
+  | [] -> back (Some path) (Variable (n, None))
+(* ... of the names in the statement of an error that no name is an Any for: with all of them Anys the program would be slower *)
+let back_at file (l : A.loc) =
+  match tree file with
+  | None -> false
+  | Some (path, m) -> (
+    match Anys.find path None [] m.body (A.written l) with
+    | None -> false
+    | Some (s, _) ->
+      let names = ref [] in
+      List.iter (fun e -> ignore (W.exists_expr (fun (e : A.expr) -> (match e.desc with A.Name n -> names := n :: !names | _ -> ()); false) e)) (W.own_exprs s);
+      List.fold_left (fun any n -> variable path l n || any) false !names)
+let () = Anys.hint_back := back_at
+
+(* Typed code is given a list by a name whose hint was dropped (`typed.sort_it(xs)`, `Stack(xs)`): with its hint the name holds a list that typed code
+   takes as it is, and a loaded module too, by reference; without it typed code would have a copy. So the hints of the names that such a list comes
+   from are back. Not where it is only read. Whether there was one; [file_of]: a module's path *)
+let given_to_typed ~(file_of : string -> string option) (p : Hir.program) =
+  let open Hir in
+  Given.run p;
+  let found = ref false in
+  let back path o = if back path o then found := true in
+  let variable path l n = if variable path l n then found := true in
+  let body md (b : stmt list) = match file_of md with
+    | Some path when Hashtbl.fold (fun (q, _) _ any -> any || q = path) dropped false ->
+      let from = Hashtbl.create 8 and seen = Hashtbl.create 8 in
+      let rec statement (s : stmt) =
+        (match s.s with
+         | Assign (v, x) | ForList (v, x, _) | ForIter (v, x, _) -> Hashtbl.add from v.vid x
+         | Unpack (vs, x) -> List.iter (fun (v : var) -> Hashtbl.add from v.vid x) vs
+         | _ -> ());
+        List.iter (List.iter statement) (sub_blocks s) in
+      List.iter statement b;
+      let rec source (x : expr) = match x.e with
+        | Local v when not (Hashtbl.mem seen v.vid) ->
+          Hashtbl.replace seen v.vid ();
+          (match v.vglobal with
+           | Some md -> back (file_of md) (Variable (v.vname, None))
+           | None -> variable path x.loc v.vname);
+          List.iter source (Hashtbl.find_all from v.vid)
+        | Local _ -> ()
+        | Field (o, _, f) -> back None (Attribute f.fname); source o
+        | Call (Func f, _, _) -> back (file_of f.fmod) (Gives f.name)
+        | Call (Method m, o :: _, _) -> back None (Gives m.mname); source o
+        | Call (Builtin { bk = Dyn spec; _ }, xs, _) ->
+          (match String.index_opt spec ':' with
+           | Some i ->
+             let n = String.sub spec (i + 1) (String.length spec - i - 1) in
+             let n = match String.index_opt n '/' with Some i -> String.sub n 0 i | None -> n in
+             (match String.sub spec 0 i with "getattr" -> back None (Attribute n) | "callmethod" -> back None (Gives n) | _ -> ())
+           | None -> ());
+          (match xs with y :: _ -> source y | [] -> ())
+        | _ -> List.iter source (children x) in
+      let converted (x : expr) = match x.e with
+        | Call (Builtin { bk = DynTo (t, _); _ }, [ from ], _) when holds_list t && t <> TList TAny -> Some from
+        | _ -> None in
+      let given (x : expr) = Option.iter source (converted x) in
+      let rec look (x : expr) =
+        (match x.e with
+         | Call (callee, args, _) when (match callee with Builtin _ -> false | _ -> true) ->
+           let lents = match callee with
+             | Func f -> Given.func_lents f
+             | Method m | Super m -> Given.meth_lents m
+             | Ctor (c, _) -> (match init_source c with `Own m when not (is_dinit m) -> Given.meth_lents m | _ -> [])
+             | _ -> [] in
+           (* (a method's object may stand before its arguments) *)
+           let args = let more = List.length args - List.length lents in if lents <> [] && more = 1 then List.tl args else args in
+           List.iteri (fun i a -> match converted a with
+               | Some _ when List.nth_opt lents i = Some LRead -> ()
+               | _ -> given a) args;
+           List.iter (fun a -> match converted a with Some from -> look from | None -> look a) args
+         | _ -> given x; List.iter look (children x)) in
+      let rec all (s : stmt) = List.iter look (stmt_exprs s); List.iter (List.iter all) (sub_blocks s) in
+      List.iter all b
+    | _ -> () in
+  List.iter (fun (f : func) -> body f.fmod f.body) (program_funcs p);
+  List.iter (fun (m : meth) -> body m.mcls.cmod m.mbody) (program_meths p);
+  !found
 
 (* The lines of `--report=types` *)
 let lines ~file path =

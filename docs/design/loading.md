@@ -423,3 +423,25 @@ The cost to a program that loads modules: a call of a method of an exported clas
   are read as `Any`, and its others are checked. A typed module that does not compile so, because it uses an element without narrowing it, is dynamic code too (`Driver.Exports.with_users`).
 - **`--ignore-hints`** ([trust-hints.md](trust-hints.md), 7) is another question: it takes away every hint of a module, for programs whose hints are wrong.
 - A program without the option is loaded and compiled as if it were not there; with it, one that loads nothing or registers nothing is an error.
+
+## 14. Lists that both sides hold
+
+**Decided** by the owner (2026-12-31): in dynamic code (the coming mode `python`) a list that the program and a loaded module both hold is changed by either, with no `TypeError`, as in CPython. Typed modules
+(the mode `snakehead`) stay as they are: a list is converted at their border, and a change that would not reach the other side is a `TypeError`.
+
+A `list[int]` and a list of dynamic code have different layouts ([dynamic-speed.md](dynamic-speed.md), 4), so what a `dict[int, list[str]]` of the program's was given by a module was a copy. Nothing was changed in the
+runtime. The compiler makes no typed list there:
+
+1. **A hint of dynamic code that says the items of a list counts as none** in a program that loads modules (`Dropped_hints.without_lists`), wherever in the hint the list is, by a type alias too. The inference then finds the
+   types, as for a name without a hint. `check --report=types` names each. In a `Callable` the list's part alone becomes an `Any`, as a function without a type is harder to make into a value.
+2. **What a loaded module can get at takes any list** (`Front.lists_handed_out`): the fields, without a hint, of the objects that are made into an `Any` anywhere, or are held by such, the parameters of their methods, and the
+   variables and functions of the modules that `register=` names. The inference saw only the program's own stores there, so `b.xs = xs` of a module's was a conversion.
+3. A program that does not compile so, and does with its hints, is compiled with them.
+
+`tests/loading/shares_app.py` has the forms, on the VM and compiled, with modules of both kinds.
+
+**What it costs**: microseconds for 1,000 items on the VM with its JIT (@MEASURED@
+Calls are as they were (section 4).
+
+**What remains**: a list that a typed module, or a typed module of the standard library, keeps or changes (3 above, too); a hint `list[T]` of a generic function or class; what is refused when the program is compiled, an object of a
+generic class with a `T` in it made into an `Any`.

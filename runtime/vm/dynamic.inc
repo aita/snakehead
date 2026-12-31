@@ -2334,6 +2334,11 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     case T_STR: return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, out));
     case T_LIST: {
 #if SNAKEHEAD_VM_BORDER
+        // (a list of Anys of dynamic code's that both sides have: the VM's own operations on a list[Any] take it as it is, as one that goes over later)
+        if (k == A_OBJ && w.p != nullptr && is_shared_list(w.p) && im->types[d.a].any_value() && im->types[d.a].items.empty()) {
+            *out = w;
+            return true;
+        }
         if (k == A_OBJ && w.p != nullptr && foreign_list(w)) {   // (the program's: a copy, which lend_word tells the program of)
             const Word own = list_of_foreign(w);
             return !raised() && dyn_to(own, im, t, out, member);
