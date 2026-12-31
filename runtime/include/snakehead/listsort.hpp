@@ -648,12 +648,12 @@ struct TextKey {
     const char* text = nullptr;
     std::size_t size = 0;
     TextKey() = default;
-    explicit TextKey(std::string_view s) : text(s.data()), size(s.size())
+    inline explicit TextKey(std::string_view s) : text(s.data()), size(s.size())
     {
         for (std::size_t i = 0; i < 8; i++)
             head = head << 8 | (i < size ? static_cast<unsigned char>(text[i]) : 0u);
     }
-    friend bool operator<(const TextKey& a, const TextKey& b)
+    friend inline bool operator<(const TextKey& a, const TextKey& b)
     {
         if (a.head != b.head) [[likely]]
             return a.head < b.head;
