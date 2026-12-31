@@ -96,7 +96,7 @@ let make_fctx ?(captured = []) ?(frameless = false) (m : module_) src ~ret ~self
     | ({ s = Try _ | With _; _ } as last) :: _ when An.always_returns [ last ] -> Some last.id
     | _ -> None
   in
-  let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
+  let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit; machine_ret = None;
              need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
              tail_guard; self_via = None; frames = Hashtbl.create 4; asked = Hashtbl.create 4; frame_decls = ref []; framed = gen = None;
              entries = gen <> None && not frameless } in
@@ -137,7 +137,7 @@ let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0;
 let finish_body fx (body : C.stmt list) =
   let flow =
     (if fx.need_result && fx.ret <> TNone then
-       [ C.s (C.Decl (cty fx.ret, fx.result_name, (match error_value fx.ret with Some e -> C.Eq e | None -> C.NoInit))) ]
+       [ C.s (C.Decl ((if fx.machine_ret <> None then raw_int () else cty fx.ret), fx.result_name, (match (if fx.machine_ret <> None then Some (C.Id "0") else error_value fx.ret) with Some e -> C.Eq e | None -> C.NoInit))) ]
      else [])
     @ (if fx.need_returning then [ C.s (C.Decl ("bool", fx.returning_name, C.Eq (C.Id "false"))) ] else [])
   in
@@ -161,7 +161,7 @@ let finish_body fx (body : C.stmt list) =
 let const_fctx () =
   { m = dummy_module; src = { lines = [||] }; ret = TNone; self_cls = None; names = Hashtbl.create 1;
     shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
-    place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1; ranges = lazy (Semantic.Ranges.analyse ~params:[] []) }; gen = None; is_exit = false;
+    place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1; ranges = lazy (Semantic.Ranges.analyse ~params:[] []) }; gen = None; is_exit = false; machine_ret = None;
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
     self_via = None; frames = Hashtbl.create 1; asked = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
 
@@ -188,7 +188,7 @@ let default_text (p : param) =
 (* A parameter; [by_value]: one the body assigns (a value struct is then copied, not const&);
    [defaults]: false on a prototype, whose definition has them. *)
 let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
-  (if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
+  (if p.pvar.raw then raw_int () else if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
   ^ " " ^ (if p.pvar.boxed then boxed_param_name p.pvar else p.pvar.cname_) ^ (if defaults then default_text p else "")
 
 (* A function's parameters: C++ default arguments only where every parameter after has one
@@ -200,6 +200,11 @@ let param_decls ?(q = "") ?(by_value = []) ?(defaults = true) (ps : param list) 
 
 (* snakehead-formal build: a function's or method's entry noting a call from host code (runtime trace.hpp),
    its name as `snakehead-formal interp` finds it (module:function, module:Class.method) *)
+let machine_result k = Semantic.Field_ranges.(Keys.mem k !params)
+let func_ret (f : func) = if machine_result (Semantic.Field_ranges.func_result f) then raw_int () else ret_cty f.fsig.ret
+let meth_ret (m : meth) = if machine_result (Semantic.Field_ranges.meth_result m) then raw_int () else ret_cty m.msig.ret
+let returning k fx = if machine_result k then { fx with machine_ret = Some k } else fx
+
 let trace_entry name (self : string option) (ps : param list) =
   if not !Lctx.host_trace then []
   else
@@ -345,7 +350,7 @@ let shadow_frame ?this ~recursive ~allocates ~enter ~(hir : stmt list) (params :
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
-        if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
+        if holds_references p.pty && not (p.pvar.boxed || p.pvar.raw) then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
     let owned = Shadow.kept_vars (collect_vars (List.map (fun (p : param) -> p.pvar) params) hir) in
     let frame params = Shadow.frame ~owned ~recursive ~allocates ~enter ~params body in
     let body = match this with
@@ -375,7 +380,7 @@ let with_quick (m : module_) ~quick ~once f =
 
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
-  let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
+  let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false |> returning (Semantic.Field_ranges.func_result f) in
   let quick = if !Lctx.init_of <> None || f.captures <> [] || f.generator <> None || f.fast.type_params <> [] then []
     else Twin.before fx m ~global:(quick_name fx) ~self:None ~static:true ~counts:(Semantic.Effects.counts_func f) ~recursive:(Semantic.Effects.is_recursive_func f) f.fsig f.body in
   let body = finish_body fx (with_quick m ~quick ~once:(!Lctx.init_of <> None) (fun () -> lblock fx top_sx f.body)) in
@@ -383,9 +388,9 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_made f.name in
   let room = if !Lctx.init_of <> None then 0 else Semantic.Effects.frame_bytes f.fsig.params f.body in
-  let body = with_frame ~hidden ~room ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(ret_cty f.fsig.ret) body in
+  let body = with_frame ~hidden ~room ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(func_ret f) body in
   let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ quick @ Twin.put body in
-  C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = ret_cty f.fsig.ret;
+  C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = func_ret f;
             name = func_decl_cpp f;
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
                 ~defaults:(f.fast.type_params = [] || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
@@ -428,7 +433,7 @@ let lower_mono (m : module_) src (f : func) : C.decl list =
     let call = helper ^ "(" ^ args ^ ")" in
     let body = if f.fsig.ret = TNone then call ^ ";" else "return " ^ call ^ ";" in
     let fwd = C.DText (Printf.sprintf "%sinline %s %s(%s) { %s }"
-                         (template_prefix f) (ret_cty f.fsig.ret) (func_decl_cpp f) (String.concat ", " params) body) in
+                         (template_prefix f) (func_ret f) (func_decl_cpp f) (String.concat ", " params) body) in
     decl :: [ C.DBlank ] @ List.concat_map (fun d -> [ d; C.DBlank ]) overloads @ [ fwd ]
   end
 
@@ -457,13 +462,13 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
   let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
-  let body = with_frame ~room:(Semantic.Effects.frame_bytes f.fsig.params f.body) ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(ret_cty f.fsig.ret) body in
+  let body = with_frame ~room:(Semantic.Effects.frame_bytes f.fsig.params f.body) ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(func_ret f) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
   let by_value = assigned_params f.fsig.params f.body in
   let params = param_decls ~by_value f.fsig.params in
-  let call = { C.comment = []; ret = ret_cty f.fsig.ret; name = "operator()"; params;
+  let call = { C.comment = []; ret = func_ret f; name = "operator()"; params;
                qual = ""; inits = []; body; fields = []; fsrc = Some (def_id m f.floc_); prefix = "" } in
   let self_field = match f.captures_self with
     | Some c -> [ C.MField ((if c.value then cls_cpp c else cls_cpp c ^ "*"), "self_", C.NoInit) ]
@@ -474,7 +479,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   if out_of_line then
     (* in a generic method: a struct template, its operator() defined after the class *)
     (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None,
-                fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (ret_cty f.fsig.ret) (String.concat ", " params)); trace_method fields ],
+                fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (func_ret f) (String.concat ", " params)); trace_method fields ],
                 Some (def_id m f.floc_)),
      (* (the defaults are the declaration's) *)
      [ C.DFunc { call with name = name ^ template_args f.fast.type_params ^ "::operator()";
@@ -802,10 +807,10 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
      signature does) *)
   let pointers = is_exit && not (Semantic.Cpp_shape.exit_takes_anys me) in
   (* what it returns, as any method does: the with tests its truth (errors.hpp's call_exit) *)
-  let exit_value = if me.msig.ret = TNone then "bool" else ret_cty me.msig.ret in
+  let exit_value = if me.msig.ret = TNone then "bool" else meth_ret me in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit:(is_exit && (base_ty me.msig.ret = TBool || (pointers && me.msig.ret = TNone))) in
   let own = if owns_self c me then Some (fresh_plain fx "self") else None in
-  let fx = { fx with self_via = own } in
+  let fx = returning (Semantic.Field_ranges.meth_result me) { fx with self_via = own } in
   in_init := me.mname = "__init__";
   let quick = if is_exit || me.mast.type_params <> [] then []
     else Twin.before fx m ~global:(quick_name fx) ~self:(Some c) ~static:(static_member me) ~counts:(Semantic.Effects.counts_meth me) ~recursive:(Semantic.Effects.is_recursive_meth me) me.msig me.mbody in
@@ -826,7 +831,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
           ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], exit_value)
         else ([ named "snakehead::BaseException*" exc ], exit_value)
       | _ -> internal "line %d: __exit__ without (exc_type, exc, tb) (Restrictions rejects it)" me.mloc.line
-    end else (param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params, ret_cty me.msig.ret)
+    end else (param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params, meth_ret me)
   in
   let params_def =
     if pointers then params
@@ -908,7 +913,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
         let _, ds = lower_method_one ~out_of_line:true m src c g in
         let tag_param = if tagged then [ tag (String.concat ", " (List.map cty (take ncls tys))) ] else [] in
         let params = tag_param @ param_decls ~by_value:(assigned_params g.msig.params g.mbody) ~defaults:false g.msig.params in
-        let decl = Printf.sprintf "%s%s %s(%s)%s;" (template_head g.mast.type_params) (ret_cty g.msig.ret) helper
+        let decl = Printf.sprintf "%s%s %s(%s)%s;" (template_head g.mast.type_params) (meth_ret g) helper
             (String.concat ", " params) (if c.value then " const" else "") in
         let ds = List.filter_map (function
             | C.DFunc d -> Some (C.DFunc { d with name = cls_cpp c ^ "::" ^ helper; comment = []; params = tag_param @ d.params;
@@ -922,7 +927,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     let call = helper ^ "(" ^ args ^ ")" in
     let body = if me.msig.ret = TNone then call ^ ";" else "return " ^ call ^ ";" in
     let qual = if c.value then " const" else "" in
-    let fwd = Printf.sprintf "%s%s %s(%s)%s { %s }" (template_head me.mast.type_params) (ret_cty me.msig.ret)
+    let fwd = Printf.sprintf "%s%s %s(%s)%s { %s }" (template_head me.mast.type_params) (meth_ret me)
         (method_cpp_name me) (String.concat ", " params) qual body in
     (C.MText (String.concat "
 " (List.map fst parts @ [ fwd ])),
@@ -933,7 +938,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
                  ^ (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") in
     let params = param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params in
     let qual = (if c.value then " const" else if overrides_host c me then " override" else "") in
-    let decl = C.MText (Printf.sprintf "%s%s %s(%s)%s;" prefix (ret_cty me.msig.ret) (method_cpp_name me)
+    let decl = C.MText (Printf.sprintf "%s%s %s(%s)%s;" prefix (meth_ret me) (method_cpp_name me)
                           (String.concat ", " params) qual) in
     let defs = List.concat_map (fun (tys, (g : meth)) ->
         let rec take k l = if k <= 0 then [] else match l with [] -> [] | x :: tl -> x :: take (k - 1) tl in
@@ -946,7 +951,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
         let name = inst ^ "::" ^ method_cpp_name me ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">") in
         let head = if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline " in
         (* (a generic class's is defined in the implementation unit of a module, without inline: Split) *)
-        let proto = C.DText (Printf.sprintf "%s%s %s(%s)%s;" (if ncls > 0 && mtys = [] then "template <> " else head) (ret_cty g.msig.ret) name
+        let proto = C.DText (Printf.sprintf "%s%s %s(%s)%s;" (if ncls > 0 && mtys = [] then "template <> " else head) (meth_ret g) name
                                (String.concat ", " (param_decls ~by_value:(assigned_params g.msig.params g.mbody) ~defaults:false g.msig.params))
                                (if c.value then " const" else "")) in
         mono_protos := (match List.assq_opt me !mono_protos with
@@ -1898,7 +1903,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                    let proto prefix (f : func) name =
                      (after,
                       (not (List.mem g.name m.private_names),
-                       C.DText (Printf.sprintf "%s%s %s(%s);" prefix (ret_cty f.fsig.ret) name
+                       C.DText (Printf.sprintf "%s%s %s(%s);" prefix (func_ret f) name
                                   (String.concat ", " (param_decls ~by_value:(assigned_params f.fsig.params f.body) ~defaults:false f.fsig.params))))) in
                    (* the explicit specialisations of a constrained one too (lower_mono): C++ takes none
                       after the call that would instantiate it *)

@@ -49,6 +49,7 @@ type fctx = {
   place : An.placement;
   gen : gen option;
   is_exit : bool;  (** __exit__: returns bool *)
+  machine_ret : Semantic.Field_ranges.key option;  (** its result, where that is a machine integer *)
   mutable need_result : bool;
   mutable need_returning : bool;
   result_name : string;
@@ -145,7 +146,7 @@ let exit_stmt fx sx : C.stmt list =
     | Some g -> [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value))); C.s (C.Return (Some (C.Id "false"))) ]
     | None ->
       if fx.is_exit then [ C.s (C.Return (Some (C.Id "false"))) ]
-      else [ C.s (C.Return (error_value fx.ret)) ]
+      else [ C.s (C.Return (if fx.machine_ret <> None then Some (C.Id "0") else error_value fx.ret)) ]
 
 (* A generator finishing: next() says there is nothing more. *)
 let gen_finish src = [ C.s ?src (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))); C.s ?src (C.Return (Some (C.Id "false"))) ]

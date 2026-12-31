@@ -442,14 +442,18 @@ type st = {
   text : loc -> string;
   mutable unsure : int list;  (** the locals a := in the statement walked binds: no facts about them *)
   fields : cls -> field -> range option;  (** a field's range over the whole program (Field_ranges), where it is asked for *)
+  given : var -> range option;  (** ... and a parameter's: a machine integer then *)
+  result : callee -> range option;  (** ... and a call's *)
 }
 
 let no_fields (_ : cls) (_ : field) : range option = None
+let no_given (_ : var) : range option = None
+let no_result (_ : callee) : range option = None
 
-let new_st ?(report = false) ?(fields = no_fields) ~text () =
+let new_st ?(report = false) ?(fields = no_fields) ?(given = no_given) ?(result = no_result) ~text () =
   { env = Hashtbl.create 16; lheld = Hashtbl.create 16; locals = Hashtbl.create 16; params = Hashtbl.create 8;
     defs = Hashtbl.create 16; frames = []; report; exprs = Hashtbl.create 64; augs = Hashtbl.create 16; reads = [];
-    convs = []; text; unsure = []; fields }
+    convs = []; text; unsure = []; fields; given; result }
 
 let record st (x : expr) i =
   if st.report then
@@ -626,7 +630,7 @@ and ev_ st facts (x : expr) : info =
     (match (if x.ty = TInt && f.fty = TInt then st.fields c f else None) with Some r -> fixed r | None -> by_type ())
   | _ ->
     List.iter (fun y -> ignore (ev_conv st facts y)) (children x);
-    by_type ()
+    (match (match x.e with Call (callee, _, _) when x.ty = TInt -> st.result callee | _ -> None) with Some r -> fixed r | None -> by_type ())
 
 (* why an int expression that no rule covers has no range (rule 4) *)
 and no_rule st (x : expr) =
@@ -651,7 +655,7 @@ and read st facts (x : expr) (v : var) : info =
     let base, machine =
       if v.vglobal <> None then (none (name ^ " is a module variable"), false)
       else if v.boxed then (none (name ^ " is shared with a closure that assigns it"), false)
-      else if Hashtbl.mem st.params v.vid then (none (name ^ " is a parameter of plain int"), false)
+      else if Hashtbl.mem st.params v.vid then (match st.given v with Some r -> (r, true) | None -> (none (name ^ " is a parameter of plain int"), false))
       else
         match Hashtbl.find_opt st.env v.vid with
         | Some r -> (r, Hashtbl.mem st.lheld v.vid)
@@ -1055,8 +1059,8 @@ type result = {
   conversions : (expr * range) list;  (** 2.7's conversions that may allocate *)
 }
 
-let analyse ?(text = fun _ -> "the expression") ?fields ~(params : var list) (body : stmt list) : result =
-  let st = new_st ?fields ~text () in
+let analyse ?(text = fun _ -> "the expression") ?fields ?given ?result ~(params : var list) (body : stmt list) : result =
+  let st = new_st ?fields ?given ?result ~text () in
   List.iter (fun v -> Hashtbl.replace st.params v.vid ()) params;
   let order = ref [] in
   List.iter (fun v ->

@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-26): step 1 of "Order of work", and the int fields of classes ("Fields, as built",
-below). Not built: parameters, results, module variables and the elements of lists; the points at the end are open for them. For 0.4.
+**Status: built in part** (checked 2026-12-31): step 1 of "Order of work", the int fields of classes ("Fields, as built",
+below), and parameters and results ("Parameters and results, as built"). Not built: module variables and the elements of lists; the points at the end are open for them.
 
 The range rules ([integers.md](integers.md) section 2)
 stop at a function's border: a parameter, a field, an element and a call's result of plain `int`
@@ -42,7 +42,9 @@ declares the field, whichever class below makes it. A field that something else 
 | `setattr()` in dynamic code, of a name written out too; `vars()`, reflection, `exec` | every field of the program |
 | code that is not there yet: `importlib.import_module`, the REPL; a host, `register=` | every field of the program |
 | a Protocol with the attribute, through which another class's field may be meant | every field of that name |
-| a generic class, a class held by value, one below a host's or a built-in one, one of `stdlib/` | their fields |
+| a class held by value, one below a host's or a built-in one, one of `stdlib/` | their fields |
+
+A generic class's field that is an int whatever its type arguments is one field of all its instances.
 
 The class's table for dynamic code reads such a field and has no way to store into it: were a writer missed there, the program stops with an error instead of
 holding a wrong value. A value that reaches a member from an int of any size is converted with a test as well (`Int::value`).
@@ -53,11 +55,11 @@ each: after 24 rounds what still grows is out, with all that is stored beside a 
 nor the order is trusted. `tests/field_ranges_cost_test.py` has the programs that need the most rounds.
 
 **Counters.** `self.n += 1` has no bound, and a proof would need one of the steps a program takes. So a field that has no range is held as a machine integer all the
-same where every store into it is a constant below 2**48, or `+=` or `-=` of a constant of at most 256: each step is `snakehead::counted(n, 1, "C.n")`, one comparison
+same where every store into it is within 2**48, or a step of at most 256: `+=` or `-=`, or `self.last = n + 1` with `n` another place that is stepped (a counter, or a parameter: below). Each step is `snakehead::counted(n, 1, "C.n")`, one comparison
 with the end of the small ints, and past it the program stops with a fatal error ([differences.md](../differences.md)). The limit is that of the other fields, 62 bits and not the
 64 of an overflow test: so a read is that of any proven small int, with no case of a big one that it would have to make. It is an error that no
-`try` catches rather than an exception, because an exception would give each method that counts something to raise, and its callers a test. A counter is no
-proof, so nothing is proven by it: the ranges above are found first, and a field that takes a counter's value has none. A field that steps one way alone keeps its other bound: from 0 up it is never negative.
+`try` catches rather than an exception, because an exception would give each method that counts something to raise, and its callers a test. What the test leaves is a range as any other, and other places are proven
+from it. A field that steps one way alone keeps its other bound: from 0 up it is never negative.
 
 **Threads.** Such a field is loaded and stored as an `int`'s word is, which has 64 bits on every target too: no value is torn. Another thread sees each value, and two sums can both run before a clamp: in a program that starts threads each store settles at
 once. A field that is masked in one store has its range there too, one that a clamp brings back has none.
@@ -88,8 +90,51 @@ of the tests 60 get other C++. The analysis takes no time that shows in `compile
 **Tests**: `tests/cases/field_ranges*.py`; `tests/field_ranges_random_test.py`, random classes against CPython, built with `--assert-ranges`
 (each store tested) and without, and, unbuilt, thousands more whose every store under CPython must be inside the ranges found.
 
-**Not built, in the order they would pay**: a parameter's range (`self.size = size`: the disks of Towers, the elements of List); a field kept in a local over a
-body, one load and one store for many.
+**Not built**: a field kept in a local over a body, one load and one store for many.
+
+## Parameters and results, as built
+
+A parameter or a result of plain `int` whose every value is proven to be a small int is a `std::int64_t` in the C++ signature. They are places of the same
+fixed point as the fields, in the same table of the same module (`Field_ranges.params`), since each gives the other its range: `self.size = size`, `self.f(self.n)`, `return self.seed`.
+
+```python
+def _permute(self, n: int) -> None:       # called with 7, and with n - 1: a machine integer, tested at the call
+    self._count += 1
+    if n != 1:
+        self._permute(n - 1)              # _permute(snakehead::counted_to(n - 1, "Permute._permute(n)"))
+        for i in range(n - 2, -1, -1):    # a loop in 64 bits, as n is
+            self._swap(n - 1, i)          # i of _swap: within 62 bits by the same test; its j: 0 to 5, proven
+```
+
+**What has a range.** The parameters and the result of a function that only calls by its name reach: each argument, with the parameter's default, is a value given to the parameter, and each `return` one of
+the result's. Zero counts as given too, so that each place has a value from the start. Left as an `int` of any size:
+
+| Function | Why |
+|---|---|
+| used as a value (`f`, `o.m`), a closure, a generator, one with a decorator (but `@staticmethod`) | calls that no call names |
+| a method that another overrides or that overrides one, one of a name that a Protocol has, a special method but `__init__` | the same |
+| one of `stdlib/`, of a host's class or below one, of a class held by value, of a generic function (not of a generic class) | its callers are not all here, or its C++ is a template's |
+| one whose name dynamic code asks for; every method in a program with a dynamic module; every function with reflection or a computed `getattr` | calls by name |
+| a parameter that its body assigns, that a closure shares, `*args`, a default past 31 bits | no one range |
+
+A call that this list forgot does not compile: an `Int` does not convert to a `std::int64_t`. (A machine integer does, so the list is tested too: "Tests".)
+
+**Steps.** `self.f(n - 1)` has no bound, for the reason that `self.n += 1` has none. So a parameter or a result is *stepped*, as a counter is, where each value
+given to it is within 2**48, or a stepped place's own value with a constant of at most 256 added or taken away (`f(n - 1)`, `f(self.depth + 1)`, `return 1 + f(x)`). Such a value is tested where it is
+given, unless its range says that it is a small int, and past 62 bits the program stops with a fatal error, which CPython has not
+([differences.md](../differences.md); decided by the owner). A value that is only known to be a small int (`h & (2**62 - 1)`) makes no place stepped: it may be at the end where nothing counted.
+
+**The order.** The fixed point is found without steps; then the places that may be stepped, given what it proved, and the fixed point again with their steps cut to 62 bits; up to three times, since what a stepped place gives
+may let another be stepped. A place past 62 bits is out from the third round, not before: `100 // n` has no range while the only `n` seen is zero.
+
+**Who reads it**: the lowering alone, as for fields. The raise sets, `@noalloc`, `--ranges` and the depth at which `RecursionError` is raised are as they were.
+
+**For a checker.** `snakehead-formal fields` takes a parameter's range as given in its body and a result's at each call, and shows by the same rules that each argument, each default and each returned value is inside.
+A body with an assignment expression (`:=`) is not checked, and counted. `narrow-fields` narrows these ranges too.
+
+**Tests**: `tests/cases/param_ranges.py`; `tests/field_ranges_random_test.py` has methods and functions of int parameters, and with `--stores` CPython compares each argument with its range; `analyses_test.py` compares the port's.
+
+**Not built**: a place for each caller (`TileMap.at`, below); a step by another place (`other = 3 - a - b` of Towers has no range); the parameters of methods that are overridden, as one place.
 
 ## What it could gain, simulated
 
@@ -226,7 +271,7 @@ runs of the corpus and `--assert-ranges`.
 1. **Built.** Two machine ints whose product may pass 64 bits: 64 bits with an overflow test (inside a function). What `@noalloc`
    reads, the range, is as it was. The table's rows for 2**32 are from before it.
 2. **Built for fields.** The writers and the fixed point, with `--assert-ranges` and the port. (Fields went first, as machine integers: the second of the two ways above.)
-3. Parameters and results. Kept only if lcg and spectral show what the simulation does.
+3. **Built.** Parameters and results, as machine integers in the signature.
 4. Lists' elements, on their own, by the same measure (tiles, fannkuch).
 
 ## Points for the owner

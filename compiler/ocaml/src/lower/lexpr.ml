@@ -1480,6 +1480,7 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
   let k = match callee with
     | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x || Syntax.Int_mode.narrow () then KInt else KRaw
+    | callee when e.ty = TInt && Semantic.Field_ranges.result callee <> None -> KRaw
     | Method m when is_host_special m && m.mname = "__len__" && not (Syntax.Int_mode.narrow ()) -> KRaw   (* a std::int64_t len() *)
     | _ -> int_k e in
   let raises = match e.e with Call _ -> Semantic.Effects.call_raises e <> [] | _ -> An.callee_raises callee <> [] in
@@ -2683,8 +2684,8 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
   let e, callee, args, order = match number_operation e with
     | Some ({ e = Call (c, a, o); _ } as x) -> (x, c, a, o)
     | _ -> (e, callee, args, order) in
-  let pre, c, _ = lcall_k fx sx ~top e callee args order in
-  (pre, c)
+  let pre, c, k = lcall_k fx sx ~top e callee args order in
+  (pre, if Semantic.Field_ranges.result callee <> None && not top then fst (int_value fx.place e (c, k)) else c)
 
 (* A list, set or dict display of literals (Cpp_shape.is_table): made by the runtime from a constant table
    (snakehead::of_rows). An int has 32 bits in its row where every row's fits, 64 otherwise. *)
@@ -2752,6 +2753,25 @@ and spread_call spec args =
   | [ o; { e = Call (Builtin { bk = Dyn list; _ }, (_ :: _ as xs), _); _ }; { e = Call (Builtin { bk = Dyn "builtin:kwargs*"; _ }, [], _); _ } ]
     when name <> "" && list = "builtin:list*" ^ String.make (List.length xs - 1) '0' ^ "1" -> Some (name ^ "*", o :: xs)
   | _ -> None
+
+(* The argument of a parameter that is a machine integer (Field_ranges.params): one that is stepped is tested *)
+and machine_arg fx key ((x : expr), (c, k)) =   (* (or what a function returns) *)
+  let module F = Semantic.Field_ranges in
+  let r = Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) x in
+  if F.Named.mem key !F.stepped && F.step_of x <> None && not (Semantic.Ranges.in_small r) then
+    let _, func, name = key in
+    counted_value (Printf.sprintf "%s(%s)" (F.written_name func) name) c k
+  else proven ~line:x.loc.line (F.Keys.find key !F.params) (to64 c k) (as_int_k c k)
+
+(* ... a value that was counted, for a place that has to hold a small int *)
+and counted_value name c k = C.Call (C.Id "snakehead::counted_to", [ to64 c k; C.Id (Printf.sprintf "%S" name) ])
+
+(* The arguments of a function of the program's, each for its parameter [targets] *)
+and given_args fx targets xs = match targets, xs with
+  | Some k :: ks, x :: xs when Semantic.Field_ranges.(Keys.mem k !params) -> (machine_arg fx k x, KRaw) :: given_args fx ks xs
+  | _ :: ks, (x, ck) :: xs -> int_value fx.place x ck :: given_args fx ks xs
+  | [], xs -> List.map (fun (x, ck) -> int_value fx.place x ck) xs
+  | _, [] -> []
 
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   only_looked_for callee args;
@@ -2822,7 +2842,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   let kargs = match callee with
     | Func { extern = None; _ } | Generic ({ extern = None; _ }, _) | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _)
     | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod "append"; _ }; _ } ->
-      List.map2 (fun x ck -> int_value fx.place x ck) args kargs
+      given_args fx (Semantic.Field_ranges.called callee args) (List.combine args kargs)
     | _ -> kargs in
   let cargs = List.map fst kargs in
   let mark = call_mark callee in
@@ -2973,6 +2993,9 @@ let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
   | ListLit _ when decl -> (
     let pre, ce = lexpr fx sx x in
     match ce with C.Braced (_, xs) -> (pre, C.Brace xs) | _ -> (pre, C.Eq ce))
+  | Call (callee, args, order) when Semantic.Field_ranges.result callee <> None ->
+    let pre, c, k = lcall_k fx sx ~top:true x callee args order in
+    (pre, C.Eq (fst (int_value fx.place x (c, k))))
   | Call (callee, args, order) ->
     let pre, ce = lcall fx sx ~top:true x callee args order in
     (pre, C.Eq ce)

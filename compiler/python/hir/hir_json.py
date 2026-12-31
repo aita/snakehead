@@ -536,6 +536,7 @@ class Reader:
         f.constraints = constraints(o)
         f.noalloc = optional_place(o, "noalloc")
         f.noraise = optional_place(o, "noraise")
+        f.decorated = len(o.items("decorators")) > 0
         f.is_async = o.flag("async")
         f.exceptions_pass = o.flag("exceptions_pass")
         f.traceback_name = optional_text(o, "traceback_name")
@@ -566,6 +567,7 @@ class Reader:
         m.noraise_at = optional_place(o, "noraise")
         m.allocation = allocation(o)
         m.user_property = any(is_name(as_obj(x), "property") for x in o.items("decorators"))
+        m.decorated = len(o.items("decorators")) > 0
         script = null(o.at("host"))
         m.static = script and any(is_name(as_obj(x), "staticmethod") for x in o.items("decorators"))
         m.class_level = m.static or (script and any(is_name(as_obj(x), "classmethod") for x in o.items("decorators")))

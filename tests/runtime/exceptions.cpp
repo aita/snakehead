@@ -452,10 +452,13 @@ void fatal_status()
     expect(status_of([] { (void)counted(bigint::small_max, 1, "C.n"); }) == 1 && status_of([] { (void)counted(bigint::small_max - 255, 256, "C.n"); }) == 1
                && status_of([] { (void)counted(bigint::small_min, -1, "C.n"); }) == 1 && status_of([] { (void)counted(bigint::small_min + 255, -256, "C.n"); }) == 1,
            "a counter past 62 bits is a fatal error");
+    expect(status_of([] { (void)counted_to(bigint::small_max + 1, "f(n)"); }) == 1 && status_of([] { (void)counted_to(bigint::small_min - 1, "f(n)"); }) == 1,
+           "a stepped argument past 62 bits is a fatal error");
 #endif
     constexpr std::int64_t most = bigint::small_max, least = bigint::small_min;
     expect(counted(most - 256, 256, "C.n") == most && counted(least + 256, -256, "C.n") == least && counted(most, 0, "C.n") == most && counted(least, 1, "C.n") == least + 1
                && counted(most, -1, "C.n") == most - 1, "a counter up to the edge");
+    expect(counted_to(most, "f(n)") == most && counted_to(least, "f(n)") == least, "a stepped argument up to the edge");
 }
 
 }  // namespace

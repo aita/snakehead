@@ -36,7 +36,11 @@ let of_type t = match Ranges.type_range t with Some r -> range r | None -> none
    range is the rules' of the value; the field is that local until other code can look, where it goes to a local with the range
    settled, which the rules refuse if it does not fit. Two names may be of one object: a store through one gives the other
    either value. What is taken as given: that nothing but the assignments of the HIR writes a field of the table
-   (Field_ranges.fields), and the test at run time that keeps a counter a small int. *)
+   (Field_ranges.fields), and the test at run time that keeps a counter a small int.
+
+   A parameter of the table is a local of its body with the parameter's range, and a call's result a value of the result's: each
+   argument of each call, and what each body returns, is marked with the range of where it goes. Taken as given: that only the calls of
+   the HIR give a parameter its value (Field_ranges.parameters), and the test of a stepped one. *)
 type key = Field_ranges.key
 let int_local : key = ("", "", "")
 type flow = {
@@ -44,6 +48,8 @@ type flow = {
   settled : key -> F.range;
   held : key -> F.range;
   counter : cls -> field -> F.range option;
+  given : key -> F.range option;  (** of a parameter or a result of the table *)
+  mutable own : key option;  (** the result of the body *)
   follow : bool;  (** whether nothing sees a store before the body's own next step: not with threads *)
   mutable mine : ((int * key) * int) list;
       (** by an object's name (self: -1) and field, the local that has its value; an int local's too (int_local), whose value past a
@@ -55,6 +61,7 @@ type flow = {
   mutable facts : F.fact0 list;  (** what the rules know here (F.walk) *)
   shown : (key * bool, int) Hashtbl.t;  (** the locals with the ranges held ([false]) and settled *)
   mutable stores : int;
+  mutable gifts : int;  (** the arguments and results shown *)
 }
 
 type st = {
@@ -145,7 +152,10 @@ let id st (v : var) =
   | None ->
     let i = Hashtbl.length st.ids in
     Hashtbl.replace st.ids v.vid i;
-    st.ranges <- taken (Local_at i) (match Ranges.local st.found v with Some i -> range i.range | None -> none) :: st.ranges;
+    st.ranges <- taken (Local_at i) (match Ranges.local st.found v, st.flow with
+        | Some i, _ -> range i.range
+        | None, Some fl -> Option.value (Option.bind (Field_ranges.owner v) fl.given) ~default:none
+        | None, None -> none) :: st.ranges;
     i
 
 let iop : A.binop -> F.iop option = function
@@ -262,8 +272,41 @@ and exp_ st (x : expr) : F.exp =
       let half = Z.shift_left Z.one ((8 * n) - 1) in
       within (if signed then { F.lo = F.Fin0 (Z.neg half); hi = F.Fin0 (Z.pred half) }
               else { F.lo = F.Fin0 Z.zero; hi = F.Fin0 (Z.pred (Z.shift_left half 1)) })
-    | None -> within (of_type x.ty))
+    | None ->
+      match x.e, st.flow with
+      | Call (callee, args, _), Some fl ->
+        let r = match Option.bind (if x.ty = TInt then Field_ranges.result_key callee else None) fl.given with Some r -> r | None -> of_type x.ty in
+        F.EFrom (gifts st fl callee args, r)
+      | _ -> within (of_type x.ty))
 [@@warning "-4"]   (* any other expression: its parts, and a value its type says *)
+
+(* each argument to its place *)
+and gifts st fl callee args = List.fold_right2 (fun k a rest -> F.CThen (gift st fl k a, rest)) (targets callee args) args F.CAny
+
+and targets callee args =
+  let rec along ks xs = match ks, xs with
+    | _, [] -> []
+    | k :: ks, _ :: xs -> k :: along ks xs
+    | [], _ :: xs -> None :: along [] xs in
+  along (Field_ranges.called callee args) args
+
+(* [x] goes to the parameter, or the result, [k]: computed, and within its range *)
+and gift st (fl : flow) (k : key option) (x : expr) : F.cnd =
+  match Option.bind k fl.given with
+  | Some r when is_int x ->
+    fl.gifts <- fl.gifts + 1;
+    let small : F.range = { F.lo = F.Fin0 (z Ranges.small_lo); hi = F.Fin0 (z Ranges.small_hi) } in
+    let tested k = Field_ranges.Named.mem k !Field_ranges.stepped || Field_ranges.Keys.mem k !Field_ranges.counters in
+    let e e = if tested (Option.get k) && (match Field_ranges.step_of x with Some from -> tested from | None -> false) then F.EMeet (small, e) else e in
+    (* (its locals read precisely where that says enough: not where a test inside the expression says more) *)
+    let says = st.says and precise = fl.precise and count = fl.gifts in
+    st.says <- false;
+    fl.precise <- true;
+    let p = Fun.protect ~finally:(fun () -> st.says <- says; fl.precise <- precise; fl.gifts <- count) (fun () -> e (exp st x)) in
+    let inside = match ruled_range st fl p with { F.lo = F.Fin0 a; hi = F.Fin0 b } -> (match r with { F.lo = F.Fin0 c; hi = F.Fin0 d } -> Z.leq c a && Z.leq b d | _ -> false) | _ -> false in
+    if inside then F.CThen (use st x, F.CUse (F.ESay (r, p))) else F.CUse (F.ESay (r, e (exp st x)))
+  | _ -> use st x
+[@@warning "-4"]
 
 (* an expression computed for what is in it *)
 and use st (x : expr) : F.cnd =
@@ -276,6 +319,7 @@ and use st (x : expr) : F.cnd =
       let c = cond st c in
       F.CThen (F.CAnd (c, use st a), F.COr (c, use st b))
     | Comp _ -> F.CAny   (* its loops: comps *)
+    | Call (callee, args, _) when st.flow <> None -> gifts st (Option.get st.flow) callee args
     | _ -> parts st (children x)
 [@@warning "-4"]   (* any other: its parts *)
 
@@ -565,7 +609,7 @@ and flowing st (fl : flow) (s : stmt) : F.stm =
     seq (first @ [ t; stored st fl s ])
   | Return _ | Break | Continue ->
     (* (what it gives back is read first; seen from here on) *)
-    let value = match s.s with Return (Some x) -> [ F.SUse (use st x) ] | _ -> [] in
+    let value = match s.s with Return (Some x) -> [ F.SUse (gift st fl fl.own x) ] | _ -> [] in
     let last = settle st fl in
     seq (value @ last @ [ plain st { s with s = (match s.s with Return _ -> Return None | k -> k) } ])
   | Assign (v, _) ->
@@ -615,7 +659,10 @@ and stored st (fl : flow) (s : stmt) =
   | SetField (o, c, f, x) when is_int x -> (
     match fl.place c f, fl.counter c f with
     | Some k, _ -> store st fl o k (exp st x)
-    | None, Some r -> fl.stores <- fl.stores + 1; F.SAssign (temporary st r, exp st x)
+    | None, Some r ->
+      fl.stores <- fl.stores + 1;
+      let e = if Field_ranges.step_of x <> None then F.EMeet (r, exp st x) else exp st x in   (* (tested, as a counter's own step) *)
+      F.SAssign (temporary st r, e)
     | None, None -> F.SSkip)
   | SetField (o, c, f, _) -> (match fl.place c f with Some k -> store st fl o k (F.EVal none) | None -> F.SSkip)
   | AugField (o, c, f, op, x) -> (
@@ -694,7 +741,7 @@ and plain ?block:in_block st (s : stmt) : F.stm =
     let n = if sized xs.ty then Some (z Ranges.len_bound) else None in
     seq (comps [ xs ] @ [ used xs; F.SEach (n, seq [ given st v r; block st body ]) ])
   | ForIter (v, g, body) -> seq (comps [ g ] @ [ used g; F.SEach (None, seq [ given st v none; block st body ]) ])
-  | Return (Some e) -> seq (comps [ e ] @ [ used e; F.SExit F.XReturn ])
+  | Return (Some e) -> seq (comps [ e ] @ [ (match st.flow with Some fl -> F.SUse (gift st fl fl.own e) | None -> used e); F.SExit F.XReturn ])
   | Return None -> F.SExit F.XReturn
   | Raise (e, _) -> seq (comps (Option.to_list e) @ List.map used (Option.to_list e) @ [ F.SExit F.XRaise0 ])
   | Break -> F.SExit F.XBreak
@@ -711,7 +758,10 @@ and plain ?block:in_block st (s : stmt) : F.stm =
   | Yield (e, v) | YieldFrom (e, v) | Await (e, v) -> seq (comps [ e ] @ (used e :: anys (Option.to_list v)))
   | SetField (o, _, _, e) -> seq (comps [ o; e ] @ [ used o; used e ])
   | SetIndex (l, i, e) -> seq (comps [ l; i; e ] @ [ used l; used i; used e ])
-  | BaseInit (_, xs, _) -> seq (comps xs @ List.map used xs)
+  | BaseInit (m, xs, _) -> seq (comps xs @ match st.flow with
+      | Some fl when List.length xs <= List.length m.msig.params ->
+        List.mapi (fun i x -> F.SUse (gift st fl (Some (Field_ranges.meth_param m (List.nth m.msig.params i))) x)) xs
+      | _ -> List.map used xs)
 [@@warning "-4"]   (* inside an expression alone *)
 
 and block st b = seq (List.map (stmt st) b)
@@ -816,6 +866,8 @@ let flow_of () : flow =
     match !field_narrow with Some (k', s, fin) when k' = k && s = settled -> narrower r fin | Some _ | None -> r in
   { place = (fun c f -> match find c f with Some k when Field_ranges.Keys.mem k !Field_ranges.proven -> Some k | _ -> None);
     counter = (fun c f -> Option.bind (find c f) (fun k -> Option.map range (Field_ranges.Keys.find_opt k !Field_ranges.counters)));
+    given = (fun k -> Option.map (fun r -> match !field_narrow with Some (k', _, fin) when k' = k -> narrower (range r) fin | _ -> range r) (Field_ranges.Keys.find_opt k !Field_ranges.params));
+    own = None; gifts = 0;
     settled = of_ true; held = of_ false; follow = (not !Syntax.Threads.on) || !Syntax.Threads.alone; mine = []; read_only = Hashtbl.create 8; precise = false; facts = []; shown = Hashtbl.create 8; stores = 0 }
 [@@warning "-4"]
 
@@ -832,48 +884,62 @@ let firsts (p : program) =
     | _ -> F.SSkip in
   let s = seq (List.concat_map (fun (c : cls) -> List.map (one c) c.fields) (program_classes p)) in
   let missing = List.filter (fun (k, _) -> not (List.mem k !seen)) (Field_ranges.Keys.bindings !Field_ranges.proven) in
+  (* a parameter's default *)
+  let default key (q : param) = match fl.given (key q), q.pdefault with
+    | Some r, Some d -> F.SAssign (temporary st r, exp st d)
+    | _ -> F.SSkip in
+  let s = seq (s :: List.concat_map (fun (f : func) -> List.map (default (Field_ranges.func_param f)) f.fsig.params) (program_funcs p)
+               @ List.concat_map (fun (m : meth) -> List.map (default (Field_ranges.meth_param m)) m.msig.params) (program_meths p)) in
   F.ranges_ok (size ()) (List.rev st.ranges) s && missing = []
 [@@warning "-4"]
 
-let touches (fl : flow) (body : stmt list) =
-  let found = ref false in
+let touches (fl : flow) (params : param list) (body : stmt list) =
+  let found = ref (Field_ranges.returned body <> None || List.exists (fun (q : param) -> Field_ranges.param q.pvar <> None) params) in
+  let given k = if fl.given k <> None then found := true in
   List.iter (iter_stmt (fun s ->
       (match s.s with SetField (_, c, f, _) | AugField (_, c, f, _, _) -> if fl.place c f <> None || fl.counter c f <> None then found := true | _ -> ());
-      List.iter (iter_expr (fun x -> match x.e with Field (_, c, f) -> if fl.place c f <> None || fl.counter c f <> None then found := true | _ -> ())) (stmt_exprs s))) body;
+      (match s.s with BaseInit (m, _, _) -> List.iter (fun q -> given (Field_ranges.meth_param m q)) m.msig.params | _ -> ());
+      List.iter (iter_expr (fun x -> match x.e with
+          | Field (_, c, f) -> if fl.place c f <> None || fl.counter c f <> None then found := true
+          | Call (callee, args, _) -> List.iter (Option.iter given) (Field_ranges.called callee args); Option.iter given (Field_ranges.result_key callee)
+          | _ -> ())) (stmt_exprs s))) body;
   !found
 [@@warning "-4"]
 
 (* The bodies that read or store such a field: whether the rules hold in each, and its stores *)
-type body = Holds of int  (** with so many stores *) | Leaves | Not_checked  (** it has a `:=`, and stores into none *)
+type body = Holds of int * int  (** with so many stores, and arguments and results *) | Leaves | Not_checked  (** it has a `:=`, and stores into none *)
 
 let field_bodies (p : program) : (string * body) list =
   List.filter_map (fun (name, (params : param list), body) ->
       let fl = flow_of () in
-      if not (touches fl body) then None
+      if not (touches fl params body) then None
       else if assigns_inside body then
         Some (name, if List.exists (fun k -> k) (List.map (exists_stmt (fun s -> match s.s with
             | SetField (_, c, f, _) | AugField (_, c, f, _, _) -> fl.place c f <> None || fl.counter c f <> None
             | _ -> false)) body) then Leaves else Not_checked)
       else
-        let found = Ranges.analyse ~fields:Field_ranges.range ~params:(List.map (fun (p : param) -> p.pvar) params) body in
+        let () = fl.own <- Field_ranges.returned body in
+        let found = Ranges.analyse ~fields:Field_ranges.range ~given:Field_ranges.param ~result:Field_ranges.result ~params:(List.map (fun (p : param) -> p.pvar) params) body in
         let _, ok = run ~flow:fl found body true in
-        Some (name, if ok then Holds fl.stores else Leaves))
+        Some (name, if ok then Holds (fl.stores, fl.gifts) else Leaves))
     (let named = List.map (fun (_, name, params, body) -> (name, params, body)) (bodies p) in
      named @ List.filter_map (fun (params, body) -> if List.exists (fun (_, _, b) -> b == body) named then None else Some ("(another body)", params, body)) (Field_ranges.bodies p))
 [@@warning "-4"]
 
 let field_report (p : program) : string list * bool =
   let fields = Field_ranges.Keys.cardinal !Field_ranges.proven and counters = Field_ranges.Keys.cardinal !Field_ranges.counters in
-  if fields + counters = 0 then ([], true)
+  let places = Field_ranges.Keys.cardinal !Field_ranges.params in
+  if fields + counters + places = 0 then ([], true)
   else
     let vs = field_bodies p in
     let start = firsts p in
-    let bad = List.filter_map (fun (n, v) -> match v with Leaves -> Some (n ^ ": A FIELD MAY LEAVE ITS RANGE") | Holds _ | Not_checked -> None) vs in
+    let bad = List.filter_map (fun (n, v) -> match v with Leaves -> Some (n ^ (if places = 0 then ": A FIELD MAY LEAVE ITS RANGE" else ": A FIELD, A PARAMETER OR A RESULT MAY LEAVE ITS RANGE")) | Holds _ | Not_checked -> None) vs in
     let unseen = List.length (List.filter (fun (_, v) -> v = Not_checked) vs) in
     let s n = if n = 1 then "" else "s" in
-    let stores = List.fold_left (fun a (_, v) -> match v with Holds k -> a + k | Leaves | Not_checked -> a) 0 vs in
+    let stores, gifts = List.fold_left (fun (a, b) (_, v) -> match v with Holds (k, n) -> (a + k, b + n) | Leaves | Not_checked -> (a, b)) (0, 0) vs in
     ( Printf.sprintf "int fields: %d with a range, %d counter%s; %d function%s with %d store%s" fields counters (s counters) (List.length vs) (s (List.length vs)) stores (s stores)
-      :: (if unseen = 0 then [] else [ Printf.sprintf "int fields: %d function%s that read%s one with an assignment expression not checked" unseen (s unseen) (if unseen = 1 then "s" else "") ])
+      :: (if places = 0 then [] else [ Printf.sprintf "int parameters and results: %d with a range (%d stepped), %d value%s given" places (Field_ranges.Named.cardinal !Field_ranges.stepped) gifts (s gifts) ])
+      @ (if unseen = 0 then [] else [ Printf.sprintf "int fields: %d function%s that read%s one with an assignment expression not checked" unseen (s unseen) (if unseen = 1 then "s" else "") ])
       @ (if start then [] else [ "the fields before any store: A FIELD MAY LEAVE ITS RANGE" ]) @ bad,
       start && bad = [] )
 
@@ -892,7 +958,15 @@ let field_control (p : program) : string list =
             end) [ `Lo; `Hi ]) (Field_ranges.Keys.bindings !Field_ranges.proven) in
   if not (holds ()) then []
   else
-    let all = try_ false @ try_ true in
+    let places = List.concat_map (fun (((_, f, n) as k), r) ->
+        List.filter_map (fun fin ->
+            if narrower (range r) fin = range r then None
+            else begin
+              field_narrow := Some (k, false, fin);
+              let refused = Fun.protect ~finally:(fun () -> field_narrow := None) (fun () -> not (holds ())) in
+              Some (refused, Printf.sprintf "%s(%s) %s" (Field_ranges.written_name f) n (match fin with `Lo -> "low" | `Hi -> "high"))
+            end) [ `Lo; `Hi ]) (Field_ranges.Keys.bindings !Field_ranges.params) in
+    let all = try_ false @ try_ true @ places in
     Printf.sprintf "field ranges narrower by one: %d of %d ends refused" (List.length (List.filter fst all)) (List.length all)
     :: List.filter_map (fun (refused, what) -> if refused then None else Some ("passes: " ^ what)) all
 

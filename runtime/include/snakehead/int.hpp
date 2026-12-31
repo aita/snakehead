@@ -727,6 +727,15 @@ SNAKEHEAD_INLINE std::int64_t counted(std::int64_t n, std::int64_t by, const cha
     return n + by;
 }
 
+// n, a step already made in 64 bits from a value that is a small int, where it goes to a parameter, a result or a field that
+// is held as one: tested at both ends
+SNAKEHEAD_INLINE std::int64_t counted_to(std::int64_t n, const char* place)
+{
+    if (n > bigint::small_max || n < bigint::small_min) [[unlikely]]
+        detail::counted_out(place);
+    return n;
+}
+
 // + - * of two machine integers whose result may leave 64 bits but not 128 (I2 proved that:
 // docs/design/integers.md section 3): in 64 bits with an overflow test, and in 128 only where that
 // fails.

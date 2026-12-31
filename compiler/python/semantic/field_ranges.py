@@ -1,30 +1,43 @@
 # SPDX-License-Identifier: MIT
-"""The ranges of the int fields of classes, over the whole program (compiler/ocaml/src/semantic/field_ranges.ml, where the
+"""The ranges of the int fields of classes, of parameters and of results, over the whole program (compiler/ocaml/src/semantic/field_ranges.ml, where the
 rules are explained; docs/design/program-ranges.md)."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from hir.callgraph import func_key, meth_key
 from hir.folding import Folding
 from hir.hir import (
     Arith,
     Assign,
     AugField,
     AugLocal,
+    BaseInit,
     BoolOp,
+    BoundMethod,
     Call,
+    Callee,
     CBuiltin,
+    CCtor,
+    CFunc,
+    CGeneric,
+    CGenericMethod,
     Chain,
+    Closure,
     Cls,
+    CMethod,
     Compare,
     ConstRef,
+    CSuper,
     Expr,
     ExprStmt,
     Field,
     FieldRec,
     FloatLit,
     Func,
+    FuncRef,
+    GenericRef,
     If,
     IfExp,
     IntLit,
@@ -56,6 +69,7 @@ from hir.hir import (
     Widen,
     add_comp_blocks,
     children,
+    generic_of,
     stmt_blocks,
     stmt_exprs,
     sub_blocks,
@@ -69,7 +83,7 @@ from semantic.range_walk import (
     TURNED,
     Analysis,
     Fact,
-    FieldRange,
+    Whole,
     cut,
     defined_ids,
     factable,
@@ -77,7 +91,7 @@ from semantic.range_walk import (
 )
 from semantic.ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, higher, less, lower, no_range
 
-Key = tuple[str, str, str]  # a field: its class's module, its class, its name
+Key = tuple[str, str, str]  # a field: its class's module, its class, its name; a parameter: its function's module, the function, its name
 
 
 @dataclass(frozen=True)
@@ -90,6 +104,83 @@ class Kept:
 class Body:
     params: list[Param]
     body: list[Stmt]
+    result: Key | None = None  # where it is one of the places
+
+
+class Places:
+    """The variables of the parameters that may be places, by id."""
+
+    def __init__(self) -> None:
+        self.owners: dict[int, list[tuple[Var, Key]]] = {}
+
+    def add(self, v: Var, k: Key) -> None:
+        self.owners.setdefault(v.id, []).append((v, k))
+
+    def owner(self, v: Var) -> Key | None:
+        for w, k in self.owners.get(v.id, []):
+            if w is v:
+                return k
+        return None
+
+
+def func_place(f: Func, name: str) -> Key:
+    return (f.module, func_key(f), name)
+
+
+def meth_place(m: Meth, name: str) -> Key:
+    return (m.cls.module, meth_key(m), name)
+
+
+RESULT = "return"  # (no parameter has the name)
+
+
+def written_name(key: str) -> str:
+    parts = key.split(":")
+    return parts[2] if len(parts) > 2 else key
+
+
+def init_of(c: Cls) -> Meth | None:
+    """The __init__ written that makes an object of c."""
+    k: Cls | None = c
+    while k is not None:
+        g = generic_of(k)
+        for m in g.methods:
+            if m.name == "__init__":
+                return m
+        if g.dataclass:
+            return None
+        k = g.base
+    return None
+
+
+def called(callee: Callee, count: int) -> list[Key | None]:
+    """The parameters that a call's arguments go to (None: the object)."""
+    out: list[Key | None] = []
+    match callee:
+        case CFunc(f) | CGeneric(f):
+            if not f.host:
+                out.extend([func_place(f, q.name) for q in f.params])
+        case CMethod(m) | CGenericMethod(m) | CSuper(m):
+            if not m.host:
+                out.append(None)
+                out.extend([meth_place(m, q.name) for q in m.params])
+        case CCtor(c):
+            init = None if c.builtin or c.host else init_of(c)
+            if init is not None and not init.host:
+                out.extend([meth_place(init, q.name) for q in init.params])
+        case _:
+            pass
+    return out[:count]
+
+
+def result_key(callee: Callee) -> Key | None:
+    match callee:
+        case CFunc(f) | CGeneric(f):
+            return func_place(f, RESULT) if not f.host and f.result == TInt() else None
+        case CMethod(m) | CGenericMethod(m) | CSuper(m):
+            return meth_place(m, RESULT) if not m.host and m.result == TInt() else None
+        case _:
+            return None
 
 
 def key(c: Cls, f: FieldRec) -> Key | None:
@@ -226,7 +317,21 @@ class Written:
     """The values a body gives the fields, when they hold what `known` says before it. `follow`: whether nothing sees a
     value before the body's own next step."""
 
-    def __init__(self, ranges: Ranges, effects: Effects, follow: bool, known: dict[Key, Kept], body: Body) -> None:
+    def __init__(
+        self,
+        ranges: Ranges,
+        effects: Effects,
+        follow: bool,
+        known: dict[Key, Kept],
+        body: Body,
+        places: Places,
+        steps: dict[Key, bool],
+        gives: list[Given] | None = None,
+    ) -> None:
+        self.places = places
+        self.steps = steps
+        self.gives = gives
+        self.result = body.result
         self.ranges = ranges
         self.folding = Folding(ranges.ints)
         self.effects = effects
@@ -234,14 +339,82 @@ class Written:
         self.known = known
         self.out: dict[Key, Kept] = {}
         params = [q.var for q in body.params]
-        held: FieldRange = lambda c, f: held_in(known, c, f)
-        found = Analysis(ranges, effects.program.enums, lambda line, col: "", params, body.body, held)
+        whole = Whole(lambda c, f: held_in(known, c, f), self.param, self.called_result)
+        found = Analysis(ranges, effects.program.enums, lambda line, col: "", params, body.body, whole)
         self.found = found.walk
         self.locals = {r.var.id: r.info.range for r in found.locals}
         self.whole(Env({}, {}), body.body)
 
     def place(self, c: Cls, f: FieldRec) -> Key | None:
         return place_in(self.known, c, f)
+
+    def held(self, k: Key | None) -> Range | None:
+        return self.known[k].held if k is not None and k in self.known else None
+
+    def param(self, v: Var) -> Range | None:
+        return self.held(self.places.owner(v))
+
+    def called_result(self, callee: Callee) -> Range | None:
+        return self.held(result_key(callee))
+
+    # -- what is stepped --
+
+    def small_step(self, x: Expr) -> bool:
+        n = self.folding.const_big(x)
+        return n is not None and abs(n) <= LONGEST_STEP
+
+    def place_of(self, x: Expr) -> Key | None:
+        match x.e:
+            case Local(v) if v.ty == TInt():
+                return self.places.owner(v)
+            case Field(_, f, c) if f.ty == TInt():
+                return key(c, f)
+            case Call(callee) if x.ty == TInt():
+                return result_key(callee)
+            case _:
+                return None
+
+    def step_of(self, x: Expr) -> Key | None:
+        """A place's own value, or one a small constant more or less: what a stepped place may be given, with a test."""
+        match x.e:
+            case Arith("add", a, b) if x.ty == TInt() and self.folding.const_big(a) is not None:
+                return self.place_of(b) if self.small_step(a) else None
+            case Arith("add" | "sub", a, b) if x.ty == TInt():
+                return self.place_of(a) if self.small_step(b) else None
+            case _:
+                return self.place_of(x)
+
+    def stepped_to(self, k: Key, x: Expr, r: Range) -> Range:
+        at = self.step_of(x) if k in self.steps else None
+        return tested(self.ranges, r) if at is not None and at in self.steps else r
+
+    def give_place(self, k: Key, x: Expr, env: Env) -> None:
+        gives = self.gives
+        if gives is not None:
+            gives.append(Given(k, self.value(env, x), self.step_of(x)))
+        if k in self.known:
+            self.add(k, self.stepped_to(k, x, self.value(env, x)), True)
+
+    def arguments(self, env: Env, s: Stmt) -> None:
+        """What the calls in the statement give to parameters, whatever ran before them in it."""
+        found: list[tuple[Key, Expr]] = []
+        for x in stmt_exprs(s):
+            given_in(x, found)
+        match s.s:
+            case BaseInit(m, args):
+                found.extend([(meth_place(m, q.name), a) for q, a in zip(m.params, args)])
+            case _:
+                pass
+        if len(found) == 0:
+            return
+        at = self.settle(env)
+        match s.s:
+            case Assign() | AugLocal() | Unpack() | SetField() | AugField() | ExprStmt() | If() | Return() | Raise() | BaseInit():
+                pass
+            case _:
+                at = at.without(defined_ids([s]))
+        for k, x in found:
+            self.give_place(k, x, at)
 
     # -- what runs nothing of the program's and cannot raise --
 
@@ -500,6 +673,7 @@ class Written:
             env = env.without(defined_ids(b))
         for b in comps:
             self.whole(Env(env.vars, {}), b)
+        self.arguments(env, s)
         match s.s:
             case Assign(v, x):
                 env = self.after(env, self.quiet(x))
@@ -524,15 +698,26 @@ class Written:
                         return self.renamed(ids, self.after(env, self.quiet(x)).without(ids))
             case SetField(o, x, owner, f):
                 env = self.after(env, self.quiet(x) and self.quiet_object(o))
+                gives = self.gives
+                at = key(owner, f) if f.ty == TInt() else None
+                if gives is not None and at is not None:
+                    gives.append(Given(at, self.value(env, x), self.step_of(x)))
                 k = self.place(owner, f)
-                return env if k is None else self.store(env, o, k, self.value(env, x))
+                return env if k is None else self.store(env, o, k, self.stepped_to(k, x, self.value(env, x)))
             case AugField(o, f, op, x, owner):
                 ints = f.ty == TInt() and x.ty == TInt()
                 env = self.after(env, ints and self.whole_op(op, x) and self.quiet(x) and self.quiet_field(o, owner, f))
+                step = (op == "add" or op == "sub") and self.small_step(x)
+                gives = self.gives
+                at = key(owner, f) if f.ty == TInt() else None
+                if gives is not None and at is not None:
+                    gives.append(Given(at, no_range(""), at if step else self.step_of(x)))
                 k = self.place(owner, f)
                 if k is None:
                     return env
                 r = self.ranges.binop(op, self.read(env, o, k), self.value(env, x), self.exponent(op, x))
+                if step and k in self.steps:
+                    r = tested(self.ranges, r)
                 return self.store(env, o, k, r)
             case ExprStmt(x):
                 return self.after(env, self.quiet(x))
@@ -542,6 +727,13 @@ class Written:
                 return self.join(self.block(t.holds, a), self.block(t.fails, b))
             case Simple("pass" | "super_init"):
                 return env
+            case Return(given) if given is not None:
+                env = self.after(env, self.quiet(given))
+                result = self.result
+                if result is not None:
+                    self.give_place(result, given, env)
+                self.settle(env)
+                return None
             case Return() | Raise() | Simple():
                 self.settle(env)
                 return None
@@ -564,7 +756,7 @@ class Written:
 STEPS = [-(1 << 48), -(1 << 32), -(1 << 16), -(1 << 8), (1 << 8) - 1, (1 << 16) - 1, (1 << 32) - 1, (1 << 48) - 1]
 MOST_ROUNDS = 24  # fields may still wait for each other, one a round
 
-# A counter's longest step, and the size of a constant stored in it
+# The longest step with a test, and the size of what else is stored in a place that is stepped
 LONGEST_STEP = 256
 MOST_STORED = 1 << 48
 
@@ -572,6 +764,70 @@ MOST_STORED = 1 << 48
 def inside(a: Range, b: Range) -> bool:
     """Whether every value of a is one of b."""
     return not less(a.lo, b.lo) and not less(b.hi, a.hi)
+
+
+def tested(q: Ranges, r: Range) -> Range:
+    """What is left of a range after the test of a step."""
+    least = fin(-(1 << 62))
+    most = fin((1 << 62) - 1)
+    return q.make(lower(higher(r.lo, least), most), lower(higher(r.hi, least), most))
+
+
+@dataclass(eq=False)
+class Given:
+    """A value given to a place: its range, and the place that it is a step from."""
+
+    to: Key
+    range: Range
+    step: Key | None
+
+
+def given_in(x: Expr, out: list[tuple[Key, Expr]]) -> None:
+    match x.e:
+        case Call(callee, args):
+            for k, a in zip(called(callee, len(args)), args):
+                if k is not None:
+                    out.append((k, a))
+        case _:
+            pass
+    for y in children(x):
+        given_in(y, out)
+
+
+class Uses:
+    """The functions that are used as values, and the names by which dynamic code asks for one."""
+
+    def __init__(self) -> None:
+        self.values: dict[str, bool] = {}
+        self.names: dict[str, bool] = {}
+        self.every = False
+
+    def expr(self, x: Expr) -> None:
+        match x.e:
+            case Closure(f) | FuncRef(f) | GenericRef(f):
+                self.values[func_key(f)] = True
+            case BoundMethod(_, m):
+                self.values[meth_key(m)] = True
+            case Call(CBuiltin(b)):
+                if b.op == "reflect":
+                    self.every = True
+                elif b.op == "dynamic":
+                    at = b.name.find(":")
+                    if at >= 0:
+                        self.names[b.name[at + 1 :].split("/")[0]] = True
+                    elif any(part in b.name for part in ("getattr", "__dict__", "vars", "exec", "eval")):
+                        self.every = True
+            case _:
+                pass
+        for y in children(x):
+            self.expr(y)
+
+    def block(self, body: list[Stmt]) -> None:
+        for s in body:
+            for x in stmt_exprs(s):
+                self.expr(x)
+            for b in sub_blocks(s):
+                self.block(b)
 
 
 @dataclass(eq=False)
@@ -583,7 +839,7 @@ class Writer:
 
 
 class FieldRanges:
-    """The fields proven to hold small ints alone, with their ranges."""
+    """The fields, parameters and results proven to hold small ints alone, with their ranges."""
 
     def __init__(self, effects: Effects) -> None:
         self.p: Program = effects.program
@@ -593,6 +849,13 @@ class FieldRanges:
         self.proven: dict[Key, Kept] = {}
         # the fields that only count, whose ranges the program tests where it runs
         self.counters: dict[Key, Range] = {}
+        # the parameters and results; those that are stepped are tested where they are given
+        self.params: dict[Key, Range] = {}
+        self.stepped: dict[Key, bool] = {}
+        self.places = Places()
+        self.steps: dict[Key, bool] = {}
+        self.fields: dict[Key, bool] = {}
+        self.whole = Whole(self.range, self.param, self.result)
         self.writers: list[Writer] = []
         self.first: dict[Key, Kept] = {}
         if self.ranges.ints.big and not self.p.reflects:
@@ -603,6 +866,14 @@ class FieldRanges:
         if k is None:
             return None
         return self.proven[k].held if k in self.proven else self.counters.get(k)
+
+    def param(self, v: Var) -> Range | None:
+        k = self.places.owner(v)
+        return None if k is None else self.params.get(k)
+
+    def result(self, callee: Callee) -> Range | None:
+        k = result_key(callee)
+        return None if k is None else self.params.get(k)
 
     def bodies(self) -> list[Body]:
         out: list[Body] = []
@@ -617,8 +888,6 @@ class FieldRanges:
 
     def plain(self, c: Cls, library: dict[str, bool]) -> bool:
         if c.kind != "plain" or c.dataclass or c.value or c.builtin or c.host or c.module in library:
-            return False
-        if len(c.tparams) > 0 or len(c.targs) > 0 or c.origin is not None:
             return False
         return all(not b.host and not b.builtin for b in above(c))
 
@@ -651,6 +920,77 @@ class FieldRanges:
                         # (zero: what the member holds before anything is stored)
                         self.first[(c.module, c.name, f.name)] = Kept(first, first)
 
+    def given_body(self, b: Body, module: str, func: str, result: Ty, out: list[tuple[Key, Range, Var | None, Body]]) -> None:
+        q = self.ranges
+        if result == TInt():
+            out.append(((module, func, RESULT), q.of(0, 0), None, b))
+        assigned = defined_ids(b.body)
+        for p in b.params:
+            v = p.var
+            first = q.of(0, 0)
+            if p.default is not None:
+                n = FOLDING.const_big(p.default)
+                if n is None or abs(n) >= 1 << 31:
+                    continue
+                first = q.hull(first, q.of(n, n))
+            if p.ty != TInt() or v.ty != TInt() or v.boxed or v.is_global or v.forward_flag is not None or v.id in assigned:
+                continue
+            if p.kind != "var_args" and p.kind != "kw_args":
+                out.append(((module, func, p.name), first, v, b))
+
+    def parameters(self, bodies: list[Body]) -> None:
+        """Each parameter of plain int that has no writer but the calls that name its function, with its default (and zero, as
+        if it were given first); and the results of these functions."""
+        uses = Uses()
+        for b in bodies:
+            for p in b.params:
+                if p.default is not None:
+                    uses.expr(p.default)
+            uses.block(b.body)
+        if uses.every:
+            return
+        library = {m.name: True for m in self.p.modules if "stdlib/" in m.path}
+        dynamic = {m.name: True for m in self.p.modules if m.dynamic}
+        classes = [c for m in self.p.modules for c in m.classes]
+        for c in classes:
+            if c.kind == "protocol":
+                for m in c.methods:
+                    uses.names[m.name] = True
+        by_body = {id(b.body): b for b in bodies}
+        out: list[tuple[Key, Range, Var | None, Body]] = []
+        for mod in self.p.modules:
+            if mod.name in library or mod.name in dynamic:
+                continue
+            for f in mod.funcs:
+                plain = not f.host and not f.generator and not f.decorated and f is not mod.main
+                if plain and len(f.instances) == 0 and len(f.captures) == 0 and len(f.tparams) == 0:
+                    if func_key(f) not in uses.values and f.name not in uses.names and id(f.body) in by_body:
+                        self.given_body(by_body[id(f.body)], f.module, func_key(f), f.result, out)
+        for c in classes:
+            if c.module in library or len(dynamic) > 0 or c.builtin or c.host or c.value or c.kind == "protocol":
+                continue
+            kin = above(c)
+            if any(b.host or b.builtin for b in kin):
+                continue
+            for m in c.methods:
+                special = m.name.startswith("__") and m.name.endswith("__")
+                if m.name != "__init__" and (special or any(n.name == m.name for b in kin for n in b.methods)):
+                    continue
+                plain = not m.host and not m.is_virtual and len(m.overrides) == 0 and (not m.decorated or m.static)
+                if plain and len(m.instances) == 0 and len(m.tparams) == 0:
+                    if meth_key(m) not in uses.values and m.name not in uses.names and id(m.body) in by_body:
+                        self.given_body(by_body[id(m.body)], m.cls.module, meth_key(m), m.result, out)
+        count: dict[Key, int] = {}
+        for k, _, _, _ in out:
+            count[k] = count.get(k, 0) + 1
+        for k, first, v, b in out:
+            if count[k] == 1:  # (functions made at one place have one key)
+                self.first[k] = Kept(first, first)
+                if v is None:
+                    b.result = k
+                else:
+                    self.places.add(v, k)
+
     def note(self, k: Key | None, out: list[Key]) -> None:
         if k is not None and k in self.first and k not in out:
             out.append(k)
@@ -662,21 +1002,28 @@ class FieldRanges:
                     self.note(key(c, f), stores)
                 case AugField(_, f, _, _, c) if f.ty == TInt():
                     self.note(key(c, f), stores)
+                case BaseInit(m):
+                    for q in m.params:
+                        self.note(meth_place(m, q.name), stores)
                 case _:
                     pass
             for x in stmt_exprs(s):
-                self.touched_by(x, reads)
+                self.touched_by(x, stores, reads)
             for b in sub_blocks(s):
                 self.touched(b, stores, reads)
 
-    def touched_by(self, x: Expr, reads: list[Key]) -> None:
+    def touched_by(self, x: Expr, stores: list[Key], reads: list[Key]) -> None:
         match x.e:
             case Field(_, f, c) if f.ty == TInt():
                 self.note(key(c, f), reads)
+            case Call(callee, args):
+                for k in called(callee, len(args)):
+                    self.note(k, stores)
+                self.note(result_key(callee), reads)
             case _:
                 pass
         for y in children(x):
-            self.touched_by(y, reads)
+            self.touched_by(y, stores, reads)
 
     def collect(self, known: dict[Key, Kept]) -> dict[Key, Kept]:
         q = self.ranges
@@ -685,7 +1032,7 @@ class FieldRanges:
             given = [known.get(k) for k in w.names]
             out = w.out
             if out is None or w.given != given:
-                out = Written(q, self.effects, self.follow, known, w.body).out
+                out = Written(q, self.effects, self.follow, known, w.body, self.places, self.steps).out
                 w.given = given
                 w.out = out
             for k, p in out.items():
@@ -733,27 +1080,65 @@ class FieldRanges:
     def solve(self) -> None:
         bodies = self.bodies()
         self.candidates(bodies)
+        self.fields = {k: True for k in self.first}
+        self.parameters(bodies)
         if len(self.first) == 0:
             return
         for b in bodies:
             stores: list[Key] = []
             reads: list[Key] = []
+            self.note(b.result, stores)
+            for p in b.params:
+                self.note(self.places.owner(p.var), reads)
             self.touched(b.body, stores, reads)
             if len(stores) > 0:
                 self.writers.append(Writer(b, stores + reads))
+        known = self.solved()
+        # (a place that is stepped gives others a range, and those may let another be stepped)
+        for _ in range(3):
+            before = self.steps
+            steps = dict(before)
+            steps.update(self.stepping(bodies, known))
+            if len(steps) == len(before):
+                break
+            self.steps = steps
+            for w in self.writers:
+                w.out = None
+            more = self.solved()
+            if len(more) <= len(known):
+                self.steps = before
+                break
+            known = more
+        self.proven = {k: r for k, r in known.items() if k in self.fields and k not in self.steps}
+        self.counters = {k: r.held for k, r in known.items() if k in self.fields and k in self.steps}
+        self.params = {k: r.held for k, r in known.items() if k not in self.fields}
+        self.stepped = {k: True for k in self.steps if k in self.params}
+        for owned in self.places.owners.values():
+            for v, k in owned:
+                v.raw = k in self.params
+
+    def solved(self) -> dict[Key, Kept]:
         q = self.ranges
         known = self.first
         turn = 0
         while True:
             found = self.collect(known)
-            next: dict[Key, Kept] = {}
+            grown: dict[Key, Kept] = {}
             for k, p in known.items():
                 settled = self.grown(turn, p.settled, found[k].settled)
                 held = q.hull(settled, self.grown(turn, p.held, found[k].held))
-                # (one past the small ints is an int as any other, and what is read of it has no range)
-                if q.small(held):
-                    next[k] = Kept(settled, held)
-            if next == known:
+                # (the widening may pass the end, which no step does)
+                grown[k] = Kept(tested(q, settled), tested(q, held)) if k in self.steps else Kept(settled, held)
+            # (one past the small ints is an int as any other, and what is read of it has no range; not yet in the first
+            # rounds, where a place has too few of its values: 100 // n while n is zero alone)
+            early = turn < 2 and any(not q.small(r.held) for r in grown.values())
+            next: dict[Key, Kept] = {}
+            for k, r in grown.items():
+                if q.small(r.held):
+                    next[k] = r
+                elif early:
+                    next[k] = known[k]
+            if not early and next == known:
                 break
             if turn == MOST_ROUNDS:
                 known = self.without_growing(known, next)
@@ -763,43 +1148,22 @@ class FieldRanges:
         # once down: what the widening gave too much, where the smaller ranges hold too
         less_ = {k: Kept(p.settled, q.hull(p.settled, p.held)) for k, p in self.collect(known).items()}
         if self.holds(less_):
-            self.proven = less_
-        elif self.holds(known):
-            self.proven = known
-        self.counting(bodies)
+            return less_
+        return known if self.holds(known) else {}
 
-    def counting(self, bodies: list[Body]) -> None:
-        """The fields into which constants are stored, and which += and -= of small constants change."""
-        for k, p in self.first.items():
-            if k not in self.proven and inside(p.held, self.ranges.of(-MOST_STORED, MOST_STORED)):
-                self.counters[k] = p.held
+    def stepping(self, bodies: list[Body], known: dict[Key, Kept]) -> dict[Key, bool]:
+        """The places that may be stepped, given the ranges known: each value stored is within 2**48, or a step from one of
+        them. (Not one that is only a small int, which may be near the end: the program would stop where nothing counted.)"""
+        near = self.ranges.of(-MOST_STORED, MOST_STORED)
+        every: list[Given] = []
         for b in bodies:
-            self.counted(b.body)
-
-    def counted(self, body: list[Stmt]) -> None:
-        q = self.ranges
-        for s in body:
-            match s.s:
-                case SetField(_, x, c, f):
-                    k = key(c, f) if f.ty == TInt() else None
-                    if k is not None and k in self.counters:
-                        n = FOLDING.const_big(x)
-                        if n is None or abs(n) >= MOST_STORED:
-                            del self.counters[k]
-                        else:
-                            self.counters[k] = q.hull(self.counters[k], q.of(n, n))
-                case AugField(_, f, op, x, c):
-                    k = key(c, f) if f.ty == TInt() else None
-                    if k is not None and k in self.counters:
-                        n = FOLDING.const_big(x)
-                        r = self.counters[k]
-                        if n is None or abs(n) > LONGEST_STEP or op not in ("add", "sub"):
-                            del self.counters[k]
-                        elif (n >= 0) == (op == "add"):
-                            self.counters[k] = q.make(r.lo, fin((1 << 62) - 1))
-                        else:
-                            self.counters[k] = q.make(fin(-(1 << 62)), r.hi)
-                case _:
-                    pass
-            for inner in sub_blocks(s):
-                self.counted(inner)
+            Written(self.ranges, self.effects, True, known, b, self.places, {}, every)
+        gives = [g for g in every if g.to in self.first and g.to not in known]
+        out = {g.to: True for g in gives if inside(self.first[g.to].held, near)}
+        before = -1
+        while len(out) != before:
+            before = len(out)
+            for g in gives:
+                if g.to in out and not inside(g.range, near) and (g.step is None or g.step not in out):
+                    del out[g.to]
+        return out

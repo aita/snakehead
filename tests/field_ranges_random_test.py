@@ -6,14 +6,15 @@
 
 Each program has a class, a class below it and methods that store into the fields of `self` and of another object,
 which may be the same one: sums that a clamp, a mask or a remainder brings back, before or after a call, a loop, a
-return or an operation that raises, and some that grow without end. Of every few programs one is dynamic code, which
+return or an operation that raises, and some that grow without end; and methods and functions of int parameters, which
+call themselves with one more or less. Of every few programs one is dynamic code, which
 sets a field by name too, and one runs its methods on a thread. It is built with --assert-ranges (a store outside the
 field's range is a fatal error naming its line) and without, and what it prints must be CPython's. The programs
-together must have fields of both kinds, machine integers and ints. A program that differs is kept in
+together must have fields and parameters of both kinds, machine integers and ints. A program that differs is kept in
 build/field_ranges_random.
 
 With --stores N, N more programs are not built: CPython runs each, and every value it stores in a field must be in the
-range that the compiler found for it, and every value a field has where a function is entered in its settled range.
+range that the compiler found for it, every value a field has where a function is entered in its settled range, and every argument in its parameter's.
 """
 from __future__ import annotations
 
@@ -43,6 +44,7 @@ class Gen:
         self.method = 0
         self.names = 0
         self.loops: list[str] = []
+        self.given = 0   # (the methods and functions with int parameters made so far)
         # each field's own bound: the clamps of it use it, so that some stay inside it
         # (the fields that may take any value; what is stored in another is made of the others alone, nearly always)
         self.wild = r.sample(FIELDS, 2)
@@ -119,10 +121,42 @@ class Gen:
 
     def call(self) -> str | None:
         """A method made before this one, of self or of the other object."""
+        if self.given and (self.method == 0 or self.r.random() < 0.5):
+            return self.gives(self.r.randrange(self.given), str(self.r.randint(0, 3)))
         if self.method == 0:
             return None
         o, p = self.r.choice([("self", "other"), ("other", "self"), ("self", "self")])
         return f"{o}.m{self.r.randrange(self.method)}({p}, {self.atom()})"
+
+    def gives(self, k: int, d: str) -> str:
+        """A call of the method q or the function h of the number: its parameters have the ranges of what is given here."""
+        r = self.r
+        a, b = (r.choice([self.tame(), self.tame(), self.tame_atom(), str(r.choice(SMALL)), self.atom()]) for _ in range(2))
+        rest = "" if r.random() < 0.2 else f", {b}" if r.random() < 0.7 else f", b={b}"
+        return f"h{k}({d}, {a}{rest})" if k % 2 else f"{r.choice(['self', 'other'])}.q{k}({r.choice(['self', 'other'])}, {d}, {a}{rest})"
+
+    def takes(self, ind: int, k: int, int_: str, node: str, value: str) -> None:
+        """A method or a function of int parameters, which calls itself with one more or less, or with another value."""
+        r = self.r
+        first = "" if k % 2 else f"self, other{node}, "
+        self.put(ind, f"def {'h' if k % 2 else 'q'}{k}({first}d{int_}, a{int_}, b{int_}{' = ' if int_ else '='}{r.choice([0, 5, -7, 2**20])}){value}:")
+        self.put(ind + 1, r.choice(["x = a", "x = b", "x = a % 1009"]))
+        again = f"{r.choice(['a - 1', 'a + 1', 'a', 'b', 'a + 256', 'a - 257', '(a * 3) % 1000'])}, {r.choice(['b', 'b + 2', 'a', 'a - 1', 'b & 255'])}"
+        self.put(ind + 1, r.choice(["if d > 0:", "if d != 0:", "if 0 < d < 9:"]))
+        self.put(ind + 2, f"x = {'' if k % 2 else 'self.'}{'h' if k % 2 else 'q'}{k}({'' if k % 2 else 'other, '}d - 1, {again})")
+        if not k % 2:
+            self.put(ind + 1, "n = d")
+            self.put(ind + 1, f"p{node} = other")
+            self.loops += ["a", "b"]
+            tame = [f for f in FIELDS if f not in self.wild]
+            self.put(ind + 1, f"self.{r.choice(self.wild if r.random() < 0.7 else tame)} = {r.choice(['a', 'b', 'a - 1', 'a - b'])}")
+            self.moved(ind + 1, leaves=False)
+            self.loops = self.loops[:-2]
+        for _ in range(r.randint(0, 2)):
+            self.put(ind + 1, f"if {r.choice('ab')} {r.choice(['<', '>=', '=='])} {r.choice([*SMALL, *LIMITS])}:")
+            self.put(ind + 2, f"x = x - {r.choice(['a', 'b', '1'])}")
+        self.put(ind + 1, f"return x {r.choice('+-')} {r.choice(['a', 'b', 'a * b', 'b // 3', '1'])}")
+        self.given = k + 1
 
     def back(self, ind: int, o: str, f: str) -> None:
         """What brings a field back inside its bound."""
@@ -233,6 +267,7 @@ class Gen:
         if threads:
             self.put(0, "from threading import Thread")
         self.put(0, "class Node:")
+        functions: list[str] = []
         self.put(1, f"def __init__(self){none}:")
         for f in FIELDS:
             self.put(2, f"self.{f} = {r.choice([0, 1, -1, r.choice(SMALL), self.limit[f]])}")
@@ -240,6 +275,12 @@ class Gen:
             self.put(2, f"self.{g} = {r.choice([0, 0, 1, -1, 2**32, -(2**47)])}")
         cut = r.randint(1, methods)
         over = r.sample(range(cut), cut)
+        for k in range(r.randint(0, 4)):
+            before = len(self.lines)
+            self.takes(0 if k % 2 else 1, k, int_, node, value)
+            if k % 2:
+                functions += self.lines[before:]
+                del self.lines[before:]
         for k in range(methods):
             self.method = k
             if k == cut:
@@ -261,7 +302,7 @@ class Gen:
         above = set(re.findall(r"^    def (m\d+)", text.split("class Below")[0], re.M))
         # (a call of a method that only the class below has, or none has: of the first instead)
         text = re.sub(r"\b(self|other)\.(m\d+)\(", lambda m: m[0] if m[2] in above else f"{m[1]}.m0(", text)
-        self.lines = [text]
+        self.lines = [text, *functions]
         self.put(0, f"def show(o{node}){none}:")
         self.put(1, "print(" + ", ".join(f"o.{f}" for f in FIELDS + COUNTERS) + ")")
         for f in FIELDS:   # (no value may grow without end)
@@ -304,7 +345,13 @@ class Watched:
         if name in RANGES and not RANGES[name][2] <= v <= RANGES[name][3]:
             wrong("held", name, v, sys._getframe(1))
         object.__setattr__(self, name, v)
+PARAMS = {params}
 def entered(frame, event, arg):
+    if event == "call":
+        for name in ("d", "a", "b"):
+            lo, hi = PARAMS.get(frame.f_code.co_name + "." + name, (0, 0))
+            if (lo, hi) != (0, 0) and not lo <= frame.f_locals[name] <= hi:
+                wrong("given", name, frame.f_locals[name], frame.f_back)
     if event == "call" and "self" in frame.f_locals and frame.f_code.co_name != "__setattr__":
         for o in (frame.f_locals["self"], frame.f_locals.get("other")):
             for name, (lo, hi, _, _) in RANGES.items():
@@ -314,6 +361,7 @@ def entered(frame, event, arg):
 """
 
 
+parameters = [0]   # (those with a range, of all programs)
 narrower: list[tuple[int, int]] = []   # of each program's fields with a range, those whose range less one at its upper end is found wrong
 
 
@@ -353,11 +401,13 @@ def outside(args: argparse.Namespace, build: Path, seeds: range) -> tuple[list[s
             ranges[name] = tuple(eval(b) for b in bounds)   # (2**62 - 1)
         for name, *bounds in re.findall(r"^counter s\d+\.Node\.(g\d): \[(.*), (.*)\]$", found, re.M):
             ranges[name] = tuple(eval(b) for b in bounds) * 2
+        params = {f"{f}.{n}": tuple(eval(b) for b in bounds) for f, n, *bounds in re.findall(r"^param s\d+\.(?:Node\.)?(\w+)\((\w+)\): \[(.*), (.*)\]", found, re.M)}
         fields += len(ranges)
+        parameters[0] += len(params)
         text = src.read_text(encoding="utf-8").replace("class Node:", "class Node(Watched):", 1)
         watched = src.with_suffix(".watched.py")
-        start = "import threading\nthreading.setprofile(entered)\nsys.setprofile(entered)\n" if ranges else ""
-        watched.write_text(WATCH.replace("{ranges}", repr(ranges)) + start + text, encoding="utf-8")
+        start = "import threading\nthreading.setprofile(entered)\nsys.setprofile(entered)\n" if ranges or params else ""
+        watched.write_text(WATCH.replace("{ranges}", repr(ranges)).replace("{params}", repr(params)) + start + text, encoding="utf-8")
         r = subprocess.run([sys.executable, str(watched)], capture_output=True, text=True, timeout=60, check=False)
         if r.returncode != 0 or "OUTSIDE" in r.stderr:
             failed.append(f"seed {seed}: {watched}\n    {r.stderr[-600:]}")
@@ -388,6 +438,7 @@ def main() -> int:
     build = BUILD / f"{args.cc.split('=')[0]}{'-release' if args.release else ''}"
     build.mkdir(parents=True, exist_ok=True)
     kinds = {"std::int64_t": 0, "Int": 0}
+    taken = dict(kinds)   # (of the parameters)
 
     def one(slot: int, seed: int) -> str | None:
         src = build / f"c{seed}.py"
@@ -407,6 +458,8 @@ def main() -> int:
                 a, c = next(((x, y) for x, y in pairs if x != y), ("", ""))
                 return f"seed {seed} {flags}: {src}\n    CPython   {a}\n    Snakehead {c}\n    {r.stderr[-600:]}"
         for header in out.rglob(f"c{seed}.hpp"):
+            for ty in re.findall(r"\b[hq]\d\(.*\b(std::int64_t|Int) a\b", header.read_text(encoding="utf-8")):
+                taken[ty] += 1
             for ty in re.findall(r"^    (std::int64_t|Int) [fg]\d\{\};", header.read_text(encoding="utf-8"), re.M):
                 kinds[ty] += 1
         src.unlink()
@@ -436,11 +489,11 @@ def main() -> int:
             for why in whys:
                 print("FAIL", why, flush=True)
         if args.stores:
-            print(f"the stores of {args.stores} programs: {fields} fields with a range; less one at the upper end, {sum(n for n, _ in narrower)} of {sum(n for _, n in narrower)} are found wrong")
-    if not failed and args.count >= 10 and 0 in kinds.values():
+            print(f"the stores of {args.stores} programs: {fields} fields and {parameters[0]} parameters with a range; less one at the upper end, {sum(n for n, _ in narrower)} of {sum(n for _, n in narrower)} are found wrong")
+    if not failed and args.count >= 10 and 0 in [*kinds.values(), *taken.values()]:
         failed = 1
-        print("FAIL the programs have fields of one kind only")
-    print(f"{failed} failed" if failed else f"All equal: {args.count} programs, seeds from {args.seed}; {kinds['std::int64_t']} fields are machine integers, {kinds['Int']} are ints")
+        print("FAIL the programs have fields or parameters of one kind only")
+    print(f"{failed} failed" if failed else f"All equal: {args.count} programs, seeds from {args.seed}; {kinds['std::int64_t']} fields are machine integers, {kinds['Int']} are ints; of the parameters {taken['std::int64_t']} and {taken['Int']}")
     return 1 if failed else 0
 
 
