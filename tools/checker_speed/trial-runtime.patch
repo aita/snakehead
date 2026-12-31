@@ -1,0 +1,121 @@
+diff -ru a/runtime/include/snakehead/errors.hpp b/runtime/include/snakehead/errors.hpp
+--- a/runtime/include/snakehead/errors.hpp	2026-12-31 08:21:13.320305395 +0000
++++ b/runtime/include/snakehead/errors.hpp	2026-12-31 21:54:19.946049508 +0000
+@@ -336,7 +336,11 @@
+ #if defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER)
+     // Each function of a program does this. In C++ it is nine instructions, and __builtin_frame_address()
+     // keeps a frame pointer in the function; these are four, and none.
++#if defined(SNK_TRIAL_NO_DEPTH)
++    __asm__ goto("cmpq %%rsp, %c[low](%[c])\n\tja %l[slow]"
++#else
+     __asm__ goto("decl %c[left](%[c])\n\tjs %l[slow]\n\tcmpq %%rsp, %c[low](%[c])\n\tja %l[slow]"
++#endif
+                  : : [c] "r"(&c), [left] "i"(__builtin_offsetof(Context, depth_left)), [low] "i"(__builtin_offsetof(Context, stack_low))
+                  : "cc", "memory" : slow);
+     return true;
+@@ -350,7 +354,11 @@
+     return true;
+ #endif
+ }
++#if defined(SNK_TRIAL_NO_DEPTH)
++SNAKEHEAD_INLINE void count_out(Context&) {}
++#else
+ SNAKEHEAD_INLINE void count_out(Context& c) { ++c.depth_left; }
++#endif
+ 
+ namespace detail {
+ // At a host entry: stack_low from the bounds of the stack the thread runs on, found once for
+diff -ru a/runtime/include/snakehead/gc/shadow.hpp b/runtime/include/snakehead/gc/shadow.hpp
+--- a/runtime/include/snakehead/gc/shadow.hpp	2026-12-31 20:59:21.147047866 +0000
++++ b/runtime/include/snakehead/gc/shadow.hpp	2026-12-31 21:55:09.591278992 +0000
+@@ -92,10 +92,16 @@
+     template <class U>
+     SNAKEHEAD_INLINE void set(const U& v) noexcept
+     {
++#if !defined(SNK_TRIAL_NO_FRAMES)
+         const T& x = v;
+         std::memcpy(bytes, static_cast<const void*>(&x), sizeof(T));
++#endif
+     }
++#if defined(SNK_TRIAL_NO_FRAMES)
++    SNAKEHEAD_INLINE void clear() noexcept {}
++#else
+     SNAKEHEAD_INLINE void clear() noexcept { std::memset(bytes, 0, sizeof(T)); }
++#endif
+     SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept
+     {
+         const T& v = *std::launder(reinterpret_cast<const T*>(bytes));
+@@ -142,8 +148,13 @@
+ struct Slot<OneObject> {
+     OneObject r;
+     template <class U>
++#if defined(SNK_TRIAL_NO_FRAMES)
++    SNAKEHEAD_INLINE void set(const U&) noexcept {}
++    SNAKEHEAD_INLINE void clear() noexcept {}
++#else
+     SNAKEHEAD_INLINE void set(const U& v) noexcept { r = snakehead::shadow::held(v); }
+     SNAKEHEAD_INLINE void clear() noexcept { r = {}; }
++#endif
+     SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { t.mark(r.o); }
+ };
+ 
+@@ -226,7 +237,9 @@
+ struct FrameOf<std::index_sequence<Is...>, Ts...> : Frame, Held<Is, Ts>... {
+     SNAKEHEAD_INLINE explicit FrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}, Held<Is, Ts>{}...
+     {
++#if !defined(SNK_TRIAL_NO_FRAMES)
+         c.shadow_frames = static_cast<Frame*>(this);
++#endif
+     }
+     FrameOf(const FrameOf&) = delete;
+     FrameOf& operator=(const FrameOf&) = delete;
+@@ -271,7 +284,9 @@
+     // (the slots are left as they are, on purpose: no initialiser names them)
+     SNAKEHEAD_INLINE explicit WideFrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}
+     {
++#if !defined(SNK_TRIAL_NO_FRAMES)
+         c.shadow_frames = static_cast<Frame*>(this);
++#endif
+     }
+     WideFrameOf(const WideFrameOf&) = delete;
+     WideFrameOf& operator=(const WideFrameOf&) = delete;
+@@ -310,7 +325,11 @@
+ struct Unlink {
+     Context& c;
+     Frame* prev;
++    #if defined(SNK_TRIAL_NO_FRAMES)
++    SNAKEHEAD_INLINE ~Unlink() {}
++#else
+     SNAKEHEAD_INLINE ~Unlink() { c.shadow_frames = prev; }
++#endif
+ };
+ 
+ // The frame's type as SNK_ROOTS spells it (roots.hpp), whose list has a comma before each type.
+@@ -531,6 +550,7 @@
+ {
+ #if defined(SNAKEHEAD_GC_STRESS)
+     step();
++#elif defined(SNK_TRIAL_NO_FRAMES)
+ #else
+     // (in a program with threads also when the shared heap's collector asks every thread to stop: ask_to_stop)
+     if (snakehead::gc::step_wanted()) [[unlikely]]
+@@ -596,6 +616,7 @@
+ {
+ #if defined(SNAKEHEAD_GC_STRESS)
+     snakehead::shadow::step_with<held_t<Ts>...>(snakehead::shadow::held(live)...);
++#elif defined(SNK_TRIAL_NO_FRAMES)
+ #else
+     if (snakehead::gc::step_wanted()) [[unlikely]]
+         snakehead::shadow::step_with<held_t<Ts>...>(snakehead::shadow::held(live)...);
+diff -ru a/runtime/src/gc/gc.cpp b/runtime/src/gc/gc.cpp
+--- a/runtime/src/gc/gc.cpp	2026-12-31 20:59:21.147047866 +0000
++++ b/runtime/src/gc/gc.cpp	2026-12-31 21:54:19.946365799 +0000
+@@ -726,7 +726,7 @@
+             return 2.0;
+         char *end = nullptr;
+         const double given = std::strtod(text, &end);
+-        return *end == '\0' && given >= 0.25 && given <= 16.0 ? given : 2.0;
++        return *end == '\0' && given >= 0.25 && given <= 1e12 ? given : 2.0;
+     }();
+     return times;
+ }

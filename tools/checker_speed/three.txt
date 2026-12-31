@@ -1,0 +1,3 @@
+tests/cases/std_re_names.py
+tests/cases/dynamic_program_parser.py
+tests/cases/dyn_compressed_files.py

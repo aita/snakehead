@@ -1,0 +1,33 @@
+diff --git a/compiler/ocaml/src/syntax/ast_walk.ml b/compiler/ocaml/src/syntax/ast_walk.ml
+index c5155b45d..4435a49b7 100644
+--- a/compiler/ocaml/src/syntax/ast_walk.ml
++++ b/compiler/ocaml/src/syntax/ast_walk.ml
+@@ -76,7 +76,27 @@ let rec replace_names (f : string -> A.loc -> A.expr option) (e : A.expr) : A.ex
+   | A.DictComp (k, v, gs) -> (match comp [ k; v ] gs with [ k; v ], gs -> mk (A.DictComp (k, v, gs)) | _ -> e)
+ 
+ (* Whether [p] holds of [e] or of an expression inside it. *)
+-let rec exists_expr p (e : A.expr) = p e || List.exists (exists_expr p) (children e)
++(* (the children in the order of [children], with no list made of them) *)
++let exists_child q (e : A.expr) =
++  let opt = function Some x -> q x | None -> false in
++  let gens = List.exists (fun (g : A.comprehension) -> q g.target || q g.iter || List.exists q g.ifs) in
++  match e.desc with
++  | A.BoolOp (_, xs) | A.List xs | A.Tuple xs | A.Set xs | A.JoinedStr xs -> List.exists q xs
++  | A.BinOp (a, _, b) | A.NamedExpr (a, b) | A.Subscript (a, b) -> q a || q b
++  | A.UnaryOp (_, a) | A.Attribute (a, _) | A.Starred a | A.YieldFrom a | A.Await a -> q a
++  | A.IfExp (a, b, c) -> q a || q b || q c
++  | A.Compare (a, _, cs) -> q a || List.exists q cs
++  | A.Call (f, args, kws) -> q f || List.exists q args || List.exists (fun (k : A.keyword) -> q k.value) kws
++  | A.FormattedValue (v, _, s) -> q v || opt s
++  | A.Yield v -> opt v
++  | A.Slice (a, b, c) -> opt a || opt b || opt c
++  | A.Dict (ks, vs) -> List.exists opt ks || List.exists q vs
++  | A.ListComp (x, gs) | A.SetComp (x, gs) | A.GeneratorExp (x, gs) -> q x || gens gs
++  | A.DictComp (k, v, gs) -> q k || q v || gens gs
++  | A.Lambda (a, body) -> List.exists q a.defaults || List.exists opt a.kw_defaults || q body
++  | A.Constant _ | A.Name _ -> false
++
++let rec exists_expr p (e : A.expr) = p e || exists_child (exists_expr p) e
+ 
+ (* Whether a program read so far holds an assignment expression (Walrus.check sets it): what
+    looks for them costs a program without one nothing. *)

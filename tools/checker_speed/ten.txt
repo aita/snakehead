@@ -1,0 +1,10 @@
+tests/cases/dynamic_re_lexer.py
+tests/cases/dynamic_xml_written.py
+tests/cases/dynamic_flow_namespace_by_name.py
+tests/cases/dynamic_program_parser.py
+tests/cases/dynamic_program_template.py
+tests/cases/dynamic_csv_writer.py
+tests/cases/dynamic_pickle_plain.py
+tests/cases/dyn_compressed_files.py
+tests/cases/std_configparser.py
+tests/cases/dynamic_re_any_patterns.py
