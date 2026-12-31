@@ -612,6 +612,19 @@ let () =
     | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:"(stub)" l msg); exit 1
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
+  if cmd = "prebuild" then begin
+    match rest with
+    | "--library-cpp" :: k :: "-o" :: dir :: [] ->
+      (try
+         (match Driver.Library_files.kind_of_name k with
+          | Some k -> Driver.Shared_library.make k dir
+          | None -> failwith ("--library-cpp: " ^ k ^ " is none of " ^ String.concat ", " (List.map Driver.Library_files.kind_name Driver.Library_files.kinds)));
+         exit 0
+       with
+       | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:!Syntax.Diag.file l msg); exit 1
+       | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1)
+    | _ -> prerr_string usage; exit 2
+  end;
   if cmd = "repl" then begin
     (* the options end where the file is: what is after it is the program's (python -i FILE ARGS) *)
     let rec split options = function
@@ -845,7 +858,8 @@ let () =
     | "cpp" ->
       let modules = Option.value o.modules ~default:project.modules in
       Semantic.Value_classes.enabled := o.values;
-      let g = try Driver.Build.generate ?program ~project ~modules file
+      let share = Driver.Build.library_setting () = Some "1" && program = None && Driver.Build.may_share ~modules project in
+      let g = try (if share then Driver.Build.generate_shared ~explain:o.explain else fun make -> make ()) (fun () -> Driver.Build.generate ?program ~project ~modules file)
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
       let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in

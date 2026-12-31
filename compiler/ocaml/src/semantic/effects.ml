@@ -501,7 +501,7 @@ let note_raise_tables () =
 
 let value_raises (t : ty) =
   note_raise_tables ();
-  let r = if !loads then [ Exceptions.base_exc ] else [] in
+  let r = if !loads || !Stdmods.library_alone then [ Exceptions.base_exc ] else [] in
   let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) r !fn_raises in
   Facts.note "value-raises" (ty_name t) (fun () -> fact_names r); r
 
@@ -681,7 +681,7 @@ let rec builtin_raises (b : builtin) =
     | Dyn _ ->
       let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
       union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;
-              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] (if !loads then base_exc :: own else own)
+              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] (if !loads || !Stdmods.library_alone then base_exc :: own else own)
     | DynTo _ -> [ type_error ]
     | Narrow _ -> [ type_error ]
     (* SPEC.md 4.3 rows 14 to 23 *)

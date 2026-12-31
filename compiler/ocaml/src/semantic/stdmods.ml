@@ -66,6 +66,10 @@ let defines m x =
   | Some names -> Ok (List.mem x (String.split_on_char ' ' names))
 
 (* Whether the C++ module [m] (Hir's module names) is a standard module. *)
+(* Library_apart.building and used, which say what they are *)
+let library_alone = ref false
+let library_shared = ref false
+
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
 
 (* The standard modules that are engines, a loop over a program of their own that everything else

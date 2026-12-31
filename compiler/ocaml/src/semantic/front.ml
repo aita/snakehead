@@ -2367,6 +2367,9 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
     || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | _ -> false) in
   let finds_types = List.exists (fun (u : unit_) -> List.exists uses u.ast.body) st.order in
   if finds_types then List.iter (fun (u : unit_) -> Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
+  (* the library compiled apart: what a user of it may call *)
+  if !Library_apart.building then
+    List.iter (fun (u : unit_) -> if Stdmods.in_dir u.path then Hashtbl.iter (fun k _ -> if not (Library_apart.left_out ~md:u.pyname k) then visit u k) u.defs) st.order;
   (* pickle is told which modules are the program's: it takes no object of another's by its private fields *)
   let own (u : unit_) = not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname) in
   List.iter (fun (p : unit_) ->
@@ -4277,8 +4280,9 @@ and load_program_once ~first ~again ~project source : program =
     if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
     let p = { name = prog_name; root = List.nth modules (List.length modules - 1); modules } in
     Check.check_field_defaults ();
-    Hold.unseen_classes := !loaded <> None || !loads;
+    Hold.unseen_classes := !loaded <> None || !loads || !Library_apart.building;
     Hold.program p;
+    if !Library_apart.building then Library_apart.all_traits ();
     Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
     p in
   let p = checked () in
