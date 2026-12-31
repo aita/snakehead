@@ -1095,6 +1095,69 @@ def hashtbl_find_all[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> Cons[V]
     return of_array(out)
 
 
+# The same for keys that have no text: [same] says whether two are one key
+
+
+def _hashtbl_entry_by[K, V](t: Hashtbl[K, V], k: K, h: int, same: Callable[[K, K], bool]) -> Binding[K, V] | None:
+    e = t.buckets[h & (len(t.buckets) - 1)]
+    while e is not None:
+        if e.hash == h and same(e.key, k):
+            return e
+        e = e.next
+    return None
+
+
+def hashtbl_replace_by[K, V](t: Hashtbl[K, V], k: K, h: int, same: Callable[[K, K], bool], v: V) -> None:
+    e = _hashtbl_entry_by(t, k, h, same)
+    if e is None:
+        _hashtbl_put(t, k, h, b"", v)
+    else:
+        e.key = k
+        e.value = v
+
+
+def hashtbl_remove_by[K, V](t: Hashtbl[K, V], k: K, h: int, same: Callable[[K, K], bool]) -> None:
+    i = h & (len(t.buckets) - 1)
+    before: Binding[K, V] | None = None
+    e = t.buckets[i]
+    while e is not None:
+        if e.hash == h and same(e.key, k):
+            if before is None:
+                t.buckets[i] = e.next
+            else:
+                before.next = e.next
+            t.count -= 1
+            return
+        before = e
+        e = e.next
+
+
+def hashtbl_mem_by[K, V](t: Hashtbl[K, V], k: K, h: int, same: Callable[[K, K], bool]) -> bool:
+    return _hashtbl_entry_by(t, k, h, same) is not None
+
+
+def hashtbl_find_by[K, V](t: Hashtbl[K, V], k: K, h: int, same: Callable[[K, K], bool]) -> V:
+    e = _hashtbl_entry_by(t, k, h, same)
+    if e is None:
+        raise NotFound()
+    return e.value
+
+
+def hashtbl_find_opt_by[K, V](t: Hashtbl[K, V], k: K, h: int, same: Callable[[K, K], bool]) -> Some[V] | None:
+    e = _hashtbl_entry_by(t, k, h, same)
+    return Some(e.value) if e is not None else None
+
+
+def hashtbl_find_all_by[K, V](t: Hashtbl[K, V], k: K, h: int, same: Callable[[K, K], bool]) -> Cons[V] | None:
+    out: list[V] = []
+    e = t.buckets[h & (len(t.buckets) - 1)]
+    while e is not None:
+        if e.hash == h and same(e.key, k):
+            out.append(e.value)
+        e = e.next
+    return of_array(out)
+
+
 def hashtbl_length[K, V](t: Hashtbl[K, V]) -> int:
     return t.count
 
@@ -2487,16 +2550,15 @@ def _hash_words(h: int, s: bytes) -> int:
     """_hash_mix of each 32 bits of a string and of what is left, then its length: most of the tables' keys are strings"""
     n = len(s)
     a = h & 0xFFFFFFFF
-    i = 0
-    while i + 4 <= n:
-        w = struct.unpack_from("<I", s, i)[0] & 0xFFFFFFFF
-        i += 4
+    for k in range(n // 4):
+        w = struct.unpack_from("<I", s, 4 * k)[0] & 0xFFFFFFFF
         b = ((w >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (w & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
         c = (b << 15 | b >> 17) & 0xFFFFFFFF
         e = ((c >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (c & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
         f = (a ^ e) & 0xFFFFFFFF
         g = (f << 13 | f >> 19) & 0xFFFFFFFF
         a = g * 5 + 0xE6546B64 & 0xFFFFFFFF
+    i = n - n % 4
     if i < n:
         x = s[i]
         y = s[i + 1] if i + 1 < n else 0

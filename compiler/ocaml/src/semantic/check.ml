@@ -10864,9 +10864,9 @@ and call_value fs loc (c : expr) (args : A.expr list) kws =
 and closure_scope ?(gen_elt = None) fs ~ret params body =
   { (make_scope ~function_scope:true fs.menv ~self_cls:fs.self_cls ~ret ~in_init:false ~gen_elt params body) with outer = Some fs }
 
-(* A closure checked in [inner]: each outer local it reads must be assigned once (a parameter,
-   or one assignment outside loops), so that reading its value when the closure is made gives
-   what CPython reads when it runs. *)
+(* A closure checked in [inner]: an outer local it reads that is not assigned again once it is made
+   (Ast_walk.assigned_after) is captured by its value, as that is what CPython reads when it runs; any
+   other through its cell. *)
 and make_closure fs inner name loc params ret body =
   List.iter (fun (v : var) ->
       let rec owner s =
@@ -10882,7 +10882,7 @@ and make_closure fs inner name loc params ret body =
         let n = W.assignments s.body_ast v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
         (* assigned again after the closure is made: it reads the variable's cell, as CPython
            reads the variable when it runs; nonlocal in the closure: the closure writes it *)
-        if n > 1 || List.mem v.vname inner.nonlocals then box fs loc v)
+        if (n > 1 && W.assigned_after s.body_ast v.vname loc) || List.mem v.vname inner.nonlocals then box fs loc v)
     inner.captures;
   let fast = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
                                           kwarg = None; defaults = [] };

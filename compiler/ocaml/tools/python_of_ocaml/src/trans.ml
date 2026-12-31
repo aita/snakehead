@@ -854,6 +854,107 @@ and mix_body loc t : block option =
           | _ -> None)
        | _ -> None)
 
+(* The mixes of caml_hash of a value whose type says its whole shape, in their order, the queue worked out here: of tuples
+   and records of numbers, strings, constants and such again. [parts]: the values the queue starts with. None: some part's
+   shape is known only as the program runs. *)
+let straight_mixes (parts : (T.type_expr * string) list) : string list option =
+  let queue = Queue.create () and out = ref [] and left = ref 10 in
+  let mix f v = out := strf "h = %s(h, %s)" (rt f) v :: !out in
+  let atom f v = mix f v; decr left in
+  List.iter (fun x -> Queue.add x queue) parts;
+  let exception Not_known in
+  try
+    let count = ref (List.length parts) in
+    let push x = if !count < 100 then (incr count; Queue.add x queue) in
+    while !left > 0 && not (Queue.is_empty queue) do
+      let t, v = Queue.pop queue in
+      let block l = mix "hash_mix_intnat" (string_of_int (List.length l lsl 10)); List.iter push l in
+      match desc t with
+      | T.Tconstr (p, _, _) when (match type_of_path p with User (_, _, { kind = Enum _; _ }) -> true | _ -> false) -> atom "hash_mix_int" (v ^ ".value")
+      | _ ->
+        match class_of t with
+        | Number when fst (head t) = "float" -> atom "hash_mix_double" v
+        | Bool -> atom "hash_mix_int" (strf "1 if %s else 0" v)
+        | Number -> atom "hash_mix_int" v
+        | Bytes -> atom "hash_mix_string" v
+        | Unknown -> raise Not_known
+        | Pointer ->
+          match desc t with
+          | T.Ttuple l -> block (List.mapi (fun i t -> (t, strf "%s[%d]" v i)) l)
+          | T.Tconstr (p, args, _) ->
+            (match type_of_path p with
+             | User (_, _, { kind = Record (_, ls); decl = { type_kind = T.Type_record (ds, _); _ }; params; _ }) ->
+               let inst t = if params = [] then t else (try Ctype.apply Env.empty params t args with _ -> raise Not_known) in
+               block (List.map2 (fun (_, n) (d : T.label_declaration) -> (inst d.ld_type, v ^ "." ^ n)) ls ds)
+             | _ -> raise Not_known)
+          | _ -> raise Not_known
+    done;
+    Some (List.rev !out)
+  with Not_known -> None
+
+(* The body of such a hash; of a union too, each constructor by itself *)
+let straight_hash t : block option =
+  let whole l = [ L "h = 0" ] @ List.map (fun x -> L x) l @ [ L (strf "return %s(h)" (rt "hash_final")) ] in
+  match desc t with
+  | T.Tconstr (p, args, _) when (match type_of_path p with User (_, _, { kind = Union _; _ }) -> true | _ -> false) ->
+    (match type_of_path p with
+     | User (m, _, { kind = Union cs; decl = { type_kind = T.Type_variant (ds, _); _ }; params; _ }) when List.length cs = List.length ds ->
+       let inst t = if params = [] then Some t else (try Some (Ctype.apply Env.empty params t args) with _ -> None) in
+       let consts = ref (-1) and blocks = ref (-1) in
+       let cases = List.map2 (fun (_, c) (d : T.constructor_declaration) ->
+           if c.fields = [] then begin
+             incr consts;
+             Some (B (strf "case %s():" (qualify m c.cls), [ L (strf "return %s(%d)" (rt "hash_int") !consts) ]))
+           end else begin
+             incr blocks;
+             let ts = List.map inst (tuple_args d.cd_args) in
+             if List.mem None ts || List.length ts <> List.length c.fields then None
+             else
+               let head = strf "h = %s(0, %d)" (rt "hash_mix_intnat") ((List.length c.fields lsl 10) + !blocks) in
+               Option.map (fun l -> B (strf "case %s():" (qualify m c.cls), L head :: List.map (fun x -> L x) l @ [ L (strf "return %s(h)" (rt "hash_final")) ]))
+                 (straight_mixes (List.map2 (fun f t -> (Option.get t, "a." ^ f)) c.fields ts))
+           end) cs ds in
+       if List.mem None cases then None else Some [ B ("match a:", List.map Option.get cases) ]
+     | _ -> None)
+  | _ -> Option.map whole (straight_mixes [ (t, "a") ])
+
+(* Whether two keys of a table are the same, of a type that [key_text] makes a text of: a function, or None where the text
+   has to say it. (What a key is made of does not change, so it is asked of the key itself, and no text is made.) *)
+let rec same_key loc t : string option =
+  let text = ty t in
+  let exception No in
+  (* the test of two values of a type, as an expression *)
+  let rec test t a b =
+    match desc t with
+    | T.Tconstr (p, _, _) when (match type_of_path p with User (_, _, { kind = Enum _; _ }) -> true | _ -> false) -> strf "%s.value == %s.value" a b
+    | _ ->
+      match class_of t with
+      | Number when fst (head t) = "float" -> raise No
+      | Number | Bytes | Bool -> strf "%s == %s" a b
+      | Unknown -> raise No
+      | Pointer -> (match same_key loc t with Some f -> strf "%s(%s, %s)" f a b | None -> raise No) in
+  let all = function [] -> "True" | l -> String.concat " and " l in
+  let def body = Some (registered ("same key " ^ text) "same" (fun n -> [ B (strf "def %s(a: %s, b: %s) -> bool:" n text text, body ()) ])) in
+  if class_of t <> Pointer || tvars t [] <> [] || is_unit t || functor_type t <> None then None
+  else
+    try
+      match desc t with
+      | T.Ttuple l -> def (fun () -> [ L ("return " ^ all (List.mapi (fun i t -> test t (strf "a[%d]" i) (strf "b[%d]" i)) l)) ])
+      | T.Tconstr (p, args, _) ->
+        let inst params t = if params = [] then t else (try Ctype.apply Env.empty params t args with _ -> raise No) in
+        (match type_of_path p with
+         | User (_, _, { kind = Record (_, ls); decl = { type_kind = T.Type_record (ds, _); _ }; params; _ })
+           when List.for_all (fun (d : T.label_declaration) -> d.ld_mutable = Asttypes.Immutable) ds ->
+           def (fun () -> [ L ("return " ^ all (List.map2 (fun (_, n) (d : T.label_declaration) -> test (inst params d.ld_type) ("a." ^ n) ("b." ^ n)) ls ds)) ])
+         | User (m, _, { kind = Union cs; decl = { type_kind = T.Type_variant (ds, _); _ }; params; _ }) when List.length cs = List.length ds ->
+           def (fun () -> [ B ("match a:", List.map2 (fun (_, c) (d : T.constructor_declaration) ->
+               let cls = qualify m c.cls in
+               B (strf "case %s():" cls, [ L ("return " ^ all (strf "isinstance(b, %s)" cls
+                                                               :: List.map2 (fun f t -> test (inst params t) ("a." ^ f) ("b." ^ f)) c.fields (tuple_args d.cd_args))) ])) cs ds) ])
+         | _ -> None)
+      | _ -> None
+    with No | Invalid_argument _ -> None
+
 (* a hash of a value: the queue of caml_hash, run in its order *)
 let hasher loc t : string option =
   match desc t with
@@ -868,6 +969,9 @@ let hasher loc t : string option =
     | Bytes -> Some (rt "hash_bytes")
     | _ ->
       let text = ty t in
+      match straight_hash t with
+      | Some body -> Some (registered ("hash " ^ text) "hash" (fun n -> [ B (strf "def %s(a: %s) -> int:" n text, body) ]))
+      | None ->
       (match mix_name loc t with
        | None -> None
        | Some m ->
@@ -2132,7 +2236,7 @@ and stdcall ?result ~params env n f args : block * pe =
     else
       let pre, vs = arguments ~perm env (List.map (fun a -> (Option.get a, true)) args) in
       (* (a table's key stays as it is, for the keys it gives back; the text it is bucketed by comes beside it) *)
-      let pre, vs = if keyed then match vs with
+      let g, pre, vs = if keyed then match vs with
         | tbl :: k :: r ->
           let env, pre, k = if k.k = Const then (env, pre, k) else let env, b, k = spill env "k" key_ty k in (env, pre @ b, k) in
           (* (the OCaml hash of the key, or its text where its type is only known at run time; the text says
@@ -2140,13 +2244,16 @@ and stdcall ?result ~params env n f args : block * pe =
           (* (a string is its own text: nothing is made to look it up) *)
           (* (an integer is in the hash, above OCaml's bits, and has no text but where it is too long for that) *)
           let whole = class_of key_ty = Number && fst (head key_ty) <> "float" in
-          let kt = if class_of key_ty = Bytes then k.t else if whole then strf "%s(%s)" (rt "int_key_text") k.t
+          let same = if (not whole) && class_of key_ty = Pointer && hashable [] key_ty then same_key loc key_ty else None in
+          let kt = if same <> None then "b\"\"" else if class_of key_ty = Bytes then k.t else if whole then strf "%s(%s)" (rt "int_key_text") k.t
             else try key_text loc key_ty k.t with Unsupported _ -> try part_key_text loc key_ty k.t with Unsupported _ -> strf "%s(%s)" (rt "any_key_text") k.t in
           let h = if whole then call ~k:Const (rt "int_key") [ k ] else match hasher loc key_ty with
             | Some n -> call ~k:Const n [ k ]
             | None -> call ~k:Const (rt "hash_bytes") [ atom kt ] in
-          (pre, tbl :: k :: h :: atom kt :: r)
-        | _ -> (pre, vs) else (pre, vs) in
+          (match same with
+           | Some same when n <> "Hashtbl.add" -> (rt ("hashtbl_" ^ String.sub n 8 (String.length n - 8) ^ "_by"), pre, tbl :: k :: h :: atom same :: r)
+           | _ -> (g, pre, tbl :: k :: h :: atom kt :: r))
+        | _ -> (g, pre, vs) else (g, pre, vs) in
       let quiet = List.exists (fun p -> String.starts_with ~prefix:p n) [ "String."; "Char."; "Uchar."; "Int64."; "List.length"; "List.rev"; "List.mem"; "Filename." ] && not (List.mem true last) in
       (pre, call ~k:(if quiet then Const else Eff) g vs)
 

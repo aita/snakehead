@@ -1045,6 +1045,43 @@ let assignments (body : A.stmt list) name =
   and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
   block body
 
+(* Whether a name may be assigned, or deleted, once the function made at [at] in the body exists: by a statement that
+   runs after the one it is in, by that one itself, or by an earlier one of a loop around it. The arms of an `if` or a
+   `match` it is not in do not count. What is not understood counts. *)
+let assigned_after (body : A.stmt list) name (at : A.loc) =
+  let inside (l : A.loc) =
+    (l.line, l.col) <= (at.line, at.col) && (at.end_line, at.end_col) <= (l.end_line, l.end_col) in
+  let rec deleted (s : A.stmt) =
+    (match s.s with A.Delete es -> List.exists (fun (e : A.expr) -> e.desc = A.Name name) es | _ -> false)
+    || List.exists (List.exists deleted) (blocks s) in
+  let has b = assignments b name > 0 || List.exists deleted b in
+  let within b = List.exists (fun (s : A.stmt) -> inside s.sloc) b in
+  let rec block = function
+    | [] -> true
+    | (s : A.stmt) :: rest when inside s.sloc -> has rest || statement s
+    | _ :: rest -> block rest
+  and statement (s : A.stmt) = match s.s with
+    | A.If (_, a, _) when within a -> block a
+    | A.If (_, _, d) when within d -> block d
+    | A.For (_, _, _, d) | A.While (_, _, d) when within d -> block d
+    | A.With (_, a) when within a -> block a
+    | A.Try (a, hs, o, f) ->
+      let handler (h : A.handler) = h.hname = Some name || has h.hbody in
+      if within a then block a || List.exists handler hs || has o || has f
+      else if within o then block o || has f
+      else if within f then block f
+      else (match List.find_opt (fun (h : A.handler) -> within h.hbody) hs with
+          | Some h -> h.hname = Some name || block h.hbody || has f
+          | None -> true)
+    | A.Match (_, cases) ->
+      (match List.find_opt (fun (c : A.match_case) -> within c.mbody) cases with
+       | Some c -> block c.mbody
+       | None -> has [ s ])
+    | A.FunctionDef f -> f.fname = name
+    | A.ClassDef _ -> true
+    | _ -> has [ s ] in
+  block body
+
 (* The statements binding a name (a loop counts once, unlike [assignments]): a nested function
    defined once, even in a loop, has one signature. *)
 let binding_sites (body : A.stmt list) name =
