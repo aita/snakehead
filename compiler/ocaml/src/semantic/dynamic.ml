@@ -2090,10 +2090,11 @@ let needs_field = ref false
 (* What says that a dataclass's computed default value is of a class without a hash, as dataclasses does (stdlib/_dyn_cell.py) *)
 let field_value = "_snk_field_value"
 
-let is_dataclass (c : A.classdef) =
-  List.exists (fun (d : A.expr) -> match d.desc with
-      | A.Name "dataclass" | A.Attribute (_, "dataclass") | A.Call ({ desc = A.Name "dataclass" | A.Attribute (_, "dataclass"); _ }, _, _) -> true
-      | _ -> false) c.cdecorators
+let is_dataclass_mark (d : A.expr) = match d.desc with
+  | A.Name "dataclass" | A.Attribute (_, "dataclass") | A.Call ({ desc = A.Name "dataclass" | A.Attribute (_, "dataclass"); _ }, _, _) -> true
+  | _ -> false
+
+let is_dataclass (c : A.classdef) = List.exists is_dataclass_mark c.cdecorators
 
 (* [path]: the functions and the class around, the innermost first, whose names the variables' have *)
 let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
@@ -2151,7 +2152,9 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
               let name n = A.mk (A.Name n) d.loc in
               (* (of the field's type, so that every object gets one value, made once) *)
               before := !before @ [ { A.s = (if c.ctype_params = [] then A.AnnAssign (name var, ann, Some d, true) else A.Assign ([ name var ], d)); sloc = d.loc } ];
-              checks := !checks @ [ { A.s = A.Expr (A.mk (A.Call (name field_value, [ A.mk (A.Constant (A.Str x)) d.loc; name var ], [])) d.loc); sloc = d.loc } ];
+              (* (dataclasses looks at it when the decorator runs) *)
+              let at = (List.find is_dataclass_mark c.cdecorators).loc in
+              checks := !checks @ [ { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name field_value) at, [ A.mk (A.Constant (A.Str x)) at; A.mk (A.Name var) at ], [])) at); sloc = at } ];
               let factory = A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name var)) d.loc in
               { b with s = A.AnnAssign (t, ann, Some (A.mk (A.Call (name "field", [], [ { A.arg = Some "default_factory"; value = factory; kloc = d.loc } ])) d.loc), simple) }
             | _ -> b) c.cbody in

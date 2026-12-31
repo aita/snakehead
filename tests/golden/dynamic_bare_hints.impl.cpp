@@ -13,6 +13,7 @@ module;
 module dynamic_bare_hints;
 
 import snakehead;
+import _dyn_cell;
 import _dyn_collections;
 import collections;
 
@@ -282,6 +283,9 @@ void snk_h_top()
     dynamic_bare_hints::snk_u_Zudyndef_RowZd_where =
             py::stored_global<tuple_of<Any>>(tuple_of<Any>{py::box(Int(0)), py::box(Int(0))});
             SNK_GC();
+
+    ::snk::_dyn_cell::field_value(py::box(str("where")),
+            py::box(dynamic_bare_hints::snk_u_Zudyndef_RowZd_where));  SNK_CHECK_GC(22);
 
     dynamic_bare_hints::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::box(

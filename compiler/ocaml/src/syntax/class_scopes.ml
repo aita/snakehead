@@ -125,7 +125,8 @@ let rec split ~self (c : A.classdef) : A.classdef * A.stmt list =
     needs_field := true;
     checks_field := true;
     let var = variable v in
-    checks := { A.sloc = v.loc; s = A.Expr (mk (A.Call (mk (A.Name "_snk_field_value") v.loc, [ mk (A.Constant (A.Str n)) v.loc; var v.loc ], [])) v.loc) } :: !checks;
+    let at = match c.cdecorators with d :: _ -> (d : A.expr).loc | [] -> v.loc in
+    checks := { A.sloc = at; s = A.Expr (mk (A.Call (mk (A.Name "_snk_field_value") at, [ mk (A.Constant (A.Str n)) at; var at ], [])) at) } :: !checks;
     let made = mk (A.Lambda ({ posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, var v.loc)) v.loc in
     { A.arg = Some "default_factory"; value = made; kloc = v.loc } in
   let cbody = List.concat_map (fun (b : A.stmt) -> match b.s with
