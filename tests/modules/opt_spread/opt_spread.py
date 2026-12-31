@@ -339,6 +339,9 @@ def together(a: list[int], b: list[str], f: list[float]) -> None:
         c.clear()
         print(x, c)
     print(math.prod([3, 10**20, -7]), math.prod(f), math.prod(f, start=2.0), math.prod(a, start=2))
+    texts = ["a", "", "b"]
+    print([x for x in filter(lambda v: v, texts)], [x for x in filter(lambda v: v - 2, a)], [x for x in filter(len, texts)])
+    print([x for x in filter(lambda v: [0][: v - 1], [1, 2])])
     none: list[int] = []
     print(math.prod(none), math.prod(map(lambda v: v + 1, a)))
 

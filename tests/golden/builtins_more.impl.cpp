@@ -883,7 +883,7 @@ void iterators()
     list<str> comp_11;  SNK_KEEP(comp_11);
     list<str> from15_elt{"", "a", "", "b"};  SNK_KEEP(from15_elt);
     for (str now14_elt : from15_elt) {  SNK_KEEP(now14_elt); SNK_POLL(133);
-        if (now14_elt) {  SNK_GC();
+        if (py::len(now14_elt) != 0) {  SNK_GC();
             str elt_10 = now14_elt;
             comp_11.append(elt_10);
         }

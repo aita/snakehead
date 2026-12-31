@@ -148,6 +148,13 @@ let asked name (f : expr) (value : expr) at =
     ([ stmt_at at (Try ([ set held value ], [ handler ], [], [])) ], local held at)
   end
 
+(* Whether what a test gives is true *)
+let truth (x : expr) =
+  match x.ty with
+  | TBool -> x
+  | TInt | TFloat | TStr | TBytes | TList _ -> mk (Truth x) TBool x.loc
+  | _ -> refuse "its function gives no bool, number, text or list"
+
 (* -- the generators ----------------------------------------------------------------- *)
 
 (* A list as a source *)
@@ -236,7 +243,7 @@ let takewhile name (f : expr) (from : loop) t at =
   let over v b =
     let now = name "now" t in
     let ask, yes = asked name f (call [ local now at ]) at in
-    from.over now (ask @ [ if_ (not_ yes) [ stmt_at at Break ] []; set v (local now at) ] @ b) in
+    from.over now (ask @ [ if_ (not_ (truth yes)) [ stmt_at at Break ] []; set v (local now at) ] @ b) in
   { before = held @ from.before; over; quiet = false }
 
 (* filter(f, xs) and map(f, xs), whose iterators are the runtime's *)
@@ -245,7 +252,7 @@ let filter name (f : expr) (from : loop) t at =
   let over v b =
     let now = name "now" t in
     let ask, yes = asked name f (call [ local now at ]) at in
-    from.over now (ask @ [ if_ yes (set v (local now at) :: b) [] ]) in
+    from.over now (ask @ [ if_ (truth yes) (set v (local now at) :: b) [] ]) in
   { before = held @ from.before; over; quiet = false }
 
 let map_ name (f : expr) (from : loop) t at =
