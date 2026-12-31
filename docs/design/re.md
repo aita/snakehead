@@ -62,7 +62,7 @@ raw pointer, so a collector that moves objects may run between two reads.
 
 ## 4. How a pattern runs
 
-- **The code is linked into nodes** when a pattern is compiled: an object for each instruction, with
+- **The code is linked into nodes** at a pattern's first match (many are compiled and never used): an object for each instruction, with
   its operand, its limits and the node after it as fields. A step is then a load of a field. A list
   of code words costs a bounds check and three loads for each word. Measured (release, clang 18,
   30 literals and sets one after the other, in a prototype of the loop): nodes 3.9 ns an
