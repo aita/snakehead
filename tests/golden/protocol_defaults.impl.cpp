@@ -60,7 +60,7 @@ SNK_SMALL Int C::go(Int x, Int y)
 // L20: def go(self, x: int, y: int = 7) -> int:
 Int C::snk_h_dflt_go(Int mask, Int x, Int y)
 {
-    SNK_LIB_DEF(Int);
+    SNK_LIB_FRAME(Int);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
         // L20: def go(self, x: int, y: int = 7) -> int:
@@ -96,7 +96,7 @@ void snk_h_top()
             SNK_CHECK(34); SNK_KEEP(a_obj_1);
     Int bound_2 = protocol_defaults::bound<A*>(a_obj_1.make());
             SNK_CHECK(34); SNK_GC_WITH(run_1, run_2, bound_1, bound_2);
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(protocol_defaults::xs));
     {
         auto held = protocol_defaults::xs;
         for (Pr* x : held) {

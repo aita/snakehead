@@ -9,6 +9,7 @@
 //         outside.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -27,8 +28,40 @@ constexpr const char* snk_file_ = "dynamic_class_constant_defaults.py";
 // L10: def go(self, xs, how=FIRST, n=n):
 Any Search::go(Any xs, Any how, Any n)
 {
-    SNK_DEF("go", 10, Any);  SNK_ROOTS(xs, how, n);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any _dyncls_Search_FIRST_1 =
+                    dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(how, _dyncls_Search_FIRST_1, is_1))
+                break;
+            if (is_1) {
+                std::int64_t size_1 = 0;
+                if (!py::dyn::quick_length(xs, size_1))
+                    break;
+                std::int64_t at_1 = 0;
+                if (!py::quick_index(0, size_1, at_1))
+                    break;
+                const Any item_1 = py::dyn::quick_part(xs, at_1);
+                return py::box(std::tuple<Any, Any, Any>{item_1, how, n});
+            }
+            std::int64_t n_1 = 0;
+            if (!py::quick_sub(0, 1, n_1))
+                break;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(xs, size_2))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(n_1, size_2, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(xs, at_2);
+            return py::box(std::tuple<Any, Any, Any>{item_2, how, n});
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 10};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(xs, how, n);
     // L11: return xs[0] if how == Search.FIRST else xs[-1], how, n
     bool tmp_1 = py::dyn::eq(how, dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST);
             SNK_CHECK_GC(11);

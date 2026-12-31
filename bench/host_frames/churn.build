@@ -1,2 +1,2 @@
 """The load churn and its host."""
-build(main="churn_run.cpp")
+build(host_enters=True, main="churn_run.cpp")

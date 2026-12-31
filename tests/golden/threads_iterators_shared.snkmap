@@ -1,0 +1,155 @@
+snakehead-sourcemap 1
+file threading.cppm ../../stdlib/threading.py
+56 92 class Lock:
+96 577 class Thread:
+156 34 def get_ident() -> int:
+200 652 def run() -> None:
+212 653 function()
+221 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+223 652 def run() -> None:
+224 654 return run
+228 658 def run() -> None:
+241 659 function(a)
+251 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+253 658 def run() -> None:
+254 660 return run
+file threading.impl.cpp ../../stdlib/threading.py
+48 97 def __init__(self) -> None:
+50 98 self._state: int = 0
+57 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+61 105 _check_timeout(blocking, timeout)
+63 106 return _lock_acquire(self, blocking, timeout)
+71 108 def release(self) -> None:
+75 113 _lock_release(self)
+80 115 def locked(self) -> bool:
+82 117 return _lock_locked(self)
+86 119 def __enter__(self) -> bool:
+91 120 return _lock_acquire(self, True, -1.0)
+97 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+101 123 _lock_release(self)
+112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 593 self._target = target
+118 595 self.name = _newname(_target_name) if name is None or name == "" else name
+126 596 self._ident: int = 0  # set before the thread runs
+127 597 self._started: int = 0
+128 598 self._done: int = 0
+136 600 def start(self) -> None:
+140 606 _thread_start(self, self.name, self.run)
+150 608 def run(self) -> None:
+154 615 target = self._target
+155 616 if target is not None:
+156 617 target()
+166 619 def join(self, timeout: float | None = None) -> None:
+170 626 if self._started == 0:
+172 627 raise RuntimeError("cannot join thread before it is started")
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
+312 569 with _counter_lock:
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
+file threads_iterators_shared.cppm threads_iterators_shared.py
+32 18 self.lengths = map(len, words)
+38 19 self.long = filter(lambda w: len(w) > 2, words)
+44 13 class Held:
+69 53 def rest():
+file threads_iterators_shared.impl.cpp threads_iterators_shared.py
+30 14 def __init__(self, words):
+35 15 self.words = iter(words)
+36 16 self.pairs = zip(words, words)
+38 17 self.numbered = enumerate(words, 1 << 70)
+44 18 self.lengths = map(len, words)
+48 19 self.long = filter(lambda w: len(w) > 2, words)
+f 31 51 14 __init__
+54 21 def step(self, bad):
+62 22 for w in self.words:
+68 23 if w not in TABLE:
+69 24 bad.append(w)
+77 25 for a, b in self.pairs:
+81 26 if a not in TABLE or b not in TABLE:
+83 27 bad.append(a)
+91 28 for i, w in self.numbered:
+97 29 if i < 1 << 70 or w not in TABLE:
+103 30 bad.append(w)
+111 31 for n in self.lengths:
+113 32 if not 1 <= n <= 4:
+115 33 bad.append(str(n))
+123 34 for w in self.long:
+125 35 if len(w) <= 2:
+126 36 bad.append(w)
+129 34 for w in self.long:
+f 55 130 21 step
+133 18 self.lengths = map(len, words)
+139 19 self.long = filter(lambda w: len(w) > 2, words)
+145 39 def walk(bad):
+153 40 for w in FORWARD:
+156 41 if w not in TABLE:
+157 42 bad.append(w)
+164 43 for w in BACK:
+167 44 if w not in TABLE:
+168 45 bad.append(w)
+171 43 for w in BACK:
+f 146 172 39 walk
+174 53 def rest():
+182 54 for w in last:
+184 55 if w not in TABLE:
+185 56 bad.append(w)
+f 175 189 53 rest
+192 48 def main():
+205 49 held = Held(WORDS)
+207 50 last = reversed(TABLE)
+210 51 bad = []
+212 53 def rest():
+214 58 ts = [Thread(target=held.step, args=(bad,)) for _ in range(3)]
+234 59 ts += [Thread(target=walk, args=(bad,)) for _ in range(2)]
+249 60 ts += [Thread(target=rest) for _ in range(2)]
+264 61 for t in ts:
+266 62 t.start()
+268 63 for t in ts:
+270 64 t.join()
+274 65 print(bad, list(FORWARD), list(held.words), list(last))
+f 193 298 48 main
+301 3 """Built-in iterators of values of one type that several threads step: each gets elements of theirs, and nothing worse."""
+307 7 WORDS = [str(i) for i in range(2000)]
+317 8 TABLE = {w: i for i, w in enumerate(WORDS)}
+331 9 FORWARD = iter(WORDS)
+334 10 BACK = reversed(WORDS)
+338 68 main()
+f 302 339 1 <module>
+343 3 """Built-in iterators of values of one type that several threads step: each gets elements of theirs, and nothing worse."""

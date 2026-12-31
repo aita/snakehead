@@ -287,7 +287,7 @@ str attrs(Swapped* o)
     SNK_DEF("attrs", 56, str);
 
     // L57: return ",".join([k for k in vars(o)])
-    list<str> comp;  SNK_ROOTS(comp);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp);
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     for (str k : tmp_1) {  SNK_GC_WITH(tmp_1, k); SNK_POLL(57);
         comp.append(k);

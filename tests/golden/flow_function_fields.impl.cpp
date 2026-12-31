@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module flow_function_fields;
@@ -102,13 +103,16 @@ Any chain()
     SNK_DEF("chain", 25, Any);
 
     Any t = py::dyn::unbound();
-    py::fn<Any(Any, Any)> add = add_closure_0{};
+            SNK_ROOTS(t, (py::fn<Any(Any, Any)>) add, (py::fn<Any(Any, Any)>) double_,
+                    (Record*) record, (Any) tmp_1, (Task*) tmp_2, (Record*) record_1);
+    py::fn<Any(Any, Any)> add = py::fn<Any(Any, Any)>::anew(add_closure_0{});
+            SNK_KEEP(add); SNK_GC();
 
-    py::fn<Any(Any, Any)> double_ = double_closure_1{};
+    py::fn<Any(Any, Any)> double_ = py::fn<Any(Any, Any)>::anew(double_closure_1{});
+            SNK_KEEP(double_); SNK_GC();
 
     // L34: t = Task(None, Record(), add)
-    Record* record = py::init(py::make<Record>());
-            SNK_ROOTS(t, add, double_, record, (Any) tmp_1, (Task*) tmp_2, (Record*) record_1);
+    Record* record = py::init(py::make<Record>());  SNK_KEEP(record);
     Any tmp_1 = py::dyn::function(py::fn<Any(Any, Any)>(add),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"record", 0, false}, {"step", 0, false}};
@@ -132,22 +136,14 @@ Any chain()
     return t;
 }
 
-Any lambda_closure_2::operator()(Any x)
+Int lambda_closure_2::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(x);
-
-    // L55: x * 2
-    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    return x * 2;
 }
 
-Any lambda_closure_3::operator()(Any s)
+str lambda_closure_3::operator()(str s)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(s);
-
-    // L55: s + "!"
-    Any tmp_1 = py::dyn::add(s, py::box(str("!")));  SNK_DROP(s); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    return s + "!";
 }
 
 // L46: def main():
@@ -163,8 +159,8 @@ void main()
     static constinit const py::dyn::Site site_link_1{"link"};
     Any t = py::dyn::unbound();
     Any total = py::dyn::unbound();
-            SNK_ROOTS((Any) t, (Any) total, (Any) tmp_1, (Int) snk_u, (Any) tmp_4, (Any) held55,
-                    (Any) held55_2);
+            SNK_ROOTS((Any) t, (Any) total, (Any) tmp_1, (Int) snk_u, (Any) tmp_4, (list<Int>) xs,
+                    (py::fn<Int(Int)>) f, (list<std::variant<Int, str>>) each_1, (list<str>) xs_1);
     t = flow_function_fields::chain();  SNK_KEEP(t); SNK_CHECK(47);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     while (!t.is_none()) {  SNK_GC_POLL(49);
@@ -194,18 +190,19 @@ void main()
                 : py::dyn::object_attr<Task>(site_link_1, t, true);  SNK_CHECK(53);
         t = py::box(tmp_7);  SNK_KEEP(t);
     }
-            SNK_DROP(t); SNK_GC();
-    py::print(total);  SNK_DROP(total); SNK_CHECK_GC(54);
+            SNK_GC();
+    py::print(total);  SNK_CHECK_GC(54);
     // L55: print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-    list<Int> xs = list<Int>{1, 2, 3};
-    py::fn<Any(Any)> f = lambda_closure_2{};
-    list<Any> each_1 = flow_function_fields::each<Int>(xs, f);  SNK_CHECK(55);
-    Any held55 = py::box(each_1);  SNK_KEEP(held55); SNK_GC();
-    list<str> xs_1 = list<str>{"a", "b"};
-    py::fn<Any(Any)> f_1 = lambda_closure_3{};
-    list<Any> each_2 = flow_function_fields::each<str>(xs_1, f_1);  SNK_CHECK(55);
-    Any held55_2 = py::box(each_2);  SNK_KEEP(held55_2); SNK_GC();
-    py::print_in_turn(held55, held55_2);  SNK_DROP(held55, held55_2); SNK_CHECK_GC(55);
+    list<Int> xs = list<Int>{1, 2, 3};  SNK_KEEP(xs);
+    py::fn<Int(Int)> f = py::fn<Int(Int)>::anew(lambda_closure_2{});  SNK_KEEP(f); SNK_GC();
+    list<std::variant<Int, str>> each_1 = flow_function_fields::each<Int>(xs, f);
+            SNK_KEEP(each_1); SNK_CHECK(55);
+    list<str> xs_1 = list<str>{"a", "b"};  SNK_KEEP(xs_1);
+    py::fn<str(str)> f_1 = py::fn<str(str)>::anew(lambda_closure_3{});
+            SNK_DROP(f, t, total, xs); SNK_GC_WITH(f_1);
+    list<std::variant<Int, str>> each_2 = flow_function_fields::each<str>(xs_1, f_1);
+            SNK_DROP(xs_1); SNK_CHECK(55);
+    py::print(each_1, each_2);  SNK_DROP(each_1); SNK_CHECK_GC(55);
 }
 
 // flow_function_fields.py's top, which the initialisation runs.

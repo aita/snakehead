@@ -1,0 +1,83 @@
+snakehead-sourcemap 1
+file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
+40 29 class float_info:
+file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
+31 36 def __init__(self) -> None:
+33 37 self.max = 1.7976931348623157e308
+34 38 self.max_exp = 1024
+35 39 self.max_10_exp = 308
+36 40 self.min = 2.2250738585072014e-308
+37 41 self.min_exp = -1021
+38 42 self.min_10_exp = -307
+39 43 self.dig = 15
+40 44 self.mant_dig = 53
+41 45 self.epsilon = 2.220446049250313e-16
+42 46 self.radix = 2
+43 47 self.rounds = 1
+47 49 def __repr__(self) -> str:
+57 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+59 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+63 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+66 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+74 21 def _platform() -> str: ...
+84 24 _sys_platform: str = _platform()
+87 25 _sys_byteorder: str = "little"
+88 26 _sys_maxunicode: int = 0x10FFFF
+90 55 _sys_float_info = float_info()
+96 24 _sys_platform: str = _platform()
+file math.cppm ../../stdlib/math.py
+57 181 def pow(x: float, y: float, /) -> float:
+file math.impl.cpp ../../stdlib/math.py
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
+file dynamic_pow_last_digit.cppm dynamic_pow_last_digit.py
+file dynamic_pow_last_digit.impl.cpp dynamic_pow_last_digit.py
+30 10 def square(x):
+35 11 return x**2
+f 31 38 10 square
+41 14 def square_by_float(x):
+46 15 return x**2.0
+f 42 49 14 square_by_float
+52 18 def inverse(x):
+57 19 return x**-1.0
+f 53 60 18 inverse
+63 22 def power_of_two(x):
+68 23 return 2.0**x
+f 64 71 22 power_of_two
+74 26 def by_math(x):
+79 27 return math.pow(x, 2.0)
+f 75 81 26 by_math
+84 30 def by_name(x, n):
+89 31 return x**n
+f 85 92 30 by_name
+95 3 """x ** 2.0, x ** -1.0, 2.0 ** x and math.pow() are what the C library's pow() gives, to the last digit, and not x * x, 1.0 / x or exp2(x),
+101 6 import math
+103 35 if sys.platform != "win32":
+112 37 square(-1.3e11),
+113 38 square(1.3e11),
+114 40 square_by_float(1.3e11),
+115 41 by_math(1.3e11),
+116 42 by_name(1.3e11, 2.0),
+117 36 print(
+118 37 square(-1.3e11),
+119 38 square(1.3e11),
+120 40 square_by_float(1.3e11),
+121 41 by_math(1.3e11),
+122 42 by_name(1.3e11, 2.0),
+124 44 unlike = 0
+125 45 for i in range(1, 4000):
+131 46 x = i * 1e9 + 1e5
+137 47 a = square(x)
+143 48 if a != x * x:
+147 49 unlike += 1
+153 50 if a != by_name(x, 2.0) or a != by_math(x) or a != square_by_float(x):
+172 51 print("another square", x)
+176 52 y = i / 7.0
+184 53 if inverse(y) != by_name(y, -1.0) or power_of_two(y / 9.0) != by_name(2.0, y / 9.0):
+199 54 print("another power", y)
+204 55 if sys.platform != "win32":
+205 56 print(unlike)
+f 96 207 1 <module>
+211 3 """x ** 2.0, x ** -1.0, 2.0 ** x and math.pow() are what the C library's pow() gives, to the last digit, and not x * x, 1.0 / x or exp2(x),

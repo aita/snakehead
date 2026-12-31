@@ -41,7 +41,7 @@ using py::Any, py::Int, py::Object, py::Optional, py::bytes, py::str;
 
 export namespace snk::hmac {
 
-// L65: class HMAC:
+// L67: class HMAC:
 // RFC 2104 HMAC class.  Also complies with RFC 4231.
 //
 // This supports the API for Cryptographic Hash Functions (PEP 247).
@@ -95,14 +95,14 @@ bool compare_digest(Any a, Any b);
 
 namespace snk::hmac {
 
-// L58: def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
+// L60: def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
 ::snk::hashlib::Hash_* _hash(Any digestmod, bytes data);
 
 }  // namespace snk::hmac
 
 export namespace snk::hmac {
 
-// L133: def new(key: bytes, msg: bytes | None = None, digestmod: Any = "") -> HMAC:
+// L135: def new(key: bytes, msg: bytes | None = None, digestmod: Any = "") -> HMAC:
 // Create a new hashing object and return it.
 //
 // key: bytes, The starting key for the hash.
@@ -120,7 +120,7 @@ export namespace snk::hmac {
 SNK_SMALL HMAC* new_(bytes key, Optional<bytes> msg = Optional<bytes>{py::nothing},
         Any digestmod = py::box(str("")));
 
-// L152: def digest(key: bytes, msg: bytes, digest: Any) -> bytes:
+// L154: def digest(key: bytes, msg: bytes, digest: Any) -> bytes:
 // Fast inline implementation of HMAC.
 //
 // key: bytes, The key for the keyed hash object.

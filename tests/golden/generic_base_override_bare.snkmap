@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file generic_base_override_bare.cppm generic_base_override_bare.py
+31 7 class Base[T]:
+50 8 def __init__(self) -> None:
+54 9 self.xs: list[T] = []
+f 51 55 8 __init__
+58 11 def _put(self, item: T) -> None:
+60 12 self.xs.append(item)
+64 14 def put(self, item: T) -> None:
+68 15 self._put(item)
+f 65 69 14 put
+83 18 class Middle[T](Base[T]):
+103 22 class Numbers(Base[int]):
+114 27 class Texts(Middle[str]):
+125 32 class Pairs[K, V]:
+140 33 def shown(self, key: K, value: V) -> str:
+142 34 return "?"
+146 36 def text(self, key: K, value: V) -> str:
+151 37 return "<" + self.shown(key, value) + ">"
+f 147 153 36 text
+164 40 class Own(Pairs[str, int]):
+file generic_base_override_bare.impl.cpp generic_base_override_bare.py
+25 23 def _put(self, item):
+29 24 super()._put(item + 1)
+f 26 30 23 _put
+33 28 def _put(self, item):
+37 29 super()._put(item + "!")
+f 34 38 28 _put
+41 41 def shown(self, key, value):
+46 42 return key.upper() + str(value + 1)
+f 42 49 41 shown
+52 45 n = Numbers()
+62 46 n.put(1)
+64 47 t = Texts()
+66 48 t.put("a")
+68 49 print(n.xs, t.xs, Own().text("k", 1))
+f 53 72 1 <module>
+76 45 n = Numbers()

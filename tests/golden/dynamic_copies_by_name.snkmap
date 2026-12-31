@@ -1,0 +1,46 @@
+snakehead-sourcemap 1
+file operator_.cppm ../../stdlib/operator.py
+file operator_.impl.cpp ../../stdlib/operator.py
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+37 344 class methodcaller:
+file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
+30 352 def __init__(self, name, /, *args, **kwargs):
+37 353 self._snk_name = name
+38 354 if not isinstance(self._snk_name, str):
+40 355 raise TypeError("method name must be a string")
+42 356 self._snk_args = args
+43 357 self._snk_kwargs = kwargs
+47 359 def __call__(self, obj, /):
+52 360 return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
+61 362 def __repr__(self):
+72 363 args = [repr(self._snk_name)]
+82 364 args.extend([repr(a) for a in self._snk_args])
+93 365 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
+110 366 return f"operator.methodcaller({', '.join(args)})"
+g 144
+145 366 return f"operator.methodcaller({', '.join(args)})"
+g 149
+150 366 return f"operator.methodcaller({', '.join(args)})"
+g 152
+153 366 return f"operator.methodcaller({', '.join(args)})"
+file dynamic_copies_by_name.cppm dynamic_copies_by_name.py
+28 7 class Box:
+file dynamic_copies_by_name.impl.cpp dynamic_copies_by_name.py
+29 8 def __init__(self, v):
+31 9 self.v = v
+35 11 def scaled(self, k):
+65 12 k = k + 1
+67 13 return self.v * k
+f 36 69 11 scaled
+72 4 import operator
+78 16 b = Box(3)
+83 17 print(b.scaled(2), b.scaled(0.5))
+89 18 print(operator.methodcaller("scaled", 2)(b), getattr(b, "scaled")(1.5))
+f 73 101 1 <module>
+105 4 import operator
+g 148
+149 4 import operator
+g 151
+152 4 import operator

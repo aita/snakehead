@@ -15,7 +15,6 @@
 // users (no pwd module).
 module;
 
-#include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -42,7 +41,7 @@ inline str defpath{};
 inline Optional<str> altsep = Optional<str>{std::monostate{}};
 inline str devnull{};
 
-// L44: def join(a: StrPath, *p: StrPath) -> str:
+// L46: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -50,13 +49,7 @@ inline str devnull{};
 str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
         tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>> p);
 
-// L96: def splitroot(p: StrPath) -> tuple[str, str, str]:
-// Split a pathname into drive, root and tail.
-//
-// The tail contains anything after the root.
-std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLike*, str> p);
-
-// L134: def expanduser(path: StrPath) -> str:
+// L142: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path);
@@ -65,25 +58,36 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 namespace snk::posixpath {
 
-// L150: def _is_word(c: str) -> bool:
+// L158: def _is_word(c: str) -> bool:
 SNK_SMALL bool _is_word(str c);
 
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
 
-// L154: def expandvars(path: StrPath) -> str:
+// L162: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
 str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L186: def normpath(path: StrPath) -> str:
-// Normalize path, eliminating double slashes, etc.
-str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path);
+}  // namespace snk::posixpath
 
-// L204: def abspath(path: StrPath) -> str:
+namespace snk::posixpath {
+
+// L195: def _normal(name: str, /) -> str:
+SNK_SMALL str _normal(str name);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L198: def normpath(path: StrPath) -> str:
+// Normalize path, eliminating double slashes, etc.
+SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path);
+
+// L203: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
+str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

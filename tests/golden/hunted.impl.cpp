@@ -82,7 +82,7 @@ SNK_SMALL void Tree::reset()
     SNK_DEF("reset", 193, void);
 
     this->kids = py::stored<Optional<list<Tree*>>>(this,
-            Optional<list<Tree*>>{py::some, list<Tree*>()});  SNK_GC_WITH(this);  SNK_ROOTS(this);
+            Optional<list<Tree*>>{py::some, list<Tree*>::to_fill()});  SNK_ROOTS(this);
     this->tags = py::stored<Optional<dict<str, Int>>>(this,
             Optional<dict<str, Int>>{py::some, dict<str, Int>()});  SNK_GC();
 }
@@ -369,8 +369,8 @@ void smallest_int()
     std::int64_t best = (-std::int64_t{9223372036854775807} - 1);  SNK_GC();
     list<Int> xs{py::int_constant<LOWEST>(), best, std::int64_t{-4611686018427387904}};
             SNK_KEEP(xs);
-    py::print(best, xs, best + 1, py::format(py::format_int(py::int_constant<LOWEST>(), "x")),
-            LOWEST == best);  SNK_DROP(xs); SNK_CHECK_GC(95);
+    py::print(best, xs, best + 1, py::format_int(py::int_constant<LOWEST>(), "x"), LOWEST == best);
+            SNK_DROP(xs); SNK_CHECK_GC(95);
     // L96: for i in range(LOWEST, LOWEST + 2):
     //          print(i)
     Int i_from_1 = py::int_constant<LOWEST>();
@@ -452,7 +452,7 @@ void narrowed_in_values()
     list<Link*> ns{lst, lst->nxt, nullptr};  SNK_DROP(lst);
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) ==
     //         1)
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(ns));  SNK_KEEP(comp);
     for (Link* n : ns) {  SNK_GC_WITH(ns, n); SNK_POLL(137);
         comp.append(n != none && n->v > 1);
     }
@@ -488,7 +488,7 @@ void subclass_branches()
     // L168: print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else
     //         "-", maybe_shade(0) is None)
     str name_1 = b->name();  SNK_KEEP(name_1); SNK_DROP(b);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(168);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -525,7 +525,8 @@ void empty_strs()
     SNK_DEF("empty_strs", 178, void);
 
     str s = "héllo";
-    list<str> parts;  SNK_ROOTS(s, parts, (str) snk_u, (str) snk_u_1, (str) snk_u_2, (str) tmp_1);
+    list<str> parts = list<str>::to_fill();
+            SNK_ROOTS(s, parts, (str) snk_u, (str) snk_u_1, (str) snk_u_2, (str) tmp_1);
     // L184: print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] +
     //         ""))
     str snk_u = py::repr(s.slice(10, py::len(s)));  SNK_KEEP(snk_u); SNK_GC();
@@ -546,7 +547,7 @@ void empty_into_unions()
     Tree* t = py::init(py::make<Tree>(), "r");
             SNK_ROOTS(t, (Optional<list<Int>>) xs, (std::variant<Int, list<str>>) ys);
     t->reset();  SNK_CHECK(202);
-    Optional<list<Int>> xs = Optional<list<Int>>{py::some, list<Int>()};  SNK_KEEP(xs); SNK_GC();
+    Optional<list<Int>> xs = Optional<list<Int>>{py::some, list<Int>::to_fill()};  SNK_KEEP(xs);
     std::variant<Int, list<str>> ys =
             std::variant<Int, list<str>>{std::in_place_index<1>, list<str>{"q"}};  SNK_KEEP(ys);
     // L205: print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
@@ -618,14 +619,14 @@ void self_holding_dataclass()
             SNK_ROOTS(twig_obj, (py::stack<Twig>) twig_obj_1, (Twig*) a, (Twig*) b,
                     (Int) print_arg3);
     Twig* a = py::init_fresh(twig_obj.make(), 0,
-            list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>()),
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>::to_fill()),
             py::init_fresh(py::make<Twig>(), 2,
-            list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>())})});
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>::to_fill())})});
             SNK_KEEP(a); SNK_GC(); SNK_KEEP(twig_obj_1);
     Twig* b = py::init_fresh(twig_obj_1.make(), 0,
-            list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>()),
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>::to_fill()),
             py::init_fresh(py::make<Twig>(), 2,
-            list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>())})});
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>::to_fill())})});
             SNK_KEEP(b); SNK_GC();
     // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
     bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(237);
@@ -633,7 +634,8 @@ void self_holding_dataclass()
     Twig* item_1 = nullptr;
     SNK_REQUIRE(a->kids.item(1, item_1), 237);
     bool print_arg2 = py::py_contains(b->kids, item_1);  SNK_CHECK_GC(237);
-    Int print_arg3 = py::py_count(b->kids, py::init_fresh(py::make<Twig>(), 1, list<Twig*>()));
+    Int print_arg3 = py::py_count(b->kids,
+            py::init_fresh(py::make<Twig>(), 1, list<Twig*>::to_fill()));
             SNK_KEEP(print_arg3); SNK_CHECK_GC(237);
     py::print(py::text_of(a), print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(237);
     // L238: b.kids[1].kids[0].v = 4
@@ -693,7 +695,7 @@ list<list<Int>> triangle(Int n)
             list<Int> prev = rows[-1];
             // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
             list<Int> tmp_1 = list<Int>{1};
-            list<Int> comp;
+            list<Int> comp = list<Int>::to_fill();
             for (std::int64_t i = 0; i < py::len(prev).value() - 1; ) {
                         SNK_GC_WITH(rows, _range_1, _big_1, prev, tmp_1, comp); SNK_POLL(268);
                 const std::int64_t i_end_2 = py::range_block_end(i, py::len(prev).value() - 1, 1);
@@ -713,7 +715,7 @@ list<list<Int>> triangle(Int n)
                 // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] +
                 //         [1])
                 list<Int> tmp_3 = list<Int>{1};
-                list<Int> comp;
+                list<Int> comp = list<Int>::to_fill();
                 for (std::int64_t i = 0; i < py::len(prev).value() - 1; ) {
                             SNK_GC_WITH(rows, prev, tmp_3, comp); SNK_POLL(268);
                     const std::int64_t i_end_1 =

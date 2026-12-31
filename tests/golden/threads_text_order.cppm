@@ -107,7 +107,7 @@ struct Holder : Object {
     static const py::Descriptor descriptor;
     py::member<Shown> s{};
     py::member<Shown> o{};
-    std::variant<Shown*, Int> u{};
+    SNK_FIELD(std::variant<Shown*, Int>) u{};
     std::int64_t n{};
 
     // L30: def __init__(self) -> None:

@@ -1,5 +1,3 @@
-
-
 # SPDX-License-Identifier: MIT
 # Not of polypact's: python_of_ocaml writes this after its copy of the generated parser (--copy NAME=FILE+FILE), whose
 # names it uses.

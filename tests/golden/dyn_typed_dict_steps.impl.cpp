@@ -47,7 +47,7 @@ void show(Any it)
     static constinit const py::dyn::Site site_append_3{"append"};
     Any out_ = py::dyn::unbound();
     Any x = py::dyn::unbound();
-    out_ = py::box(list<Any>());  SNK_GC_WITH(it, out_, x);
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(it, out_, x);
             SNK_ROOTS(out_, x, (Any) _dyn_x_17_8, (py::dyn::Loop) loop_1, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         Any _dyn_x_17_8;  SNK_KEEP(_dyn_x_17_8);
@@ -69,6 +69,33 @@ void show(Any it)
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(21);
 }
 
+Any lambda_closure_0::operator()(Any _value)
+{
+    SNK_DEF("<lambda>", 31, Any);
+
+    // L31: iter
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
+    return tmp_1;
+}
+
+Any lambda_closure_1::operator()(Any _value)
+{
+    SNK_DEF("<lambda>", 35, Any);
+
+    // L35: iter
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
+    return tmp_1;
+}
+
+Any lambda_closure_2::operator()(Any _value)
+{
+    SNK_DEF("<lambda>", 40, Any);
+
+    // L40: iter
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
+    return tmp_1;
+}
+
 // L24: def main():
 void main()
 {
@@ -78,11 +105,8 @@ void main()
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     Any d = py::dyn::unbound();
-    Any e = py::dyn::unbound();
-    Any s = py::dyn::unbound();
-    Any t = py::dyn::unbound();
-            SNK_ROOTS(d, e, s, t, (Any) it, (Any) tmp_1, (dict<str, Int>) tmp_2,
-                    (dict<str, Int>) tmp_3, (Any) tmp_4, (set<Int>) tmp_5, (set<Int>) tmp_6,
+            SNK_ROOTS(d, (Any) it, (Any) tmp_1, (dict<str, Int>) tmp_2, (dict<str, Int>) e,
+                    (Any) tmp_3, (set<Int>) s, (Any) tmp_4, (Any) tmp_5, (set<Int>) t, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) k,
                     (py::dyn::Loop) loop_1);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -100,37 +124,26 @@ void main()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
     dyn_typed_dict_steps::keep(tmp_2);  SNK_CHECK(28);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(29);
-    e = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(e); SNK_CHECK_GC(30);
-    it = py::dyn::iterator_of(e);  SNK_KEEP(it); SNK_CHECK_GC(31);
-    // L32: keep(e)
-    dict<str, Int> tmp_3 = [](const Any& v) -> dict<str, Int> {
-             return py::dyn::to_dict_by<str, Int>(v, "dict[str, int]", py::dyn::Given::Refuse,
-            [](const Any& x) -> str { return py::dyn::to_str(x); },
-            [](const Any& x) -> Int { return py::dyn::to_int(x); }); }(e);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
-    dyn_typed_dict_steps::keep(tmp_3);  SNK_CHECK(32);
+    dict<str, Int> e;  SNK_KEEP(e);
+    // L31: it = iter(e)
+    Any tmp_3 = py::dyn::boxed(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+    it = py::dyn::iterator_of(tmp_3);  SNK_KEEP(it); SNK_CHECK_GC(31);
+    dyn_typed_dict_steps::keep(e);  SNK_CHECK(32);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(33);
-    s = py::dyn::run(py::dyn::Op(49), "set_ofc",
-            {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});  SNK_KEEP(s); SNK_CHECK_GC(34);
-    it = py::dyn::iterator_of(s);  SNK_KEEP(it); SNK_CHECK_GC(35);
+    set<Int> s = py::set_constant<Int>({1, 2, 3});  SNK_KEEP(s); SNK_GC();
+    // L35: it = iter(s)
+    Any tmp_4 = py::dyn::boxed(s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
+    it = py::dyn::iterator_of(tmp_4);  SNK_KEEP(it); SNK_CHECK_GC(35);
     // L36: print(next(it))
-    Any tmp_4 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-    py::print(tmp_4);  SNK_CHECK_GC(36);
-    // L37: grow(s)
-    set<Int> tmp_5 = [](const Any& v) -> set<Int> {
-             return py::dyn::to_set_by<set<Int>, Int>(v, "set[int]", py::dyn::Given::Refuse,
-            [](const Any& x) -> Int { return py::dyn::to_int(x); }); }(s);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(37);
-    dyn_typed_dict_steps::grow(tmp_5);  SNK_CHECK(37);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
+    py::print(tmp_5);  SNK_CHECK_GC(36);
+    dyn_typed_dict_steps::grow(s);  SNK_CHECK(37);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(38);
-    t = py::dyn::empty_set();  SNK_KEEP(t); SNK_CHECK_GC(39);
-    it = py::dyn::iterator_of(t);  SNK_KEEP(it); SNK_CHECK_GC(40);
-    // L41: grow(t)
-    set<Int> tmp_6 = [](const Any& v) -> set<Int> {
-             return py::dyn::to_set_by<set<Int>, Int>(v, "set[int]", py::dyn::Given::Refuse,
-            [](const Any& x) -> Int { return py::dyn::to_int(x); }); }(t);
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(41);
-    dyn_typed_dict_steps::grow(tmp_6);  SNK_CHECK(41);
+    set<Int> t;  SNK_KEEP(t);
+    // L40: it = iter(t)
+    Any tmp_6 = py::dyn::boxed(t);  SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
+    it = py::dyn::iterator_of(tmp_6);  SNK_KEEP(it); SNK_CHECK_GC(40);
+    dyn_typed_dict_steps::grow(t);  SNK_CHECK(41);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(42);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
@@ -146,7 +159,7 @@ void main()
     dyn_typed_dict_steps::show(tmp_9);  SNK_CHECK(46);
     it = py::dyn::iterator_of(d);  SNK_KEEP(it); SNK_CHECK_GC(47);
     py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK_GC(48);
-    py::dyn::run(py::dyn::Op(46), "", {d, py::box(Int(1))});  SNK_CHECK_GC(49);
+    py::dyn::delitem(d, py::box(Int(1)));  SNK_CHECK_GC(49);
     py::dyn::setitem(d, py::box(Int(5)), py::box(Int(6)));  SNK_CHECK_GC(50);
     dyn_typed_dict_steps::show(it);  SNK_CHECK(51);
     it = py::dyn::iterator_of(d);  SNK_KEEP(it); SNK_CHECK_GC(52);
@@ -203,5 +216,13 @@ void snk_h_start()
 
     dyn_typed_dict_steps::snk_h_init();  SNK_CHECK(60);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dyn_typed_dict_steps

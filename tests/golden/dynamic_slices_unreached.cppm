@@ -7,16 +7,18 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_slices_unreached;
 
 import snakehead;
+import re;
 
 namespace snk::dynamic_slices_unreached {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::str;
 
 }  // namespace snk::dynamic_slices_unreached
 
@@ -26,7 +28,7 @@ export namespace snk::dynamic_slices_unreached {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> h{};
+    Any h{};
     Any dyn_attrs_{};
 
     // L6: def __init__(self, items=None):
@@ -39,12 +41,12 @@ struct H : Object {
     void clear(Any name);
 
     // L13: def add(self, _name, **_params):
-    SNK_SMALL void add(Any _name, dict<str, Any> snk_u_Zudyn_Zuparams);
+    void add(str _name, dict<str, Int> _params);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any R{};
+inline ::snk::re::Pattern<str>* R{};
 inline H* h{};
 
 // The module variables that hold references: roots of the collector.

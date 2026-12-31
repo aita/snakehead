@@ -110,13 +110,14 @@ void main()
 {
     SNK_DEF("main", 57, void);
 
-    list<list<str>> comp;
-    const bool comp_own_1 = comp.unshared();
+    list<list<str>> comp = list<list<str>>::to_fill();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu58_28 = 0; ZuZu58_28 < 3; ZuZu58_28++) {  SNK_GC_WITH(comp);
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;
-    list<::snk::threading::Thread*> comp_2;
+    list<::snk::threading::Thread*> comp_2 =
+            list<::snk::threading::Thread*>::with_room(py::room_of(outs));
             SNK_ROOTS(outs, comp_2, (list<str>) out_Zu59_9, (fn<void()>) _call1_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
@@ -158,12 +159,14 @@ void main()
     bool chain_1 = false;
     list<str> item_3 = py::unfilled<list<str>>();
     SNK_REQUIRE(outs.item(1, item_3), 66);  SNK_KEEP(item_3);
-    str tmp_2 = str(" ").join(item_3);  SNK_KEEP(tmp_2); SNK_DROP(item_3); SNK_GC();
+    str tmp_2 = str(" ").join(
+            py::line_arg(item_3));  SNK_KEEP(tmp_2); SNK_DROP(item_3); SNK_GC();
     chain_1 = tmp_1 == tmp_2;  SNK_DROP(tmp_1);
     if (chain_1) {
         list<str> item_4 = py::unfilled<list<str>>();
         SNK_REQUIRE(outs.item(2, item_4), 66);  SNK_KEEP(item_4);
-        chain_1 = tmp_2 == str(" ").join(item_4);  SNK_DROP(item_4); SNK_GC();
+        chain_1 = tmp_2 == str(" ").join(
+                py::line_arg(item_4));  SNK_DROP(item_4); SNK_GC();
     }
             SNK_DROP(outs, tmp_2);
     py::print(chain_1, py::len(py::load_global(threads_faults::LIST)),

@@ -8,33 +8,33 @@ g 33
 41 21 return 7
 45 24 def make(n: int) -> list[Node | None]:
 49 25 return [None for _ in range(n)]
-f 46 78 24 make
-81 28 def count(xs: list[Node | None]) -> int:
-86 29 return len([x for x in xs if x is not None])
-f 82 93 28 count
-96 32 def twice(x: int) -> int:
-98 33 return 2 * x
-102 36 def main() -> None:
-107 37 slots = make(3)
-109 38 print(slots, count(slots))
-111 39 slots[1] = Node(5)
-113 40 print(slots, count(slots))
-116 42 grid: list[list[Node | None]] = [[None for _ in range(2)] for _ in range(2)]
-136 43 grid[1][0] = Node(1)
-137 44 print(grid)
-139 46 by_name: dict[str, Node | None] = {name: None for name in ("a", "b")}
-152 47 by_name["b"] = Node(2)
-153 48 print(by_name)
-155 50 boxes: list[Sized | None] = [None for _ in range(2)]
-163 51 boxes[0] = Box()
-165 52 print([0 if b is None else b.size() for b in boxes])
-178 54 calls: list[Callable[[int], int] | None] = [None for _ in range(2)]
-186 55 calls[1] = twice
-187 56 for f in calls:
-188 57 print(-1 if f is None else f(4))
-192 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
-205 60 print(mixed)
-207 61 print(count([None for _ in range(4)]))
-f 103 213 36 main
-216 64 main()
-f 217 221 1 <module>
+f 46 51 24 make
+54 28 def count(xs: list[Node | None]) -> int:
+59 29 return len([x for x in xs if x is not None])
+f 55 66 28 count
+69 32 def twice(x: int) -> int:
+71 33 return 2 * x
+75 36 def main() -> None:
+83 37 slots = make(3)
+85 38 print(slots, count(slots))
+87 39 slots[1] = Node(5)
+89 40 print(slots, count(slots))
+92 42 grid: list[list[Node | None]] = [[None for _ in range(2)] for _ in range(2)]
+106 43 grid[1][0] = Node(1)
+107 44 print(grid)
+109 46 by_name: dict[str, Node | None] = {name: None for name in ("a", "b")}
+122 47 by_name["b"] = Node(2)
+123 48 print(by_name)
+125 50 boxes: list[Sized | None] = [None for _ in range(2)]
+128 51 boxes[0] = Box()
+130 52 print([0 if b is None else b.size() for b in boxes])
+143 54 calls: list[Callable[[int], int] | None] = [None for _ in range(2)]
+148 55 calls[1] = twice
+149 56 for f in calls:
+150 57 print(-1 if f is None else f(4))
+154 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
+167 60 print(mixed)
+169 61 print(count([None for _ in range(4)]))
+f 76 172 36 main
+175 64 main()
+f 176 180 1 <module>

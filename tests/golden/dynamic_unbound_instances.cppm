@@ -32,118 +32,23 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    template <class T> Any pick(T x, bool bind);
+    // L24: def pick(self, x, bind):
+    Any pick(Any x, Any bind);
+
+    // L24: def pick(self, x, bind):
+    Any snk_h_ov200_pick(Int x, bool bind);
+
+    // L24: def pick(self, x, bind):
+    Any snk_h_ov250_pick(str x, bool bind);
 
     void trace_fields(py::Tracer& t) const;
 };
-// L24: def pick(self, x, bind):
-template <> inline Any Box::pick<Int>(Int x, bool bind)
-{
-    SNK_DEF("pick", 24, Any);
 
-    Any result = {};
-    bool returning = false;
-    Any y = py::dyn::unbound();
-    if (bind) {
-        y = py::box(list<Any>{py::box(x)});  SNK_GC_WITH(this, x, result, y);
-    }
-    SNK_TRY {
-        // L28: return y
-        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(28);
-        result = tmp_1;
-        returning = true;
-    } SNK_EXCEPT(UnboundLocalError) {
-        returning = false;
-        result = py::box(x);  SNK_GC_WITH(this, x, result, y);
-        returning = true;
-    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left();
-    if (returning)
-        return result;  SNK_DROP(result); SNK_GC();
-    return Any();
-}
-// L24: def pick(self, x, bind):
-template <> inline Any Box::pick<str>(str x, bool bind)
-{
-    SNK_DEF("pick", 24, Any);
+// L5: def maybe(x, bind):
+Any snk_h_ov200_maybe(Int x, bool bind);
 
-    Any result = {};
-    bool returning = false;
-    Any y = py::dyn::unbound();
-    if (bind) {
-        y = py::box(list<Any>{py::box(x)});  SNK_GC_WITH(this, x, result, y);
-    }
-    SNK_TRY {
-        // L28: return y
-        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(28);
-        result = tmp_1;
-        returning = true;
-    } SNK_EXCEPT(UnboundLocalError) {
-        returning = false;
-        result = py::box(x);  SNK_GC_WITH(this, x, result, y);
-        returning = true;
-    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left();
-    if (returning)
-        return result;  SNK_DROP(result); SNK_GC();
-    return Any();
-}
-
-template <class T> SNK_SMALL Any maybe(T x, bool bind);
-
-template <> inline Any maybe<Int>(Int x, bool bind)
-{
-    SNK_DEF("maybe", 5, Any);
-
-    Any result = {};
-    bool returning = false;
-    Any y = py::dyn::unbound();
-    if (bind) {
-        y = py::box(x);  SNK_GC_WITH(x, result, y);
-    }
-            SNK_ROOTS(result);
-    SNK_TRY {
-        // L9: return y
-        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(9);
-        result = tmp_1;  SNK_KEEP(result);
-        returning = true;
-    } SNK_EXCEPT(UnboundLocalError, e) {
-        returning = false;
-        // L11: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_TRY
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
-}
-
-template <> inline Any maybe<str>(str x, bool bind)
-{
-    SNK_DEF("maybe", 5, Any);
-
-    Any result = {};
-    bool returning = false;
-    Any y = py::dyn::unbound();
-    if (bind) {
-        y = py::box(x);  SNK_GC_WITH(x, result, y);
-    }
-            SNK_ROOTS(result);
-    SNK_TRY {
-        // L9: return y
-        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(9);
-        result = tmp_1;  SNK_KEEP(result);
-        returning = true;
-    } SNK_EXCEPT(UnboundLocalError, e) {
-        returning = false;
-        // L11: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_TRY
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
-}
+// L5: def maybe(x, bind):
+Any snk_h_ov250_maybe(str x, bool bind);
 
 template <class T> SNK_SMALL Any last(list<T> xs);
 
@@ -198,7 +103,7 @@ template <> inline Any last<str>(list<str> xs)
 }
 
 // L33: def alone(bind):
-str alone(bool bind);
+Any alone(bool bind);
 
 // dynamic_unbound_instances.py's top, which the initialisation runs.
 void snk_h_top();

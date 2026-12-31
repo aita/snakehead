@@ -101,7 +101,7 @@ str cut(str s)
     SNK_DEF("cut", 13, str);
 
     // L13: return "?".join([p.split(" at 0x")[0] for p in s.split(">")])
-    list<str> comp;  SNK_ROOTS(s, comp, (list<str>) tmp_1, (str) p);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(s, comp, (list<str>) tmp_1, (str) p);
     list<str> tmp_1 = s.split(">");  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(13);
     for (str p : tmp_1) {  SNK_KEEP(p); SNK_GC_POLL(13);
         list<str> tmp_2 = p.split(" at 0x");  SNK_CHECK(13);

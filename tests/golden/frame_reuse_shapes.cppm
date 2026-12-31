@@ -29,7 +29,7 @@ struct Acc : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<Int> big{};
+    list<Int> big = py::unfilled<list<Int>>();
 
     // L7: def __init__(self, n: int, big: list[int]) -> None:
     SNK_SMALL void init_(Int n, list<Int> big);

@@ -7,7 +7,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_init_calls_method;
@@ -17,7 +20,7 @@ import snakehead;
 namespace snk::dyn_init_calls_method {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::Object, py::fn, py::list, py::str;
+using py::Any, py::AttributeError, py::Int, py::Object, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_init_calls_method.py";
 
@@ -27,17 +30,15 @@ SNK_SMALL void Store::init_(str name)
     SNK_DEF("__init__", 7, void);  SNK_ROOTS(this, name);
 
     py::set_field(this, &Store::root, &Store::fields_set_, 0) = py::stored<str>(this, _place(name));
-            SNK_GC();
-    // L9: self.parts = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_DROP(name); SNK_CHECK(9); SNK_GC_WITH(tmp_1);
-    py::set_field(this, &Store::parts, &Store::fields_set_, 1) = py::stored<Any>(this, tmp_1);
+            SNK_DROP(name); SNK_GC();
+    py::set_field(this, &Store::parts, &Store::fields_set_, 1) =
+            py::stored<dict<str, str>>(this, dict<str, str>());  SNK_GC();
     _scan();  SNK_CHECK(10);
     // L11: self.count = len(self.parts)
     SNK_REQUIRE(py::field_set_ok(this, &Store::fields_set_, 1, "parts"), 11);
-    Int tmp_2 = py::dyn::len(py::get_field(this, &Store::parts, &Store::fields_set_, 1, "parts"));
-            SNK_CHECK(11);
-    py::set_field(this, &Store::count, &Store::fields_set_, 2) = py::stored<Int>(this, tmp_2);
+    py::set_field(this, &Store::count, &Store::fields_set_, 2) =
+            py::stored<Int>(this,
+            py::len(py::get_field(this, &Store::parts, &Store::fields_set_, 1, "parts")));
 }
 
 // L13: def _place(self, name):
@@ -52,17 +53,13 @@ void Store::_scan()
     SNK_DEF("_scan", 16, void);
 
     {
-        auto&& held = list<str>{"A", "B"};
-                SNK_ROOTS(this, (py::shadow::ErasedWide) held, (str) k, (Any) snk_u);
-                SNK_KEEP(held);
-        for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(17);
+        auto held = list<str>{"A", "B"};
+        for (str k : held) {  SNK_GC_WITH(this, held, k); SNK_POLL(17);
             // L18: self.parts[k] = self.root + k
             SNK_REQUIRE(py::field_set_ok(this, &Store::fields_set_, 0, "root"), 18);
-            Any snk_u = py::box(py::get_field(this, &Store::root, &Store::fields_set_, 0, "root") +
-                    k);  SNK_KEEP(snk_u);
+            str snk_u = py::get_field(this, &Store::root, &Store::fields_set_, 0, "root") + k;
             SNK_REQUIRE(py::field_set_ok(this, &Store::fields_set_, 1, "parts"), 18);
-            py::dyn::setitem(py::get_field(this, &Store::parts, &Store::fields_set_, 1, "parts"),
-                    py::box(k), snk_u);  SNK_DROP(snk_u); SNK_CHECK(18);
+            py::get_field(this, &Store::parts, &Store::fields_set_, 1, "parts").set(k, snk_u);
         }
     }
 }
@@ -74,71 +71,65 @@ void Sheets::init_(Store* store, bool early)
 
     py::set_field(this, &Sheets::store, &Sheets::fields_set_, 1) = store;
     py::set_field(this, &Sheets::names, &Sheets::fields_set_, 2) =
-            py::stored<list<Any>>(this, list<Any>());  SNK_GC_WITH(this, store);
-            SNK_ROOTS(this, store, (Any) tmp_1);
+            py::stored<list<str>>(this, list<str>::to_fill());  SNK_ROOTS(this, store);
     if (early) {
-        get(py::box(str("A")));  SNK_CHECK_GC(26);
+        get("A");  SNK_CHECK_GC(26);
     }
     // L27: self._read(store.parts["A"])
     SNK_REQUIRE(py::field_set_ok(store, &Store::fields_set_, 1, "parts"), 27);
-    Any tmp_1 =
-            py::dyn::getitem(py::get_field(store, &Store::parts, &Store::fields_set_, 1, "parts"),
-            py::box(str("A")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    _read(tmp_1);  SNK_CHECK(27);
-    // L28: self.cache = {}
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_DROP(store, tmp_1); SNK_CHECK(28); SNK_GC_WITH(tmp_2);
-    py::set_field(this, &Sheets::cache, &Sheets::fields_set_, 3) = py::stored<Any>(this, tmp_2);
-    get(py::box(str("B")));  SNK_CHECK_GC(29);
+    str item_1{};
+    SNK_REQUIRE(py::get_field(store, &Store::parts, &Store::fields_set_, 1, "parts").item("A",
+            item_1), 27);  SNK_DROP(store);
+    _read(item_1);  SNK_CHECK_GC(27);
+    py::set_field(this, &Sheets::cache, &Sheets::fields_set_, 3) =
+            py::stored<dict<str, str>>(this, dict<str, str>());  SNK_GC();
+    get("B");  SNK_CHECK(29);
 }
 
 // L31: def _read(self, data):
-SNK_SMALL void Sheets::_read(Any data)
+SNK_SMALL void Sheets::_read(str data)
 {
     SNK_DEF("_read", 31, void);
 
+    // L32: self.names
+    SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "names"), 32);
+            SNK_ROOTS(this, data);
+    py::dyn::own_list(py::get_field(this, &Sheets::names, &Sheets::fields_set_, 2, "names"));
+            SNK_CHECK_GC(32);
     // L32: self.names.append(data)
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "names"), 32);
     py::get_field(this, &Sheets::names, &Sheets::fields_set_, 2, "names").append(data);
-            SNK_CHECK(32);  SNK_ROOTS(this);
-    // L33: self.width = len(data)
-    Int tmp_1 = py::dyn::len(data);  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
-    py::set_field(this, &Sheets::width, &Sheets::fields_set_, 0) = py::stored<Int>(this, tmp_1);
+    py::set_field(this, &Sheets::width, &Sheets::fields_set_, 0) =
+            py::stored<Int>(this, py::len(data));
 }
 
 // L35: def get(self, k):
-SNK_SMALL Any Sheets::get(Any k)
+SNK_SMALL str Sheets::get(str k)
 {
-    SNK_DEF("get", 35, Any);
+    SNK_DEF("get", 35, str);
 
     // L36: if k not in self.cache:
     //          self.cache[k] = self.store.parts[k]
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 3, "cache"), 36);
-            SNK_ROOTS(this, k, (Any) tmp_2);
-    bool tmp_1 = py::dyn::is_not_in(k,
-            py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 3, "cache"));
-            SNK_CHECK_GC(36);
-    if (tmp_1) {
+    if (!py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 3, "cache").contains(k)) {
         // L37: self.cache[k] = self.store.parts[k]
         SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 1, "store"), 37);
         SNK_REQUIRE(
                 py::field_set_ok(py::get_field(this, &Sheets::store, &Sheets::fields_set_, 1,
                 "store"), &Store::fields_set_, 1, "parts"), 37);
-        Any tmp_2 =
-                py::dyn::getitem(py::get_field(
-                py::get_field(this, &Sheets::store, &Sheets::fields_set_, 1, "store"),
-                &Store::parts, &Store::fields_set_, 1, "parts"), k);
-                SNK_KEEP(tmp_2); SNK_CHECK(37);
+        str item_1{};
+        SNK_REQUIRE(
+                py::get_field(py::get_field(this, &Sheets::store, &Sheets::fields_set_, 1, "store"),
+                &Store::parts, &Store::fields_set_, 1, "parts").item(k, item_1), 37);
         SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 3, "cache"), 37);
-        py::dyn::setitem(py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 3, "cache"), k,
-                tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(37);
+        py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 3, "cache").set(k, item_1);
     }
     // L38: return self.cache[k]
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 3, "cache"), 38);
-    Any tmp_3 =
-            py::dyn::getitem(py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 3, "cache"),
-            k);  SNK_CHECK(38);
-    return tmp_3;
+    str item_2{};
+    SNK_REQUIRE(py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 3, "cache").item(k,
+            item_2), 38);
+    return item_2;
 }
 
 // L78: def __init__(self, n):
@@ -148,8 +139,9 @@ SNK_SMALL void Sub::init_(Int n)
 
     Reg::init_(n);  SNK_CHECK_GC(79);
     // L80: self.extra = self.total()
-    Any total_1 = total();  SNK_CHECK(80);
-    py::set_field(this, &Sub::extra, &Sub::fields_set_, 0) = py::stored<Any>(this, total_1);
+    std::variant<Int, str> total_1 = total();  SNK_CHECK(80);
+    py::set_field(this, &Sub::extra, &Sub::fields_set_, 0) =
+            py::stored<std::variant<Int, str>>(this, total_1);
     py::set_field(this, &Sub::more, &Sub::fields_set_, 1) = 5;
 }
 
@@ -163,43 +155,37 @@ SNK_SMALL void Sub::reset()
 }
 
 // L87: def total(self):
-Any Sub::total()
+std::variant<Int, str> Sub::total()
 {
-    SNK_DEF("total", 87, Any);
+    SNK_DEF("total", 87, std::variant<Int, str>);
 
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(result);
+    std::variant<Int, str> result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L89: return self.more
         SNK_REQUIRE(py::field_set_ok(this, &Sub::fields_set_, 1, "more"), 89);
-        result = py::box(py::get_field(this, &Sub::more, &Sub::fields_set_, 1, "more"));
-                SNK_KEEP(result); SNK_GC();
-        returning = true;
+        result = std::variant<Int, str>{std::in_place_index<0>,
+                py::get_field(this, &Sub::more, &Sub::fields_set_, 1, "more")};  SNK_KEEP(result);
     } SNK_EXCEPT(AttributeError, e) {
-        returning = false;
         // L91: return repr(e)
         str tmp_1 = py::exception_repr(e);  SNK_CHECK(91); SNK_GC_WITH(tmp_1);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
-        returning = true;
+        result = std::variant<Int, str>{std::in_place_index<1>, tmp_1};
     } SNK_END_TRY
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+    return result;
 }
 
 // L101: def __init__(self, k):
-void Num::init_(Any k)
+void Num::init_(Int k)
 {
     SNK_DEF("__init__", 101, void);
 
     py::set_field(this, &Num::cb, &Num::fields_set_, 0) =
             py::stored<fn<Any()>>(this, lambda_closure_0{this, k});  SNK_ROOTS(this, k);
     setup(k);  SNK_CHECK_GC(103);
-    py::set_field(this, &Num::v, &Num::fields_set_, 1) = py::stored<Any>(this, k);
+    py::set_field(this, &Num::v, &Num::fields_set_, 1) = py::stored<Int>(this, k);
 }
 
 // L106: def setup(self, k):
-void Num::setup(Any k)
+void Num::setup(Int k)
 {
     SNK_DEF("setup", 106, void);  SNK_ROOTS(this);
 
@@ -221,10 +207,10 @@ SNK_SMALL void C::init_(bool f)
 {
     SNK_DEF("__init__", 117, void);
 
+    static constinit const py::dyn::Site site_late_1{"late"};
     start(f);
     if (f) {  SNK_ROOTS(this);
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("late")), py::box(Int(1))});  SNK_CHECK_GC(120);
+        py::dyn::setattr_value(site_late_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(120);
     }
     py::set_field(this, &C::end, &C::fields_set_, 1) = 2;
 }
@@ -276,17 +262,18 @@ SNK_SMALL void B::look()
 }
 
 // L61: def show(self):
-Any Reg::show()
+std::pair<bool, std::variant<Int, str>> Reg::show()
 {
-    SNK_DEF("show", 61, Any);
+    SNK_DEF("show", 61, std::pair<bool, std::variant<Int, str>>);
 
+    static constinit const py::dyn::Site site_last_1{"last"};
     // L62: return hasattr(self, "last"), getattr(self, "last", "none")
-    Any tmp_1 = py::box(py::field_is_set(this, &Reg::fields_set_, 2));  SNK_GC_WITH(this, tmp_1);
-            SNK_ROOTS(this, tmp_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(this), py::box(str("last")), py::box(str("none"))});
+    bool tmp_1 = py::field_is_set(this, &Reg::fields_set_, 2);  SNK_ROOTS(this);
+    Any tmp_2 = py::dyn::getattr_or(site_last_1, py::box(this), py::box(str("none")));
             SNK_CHECK(62); SNK_GC_WITH(tmp_2);
-    return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
+    std::variant<Int, str> tmp_3 = py::dyn::to_union<std::variant<Int, str>>(tmp_2, "int | str");
+            SNK_CHECK(62); SNK_GC_WITH(tmp_3);
+    return {tmp_1, tmp_3};
 }
 
 // L64: def __init__(self, n):
@@ -296,20 +283,27 @@ void Reg::init_(Int n)
 
     static constinit const py::dyn::Site site_append_1{"append"};
     py::set_field(this, &Reg::n, &Reg::fields_set_, 1) = py::stored<Int>(this, n);
-            SNK_ROOTS(this, n, (Any) held67, (Any) held67_2, (Any) held70, (Any) held70_2);
+            SNK_ROOTS(this, n, (std::variant<Int, str>) peek_1,
+                    (std::pair<bool, std::variant<Int, str>>) show_1,
+                    (std::variant<Int, str>) peek_2,
+                    (std::pair<bool, std::variant<Int, str>>) show_2);
     py::dyn::callmethod(site_append_1, dyn_init_calls_method::snk_u_Zudyncls_RegZd_all,
             {py::box(this)});  SNK_CHECK_GC(66);
     // L67: print(peek(self), self.show())
-    Any held67 = dyn_init_calls_method::peek(py::box(this));  SNK_KEEP(held67); SNK_CHECK_GC(67);
-    Any held67_2 = show();  SNK_KEEP(held67_2); SNK_CHECK(67);
-    py::print_in_turn(held67, held67_2);  SNK_DROP(held67, held67_2); SNK_CHECK_GC(67);
+    std::variant<Int, str> peek_1 = dyn_init_calls_method::peek(this);
+            SNK_KEEP(peek_1); SNK_CHECK(67);
+    std::pair<bool, std::variant<Int, str>> show_1 = show();  SNK_KEEP(show_1); SNK_CHECK(67);
+    py::print(dyn_init_calls_method::union_text_(peek_1), show_1);
+            SNK_DROP(peek_1, show_1); SNK_CHECK_GC(67);
     reset();  SNK_CHECK(68);
     py::set_field(this, &Reg::last, &Reg::fields_set_, 2) = py::stored<Int>(this, n * 2);
             SNK_DROP(n);
     // L70: print(peek(self), self.show())
-    Any held70 = dyn_init_calls_method::peek(py::box(this));  SNK_KEEP(held70); SNK_CHECK_GC(70);
-    Any held70_2 = show();  SNK_KEEP(held70_2); SNK_CHECK(70);
-    py::print_in_turn(held70, held70_2);  SNK_DROP(held70, held70_2); SNK_CHECK_GC(70);
+    std::variant<Int, str> peek_2 = dyn_init_calls_method::peek(this);
+            SNK_KEEP(peek_2); SNK_CHECK(70);
+    std::pair<bool, std::variant<Int, str>> show_2 = show();  SNK_KEEP(show_2); SNK_CHECK(70);
+    py::print(dyn_init_calls_method::union_text_(peek_2), show_2);
+            SNK_DROP(peek_2, show_2); SNK_CHECK_GC(70);
 }
 
 // L72: def reset(self):
@@ -331,28 +325,29 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 102, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};
+    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS((Any) tmp_1);
     // L102: self.v + k
-    Any tmp_1 = py::dyn::getattr(site_v_1, py::box(self_));  SNK_CHECK(102); SNK_GC_WITH(tmp_1);
-    Any tmp_2 = py::dyn::add(tmp_1, k);  SNK_CHECK(102);
+    Any tmp_1 = py::dyn::getattr(site_v_1, py::box(self_));  SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(k));
+            SNK_DROP(tmp_1); SNK_CHECK(102); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L51: def peek(o):
-Any peek(Any o)
+std::variant<Int, str> peek(Reg* o)
 {
-    SNK_DEF("peek", 51, Any);
+    SNK_DEF("peek", 51, std::variant<Int, str>);
 
-    static constinit const py::dyn::Site site_last_1{"last"};
-    Any result = {};  SNK_ROOTS(result);
+    std::variant<Int, str> result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L53: return o.last
-        Int tmp_1 = py::dyn::attr_as<Int>(site_last_1, o);  SNK_CHECK(53);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
+        SNK_REQUIRE(py::field_set_ok(o, &Reg::fields_set_, 2, "last"), 53);
+        result = std::variant<Int, str>{std::in_place_index<0>,
+                py::get_field(o, &Reg::last, &Reg::fields_set_, 2, "last")};  SNK_KEEP(result);
     } SNK_EXCEPT(AttributeError, e) {
         // L55: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_CHECK(55); SNK_GC_WITH(tmp_2);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
+        result = std::variant<Int, str>{std::in_place_index<1>, tmp_1};
     } SNK_END_TRY
     return result;
 }
@@ -363,6 +358,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     py::stack<Sheets> sheets_obj;
+    static constinit const py::dyn::Site site_cache_1{"cache"};
+    static constinit const py::dyn::Site site_other_1{"other"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_late_1{"late"};
     static constinit const py::dyn::Site site_late_2{"late"};
@@ -371,38 +368,36 @@ void snk_h_top()
     py::stack<B> b_obj;
     dyn_init_calls_method::snk_u_Zudyncls_RegZd_all = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((py::stack<Sheets>) sheets_obj, (py::stack<A>) a_obj, (py::stack<A>) a_obj_1,
-                    (py::stack<B>) b_obj, (Store*) store_1, (Sheets*) sheets_1, (str) held43,
-                    (Int) held43_2, (Any) held43_3, (Int) held43_4, (Any) held43_5, (Any) held43_6,
-                    (Any) held48, (Any) held48_2, (Any) held95, (Int) held95_2, (Any) held95_3,
-                    (Int) tmp_2, (Any) tmp_3, (Num*) num_1, (C*) c_1, (Any) held127, (C*) c_3);
+                    (py::stack<B>) b_obj, (str) snk_u, (Int) snk_u_1, (list<str>) snk_u_2,
+                    (Int) snk_u_3, (str) get_1, (Any) held48, (Any) held48_2,
+                    (std::variant<Int, str>) held95, (Int) held95_2, (Any) held95_3, (Int) tmp_2,
+                    (Any) tmp_3, (Num*) num_1, (C*) c_1, (Any) held127, (C*) c_3);
     // L41: w = Store("main")
 
-    Store* store_1 = py::init_rooted(py::make<Store>(), "main");  SNK_KEEP(store_1); SNK_CHECK(41);
+    Store* store_1 = py::init_rooted(py::make<Store>(), "main");  SNK_CHECK(41);
     dyn_init_calls_method::w = py::stored_global<Store*>(store_1);  SNK_CHECK(41);
     // L42: t = Sheets(w)
     Sheets* sheets_1 = py::init_rooted(py::make<Sheets>(), dyn_init_calls_method::w, false);
-            SNK_KEEP(sheets_1); SNK_CHECK(42);
+            SNK_CHECK(42);
     dyn_init_calls_method::t = py::stored_global<Sheets*>(sheets_1);  SNK_CHECK(42);
     // L43: print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::w, &Store::fields_set_, 0, "root"), 43);
-    str held43 = py::get_field(dyn_init_calls_method::w, &Store::root, &Store::fields_set_, 0,
-            "root");  SNK_KEEP(held43);
+    str snk_u = py::get_field(dyn_init_calls_method::w, &Store::root, &Store::fields_set_, 0,
+            "root");  SNK_KEEP(snk_u);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::w, &Store::fields_set_, 2, "count"), 43);
-    Int held43_2 = py::get_field(dyn_init_calls_method::w, &Store::count, &Store::fields_set_, 2,
-            "count");  SNK_KEEP(held43_2);
+    Int snk_u_1 = py::get_field(dyn_init_calls_method::w, &Store::count, &Store::fields_set_, 2,
+            "count");  SNK_KEEP(snk_u_1);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::t, &Sheets::fields_set_, 2, "names"), 43);
-    Any held43_3 =
-            py::box(py::get_field(dyn_init_calls_method::t, &Sheets::names, &Sheets::fields_set_, 2,
-            "names"));  SNK_KEEP(held43_3); SNK_GC();
+    list<str> snk_u_2 = py::get_field(dyn_init_calls_method::t, &Sheets::names,
+            &Sheets::fields_set_, 2, "names");  SNK_KEEP(snk_u_2);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::t, &Sheets::fields_set_, 0, "width"), 43);
-    Int held43_4 = py::get_field(dyn_init_calls_method::t, &Sheets::width, &Sheets::fields_set_, 0,
-            "width");  SNK_KEEP(held43_4);
-    Any held43_5 = dyn_init_calls_method::t->get(py::box(str("A")));
-            SNK_KEEP(held43_5); SNK_CHECK_GC(43);
+    Int snk_u_3 = py::get_field(dyn_init_calls_method::t, &Sheets::width, &Sheets::fields_set_, 0,
+            "width");  SNK_KEEP(snk_u_3);
+    str get_1 = dyn_init_calls_method::t->get("A");  SNK_KEEP(get_1); SNK_CHECK(43);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::t, &Sheets::fields_set_, 3, "cache"), 43);
-    Any held43_6 = py::get_field(dyn_init_calls_method::t, &Sheets::cache, &Sheets::fields_set_, 3,
-            "cache");  SNK_KEEP(held43_6);
-    py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5, held43_6);  SNK_CHECK_GC(43);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, get_1,
+            py::get_field(dyn_init_calls_method::t, &Sheets::cache, &Sheets::fields_set_, 3,
+            "cache"));  SNK_DROP(get_1, snk_u, snk_u_2); SNK_CHECK_GC(43);
     SNK_TRY {
                 SNK_KEEP(sheets_obj);
         py::init_rooted(sheets_obj.make(), dyn_init_calls_method::w, true);  SNK_CHECK_GC(45);
@@ -412,30 +407,29 @@ void snk_h_top()
         py::print(tmp_1);  SNK_CHECK_GC(47);
     } SNK_END_TRY
     // L48: print(hasattr(t, "cache"), hasattr(t, "other"))
-    Any held48 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(dyn_init_calls_method::t), py::box(str("cache"))});
+    Any held48 = py::box(py::dyn::hasattr_of(site_cache_1, py::box(dyn_init_calls_method::t)));
             SNK_KEEP(held48); SNK_CHECK_GC(48);
-    Any held48_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(dyn_init_calls_method::t), py::box(str("other"))});
-            SNK_KEEP(held48_2); SNK_DROP(sheets_1, held43_3, held43_5, held43_6, held43, store_1);
-            SNK_CHECK_GC(48);
+    Any held48_2 = py::box(py::dyn::hasattr_of(site_other_1, py::box(dyn_init_calls_method::t)));
+            SNK_KEEP(held48_2); SNK_CHECK_GC(48);
     py::print_in_turn(held48, held48_2);  SNK_DROP(held48_2, held48); SNK_CHECK_GC(48);
-    dyn_init_calls_method::snk_u_Zudyncls_RegZd_all = py::stored_global<Any>(py::box(list<Any>()));
-            SNK_GC();
+    dyn_init_calls_method::snk_u_Zudyncls_RegZd_all =
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     // L94: s = Sub(3)
     Sub* sub_1 = py::init_rooted(py::make<Sub>(), 3);  SNK_CHECK(94);
     dyn_init_calls_method::s = py::stored_global<Sub*>(sub_1);  SNK_CHECK(94);
     // L95: print(s.extra, s.count, s.items)
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::s, &Sub::fields_set_, 0, "extra"), 95);
-    Any held95 = py::get_field(dyn_init_calls_method::s, &Sub::extra, &Sub::fields_set_, 0,
-            "extra");  SNK_KEEP(held95);
+    std::variant<Int, str> held95 = py::get_field(dyn_init_calls_method::s, &Sub::extra,
+            &Sub::fields_set_, 0, "extra");  SNK_KEEP(held95);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::s, &Reg::fields_set_, 0, "count"), 95);
     Int held95_2 = py::get_field(dyn_init_calls_method::s, &Reg::count, &Reg::fields_set_, 0,
             "count");  SNK_KEEP(held95_2);
     Any held95_3 = py::dyn::getattr(site_items_1, py::box(dyn_init_calls_method::s));
             SNK_KEEP(held95_3); SNK_CHECK_GC(95);
-    py::print_in_turn(held95, held95_2, held95_3);  SNK_DROP(held95_3, held95); SNK_CHECK_GC(95);
+    py::print_with(" ", " ", dyn_init_calls_method::union_text_(held95), held95_2);
+            SNK_DROP(held95); SNK_CHECK_GC(95);
+    py::print(held95_3);  SNK_DROP(held95_3); SNK_CHECK_GC(95);
     py::init_rooted(py::make<Reg>(), 1);  SNK_CHECK(96);
     // L97: print(len(Reg.all), Reg.all[0] is s)
     Int tmp_2 = py::dyn::len(dyn_init_calls_method::snk_u_Zudyncls_RegZd_all);
@@ -446,9 +440,8 @@ void snk_h_top()
             SNK_DROP(tmp_3); SNK_CHECK_GC(97);
 
     // L113: print(Num(4).cb())
-    Num* num_1 = py::init_rooted(py::make<Num>(), py::box(Int(4)));
-            SNK_KEEP(num_1); SNK_CHECK(113);
-    SNK_REQUIRE(py::field_set_ok(num_1, &Num::fields_set_, 0, "cb"), 113);  SNK_GC();
+    Num* num_1 = py::init_rooted(py::make<Num>(), 4);  SNK_KEEP(num_1); SNK_CHECK(113);
+    SNK_REQUIRE(py::field_set_ok(num_1, &Num::fields_set_, 0, "cb"), 113);
     Any result_1 = py::get_field(num_1, &Num::cb, &Num::fields_set_, 0, "cb")();
             SNK_DROP(num_1); SNK_CHECK(113); SNK_GC_WITH(result_1);
     py::print(result_1);  SNK_CHECK_GC(113);
@@ -478,11 +471,11 @@ void snk_h_top()
 
     A* a_1 = py::init(a_obj.make(), 1);  SNK_CHECK(153);
     SNK_REQUIRE(py::field_set_ok(a_1, &A::fields_set_, 0, "x"), 153);  SNK_GC();
-    Int snk_u = py::get_field(a_1, &A::x, &A::fields_set_, 0, "x");  SNK_KEEP(a_obj_1);
+    Int snk_u_4 = py::get_field(a_1, &A::x, &A::fields_set_, 0, "x");  SNK_KEEP(a_obj_1);
     A* a_2 = py::init(a_obj_1.make(), 2);  SNK_CHECK(153);
-    SNK_REQUIRE(py::field_set_ok(a_2, &A::fields_set_, 2, "done"), 153);  SNK_GC_WITH(snk_u);
-    bool snk_u_1 = py::get_field(a_2, &A::done, &A::fields_set_, 2, "done");
-    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(153);
+    SNK_REQUIRE(py::field_set_ok(a_2, &A::fields_set_, 2, "done"), 153);  SNK_GC_WITH(snk_u_4);
+    bool snk_u_5 = py::get_field(a_2, &A::done, &A::fields_set_, 2, "done");
+    py::print(snk_u_4, snk_u_5);  SNK_CHECK_GC(153);
     SNK_TRY {
                 SNK_KEEP(b_obj);
         py::init(b_obj.make());  SNK_CHECK_GC(155);
@@ -616,9 +609,13 @@ static const py::dyn::Field snk_dyn_Store_fields_[] = {
         py::stored<str>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Store*>(o), &Store::fields_set_,
         0); }},
-    {"parts", [](Object* o) -> Any { return static_cast<Store*>(o)->parts; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Store*>(o), &Store::parts,
-        &Store::fields_set_, 1) = py::stored<Any>(o, v); }, false, nullptr,
+    {"parts", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Store*>(o)->parts); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, str>(v, "dict[str, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        py::set_field(static_cast<Store*>(o), &Store::parts, &Store::fields_set_, 1) =
+        py::stored<dict<str, str>>(o, x); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Store*>(o), &Store::fields_set_,
         1); }},
     {"count", [](Object* o) -> Any { return py::box(static_cast<Store*>(o)->count); },
@@ -667,15 +664,25 @@ static const py::dyn::Field snk_dyn_Sheets_fields_[] = {
         &Sheets::fields_set_, 1) = x; }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 1); }},
-    {"names", [](Object* o) -> Any { return py::box(static_cast<Sheets*>(o)->names); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        py::set_field(static_cast<Sheets*>(o), &Sheets::names, &Sheets::fields_set_, 2) =
-        py::stored<list<Any>>(o, x); }, false, nullptr,
+    {"names",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Sheets*>(o)->names,
+        "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; py::set_field(static_cast<Sheets*>(o), &Sheets::names,
+        &Sheets::fields_set_, 2) = py::stored<list<str>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Sheets*>(o)->names, set, fill); },
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 2); }},
-    {"cache", [](Object* o) -> Any { return static_cast<Sheets*>(o)->cache; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Sheets*>(o), &Sheets::cache,
-        &Sheets::fields_set_, 3) = py::stored<Any>(o, v); }, false, nullptr,
+    {"cache", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Sheets*>(o)->cache); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, str>(v, "dict[str, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        py::set_field(static_cast<Sheets*>(o), &Sheets::cache, &Sheets::fields_set_, 3) =
+        py::stored<dict<str, str>>(o, x); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 3); }},
 };
@@ -690,11 +697,13 @@ static const py::dyn::Method snk_dyn_Sheets_methods_[] = {
         : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
         static_cast<Sheets*>(o)->init_(a0_, a1_); return Any(); }},
     {"_read", snk_dyn_Sheets_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sheets*>(o)->_read(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Sheets*>(o)->_read(a0_); return Any(); }},
     {"get", snk_dyn_Sheets_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Sheets*>(o)->get(a[0]); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Sheets*>(o)->get(a0_)); }},
 };
 static const py::dyn::Param snk_dyn_Sheets_init_[] = {{"store", 0, false}, {"early", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Sheets_{&Sheets::descriptor, snk_dyn_Sheets_fields_, 4,
@@ -732,8 +741,8 @@ static const py::dyn::Field snk_dyn_Reg_fields_[] = {
 static const py::dyn::Param snk_dyn_Reg_params1_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_Reg_methods_[] = {
     {"show", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Reg*>(o)->show();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Reg*>(o)->show()); }},
     {"__init__", snk_dyn_Reg_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
@@ -759,9 +768,11 @@ static const py::dyn::ClassTable snk_dyn_Reg_{&Reg::descriptor, snk_dyn_Reg_fiel
 static const bool snk_dyn_Reg_registered_ = py::dyn::register_class(&snk_dyn_Reg_);
 // the names of class Sub for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Sub_fields_[] = {
-    {"extra", [](Object* o) -> Any { return static_cast<Sub*>(o)->extra; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Sub*>(o), &Sub::extra,
-        &Sub::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+    {"extra", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Sub*>(o)->extra); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
+        py::set_field(static_cast<Sub*>(o), &Sub::extra, &Sub::fields_set_, 0) =
+        py::stored<std::variant<Int, str>>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sub*>(o), &Sub::fields_set_, 0);
         }},
     {"more", [](Object* o) -> Any { return py::box(static_cast<Sub*>(o)->more); },
@@ -781,8 +792,8 @@ static const py::dyn::Method snk_dyn_Sub_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sub*>(o)->reset();
         return Any(); }},
     {"total", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Sub*>(o)->total();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<Sub*>(o)->total()); }},
 };
 static const py::dyn::Param snk_dyn_Sub_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, snk_dyn_Sub_fields_, 2,
@@ -799,9 +810,10 @@ static const py::dyn::Field snk_dyn_Num_fields_[] = {
         Any(); }, nullptr, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Num*>(o), &Num::fields_set_, 0);
         }},
-    {"v", [](Object* o) -> Any { return static_cast<Num*>(o)->v; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Num*>(o), &Num::v,
-        &Num::fields_set_, 1) = py::stored<Any>(o, v); }, false, nullptr,
+    {"v", [](Object* o) -> Any { return py::box(static_cast<Num*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::set_field(static_cast<Num*>(o), &Num::v, &Num::fields_set_, 1) = py::stored<Int>(o, x);
+        }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Num*>(o), &Num::fields_set_, 1);
         }},
 };
@@ -809,18 +821,21 @@ static const py::dyn::Param snk_dyn_Num_params0_[] = {{"k", 0, false}};
 static const py::dyn::Param snk_dyn_Num_params1_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_Num_methods_[] = {
     {"__init__", snk_dyn_Num_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Num*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Num*>(o)->init_(a0_); return Any(); }},
     {"setup", snk_dyn_Num_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Num*>(o)->setup(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Num*>(o)->setup(a0_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Num_init_[] = {{"k", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Num_{&Num::descriptor, snk_dyn_Num_fields_, 2,
         snk_dyn_Num_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Num*>(o)->dyn_attrs_; }, snk_dyn_Num_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Num>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Num>(), a0_))); },
         "Num.__init__", 0, nullptr, 0, &py::dyn::clone_object<Num>};
 static const bool snk_dyn_Num_registered_ = py::dyn::register_class(&snk_dyn_Num_);
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)

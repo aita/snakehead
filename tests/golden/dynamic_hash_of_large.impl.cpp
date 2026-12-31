@@ -33,20 +33,45 @@ SNK_SMALL Int U::hash_()
 {
     SNK_DEF("__hash__", 8, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this);
-    // L9: return hash((self.a, self.b))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{py::box(this->a), py::box(this->b)})});
-            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(9);
-    return tmp_2;
+    return py::hash_tuple(std::pair<Int, Int>{this->a, this->b});
 }
 
 // L11: def __eq__(self, o):
 SNK_SMALL bool U::eq_(Any o)
 {
-    SNK_DEF("__eq__", 11, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<U>(o)) {
+                std::int64_t a_1 = 0;
+                if (!py::quick_int(this->a, a_1))
+                    break;
+                if (!py::dyn::is_exactly<U>(o))
+                    break;
+                U* const object_1 = py::dyn::as_a<U>(o);
+                std::int64_t a_2 = 0;
+                if (!py::quick_int(object_1->a, a_2))
+                    break;
+                if (a_1 == a_2) {
+                    std::int64_t b_1 = 0;
+                    if (!py::quick_int(this->b, b_1))
+                        break;
+                    std::int64_t b_2 = 0;
+                    if (!py::quick_int(object_1->b, b_2))
+                        break;
+                    if (b_1 == b_2) {
+                        return true;
+                    }
+                    return false;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 11};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
@@ -85,15 +110,17 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
+    py::stack<U> u_obj;
+    py::stack<W> w_obj;
+            SNK_ROOTS(u_obj, (py::stack<W>) w_obj, (Int) _hash_1, (Int) held24, (Any) tmp_1,
+                    (Any) held24_2, (py::shadow::ErasedWide) held, (Int) h, (Int) held26,
+                    (Any) held26_2);
     // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
-    Any tmp_1 = py::box(py::init(py::make<U>(), 1, 2));  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
-            SNK_ROOTS(tmp_1, (Any) held24, (Any) tmp_2, (Any) held24_2,
-                    (py::shadow::ErasedWide) held, (Int) h, (Any) held26, (Any) held26_2);
-    Any held24 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_1});
-            SNK_KEEP(held24); SNK_CHECK_GC(24);
-    Any tmp_2 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+    Int _hash_1 = py::init(u_obj.make(), 1, 2)->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(24);
+    Int held24 = py::hash_result(_hash_1);  SNK_KEEP(held24); SNK_GC();
+    Any tmp_1 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     Any held24_2 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{tmp_2, py::box(Int(3))})});
+            {py::box(std::pair<Any, Any>{tmp_1, py::box(Int(3))})});
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
     py::print_in_turn(held24, held24_2);  SNK_CHECK_GC(24);
     {
@@ -113,15 +140,14 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
                 return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
-        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(25);
+        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(25); SNK_KEEP(w_obj);
             // L26: print(hash(W(h)), hash((W(h), 1)))
-            Any held26 = py::dyn::run(py::dyn::Op(49), "hash",
-                    {py::box(py::init(py::make<W>(), h))});  SNK_KEEP(held26); SNK_CHECK(26);
+            Int held26 = py::hash_result(py::init(w_obj.make(), h)->hash_());  SNK_KEEP(held26);
             Any held26_2 = py::dyn::run(py::dyn::Op(49), "hash",
                     {
                     py::box(std::pair<Any, Any>{py::box(py::init(py::make<W>(), h)),
                     py::box(Int(1))})});  SNK_KEEP(held26_2); SNK_CHECK(26);
-            py::print_in_turn(held26, held26_2);  SNK_DROP(held26, held26_2); SNK_CHECK(26);
+            py::print_in_turn(held26, held26_2);  SNK_DROP(held26_2); SNK_CHECK(26);
         }
     }
 }

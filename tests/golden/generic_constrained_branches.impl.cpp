@@ -25,9 +25,9 @@ template <> Int Text<str>::code(Int i)
 
     str s = this->s;
     // L20: return ord(s[i])
-    str item_1{};
-    SNK_REQUIRE(s.item(i, item_1), 20);
-    Int tmp_1 = py::ord(item_1);  SNK_CHECK(20);
+    char32_t code_1{};
+    SNK_REQUIRE(s.code(i, code_1), 20);
+    Int tmp_1 = py::ord_code(code_1);  SNK_CHECK(20);
     return tmp_1;
 }
 

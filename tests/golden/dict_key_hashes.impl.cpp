@@ -46,7 +46,7 @@ bool Key::eq_(Key* other)
 // L23: def __hash__(self) -> int:
 Int Key::hash_()
 {
-    SNK_DEF("__hash__", 23, Int);
+    SNK_DEF_LEAF("__hash__", 23, Int);
 
     dict_key_hashes::LOG->hashes = py::counted(dict_key_hashes::LOG->hashes, 1, "Log.hashes");
     if (dict_key_hashes::LOG->hashes == dict_key_hashes::LOG->fail_at) {
@@ -72,7 +72,7 @@ void main()
     SNK_DEF("main", 36, void);
 
     dict<Key*, Int> d;
-    list<Key*> comp;
+    list<Key*> comp = list<Key*>::to_fill();
     for (std::int64_t i_2 = 0; i_2 < 20; ) {  SNK_GC_WITH(d, comp); SNK_POLL(38);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 20, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(d, comp);
@@ -165,7 +165,7 @@ void main()
     dict_key_hashes::LOG->fail_at = -1;
     // L69: print(len(f), [q.n for q in f])
     Int tmp_11 = py::len(f);  SNK_CHECK(69);
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     for (Key* q : f) {  SNK_GC_WITH(tmp_11, comp_2, q); SNK_POLL(69);
         comp_2.append(q->n);
     }

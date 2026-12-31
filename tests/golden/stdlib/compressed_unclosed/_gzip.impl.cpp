@@ -136,7 +136,7 @@ bytes decompress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    list<bytes> decompressed_members;
+    list<bytes> decompressed_members = list<bytes>::to_fill();
             SNK_ROOTS_IN(py::ctx(), data, decompressed_members, (Int) start,
                     (::snk::zlib::Decompress_*) do_);
     while (py::len(data) != 0) {

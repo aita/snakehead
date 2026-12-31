@@ -571,18 +571,7 @@ list<Int> by_steps(Int stop)
 {
     SNK_DEF("by_steps", 85, list<Int>);
 
-    list<Int> comp;
-    Int i_from_1 = stop - 9;
-    Int i_to_1 = stop;
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 4);
-            SNK_GC_WITH(comp, i_range_1);
-    {
-        Int i;
-        for (; i_range_1.next(i); ) {  SNK_GC_WITH(comp, i_range_1, i); SNK_POLL(86);
-            comp.append(i);
-        }
-                SNK_GC_WITH(comp);
-    }
+    list<Int> comp = py::range_list(stop - 9, stop, 4);  SNK_GC_WITH(comp);
     return comp;
 }
 
@@ -592,7 +581,7 @@ void main()
     SNK_DEF("main", 89, void);
 
     // L90: data = bytes(i * 37 % 256 for i in range(64))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t i_2 = 0; i_2 < 64; i_2++) {  SNK_GC_WITH(comp);
         comp.append(py::small(py::mod64(i_2 * 37, 256)));
     }

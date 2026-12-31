@@ -26,7 +26,7 @@ export namespace snk::loose {
 inline constexpr const char* snk_file_ = "loose.py";
 
 // L7: def use(cm: Any, fail: Any) -> None:
-void use(Any cm, Any fail);
+void use(Any cm, bool fail);
 
 // L15: def make(cls: Any) -> Any:
 Any make(Any cls);

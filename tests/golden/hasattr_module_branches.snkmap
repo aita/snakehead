@@ -1,9 +1,10 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-47 46 inf: Final = float("inf")
-55 47 nan: Final = float("nan")
-61 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 file hasattr_module_branches.cppm hasattr_module_branches.py

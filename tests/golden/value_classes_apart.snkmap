@@ -1,0 +1,187 @@
+snakehead-sourcemap 1
+file value_classes_apart.cppm value_classes_apart.py
+68 6 class Node:
+81 12 class Found[T]:
+96 13 def __init__(self, new: bool, node: Node | None, old: "T | None") -> None:
+98 14 self.new = new
+99 15 self.node = node
+100 16 self.old = old
+117 19 class Table[T]:
+140 20 def __init__(self) -> None:
+144 21 self.nodes: list[Node] = []
+145 22 self.values: list[T] = []
+f 141 146 20 __init__
+149 24 def _find(self, n: int, value: T) -> "Found[T]":
+158 25 for i in range(len(self.nodes)):
+162 26 if self.nodes[i].n == n:
+164 27 old = self.values[i]
+167 28 self.values[i] = value
+168 29 return Found(False, None, old)
+172 30 node = Node(n)
+173 31 self.nodes.append(node)
+174 32 self.values.append(value)
+175 33 return Found(True, node, None)
+f 150 176 24 _find
+179 35 def put(self, n: int, value: T) -> T | None:
+183 36 found = self._find(n, value)
+185 37 if not found.new:
+186 38 return found.old
+188 39 node = found.node
+189 40 assert node is not None
+192 41 if len(self.nodes) > 1:
+193 42 self.nodes[-2].next = node
+195 43 return None
+f 180 196 35 put
+199 45 def touch(self, n: int, value: T) -> int:
+203 46 self._find(n, value)
+204 47 return len(self.nodes)
+f 200 205 45 touch
+221 51 class Split:
+241 78 class Ends:
+255 97 class Pair:
+271 114 class Kept:
+283 144 class Shown:
+302 160 class Item:
+336 166 class Measure:
+358 172 class ById:
+375 177 class Listed:
+395 182 class Own:
+435 134 def read() -> list[int]:
+file value_classes_apart.impl.cpp value_classes_apart.py
+30 7 def __init__(self, n: int) -> None:
+32 8 self.n = n
+33 9 self.next: Node | None = None
+45 79 def __init__(self, first: Node, last: "Node | None", n: int) -> None:
+47 80 self._first = first
+48 81 self._last = last
+49 82 self._n = n
+53 98 def __init__(self, a: list[int], b: list[int]) -> None:
+55 99 self.a = a
+56 100 self.b = b
+60 102 def swapped(self) -> "Pair":
+62 103 return Pair(self.b, self.a)
+66 115 def __init__(self, xs: list[int]) -> None:
+68 116 self.xs = xs
+g 72
+78 145 def __init__(self, xs: list[int]) -> None:
+80 146 self.xs = xs
+84 148 def __repr__(self) -> str:
+90 149 return f"Shown{self.xs}"
+f 85 92 148 __repr__
+g 102
+g 108
+g 123
+g 138
+g 153
+g 175
+g 193
+205 185 def __eq__(self, o: object) -> bool:
+207 186 return isinstance(o, Own) and self.n % 10 == o.n % 10
+211 57 def split(words: list[str]) -> Split:
+215 58 if not words:
+217 59 raise ValueError("no words")
+219 60 return Split(words[0], words[1:])
+f 212 221 57 split
+224 63 def longest(words: list[str]) -> str:
+228 64 best = ""
+229 65 while words:
+230 66 s = split(words)
+232 67 if len(s.head) * s.weight > len(best) * s.weight:
+234 68 best = s.head
+236 69 words = s.rest
+238 70 return best
+f 225 239 63 longest
+242 73 def step(n: int) -> int:
+246 74 print("step", n)
+247 75 return n
+f 243 248 73 step
+251 85 def ends(n: int) -> int:
+256 86 total = 0
+261 87 for i in range(n):
+273 88 e = Ends(Node(step(i)), None, step(i * 10))
+277 89 if e._last is None:
+278 90 total += e._first.n + e._n
+287 88 e = Ends(Node(step(i)), None, step(i * 10))
+291 89 if e._last is None:
+292 90 total += e._first.n + e._n
+297 91 return total
+f 252 298 85 ends
+301 106 def pair(n: int) -> Pair:
+305 107 return Pair([n], [n, n])
+f 302 306 106 pair
+309 110 def passed(p: Pair) -> int:
+311 111 return len(p.b)
+315 119 def kept(n: int) -> Kept:
+319 120 return Kept([n])
+f 316 320 119 kept
+322 134 def read() -> list[int]:
+324 135 return m.xs
+328 123 def objects() -> None:
+336 124 p = pair(1)
+337 125 print(passed(p), p.a)
+338 126 q = p.swapped()
+340 127 print(q.a, q.b)
+341 128 k = kept(1)
+342 129 k.xs = [5]
+343 130 print(k.xs)
+344 131 f = kept
+345 132 m = kept(2)
+347 134 def read() -> list[int]:
+350 137 print(f(3).xs, read())
+354 138 last = kept(0)
+355 139 for i in range(3):
+358 140 print(last.xs)
+359 141 last = kept(i)
+f 329 362 123 objects
+365 152 def shown() -> Shown:
+369 153 return Shown([1])
+f 366 370 152 shown
+373 189 def compared() -> None:
+390 190 t = 0
+401 191 for i in range(10):
+404 192 t += Item(i % 5) == Item(3)
+407 193 t += Item(i, name="x") != Item(rank=step(i))
+412 194 print(t)
+413 195 a = Item(1, "a")
+415 196 b = Item(10**20, "a")
+421 197 c = Item(10**20)
+427 198 print(a == b, b == c, a != b, b == Item(10**20, "a"), Item(1, "a") == a)
+438 199 nan = float("nan")
+439 200 m = Measure(1, nan)
+441 201 k = Measure(1, nan)
+443 202 print(m == k, m != k, m.w == m.w)
+446 203 p = Measure(1, 0.0)
+448 204 q = Measure(1, -0.0)
+450 205 print(p == q)
+452 206 r = Measure(2, nan)
+453 207 same = r
+454 208 print(r == same)
+455 209 x = ById(1)
+456 210 y = ById(1)
+457 211 print(x == y, x != y)
+459 212 print(Listed([1]) == Listed([1]), Listed([1]) == Listed([2]))
+464 213 print(Own(3) == Own(13), Own(3) != Own(4))
+467 214 print([Item(1)] == [Item(1)], Item(2) in [Item(2)], Item(1) < Item(2))
+f 374 473 189 compared
+476 217 def main() -> None:
+487 218 t: Table[str] = Table()
+489 219 print(t.put(1, "a"), t.put(2, "b"), t.put(1, "c"), t.touch(2, "d"), t.touch(3, "e"))
+498 220 print(t.values, t.nodes[0].next is t.nodes[1])
+506 221 u: Table[float] = Table()
+508 222 print(u.put(1, 1.5), u.put(1, 2.5))
+513 223 print(longest(["a", "ccc", "bb"]))
+515 224 try:
+516 225 s = split([])
+518 226 print(s.head)
+l 516 519
+521 228 print(x)
+l 520 523
+525 229 print(ends(3))
+527 230 objects()
+529 231 print(shown(), [shown()])
+534 232 compared()
+f 477 535 217 main
+538 2 import dataclasses
+542 235 main()
+f 539 543 1 <module>
+547 2 import dataclasses

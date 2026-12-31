@@ -50,7 +50,7 @@ void main()
     Int t = 0;
     Int ln = 0;
     // L12: print([y for x in range(6) if (y := f(x)) % 2 == 0], y)
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t x = 0; x < 6; ) {  SNK_GC_WITH(y, k, j, t, ln, comp); SNK_POLL(12);
         const std::int64_t x_end_1 = py::range_block_end(x, 6, 1);
         for (; x < x_end_1; x++) {  SNK_GC_WITH(y, k, j, t, ln, comp);
@@ -64,7 +64,7 @@ void main()
     py::print(comp, y);  SNK_CHECK_GC(12);
     Int total = 0;  SNK_KEEP(total);
     // L14: print([total := total + v for v in [1, 2, 3]], total)
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     {
         auto held = list<Int>{1, 2, 3};
         for (Int v : held) {  SNK_GC_WITH(comp_2, held, v); SNK_POLL(14);
@@ -111,11 +111,11 @@ void main()
     }
     py::print(comp_5, k);  SNK_CHECK_GC(18);
     // L19: print([[(j := a * b) for a in range(3)] for b in range(3)], j)
-    list<list<Int>> comp_6;
+    list<list<Int>> comp_6 = list<list<Int>>::to_fill();
     for (std::int64_t b = 0; b < 3; ) {  SNK_GC_WITH(comp_6); SNK_POLL(19);
         const std::int64_t b_end_1 = py::range_block_end(b, 3, 1);
         for (; b < b_end_1; b++) {  SNK_GC_WITH(comp_6);
-            list<Int> comp_7;
+            list<Int> comp_7 = list<Int>::to_fill();
             for (std::int64_t a = 0; a < 3; ) {  SNK_GC_WITH(comp_6, comp_7); SNK_POLL(19);
                 const std::int64_t a_end_1 = py::range_block_end(a, 3, 1);
                 for (; a < a_end_1; a++) {  SNK_GC_WITH(comp_6, comp_7);
@@ -163,7 +163,7 @@ void main()
     py::print(n);  SNK_CHECK_GC(27);
     list<str> words{"a", "bb", "ccc"};
     // L29: print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
-    list<str> comp_8;
+    list<str> comp_8 = list<str>::to_fill();
     for (str w : words) {  SNK_POLL(29);
         ln = py::len(w);  SNK_KEEP(ln);
         if (ln > 1 && ln < 3) {  SNK_GC_WITH(words, comp_8, w);

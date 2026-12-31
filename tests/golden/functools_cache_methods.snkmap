@@ -54,26 +54,26 @@ f 160 169 49 go
 f 414 420 53 apply
 423 57 def main() -> None:
 427 58 g = Grid(12, 12)
-434 59 print(g.ways(0, 0), Grid.ways.cache_info())
-441 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
-443 60 print(
-454 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
-458 63 print(Grid.name.cache_info())
-459 64 Grid.name.cache_clear()
-460 65 print(Grid.name.cache_info().currsize)
-461 66 g.show()
-462 67 g.show()
-463 68 Grid(1, 2).show()
-464 69 a, b = Node(1), Node(1)
-467 70 print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
-480 71 print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
-484 72 print(apply(a.total, 1), a.runs)
-f 424 487 57 main
-490 1 """functools.cache and lru_cache on methods: self is a part of the key."""
-494 13 @cache
-502 21 @lru_cache(maxsize=2)
-510 26 @cache
-518 42 @cache
-526 75 main()
-f 491 527 1 <module>
-531 1 """functools.cache and lru_cache on methods: self is a part of the key."""
+435 59 print(g.ways(0, 0), Grid.ways.cache_info())
+442 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
+454 60 print(
+455 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
+464 63 print(Grid.name.cache_info())
+465 64 Grid.name.cache_clear()
+466 65 print(Grid.name.cache_info().currsize)
+467 66 g.show()
+468 67 g.show()
+469 68 Grid(1, 2).show()
+470 69 a, b = Node(1), Node(1)
+473 70 print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
+486 71 print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
+490 72 print(apply(a.total, 1), a.runs)
+f 424 493 57 main
+496 1 """functools.cache and lru_cache on methods: self is a part of the key."""
+500 13 @cache
+508 21 @lru_cache(maxsize=2)
+516 26 @cache
+524 42 @cache
+532 75 main()
+f 497 533 1 <module>
+537 1 """functools.cache and lru_cache on methods: self is a part of the key."""

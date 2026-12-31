@@ -106,7 +106,7 @@ A release at the last use, found by the compiler, would take most of that away; 
   takes a view's bytes from sight by its end alone, so the fields that a read sees always name a place of the view. There is no safe point between
   a read's test and its load; so `close()`, once no view is left, waits until each other thread was at a safe point or in a wait
   (`threading::wait_for_readers`), and unmaps then. A program with one thread does not wait, nor does the `close()` of a map that never had a view. A thread that
-  comes to no safe point for long (one long operation; in a `--shipping` program, which has no polls, also a loop that neither allocates nor waits)
+  comes to no safe point for long (one long operation; in a `--no-interrupt-checks` program, which has no polls, also a loop that neither allocates nor waits)
   makes `close()` wait as long. Ctrl+C ends the wait with `KeyboardInterrupt`: the map is closed then, and its memory goes with a further `close()`
   or with the object. (A shipping program gets no `KeyboardInterrupt`, SPEC.md 4.6.) What copies many bytes holds the mapping by a count.
   A released view keeps its `bytes` or `bytearray` until it is collected itself.

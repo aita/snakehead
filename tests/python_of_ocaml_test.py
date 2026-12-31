@@ -77,8 +77,9 @@ def big_questions(n: int) -> str:
 
 def libraries() -> list[str]:
     """The compiler's .cmt files, and in place of its parser the one that polypact makes in Python (runtime/pygram.py)."""
-    given = ["--given", f"Pygram={TOOL / 'runtime' / 'pygram.py'}", "--copy", f"syntax/polypact_pygram.py={ROOT / 'compiler' / 'python' / 'syntax' / 'pygram.py'}+{TOOL / 'runtime' / 'pygram_loop.py'}"]
-    return given + [arg for lib in ("syntax", "hir", "semantic") for arg in ("-I", f"{lib}={next((BUILD / 'src' / lib).glob('.*.objs')) / 'byte'}")]
+    given = ["--given", f"Pygram={TOOL / 'runtime' / 'pygram.py'}", "--given", f"Host_unix={TOOL / 'runtime' / 'host_unix.py'}",
+             "--copy", f"snk_os.py={TOOL / 'runtime' / 'host' / 'snk_os.py'}", "--copy", f"syntax/polypact_pygram.py={ROOT / 'compiler' / 'python' / 'syntax' / 'pygram.py'}+{TOOL / 'runtime' / 'pygram_loop.py'}"]
+    return given + [arg for lib in ("syntax", "h1", "hir", "semantic", "host") for arg in ("-I", f"{lib}={next((BUILD / 'src' / lib).glob('.*.objs')) / 'byte'}")]
 
 
 def translate(to: Path) -> bool:
@@ -164,8 +165,8 @@ def main() -> int:
         sides = {"cpython": {p: [sys.executable, str(python / f"{p}.py")] for p in PROGRAMS}}
         if args.compiled:
             def build(p: str) -> list[str]:
-                r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--no-cpython-may-diff-warnings", "--runtime", str(ROOT / "runtime"),
-                                    "-o", str(out / "build" / p), str(python / f"{p}.py")], cwd=ROOT, capture_output=True, text=True)
+                r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"),
+                                    "--build-dir", str(out / "build" / p), str(python / f"{p}.py")], cwd=ROOT, capture_output=True, text=True)
                 if r.returncode != 0:
                     print(f"FAIL snakehead build {p}: {r.stdout}{r.stderr}")
                     return []
@@ -193,8 +194,8 @@ def main() -> int:
         oracle = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / "stdlib_q_main.exe")], capture_output=True)
         stdlib_sides = {"cpython": [sys.executable, str(stdlib / "stdlib_q.py")]}
         if args.compiled:
-            r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--no-cpython-may-diff-warnings", "--runtime", str(ROOT / "runtime"),
-                                "-o", str(out / "build" / "stdlib_q"), str(stdlib / "stdlib_q.py")], cwd=ROOT, capture_output=True, text=True)
+            r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"),
+                                "--build-dir", str(out / "build" / "stdlib_q"), str(stdlib / "stdlib_q.py")], cwd=ROOT, capture_output=True, text=True)
             if r.returncode != 0:
                 print(f"FAIL snakehead build stdlib_q: {r.stdout}{r.stderr}")
                 ok = False

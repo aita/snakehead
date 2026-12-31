@@ -61,7 +61,7 @@ void main()
     set<Int> tmp_1 = py::set_of(list<Int>{1, 2, 3, 4, 17});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     py::print(snk_u, snk_u_1, snk_u_2,
             py::line_arg(tmp_1), py::set_constant<Int>({-1, -2, 5}));
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(22);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(21);
     set_text::ops(py::set_constant<Int>({1, 9, 17, 25}),
             py::set_constant<Int>({9, 100, 3, 4, 5, 6}));  SNK_CHECK_GC(24);
     set<Int> s;  SNK_KEEP(s);
@@ -125,7 +125,7 @@ void main()
     py::print(f, f,
             py::line_arg(tmp_9), py::frozenset_of(py::set_constant<Int>({9, 8, 7})),
                     f | py::frozenset_of(list<Int>{2}), f - py::frozenset_of(list<Int>{3}));
-            SNK_DROP(tmp_9); SNK_CHECK_GC(54);
+            SNK_DROP(tmp_9); SNK_CHECK_GC(51);
     frozenset<Int> e = py::frozenset_of(set<Int>());  SNK_KEEP(e); SNK_GC();
     // L60: print(e, str(f), {frozenset([1, 2]), frozenset([3])})
     str tmp_10 = str(repr_text(f));  SNK_KEEP(tmp_10); SNK_DROP(f); SNK_CHECK_GC(60);

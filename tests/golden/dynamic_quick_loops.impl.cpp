@@ -117,11 +117,11 @@ Grid* Grid::setup(list<list<Any>> data)
                             SNK_GC_WITH(this, data, y_range_1, y_big_1, x_range_1, x_big_1);
                             SNK_POLL(31);
                     // L32: self[x, y] = data[y][x]
-                    list<Any> item_1 = py::unfilled<list<Any>>();
-                    SNK_REQUIRE(data.item(y_big_1, item_1), 32);
-                    Any item_2{};
-                    SNK_REQUIRE(item_1.item(x_big_1, item_2), 32);
-                    snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{x_big_1, y_big_1}, item_2);
+                    list<Any> item_31 = py::unfilled<list<Any>>();
+                    SNK_REQUIRE(data.item(y_big_1, item_31), 32);
+                    Any item_32{};
+                    SNK_REQUIRE(item_31.item(x_big_1, item_32), 32);
+                    snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{x_big_1, y_big_1}, item_32);
                             SNK_CHECK(32);
                 }
             } else {
@@ -130,11 +130,11 @@ Grid* Grid::setup(list<list<Any>> data)
                     const std::int64_t x_end_1 = py::range_block_end(x, x_b_1, 1);
                     for (; x < x_end_1; x++) {  SNK_GC_WITH(this, data, y_range_1, y_big_1);
                         // L32: self[x, y] = data[y][x]
-                        list<Any> item_3 = py::unfilled<list<Any>>();
-                        SNK_REQUIRE(data.item(y_big_1, item_3), 32);
-                        Any item_4{};
-                        SNK_REQUIRE(item_3.item(x, item_4), 32);
-                        snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{x, y_big_1}, item_4);
+                        list<Any> item_39 = py::unfilled<list<Any>>();
+                        SNK_REQUIRE(data.item(y_big_1, item_39), 32);
+                        Any item_40{};
+                        SNK_REQUIRE(item_39.item(x, item_40), 32);
+                        snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{x, y_big_1}, item_40);
                                 SNK_CHECK(32);
                     }
                 }
@@ -229,79 +229,80 @@ void relax(double omega, Grid* g, Int cycles)
                         for (; x_quick_1 < x_stop_1; ) {  SNK_POLL(54);
                             if (py::type_of(g) != &Grid::descriptor)
                                 break;
-                            std::int64_t y_1 = 0;
-                            if (!py::quick_int(y_big_1, y_1))
+                            std::int64_t y_25 = 0;
+                            if (!py::quick_int(y_big_1, y_25))
                                 break;
-                            const std::int64_t n_1 = y_1 - 1;
+                            const std::int64_t n_43 = y_25 - 1;
                             double* data_1 = nullptr;
                             std::int64_t data_len_1 = 0;
                             if (!py::quick_items(g->data, data_1, data_len_1))
                                 break;
-                            std::int64_t width_1 = 0;
-                            if (!py::quick_int(g->width, width_1) || 0 > n_1)
+                            std::int64_t width_13 = 0;
+                            if (!py::quick_int(g->width, width_13) || 0 > n_43)
                                 break;
-                            std::int64_t height_1 = 0;
-                            if (!py::quick_int(g->height, height_1) || n_1 >= height_1)
+                            std::int64_t height_7 = 0;
+                            if (!py::quick_int(g->height, height_7) || n_43 >= height_7)
                                 break;
-                            std::int64_t n_2 = 0;
-                            if (!py::quick_mul(n_1, width_1, n_2))
+                            std::int64_t n_44 = 0;
+                            if (!py::quick_mul(n_43, width_13, n_44))
                                 break;
-                            const std::int64_t n_4 = y_1 + 1;
-                            if (0 > n_4 || n_4 >= height_1)
+                            const std::int64_t n_46 = y_25 + 1;
+                            if (0 > n_46 || n_46 >= height_7)
                                 break;
-                            std::int64_t n_5 = 0;
-                            if (!py::quick_mul(n_4, width_1, n_5) || 0 > y_1 || y_1 >= height_1)
+                            std::int64_t n_47 = 0;
+                            if (!py::quick_mul(n_46, width_13, n_47) || 0 > y_25 ||
+                                    y_25 >= height_7)
                                 break;
-                            std::int64_t n_8 = 0;
-                            if (!py::quick_mul(y_1, width_1, n_8))
+                            std::int64_t n_50 = 0;
+                            if (!py::quick_mul(y_25, width_13, n_50))
                                 break;
                             double last_1 = 0.0;
                             std::int64_t last_at_1 = -1;
                             const std::int64_t x_end_1 =
                                     py::range_block_end(x_quick_1, x_stop_1, 1);
                             for (; x_quick_1 < x_end_1; x_quick_1++) {
-                                if (0 > x_quick_1 || x_quick_1 >= width_1)
+                                if (0 > x_quick_1 || x_quick_1 >= width_13)
                                     break;
-                                std::int64_t n_3 = 0;
-                                if (!py::quick_add(n_2, x_quick_1, n_3) ||
-                                        !py::quick_inside(n_3, data_len_1))
+                                std::int64_t n_45 = 0;
+                                if (!py::quick_add(n_44, x_quick_1, n_45) ||
+                                        !py::quick_inside(n_45, data_len_1))
                                     break;
-                                const double item_1 = data_1[n_3];
-                                std::int64_t n_6 = 0;
-                                if (!py::quick_add(n_5, x_quick_1, n_6) ||
-                                        !py::quick_inside(n_6, data_len_1))
+                                std::int64_t n_48 = 0;
+                                if (!py::quick_add(n_47, x_quick_1, n_48) ||
+                                        !py::quick_inside(n_48, data_len_1))
                                     break;
-                                const double item_2 = data_1[n_6];
-                                const std::int64_t n_7 = x_quick_1 - 1;
-                                if (0 > n_7 || n_7 >= width_1)
+                                const std::int64_t n_49 = x_quick_1 - 1;
+                                if (0 > n_49 || n_49 >= width_13)
                                     break;
-                                std::int64_t n_9 = 0;
-                                if (!py::quick_add(n_8, n_7, n_9) ||
-                                        !py::quick_inside(n_9, data_len_1))
+                                std::int64_t n_51 = 0;
+                                if (!py::quick_add(n_50, n_49, n_51) ||
+                                        !py::quick_inside(n_51, data_len_1))
                                     break;
+                                const std::int64_t n_52 = x_quick_1 + 1;
+                                if (0 > n_52 || n_52 >= width_13)
+                                    break;
+                                std::int64_t n_53 = 0;
+                                if (!py::quick_add(n_50, n_52, n_53) ||
+                                        !py::quick_inside(n_53, data_len_1))
+                                    break;
+                                std::int64_t n_54 = 0;
+                                if (!py::quick_add(n_50, x_quick_1, n_54) ||
+                                        !py::quick_inside(n_54, data_len_1))
+                                    break;
+                                const double item_1 = data_1[n_45];
+                                const double item_2 = data_1[n_48];
                                 double item_3 = last_1;
-                                if (n_9 != last_at_1) {
-                                    item_3 = data_1[n_9];
+                                if (n_51 != last_at_1) {
+                                    item_3 = data_1[n_51];
                                 }
-                                const std::int64_t n_10 = x_quick_1 + 1;
-                                if (0 > n_10 || n_10 >= width_1)
-                                    break;
-                                std::int64_t n_11 = 0;
-                                if (!py::quick_add(n_8, n_10, n_11) ||
-                                        !py::quick_inside(n_11, data_len_1))
-                                    break;
-                                const double item_4 = data_1[n_11];
-                                std::int64_t n_12 = 0;
-                                if (!py::quick_add(n_8, x_quick_1, n_12) ||
-                                        !py::quick_inside(n_12, data_len_1))
-                                    break;
-                                const double item_5 = data_1[n_12];
+                                const double item_4 = data_1[n_53];
+                                const double item_5 = data_1[n_54];
                                 const double val_1 = omega * 0.25 *
                                         (item_1 + item_2 + item_3 + item_4) + (1.0 - omega) *
                                         item_5;
-                                data_1[n_12] = val_1;
+                                data_1[n_54] = val_1;
                                 last_1 = val_1;
-                                last_at_1 = n_12;
+                                last_at_1 = n_54;
                             }
                             if (x_quick_1 < x_end_1)
                                 break;
@@ -367,38 +368,37 @@ void past(Grid* g, double k)
             std::int64_t data_len_1 = 0;
             if (!py::quick_items(g->data, data_1, data_len_1))
                 break;
-            std::int64_t width_1 = 0;
-            if (!py::quick_int(g->width, width_1) || 0 > 1)
+            std::int64_t width_4 = 0;
+            if (!py::quick_int(g->width, width_4) || 0 > 1)
                 break;
             std::int64_t height_1 = 0;
             if (!py::quick_int(g->height, height_1) || 1 >= height_1)
                 break;
-            std::int64_t n_2 = 0;
-            if (!py::quick_mul(1, width_1, n_2))
+            std::int64_t n_14 = 0;
+            if (!py::quick_mul(1, width_4, n_14))
                 break;
             double last_1 = 0.0;
             std::int64_t last_at_1 = -1;
             const std::int64_t x_end_1 = py::range_block_end(x_quick_1, x_stop_1, 1);
             for (; x_quick_1 < x_end_1; x_quick_1++) {
-                const std::int64_t n_1 = x_quick_1 - 1;
-                if (0 > n_1 || n_1 >= width_1)
+                const std::int64_t n_13 = x_quick_1 - 1;
+                if (0 > n_13 || n_13 >= width_4)
                     break;
-                std::int64_t n_3 = 0;
-                if (!py::quick_add(n_2, n_1, n_3) || !py::quick_inside(n_3, data_len_1))
+                std::int64_t n_15 = 0;
+                if (!py::quick_add(n_14, n_13, n_15) || !py::quick_inside(n_15, data_len_1) ||
+                        0 > x_quick_1 || x_quick_1 >= width_4)
+                    break;
+                std::int64_t n_16 = 0;
+                if (!py::quick_add(n_14, x_quick_1, n_16) || !py::quick_inside(n_16, data_len_1))
                     break;
                 double item_1 = last_1;
-                if (n_3 != last_at_1) {
-                    item_1 = data_1[n_3];
+                if (n_15 != last_at_1) {
+                    item_1 = data_1[n_15];
                 }
                 const double val_1 = item_1 * k;
-                if (0 > x_quick_1 || x_quick_1 >= width_1)
-                    break;
-                std::int64_t n_4 = 0;
-                if (!py::quick_add(n_2, x_quick_1, n_4) || !py::quick_inside(n_4, data_len_1))
-                    break;
-                data_1[n_4] = val_1;
+                data_1[n_16] = val_1;
                 last_1 = val_1;
-                last_at_1 = n_4;
+                last_at_1 = n_16;
             }
             if (x_quick_1 < x_end_1)
                 break;
@@ -440,7 +440,7 @@ list<double> shown(Grid* g)
 {
     SNK_DEF("shown", 63, list<double>);
 
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     {
         auto&& held = g->data;  SNK_ROOTS(g, comp, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         for (double v : held) {  SNK_GC_POLL(64);

@@ -6,7 +6,10 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_hint_guarded;
@@ -17,6 +20,30 @@ namespace snk::dynamic_hint_guarded {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_hint_guarded
 
@@ -78,7 +105,7 @@ SNK_SMALL Int inner(Any x);
 SNK_SMALL Any caller(Any v);
 
 // L110: def by_name(o, v):
-SNK_SMALL Int by_name(Holder* o, Any v);
+SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v);
 
 // L120: def reads():
 SNK_SMALL Int reads();

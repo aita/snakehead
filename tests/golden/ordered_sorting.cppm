@@ -135,7 +135,7 @@ template <class T>
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> xs{};
+    list<T> xs = snakehead::unfilled<snakehead::list<T>>();
 
     // L72: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -157,7 +157,7 @@ template <class T> SNK_SMALL void Bag<T>::init_()
 {
     SNK_DEF("__init__", 72, void);
 
-    this->xs = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
+    this->xs = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L75: def add(self, x: T) -> None:

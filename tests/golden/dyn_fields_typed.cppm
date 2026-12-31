@@ -38,7 +38,7 @@ struct Body : Object {
 struct Sys : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Body*> bodies{};
+    list<Body*> bodies = py::unfilled<list<Body*>>();
 
     // L12: def __init__(self):
     SNK_SMALL void init_();

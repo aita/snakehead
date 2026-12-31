@@ -1,0 +1,4 @@
+; the HIR documents of programs, for tests/hir_same_test.py, which compares two compilers' (docs/design/hir-check.md)
+(executable
+ (name hir_docs)
+ (libraries syntax hir semantic hirjson))

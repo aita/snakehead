@@ -82,7 +82,7 @@ struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str unit{};
-    list<Int> parts{};
+    list<Int> parts = py::unfilled<list<Int>>();
 
     // L15: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
@@ -98,7 +98,7 @@ struct Rope : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int pad{};
-    list<Int> parts{};
+    list<Int> parts = py::unfilled<list<Int>>();
     str unit{};
 
     // L24: def __init__(self, n: int) -> None:

@@ -74,7 +74,7 @@ list<str> names(Iterator<::snk::pathlib::Path*>* paths)
     SNK_DEF("names", 27, list<str>);
 
     // L28: return sorted([p.as_posix() for p in paths])
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     ::snk::pathlib::Path* p = nullptr;
     Iterator<::snk::pathlib::Path*>* generator_1 = paths;  SNK_ROOTS(paths, comp, p, generator_1);
     while (generator_1->next(p)) {  SNK_KEEP(p); SNK_GC_POLL(28);
@@ -114,7 +114,7 @@ void show(::snk::pathlib::PurePath* p)
     // L33: print("  ", repr(p.parent), [str(q) for q in p.parents])
     ::snk::pathlib::PurePath* parent_1 = p->parent();  SNK_KEEP(parent_1); SNK_CHECK(33);
     str snk_u_9 = str(repr_text(parent_1));  SNK_KEEP(snk_u_9); SNK_DROP(parent_1); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<::snk::pathlib::PurePath*> parents_1 = p->parents();  SNK_DROP(p); SNK_CHECK(33);
     for (::snk::pathlib::PurePath* q : parents_1) {  SNK_GC_WITH(parents_1, q); SNK_POLL(33);
         comp.append(q->str_());
@@ -1177,9 +1177,9 @@ void files()
                     (::snk::pathlib::Path*) link, (::snk::pathlib::Path*) print_arg1,
                     (::snk::pathlib::Path*) resolve_2, (::snk::pathlib::Path*) resolve_3,
                     (Int) print_arg3, (::snk::pathlib::Path*) tmp_33, (list<str>) names_9,
-                    (list<str>) names_10, (::snk::snakehead_osbase::stat_result*) stat_2,
-                    (str) snk_u_12, (str) as_uri_2, (::snk::pathlib::Path*) tmp_34,
-                    (::snk::pathlib::Path*) tmp_35, (::snk::snakehead_osbase::stat_result*) stat_3,
+                    (list<str>) names_10, (str) snk_u_12, (str) as_uri_2,
+                    (::snk::pathlib::Path*) tmp_34, (::snk::pathlib::Path*) tmp_35,
+                    (::snk::snakehead_osbase::stat_result*) stat_3,
                     (dict<::snk::pathlib::Path*, Int>) tmp_36, (Int) item_1, (str) join_1));
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<0>,
@@ -1384,7 +1384,7 @@ void files()
     Iterator<::snk::pathlib::Path*>* iterdir_1 = std_pathlib::ROOT->iterdir();
             SNK_KEEP(iterdir_1); SNK_CHECK(92);
     list<str> names_1 = std_pathlib::names(iterdir_1);  SNK_KEEP(names_1); SNK_CHECK(92);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     ::snk::pathlib::Path* p = nullptr;
     Iterator<::snk::pathlib::Path*>* iterdir_2 = std_pathlib::ROOT->iterdir();
             SNK_KEEP(iterdir_2); SNK_CHECK(92);
@@ -1766,10 +1766,9 @@ void files()
         py::print(names_9, names_10, names_11);  SNK_DROP(names_10, names_9); SNK_CHECK_GC(125);
         d->chmod(384);  SNK_CHECK(126);
         // L127: print(oct(d.stat().st_mode), Path("/a b/é").as_uri(), repr(Path("a")))
-        ::snk::snakehead_osbase::stat_result* stat_2 = d->stat(true);
-                SNK_KEEP(stat_2); SNK_CHECK(127);
-        str snk_u_12 = py::format(py::format_int(stat_2->st_mode, "#o"));
-                SNK_KEEP(snk_u_12); SNK_DROP(stat_2); SNK_GC(); SNK_KEEP(path_obj_2);
+        ::snk::snakehead_osbase::stat_result* stat_2 = d->stat(true);  SNK_CHECK(127);
+        str snk_u_12 = py::format_int(stat_2->st_mode, "#o");
+                SNK_KEEP(snk_u_12); SNK_GC(); SNK_KEEP(path_obj_2);
         ::snk::pathlib::Path* path_5 = py::init_rooted(path_obj_2.make(),
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
                 str>>{

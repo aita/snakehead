@@ -12,6 +12,7 @@
 // the compiler's.
 module;
 
+#include <cmath>
 #include "snakehead/check.hpp"
 
 export module _dyn_builtins;
@@ -30,8 +31,15 @@ export namespace snk::_dyn_builtins {
 // L11: def abs_(x, /):
 inline SNK_SMALL Any abs_(Any x)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double real_1 = 0.0;
+        if (!py::dyn::quick_float(x, real_1))
+            break;
+        const double real_2 = std::fabs(real_1);
+        return py::box(real_2);
+    }
     SNK_LIB_FRAME(Any);
-
     // L12: return abs(x)
     Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(12);
     return tmp_1;

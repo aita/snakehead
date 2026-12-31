@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_total_ordering;
@@ -32,8 +34,26 @@ SNK_SMALL void V::init_(tuple_of<Any> _dyn_p)
 // L8: def __eq__(self, o):
 SNK_SMALL bool V::eq_(Any o)
 {
-    SNK_DEF("__eq__", 8, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<V>(o)) {
+                const Any p_1 = this->p;
+                if (!py::dyn::is_a<V>(o))
+                    break;
+                V* const object_1 = py::dyn::as_a<V>(o);
+                const Any p_2 = object_1->p;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(p_1, p_2, is_1))
+                    break;
+                return is_1;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 8};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     // L8: return self.p == o.p if isinstance(o, V) else NotImplemented
     bool value_1;  SNK_ROOTS(this, o, (Any) snk_u);
@@ -53,25 +73,21 @@ SNK_SMALL bool V::eq_(Any o)
 }
 
 // L9: def __lt__(self, o):
-SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
+SNK_SMALL bool V::snk_u_ZuZult_Zu(std::variant<V*, Int> o)
 {
     SNK_DEF("__lt__", 9, bool);
 
     py::Unrooted unrooted_;
     // L9: return self.p < o.p if isinstance(o, V) else NotImplemented
-    bool value_1;  SNK_ROOTS(this, o, (Any) snk_u);
-    if (py::any_is_object<V>(o)) {
-        Any snk_u = this->p;  SNK_KEEP(snk_u);
-        V* tmp_1 = py::unbox_object<V>(o, nullptr);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
-        Any snk_u_1 = tmp_1->p;
-        bool tmp_2 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(9);
+    bool value_1;
+    if (o.index() == 0) {  SNK_ROOTS(this, o);
+        bool tmp_1 = py::dyn::lt(this->p, (*std::get_if<0>(&o))->p);  SNK_DROP(o); SNK_CHECK_GC(9);
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS(this, o);
+        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+                SNK_DROP(o); SNK_CHECK_GC(9);
         value_1 = tmp_2;
-    } else {
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK_GC(9);
-        value_1 = tmp_3;
     }
-            SNK_DROP(o); SNK_GC();
     return value_1;
 }
 
@@ -216,8 +232,24 @@ SNK_SMALL void W::init_(Int n)
 // L16: def __eq__(self, o):
 SNK_SMALL bool W::eq_(Any o)
 {
-    SNK_DEF("__eq__", 16, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(this->n, n_1))
+                break;
+            if (!py::dyn::is_exactly<W>(o))
+                break;
+            W* const object_1 = py::dyn::as_a<W>(o);
+            std::int64_t n_2 = 0;
+            if (!py::quick_int(object_1->n, n_2))
+                break;
+            return n_1 == n_2;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 16};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L16: return self.n == o.n
@@ -228,16 +260,9 @@ SNK_SMALL bool W::eq_(Any o)
 }
 
 // L17: def __ge__(self, o):
-SNK_SMALL bool W::snk_u_ZuZuge_Zu(Any o)
+SNK_SMALL bool W::snk_u_ZuZuge_Zu(W* o)
 {
-    SNK_DEF("__ge__", 17, bool);
-
-    static constinit const py::dyn::Site site_n_1{"n"};
-    // L17: return self.n >= o.n
-    Int tmp_1 = this->n;  SNK_ROOTS(o, tmp_1);
-    Int tmp_2 = py::dyn::is_exactly<W>(o) ? py::dyn::as_a<W>(o)->n
-            : py::dyn::attr_as<Int>(site_n_1, o);  SNK_DROP(o); SNK_CHECK(17); SNK_GC_WITH(tmp_2);
-    return tmp_1 >= tmp_2;
+    return this->n >= o->n;
 }
 
 // L14: class W:
@@ -391,89 +416,89 @@ void snk_h_top()
     py::stack<V> v_obj;
     py::stack<V> v_obj_1;
     static constinit const py::dyn::Site site_p_1{"p"};
-            SNK_ROOTS(v_obj, (py::stack<V>) v_obj_1, (Any) tmp_1, (V*) v_1, (Any) tmp_2, (V*) v_2,
-                    (Any) tmp_3, (V*) v_3, (Any) tmp_4, (V*) v_4, (Any) tmp_5, (V*) v_5,
-                    (Any) tmp_6, (V*) v_6, (Any) tmp_7, (V*) v_7, (V*) v_8, (list<V*>) snk_u,
-                    (fn<bool(V*, V*)>) snk_u_1, (V*) tmp_8, (Any) held10_5, (V*) v_9, (Any) tmp_9,
-                    (V*) v_10, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) held10_6,
-                    (Any) tmp_13);
+            SNK_ROOTS(v_obj, (py::stack<V>) v_obj_1, (V*) v_1, (Any) tmp_1, (V*) v_2, (Any) tmp_2,
+                    (V*) v_3, (Any) tmp_3, (V*) v_4, (Any) tmp_4, (V*) v_5, (Any) tmp_5, (V*) v_6,
+                    (Any) tmp_6, (V*) v_7, (V*) v_8, (list<V*>) snk_u, (fn<bool(V*, V*)>) snk_u_1,
+                    (V*) tmp_7, (Any) held10_5, (V*) v_9, (Any) tmp_8, (V*) v_10, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) held10_6, (Any) tmp_12);
     // L10: print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p,
     //         sorted([V(3), V(1)])[0].p)
     V* part_ordered = py::init(v_obj.make(), tuple_of<Any>{py::box(Int(1))});
             SNK_CHECK_GC(10); SNK_KEEP(v_obj_1);
     V* part_ordered_with = py::init(v_obj_1.make(), tuple_of<Any>{py::box(Int(2))});
             SNK_CHECK_GC(10);
-    Any tmp_1 = py::box(part_ordered_with);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    bool part_order = part_ordered->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(10);
+    bool part_order = part_ordered->snk_u_ZuZult_Zu(
+            std::variant<V*, Int>{std::in_place_index<0>, part_ordered_with});  SNK_CHECK(10);
     bool held10 = part_order;
     V* v_1 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(1))});
             SNK_KEEP(v_1); SNK_CHECK_GC(10);
-    Any tmp_2 = py::box(v_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+    Any tmp_1 = py::box(v_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     V* v_2 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(2))});
             SNK_KEEP(v_2); SNK_CHECK_GC(10);
-    Any tmp_3 = py::box(v_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-    bool held10_2 = py::dyn::ge(tmp_2, tmp_3);  SNK_CHECK(10);
+    Any tmp_2 = py::box(v_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+    bool held10_2 = py::dyn::ge(tmp_1, tmp_2);  SNK_CHECK(10);
     V* v_3 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(2))});
             SNK_KEEP(v_3); SNK_CHECK_GC(10);
-    Any tmp_4 = py::box(v_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
+    Any tmp_3 = py::box(v_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
     V* v_4 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(1))});
             SNK_KEEP(v_4); SNK_CHECK_GC(10);
-    Any tmp_5 = py::box(v_4);  SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
-    bool held10_3 = py::dyn::gt(tmp_4, tmp_5);  SNK_CHECK(10);
+    Any tmp_4 = py::box(v_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
+    bool held10_3 = py::dyn::gt(tmp_3, tmp_4);  SNK_CHECK(10);
     V* v_5 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(1))});
             SNK_KEEP(v_5); SNK_CHECK_GC(10);
-    Any tmp_6 = py::box(v_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(10);
+    Any tmp_5 = py::box(v_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
     V* v_6 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(1))});
             SNK_KEEP(v_6); SNK_CHECK_GC(10);
-    Any tmp_7 = py::box(v_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(10);
-    bool held10_4 = py::dyn::le(tmp_6, tmp_7);  SNK_CHECK(10);
+    Any tmp_6 = py::box(v_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(10);
+    bool held10_4 = py::dyn::le(tmp_5, tmp_6);  SNK_CHECK(10);
     V* v_7 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(1))});
             SNK_KEEP(v_7); SNK_CHECK_GC(10);
     V* v_8 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(3))});
             SNK_KEEP(v_8); SNK_CHECK_GC(10);
     list<V*> snk_u = list<V*>{v_7, v_8};  SNK_KEEP(snk_u);
-    fn<bool(V*, V*)> snk_u_1 = lambda_closure_0{};  SNK_KEEP(snk_u_1);
-    V* tmp_8 = py::list_max_less(snk_u, snk_u_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(10);
-    Any held10_5 = tmp_8->p;  SNK_KEEP(held10_5);
+    fn<bool(V*, V*)> snk_u_1 = fn<bool(V*, V*)>::anew(lambda_closure_0{});
+            SNK_KEEP(snk_u_1); SNK_GC();
+    V* tmp_7 = py::list_max_less(snk_u, snk_u_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(10);
+    Any held10_5 = tmp_7->p;  SNK_KEEP(held10_5);
     V* v_9 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(3))});
             SNK_KEEP(v_9); SNK_CHECK_GC(10);
-    Any tmp_9 = py::box(v_9);  SNK_KEEP(tmp_9); SNK_CHECK_GC(10);
+    Any tmp_8 = py::box(v_9);  SNK_KEEP(tmp_8); SNK_CHECK_GC(10);
     V* v_10 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(1))});
             SNK_KEEP(v_10); SNK_CHECK_GC(10);
-    Any tmp_10 = py::box(v_10);  SNK_KEEP(tmp_10); SNK_CHECK_GC(10);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_9, tmp_10})});
-            SNK_KEEP(tmp_11); SNK_DROP(snk_u, snk_u_1, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, v_1, v_10, v_2, v_3);
-            SNK_DROP(v_4, v_5, v_6, v_7, v_8, v_9); SNK_CHECK_GC(10);
-    Any tmp_12 = py::dyn::getitem(tmp_11, py::box(Int(0)));
-            SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(10);
-    Any held10_6 = py::dyn::is_exactly<V>(tmp_12) ? py::dyn::as_a<V>(tmp_12)->p
-            : py::dyn::getattr(site_p_1, tmp_12);
-            SNK_KEEP(held10_6); SNK_DROP(tmp_12); SNK_CHECK(10);
+    Any tmp_9 = py::box(v_10);  SNK_KEEP(tmp_9); SNK_CHECK_GC(10);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_8, tmp_9})});
+            SNK_KEEP(tmp_10); SNK_DROP(snk_u, snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(tmp_7, tmp_8, tmp_9, v_1, v_10, v_2, v_3, v_4);
+            SNK_DROP(v_5, v_6, v_7, v_8, v_9); SNK_CHECK_GC(10);
+    Any tmp_11 = py::dyn::getitem(tmp_10, py::box(Int(0)));
+            SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK_GC(10);
+    Any held10_6 = py::dyn::is_exactly<V>(tmp_11) ? py::dyn::as_a<V>(tmp_11)->p
+            : py::dyn::getattr(site_p_1, tmp_11);
+            SNK_KEEP(held10_6); SNK_DROP(tmp_11); SNK_CHECK(10);
     py::print_in_turn(held10, held10_2, held10_3, held10_4, held10_5, held10_6);
             SNK_DROP(held10_5, held10_6); SNK_CHECK_GC(10);
     SNK_TRY {
         // L11: V(1) >= 3
         V* v_11 = py::init(py::make<V>(), tuple_of<Any>{py::box(Int(1))});
                 SNK_CHECK(11); SNK_GC_WITH(v_11);
-        Any tmp_13 = py::box(v_11);  SNK_KEEP(tmp_13); SNK_CHECK_GC(11);
-        py::dyn::ge(tmp_13, py::box(Int(3)));  SNK_DROP(tmp_13); SNK_CHECK_GC(11);
+        Any tmp_12 = py::box(v_11);  SNK_KEEP(tmp_12); SNK_CHECK_GC(11);
+        py::dyn::ge(tmp_12, py::box(Int(3)));  SNK_DROP(tmp_12); SNK_CHECK_GC(11);
     } SNK_EXCEPT(TypeError, e) {
         // L12: print(e)
-        str tmp_14 = py::exception_str(e);  SNK_CHECK(12); SNK_GC_WITH(tmp_14);
-        py::print(tmp_14);  SNK_CHECK_GC(12);
+        str tmp_13 = py::exception_str(e);  SNK_CHECK(12); SNK_GC_WITH(tmp_13);
+        py::print(tmp_13);  SNK_CHECK_GC(12);
     } SNK_END_TRY
     // L18: print(W(1) < W(2), W(2) <= W(2), W(3) > W(3))
-    Any tmp_15 = py::box(py::init(py::make<W>(), 1));  SNK_CHECK(18); SNK_GC_WITH(tmp_15);
-    Any tmp_16 = py::box(py::init(py::make<W>(), 2));  SNK_CHECK(18); SNK_GC_WITH(tmp_15, tmp_16);
-    bool tmp_17 = py::dyn::lt(tmp_15, tmp_16);  SNK_CHECK(18);
-    Any tmp_18 = py::box(py::init(py::make<W>(), 2));  SNK_CHECK(18); SNK_GC_WITH(tmp_18);
-    Any tmp_19 = py::box(py::init(py::make<W>(), 2));  SNK_CHECK(18); SNK_GC_WITH(tmp_18, tmp_19);
-    bool tmp_20 = py::dyn::le(tmp_18, tmp_19);  SNK_CHECK(18);
-    Any tmp_21 = py::box(py::init(py::make<W>(), 3));  SNK_CHECK(18); SNK_GC_WITH(tmp_21);
-    Any tmp_22 = py::box(py::init(py::make<W>(), 3));  SNK_CHECK(18); SNK_GC_WITH(tmp_21, tmp_22);
-    bool tmp_23 = py::dyn::gt(tmp_21, tmp_22);  SNK_CHECK(18);
-    py::print(tmp_17, tmp_20, tmp_23);  SNK_GC();
+    Any tmp_14 = py::box(py::init(py::make<W>(), 1));  SNK_CHECK(18); SNK_GC_WITH(tmp_14);
+    Any tmp_15 = py::box(py::init(py::make<W>(), 2));  SNK_CHECK(18); SNK_GC_WITH(tmp_14, tmp_15);
+    bool tmp_16 = py::dyn::lt(tmp_14, tmp_15);  SNK_CHECK(18);
+    Any tmp_17 = py::box(py::init(py::make<W>(), 2));  SNK_CHECK(18); SNK_GC_WITH(tmp_17);
+    Any tmp_18 = py::box(py::init(py::make<W>(), 2));  SNK_CHECK(18); SNK_GC_WITH(tmp_17, tmp_18);
+    bool tmp_19 = py::dyn::le(tmp_17, tmp_18);  SNK_CHECK(18);
+    Any tmp_20 = py::box(py::init(py::make<W>(), 3));  SNK_CHECK(18); SNK_GC_WITH(tmp_20);
+    Any tmp_21 = py::box(py::init(py::make<W>(), 3));  SNK_CHECK(18); SNK_GC_WITH(tmp_20, tmp_21);
+    bool tmp_22 = py::dyn::gt(tmp_20, tmp_21);  SNK_CHECK(18);
+    py::print(tmp_16, tmp_19, tmp_22);  SNK_GC();
 }
 
 // The module's initialisation (dynamic_total_ordering.py's top): it runs once, at the first import
@@ -543,7 +568,9 @@ static const py::dyn::Method snk_dyn_V_methods_[] = {
          return py::box(static_cast<V*>(o)->eq_(a[0])); }},
     {"__lt__", snk_dyn_V_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<V*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+         const auto a0_ = py::dyn::to_union<std::variant<V*, Int>>(a[0], "V | int");
+        if (py::raised()) return Any(); return py::box(static_cast<V*>(o)->snk_u_ZuZult_Zu(a0_));
+        }},
     {"__gt__", snk_dyn_V_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<V*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
@@ -585,7 +612,8 @@ static const py::dyn::Method snk_dyn_W_methods_[] = {
          return py::box(static_cast<W*>(o)->eq_(a[0])); }},
     {"__ge__", snk_dyn_W_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<W*>(o)->snk_u_ZuZuge_Zu(a[0])); }},
+         const auto a0_ = py::dyn::to_object<W>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<W*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
     {"__le__", snk_dyn_W_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<W*>(o)->snk_u_ZuZule_Zu(a[0])); }},

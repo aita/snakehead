@@ -42,8 +42,53 @@ SNK_SMALL void Tokens_::init_(Any tokens)
 // The next token, None after the last
 Any Tokens_::next()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any at_1 = this->at;
+        const Any tokens_1 = this->tokens;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(tokens_1, size_1))
+            break;
+        bool is_1 = false;
+        if (!py::dyn::quick_ge(at_1, py::box(Int(size_1)), is_1))
+            break;
+        if (is_1) {
+            return Any();
+        }
+        break;
+    }
+    while (true) {
+        const Any at_3 = this->at;
+        const Any tokens_3 = this->tokens;
+        std::int64_t size_3 = 0;
+        if (!py::dyn::quick_length(tokens_3, size_3))
+            break;
+        bool is_3 = false;
+        if (!py::dyn::quick_ge(at_3, py::box(Int(size_3)), is_3))
+            break;
+        if (is_3) {
+            return Any();
+        }
+        Any sum_1 = {};
+        if (!py::dyn::quick_add(at_3, py::box(Int(1)), sum_1))
+            break;
+        Any sum_2 = {};
+        if (!py::dyn::quick_sub(sum_1, py::box(Int(1)), sum_2))
+            break;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(sum_2, n_1))
+            break;
+        std::int64_t size_4 = 0;
+        if (!py::dyn::quick_length(tokens_3, size_4))
+            break;
+        std::int64_t at_4 = 0;
+        if (!py::quick_index(n_1, size_4, at_4))
+            break;
+        const Any item_1 = py::dyn::quick_part(tokens_3, at_4);
+        py::quick_store<Any>(this, this->at, sum_1);
+        return item_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L260: if self.at >= len(self.tokens):
     //           return None
     Any snk_u = this->at;  SNK_ROOTS_IN(py::ctx(), this, snk_u, (Any) aug_item262_8, (Any) snk_u_2);
@@ -1288,7 +1333,7 @@ bool select_parent::snk_h_step(Any& out)
         get_parent_map_1 = ElementPath::get_parent_map(context);  SNK_LEAVE_PASS();
         parent_map = get_parent_map_1;
         // L185: result_map = {}
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::empty_dict();  SNK_LEAVE_PASS();
         result_map = tmp_1;
         // L186: for elem in result:
         tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {result}));  SNK_LEAVE_PASS();
@@ -2285,8 +2330,7 @@ Any get_parent_map(Any context)
             ? py::dyn::as_a<SelectorContext_>(context)->parent_map
             : py::dyn::getattr(site_parent_map_1, context);  SNK_KEEP(parent_map); SNK_CHECK(110);
     if (parent_map.is_none()) {
-        Any chained112_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(chained112_8); SNK_CHECK(112);
+        Any chained112_8 = py::dyn::empty_dict();  SNK_KEEP(chained112_8); SNK_CHECK(112);
         static_cast<void>(py::dyn::is_exactly<SelectorContext_>(context)
                 ? static_cast<void>(py::dyn::as_a<SelectorContext_>(context)->parent_map =
                 py::stored<Any>(py::dyn::as_a<SelectorContext_>(context), chained112_8))
@@ -2451,15 +2495,29 @@ Any prepare_descendant(Any tokens, Any token, Any steps)
     if (token.is_none()) {
         return py::box(false);
     }
-    // L282: if token[0] == "*":
-    //           tag = "*"
-    //       elif not token[0]:
-    //           tag = token[1]
-    //       else:
-    //           raise SyntaxError("invalid descendant")
-    Any tmp_1 = py::dyn::getitem(token, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK(282);
-    bool tmp_2 = py::dyn::eq(tmp_1, py::box(str("*")));  SNK_CHECK(282);
-    if (tmp_2) {
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(token, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(0, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(token, at_1);
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(item_1, py::box(str("*")), is_1))
+            break;
+        value_1 = is_1;
+        quick_1 = true;
+        break;
+    }
+    if (!quick_1) {
+        Any tmp_1 = py::dyn::getitem(token, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK(282);
+        bool tmp_2 = py::dyn::eq(tmp_1, py::box(str("*")));  SNK_DROP(tmp_1); SNK_CHECK(282);
+        value_1 = tmp_2;  SNK_CHECK(282);
+    }
+    if (value_1) {
         tag = py::box(str("*"));  SNK_KEEP(tag);
     } else {
         // L284: elif not token[0]:
@@ -2574,14 +2632,14 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
     Any value = py::dyn::unbound();
     Any signature = py::dyn::unbound();
     Any index = py::dyn::unbound();
-    list<str> signs;
-    list<str> predicate;
+    list<str> signs = list<str>::to_fill();
+    list<str> predicate = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), tokens, token, steps, kind, value, signature, index, signs,
                     predicate, (str) tmp_6, (Any) tmp_11, (Any) tmp_12, (str) item_1, (Any) tmp_14,
                     (Any) tmp_15, (str) item_2, (Any) tmp_17, (Any) tmp_18, (str) item_3,
                     (str) item_4, (::snk::re::Match<str>*) match_1, (Any) tmp_20, (Any) tmp_21,
                     (Any) tmp_26, (Any) tmp_28, (str) item_6, (str) item_8, (Any) tmp_38);
-    while (1 != 0) {
+    while (true) {
         token = py::dyn::is_exactly_plainly<Tokens_>(tokens)
                 ? py::dyn::as_a<Tokens_>(tokens)->next()
                 : py::dyn::callmethod(site_next_1, tokens, {});  SNK_KEEP(token); SNK_CHECK(304);
@@ -2596,15 +2654,40 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         if (tmp_1) {
             break;
         }
-        // L311: if kind == '' and value == '':
-        //           # ignore whitespace
-        //           continue
-        bool tmp_2 = py::dyn::eq(kind, py::box(str("")));  SNK_CHECK(311);
-        if (tmp_2) {
-            bool tmp_3 = py::dyn::eq(value, py::box(str("")));  SNK_CHECK(311);
-            if (tmp_3) {
-                continue;
+        bool value_1;
+        bool quick_1 = false;
+        while (!quick_1) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(kind, py::box(str("")), is_1))
+                break;
+            if (is_1) {
+                bool is_2 = false;
+                if (!py::dyn::quick_eq(value, py::box(str("")), is_2))
+                    break;
+                if (is_2) {
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = false;
+                quick_1 = true;
+                break;
             }
+            value_1 = false;
+            quick_1 = true;
+            break;
+        }
+        if (!quick_1) {
+            bool tmp_2 = py::dyn::eq(kind, py::box(str("")));  SNK_CHECK(311);
+            bool and_1 = tmp_2;
+            if (and_1) {
+                bool tmp_3 = py::dyn::eq(value, py::box(str("")));  SNK_CHECK(311);
+                and_1 = tmp_3;
+            }
+            value_1 = and_1;
+        }
+        if (value_1) {
+            continue;
         }
         // L314: if kind and kind[:1] in "'\"":
         //           value = kind[1:-1]
@@ -2622,14 +2705,14 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         }
         // L317: signs.append(str(kind) if kind else "-")
         bool tmp_7 = py::dyn::truth(kind);  SNK_CHECK(317);
-        str value_1;
+        str value_2;
         if (tmp_7) {
             str tmp_8 = py::dyn::as_str(py::dyn::str_text(kind));  SNK_CHECK(317);
-            value_1 = tmp_8;
+            value_2 = tmp_8;
         } else {
-            value_1 = "-";
+            value_2 = "-";
         }
-        signs.append(value_1);
+        signs.append(value_2);
         // L318: predicate.append(str(value))
         str tmp_9 = py::dyn::as_str(py::dyn::str_text(value));  SNK_CHECK(318);
         predicate.append(tmp_9);
@@ -2768,40 +2851,70 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         }
                 SNK_DROP(item_4, match_1);
     }
-    // L337: if signature == ".='" or signature == ".!='" or (
-    //               (signature == "-='" or signature == "-!='")
-    //               and not re.match(r"\-?\d+$", predicate[0])):
-    //           # [.='value'] or [tag='value'] or [.!='value'] or [tag!='value']
-    //           steps.append((select_text_is_not if '!=' in signature else select_text_is,
-    //         predicate[0], predicate[-1]))
-    //           return True
-    bool tmp_22 = py::dyn::eq(signature, py::box(str(".='")));  SNK_CHECK(337);
-    bool or_1 = tmp_22;
-    if (!or_1) {
-        bool tmp_23 = py::dyn::eq(signature, py::box(str(".!='")));  SNK_CHECK(337);
-        or_1 = tmp_23;
-    }
-    if (!or_1) {
-        bool tmp_24 = py::dyn::eq(signature, py::box(str("-='")));  SNK_CHECK(338);
-        bool or_2 =
-                tmp_24;
-        if (!or_2) {
-            bool tmp_25 = py::dyn::eq(signature, py::box(str("-!='")));  SNK_CHECK(338);
-            or_2 = tmp_25;
+    bool value_3;
+    bool quick_2 = false;
+    while (!quick_2) {
+        bool is_3 = false;
+        if (!py::dyn::quick_eq(signature, py::box(str(".='")), is_3))
+            break;
+        if (is_3) {
+            value_3 = true;
+            quick_2 = true;
+            break;
         }
-        bool and_1 = or_2;
-        if (and_1) {
-            str item_5{};
-            SNK_REQUIRE(predicate.item(0, item_5), 339);
-            ::snk::re::Match<str>* match_2 =
-                    ::snk::re::match<str>(std::variant<::snk::re::Pattern<str>*, str>{
-                    std::in_place_index<1>, "\\-?\\d+$"}, item_5, 0);  SNK_CHECK(339);
-            and_1 = !(
-                    match_2 != none);
+        bool is_4 = false;
+        if (!py::dyn::quick_eq(signature, py::box(str(".!='")), is_4))
+            break;
+        if (is_4) {
+            value_3 = true;
+            quick_2 = true;
+            break;
         }
-        or_1 = and_1;
+        bool is_5 = false;
+        if (!py::dyn::quick_eq(signature, py::box(str("-='")), is_5))
+            break;
+        if (is_5)
+            break;
+        bool is_6 = false;
+        if (!py::dyn::quick_eq(signature, py::box(str("-!='")), is_6))
+            break;
+        if (is_6)
+            break;
+        value_3 = false;
+        quick_2 = true;
+        break;
     }
-    if (or_1) {
+    if (!quick_2) {
+        bool tmp_22 = py::dyn::eq(signature, py::box(str(".='")));  SNK_CHECK(337);
+        bool or_1 = tmp_22;
+        if (!or_1) {
+            bool tmp_23 = py::dyn::eq(signature, py::box(str(".!='")));  SNK_CHECK(337);
+            or_1 = tmp_23;
+        }
+        if (!or_1) {
+            bool tmp_24 = py::dyn::eq(signature, py::box(str("-='")));  SNK_CHECK(338);
+            bool or_2 =
+                    tmp_24;
+            if (!or_2) {
+                bool tmp_25 = py::dyn::eq(signature, py::box(str("-!='")));  SNK_CHECK(338);
+                or_2 =
+                        tmp_25;
+            }
+            bool and_2 = or_2;
+            if (and_2) {
+                str item_5{};
+                SNK_REQUIRE(predicate.item(0, item_5), 339);
+                ::snk::re::Match<str>* match_2 =
+                        ::snk::re::match<str>(std::variant<::snk::re::Pattern<str>*, str>{
+                        std::in_place_index<1>, "\\-?\\d+$"}, item_5, 0);  SNK_CHECK(339);
+                and_2 = !(
+                        match_2 != none);
+            }
+            or_1 = and_2;
+        }
+        value_3 = or_1;
+    }
+    if (value_3) {
         // L341: steps.append((select_text_is_not if '!=' in signature else select_text_is,
         //         predicate[0], predicate[-1]))
         Any tmp_26 = py::dyn::method_there(site_append_9, steps);  SNK_KEEP(tmp_26); SNK_CHECK(341);
@@ -2831,38 +2944,51 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
                 py::box(predicate[-1])})});  SNK_CHECK(341);
         return py::box(true);
     }
-    // L343: if signature == "-" or signature == "-()" or signature == "-()-":
-    //           # [index] or [last()] or [last()-index]
-    //           if signature == "-":
-    //               # [index]
-    //               index = int(predicate[0]) - 1
-    //               if index < 0:
-    //                   raise SyntaxError("XPath position >= 1 expected")
-    //           else:
-    //               if predicate[0] != "last":
-    //                   raise SyntaxError("unsupported function")
-    //               if signature == "-()-":
-    //                   try:
-    //                       index = int(predicate[2]) - 1
-    //                   except ValueError:
-    //                       raise SyntaxError("unsupported expression")
-    //                   if index > -2:
-    //                       raise SyntaxError("XPath offset from last() must be negative")
-    //               else:
-    //                   index = -1
-    //           steps.append((select_index, index, None))
-    //           return True
-    bool tmp_29 = py::dyn::eq(signature, py::box(str("-")));  SNK_CHECK(343);
-    bool or_3 = tmp_29;
-    if (!or_3) {
-        bool tmp_30 = py::dyn::eq(signature, py::box(str("-()")));  SNK_CHECK(343);
-        or_3 = tmp_30;
+    bool value_4;
+    bool quick_3 = false;
+    while (!quick_3) {
+        bool is_7 = false;
+        if (!py::dyn::quick_eq(signature, py::box(str("-")), is_7))
+            break;
+        if (is_7) {
+            value_4 = true;
+            quick_3 = true;
+            break;
+        }
+        bool is_8 = false;
+        if (!py::dyn::quick_eq(signature, py::box(str("-()")), is_8))
+            break;
+        if (is_8) {
+            value_4 = true;
+            quick_3 = true;
+            break;
+        }
+        bool is_9 = false;
+        if (!py::dyn::quick_eq(signature, py::box(str("-()-")), is_9))
+            break;
+        if (is_9) {
+            value_4 = true;
+            quick_3 = true;
+            break;
+        }
+        value_4 = false;
+        quick_3 = true;
+        break;
     }
-    if (!or_3) {
-        bool tmp_31 = py::dyn::eq(signature, py::box(str("-()-")));  SNK_CHECK(343);
-        or_3 = tmp_31;
+    if (!quick_3) {
+        bool tmp_29 = py::dyn::eq(signature, py::box(str("-")));  SNK_CHECK(343);
+        bool or_3 = tmp_29;
+        if (!or_3) {
+            bool tmp_30 = py::dyn::eq(signature, py::box(str("-()")));  SNK_CHECK(343);
+            or_3 = tmp_30;
+        }
+        if (!or_3) {
+            bool tmp_31 = py::dyn::eq(signature, py::box(str("-()-")));  SNK_CHECK(343);
+            or_3 = tmp_31;
+        }
+        value_4 = or_3;
     }
-    if (or_3) {
+    if (value_4) {
         // L345: if signature == "-":
         //           # [index]
         //           index = int(predicate[0]) - 1
@@ -3106,7 +3232,7 @@ Any compiled(Any path, Any namespaces)
             {py::dyn::from_generator(py::make<ElementPath::xpath_tokenizer>(path, namespaces))});
             SNK_DROP(tmp_1); SNK_CHECK(391);
     tokens = py::box(py::init(py::make<Tokens_>(), tmp_3));  SNK_KEEP(tokens);
-    steps = py::box(list<Any>());  SNK_KEEP(steps);
+    steps = py::box(list<Any>::to_fill());  SNK_KEEP(steps);
     token = py::dyn::is_exactly_plainly<Tokens_>(tokens) ? py::dyn::as_a<Tokens_>(tokens)->next()
             : py::dyn::callmethod(site_next_1, tokens, {});  SNK_KEEP(token); SNK_CHECK(393);
     if (token.is_none()) {
@@ -3124,17 +3250,49 @@ Any compiled(Any path, Any namespaces)
         token = py::dyn::is_exactly_plainly<Tokens_>(tokens)
                 ? py::dyn::as_a<Tokens_>(tokens)->next()
                 : py::dyn::callmethod(site_next_2, tokens, {});  SNK_KEEP(token); SNK_CHECK(399);
-        // L400: if token is not None and token[0] == "/":
-        //           token = tokens.next()
-        if (!token.is_none()) {
-            Any tmp_5 = py::dyn::getitem(token, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK(400);
-            bool tmp_6 = py::dyn::eq(tmp_5, py::box(str("/")));  SNK_DROP(tmp_5); SNK_CHECK(400);
-            if (tmp_6) {
-                token = py::dyn::is_exactly_plainly<Tokens_>(tokens)
-                        ? py::dyn::as_a<Tokens_>(tokens)->next()
-                        : py::dyn::callmethod(site_next_3, tokens, {});
-                        SNK_KEEP(token); SNK_CHECK(401);
+        bool value_2;
+        bool quick_2 = false;
+        while (!quick_2) {
+            if (token.is_none()) {
+                value_2 = false;
+                quick_2 = true;
+                break;
             }
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(token, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(token, at_1);
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(item_1, py::box(str("/")), is_1))
+                break;
+            if (is_1) {
+                value_2 = true;
+                quick_2 = true;
+                break;
+            }
+            value_2 = false;
+            quick_2 = true;
+            break;
+        }
+        if (!quick_2) {
+            bool and_1 = !token.is_none();
+            if (and_1) {
+                Any tmp_5 = py::dyn::getitem(token, py::box(Int(0)));
+                        SNK_KEEP(tmp_5); SNK_CHECK(400);
+                bool tmp_6 = py::dyn::eq(tmp_5, py::box(str("/")));
+                        SNK_DROP(tmp_5); SNK_CHECK(400);
+                and_1 = tmp_6;
+            }
+            value_2 = and_1;
+        }
+        if (value_2) {
+            token = py::dyn::is_exactly_plainly<Tokens_>(tokens)
+                    ? py::dyn::as_a<Tokens_>(tokens)->next()
+                    : py::dyn::callmethod(site_next_3, tokens, {});
+                    SNK_KEEP(token); SNK_CHECK(401);
         }
     }
     return steps;
@@ -3194,7 +3352,7 @@ Any iterfind(Any elem, Any path, Any namespaces)
         steps = ElementPath::compiled(path, namespaces);  SNK_KEEP(steps); SNK_CHECK(430);
         if (steps.is_none()) {
             // L432: return iter([])
-            Any tmp_8 = py::dyn::iterator_of(py::box(list<Any>()));  SNK_CHECK(432);
+            Any tmp_8 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));  SNK_CHECK(432);
             return tmp_8;
         }
         py::dyn::setitem(ElementPath::_cache, cache_key, steps);  SNK_CHECK(433);
@@ -3204,7 +3362,7 @@ Any iterfind(Any elem, Any path, Any namespaces)
     Any item437_8;  SNK_KEEP(item437_8);
     // L437: for select, a, b in steps:
     //           result = select(context, result, a, b)
-    py::dyn::Loop loop_1 = py::dyn::loop(steps);  SNK_KEEP(loop_1); SNK_CHECK(437);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(steps);  SNK_KEEP(loop_1); SNK_CHECK(437);
     while (loop_1.next(item437_8)) {  SNK_KEEP(item437_8);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -3263,7 +3421,7 @@ Any findtext(Any elem, Any path, Any default_, Any namespaces)
 // ../../stdlib/xml/etree/ElementPath.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (::snk::re::Pattern<str>*) compile_1);
+    SNK_LIB_FRAME(void);
 
     ::snk::re::snk_h_init();
     ElementPath::_cache = py::stored_global<Any>(py::dyn::unbound());
@@ -3284,12 +3442,12 @@ void snk_h_top()
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
             "('[^']*'|\\\"[^\\\"]*\\\"|::|//?|\\.\\.|\\(\\)|!=|[/.*:\\[\\]\\(\\)@=])|((?:\\{[^}]+\\})?[^/\\[\\]\\(\\)@!=\\s]+)|\\s+"},
-            0);  SNK_KEEP(compile_1); SNK_CHECK(72);
+            0);  SNK_CHECK(72);
     ElementPath::xpath_tokenizer_re = py::stored_global<::snk::re::Pattern<str>*>(compile_1);
             SNK_CHECK(72);
 
     // L405: _cache = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(405);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(405);
     ElementPath::_cache = py::stored_global<Any>(tmp_1);  SNK_CHECK(405);
 }
 

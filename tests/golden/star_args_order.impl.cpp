@@ -138,7 +138,7 @@ void plain_calls(list<str> names)
             py::line_arg(join_1),
             py::line_arg(join_2),
             py::line_arg(join_3),
-            py::line_arg(ended_1));  SNK_DROP(ended_1, join_1, join_2, join_3); SNK_CHECK_GC(54);
+            py::line_arg(ended_1));  SNK_DROP(ended_1, join_1, join_2, join_3); SNK_CHECK_GC(50);
 }
 
 // L58: def renew(row: Row, x: str) -> str:
@@ -237,9 +237,9 @@ void main()
     py::print(join_2);  SNK_CHECK_GC(79);
     // L80: print(join(*names, *[grow(names, k) for k in "ef"]))
     tuple_of<str> held80 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held80); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = str("ef").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("ef").each_char();  SNK_KEEP(held); SNK_GC();
         for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(80);
             str grow_5 = star_args_order::grow(names, k_2);
             comp.append(grow_5);

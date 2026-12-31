@@ -25,7 +25,7 @@ g_gen::g_gen(Int k) : k(k) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool g_gen::snk_h_step(fn<Int()>& out)
 {
-    SNK_PART_OF("g_gen", 7);
+    SNK_PART_OF("g", 7);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -80,7 +80,7 @@ h_gen::h_gen(Iterator<Int>* xs) : xs(xs) {}
 // L12: for: the body, to its next yield (false when it ends)
 bool h_gen::body_1(fn<Int()>& out)
 {
-    SNK_PART_OF("h_gen", 11);
+    SNK_PART_OF("h", 11);
 
     switch (tstate_1) {
     case 0:
@@ -114,7 +114,7 @@ bool h_gen::body_1(fn<Int()>& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool h_gen::snk_h_step(fn<Int()>& out)
 {
-    SNK_PART_OF("h_gen", 11);
+    SNK_PART_OF("h", 11);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -210,7 +210,7 @@ list<Int> outer(Int n)
     fn<Iterator<fn<Int()>>*(Iterator<Int>*)> h = h_closure_3{};
 
     // L15: return [f() for f in g(n)] + [f() for f in h(iter([5, 6]))]
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     fn<Int()> f;
             SNK_ROOTS(g, h, comp, f, (Iterator<fn<Int()>>*) generator_1, (list<Int>) comp_2,
@@ -228,7 +228,7 @@ list<Int> outer(Int n)
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, f); SNK_CHECK(15);
 
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     fn<Int()> f_2;  SNK_KEEP(f_2);
 
     Iterator<fn<Int()>>* result_2 = h(py::iter_list(list<Int>{5, 6}));

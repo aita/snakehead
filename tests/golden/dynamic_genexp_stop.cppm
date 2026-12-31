@@ -17,19 +17,19 @@ import snakehead;
 namespace snk::dynamic_genexp_stop {
 
 namespace py = snakehead;
-using py::Any, py::fn;
+using py::Any, py::Int, py::list;
 
 }  // namespace snk::dynamic_genexp_stop
 
 export namespace snk::dynamic_genexp_stop {
 
-inline Any xs{};
+inline list<Int> xs = list<Int>::of_object(nullptr);
 
 // L5: def stop(x):
-SNK_SMALL Any stop(Any x);
+SNK_SMALL Int stop(Int x);
 
 // L11: def tried(f):
-Any tried(fn<Any()> f);
+Any tried(Any f);
 
 // L20: lambda:
 struct lambda_closure_0 {
@@ -39,7 +39,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L21: lambda:
+// L20: lambda:
 struct lambda_closure_1 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -47,7 +47,7 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L22: lambda:
+// L20: lambda:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -55,7 +55,7 @@ struct lambda_closure_2 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L23: lambda:
+// L20: lambda:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -63,7 +63,7 @@ struct lambda_closure_3 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L26: lambda:
+// L21: lambda:
 struct lambda_closure_4 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -71,7 +71,7 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L27: lambda:
+// L22: lambda:
 struct lambda_closure_5 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -79,7 +79,7 @@ struct lambda_closure_5 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L28: lambda:
+// L23: lambda:
 struct lambda_closure_6 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -87,7 +87,7 @@ struct lambda_closure_6 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L29: lambda:
+// L26: lambda:
 struct lambda_closure_7 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -95,7 +95,7 @@ struct lambda_closure_7 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L32: lambda:
+// L27: lambda:
 struct lambda_closure_8 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -103,7 +103,7 @@ struct lambda_closure_8 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L33: lambda:
+// L27: lambda:
 struct lambda_closure_9 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -111,8 +111,88 @@ struct lambda_closure_9 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L34: lambda:
+// L28: lambda:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L28: lambda:
+struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L29: lambda:
+struct lambda_closure_12 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L29: lambda:
+struct lambda_closure_13 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L32: lambda:
+struct lambda_closure_14 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L32: lambda:
+struct lambda_closure_15 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L32: lambda:
+struct lambda_closure_16 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L32: lambda:
+struct lambda_closure_17 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L33: lambda:
+struct lambda_closure_18 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L34: lambda:
+struct lambda_closure_19 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L34: lambda:
+struct lambda_closure_20 {
     static constexpr bool made_anew = true;
     Any operator()();
 
@@ -132,8 +212,12 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """A StopIteration raised inside a generator expression of dynamic code is a RuntimeError."""
-//         def stop(x):
+// L18: xs = [1, 2] print(tried(lambda: sum(stop(x) for x in xs)), tried(lambda: list(stop(x) for x
+//         in xs)), tried(lambda: set(stop(x) for x in xs)), tried(lambda: tuple(stop(x) for x in
+//         xs)),) print(tried(lambda: sorted(stop(x) for x in xs)), tried(lambda: min(stop(x) for x
+//         in xs)), tried(lambda: any(stop(x) for x in xs)), tried(lambda: all(stop(x) for x in
+//         xs)),) print(tried(lambda: max(stop(x) for x in xs)), tried(lambda: [stop(x) for x in
+//         xs]), tried(lambda: ",".join(str(stop(x)) for x in xs)), sum(x for x in xs),)
 void snk_h_start();
 
 }  // namespace snk::dynamic_genexp_stop

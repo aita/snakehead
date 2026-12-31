@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::decorators_wrappers {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::RuntimeError, py::ValueError, py::fn, py::list, py::str;
+using py::Int, py::RuntimeError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "decorators_wrappers.py";
 
@@ -223,7 +223,7 @@ Int total(list<Int> xs, Int start)
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_2>> lambda_frame;
     Int result = 0;
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     {
         auto held = list<str>{"a", "b"};
         for (str n : held) {  SNK_GC_WITH(xs, start, result, comp, held, n); SNK_POLL(31);
@@ -251,7 +251,7 @@ list<Int> _decorated_squares(Int n)
 {
     SNK_DEF("squares", 46, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L48: [i * i for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -294,7 +294,7 @@ list<Int> squares(Int n)
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_3>> lambda_frame;
     list<Int> result = {};
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     {
         auto held = list<str>{"a", "b"};
         for (str Zudecorated_n : held) {
@@ -354,8 +354,6 @@ namespace snk::decorators_wrappers {
 // L58: positive def even(x: int) -> bool:
 SNK_SMALL bool even(Int x)
 {
-    SNK_DEF("check", 58, bool);
-
     return x > 0 && decorators_wrappers::_decorated_even(x);
 }
 
@@ -390,7 +388,7 @@ str clash(list<Int> args, str names, Int k, Int g, Int f)
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_5>> lambda_frame;
     str result = {};
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     {
         auto held = list<str>{"a", "b"};
         for (str n : held) {
@@ -417,8 +415,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     decorators_wrappers::snk_u_Zudecorated_parseZd_times = 2;
-            SNK_ROOTS((Int) parse_1, (Int) total_1, (Int) total_2, (list<Int>) comp,
-                    (list<Int>) comp_2, (Int) elt, (Iterator<Int>*) generator_1, (str) clash_1);
+            SNK_ROOTS((Int) parse_1, (Int) total_1, (Int) total_2, (str) clash_1);
     // L63: print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
 
     Int parse_1 = decorators_wrappers::parse("12");  SNK_KEEP(parse_1); SNK_CHECK(63);
@@ -427,26 +424,24 @@ void snk_h_top()
     list<Int> squares_1 = decorators_wrappers::squares(3);  SNK_CHECK(63);
     py::print(parse_1, total_1, total_2, squares_1);  SNK_CHECK_GC(63);
     // L64: print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();
     {
         auto held = list<Int>{-2, 1, 2};
-        for (Int x : held) {  SNK_GC_WITH(held, x); SNK_POLL(64);
-            bool even_1 = decorators_wrappers::even(x);  SNK_CHECK(64);
-            if (even_1) {
+        for (Int x : held) {  SNK_GC_WITH(comp, held, x); SNK_POLL(64);
+            if (decorators_wrappers::even(x)) {
                 comp.append(x);
             }
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_1 = py::filter_iter(decorators_wrappers::even,
-            py::iter_list(list<Int>{1, 2, 4}));  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(64);
-        comp_2.append(elt);
+    list<Int> comp_2 = list<Int>::to_fill();
+    list<Int> from2_elt{1, 2, 4};
+    for (Int now1_elt : from2_elt) {  SNK_POLL(64);
+        if (decorators_wrappers::even(now1_elt)) {  SNK_GC_WITH(comp, comp_2, from2_elt, now1_elt);
+            Int elt = now1_elt;
+            comp_2.append(elt);
+        }
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(64);
-    py::print(comp, comp_2);  SNK_DROP(comp_2, comp); SNK_CHECK_GC(64);
+    py::print(comp, comp_2);  SNK_CHECK_GC(64);
     SNK_TRY {
         decorators_wrappers::parse("x");  SNK_CHECK(66);
     } SNK_EXCEPT(RuntimeError, e) {

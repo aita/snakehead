@@ -40,8 +40,28 @@ Any A::m()
 // L15: def add(self, k=1):
 SNK_SMALL Any A::add(Any k)
 {
-    SNK_DEF("add", 15, Any);  SNK_ROOTS(this);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any v_2 = this->v;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(v_2, k, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            const Any v_3 = this->v;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(v_3, k, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"add", snk_file_, 15};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L16: return self.v + k
     Any tmp_1 = py::dyn::add(this->v, k);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -50,8 +70,19 @@ SNK_SMALL Any A::add(Any k)
 // L18: def __len__(self):
 SNK_SMALL Int A::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 18, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any v_1 = this->v;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(v_1, n_1))
+                break;
+            return Int(n_1);
+        }
+    }
+    static constexpr py::Function fn_{"__len__", snk_file_, 18};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L19: return self.v
     Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(19);
     return tmp_1;
@@ -72,8 +103,27 @@ SNK_SMALL Int A::p()
 // L31: def m(self):
 SNK_SMALL Any B::m()
 {
-    SNK_DEF("m", 31, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            const Any v_2 = this->v;
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(v_2, real_3))
+                break;
+            const double real_4 = real_3 + static_cast<double>(5);
+            return py::box(std::tuple<Any, Any, Any>{py::box(str("b")), v_2, py::box(real_4)});
+        }
+        while (true) {
+            const Any v_3 = this->v;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(v_3, py::box(Int(5)), sum_1))
+                break;
+            return py::box(std::tuple<Any, Any, Any>{py::box(str("b")), v_3, sum_1});
+        }
+    }
+    static constexpr py::Function fn_{"m", snk_file_, 31};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L32: return "b", A.m(self), A.add(self, k=5)
     Any tmp_1 = py::box(str("b"));  SNK_GC_WITH(this, tmp_1);  SNK_ROOTS(this, tmp_1, (Any) m_1);
     Any m_1 = A::m();  SNK_KEEP(m_1);
@@ -102,12 +152,11 @@ SNK_SMALL Any I::_make(Any iterable)
 
     // L39: NamedTuple
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
-            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1, (Any) tmp_2);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK(39); SNK_GC_WITH(tmp_3);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(39);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable, made); SNK_CHECK(39); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(39);
     return tmp_3;
 }
 
@@ -119,11 +168,12 @@ Any reads(Any c, Any o)
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_m_3{"m"};
+    static constinit const py::dyn::Site site_zz_1{"zz"};
             SNK_ROOTS(c, o, (Any) g, (list<Any>) comp, (py::shadow::ErasedWide) held, (str) n,
                     (list<Any>) out_, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
     Any g = py::dyn::getattr(site_m_1, c);  SNK_KEEP(g); SNK_CHECK(52);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"m", "__len__", "s", "zz", "v"};  SNK_KEEP(held);
         for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(53);
@@ -159,9 +209,9 @@ Any reads(Any c, Any o)
             SNK_KEEP(tmp_8); SNK_CHECK_GC(62);
     Any tmp_9 = py::dyn::call(tmp_8, {o});  SNK_KEEP(tmp_9); SNK_CHECK(62);
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "callable", {g});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(63);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "getattr", {c, py::box(str("zz")), Any()});
-            SNK_DROP(c, g, o, comp, tmp_5, tmp_6, tmp_8); SNK_CHECK(64); SNK_GC_WITH(tmp_11);
+            SNK_KEEP(tmp_10); SNK_DROP(g, o, comp, tmp_5, tmp_6, tmp_8); SNK_CHECK_GC(63);
+    Any tmp_11 = py::dyn::getattr_or(site_zz_1, c, Any());
+            SNK_DROP(c); SNK_CHECK(64); SNK_GC_WITH(tmp_11);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any>{
             tmp_3,
             tmp_4,
@@ -317,7 +367,7 @@ void snk_h_top()
     // L71: table = {"m": B.m, "v": lambda o: o.v}
     Any tmp_10 = py::dyn::getattr(site_m_3, py::box(&B::descriptor));
             SNK_KEEP(tmp_10); SNK_CHECK_GC(71);
-    Any tmp_11 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_11 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -330,7 +380,7 @@ void snk_h_top()
             SNK_DROP(tmp_10);
     dynamic_class_functions::snk_h_set_table = true;
     // L72: print([f(C(7)) for f in table.values()])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     dict<str, Any> table_1 = dynamic_class_functions::table;  SNK_KEEP(table_1);
     {
         auto&& held_2 = table_1.values();  SNK_KEEP(held_2); SNK_GC();

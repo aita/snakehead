@@ -1,3 +1,4 @@
+_dyn_global: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException, NameError; may allocate: line 81 runs a dynamic operation, which may do anything
 B.__bool__: may raise ValueError; noalloc
 B.__len__: may raise ValueError; noalloc
 B.__eq__: may raise ValueError; noalloc
@@ -46,5 +47,5 @@ d3: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroD
 d4: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 71 allocates a list
 d5: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 74 runs a dynamic operation, which may do anything
 d6: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 78 runs a dynamic operation, which may do anything
-$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 22 allocates a B object (it escapes: stored in a module variable at line 22)
-$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 22 calls $init, which allocates a B object (it escapes: stored in a module variable at line 22) (line 22)
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate: line 22 allocates a B object (it escapes: stored in a module variable at line 22)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate: line 22 calls $init, which allocates a B object (it escapes: stored in a module variable at line 22) (line 22)

@@ -14,6 +14,7 @@
 // dict.__new__ makes an empty one.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -65,8 +66,8 @@ SNK_SMALL Any DictObject::_snk_own()
                 "_snk_d"), 21);
         value_1 = py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
                 &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");
-    } else {  SNK_ROOTS_IN(py::ctx(), this, value_1);
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(21);
+    } else {
+        Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(21);
         value_1 = tmp_1;
     }
     return value_1;
@@ -242,8 +243,7 @@ SNK_SMALL Any DictObject::snk_u_ZuZuior_Zu(Any other)
             &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");
     Any what = py::box(str("update"));
     Any args = py::box(std::tuple<Any>{other});
-            SNK_ROOTS_IN(py::ctx(), this, other, d, what, args);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_DROP(other); SNK_CHECK(63);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(63);  SNK_ROOTS_IN(py::ctx(), this);
     _snk_merge(d, what, args, tmp_1);  SNK_CHECK(63);
     // L64: return self
     Any tmp_2 = py::box(this);  SNK_CHECK(64);
@@ -253,8 +253,27 @@ SNK_SMALL Any DictObject::snk_u_ZuZuior_Zu(Any other)
 // L66: def __ne__(self, other):
 bool DictObject::ne_(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<::snk::_dyn_collections::DictBase>(other)) {
+            if (!py::field_is_set(this, &::snk::_dyn_collections::DictBase::fields_set_, 0))
+                break;
+            const Any _snk_d_1 = this->_snk_d;
+            if (!py::dyn::is_a<::snk::_dyn_collections::DictBase>(other))
+                break;
+            ::snk::_dyn_collections::DictBase* const object_1 =
+                    py::dyn::as_a<::snk::_dyn_collections::DictBase>(other);
+            if (!py::field_is_set(object_1, &::snk::_dyn_collections::DictBase::fields_set_, 0))
+                break;
+            const Any _snk_d_2 = object_1->_snk_d;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(_snk_d_1, _snk_d_2, is_1))
+                break;
+            return !is_1;
+        }
+        break;
+    }
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
-
     if (py::any_is_object<::snk::_dyn_collections::DictBase>(other)) {
         // L68: return self._snk_d != other._snk_held()
         SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,

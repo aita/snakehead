@@ -153,6 +153,9 @@ void tuples()
                     std::monostate>) f_3,
                     (
                     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
+                    std::monostate>) f_4,
+                    (
+                    std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
                     std::monostate>) f_5);
     py::print(d, x);  SNK_CHECK_GC(54);
     // L55: for k, v in d.items():
@@ -190,13 +193,16 @@ void tuples()
     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_3 =
             containers_in_any_dict::f(1, ys, m);  SNK_KEEP(f_3); SNK_CHECK(66);
     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_4 =
-            containers_in_any_dict::f(1, ys, m);  SNK_CHECK(66);
-    bool snk_u = py::py_eq(f_3, f_4);  SNK_DROP(f_3); SNK_GC();
+            containers_in_any_dict::f(1, ys, m);  SNK_KEEP(f_4); SNK_CHECK(66);
+    bool snk_u = py::py_eq(
+            py::line_arg(f_3),
+            py::line_arg(f_4));  SNK_DROP(f_3, f_4); SNK_GC();
     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_5 =
             containers_in_any_dict::f(2, ys, m);  SNK_KEEP(f_5); SNK_CHECK(66);
     py::print(containers_in_any_dict::union_text_(r), ys, m, containers_in_any_dict::union_text_(
-            py::line_arg(f_1)), containers_in_any_dict::union_text_(f_2), snk_u, py::py_eq(r, f_5));
-            SNK_DROP(f_1, f_2, f_5, m, r, ys); SNK_CHECK_GC(66);
+            py::line_arg(f_1)), containers_in_any_dict::union_text_(
+            py::line_arg(f_2)), snk_u, py::py_eq(r,
+            py::line_arg(f_5)));  SNK_DROP(f_1, f_2, f_5, m, r, ys); SNK_CHECK_GC(65);
 }
 
 // containers_in_any_dict.py's top, which the initialisation runs.

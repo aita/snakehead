@@ -171,46 +171,46 @@ f 450 502 190 settings
 516 210 def rows(table: list[tuple[str, int]]) -> list[str]:
 520 211 out: list[str] = []
 522 212 for row in table:
-524 213 match row:
-526 214 case (name, 0):
-528 215 out.append(name + " has none")
-529 216 continue
-531 217 case (name, count) if count > 100:
-535 218 out.append(name + " has many")
-537 217 case (name, count) if count > 100:
-538 219 case (name, count):
-541 220 out.append(f"{name} has {count}")
-546 221 return out
-f 517 547 210 rows
-550 224 def main() -> None:
-562 225 for s in [200, 301, 302, 404, 503, 418]:
-566 226 print(s, http(s))
-570 227 for c in Color:
-573 228 print(color_name(c), warm(c))
-576 229 for p in [Point(0, 0), Point(0, 5), Point(3, 0), Point(4, 4), Point(1, 2)]:
-583 230 print(where(p))
-587 231 shapes: list[Point | Line | Circle | Box | None] = [
-606 234 for sh in shapes:
-609 235 print(shape(sh))
-613 236 print(flag(True), flag(False))
-614 237 values: list[int | str | float | None] = [0, 1.5, "", -3, 41, "abc", 2.25, None, 1, 0.0]
-626 238 for v in values:
-629 239 print(value(v))
-633 240 commands: list[list[str]] = [[], ["go", "north"], ["take", "the", "lamp"], ["take", "key"], ["drop", "a", "b"],
-637 242 for ws in commands:
-639 243 print(command(ws))
-643 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
-649 245 print(pair(t))
-654 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
-660 247 print(nested([Point(3, 1), Point(3, 7)]))
-665 248 print(nested([Point(3, 1)]))
-669 249 print(nested([]))
-672 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
-679 251 print(grid(x, y))
-684 252 print(settings({"width": 3, "height": 4, "depth": 5}))
-688 253 print(settings({"width": 0}))
-691 254 print(settings({"width": 7}))
-694 255 print(settings({"depth": 1, "color": 2}))
-697 256 print(maybe(None), maybe(21))
-700 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
-f 551 704 224 main
+523 213 match row:
+527 214 case (name, 0):
+529 215 out.append(name + " has none")
+530 216 continue
+532 217 case (name, count) if count > 100:
+536 218 out.append(name + " has many")
+538 217 case (name, count) if count > 100:
+539 219 case (name, count):
+542 220 out.append(f"{name} has {count}")
+547 221 return out
+f 517 548 210 rows
+551 224 def main() -> None:
+563 225 for s in [200, 301, 302, 404, 503, 418]:
+567 226 print(s, http(s))
+571 227 for c in Color:
+574 228 print(color_name(c), warm(c))
+577 229 for p in [Point(0, 0), Point(0, 5), Point(3, 0), Point(4, 4), Point(1, 2)]:
+584 230 print(where(p))
+588 231 shapes: list[Point | Line | Circle | Box | None] = [
+607 234 for sh in shapes:
+610 235 print(shape(sh))
+614 236 print(flag(True), flag(False))
+615 237 values: list[int | str | float | None] = [0, 1.5, "", -3, 41, "abc", 2.25, None, 1, 0.0]
+627 238 for v in values:
+630 239 print(value(v))
+634 240 commands: list[list[str]] = [[], ["go", "north"], ["take", "the", "lamp"], ["take", "key"], ["drop", "a", "b"],
+638 242 for ws in commands:
+640 243 print(command(ws))
+644 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
+650 245 print(pair(t))
+655 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
+661 247 print(nested([Point(3, 1), Point(3, 7)]))
+666 248 print(nested([Point(3, 1)]))
+670 249 print(nested([]))
+673 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
+680 251 print(grid(x, y))
+685 252 print(settings({"width": 3, "height": 4, "depth": 5}))
+689 253 print(settings({"width": 0}))
+692 254 print(settings({"width": 7}))
+695 255 print(settings({"depth": 1, "color": 2}))
+698 256 print(maybe(None), maybe(21))
+701 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
+f 552 705 224 main

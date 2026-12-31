@@ -93,7 +93,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str, str,
     SNK_DEF("shown", 23, void);
 
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, str> taken24_22 = names;
     list<str> taken_items24_22{std::get<0>(taken24_22), std::get<1>(taken24_22),
             std::get<2>(taken24_22), std::get<3>(taken24_22), std::get<4>(taken24_22),
@@ -113,7 +113,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str, str,
         }
     }
     Any held24 = py::box(comp);  SNK_KEEP(held24); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, str> taken24_59 = names;
             SNK_KEEP(taken24_59);
     list<str> taken_items24_59{std::get<0>(taken24_59), std::get<1>(taken24_59),
@@ -139,7 +139,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str, str>
     SNK_DEF("shown", 23, void);
 
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str, str> taken24_22 = names;
     list<str> taken_items24_22{std::get<0>(taken24_22), std::get<1>(taken24_22),
             std::get<2>(taken24_22), std::get<3>(taken24_22), std::get<4>(taken24_22),
@@ -156,7 +156,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str, str>
         }
     }
     Any held24 = py::box(comp);  SNK_KEEP(held24); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     std::tuple<str, str, str, str, str, str, str, str> taken24_59 = names;  SNK_KEEP(taken24_59);
     list<str> taken_items24_59{std::get<0>(taken24_59), std::get<1>(taken24_59),
             std::get<2>(taken24_59), std::get<3>(taken24_59), std::get<4>(taken24_59),
@@ -180,7 +180,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str>>(Any o,
     SNK_DEF("shown", 23, void);
 
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str> taken24_22 = names;
     list<str> taken_items24_22{std::get<0>(taken24_22), std::get<1>(taken24_22),
             std::get<2>(taken24_22), std::get<3>(taken24_22), std::get<4>(taken24_22),
@@ -196,7 +196,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str>>(Any o,
         }
     }
     Any held24 = py::box(comp);  SNK_KEEP(held24); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     std::tuple<str, str, str, str, str, str> taken24_59 = names;  SNK_KEEP(taken24_59);
     list<str> taken_items24_59{std::get<0>(taken24_59), std::get<1>(taken24_59),
             std::get<2>(taken24_59), std::get<3>(taken24_59), std::get<4>(taken24_59),
@@ -219,7 +219,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str>>(Any
     SNK_DEF("shown", 23, void);
 
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str> taken24_22 = names;
     list<str> taken_items24_22{std::get<0>(taken24_22), std::get<1>(taken24_22),
             std::get<2>(taken24_22), std::get<3>(taken24_22), std::get<4>(taken24_22),
@@ -235,7 +235,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str>>(Any
         }
     }
     Any held24 = py::box(comp);  SNK_KEEP(held24); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     std::tuple<str, str, str, str, str, str, str> taken24_59 = names;  SNK_KEEP(taken24_59);
     list<str> taken_items24_59{std::get<0>(taken24_59), std::get<1>(taken24_59),
             std::get<2>(taken24_59), std::get<3>(taken24_59), std::get<4>(taken24_59),
@@ -258,7 +258,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str>>(Any o,
     SNK_DEF("shown", 23, void);
 
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str> taken24_22 = names;
     list<str> taken_items24_22{std::get<0>(taken24_22), std::get<1>(taken24_22),
             std::get<2>(taken24_22), std::get<3>(taken24_22), std::get<4>(taken24_22)};
@@ -273,7 +273,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str>>(Any o,
         }
     }
     Any held24 = py::box(comp);  SNK_KEEP(held24); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     std::tuple<str, str, str, str, str> taken24_59 = names;  SNK_KEEP(taken24_59);
     list<str> taken_items24_59{std::get<0>(taken24_59), std::get<1>(taken24_59),
             std::get<2>(taken24_59), std::get<3>(taken24_59), std::get<4>(taken24_59)};
@@ -295,7 +295,7 @@ template <> inline void shown<std::tuple<str, str, str>>(Any o, std::tuple<str, 
     SNK_DEF("shown", 23, void);
 
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str> taken24_22 = names;
     list<str> taken_items24_22{std::get<0>(taken24_22), std::get<1>(taken24_22),
             std::get<2>(taken24_22)};
@@ -310,7 +310,7 @@ template <> inline void shown<std::tuple<str, str, str>>(Any o, std::tuple<str, 
         }
     }
     Any held24 = py::box(comp);  SNK_KEEP(held24); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     std::tuple<str, str, str> taken24_59 = names;  SNK_KEEP(taken24_59);
     list<str> taken_items24_59{std::get<0>(taken24_59), std::get<1>(taken24_59),
             std::get<2>(taken24_59)};  SNK_KEEP(taken_items24_59);

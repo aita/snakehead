@@ -135,8 +135,8 @@ void read(Any c, Any names, Any n, Any out_)
                     SNK_KEEP(v); SNK_DROP(tmp_4); SNK_CHECK(22);
             if (py::any_is_list(v)) {
                 // L24: seen += len(v)
-                list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_CHECK(24);
-                seen = py::own::add<1>(seen, py::len(tmp_5));  SNK_KEEP(seen);
+                Int tmp_5 = py::dyn::len(v);  SNK_CHECK(24);
+                seen = py::own::add<1>(seen, tmp_5);  SNK_KEEP(seen);
             } else if (py::any_is_str(v)) {
                 // L26: seen += len(v)
                 str tmp_6 = py::unbox_str(v, nullptr);  SNK_CHECK(26);
@@ -159,8 +159,8 @@ void read(Any c, Any names, Any n, Any out_)
                         SNK_KEEP(v); SNK_DROP(tmp_8); SNK_CHECK(22);
                 if (py::any_is_list(v)) {
                     // L24: seen += len(v)
-                    list<Any> tmp_9 = py::unbox_list(v, nullptr);  SNK_CHECK(24);
-                    seen = py::own::add<1>(seen, py::len(tmp_9));  SNK_KEEP(seen);
+                    Int tmp_9 = py::dyn::len(v);  SNK_CHECK(24);
+                    seen = py::own::add<1>(seen, tmp_9);  SNK_KEEP(seen);
                 } else if (py::any_is_str(v)) {
                     // L26: seen += len(v)
                     str tmp_10 = py::unbox_str(v, nullptr);  SNK_CHECK(26);
@@ -194,7 +194,7 @@ void main()
     names =
             py::box(list<Any>{py::box(str("").join(list<str>{"", "a"})),
             py::box(str("").join(list<str>{"", "b"}))});  SNK_KEEP(names); SNK_GC();
-    list<Any> out_;  SNK_KEEP(out_);
+    list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
     // L34: ts = [
     //          Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
     //          Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),

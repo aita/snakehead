@@ -42,6 +42,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
+using py::Int;
 
 }  // namespace snk::math
 
@@ -49,6 +50,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
@@ -69,6 +71,12 @@ inline SNK_SMALL bool isinf(double x)
 inline SNK_SMALL bool isfinite(double x)
 {
     return py::math::isfinite(x);
+}
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
 }
 
 // ../../stdlib/math.py's top, which the initialisation runs.

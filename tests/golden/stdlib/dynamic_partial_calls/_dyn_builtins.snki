@@ -1,0 +1,7 @@
+snakehead-interface 1
+module _dyn_builtins (../../stdlib/_dyn_builtins.py)
+imports 
+def abs_(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def max_(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_args, _dyn_kwds
+def pow_(base: Any, exp: Any, mod: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes base, exp, mod
+cpp-interface dd1474176d0d9a11a6466bb6cdd81da4

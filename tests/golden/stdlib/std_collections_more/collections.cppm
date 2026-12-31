@@ -78,8 +78,8 @@ template <class T>
 struct deque : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> _left{};
-    list<T> _right{};
+    list<T> _left = snakehead::unfilled<snakehead::list<T>>();
+    list<T> _right = snakehead::unfilled<snakehead::list<T>>();
     Int _limit{};
     Int _state{};
     bool _in_repr{};
@@ -196,7 +196,7 @@ struct defaultdict : Object {
     fn<V()> default_factory{};
     str _shown{};
     bool _in_repr{};
-    dict<K, V> _d{};
+    dict<K, V> _d = snakehead::unfilled<snakehead::dict<K, V>>();
 
     // (object.__str__: its __repr__)
     str str_();
@@ -662,8 +662,8 @@ template <class K, class V>
 struct OrderedDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, V> _d{};
-    dict<K, Link_<K>*> _map{};
+    dict<K, V> _d = snakehead::unfilled<snakehead::dict<K, V>>();
+    dict<K, Link_<K>*> _map = snakehead::unfilled<snakehead::dict<K, Link_<K>*>>();
     py::member<Link_<K>> _first{};
     py::member<Link_<K>> _last{};
     Int _state{};
@@ -778,7 +778,7 @@ template <class K>
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, Int> _d{};
+    dict<K, Int> _d = snakehead::unfilled<snakehead::dict<K, snakehead::Int>>();
 
     // (object.__str__: its __repr__)
     str str_();
@@ -1041,16 +1041,16 @@ template <class T> bool _deque_items_reversed<T>::snk_h_step(T& out)
         _len_1 = d->snk_u_ZuZulen_Zu();  SNK_LEAVE_PASS();
         i = _len_1;
         while (true) {
+            if (i == 0) {
+                state = -1;
+                return false;
+            }
             if (d->_state != state_) {
-                // L64: raise RuntimeError("deque mutated during iteration")
+                // L66: raise RuntimeError("deque mutated during iteration")
                 py::raise(py::exception_with<RuntimeError>(
                         py::box(str("deque mutated during iteration"))));
                 state = -1;
                 return py::raised_out(this);
-            }
-            if (i == 0) {
-                state = -1;
-                return false;
             }
             i -= 1;
             // L68: yield d[i]
@@ -1729,8 +1729,8 @@ template <class T> void deque<T>::init_(Iterator<T>* iterable, Optional<Int> max
                     88);
         }
     }
-    this->_left = py::stored<list<T>>(this, list<T>());
-    this->_right = py::stored<list<T>>(this, list<T>());
+    this->_left = py::stored<list<T>>(this, list<T>::to_fill());
+    this->_right = py::stored<list<T>>(this, list<T>::to_fill());
     this->_limit = py::stored<Int>(this, maxlen == none ? Int(-1) : *maxlen);
     this->_state = 0;
     this->_in_repr = false;
@@ -3073,7 +3073,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
     bool value_1 = py::py_eq(this->_d, other->_d);  SNK_CHECK(757);
     bool and_1 = value_1;
     if (and_1) {
-        list<K> comp;  SNK_KEEP(comp);
+        list<K> comp = list<K>::to_fill();  SNK_KEEP(comp);
         K elt = py::unset<K>();  SNK_KEEP(elt);
         Iterator<K>* _iter_1 = snk_u_ZuZuiter_Zu();
         Iterator<K>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
@@ -3084,7 +3084,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         } SNK_FINALLY {
             py::close_generator(generator_1);
         } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(757);
-        list<K> comp_2;  SNK_KEEP(comp_2);
+        list<K> comp_2 = list<K>::to_fill();  SNK_KEEP(comp_2);
         K elt_2 = py::unset<K>();  SNK_KEEP(elt_2);
         Iterator<K>* _iter_2 = other->snk_u_ZuZuiter_Zu();
         Iterator<K>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
@@ -3727,7 +3727,7 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
 
     // L975: for elem in [elem for elem, count in self._d.items() if not count > 0]:
     //           del self._d[elem]
-    list<K> comp;  SNK_ROOTS_IN(py::ctx(), this, comp);
+    list<K> comp = list<K>::to_fill();  SNK_ROOTS_IN(py::ctx(), this, comp);
     {
         auto&& held = this->_d.items();
         for (auto held_2 : held) {

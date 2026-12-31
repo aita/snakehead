@@ -1,0 +1,5 @@
+snakehead-interface 1
+module operator_ (../../stdlib/operator.py)
+imports 
+def mul[T](a: T, b: T) -> T: may allocate
+cpp-interface ec41d905e844a0f59f6a42ed25c35829

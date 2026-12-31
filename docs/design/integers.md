@@ -19,9 +19,9 @@ I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
 (`compiler/ocaml/src/syntax/bigint.ml`, our own module, not zarith), I1
 (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`; since [c-core.md](c-core.md) the
 arithmetic is `runtime/src/core_bigint.cpp`; adapted from CPython's
-`longobject.c`), I2 (`compiler/ocaml/src/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
+`longobject.c`), I2 (`compiler/ocaml/src/semantic/ranges.ml`, `snakehead check --report=ranges`), C9a (the
 word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
-(machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Built and
+(machine integers where I2 proves a range, the host boundary, `-X assert-ranges`). Built and
 on by default: I4 and I5, section 7's eager freeing (`compiler/ocaml/src/lower/eager.ml`,
 `snakehead::gc::release`, building in place).
 Decided since: big integers can be turned off by a build option ("Turning big integers off"
@@ -87,7 +87,7 @@ raw results are attached to the pull request that added this section):
   multiply-add), `gcd_sum` (calls with `int` arguments, `%` in a `while`), `matmul`
   (`list[list[int]]`), `histogram` (a `dict[int, int]`), `units` (10,000 objects with three
   `int` fields, a method of three integer statements called 6 million times). Its output is
-  the same under CPython 3.14.4 and in every variant. Compiled by `snakehead cpp --no-modules`
+  the same under CPython 3.14.4 and in every variant. Compiled by `snakehead emit cpp --cxx-modules=off`
   once; every toolchain builds that C++.
 - **The corpus**: `aobench.py` (128 x 128, 2 x 2 subsamples)
   and `tests/hosts/reentry` in a one-file form (10,000 objects, 600 frames; its driver
@@ -432,7 +432,7 @@ same range. `ranges.ml` of the prototype implements it (with doubles for bounds,
 replaces: 2.1).
 
 **What the rules are for, and what they are not.** They define, for every `int` expression of
-a function, a *range* or none. The claims of 4.5 and the report of `--effects` and `--ranges`
+a function, a *range* or none. The claims of 4.5 and the report of `--report=effects` and `--report=ranges`
 read exactly that. The code generator reads it too, and may also do what no program can see
 (keep the counter of `for i in range(n)` in a machine integer after one test that `n` is
 small, test a tag once for a whole expression): that is not a range, changes no report and
@@ -507,10 +507,10 @@ a missing bound, except that 0 times anything is 0.
 <= P - 1`. A division or shift that would raise (`ZeroDivisionError`, a negative count) has
 the range of the cases that do not.
 
-Without big integers (`--no-bigint`) an int wraps modulo 2**64, so a result of `+ - * // << **`, unary
+Without big integers (`--int=native`) an int wraps modulo 2**64, so a result of `+ - * // << **`, unary
 minus, `abs` or rule 3's sum that is not proven inside 64 bits has no range there, nor one bound of one:
 `x + 1` of an `x` that is at least 0 may be -2**63. Nothing the compiler does hangs on a range in that
-mode; `--ranges` prints them.
+mode; `--report=ranges` prints them.
 
 ### 2.4 Facts: a comparison on the branch taken
 
@@ -712,8 +712,8 @@ without a range it is the tagged word. Three refinements:
 What `@noalloc` then rejects in the `int` domain: (1) an operation of 2.3's table, or an
 `int()`, `round()`, `sum()`, `divmod()`, that has no range (not `min`, `max`, a conditional
 expression, a copy or a comparison: they make no new integer); (2) a machine integer whose
-range is not inside the small range, converted to a plain `int`. `--effects` lists each with
-its line, and `--ranges` prints one line per `int` expression: the range, or the operand that
+range is not inside the small range, converted to a plain `int`. `--report=effects` lists each with
+its line, and `--report=ranges` prints one line per `int` expression: the range, or the operand that
 has none (as the prototype does: "a parameter of plain int", "a field of plain int", ...).
 
 ### 2.8 Worked examples
@@ -820,7 +820,7 @@ machine integers whose result may leave 64 bits are done in 64 with an overflow 
 - A `Wide` may hold a big int that no root knows, so its operands only read (locals, fields, `len()`, arithmetic): a call
   among them leaves the expression to the operations above, one by one.
 - The rules of section 2 and the claims are as they were: they judge the range, not how the operation is done.
-  `--assert-ranges` computes no `Wide`.
+  `-X assert-ranges` computes no `Wide`.
 
 spectral with its indexes in the loops' own expression, `1.0 / ((i + j) * (i + j + 1) // 2 + i + 1)`: 36% fewer
 instructions and 45% less time than in 128 bits. The tagged operations alone, without `Wide`, gave 12%.
@@ -941,7 +941,7 @@ the stubs under `tests/hosts`) has no range by the rules, so the call itself is 
 
 ## 7. Eager freeing
 
-**Built, on by default** (`--no-eager-free` turns it off): the rule below, in
+**Built, on by default** (`-X no-eager-free` turns it off): the rule below, in
 `compiler/ocaml/src/lower/eager.ml`, the lowering's uses of it, the runtime's helpers in `int.hpp`
 (`drop`, `replace`, `own::add` and the others), building in place (`bigint::add_into`,
 `sub_into`, `mul_into`) and the collector's entry `snakehead::gc::release` (I5). It runs the
@@ -1015,7 +1015,7 @@ The cost is where a local goes up and down by much more than what stays in it (`
 
 Nothing is given back at a `return`, nor where the local is declared (a fresh C++ variable
 holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
-words). `release` gives a small cell (1024 bytes or less) of the current heap back to its size
+words). `release` gives a small cell (2048 bytes or less) of the current heap back to its size
 class's free list, its bits in the page cleared and the pacing count lowered (never below
 what the last step or the last mark's end recorded); a large object's cell goes straight back
 to the blocks (a medium cell, up to 15,984 bytes, to its class's free list, which the next
@@ -1070,7 +1070,7 @@ twice (`s = s + p * (i + 1)` and `s += p * (i + 1); s -= p`), then `3000!`):
 
 | | peak memory | time (least / median) |
 |---|---|---|
-| `--no-eager-free` | 510.6 MB | 0.82 / 0.94 s |
+| `-X no-eager-free` | 510.6 MB | 0.82 / 0.94 s |
 | eager freeing, building in place | 12.5 MB | 0.61 / 0.66 s |
 | CPython 3.14 | 13.0 MB | 0.47 / 0.52 s |
 
@@ -1181,6 +1181,19 @@ large-object table's), so no size is passed; it frees large objects too, into th
 (`release`) are built; I1's functions take no `own` argument (the helpers in `int.hpp` wrap
 them), and building in place uses the capacity field through `add_into`, `sub_into` and
 `mul_into`.
+
+### Large texts
+
+A `str` or a `bytes` of 2 KiB or more that an expression makes and that stands as an argument of a
+built-in is given back once that is done with it: `len(s.encode())`, `s.encode().decode()`
+(`Eager.fresh_text`, `Eager.spends`, `snakehead::own::spent`). Only an unnamed temporary, and only
+where both functions are on two closed lists: those whose result is an object of its own
+(`encode` and `decode` of the codecs known when compiling), and those that neither keep nor give
+their argument (the same and `len`). With an exception pending nothing is given back, so that
+an error may hold its argument. Each such text was memory not in the cache yet: an
+`encode` and a `decode` of 11 KB took 2170 ns, and 530 now (CPython: 1260). Other built-ins are
+added to the lists only when read for this. `-X no-eager-free` turns it off with the rest;
+`tests/modules/spent_texts`.
 
 ## 8. The cost where no range is proven
 
@@ -1316,8 +1329,8 @@ the figures now are at the end of the section.
   residue alone. Nothing is asked of the operands' size: a small one gives its own bits, a big one's are
   read out of line (`Int::low_bits`). `>>`, `//` and `%` need the bits above and are not passed through:
   such an operand is computed whole, then its low bits read. The result, in `[0, m]`, is a machine integer
-  where `m` is below 2**63. Under `--assert-ranges` nothing is computed so. What the claims and
-  `--effects` say does not change: section 2's rules are the language's, this is the code
+  where `m` is below 2**63. Under `-X assert-ranges` nothing is computed so. What the claims and
+  `--report=effects` say does not change: section 2's rules are the language's, this is the code
   generator's. (Before, `u8(x)` of an `x` past 64 bits raised OverflowError instead of wrapping.)
 - **Slow paths out of line, one call each.** Link-time optimisation had put `from_i64`, an allocation and
   its digits into every loop that makes an int of a machine integer. Every function of the library behind an
@@ -1368,7 +1381,7 @@ Instructions a frame (valgrind; `bench/host_frames/speed.py`) and the median fra
 (`speed.py --time`): where it starts, which the environment's length moves, changes a loop's time by a quarter, 0.1's too. Those
 of the other two are the best of 7 runs at one position:
 
-| load | before (instructions, time) | now | now, no frames or safe points | before, `--no-bigint`, no frames |
+| load | before (instructions, time) | now | now, no frames or safe points | before, `--int=native`, no frames |
 |---|---|---|---|---|
 | lcg | 3.57, 3.56 | 1.35, 1.16 | 1.27, 1.11 | 1.00, 1.00 |
 | entities | 2.80, 2.30 | 1.20, 1.10 | 1.60, 1.07 | 1.47, 1.04 |
@@ -1449,15 +1462,15 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   result is computed into a `std::vector` and then copied into its `Big`, except a sum or a
   difference of operands under 64 digits (a buffer on the stack) and `&` of a big int with a
   small one not negative (its low bits); measured in section 7 on five programs.
-- **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/ocaml/src/cli/main.ml` for the flag; after I3): section
+- **I2** (`ranges.ml`, `snakehead check --report=ranges`, `compiler/ocaml/src/cli/main.ml` for the flag; after I3): section
   2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
   lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
   sites, and more built-ins if they are added. It offers the compiler
   `Ranges.of_expr` (the range or none, with the reason), `Ranges.held` (64 bits, 128 bits or
   tagged) and `Ranges.conversions` (the sites of 2.7 that may allocate). Tests: the worked
   examples, the three programs of 2.4, and a directory of cases with their expected
-  `--ranges` output.
-  **Built** (`compiler/ocaml/src/semantic/ranges.ml`; `snakehead check --ranges`; tested by
+  `--report=ranges` output.
+  **Built** (`compiler/ocaml/src/semantic/ranges.ml`; `snakehead check --report=ranges`; tested by
   `compiler/ocaml/tests/ranges`, every operation of 2.3 against every pair of values of the ranges
   of [-7, 7] and of ranges missing a bound, exact where 2.3 says the result is, sound for `%`,
   `&`, `|`, `^`, and by `tests/ranges_test.py`, four programs with their expected output: 2.8's
@@ -1475,7 +1488,7 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
     both bounds of every definition;
   - a cut by facts that leaves nothing (the read cannot run) leaves the range as it was;
     a `range()` loop that cannot run gives its variable its lower bound;
-  - the value `--ranges` prints for `v += e` is the operation's range within `v`'s own (2.4's
+  - the value `--report=ranges` prints for `v += e` is the operation's range within `v`'s own (2.4's
     `s += 1` prints `[1, 10004]`, as the prototype did);
   - an `IntEnum` value that is not a member named has none (2.2 names the member only);
     a module variable (`vglobal`) has none, as a field has; `u64` is `[0, 2**64 - 1]`
@@ -1484,7 +1497,7 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
     it, which gives the same ranges as one walk per component;
   - in a chain (`a < v < b`) every operand is read under the facts in force before it, not
     under those of the comparisons to its left; facts apply to parameters too (2.8's
-    `narrowed` needs them); `--ranges` prints every int expression but literals, constants,
+    `narrowed` needs them); `--report=ranges` prints every int expression but literals, constants,
     `int()` of a fixed-width value and reads that no fact cuts.
   The review after it found that the statements of a loop's body each started from the facts
   at the loop's head, so a fact one statement's definition dropped still held in the next
@@ -1492,7 +1505,7 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   `tests/ranges/facts.py`.
   Built after it: `ord()`'s range, and the readers: `effects.ml`'s `@noalloc` rule (C9a) and
   the lowering's kinds by `held` (C9b). Its cost is not measured on large programs (the largest
-  files of the corpus and `tests/cases` check in about the same time with `--ranges`); it
+  files of the corpus and `tests/cases` check in about the same time with `--report=ranges`); it
   runs over all of them without failing.
 - **C9a, the word** (after I1, **I2**, V1, K5 and the end of track C, which includes
   conversion R1 and R2: `Int`'s operators are then already in the returning form, and
@@ -1516,12 +1529,12 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   lowering's kinds by I2's `held` (`cpp_shape.ml`, `lexpr.ml`: today's `KRaw` becomes two
   widths); operations in the width of their result; the conversions of 2.7; a store into a
   fixed-width type as a range test of the wide value; the host call's conversions (section
-  6); `--ranges` in the build's header comment. And a build mode for the tests that asserts
+  6); `--report=ranges` in the build's header comment. And a build mode for the tests that asserts
   every proven range at run time (`lo <= value <= hi` after each proven operation): the
   soundness test of I2's rules, run over the corpus and the cases.
 - **I4, eager freeing in the compiler** (`compiler/ocaml/src/lower/eager.ml`, the lowering).
   **Built** (section 7), with the helpers in `int.hpp` in place of an `own` argument for
-  I1's functions, and building in place; `--no-eager-free` turns it off.
+  I1's functions, and building in place; `-X no-eager-free` turns it off.
 
 **The split.**
 
@@ -1547,7 +1560,7 @@ built (section 7): I5, I4 (the helpers in int.hpp in place of `own` in I1)
 `release` entry) and I4 (the analysis), with I1 left without an `own` argument (the helpers
 in `int.hpp` give operands back around I1's calls, and build in place through the capacity
 field). I0, I3, I1, I2, C9a, C9c and C9b depend on none of it, and
-`--no-eager-free` builds without it.
+`-X no-eager-free` builds without it.
 
 **C9a is larger than L**, by what the reviews added to it (literals and
 constants of any size, the claim's rule, the `range()` loop, the debugger views). Cut in two,
@@ -1564,7 +1577,7 @@ for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only
 
 Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
 wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its
-name is `--no-bigint`, and `build(bigint=False)` in the project file. What it means for the
+name is `--int=native`, and `build(int="native")` in the project file. What it means for the
 tasks:
 
 - **The runtime** chooses `Int` by a macro (`SNAKEHEAD_INT_BITS`, 0 by default): 0 is the word
@@ -1575,7 +1588,7 @@ tasks:
 - **The compiler** keeps both lowerings: with the option, `int` is lowered as today (no
   `shaded()` on `int` stores, no `range()` loop of section 8, literals limited to 64 bits,
   constants folded wrapped with their warnings), and `effects.ml` does not count an `int`
-  operation as an allocation. The range rules (I2) still run for `--ranges`, and C9b's machine
+  operation as an allocation. The range rules (I2) still run for `--report=ranges`, and C9b's machine
   integers are the only form there is.
 - **Tests**: the corpus runs both ways; a program whose output differs between them is one
   that overflows 64 bits, and the `cpython-diff` warning of 8.1 item 20 is what says so.
@@ -1655,7 +1668,7 @@ tasks:
   `b = a ^ (i & 255)`, `c = b - i`, `total += c & 1023` over `range(n)` with `n` bounded by a
   fact, 5e7 iterations, took 0.16 s with every local tagged (C9a) and 0.024 s with C9b, whose
   loop body is `std::int64_t` arithmetic alone.
-- **`--assert-ranges`** (C9b's test mode): each machine operation and each store into such a
+- **`-X assert-ranges`** (C9b's test mode): each machine operation and each store into such a
   local is computed on `snakehead::Int` and checked against the range I2 proved
   (`snakehead::proven`, a fatal error naming the line where one does not hold).
   `tests/corpus_test.py --assert-ranges` runs the corpus and `tests/cases` so.
@@ -1683,7 +1696,7 @@ takes their place: a native OCaml `int` where the value fits (63 bits, exactly t
 integers of the runtime's tagged word), limbs otherwise, one form per value, with Python's
 operations. Folding, ranges and the HIR then have one path, and the port of the compiler to
 Snakehead writes plain `int`. A width is applied only where a type has one: `i64`, `u64` and the
-others, and `--no-bigint`, wrap by a function that names the width; `Int64` stays inside the
+others, and `--int=native`, wrap by a function that names the width; `Int64` stays inside the
 code that writes 64-bit words (the VM's image, C++ literals). The HIR JSON does not change.
 
 ## Not measured, not verified

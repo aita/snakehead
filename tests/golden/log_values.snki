@@ -16,7 +16,7 @@ class Named: heap
   def __init__(name: str) -> None: noalloc; escapes name
   def __repr__() -> str: may raise RecursionError; may allocate
 class Broken: heap
-  def __repr__() -> str: may raise ValueError, RecursionError; noalloc
+  def __repr__() -> str: may raise ValueError; noalloc
 class Quiet: heap
   def __repr__() -> str: may raise KeyError; noalloc
 def optional(n: int) -> int | None: noalloc; escapes n
@@ -24,13 +24,13 @@ def either(n: int) -> int | str: noalloc; escapes n
 def fail(depth: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def scalars() -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def containers() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
-def objects() -> None: may raise ValueError, KeyboardInterrupt, TypeError, IndexError, OverflowError, ZeroDivisionError, RecursionError; may allocate
+def objects() -> None: may raise ValueError, KeyboardInterrupt, TypeError, IndexError, ZeroDivisionError, OverflowError, RecursionError; may allocate
 def held(x: Any) -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes x
 def anys() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
 def exceptions() -> None: may raise RecursionError, KeyboardInterrupt, TypeError; may allocate
 def cycles() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
 def linked(e: ValueError, cause: ValueError) -> None: may raise RecursionError; noalloc; escapes e, cause
-def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, RecursionError, OverflowError, ZeroDivisionError; may allocate
-def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RecursionError; may allocate
-def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
+def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, RecursionError, ZeroDivisionError, OverflowError; may allocate
+def $init() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, KeyError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, KeyError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
 cpp-interface a5ed5d6a2d2bc9ec2f38b56feae2c99b

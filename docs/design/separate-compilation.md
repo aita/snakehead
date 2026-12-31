@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed for 0.5, nothing built** (2026-12-27). The goal and the points of section 1 are the owner's; the rest is **[Proposed]**.
+**Status: proposed for 0.5** (2026-12-27). Of it, built since: the dev build's C++ of the standard library as one text for all programs, and checks of packages beside each other by `snakehead prebuild`; [check-cache.md](check-cache.md), section 0, has both, and why the units of one program are not checked in parallel. The goal and the points of section 1 are the owner's; the rest is **[Proposed]**.
 Marks: **measured** (elsewhere in these pages, linked), **read** (in the code at `d23feb18`), *est.* (a guess, to be measured).
 
 The goal: large programs, types inferred, compile faster than Rust and in about the time Go takes.
@@ -79,7 +79,7 @@ In the shared cache, `units/<name>-<key>/`; for the standard library, in a read-
 | `unit.snki` | **shape**: public names; functions with parameters, defaults, kinds, overloads, claims; classes with bases, fields in order, method slots, flags, special methods; type parameters with bounds; constants; Enums; module variables; the modules' imports and order. **facts**: per function its edges, raises, allocates, escapes, touches, whether it counts its depth, polls, may collect; what it makes function values of. **obligations** (section 5). **failed**: functions that did not compile, each with its error. **warnings**, to be given again | every user, first |
 | `unit.snkb` | **bodies**: the checked tree of each function, before the rewrites (`Opt`), with an index by name. For a template (unhinted, or generic) its syntax tree too | who specialises one function: that one. A release build: all |
 | `*.hpp`, `*.o` | the C++ and its objects, one set for each toolchain and profile | clang, the linker |
-| `unit.shbc` | the VM's image | `snakehead vm`, bundles |
+| `unit.shbc` | the VM's image | `snakehead build --vm`, bundles |
 | `unit.key` | the fingerprint's parts, one a line, so that `--explain` can say which one changed | the driver |
 
 **The format.** Build-speed.md chose `Marshal` for S6b. It is wrong here for two reasons: 0.5 ports the compiler to Python, which cannot read it, and a marshalled graph is read whole, where most users
@@ -113,7 +113,7 @@ The rule: **a unit's result may rest only on what is in its sources, its imports
 | a name's type from its callers; a function nothing calls is not compiled | calls it with another type | S, section 6 |
 | which names of dynamic code are `Any`s. A field is keyed by its name in **every** class (`Anys.Field`); `o.x = v` on an `Any` makes each `x` one | does so to a field of the unit's | O: the types stay, and the class's table converts at the border, as `register=` does. A list whose copy would show is a difference to look at (section 12) |
 | an attribute that one class alone has tells the object's class (`Whose`) | has a class with that attribute | O: a proof of private names alone; else the test of the class at the use |
-| copies of functions for constants (`Const_params`) | passes another constant | S |
+| copies of functions for constants and for types (`Const_params`, `Type_copies`) | passes another constant, another type | S |
 | value classes, ranges of fields, classes and variables of one thread, lists lent (`Value_classes`, `Field_ranges`, `Thread_types`, `Thread_vars`, `Given`) | anything | dev: only for what is private to the unit; release: whole, as today |
 | whether the program reflects (`reflects`: classes keep member tables) | imports `snakehead.reflect` | T |
 
@@ -188,7 +188,7 @@ Inside a unit, compiling only the C++ files whose text changed stays as it is.
 - field and method numbers are fixed when an image is made, from the bases' layouts: they are in the shape, and the loader compares its digest;
 - a construct the VM lacks is an error of the function, recorded in `failed` for this back end.
 
-Boards and `--kind=bundle` make one image of the program from the bodies, as now: a firmware holds only the instructions and natives its program uses.
+Boards and `--vm --standalone` make one image of the program from the bodies, as now: a firmware holds only the instructions and natives its program uses.
 
 ## 10. What gets weaker
 

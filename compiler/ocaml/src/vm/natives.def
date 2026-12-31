@@ -102,6 +102,8 @@ binascii.base64_data = snakehead::binascii::base64_data
 binascii.base64_text = snakehead::binascii::base64_text
 binascii.hex_data = snakehead::binascii::hex_data
 binascii.hex_text = snakehead::binascii::hex_text
+binascii.qp_data = snakehead::binascii::qp_data
+binascii.qp_text = snakehead::binascii::qp_text
 bit_count = enum_bit_count_
 bytearray.fromhex
 bytearray.new = snakehead::bytearray
@@ -109,11 +111,15 @@ bytearray.of_count
 bytearray.of_ints
 bytearray.of_view
 bytes.fromhex
+bytes.give_back = snakehead::give_back
 bytes.maketrans = snakehead::bytes_maketrans
 bytes.new = snakehead::bytes
+bytes.of_ascii = snakehead::ffi::of_ascii
 bytes.of_count
 bytes.of_ints
 bytes.of_view
+bytes.put = snakehead::put_bytes
+bytes.unset = snakehead::unset_bytes
 chr
 decimal.product = snakehead::decimal::product
 decimal.thread_number = snakehead::decimal::thread_number
@@ -126,7 +132,6 @@ dict.get_t
 dict.item_at
 dict.iter_check
 dict.merge
-dict.next_pos
 dict.no_key
 dict.pop
 dict.pop_none
@@ -134,10 +139,29 @@ dict.pop_t
 dict.popitem
 dict.prev_pos
 dict.setdefault
+dict.tuple_del
+dict.tuple_get
+dict.tuple_in
+dict.tuple_item
+dict.tuple_set
 dict.update
+dict.walk
 divmod_f
+dyn.bump = snakehead::dyn::bump
+dyn.chain = snakehead::dyn::chain_of
 dyn.hand = snakehead::dyn::hand
 dyn.handed = snakehead::dyn::handed_over
+dyn.has_vars = snakehead::dyn::has_vars
+dyn.heap_down = snakehead::dyn::heap_down
+dyn.heap_up = snakehead::dyn::heap_up
+dyn.known_vars = snakehead::dyn::known_vars
+dyn.module_is = snakehead::dyn::module_is
+dyn.note_ordered = snakehead::dyn::note_ordered
+dyn.note_vars = snakehead::dyn::note_vars
+dyn.own_names = snakehead::dyn::own_names
+dyn.set_vars = snakehead::dyn::set_vars
+dyn.starmap = snakehead::dyn::starmap_of
+dyn.zip_longest = snakehead::dyn::zip_longest_of
 encode_ascii = snakehead::encode_ascii
 encode_latin1 = snakehead::encode_latin1
 encode_named = snakehead::encode_named
@@ -210,11 +234,23 @@ heap.shared_collections = snakehead::heap::shared_collections
 heap.unfreeze = snakehead::heap::unfreeze
 heap.used_bytes = snakehead::heap::used_bytes
 id
+import.above = snakehead::loading::above
+import.above_call = snakehead::loading::above_call
+import.derivable = snakehead::loading::derivable
+import.derive = snakehead::loading::derive
 import.first = snakehead::loading::import_first
 import.from = snakehead::loading::import_from
+import.keep = snakehead::loading::keep
 import.module = snakehead::loading::import_module
+import.over = snakehead::loading::over
+import.over_value = snakehead::loading::over_value
 import.path = snakehead::loading::search_path
+import.plain_repr = snakehead::loading::plain_repr
+import.provide = snakehead::loading::provide
 import.refused = snakehead::loading::refused
+import.same = snakehead::loading::same
+import.star = snakehead::loading::star
+import.star_has = snakehead::loading::star_has
 int.bit_count = snakehead::int_bit_count
 int.bit_length = snakehead::int_bit_length
 int.from_bytes = snakehead::int_from_bytes
@@ -233,6 +269,7 @@ list.copy = snakehead::to_tuple
 list.erase
 list.erase_slice
 list.extend
+list.fill
 list.insert
 list.irepeat
 list.own = snakehead::dyn::own_list
@@ -391,16 +428,20 @@ re.byte_or_none
 re.bytes_start
 re.code_at
 re.find_byte
+re.find_heads
 re.find_part
 re.flag
 re.has_at
 re.in_category
 re.index_of_offset
 re.iscased
+re.json_is_name
 re.json_name
+re.json_place
 re.json_plain_end
 re.json_put
 re.json_quote
+re.json_room
 re.json_text
 re.load
 re.lower
@@ -452,6 +493,7 @@ str.center
 str.chars
 str.count
 str.count_at
+str.digits_at = snakehead::digits_at
 str.endswith
 str.endswith_any
 str.endswith_at
@@ -479,6 +521,7 @@ str.lstrip
 str.maketrans
 str.maketrans_d
 str.partition
+str.posix_normpath = snakehead::posix_normpath
 str.removeprefix
 str.removesuffix
 str.replace
@@ -554,6 +597,22 @@ tdesc.qualname = snakehead::type_attr_qualname
 tdesc.repr = snakehead::type_repr
 tdesc.sub = snakehead::is_subtype
 third_party_notices
+threading.at_end = snakehead::threading::at_end
+threading.claim
+threading.claim_now
+threading.get_ident = snakehead::threading::get_ident
+threading.import_begin = snakehead::threading::import_begin
+threading.import_end = snakehead::threading::import_end
+threading.lock_acquire = snakehead::threading::lock_acquire
+threading.lock_locked = snakehead::threading::lock_locked
+threading.lock_release = snakehead::threading::lock_release
+threading.lock_restore = snakehead::threading::lock_restore
+threading.thread_done = snakehead::threading::thread_done
+threading.thread_join = snakehead::threading::thread_join
+threading.thread_start = snakehead::threading::thread_start
+threading.unclaim
+threading.unclaim_now
+threading.usable_cores = snakehead::threading::usable_cores
 time.local_name = snakehead::time::local_name_of
 time.local_offset = snakehead::time::local_offset
 time.perf_counter = snakehead::time::perf_counter

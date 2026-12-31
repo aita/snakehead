@@ -1,0 +1,8 @@
+snakehead-interface 1
+module dynamic_struct_early (dynamic_struct_early.py)
+imports struct_
+def field() -> tuple[int]: may raise NameError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate
+def tried(f: Callable[[], tuple[int]]) -> Any: may raise BaseException, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise BaseException, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate
+def $start() -> None: may raise BaseException, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate
+cpp-interface 713489e73b047ace331e1063f872b1a2

@@ -82,6 +82,7 @@ class XMLScanner: heap
   field text: str
   field public: str | None
   field attrs: dict[str, Any]
+  field lends: bool
   field _encoding: str | None
   field _codec: str
   field _codec_error: int
@@ -138,6 +139,7 @@ class XMLScanner: heap
   def _reference_end(pos: int) -> int: may raise _snakehead_xml._Cut, IndexError, _snakehead_xml._Wrong, UnicodeDecodeError, TypeError, ValueError; may allocate; escapes pos
   def _char_of(pos: int, end: int) -> int: may raise _snakehead_xml._Wrong; may allocate; escapes pos, end
   def _start() -> None: may raise IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, UnicodeDecodeError, TypeError, ValueError, AttributeError, KeyboardInterrupt, RecursionError, KeyError; may allocate
+  def _start_plain(data: bytes, raw: bytes, end: int) -> bool: may raise UnicodeDecodeError, IndexError, _snakehead_xml._Wrong, _snakehead_xml._Cut, TypeError, ValueError, AttributeError, KeyboardInterrupt, RecursionError; may allocate; escapes data, raw, end
   def _bind(prefix: str, uri: str, named: bool) -> None: may raise AttributeError, _snakehead_xml._Wrong; noalloc
   def _unbind(prefixes: list[str], before: list[str | None]) -> None: may raise IndexError, KeyError; may allocate
   def _expanded(name: str) -> str: may raise ValueError, AttributeError, _snakehead_xml._Wrong; may allocate
@@ -176,4 +178,4 @@ def _line_start(data: bytes, at: int) -> int: may raise IndexError; may allocate
 def _characters(data: bytes) -> int: noalloc
 def _codec_of(name: str) -> str: may raise UnicodeDecodeError, UnicodeEncodeError, ValueError; may allocate
 def $init() -> None: may raise ValueError; may allocate
-cpp-interface 90b79dd039e4da29fa97923adecc525a
+cpp-interface c90bc4800354e0ba85ed27f7ecd07877

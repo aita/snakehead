@@ -132,34 +132,34 @@ Int _int(Int value, str code, Int size, bool signed_);
 
 namespace snk::struct_ {
 
-// L138: def _limits(size: int, signed: bool) -> str:
+// L140: def _limits(size: int, signed: bool) -> str:
 str _limits(Int size, bool signed_);
 
 }  // namespace snk::struct_
 
 export namespace snk::struct_ {
 
-// L147: def _char(value: bytes) -> bytes:
+// L149: def _char(value: bytes) -> bytes:
 bytes _char(bytes value);
 
-// L153: def _count(function: str, expected: int, got: int) -> None:
+// L155: def _count(function: str, expected: int, got: int) -> None:
 void _count(str function, Int expected, Int got);
 
 }  // namespace snk::struct_
 
 namespace snk::struct_ {
 
-// L165: def _name(value: Any) -> str:
+// L167: def _name(value: Any) -> str:
 SNK_SMALL str _name(Any value);
 
-// L170: def _index(offset: Any) -> int:
+// L172: def _index(offset: Any) -> int:
 Int _index(Any offset);
 
 }  // namespace snk::struct_
 
 export namespace snk::struct_ {
 
-// L193: def _into_start(length: int, offset: int, size: int) -> int:
+// L195: def _into_start(length: int, offset: int, size: int) -> int:
 // pack_into(): where the format starts in a buffer of length bytes
 Int _into_start(Int length, Int offset, Int size);
 
@@ -167,42 +167,42 @@ Int _into_start(Int length, Int offset, Int size);
 
 namespace snk::struct_ {
 
-// L221: def _item_size(code: str, native: bool) -> int:
+// L223: def _item_size(code: str, native: bool) -> int:
 // the size of one item of code (0: no such code here)
 Int _item_size(str code, bool native);
 
-// L242: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+// L244: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
 // The groups of a format, (code, count, offset, size of one item), and its size; the list is not to
 //         be changed
 SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
 
-// L253: def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+// L255: def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
 std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format);
 
-// L292: def _text(format: str | bytes) -> str:
+// L294: def _text(format: str | bytes) -> str:
 // A format as a str, which its errors before its first character are of
 str _text(std::variant<bytes, str> format);
 
-// L338: def _as_int(value: Any) -> int:
+// L340: def _as_int(value: Any) -> int:
 Int _as_int(Any value);
 
-// L349: def _as_float(value: Any) -> float:
+// L351: def _as_float(value: Any) -> float:
 double _as_float(Any value);
 
-// L366: def _as_bytes(value: Any, code: str) -> bytes:
+// L368: def _as_bytes(value: Any, code: str) -> bytes:
 bytes _as_bytes(Any value, str code);
 
-// L376: def _truth(value: Any) -> bool:
+// L378: def _truth(value: Any) -> bool:
 bool _truth(Any value);
 
-// L401: def _unchanged(out: bytearray, length: int) -> None:
+// L403: def _unchanged(out: bytearray, length: int) -> None:
 // The program's __index__ may have resized the buffer whose offsets were checked
 void _unchanged(bytearray out_, Int length);
 
-// L407: def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
+// L409: def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
 void _fill(str format, bytearray out_, Int start, tuple_of<Any> values);
 
-// L439: def _expected(format: str) -> int:
+// L441: def _expected(format: str) -> int:
 // How many values pack() takes
 Int _expected(str format);
 
@@ -210,7 +210,7 @@ Int _expected(str format);
 
 export namespace snk::struct_ {
 
-// L495: def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) ->
+// L497: def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) ->
 //         None:
 // Pack the values and write the packed bytes into the buffer starting at offset.
 void pack_into(std::variant<bytes, str> format, bytearray buffer, Any offset, tuple_of<Any> values);

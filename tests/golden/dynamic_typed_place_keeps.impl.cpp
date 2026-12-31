@@ -68,8 +68,21 @@ SNK_SMALL Int boxed(Int k)
 // L39: def back(k):
 SNK_SMALL N* back(Int k)
 {
-    SNK_DEF("back", 39, N*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_add(k_1, 50, n_1))
+                break;
+            return py::quick_made<N, &N::n>(Int(n_1));
+        }
+    }
+    static constexpr py::Function fn_{"back", snk_file_, 39};
+    SNK_FRAME(N*);
+    SNK_ENTER();
     N* b = py::init(py::make<N>(), k + 50);
     N* c = b;
     return c;
@@ -78,8 +91,27 @@ SNK_SMALL N* back(Int k)
 // L45: def fill(k):
 SNK_SMALL Int fill(Int k)
 {
-    SNK_DEF("fill", 45, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mul(k_1, 7, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_mul(k_1, 11, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_add(n_1, n_2, n_3))
+                break;
+            return Int(n_3);
+        }
+    }
+    static constexpr py::Function fn_{"fill", snk_file_, 45};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     py::stack<N> n_obj;
     py::stack<N> n_obj_1;
     N* a = py::init(n_obj.make(), k * 7);
@@ -92,8 +124,8 @@ void main()
 {
     SNK_DEF("main", 51, void);
 
-    list<N*> got;
-    Int total = 0;  SNK_ROOTS(got, total, (Int) handed_1, (Any) held58, (Any) held58_2);
+    list<N*> got = list<N*>::to_fill();
+    Int total = 0;  SNK_ROOTS(got, total, (Int) handed_1);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -111,21 +143,19 @@ void main()
         }
     }
     // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
-    list<Any> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(dynamic_typed_place_keeps::KEPT));
     {
         auto held = dynamic_typed_place_keeps::KEPT;
         for (N* o : held) {  SNK_GC_WITH(comp, held, o); SNK_POLL(58);
-            comp.append(py::box(o->n));  SNK_CHECK(58);
+            comp.append(o->n);
         }
     }
-    Any held58 = py::box(comp);  SNK_KEEP(held58); SNK_GC();
-    list<Any> comp_2;
-    for (N* o_2 : got) {  SNK_GC_WITH(comp_2, o_2); SNK_POLL(58);
-        comp_2.append(py::box(o_2->n));  SNK_CHECK(58);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(got));
+    for (N* o_2 : got) {  SNK_GC_WITH(comp, comp_2, o_2); SNK_POLL(58);
+        comp_2.append(o_2->n);
     }
             SNK_DROP(got);
-    Any held58_2 = py::box(comp_2);  SNK_KEEP(held58_2); SNK_GC();
-    py::print_in_turn(total, held58, held58_2);  SNK_DROP(held58, held58_2); SNK_CHECK_GC(58);
+    py::print(total, comp, comp_2);  SNK_CHECK_GC(58);
 }
 
 // dynamic_typed_place_keeps.py's top, which the initialisation runs.
@@ -133,7 +163,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_typed_place_keeps::KEPT = py::stored_global<list<N*>>(list<N*>());  SNK_GC();
+    dynamic_typed_place_keeps::KEPT = py::stored_global<list<N*>>(list<N*>::to_fill());
 
     dynamic_typed_place_keeps::main();  SNK_CHECK(61);
 }

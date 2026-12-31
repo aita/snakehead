@@ -38,12 +38,11 @@ SNK_SMALL Any Q::_make(Any iterable)
 
     // L8: NamedTuple
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
-            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1, (Any) tmp_2);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK(8); SNK_GC_WITH(tmp_3);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(8);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable, made); SNK_CHECK(8); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(8);
     return tmp_3;
 }
 
@@ -61,13 +60,11 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
 
     Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);
-            SNK_ROOTS(f, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (str) print_arg0);
+            SNK_ROOTS(f, a, (str) print_arg0);
     SNK_TRY {
         // L20: print(f(*a, **k))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-                SNK_DROP(tmp_1); SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+        Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(20);
+        Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(20);
         py::print(tmp_2);  SNK_CHECK_GC(20);
     } SNK_EXCEPT(Exception, e) {
         // L22: print(type(e).__name__, e)
@@ -90,9 +87,10 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 30, Any);
 
+    static constinit const py::dyn::Site site_nope_1{"nope"};
     // L30: setattr(f, "nope", 1)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
-            {f, py::box(str("nope")), py::box(Int(1))});  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::dyn::setattr_value(site_nope_1, f, py::box(Int(1)));
+            SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -100,9 +98,10 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    static constinit const py::dyn::Site site_nope_1{"nope"};
     // L31: setattr(q, "nope", 1)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
-            {q, py::box(str("nope")), py::box(Int(1))});  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::dyn::setattr_value(site_nope_1, q, py::box(Int(1)));
+            SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -285,7 +284,7 @@ void main()
             SNK_KEEP(tmp_7); SNK_CHECK_GC(45);
     dynamic_namedtuple_class::t(tmp_7, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(45);
     // L46: t(lambda: Q._fields)
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
+    Any tmp_8 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_6{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
@@ -301,7 +300,7 @@ void main()
             SNK_KEEP(tmp_9); SNK_CHECK_GC(47);
     dynamic_namedtuple_class::t(tmp_9, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(47);
     // L48: t(lambda: Q._make([1, "c"]))
-    Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
+    Any tmp_10 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_8{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
@@ -325,7 +324,7 @@ void main()
             SNK_KEEP(tmp_12); SNK_CHECK_GC(50);
     dynamic_namedtuple_class::t(tmp_12, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(50);
     // L51: t(lambda: Q._make((5, "z"))._replace(a=6))
-    Any tmp_13 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
+    Any tmp_13 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_11{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),

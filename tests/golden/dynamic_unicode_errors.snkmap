@@ -1,0 +1,120 @@
+snakehead-sourcemap 1
+file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
+40 29 class float_info:
+file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
+31 36 def __init__(self) -> None:
+33 37 self.max = 1.7976931348623157e308
+34 38 self.max_exp = 1024
+35 39 self.max_10_exp = 308
+36 40 self.min = 2.2250738585072014e-308
+37 41 self.min_exp = -1021
+38 42 self.min_10_exp = -307
+39 43 self.dig = 15
+40 44 self.mant_dig = 53
+41 45 self.epsilon = 2.220446049250313e-16
+42 46 self.radix = 2
+43 47 self.rounds = 1
+47 49 def __repr__(self) -> str:
+57 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+59 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+63 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+66 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+74 21 def _platform() -> str: ...
+84 24 _sys_platform: str = _platform()
+87 25 _sys_byteorder: str = "little"
+88 26 _sys_maxunicode: int = 0x10FFFF
+90 55 _sys_float_info = float_info()
+96 24 _sys_platform: str = _platform()
+g 179
+180 24 _sys_platform: str = _platform()
+g 182
+183 24 _sys_platform: str = _platform()
+file traceback.cppm ../../stdlib/traceback.py
+95 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+100 228 return _exception_only(exc)
+file traceback.impl.cpp ../../stdlib/traceback.py
+55 67 def _type_name(exc: BaseException, /) -> str:
+62 73 def _safe_str(exc: BaseException, /) -> str:
+73 231 def _exception_only(exc: BaseException | None) -> list[str]:
+77 233 if exc is None:
+78 234 return ["NoneType: None\n"]
+82 235 text = _safe_str(exc)
+83 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+86 237 try:
+88 238 notes = exc.__notes__
+l 87 90
+91 240 notes = []
+l 91 92
+93 241 for note in notes:
+96 242 for part in note.split("\n"):
+98 243 lines.append(part + "\n")
+101 244 return lines
+109 45 _RECURSIVE_CUTOFF = 3
+113 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+115 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+121 45 _RECURSIVE_CUTOFF = 3
+file dynamic_unicode_errors.cppm dynamic_unicode_errors.py
+38 27 def show(e):
+44 28 print(str(e), repr(e), f"{e}", [str(e)])
+52 29 print("".join(traceback.format_exception_only(e)), end="")
+f 39 56 27 show
+58 27 def show(e):
+64 28 print(str(e), repr(e), f"{e}", [str(e)])
+72 29 print("".join(traceback.format_exception_only(e)), end="")
+f 59 76 27 show
+78 27 def show(e):
+84 28 print(str(e), repr(e), f"{e}", [str(e)])
+92 29 print("".join(traceback.format_exception_only(e)), end="")
+f 79 96 27 show
+98 27 def show(e):
+104 28 print(str(e), repr(e), f"{e}", [str(e)])
+112 29 print("".join(traceback.format_exception_only(e)), end="")
+f 99 116 27 show
+119 41 lambda: b"a\xff".decode("ascii"),
+127 42 lambda: "a\xe9".encode("ascii"),
+135 43 lambda: b"\xe9\xe9".decode("utf-8"),
+143 41 lambda: b"a\xff".decode("ascii"),
+151 42 lambda: "a\xe9".encode("ascii"),
+159 43 lambda: b"\xe9\xe9".decode("utf-8"),
+file dynamic_unicode_errors.impl.cpp dynamic_unicode_errors.py
+25 41 lambda: b"a\xff".decode("ascii"),
+f 26 32 41 <lambda>
+34 42 lambda: "a\xe9".encode("ascii"),
+f 35 41 42 <lambda>
+43 43 lambda: b"\xe9\xe9".decode("utf-8"),
+f 44 50 43 <lambda>
+52 41 lambda: b"a\xff".decode("ascii"),
+f 53 59 41 <lambda>
+61 42 lambda: "a\xe9".encode("ascii"),
+f 62 68 42 <lambda>
+70 43 lambda: b"\xe9\xe9".decode("utf-8"),
+f 71 77 43 <lambda>
+80 4 import sys
+89 5 import traceback
+91 7 for a, b in [
+121 20 UnicodeDecodeError("ascii", b"a\xe9b", a, b, "bad"),
+128 22 UnicodeEncodeError("x", "a\xe9\U0001f600", a, b, "bad"),
+135 19 print(
+139 24 print(UnicodeTranslateError("a\u4e00\n", a, b, "bad"))
+149 32 show(UnicodeDecodeError("utf-8", b"abc", 1, 2, "invalid"))
+153 33 show(UnicodeEncodeError("ascii", "abc", 0, 3, "why"))
+156 34 show(UnicodeTranslateError("abc", 0, 3, "why"))
+159 35 show(OSError(2, "No such file", "a"))
+162 36 show(OSError(99999, "strange"))
+165 37 show(OSError("one"))
+167 38 if sys.platform != "win32":  # (docs/differences.md: a winerror of None)
+168 39 show(OSError(2, "No such file", "a", None, "b"))
+181 40 for f in [
+g 184
+185 40 for f in [
+g 189
+190 40 for f in [
+g 194
+195 40 for f in [
+201 45 try:
+203 46 f()
+l 202 205
+207 48 print(e, type(e).__name__)
+l 206 210
+f 81 213 1 <module>
+217 4 import sys

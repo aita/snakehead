@@ -59,7 +59,7 @@ Any Lexer::run()
     static constinit const py::dyn::Site site_append_2{"append"};
     Any out_ = py::dyn::unbound();
     Any m = py::dyn::unbound();
-    out_ = py::box(list<Any>());  SNK_GC_WITH(this, out_, m);
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(this, out_, m);
     Any _dyn_m_15_8;
             SNK_ROOTS(this, out_, m, _dyn_m_15_8, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1,
                     (::snk::_dyn_collections::deque*) self_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,

@@ -49,16 +49,8 @@ struct inner_closure_0 {
 // L5: def told(fn):
 Any told(Any fn);
 
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
-
 // L10: @told def area(w, h):
 SNK_SMALL Any _decorated_area(Any w, Any h);
-
-}  // namespace snk::dynamic_decorated_qualnames
-
-export namespace snk::dynamic_decorated_qualnames {
 
 // L15: @told def nested(x):
 struct _decorated_nested_closure_1 {
@@ -74,16 +66,8 @@ Any outer();
 // L19: def plain(fn):
 SNK_SMALL Any plain(Any fn);
 
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
-
 // L20: @plain def same(x):
 SNK_SMALL Any _decorated_same(Any x);
-
-}  // namespace snk::dynamic_decorated_qualnames
-
-export namespace snk::dynamic_decorated_qualnames {
 
 // L26: def inner(*args):
 struct inner_closure_2 {
@@ -96,16 +80,8 @@ struct inner_closure_2 {
 // L25: def names(fn):
 Any names(Any fn);
 
-}  // namespace snk::dynamic_decorated_qualnames
-
-namespace snk::dynamic_decorated_qualnames {
-
 // L29: @names def size(w, h):
 SNK_SMALL Any _decorated_size(Any w, Any h);
-
-}  // namespace snk::dynamic_decorated_qualnames
-
-export namespace snk::dynamic_decorated_qualnames {
 
 // L33: @names def nested(x):
 struct snk_u_Zudecorated_nestedZd_2_closure_3 {
@@ -144,7 +120,8 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L10: told def area(w, h):
+// L0: """A decorated function's __name__, __qualname__ and repr() without hints: its own.""" def
+//         told(fn):
 void snk_h_start();
 
 }  // namespace snk::dynamic_decorated_qualnames

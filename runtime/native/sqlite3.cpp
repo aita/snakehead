@@ -328,7 +328,8 @@ Any open(const str& path, double timeout, bool uri)
         o.fail(SQLITE_NOMEM, "");
     else {
         const threading::Blocked waiting;
-        const int rc = sqlite3_open_v2(name.c_str(), &c->db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | (uri ? SQLITE_OPEN_URI : 0), nullptr);
+        // (NOMUTEX: every call of SQLite's is under `lock`, but interrupt()'s, which needs none)
+        const int rc = sqlite3_open_v2(name.c_str(), &c->db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_NOMUTEX | (uri ? SQLITE_OPEN_URI : 0), nullptr);
         if (rc == SQLITE_OK)
             (void)sqlite3_busy_timeout(c->db, timeout * 1000 >= INT_MAX ? INT_MAX : timeout > 0 ? static_cast<int>(timeout * 1000) : 0);
         else if (c->db == nullptr)
@@ -968,7 +969,7 @@ const bool noted = (add_third_party_notices(
 str version() { return str(std::string_view(sqlite3_libversion())); }
 Int this_thread()
 {
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
     return threading::get_ident();
 #else
     return Int(std::int64_t{1});

@@ -52,6 +52,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 // L320: def dist(p: Iterable[float], q: Iterable[float], /) -> float:
 // Return the Euclidean distance between two points p and q.
@@ -102,17 +103,40 @@ inline SNK_SMALL bool isfinite(double x)
     return py::math::isfinite(x);
 }
 
+// L598: def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
+// Calculate the product of all the elements in the input iterable.
+//
+// The default start value for the product is 1.
+//
+// When the iterable is empty, return the start value.  This function is
+// intended specifically for use with numeric values and may reject
+// non-numeric types.
+template <class T> T prod(Iterator<T>* iterable, T start = 1)
+{
+    SNK_LIB_FRAME(T);
+
+    T x = py::unset<T>();
+    // L607: for x in iterable:
+    //           start = start * x
+    Iterator<T>* generator_1 = iterable;  SNK_ROOTS_IN(py::ctx(), start, x, generator_1);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        start = start * x;  SNK_KEEP(start);
+    }
+            SNK_CHECK(607);
+    return start;
+}
+
 // L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
 double fsum(Iterator<double>* seq);
 
-// L685: def factorial(n: int, /) -> int:
+// L686: def factorial(n: int, /) -> int:
 // Find n!.
 Int factorial(Int n);
 
-// L799: def perm(n: int, k: int | None = None, /) -> int:
+// L809: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates
@@ -124,6 +148,12 @@ Int factorial(Int n);
 // Raises TypeError if either of the arguments are not integers.
 // Raises ValueError if either of the arguments are negative.
 Int perm(Int n, Optional<Int> k = Optional<Int>{py::nothing});
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

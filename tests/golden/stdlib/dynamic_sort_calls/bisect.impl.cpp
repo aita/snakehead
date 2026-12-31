@@ -22,6 +22,11 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: type annotations; no key=; lists only; hi of None or -1.
+module;
+
+#include <variant>
+#include "snakehead/check.hpp"
+
 module bisect;
 
 import snakehead;

@@ -4,21 +4,21 @@ imports abc
 class A(abc.ABC): heap
   field v: Any
   def __init__(v: Any) -> None: noalloc; escapes v
-  def f() -> Any: virtual; may raise RecursionError; noalloc; overridden in dynamic_abstract_values.M, dynamic_abstract_values.T
+  def f() -> int | str | None: virtual; noalloc; overridden in dynamic_abstract_values.M, dynamic_abstract_values.T
   def g() -> Any: virtual; may raise RecursionError; noalloc; overridden in dynamic_abstract_values.B, dynamic_abstract_values.T
 class M(A): heap
-  def f() -> Any: may raise RecursionError; noalloc
+  def f() -> int | str | None: noalloc
 class B(M): heap
   def g() -> Any: may raise RecursionError; noalloc
-def h(c: Any, _dyn_a: tuple[Any, ...]) -> str: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c, _dyn_a
-def mk(c: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c
+def h(c: Any, a: tuple[int, ...]) -> str: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c, a
+def mk(c: Any) -> A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c
 class S(A): heap
   def make() -> S: may raise TypeError, RecursionError; may allocate
-  def $new_2_S_0() -> S: virtual; may raise TypeError, RecursionError; noalloc; overridden in dynamic_abstract_values.T
+  def $new_2_S_0() -> S: virtual; may raise TypeError; noalloc; overridden in dynamic_abstract_values.T
 class T(S): heap
-  def f() -> Any: may raise RecursionError; noalloc
+  def f() -> int | str | None: noalloc
   def g() -> Any: may raise RecursionError; noalloc
   def $new_2_S_0() -> S: may raise RecursionError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 17ae6a663f406b6773761f94b6a4bb48
+cpp-interface 099fb0afcf4db97a900b70f82b87a808

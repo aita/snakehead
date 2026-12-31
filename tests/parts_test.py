@@ -63,7 +63,7 @@ def main() -> int:
         for f in [d / "unions.py", *(ROOT / "tests" / "cases" / f"{c}.py" for c in CASES)]:
             out = d / "build" / f.stem
             want = subprocess.run([sys.executable, str(f)], capture_output=True, env=env, cwd=d)
-            r = subprocess.run([str(args.snakehead), "build", "--no-cpython-may-diff-warnings", "--runtime", str(ROOT / "runtime"), "-o", str(out), str(f)],
+            r = subprocess.run([str(args.snakehead), "build", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(f)],
                                capture_output=True, text=True, env=env, cwd=d)  # fmt: skip
             if r.returncode != 0:
                 print(f"FAIL {f.stem}: build: {r.stderr[-1500:]}")

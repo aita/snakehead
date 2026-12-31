@@ -43,7 +43,7 @@ using py::operator*;
 // L521: def __init__(self) -> None:
 SNK_SMALL void Prefix_::init_()
 {
-    this->prefix = py::stored<list<Int>>(this, list<Int>());
+    this->prefix = py::stored<list<Int>>(this, list<Int>::to_fill());
     this->skip = py::stored<Int>(this, -1);
     this->got_all = false;
 }
@@ -102,12 +102,12 @@ void Dis_::dis(Int start, Int end)
                     (str) item_2, (str) name, (Int) item_3, (str) tmp_1, (str) tmp_2, (str) item_5,
                     (str) item_7, (Int) skip, (Int) item_9, (Int) lo, (Int) item_10, (Int) hi,
                     (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) tmp_7,
-                    (str) _hex_code_1, (Int) arg, (Int) j_from_1, (Int) j_to_1,
+                    (str) _hex_code_1, (Int) arg, (Int) j_from_2, (Int) j_to_2,
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (Int) tmp_8, (Int) tmp_9,
                     (Int) item_23, (Int) item_24, (Int) flags, (Int) tmp_11, (str) tmp_12,
                     (Int) item_25, (Int) tmp_13, (Int) item_26, (str) _count_2, (str) value_11,
                     (Int) at, (Int) item_27, (Int) prefix_len, (Int) item_28, (str) value_12,
-                    (list<Int>) prefix, (list<str>) comp, (str) text, (list<str>) comp_2, (Int) x_2,
+                    (list<Int>) prefix, (list<str>) comp, (str) text, (list<str>) comp_2,
                     (str) tmp_15);
     list<str> names = ::snk::re::_constants::opnames();  SNK_KEEP(names); SNK_GC();
     this->level += 1;
@@ -213,7 +213,7 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i, item_11), 738);
                 Int arg = item_11;  SNK_KEEP(arg);
                 i += 1;  SNK_KEEP(i);
-                list<Int> mapping;
+                list<Int> mapping = list<Int>::to_fill();
                 std::int64_t j;
                 {
                     auto held = code.slice(i, i.value() + 64);
@@ -234,15 +234,15 @@ void Dis_::dis(Int start, Int end)
                 // L747: for j in range(arg):
                 //           self.more(_hex_code(code[i:i + 8]))
                 //           i += 8
-                Int j_from_1 = Int(0);
-                Int j_to_1 = arg;
+                Int j_from_2 = Int(0);
+                Int j_to_2 = arg;
                 std::int64_t j_a_1 = 0;
                 std::int64_t j_b_1 = 0;
                 bool j_cut_1 = false;
-                py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                        SNK_KEEP(j_from_1, j_to_1);
+                py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+                        SNK_KEEP(j_from_2, j_to_2);
                 if (j_cut_1) {
-                    py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
+                    py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
                             SNK_KEEP(j_range_1);
                     Int j_big_1;  SNK_KEEP(j_big_1);
                     for (; j_range_1.next(j_big_1); ) {
@@ -401,7 +401,7 @@ void Dis_::dis(Int start, Int end)
                     at = py::small(i.value() + 6);  SNK_KEEP(at);
                     list<Int> prefix = code.slice(at, at + prefix_len);  SNK_KEEP(prefix);
                     // L802: text = "".join([chr(x) for x in prefix])
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp);
                     for (Int x : prefix) {  SNK_GC_WITH(x); SNK_POLL(802);
                         str tmp_14 = py::chr(x);  SNK_CHECK(802);
                         comp.append(tmp_14);
@@ -409,9 +409,9 @@ void Dis_::dis(Int start, Int end)
                     str text = str("").join(comp);  SNK_KEEP(text);
                     // L803: self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"]
                     //         ({text!r})")
-                    list<str> comp_2;  SNK_KEEP(comp_2);
-                    for (Int x_2 : prefix) {  SNK_KEEP(x_2); SNK_GC_POLL(803);
-                        comp_2.append(py::format(py::format_int(x_2, "#02x")));
+                    list<str> comp_2 = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp_2);
+                    for (Int x_2 : prefix) {  SNK_GC_WITH(x_2); SNK_POLL(803);
+                        comp_2.append(py::format_int(x_2, "#02x"));
                     }
                     str tmp_15 = str(", ").join(comp_2);  SNK_KEEP(tmp_15);
                     more(py::format("  prefix [", tmp_15, "] (", py::repr(text), ")"));
@@ -706,7 +706,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                     code.append(at);
                 } else if (op == ::snk::re::_constants::BRANCH) {  SNK_GC();
                     code.append(op);
-                    list<Int> tails;  SNK_KEEP(tails);
+                    list<Int> tails = list<Int>::to_fill();  SNK_KEEP(tails);
                     // L211: for branch in item.get_branches():
                     //           skip = len(code)
                     //           code.append(0)
@@ -944,8 +944,8 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
 {
     SNK_LIB_FRAME(std::pair<list<::snk::re::_parser::Item*>, bool>);
 
-    list<::snk::re::_parser::Item*> out_;
-    list<::snk::re::_parser::Item*> tail;
+    list<::snk::re::_parser::Item*> out_ = list<::snk::re::_parser::Item*>::to_fill();
+    list<::snk::re::_parser::Item*> tail = list<::snk::re::_parser::Item*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), charset, mode, out_, tail, (bytearray) charmap,
                     (::snk::re::_parser::Item*) item, (Int) op, (list<std::pair<Int, Int>>) runs,
                     (Int) q, (Int) p, (bytes) whole, (dict<bytes, Int>) comps, (list<Int>) mapping,
@@ -988,7 +988,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                     for (::snk::re::_parser::Item* t : tail) {
                         if (t->op == ::snk::re::_constants::CATEGORY &&
                                 t->arg == ::snk::re::_constants::ch_negate(item->arg)) {
-                            return {py::len(out_) != 0 ? list<::snk::re::_parser::Item*>()
+                            return {py::len(out_) != 0 ? list<::snk::re::_parser::Item*>::to_fill()
                                     : list<::snk::re::_parser::Item*>{
                                     py::init(py::make<::snk::re::_parser::Item>(),
                                     ::snk::re::_constants::NEGATE, 0, 0, 0,
@@ -1031,7 +1031,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
     }
             SNK_DROP(mode);
 
-    list<std::pair<Int, Int>> runs;  SNK_KEEP(runs);
+    list<std::pair<Int, Int>> runs = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(runs);
     Int q = 0;  SNK_KEEP(q);
     bool few = true;
     Int p;  SNK_KEEP(p);
@@ -1092,7 +1092,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
 
     bytes whole = bytes::of_view(charmap);  SNK_KEEP(whole); SNK_DROP(charmap);
     dict<bytes, Int> comps;  SNK_KEEP(comps);
-    list<Int> mapping;  SNK_KEEP(mapping);
+    list<Int> mapping = list<Int>::to_fill();  SNK_KEEP(mapping);
     bytearray chunks = bytearray();  SNK_KEEP(chunks);
     std::int64_t i;
     for (std::int64_t i = 0; i < 65536; i += 256) {
@@ -1139,7 +1139,7 @@ list<Int> _mk_bitmap(bytearray bits)
 {
     SNK_LIB_FRAME(list<Int>);
 
-    list<Int> data;
+    list<Int> data = list<Int>::to_fill();
     // L475: for i in range(0, len(bits), 32):
     //           word = 0
     //           for j in range(32):
@@ -1332,7 +1332,7 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
     } else {
         ::snk::re::_parser::Item* item = nullptr;
         if (first->op == ::snk::re::_constants::BRANCH) {
-            list<::snk::re::_parser::Item*> charset;
+            list<::snk::re::_parser::Item*> charset = list<::snk::re::_parser::Item*>::to_fill();
             // L582: for p in first.get_branches():
             //           if not p.data:
             //               return None
@@ -1402,7 +1402,8 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
     }
             SNK_KEEP(_prefix_obj);
     Prefix_* found = py::init_rooted(_prefix_obj.make());
-    list<::snk::re::_parser::Item*> charset;  SNK_KEEP(charset);
+    list<::snk::re::_parser::Item*> charset = list<::snk::re::_parser::Item*>::to_fill();
+            SNK_KEEP(charset);
     if (!(static_cast<std::int64_t>(flags.low_bits() & 2ULL) != 0 &&
             static_cast<std::int64_t>(flags.low_bits() & 4ULL) != 0)) {
         found = _compiler::_get_literal_prefix(pattern, flags);  SNK_KEEP(found); SNK_CHECK(622);
@@ -1420,7 +1421,7 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(628);
                 }
                 if (_compiler::_is_charset_all(charset)) {
-                    charset = list<::snk::re::_parser::Item*>();
+                    charset = list<::snk::re::_parser::Item*>::to_fill();
                 }
             }
                     SNK_DROP(first);
@@ -1468,7 +1469,7 @@ SNK_SMALL list<Int> make_code(::snk::re::_parser::SubPattern* p, Int flags)
     SNK_LIB_FRAME(list<Int>);
 
     flags = p->state_->flags | flags;
-    list<Int> code;  SNK_ROOTS_IN(py::ctx(), p, flags, code);
+    list<Int> code = list<Int>::to_fill();  SNK_ROOTS_IN(py::ctx(), p, flags, code);
 
     _compiler::_compile_info(code, p, flags);  SNK_CHECK(666);
 
@@ -1487,11 +1488,11 @@ namespace snk::re::_compiler {
 str _hex_code(list<Int> code)
 {
     // L677: return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-    list<str> comp;  SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
-    for (Int x : code) {  SNK_KEEP(x);
-        comp.append(py::format(py::format_int(x, "#010x")));
+    list<str> comp = list<str>::with_room(py::room_of(code));
+    for (Int x : code) {
+        comp.append(py::format_int(x, "#010x"));
     }
-            SNK_DROP(code);
+            SNK_ROOTS_IN(py::ctx(), comp);
     return py::format("[", str(", ").join(comp), "]");
 }
 

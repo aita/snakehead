@@ -29,7 +29,7 @@ struct InList : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<InList*> items{};
+    list<InList*> items = py::unfilled<list<InList*>>();
 
     // (object.__str__: its __repr__)
     str str_();
@@ -47,7 +47,7 @@ struct InList : Object {
 struct InDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, InDict*> by_name{};
+    dict<str, InDict*> by_name = py::unfilled<dict<str, InDict*>>();
 
     // (object.__str__: its __repr__)
     str str_();
@@ -65,7 +65,7 @@ struct InDict : Object {
 struct Nested : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<list<Nested*>> rows{};
+    list<list<Nested*>> rows = py::unfilled<list<list<Nested*>>>();
 
     // (object.__str__: its __repr__)
     str str_();

@@ -31,9 +31,9 @@ void expect(bool ok, const char* what)
 // e.args as a list (empty for ())
 list<Any> args_of(const BaseException* e)
 {
-    if (e->args_ == nullptr)
+    if (e->args() == nullptr)
         return list<Any>();
-    return list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_));
+    return list<Any>::of_object(static_cast<ListObject<Any>*>(e->args()));
 }
 
 std::string arg_text(const BaseException* e, std::int64_t i)
@@ -47,7 +47,7 @@ struct Oops : Exception {
     static const GcType gc_type;
     static const Descriptor descriptor;
     str tag{};
-    void trace_fields(Tracer& t) const { trace(t, this->tag); }
+    void trace_fields(Tracer& t) const { snakehead::trace(t, this->tag); }
 };
 const GcType Oops::gc_type = heap_type<Oops>();
 const Descriptor Oops::descriptor = describe<Oops, BaseException, Exception>("Oops", "__main__", 0);
@@ -273,8 +273,8 @@ void with_statements()
         // its __context__
         with_(&with_fn, 4, make<RaisingExit>(), [] { raise_text<KeyError>("in the block"); });
         BaseException* e = take_raised();
-        expect(e != nullptr && descriptor_of(e) == &RuntimeError::descriptor && e->traceback != nullptr &&
-                   e->traceback->line == 4 && e->traceback->function == &with_fn,
+        expect(e != nullptr && descriptor_of(e) == &RuntimeError::descriptor && e->trace() != nullptr &&
+                   e->trace()->line == 4 && e->trace()->function == &with_fn,
                "an exception __exit__ raises gets the with line's entry");
         expect(e != nullptr && e->context != nullptr && descriptor_of(e->context) == &KeyError::descriptor,
                "and the block's exception as its __context__");
@@ -333,7 +333,7 @@ void depth_and_traceback()
         BaseException* e = take_raised();
         int entries = 0;
         bool lines_ok = true;
-        for (Traceback* t = e->traceback; t != nullptr; t = t->next) {
+        for (Traceback* t = e->trace(); t != nullptr; t = t->next) {
             ++entries;
             lines_ok = lines_ok && t->line == 3 && t->function != nullptr && std::string(t->function->name) == "down";
         }
@@ -343,13 +343,13 @@ void depth_and_traceback()
 
         (void)uses_lib(Int(-1));
         e = take_raised();
-        expect(e != nullptr && e->traceback != nullptr && e->traceback->line == 12 && e->traceback->next == nullptr,
+        expect(e != nullptr && e->trace() != nullptr && e->trace()->line == 12 && e->trace()->next == nullptr,
                "a library frame adds no entry, its caller one");
 
         raises_here();
         e = take_raised();
-        expect(e != nullptr && descriptor_of(e) == &TypeError::descriptor && e->traceback != nullptr &&
-                   e->traceback->line == 21 && std::string(e->traceback->function->file) == "r.py",
+        expect(e != nullptr && descriptor_of(e) == &TypeError::descriptor && e->trace() != nullptr &&
+                   e->trace()->line == 21 && std::string(e->trace()->function->file) == "r.py",
                "SNK_RAISE adds the raise's entry");
 
         add_note(e, "a note", 6);
@@ -376,7 +376,7 @@ void collected()
     (void)snakehead::gc::collect();
     (void)snakehead::gc::collect();
     expect(arg_text(kept, 0) == "kept text", "args survive collections (traced by trace_object)");
-    expect(kept->traceback != nullptr && kept->traceback->line == 5, "the traceback survives");
+    expect(kept->trace() != nullptr && kept->trace()->line == 5, "the traceback survives");
     expect(std::string(kept->tag.view()) == "tag", "the class's own field survives");
 }
 

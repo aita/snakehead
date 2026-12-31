@@ -23,44 +23,44 @@ f 69 92 23 __eq__
 f 96 104 31 show
 107 36 def main():
 120 37 a = {1: 2, "x": 3}
-138 38 b = {3: 4, 1: 5}
-142 39 print(a | b, b | a, a, b, a | a)
-147 40 try:
-149 41 print(a | 3)
-l 148 151
-153 43 print(err)
-l 152 155
-157 44 d = {K(1): 1, K(5): 5, K(2): 2}
-168 45 e = {K(5): 6, K(7): 7}
-175 46 show("made", d)
-177 47 show("|", d | e)
-180 48 show("pop", d.pop(K(5)))
-186 49 show("pop default", d.pop(K(9), None))
-192 50 show("setdefault", d.setdefault(K(6), 0))
-198 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
-211 52 d.update(e)
-212 53 show("update", d)
-214 54 del d[K(7)]
-217 55 show("del", d)
-219 56 show("popitem", d.popitem())
-221 57 try:
-223 58 del {}[K(3)]
-l 222 229
-231 60 show("del of an empty dict", repr(err))
-l 230 234
-236 61 s = {K(1), K(5), K(9)}
-245 62 t = {K(9), K(2), K(1)}
-260 63 show("isdisjoint", s.isdisjoint(t))
-263 64 show("s == s", s == s)
-266 65 show("s != s", s != s)
-269 66 print({P(i, i) for i in range(9)})
-f 108 279 36 main
-282 0 
-288 28 LOG = []
-290 69 main()
-f 283 291 1 <module>
-295 0 
-g 369
-g 373
-g 376
-g 379
+137 38 b = {3: 4, 1: 5}
+139 39 print(a | b, b | a, a, b, a | a)
+146 40 try:
+148 41 print(a | 3)
+l 147 150
+152 43 print(err)
+l 151 154
+156 44 d = {K(1): 1, K(5): 5, K(2): 2}
+167 45 e = {K(5): 6, K(7): 7}
+174 46 show("made", d)
+176 47 show("|", d | e)
+179 48 show("pop", d.pop(K(5)))
+185 49 show("pop default", d.pop(K(9), None))
+191 50 show("setdefault", d.setdefault(K(6), 0))
+197 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
+210 52 d.update(e)
+211 53 show("update", d)
+213 54 del d[K(7)]
+216 55 show("del", d)
+218 56 show("popitem", d.popitem())
+220 57 try:
+222 58 del {}[K(3)]
+l 221 226
+228 60 show("del of an empty dict", repr(err))
+l 227 231
+233 61 s = {K(1), K(5), K(9)}
+242 62 t = {K(9), K(2), K(1)}
+258 63 show("isdisjoint", s.isdisjoint(t))
+261 64 show("s == s", s == s)
+264 65 show("s != s", s != s)
+267 66 print({P(i, i) for i in range(9)})
+f 108 277 36 main
+280 0 
+286 28 LOG = []
+288 69 main()
+f 281 289 1 <module>
+293 0 
+g 367
+g 371
+g 374
+g 377

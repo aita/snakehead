@@ -41,28 +41,26 @@ SNK_SMALL void Writer_::init_(Any encoder, Any whole)
     static constinit const py::dyn::Site site_check_circular_1{"check_circular"};
     static constinit const py::dyn::Site site_snk_indent_text_1{"_snk_indent_text"};
     this->whole = py::stored<Any>(this, whole);
-    this->encoder = py::stored<Any>(this, encoder);
-            SNK_ROOTS_IN(py::ctx(), this, encoder, whole, (Any) tmp_1, (Any) value_1);
+    this->encoder = py::stored<Any>(this, encoder);  SNK_ROOTS_IN(py::ctx(), this, encoder);
     // L201: self.markers = {} if encoder.check_circular else None
     Any tmp_1 = py::dyn::is_exactly<JSONEncoder>(encoder)
             ? py::dyn::as_a<JSONEncoder>(encoder)->check_circular
-            : py::dyn::getattr(site_check_circular_1, encoder);  SNK_KEEP(tmp_1); SNK_CHECK(201);
+            : py::dyn::getattr(site_check_circular_1, encoder);  SNK_CHECK(201);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(201);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_2) {
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(201);
+        Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(201);
         value_1 = tmp_3;
     } else {
         value_1 = Any();
     }
-            SNK_DROP(tmp_1, whole);
-    this->markers = py::stored<Any>(this, value_1);  SNK_DROP(value_1);
+    this->markers = py::stored<Any>(this, value_1);
     // L202: self.indent = encoder._snk_indent_text()
     Any tmp_4 = py::dyn::is_exactly_plainly<JSONEncoder>(encoder)
             ? py::dyn::as_a<JSONEncoder>(encoder)->_snk_indent_text()
             : py::dyn::callmethod(site_snk_indent_text_1, encoder, {});  SNK_CHECK(202);
     this->indent = py::stored<Any>(this, tmp_4);
-    this->out_ = py::stored<Any>(this, py::box(list<Any>()));
+    this->out_ = py::stored<Any>(this, py::box(list<Any>::to_fill()));
 }
 
 // L205: def string(self, s):
@@ -80,18 +78,18 @@ SNK_SMALL Any Writer_::string(Any s)
             ? py::dyn::as_a<JSONEncoder>(this->encoder)->ensure_ascii
             : py::dyn::getattr(site_ensure_ascii_1, this->encoder);  SNK_CHECK(206);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(206);
-    str value_1;
+    str value_2;
     if (tmp_2) {
         str tmp_3 = py::dyn::to_str(s);  SNK_CHECK(206);
         str encode_basestring_ascii_1 = ::snk::json::_encode::encode_basestring_ascii(tmp_3);
                 SNK_CHECK(206);
-        value_1 = encode_basestring_ascii_1;
+        value_2 = encode_basestring_ascii_1;
     } else {
         str tmp_4 = py::dyn::to_str(s);  SNK_CHECK(206);
         str encode_basestring_1 = ::snk::json::_encode::encode_basestring(tmp_4);  SNK_CHECK(206);
-        value_1 = encode_basestring_1;
+        value_2 = encode_basestring_1;
     }
-    return py::box(value_1);
+    return py::box(value_2);
 }
 
 // L208: def floatstr(self, o):
@@ -140,7 +138,7 @@ SNK_SMALL void Writer_::unmark(Any markerid)
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, markerid);
 
     if (!this->markers.is_none()) {
-        py::dyn::run(py::dyn::Op(46), "", {this->markers, markerid});  SNK_CHECK(222);
+        py::dyn::delitem(this->markers, markerid);  SNK_CHECK(222);
     }
 }
 
@@ -386,7 +384,7 @@ void Writer_::object(Any dct, Any level)
     //           except BaseException as exc:
     //               exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
     //               raise
-    py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(266);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(266);
     while (loop_1.next(item266_12)) {  SNK_KEEP(item266_12); SNK_GC_POLL(266);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item266_12, 2));  SNK_KEEP(held);
         auto& [_dyn_key_266_8, _dyn_value_266_8] = held;  SNK_CHECK(266);
@@ -916,8 +914,8 @@ Any JSONEncoder::_snk_plain(Any o)
     Any option = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, o, option, (py::shadow::ErasedWide) held,
                     (Any) _dyn_option_145_8, (py::shadow::ErasedWide) held_2,
-                    (Any) _dyn_option_148_8, (Any) _snk_indent_text_1, (Any) tmp_6,
-                    (Optional<str>) tmp_7, (str) tmp_8, (str) tmp_9, (Optional<str>) encode_1);
+                    (Any) _dyn_option_148_8, (Any) _snk_indent_text_1, (Optional<str>) tmp_6,
+                    (str) tmp_7, (str) tmp_8, (Optional<str>) encode_1);
     {
         auto&& held = list<Any>{this->ensure_ascii, this->allow_nan, this->sort_keys};
                 SNK_KEEP(held);
@@ -950,16 +948,14 @@ Any JSONEncoder::_snk_plain(Any o)
     bool tmp_4 = py::dyn::to_bool(this->allow_nan);  SNK_CHECK(151);
     bool tmp_5 = py::dyn::to_bool(this->sort_keys);  SNK_CHECK(151);
     Any _snk_indent_text_1 = _snk_indent_text();  SNK_KEEP(_snk_indent_text_1); SNK_CHECK(151);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "union",
-            {_snk_indent_text_1, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_6); SNK_CHECK(151);
-    Optional<str> tmp_7 = py::dyn::to_union<Optional<str>>(tmp_6, "str | None");
-            SNK_KEEP(tmp_7); SNK_CHECK(151);
-    str tmp_8 = py::dyn::to_str(this->item_separator);  SNK_KEEP(tmp_8); SNK_CHECK(152);
-    str tmp_9 = py::dyn::to_str(this->key_separator);  SNK_KEEP(tmp_9); SNK_CHECK(152);
+    Optional<str> tmp_6 = py::dyn::to_union<Optional<str>>(_snk_indent_text_1, "str | None");
+            SNK_KEEP(tmp_6); SNK_CHECK(151);
+    str tmp_7 = py::dyn::to_str(this->item_separator);  SNK_KEEP(tmp_7); SNK_CHECK(152);
+    str tmp_8 = py::dyn::to_str(this->key_separator);  SNK_KEEP(tmp_8); SNK_CHECK(152);
     Optional<str> encode_1 = py::init_rooted(py::make<::snk::json::_encode::PlainEncoder>(), tmp_3,
-            tmp_4, tmp_5, tmp_7,
-            py::line_arg(tmp_8), tmp_9)->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(152);
+            tmp_4, tmp_5, tmp_6,
+            py::line_arg(tmp_7),
+            py::line_arg(tmp_8))->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(151);
     return std::visit([](const auto& v) { return py::box(v); }, encode_1);
 }
 

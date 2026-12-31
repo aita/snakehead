@@ -38,7 +38,7 @@ SNK_SMALL void Shown::init_(Int x)
     SNK_DEF("__init__", 6, void);
 
     this->x = py::stored<Int>(this, x);
-    this->seen = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
+    this->seen = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L10: def __repr__(self) -> str:
@@ -160,7 +160,7 @@ void snk_h_top()
     text_runs_collected::xs = py::stored_global<list<Shown*>>(
             list<Shown*>{shown_1, named_1, shown_2});  SNK_DROP(named_1, shown_1);
     // L40: print([x.twice() for x in xs])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(text_runs_collected::xs));  SNK_KEEP(comp);
     {
         auto&& held = text_runs_collected::xs;  SNK_KEEP(held);
         for (Shown* x : held) {  SNK_KEEP(x); SNK_GC_POLL(40);

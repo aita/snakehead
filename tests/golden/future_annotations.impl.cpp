@@ -92,8 +92,7 @@ Node* Node::add(Int value)
 {
     SNK_DEF("add", 18, Node*);
 
-    Node* child = py::init(py::make<Node>(), value, this->tree, list<Node*>());
-            SNK_GC_WITH(this, child);
+    Node* child = py::init(py::make<Node>(), value, this->tree, list<Node*>::to_fill());
     this->children.append(child);  SNK_CHECK(20);
     if (this->tree != none) {
         // L22: self.tree.grew()
@@ -117,7 +116,7 @@ void Tree::init_(Int root_value)
     SNK_DEF("__init__", 34, void);
 
     this->count = 1;
-    this->root = py::init(py::make<Node>(), root_value, nullptr, list<Node*>());  SNK_GC_WITH(this);
+    this->root = py::init(py::make<Node>(), root_value, nullptr, list<Node*>::to_fill());
     this->root->tree = this;
 }
 
@@ -222,7 +221,7 @@ void main()
     Int depth_1 = future_annotations::depth(tree->root);  SNK_CHECK(72);
     py::print(snk_u_1, depth_1);  SNK_CHECK_GC(72);
     // L73: print([n.value for n in tree.root.walk()])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Node* n = nullptr;
     future_annotations::Node_walk* Node_walk_1 =
             py::make<future_annotations::Node_walk>(tree->root);

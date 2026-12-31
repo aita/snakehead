@@ -31,12 +31,12 @@ export namespace snk::dyn_typed_sets {
 struct Shop : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<str> tags{};
-    set<Int> nums{};
-    set<std::pair<Int, Int>> pairs{};
-    set<Int> none{};
+    set<str> tags = py::unfilled<set<str>>();
+    set<Int> nums = py::unfilled<set<Int>>();
+    set<std::pair<Int, Int>> pairs = py::unfilled<set<std::pair<Int, Int>>>();
+    set<Int> none = py::unfilled<set<Int>>();
     frozenset<Int> frozen{};
-    dict<std::pair<Int, Int>, str> places{};
+    dict<std::pair<Int, Int>, str> places = py::unfilled<dict<std::pair<Int, Int>, str>>();
     Any dyn_attrs_{};
 
     // L11: def __init__(self) -> None:

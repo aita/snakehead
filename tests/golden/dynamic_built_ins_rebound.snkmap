@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-31 69 def len_(obj, /):
-36 70 return len(obj)
-41 73 def max_(*args, **kwds):
-50 74 return max(*args, **kwds)
-56 77 def min_(*args, **kwds):
-65 78 return min(*args, **kwds)
-71 144 def repr_(obj, /):
-76 145 return repr(obj)
-81 156 def sorted_(iterable, /, *, key=None, reverse=False):
-86 157 return sorted(iterable, key=key, reverse=reverse)
-92 160 def sum_(iterable, /, start=0):
-97 161 return sum(iterable, start)
+32 69 def len_(obj, /):
+43 70 return len(obj)
+48 73 def max_(*args, **kwds):
+57 74 return max(*args, **kwds)
+63 77 def min_(*args, **kwds):
+72 78 return min(*args, **kwds)
+78 144 def repr_(obj, /):
+83 145 return repr(obj)
+88 156 def sorted_(iterable, /, *, key=None, reverse=False):
+93 157 return sorted(iterable, key=key, reverse=reverse)
+99 160 def sum_(iterable, /, start=0):
+104 161 return sum(iterable, start)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_built_ins_rebound.cppm dynamic_built_ins_rebound.py
 file dynamic_built_ins_rebound.impl.cpp dynamic_built_ins_rebound.py
@@ -26,35 +26,35 @@ f 74 99 13 conv
 f 103 121 33 total
 124 0 
 g 143
-g 166
-g 182
-g 196
-206 5 sys.setrecursionlimit(5000)
-207 6 input = "not read"
-210 17 print(kinds(1), conv(0), input)
-218 18 max = min
-g 227
-228 18 max = min
-233 19 int = float
-237 20 print(kinds(1))
-240 21 list = tuple
-243 22 dict = sorted = bool = None
-250 23 print(list("ab"))
-254 24 try:
-256 25 print(conv(1))
-l 255 258
-260 27 print(e)
-l 259 262
-264 28 print(len("ab"))
-269 29 len = sum
-273 30 print(len([4, 5]))
-279 37 print(total([1, 2]))
-285 38 if total([1])[0] is False:
-291 39 str = repr
-g 297
-298 39 str = repr
-306 40 sum = max
-309 41 tuple = list
-313 42 print(total([1, 2]), total((1, 2)), str("a"))
-f 125 324 1 <module>
-328 0 
+g 167
+g 183
+g 197
+207 5 sys.setrecursionlimit(5000)
+208 6 input = "not read"
+211 17 print(kinds(1), conv(0), input)
+219 18 max = min
+g 228
+229 18 max = min
+234 19 int = float
+238 20 print(kinds(1))
+241 21 list = tuple
+244 22 dict = sorted = bool = None
+251 23 print(list("ab"))
+255 24 try:
+257 25 print(conv(1))
+l 256 259
+261 27 print(e)
+l 260 263
+265 28 print(len("ab"))
+270 29 len = sum
+274 30 print(len([4, 5]))
+280 37 print(total([1, 2]))
+286 38 if total([1])[0] is False:
+292 39 str = repr
+g 298
+299 39 str = repr
+307 40 sum = max
+310 41 tuple = list
+314 42 print(total([1, 2]), total((1, 2)), str("a"))
+f 125 325 1 <module>
+329 0 

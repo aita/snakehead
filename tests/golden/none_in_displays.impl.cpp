@@ -82,7 +82,7 @@ void main()
     rows.append(std::tuple<str, Optional<Int>, Optional<str>>{"w", Optional<Int>{py::nothing},
             Optional<str>{py::nothing}});
     // L33: print(rows, [b for _, a, b in rows if a is None])
-    list<Optional<str>> comp;
+    list<Optional<str>> comp = list<Optional<str>>::to_fill();
     for (std::tuple<str, Optional<Int>, Optional<str>> held_3 : rows) {
         auto& [ZuZu33_16, a, b] = held_3;  SNK_POLL(33);
         if (a == none) {  SNK_GC_WITH(rows, comp, held_3);
@@ -124,7 +124,7 @@ void main()
             std::pair<str, Shape*>{"none", none},
             std::pair<str, Shape*>{"c", py::init(py::make<Circle>(), 3)}};
     // L42: print([(name, area(s)) for name, s in shapes])
-    list<std::pair<str, Int>> comp_2;
+    list<std::pair<str, Int>> comp_2 = list<std::pair<str, Int>>::with_room(py::room_of(shapes));
     for (auto held_4 : shapes) {  SNK_GC_WITH(shapes, comp_2, held_4);
         auto& [name_2, s] = held_4;  SNK_POLL(42);
         comp_2.append(std::pair<str, Int>{name_2, none_in_displays::area(s)});

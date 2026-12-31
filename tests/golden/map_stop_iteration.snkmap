@@ -50,24 +50,40 @@ l 326 327
 329 51 for how in range(9):
 332 52 try:
 333 53 if how == 0:
-336 54 for x in map(f, xs): print(x)
-343 55 elif how == 1: print(list(map(f, xs)))
-355 56 elif how == 2:
-358 57 for y in filter(p, xs): print(y)
-365 58 elif how == 3: print([a + 1 for a in map(f, xs)])
-377 59 elif how == 4:
-378 60 m = map(f, xs)
-381 61 print(next(m), next(m), next(m, -1))
-385 62 elif how == 5:
-386 63 for i, z in enumerate(map(f, xs)): print(i, z)
-400 64 elif how == 6:
-403 65 for u, w in zip(map(f, xs), xs): print(u, w)
-414 66 elif how == 7: print(sum(map(f, xs)))
-428 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
-450 68 print("after", how)
-l 333 451
-453 70 print(how, type(e).__name__, e)
-l 452 456
-f 302 459 42 main
-462 73 main()
-f 463 467 1 <module>
+334 54 for x in map(f, xs): print(x)
+l 339 342
+l 343 344
+351 55 elif how == 1: print(list(map(f, xs)))
+l 359 361
+l 362 363
+371 56 elif how == 2:
+372 57 for y in filter(p, xs): print(y)
+l 377 380
+l 381 382
+391 58 elif how == 3: print([a + 1 for a in map(f, xs)])
+l 399 401
+l 402 403
+411 59 elif how == 4:
+412 60 m = map(f, xs)
+415 61 print(next(m), next(m), next(m, -1))
+419 62 elif how == 5:
+420 63 for i, z in enumerate(map(f, xs)): print(i, z)
+l 427 430
+l 431 432
+442 64 elif how == 6:
+445 65 for u, w in zip(map(f, xs), xs): print(u, w)
+456 66 elif how == 7: print(sum(map(f, xs)))
+l 464 466
+l 467 468
+478 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
+l 484 486
+l 487 488
+l 502 504
+l 505 506
+518 68 print("after", how)
+l 333 519
+521 70 print(how, type(e).__name__, e)
+l 520 524
+f 302 527 42 main
+530 73 main()
+f 531 535 1 <module>

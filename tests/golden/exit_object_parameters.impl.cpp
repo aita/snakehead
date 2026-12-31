@@ -109,7 +109,7 @@ bool Below::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
     a = py::box(str("changed"));  SNK_KEEP(a); SNK_GC();
     b->value = py::stored<Any>(b, py::box(py::format("b", py::len(exit_object_parameters::kept))));
             SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }
@@ -270,7 +270,7 @@ void snk_h_top()
     py::stack<Below> below_obj;
     py::stack<Assigned> assigned_obj;
 
-    exit_object_parameters::kept = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    exit_object_parameters::kept = py::stored_global<list<Any>>(list<Any>::to_fill());
 
     exit_object_parameters::use* use_1 = py::make<exit_object_parameters::use>(py::make<Below>());
             SNK_ROOTS((py::stack<First>) first_obj, (py::stack<First>) first_obj_1,

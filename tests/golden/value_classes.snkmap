@@ -1,10 +1,11 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
-55 54 def sqrt(x: float, /) -> float:
+57 54 def sqrt(x: float, /) -> float:
 file math.impl.cpp ../../stdlib/math.py
-47 46 inf: Final = float("inf")
-55 47 nan: Final = float("nan")
-61 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file value_classes.cppm value_classes.py
 58 9 class Vec:
 84 36 class Ray:
@@ -110,108 +111,108 @@ f 263 271 142 fails
 300 153 def lists() -> None:
 304 155 xs = [P(i) for i in range(9)]
 312 156 ys = xs[2:5]
-321 157 xs.pop()
-322 158 xs.pop(0)
-323 159 xs.insert(1, P(7))
-324 160 xs.extend(ys)
-325 161 xs += ys
-326 162 xs.reverse()
-327 163 zs = xs.copy()
-328 164 zs2 = list(xs)
-329 165 xs.clear()
-330 166 del zs[0]
-331 167 zs[1:3] = ys
-332 168 a, b = ys[0], ys[1]
-335 169 a, b = b, a
-338 170 t = tuple(ys)
-339 171 first, *rest = zs2
-350 172 for i, p in enumerate(ys):
-358 173 print(i, p.x)
-363 174 for p, q in zip(ys, zs):
-370 175 print(p.x + q.x)
-375 176 for p in reversed(ys):
-377 177 print(p.x)
-380 178 big = max(ys, key=lambda p: p.x)
-381 179 ys.sort(key=lambda p: -p.x)
-382 180 ws = sorted(zs, key=lambda p: p.x)
-384 181 d = {"a": a}
-385 182 g = d.get("a")
-387 183 print(d.pop("a").x, [w.x for w in ws], big.x, len(t), first.x, len(rest), a.x, b.x)
-396 184 if g is not None:
-397 185 print(g.x)
-400 186 if ys:
-402 187 print(any(p.x > 3 for p in ys), sum(p.x for p in ys))
-416 188 m = list(map(lambda p: p.x, ys))
-426 189 n = [p for p in filter(lambda p: p.x > 2, ys)]
-437 190 print(m, len(n))
-f 301 438 153 lists
-442 210 def change(xs: list[Pt], c: Cell) -> int:
-447 213 xs[0] = Pt(xs[0].n + 1)
-450 214 for i in range(40):
-453 215 xs.append(Pt(i))
-456 216 c.p = Pt(c.p.n + 1)
-457 217 now = Pt(now.n + 1)
-458 218 return len(xs)
-f 443 459 210 change
-462 221 def show(p: Pt, k: int, q: Pt) -> None:
-466 222 print(p.n, k, q.n)
-f 463 467 221 show
-471 225 def order() -> None:
-476 227 xs = [Pt(1)]
-480 228 c = Cell(Pt(1))
-482 229 show(xs[0], change(xs, c), xs[0])
-488 230 show(c.p, change(xs, c), c.p)
-492 231 show(now, change(xs, c), now)
-496 232 print(xs[0].plus(change(xs, c)), c.p.plus(change(xs, c)), now.plus(change(xs, c)))
-509 233 a, k, b = xs[0], change(xs, c), xs[0]
-517 234 print(a.n, k, b.n)
-519 235 both = [xs[0], Pt(change(xs, c)), xs[0], c.p]
-526 236 print([p.n for p in both])
-531 237 for p in xs[:2]:
-535 238 print(p.n, change(xs, c), p.n)
-540 239 show(xs[0] if change(xs, c) > 0 else now, change(xs, c), xs[0])
-f 472 553 225 order
-556 242 def main() -> None:
-565 243 body = Body(ORIGIN)
-568 244 for i in range(5):
-571 245 body.move(Vec(float(i), 1.0, 0.5))
-575 246 print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
-592 247 if body.last is not None:
-594 248 print(body.last.unit(), -body.last)
-602 249 print(ORIGIN, ORIGIN.unit())
-605 250 print(far(Ray(ORIGIN, Vec(1.0, 2.0, 3.0)), 6))
-608 251 b = Big(3, False)
-609 252 kept: list[Big] = []
-610 253 for i in range(1, 40):
-613 254 b = b.times(i * 1000003)
-614 255 kept.append(b)
-618 256 print(b.n, b.on, sum(k.n for k in kept), kept[10].n)
-623 257 v, g = pair(7)
-625 258 print(v, g.n, g == Big(7, False), g == Big(8, True))
-626 259 a, c = Money(250), Money(99)
-629 260 print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
-646 261 s = Bare(1.5, 2.5).swapped()
-647 262 print(s.a, s.b)
-648 263 try:
-650 264 print(fails(1.0))
-653 265 print(fails(-1.0))
-l 649 655
-657 267 print(e)
-l 656 659
-660 268 grid = [[Vec(float(i), float(j)) for j in range(3)] for i in range(3)]
-676 269 grid[1][1] = grid[0][2]
-680 270 print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
-700 271 for how in range(3):
-703 272 Slot().read(how)
-706 273 names = {"a": v, "b": ORIGIN}
-709 274 names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
-713 275 print(names["c"], len(names))
-716 276 lists()
-717 277 order()
-f 557 718 242 main
-721 5 import math
-727 131 ORIGIN = Vec(0.0, 0.0)
-729 207 now = Pt(1)
-731 280 main()
-f 722 732 1 <module>
-736 5 import math
+319 157 xs.pop()
+320 158 xs.pop(0)
+321 159 xs.insert(1, P(7))
+322 160 xs.extend(ys)
+323 161 xs += ys
+324 162 xs.reverse()
+325 163 zs = xs.copy()
+326 164 zs2 = list(xs)
+327 165 xs.clear()
+328 166 del zs[0]
+329 167 zs[1:3] = ys
+330 168 a, b = ys[0], ys[1]
+333 169 a, b = b, a
+336 170 t = tuple(ys)
+337 171 first, *rest = zs2
+348 172 for i, p in enumerate(ys):
+356 173 print(i, p.x)
+358 174 for p, q in zip(ys, zs):
+375 175 print(p.x + q.x)
+378 176 for p in reversed(ys):
+386 177 print(p.x)
+389 178 big = max(ys, key=lambda p: p.x)
+390 179 ys.sort(key=lambda p: -p.x)
+391 180 ws = sorted(zs, key=lambda p: p.x)
+393 181 d = {"a": a}
+394 182 g = d.get("a")
+396 183 print(d.pop("a").x, [w.x for w in ws], big.x, len(t), first.x, len(rest), a.x, b.x)
+405 184 if g is not None:
+406 185 print(g.x)
+409 186 if ys:
+411 187 print(any(p.x > 3 for p in ys), sum(p.x for p in ys))
+425 188 m = list(map(lambda p: p.x, ys))
+432 189 n = [p for p in filter(lambda p: p.x > 2, ys)]
+441 190 print(m, len(n))
+f 301 442 153 lists
+446 210 def change(xs: list[Pt], c: Cell) -> int:
+451 213 xs[0] = Pt(xs[0].n + 1)
+454 214 for i in range(40):
+457 215 xs.append(Pt(i))
+460 216 c.p = Pt(c.p.n + 1)
+461 217 now = Pt(now.n + 1)
+462 218 return len(xs)
+f 447 463 210 change
+466 221 def show(p: Pt, k: int, q: Pt) -> None:
+470 222 print(p.n, k, q.n)
+f 467 471 221 show
+475 225 def order() -> None:
+480 227 xs = [Pt(1)]
+484 228 c = Cell(Pt(1))
+486 229 show(xs[0], change(xs, c), xs[0])
+492 230 show(c.p, change(xs, c), c.p)
+496 231 show(now, change(xs, c), now)
+500 232 print(xs[0].plus(change(xs, c)), c.p.plus(change(xs, c)), now.plus(change(xs, c)))
+513 233 a, k, b = xs[0], change(xs, c), xs[0]
+521 234 print(a.n, k, b.n)
+523 235 both = [xs[0], Pt(change(xs, c)), xs[0], c.p]
+530 236 print([p.n for p in both])
+535 237 for p in xs[:2]:
+539 238 print(p.n, change(xs, c), p.n)
+544 239 show(xs[0] if change(xs, c) > 0 else now, change(xs, c), xs[0])
+f 476 557 225 order
+560 242 def main() -> None:
+569 243 body = Body(ORIGIN)
+572 244 for i in range(5):
+575 245 body.move(Vec(float(i), 1.0, 0.5))
+579 246 print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
+596 247 if body.last is not None:
+598 248 print(body.last.unit(), -body.last)
+606 249 print(ORIGIN, ORIGIN.unit())
+609 250 print(far(Ray(ORIGIN, Vec(1.0, 2.0, 3.0)), 6))
+612 251 b = Big(3, False)
+613 252 kept: list[Big] = []
+614 253 for i in range(1, 40):
+617 254 b = b.times(i * 1000003)
+618 255 kept.append(b)
+622 256 print(b.n, b.on, sum(k.n for k in kept), kept[10].n)
+627 257 v, g = pair(7)
+629 258 print(v, g.n, g == Big(7, False), g == Big(8, True))
+630 259 a, c = Money(250), Money(99)
+633 260 print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
+650 261 s = Bare(1.5, 2.5).swapped()
+651 262 print(s.a, s.b)
+652 263 try:
+654 264 print(fails(1.0))
+657 265 print(fails(-1.0))
+l 653 659
+661 267 print(e)
+l 660 663
+664 268 grid = [[Vec(float(i), float(j)) for j in range(3)] for i in range(3)]
+680 269 grid[1][1] = grid[0][2]
+684 270 print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
+704 271 for how in range(3):
+707 272 Slot().read(how)
+710 273 names = {"a": v, "b": ORIGIN}
+713 274 names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
+717 275 print(names["c"], len(names))
+720 276 lists()
+721 277 order()
+f 561 722 242 main
+725 5 import math
+731 131 ORIGIN = Vec(0.0, 0.0)
+733 207 now = Pt(1)
+735 280 main()
+f 726 736 1 <module>
+740 5 import math

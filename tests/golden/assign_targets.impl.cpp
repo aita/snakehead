@@ -71,7 +71,7 @@ void scoped()
     SNK_DEF("scoped", 26, void);
 
     std::int64_t n = 100;
-    list<double> comp;  SNK_ROOTS(comp, (str) label, (list<str>) comp_2);
+    list<double> comp = list<double>::to_fill();  SNK_ROOTS(comp, (str) label, (list<str>) comp_2);
     // L29: [n * f for n, (s, f) in pairs()]
     list<std::pair<Int, std::pair<str, double>>> pairs_1 = assign_targets::pairs();  SNK_CHECK(29);
     for (auto held : pairs_1) {  SNK_GC_WITH(pairs_1, held);
@@ -88,7 +88,7 @@ void scoped()
     py::print("outer", out_, n);  SNK_GC();
     str label = "outer";  SNK_KEEP(label);
     // L32: print([s for label, (s, _) in pairs()], label)
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<std::pair<Int, std::pair<str, double>>> pairs_2 = assign_targets::pairs();  SNK_CHECK(32);
     for (auto held_3 : pairs_2) {  SNK_GC_WITH(pairs_2, held_3);
         auto& [unpacked32_17_0, unpacked32_24_1] = held_3;  SNK_POLL(32);
@@ -188,7 +188,7 @@ void main()
     }
             SNK_DROP(pairs_2);
     // L60: print([n * f for n, (s, f) in pairs()])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     list<std::pair<Int, std::pair<str, double>>> pairs_3 = assign_targets::pairs();  SNK_CHECK(60);
     for (auto held_6 : pairs_3) {  SNK_GC_WITH(pairs_3, held_6);
         auto& [unpacked60_21_0, unpacked60_24_1] = held_6;  SNK_POLL(60);
@@ -211,7 +211,7 @@ void main()
         comp_2.set(s_3, n_3);
     }
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(61);
-    list<str> calls;  SNK_KEEP(calls);
+    list<str> calls = list<str>::to_fill();  SNK_KEEP(calls);
     str q = "same";
     str r = "same";
     py::print(q, r);  SNK_CHECK_GC(65);

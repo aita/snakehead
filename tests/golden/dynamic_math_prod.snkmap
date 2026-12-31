@@ -1,9 +1,14 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
-79 438 def fabs(x: float, /) -> float:
-86 552 def isnan(x: float, /) -> bool:
-93 558 def isinf(x: float, /) -> bool:
-100 564 def isfinite(x: float, /) -> bool:
+80 438 def fabs(x: float, /) -> float:
+87 552 def isnan(x: float, /) -> bool:
+94 558 def isinf(x: float, /) -> bool:
+101 564 def isfinite(x: float, /) -> bool:
+114 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
+121 607 for x in iterable:
+123 608 start = start * x
+125 607 for x in iterable:
+126 609 return start
 file math.impl.cpp ../../stdlib/math.py
 60 320 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
 65 329 ps = list(p)
@@ -25,87 +30,89 @@ file math.impl.cpp ../../stdlib/math.py
 133 617 partials: list[float] = []
 134 618 special_sum = 0.0
 135 619 inf_sum = 0.0
-175 620 for item in seq:
-177 621 x = item
-178 622 xsave = x
-179 623 i = 0
-180 624 for j in range(len(partials)):
-181 625 y = partials[j]
-182 626 if fabs(x) < fabs(y):
-184 627 x, y = y, x
-188 628 hi = x + y
-189 629 yr = hi - x
-190 630 lo = y - yr
-191 631 if lo != 0.0:
-192 632 partials[i] = lo
-193 633 i += 1
-195 634 x = hi
-197 635 n = i
-198 636 if x != 0.0:
-199 637 if not isfinite(x):
-200 639 if isfinite(xsave):
-202 640 raise OverflowError("intermediate overflow in fsum")
-205 641 if isinf(xsave):
-206 642 inf_sum += xsave
-208 643 special_sum += xsave
-209 644 n = 0
-211 646 if n < len(partials):
-212 647 partials[n] = x
-214 649 partials.append(x)
-216 650 n += 1
-219 651 del partials[n:]
-221 620 for item in seq:
-222 652 if special_sum != 0.0:
-223 653 if isnan(inf_sum):
-225 654 raise ValueError("-inf + inf in fsum")
-227 655 return special_sum
-229 656 n = len(partials)
-230 657 hi = 0.0
-231 658 if n > 0:
-232 659 n -= 1
-233 660 hi = partials[n]
-234 661 lo = 0.0
-235 663 while n > 0:
-236 664 x = hi
-237 665 n -= 1
-238 666 y = partials[n]
-239 667 hi = x + y
-240 668 yr = hi - x
-241 669 lo = y - yr
-242 670 if lo != 0.0:
-243 671 break
-246 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-248 674 y = lo * 2.0
-249 675 x = hi + y
-250 676 yr = x - hi
-251 677 if y == yr:
-252 678 hi = x
-256 679 return hi
-261 685 def factorial(n: int, /) -> int:
-265 687 if n < 0:
-267 688 raise ValueError("factorial() not defined for negative values")
-270 689 if n > 9223372036854775807:
-272 690 raise OverflowError("factorial() argument should not exceed 9223372036854775807")
-275 691 r = 1
-278 692 for i in range(2, n + 1):
-288 693 r *= i
-295 694 return r
-309 799 def perm(n: int, k: int | None = None, /) -> int:
-313 811 if k is None:
-315 812 return factorial(n)
-318 813 if n < 0:
-320 814 raise ValueError("n must be a non-negative integer")
-323 815 if k < 0:
-325 816 raise ValueError("k must be a non-negative integer")
-328 817 if k > n:
-329 818 return 0
-331 820 r = 1
-334 821 for i in range(k):
-344 822 r *= n - i
-351 823 return r
-355 46 inf: Final = float("inf")
-363 47 nan: Final = float("nan")
-369 46 inf: Final = float("inf")
+176 620 for item in seq:
+178 621 x = item
+179 622 xsave = x
+180 623 i = 0
+181 624 for j in range(len(partials)):
+182 625 y = partials[j]
+183 626 if fabs(x) < fabs(y):
+185 627 x, y = y, x
+189 628 hi = x + y
+190 629 yr = hi - x
+191 630 lo = y - yr
+192 631 if lo != 0.0:
+193 632 partials[i] = lo
+194 633 i += 1
+196 634 x = hi
+198 635 n = i
+199 636 if x != 0.0:
+200 637 if not isfinite(x):
+201 639 if isfinite(xsave):
+203 640 raise OverflowError("intermediate overflow in fsum")
+206 641 if isinf(xsave):
+207 642 inf_sum += xsave
+209 643 special_sum += xsave
+210 644 n = 0
+212 646 if n < len(partials):
+213 647 partials[n] = x
+215 649 partials.append(x)
+217 650 n += 1
+220 651 if n < len(partials):
+221 652 del partials[n:]
+224 620 for item in seq:
+225 653 if special_sum != 0.0:
+226 654 if isnan(inf_sum):
+228 655 raise ValueError("-inf + inf in fsum")
+230 656 return special_sum
+232 657 n = len(partials)
+233 658 hi = 0.0
+234 659 if n > 0:
+235 660 n -= 1
+236 661 hi = partials[n]
+237 662 lo = 0.0
+238 664 while n > 0:
+239 665 x = hi
+240 666 n -= 1
+241 667 y = partials[n]
+242 668 hi = x + y
+243 669 yr = hi - x
+244 670 lo = y - yr
+245 671 if lo != 0.0:
+246 672 break
+249 674 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+251 675 y = lo * 2.0
+252 676 x = hi + y
+253 677 yr = x - hi
+254 678 if y == yr:
+255 679 hi = x
+259 680 return hi
+264 686 def factorial(n: int, /) -> int:
+268 688 if n < 0:
+270 689 raise ValueError("factorial() not defined for negative values")
+273 690 if n > 9223372036854775807:
+275 691 raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+278 692 r = 1
+281 693 for i in range(2, n + 1):
+291 694 r *= i
+298 695 return r
+312 809 def perm(n: int, k: int | None = None, /) -> int:
+316 821 if k is None:
+318 822 return factorial(n)
+321 823 if n < 0:
+323 824 raise ValueError("n must be a non-negative integer")
+326 825 if k < 0:
+328 826 raise ValueError("k must be a non-negative integer")
+331 827 if k > n:
+332 828 return 0
+334 830 r = 1
+337 831 for i in range(k):
+347 832 r *= n - i
+354 833 return r
+358 46 inf: Final = float("inf")
+366 47 nan: Final = float("nan")
+369 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+374 46 inf: Final = float("inf")
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 23 6 def prod(iterable, /, *, start=1):
@@ -118,7 +125,9 @@ file dynamic_math_prod.cppm dynamic_math_prod.py
 file dynamic_math_prod.impl.cpp dynamic_math_prod.py
 28 4 def p(xs): return math.prod(xs)
 f 29 36 4 p
-39 3 import math
+39 0 
 48 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
-f 40 66 1 <module>
-70 3 import math
+56 598 
+57 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
+f 40 76 1 <module>
+80 0 

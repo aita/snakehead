@@ -68,7 +68,7 @@ bool chain::snk_h_step(Int& out)
             node = node->next;
         }
         last = py::init(py::make<Node>(), 5, nullptr);
-        snk_h_comp_57_12 = list<Node*>();  SNK_GC();
+        snk_h_comp_57_12 = list<Node*>::to_fill();
         for (snk_h_v_i_57_12 = 0; snk_h_v_i_57_12 < 3; snk_h_v_i_57_12++) {
                     SNK_GC(); SNK_LEAVE_POLL();
             snk_h_comp_57_12.append(py::init(py::make<Node>(), py::small(snk_h_v_i_57_12),
@@ -377,11 +377,11 @@ void held()
     a = py::init(py::make<Node>(), 3, py::init(py::make<Node>(), 4, nullptr));  SNK_KEEP(a);
     list<Node*> nodes{held_read112_13, a, a};
     // L113: print([n.v for n in nodes], [n.next is None for n in nodes])
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(nodes));
     for (Node* n : nodes) {  SNK_GC_WITH(nodes, comp, n); SNK_POLL(113);
         comp.append(n->v);
     }
-    list<bool> comp_2;
+    list<bool> comp_2 = list<bool>::with_room(py::room_of(nodes));
     for (Node* n_2 : nodes) {  SNK_GC_WITH(nodes, comp, comp_2, n_2); SNK_POLL(113);
         comp_2.append(n_2->next == none);
     }
@@ -393,7 +393,7 @@ void held()
             py::init(py::make<Node>(), 7, nullptr)};
     list<Node*> ys = held_read115_9 + xs + xs;  SNK_GC_WITH(ys);
     // L116: print([n.v for n in ys])
-    list<Int> comp_3;
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(ys));
     for (Node* n_3 : ys) {  SNK_GC_WITH(ys, comp_3, n_3); SNK_POLL(116);
         comp_3.append(n_3->v);
     }
@@ -406,7 +406,7 @@ void held()
     str tmp_3 = py::to_str(a->v);  SNK_CHECK(118); SNK_GC_WITH(tmp_3);
     names.set(tmp_3, held_value118_23);  SNK_DROP(held_value118_23);
     // L119: print([(k, n.v) for k, n in names.items()], a.v)
-    list<std::pair<str, Int>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<str, Int>> comp_4 = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp_4);
     {
         auto held_2 = names.items();  SNK_GC_WITH(held_2);
         for (auto held_3 : held_2) {  SNK_GC_WITH(held_2, held_3);
@@ -438,7 +438,7 @@ void main()
     Int result_2 = s();  SNK_DROP(s); SNK_CHECK(126); SNK_GC_WITH(result_2);
     py::print(result_1, result_2);  SNK_CHECK_GC(126);
     // L127: print(list(chain(Node(1, Node(2, Node(100))))))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     assignment_expr_shared::chain* chain_1 =
             py::make<assignment_expr_shared::chain>(

@@ -170,7 +170,7 @@ let program (p : program) =
           Hashtbl.replace unshared (c.cmod, c.cname) ()) classes
   with Anything what -> Hashtbl.reset unshared; nothing := Some what
 
-(* `snakehead check --opts` *)
+(* `snakehead check --report=rewrites` *)
 let report () =
   if not (Syntax.Threads.marked_stores ()) then []
   else match !nothing with

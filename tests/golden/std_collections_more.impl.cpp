@@ -365,8 +365,8 @@ void main()
             SNK_KEEP(tree_obj);
     // L89: print(Tree(1, [Tree(2, [])]))
     str _str_2 = py::init(tree_obj.make(), 1,
-            list<Tree<Int>*>{py::init(py::make<Tree<Int>>(), 2, list<Tree<Int>*>())})->str_();
-            SNK_KEEP(_str_2); SNK_CHECK_GC(89);
+            list<Tree<Int>*>{py::init(py::make<Tree<Int>>(), 2,
+            list<Tree<Int>*>::to_fill())})->str_();  SNK_KEEP(_str_2); SNK_CHECK_GC(89);
     py::print(_str_2);  SNK_CHECK_GC(89);
     M* m = py::init_rooted(py::make<M>());  SNK_KEEP(m); SNK_CHECK(90);
     m->q->append(m);  SNK_CHECK(91);

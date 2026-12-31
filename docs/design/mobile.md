@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: the order is decided, nothing of it is built** (2026-12-26). Marks: **run** was run, on this machine or GitHub's (section 9); **read** is from the
+**Status: the order is decided; steps 1 and 2 are written** (2026-12-31), not run on a Mac, a phone or in the CI yet (section 10). Marks: **run** was run, on this machine or GitHub's (section 9); **read** is from the
 linked document; *est.* is a guess. What is recommended is **[Proposed]**, but for section 8's **[Decided]**.
 
 **In short.** The runtime is nearly there: with a wrapper around clang and no change to the runtime, programs of the corpus print what CPython prints
@@ -19,7 +19,7 @@ the driver, and about ten small places in the runtime. **No Snakehead program ha
 **The library first.** The whole app is that library in a project we write, plus a screen, and Snakehead has no toolkit for one. A library is useful
 without it: rules, parsers, simulations, a game's scripts. Kotlin and Swift do what the system is best reached with.
 
-- **The interface is C**, written by the compiler for what the project file names (`--kind=library`, `build(kind="library", export=["app.score"])`): a function for each, a start
+- **The interface is C**, written by the compiler for what the project file names (`--library`, `build(library=True, export=["app.score"])`): a function for each, a start
   function that runs the modules' tops, and a status with the exception's type and text in place of an exception. Numbers, `bool`,
   `str` and `bytes` (pointer and size) first; objects as handles later. Swift reads the header as it is. For Kotlin the compiler writes the JNI functions and a class from the same list. What exists
   to build on is C++ and by name, `register=` ([hosts.md](../hosts.md)).
@@ -62,7 +62,7 @@ which gives the compiler, flags, linker, lowest version and C libraries. This is
 | **`subprocess`** | runs from adb (**run**). An app may not `execve` files of its own directory ([Android 10](https://developer.android.com/about/versions/10/behavior-changes-10)), and new system calls may be fatal there | none | `ImportError`, as on Windows |
 | **`ffi.dlopen`** | works | `OSError` already | none |
 | **Suspension** | the process is frozen | about 5 seconds after leaving (SDL's page), then frozen | none for the collector: all threads stop together and go on. Waits with a timeout may end at once after it |
-| **C libraries** | none of `--libs=system` but zlib | the simulator's zlib differs from CPython's in one line of `std_zlib` (**run**) | `--libs=source` the default |
+| **C libraries** | none of `--c-libs=system` but zlib | the simulator's zlib differs from CPython's in one line of `std_zlib` (**run**) | `--c-libs=source` the default |
 
 ## 3. The VM
 
@@ -115,7 +115,7 @@ With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello ta
 |---|---|---|---|---|
 | 1 | **arm64 Linux in the CI**, nightly | 50 | 0.5, or any time | arm64 Linux supported; the ground for the JIT |
 | 2 | **The runtime's places**: zeroed pages on Darwin, the random source, `copy_file_range`, workers' stacks, `.snkmap`'s path; macOS in the weekly CI | 200 | 0.5 | macOS supported |
-| 3 | **A target in the driver**; `--kind=library`: exports, C header, status, sinks, directories, `-fPIC` | 1,200 | 0.5 or 0.6 | a C library from Python on every desktop too |
+| 3 | **A target in the driver**; `--library`: exports, C header, status, sinks, directories, `-fPIC` | 1,200 | 0.5 or 0.6 | a C library from Python on every desktop too |
 | 4 | **Android**: the NDK, JNI and the Kotlin class, the AAR, a test app in the emulator | 700 | 0.6 | the first phone |
 | 5 | **iOS**: Xcode's clang, the XCFramework, a Swift test | 500 | 0.6 | the second |
 | 6 | Memory warnings, `symbolize` for both, sizes in the CI | 300 | 0.6 | what a shipped app needs |
@@ -137,4 +137,18 @@ With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello ta
 This machine: 146 programs of the corpus for arm64 Linux under `qemu-user`, all equal, and the VM. GitHub: three runs
 ([1](https://github.com/aita/snakehead/actions/runs/51933494086): arm64, macOS, the simulator; [2](https://github.com/aita/snakehead/actions/runs/51936862011): sizes only;
 [3](https://github.com/aita/snakehead/actions/runs/51939001107): Android); the job and its scripts are in commit `16a21d57d`, taken out after it.
-**Not done**: the runtime compiled for iOS below 16; an app in the simulator; a Snakehead program in an Android app (a small C++ probe loaded and returned there, the program's library did not link for want of `-fPIC` in ffi's C).
+**Not done** then: the runtime compiled for iOS below 16; an app in the simulator; a Snakehead program in an Android app (a small C++ probe loaded and returned there, the program's library did not link for want of `-fPIC` in ffi's C).
+
+## 10. Steps 1 and 2, as built
+
+| place | now | checked |
+|---|---|---|
+| arm64 Linux in the CI | the jobs `arm64` (each night) and `corpus-arm64` (every third); `macos`, on Sundays in a run of its own | the plan alone (`tests/ci_test.py`): **no run of them yet** |
+| memory given back (`os_discard`, `space.inc`) | on Apple's systems the pages are mapped anew, else cleared | that code on Linux in place of `madvise`: the collector's 142 tests; compiled for macOS. Not timed on a Mac |
+| address space on iOS | 16 GiB asked for at first | not compiled |
+| random bytes | `arc4random_buf` on Apple's systems (the hashes' secret, `os.urandom`), no `sys/random.h` | compiled for macOS |
+| `copy_file_range` | on Android from API 34 on alone | not compiled: no NDK here |
+| a job's workers | 8 MiB of stack on Apple's systems and Android, as a thread of `threading` | compiled for macOS |
+| source text in tracebacks | `.snkmap` found beside the program on Apple's systems | compiled for macOS |
+
+Left for the later steps: memory warnings, `subprocess` as an `ImportError`, the outputs' sinks, the texts inside a library.

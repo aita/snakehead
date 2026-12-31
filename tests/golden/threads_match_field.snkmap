@@ -116,6 +116,6 @@ f 83 96 40 run
 f 100 133 44 main
 136 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
 142 37 SHARED: list[Y] = []
-145 55 main()
-f 137 146 1 <module>
-150 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+144 55 main()
+f 137 145 1 <module>
+149 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before

@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::reraise_nothing {
 
 namespace py = snakehead;
-using py::KeyError, py::str;
+using py::KeyError;
 
 constexpr const char* snk_file_ = "reraise_nothing.py";
 
@@ -35,11 +35,15 @@ void main()
 {
     SNK_DEF("main", 9, void);
 
+    bool missed = false;
     SNK_TRY {
         // L11: raise KeyError("done")
-        SNK_RAISE(py::exception_with<KeyError>(py::box(str("done"))), 11);
+        missed = true;
     } SNK_EXCEPT(KeyError) {
+        missed = true;
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+    if (missed) {
+    }
     reraise_nothing::rethrow();  SNK_CHECK(14);
 }
 

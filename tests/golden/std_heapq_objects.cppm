@@ -105,7 +105,7 @@ struct lambda_closure_15 {
 struct Queue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Job*> heap{};
+    list<Job*> heap = py::unfilled<list<Job*>>();
 
     // L31: def __init__(self) -> None:
     SNK_SMALL void init_();

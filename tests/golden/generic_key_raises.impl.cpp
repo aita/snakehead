@@ -31,7 +31,7 @@ SNK_SMALL void Key::init_(Int n)
 // L9: def __hash__(self) -> int:
 Int Key::hash_()
 {
-    SNK_DEF("__hash__", 9, Int);
+    SNK_DEF_LEAF("__hash__", 9, Int);
 
     if (this->n == 4) {
         // L11: raise KeyError("four")
@@ -43,7 +43,7 @@ Int Key::hash_()
 // L14: def __eq__(self, o: object) -> bool:
 bool Key::eq_(Key* o)
 {
-    SNK_DEF("__eq__", 14, bool);
+    SNK_DEF_LEAF("__eq__", 14, bool);
 
     if (this->n == 3) {
         // L16: raise OverflowError("three")

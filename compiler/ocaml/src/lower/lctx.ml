@@ -76,7 +76,12 @@ type sctx = {
   crossed : bool;  (** a lambda boundary lies between here and the innermost loop *)
   guard_depth : int;  (** guards entered since the function's tail guard *)
   in_tail : bool;  (** inside the tail guard *)
+  miss : cls -> string option;
+      (** in the body of a try, in no other lambda: the flag set for its clause where an exception of the class
+          would be raised, if the clause cannot tell (Semantic.Quiet) *)
+  clause : cls -> handler option;  (** ... and that clause *)
 }
+let no_miss _ = None
 
 (* Lowering the body of an __init__ (Decls.lower_method): a write of self's field there stamps
    it in the object's order of first assignments, where the class keeps one (Semantic.Unset). *)
@@ -100,8 +105,8 @@ let fresh_stem base =
   let base = if Semantic.Names.is_hidden base then Semantic.Names.cpp base else base in
   (* (nor a "$" within: a decorated function's, _decorated_f$_2) *)
   let base = String.concat "" (String.split_on_char '$' (Syntax.Own_member.written base)) in
-  (* (nor a "." within: an inner class's, A.B; nor what an instance of a Protocol has, Source[int]) *)
-  let base = String.map (fun c -> if String.contains ".[], |()*'\"" c then '_' else c) base in
+  (* (nor a "." within: an inner class's, A.B, or that of a function's own class, f.<locals>.C; nor what an instance of a Protocol has, Source[int]) *)
+  let base = String.map (fun c -> if String.contains ".[], |()*'\"<>" c then '_' else c) base in
   let b = Buffer.create (String.length base) in
   String.iteri (fun i c -> if not (c = '_' && i > 0 && base.[i - 1] = '_') then Buffer.add_char b c) base;
   let s = Buffer.contents b in
@@ -140,8 +145,10 @@ let exit_stmt fx sx : C.stmt list =
     match fx.gen with
     | Some g when g.top ->
       (* the generator leaving with an exception: a StopIteration becomes RuntimeError (PEP 479) *)
+      (* (itertools' own are C's iterators, not generators: a StopIteration of a function given to one is its end) *)
+      let left = if !Hir.cur_mod = "itertools" then "snakehead::ended_or_raised" else "snakehead::raised_out" in
       [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value)));
-        C.s (C.Return (Some (C.Call (C.Id "snakehead::raised_out", [ C.Id "this" ])))) ]
+        C.s (C.Return (Some (C.Call (C.Id left, [ C.Id "this" ])))) ]
     | Some g -> [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value))); C.s (C.Return (Some (C.Id "false"))) ]
     | None ->
       if fx.is_exit then [ C.s (C.Return (Some (C.Id "false"))) ]
@@ -175,6 +182,13 @@ let check_stmt fx sx : C.stmt =
    SNK_REQUIRE(ok) at the line being lowered. *)
 let require_stmt fx sx (ok : C.expr) : C.stmt =
   if fx.framed then C.s (C.Test (C.TRequire (ok, !cur_line))) else when_ (C.Un ("!", ok)) (tb_entry fx !cur_line @ exit_stmt fx sx)
+
+(* ... whose failure is an exception of class c: the clause's flag alone, where the try's clause cannot tell. [met]: the
+   operation's test that raises nothing. [None]: the operation as it is. *)
+let missed sx c (met : C.expr Lazy.t) : C.stmt option =
+  match sx.miss c with
+  | Some flag -> Some (C.s (C.Test (C.TMissed (Lazy.force met, flag))))
+  | None -> None
 
 (* The test after a guard, whose body added the entry where the exception passed it: SNK_PASS. *)
 let pass_stmt fx sx : C.stmt =

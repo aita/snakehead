@@ -94,7 +94,7 @@ void main()
     py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(35);
     SNK_TRY {
         py::Executor* ex = executor;  SNK_KEEP(ex);
-        list<py::Future<Tally*>*> comp;  SNK_KEEP(comp);
+        list<py::Future<Tally*>*> comp = list<py::Future<Tally*>*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t k = -1; k < 3; k++) {  SNK_GC();
             // L36: [ex.submit(tally, f"n{k}", k * 100) for k in range(-1, 3)]
             py::Future<Tally*>* tmp_1 = py::submit_job(ex,

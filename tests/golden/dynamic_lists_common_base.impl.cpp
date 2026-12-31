@@ -29,8 +29,28 @@ SNK_SMALL void Item::init_(Any n)
 // L9: def step(self, n):
 Any Item::step(Any n)
 {
-    SNK_DEF("step", 9, Any);  SNK_ROOTS(this);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_2 = this->n;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(n_2, n, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            const Any n_3 = this->n;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(n_3, n, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"step", snk_file_, 9};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L10: return self.n + n
     Any tmp_1 = py::dyn::add(this->n, n);  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -39,8 +59,34 @@ Any Item::step(Any n)
 // L14: def step(self, n):
 SNK_SMALL Any Special::step(Any n)
 {
-    SNK_DEF("step", 14, Any);  SNK_ROOTS(this, n);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_2 = this->n;
+            double real_5 = 0.0;
+            if (!py::dyn::quick_float(n_2, real_5))
+                break;
+            const double real_6 = real_5 * static_cast<double>(2);
+            double real_7 = 0.0;
+            if (!py::dyn::quick_real(n, real_7))
+                break;
+            const double real_8 = real_6 + real_7;
+            return py::box(real_8);
+        }
+        while (true) {
+            const Any n_3 = this->n;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(n_3, py::box(Int(2)), sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(sum_1, n, sum_2))
+                break;
+            return sum_2;
+        }
+    }
+    static constexpr py::Function fn_{"step", snk_file_, 14};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, n);
     // L15: return self.n * 2 + n
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(2)));  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, n);  SNK_CHECK(15);
@@ -50,8 +96,34 @@ SNK_SMALL Any Special::step(Any n)
 // L19: def step(self, n):
 SNK_SMALL Any Other::step(Any n)
 {
-    SNK_DEF("step", 19, Any);  SNK_ROOTS(this, n);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_2 = this->n;
+            double real_5 = 0.0;
+            if (!py::dyn::quick_float(n_2, real_5))
+                break;
+            const double real_6 = real_5 * static_cast<double>(3);
+            double real_7 = 0.0;
+            if (!py::dyn::quick_real(n, real_7))
+                break;
+            const double real_8 = real_6 + real_7;
+            return py::box(real_8);
+        }
+        while (true) {
+            const Any n_3 = this->n;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(n_3, py::box(Int(3)), sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(sum_1, n, sum_2))
+                break;
+            return sum_2;
+        }
+    }
+    static constexpr py::Function fn_{"step", snk_file_, 19};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, n);
     // L20: return self.n * 3 + n
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(3)));  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, n);  SNK_CHECK(20);
@@ -67,8 +139,34 @@ SNK_SMALL void Apart::init_(Any n)
 // L27: def step(self, n):
 SNK_SMALL Any Apart::step(Any n)
 {
-    SNK_DEF("step", 27, Any);  SNK_ROOTS(this, n);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_2 = this->n;
+            double real_5 = 0.0;
+            if (!py::dyn::quick_float(n_2, real_5))
+                break;
+            const double real_6 = real_5 * static_cast<double>(5);
+            double real_7 = 0.0;
+            if (!py::dyn::quick_real(n, real_7))
+                break;
+            const double real_8 = real_6 + real_7;
+            return py::box(real_8);
+        }
+        while (true) {
+            const Any n_3 = this->n;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(n_3, py::box(Int(5)), sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(sum_1, n, sum_2))
+                break;
+            return sum_2;
+        }
+    }
+    static constexpr py::Function fn_{"step", snk_file_, 27};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, n);
     // L28: return self.n * 5 + n
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(5)));  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, n);  SNK_CHECK(28);
@@ -91,7 +189,7 @@ list<Any> base_first(Int n)
 {
     SNK_DEF("base_first", 35, list<Any>);
 
-    list<Item*> items;
+    list<Item*> items = list<Item*>::to_fill();
     // L37: for i in range(n):
     //          if i % 2 == 0:
     //              items.append(Item(i))
@@ -135,7 +233,7 @@ list<Any> base_first(Int n)
             SNK_ROOTS(n, items, item_1, (list<Any>) comp, (Item*) x);
     dynamic_lists_common_base::poke(py::box(item_1), n != 0 ? str("n") : str("m"));
             SNK_DROP(item_1, n); SNK_CHECK_GC(42);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(43);
         // L43: [x.step(1) for x in items]
         Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(43);
@@ -149,13 +247,13 @@ list<Any> base_last(Int n)
 {
     SNK_DEF("base_last", 46, list<Any>);
 
-    list<Item*> items;
+    list<Item*> items = list<Item*>::to_fill();
     items.append(py::init(py::make<Special>(), py::box(n)));  SNK_GC_WITH(n, items);
     items.append(py::init(py::make<Item>(), py::box(n)));  SNK_GC_WITH(n, items);
             SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
     dynamic_lists_common_base::poke(py::box(items.unchecked(0)), n != 0 ? str("n") : str("m"));
             SNK_DROP(n); SNK_CHECK_GC(50);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(51);
         // L51: [x.step(1) for x in items]
         Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(51);
@@ -169,13 +267,13 @@ list<Any> siblings(Int n)
 {
     SNK_DEF("siblings", 54, list<Any>);
 
-    list<Item*> items;
+    list<Item*> items = list<Item*>::to_fill();
     items.append(py::init(py::make<Special>(), py::box(n)));  SNK_GC_WITH(n, items);
     items.append(py::init(py::make<Other>(), py::box(n)));  SNK_GC_WITH(n, items);
             SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
     dynamic_lists_common_base::poke(py::box(items.unchecked(1)), n != 0 ? str("n") : str("m"));
             SNK_DROP(n); SNK_CHECK_GC(58);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(59);
         // L59: [x.step(1) for x in items]
         Any step_1 = x->step(py::box(Int(1)));  SNK_CHECK(59);
@@ -195,7 +293,7 @@ list<Any> unrelated(Any n)
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_step_1{"step"};
     Any items = py::dyn::unbound();
-    items = py::box(list<Any>());  SNK_GC_WITH(n, items);
+    items = py::box(list<Any>::to_fill());  SNK_GC_WITH(n, items);
             SNK_ROOTS(n, items, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Any>) comp, (Any) x,
                     (py::dyn::Loop) loop_1);
     // L64: items.append(Special(n))
@@ -211,7 +309,7 @@ list<Any> unrelated(Any n)
     bool tmp_4 = py::dyn::truth(n);  SNK_CHECK(66);
     dynamic_lists_common_base::poke(tmp_3, tmp_4 ? str("n") : str("m"));
             SNK_DROP(n, tmp_3); SNK_CHECK_GC(66);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     // L67: [x.step(1) for x in items]
     py::dyn::Loop loop_1 = py::dyn::loop(items);

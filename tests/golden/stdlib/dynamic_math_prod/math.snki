@@ -7,8 +7,9 @@ def fabs(x: float) -> float: noalloc
 def isnan(x: float) -> bool: noalloc
 def isinf(x: float) -> bool: noalloc
 def isfinite(x: float) -> bool: noalloc
+def prod[T](iterable: Iterator[T], start: T) -> T: may raise ValueError; may allocate; escapes start
 def fsum(seq: Iterator[float]) -> float: may raise ValueError, OverflowError; may allocate
 def factorial(n: int) -> int: may raise ValueError, OverflowError; may allocate
 def perm(n: int, k: int | None) -> int: may raise ValueError, OverflowError; may allocate
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 9b60e8a5d7313cae826c6a49e1d1774b
+cpp-interface dbf7831e65c2073224b3f8d52525b3cd

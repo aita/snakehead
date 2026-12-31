@@ -59,6 +59,15 @@ let module_ ~md (m : A.module_) : A.module_ =
       List.fold_left (fun ms b -> match ms, Option.bind (own b) members with
           | Some ms, Some more -> Some (more @ ms)
           | _ -> None) (Some own_members) (above c) in
+    let trivial (s : A.stmt) = match s.s with A.Pass | A.Expr { desc = A.Constant (A.Ellipsis | A.Str _); _ } -> true | _ -> false in
+    let special n = String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n in
+    (* the special methods that some Protocol only says are there, which its class has not (below): an object of a class that derives
+       from it has them in CPython, which the runtime knows *)
+    let only_said = Hashtbl.create 4 in
+    Hashtbl.iter (fun _ (c : A.classdef) -> List.iter (fun (s : A.stmt) -> match s.s with
+        | A.FunctionDef f when special f.fname && List.for_all trivial f.body -> Hashtbl.add only_said f.fname c.cname
+        | _ -> ()) c.cbody) protocols;
+    let of_another (p : A.classdef) (n, _) = List.exists (( <> ) p.cname) (Hashtbl.find_all only_said n) in
     let checkable (c : A.classdef) = List.exists (is "runtime_checkable") c.cdecorators in
     let rec plain (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (a, _) -> plain a | _ -> false in
     let bad = Hashtbl.create 4 in
@@ -92,6 +101,7 @@ let module_ ~md (m : A.module_) : A.module_ =
       | A.Call ({ desc = A.Name "isinstance"; _ }, [ x; p ], []) when Option.fold ~none:false ~some:checkable (own p) && plain x -> (
         match Option.bind (own p) members with
         | None -> e
+        | Some ms when List.exists (of_another (Option.get (own p))) ms -> { e with desc = A.Call (mk (A.Name instance), [ x; p ], []) }
         | Some ms ->
           (* (a method that is None says that the class has it not, as __hash__ = None does) *)
           let has (n, is_method) =
@@ -126,7 +136,6 @@ let module_ ~md (m : A.module_) : A.module_ =
         | _ -> s) m.body in
     if Hashtbl.length bad > 0 then m
     else begin
-      let trivial (s : A.stmt) = match s.s with A.Pass | A.Expr { desc = A.Constant (A.Ellipsis | A.Str _); _ } -> true | _ -> false in
       let unhinted (f : A.funcdef) =
         let arg (a : A.arg) = { a with annotation = None } in
         let value (e : A.expr) = if e.desc = A.Constant A.Ellipsis then { e with desc = A.Constant A.None_ } else e in
@@ -165,7 +174,7 @@ let module_ ~md (m : A.module_) : A.module_ =
               | A.AnnAssign (_, _, None, _) -> None
               | A.AnnAssign (t, _, Some v, _) -> Some { st with s = A.Assign ([ t ], v) }
               (* (a special method that only says it is there would give None to an operator, a TypeError either way) *)
-              | A.FunctionDef f when String.starts_with ~prefix:"__" f.fname && String.ends_with ~suffix:"__" f.fname && List.for_all trivial f.body -> None
+              | A.FunctionDef f when special f.fname && List.for_all trivial f.body -> None
               | A.FunctionDef f -> Some { st with s = A.FunctionDef (unhinted f) }
               | A.Expr { desc = A.Constant A.Ellipsis; _ } -> None
               | _ -> Some st) c.cbody in

@@ -1,0 +1,39 @@
+snakehead-interface 1
+module dynamic_beside_any (dynamic_beside_any.py)
+imports heapq random _dyn_heapq _dyn_random _enum
+def noise() -> str: may raise ValueError, RecursionError; may allocate
+class Colour(_enum.Enum): heap
+  def twice() -> int: may raise AttributeError, TypeError; may allocate
+class Mixed(_enum.Enum): heap
+class Pair(_enum.Enum): heap
+  field x: int
+  field y: int
+  def __init__(member_name_: Any, member_value_: Any, x: int, y: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes member_name_, member_value_, x, y
+def colours() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+class Job: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __eq__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+  def __lt__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+class Maybe: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __lt__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+def less(a: Maybe, b: Maybe | None) -> bool | str: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
+def ordered() -> None: may raise TypeError, IndexError, KeyError, BaseException, ValueError, KeyboardInterrupt, UnicodeEncodeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Countdown: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __iter__() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
+def apply(g: Callable[[int], int], x: int) -> int: may raise BaseException, RecursionError; may allocate; escapes x
+def loops(a: list[int], b: list[int]) -> int: may raise KeyboardInterrupt, ValueError, TypeError, BaseException, RecursionError; may allocate; escapes a, b
+class Base: heap
+  def __hash__() -> int: noalloc
+class NoHash(Base): heap
+  def __eq__(o: Any) -> bool: noalloc
+def hashes() -> None: may raise UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def given(xs: list[int]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate; escapes xs
+def Countdown___iter__(self: Countdown) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException, MemoryError; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException, MemoryError; may allocate
+cpp-interface 13edd8a48f9ff70813b2be1f05493c8c

@@ -1,0 +1,50 @@
+snakehead-interface 1
+module dynamic_pickle_objects (dynamic_pickle_objects.py)
+imports pickle
+class Point: heap dataclass
+  field x: int
+  field y: float
+  field name: str
+  field tags: list[str]
+  field more: dict[str, Any]
+  dataclass eq repr; init(x: int, y: float, name: str = "p", tags: list[str] = factory List(elts=[]), more: dict[str, Any] = factory Dict(keys=[], values=[]))
+class Pair: heap dataclass frozen
+  field a: Any
+  field b: Any
+  dataclass eq hash repr; init(a: Any, b: Any)
+class Node: heap
+  field value: Any
+  field next: Any
+  def __init__(value: Any, next: Any) -> None: noalloc; escapes value, next
+class Child(Node): heap
+  field extra: Any
+  def __init__(value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError; may allocate; escapes value
+class Outer.Inner: heap
+  field name: str
+  def __init__() -> None: noalloc
+class Outer: heap
+class Empty: heap
+class Named: heap dataclass frozen
+  field a: int
+  field b: str
+  dataclass eq repr; init(a: int, b: str)
+  def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError; may allocate; escapes iterable
+class Table: heap dataclass
+  field ints: list[int]
+  field rows: list[list[int]]
+  field pairs: list[tuple[int, str]]
+  field table: dict[str, Any]
+  dataclass eq repr; init(ints: list[int], rows: list[list[int]], pairs: list[tuple[int, str]], table: dict[str, Any])
+class Late: heap
+  field b: int
+  field a: int
+  def __init__() -> None: noalloc
+  def grow() -> Late: noalloc; escapes self
+def show(what: str, value: Any, load: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, EOFError, KeyboardInterrupt; may allocate; escapes value
+def typed() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, EOFError, KeyboardInterrupt; may allocate
+class local.<locals>.Local: heap
+def local() -> Any: may raise RecursionError; may allocate
+def _genexpr_134_32_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, KeyboardInterrupt; may allocate; escapes _gen_iter
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, EOFError, KeyboardInterrupt, MemoryError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, EOFError, KeyboardInterrupt, MemoryError; may allocate
+cpp-interface fb5f6ed556bb301b1c3d32549eb1ca4c

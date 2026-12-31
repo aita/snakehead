@@ -36,7 +36,7 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     T item{};
-    list<T> history{};
+    list<T> history = snakehead::unfilled<snakehead::list<T>>();
 
     // L10: def __init__(self, item: T) -> None:
     SNK_SMALL void init_(T item);
@@ -117,7 +117,7 @@ template <class T>
 struct Stack : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items{};
+    list<T> items = snakehead::unfilled<snakehead::list<T>>();
 
     // L32: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -139,7 +139,7 @@ template <class T> SNK_SMALL void Stack<T>::init_()
 {
     SNK_DEF("__init__", 32, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
+    this->items = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L35: def push(self, x: T) -> None:

@@ -7,6 +7,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module print_texts_written;
@@ -55,7 +56,7 @@ struct T : R {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline list<Any> xs = list<Any>::of_object(nullptr);
+inline list<std::variant<R*, Int>> xs = list<std::variant<R*, Int>>::of_object(nullptr);
 
 // L24: def go(a, b):
 void go(R* a, R* b);

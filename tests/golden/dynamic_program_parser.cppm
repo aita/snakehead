@@ -8,18 +8,45 @@
 // A lexer and a precedence parser without hints: re, a deque, a table of lambdas.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_program_parser;
 
 import snakehead;
-import _dyn_collections;
+import collections;
 
 namespace snk::dynamic_program_parser {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_program_parser
 
@@ -32,8 +59,8 @@ struct Token;
 struct Token : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any val{};
     Any kind{};
+    Any val{};
     Any pos{};
     Any dyn_attrs_{};
 
@@ -64,18 +91,15 @@ struct Lexer : Object {
 struct Parser : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<::snk::_dyn_collections::deque> toks{};
+    py::member<::snk::collections::deque<Token*>> toks{};
     Any env{};
     Any dyn_attrs_{};
 
-    // L17: def __init__(self, s):
     SNK_SMALL void init_(str s);
 
-    // L18: def peek(self):
-    SNK_SMALL Any peek();
+    SNK_SMALL Token* peek();
 
-    // L19: def expr(self, p=0):
-    Any expr(Any p = py::box(Int(0)));
+    std::variant<double, Int> expr(Int p = 0);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -113,7 +137,6 @@ struct Lexer_ZuZuiter_Zu final : Generator<Token*, py::NoneType, py::NoneType> {
     Any tmp_7;
     Any tmp_8;
     Any tmp_9;
-    Token* token_1 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

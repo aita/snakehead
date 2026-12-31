@@ -34,14 +34,14 @@ struct M : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any area{};
 inline Any g{};
 inline Any snk_u_Zudyncls_MZd_go{};
 inline bool snk_h_set_Zudyncls_MZd_go{};
 inline Any t{};
-inline Any area{};
-inline M* m{};
 inline Any fact{};
 inline bool snk_h_set_fact{};
+inline M* m{};
 
 // L5: @functools.wraps(f) def w(*a, **k):
 struct _decorated_w_closure_3 {
@@ -54,23 +54,11 @@ struct _decorated_w_closure_3 {
 // L4: def log(f):
 Any log(Any f);
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L8: @log def area(x):
 SNK_SMALL Any _decorated_area(Any x);
 
-}  // namespace snk::dynamic_functools_wraps
-
-export namespace snk::dynamic_functools_wraps {
-
 // L10: def plain(x):
 SNK_SMALL Any plain(Any x);
-
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
 
 // L14: og def go(self, x):
 struct go_closure_4 {
@@ -83,10 +71,6 @@ struct go_closure_4 {
 // L14: log def go(self, x):
 Any _snk_function_dynamic_functools_wraps_M_snk_as_go();
 
-}  // namespace snk::dynamic_functools_wraps
-
-export namespace snk::dynamic_functools_wraps {
-
 // L18: @log @functools.wraps(f) def w(x):
 struct snk_u_Zudecorated_wZd_2_closure_5 {
     Any f;
@@ -98,16 +82,8 @@ struct snk_u_Zudecorated_wZd_2_closure_5 {
 // L17: def twice(f):
 Any twice(Any f);
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L24: @log def fact(n):
 SNK_SMALL Any _decorated_fact(Any n);
-
-}  // namespace snk::dynamic_functools_wraps
-
-export namespace snk::dynamic_functools_wraps {
 
 // L29: def late(x):
 SNK_SMALL Any late(Any x);
@@ -142,12 +118,12 @@ struct lambda_closure_2 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, area);
     py::trace(tracer, g);
     py::trace(tracer, snk_u_Zudyncls_MZd_go);
     py::trace(tracer, t);
-    py::trace(tracer, area);
-    py::trace(tracer, m);
     py::trace(tracer, fact);
+    py::trace(tracer, m);
 }
 
 // dynamic_functools_wraps.py's top, which the initialisation runs.

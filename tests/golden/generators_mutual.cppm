@@ -34,7 +34,7 @@ struct Group : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<Item*> items{};
+    list<Item*> items = py::unfilled<list<Item*>>();
 
     SNK_SMALL void init_(str name, list<Item*> items);
 
@@ -46,7 +46,7 @@ struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<Group*> groups{};
+    list<Group*> groups = py::unfilled<list<Group*>>();
 
     // L25: def __init__(self, name: str, groups: list[Group]) -> None:
     SNK_SMALL void init_(str name, list<Group*> groups);

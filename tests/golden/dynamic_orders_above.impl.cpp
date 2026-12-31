@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -31,8 +32,24 @@ SNK_SMALL void Base::init_(Int v)
 // L7: def __eq__(self, o):
 SNK_SMALL bool Base::eq_(Any o)
 {
-    SNK_DEF("__eq__", 7, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t v_1 = 0;
+            if (!py::quick_int(this->v, v_1))
+                break;
+            if (!py::dyn::is_a<Base>(o))
+                break;
+            Base* const object_1 = py::dyn::as_a<Base>(o);
+            std::int64_t v_2 = 0;
+            if (!py::quick_int(object_1->v, v_2))
+                break;
+            return v_1 == v_2;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 7};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L7: return self.v == o.v
@@ -45,8 +62,24 @@ SNK_SMALL bool Base::eq_(Any o)
 // L9: def __le__(self, o):
 SNK_SMALL bool M::snk_u_ZuZule_Zu(Any o)
 {
-    SNK_DEF("__le__", 9, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t v_1 = 0;
+            if (!py::quick_int(this->v, v_1))
+                break;
+            if (!py::dyn::is_a<Base>(o))
+                break;
+            Base* const object_1 = py::dyn::as_a<Base>(o);
+            std::int64_t v_2 = 0;
+            if (!py::quick_int(object_1->v, v_2))
+                break;
+            return v_1 <= v_2;
+        }
+    }
+    static constexpr py::Function fn_{"__le__", snk_file_, 9};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_v_1{"v"};
     // L9: return self.v <= o.v
     Int tmp_1 = this->v;  SNK_ROOTS(o, tmp_1);
@@ -187,8 +220,24 @@ void P::init_(Int x)
 // L20: def __ge__(self, o):
 SNK_SMALL bool P::snk_u_ZuZuge_Zu(Any o)
 {
-    SNK_DEF("__ge__", 20, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(this->x, x_1))
+                break;
+            if (!py::dyn::is_exactly<P>(o))
+                break;
+            P* const object_1 = py::dyn::as_a<P>(o);
+            std::int64_t x_2 = 0;
+            if (!py::quick_int(object_1->x, x_2))
+                break;
+            return x_1 >= x_2;
+        }
+    }
+    static constexpr py::Function fn_{"__ge__", snk_file_, 20};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_x_1{"x"};
     // L20: return self.x >= o.x
     Any snk_u = py::box(this->x);  SNK_GC_WITH(this, o, snk_u);  SNK_ROOTS(o, snk_u);

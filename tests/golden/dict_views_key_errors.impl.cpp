@@ -41,7 +41,7 @@ SNK_SMALL Int K1::hash_()
 // L11: def __eq__(self, o: object) -> bool:
 bool K1::eq_(K1* o)
 {
-    SNK_DEF("__eq__", 11, bool);
+    SNK_DEF_LEAF("__eq__", 11, bool);
 
     if (this->n > 5) {
         // L13: raise ValueError("eq")

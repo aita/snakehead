@@ -48,7 +48,7 @@ let stmt_comment src (loc : Syntax.Ast.loc) =
       let l = if n = loc.end_line && inside then String.sub l 0 loc.end_col else l in
       if k = 0 then prefix ^ String.sub l (min loc.col (String.length l)) (String.length l - min loc.col (String.length l))
       else
-        let drop = min loc.col (String.length l - String.length (String.trim l |> fun t -> t) |> max 0) in
+        let drop = min loc.col (max 0 (String.length l - String.length (String.trim l))) in
         let rest = if String.length l > drop then String.sub l drop (String.length l - drop) else "" in
         String.make (String.length prefix) ' ' ^ rest)
   |> List.map (fun l -> let n = String.length l in let k = ref n in while !k > 0 && l.[!k - 1] = ' ' do decr k done; String.sub l 0 !k)

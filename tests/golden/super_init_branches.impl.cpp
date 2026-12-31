@@ -251,7 +251,7 @@ void churn(Int count)
 
     Int made = 0;
     Int bad = 0;
-    list<Checked*> kept;
+    list<Checked*> kept = list<Checked*>::to_fill();
     Checked* p = nullptr;
     // L142: for i in range(count):
     //           try:
@@ -303,13 +303,13 @@ void churn(Int count)
                     // L144: p: Checked = Picky(i)
                     Picky* picky_2 = py::init_rooted(py::make<Picky>(), i);  SNK_CHECK(144);
                     p = picky_2;  SNK_KEEP(p);
-                    if (Int(i) % 5 == 0) {
+                    if (py::small(py::mod64(i, 5)) == 0) {
                         // L146: p = Lazy(i)
                         Lazy* lazy_2 = py::init_rooted(py::make<Lazy>(), i);  SNK_CHECK(146);
                         p = lazy_2;  SNK_KEEP(p);
                     }
                     made += 1;  SNK_KEEP(made);
-                    if (Int(i) % 997 == 0) {
+                    if (py::small(py::mod64(i, 997)) == 0) {
                         kept.append(p);
                     }
                 } SNK_EXCEPT(Bad, e) {

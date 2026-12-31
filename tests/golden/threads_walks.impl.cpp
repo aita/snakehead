@@ -39,7 +39,7 @@ void Box::init_()
 {
     SNK_DEF("__init__", 16, void);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_WITH(this, comp);
         SNK_REQUIRE(SNK_POLLED_WITH(this, comp), 17);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
@@ -65,7 +65,7 @@ void Held::init_()
 {
     SNK_DEF("__init__", 67, void);
 
-    py::store(this, this->keys, py::stored<list<Key*>>(this, list<Key*>()));  SNK_GC_WITH(this);
+    py::store(this, this->keys, py::stored<list<Key*>>(this, list<Key*>::to_fill()));
 }
 
 // L77: def __init__(self, n: int, own: list[Key]) -> None:
@@ -457,7 +457,7 @@ Int compare()
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(104);
-            list<Key*> xs;  SNK_KEEP(xs);
+            list<Key*> xs = list<Key*>::to_fill();  SNK_KEEP(xs);
             for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(106);
                 const std::int64_t i_end_2 = py::range_block_end(i, 200, 1);
                 for (; i < i_end_2; i++) {  SNK_GC();
@@ -487,7 +487,7 @@ Int compare()
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(104);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
-                list<Key*> xs;  SNK_KEEP(xs);
+                list<Key*> xs = list<Key*>::to_fill();  SNK_KEEP(xs);
                 for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(106);
                     const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
                     for (; i < i_end_1; i++) {  SNK_GC();
@@ -524,7 +524,7 @@ void main()
 {
     SNK_DEF("main", 119, void);
 
-    list<str> bad;
+    list<str> bad = list<str>::to_fill();
             SNK_ROOTS(bad, (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (Int) compare_1);
     // L121: t = Thread(target=replace)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_walks::replace, false);
@@ -603,7 +603,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->twice);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -612,14 +612,14 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->made);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void Held::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->keys);
 }
 
-SNK_CLASS_TABLES(Held, "Held", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Held, "Held", "__main__");
 
 void Key::trace_fields(py::Tracer& t) const
 {
@@ -627,8 +627,8 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->own);
 }
 
-const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
-        &Key::descriptor};
+const py::GcType Key::gc_type = py::by_words(
+        py::GcType{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0, &Key::descriptor});
 const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
         py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 

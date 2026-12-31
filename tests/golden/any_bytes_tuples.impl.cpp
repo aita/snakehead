@@ -79,7 +79,7 @@ str kind(Any x)
         // L14: return f"tuple of {len(x)}: " + ", ".join([kind(y) for y in x])
         list<Any> tmp_5 = py::unbox_tuple(x, nullptr);  SNK_CHECK(14); SNK_GC_WITH(tmp_5);
         Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6);
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         list<Any> tmp_7 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
         for (Any y : tmp_7) {  SNK_KEEP(y); SNK_GC_POLL(14);
             str kind_1 = any_bytes_tuples::kind(y);  SNK_CHECK(14);
@@ -135,7 +135,7 @@ list<Any> parts(Int n)
 {
     SNK_DEF("parts", 36, list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     // L38: for i in range(n):
     //          out.append((str(i), b"x" * i))
     Int i_from_1 = Int(0);

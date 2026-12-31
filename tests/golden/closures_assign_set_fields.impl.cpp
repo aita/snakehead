@@ -103,8 +103,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    closures_assign_set_fields::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>());
-            SNK_GC();
+    closures_assign_set_fields::ACT =
+            py::stored_global<list<fn<void()>>>(list<fn<void()>>::to_fill());
 
     closures_assign_set_fields::G = py::stored_global<list<set<K*>>>(
             list<set<K*>>{set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2),

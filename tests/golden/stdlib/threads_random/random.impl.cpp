@@ -111,7 +111,8 @@ void Random::init_(Optional<Int> x)
 {
     SNK_LIB_FRAME(void);
 
-    py::store(this, this->_state, py::stored<list<std::uint32_t>>(this, list<std::uint32_t>()));
+    py::store(this, this->_state, py::stored<list<std::uint32_t>>(this,
+            list<std::uint32_t>::to_fill()));
     py::store(this, this->_index, 625);  SNK_ROOTS_IN(py::ctx(), this, x);
     py::store(this, this->gauss_next, py::stored<Any>(this, Any()));
     _start(x);  SNK_CHECK(110);
@@ -132,8 +133,8 @@ void Random::seed(Optional<Int> a)
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a, (Int) n);
 
     Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_KEEP(n); SNK_DROP(a);
-    list<std::uint32_t> key;
-    const bool key_own_1 = key.unshared();
+    list<std::uint32_t> key = list<std::uint32_t>::to_fill();
+    py::ListNote key_own_1 = key.look();
     while (true) {
         key.append(static_cast<std::uint32_t>(static_cast<std::int64_t>(n.low_bits())),
                 py::Asked{key_own_1});
@@ -154,7 +155,7 @@ void Random::_init_by_array(list<std::uint32_t> key)
     list<std::uint32_t> mt{static_cast<std::uint32_t>(19650218)};
     Int i;
     std::uint32_t prev;
-    const bool mt_own_1 = mt.unshared();
+    py::ListNote mt_own_1 = mt.look();
     for (std::int64_t i_i_1 = 1; i_i_1 < 624; i_i_1++) {
         i = i_i_1;
         // L130: prev = mt[i - 1]
@@ -171,8 +172,8 @@ void Random::_init_by_array(list<std::uint32_t> key)
     i = 1;
     std::int64_t j = 0;
     std::int64_t k;
-    const bool key_own_1 = key.unshared();
-    const bool mt_own_2 = mt.unshared();
+    py::ListNote key_own_1 = key.look();
+    py::ListNote mt_own_2 = mt.look();
     // L134: for k in range(max(624, len(key))):
     //           prev = mt[i - 1]
     //           mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
@@ -214,7 +215,7 @@ void Random::_init_by_array(list<std::uint32_t> key)
             j = 0;
         }
     }
-    const bool mt_own_3 = mt.unshared();
+    py::ListNote mt_own_3 = mt.look();
     for (std::int64_t k = 0; k < 623; k++) {
         // L145: prev = mt[i - 1]
         std::uint32_t item_6{};
@@ -255,7 +256,7 @@ std::uint32_t Random::_next()
     Int i = py::load(this->_index);
     std::uint32_t y;
     if (i >= 624) {
-        const bool mt_own_1 = mt.unshared();
+        py::ListNote mt_own_1 = mt.look();
         for (std::int64_t k = 0; k < 624; k++) {
             // L160: y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
             std::uint32_t item_1{};
@@ -661,7 +662,7 @@ list<Int> Random::_sample_indices(Int n, Int k)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Sample larger than population or is negative"))), 305);
     }
-    list<Int> result;
+    list<Int> result = list<Int>::to_fill();
     Int setsize = 21;
     if (k > 5) {
         // L309: setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
@@ -775,8 +776,8 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
             double value_1{};
             SNK_REQUIRE(py::to_float(n, value_1), 330);
             double fn = value_1;
-            list<Int> comp;
-            const bool comp_own_1 = comp.unshared();
+            list<Int> comp = list<Int>::to_fill();
+            py::ListNote comp_own_1 = comp.look();
             // L331: [_math.floor(self.random() * fn) for i in range(k)]
             Int i_from_1_2 = Int(0);
             Int i_to_1_2 = k;
@@ -807,9 +808,9 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
             }
             return comp;
         }
-        cum = list<double>();
+        cum = list<double>::to_fill();
         total = 0.0;
-        const bool cum_own_1 = cum.unshared();
+        py::ListNote cum_own_1 = cum.look();
         {
             auto held = *weights;
             for (double w : held) {
@@ -845,9 +846,9 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
                 347);
     }
     std::int64_t hi = n.value() - 1;
-    list<Int> out_;
-    const bool cum_own_2 = cum.unshared();
-    const bool out_own_1 = out_.unshared();
+    list<Int> out_ = list<Int>::to_fill();
+    py::ListNote cum_own_2 = cum.look();
+    py::ListNote out_own_1 = out_.look();
     // L350: for i in range(k):
     //           x = self.random() * total
     //           lo = 0
@@ -944,7 +945,7 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
     if (weights == none) {
         value_1 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp;  SNK_KEEP(comp);
+        list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
         double elt;
         Iterator<double>* generator_1 = weights;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {
@@ -959,7 +960,7 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
     if (cum_weights == none) {
         value_2 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp_2;  SNK_KEEP(comp_2);
+        list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
         double elt_2;
         Iterator<double>* generator_2 = cum_weights;  SNK_KEEP(generator_2);
         while (generator_2->next(elt_2)) {
@@ -970,7 +971,7 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
     }
             SNK_DROP(cum_weights);
     Optional<list<double>> c = value_2;
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     // L394: [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
     Int _range_length_1 = random::_range_length(start, stop, step);  SNK_DROP(stop); SNK_CHECK(394);
     list<Int> _weighted_1 = _weighted(_range_length_1, w, c, k);  SNK_CHECK(394);

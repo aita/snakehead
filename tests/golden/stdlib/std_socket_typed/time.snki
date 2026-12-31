@@ -1,0 +1,5 @@
+snakehead-interface 1
+module time (../../stdlib/time.py)
+imports 
+def monotonic() -> float: noalloc
+cpp-interface 516ee660e31db1fe86147cb003f0a31f

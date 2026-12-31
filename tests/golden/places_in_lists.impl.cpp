@@ -135,7 +135,7 @@ void main()
     SNK_DEF("main", 40, void);
 
     std::int64_t far_ = std::int64_t{9223372036854775807};
-    list<list<Int>> lists{list<Int>(), list<Int>{5}, list<Int>{5, 6, 7}};  SNK_GC_WITH(lists);
+    list<list<Int>> lists{list<Int>::to_fill(), list<Int>{5}, list<Int>{5, 6, 7}};
             SNK_ROOTS(lists, (list<Int>) xs, (py::shadow::ErasedWide) held, (Int) i, (str) at_1,
                     (str) put_1, (list<std::pair<Int, str>>) comp, (Int) x, (list<Int>) ys,
                     (list<Int>) comp_2);
@@ -155,7 +155,8 @@ void main()
                 // L45: print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
                 str at_1 = places_in_lists::at(xs, i);  SNK_KEEP(at_1); SNK_CHECK(45);
                 str put_1 = places_in_lists::put(xs.copy(), i);  SNK_KEEP(put_1); SNK_CHECK(45);
-                list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+                list<std::pair<Int, str>> comp =
+                        list<std::pair<Int, str>>::with_room(py::room_of(xs));  SNK_KEEP(comp);
                 for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(45);
                     str value_1 = py::format("<", x, ">");  SNK_CHECK(45);
                     comp.append(std::pair<Int, str>{x, value_1});
@@ -177,7 +178,7 @@ void main()
             SNK_DROP(lists);
     list<Int> ys{0, 1, 0, 0, 3, 0};  SNK_KEEP(ys);
     // L50: print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     std::int64_t i_stop_1 = py::len(ys).value();
     for (std::int64_t i_2 = 0; i_2 < i_stop_1; ) {  SNK_GC_POLL(50);
         const std::int64_t i_end_1 = py::range_block_end(i_2, i_stop_1, 1);

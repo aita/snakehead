@@ -42,6 +42,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
+using py::Int;
 
 }  // namespace snk::math
 
@@ -49,6 +50,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 // L474: def fma(x: float, y: float, z: float, /) -> float:
 // Fused multiply-add operation.
@@ -73,6 +75,12 @@ inline SNK_SMALL double fma(double x, double y, double z)
 inline SNK_SMALL bool isnan(double x)
 {
     return py::math::isnan(x);
+}
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
 }
 
 // ../../stdlib/math.py's top, which the initialisation runs.

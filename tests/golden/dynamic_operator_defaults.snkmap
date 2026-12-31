@@ -19,40 +19,40 @@ f 50 55 17 __mul__
 68 21 return ("div", self.n, o, rest, sorted(named))
 f 59 76 20 __truediv__
 79 11 def __add__(self, o, more=7):
-103 14 def __sub__(self, o=1):
-119 25 def __add__(self, o, more=8):
-124 26 return ("coin", self.n, o, more)
-f 120 125 25 __add__
-128 28 def __sub__(self, o=2):
-133 29 return ("coin sub", self.n, o)
-f 129 134 28 __sub__
-137 25 def __add__(self, o, more=8):
-158 28 def __sub__(self, o=2):
-180 36 def __add__(self, o, more=9):
-185 37 return (self.x, o, more)
-f 181 186 36 __add__
-189 40 def main():
-196 41 for o in [Money(1), Coin(2)]:
-207 42 print(o + 3, o - 3, o * 3, o / 3)
-214 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
-231 44 for p in [Point(1), Money(3)]:
-236 45 print(p + 2)
-f 190 240 40 main
-243 48 main()
-f 244 248 1 <module>
-g 317
-318 48 main()
-g 321
-322 48 main()
-g 326
-327 48 main()
-g 331
-332 48 main()
-g 335
-336 48 main()
-g 354
-355 48 main()
-g 359
-360 48 main()
-g 380
-381 48 main()
+150 14 def __sub__(self, o=1):
+209 25 def __add__(self, o, more=8):
+214 26 return ("coin", self.n, o, more)
+f 210 215 25 __add__
+218 28 def __sub__(self, o=2):
+223 29 return ("coin sub", self.n, o)
+f 219 224 28 __sub__
+227 25 def __add__(self, o, more=8):
+273 28 def __sub__(self, o=2):
+316 36 def __add__(self, o, more=9):
+321 37 return (self.x, o, more)
+f 317 322 36 __add__
+325 40 def main():
+332 41 for o in [Money(1), Coin(2)]:
+343 42 print(o + 3, o - 3, o * 3, o / 3)
+350 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
+367 44 for p in [Point(1), Money(3)]:
+372 45 print(p + 2)
+f 326 376 40 main
+379 48 main()
+f 380 384 1 <module>
+g 453
+454 48 main()
+g 457
+458 48 main()
+g 462
+463 48 main()
+g 467
+468 48 main()
+g 471
+472 48 main()
+g 490
+491 48 main()
+g 495
+496 48 main()
+g 516
+517 48 main()

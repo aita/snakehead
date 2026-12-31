@@ -116,7 +116,7 @@ str unescape(str s)
     if (!s.contains("&")) {
         return s;
     }
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     Int done = 0;  SNK_KEEP(done);
     Int at = s.find("&");  SNK_KEEP(at);
     while (at >= 0) {

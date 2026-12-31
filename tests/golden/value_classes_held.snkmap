@@ -149,15 +149,15 @@ f 445 456 97 use4
 468 125 print(b in [b], [b].count(b), [b].index(b), same in [b])
 f 460 473 121 use5
 476 145 def use6() -> None:
-481 146 v = V6(1)
-482 147 b = B6(v, 1)
-483 148 same = B6(v, 1)
+480 146 v = V6(1)
+481 147 b = B6(v, 1)
+482 148 same = B6(v, 1)
 484 149 print(len({b, b}), {b: 1}.get(b), same.n)
 f 477 487 145 use6
 490 169 def use7() -> None:
-495 170 v = V7(1)
-496 171 b = B7(v, 1)
-497 172 same = B7(v, 1)
+494 170 v = V7(1)
+495 171 b = B7(v, 1)
+496 172 same = B7(v, 1)
 498 173 print((b, 1) == (b, 1), [b] == [b], same.n)
 f 491 500 169 use7
 503 193 def use8() -> None:

@@ -310,9 +310,10 @@ let rec exit_takes_anys (me : meth) =
 (* Whether an __exit__ uses its exc_type or tb: its C++ exit_ then takes all three arguments
    (the class's descriptor, the exception and its traceback, pointers), as the runtime passes
    them (detail::call_exit); otherwise the exception alone. One that overrides another or is
-   overridden takes all three: they are one virtual function. *)
+   overridden takes all three: they are one virtual function. So does each of the library's where it is compiled apart
+   (Library_apart), as a user's may override it. *)
 let exit_takes_three (me : meth) =
-  me.mvirtual || exit_takes_anys me || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
+  me.mvirtual || ((!Stdmods.library_alone || !Stdmods.library_shared) && Stdmods.is_std_module me.mcls.cmod) || exit_takes_anys me || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
   match me.msig.params with
   | [ et; _; tb ] ->
     let used = collect_vars [] me.mbody in

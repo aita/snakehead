@@ -409,7 +409,7 @@ struct SharedSettings {
      * in it after the last cycle (at least 1). */
     double limit = 3.0;
     /* The least "live" the limit and the cycle's trigger are set against. */
-    std::uint64_t floor_bytes = std::uint64_t{1} << 20;
+    std::uint64_t floor_bytes = std::uint64_t{1} << 21;
     /* Hold (N5 (c)): no cycle starts while held, until the shared heap passes
      * hold_cap times what was live (at least `limit`). */
     bool hold = false;
@@ -657,6 +657,42 @@ inline constexpr LockWord lock_free = 0, lock_held = 1, lock_waited = 2;
 /* The word's lowest two bits are the state; the rest counts how often the lock was let go, so that a
  * read that took no lock knows whether a change came between. */
 inline constexpr LockWord lock_state = 3, lock_count = 4;
+/* An object's own lock (Type::own_lock) has a second word after it, the note, and a fourth state: lent, to one
+ * thread, which then uses the object without taking the lock (lock.hpp; docs/design/threads-gc.md section 14). The rest
+ * of a lent word is that thread's number, and the count is in the note: the note's lowest bits say how often the object was
+ * taken back. A tracer takes a lent one by itself, as nobody uses what was lent to it while a cycle marks. */
+inline constexpr LockWord lock_lent = 3;
+/* Lent to no one thread, but open to all: a list whose elements alone are read and stored, with no lock (section 17). It
+ * is closed after every thread has come to a safe point, so a tracer, whose thread is at one, may look at it as it is. (No
+ * thread has the number: threads.cpp, owners.) */
+inline constexpr LockWord lock_open = LockWord{0x3ff} << 2 | lock_lent;
+/* (here, as a macro of lock.hpp's would not reach the module's implementation. Elsewhere no lock is lent: a call that orders the memory of
+ * all threads is Linux's and Windows'.) */
+#if defined(SNAKEHEAD_THREADS) && (defined(__linux__) || defined(_WIN32)) && (defined(__x86_64__) || defined(_M_X64) || defined(__aarch64__) || defined(_M_ARM64)) && \
+    !defined(SNAKEHEAD_THREADS_RACY) && !defined(SNAKEHEAD_THREADS_ALONE)
+#define SNAKEHEAD_LENDS_LOCKS 1
+#endif
+/* Two words that the processor reads and writes whole (core.hpp, load_pair) */
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY) && defined(__x86_64__) && defined(__GNUC__)
+#if defined(__SANITIZE_THREAD__)
+#define SNAKEHEAD_NO_WHOLE_PAIRS 1   /* (it does not look into an asm: the other way is tested then) */
+#elif defined(__has_feature)
+#if __has_feature(thread_sanitizer)
+#define SNAKEHEAD_NO_WHOLE_PAIRS 1
+#endif
+#endif
+#if !defined(SNAKEHEAD_NO_WHOLE_PAIRS)
+#define SNAKEHEAD_WHOLE_PAIRS 1
+#endif
+#endif
+inline constexpr LockWord note_returns = 15;
+SNAKEHEAD_GC_INLINE std::atomic<LockWord> &lock_note(std::atomic<LockWord> &own) noexcept
+{
+    return *reinterpret_cast<std::atomic<LockWord> *>(reinterpret_cast<std::uintptr_t>(&own) + sizeof(LockWord));
+}
+/* The count kept in the note of a lent word, and one in its place that no read has seen: the note has room for 28 of the 30 bits. */
+inline constexpr LockWord count_kept(LockWord free) noexcept { return (free >> 4) << 4; }
+inline constexpr LockWord count_after(LockWord note) noexcept { return (note & ~note_returns) + 16; }
 using LockWaitFn = void (*)(std::atomic<LockWord> &byte) noexcept;
 using LockWakeFn = void (*)(std::atomic<LockWord> &byte) noexcept;
 void set_lock_waits(LockWaitFn wait, LockWakeFn wake) noexcept;

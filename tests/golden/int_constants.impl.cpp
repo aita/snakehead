@@ -223,7 +223,7 @@ str shows(Int n)
     dict<Int, Int> d = dict<Int, Int>{{py::int_constant<TOP>(), 1}, {2, py::int_constant<LOW>()}};
     d.set(py::int_constant<MID>(), py::int_constant<TOP>());
     set<Int> s = set<Int>{py::int_constant<TOP>(), n};
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t ZuZu83_9 = 0; ZuZu83_9 < 2; ZuZu83_9++) {
                 SNK_GC_WITH(n, xs, ys, t, d, s, comp);
         comp.append(py::int_constant<TOP>());
@@ -376,8 +376,9 @@ void main()
     // L129: print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True),
     //         opt(False), either(True, 1), default())
     P* print_arg0 = py::init(p_obj.make(), py::int_constant<std::int64_t{9223372036854775807}>(),
-            list<Int>());  SNK_GC(); SNK_KEEP(p_obj_1);
-    P* print_arg1 = py::init(p_obj_1.make(), py::int_constant<TOP>(), list<Int>());  SNK_GC();
+            list<Int>::to_fill());  SNK_GC(); SNK_KEEP(p_obj_1);
+    P* print_arg1 = py::init(p_obj_1.make(), py::int_constant<TOP>(), list<Int>::to_fill());
+            SNK_GC();
     N print_arg2{py::int_constant<TOP>(), py::int_constant<std::int64_t{5000000000000000000}>()};
             SNK_KEEP(print_arg2, c_obj);
     Int print_arg3 = py::init(c_obj.make(),
@@ -409,7 +410,7 @@ void main()
     // L131: print(fns(3), lam(4), list(gen(2)), cmps(5, [TOP], {TOP: 1}), cmps(TOP, [3], {}))
     list<Int> fns_1 = int_constants::fns(3);  SNK_KEEP(fns_1); SNK_CHECK(131);
     Int lam_1 = int_constants::lam(4);  SNK_KEEP(lam_1); SNK_CHECK(131);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     int_constants::gen* gen_1 = py::make<int_constants::gen>(2);  SNK_KEEP(gen_1);
     while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(131);

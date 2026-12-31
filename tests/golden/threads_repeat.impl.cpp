@@ -59,10 +59,11 @@ void main()
             (Int) sum_of_comp, (Int) b);
 
     bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
-    list<Int> xs;  SNK_KEEP(xs);
+    list<Int> xs = list<Int>::to_fill();  SNK_KEEP(xs);
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu24_9 = 0; ZuZu24_9 < 2; ) {  SNK_GC_POLL(24);
         const std::int64_t ZuZu24_9_end_1 = py::range_block_end(ZuZu24_9, 2, 1);
         for (; ZuZu24_9 < ZuZu24_9_end_1; ZuZu24_9++) {  SNK_GC();
@@ -78,7 +79,8 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     // L25: ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu25_10 = 0; ZuZu25_10 < 2; ) {  SNK_GC_POLL(25);
         const std::int64_t ZuZu25_10_end_1 = py::range_block_end(ZuZu25_10, 2, 1);
         for (; ZuZu25_10 < ZuZu25_10_end_1; ZuZu25_10++) {  SNK_GC();

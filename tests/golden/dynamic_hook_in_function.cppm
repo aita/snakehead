@@ -28,7 +28,7 @@ struct P : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    void _snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any> _dyn_k);
+    void _snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any> k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -75,7 +75,7 @@ struct snk_u_ownZpZflocalsZgZpQ : Object {
     Any dyn_attrs_{};
 
     // L28: def __init_subclass__(cls):
-    void snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ();
+    SNK_SMALL void snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ();
 
     void trace_fields(py::Tracer& t) const;
 };

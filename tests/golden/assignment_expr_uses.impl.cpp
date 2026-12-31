@@ -338,7 +338,7 @@ void main()
     z = py::box(Int(y));  SNK_KEEP(z); SNK_GC();
     py::print(!z.is_none(), y);  SNK_GC();
     // L133: print(list(chunks([1, 2, 3, 4, 5])), matcher(1), matcher(9), matcher(2))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     assignment_expr_uses::chunks* chunks_1 =
             py::make<assignment_expr_uses::chunks>(list<Int>{1, 2, 3, 4, 5});  SNK_KEEP(chunks_1);
@@ -352,7 +352,8 @@ void main()
     py::print(comp, matcher_1, matcher_2, matcher_3);
             SNK_DROP(matcher_1, matcher_2, comp); SNK_CHECK_GC(133);
     // L134: print(early([]), early([1, 2]))
-    Int early_1 = assignment_expr_uses::early(list<Int>());  SNK_KEEP(early_1); SNK_CHECK_GC(134);
+    Int early_1 = assignment_expr_uses::early(list<Int>::to_fill());
+            SNK_KEEP(early_1); SNK_CHECK(134);
     Int early_2 = assignment_expr_uses::early(list<Int>{1, 2});  SNK_CHECK(134);
     py::print(early_1, early_2);  SNK_CHECK_GC(134);
     // L135: print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))

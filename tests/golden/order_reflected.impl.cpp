@@ -103,7 +103,7 @@ str shown(list<Version*> vs)
     SNK_DEF("shown", 59, str);
 
     // L60: return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
-    list<str> comp;  SNK_ROOTS(vs, comp, (Version*) v);
+    list<str> comp = list<str>::with_room(py::room_of(vs));  SNK_ROOTS(vs, comp, (Version*) v);
     for (Version* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(60);
         str value_1 = py::format(py::type_attr_name(py::type_of(v)), v->n);  SNK_CHECK(60);
         comp.append(value_1);
@@ -451,7 +451,7 @@ void main()
     Version* tmp_6 = py::list_max_less(snk_u_9, snk_u_10);  SNK_CHECK(73); SNK_GC_WITH(tmp_6);
     Int snk_u_11 = tmp_6->n;
     py::print(snk_u_4, snk_u_5, snk_u_8, snk_u_11);  SNK_CHECK_GC(73);
-    list<Version*> heap;  SNK_KEEP(heap);
+    list<Version*> heap = list<Version*>::to_fill();  SNK_KEEP(heap);
     for (Version* x : vs) {  SNK_KEEP(x); SNK_GC_POLL(75);
         ::snk::heapq::_heappush_objects<Version*>(heap, x, lambda_closure_6{});  SNK_CHECK(76);
     }
@@ -459,7 +459,7 @@ void main()
     str shown_3 = order_reflected::shown(heap);  SNK_CHECK(77);
     py::print(shown_3);  SNK_CHECK_GC(77);
     // L78: print(shown([heapq.heappop(heap) for _ in vs]))
-    list<Version*> comp;  SNK_KEEP(comp);
+    list<Version*> comp = list<Version*>::with_room(py::room_of(vs));  SNK_KEEP(comp);
     for (Version* ZuZu78_16 : vs) {  SNK_GC_POLL(78);
         Version* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Version*>(heap,
                 lambda_closure_7{});  SNK_CHECK(78);

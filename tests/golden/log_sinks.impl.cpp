@@ -94,7 +94,7 @@ void kinds()
 {
     SNK_DEF("kinds", 32, void);
 
-    list<::snk::_snakehead_log::Record*> kept;
+    list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
     Counter* c = py::init(py::make<Counter>());
             SNK_ROOTS(kept, c, (fn<void(::snk::_snakehead_log::Record*)>) result_1,
                     (fn<void(::snk::_snakehead_log::Record*)>) tmp_1,
@@ -151,7 +151,7 @@ void kinds()
     }
             SNK_DROP(sinks);
     // L40: print([r.msg for r in kept], c.n)
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(kept));
     for (::snk::_snakehead_log::Record* r_2 : kept) {  SNK_GC_WITH(comp, r_2); SNK_POLL(40);
         comp.append(r_2->msg);
     }
@@ -182,7 +182,7 @@ void tees()
 {
     SNK_DEF("tees", 47, void);
 
-    list<::snk::_snakehead_log::Record*> kept;
+    list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
             SNK_ROOTS(kept, (fn<void(::snk::_snakehead_log::Record*)>) Text_1,
                     (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
                     (fn<void(::snk::_snakehead_log::Record*)>) result_1,
@@ -223,10 +223,10 @@ void tees()
     fn<void(::snk::_snakehead_log::Record*)> tee_2 =
             ::snk::_snakehead_log::tee(
             tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2,
-            tmp_3});  SNK_KEEP(tee_2); SNK_CHECK(50);
+            tmp_3});  SNK_KEEP(tee_2); SNK_CHECK(49);
     ::snk::_snakehead_log::configure(Optional<Int>{py::some, ::snk::_snakehead_log::DEBUG},
             Optional<dict<str, Int>>{py::nothing}, tee_2, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(50);
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(49);
     if (py::log::on<"log_sinks", 10>()) {
         Optional<dict<str, Any>> made_51_18_ =
                 py::log::emit("log_sinks", 10, "d", "", "log_sinks.py", 51, "tees");
@@ -272,7 +272,7 @@ void tees()
     }
             SNK_GC();
     // L55: print([r.msg for r in kept])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(kept));  SNK_KEEP(comp);
     for (::snk::_snakehead_log::Record* r : kept) {  SNK_GC_WITH(r); SNK_POLL(55);
         comp.append(r->msg);
     }
@@ -405,7 +405,8 @@ void standard()
                 SNK_DROP(made_69_22_);
     }
             SNK_GC();
-    list<::snk::_snakehead_log::Record*> kept;  SNK_KEEP(kept);
+    list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
+            SNK_KEEP(kept);
     // L71: log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR,
     //         kept.append)))
     fn<void(::snk::_snakehead_log::Record*)> Text_4 =
@@ -656,7 +657,7 @@ void blocks()
 
 void bad_closure_7::operator()(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF("bad", 105, void);
+    SNK_DEF_LEAF("bad", 105, void);
 
     // L106: raise ValueError("no room for " + r.msg)
     SNK_RAISE(py::exception_with<ValueError>(py::box("no room for " + r->msg)), 106);

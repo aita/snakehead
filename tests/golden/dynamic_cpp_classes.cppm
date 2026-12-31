@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_cpp_classes;
@@ -62,7 +63,7 @@ struct Money : Object {
     SNK_SMALL str str_();
 
     // L44: def scaled(self, k, *, rounding="down"):
-    Money* scaled(Any k, str rounding = "down");
+    Money* scaled(std::variant<double, Int> k, str rounding = "down");
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -129,7 +130,7 @@ struct Shape : Object {
     str describe();
 
     // L93: def area(self):
-    virtual Int area();
+    virtual Any area();
 
     // L96: def __repr__(self):
     SNK_SMALL str repr_();
@@ -143,7 +144,7 @@ struct Square : Shape {
     static const py::Descriptor descriptor;
 
     // L104: def area(self):
-    SNK_SMALL Int area() override;
+    SNK_SMALL Any area() override;
 
     void trace_fields(py::Tracer& t) const;
 };

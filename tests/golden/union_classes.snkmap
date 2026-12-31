@@ -42,37 +42,37 @@ f 190 196 60 ne
 331 77 seen[c3] = "star"
 332 78 del seen[c]
 334 79 print([k for k in seen])
-339 80 pairs: dict[tuple[str, Expr], int] = {("a", c): 1}
-343 81 pairs[("a", c2)] = 2
-344 82 pairs[("b", c2)] = 3
-346 83 print(pairs, ("a", c3) in pairs)
-349 84 opt: dict[Expr | None, int] = {None: 0, x: 1}
-355 85 print(opt[None], opt[Name("x", 1)], opt.get(Name("x", 2)))
-367 86 many: dict[tuple[Expr, ...], int] = {(x, e): 1, (): 0}
-374 87 print(many[(Name("x", 1), e)], many[()], (x,) in many)
-387 88 s: set[Expr] = {c, c2, e, x}
-391 89 s.add(Num(2))
-392 90 s.discard(c2)
-394 91 print(len(s), c in s, e in s, s == {e, x, nn})
-407 92 fs = frozenset([c, c2])
-411 93 print(len(fs))
-413 94 try:
-415 95 print(seen[Num(9)])
-l 414 419
-420 97 print("missing", len(err.args))
-l 420 421
-422 99 r: Cell | Row = Row([Cell(1), Row([Cell(2)])])
-431 100 q: Cell | Row = Row([Cell(1), Row([Cell(2)])])
-441 101 print(r == q, r != q, r == Row([]), [r].index(q))
-449 102 rows: list[Cell | Row] = [Cell(1), q]
-453 103 print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
-462 105 t = Token(1)
-463 106 m: Token | str | list[int] = t
-466 107 n: Token | str | list[int] = Token(1)
-469 108 print(m == n, m == t, n != t)
-473 109 n = [1, 2]
-474 110 m = [1, 2]
-475 111 print(m == n)
-476 112 o: float | None = 1.5
-477 113 print(o == 1.5, o == None, None != o)  # noqa: E711
-f 200 480 64 main
+340 80 pairs: dict[tuple[str, Expr], int] = {("a", c): 1}
+344 81 pairs[("a", c2)] = 2
+345 82 pairs[("b", c2)] = 3
+347 83 print(pairs, ("a", c3) in pairs)
+350 84 opt: dict[Expr | None, int] = {None: 0, x: 1}
+356 85 print(opt[None], opt[Name("x", 1)], opt.get(Name("x", 2)))
+368 86 many: dict[tuple[Expr, ...], int] = {(x, e): 1, (): 0}
+375 87 print(many[(Name("x", 1), e)], many[()], (x,) in many)
+388 88 s: set[Expr] = {c, c2, e, x}
+392 89 s.add(Num(2))
+393 90 s.discard(c2)
+395 91 print(len(s), c in s, e in s, s == {e, x, nn})
+408 92 fs = frozenset([c, c2])
+412 93 print(len(fs))
+414 94 try:
+416 95 print(seen[Num(9)])
+l 415 420
+421 97 print("missing", len(err.args))
+l 421 422
+423 99 r: Cell | Row = Row([Cell(1), Row([Cell(2)])])
+432 100 q: Cell | Row = Row([Cell(1), Row([Cell(2)])])
+442 101 print(r == q, r != q, r == Row([]), [r].index(q))
+451 102 rows: list[Cell | Row] = [Cell(1), q]
+455 103 print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
+464 105 t = Token(1)
+465 106 m: Token | str | list[int] = t
+468 107 n: Token | str | list[int] = Token(1)
+471 108 print(m == n, m == t, n != t)
+475 109 n = [1, 2]
+476 110 m = [1, 2]
+477 111 print(m == n)
+478 112 o: float | None = 1.5
+479 113 print(o == 1.5, o == None, None != o)  # noqa: E711
+f 200 482 64 main

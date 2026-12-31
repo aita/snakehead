@@ -76,7 +76,7 @@ struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     M m{};
-    list<M> ms{};
+    list<M> ms = py::unfilled<list<M>>();
 
     // L49: def __init__(self) -> None:
     SNK_SMALL void init_();

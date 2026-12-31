@@ -92,7 +92,7 @@ void snk_h_top()
     round_default_overridden::xs = py::stored_global<list<A*>>(
             list<A*>{py::make<A>(), py::make<B>()});
     // L14: print([round(x) for x in xs], [round(x, 3) for x in xs], round(B()))
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(round_default_overridden::xs));
     {
         auto held = round_default_overridden::xs;
         for (A* x : held) {  SNK_GC_WITH(comp, held, x); SNK_POLL(14);
@@ -100,7 +100,7 @@ void snk_h_top()
             comp.append(dflt_ZuZuround_Zu_1);
         }
     }
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(round_default_overridden::xs));
     {
         auto held_2 = round_default_overridden::xs;
         for (A* x_2 : held_2) {  SNK_GC_WITH(comp, comp_2, held_2, x_2); SNK_POLL(14);
@@ -116,7 +116,7 @@ void snk_h_top()
     round_default_overridden::ys = py::stored_global<list<B*>>(
             list<B*>{py::make<B>(), py::make<C>(), py::make<D>()});
     // L27: print([round(y) for y in ys], [round(y, 4) for y in ys])
-    list<Int> comp_3;
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(round_default_overridden::ys));
     {
         auto held_3 = round_default_overridden::ys;
         for (B* y : held_3) {  SNK_GC_WITH(comp_3, held_3, y); SNK_POLL(27);
@@ -124,7 +124,7 @@ void snk_h_top()
             comp_3.append(dflt_ZuZuround_Zu_3);
         }
     }
-    list<Int> comp_4;
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(round_default_overridden::ys));
     {
         auto held_4 = round_default_overridden::ys;
         for (B* y_2 : held_4) {  SNK_GC_WITH(comp_3, comp_4, held_4, y_2); SNK_POLL(27);

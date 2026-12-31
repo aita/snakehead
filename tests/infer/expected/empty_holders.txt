@@ -1,0 +1,20 @@
+tests/infer/empty_holders.py:6: GROUPS: collections.defaultdict[str, list[int]]
+tests/infer/empty_holders.py:10: COUNTS: Counter[str]
+tests/infer/empty_holders.py:16: def tally(words: list[str]) -> tuple[collections.defaultdict[str, int], deque[int], Counter[str], collections.defaultdict[int, set[str]]]
+tests/infer/empty_holders.py:17: seen: collections.defaultdict[str, int]
+tests/infer/empty_holders.py:20: waiting: deque[int]
+tests/infer/empty_holders.py:22: counted: Counter[str]
+tests/infer/empty_holders.py:24: by_length: collections.defaultdict[int, set[str]]
+tests/infer/empty_holders.py:34: def Graph.__init__(self) -> None
+tests/infer/empty_holders.py:35: self.next: collections.defaultdict[str, list[str]]
+tests/infer/empty_holders.py:36: self.queue: deque[tuple[str, int]]
+tests/infer/empty_holders.py:37: self.weights: collections.defaultdict[tuple[str, str], int]
+tests/infer/empty_holders.py:39: def Graph.edge(self, a: str, b: str) -> None
+tests/infer/empty_holders.py:44: def Graph.distances(self, start: str) -> OrderedDict[str, int]
+tests/infer/empty_holders.py:46: found: OrderedDict[str, int]
+tests/infer/empty_holders.py:62: nested: collections.defaultdict[str, collections.defaultdict[int, int]]
+tests/infer/empty_holders.py:67: def add(counts: Counter[str], key: str) -> None
+tests/infer/empty_holders.py:71: passed: Counter[str]
+tests/infer/empty_holders.py:88: shapes: deque[Shape]
+tests/infer/empty_holders.py:91: maybe: deque[int | None]
+tests/infer/empty_holders.py:105: stack: Stack[int]

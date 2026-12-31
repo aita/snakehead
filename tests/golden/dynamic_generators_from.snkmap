@@ -1,0 +1,130 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 178 def delegate_(it):
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+34 181 for value in it:
+36 182 given = yield value
+45 183 if given is not None:
+46 184 it.send(given)  # (CPython's AttributeError)
+68 202 given = yield value
+91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 181 for value in it:
+121 185 return None
+125 186 given = None
+126 187 thrown = None
+127 188 while True:
+128 189 try:
+129 190 if thrown is not None:
+130 191 if not hasattr(it, "throw"):
+142 192 raise thrown
+152 193 value = it.throw(thrown)
+159 194 elif given is None:
+160 195 value = next(it)
+168 197 value = it.send(given)
+l 129 176
+178 199 return stop.value
+l 177 180
+181 189 try:
+185 200 thrown = None
+188 201 try:
+197 204 if hasattr(it, "close"):
+200 205 it.close()
+203 206 raise
+207 201 try:
+211 208 thrown = e
+file dynamic_generators_from.cppm dynamic_generators_from.py
+32 43 class Node:
+47 67 class Tree:
+67 4 def g(n):
+91 9 def h():
+118 21 def count(n):
+147 27 def outer():
+174 34 def walk(tree):
+204 54 def words(s):
+234 81 def down(n):
+259 87 def digits(n):
+285 48 def __iter__(self):
+324 73 def walk(self):
+file dynamic_generators_from.impl.cpp dynamic_generators_from.py
+41 5 yield n
+51 6 yield n + 1
+c 31 63 4 g
+103 10 yield from g(1)
+115 11 yield from [5, 6]
+c 93 130 9 h
+169 22 for i in range(n):
+174 23 yield i
+181 24 return "done " + str(n)
+c 160 193 21 count
+233 28 r = yield from count(2)
+246 29 print(r)
+253 30 s = yield from count(1)
+266 31 print(s)
+c 223 275 27 outer
+314 35 if tree is None:
+316 36 return
+322 37 left, v, right = tree
+334 38 yield from walk(left)
+349 39 yield v
+360 40 yield from walk(right)
+c 305 377 34 walk
+416 55 yield from s
+428 56 yield from ("x", "yz")
+c 407 443 54 words
+482 82 if n > 0:
+484 83 yield n
+494 84 yield from down(n - 1)
+c 473 510 81 down
+549 88 if n >= 10:
+550 89 for d in digits(n // 10):
+553 90 yield d
+559 89 for d in digits(n // 10):
+566 91 yield n % 10
+c 540 578 87 digits
+614 50 for k in self.kids:
+627 51 yield from k
+c 608 647 48 Node___iter__
+661 49 yield self.v
+671 50 for k in self.kids:
+c 651 692 48 Node___iter__
+738 74 if self.left:
+740 75 yield from self.left.walk()
+759 76 yield self.v
+768 77 if self.right:
+770 78 yield from self.right.walk()
+c 729 791 73 Tree_walk
+818 44 def __init__(self, v, kids):
+820 45 self.v = v
+821 46 self.kids = kids
+825 48 def __iter__(self):
+f 826 830 48 __iter__
+833 68 def __init__(self, v, left=None, right=None):
+835 69 self.v = v
+836 70 self.left = left
+837 71 self.right = right
+841 73 def walk(self):
+f 842 846 73 walk
+849 14 def total():
+853 15 t = 0
+855 16 for x in h():
+857 17 t += x
+859 16 for x in h():
+860 18 return t
+f 850 861 14 total
+864 0 
+876 59 print(total(), list(h()))
+889 60 for x in outer():
+894 61 print(x)
+897 60 for x in outer():
+899 62 print(list(Node(1, [Node(2, []), Node(3, [Node(4, [])])])))
+910 63 print(list(words("abc")))
+920 64 print(list(walk(((None, 1, None), 2, None))))
+931 94 print(list(Tree(2, Tree(1), Tree(3)).walk()))
+947 95 print(list(down(3)), list(digits(1203)))
+f 865 964 1 <module>
+968 0 
+g 1146
+g 1150
+g 1179
+g 1187

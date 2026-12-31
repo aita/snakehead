@@ -44,6 +44,7 @@ SNK_SMALL Optional<str> matched(Pair* m, Int x)
     } else {
         return Optional<str>{py::some, m->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 1})};
     }
+    return Optional<str>{py::nothing};
 }
 
 Any lambda_closure_0::operator()(Any q)
@@ -58,10 +59,11 @@ Any lambda_closure_0::operator()(Any q)
 
 Any lambda_closure_1::operator()(Any q)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 30, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 30, Any);  SNK_ROOTS(q, (fn<Any(Any)>) tmp_1);
 
     // L30: q + 1
-    fn<Any(Any)> tmp_1 = lambda_closure_0{};  SNK_ROOTS(q, tmp_1);
+
+    fn<Any(Any)> tmp_1 = fn<Any(Any)>::anew(lambda_closure_0{});  SNK_KEEP(tmp_1); SNK_GC();
     bool tmp_2 = py::dyn::is_omitted(q);  SNK_CHECK_GC(30);
     Any tmp_3 = tmp_2 ? _dyn_default_30_7_0 : q;  SNK_DROP(q);
     Any result_1 = tmp_1(tmp_3);  SNK_DROP(tmp_1); SNK_CHECK(30); SNK_GC_WITH(result_1);
@@ -104,10 +106,13 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             dynamic_index_apart_places::p->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 1})));
             SNK_GC();
-            SNK_ROOTS((fn<Any(Any)>) tmp_1, (Any) held30, (Any) held30_2, (str) held30_3);
+            SNK_ROOTS((Int) tmp_1, (fn<Any(Any)>) tmp_2, (Any) held30, (Any) held30_2,
+                    (str) held30_3);
+    // L27: print(Body.x, Body.y, matched(p, 1), matched(p, 2))
 
-    py::print(dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_x,
-            dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_y,
+    Int tmp_1 = py::unbox_int(dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_x, nullptr);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    py::print(tmp_1, dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_y,
             dynamic_index_apart_places::union_text_(
             dynamic_index_apart_places::matched(dynamic_index_apart_places::p, 1)),
             dynamic_index_apart_places::union_text_(
@@ -115,12 +120,12 @@ void snk_h_top()
             SNK_CHECK_GC(27);
 
     // L30: print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
-    fn<Any(Any)> tmp_1 = lambda_closure_2{};  SNK_KEEP(tmp_1);
-    Any result_1 = tmp_1(py::box(dynamic_index_apart_places::p->snk_h_ov240_ZuZugetitem_Zu(7)));
-            SNK_DROP(tmp_1); SNK_CHECK(30); SNK_GC_WITH(result_1);
+    fn<Any(Any)> tmp_2 = fn<Any(Any)>::anew(lambda_closure_2{});  SNK_KEEP(tmp_2); SNK_GC();
+    Any result_1 = tmp_2(py::box(dynamic_index_apart_places::p->snk_h_ov240_ZuZugetitem_Zu(7)));
+            SNK_DROP(tmp_2); SNK_CHECK(30); SNK_GC_WITH(result_1);
     Any held30 = py::dyn::call(result_1, {});  SNK_KEEP(held30); SNK_CHECK(30);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
 
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_WITH(comp); SNK_POLL(30);
 

@@ -98,7 +98,8 @@ void snk_h_top()
             list<fn<bool()>>{callable_module_function::yes, callable_module_function::no});
     callable_module_function::fs.append(callable_module_function::yes);
     // L49: print([f() for f in fs])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(callable_module_function::fs));
+            SNK_KEEP(comp);
     {
         auto&& held = callable_module_function::fs;  SNK_KEEP(held);
         for (fn<bool()> f : held) {  SNK_KEEP(f); SNK_GC_POLL(49);
@@ -113,7 +114,7 @@ void snk_h_top()
             {"n", callable_module_function::no}});
     callable_module_function::table.set("z", callable_module_function::yes);
     // L53: print(sorted((k, v()) for k, v in table.items()))
-    list<std::pair<str, bool>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<str, bool>> comp_2 = list<std::pair<str, bool>>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = callable_module_function::table.items();  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();

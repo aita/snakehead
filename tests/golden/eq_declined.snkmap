@@ -53,20 +53,20 @@ f 135 141 69 __eq__
 150 76 def main() -> None:
 159 77 rex, dog, pug, cat = Animal("rex"), Dog("rex", "lab"), Dog("rex", "pug"), Cat("rex")
 164 78 all_: list[Animal] = [rex, dog, pug, cat, Kennel("rex", "lab")]
-173 79 for a in all_:
-175 80 print([a == b for b in all_], [a != b for b in all_])
-190 81 print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
-201 82 dogs: list[Animal] = [dog]
-204 83 print(rex in dogs, all_.index(dog), all_.count(pug), [rex, dog] == [dog, rex], [dog] == [pug])
-211 84 print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
-220 85 owners: dict[Animal, int] = {dog: 1}
-222 86 print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
-228 87 none, other, one = Draft(None), Draft(None), Draft(1)
-232 88 print(none == none, none == other, none != none, none != other)
-242 89 print(none == one, one == none, one == Draft(1), one != none)
-252 90 print(none in [none], none in [other], [none].index(none))
-256 91 o, z = Odd(1), Odd(0)
-259 92 print(o != z, z != o, z != z, z != Odd(0), o != o)
-f 151 273 76 main
-276 95 main()
-f 277 281 1 <module>
+174 79 for a in all_:
+178 80 print([a == b for b in all_], [a != b for b in all_])
+195 81 print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
+206 82 dogs: list[Animal] = [dog]
+209 83 print(rex in dogs, all_.index(dog), all_.count(pug), [rex, dog] == [dog, rex], [dog] == [pug])
+216 84 print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
+225 85 owners: dict[Animal, int] = {dog: 1}
+227 86 print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
+233 87 none, other, one = Draft(None), Draft(None), Draft(1)
+237 88 print(none == none, none == other, none != none, none != other)
+247 89 print(none == one, one == none, one == Draft(1), one != none)
+257 90 print(none in [none], none in [other], [none].index(none))
+261 91 o, z = Odd(1), Odd(0)
+264 92 print(o != z, z != o, z != z, z != Odd(0), o != o)
+f 151 278 76 main
+281 95 main()
+f 282 286 1 <module>

@@ -479,7 +479,7 @@ list<Int> pairs(Int a)
 {
     SNK_DEF("pairs", 96, list<Int>);
 
-    list<Int> comp;  SNK_ROOTS(a, comp, (Int) tmp_1);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(a, comp, (Int) tmp_1);
     for (std::int64_t x = 0; x < 3; ) {  SNK_GC_POLL(97);
         const std::int64_t x_end_1 = py::range_block_end(x, 3, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
@@ -809,8 +809,8 @@ Int raised(Int n)
                 SNK_TRY {
                     // L144: a = a // (i % 3) + f(i)
                     Int floordiv_2{};
-                    SNK_REQUIRE(py::own::floordiv<2>(a, Int(i) % 3, floordiv_2), 144);
-                            SNK_KEEP(floordiv_2);
+                    SNK_REQUIRE(py::own::floordiv<2>(a, py::small(py::mod64(i, 3)), floordiv_2),
+                            144);  SNK_KEEP(floordiv_2);
                     Int f_3 = released_int_shapes::f(i);  SNK_CHECK(144);
                     py::replace(a, py::own::add<1>(floordiv_2, f_3));  SNK_KEEP(a);
                 } SNK_EXCEPT(ZeroDivisionError) {

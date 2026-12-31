@@ -117,7 +117,7 @@ SNK_SMALL Any L::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             SNK_ROOTS(this, _dyn_a, _dyn_k, a, k, tmp_1, (Any) tmp_2, (Any) tmp_3);
     Any tmp_2 = py::dyn::method_there(site_snk_special_call_1, tmp_1);
             SNK_KEEP(tmp_2); SNK_CHECK(13);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_KEEP(tmp_3); SNK_CHECK(13);
     Any tmp_4 = py::dyn::run(py::dyn::Op(36), "_snk_special___call__/*", {tmp_2, a, tmp_3});
             SNK_DROP(_dyn_a, _dyn_k, a, k, tmp_1, tmp_2, tmp_3); SNK_CHECK(13); SNK_GC_WITH(tmp_4);
     return tmp_4;
@@ -454,12 +454,12 @@ list<Any> g(Any q)
 {
     SNK_DEF("g", 65, list<Any>);
     SNK_ROOTS(q, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (Any) tmp_5, (str) tmp_6,
-            (Any) tmp_7, (Int) tmp_8, (Any) tmp_9, (Any) tmp_11, (list<Int>) tmp_12, (Int) value_1,
+            (Any) tmp_7, (Int) tmp_8, (Any) tmp_9, (Any) tmp_11, (list<Int>) tmp_12, (Int) value_2,
             (Int) item_1, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
             (Any) tmp_21, (list<Any>) r);
 
     py::dyn::setitem(q, py::box(Int(1)), py::box(Int(2)));  SNK_CHECK_GC(66);
-    py::dyn::run(py::dyn::Op(46), "", {q, py::box(Int(3))});  SNK_CHECK_GC(67);
+    py::dyn::delitem(q, py::box(Int(3)));  SNK_CHECK_GC(67);
     // L68: r = [
     //          1 + q,
     //          repr(q),
@@ -492,18 +492,18 @@ list<Any> g(Any q)
     Any tmp_11 = py::box(
             py::line_arg(tmp_10));  SNK_KEEP(tmp_11); SNK_GC();
     list<Int> tmp_12 = list<Int>{5, 6, 7};  SNK_KEEP(tmp_12);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_2;  SNK_KEEP(value_2);
     if (py::any_is_int(q)) {
         Int tmp_13 = py::dyn::to_int(q);  SNK_CHECK(75);
-        value_1 = tmp_13;  SNK_KEEP(value_1);
+        value_2 = tmp_13;  SNK_KEEP(value_2);
     } else {
         Any tmp_14 = py::dyn::run(py::dyn::Op(49), "seq_index", {q, py::box(str("list"))});
                 SNK_CHECK(75); SNK_GC_WITH(tmp_14);
         Int tmp_15 = py::dyn::to_int(tmp_14);  SNK_CHECK(75);
-        value_1 = tmp_15;  SNK_KEEP(value_1);
+        value_2 = tmp_15;  SNK_KEEP(value_2);
     }
     Int item_1{};
-    SNK_REQUIRE(tmp_12.item(value_1, item_1), 75);  SNK_KEEP(item_1);
+    SNK_REQUIRE(tmp_12.item(value_2, item_1), 75);  SNK_KEEP(item_1);
     Any tmp_16 = py::box(
             py::line_arg(item_1));  SNK_KEEP(tmp_16); SNK_GC();
     Any tmp_17 = py::dyn::neg(q);  SNK_KEEP(tmp_17); SNK_CHECK(76);
@@ -541,13 +541,13 @@ SNK_SMALL Any k(Any o)
 
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
+    static constinit const py::dyn::Site site_x_3{"x"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L126: return o.x(3), hasattr(o, "x"), callable(o.x)
     Any tmp_1 = py::dyn::callmethod(site_x_1, o, {py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(126);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("x"))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(126);
-    Any tmp_3 = py::dyn::getattr(site_x_2, o);  SNK_KEEP(tmp_3); SNK_CHECK(126);
+    Any tmp_2 = py::box(py::dyn::hasattr_of(site_x_2, o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(126);
+    Any tmp_3 = py::dyn::getattr(site_x_3, o);  SNK_KEEP(tmp_3); SNK_CHECK(126);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "callable", {tmp_3});
             SNK_DROP(o, tmp_3); SNK_CHECK(126); SNK_GC_WITH(tmp_4);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, tmp_4});
@@ -874,11 +874,11 @@ void snk_h_top()
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
                     (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
                     (Any) tmp_24, (py::shadow::ErasedWide) held_2, (Q*) q_item_1, (Q*) q_1,
-                    (list<Any>) g_1, (Any) tmp_25, (py::shadow::ErasedWide) held_3, (P*) s_item_1,
-                    (P*) s_1, (Any) held122, (P*) s_2, (Any) held122_2, (Any) held129,
-                    (Any) held129_2);
+                    (list<Any>) g_1, (Any) tmp_25, (Any) tmp_26, (py::shadow::ErasedWide) held_3,
+                    (P*) s_item_1, (P*) s_1, (Any) held122, (P*) s_2, (Any) held122_2,
+                    (Any) held129, (Any) held129_2);
     // L7: __eq__ = lambda self, o: True
-    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 2}; return &info; }(),
@@ -889,7 +889,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZueq_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZueq_Zu);
     // L8: __len__ = lambda self: 3
-    Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_2 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 1}; return &info; }(),
@@ -900,7 +900,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZulen_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZulen_Zu);
     // L9: __str__ = lambda self: "L!"
-    Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
+    Any tmp_3 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 1}; return &info; }(),
@@ -911,7 +911,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZustr_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZustr_Zu);
     // L10: __add__ = lambda self, o: ("add", o)
-    Any tmp_4 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_3{}),
+    Any tmp_4 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 2}; return &info; }(),
@@ -922,7 +922,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuadd_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuadd_Zu);
     // L11: __getitem__ = lambda self, i: i * 2
-    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_4{}),
+    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_4{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"i", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 2}; return &info; }(),
@@ -933,7 +933,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZugetitem_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZugetitem_Zu);
     // L12: __contains__ = lambda self, x: x == 5
-    Any tmp_6 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_5{}),
+    Any tmp_6 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_5{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 2}; return &info; }(),
@@ -944,7 +944,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucontains_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucontains_Zu);
     // L13: __call__ = lambda self, x: x + 1
-    Any tmp_7 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_6{}),
+    Any tmp_7 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_6{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 2}; return &info; }(),
@@ -955,7 +955,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucall_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucall_Zu);
     // L14: __bool__ = lambda self: False
-    Any tmp_8 = py::dyn::function(fn<Any(Any)>(lambda_closure_7{}),
+    Any tmp_8 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_7{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 1}; return &info; }(),
@@ -966,7 +966,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZubool_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZubool_Zu);
     // L15: __lt__ = lambda self, o: True
-    Any tmp_9 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_8{}),
+    Any tmp_9 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_8{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 2}; return &info; }(),
@@ -977,7 +977,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZult_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZult_Zu);
     // L16: __iter__ = lambda self: iter([1, 2])
-    Any tmp_10 = py::dyn::function(fn<Any(Any)>(lambda_closure_9{}),
+    Any tmp_10 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_9{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 1}; return &info; }(),
@@ -988,7 +988,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuiter_Zu);
     // L17: __hash__ = lambda self: 7
-    Any tmp_11 = py::dyn::function(fn<Any(Any)>(lambda_closure_10{}),
+    Any tmp_11 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_10{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"L.<lambda>", ps, 1}; return &info; }(),
@@ -1014,7 +1014,7 @@ void snk_h_top()
         }
     }
     // L50: __radd__ = lambda self, o: "ql"
-    Any tmp_12 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_11{}),
+    Any tmp_12 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_11{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 2}; return &info; }(),
@@ -1025,7 +1025,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuradd_Zu);
     // L51: __repr__ = lambda self: "Q!"
-    Any tmp_13 = py::dyn::function(fn<Any(Any)>(lambda_closure_12{}),
+    Any tmp_13 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_12{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 1}; return &info; }(),
@@ -1036,7 +1036,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZurepr_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZurepr_Zu);
     // L52: __format__ = lambda self, spec: "F" + spec
-    Any tmp_14 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_13{}),
+    Any tmp_14 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_13{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"spec", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 2}; return &info; }(),
@@ -1047,7 +1047,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuformat_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuformat_Zu);
     // L53: __iadd__ = lambda self, o: "i"
-    Any tmp_15 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_14{}),
+    Any tmp_15 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_14{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 2}; return &info; }(),
@@ -1058,7 +1058,9 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuiadd_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuiadd_Zu);
     // L54: __setitem__ = lambda self, k, v: print("set", k, v)
-    Any tmp_16 = py::dyn::function(fn<Any(Any, Any, Any)>(lambda_closure_15{}),
+    Any tmp_16 =
+            py::dyn::function(fn<Any(Any, Any, Any)>(
+            fn<Any(Any, Any, Any)>::anew(lambda_closure_15{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"k", 0, false}, {"v", 0, false}};
@@ -1070,7 +1072,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZusetitem_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZusetitem_Zu);
     // L55: __delitem__ = lambda self, k: print("del", k)
-    Any tmp_17 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_16{}),
+    Any tmp_17 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_16{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"k", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 2}; return &info; }(),
@@ -1081,7 +1083,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZudelitem_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZudelitem_Zu);
     // L56: __int__ = lambda self: 9
-    Any tmp_18 = py::dyn::function(fn<Any(Any)>(lambda_closure_17{}),
+    Any tmp_18 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_17{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 1}; return &info; }(),
@@ -1092,7 +1094,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuint_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuint_Zu);
     // L57: __float__ = lambda self: 1.5
-    Any tmp_19 = py::dyn::function(fn<Any(Any)>(lambda_closure_18{}),
+    Any tmp_19 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_18{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 1}; return &info; }(),
@@ -1103,7 +1105,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZufloat_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZufloat_Zu);
     // L58: __index__ = lambda self: 2
-    Any tmp_20 = py::dyn::function(fn<Any(Any)>(lambda_closure_19{}),
+    Any tmp_20 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_19{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 1}; return &info; }(),
@@ -1114,7 +1116,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuindex_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuindex_Zu);
     // L59: __neg__ = lambda self: "neg"
-    Any tmp_21 = py::dyn::function(fn<Any(Any)>(lambda_closure_20{}),
+    Any tmp_21 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_20{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 1}; return &info; }(),
@@ -1125,7 +1127,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuneg_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuneg_Zu);
     // L60: __abs__ = lambda self: "abs"
-    Any tmp_22 = py::dyn::function(fn<Any(Any)>(lambda_closure_21{}),
+    Any tmp_22 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_21{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 1}; return &info; }(),
@@ -1136,7 +1138,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuabs_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuabs_Zu);
     // L61: __enter__ = lambda self: "in"
-    Any tmp_23 = py::dyn::function(fn<Any(Any)>(lambda_closure_22{}),
+    Any tmp_23 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_22{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 1}; return &info; }(),
@@ -1147,7 +1149,7 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuenter_Zu);
     // L62: __reversed__ = lambda self: iter("rev")
-    Any tmp_24 = py::dyn::function(fn<Any(Any)>(lambda_closure_23{}),
+    Any tmp_24 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_23{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Q.<lambda>", ps, 1}; return &info; }(),
@@ -1174,7 +1176,7 @@ void snk_h_top()
         }
     }
     // L100: x = lambda self, q: q * 2
-    Any tmp_25 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_24{}),
+    Any tmp_25 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_24{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"q", 0, false}};
             static constexpr py::dyn::FuncInfo info{"S.<lambda>", ps, 2}; return &info; }(),
@@ -1182,8 +1184,8 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_25); SNK_CHECK_GC(100);
     dynamic_class_lambdas::snk_u_Zudyncls_SZd_x = py::stored_global<Any>(tmp_25);  SNK_CHECK(100);
     dynamic_class_lambdas::snk_h_set_Zudyncls_SZd_x = true;
-    dynamic_class_lambdas::snk_u_Zudyncls_TZd_x =
-            py::stored_global<Any>(
+    // L108: x = other
+    Any tmp_26 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_class_lambdas::other>,
             fn<std::pair<str, Int>(T*, Int)>>(dynamic_class_lambdas::other,
             []() -> const py::dyn::FuncInfo* {
@@ -1192,19 +1194,20 @@ void snk_h_top()
             [](const fn<std::pair<str, Int>(T*, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_object<T>(a[0], false);
             const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-            return py::box(f(a0_, a1_)); }));  SNK_GC();
+            return py::box(f(a0_, a1_)); });  SNK_KEEP(tmp_26); SNK_CHECK_GC(108);
+    dynamic_class_lambdas::snk_u_Zudyncls_TZd_x = py::stored_global<Any>(tmp_26);  SNK_CHECK(108);
     dynamic_class_lambdas::snk_h_set_Zudyncls_TZd_x = true;
     // L109: y = lambda self: "Ty"
-    Any tmp_26 = py::dyn::function(fn<Any(Any)>(lambda_closure_25{}),
+    Any tmp_27 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_25{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"T.<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
             SNK_DROP(tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23);
-            SNK_DROP(tmp_24, tmp_25, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK(109); SNK_GC_WITH(tmp_26);
-    dynamic_class_lambdas::snk_u_Zudyncls_TZd_y = py::stored_global<Any>(tmp_26);  SNK_CHECK(109);
+            SNK_DROP(tmp_24, tmp_25, tmp_26, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+            SNK_DROP(tmp_8, tmp_9); SNK_CHECK(109); SNK_GC_WITH(tmp_27);
+    dynamic_class_lambdas::snk_u_Zudyncls_TZd_y = py::stored_global<Any>(tmp_27);  SNK_CHECK(109);
     dynamic_class_lambdas::snk_h_set_Zudyncls_TZd_y = true;
     dynamic_class_lambdas::snk_u_Zudyncls_VZd_x = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_class_lambdas::snk_h_set_Zudyncls_VZd_x = true;
@@ -1241,8 +1244,8 @@ void snk_h_top()
         dynamic_class_lambdas::k(py::box(py::make<V>()));  SNK_CHECK_GC(131);
     } SNK_EXCEPT(TypeError, e) {
         // L133: print(e)
-        str tmp_27 = py::exception_str(e);  SNK_CHECK(133); SNK_GC_WITH(tmp_27);
-        py::print(tmp_27);  SNK_CHECK_GC(133);
+        str tmp_28 = py::exception_str(e);  SNK_CHECK(133); SNK_GC_WITH(tmp_28);
+        py::print(tmp_28);  SNK_CHECK_GC(133);
     } SNK_END_TRY
 }
 

@@ -51,81 +51,93 @@ if __name__ == "__main__":
 
 # The words of the comment, and the command line's options that say the same: the C++ is that of the latter
 SAME_CPP = [
-    ("no-bigint", ["--no-bigint"]),
     ("int=64", ["--int", "64"]),
     ("int=32", ["--int=32"]),
     ("int=native", ["--int", "native"]),
     ("threads=racy", ["--threads=racy"]),
-    ("modules", ["--modules"]),
-    ("no-eager-free", ["--no-eager-free"]),
-    ("assert-ranges", ["--assert-ranges"]),
-    ("host-threads", ["--host-threads"]),
-    ("host-shares", ["--host-shares"]),
-    ("no-bigint, modules,assert-ranges", ["--no-bigint", "--modules", "--assert-ranges"]),
+    ("cxx-modules", ["--cxx-modules"]),
+    ("no-eager-free", ["-X", "no-eager-free"]),
+    ("assert-ranges", ["-X", "assert-ranges"]),
+    ("host-threads", ["-X", "host-threads"]),
+    ("host-shares", ["-X", "host-shares"]),
+    ("host-enters", ["-X", "host-enters"]),
+    ("int=native, cxx-modules,assert-ranges", ["--int=native", "--cxx-modules", "-X", "assert-ranges"]),
     ("dynamic", ["--dynamic"]),
 ]
 
 # A file's text, options, and what the answer says (an error, or where the options are from; "\0": from its start)
 SAID = [
-    ("# snakehead: no-bigit\n", [], "1:14: error: there is no option no-bigit: did you mean no-bigint?"),
+    ("# snakehead: pedantik\n", [], "1:14: error: there is no option pedantik: did you mean pedantic?"),
+    # what an option was called before 0.5
+    ("# snakehead: no-bigint\n", [], "1:14: error: there is no option no-bigint any more: write int=native"),
+    ("# snakehead: no-modules\n", [], "write cxx-modules=off"),
+    ("# snakehead: libs=system\n", [], "write c-libs=system"),
+    ("# snakehead: kind=bundle\n", [], "write vm, standalone"),
+    ("# snakehead: kind=native\n", [], "there is no option kind any more: leave it out"),
+    ("# snakehead: no-cpython-diff-warnings\n", [], "write cpython-diff-warnings=off"),
+    ("x = 1\n", ["PROJECT", "build(bigint=False)"], 'there is no bigint= any more: write int="native"'),
+    ("x = 1\n", ["PROJECT", 'build(kind="bundle")'], "there is no kind= any more"),
+    ("x = 1\n", ["PROJECT", "build(standalone=True)"], "takes standalone= only with vm=True"),
+    ("x = 1\n", ["PROJECT", 'build(vm=True, target="wasm")'], "takes vm= or target=, not both"),
+    ("x = 1\n", ["--report=options", "PROJECT", 'build(threads="racy", gc="mini")'], "threads=racy                 snakehead.build\ngc=mini                      snakehead.build\n"),
     ("# snakehead: something\n", [], "1:14: error: there is no option something\n"),
-    ("# snakehead: dynamic, --no-bigint\n", [], "1:23: error: an option has no dashes in this comment: write no-bigint"),
+    ("# snakehead: dynamic, --pedantic\n", [], "1:23: error: an option has no dashes in this comment: write pedantic"),
     ("# snakehead: gc=big\n", [], "1:14: error: gc takes mini, incremental or default, not big"),
     ("# snakehead: gc\n", [], "1:14: error: gc takes a value: gc=mini, gc=incremental or gc=default"),
     ("# snakehead: threads=always\n", [], "1:14: error: threads takes racy or atomic, not always"),
     ("# snakehead: hash-seed=x\n", [], "1:14: error: hash-seed takes a number, 0 to 4294967295, not x"),
     ("# snakehead: hash-seed=4294967296\n", [], "1:14: error: hash-seed takes a number, 0 to 4294967295, not 4294967296"),
     ("# snakehead: hash-seed\n", [], "1:14: error: hash-seed takes a value: hash-seed=N, a number, 0 to 4294967295"),
-    ("# snakehead: hash-seed=5\n", ["--show-options"], "hash-seed=5                  program.py:1\n"),
-    ("# snakehead: hash-seed=5\n", ["--show-options", "--hash-seed", "6"], "hash-seed=6                  the command line\n"),
-    ("x = 1\n", ["--show-options", "PROJECT", "build(hash_seed=7)"], "hash-seed=7                  snakehead.build\n"),
+    ("# snakehead: hash-seed=5\n", ["--report=options"], "hash-seed=5                  program.py:1\n"),
+    ("# snakehead: hash-seed=5\n", ["--report=options", "--hash-seed", "6"], "hash-seed=6                  the command line\n"),
+    ("x = 1\n", ["--report=options", "PROJECT", "build(hash_seed=7)"], "hash-seed=7                  snakehead.build\n"),
     ("x = 1\n", ["PROJECT", 'build(hash_seed="random")'], "hash_seed= takes a number, 0 to 4294967295"),
-    ("# snakehead: modules=yes\n", [], "1:14: error: modules takes no value here"),
-    ("# snakehead: no-bigint\n# snakehead: int=64\n", [], "2:14: error: int=64 contradicts no-bigint of line 1"),
-    ("# snakehead: pedantic, no-pedantic\n", [], "1:24: error: no-pedantic contradicts pedantic\n"),
+    ("# snakehead: cxx-modules=yes\n", [], "1:14: error: cxx-modules takes on or off, not yes"),
+    ("# snakehead: int=native\n# snakehead: int=64\n", [], "2:14: error: int=64 contradicts int=native of line 1"),
+    ("# snakehead: pedantic, pedantic=off\n", [], "1:24: error: pedantic=off contradicts pedantic\n"),
     ("# snakehead: release\n", [], "1:14: error: release is no option of the source, as the same program is built both ways: "
      "give --release on the command line, or build(release=True) in snakehead.build"),
     ("# snakehead: cc=clang\n", [], "1:14: error: cc is no option of the source, but of the machine or of one command"),
     ("# snakehead: dynamic, ignore[untyped]\n", [], "is about its own line: write it as a comment of its own"),
     # where it stands: after a docstring, in several lines; a repeated word says nothing new
-    ('"""What it is."""\n\n# snakehead: no-bigint, no-bigint\n# snakehead: gc=mini\n', ["--show-options"], "no-bigint                    program.py:3\n"),
-    ("# snakehead: kind=native, bytecode, gc=mini\n", ["--show-options"], "kind=native,bytecode         program.py:1\n"),
+    ('"""What it is."""\n\n# snakehead: int=native, int=native\n# snakehead: gc=mini\n', ["--report=options"], "int=native                   program.py:3\n"),
+    ("# snakehead: vm, standalone, gc=mini\n", ["--report=options"], "vm                           program.py:1\nstandalone                   program.py:1\n"),
     ('"""\n# snakehead: no-such-option\n"""\n', [], "ok"),
     ('x = """\n# snakehead: no-such-option\n"""\n', [], "ok"),
-    ("import sys\n# snakehead: no-bigint\n", [], "2:1: warning: this comes too late to count"),
-    ("\n" * 10 + "# snakehead: no-bigint\n", [], "11:1: warning: this comes too late to count"),
-    ("x = 1  # snakehead: no-bigint\n", [], "1:8: warning: this does not count: a comment with options stands on a line of its own"),
-    ("#snakehead: no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
-    ("# Snakehead: a sentence\n", ["--show-options"], "program.py: ok"),
-    ("#\tsnakehead: no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
-    ("#\u00a0snakehead: no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
-    ("## snakehead : no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
-    ("# snakehead no-bigint\n", [], "1:1: warning: this is not written as the compiler reads it"),
-    ("# snakehead check says more\n", ["--show-options"], "program.py: ok"),
+    ("import sys\n# snakehead: static-cxx\n", [], "2:1: warning: this comes too late to count"),
+    ("\n" * 10 + "# snakehead: static-cxx\n", [], "11:1: warning: this comes too late to count"),
+    ("x = 1  # snakehead: static-cxx\n", [], "1:8: warning: this does not count: a comment with options stands on a line of its own"),
+    ("#snakehead: static-cxx\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("# Snakehead: a sentence\n", ["--report=options"], "program.py: ok"),
+    ("#\tsnakehead: static-cxx\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("#\u00a0snakehead: static-cxx\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("## snakehead : static-cxx\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("# snakehead static-cxx\n", [], "1:1: warning: this is not written as the compiler reads it"),
+    ("# snakehead check says more\n", ["--report=options"], "program.py: ok"),
     ("# snakehead:\n", [], "1:1: warning: this names no option"),
     ("# snakehead: ignored\n", [], "there is no option ignored"),
-    ("# snakehead: ignore[untyped], no-bigint\n", [], "1:1: warning: what follows ignore[...] does nothing"),
+    ("# snakehead: ignore[untyped], static-cxx\n", [], "1:1: warning: what follows ignore[...] does nothing"),
     ("# snakehead: gc mini\n", [], "an option's value stands after a =: write gc=mini"),
-    ("# snakehead: no-bigint  # why\n", [], "a note cannot follow the options on their line"),
+    ("# snakehead: static-cxx  # why\n", [], "a note cannot follow the options on their line"),
     # the comment alone counts, not what looks like it: a file that has only the plain marker is not parsed for it
-    ('x = """\n# snakehead: dynamic\n"""\n', ["--show-options"], "\0program.py: ok"),
-    ('"""\n# snakehead: dynamic\n"""\n', ["--show-options"], "\0program.py: ok"),
+    ('x = """\n# snakehead: dynamic\n"""\n', ["--report=options"], "\0program.py: ok"),
+    ('"""\n# snakehead: dynamic\n"""\n', ["--report=options"], "\0program.py: ok"),
     ("import sys\n# snakehead: dynamic\n", [], "2:1: warning: this comes too late to count"),
     ("def f() -> int:\n    # snakehead: dynamic\n    return 1\nf()\n", [], "2:5: warning: this comes too late to count"),
-    ("# snakehead: no-pedantic\n", ["--show-options", "PROJECT", "build(pedantic=True)"], "no-pedantic                  program.py:1, for that module"),
+    ("# snakehead: pedantic=off\n", ["--report=options", "PROJECT", "build(pedantic=True)"], "pedantic=off                 program.py:1, for that module"),
     # ignore[...] is another comment
     ("# snakehead: ignore[cpython-diff]\n", [], "ok"),
     # the command line, then the comment, then the project file
-    ("# snakehead: int=64\n", ["--show-options"], "int=64                       program.py:1\n"),
-    ("# snakehead: int=64\n", ["--show-options", "--int", "32"], "int=32                       the command line\n"),
-    ("# snakehead: int=big\nassert 2**64 > 0\n", ["--show-options", "PROJECT", 'build(int=32, static_cxx=True)'], "static-cxx                   snakehead.build\n"),
-    ("x = 1\n", ["--show-options", "PROJECT", "build(separate_methods=True)"], "separate-methods             snakehead.build\n"),
-    ("x = 1\n", ["--show-options", "PROJECT", "build(int=32)"], "int=32                       snakehead.build\n"),
+    ("# snakehead: int=64\n", ["--report=options"], "int=64                       program.py:1\n"),
+    ("# snakehead: int=64\n", ["--report=options", "--int", "32"], "int=32                       the command line\n"),
+    ("# snakehead: int=big\nassert 2**64 > 0\n", ["--report=options", "PROJECT", 'build(int=32, static_cxx=True)'], "static-cxx                   snakehead.build\n"),
+    ("x = 1\n", ["--report=options", "PROJECT", "build(separate_methods=True)"], "separate-methods             snakehead.build\n"),
+    ("x = 1\n", ["--report=options", "PROJECT", "build(int=32)"], "int=32                       snakehead.build\n"),
     ("# snakehead: dynamic, pedantic\nimport json\nd = json.loads('1')\nprint(d)\n", [], "[untyped]"),
     # the warnings' levels are the module's
     ("# snakehead: cpython-diff-warnings=error, int=64\nprint(2**64)\n", [], "error: differs from CPython"),
     ("# snakehead: cpython-diff-warnings=error, int=64\nprint(2**64)\n", ["--cpython-diff-warnings=warn"], "warning: differs from CPython"),
-    ("# snakehead: no-cpython-diff-warnings, int=64\nprint(2**64)\n", ["PROJECT", 'warnings(cpython_diff="error")'], "ok"),
+    ("# snakehead: cpython-diff-warnings=off, int=64\nprint(2**64)\n", ["PROJECT", 'warnings(cpython_diff="error")'], "ok"),
 ]
 
 # What the main file says, options, what the module it imports says, and the answer
@@ -133,13 +145,13 @@ IMPORTED = [
     ("", [], "int=64", "lib.py:1:14: error: this module is written for int=64, and the program is compiled with an int of any size"),
     ("", ["--int", "64"], "int=64", "ok"),
     ("int=64", [], "int=64", "ok"),
-    ("no-bigint", [], "int=64", "ok"),   # (the machine's int has 64 bits)
+    ("int=native", [], "int=64", "ok"),   # (the machine's int has 64 bits)
     ("int=64", ["--int", "big"], "int=64", "this module is written for int=64"),
     ("int=64", [], "int=big", "this module is written for int=big, and the program is compiled with an int of 64 bits"),
     ("", [], "int=big", "ok"),
     ("", [], "threads=racy", "this module is written for threads=racy"),
     # how a program is built is the main file's to say: the module may be a program too
-    ("", [], "gc=mini, kind=wasm, static-cxx, assert-ranges", "ok"),
+    ("", [], "gc=mini, target=wasm, static-cxx, assert-ranges", "ok"),
     ("", [], "gc=huge", "lib.py:1:14: error: gc takes mini"),
     ("", [], "release", "lib.py:1:14: error: release is no option of the source"),
     ("pedantic", [], "", "ok"),
@@ -162,14 +174,14 @@ def same_cpp(snakehead: Path, tmp: Path, job: tuple[int, str, list[str]]) -> str
         d = tmp / f"cpp{k}_{name}"
         d.mkdir()
         (d / "program.py").write_text(f"{first}\n{BODY}", encoding="utf-8")
-        r = run(snakehead, "cpp", "program.py", "-o", "out", *argv, cwd=d)
+        r = run(snakehead, "emit", "cpp", "program.py", "-o", "out", *argv, cwd=d)
         if r.returncode != 0:
             return f"{words} ({name}): exit {r.returncode}\n{r.stderr}"
         out.append(files(d / "out"))
     if out[0] != out[1]:
         return f"{words}: the C++ differs from that of {' '.join(options)}"
     # (some change nothing here: what they are of is not in the program)
-    if out[0] == out[2] and words not in ("no-eager-free", "host-threads", "host-shares", "assert-ranges", "dynamic"):
+    if out[0] == out[2] and words not in ("no-eager-free", "host-threads", "host-shares", "host-enters", "assert-ranges", "dynamic"):
         return f"{words}: the C++ is that of no option"
     return None
 
@@ -183,7 +195,7 @@ def said(snakehead: Path, tmp: Path, job: tuple[int, str, list[str], str]) -> st
         at = options.index("PROJECT")
         (d / "snakehead.build").write_text(options[at + 1] + "\n", encoding="utf-8")
         options = options[:at] + options[at + 2:]
-    r = run(snakehead, "check", "--no-ast-compare", "program.py", *options, cwd=d)
+    r = run(snakehead, "check", "-X", "no-ast-compare", "program.py", *options, cwd=d)
     answer = r.stderr + r.stdout
     return None if want in "\0" + answer else f"{text!r} {options}: expected {want!r}, got (exit {r.returncode})\n{answer}"
 
@@ -194,7 +206,7 @@ def imported(snakehead: Path, tmp: Path, job: tuple[int, str, list[str], str, st
     d.mkdir()
     (d / "program.py").write_text((f"# snakehead: {main}\n" if main else "") + "import lib\nprint(lib.x)\n", encoding="utf-8")
     (d / "lib.py").write_text((f"# snakehead: {lib}\n" if lib else "") + "x = 2\nif x == 3:\n    assert False\n", encoding="utf-8")
-    r = run(snakehead, "check", "--no-ast-compare", "program.py", *options, cwd=d)
+    r = run(snakehead, "check", "-X", "no-ast-compare", "program.py", *options, cwd=d)
     answer = r.stderr + r.stdout
     return None if want in answer else f"{main!r} {options} imports {lib!r}: expected {want!r}, got (exit {r.returncode})\n{answer}"
 
@@ -203,25 +215,27 @@ def builds(snakehead: Path, tmp: Path) -> list[str]:
     """How a program is built, by the comment and by the options: the same directories, objects and image."""
     out = []
     body = 'print("hi", 2**70)\n'
-    for name, first, options in (("comment", "# snakehead: gc=mini, static-cxx, libs=system, kind=native, bytecode", []),
-                                 ("options", "# (no option)", ["--gc", "mini", "--static-cxx", "--libs=system", "--kind=native,bytecode"])):
+    for name, first, options in (("comment", "# snakehead: gc=mini, static-cxx, c-libs=system, vm, standalone", []),
+                                 ("options", "# (no option)", ["--gc", "mini", "--c-libs=system", "--vm", "--standalone"])):
         d = tmp / f"build_{name}"
         d.mkdir()
         (d / "program.py").write_text(f"{first}\n{body}", encoding="utf-8")
         r = run(snakehead, "build", "program.py", *options, cwd=d)
         if r.returncode != 0:
             return [f"build ({name}): exit {r.returncode}\n{r.stderr[-1500:]}"]
-        # (the precompiled header is made once and kept: its list of files is beside the first build's alone)
-        out.append((sorted(n for n in files(d / "build") if not n.endswith(".pch.d")), {n: b for n, b in files(d / "build").items() if n.endswith(".shbc")}))
+        out.append((sorted(files(d / "build")), {n: b for n, b in files(d / "build").items() if not n.endswith(".txt")}))
     wrong = []
     if out[0][0] != out[1][0]:
         wrong.append(f"build: other files by the comment: {sorted(set(out[0][0]) ^ set(out[1][0]))}")
     if not out[0][1] or out[0][1] != out[1][1]:
-        wrong.append("build: the image differs")
-    # one kind on the command line wins over the comment's two
-    r = run(snakehead, "run", "program.py", "--kind=bytecode", cwd=tmp / "build_comment")
+        wrong.append("build: the program differs")
+    # the form on the command line stands for all that the comment says of it; run does not ask the comment
+    r = run(snakehead, "build", "program.py", "--vm", cwd=tmp / "build_comment")
+    if r.stdout.split() != ["build/bytecode/program.shbc"]:
+        wrong.append(f"build --vm: {r.stdout!r} {r.stderr[-800:]}")
+    r = run(snakehead, "run", "program.py", cwd=tmp / "build_comment")
     if r.stdout != f"hi {2**70}\n":
-        wrong.append(f"run --kind=bytecode: {r.stdout!r} {r.stderr[-800:]}")
+        wrong.append(f"run: {r.stdout!r} {r.stderr[-800:]}")
     return wrong
 
 
@@ -232,23 +246,24 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
     wrong = []
     (d / "small.py").write_text("# snakehead: int=64\nprint(1)\n", encoding="utf-8")
     (d / "main.py").write_text("print(1)\n", encoding="utf-8")
-    for argv in (["vm", "small.py"], ["vm", "--module", "small.py"]):
+    for argv, says in ((["build", "--vm", "small.py"], "the register VM has Python's int only"),
+                       (["run", "small.py"], "the register VM has Python's int only"), (["build", "--lib", "--vm", "small.py"], "a module that programs load has the int of the program that loads it")):
         r = run(snakehead, *argv, cwd=d)
-        if r.returncode == 0 or "the register VM has Python's int only" not in r.stderr:
-            wrong.append(f"{' '.join(argv)}: expected the VM's refusal, got (exit {r.returncode})\n{r.stderr}")
+        if r.returncode == 0 or says not in r.stderr:
+            wrong.append(f"{' '.join(argv)}: expected {says!r}, got (exit {r.returncode})\n{r.stderr}")
     # a module that is compiled alone has its warnings' levels, by the comment too; the REPL has no warnings
     text = "def r(n: int) -> int:\n    return 0 if n == 0 else r(n - 1)\n"
     (d / "alone.py").write_text(text, encoding="utf-8")
     (d / "levels.py").write_text("# snakehead: cpython-may-diff-warnings=error\n" + text, encoding="utf-8")
-    for argv, want in ((["vm", "--module", "alone.py", "--cpython-may-diff-warnings=error"], "error: may differ from CPython"),
-                       (["vm", "--module", "levels.py"], "error: may differ from CPython"),
+    for argv, want in ((["build", "--lib", "--vm", "alone.py", "--cpython-may-diff-warnings=error"], "error: may differ from CPython"),
+                       (["build", "--lib", "--vm", "levels.py"], "error: may differ from CPython"),
                        (["repl", "--pedantic", "main.py"], "--pedantic: the REPL gives no warnings")):
         r = run(snakehead, *argv, cwd=d)
         if r.returncode == 0 or want not in r.stderr:
             wrong.append(f"{' '.join(argv)}: expected {want!r}, got (exit {r.returncode})\n{r.stderr}")
     # (what only the C++ is built by is passed over)
-    (d / "both.py").write_text("# snakehead: static-cxx, gc=mini, no-eager-free\nprint(1)\n", encoding="utf-8")
-    for argv in (["vm", "both.py"], ["build", "--kind=bytecode", "both.py"]):
+    (d / "both.py").write_text("# snakehead: static-cxx, gc=mini, no-eager-free, threads=racy\nprint(1)\n", encoding="utf-8")
+    for argv in (["run", "both.py"], ["build", "--vm", "both.py"]):
         r = run(snakehead, *argv, cwd=d)
         if r.returncode != 0:
             wrong.append(f"{' '.join(argv)}: exit {r.returncode}\n{r.stderr}")
@@ -256,7 +271,7 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
     (d / "pack").mkdir()
     for words, want in (("int=32", "int=32                       "), ("int=33", "__main__.py:1:14: error: int takes")):
         (d / "pack" / "__main__.py").write_text(f"# snakehead: {words}\nprint(1)\n", encoding="utf-8")
-        r = run(snakehead, "check", "--no-ast-compare", "--show-options", "pack", cwd=d)
+        r = run(snakehead, "check", "-X", "no-ast-compare", "--report=options", "pack", cwd=d)
         if want not in r.stdout + r.stderr:
             wrong.append(f"a package with {words}: {r.stdout}{r.stderr}")
     # an installed package's own levels: passed over where a program imports it, not where it is the program
@@ -268,12 +283,12 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
     (d / "user.py").write_text("# snakehead: int=64\nfrom pack.part import BIG\nprint(BIG)\n", encoding="utf-8")
     (d / "snakehead.build").write_text('build(paths=["site-packages"])\n', encoding="utf-8")
     for file, want in (("user.py", "warning: differs from CPython"), ("site-packages/pack", "error: differs from CPython")):
-        r = run(snakehead, "check", "--no-ast-compare", file, cwd=d)
+        r = run(snakehead, "check", "-X", "no-ast-compare", file, cwd=d)
         if want not in r.stderr:
             wrong.append(f"{file}: expected {want!r}, got (exit {r.returncode})\n{r.stdout}{r.stderr}")
     # annotate reads the main file's options too, of each file it is given
-    (d / "whole.py").write_text("# snakehead: no-bigint\nimport wraps\nprint(wraps.x)\n", encoding="utf-8")
-    (d / "wraps.py").write_text("# snakehead: no-bigint\nx = 2\n", encoding="utf-8")
+    (d / "whole.py").write_text("# snakehead: int=native\nimport wraps\nprint(wraps.x)\n", encoding="utf-8")
+    (d / "wraps.py").write_text("# snakehead: int=native\nx = 2\n", encoding="utf-8")
     (d / "racy.py").write_text("# snakehead: threads=racy\nimport shares\nprint(shares.x)\n", encoding="utf-8")
     (d / "shares.py").write_text("# snakehead: threads=racy\nx = 2\n", encoding="utf-8")
     (d / "neither.py").write_text("import wraps\nprint(wraps.x)\n", encoding="utf-8")
@@ -281,7 +296,7 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
         r = run(snakehead, "annotate", "--check", *given, cwd=d)
         if r.returncode != code:
             wrong.append(f"annotate --check {given}: exit {r.returncode}, not {code}\n{r.stdout}{r.stderr}")
-    text = '"""Doc."""\n\n# snakehead: dynamic,pedantic\n# snakehead: gc=mini ,  kind=native, bytecode\nprint(1)\n'
+    text = '"""Doc."""\n\n# snakehead: dynamic,pedantic\n# snakehead: gc=mini ,  vm , standalone\nprint(1)\n'
     (d / "fmt.py").write_text(text, encoding="utf-8")
     run(snakehead, "fmt", "fmt.py", cwd=d)
     if (d / "fmt.py").read_text(encoding="utf-8") != text:

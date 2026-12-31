@@ -11,47 +11,47 @@ f 27 37 5 __init__
 40 27 def __init__(self, op, *args): self.op, self.args = op, args
 f 41 51 27 __init__
 54 11 def f(n):
-71 12 match n:
-82 13 case Other((x, *_)): return "other", x
-121 14 case Sub("s", (1, y)) | Sub("t", (y,)): return "sub", y
-251 15 case Node("neg", args=(Node(op),)): return "neg", op
-329 16 case Node(op, ()) if op != "z": return "leaf", op
-389 17 case Node(str() as s): return "node", s
-416 18 case Empty(_): return "no"
-431 19 case [Node("a"), Node(b)]: return "pair", b
-505 20 case _: return "none"
-516 12 match n:
-f 55 518 11 f
-521 28 def ev(n, env={}):
-547 29 match n:
-548 30 case int() | float(): return n
-552 31 case str() if n in env: return env[n]
-562 32 case str(): raise NameError(n)
-567 33 case Expr("neg", (x,)): return -ev(x, env)
-631 34 case Expr("+" | "add", [a, *rest]): return sum((ev(r, env) for r in rest), ev(a, env))
-l 708 719
-l 720 728
-748 35 case Expr(op="let", args=(str(name), v, body)): return ev(body, {**env, name: ev(v, env)})
-839 36 case {"op": op, **rest}: return (op, rest)
-881 37 case [x, y]: return [ev(x, env), ev(y, env)]
-907 38 case None: return "none"
-911 39 case _: return f"? {n!r:.10}"
-926 29 match n:
-f 522 928 28 ev
-931 0 
-944 4 __match_args__ = ("op", "args")
-947 8 __match_args__ = ("args",)
-949 10 __match_args__ = ("nope",)
-954 21 for n in [Other(1, 2, 3), Sub("s", 1, 2), Sub("t", 5), Node("neg", Node("q")), Node("k"), Node("z"), Empty(), [Node("a"), Node(7, 1)], 3, Node(3, 4)]: print(f(n), end=" ")
-1005 22 print()
-1006 26 __match_args__ = ("op", "args")
-1010 28 def ev(n, env={}):
-1014 40 print(ev(Expr("+", 1, Expr("neg", 2), 3.5)), ev(Expr("let", "x", 5, Expr("add", "x", "x"))), ev({"op": 1, "z": 2}), ev((1, 2)), ev(None), ev(set()))
-1051 41 try: ev("q")
-l 1052 1053
-1054 42 except NameError as e: print("name", e)
-l 1054 1055
-f 932 1056 1 <module>
-1060 0 
-g 1142
-g 1212
+85 12 match n:
+96 13 case Other((x, *_)): return "other", x
+135 14 case Sub("s", (1, y)) | Sub("t", (y,)): return "sub", y
+263 15 case Node("neg", args=(Node(op),)): return "neg", op
+340 16 case Node(op, ()) if op != "z": return "leaf", op
+398 17 case Node(str() as s): return "node", s
+424 18 case Empty(_): return "no"
+438 19 case [Node("a"), Node(b)]: return "pair", b
+511 20 case _: return "none"
+522 12 match n:
+f 55 524 11 f
+527 28 def ev(n, env={}):
+559 29 match n:
+560 30 case int() | float(): return n
+564 31 case str() if n in env: return env[n]
+574 32 case str(): raise NameError(n)
+579 33 case Expr("neg", (x,)): return -ev(x, env)
+642 34 case Expr("+" | "add", [a, *rest]): return sum((ev(r, env) for r in rest), ev(a, env))
+l 718 729
+l 730 738
+758 35 case Expr(op="let", args=(str(name), v, body)): return ev(body, {**env, name: ev(v, env)})
+848 36 case {"op": op, **rest}: return (op, rest)
+890 37 case [x, y]: return [ev(x, env), ev(y, env)]
+916 38 case None: return "none"
+920 39 case _: return f"? {n!r:.10}"
+935 29 match n:
+f 528 937 28 ev
+940 0 
+953 4 __match_args__ = ("op", "args")
+956 8 __match_args__ = ("args",)
+958 10 __match_args__ = ("nope",)
+963 21 for n in [Other(1, 2, 3), Sub("s", 1, 2), Sub("t", 5), Node("neg", Node("q")), Node("k"), Node("z"), Empty(), [Node("a"), Node(7, 1)], 3, Node(3, 4)]: print(f(n), end=" ")
+1014 22 print()
+1015 26 __match_args__ = ("op", "args")
+1019 28 def ev(n, env={}):
+1023 40 print(ev(Expr("+", 1, Expr("neg", 2), 3.5)), ev(Expr("let", "x", 5, Expr("add", "x", "x"))), ev({"op": 1, "z": 2}), ev((1, 2)), ev(None), ev(set()))
+1058 41 try: ev("q")
+l 1059 1060
+1061 42 except NameError as e: print("name", e)
+l 1061 1062
+f 941 1063 1 <module>
+1067 0 
+g 1149
+g 1219

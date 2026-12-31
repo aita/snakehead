@@ -241,7 +241,7 @@ str joined(list<Int> xs)
     SNK_DEF("joined", 46, str);
 
     // L47: return ",".join([str(x) for x in xs])
-    list<str> comp;  SNK_ROOTS(xs, comp, (Int) x);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(47);
         str tmp_1 = py::to_str(x);  SNK_CHECK(47);
         comp.append(tmp_1);
@@ -278,7 +278,7 @@ void run(Int k, Int n)
             s = str(repr_text(list<Int>{1, n}));  SNK_KEEP(s); SNK_DROP(n); SNK_CHECK_GC(68);
             py::print("after", py::len(s));  SNK_DROP(s); SNK_GC();
         } else if (k == 4) {  SNK_ROOTS(n, d_obj, (str) s);
-            s = str(repr_text(py::init_fresh(d_obj.make(), n, list<Int>())));
+            s = str(repr_text(py::init_fresh(d_obj.make(), n, list<Int>::to_fill())));
                     SNK_KEEP(s); SNK_DROP(n); SNK_CHECK_GC(71);
             py::print("after", py::len(s));  SNK_DROP(s); SNK_GC();
         } else if (k == 5) {  SNK_ROOTS(n, d_obj_1, (str) s, (str) _format_1);
@@ -404,7 +404,7 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()));
-    int_text_limit::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    int_text_limit::log = py::stored_global<list<str>>(list<str>::to_fill());
             SNK_ROOTS((str) direct_1, (Int) k_2, (str) tmp_1);
     // L97: print(direct(BIG), direct(5), log)
 

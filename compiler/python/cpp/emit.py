@@ -83,6 +83,7 @@ from cpp.cpp import (
     TestS,
     TPass,
     TRaise,
+    TMissed,
     TRequire,
     TryGuard,
     TSafepoint,
@@ -1071,7 +1072,7 @@ class SlotNames:
                 self.expr(e)
             case DeclS(_, _, Brace(es)):
                 self.exprs(es)
-            case ExprS(e) | TestS(TRequire(e, _)) | TestS(TRaise(e, _)):
+            case ExprS(e) | TestS(TRequire(e, _)) | TestS(TMissed(e, _)) | TestS(TRaise(e, _)):
                 self.expr(e)
             case Return(result):
                 if result is not None:
@@ -1196,6 +1197,8 @@ def stmt(o: Out, ind: int, x: Stmt) -> None:
                 stmt(o, ind + 1, then)
         case TestS(TRequire(ok, line)):
             o.put_line(ind, f"SNK_REQUIRE({macro_arg(expr(ok))}, {source_line(line)});")
+        case TestS(TMissed(ok, flag)):
+            o.put_line(ind, f"SNK_MISSED({macro_arg(expr(ok))}, {flag});")
         case TestS(TRaise(value, line)):
             o.put_line(ind, f"SNK_RAISE({macro_arg(expr(value))}, {source_line(line)});")
         case TestS():
@@ -1583,6 +1586,12 @@ def tables(gc_type: str, descriptor: str) -> str | None:
     """A class's tables (Lower.Decls) with the words of check.hpp, where they are the usual ones: the
     texts of its GcType and its Descriptor. The usual class has no base and no finalizer, and == of its objects is `is`
     (DescFlags::identity_eq)."""
+    words = ""
+    # (one that is traced with no lock: Lower.Decls.by_words)
+    owner, made, rest = gc_type.partition("::gc_type = snakehead::by_words(snakehead::GcType{")
+    if made != "" and rest.endswith("});"):
+        gc_type = f"{owner}::gc_type{{{rest.removesuffix('});')}}};"
+        words = "_BY_WORDS"
     c = gc_type.removeprefix("const snakehead::GcType ").split(" ")[0].split("{")[0]
     if not c.endswith("::gc_type"):
         return None
@@ -1605,7 +1614,7 @@ def tables(gc_type: str, descriptor: str) -> str | None:
         md = parts[3][1:]
         flags = "snakehead::DescFlags::identity_eq"
         if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, {md}, snakehead::type_id({md}, {name}), snakehead::Kind::Class, {flags}, {at}":
-            return f"SNK_CLASS_TABLES({c}, {name}, {md});"
+            return f"SNK_CLASS_TABLES{words}({c}, {name}, {md});"
     return None
 
 

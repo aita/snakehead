@@ -670,7 +670,7 @@ bytes _packed(Any spec)
     // L204: return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
     Any tmp_12 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_12); SNK_CHECK(204);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
             SNK_DROP(loop_1, counted191_19, tmp_3); SNK_CHECK(204);
@@ -703,7 +703,7 @@ bytes _packed_chain(list<Any> filters)
     // L210: return b"".join([_packed(spec) for spec in filters])
     Any tmp_1 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_1); SNK_CHECK(210);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(filters));  SNK_KEEP(comp);
     for (Any spec : filters) {
         bytes _packed_1 = _lzma::_packed(spec);  SNK_CHECK(210);
         comp.append(py::box(_packed_1));  SNK_CHECK(210);
@@ -757,7 +757,7 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
     Any decomp = py::dyn::unbound();
     Any res = py::dyn::unbound();
-    list<bytes> results;
+    list<bytes> results = list<bytes>::to_fill();
             SNK_ROOTS_IN(py::ctx(), data, format, memlimit, filters, decomp, res, results);
     while (true) {
         bool breaking = false;

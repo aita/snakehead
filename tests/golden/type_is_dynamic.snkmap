@@ -77,16 +77,16 @@ f 209 218 112 of_values
 274 123 print(color(Color.RED), color("green"))
 280 124 xs: list[int | str] = [1, "a", 2, "b"]
 286 125 print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for x in xs if Reader.is_int(x)])
-307 126 y: int | str = xs[1]
-308 127 b = is_str(y) and y == "a"
-310 128 print(b, is_str(y), short("abc"), short(1), short("long text"))
-322 129 i = 0
-323 130 v: int | str = "x"
-324 131 while is_str(v):
-325 132 i += 1
-326 133 v = v + "x" if i < 4 else i
-329 134 print(v)
-331 136 print(v, Reader.is_int(x=3))
-f 222 333 118 main
-336 139 main()
-f 337 341 1 <module>
+308 126 y: int | str = xs[1]
+309 127 b = is_str(y) and y == "a"
+311 128 print(b, is_str(y), short("abc"), short(1), short("long text"))
+323 129 i = 0
+324 130 v: int | str = "x"
+325 131 while is_str(v):
+326 132 i += 1
+327 133 v = v + "x" if i < 4 else i
+330 134 print(v)
+332 136 print(v, Reader.is_int(x=3))
+f 222 334 118 main
+337 139 main()
+f 338 342 1 <module>

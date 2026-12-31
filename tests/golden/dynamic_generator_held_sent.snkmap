@@ -1,0 +1,74 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 178 def delegate_(it):
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+34 181 for value in it:
+36 182 given = yield value
+45 183 if given is not None:
+46 184 it.send(given)  # (CPython's AttributeError)
+68 202 given = yield value
+91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 181 for value in it:
+121 185 return None
+125 186 given = None
+126 187 thrown = None
+127 188 while True:
+128 189 try:
+129 190 if thrown is not None:
+130 191 if not hasattr(it, "throw"):
+142 192 raise thrown
+152 193 value = it.throw(thrown)
+159 194 elif given is None:
+160 195 value = next(it)
+168 197 value = it.send(given)
+l 129 176
+178 199 return stop.value
+l 177 180
+181 189 try:
+185 200 thrown = None
+188 201 try:
+197 204 if hasattr(it, "close"):
+200 205 it.close()
+203 206 raise
+207 201 try:
+211 208 thrown = e
+file dynamic_generator_held_sent.cppm dynamic_generator_held_sent.py
+35 6 def acc():
+60 14 def hinted():
+84 32 def names():
+file dynamic_generator_held_sent.impl.cpp dynamic_generator_held_sent.py
+40 7 t = 0
+41 8 while True:
+43 9 x = (yield t)
+48 10 if x is not None:
+49 11 t += x
+c 31 55 6 acc
+95 15 yield from acc()
+c 85 112 14 hinted
+151 33 got = ""
+152 34 while True:
+154 35 got = (yield got) or "none"
+c 142 164 32 names
+191 38 def shown(x):
+200 39 return [next(x), x.send("a"), x.send(None), x.send("b")]
+f 192 207 38 shown
+210 0 
+221 18 g = acc()
+228 19 print(next(g), g.send(5))
+233 20 xs = [g, "a"]
+239 21 h = xs[0]
+242 22 print(h.send(None), h.send(2))
+248 23 k = [hinted(), 1][0]
+255 24 print(next(k), k.send(None), k.send(3))
+263 25 print(k.send(4), next(k))
+268 26 try:
+270 27 [hinted(), 1][0].send(3)
+l 269 276
+278 29 print(e)
+l 277 280
+282 42 n = names()
+286 43 print(next(n), n.send("q"))
+292 44 print(shown([names(), 2][0]))
+f 211 302 1 <module>
+306 0 

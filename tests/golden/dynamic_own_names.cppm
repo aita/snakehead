@@ -97,7 +97,7 @@ SNK_SMALL Any str(Any x);
 void run(fn<Any()> f, const py::Descriptor* exc);
 
 // L14: def p(*a, sep=None, end=None):
-void p(tuple_of<Any> _dyn_a, Optional<py::str> sep = Optional<py::str>{py::nothing},
+void p(tuple_of<Int> a, Optional<py::str> sep = Optional<py::str>{py::nothing},
         Optional<py::str> end = Optional<py::str>{py::nothing});
 
 // L24: def f(x):
@@ -116,6 +116,22 @@ struct lambda_closure_0 {
 
 // L12: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L12: lambda:
+struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L12: lambda:
+struct lambda_closure_3 {
     static constexpr bool made_anew = true;
     Any operator()();
 

@@ -145,7 +145,7 @@ Int garbage(Int turns)
 {
     SNK_DEF("garbage", 34, Int);
 
-    list<list<Int>> kept;
+    list<list<Int>> kept = list<list<Int>>::to_fill();
     Int n = 0;
     // L37: for i in range(turns):
     //          kept.append([i, i + 1])
@@ -167,7 +167,7 @@ Int garbage(Int turns)
             kept.append(list<Int>{i_big_1, i_big_1 + 1});
             if (py::len(kept) > 100) {
                 n = py::own::add<1>(n, py::len(kept));
-                kept = list<list<Int>>();
+                kept = list<list<Int>>::to_fill();
             }
         }
                 SNK_GC_WITH(n);
@@ -179,7 +179,7 @@ Int garbage(Int turns)
                 kept.append(list<Int>{i, Int(i) + 1});
                 if (py::len(kept) > 100) {
                     n = py::own::add<1>(n, py::len(kept));
-                    kept = list<list<Int>>();
+                    kept = list<list<Int>>::to_fill();
                 }
             }
         }
@@ -192,7 +192,7 @@ void main()
 {
     SNK_DEF("main", 45, void);
 
-    list<Runs*> comp;
+    list<Runs*> comp = list<Runs*>::to_fill();
             SNK_ROOTS(comp, (list<Runs*>) threads, (Runs*) t, (Runs*) t_item_1, (Runs*) t_item_2,
                     (::snk::subprocess::_snk_class_Popen_bytes*) child, (list<Waits*>) comp_3,
                     (list<Waits*>) waits, (Waits*) w, (Waits*) w_item_1, (Waits*) w_item_2,
@@ -219,9 +219,9 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(51);
     }
     // L52: print([t.right for t in threads])
-    list<Int> comp_2;
-    const bool threads_own_1 = threads.unshared();
-    const bool comp_own_1 = comp_2.unshared();
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(threads));
+    py::ListNote threads_own_1 = threads.look();
+    py::ListNote comp_own_1 = comp_2.look();
     for (Runs* t_2 : threads.each_asked(threads_own_1)) {  SNK_GC_WITH(comp_2, t_2);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_2, t_2), 52);
         comp_2.append(py::load(t_2->right), py::Asked{comp_own_1});
@@ -249,7 +249,7 @@ void main()
     ::snk::subprocess::_snk_class_Popen_bytes* child =
             py::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_bytes",
             "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_KEEP(child); SNK_CHECK_GC(53);
-    list<Waits*> comp_3;  SNK_KEEP(comp_3);
+    list<Waits*> comp_3 = list<Waits*>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t ZuZu54_12 = 0; ZuZu54_12 < 4; ) {  SNK_GC_POLL(54);
         const std::int64_t ZuZu54_12_end_1 = py::range_block_end(ZuZu54_12, 4, 1);
         for (; ZuZu54_12 < ZuZu54_12_end_1; ZuZu54_12++) {  SNK_GC();
@@ -272,9 +272,9 @@ void main()
         w->join(Optional<double>{py::nothing});  SNK_CHECK(59);
     }
     // L60: print([w.code for w in waits], child.returncode)
-    list<Int> comp_4;  SNK_KEEP(comp_4);
-    const bool waits_own_1 = waits.unshared();
-    const bool comp_own_1_2 = comp_4.unshared();
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(waits));  SNK_KEEP(comp_4);
+    py::ListNote waits_own_1 = waits.look();
+    py::ListNote comp_own_1_2 = comp_4.look();
     for (Waits* w_2 : waits.each_asked(waits_own_1)) {  SNK_GC_WITH(w_2);
         SNK_REQUIRE(SNK_POLLED_WITH(w_2), 60);
         comp_4.append(py::load(w_2->code), py::Asked{comp_own_1_2});

@@ -48,7 +48,7 @@ void u0()
         }
     }
     // L22: print([f1 for f1 in l2 if f4 < f1])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(22);
         if (f4 < f1_2) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -70,7 +70,7 @@ void u0()
         }
     }
     // L30: print([f5 for f5 in l6 if f5 == f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(30);
         if (f5_2 == f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -98,7 +98,7 @@ void u0()
         }
     }
     // L43: print([f9 for f9 in l10 if not f9 <= f12])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(43);
         if (!(f9_2 <= f12)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -131,7 +131,7 @@ void u1()
         }
     }
     // L54: print([f1 for f1 in l2 if float('inf') == f1])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(54);
         double tmp_4 = py::parse_float("inf");  SNK_CHECK(54);
         if (tmp_4 == f1_2) {
@@ -156,7 +156,7 @@ void u1()
         }
     }
     // L62: print([f5 for f5 in l6 if 0.0 >= f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(62);
         if (0.0 >= f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -187,7 +187,7 @@ void u1()
         }
     }
     // L77: print([f9 for f9 in l10 if f9 != f9])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(77);
         if (f9_2 != f9_2) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -216,7 +216,7 @@ void u2()
         }
     }
     // L88: print([f1 for f1 in l2 if not f1 <= -1.5 and not f1 != f4])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(88);
         if (!(f1_2 <= -1.5) && !(f1_2 != f4)) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -240,7 +240,7 @@ void u2()
         }
     }
     // L98: print([f5 for f5 in l6 if f5 != 0.0])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(98);
         if (f5_2 != 0.0) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -268,7 +268,7 @@ void u2()
         }
     }
     // L111: print([f9 for f9 in l10 if f9 >= 1e308 or f9 == -1.5])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(111);
         if (f9_2 >= 1e308 || f9_2 == -1.5) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -303,7 +303,7 @@ void u3()
         }
     }
     // L124: print([f1 for f1 in l2 if 0.0 <= f1 and f1 < 1e308])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(124);
         if (0.0 <= f1_2 && f1_2 < 1e308) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -329,7 +329,7 @@ void u3()
         }
     }
     // L135: print([f5 for f5 in l6 if f8 < f5 and f8 <= f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(135);
         if (f8 < f5_2 && f8 <= f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -352,7 +352,7 @@ void u3()
         }
     }
     // L143: print([f9 for f9 in l10 if f9 != float('inf') or f9 <= f12])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_GC_POLL(143);
         double tmp_8 = py::parse_float("inf");  SNK_CHECK(143);
         if (f9_2 != tmp_8 || f9_2 <= f12) {
@@ -384,7 +384,7 @@ void u4()
         }
     }
     // L154: print([f1 for f1 in l2 if f3 <= f1 <= f4])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(154);
         if (f3 <= f1_2 && f1_2 <= f4) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -424,7 +424,7 @@ void u4()
         }
     }
     // L166: print([f5 for f5 in l6 if f5 * 0.0 <= f5 - f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(166);
         if (f5_2 * 0.0 <= f5_2 - f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -455,7 +455,7 @@ void u4()
         }
     }
     // L176: print([f9 for f9 in l10 if f12 != f9 or math.isfinite(f9)])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_GC_POLL(176);
         if (f12 != f9_2 || py::math::isfinite(f9_2)) {
             comp_3.append(f9_2);
@@ -502,7 +502,7 @@ void u5()
         }
     }
     // L189: print([f1 for f1 in l2 if f1 == f1])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(189);
         if (f1_2 == f1_2) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -535,7 +535,7 @@ void u5()
         }
     }
     // L200: print([f5 for f5 in l6 if f5 == f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(200);
         if (f5_2 == f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -566,7 +566,7 @@ void u5()
         }
     }
     // L215: print([f9 for f9 in l10 if f9 * 0.0 > f9 - f9 or f11 <= f9 < f12])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(215);
         if (f9_2 * 0.0 > f9_2 - f9_2 || f11 <= f9_2 && f9_2 < f12) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -600,7 +600,7 @@ void u6()
         }
     }
     // L228: print([f1 for f1 in l2 if f1 * 0.0 != f1 - f1 and not f1 <= -1.5])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(228);
         if (f1_2 * 0.0 != f1_2 - f1_2 && !(f1_2 <= -1.5)) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -628,7 +628,7 @@ void u6()
         }
     }
     // L239: print([f5 for f5 in l6 if f7 <= f5 < f8])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(239);
         if (f7 <= f5_2 && f5_2 < f8) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -661,7 +661,7 @@ void u6()
         }
     }
     // L249: print([f9 for f9 in l10 if f9 != float('inf') or f9 * 0.0 > f9 - f9])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_GC_POLL(249);
         double tmp_10 = py::parse_float("inf");  SNK_CHECK(249);
         if (f9_2 != tmp_10 || f9_2 * 0.0 > f9_2 - f9_2) {
@@ -708,7 +708,7 @@ void u7()
         }
     }
     // L267: print([f1 for f1 in l2 if math.isfinite(f1) or f1 < -1.5])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(267);
         if (py::math::isfinite(f1_2) || f1_2 < -1.5) {
             comp.append(f1_2);
@@ -734,7 +734,7 @@ void u7()
         }
     }
     // L279: print([f5 for f5 in l6 if float('inf') == f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     for (double f5_2 : l6) {  SNK_GC_POLL(279);
         double tmp_6 = py::parse_float("inf");  SNK_CHECK(279);
         if (tmp_6 == f5_2) {
@@ -773,7 +773,7 @@ void u7()
         }
     }
     // L294: print([f9 for f9 in l10 if f11 <= f9 < f12 and f9 >= float('inf')])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_POLL(294);
         if (f11 <= f9_2 && f9_2 < f12) {  SNK_GC();
             double tmp_11 = py::parse_float("inf");  SNK_CHECK(294);
@@ -811,7 +811,7 @@ void u8()
         }
     }
     // L309: print([f1 for f1 in l2 if 1e308 != f1 and math.isfinite(f1)])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(309);
         if (1e308 != f1_2 && py::math::isfinite(f1_2)) {
             comp.append(f1_2);
@@ -842,7 +842,7 @@ void u8()
         }
     }
     // L319: print([f5 for f5 in l6 if f7 < f5 <= f8])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(319);
         if (f7 < f5_2 && f5_2 <= f8) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -879,7 +879,7 @@ void u8()
         }
     }
     // L330: print([f9 for f9 in l10 if f9 >= f11])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(330);
         if (f9_2 >= f11) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -915,7 +915,7 @@ void u9()
         }
     }
     // L344: print([f1 for f1 in l2 if f3 < f1 < f4 and f3 < f1 <= f4])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(344);
         if (f3 < f1_2 && f1_2 < f4 && (f3 < f1_2 && f1_2 <= f4)) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -943,7 +943,7 @@ void u9()
         }
     }
     // L356: print([f5 for f5 in l6 if math.isfinite(f5) or not f5 <= float('inf')])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     for (double f5_2 : l6) {  SNK_GC_POLL(356);
         bool or_1 = py::math::isfinite(f5_2);
         if (!or_1) {
@@ -979,7 +979,7 @@ void u9()
         }
     }
     // L364: print([f9 for f9 in l10 if f9 == float('inf')])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_GC_POLL(364);
         double tmp_10 = py::parse_float("inf");  SNK_CHECK(364);
         if (f9_2 == tmp_10) {
@@ -1014,7 +1014,7 @@ void u10()
         }
     }
     // L379: print([f1 for f1 in l2 if f1 != f1])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(379);
         if (f1_2 != f1_2) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -1036,7 +1036,7 @@ void u10()
         }
     }
     // L387: print([f5 for f5 in l6 if f5 > 1e308 and f7 < f5 < f8])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(387);
         if (f5_2 > 1e308 && (f7 < f5_2 && f5_2 < f8)) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1072,7 +1072,7 @@ void u10()
         }
     }
     // L399: print([f9 for f9 in l10 if not f9 >= 0.0])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(399);
         if (!(f9_2 >= 0.0)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -1104,7 +1104,7 @@ void u11()
         }
     }
     // L412: print([f1 for f1 in l2 if f1 >= f3])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(412);
         if (f1_2 >= f3) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -1130,7 +1130,7 @@ void u11()
         }
     }
     // L424: print([f5 for f5 in l6 if 0.0 >= f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(424);
         if (0.0 >= f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1163,7 +1163,7 @@ void u11()
         }
     }
     // L435: print([f9 for f9 in l10 if f11 < f9 <= f12 or not f9 != -1.5])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(435);
         if (f11 < f9_2 && f9_2 <= f12 || !(f9_2 != -1.5)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -1201,7 +1201,7 @@ void u12()
         }
     }
     // L451: print([f1 for f1 in l2 if math.isfinite(f1) or f1 != f1])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(451);
         if (py::math::isfinite(f1_2) || f1_2 != f1_2) {
             comp.append(f1_2);
@@ -1232,7 +1232,7 @@ void u12()
         }
     }
     // L461: print([f5 for f5 in l6 if f5 == -1.5 or f7 <= f5 <= f8])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(461);
         if (f5_2 == -1.5 || f7 <= f5_2 && f5_2 <= f8) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1255,7 +1255,7 @@ void u12()
         }
     }
     // L469: print([f9 for f9 in l10 if f9 < 1e308])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(469);
         if (f9_2 < 1e308) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -1288,7 +1288,7 @@ void u13()
         }
     }
     // L484: print([f1 for f1 in l2 if f1 * 0.0 > f1 - f1])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(484);
         if (f1_2 * 0.0 > f1_2 - f1_2) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -1318,7 +1318,7 @@ void u13()
         }
     }
     // L499: print([f5 for f5 in l6 if f7 > f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(499);
         if (f7 > f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1348,7 +1348,7 @@ void u13()
         }
     }
     // L510: print([f9 for f9 in l10 if f11 < f9 < f12])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(510);
         if (f11 < f9_2 && f9_2 < f12) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -1389,7 +1389,7 @@ void u14()
         }
     }
     // L528: print([f1 for f1 in l2 if f3 < f1 <= f4 or f1 > float('inf')])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(528);
         bool or_1 = f3 < f1_2 && f1_2 <= f4;
         if (!or_1) {
@@ -1424,7 +1424,7 @@ void u14()
         }
     }
     // L543: print([f5 for f5 in l6 if f5 < 1e308 or f7 <= f5 < f8])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(543);
         if (f5_2 < 1e308 || f7 <= f5_2 && f5_2 < f8) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1451,7 +1451,7 @@ void u14()
         }
     }
     // L551: print([f9 for f9 in l10 if math.isfinite(f9)])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
     for (double f9_2 : l10) {  SNK_GC_POLL(551);
         if (py::math::isfinite(f9_2)) {
             comp_3.append(f9_2);
@@ -1487,7 +1487,7 @@ void u15()
         }
     }
     // L567: print([f1 for f1 in l2 if f3 < f1 <= f4])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(567);
         if (f3 < f1_2 && f1_2 <= f4) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -1517,7 +1517,7 @@ void u15()
         }
     }
     // L580: print([f5 for f5 in l6 if not f5 != -1.5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(580);
         if (!(f5_2 != -1.5)) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1539,7 +1539,7 @@ void u15()
         }
     }
     // L588: print([f9 for f9 in l10 if f9 < 1e308 or f9 >= 1e308])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(588);
         if (f9_2 < 1e308 || f9_2 >= 1e308) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -1576,7 +1576,7 @@ void u16()
         }
     }
     // L602: print([f1 for f1 in l2 if float('inf') <= f1 or f1 >= f4])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(602);
         double tmp_4 = py::parse_float("inf");  SNK_CHECK(602);
         if (tmp_4 <= f1_2 || f1_2 >= f4) {
@@ -1612,7 +1612,7 @@ void u16()
         }
     }
     // L615: print([f5 for f5 in l6 if f8 <= f5 or f8 == f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(615);
         if (f8 <= f5_2 || f8 == f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1636,7 +1636,7 @@ void u16()
         }
     }
     // L625: print([f9 for f9 in l10 if not f9 < 1e308 and not f9 < 0.0])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(625);
         if (!(f9_2 < 1e308) && !(f9_2 < 0.0)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -1671,7 +1671,7 @@ void u17()
         }
     }
     // L641: print([f1 for f1 in l2 if f1 > 0.0 and f1 <= 1e308])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(641);
         if (f1_2 > 0.0 && f1_2 <= 1e308) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -1697,7 +1697,7 @@ void u17()
         }
     }
     // L652: print([f5 for f5 in l6 if f5 != f5])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(652);
         if (f5_2 != f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1739,7 +1739,7 @@ void u17()
         }
     }
     // L667: print([f9 for f9 in l10 if not f9 >= f12 or f9 != f9])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(667);
         if (!(f9_2 >= f12) || f9_2 != f9_2) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -1768,7 +1768,7 @@ void u18()
         }
     }
     // L678: print([f1 for f1 in l2 if not f1 != f3])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (double f1_2 : l2) {  SNK_POLL(678);
         if (!(f1_2 != f3)) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
@@ -1797,7 +1797,7 @@ void u18()
         }
     }
     // L691: print([f5 for f5 in l6 if not f5 != f7])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(691);
         if (!(f5_2 != f7)) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1819,7 +1819,7 @@ void u18()
         }
     }
     // L699: print([f9 for f9 in l10 if f9 >= 1e308 or -1.5 <= f9])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(699);
         if (f9_2 >= 1e308 || -1.5 <= f9_2) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
@@ -1858,7 +1858,7 @@ void u19()
         }
     }
     // L717: print([f1 for f1 in l2 if not f1 == float('inf')])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (double f1_2 : l2) {  SNK_GC_POLL(717);
         double tmp_3 = py::parse_float("inf");  SNK_CHECK(717);
         if (!(f1_2 == tmp_3)) {
@@ -1887,7 +1887,7 @@ void u19()
         }
     }
     // L730: print([f5 for f5 in l6 if f5 == 0.0])
-    list<double> comp_2;
+    list<double> comp_2 = list<double>::to_fill();
     for (double f5_2 : l6) {  SNK_POLL(730);
         if (f5_2 == 0.0) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
@@ -1912,7 +1912,7 @@ void u19()
         }
     }
     // L740: print([f9 for f9 in l10 if 0.0 != f9 or not f9 > 0.0])
-    list<double> comp_3;
+    list<double> comp_3 = list<double>::to_fill();
     for (double f9_2 : l10) {  SNK_POLL(740);
         if (0.0 != f9_2 || !(f9_2 > 0.0)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);

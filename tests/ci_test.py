@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
 """The CI's own rules (.github/ci/, docs/internals.md, "The CI"): which jobs an event runs, which run lets a commit be
-tagged, which night comes next, and what the report says. GitHub is a stub: a `gh` that answers from files.
+tagged, what is put into a release's draft, which night comes next, and what the report says. GitHub is a stub: a `gh` that answers from files.
 
     python tests/ci_test.py
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import tempfile
 import zipfile
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 CI = ROOT / ".github" / "ci"
@@ -45,7 +47,7 @@ def names(matrix: str) -> set[str]:
 
 def first(outputs: dict[str, str]) -> set[str]:
     """The jobs a plan runs at once."""
-    return names(outputs["test"]) | names(outputs["windows"])
+    return set().union(*(names(outputs[stage]) for stage in ("test", "windows", "arm", "mac")))
 
 
 def sets(tmp: Path) -> None:
@@ -65,15 +67,31 @@ def sets(tmp: Path) -> None:
     nights = [first(plan(tmp, "0.4", "", f"night-{k}")) for k in (1, 2, 3)]
     week = {j.name for j in ci.JOBS if j.set == ci.WEEK}
     expect(first(push) - part | nights[0] | nights[1] | nights[2] == every - week and week <= every, "the pushes and three nights have every job but the week's, and the full set those too")
-    expect(week == {"boards", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
+    expect(week == {"boards", "dist-linux", "dist-arm64", "dist-windows", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
     expect(plan(tmp, "0.4", "", "night-1")["carry"] == push["carry"] == "true" and full["carry"] == "false", "nights and pushes carry results, the full set does not")
+    expect(names(plan(tmp, "0.4", "", "night-1")["arm"]) == {"arm64", "corpus-arm64"} and names(release["later"]) >= {"arm64", "corpus-arm64"}, "arm64 Linux is of the nights and of a release")
+    mac = plan(tmp, "0.4", "", "macos")
+    expect("macos" not in every and names(mac["mac"]) == {"macos"} and mac["systems"] == '["macos-15"]', "macOS is in no set, and runs where it is asked for")
+    expect("dist-macos" not in every and {f"dist-{s}" for s in ("linux", "arm64", "windows", "macos")} <= set(ci.FETCHES), "a release's archives are never carried, and macOS's is made by hand")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
 
 
+def dealt(tmp: Path) -> None:
+    """The machines of a job run each command between them, and each unsharded one once."""
+    sys.path.insert(0, str(CI))
+    import ci
+
+    for job in ci.JOBS:
+        parts = [ci.of_machine(job.commands, ci.shard.Shard(k, job.machines)) for k in range(1, job.machines + 1)]
+        for c in job.commands:
+            expect(sum(c in p for p in parts) == (job.machines if c.sharded or c.turn else 1), f"{job.name}: the machines that run {c}")
+        expect(all(parts), f"{job.name}: each machine has a command")
+
+
 def stub(tmp: Path, answers: dict[str, str], files: dict[str, Path] = {}) -> dict[str, str]:
-    """An environment whose gh gives, for a path that holds a key of [answers], that JSON through the call's --jq; what it posts is kept."""
+    """An environment whose gh gives, for a path that holds a key of [answers], that JSON through the call's --jq; what it posts or deletes is kept, and the answer to a post is the number 77."""
     bin_dir = tmp / "bin"
     bin_dir.mkdir(exist_ok=True)
     (tmp / "answers.json").write_text(json.dumps(answers), encoding="utf-8")
@@ -82,8 +100,11 @@ def stub(tmp: Path, answers: dict[str, str], files: dict[str, Path] = {}) -> dic
     gh.write_text(f"""#!{sys.executable}
 import json, subprocess, sys
 args = sys.argv[1:]
-if "POST" in args:
-    open({str(tmp / 'posted')!r}, "a").write(" ".join(args) + "\\n")
+if "POST" in args or "DELETE" in args:
+    given = sys.stdin.read() if "-" in args else ""
+    open({str(tmp / 'posted')!r}, "a").write(" ".join(args) + " " + given.replace("\\n", " ") + "\\n")
+    if "--jq" in args:
+        print(77)
     sys.exit()
 for key, file in {({k: str(f) for k, f in files.items()})!r}.items():
     if key in args[1]:
@@ -133,6 +154,69 @@ def tag(tmp: Path) -> None:
         expect((r.returncode == 0 and "0.9.1" in git("ls-remote", "--tags", "origin")) == tagged, f"tag.sh with the checks {checks}: exit status {r.returncode}\n{r.stdout}{r.stderr}")
 
 
+def release(tmp: Path) -> None:
+    """release.sh in a repository of its own, whose tag 0.9.1 has the archives named, made of the tagged commit unless said."""
+    work = tmp / "work"
+
+    def git(*argv: str) -> str:
+        return subprocess.run(["git", *argv], cwd=work, check=True, capture_output=True, text=True).stdout.strip()
+
+    (work / "docs" / "releases").mkdir(parents=True)
+    git("init", "-q", "-b", "0.9")
+    for k, v in (("user.name", "t"), ("user.email", "t@example.com"), ("commit.gpgsign", "false"), ("tag.gpgsign", "false")):
+        git("config", k, v)
+    (work / "a").write_text("a", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "0.4.0")
+    git("tag", "-a", "-m", "old", "0.4.0")   # (from before there were archives)
+    (work / "tools").mkdir()
+    shutil.copy(ROOT / "tools" / "dist.py", work / "tools")
+    git("add", ".")
+    git("commit", "-q", "-m", "0.9.1")
+    commit = git("rev-parse", "HEAD")
+    git("tag", "-a", "-m", "Fixes.", "0.9.1")
+    for v in ("0.4.0", "0.9.1", "0.9.2"):   # (0.9.2 has no tag)
+        (work / "docs" / "releases" / f"{v}.md").write_text(f"Commit: {commit}\n\nFixes of {v}.\n", encoding="utf-8")
+
+    systems = {"dist-linux": "linux-x86_64.tar.gz", "dist-arm64": "linux-arm64.tar.gz", "dist-windows": "windows-x86_64.zip", "dist-macos": "macos-arm64.tar.gz"}
+    three = {"dist-linux", "dist-arm64", "dist-windows"}
+    draft, published = [{"id": 5, "tag_name": "0.9.1", "draft": True}], [{"id": 5, "tag_name": "0.9.1", "draft": False}]
+    cases: list[tuple[str, set[str], list[dict[str, Any]], int | None, dict[str, Any]]] = [
+            ("all four", {*systems}, [], 8, {}), ("no Mac", three, [], 7, {}), ("no Windows", {"dist-linux", "dist-arm64", "dist-macos"}, [], None, {}),
+            ("another commit's", {*systems}, [], None, {"sha": "0" * 40}), ("another version's", {*systems}, [], None, {"version": "0.9.1-dev"}),
+            ("a damaged one", {*systems}, [], None, {"damaged": True}), ("published already", {*systems}, published, 0, {}), ("a draft without a Mac", {*systems}, draft, 8, {}),
+            ("a dry run", {*systems}, [], 0, {"dry": True})]
+    for what, jobs, releases, uploads, options in cases:
+        answers: dict[str, str] = {}
+        files: dict[str, Path] = {}
+        for number, (job, end) in enumerate(systems.items(), 1):
+            name, data = f"snakehead-{options.get('version', '0.9.1')}-{end}", job.encode()
+            with zipfile.ZipFile(tmp / f"{job}.zip", "w") as z:
+                z.writestr(name, data + (b"x" if options.get("damaged") else b""))
+                z.writestr(f"{name}.sha256", f"{hashlib.sha256(data).hexdigest()}  {name}\n")
+                for other in ("snakehead_0.9.1_amd64.deb", "snakehead-0.9.1-x86_64.AppImage", "snakehead-vm-0.9.1-linux-x86_64.tar.gz") if job == "dist-linux" else ():
+                    z.writestr(other, data)
+                    z.writestr(f"{other}.sha256", f"{hashlib.sha256(data).hexdigest()}  {other}\n")
+            files[f"artifacts/{number}/zip"] = tmp / f"{job}.zip"
+            answers[f"artifacts?name={job}&"] = json.dumps({"artifacts": [
+                {"id": number, "expired": False, "created_at": "2026-01-02", "workflow_run": {"head_sha": options.get("sha", commit)}},
+                {"id": 99, "expired": True, "created_at": "2026-01-03", "workflow_run": {"head_sha": commit}}] if job in jobs else []})
+        answers |= {"releases?": json.dumps(releases), "releases/5/assets": json.dumps([{"id": 8, "name": "SHA256SUMS"}, {"id": 9, "name": "snakehead-0.9.1-linux-x86_64.tar.gz"}]),
+                    "releases/77/assets": "[]"}
+        env = stub(tmp, answers, files)
+        r = subprocess.run(["bash", str(CI / "release.sh"), *(["--dry-run"] if options.get("dry") else [])], cwd=work, env=env, capture_output=True, text=True)
+        posted = (tmp / "posted").read_text(encoding="utf-8").splitlines()
+        sent = [line for line in posted if "uploads.github.com" in line]
+        said = f"a release with {what}: exit status {r.returncode}, {posted}\n{r.stdout}{r.stderr}"
+        expect((r.returncode == 0 and len(sent) == uploads) if uploads is not None else (r.returncode != 0 and posted == []), said)
+        if uploads and not releases:
+            body = [line for line in posted if "repos/o/r/releases --input" in line]
+            expect(len(body) == 1 and '"draft": true' in body[0] and "Fixes of 0.9.1." in body[0] and "Commit:" not in body[0] and "SHA256SUMS" in sent[-1], said)
+        if releases == draft:
+            expect(sum("DELETE" in line for line in posted) == 2 and all("releases/5/" in line for line in sent), said)
+        expect(("::warning::" in r.stdout) == (what == "no Mac"), said)
+
+
 def night(tmp: Path) -> None:
     def runs(*of: tuple[str, str, str]) -> str:
         return json.dumps({"workflow_runs": [{"display_title": f"{jobs} of 0.10", "head_sha": sha, "conclusion": how} for jobs, sha, how in of]})
@@ -148,6 +232,7 @@ def night(tmp: Path) -> None:
         posted = (tmp / "posted").read_text(encoding="utf-8")
         expect(r.returncode == 0 and (f"inputs[jobs]={started}" in posted and "ref=0.10" in posted if started else posted == ""),
                f"the night of day {day} after {before}: {posted!r}, not {started!r}\n{r.stderr}")
+        expect(("inputs[jobs]=macos" in posted) == (started == "full"), f"macOS runs beside the full set alone: {posted!r}")
 
 
 def reports(tmp: Path) -> None:
@@ -274,12 +359,14 @@ def carried(tmp: Path) -> None:
     finally:
         setattr(ci, "artifacts", here)
 
-    both, linux = '["ubuntu-24.04", "windows-2022"]', '["ubuntu-24.04"]'
+    both, linux, mac = '["ubuntu-24.04", "windows-2022"]', '["ubuntu-24.04"]', '["macos-15"]'
+    every = '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2022"]'
 
     def needs(planned: str, results: str, looked: str = "skipped", left: str = "") -> dict[str, dict[str, object]]:
-        """[planned], [left]: the stages with something to run; [results]: of the two compilers, test, windows and later."""
-        systems = both if "windows" in planned or "later" in planned else linux
-        run = dict(zip(("compiler", "compiler-windows", "test", "windows", "later"), ({"s": "success", "-": "skipped", "f": "failure", "c": "cancelled"}[c] for c in results)))
+        """[planned], [left]: the stages with something to run; [results]: of the compilers of Linux and Windows, test, windows and later,
+        and, where they are not left out, of the compilers of arm64 and macOS, arm and mac."""
+        systems = mac if planned == "mac" else every if "arm" in planned else both if "windows" in planned or "later" in planned else linux
+        run = dict(zip(("compiler", "compiler-windows", "test", "windows", "later", "compiler-arm", "compiler-mac", "arm", "mac"), ({"s": "success", "-": "skipped", "f": "failure", "c": "cancelled"}[c] for c in results.ljust(9, "-"))))
         return {"plan": {"result": "success", "outputs": {"systems": systems, **{s: "some" if s in planned.split() else "" for s in ci.STAGES}}},
                 **{job: {"result": result, "outputs": {"carried": looked, **{s: "some" if s in left.split() else "" for s in ci.STAGES}} if job == "compiler" else {}}
                    for job, result in run.items()}}
@@ -288,6 +375,8 @@ def carried(tmp: Path) -> None:
             ("a push", needs("test windows", "ssss-"), True), ("one that fails", needs("test windows", "ssfs-"), False), ("one that fails on Windows", needs("test windows", "sssf-"), False),
             ("one stopped", needs("test windows", "sscs-"), False), ("tests that did not run", needs("test windows", "ss-s-"), False), ("Linux alone", needs("test", "s-s--"), True),
             ("no compiler", needs("test windows", "fs-s-"), False), ("no compiler on Windows", needs("test windows", "sfs--"), False),
+            ("a night with arm64", needs("test windows arm", "ssss-s-s-"), True), ("one that fails there", needs("test windows arm", "ssss-s-f-"), False),
+            ("one without its compiler", needs("test windows arm", "ssss-f---"), False), ("macOS alone", needs("mac", "------s-s"), True), ("no Mac", needs("mac", "------c--"), False),
             ("a release", needs("test later", "sss-s"), True), ("a release whose later jobs did not run", needs("test later", "sss--"), False),
             ("a release all carried", needs("test later", "ss---", "success"), True),
             ("a release with the push set carried", needs("test later", "ss--s", "success", "later"), True),
@@ -313,7 +402,7 @@ def wrongly_carried(tmp: Path) -> None:
 
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
-        for part in (sets, tag, night, reports, samples, keys, carried, wrongly_carried):
+        for part in (sets, dealt, tag, release, night, reports, samples, keys, carried, wrongly_carried):
             here = Path(tmp, part.__name__)
             here.mkdir()
             part(here)

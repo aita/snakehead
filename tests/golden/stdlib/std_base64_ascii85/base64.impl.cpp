@@ -195,7 +195,7 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
             (bytearray) decoded, (Int) acc);
 
     bytes s = base64::_bytes_from_decode_data(data);  SNK_KEEP(s); SNK_CHECK(113);
-    list<Int> rev = list<Int>{-1} * 256;  SNK_KEEP(rev);
+    list<Int> rev = list<Int>::filled(256, -1);  SNK_KEEP(rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 32; i++) {
         // L116: rev[alphabet[i]] = i
@@ -443,7 +443,7 @@ bytes a85encode(std::variant<bytearray, bytes> b, bool foldspaces, Int wrapcol, 
     }
     if (wrapcol != 0) {
         Int width = py::max_of<Int>(adobe ? Int(2) : Int(1), wrapcol);  SNK_KEEP(width);
-        list<bytes> comp;  SNK_KEEP(comp);
+        list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
         std::int64_t part_range_start = 0;
         std::int64_t part_range_stop = py::len(result).value();
         Int part_range_step = width;  SNK_KEEP(part_range_step);
@@ -631,7 +631,7 @@ bytes _85decode(bytes data, bytes alphabet, str name)
 {
     SNK_LIB_FRAME(bytes);
 
-    list<Int> rev = list<Int>{-1} * 256;
+    list<Int> rev = list<Int>::filled(256, -1);
     std::int64_t i;
     for (std::int64_t i = 0; i < 85; i++) {
         // L337: rev[alphabet[i]] = i
@@ -753,7 +753,7 @@ void snk_h_top()
     // L194: _a85alphabet = b"".join([bytes([i]) for i in range(33, 118)])
     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
 
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 33; i < 118; i++) {
         bytes tmp_3 = bytes::of_ints(list<Int>{i});  SNK_CHECK(194);

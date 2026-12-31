@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-31 69 def len_(obj, /):
-36 70 return len(obj)
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_class_body_rebound.cppm dynamic_class_body_rebound.py
 26 3 class Shop:

@@ -1,103 +1,100 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):
-37 198 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-76 201 kwds = {}
-84 202 for part in keywords:
-93 203 for key in part:
-99 204 if key in kwds:
-103 205 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-114 206 kwds[key] = part[key]
-120 207 values = list(defaults)
-121 208 have = [c == "1" for c in given]
-132 209 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-154 210 for i, value in zip(positional, args):
-161 211 values[i] = value
-162 212 have[i] = True
-173 213 if "*" in kinds:
-176 214 values[kinds.index("*")] = tuple(args[len(positional):])
-191 215 elif len(args) > len(positional):
-195 216 least = len([i for i in positional if given[i] == "0"]) + 1
-209 217 most = len(positional) + 1
-213 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-230 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-240 220 rest = {}
-253 221 for key in kwds:
-256 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-285 223 if at:
-289 224 if at[0] in positional[:len(args)]:
-298 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-308 226 values[at[0]] = kwds[key]
-312 227 have[at[0]] = True
-320 228 elif "K" in kinds:
-323 229 rest[key] = kwds[key]
-327 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-341 232 if "K" in kinds:
-344 233 values[kinds.index("K")] = rest
-348 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-357 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-391 236 if missing:
-395 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-426 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-443 239 return values
+29 211 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+38 212 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+55 215 kwds = {}
+84 216 for part in keywords:
+93 217 for key in part:
+99 218 if key in kwds:
+103 219 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+114 220 kwds[key] = part[key]
+120 221 values = list(defaults)
+121 222 have = [c == "1" for c in given]
+132 223 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+154 224 for i, value in zip(positional, args):
+161 225 values[i] = value
+162 226 have[i] = True
+173 227 if "*" in kinds:
+176 228 values[kinds.index("*")] = tuple(args[len(positional):])
+191 229 elif len(args) > len(positional):
+195 230 least = len([i for i in positional if given[i] == "0"]) + 1
+232 231 most = len(positional) + 1
+236 232 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+253 233 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+263 234 rest = {}
+276 235 for key in kwds:
+279 236 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+326 237 if at:
+330 238 if at[0] in positional[:len(args)]:
+339 239 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+349 240 values[at[0]] = kwds[key]
+353 241 have[at[0]] = True
+361 242 elif "K" in kinds:
+364 243 rest[key] = kwds[key]
+368 245 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+382 246 if "K" in kinds:
+385 247 values[kinds.index("K")] = rest
+389 248 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+398 249 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+432 250 if missing:
+434 251 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+490 252 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+507 253 return values
 file dynamic_class_value_methods.cppm dynamic_class_value_methods.py
-26 3 class Shape:
-54 27 class Square(Shape):
-68 32 class Cube(Square):
+27 3 class Shape:
+55 27 class Square(Shape):
+69 32 class Cube(Square):
 file dynamic_class_value_methods.impl.cpp dynamic_class_value_methods.py
-25 7 def __init__(self, size):
-27 8 self.size = size
-31 11 def register(cls, kind):
-37 12 cls.kinds[kind] = cls
-42 13 return cls
-f 32 43 11 register
-46 16 def create(cls, *sizes, scale=1):
-51 17 return [cls(s * scale) for s in sizes]
-f 47 63 16 create
-66 20 def check(size):
+27 7 def __init__(self, size):
+29 8 self.size = size
+33 11 def register(cls, kind):
+39 12 cls.kinds[kind] = cls
+44 13 return cls
+f 34 45 11 register
+48 16 def create(cls, *sizes, scale=1):
+53 17 return [cls(s * scale) for s in sizes]
+f 49 66 16 create
+69 20 def check(size):
 71 21 return size > 0
-f 67 73 20 check
-76 23 def area(self):
-78 24 return self.size
-82 16 def create(cls, *sizes, scale=1):
-90 28 def area(self):
-95 29 return self.size ** 2
-f 91 98 28 area
-101 27 class Square(Shape):
-109 34 def create(cls, *sizes, scale=1):
-115 35 made = super().create(*sizes, scale=scale)
-150 36 print("cubes", cls.__name__, len(made))
-154 37 return made
-f 110 155 34 create
-158 39 def area(self):
-163 40 return self.size ** 3
-f 159 166 39 area
-169 32 class Cube(Square):
-177 49 def first(k):
-184 50 make = k.create
-186 51 return make(5)[0].area()
-f 178 193 49 first
-196 0 
-220 4 kinds = {}
-223 5 made = 0
-226 43 for kind, shape in [("shape", Shape), ("square", Square), ("cube", Cube)]:
-247 44 print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
-266 45 for kind in sorted(Shape.kinds):
-274 46 print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1, 2, scale=3)])
-300 54 print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
-327 55 try:
-329 56 Shape.kinds["cube"].check()
-l 328 332
-334 58 print(e)
-l 333 336
-f 197 337 1 <module>
-341 0 
-g 409
-g 412
-g 415
-g 420
-g 423
+75 23 def area(self):
+77 24 return self.size
+81 16 def create(cls, *sizes, scale=1):
+98 28 def area(self):
+100 29 return self.size ** 2
+104 27 class Square(Shape):
+121 34 def create(cls, *sizes, scale=1):
+128 35 made = super().create(*sizes, scale=scale)
+160 36 print("cubes", cls.__name__, len(made))
+164 37 return made
+f 122 165 34 create
+168 39 def area(self):
+170 40 return self.size ** 3
+174 32 class Cube(Square):
+191 49 def first(k):
+198 50 make = k.create
+200 51 return make(5)[0].area()
+f 192 209 49 first
+212 0 
+230 4 kinds = {}
+233 5 made = 0
+247 43 for kind, shape in [("shape", Shape), ("square", Square), ("cube", Cube)]:
+272 44 print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
+294 45 for kind in sorted(Shape.kinds):
+306 46 print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1, 2, scale=3)])
+333 54 print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
+359 55 try:
+361 56 Shape.kinds["cube"].check()
+l 360 364
+366 58 print(e)
+l 365 368
+f 213 369 1 <module>
+373 0 
+g 443
+g 447
 g 451
-g 467
-g 472
+g 456
+g 460
+g 488
+g 505
+g 510

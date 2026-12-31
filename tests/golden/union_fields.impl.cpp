@@ -52,8 +52,8 @@ SNK_SMALL void Plain::init_(Int line)
     SNK_DEF("__init__", 35, void);
 
     this->line = py::stored<Int>(this, line);
-    this->kids = py::stored<list<std::variant<A*, Plain*>>>(this, list<std::variant<A*, Plain*>>());
-            SNK_GC_WITH(this);
+    this->kids = py::stored<list<std::variant<A*, Plain*>>>(this,
+            list<std::variant<A*, Plain*>>::to_fill());
 }
 
 // L39: def twice(self) -> int:
@@ -94,7 +94,7 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
             py::union_cast<std::variant<A*, Plain*>>(p)};  SNK_GC_WITH(both);
     // L50: print(p.line, [q.line for q in both])
     Int snk_u = p.index() == 0 ? (*std::get_if<0>(&p))->line : (*std::get_if<1>(&p))->line;
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(both));
     for (std::variant<A*, Plain*> q : both) {  SNK_GC_WITH(both, snk_u, comp, q); SNK_POLL(50);
         comp.append(q.index() == 0 ? (*std::get_if<0>(&q))->line : (*std::get_if<1>(&q))->line);
     }

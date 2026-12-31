@@ -49,7 +49,7 @@ template <class T>
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items{};
+    list<T> items = snakehead::unfilled<snakehead::list<T>>();
 
     SNK_SMALL void init_();
 
@@ -146,7 +146,7 @@ struct Largest : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<T> best{};
-    list<Optional<T>> seen{};
+    list<Optional<T>> seen = snakehead::unfilled<snakehead::list<snakehead::Optional<T>>>();
 
     // L82: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -163,7 +163,7 @@ template <class T> SNK_SMALL void Largest<T>::init_()
     SNK_DEF("__init__", 82, void);
 
     this->best = py::stored<Optional<T>>(this, py::none_of<T>());
-    this->seen = py::stored<list<Optional<T>>>(this, list<Optional<T>>());  SNK_GC_WITH(this);
+    this->seen = py::stored<list<Optional<T>>>(this, list<Optional<T>>::to_fill());
 }
 
 // L86: def offer(self, x: T) -> T | None:
@@ -996,7 +996,7 @@ template <class T> void Box<T>::init_()
 {
     SNK_DEF("__init__", 15, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
+    this->items = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L18: def add(self, x: T) -> "Box[T]":

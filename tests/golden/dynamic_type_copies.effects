@@ -1,0 +1,71 @@
+[../../stdlib/functools.py]
+[../../stdlib/_dyn_functools.py]
+CacheInfo.__init__: noraise; noalloc
+CacheInfo.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 46 runs a dynamic operation, which may do anything
+_lru_cache_wrapper.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 52 runs a dynamic operation, which may do anything
+_lru_cache_wrapper.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 62 runs a dynamic operation, which may do anything
+_lru_cache_wrapper.cache_info: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 92 runs a dynamic operation, which may do anything
+_lru_cache_wrapper.cache_clear: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 96 runs a dynamic operation, which may do anything
+_lru_cache_wrapper.cache_parameters: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 101 runs a dynamic operation, which may do anything
+cache: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 125 allocates a _lru_cache_wrapper object (it escapes: returned at line 125)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
+$init: noraise; noalloc
+[../../stdlib/_dyn_builtins.py]
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 178 is a generator, whose call allocates its frame
+[dynamic_type_copies.py]
+_dyn_attr_counted$calls$of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 0 runs a dynamic operation, which may do anything
+$ov200_size: noraise; may allocate: line 11 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+$ov250_size: noraise; may allocate: line 13 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+poly: may raise TypeError, OverflowError; may allocate: line 20 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+Node.__init__: noraise; noalloc
+Node.__repr__: noraise; may allocate: line 25 allocates a str
+kind: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 allocates a str
+$ov200_kind: noraise; may allocate: line 34 allocates a str
+$ov250_kind: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 runs a dynamic operation, which may do anything
+$ov300_kind: noraise; may allocate: line 34 allocates a str
+$ov350_kind: noraise; may allocate: line 34 allocates a str
+outer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 calls kind, which allocates a str (line 34)
+flat: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 53 runs a dynamic operation, which may do anything
+$ov200_flat: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 53 runs a dynamic operation, which may do anything
+$ov250_flat: noraise; noalloc
+binds: noraise; noalloc
+$ov200_binds: noraise; noalloc
+$ov200_assigns: noraise; may allocate: line 75 allocates a str
+$ov250_assigns: noraise; may allocate: line 76 allocates a str
+$ov200_named: may raise MemoryError, OverflowError; may allocate: line 82 allocates a str
+$ov250_named: noraise; may allocate: line 83 allocates a str
+gathers: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 87 runs a dynamic operation, which may do anything
+as_value: noraise; noalloc
+counted: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 101 calls _dyn_attr_counted$calls$of, which runs a dynamic operation, which may do anything (line 0)
+twice$1: noraise; may allocate: line 109 allocates a str
+twice$2: may raise MemoryError, OverflowError; may allocate: line 116 allocates a str
+_decorated_cached: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 121 makes the text it prints, which allocates
+closes: noraise; may allocate: line 126 makes a function value, which allocates
+yields: noraise; may allocate: line 131 is a generator, whose call allocates its frame
+adds: noraise; may allocate: line 143 makes an int that has no range (`total` is a module variable), which may be a big int, which allocates
+Box.__init__: noraise; noalloc
+Box.put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 153 runs a dynamic operation, which may do anything
+Box.$ov200_put: noraise; may allocate: line 153 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Box.$ov250_put: noraise; may allocate: line 153 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Box.shown: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 makes an int that has no range (`x` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Box.$ov200_shown: noraise; may allocate: line 158 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+Box.$ov250_shown: noraise; may allocate: line 158 allocates a str
+$ov200_pair: noraise; may allocate: line 164 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+$ov250_pair: noraise; may allocate: line 165 allocates a str
+$ov300_pair: may raise MemoryError, OverflowError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 164 allocates a str
+$ov200_fails: may raise ZeroDivisionError; noalloc
+$ov250_fails: may raise ValueError; may allocate: line 172 makes an int that has no range (`int(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$ov200_deep: noraise; may allocate: line 177 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+$ov250_deep: noraise; noalloc
+main: may raise TypeError, OverflowError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, BaseException; may allocate: line 182 calls $ov200_size, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 11)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 3 calls $init, which runs a dynamic operation, which may do anything (line 15)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 3 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 15)
+inner (line 126): noraise; may allocate: line 127 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates

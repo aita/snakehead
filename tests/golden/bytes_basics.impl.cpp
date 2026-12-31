@@ -125,7 +125,7 @@ void main()
     list<bytes> blobs{py::bytes_literal<"x">(), py::bytes_literal<"yy">(),
             py::bytes_literal<"zzz">()};
     // L39: print(blobs, [len(b) for b in blobs])
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(blobs));
     for (bytes b : blobs) {  SNK_GC_WITH(blobs, comp, b); SNK_POLL(39);
         comp.append(py::len(b));
     }

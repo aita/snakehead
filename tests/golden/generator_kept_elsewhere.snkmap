@@ -50,105 +50,107 @@ f 327 335 38 by_return
 338 44 def by_exception() -> list[int]:
 342 45 k = K()
 343 46 try:
-348 47 for x in k.keeper():
-351 48 if x == 8:
-353 49 raise ValueError("x")
-l 344 357
-l 358 358
-360 52 return rest(k)
-f 339 363 44 by_exception
-366 55 def bad(x: int) -> int:
-370 56 if x == 8:
-372 57 raise ValueError("x")
-374 58 return x
-f 367 375 55 bad
-378 61 def by_comprehension() -> list[int]:
-382 62 k = K()
-384 63 try:
-386 64 print([bad(x) for x in k.keeper()])
-l 385 396
-l 397 397
-399 67 return rest(k)
-f 379 402 61 by_comprehension
-405 70 def by_any() -> list[int]:
-409 71 k = K()
-411 72 print(any(x == 8 for x in k.keeper()))
-424 73 return rest(k)
-f 406 426 70 by_any
-429 76 def by_all() -> list[int]:
-433 77 k = K()
-435 78 print(all(x != 8 for x in k.keeper()))
-448 79 return rest(k)
-f 430 450 76 by_all
-453 82 def by_next() -> list[int]:
-457 83 k = K()
-459 84 print(next(k.keeper()))
-463 85 return rest(k)
-f 454 465 82 by_next
-468 88 def by_next_genexp() -> list[int]:
-472 89 k = K()
-474 90 print(next(x for x in k.keeper() if x == 8))
-491 91 return rest(k)
-f 469 493 88 by_next_genexp
-495 96 for x in map(str, k.keeper()):
-f 496 502 96 <lambda>
-505 94 def by_map() -> list[int]:
-509 95 k = K()
-514 96 for x in map(str, k.keeper()):
-521 97 if x == "8":
-522 98 break
-527 99 return rest(k)
-f 506 529 94 by_map
-532 102 def by_zip() -> list[int]:
-536 103 k = K()
-542 104 for x, y in zip(k.keeper(), [1, 2]):
-552 106 return rest(k)
-f 533 554 102 by_zip
-557 109 def by_enumerate() -> list[int]:
-561 110 k = K()
-562 111 for i, x in enumerate(k.keeper()):
-573 112 if i == 1:
-574 113 break
-579 114 return rest(k)
-f 558 581 109 by_enumerate
-584 122 def by_generator() -> list[int]:
-588 123 k = K()
-590 124 for x in through(k):
-594 125 if x == 8:
-595 126 break
-l 593 599
-l 600 601
-603 127 return rest(k)
-f 585 606 122 by_generator
-609 130 def called(f: Callable[[], Iterator[int]]) -> None:
-617 131 for x in f():
-620 132 if x == 8:
-621 133 break
-624 131 for x in f():
-f 610 625 130 called
-628 136 def by_callable() -> list[int]:
-632 137 k = K()
-633 138 called(k.keeper)
-635 139 return rest(k)
-f 629 637 136 by_callable
-640 142 def by_unpack() -> list[int]:
-644 143 k = K()
-647 144 try:
-648 145 a, b = k.keeper()
-l 648 674
-l 675 675
-677 148 return rest(k)
-f 641 680 142 by_unpack
-683 155 def by_yield_from() -> list[int]:
-687 156 k = K()
-689 157 for x in delegate(k):
-693 158 if x == 8:
-694 159 break
-l 692 698
-l 699 700
-702 160 return rest(k)
-f 684 705 155 by_yield_from
-708 163 for name, f in [("break", by_break), ("return", by_return), ("exception", by_exception), ("comprehension", by_comprehension), ("any", by_any),
-754 166 print(name, f())
-f 709 760 1 <module>
-764 163 for name, f in [("break", by_break), ("return", by_return), ("exception", by_exception), ("comprehension", by_comprehension), ("any", by_any),
+349 47 for x in k.keeper():
+352 48 if x == 8:
+354 49 raise ValueError("x")
+l 345 359
+l 360 361
+362 46 try:
+365 52 return rest(k)
+f 339 368 44 by_exception
+371 55 def bad(x: int) -> int:
+375 56 if x == 8:
+377 57 raise ValueError("x")
+379 58 return x
+f 372 380 55 bad
+383 61 def by_comprehension() -> list[int]:
+387 62 k = K()
+389 63 try:
+391 64 print([bad(x) for x in k.keeper()])
+l 390 401
+l 402 402
+404 67 return rest(k)
+f 384 407 61 by_comprehension
+410 70 def by_any() -> list[int]:
+414 71 k = K()
+416 72 print(any(x == 8 for x in k.keeper()))
+429 73 return rest(k)
+f 411 431 70 by_any
+434 76 def by_all() -> list[int]:
+438 77 k = K()
+440 78 print(all(x != 8 for x in k.keeper()))
+453 79 return rest(k)
+f 435 455 76 by_all
+458 82 def by_next() -> list[int]:
+462 83 k = K()
+464 84 print(next(k.keeper()))
+468 85 return rest(k)
+f 459 470 82 by_next
+473 88 def by_next_genexp() -> list[int]:
+477 89 k = K()
+479 90 print(next(x for x in k.keeper() if x == 8))
+496 91 return rest(k)
+f 474 498 88 by_next_genexp
+500 96 for x in map(str, k.keeper()):
+f 501 507 96 <lambda>
+510 94 def by_map() -> list[int]:
+514 95 k = K()
+519 96 for x in map(str, k.keeper()):
+526 97 if x == "8":
+527 98 break
+532 99 return rest(k)
+f 511 534 94 by_map
+537 102 def by_zip() -> list[int]:
+541 103 k = K()
+547 104 for x, y in zip(k.keeper(), [1, 2]):
+557 106 return rest(k)
+f 538 559 102 by_zip
+562 109 def by_enumerate() -> list[int]:
+566 110 k = K()
+567 111 for i, x in enumerate(k.keeper()):
+578 112 if i == 1:
+579 113 break
+584 114 return rest(k)
+f 563 586 109 by_enumerate
+589 122 def by_generator() -> list[int]:
+593 123 k = K()
+595 124 for x in through(k):
+599 125 if x == 8:
+600 126 break
+l 598 604
+l 605 606
+608 127 return rest(k)
+f 590 611 122 by_generator
+614 130 def called(f: Callable[[], Iterator[int]]) -> None:
+622 131 for x in f():
+625 132 if x == 8:
+626 133 break
+629 131 for x in f():
+f 615 630 130 called
+633 136 def by_callable() -> list[int]:
+637 137 k = K()
+638 138 called(k.keeper)
+640 139 return rest(k)
+f 634 642 136 by_callable
+645 142 def by_unpack() -> list[int]:
+649 143 k = K()
+650 144 try:
+653 145 a, b = k.keeper()
+l 653 677
+l 678 679
+680 144 try:
+683 148 return rest(k)
+f 646 686 142 by_unpack
+689 155 def by_yield_from() -> list[int]:
+693 156 k = K()
+695 157 for x in delegate(k):
+699 158 if x == 8:
+700 159 break
+l 698 704
+l 705 706
+708 160 return rest(k)
+f 690 711 155 by_yield_from
+714 163 for name, f in [("break", by_break), ("return", by_return), ("exception", by_exception), ("comprehension", by_comprehension), ("any", by_any),
+760 166 print(name, f())
+f 715 766 1 <module>
+770 163 for name, f in [("break", by_break), ("return", by_return), ("exception", by_exception), ("comprehension", by_comprehension), ("any", by_any),

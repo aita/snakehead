@@ -8,7 +8,8 @@
 // a, *b = v where v reads a name whose own statement is what stops the module's first check.
 module;
 
-#include <utility>
+#include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_star_of_failed;
@@ -18,67 +19,62 @@ import snakehead;
 namespace snk::dynamic_star_of_failed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_star_of_failed.py";
 
 // L6: def parts(s):
-Any parts(str s)
+list<Any> parts(str s)
 {
-    SNK_DEF("parts", 6, Any);
+    SNK_DEF("parts", 6, list<Any>);
 
-    static constinit const py::dyn::Site site_split_1{"split"};
-    static constinit const py::dyn::Site site_split_2{"split"};
-    static constinit const py::dyn::Site site_append_1{"append"};
-    Any out_ = py::dyn::unbound();
-    Any n = py::dyn::unbound();
-    out_ = py::box(list<Any>());  SNK_GC_WITH(s, out_, n);
-    n = py::box(Int(1));  SNK_GC_WITH(s, out_, n);
-    n = py::box(str("|"));  SNK_GC_WITH(s, out_, n);
-    Any piece;
-            SNK_ROOTS(s, out_, n, piece, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1,
-                    (Any) tmp_3, (Any) unpacked11_8, (Any) word, (Any) rest);
+    list<Any> out_ = list<Any>::to_fill();
+    std::variant<Int, str> n = std::variant<Int, str>{std::in_place_index<0>, 1};
+    n = std::variant<Int, str>{std::in_place_index<1>, "|"};
+            SNK_ROOTS(s, out_, n, (list<str>) tmp_1, (py::shadow::ErasedWide) held, (str) piece,
+                    (list<str>) unpacked11_8, (str) word, (list<str>) rest, (Any) tmp_2);
     // L10: for piece in s.split(n) + [n]:
     //          word, *rest = piece[1:-1].split()
     //          out.append([word, rest])
     //          if len(out) == 2:
     //              break
-    Any tmp_1 = py::dyn::callmethod(site_split_1, py::box(s), {n});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    Any tmp_2 = py::dyn::add(tmp_1, py::box(list<Any>{n}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(10);
-    while (loop_1.next(piece)) {  SNK_KEEP(piece); SNK_GC_POLL(10);
-        // L11: word, *rest = piece[1:-1].split()
-        Any tmp_3 = py::dyn::getslice(piece, py::box(Int(1)), py::box(Int(-1)), Any());
-                SNK_KEEP(tmp_3); SNK_CHECK(11);
-        Any unpacked11_8 = py::dyn::callmethod(site_split_2, tmp_3, {});
-                SNK_KEEP(unpacked11_8); SNK_CHECK(11);
-        std::pair<Any, Any> items11_8 =
-                py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0", {unpacked11_8}));
-                SNK_DROP(unpacked11_8, tmp_3); SNK_CHECK(11);
-        Any word = std::get<0>(items11_8);  SNK_KEEP(word);
-        Any rest = std::get<1>(items11_8);  SNK_KEEP(rest);
-        py::dyn::callmethod(site_append_1, out_, {py::box(list<Any>{word, rest})});
-                SNK_DROP(rest, word); SNK_CHECK(12);
-        // L13: if len(out) == 2:
-        //          break
-        Int tmp_4 = py::dyn::len(out_);  SNK_CHECK(13);
-        if (tmp_4 == 2) {
-            break;
+    list<str> tmp_1 = s.split(*std::get_if<1>(&n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    {
+        auto&& held = tmp_1 + list<str>{*std::get_if<1>(&n)};  SNK_KEEP(held); SNK_GC();
+        for (str piece : held) {  SNK_KEEP(piece); SNK_GC_POLL(10);
+            list<str> unpacked11_8 = piece.slice(1, -1).split();  SNK_KEEP(unpacked11_8);
+            if (py::len(unpacked11_8) < 1) {
+                // L11: word, *rest = piece[1:-1].split()
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(py::format("not enough values to unpack (expected at least 1, got ",
+                        py::len(unpacked11_8), ")"))), 11);
+            }
+            str word = unpacked11_8.unchecked(0);  SNK_KEEP(word);
+            list<str> rest = unpacked11_8.slice(1,
+                    py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(rest);
+            // L12: out.append([word, rest])
+            Any tmp_2 = py::box(word);  SNK_KEEP(tmp_2);
+            Any tmp_3 = py::dyn::box_list(rest, "list[str]");
+                    SNK_DROP(rest, unpacked11_8, word); SNK_CHECK(12);
+            out_.append(py::box(list<Any>{tmp_2, tmp_3}));  SNK_DROP(tmp_2); SNK_CHECK(12);
+            if (py::len(out_) == 2) {
+                break;
+            }
         }
     }
-            SNK_DROP(loop_1, n, piece, s, tmp_1, tmp_2); SNK_CHECK_GC(10);
     return out_;
 }
 
 // dynamic_star_of_failed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<Any>) parts_1);
 
     // L18: print(parts("{a b c}|{d}|"))
-    Any parts_1 = dynamic_star_of_failed::parts("{a b c}|{d}|");  SNK_CHECK(18);
-    py::print(parts_1);  SNK_CHECK_GC(18);
+
+    list<Any> parts_1 = dynamic_star_of_failed::parts("{a b c}|{d}|");
+            SNK_KEEP(parts_1); SNK_CHECK(18);
+    py::print(py::box(parts_1));  SNK_DROP(parts_1); SNK_CHECK_GC(18);
 }
 
 // The module's initialisation (dynamic_star_of_failed.py's top): it runs once, at the first import

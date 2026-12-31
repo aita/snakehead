@@ -323,40 +323,40 @@ f 162 175 59 chain
 224 76 out = []
 225 77 gate = Event()
 227 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
-241 79 for t in ts:
-243 80 t.start()
-245 81 gate.set()
-246 82 for t in ts:
-248 83 t.join()
-251 84 print(sorted(out))
-252 85 done = Event()
-255 86 t = Thread(target=leave, args=(done,))
-259 87 t.start()
-260 88 t.join()
-261 89 print("left", done.is_set(), t.is_alive())
-262 90 ws = [Worker(n) for n in (10, 100, 1000)]
-273 91 for w in ws:
-275 92 w.start()
-277 93 for w in ws:
-279 94 w.join()
-283 95 print([(w.name, w.result) for w in ws])
-293 96 lock = Lock()
-295 97 t = Thread(target=chain, args=(lock,), name="chained")
-300 98 t.start()
-301 99 t.join()
-302 100 print("after", lock.locked())
-303 101 try:
-304 102 t.start()
-l 304 305
-307 104 print(e)
-l 306 309
-310 105 try:
-312 106 Thread(target=chain, args=(lock,)).join()
-l 311 318
-320 108 print(e)
-l 319 322
-f 179 323 67 main
-326 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
-f 327 331 1 <module>
-346 67 def main() -> None:
-351 112 main()
+242 79 for t in ts:
+244 80 t.start()
+246 81 gate.set()
+247 82 for t in ts:
+249 83 t.join()
+252 84 print(sorted(out))
+253 85 done = Event()
+256 86 t = Thread(target=leave, args=(done,))
+260 87 t.start()
+261 88 t.join()
+262 89 print("left", done.is_set(), t.is_alive())
+263 90 ws = [Worker(n) for n in (10, 100, 1000)]
+274 91 for w in ws:
+276 92 w.start()
+278 93 for w in ws:
+280 94 w.join()
+284 95 print([(w.name, w.result) for w in ws])
+294 96 lock = Lock()
+296 97 t = Thread(target=chain, args=(lock,), name="chained")
+301 98 t.start()
+302 99 t.join()
+303 100 print("after", lock.locked())
+304 101 try:
+305 102 t.start()
+l 305 306
+308 104 print(e)
+l 307 310
+311 105 try:
+313 106 Thread(target=chain, args=(lock,)).join()
+l 312 319
+321 108 print(e)
+l 320 323
+f 179 324 67 main
+327 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
+f 328 332 1 <module>
+347 67 def main() -> None:
+352 112 main()

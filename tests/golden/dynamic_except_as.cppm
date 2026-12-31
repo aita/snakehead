@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_except_as {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int;
 
 }  // namespace snk::dynamic_except_as
 
@@ -28,7 +28,7 @@ export namespace snk::dynamic_except_as {
 void after_clause();
 
 // L18: def in_loop():
-Any in_loop();
+Int in_loop();
 
 // L35: def left_by_raise():
 void left_by_raise();

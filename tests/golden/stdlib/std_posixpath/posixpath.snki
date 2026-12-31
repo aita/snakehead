@@ -4,15 +4,17 @@ imports errno_ snakehead_files snakehead_osbase
 def normcase(s: PathLike | str) -> str: noalloc; escapes s
 def isabs(s: PathLike | str) -> bool: noalloc; escapes s
 def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
-def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
+def _head_end(name: str, i: int) -> int: may raise IndexError; may allocate; escapes i
 def splitext(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
 def splitdrive(p: PathLike | str) -> tuple[str, str]: noalloc; escapes p
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
-def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
-def normpath(path: PathLike | str) -> str: may raise ValueError; may allocate; escapes path
+def dirname(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
+def _normal(name: str) -> str: may allocate
+def normpath(path: PathLike | str) -> str: may allocate; escapes path
 def _common(a: list[str], b: list[str]) -> int: noalloc
 def commonpath(paths: Iterator[str]) -> str: may raise ValueError; may allocate
 def commonprefix(m: Iterator[str]) -> str: may raise ValueError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface acbbccdab58b330215dae00417121cd5
+cpp-interface 4bd8a48fd202db7e925e7da9ec1ee4dc

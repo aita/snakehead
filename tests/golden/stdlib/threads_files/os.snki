@@ -15,4 +15,4 @@ def pipe() -> tuple[int, int]: may raise Exception, IndexError, RuntimeError, Ov
 def getenv(key: str, default: str | None) -> str | None: may allocate; escapes key, default
 def urandom(size: int) -> bytes: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes size
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 76d45f73c36d001566b31af963a95d68
+cpp-interface fce059ba284e951de9c840241ab58214

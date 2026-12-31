@@ -80,7 +80,7 @@ struct Tree : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     T v{};
-    list<Tree<T>*> kids{};
+    list<Tree<T>*> kids = snakehead::unfilled<snakehead::list<Tree<T>*>>();
 
     // (object.__str__: its __repr__)
     str str_();

@@ -32,7 +32,7 @@ f 45 50 67 __exit__
 f 54 59 81 __init__
 61 11 out.append(lambda: i * 10)
 67 8 def loop_lambdas() -> list[Callable[[], int]]:
-71 9 out: list[Callable[[], int]] = []
+72 9 out: list[Callable[[], int]] = []
 73 10 for i in range(3):
 75 11 out.append(lambda: i * 10)
 77 12 return out
@@ -40,7 +40,7 @@ f 68 78 8 loop_lambdas
 80 18 out.append(lambda: w.upper())
 f 81 85 18 <lambda>
 88 15 def loop_over_list(words: list[str]) -> list[Callable[[], str]]:
-92 16 out: list[Callable[[], str]] = []
+93 16 out: list[Callable[[], str]] = []
 94 17 for w in words:
 96 18 out.append(lambda: w.upper())
 98 19 return out

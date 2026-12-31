@@ -90,7 +90,7 @@ struct grow final : Generator<Any, py::NoneType, py::NoneType> {
     Any v;
     Int _len_1;
     Int tmp_1;
-    Any pop_1;
+    Any tmp_2;
 
     explicit grow(L* xs);
 

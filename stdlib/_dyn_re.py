@@ -454,3 +454,9 @@ def escape(pattern):
     if isinstance(pattern, str):
         return re.escape(_str(pattern))
     return re.escape(_bytes(pattern))
+
+
+def purge():
+    "Clear the regular expression caches"
+    _known.clear()
+    re.purge()

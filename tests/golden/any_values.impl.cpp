@@ -94,7 +94,7 @@ str describe(Any v)
         // L40: return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
         list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_CHECK(40); SNK_GC_WITH(tmp_5);
         Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6);
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         list<Any> tmp_7 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
         for (Any x : tmp_7) {  SNK_KEEP(x); SNK_GC_POLL(40);
             str describe_1 = any_values::describe(x);  SNK_CHECK(40);
@@ -107,7 +107,7 @@ str describe(Any v)
             SNK_GC();
     if (py::any_is_dict(v)) {
         // L42: return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
         dict<str, Any> tmp_9 = py::unbox_dict(v, nullptr);  SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
         for (str k : tmp_9) {  SNK_KEEP(k); SNK_GC_POLL(42);
             dict<str, Any> tmp_10 = py::unbox_dict(v, nullptr);  SNK_CHECK(42);

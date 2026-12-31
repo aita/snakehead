@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_generator_kept {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::list;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_generator_kept
 
@@ -45,14 +45,14 @@ inline bool snk_h_set_x{};
 inline K* k{};
 inline Int _dyn_x_21_0{};
 inline bool snk_h_set_Zudyn_x_21_0{};
-inline Any _dyn_x_28_0{};
+inline str _dyn_x_28_0{};
 inline bool snk_h_set_Zudyn_x_28_0{};
 inline Int i{};
 inline Int _dyn_x_33_0{};
 inline bool snk_h_set_i{};
 inline bool snk_h_set_Zudyn_x_33_0{};
-inline Any _dyn_x_38_0{};
-inline Any y{};
+inline Int _dyn_x_38_0{};
+inline Int y{};
 inline bool snk_h_set_Zudyn_x_38_0{};
 inline bool snk_h_set_y{};
 
@@ -85,6 +85,14 @@ struct K_walk final : Generator<Int, py::NoneType, py::NoneType> {
 
 // L16: def ident(x):
 SNK_SMALL K* ident(K* x);
+
+// L28: str
+struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
+    str operator()(Int snk_h_key);
+
+    void trace_fields(py::Tracer&) const;
+};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

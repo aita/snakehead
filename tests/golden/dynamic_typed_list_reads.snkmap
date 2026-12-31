@@ -3,84 +3,84 @@ file dynamic_typed_list_reads.cppm dynamic_typed_list_reads.py
 29 6 class C:
 45 14 class T:
 file dynamic_typed_list_reads.impl.cpp dynamic_typed_list_reads.py
-28 7 def __init__(self, n):
-30 8 self.n = n
-34 10 def __repr__(self):
-40 11 return f"C{self.n}"
-f 35 42 10 __repr__
-45 15 def __init__(self):
-49 16 self.ss: list[str] = ["a", "b"]
-50 17 self.xs: list[int] = [3, 1, 2]
-51 18 self.fs: list[float] = [0.5, 1.5]
-52 19 self.cs: list[C] = [C(1), C(2)]
-f 46 54 15 __init__
-57 22 def use(l, n):
-68 23 a, b = l
-70 24 print(a, b)
-73 25 if l:
-76 26 print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
-91 27 print("%s" % l, "{}".format(l), f"{l!r}", str(l))
-107 29 sum([len(str(x)) for x in l]),
-116 30 list(map(str, l)),
-122 31 list(zip(l, l)),
-125 32 l == l,
-126 33 l != [],
-127 34 l in [l],
-128 35 [l, l],
-129 28 print(
-138 38 sorted(l, key=str),
-142 39 min(l, key=str),
-146 40 any(l),
-148 41 all(l),
-150 42 tuple(l),
-151 43 {str(x): x for x in l},
-159 37 print(
-160 45 del l[0]
-162 46 print(l, len(l), bool(l))
-165 47 del l[0:]
-171 48 print(l, len(l), bool(l), not l)
-f 58 175 22 use
-178 51 def nums(l):
-182 52 print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
-199 53 x, *rest = l
-205 54 print(x, rest)
-206 55 ys = [0] * 5
-207 56 ys[1:3] = l
+29 7 def __init__(self, n):
+31 8 self.n = n
+35 10 def __repr__(self):
+41 11 return f"C{self.n}"
+f 36 43 10 __repr__
+46 15 def __init__(self):
+50 16 self.ss: list[str] = ["a", "b"]
+51 17 self.xs: list[int] = [3, 1, 2]
+52 18 self.fs: list[float] = [0.5, 1.5]
+53 19 self.cs: list[C] = [C(1), C(2)]
+f 47 55 15 __init__
+58 22 def use(l, n):
+69 23 a, b = l
+71 24 print(a, b)
+74 25 if l:
+77 26 print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
+92 27 print("%s" % l, "{}".format(l), f"{l!r}", str(l))
+108 29 sum([len(str(x)) for x in l]),
+117 30 list(map(str, l)),
+123 31 list(zip(l, l)),
+126 32 l == l,
+127 33 l != [],
+128 34 l in [l],
+129 35 [l, l],
+130 28 print(
+139 38 sorted(l, key=str),
+143 39 min(l, key=str),
+147 40 any(l),
+149 41 all(l),
+151 42 tuple(l),
+152 43 {str(x): x for x in l},
+160 37 print(
+161 45 del l[0]
+163 46 print(l, len(l), bool(l))
+166 47 del l[0:]
+172 48 print(l, len(l), bool(l), not l)
+f 59 176 22 use
+179 51 def nums(l):
+184 52 print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
+195 53 x, *rest = l
+206 54 print(x, rest)
+207 55 ys = [0] * 5
+208 56 ys[1:3] = l
 209 57 print(ys, isinstance(l, list), type(l).__name__)
-214 58 l[1:2] = l
-215 59 print(l)
-f 179 216 51 nums
-219 62 def fail(l):
-224 63 raise ValueError(l)
-f 220 225 62 fail
-228 66 t = T()
-240 67 print(",".join(t.ss), "".join(t.ss[1:]), "-".join(t.ss + ["c"]))
-245 68 print("abc".startswith(tuple(t.ss)))
-254 69 nums(t.xs)
-258 70 use(t.ss, 1)
-262 71 use(t.fs, 1)
-266 72 use(t.cs, 1)
-269 73 try:
-271 74 print(t.xs[9])
-l 270 274
-276 76 print(e)
-l 275 278
-279 77 try:
-280 78 t.xs[9] = 1
-l 280 281
-283 80 print(e)
-l 282 285
-286 81 t.cs.append(C(5))
-287 82 try:
-289 83 fail(t.cs)
-l 288 292
-294 85 print(e, repr(e))
-l 293 297
-f 229 298 1 <module>
-302 66 t = T()
-g 362
-363 66 t = T()
-g 366
-367 66 t = T()
-g 413
-414 66 t = T()
+210 58 l[1:2] = l
+212 59 print(l)
+f 180 213 51 nums
+216 62 def fail(l):
+221 63 raise ValueError(l)
+f 217 222 62 fail
+225 66 t = T()
+237 67 print(",".join(t.ss), "".join(t.ss[1:]), "-".join(t.ss + ["c"]))
+242 68 print("abc".startswith(tuple(t.ss)))
+250 69 nums(t.xs)
+252 70 use(t.ss, 1)
+256 71 use(t.fs, 1)
+260 72 use(t.cs, 1)
+263 73 try:
+265 74 print(t.xs[9])
+l 264 268
+270 76 print(e)
+l 269 272
+273 77 try:
+274 78 t.xs[9] = 1
+l 274 275
+277 80 print(e)
+l 276 279
+280 81 t.cs.append(C(5))
+281 82 try:
+283 83 fail(t.cs)
+l 282 286
+288 85 print(e, repr(e))
+l 287 291
+f 226 292 1 <module>
+296 66 t = T()
+g 356
+357 66 t = T()
+g 360
+361 66 t = T()
+g 407
+408 66 t = T()

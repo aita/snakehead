@@ -480,7 +480,8 @@ void of_bytes(Int rounds)
                             whole->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::nothing});
                             SNK_KEEP(w); SNK_CHECK(66);
                     list<str> out_{"", ""};  SNK_KEEP(out_);
-                    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+                    list<::snk::threading::Thread*> comp =
+                            list<::snk::threading::Thread*>::to_fill();  SNK_KEEP(comp);
                     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(68);
                         const std::int64_t i_end_2 = py::range_block_end(i, 2, 1);
                         for (; i < i_end_2; i++) {  SNK_GC();
@@ -537,7 +538,8 @@ void of_bytes(Int rounds)
                                 whole->_part(Optional<Int>{py::some, 1},
                                 Optional<Int>{py::nothing});  SNK_KEEP(w); SNK_CHECK(66);
                         list<str> out_{"", ""};  SNK_KEEP(out_);
-                        list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+                        list<::snk::threading::Thread*> comp =
+                                list<::snk::threading::Thread*>::to_fill();  SNK_KEEP(comp);
                         for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(68);
                             const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
                             for (; i < i_end_1; i++) {  SNK_GC();

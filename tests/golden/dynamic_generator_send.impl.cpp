@@ -34,8 +34,6 @@ bool echo::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        x = py::dyn::unbound();
-        y = py::dyn::unbound();
         // L7: x = yield 1
         out = py::box(Int(1));  SNK_KEEP(out); SNK_GC();
         state = 1;
@@ -71,7 +69,7 @@ bool echo::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         // L11: return 7
-        returned = py::box(Int(7));  SNK_GC();
+        returned = 7;
         state = -1;
         return false;
     }
@@ -111,12 +109,11 @@ void main()
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_send_3{"send"};
-    static constinit const py::dyn::Site site_send_4{"send"};
     Any g = py::dyn::unbound();
-    Any h = py::dyn::unbound();
-            SNK_ROOTS((Any) g, h, (Any) tmp_2, (Any) tmp_3, (Any) v,
-                    (dynamic_generator_send::echo*) echo_1, (Any) held33, (Any) held33_2,
-                    (Int) sum_of_comp, (Any) ZuZu38_13, (dynamic_generator_send::echo*) echo_2);
+            SNK_ROOTS((Any) g, (Any) tmp_2, (Any) tmp_3, (Any) v,
+                    (dynamic_generator_send::echo*) echo_1, (Generator<Any, Any, Int>*) h,
+                    (Any) held33, (Any) held33_2, (Int) sum_of_comp, (Any) ZuZu38_13,
+                    (dynamic_generator_send::echo*) echo_2);
     g = py::dyn::from_generator(py::make<dynamic_generator_send::echo>());  SNK_KEEP(g); SNK_GC();
     SNK_TRY {
         py::dyn::callmethod(site_send_1, g, {py::box(Int(1))});  SNK_CHECK_GC(17);
@@ -142,24 +139,24 @@ void main()
         py::dyn::run(py::dyn::Op(42), "", {g});  SNK_CHECK_GC(27);
     } SNK_EXCEPT(StopIteration, e) {
         py::print("stop", py::exception_value(e));  SNK_CHECK_GC(29);
-    } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(g, tmp_2, tmp_3); SNK_PASS();
     Any v;  SNK_KEEP(v);
     dynamic_generator_send::echo* echo_1 = py::make<dynamic_generator_send::echo>();
             SNK_KEEP(echo_1);
     while (echo_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(30);
         py::print(v);  SNK_CHECK(31);
     }
-            SNK_KEEP(v); SNK_CHECK(30);
-    h = py::dyn::from_generator(py::make<dynamic_generator_send::echo>());  SNK_KEEP(h); SNK_GC();
+            SNK_DROP(echo_1, v); SNK_CHECK(30);
+    Generator<Any, Any, Int>* h = py::make<dynamic_generator_send::echo>();  SNK_KEEP(h);
     // L33: print(h.send(None), next(h))
-    Any held33 = py::dyn::callmethod(site_send_4, h, {Any()});  SNK_KEEP(held33); SNK_CHECK_GC(33);
-    Any held33_2 = py::dyn::run(py::dyn::Op(42), "", {h});  SNK_KEEP(held33_2); SNK_CHECK_GC(33);
-    py::print_in_turn(held33, held33_2);  SNK_CHECK_GC(33);
+    Any held33 = py::send(h, Any());  SNK_KEEP(held33); SNK_CHECK_GC(33);
+    Any held33_2 = py::next_or_stop(h);  SNK_KEEP(held33_2); SNK_CHECK_GC(33);
+    py::print_in_turn(held33, held33_2);  SNK_DROP(held33, held33_2); SNK_CHECK_GC(33);
     SNK_TRY {
-        py::dyn::run(py::dyn::Op(42), "", {h});  SNK_CHECK_GC(35);
+        py::next_or_stop(h);  SNK_CHECK_GC(35);
     } SNK_EXCEPT(StopIteration, e) {
         py::print("stop", py::exception_value(e));  SNK_CHECK_GC(37);
-    } SNK_END_GUARD  SNK_DROP(echo_1, g, h, held33, held33_2, tmp_2, tmp_3, v); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(h); SNK_PASS();
     // L38: print(sum(1 for _ in echo()))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Any ZuZu38_13;  SNK_KEEP(ZuZu38_13);
@@ -207,7 +204,7 @@ void snk_h_start()
 
 void echo::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, Any, Int>::trace_fields(t);
     py::trace(t, this->x);
     py::trace(t, this->y);
 }

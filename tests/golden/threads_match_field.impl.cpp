@@ -139,8 +139,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();
 
-    py::store_global(threads_match_field::SHARED, py::stored_global<list<Y*>>(list<Y*>()));
-            SNK_GC();
+    py::store_global(threads_match_field::SHARED, py::stored_global<list<Y*>>(list<Y*>::to_fill()));
 
     threads_match_field::main();  SNK_CHECK(55);
 }
@@ -179,14 +178,14 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(A, "A", "__main__");
 
 void B::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
 }
 
-SNK_CLASS_TABLES(B, "B", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(B, "B", "__main__");
 
 void X::trace_fields(py::Tracer& t) const
 {
@@ -200,6 +199,6 @@ void Y::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Y, "Y", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Y, "Y", "__main__");
 
 }  // namespace snk::threads_match_field

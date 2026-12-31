@@ -6,4 +6,4 @@ Canvas.blend: may raise IndexError, ValueError, OverflowError; may allocate: lin
 Canvas.total: noraise; may allocate: line 75 makes an int that has no range (`s` has no range), which may be a big int, which allocates
 main: may raise OverflowError, ValueError, MemoryError, ZeroDivisionError, IndexError; may allocate: line 80 calls Canvas.__init__, which makes an int that has no range (`w` is a parameter of plain int), which may be a big int, which allocates (line 15)
 $init: may raise OverflowError, ValueError, MemoryError, ZeroDivisionError, IndexError; may allocate: line 93 calls main, which allocates a list (line 81)
-$start: may raise OverflowError, ValueError, MemoryError, ZeroDivisionError, IndexError; may allocate: line 0 calls $init, which calls main, which allocates a list (line 81)
+$start: may raise OverflowError, ValueError, MemoryError, ZeroDivisionError, IndexError; may allocate: line 5 calls $init, which calls main, which allocates a list (line 81)

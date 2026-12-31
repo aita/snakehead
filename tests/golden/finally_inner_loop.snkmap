@@ -41,6 +41,6 @@ l 83 89
 f 69 92 28 nested
 95 42 print(cleanup([1, -2, 3, 20, 4]))
 103 43 print(cleanup([]))
-106 44 nested()
-f 96 107 1 <module>
-111 42 print(cleanup([1, -2, 3, 20, 4]))
+105 44 nested()
+f 96 106 1 <module>
+110 42 print(cleanup([1, -2, 3, 20, 4]))

@@ -6,29 +6,29 @@ file dynamic_match_args_dataclass.cppm dynamic_match_args_dataclass.py
 70 13 class G(D): __match_args__ = ("b",)
 file dynamic_match_args_dataclass.impl.cpp dynamic_match_args_dataclass.py
 37 14 def f(x):
-42 15 match x:
-43 16 case D(q): return q
-60 17 case _: return None
-62 15 match x:
-f 38 63 14 f
-66 18 def g(x):
-71 19 match x:
-72 20 case E(q): return q
-84 21 case _: return None
-86 19 match x:
-f 67 87 18 g
-90 22 def h(x):
-95 23 match x:
-96 24 case G(q): return q
-108 25 case _: return None
-110 23 match x:
-f 91 111 22 h
-114 0 
-127 5 __match_args__ = ("a", "b")
-130 6 a = 1
-132 7 b = 2
-134 12 F = D
-135 13 class G(D): __match_args__ = ("b",)
-139 26 print(f(D(6)), g(E(7)), f(F(8)), h(G(9)), G.__match_args__)
-f 115 152 1 <module>
-156 0 
+43 15 match x:
+44 16 case D(q): return q
+61 17 case _: return None
+63 15 match x:
+f 38 64 14 f
+67 18 def g(x):
+73 19 match x:
+74 20 case E(q): return q
+86 21 case _: return None
+88 19 match x:
+f 68 89 18 g
+92 22 def h(x):
+98 23 match x:
+99 24 case G(q): return q
+111 25 case _: return None
+113 23 match x:
+f 93 114 22 h
+117 0 
+130 5 __match_args__ = ("a", "b")
+133 6 a = 1
+135 7 b = 2
+137 12 F = D
+138 13 class G(D): __match_args__ = ("b",)
+142 26 print(f(D(6)), g(E(7)), f(F(8)), h(G(9)), G.__match_args__)
+f 118 155 1 <module>
+159 0 

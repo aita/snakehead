@@ -125,7 +125,7 @@ list<Int> many(tuple_of<HasArea*> items)
 {
     SNK_DEF("many", 64, list<Int>);
 
-    list<Int> comp;  SNK_ROOTS(items, comp, (HasArea*) i);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(items, comp, (HasArea*) i);
     for (HasArea* i : items) {  SNK_KEEP(i); SNK_GC_POLL(65);
         if (py::is<Square>(py::proto_object(i))) {
             comp.append(static_cast<Square*>(py::proto_object(i))->side);
@@ -248,7 +248,7 @@ void main()
     py::print(many_1, pattern_1, pattern_2, pattern_3);
             SNK_DROP(many_1, pattern_1, pattern_2); SNK_CHECK_GC(99);
     // L100: print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Square* square_1 = py::init_rooted(py::make<Square>(), 5);  SNK_KEEP(square_1); SNK_CHECK(100);
     Tile* tile_4 = py::init_rooted(py::make<Tile>(), 6);  SNK_KEEP(tile_4); SNK_CHECK(100);
     {

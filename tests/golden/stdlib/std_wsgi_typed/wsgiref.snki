@@ -1,0 +1,4 @@
+snakehead-interface 1
+module wsgiref (../../stdlib/wsgiref/__init__.py)
+imports 
+cpp-interface 1ef09a45191c228592e6ce9d93d03102

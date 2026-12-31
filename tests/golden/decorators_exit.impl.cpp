@@ -145,7 +145,7 @@ bool Plain::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
             SNK_ROOTS(a, b, c, (list<str>) comp, (list<str>) junk, (ValueError*) print_arg1);
     py::print("exit", a.is_none(), decorators_exit::none(a), decorators_exit::none(b),
             decorators_exit::none(c));  SNK_DROP(a, c); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }
@@ -181,7 +181,7 @@ void snk_h_top()
     py::stack<Logged> logged_obj_1;
     py::stack<Typed> typed_obj;
 
-    decorators_exit::kept = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    decorators_exit::kept = py::stored_global<list<Any>>(list<Any>::to_fill());
             SNK_ROOTS((py::stack<Plain>) plain_obj, (py::stack<Plain>) plain_obj_1,
                     (py::stack<Logged>) logged_obj, (py::stack<Logged>) logged_obj_1,
                     (py::stack<Typed>) typed_obj, (Int) r_1, (py::shadow::ErasedWide) held_3,
@@ -264,7 +264,7 @@ void snk_h_top()
             SNK_PASS();
     // L91: print(len(kept), [x is None for x in kept])
     Int snk_u_1 = py::len(decorators_exit::kept);  SNK_KEEP(snk_u_1);
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(decorators_exit::kept));  SNK_KEEP(comp);
     {
         auto&& held_7 = decorators_exit::kept;  SNK_KEEP(held_7);
         for (Any x : held_7) {  SNK_KEEP(x); SNK_GC_POLL(91);

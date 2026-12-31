@@ -48,13 +48,13 @@ struct Node : Object {
 struct Lists : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> small{};
-    list<Int> big{};
-    list<double> floats{};
-    list<str> texts{};
-    list<Node*> nodes{};
-    list<std::pair<Int, Int>> pairs{};
-    list<list<Int>> inner{};
+    list<Int> small = py::unfilled<list<Int>>();
+    list<Int> big = py::unfilled<list<Int>>();
+    list<double> floats = py::unfilled<list<double>>();
+    list<str> texts = py::unfilled<list<str>>();
+    list<Node*> nodes = py::unfilled<list<Node*>>();
+    list<std::pair<Int, Int>> pairs = py::unfilled<list<std::pair<Int, Int>>>();
+    list<list<Int>> inner = py::unfilled<list<list<Int>>>();
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();

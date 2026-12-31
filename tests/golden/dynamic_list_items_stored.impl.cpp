@@ -24,7 +24,8 @@ import snakehead;
 namespace snk::dynamic_list_items_stored {
 
 namespace py = snakehead;
-using py::Any, py::IndexError, py::Int, py::Object, py::TypeError, py::list, py::str;
+using py::Any, py::IndexError, py::Int, py::Object, py::TypeError, py::dict, py::list, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_list_items_stored.py";
 
@@ -166,14 +167,13 @@ void main()
     Any same = py::dyn::unbound();
             SNK_ROOTS((Any) xs, same, (Int) fill_1, (list<Any>) comp, (Any) x,
                     (py::dyn::Loop) loop_1, (std::tuple<Int, Int, Int>) t, (Int) tmp_2, (Int) snk_u,
-                    (Any) tmp_3, (Int) tmp_4, (Any) tmp_5, (Int) tmp_6, (Int) snk_u_1,
-                    (Int) count_1);
+                    (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (Int) count_1);
     xs = py::box(list<Any>::filled(8, Any()));  SNK_KEEP(xs); SNK_GC();
     // L58: print(fill(xs, 8))
     Int fill_1 = dynamic_list_items_stored::fill(xs, 8);  SNK_KEEP(fill_1); SNK_CHECK(58);
     py::print(fill_1);  SNK_CHECK_GC(58);
     // L59: print([x.k if isinstance(x, Node) else x for x in xs])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(59);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(59);
@@ -194,21 +194,17 @@ void main()
     //         len([]), len(()))
     Int tmp_2 = py::dyn::len(xs);  SNK_KEEP(tmp_2); SNK_CHECK(62);
     Int snk_u = py::len("abc");  SNK_KEEP(snk_u);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(62);
-    Int tmp_4 = py::dyn::len(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(62);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(62);
-    Int tmp_6 = py::dyn::len(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(62);
-    Int snk_u_1 = py::len(py::bytes_literal<"ab">());  SNK_KEEP(snk_u_1);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(5))});
-            SNK_DROP(loop_1, comp, x, t, tmp_3, tmp_5); SNK_CHECK(62); SNK_GC_WITH(tmp_7);
-    Int tmp_8 = py::dyn::len(tmp_7);  SNK_CHECK(62);
-    py::print(3, tmp_2, snk_u, tmp_4, tmp_6, snk_u_1, tmp_8, 0, 0);  SNK_CHECK_GC(62);
+    Int snk_u_1 = py::len(dict<Int, Int>{{1, 2}});  SNK_KEEP(snk_u_1);
+    Int snk_u_2 = py::len(set<Int>{1, 2});  SNK_KEEP(snk_u_2);
+    Int snk_u_3 = py::len(py::bytes_literal<"ab">());  SNK_KEEP(snk_u_3);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(5))});
+            SNK_DROP(loop_1, comp, x, t); SNK_CHECK(62); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::dyn::len(tmp_3);  SNK_CHECK(62);
+    py::print(3, tmp_2, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_4, 0, 0);  SNK_CHECK_GC(62);
     SNK_TRY {
         // L64: print(len(5))
-        Int tmp_9 = py::dyn::len(py::box(Int(5)));  SNK_CHECK(64); SNK_GC_WITH(tmp_9);
-        py::print(tmp_9);  SNK_CHECK_GC(64);
+        Int tmp_5 = py::dyn::len(py::box(Int(5)));  SNK_CHECK(64); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(64);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(66);
     } SNK_END_TRY
@@ -216,17 +212,17 @@ void main()
     Any tree_1 = dynamic_list_items_stored::tree(5);  SNK_CHECK(67);
     Int count_1 = dynamic_list_items_stored::count(tree_1);  SNK_KEEP(count_1); SNK_CHECK(67);
     Any tree_2 = dynamic_list_items_stored::tree(2);  SNK_CHECK(67);
-    Int tmp_10 = py::dyn::len(tree_2);  SNK_CHECK(67);
-    py::print(count_1, tmp_10);  SNK_CHECK_GC(67);
+    Int tmp_6 = py::dyn::len(tree_2);  SNK_CHECK(67);
+    py::print(count_1, tmp_6);  SNK_CHECK_GC(67);
     same = xs;  SNK_KEEP(same);
     py::dyn::setitem(same, py::box(Int(5)), xs);  SNK_CHECK_GC(69);
     // L70: print(same[5] is xs, len(same[5]))
-    Any tmp_11 = py::dyn::getitem(same, py::box(Int(5)));  SNK_CHECK(70); SNK_GC_WITH(tmp_11);
-    bool tmp_12 = py::dyn::is_same(tmp_11, xs);  SNK_DROP(xs); SNK_CHECK_GC(70);
-    Any tmp_13 = py::dyn::getitem(same, py::box(Int(5)));
-            SNK_DROP(same); SNK_CHECK(70); SNK_GC_WITH(tmp_13);
-    Int tmp_14 = py::dyn::len(tmp_13);  SNK_CHECK(70);
-    py::print(tmp_12, tmp_14);  SNK_CHECK_GC(70);
+    Any tmp_7 = py::dyn::getitem(same, py::box(Int(5)));  SNK_CHECK(70); SNK_GC_WITH(tmp_7);
+    bool tmp_8 = py::dyn::is_same(tmp_7, xs);  SNK_DROP(xs); SNK_CHECK_GC(70);
+    Any tmp_9 = py::dyn::getitem(same, py::box(Int(5)));
+            SNK_DROP(same); SNK_CHECK(70); SNK_GC_WITH(tmp_9);
+    Int tmp_10 = py::dyn::len(tmp_9);  SNK_CHECK(70);
+    py::print(tmp_8, tmp_10);  SNK_CHECK_GC(70);
 }
 
 // dynamic_list_items_stored.py's top, which the initialisation runs.

@@ -78,7 +78,7 @@ list<Int> back(Int a, Int z)
 {
     SNK_DEF("back", 6, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     // L8: for i in reversed(range(a, z)):
     //         out.append(i)
     //         if len(out) == 4:
@@ -182,7 +182,7 @@ list<Int> reassigned(Int a, Int z)
 {
     SNK_DEF("reassigned", 30, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int i = 5;  SNK_ROOTS(a, out_, i);
     Int i_from_1 = py::range_last(a, z, 1);  SNK_GC_WITH(i_from_1);
     Int i_to_1 = a - 1;  SNK_DROP(a);
@@ -237,7 +237,7 @@ void main()
             list<Int> by_1 = range_reversed_big::by(base, base + 8);  SNK_KEEP(by_1); SNK_CHECK(47);
             list<Int> reassigned_1 = range_reversed_big::reassigned(base, base + 3);
                     SNK_KEEP(reassigned_1); SNK_CHECK(47);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             Int elt;  SNK_KEEP(elt);
             range_reversed_big::gen* gen_1 = py::make<range_reversed_big::gen>(base, base + 3);
                     SNK_KEEP(gen_1);
@@ -254,7 +254,7 @@ void main()
             list<Int> by_2 = range_reversed_big::by(base, base - 1);  SNK_KEEP(by_2); SNK_CHECK(48);
             list<Int> reassigned_2 = range_reversed_big::reassigned(base, base - 5);
                     SNK_KEEP(reassigned_2); SNK_CHECK(48);
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int i_2;  SNK_KEEP(i_2);
             range_reversed_big::gen* gen_2 = py::make<range_reversed_big::gen>(base, base);
                     SNK_KEEP(gen_2);
@@ -334,7 +334,7 @@ void main()
     py::print();  SNK_GC();
     list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
     // L55: print([xs[i] for i in reversed(range(len(xs)))])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
     Int i_to_1_2 = py::len(xs);  SNK_KEEP(i_to_1_2);
     Int i_by_1_2 = Int(1);  SNK_KEEP(i_by_1_2);

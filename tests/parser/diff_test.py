@@ -5,7 +5,7 @@
     python tests/parser/diff_test.py --stdlib [--snakehead PATH]
 
 For every file (default: tests/corpus/*.py and tests/parser/cases/*.py) the normalised
-dump of `snakehead parse --dump` must equal tests/parser/ast_dump.py's dump of
+dump of `snakehead emit ast` must equal tests/parser/ast_dump.py's dump of
 CPython's `ast`. With `--allow-reject`, a file Snakehead rejects with a syntax error
 counts as passing (for running over files outside the subset, such as CPython's
 own Lib); a file it accepts must still give an equal tree. `--stdlib` runs over the standard
@@ -100,7 +100,7 @@ def main() -> int:
         except (SyntaxError, ValueError, UnicodeDecodeError, RecursionError):
             skipped += 1   # not valid Python for this CPython
             continue
-        r = subprocess.run([str(args.snakehead), "parse", "--dump", str(f)], capture_output=True)
+        r = subprocess.run([str(args.snakehead), "emit", "ast", str(f)], capture_output=True)
         if r.returncode != 0:
             if args.allow_reject:
                 rejected += 1
@@ -123,8 +123,8 @@ def main() -> int:
     if not args.paths and not args.stdlib and program.exists():
         # the trees, not the warnings: a cpython-may-diff warning is warnings_test's business
         r = subprocess.run([str(args.snakehead), "check", str(program),
-                            "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",
-                            "--no-always-raises-warnings"], capture_output=True, text=True)
+                            "--cpython-diff-warnings=off", "--cpython-may-diff-warnings=off",
+                            "--always-raises-warnings=off"], capture_output=True, text=True)
         if r.returncode != 0 or r.stdout.strip() != f"{program}: ok" or r.stderr.strip():
             problems.append(f"snakehead check {program}: exit status {r.returncode}\n{r.stdout}{r.stderr}")
     for p in problems:

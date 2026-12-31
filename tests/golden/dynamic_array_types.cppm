@@ -13,6 +13,7 @@ module;
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_array_types;
@@ -22,7 +23,7 @@ import snakehead;
 namespace snk::dynamic_array_types {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_array_types
 
@@ -56,7 +57,11 @@ inline Any snk_u_Zudyncls_RowZd_PART{};
 inline Row* row{};
 
 // L32: def grow(a, x):
-Any grow(Any a, Any x);
+Any snk_h_ov200_grow(Any a, Any x);
+
+// L32: def grow(a, x):
+std::tuple<py::array<double>, double, Int, Int, list<double>, py::array<double>, py::array<double>,
+        py::array<double>, py::array<double>> snk_h_ov250_grow(py::array<double> a, double x);
 
 // L41: def through(xs):
 Any through(Any xs);
@@ -65,12 +70,12 @@ Any through(Any xs);
 Any mixed(bool k);
 
 // L59: def later(code):
-SNK_SMALL Any later(str code);
+SNK_SMALL Any later(Any code);
 
 // L64: lambda code, xs:
 struct lambda_closure_0 {
     static constexpr bool made_anew = true;
-    Any operator()(Any code, Any xs);
+    list<str> operator()(str code, list<Int> xs);
 
     void trace_fields(py::Tracer&) const;
 };

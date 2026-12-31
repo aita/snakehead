@@ -1,8 +1,8 @@
 snakehead-interface 1
 module loose (loose.py)
 imports 
-def use(cm: Any, fail: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException; may allocate; escapes cm, fail
+def use(cm: Any, fail: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException; may allocate; escapes cm
 def make(cls: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes cls
 def show(x: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
 def reads(o: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes o
-cpp-interface 7903b82a1de3410876d7382594495786
+cpp-interface bc72c3c5863fac477324ec858969e1c0

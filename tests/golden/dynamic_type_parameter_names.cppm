@@ -154,7 +154,7 @@ template <class W> list<W> nested(W x)
 
     Int snk_u = add(Int(1));  SNK_DROP(add); SNK_GC_WITH(snk_u);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     {
         auto held = list<Int>{1, 2};

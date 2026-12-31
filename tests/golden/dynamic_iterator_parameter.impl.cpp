@@ -108,7 +108,7 @@ Any f(list<Any> xs, Iterator<Any>* it)
     // L14: ys = sorted(xs, key=lambda q: -q)
     Any snk_u = py::box(xs);  SNK_GC_WITH(xs, it, snk_u);
             SNK_ROOTS(xs, it, snk_u, (Any) tmp_1, (Any) ys);
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"q", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f.<locals>.<lambda>", ps, 1}; return &info;

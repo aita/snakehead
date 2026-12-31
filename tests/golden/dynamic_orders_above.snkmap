@@ -11,49 +11,49 @@ file dynamic_orders_above.cppm dynamic_orders_above.py
 73 13 class B(A):
 85 18 class P:
 file dynamic_orders_above.impl.cpp dynamic_orders_above.py
-26 6 def __init__(self, v): self.v = v
-32 7 def __eq__(self, o): return self.v == o.v
-f 33 43 7 __eq__
-46 9 def __le__(self, o): return self.v <= o.v
-f 47 56 9 __le__
-59 11 class A(M):
-f 60 93 11 __ge__
-f 97 133 11 __lt__
-f 137 164 11 __gt__
-167 14 def __lt__(self, o): print("B.lt"); return self.v < o.v
-f 168 179 14 __lt__
-188 20 def __ge__(self, o): return self.x >= o.x
-f 189 199 20 __ge__
-202 18 class P:
-f 203 237 18 __le__
-f 241 278 18 __gt__
-f 282 312 18 __lt__
-315 3 import functools, dataclasses
-320 0 
-322 12 __slots__ = ()
-325 15 print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
-347 21 print(P(1) < P(2), P(2) <= P(2))
-f 316 352 1 <module>
-356 3 import functools, dataclasses
-g 449
-450 3 import functools, dataclasses
-g 453
-454 3 import functools, dataclasses
-g 469
-470 3 import functools, dataclasses
-g 486
-487 3 import functools, dataclasses
-g 489
-490 3 import functools, dataclasses
-g 492
-493 3 import functools, dataclasses
-g 514
-515 3 import functools, dataclasses
-g 537
-538 3 import functools, dataclasses
-g 540
-541 3 import functools, dataclasses
-g 543
-544 3 import functools, dataclasses
-g 546
-547 3 import functools, dataclasses
+27 6 def __init__(self, v): self.v = v
+33 7 def __eq__(self, o): return self.v == o.v
+f 34 60 7 __eq__
+63 9 def __le__(self, o): return self.v <= o.v
+f 64 89 9 __le__
+92 11 class A(M):
+f 93 126 11 __ge__
+f 130 166 11 __lt__
+f 170 197 11 __gt__
+200 14 def __lt__(self, o): print("B.lt"); return self.v < o.v
+f 201 212 14 __lt__
+221 20 def __ge__(self, o): return self.x >= o.x
+f 222 248 20 __ge__
+251 18 class P:
+f 252 286 18 __le__
+f 290 327 18 __gt__
+f 331 361 18 __lt__
+364 3 import functools, dataclasses
+369 0 
+371 12 __slots__ = ()
+374 15 print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
+396 21 print(P(1) < P(2), P(2) <= P(2))
+f 365 401 1 <module>
+405 3 import functools, dataclasses
+g 498
+499 3 import functools, dataclasses
+g 502
+503 3 import functools, dataclasses
+g 518
+519 3 import functools, dataclasses
+g 535
+536 3 import functools, dataclasses
+g 538
+539 3 import functools, dataclasses
+g 541
+542 3 import functools, dataclasses
+g 563
+564 3 import functools, dataclasses
+g 586
+587 3 import functools, dataclasses
+g 589
+590 3 import functools, dataclasses
+g 592
+593 3 import functools, dataclasses
+g 595
+596 3 import functools, dataclasses

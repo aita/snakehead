@@ -133,7 +133,7 @@ template <class T>
 struct Holder : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items{};
+    list<T> items = snakehead::unfilled<snakehead::list<T>>();
 
     // L79: def __init__(self, item: T, ready: bool) -> None:
     SNK_SMALL void init_(T item, bool ready);
@@ -242,7 +242,7 @@ struct Picky : Checked {
 struct Lazy : Picky {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> mine{};
+    list<str> mine = py::unfilled<list<str>>();
 
     // L128: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);

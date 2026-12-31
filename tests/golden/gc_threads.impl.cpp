@@ -73,7 +73,7 @@ void main()
 
     ::snk::gc::disable();
     Int cycles = ::snk::_snakehead_heap::heap_info().shared_collections;
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(cycles, comp, (fn<void()>) _call0_1,
                     (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
@@ -121,11 +121,11 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();
 
-    py::store_global(gc_threads::shared, py::stored_global<list<Node*>>(list<Node*>()));  SNK_GC();
+    py::store_global(gc_threads::shared, py::stored_global<list<Node*>>(list<Node*>::to_fill()));
     py::store_global(gc_threads::lock,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
-    py::store_global(gc_threads::seen, py::stored_global<list<bool>>(list<bool>()));  SNK_GC();
+    py::store_global(gc_threads::seen, py::stored_global<list<bool>>(list<bool>::to_fill()));
 }
 
 // The module's initialisation (gc_threads.py's top): it runs once, at the first import of the
@@ -161,6 +161,6 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 }  // namespace snk::gc_threads

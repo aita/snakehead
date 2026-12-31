@@ -50,7 +50,7 @@ str Own::str_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (list<str>) comp, (str) value_1, (list<str>) xs);
     py::print_with(" ", "", "[own]");  SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
         // L19: [str(i) + "x" * i for i in range(200)]
         str value_1 = str("x") * i;  SNK_KEEP(value_1); SNK_CHECK(19);
@@ -193,7 +193,7 @@ void snk_h_top()
             // L55: print(at, [str(i) for i in range(3)], one)
             Int at_1 = print_late_texts::at;
             Int print_arg0 = at_1;  SNK_KEEP(print_arg0);
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
                 comp.append(py::to_str(Int(i)));
             }

@@ -136,7 +136,7 @@ list<Int> squares(std::uint64_t bb)
 {
     SNK_DEF("squares", 65, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(out_);
     while (py::cmp_ne(bb, 0)) {  SNK_GC_POLL(67);
         // L68: out.append(lsb(bb))
         Int lsb_1 = fixed_wrap::lsb(bb);  SNK_CHECK(68);

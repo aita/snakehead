@@ -194,7 +194,7 @@ void snk_h_top()
             std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
             py::init_fresh(py::make<Test>(), "z", 6)}});
     // L61: print([last(Holder(e)) for e in nodes])
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(match_or_tested::nodes));
     {
         auto held = match_or_tested::nodes;
         for (std::variant<Leaf*, Neg*, Test*> e : held) {  SNK_GC_WITH(comp, held, e); SNK_POLL(61);
@@ -207,7 +207,7 @@ void snk_h_top()
                     (std::variant<Leaf*, Neg*, Test*>) e_3);
     py::print(comp);  SNK_CHECK_GC(61);
     // L62: print([first(e) for e in nodes])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(match_or_tested::nodes));  SNK_KEEP(comp_2);
     {
         auto held_2 = match_or_tested::nodes;
         for (std::variant<Leaf*, Neg*, Test*> e_2 : held_2) {
@@ -218,7 +218,7 @@ void snk_h_top()
     }
     py::print(comp_2);  SNK_CHECK_GC(62);
     // L63: print([three(e) for e in nodes], three(None))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(match_or_tested::nodes));  SNK_KEEP(comp_3);
     {
         auto&& held_3 = match_or_tested::nodes;  SNK_KEEP(held_3);
         for (std::variant<Leaf*, Neg*, Test*> e_3 : held_3) {  SNK_KEEP(e_3); SNK_GC_POLL(63);

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_itertools_steps (std_itertools_steps.py)
+imports itertools
+def $init() -> None: may raise OverflowError, ValueError, IndexError, KeyboardInterrupt, NameError, TypeError, StopIteration, RecursionError; may allocate
+def $start() -> None: may raise OverflowError, ValueError, IndexError, KeyboardInterrupt, NameError, TypeError, StopIteration, RecursionError; may allocate
+cpp-interface 3b699005195484a8b081a6989c5cc5a8

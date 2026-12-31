@@ -1,0 +1,9 @@
+snakehead-interface 1
+module std_difflib_random (std_difflib_random.py)
+imports difflib random
+def text(n: int, letters: str) -> str: may raise IndexError, TypeError, OverflowError, ValueError, MemoryError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
+def look(s: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, BaseException, Exception, UnboundLocalError, KeyboardInterrupt; may allocate; escapes s
+def note(value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes value
+def $init() -> None: may raise BaseException, ValueError, TypeError, OverflowError, IndexError, MemoryError, ZeroDivisionError, KeyboardInterrupt, RecursionError, NameError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NotImplementedError, Exception, UnboundLocalError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise BaseException, ValueError, TypeError, OverflowError, IndexError, MemoryError, ZeroDivisionError, KeyboardInterrupt, RecursionError, NameError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NotImplementedError, Exception, UnboundLocalError, UnicodeEncodeError; may allocate
+cpp-interface a9c77656a1e286a22a32c20dddb83155

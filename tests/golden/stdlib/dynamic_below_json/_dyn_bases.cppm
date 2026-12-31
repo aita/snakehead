@@ -31,7 +31,7 @@ using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "_snk_own\000_snk_start\000_snk_raw\000copy\000fromkeys\000_snk_l\000append\000extend\000insert\000pop\000remove\000clear\000index\000count\000sort\000reverse\000";
+        "_snk_own\000_snk_start\000_snk_raw\000copy\000fromkeys\000_snk_l\000_snk_held\000append\000extend\000insert\000pop\000remove\000clear\000index\000count\000sort\000reverse\000";
 Any _items(Any x);
 void _extend(Any items, Any iterable);
 Any _given(Any x);
@@ -128,6 +128,8 @@ struct ListObject : Object {
 
     SNK_SMALL void _snk_start();
 
+    SNK_SMALL list<Any> _snk_held();
+
     SNK_SMALL str repr_();
 
     void snk_u_ZuZucopy_Zu();
@@ -140,11 +142,11 @@ struct ListObject : Object {
 
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any value);
 
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    Any snk_u_ZuZugetitem_Zu(Any i);
 
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any i, Any value);
+    void snk_u_ZuZusetitem_Zu(Any i, Any value);
 
-    SNK_SMALL void snk_u_ZuZudelitem_Zu(Any i);
+    void snk_u_ZuZudelitem_Zu(Any i);
 
     bool eq_(Any other);
 
@@ -210,20 +212,21 @@ inline constexpr py::Member ListObject_members_[] =
         {0, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {9, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {50, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {57, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {64, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {71, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {75, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {82, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {88, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {94, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {100, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {105, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {60, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {67, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {74, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {81, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {85, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {92, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {98, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {104, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {110, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {115, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {29, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t ListObject_by_name_[] =
-        {0, 1, 2, 3, 8, 13, 10, 4, 9, 5, 6, 7, 12, 11};
+        {3, 0, 1, 2, 4, 9, 14, 11, 5, 10, 6, 7, 8, 13, 12};
 inline constexpr py::TypeTable ListObject_table_{reflect_pool_, ListObject_members_,
-        ListObject_by_name_, 14, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
+        ListObject_by_name_, 15, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
         static_cast<std::int32_t>(offsetof(ListObject, fields_order_) -
         py::object_offset_of<ListObject>)};
 #if defined(__GNUC__) || defined(__clang__)

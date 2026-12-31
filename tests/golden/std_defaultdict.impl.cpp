@@ -43,7 +43,7 @@ list<str> lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 16, list<str>);
 
-    return list<str>();
+    return list<str>::to_fill();
 }
 
 // L15: def group(words: list[str]) -> defaultdict[int, list[str]]:
@@ -200,7 +200,7 @@ void main()
             py::init_rooted(defaultdict_obj.make(), lambda_closure_1{}, nullptr,
             Optional<dict<str, Int>>{py::nothing}, "<class 'int'>");  SNK_CHECK_GC(23);
     {
-        auto&& held = str("hello").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("hello").each_char();  SNK_KEEP(held); SNK_GC();
         for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(24);
             Int aug_item25_8 = d->snk_u_ZuZugetitem_Zu(ch);  SNK_CHECK(25);
             aug_item25_8 += 1;
@@ -209,7 +209,7 @@ void main()
     }
     // L26: print(d, len(d), list(d), "h" in d, "z" in d, d.get("z"), d["z"], "z" in d)
     Int print_arg1 = d->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg1); SNK_CHECK(26);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* _iter_1 = d->snk_u_ZuZuiter_Zu();  SNK_CHECK(26);
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
@@ -232,7 +232,7 @@ void main()
     // L28: print(g, g[2], g[9], sorted(g), dict(g))
     list<str> print_arg1_2 = g->snk_u_ZuZugetitem_Zu(2);  SNK_KEEP(print_arg1_2); SNK_CHECK(28);
     list<str> print_arg2_2 = g->snk_u_ZuZugetitem_Zu(9);  SNK_KEEP(print_arg2_2); SNK_CHECK(28);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* _iter_2 = g->snk_u_ZuZuiter_Zu();  SNK_CHECK(28);
     Iterator<Int>* generator_2 = _iter_2;  SNK_KEEP(generator_2);

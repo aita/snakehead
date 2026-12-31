@@ -109,10 +109,11 @@ Int run(Int steps)
         for (std::int64_t step = step_a_1; step < step_b_1; ) {  SNK_GC_POLL(18);
             const std::int64_t step_end_1 = py::range_block_end(step, step_b_1, 1);
             for (; step < step_end_1; step++) {  SNK_GC();
-                set<Int> a = sets.unchecked((Int(step) % 3).value());  SNK_KEEP(a);
+                set<Int> a = sets.unchecked(py::small(py::mod64(step, 3)).value());  SNK_KEEP(a);
                 set<Int> b = sets.unchecked(py::own::mod<1>(Int(step) + 1, Int(3)).value());
                         SNK_KEEP(b);
-                Box* p = unpacked_in_loops::pick(boxes, Int(step) % 3);  SNK_KEEP(p); SNK_CHECK(20);
+                Box* p = unpacked_in_loops::pick(boxes, py::small(py::mod64(step, 3)));
+                        SNK_KEEP(p); SNK_CHECK(20);
                 Box* q = unpacked_in_loops::pick(boxes, 1);  SNK_KEEP(q); SNK_CHECK(20);
                 if (static_cast<std::int64_t>(static_cast<std::uint64_t>(step) & 1ULL) == 0) {
                     a |= b;  SNK_KEEP(a);
@@ -137,7 +138,7 @@ Int run(Int steps)
                 }
                 total = py::own::add<3>(total, py::own::add<2>(py::len(a), p->n * q->n));
                         SNK_KEEP(total); SNK_DROP(a, q);
-                SNK_REQUIRE(boxes.put(Int(step) % 3, p), 32);  SNK_DROP(p);
+                SNK_REQUIRE(boxes.put(py::small(py::mod64(step, 3)), p), 32);  SNK_DROP(p);
             }
         }
     }

@@ -48,7 +48,7 @@ struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
     py::member<P> box{};
 
     // L68: def __init__(self, n: int) -> None:

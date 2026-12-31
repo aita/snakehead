@@ -197,10 +197,6 @@ struct K : ::snk::_dyn_bases::DictObject {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any a{};
-inline bool snk_h_set_a{};
-inline Any b{};
-inline bool snk_h_set_b{};
 inline Any x{};
 inline bool snk_h_set_x{};
 inline Any d{};
@@ -213,6 +209,10 @@ inline ::snk::_dyn_collections::Counter* c{};
 inline bool snk_h_set_c{};
 inline ::snk::_dyn_collections::OrderedDict* o{};
 inline ::snk::_dyn_collections::defaultdict* dd{};
+inline P* a{};
+inline bool snk_h_set_a{};
+inline P* b{};
+inline bool snk_h_set_b{};
 inline Any f{};
 inline bool snk_h_set_f{};
 
@@ -313,8 +313,6 @@ struct lambda_closure_9 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, a);
-    py::trace(tracer, b);
     py::trace(tracer, x);
     py::trace(tracer, d);
     py::trace(tracer, u);
@@ -323,6 +321,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, c);
     py::trace(tracer, o);
     py::trace(tracer, dd);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
     py::trace(tracer, f);
 }
 

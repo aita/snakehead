@@ -19,13 +19,12 @@ import _dyn_collections;
 namespace snk::dynamic_deque_items {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::set, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::dict, py::list, py::set,
+        py::str;
 
 }  // namespace snk::dynamic_deque_items
 
 export namespace snk::dynamic_deque_items {
-
-inline constexpr const char* snk_file_ = "dynamic_deque_items.py";
 
 struct Q;
 
@@ -38,9 +37,13 @@ struct Q : Object {
 
     void init_(Any it = Any());
 
-    template <class T> Q* push(T x);
+    Any push(Any x);
 
-    SNK_SMALL Iterator<Any>* bfs(Any g, Int s);
+    Q* snk_h_ov200_push(str x);
+
+    Q* snk_h_ov250_push(Int x);
+
+    SNK_SMALL Iterator<Int>* bfs(dict<Int, list<Int>> g, Int s);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -53,62 +56,48 @@ inline bool snk_h_set_q{};
 
 // L23: def bfs(self, g, s):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
+struct Q_bfs final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_get_1{"get"};
     Q* self = nullptr;
-    Any g;
+    dict<Int, list<Int>> g;
     Int s;
-    Any n;
-    Any m;
     ::snk::_dyn_collections::deque* q = nullptr;
     set<Int> seen;
-    Any _dyn_m_28_12;
+    Int n;
+    Int m;
     ::snk::_dyn_collections::deque* deque_1 = nullptr;
     Int _len_1;
     Any popleft_1;
-    Any tmp_1;
-    py::dyn::Loop loop_1;
-    Int tmp_2;
-    Int tmp_3;
+    Int tmp_1;
+    list<Int> m_seq_1;
+    py::iterator_of<list<Int>> m_it_1;
 
-    Q_bfs(Q* self, Any g, Int s);
+    Q_bfs(Q* self, dict<Int, list<Int>> g, Int s);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L22: def push(self, x):
-template <> inline Q* Q::push<Int>(Int x)
-{
-    SNK_DEF("push", 22, Q*);  SNK_ROOTS(this, x);
-
-    this->d->append(py::box(x));  SNK_DROP(x); SNK_CHECK_GC(22);
-    return this;
-}
-// L22: def push(self, x):
-template <> inline Q* Q::push<str>(str x)
-{
-    SNK_DEF("push", 22, Q*);  SNK_ROOTS(this, x);
-
-    this->d->append(py::box(x));  SNK_DROP(x); SNK_CHECK_GC(22);
-    return this;
-}
-
 // L9: def f(d, x):
 Any f(Any d, Any x);
+
+// L9: def f(d, x):
+Any snk_h_ov200_f(Any d, str x);
+
+// L9: def f(d, x):
+Any snk_h_ov250_f(Any d, double x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

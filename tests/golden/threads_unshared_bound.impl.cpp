@@ -68,7 +68,7 @@ void main()
             Optional<str>{py::nothing}, "go");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK(26);
     t->start();  SNK_CHECK(27);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(28);
-    list<Own*> comp;
+    list<Own*> comp = list<Own*>::to_fill();
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_WITH(comp);
         SNK_REQUIRE(SNK_POLLED_WITH(comp), 29);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
@@ -80,7 +80,7 @@ void main()
     // L30: print(b.held.n, sum(o.n for o in own))
     std::int64_t snk_u = py::load(py::load(b->held)->n);  SNK_DROP(b);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    const bool own_own_1 = own.unshared();
+    py::ListNote own_own_1 = own.look();
     for (Own* o : own.each_asked(own_own_1)) {  SNK_KEEP(o); SNK_POLL(30);
         sum_of_comp += py::load(o->n);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
@@ -126,20 +126,20 @@ void Held::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Held, "Held", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Held, "Held", "__main__");
 
 void Bound::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->held);
 }
 
-SNK_CLASS_TABLES(Bound, "Bound", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Bound, "Bound", "__main__");
 
 void Own::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Own, "Own", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Own, "Own", "__main__");
 
 }  // namespace snk::threads_unshared_bound

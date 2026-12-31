@@ -21,8 +21,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    registry::EVENTS = py::stored_global<list<str>>(list<str>());  SNK_GC();
-    registry::REGISTRY = py::stored_global<list<Player*>>(list<Player*>());  SNK_GC();
+    registry::EVENTS = py::stored_global<list<str>>(list<str>::to_fill());
+    registry::REGISTRY = py::stored_global<list<Player*>>(list<Player*>::to_fill());
     registry::LEVELS = py::stored_global<tuple_of<Int>>(tuple_of<Int>{1, 2, 3});
     registry::items = py::stored_global<list<Int>>(list<Int>{1, 2});
     registry::HERO = py::stored_global<Player*>(py::init_rooted(py::make<Player>(), "hero"));

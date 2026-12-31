@@ -31,8 +31,8 @@ str listed(str first, tuple_of<str> rest)
     str tmp_1 = str(",").join(rest);  SNK_KEEP(tmp_1); SNK_GC();
     str tmp_2 = str("").join(list<str>{"<", first, ">"});  SNK_KEEP(tmp_2); SNK_GC();
     str tmp_3 = str("-").join(list<str>{first});  SNK_KEEP(tmp_3); SNK_DROP(first); SNK_GC();
-    list<str> part_display;  SNK_KEEP(part_display);
-    list<str> comp;
+    list<str> part_display = list<str>::to_fill();  SNK_KEEP(part_display);
+    list<str> comp = list<str>::with_room(py::room_of(rest));
     for (str elt : rest) {  SNK_GC_WITH(comp, elt); SNK_POLL(5);
         comp.append(elt);
     }

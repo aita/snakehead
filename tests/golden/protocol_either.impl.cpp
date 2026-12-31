@@ -92,7 +92,7 @@ void main()
             h->n > 4 ? static_cast<S*>(py::make<S_of<H*>>(h))
             : static_cast<S*>(py::make<S_of<G*>>(py::make<G>()))};  SNK_DROP(h);
     // L58: print([x.next() for x in xs])
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
     for (S* x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(58);
         Int next_7 = x->next();  SNK_CHECK(58);
         comp.append(next_7);

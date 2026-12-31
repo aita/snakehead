@@ -1,0 +1,39 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+70 26 class CacheInfo(NamedTuple):
+file functools.impl.cpp ../../stdlib/functools.py
+g 51
+file infer_cached.cppm infer_cached.py
+36 17 class Grid:
+file infer_cached.impl.cpp infer_cached.py
+30 18 def __init__(self, w):
+32 19 self.w = w
+36 21 @cache
+40 23 if r == 0 or c == 0:
+41 24 return 1
+45 25 return self.paths(r - 1, c) + self.paths(r, c - 1)
+f 37 50 21 paths
+53 21 @cache
+f 54 61 21 paths
+68 6 @cache
+73 8 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 69 83 6 fib
+90 6 @cache
+f 129 135 6 fib
+160 11 @lru_cache(maxsize=2)
+164 13 print("made", a, b)
+165 14 return a + b
+f 161 166 11 join
+173 11 @lru_cache(maxsize=2)
+f 221 227 11 join
+248 21 @cache
+307 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""
+313 6 @cache
+320 11 @lru_cache(maxsize=2)
+328 21 @cache
+337 28 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
+352 29 print(Grid(3).paths(3, 4))
+355 30 print(fib.cache_info(), join.cache_info().hits)
+357 31 fib.cache_clear()
+f 308 358 1 <module>
+362 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""

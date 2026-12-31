@@ -8,66 +8,66 @@ file dynamic_lists_common_base.impl.cpp dynamic_lists_common_base.py
 24 6 def __init__(self, n):
 26 7 self.n = n
 30 9 def step(self, n):
-35 10 return self.n + n
-f 31 37 9 step
-40 14 def step(self, n):
-45 15 return self.n * 2 + n
-f 41 48 14 step
-51 19 def step(self, n):
-56 20 return self.n * 3 + n
-f 52 59 19 step
-62 24 def __init__(self, n):
-64 25 self.n = n
-68 27 def step(self, n):
-73 28 return self.n * 5 + n
-f 69 76 27 step
-79 31 def poke(o, name):
-84 32 return getattr(o, name)
-f 80 87 31 poke
-90 35 def base_first(n):
-94 36 items = []
-100 37 for i in range(n):
-112 38 if i % 2 == 0:
-113 39 items.append(Item(i))
-115 41 items.append(Special(i))
-124 38 if i % 2 == 0:
-125 39 items.append(Item(i))
-127 41 items.append(Special(i))
-133 42 poke(items[0], "n" if n else "m")
-138 43 return [x.step(1) for x in items]
-f 91 145 35 base_first
-148 46 def base_last(n):
-152 47 items = []
-153 48 items.append(Special(n))
-154 49 items.append(Item(n))
-156 50 poke(items[0], "n" if n else "m")
-158 51 return [x.step(1) for x in items]
-f 149 165 46 base_last
-168 54 def siblings(n):
-172 55 items = []
-173 56 items.append(Special(n))
-174 57 items.append(Other(n))
-176 58 poke(items[1], "n" if n else "m")
-178 59 return [x.step(1) for x in items]
-f 169 185 54 siblings
-188 62 def unrelated(n):
-197 63 items = []
-202 64 items.append(Special(n))
-206 65 items.append(Apart(n))
-210 66 poke(items[1], "n" if n else "m")
-214 67 return [x.step(1) for x in items]
-f 189 229 62 unrelated
-232 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-f 233 254 1 <module>
-g 326
-327 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 329
+55 10 return self.n + n
+f 31 57 9 step
+60 14 def step(self, n):
+91 15 return self.n * 2 + n
+f 61 94 14 step
+97 19 def step(self, n):
+128 20 return self.n * 3 + n
+f 98 131 19 step
+134 24 def __init__(self, n):
+136 25 self.n = n
+140 27 def step(self, n):
+171 28 return self.n * 5 + n
+f 141 174 27 step
+177 31 def poke(o, name):
+182 32 return getattr(o, name)
+f 178 185 31 poke
+188 35 def base_first(n):
+192 36 items = []
+198 37 for i in range(n):
+210 38 if i % 2 == 0:
+211 39 items.append(Item(i))
+213 41 items.append(Special(i))
+222 38 if i % 2 == 0:
+223 39 items.append(Item(i))
+225 41 items.append(Special(i))
+231 42 poke(items[0], "n" if n else "m")
+236 43 return [x.step(1) for x in items]
+f 189 243 35 base_first
+246 46 def base_last(n):
+250 47 items = []
+251 48 items.append(Special(n))
+252 49 items.append(Item(n))
+254 50 poke(items[0], "n" if n else "m")
+256 51 return [x.step(1) for x in items]
+f 247 263 46 base_last
+266 54 def siblings(n):
+270 55 items = []
+271 56 items.append(Special(n))
+272 57 items.append(Other(n))
+274 58 poke(items[1], "n" if n else "m")
+276 59 return [x.step(1) for x in items]
+f 267 283 54 siblings
+286 62 def unrelated(n):
+295 63 items = []
+300 64 items.append(Special(n))
+304 65 items.append(Apart(n))
+308 66 poke(items[1], "n" if n else "m")
+312 67 return [x.step(1) for x in items]
+f 287 327 62 unrelated
 330 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 344
-345 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 358
-359 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 376
-377 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 379
-380 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+f 331 352 1 <module>
+g 424
+425 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 427
+428 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 442
+443 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 456
+457 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 474
+475 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 477
+478 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))

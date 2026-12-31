@@ -65,7 +65,7 @@ void snk_h_top()
     class_constants_body::snk_h_class_AZd_h =
             py::stored_global<Int>(A::a > 0 ? Int(-A::a) : Int(A::a));
     class_constants_body::snk_h_class_AZd_u = py::stored_global<str>(str("xy") * 2);  SNK_GC();
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(class_constants_body::snk_h_class_AZd_c));
     {
         auto held = class_constants_body::snk_h_class_AZd_c;
         for (Int x : held) {  SNK_GC_WITH(comp, held, x); SNK_POLL(15);

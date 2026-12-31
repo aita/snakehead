@@ -30,36 +30,36 @@ f 33 113 7 str_ops
 162 34 print(b"  x  ".strip(), b"xxaxx".strip(b"x"), b.hex(), b.decode())
 170 35 print(bytes([72, 105]), bytes(3), bytes("hé", "utf-8"), bytes.fromhex("48 69"))
 176 36 print("héllo".encode("utf-8"), "héllo".encode("utf-8").decode("utf-8"))
-181 37 print(b"\xff".decode("latin-1"), "abc".encode("ascii"), b"abc".decode("ascii"))
-f 117 185 28 bytes_ops
-188 40 def bytearray_ops() -> None:
-194 41 ba = bytearray(b"abc")
-195 42 ba.append(100)
-196 43 ba.extend(b"ef")
-197 44 ba.insert(0, 65)
-198 45 print(ba, len(ba), ba[0], ba[-1])
-199 46 ba[0] = 90
-200 47 ba[1:3] = b"XY"
-201 48 print(ba)
-203 49 print(ba.pop(), ba.pop(0), ba)
-206 50 ba.remove(101)
-207 51 print(ba)
-208 52 ba.reverse()
-210 53 print(ba, ba.hex(), bytes(ba), ba.decode())
-214 54 ba += b"!"
-215 55 ba *= 2
-216 56 print(ba)
-217 57 del ba[1:3]
-218 58 print(ba)
-219 59 cp = ba.copy()
-220 60 cp.clear()
-221 61 print(ba, cp)
-223 62 print(bytearray("hé", "utf-8").decode("utf-8"), bytearray.fromhex("61 62"))
-f 189 228 40 bytearray_ops
-231 65 def main() -> None:
-235 66 str_ops()
-236 67 bytes_ops()
-237 68 bytearray_ops()
-f 232 238 65 main
-241 71 main()
-f 242 246 1 <module>
+182 37 print(b"\xff".decode("latin-1"), "abc".encode("ascii"), b"abc".decode("ascii"))
+f 117 186 28 bytes_ops
+189 40 def bytearray_ops() -> None:
+195 41 ba = bytearray(b"abc")
+196 42 ba.append(100)
+197 43 ba.extend(b"ef")
+198 44 ba.insert(0, 65)
+199 45 print(ba, len(ba), ba[0], ba[-1])
+200 46 ba[0] = 90
+201 47 ba[1:3] = b"XY"
+202 48 print(ba)
+204 49 print(ba.pop(), ba.pop(0), ba)
+207 50 ba.remove(101)
+208 51 print(ba)
+209 52 ba.reverse()
+211 53 print(ba, ba.hex(), bytes(ba), ba.decode())
+215 54 ba += b"!"
+216 55 ba *= 2
+217 56 print(ba)
+218 57 del ba[1:3]
+219 58 print(ba)
+220 59 cp = ba.copy()
+221 60 cp.clear()
+222 61 print(ba, cp)
+224 62 print(bytearray("hé", "utf-8").decode("utf-8"), bytearray.fromhex("61 62"))
+f 190 229 40 bytearray_ops
+232 65 def main() -> None:
+236 66 str_ops()
+237 67 bytes_ops()
+238 68 bytearray_ops()
+f 233 239 65 main
+242 71 main()
+f 243 247 1 <module>

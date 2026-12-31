@@ -5,7 +5,7 @@ print_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Z
 isinstance: noraise; noalloc
 str: noraise; noalloc
 run: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 7 calls a function value, which may do anything
-p: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 makes a function value, which allocates
+p: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 makes a function value, which allocates
 Bad.__init__: noraise; noalloc
 Bad.__str__: may raise RuntimeError, TypeError; noalloc
 f: may raise NameError, TypeError; may allocate: line 24 appends to a list, which can allocate
@@ -16,4 +16,6 @@ m: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDi
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 11 makes a function value, which allocates
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 0 calls $init, which makes a function value, which allocates (line 11)
 lambda (line 11): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 runs a dynamic operation, which may do anything
+lambda (line 12): may raise ValueError; may allocate: line 12 makes an int that has no range (`int("x")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+lambda (line 12): may raise ValueError; may allocate: line 12 makes an int that has no range (`int("x")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 lambda (line 12): may raise ValueError; may allocate: line 12 makes an int that has no range (`int("x")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

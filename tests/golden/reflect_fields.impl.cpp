@@ -228,7 +228,7 @@ void main()
     SNK_DEF("main", 100, void);
 
     Drone* d = py::init(py::make<Drone>(), 100.0, "drone", 3, Team::RED,
-            static_cast<std::int32_t>(5), list<Any>());  SNK_GC_WITH(d);
+            static_cast<std::int32_t>(5), list<Any>::to_fill());
             SNK_ROOTS(d, (py::shadow::ErasedWide) held, (str) n, (Any) lim, (str) absent_name,
                     (Any) missing, (str) key, (Any) hp_box, (Int) tmp_4,
                     (list<py::reflect::DcField*>) tmp_5, (py::reflect::DcField*) f, (Any) doc,
@@ -305,9 +305,9 @@ void main()
     }
             SNK_DROP(tmp_5);
     Scout* s = py::init(py::make<Scout>(), 100.0, "drone", 3, Team::RED,
-            static_cast<std::int32_t>(5), list<Any>(), 2.5, d);  SNK_KEEP(s); SNK_GC();
+            static_cast<std::int32_t>(5), list<Any>::to_fill(), 2.5, d);  SNK_KEEP(s);
     // L129: print([f.name for f in fields(s)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<py::reflect::DcField*> tmp_7 = py::reflect::dc_fields(s);
             SNK_CHECK(129); SNK_GC_WITH(tmp_7);
     for (py::reflect::DcField* f_2 : tmp_7) {  SNK_GC_WITH(tmp_7, f_2); SNK_POLL(129);
@@ -343,7 +343,7 @@ void main()
 
     Drone* base = s;  SNK_KEEP(base); SNK_DROP(s);
     // L142: print([hasattr(base, n) for n in ["range_km", "fuel"]])
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = list<str>{"range_km", "fuel"};  SNK_KEEP(held_2);
         for (str n_2 : held_2) {  SNK_KEEP(n_2); SNK_GC_POLL(142);
@@ -369,7 +369,7 @@ void main()
     reflect_fields::names(point3_1);  SNK_CHECK(151);
     Secret* sc = py::init(py::make<Secret>());  SNK_KEEP(sc);
     // L154: print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
-    list<bool> comp_3;  SNK_KEEP(comp_3);
+    list<bool> comp_3 = list<bool>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_3 = list<str>{"_Secret__pin", "__pin", "_hint", "pin"};  SNK_KEEP(held_3);
         for (str n_3 : held_3) {  SNK_KEEP(n_3); SNK_GC_POLL(154);

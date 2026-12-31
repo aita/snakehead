@@ -121,9 +121,9 @@ SNK_SMALL str opt(std::variant<fn<str(Int)>, str, std::monostate> f)
 // L20: def hexa(n: int) -> str:
 SNK_SMALL str hexa(Int n)
 {
-    SNK_DEF("hexa", 20, str);  SNK_ROOTS(n);
+    SNK_DEF("hexa", 20, str);
 
-    return py::format(py::format_int(n, "#x"));
+    return py::format_int(n, "#x");
 }
 
 // L47: def twice(h: Holder[str]) -> str:
@@ -268,7 +268,7 @@ void main()
             std::variant<fn<str(Int)>, str>{std::in_place_index<0>, callable_unions::hexa}};
             SNK_KEEP(xs);
     // L66: print([sub(x, 6) for x in xs])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (std::variant<fn<str(Int)>, str> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(66);
         str sub_8 = callable_unions::sub(x, 6);  SNK_CHECK(66);
         comp.append(sub_8);

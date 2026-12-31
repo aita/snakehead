@@ -209,7 +209,8 @@ void t0()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(50);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 24);
                 SNK_CHECK(50);
-        list<std::tuple<Int, bytes, Int, Int, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
+        list<std::tuple<Int, bytes, Int, Int, Int>> part_struct_all =
+                list<std::tuple<Int, bytes, Int, Int, Int>>::to_fill();  SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -410,7 +411,8 @@ void t1()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(75);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
                 SNK_CHECK(75);
-        list<std::pair<bytes, double>> part_struct_all;  SNK_KEEP(part_struct_all);
+        list<std::pair<bytes, double>> part_struct_all = list<std::pair<bytes, double>>::to_fill();
+                SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -598,7 +600,8 @@ void t2()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(100);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 5);
                 SNK_CHECK(100);
-        list<std::pair<Int, bytes>> part_struct_all;  SNK_KEEP(part_struct_all);
+        list<std::pair<Int, bytes>> part_struct_all = list<std::pair<Int, bytes>>::to_fill();
+                SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -824,7 +827,8 @@ void t3()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(125);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 21);
                 SNK_CHECK(125);
-        list<std::tuple<Int, Int, bytes, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
+        list<std::tuple<Int, Int, bytes, Int>> part_struct_all =
+                list<std::tuple<Int, Int, bytes, Int>>::to_fill();  SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -1060,7 +1064,8 @@ void t4()
                 SNK_CHECK(150); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 28);
                 SNK_CHECK(150);
-        list<std::tuple<double, Int, Int, Int, double, double>> part_struct_all;
+        list<std::tuple<double, Int, Int, Int, double, double>> part_struct_all =
+                list<std::tuple<double, Int, Int, Int, double, double>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -1244,7 +1249,7 @@ void t5()
                 SNK_CHECK(175); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 2);
                 SNK_CHECK(175);
-        list<std::tuple<Int>> part_struct_all;
+        list<std::tuple<Int>> part_struct_all = list<std::tuple<Int>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -1450,7 +1455,8 @@ void t6()
                 SNK_CHECK(200); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 24);
                 SNK_CHECK(200);
-        list<std::tuple<double, double, Int, Int, double>> part_struct_all;
+        list<std::tuple<double, double, Int, Int, double>> part_struct_all =
+                list<std::tuple<double, double, Int, Int, double>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -1650,7 +1656,7 @@ void t7()
                 SNK_CHECK(225); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 3);
                 SNK_CHECK(225);
-        list<std::pair<Int, Int>> part_struct_all;
+        list<std::pair<Int, Int>> part_struct_all = list<std::pair<Int, Int>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -1847,7 +1853,8 @@ void t8()
                 SNK_CHECK(250); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 32);
                 SNK_CHECK(250);
-        list<std::tuple<Int, double, double, double>> part_struct_all;
+        list<std::tuple<Int, double, double, double>> part_struct_all =
+                list<std::tuple<Int, double, double, double>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -2119,7 +2126,8 @@ void t9()
                 SNK_CHECK(275); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 37);
                 SNK_CHECK(275);
-        list<std::tuple<bool, Int, Int, Int, Int, Int, Int>> part_struct_all;
+        list<std::tuple<bool, Int, Int, Int, Int, Int, Int>> part_struct_all =
+                list<std::tuple<bool, Int, Int, Int, Int, Int, Int>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -2330,7 +2338,7 @@ void t10()
                 SNK_CHECK(300); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
                 SNK_CHECK(300);
-        list<std::pair<double, Int>> part_struct_all;
+        list<std::pair<double, Int>> part_struct_all = list<std::pair<double, Int>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -2506,7 +2514,8 @@ void t11()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(325);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 1);
                 SNK_CHECK(325);
-        list<std::tuple<bytes>> part_struct_all;  SNK_KEEP(part_struct_all);
+        list<std::tuple<bytes>> part_struct_all = list<std::tuple<bytes>>::to_fill();
+                SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -2678,7 +2687,8 @@ void t12()
                 SNK_CHECK(350); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
                 SNK_CHECK(350);
-        list<std::pair<double, double>> part_struct_all;
+        list<std::pair<double, double>> part_struct_all =
+                list<std::pair<double, double>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -2919,7 +2929,8 @@ void t13()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(375);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 19);
                 SNK_CHECK(375);
-        list<std::tuple<Int, Int, Int, bytes, double, bytes>> part_struct_all;
+        list<std::tuple<Int, Int, Int, bytes, double, bytes>> part_struct_all =
+                list<std::tuple<Int, Int, Int, bytes, double, bytes>>::to_fill();
                 SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
@@ -3119,7 +3130,7 @@ void t14()
                 SNK_CHECK(400); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 4);
                 SNK_CHECK(400);
-        list<std::tuple<double>> part_struct_all;
+        list<std::tuple<double>> part_struct_all = list<std::tuple<double>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -3331,7 +3342,8 @@ void t15()
                 SNK_CHECK(425); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 8);
                 SNK_CHECK(425);
-        list<std::tuple<Int, Int, Int, Int, double, double>> part_struct_all;
+        list<std::tuple<Int, Int, Int, Int, double, double>> part_struct_all =
+                list<std::tuple<Int, Int, Int, Int, double, double>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -3529,7 +3541,7 @@ void t16()
                 SNK_CHECK(450); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 8);
                 SNK_CHECK(450);
-        list<std::pair<double, Int>> part_struct_all;
+        list<std::pair<double, Int>> part_struct_all = list<std::pair<double, Int>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -3769,7 +3781,8 @@ void t17()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(475);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 19);
                 SNK_CHECK(475);
-        list<std::tuple<Int, double, bytes, Int, Int, Int>> part_struct_all;
+        list<std::tuple<Int, double, bytes, Int, Int, Int>> part_struct_all =
+                list<std::tuple<Int, double, bytes, Int, Int, Int>>::to_fill();
                 SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
@@ -4003,7 +4016,8 @@ void t18()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(500);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 15);
                 SNK_CHECK(500);
-        list<std::tuple<double, bytes, double, double, double>> part_struct_all;
+        list<std::tuple<double, bytes, double, double, double>> part_struct_all =
+                list<std::tuple<double, bytes, double, double, double>>::to_fill();
                 SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
@@ -4282,7 +4296,8 @@ void t19()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(525);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
                 SNK_CHECK(525);
-        list<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>> part_struct_all;
+        list<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>> part_struct_all =
+                list<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>::to_fill();
                 SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
@@ -4558,7 +4573,8 @@ void t20()
                 SNK_CHECK(550); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 17);
                 SNK_CHECK(550);
-        list<std::tuple<bool, bool, bool, Int, Int, Int, Int>> part_struct_all;
+        list<std::tuple<bool, bool, bool, Int, Int, Int, Int>> part_struct_all =
+                list<std::tuple<bool, bool, bool, Int, Int, Int, Int>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
@@ -4799,7 +4815,8 @@ void t21()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(575);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 10);
                 SNK_CHECK(575);
-        list<std::tuple<bytes, Int, Int, Int, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
+        list<std::tuple<bytes, Int, Int, Int, Int>> part_struct_all =
+                list<std::tuple<bytes, Int, Int, Int, Int>>::to_fill();  SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -4985,7 +5002,8 @@ void t22()
                 SNK_KEEP(part_struct_buffer_5); SNK_CHECK_GC(600);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 0);
                 SNK_CHECK(600);
-        list<std::tuple<bytes>> part_struct_all;  SNK_KEEP(part_struct_all);
+        list<std::tuple<bytes>> part_struct_all = list<std::tuple<bytes>>::to_fill();
+                SNK_KEEP(part_struct_all);
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -5169,7 +5187,8 @@ void t23()
                 SNK_CHECK(625); SNK_GC_WITH(part_struct_buffer_5);
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 10);
                 SNK_CHECK(625);
-        list<std::tuple<Int, Int, Int>> part_struct_all;
+        list<std::tuple<Int, Int, Int>> part_struct_all =
+                list<std::tuple<Int, Int, Int>>::to_fill();
         Int part_struct_record_from_1 = Int(0);
         Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;

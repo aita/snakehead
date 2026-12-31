@@ -86,9 +86,9 @@ void snk_h_top()
     dynamic_return_print::snk_h_set_k = false;
 
     dynamic_return_print::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_k_26_0_item_1, (Any) _dyn_k_26_0_1,
-                    (Any) k_1, (Any) k_2, (Any) k_3, (Any) k_4, (Any) held29, (Any) held29_2,
-                    (Any) held29_3, (Any) held30, (Any) held30_2, (Any) held30_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_k_26_0_item_1, (Any) k_4,
+                    (Any) held29, (Any) held29_2, (Any) held29_3, (Any) held30, (Any) held30_2,
+                    (Any) held30_3);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), py::box(py::make<T>()),
                 py::box(list<Any>{py::box(py::make<T>()), py::box(Int(2))})};
@@ -97,17 +97,16 @@ void snk_h_top()
             dynamic_return_print::_dyn_k_26_0 = _dyn_k_26_0_item_1;  SNK_POLL(26);
             dynamic_return_print::snk_h_set_Zudyn_k_26_0 = true;
             // L26: k
-            Any _dyn_k_26_0_1 = dynamic_return_print::_dyn_k_26_0;  SNK_KEEP(_dyn_k_26_0_1);
+            Any _dyn_k_26_0_1 = dynamic_return_print::_dyn_k_26_0;
             dynamic_return_print::k = py::stored_global<Any>(_dyn_k_26_0_1);
             dynamic_return_print::snk_h_set_k = true;
             // L27: s[k] = k
-            Any k_1 = dynamic_return_print::k;  SNK_KEEP(k_1);
-            Any k_2 = dynamic_return_print::k;  SNK_KEEP(k_2);
+            Any k_1 = dynamic_return_print::k;
+            Any k_2 = dynamic_return_print::k;
             py::dyn::setitem(dynamic_return_print::s, k_2, k_1);  SNK_CHECK(27);
             // L28: del s[k]
-            Any k_3 = dynamic_return_print::k;  SNK_KEEP(k_3);
-            py::dyn::run(py::dyn::Op(46), "", {dynamic_return_print::s, k_3});
-                    SNK_DROP(_dyn_k_26_0_1, k_1, k_2, k_3); SNK_CHECK(28);
+            Any k_3 = dynamic_return_print::k;
+            py::dyn::delitem(dynamic_return_print::s, k_3);  SNK_CHECK(28);
             // L29: print(s.say(k), f(k), s.__setitem__(k, k))
             Any k_4 = dynamic_return_print::k;  SNK_KEEP(k_4);
             Any held29 = py::dyn::is_exactly_plainly<S>(dynamic_return_print::s)

@@ -4,4 +4,4 @@ imports
 def gamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def lgamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface bfa1dc7640cc4fd994b519e86bc76de0
+cpp-interface 14ab39e74841cde0da6f24cce0802455

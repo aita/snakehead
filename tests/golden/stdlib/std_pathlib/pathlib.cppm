@@ -81,7 +81,7 @@ struct PurePath : Object {
     str _drv{};
     str _root{};
     str _str{};
-    list<str> _tail{};
+    list<str> _tail = py::unfilled<list<str>>();
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -579,13 +579,16 @@ struct Path_walk final
     ::snk::os::DirEntry* entry = nullptr;
     OSError* e = nullptr;
     str name;
+    list<str> snk_h_from1_name;
+    std::int64_t snk_h_n1_name = 0;
+    std::int64_t snk_h_k1_name = 0;
+    std::int64_t snk_h_i1_name = 0;
     bool continuing;
     std::pair<str, Optional<std::pair<list<str>, list<str>>>> values_1;
     PurePath* _made_1 = nullptr;
     Path* tmp_1 = nullptr;
     PurePath* _made_2 = nullptr;
     Path* tmp_2 = nullptr;
-    Iterator<str>* generator_1 = nullptr;
     str value_1;
     str join_1;
 

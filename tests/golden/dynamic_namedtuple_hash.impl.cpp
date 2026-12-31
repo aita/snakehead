@@ -139,8 +139,30 @@ Int Key::hash_()
 // L43: def __eq__(self, other):
 SNK_SMALL bool Key::eq_(Any other)
 {
-    SNK_DEF("__eq__", 43, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Key>(other)) {
+                std::int64_t n_1 = 0;
+                if (!py::quick_int(this->n, n_1))
+                    break;
+                if (!py::dyn::is_exactly<Key>(other))
+                    break;
+                Key* const object_1 = py::dyn::as_a<Key>(other);
+                std::int64_t n_2 = 0;
+                if (!py::quick_int(object_1->n, n_2))
+                    break;
+                if (n_1 == n_2) {
+                    return true;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 43};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Any) snk_u);
     // L44: return isinstance(other, Key) and self.n == other.n
@@ -253,9 +275,9 @@ void main()
     // L64: print(refused(Point(1, [])), refused(Point({}, 1)), refused(Point(Point(1, set()), 1)),
     //         refused(Point(1, Key(-1))))
     str refused_1 = dynamic_namedtuple_hash::refused(
-            py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(list<Any>())));
+            py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(list<Any>::to_fill())));
             SNK_KEEP(refused_1); SNK_CHECK_GC(64);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(64);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(64);
     str refused_2 = dynamic_namedtuple_hash::refused(
             py::init_fresh(py::make<Point>(), tmp_11, py::box(Int(1))));
             SNK_KEEP(refused_2); SNK_CHECK_GC(64);
@@ -270,7 +292,7 @@ void main()
     str refused_4 = dynamic_namedtuple_hash::refused(
             py::init_fresh(py::make<Point>(), x_4, tmp_13));  SNK_KEEP(refused_4); SNK_CHECK(64);
     py::print(refused_1, refused_2, refused_3, refused_4);  SNK_CHECK_GC(64);
-    counts = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(counts); SNK_CHECK_GC(65);
+    counts = py::dyn::empty_dict();  SNK_KEEP(counts); SNK_CHECK(65);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(66);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -304,8 +326,7 @@ void main()
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(69);
     bool held69_4 = py::dyn::is_in(snk_u, tmp_17);  SNK_CHECK(69);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_1 = py::box(std::pair<Int, Int>{1, 2});  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(py::init_fresh(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
             SNK_DROP(counts, nested, refused_1, refused_2, refused_3, refused_4, held61_3, snk_u);

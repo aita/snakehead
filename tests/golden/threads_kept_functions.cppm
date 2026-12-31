@@ -61,7 +61,7 @@ struct Work : Object {
     py::member<Holder> holder{};
     fn<void()> closure{};
     py::member<::snk::queue::Queue<fn<void()>>> queue{};
-    list<fn<void()>> calls{};
+    list<fn<void()>> calls = py::unfilled<list<fn<void()>>>();
     fn<Int(Int)> key{};
 
     // L77: def __init__(self) -> None:

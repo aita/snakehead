@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file dynamic_dataclass_super_init.cppm dynamic_dataclass_super_init.py
+32 9 class Counted:
+42 14 class Post:
+60 21 class Below(Post):
+71 26 class Twice(Post):
+88 39 class Pair:
+133 33 def same(self, other):
+137 34 self.nothing()
+138 35 return self == other
+f 134 139 33 same
+141 33 def same(self, other):
+155 34 self.nothing()
+156 35 return self == other
+f 142 157 33 same
+file dynamic_dataclass_super_init.impl.cpp dynamic_dataclass_super_init.py
+g 33
+39 22 def __init__(self, k):
+43 23 super().__init__(k)
+f 40 44 22 __init__
+47 27 def __init__(self, k):
+51 28 super().__init__(k)
+f 48 52 27 __init__
+55 30 def nothing(self):
+g 65
+g 71
+g 77
+g 83
+g 98
+g 113
+g 128
+143 43 def first(self, other):
+147 44 return self if self < other else other
+f 144 148 43 first
+151 17 def __post_init__(self):
+156 18 Counted.made += 1
+f 152 160 17 __post_init__
+163 0 
+176 10 made = 0
+180 47 print([Below(i).k for i in range(100, 105)], Counted.made)
+203 48 print([Twice(i).k for i in range(3)], Counted.made)
+216 49 print(Twice(1).same(Twice(1)), Twice(1).same(Twice(2)), Twice(1).same(3))
+230 50 print(Pair(2).first(Pair(1, "z")), Pair(1, "a").first(Pair(1)))
+f 164 238 1 <module>
+242 0 
+g 346
+g 365
+g 381
+g 385
+g 408

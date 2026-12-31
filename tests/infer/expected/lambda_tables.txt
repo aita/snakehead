@@ -1,0 +1,8 @@
+tests/infer/lambda_tables.py:4: OPS: dict[str, Callable[[int, int], int]]
+tests/infer/lambda_tables.py:8: Calc.TABLE: dict[str, Callable[[int, int], int]]
+tests/infer/lambda_tables.py:10: def Calc.__init__(self) -> None
+tests/infer/lambda_tables.py:11: self.steps: list[Callable[[int], int]]
+tests/infer/lambda_tables.py:13: def Calc.run(self, op: str, a: int, b: int) -> int
+tests/infer/lambda_tables.py:16: def Calc.all(self, x: int) -> int
+tests/infer/lambda_tables.py:22: def main() -> None
+tests/infer/lambda_tables.py:23: local: list[Callable[[], int]]

@@ -95,13 +95,13 @@ l 486 488
 l 489 492
 494 126 print(ByMethod("joe"))
 498 127 print(Derived(1, 2), Plain(3), Early(4))
-505 128 post = Post("x")
-508 129 derived = Derived(1, 2)
-510 130 plain = Plain(3)
-513 131 print([k for k in vars(post)], [k for k in vars(derived)], [k for k in vars(plain)])
-532 132 for flip in (True, False):
-538 133 order = Order(flip)
-543 134 print([k for k in vars(order)], order)
-557 135 print(sorted([Ranked("abc"), Ranked("a"), Ranked("abcdef")]), Ranked("ab").make())
-f 404 572 1 <module>
-576 118 print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))
+506 128 post = Post("x")
+509 129 derived = Derived(1, 2)
+511 130 plain = Plain(3)
+514 131 print([k for k in vars(post)], [k for k in vars(derived)], [k for k in vars(plain)])
+533 132 for flip in (True, False):
+539 133 order = Order(flip)
+544 134 print([k for k in vars(order)], order)
+558 135 print(sorted([Ranked("abc"), Ranked("a"), Ranked("abcdef")]), Ranked("ab").make())
+f 404 573 1 <module>
+577 118 print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))

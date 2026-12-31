@@ -172,7 +172,7 @@ void main()
     Int pick_1 = lab->pick<Int>(list<Int>{10, 20}, 1);  SNK_KEEP(pick_1); SNK_CHECK(127);
     str pick_2 = lab->pick<str>(list<str>{"k"}, 0);  SNK_CHECK(127);
     py::print(tag_1, tag_2, pick_1, pick_2, lab->count);  SNK_DROP(tag_1, tag_2); SNK_CHECK_GC(127);
-    list<Int> empty;
+    list<Int> empty = list<Int>::to_fill();
     // L129: print(first(empty))
     Int first_1 = generic_features::first<Int>(empty);  SNK_CHECK(129);
     py::print(first_1);  SNK_CHECK_GC(129);

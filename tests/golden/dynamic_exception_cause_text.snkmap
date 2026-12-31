@@ -3,38 +3,38 @@ file dynamic_exception_cause_text.cppm dynamic_exception_cause_text.py
 25 3 class Named(Exception):
 37 8 class Shown(Exception):
 file dynamic_exception_cause_text.impl.cpp dynamic_exception_cause_text.py
-24 4 def __str__(self):
-31 5 return "named " + str(self.args)
-f 25 34 4 __str__
-37 9 def __repr__(self):
-39 10 return "<shown>"
-43 13 def fails(cause):
-50 14 try:
-51 15 try:
-53 16 raise cause
-l 52 58
-60 18 raise ValueError("outer") from first
-l 59 62
-l 51 63
-66 20 print(e, "|", e.__cause__, "|", repr(e.__cause__), "|", str(e.__context__), "|", f"{e.__cause__} {e.__cause__!r}")
-82 21 return e
-l 64 83
-84 14 try:
-f 44 85 13 fails
-88 32 def last(errors):
-93 33 return errors[-1]
-f 89 96 32 last
-99 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-126 25 fails(cause)
-130 26 try:
-132 27 raise Named("alone")
-l 131 133
-135 29 print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
-l 134 148
-151 36 print(last([Named(3)]), str(last([Named(3), Shown()])), repr(last([Shown()])))
-f 100 163 1 <module>
-167 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-g 225
-226 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-g 238
-239 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+25 4 def __str__(self):
+32 5 return "named " + str(self.args)
+f 26 35 4 __str__
+38 9 def __repr__(self):
+40 10 return "<shown>"
+44 13 def fails(cause):
+51 14 try:
+52 15 try:
+54 16 raise cause
+l 53 59
+61 18 raise ValueError("outer") from first
+l 60 63
+l 52 64
+67 20 print(e, "|", e.__cause__, "|", repr(e.__cause__), "|", str(e.__context__), "|", f"{e.__cause__} {e.__cause__!r}")
+83 21 return e
+l 65 84
+85 14 try:
+f 45 86 13 fails
+89 32 def last(errors):
+111 33 return errors[-1]
+f 90 114 32 last
+117 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+144 25 fails(cause)
+148 26 try:
+150 27 raise Named("alone")
+l 149 151
+153 29 print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
+l 152 166
+169 36 print(last([Named(3)]), str(last([Named(3), Shown()])), repr(last([Shown()])))
+f 118 181 1 <module>
+185 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+g 243
+244 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+g 256
+257 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:

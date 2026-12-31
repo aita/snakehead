@@ -66,7 +66,7 @@ struct defaultdict : Object {
     fn<V()> default_factory{};
     str _shown{};
     bool _in_repr{};
-    dict<K, V> _d{};
+    dict<K, V> _d = snakehead::unfilled<snakehead::dict<K, V>>();
 
     // L386: def __init__(self, default_factory: Callable[[], V] | None = None, iterable:
     //         Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None,

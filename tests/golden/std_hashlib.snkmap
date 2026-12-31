@@ -124,26 +124,26 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 485 90 algorithms_available: set[str] = set(_NAMES)
 491 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file math.cppm ../../stdlib/math.py
-63 54 def sqrt(x: float, /) -> float:
-76 66 def exp(x: float, /) -> float:
-129 153 def log2(x: int | float, /) -> float:
-133 155 if isinstance(x, int):
-135 156 return _log_int(x, 1)
-139 157 return _log2(x)
-145 190 def sin(x: float, /) -> float:
-158 196 def cos(x: float, /) -> float:
-173 217 def acos(x: float, /) -> float:
-189 371 def lgamma(x: float, /) -> float:
-218 399 def floor(x: int | float, /) -> int:
-222 404 if isinstance(x, int):
-223 405 return x
-226 406 return _floor(x)
-234 413 def ceil(x: int | float, /) -> int:
-238 418 if isinstance(x, int):
-239 419 return x
-242 420 return _ceil(x)
-248 438 def fabs(x: float, /) -> float:
-255 564 def isfinite(x: float, /) -> bool:
+64 54 def sqrt(x: float, /) -> float:
+77 66 def exp(x: float, /) -> float:
+130 153 def log2(x: int | float, /) -> float:
+134 155 if isinstance(x, int):
+136 156 return _log_int(x, 1)
+140 157 return _log2(x)
+146 190 def sin(x: float, /) -> float:
+159 196 def cos(x: float, /) -> float:
+174 217 def acos(x: float, /) -> float:
+190 371 def lgamma(x: float, /) -> float:
+219 399 def floor(x: int | float, /) -> int:
+223 404 if isinstance(x, int):
+224 405 return x
+227 406 return _floor(x)
+235 413 def ceil(x: int | float, /) -> int:
+239 418 if isinstance(x, int):
+240 419 return x
+243 420 return _ceil(x)
+249 438 def fabs(x: float, /) -> float:
+256 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
 50 87 def _log(x: float, /) -> float: ...
 62 90 def _ln(x: int | float) -> float:
@@ -170,11 +170,12 @@ file math.impl.cpp ../../stdlib/math.py
 177 146 return _ln(x) / _ln(base)
 189 380 def _floor(x: float, /) -> int: ...
 199 384 def _ceil(x: float, /) -> int: ...
-214 726 def _bit_length(n: int) -> int:
-216 728 return n.bit_length()
+214 727 def _bit_length(n: int) -> int:
+216 729 return n.bit_length()
 224 46 inf: Final = float("inf")
 232 47 nan: Final = float("nan")
-238 46 inf: Final = float("inf")
+235 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+240 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 175 607 class _Shared(Random):

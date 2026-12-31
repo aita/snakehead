@@ -9,12 +9,12 @@ file generator_nested_closures.cppm generator_nested_closures.py
 file generator_nested_closures.impl.cpp generator_nested_closures.py
 37 8 for x in range(k):
 43 9 yield lambda: x
-c 27 52 7 g_gen
+c 27 52 7 g
 88 12 for x in xs:
 94 13 yield lambda: x
-c 82 112 11 h_gen
+c 82 112 11 h
 127 12 for x in xs:
-c 116 142 11 h_gen
+c 116 142 11 h
 179 9 yield lambda: x
 184 7 def g(k: int) -> Iterator[Callable[[], int]]:
 f 185 189 7 g

@@ -26,6 +26,7 @@ module;
 
 #include <tuple>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module functools;
 
@@ -46,7 +47,7 @@ struct CacheInfo : Object {
     static const py::Descriptor descriptor;
     Int hits{};
     Int misses{};
-    Optional<Int> maxsize{};
+    SNK_FIELD(Optional<Int>) maxsize{};
     Int currsize{};
 
     // (the __init__ @dataclass generates)

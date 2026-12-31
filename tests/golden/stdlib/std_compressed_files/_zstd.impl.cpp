@@ -727,7 +727,7 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     static constinit const py::dyn::Site site_join_3{"join"};
     Any each = py::dyn::unbound();
     Any chunks = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bytes sample;
     // L291: [sample for sample in samples]
     Iterator<bytes>* generator_1 = samples;
@@ -753,7 +753,7 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     bytes tmp_2 = py::dyn::to_bytes(chunks);  SNK_KEEP(tmp_2); SNK_CHECK(295);
     Any tmp_3 = py::dyn::method_there(site_join_2, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_3); SNK_CHECK(295);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any sample_2;  SNK_KEEP(sample_2);
     py::dyn::Loop loop_1 = py::dyn::loop(each);  SNK_KEEP(loop_1); SNK_CHECK(295);
     while (loop_1.next(sample_2)) {  SNK_KEEP(sample_2);
@@ -1004,7 +1004,8 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
     static constinit const py::dyn::Site site_eof_1{"eof"};
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
     Any decomp = py::dyn::unbound();
-    list<bytes> results;  SNK_ROOTS_IN(py::ctx(), data, zstd_dict, options, decomp, results);
+    list<bytes> results = list<bytes>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), data, zstd_dict, options, decomp, results);
     while (true) {
         // L634: decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
         ZstdDecompressor* zstddecompressor_1 =

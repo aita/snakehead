@@ -163,7 +163,7 @@ void main()
     SNK_DEF("main", 68, void);
 
     // L69: print([index([1, 3, 5], u) for u in range(7)])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t u = 0; u < 7; ) {  SNK_GC_WITH(comp); SNK_POLL(69);
         const std::int64_t u_end_1 = py::range_block_end(u, 7, 1);
         for (; u < u_end_1; u++) {  SNK_GC_WITH(comp);
@@ -177,8 +177,7 @@ void main()
     py::print(comp);  SNK_CHECK_GC(69);
     // L70: print(first(["ab", "cd"], "c"), first([], "c"))
     str first_1 = loop_else_assigned::first(list<str>{"ab", "cd"}, "c");  SNK_CHECK(70);
-    str first_2 = loop_else_assigned::first(list<str>(), "c");
-            SNK_CHECK(70); SNK_GC_WITH(first_1, first_2);
+    str first_2 = loop_else_assigned::first(list<str>::to_fill(), "c");  SNK_CHECK(70);
     py::print(first_1, first_2);  SNK_CHECK_GC(70);
     // L71: print(nested([[1], [2, 3]], 3), nested([[1, 2, 3, 4], [5]], 5), nested([[1]], 9))
     str nested_1 = loop_else_assigned::nested(list<list<Int>>{list<Int>{1}, list<Int>{2, 3}}, 3);

@@ -1,122 +1,127 @@
 snakehead-sourcemap 1
 file dyn_typed_dict_taken.cppm dyn_typed_dict_taken.py
 0 137 main()
-32 8 class Names:
+58 8 class Names:
+121 105 steps = iter(e)
+129 132 walk = iter(u)
 file dyn_typed_dict_taken.impl.cpp dyn_typed_dict_taken.py
 0 137 main()
-32 9 def __init__(self, names: dict[str, int], tags: set[int]) -> None:
-37 10 self.names = names
-40 11 self.tags = tags
-f 33 43 9 __init__
-46 13 def add(self, name: str, n: int) -> None:
-51 14 self.names[name] = n
-52 15 self.tags.add(n)
-f 47 53 13 add
-56 17 def total(self) -> int:
-63 18 return sum(self.names.values()) + sum(sorted(self.tags))
-f 57 73 17 total
-76 21 def total(d: dict[str, int]) -> int:
-80 22 n = 0
-81 23 for k in d:
-83 24 n += d[k]
-87 25 return n
-f 77 88 21 total
-91 28 def order(s: set[int]) -> str:
-96 29 return str(s)
-f 92 98 28 order
-101 32 def order_strs(s: set[str]) -> str:
-105 33 return str(s)
-f 102 106 32 order_strs
-109 36 def fill(d: dict[str, int], n: int) -> None:
-115 37 for i in range(n):
-128 38 d["k" + str(i)] = i
-f 110 140 36 fill
-143 41 def drop(d: dict[str, int], k: str) -> None:
-147 42 del d[k]
-f 144 148 41 drop
-151 45 def grow(s: set[int], n: int) -> None:
-157 46 for i in range(n):
-169 47 s.add(i * 7)
-f 152 180 45 grow
-183 50 def mean(d: dict[str, float]) -> float:
-188 51 return sum(d.values(), 0.0) / len(d)
-f 184 192 50 mean
-195 54 def longest(d: dict[str, list[int]]) -> int:
-200 55 return max(len(v) for v in d.values())
-f 196 218 54 longest
-221 58 def corner(d: dict[tuple[int, int], str]) -> str:
-226 59 return d[(0, 0)] + d.get((9, 9), "-")
-f 222 229 58 corner
-232 62 def depth(d: dict[str, dict[str, int]]) -> int:
-237 63 return sum(len(v) for v in d.values())
-f 233 245 62 depth
-248 66 def maybe(d: dict[str, int] | None) -> int:
-250 67 return -1 if d is None else len(d)
-254 70 def frozen(s: frozenset[int]) -> int:
-256 71 return len(s)
-260 74 def given_back(d: dict[str, int]) -> dict[str, int]:
-262 75 return d
-266 78 def failed(f, *args):
-274 79 try:
-276 80 return f(*args)
-l 275 283
-285 82 return "KeyError " + str(e)
-l 284 287
-288 79 try:
-f 267 289 78 failed
+34 9 def __init__(self, names: dict[str, int], tags: set[int]) -> None:
+36 10 self.names = names
+37 11 self.tags = tags
+41 13 def add(self, name: str, n: int) -> None:
+45 14 self.names[name] = n
+46 15 self.tags.add(n)
+f 42 47 13 add
+50 17 def total(self) -> int:
+54 18 return sum(self.names.values()) + sum(sorted(self.tags))
+f 51 55 17 total
+58 21 def total(d: dict[str, int]) -> int:
+62 22 n = 0
+63 23 for k in d:
+65 24 n += d[k]
+69 25 return n
+f 59 70 21 total
+73 28 def order(s: set[int]) -> str:
+78 29 return str(s)
+f 74 80 28 order
+83 32 def order_strs(s: set[str]) -> str:
+87 33 return str(s)
+f 84 88 32 order_strs
+91 36 def fill(d: dict[str, int], n: int) -> None:
+97 37 for i in range(n):
+110 38 d["k" + str(i)] = i
+f 92 122 36 fill
+125 41 def drop(d: dict[str, int], k: str) -> None:
+129 42 del d[k]
+f 126 130 41 drop
+133 45 def grow(s: set[int], n: int) -> None:
+139 46 for i in range(n):
+151 47 s.add(i * 7)
+f 134 162 45 grow
+165 50 def mean(d: dict[str, float]) -> float:
+170 51 return sum(d.values(), 0.0) / len(d)
+f 166 174 50 mean
+177 54 def longest(d: dict[str, list[int]]) -> int:
+182 55 return max(len(v) for v in d.values())
+f 178 200 54 longest
+203 58 def corner(d: dict[tuple[int, int], str]) -> str:
+208 59 return d[(0, 0)] + d.get((9, 9), "-")
+f 204 211 58 corner
+214 62 def depth(d: dict[str, dict[str, int]]) -> int:
+219 63 return sum(len(v) for v in d.values())
+f 215 227 62 depth
+230 66 def maybe(d: dict[str, int] | None) -> int:
+232 67 return -1 if d is None else len(d)
+236 70 def frozen(s: frozenset[int]) -> int:
+238 71 return len(s)
+242 74 def given_back(d: dict[str, int]) -> dict[str, int]:
+244 75 return d
+248 78 def failed(f, *args):
+256 79 try:
+258 80 return f(*args)
+l 257 265
+267 82 return "KeyError " + str(e)
+l 266 269
+270 79 try:
+f 249 271 78 failed
+273 105 steps = iter(e)
+f 274 280 105 <lambda>
+282 132 walk = iter(u)
+f 283 289 132 <lambda>
 292 85 def main():
-306 86 d = {"a": 1, "b": 2}
-333 87 print(total(d), d, total({"x": 5}), total({}), total(dict(q=3)))
-350 88 print(mean({"a": 1.5, "b": 2.5}), mean({"a": 1, "b": 2.0}), longest({"a": [1, 2], "b": []}), corner({(0, 0): "o"}), depth({"a": {"b": 1}, "c": {}}), maybe(None), maybe(d), frozen(frozenset({1, 2})))
-378 89 d["c"] = 3   # (it was only read)
-380 90 print(d, total(d))
-382 92 s = {33, 1, 9, 17, 65}
-386 93 print(order(s), list(s), order(s) == str(s))
-401 94 s.discard(9)
-402 95 s.discard(1)
-403 96 s.add(41)
-405 97 print(order(s), list(s), order(s) == str(s), order(set()))
-422 98 t = set("snakehead") | {"zz", "y"}
-428 99 print(order_strs(t) == str(t))
-436 101 e = {"a": 1, "x": 0, "b": 2}
-439 102 same = e
-440 103 keys = e.keys()
-441 104 del e["x"]
-442 105 steps = iter(e)
-443 106 first = next(steps)
-445 107 fill(e, 2)
-452 108 print(e, same is e, same, list(keys), len(e), "k1" in e, e["k0"], first)
-463 109 try:
-464 110 next(steps)
-l 464 465
-467 112 print(x)
-l 466 469
-471 113 drop(e, "a")
-478 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
-g 485
-486 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
-507 115 grow(s, 3)
-513 116 print(sorted(s), len(s), 14 in s)
-517 118 g = {"a": 1}
-518 119 print(given_back(g) is g, given_back(g))
-520 121 h = {"a": 1, "b": 2, "c": 3, "d": 4}
-521 122 del h["a"]
-522 123 out = []
-523 124 for k in h:
-527 125 out.append((k, given_back(h)[k]))
-532 124 for k in h:
-534 126 print(out, [k for k in reversed(h)])
-543 127 u = {1, 2, 3}
-545 128 v = {"n": 1}
-548 129 n = Names(v, u)
-563 130 n.add("m", 40)
-568 131 print(u, v, n.names is v, n.tags is u, n.total())
-580 132 walk = iter(u)
-582 133 print(next(walk) in n.tags, sorted(walk)[-1])
-f 293 599 85 main
-g 620
-621 133 print(next(walk) in n.tags, sorted(walk)[-1])
-g 628
-629 133 print(next(walk) in n.tags, sorted(walk)[-1])
-g 632
-633 133 print(next(walk) in n.tags, sorted(walk)[-1])
+297 86 d = {"a": 1, "b": 2}
+313 87 print(total(d), d, total({"x": 5}), total({}), total(dict(q=3)))
+330 88 print(mean({"a": 1.5, "b": 2.5}), mean({"a": 1, "b": 2.0}), longest({"a": [1, 2], "b": []}), corner({(0, 0): "o"}), depth({"a": {"b": 1}, "c": {}}), maybe(None), maybe(d), frozen(frozenset({1, 2})))
+347 89 d["c"] = 3   # (it was only read)
+349 90 print(d, total(d))
+351 92 s = {33, 1, 9, 17, 65}
+353 93 print(order(s), list(s), order(s) == str(s))
+361 94 s.discard(9)
+362 95 s.discard(1)
+363 96 s.add(41)
+365 97 print(order(s), list(s), order(s) == str(s), order(set()))
+375 98 t = set("snakehead") | {"zz", "y"}
+378 99 print(order_strs(t) == str(t))
+380 101 e = {"a": 1, "x": 0, "b": 2}
+381 102 same = e
+382 103 keys = e.keys()
+383 104 del e["x"]
+385 105 steps = iter(e)
+388 106 first = next(steps)
+390 107 fill(e, 2)
+392 108 print(e, same is e, same, list(keys), len(e), "k1" in e, e["k0"], first)
+399 109 try:
+400 110 next(steps)
+l 400 401
+403 112 print(x)
+l 402 405
+406 113 drop(e, "a")
+408 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
+g 414
+415 114 print(e, failed(drop, e, "a"), e.get("a"), e == {"b": 2, "k0": 0, "k1": 1}, total(e))
+428 115 grow(s, 3)
+429 116 print(sorted(s), len(s), 14 in s)
+430 118 g = {"a": 1}
+431 119 print(given_back(g) is g, given_back(g))
+433 121 h = {"a": 1, "b": 2, "c": 3, "d": 4}
+434 122 del h["a"]
+435 123 out = []
+436 124 for k in h:
+440 125 out.append((k, given_back(h)[k]))
+445 124 for k in h:
+447 126 print(out, [k for k in reversed(h)])
+455 127 u = {1, 2, 3}
+456 128 v = {"n": 1}
+457 129 n = Names(v, u)
+458 130 n.add("m", 40)
+460 131 print(u, v, n.names is v, n.tags is u, n.total())
+465 132 walk = iter(u)
+468 133 print(next(walk) in n.tags, sorted(walk)[-1])
+f 293 481 85 main
+g 516
+517 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 524
+525 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 528
+529 133 print(next(walk) in n.tags, sorted(walk)[-1])

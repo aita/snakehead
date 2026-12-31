@@ -25,4 +25,9 @@ if [[ $before == "$tip" ]]; then
     exit 0
 fi
 echo "$jobs of $branch ($tip)"
-[[ ${1:-} == --dry-run ]] || gh api -X POST "repos/$repo/actions/workflows/ci.yml/dispatches" -f "ref=$branch" -f "inputs[jobs]=$jobs"
+[[ ${1:-} == --dry-run ]] && exit
+gh api -X POST "repos/$repo/actions/workflows/ci.yml/dispatches" -f "ref=$branch" -f "inputs[jobs]=$jobs"
+# (macOS, a run of its own: GitHub does not always give a Mac, and the full set's result does not wait for one)
+if [[ $jobs == full ]]; then
+    gh api -X POST "repos/$repo/actions/workflows/ci.yml/dispatches" -f "ref=$branch" -f "inputs[jobs]=macos"
+fi

@@ -20,6 +20,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
+  So is one given to a `deque`, `defaultdict`, `Queue` or another object of the library that holds floats
+  (`deque([1.0])`, then `append(2)`). In dynamic code such an object keeps the int, unless a hint says that it holds floats.
+  Of ints, `mean()`, `median()`, `variance()` and `pvariance()` of `statistics` give a float in typed code (`mean([1, 2, 3])` is
+  `2.0`), without a warning; in dynamic code the int that CPython gives.
 - A bool read as an int out of an `Any` (`isinstance(x, int)` holds for it) is a `TypeError`: test
   `isinstance(x, bool)` first (SPEC.md 8.1 item 38).
 - A bool that dynamic code passes where a type with `int` is expected (`int`, `int | float`,
@@ -112,8 +116,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
   runs"). There is no `sys.modules`, a program's module is not replaced by a file of its name, and a module that was
   loaded stays until the program ends. A loaded module's functions and classes are not replaced from outside
-  (`m.f = g` is an `AttributeError`; its variables are; in a program compiled to C++ a loaded module cannot set one of the program's), and it has standard modules of its own: `isinstance(x, defaultdict)` is
-  False there for one that the program made (`tests/loading`). The `ImportError` of an import that fails has
+  (`m.f = g` is an `AttributeError`; its variables are), and a few standard modules are its own: `isinstance(x, defaultdict)` is
+  False there for one that the program made (`tests/loading`), as is `isinstance` of a class of the library's of which the program does not import the module itself.
+  The library is found before `sys.path`: a file there of a standard module's name does not hide it. The `ImportError` of an import that fails has
   no `name` and no `path` (no exception has: `e.name` is an `AttributeError`). **Its hints are not checked**, neither when it is compiled nor
   at a call, as in CPython; the program's own are.
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
@@ -153,7 +158,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   words name 2147483647, the largest C long there.
 - `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
   text there is `[WinError 6] The handle is invalid`.
+- The text of `OSError(2, "text", "a", None, "b")` begins with `[Errno 2]` on Windows too; CPython's begins there with
+  `[WinError None]`.
 - On WebAssembly a file's times have node's precision, a millisecond.
+- `x ** y` and `math.pow()` of floats are the C library's `pow()`, as CPython's are: on WebAssembly, whose C library is another, and
+  on Windows, where a program has it linked in and CPython asks the system's, the last digit differs at times.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
   (CPython gives the descriptor: `f.fileno()`).
 - `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.
@@ -175,10 +184,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
-- `__file__` of a build to be moved (`--release`, `--kind=bytecode`, `--kind=bundle`, `--pack`) is where the source would be beside
+- `__file__` of a build to be moved (`--release`, `--vm`, `--pack`) is where the source would be beside
   the files laid with the program, not where it was compiled ([packaging.md](packaging.md#packing-a-program)). Another
   module's (`m.__file__`) is not supported.
-- On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
+- On the register VM (`snakehead run`) a program that ends in `if __name__ == "__main__": main()` starts at
   `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).
 - `str(e)` and `repr(e)` of an exception show an object in its args by its class's `__str__` or
   `__repr__`, except a generic class's, and a dataclass's generated `__repr__` where a field has no text
@@ -267,7 +276,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here it is done and the view
   shows the bytearray as it is then. A program that drops its views before it resizes, as CPython asks, gives the same result. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
 - `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
-  released view). In a `--shipping` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
+  released view). In a `--no-interrupt-checks` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
 - On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
   registers conservatively. After `release()` it does not; a compiled program knows exactly.
 - On WebAssembly a map of a file is a copy of its bytes, which goes back to the file at `flush()` and `close()`: two maps of one file, and a
@@ -302,7 +311,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
   `(float("nan"), 1) == (float("nan"), 1)` are True, and `len({float("nan"), float("nan")})` is 1, where CPython has False, False and 2. Nans of
   another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
-- A dataclass held by value (a frozen one, and one that `snakehead check --values` names) is the same as another whose fields
+- A dataclass held by value (a frozen one, and one that `snakehead check --report=values` names) is the same as another whose fields
   have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
 - `sum()`, `min()`, `max()` and `frozenset()` of a generator expression in dynamic code, and `bytes()` and `bytearray()` of any iterator, take all its
   values before they use the first: where one raises, or runs code of its own, the later values have been made already. A set or a dict takes them one at a time.
@@ -331,15 +340,17 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
-  is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
-  dynamic code yet, a `TypeError` too.
+  is the int, and an int in a `list[float]` the float. A tuple stored in a
+  `list[tuple[int, str]]` is checked and converted the same way, item by item.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
   generator gives; one given to a callback refuses the change with a
   `TypeError`.
 - A dict or a set whose hint gives its types (`dict[str, int]`, `set[str]`) and that dynamic code holds is the same one there, and takes no key or value of
   another type, a `TypeError` that says so; `None` only where the hint has `| None`. A bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float. One made by dynamic code and given where a
   hint says such a type is that one from then on, for dynamic code too; where the hint would make floats of its ints, or other typed code holds it as another type,
-  it is a `TypeError`. `pop()` of such a set by dynamic code is one too. In the VM a typed dict in dynamic code is still a `TypeError` ([design/typed-tables.md](design/typed-tables.md)).
+  it is a `TypeError`. In the VM a dict whose values are ints, floats, bools or
+  tuples (`dict[str, int]`) is no dynamic code's at the prompt and in a program that loads images of modules, a `TypeError` ([design/typed-tables.md](design/typed-tables.md)); one of objects, strs, lists or such dicts takes no value of another type there too,
+  but in a `dict[str, int | None]` and the like such a value is the `TypeError` of the typed code that reads it.
   In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
   `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
   CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.
@@ -459,7 +470,7 @@ is an error when it is typed, and nothing of that chunk runs:
 - `class` inside an `if` or another block is not supported.
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
   language, or what dynamic code can hold (a Flag's value in a variable, "Not yet" below).
-- `import threading` is refused, and a module that imports it: the register VM runs one thread.
+- `import threading` is refused, and a module that imports it: the prompt has no threads yet.
 - With `--typed` a function that uses a name not bound yet is refused: define that first.
 - A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
   `TypeError`, and an int given for a `float` becomes one. Hints of containers and functions
@@ -570,7 +581,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   always_raises="error")`, the tags with `_` for `-`; and for one module in the comment at its top,
   `# snakehead: pedantic, cpython-diff-warnings=off` (usage.md). The option wins over the comment, and that over the project file.
 - **`--pedantic`**, or `build(pedantic=True)` in `snakehead.build`: code that is likely broken is an error
-  ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--no-pedantic`
+  ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--pedantic=off`
   undoes the project file's. A tag's own mode, by its option or in `warnings(...)`, wins over `--pedantic`
   wherever either is given; an option wins over the project file's word on the same thing. What is said is all
   that these options change: neither the types found nor the generated C++ depends on them. They raise a tag in the
@@ -645,8 +656,16 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   (`compiler/ocaml/src/syntax/module_stores.ml`), by the module that imports `m` first. The other modules of the standard library that use `re` (`argparse`, `string`) go on
   with its own functions, where CPython's call the new ones. `from m import f` of such a name is an error at compile time.
 - `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
-- An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
-  `AttributeError` of a function that has none, and so it is for a nested or a decorated function.
+- An attribute of a function of dynamic code (`f.data = None`) that the module's own statements give a function without a decorator is reached by the
+  function's own name in its module: of `g = f`, `g.data` is the `AttributeError` of a function that has none. A nested or a decorated function whose
+  name is given an attribute is one object, which has it by any name. An attribute given to a function through another name alone (`fn.calls = 0` of a
+  parameter) is the value's that was passed: what `fn` is returned as has it, and the function's own name has not.
+- A static or a class method as a value of dynamic code is one of the object or the class it was read from: `P(1).named == P.named` is False,
+  `repr(P(1).named)` names the object, and `Q.each == P.each` of a method that `Q` inherits is False, where CPython's are True and name the class.
+- `Q._asdict`, `Q._replace` and `Q._make` read off a NamedTuple's class that a name holds (`c = Q; c._asdict(c(3))`) are an AttributeError in dynamic
+  code; `Q._make(...)` by the class's own name, and all of them of an object, are not.
+- Storing what is a function's own (`f.__name__`, `f.__qualname__`, `f.__defaults__`), but its `__doc__`, is a TypeError in dynamic code.
+- `f.__doc__` is known of a function whose own name it is read by, and of one that `functools.wraps` gave its names.
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
   TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
@@ -673,7 +692,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
-  `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
+  `__exit__` takes `*args`, gives `__exit__` None for the traceback. There the VM raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
 - In dynamic code, `iter(f)` of an open file is an iterator over it, not the file itself: `iter(f) is f` is False. The two
   read the same lines, one after the other's.
@@ -720,7 +739,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   - Not supported yet:
     - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time, cycles compile as one C++ unit, and `snakehead check` accepts them;
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
-    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
+    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then), another module's only where that module sets it again; a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
     - a module as a value (only `m.name`) in typed code. In dynamic code it is an object that gives the module's public names, those that the program

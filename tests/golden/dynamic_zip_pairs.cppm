@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_zip_pairs {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::bytes, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::bytes, py::str;
 
 }  // namespace snk::dynamic_zip_pairs
 
@@ -69,7 +69,7 @@ inline Any a{};
 inline bool snk_h_set_a{};
 inline Any xs{};
 inline Any snk_u_Zudyncls_TwoZd_Zufields{};
-inline Any it{};
+inline Iterator<Int>* it{};
 inline Any _dyn_a_20_0{};
 inline Any b{};
 inline bool snk_h_set_Zudyn_a_20_0{};

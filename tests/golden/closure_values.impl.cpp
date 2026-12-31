@@ -142,17 +142,17 @@ list<Int> loops()
     SNK_DEF("loops", 56, list<Int>);
 
     py::stack<py::fn_object<fn<Int()>, lambda_closure_6>> lambda_frame;
-    list<fn<Int()>> fs;
     py::Cell<Int>* v = py::make<py::Cell<Int>>();
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();
     v->value = 0;
-    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(fs, v);
+    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(v, fs);
         v->value = py::stored<Int>(v, i * i);
         fs.append(lambda_closure_5{v});  SNK_CHECK(61);
     }
     std::int64_t w = 100;  SNK_ROOTS(lambda_frame, fs, (list<Int>) comp, (fn<Int()>) f);
     fn<Int()> g = py::in_frame(lambda_frame.make(lambda_closure_6{v, w}));
     // L64: return [f() for f in fs] + [g()]
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(fs));  SNK_KEEP(comp);
     for (fn<Int()> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(64);
         Int result_1 = f();  SNK_CHECK(64);
         comp.append(result_1);
@@ -201,7 +201,7 @@ list<str> handled(Int x)
 
     py::stack<py::fn_object<fn<str()>, lambda_closure_8>> lambda_frame;
     py::stack<py::fn_object<fn<str()>, lambda_closure_9>> lambda_frame_1;
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     py::Cell<str>* s = py::make<py::Cell<str>>();
     s->value = py::stored<str>(s, "0");
             SNK_ROOTS(lambda_frame,
@@ -426,7 +426,7 @@ list<Int> subject(Int k_arg)
     py::stack<py::fn_object<fn<Int()>, lambda_closure_20>> lambda_frame;
             SNK_ROOTS(k, lambda_frame, (list<Int>) out_, (Int) subject_2);
     fn<Int()> f = py::in_frame(lambda_frame.make(lambda_closure_20{k}));
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     // L155: match f():
     //           case 1 if f() == 1:
     //               out.append(1)
@@ -480,7 +480,7 @@ void main()
     Int result_3 = arms_3();  SNK_DROP(arms_3); SNK_CHECK(165); SNK_GC_WITH(result_3);
     py::print(result_1, result_2, result_3);  SNK_CHECK_GC(165);
     // L166: print([chosen(i) for i in range(3)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(166);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

@@ -8,6 +8,7 @@
 // A compiled pattern kept in a global that is None at first.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_re_global;
@@ -26,8 +27,18 @@ constexpr const char* snk_file_ = "dynamic_re_global.py";
 // L5: def get():
 SNK_SMALL Any get()
 {
-    SNK_DEF("get", 5, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any rx_1 = dynamic_re_global::rx;
+            if (rx_1.is_none())
+                break;
+            return rx_1;
+        }
+    }
+    static constexpr py::Function fn_{"get", snk_file_, 5};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     if (dynamic_re_global::rx.is_none()) {
         // L8: rx = re.compile("a+")
         Any compile_1 = ::snk::_dyn_re::compile(py::box(str("a+")), 0);

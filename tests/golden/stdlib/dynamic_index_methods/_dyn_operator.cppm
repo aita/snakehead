@@ -13,6 +13,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module _dyn_operator;
@@ -32,8 +33,21 @@ export namespace snk::_dyn_operator {
 // Same as a[b].
 inline SNK_SMALL Any getitem(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(b, n_1))
+            break;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(a, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(n_1, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(a, at_1);
+        return item_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L199: return a[b]
     Any tmp_1 = py::dyn::getitem(a, b);  SNK_CHECK(199);
     return tmp_1;

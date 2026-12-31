@@ -73,4 +73,4 @@ class Thread: heap
 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]: may allocate; escapes function
 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]: may allocate; escapes function, a
 def $init() -> None: may allocate
-cpp-interface 0cc1a4486b8ba5f002bd2e355da6e9dd
+cpp-interface 6818dca8a2941c2c4056fb4196b3d40c

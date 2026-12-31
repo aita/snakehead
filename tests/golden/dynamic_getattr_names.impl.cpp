@@ -28,17 +28,17 @@ SNK_SMALL void O::init_()
 }
 
 // L7: def f(o, name, getattr):
-SNK_SMALL Any f(O* o, str name, fn<Any(Any, Any)> getattr)
+SNK_SMALL Any f(O* o, str name, fn<std::pair<str, Int>(O*, str)> getattr)
 {
-    SNK_DEF("f", 7, Any);  SNK_ROOTS(o, name, getattr);
+    SNK_DEF("f", 7, Any);  SNK_ROOTS(getattr);
 
     // L7: return getattr(o, name)
-    Any result_1 = getattr(py::box(o), py::box(name));
-            SNK_DROP(getattr, name, o); SNK_CHECK(7); SNK_GC_WITH(result_1);
-    return result_1;
+    std::pair<str, Int> result_1 = getattr(o, name);
+            SNK_DROP(getattr); SNK_CHECK(7); SNK_GC_WITH(result_1);
+    return py::box(result_1);
 }
 
-str getattr_closure_1::operator()(O* o, str n)
+str getattr_closure_4::operator()(O* o, str n)
 {
     return "inner " + n;
 }
@@ -46,10 +46,14 @@ str getattr_closure_1::operator()(O* o, str n)
 // L9: def g(o, name):
 Any g(O* o, str name)
 {
-    SNK_DEF("g", 9, Any);
+    SNK_DEF("g", 9, Any);  SNK_ROOTS(o, name, (fn<str(O*, str)>) getattr);
 
-    fn<str(O*, str)> getattr = getattr_closure_1{};  SNK_ROOTS(o, name, getattr);
-    return py::box(getattr(o, name));
+    fn<str(O*, str)> getattr = fn<str(O*, str)>::anew(getattr_closure_4{});
+            SNK_KEEP(getattr); SNK_GC();
+    // L11: return getattr(o, name)
+    str result_1 = getattr(o, name);
+            SNK_DROP(getattr, name, o); SNK_CHECK(11); SNK_GC_WITH(result_1);
+    return py::box(result_1);
 }
 
 // L13: def h(o, name):
@@ -81,7 +85,7 @@ Any snk_h_ov250_h(O* o, str name)
     return tmp_1;
 }
 
-Any lambda_closure_2::operator()(Any o, Any n)
+Any lambda_closure_5::operator()(Any o, Any n)
 {
     return n;
 }
@@ -91,10 +95,10 @@ list<Any> k(O* o, str name)
 {
     SNK_DEF("k", 15, list<Any>);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(o, name, comp, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) getattr);
     // L15: [getattr(o, name) for getattr in (lambda o, n: n,)]
-    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_2{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_5{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"k.<locals>.<lambda>", ps, 2}; return &info;
@@ -112,11 +116,24 @@ list<Any> k(O* o, str name)
     return comp;
 }
 
-Any lambda_closure_0::operator()(Any o, Any n)
+std::pair<str, Int> lambda_closure_0::operator()(O* o, str n)
 {
-    SNK_DEF("<lambda>", 8, Any);
+    return {n, 0};
+}
 
-    return py::box(std::pair<Any, Any>{n, py::box(Int(0))});
+std::pair<str, Int> lambda_closure_1::operator()(O* o, str n)
+{
+    return {n, 0};
+}
+
+std::pair<str, Int> lambda_closure_2::operator()(O* o, str n)
+{
+    return {n, 0};
+}
+
+std::pair<str, Int> lambda_closure_3::operator()(O* o, str n)
+{
+    return {n, 0};
 }
 
 // dynamic_getattr_names.py's top, which the initialisation runs.
@@ -130,9 +147,10 @@ void snk_h_top()
             SNK_GC();
     // L8: print(f(O(), "a", lambda o, n: (n, 0)))
     O* o = py::init(py::make<O>());
-    fn<Any(Any, Any)> getattr = lambda_closure_0{};
-            SNK_ROOTS((py::stack<O>) o_obj, (Int) held14, (Any) held14_2, (list<Any>) k_1);
-    Any f_1 = dynamic_getattr_names::f(o, "a", getattr);  SNK_CHECK(8);
+            SNK_ROOTS((py::stack<O>) o_obj, o, (Int) held14, (Any) held14_2, (list<Any>) k_1);
+    fn<std::pair<str, Int>(O*, str)> getattr =
+            fn<std::pair<str, Int>(O*, str)>::anew(lambda_closure_3{});  SNK_GC_WITH(getattr);
+    Any f_1 = dynamic_getattr_names::f(o, "a", getattr);  SNK_DROP(o); SNK_CHECK(8);
     py::print(f_1);  SNK_CHECK_GC(8);
     // L12: print(g(O(), "a"))
     Any g_1 = dynamic_getattr_names::g(py::init(py::make<O>()), "a");  SNK_CHECK(12);
@@ -187,11 +205,17 @@ void O::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(O, "O", "__main__");
 
-void getattr_closure_1::trace_fields(py::Tracer&) const {}
+void getattr_closure_4::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_0::trace_fields(py::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 // the names of class O for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_O_fields_[] = {

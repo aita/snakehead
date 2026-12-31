@@ -101,7 +101,7 @@ bool ismount(std::variant<::snk::snakehead_files::PathLike*, str> path)
 
 // L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
+SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     SNK_LIB_FRAME(str);
 

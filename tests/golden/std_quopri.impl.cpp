@@ -25,10 +25,9 @@ constexpr const char* snk_file_ = "std_quopri.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (bytes) data_item_1, (bytes) coded_1,
-            (bytes) decodestring_1, (bytes) data_2, (bytes) encodestring_2,
-            (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (bytes) decodestring_2,
-            (bytes) decodestring_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (bytes) data_item_1, (bytes) data_1, (bytes) coded_1,
+            (bytes) decodestring_1, (bytes) data_2, (bytes) snk_u, (bytes) data_5,
+            (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (bytes) snk_u_2, (bytes) snk_u_3);
 
     ::snk::binascii::snk_h_init();
     ::snk::quopri::snk_h_init();
@@ -65,30 +64,27 @@ void snk_h_top()
             std_quopri::data = data_item_1;  SNK_POLL(9);
             std_quopri::snk_h_set_data = true;
             // L10: coded = quopri.encodestring(data)
-            bytes data_1 = std_quopri::data;
-            bytes encodestring_1 = ::snk::quopri::encodestring(data_1, false, false);
-                    SNK_CHECK(10);
-            std_quopri::coded = py::stored_global<bytes>(encodestring_1);  SNK_CHECK(10);
+            bytes data_1 = std_quopri::data;  SNK_KEEP(data_1);
+            std_quopri::coded = py::stored_global<bytes>(
+                    ::snk::quopri::encodestring(data_1, false, false));  SNK_DROP(data_1);
             std_quopri::snk_h_set_coded = true;
             // L11: print(coded, quopri.decodestring(coded) == data)
             bytes coded_1 = std_quopri::coded;  SNK_KEEP(coded_1);
             bytes coded_2 = std_quopri::coded;
             bytes decodestring_1 = ::snk::quopri::decodestring(coded_2, false);
-                    SNK_KEEP(decodestring_1); SNK_CHECK(11);
+                    SNK_KEEP(decodestring_1);
             bytes data_2 = std_quopri::data;  SNK_KEEP(data_2);
             py::print(coded_1, decodestring_1 == data_2);
                     SNK_DROP(coded_1, data_2, decodestring_1);
             // L12: print(quopri.encodestring(data, True), quopri.encodestring(data, header=True))
             bytes data_3 = std_quopri::data;
-            bytes encodestring_2 = ::snk::quopri::encodestring(data_3, true, false);
-                    SNK_KEEP(encodestring_2); SNK_CHECK(12);
+            bytes snk_u = ::snk::quopri::encodestring(data_3, true, false);  SNK_KEEP(snk_u);
             bytes data_4 = std_quopri::data;
-            bytes encodestring_3 = ::snk::quopri::encodestring(data_4, false, true);  SNK_CHECK(12);
-            py::print(encodestring_2, encodestring_3);  SNK_DROP(encodestring_2);
+            bytes snk_u_1 = ::snk::quopri::encodestring(data_4, false, true);
+            py::print(snk_u, snk_u_1);  SNK_DROP(snk_u);
             // L13: print(binascii.b2a_qp(data, istext=False))
-            bytes data_5 = std_quopri::data;
-            bytes b2a_qp_1 = ::snk::binascii::b2a_qp(data_5, false, false, false);  SNK_CHECK(13);
-            py::print(b2a_qp_1);
+            bytes data_5 = std_quopri::data;  SNK_KEEP(data_5);
+            py::print(::snk::binascii::b2a_qp(data_5, false, false, false));  SNK_DROP(data_5);
         }
     }
     {
@@ -103,15 +99,12 @@ void snk_h_top()
             // L15: print(quopri.decodestring(text), quopri.decodestring(text, header=True),
             //         binascii.a2b_qp(text))
             bytes text_1 = std_quopri::text;
-            bytes decodestring_2 = ::snk::quopri::decodestring(text_1, false);
-                    SNK_KEEP(decodestring_2); SNK_CHECK(15);
+            bytes snk_u_2 = ::snk::quopri::decodestring(text_1, false);  SNK_KEEP(snk_u_2);
             bytes text_2 = std_quopri::text;
-            bytes decodestring_3 = ::snk::quopri::decodestring(text_2, true);
-                    SNK_KEEP(decodestring_3); SNK_CHECK(15);
+            bytes snk_u_3 = ::snk::quopri::decodestring(text_2, true);  SNK_KEEP(snk_u_3);
             bytes text_3 = std_quopri::text;
-            bytes a2b_qp_1 = ::snk::binascii::a2b_qp(text_3, false);  SNK_CHECK(15);
-            py::print(decodestring_2, decodestring_3, a2b_qp_1);
-                    SNK_DROP(decodestring_2, decodestring_3);
+            bytes snk_u_4 = ::snk::binascii::a2b_qp(text_3, false);
+            py::print(snk_u_2, snk_u_3, snk_u_4);  SNK_DROP(snk_u_2, snk_u_3);
         }
     }
 }

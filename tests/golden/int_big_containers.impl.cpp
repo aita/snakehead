@@ -98,7 +98,7 @@ void attempt(Int k, Int a)
         py::print(snk_u_3, snk_u_4);  SNK_CHECK_GC(20);
     } else if (k == 9) {
         // L21: print([x // 2 for x in xs], sum([a, a], a))
-        list<Int> comp_2;
+        list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));
         for (Int x_3 : xs) {  SNK_GC_WITH(k, a, xs, s, d, comp_2, x_3); SNK_POLL(21);
             comp_2.append(py::floordiv(x_3, Int(2)));
         }

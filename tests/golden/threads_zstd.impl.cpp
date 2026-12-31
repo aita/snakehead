@@ -92,8 +92,9 @@ void main()
     ::snk::_zstd::ZstdCompressor* shared =
             py::init_rooted(py::make<::snk::_zstd::ZstdCompressor>(), Optional<Int>{py::some, 3},
             Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_KEEP(shared); SNK_CHECK_GC(25);
-    list<bytes> frames;  SNK_KEEP(frames);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<bytes> frames = list<bytes>::to_fill();  SNK_KEEP(frames);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(27);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -120,7 +121,7 @@ void main()
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(30);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(31);
     }
-    list<bytes> comp_2;  SNK_KEEP(comp_2);
+    list<bytes> comp_2 = list<bytes>::with_room(py::room_of(frames));  SNK_KEEP(comp_2);
     for (bytes frame : frames) {  SNK_KEEP(frame); SNK_GC_POLL(32);
         // L32: [zstd.decompress(frame) for frame in frames]
         bytes decompress_1 = ::snk::_zstd::decompress(frame, Any(),
@@ -131,8 +132,9 @@ void main()
     list<bytes> whole = comp_2;  SNK_KEEP(whole); SNK_DROP(comp_2);
     // L33: print(found, len(whole), [whole.count(data) for data in DATA])
     Int snk_u = py::len(whole);  SNK_KEEP(snk_u);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1 = comp_3.unshared();
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(py::load_global(threads_zstd::DATA)));
+            SNK_KEEP(comp_3);
+    py::ListNote comp_own_1 = comp_3.look();
     {
         auto held = py::load_global(threads_zstd::DATA);  SNK_KEEP(held);
         for (bytes data : held) {  SNK_KEEP(data); SNK_GC_POLL(33);
@@ -153,9 +155,9 @@ void snk_h_top()
 
     ::snk::compression::zstd::snk_h_init();
 
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 4; i++) {  SNK_GC();
 
         // L7: [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)]

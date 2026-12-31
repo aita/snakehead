@@ -4,8 +4,12 @@
 //         Python
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
+//
+// `is` of objects says nothing of the program's tuples, which keep their types; one of tuples does.
 module;
 
+#include <string_view>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -16,40 +20,51 @@ import snakehead;
 namespace snk::dynamic_tuple_identity {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::str;
 
 }  // namespace snk::dynamic_tuple_identity
 
 export namespace snk::dynamic_tuple_identity {
 
-// L5: class P:
-struct P : Object {
+// L7: class Node:
+struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any pos{};
+    Int n{};
+    py::member<Node> next{};
     Any dyn_attrs_{};
 
-    // L6: def __init__(self, pos):
-    SNK_SMALL void init_(Any pos);
+    // L8: def __init__(self, n):
+    SNK_SMALL void init_(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any p{};
-inline P* b{};
-inline P* c{};
-inline list<Any> xs = list<Any>::of_object(nullptr);
+inline Node* x{};
+inline Node* y{};
+inline Any held{};
+inline std::pair<Int, bytearray> s =
+        std::pair<Int, bytearray>{Int{}, bytearray::of_object(nullptr)};
 
-// L8: def pick(k, a, b):
-SNK_SMALL Any pick(Int k, Any a, str b);
+// L13: def same(a, b):
+SNK_SMALL bool same(Node* a, Node* b);
+
+// L17: def pair(n):
+SNK_SMALL std::tuple<Int, str, bytes> pair(Int n);
+
+// L21: def first(p, extra):
+SNK_SMALL Any first(std::tuple<Int, str, bytes> p, Any extra);
+
+// L38: def sides(n):
+SNK_SMALL std::pair<Int, bytearray> sides(Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, p);
-    py::trace(tracer, b);
-    py::trace(tracer, c);
-    py::trace(tracer, xs);
+    py::trace(tracer, x);
+    py::trace(tracer, y);
+    py::trace(tracer, held);
+    py::trace(tracer, s);
 }
 
 // dynamic_tuple_identity.py's top, which the initialisation runs.
@@ -59,7 +74,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L4: import operator class P:
+// L4: import json class Node:
 void snk_h_start();
 
 }  // namespace snk::dynamic_tuple_identity

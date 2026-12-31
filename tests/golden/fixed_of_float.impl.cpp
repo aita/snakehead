@@ -203,7 +203,7 @@ list<double> values()
     out_ += list<double>{1e19, 1e300, 1.7976931348623157e308, 18446744073709549568.0 * 3.0};
             SNK_GC_WITH(out_);
     // L52: return out + [-x for x in out]
-    list<double> comp;
+    list<double> comp = list<double>::with_room(py::room_of(out_));
     for (double x : out_) {  SNK_GC_WITH(out_, comp); SNK_POLL(52);
         comp.append(-x);
     }

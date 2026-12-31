@@ -477,13 +477,13 @@ void use6()
 {
     SNK_DEF("use6", 145, void);
 
-    py::stack<B6> b6_obj;
     V6* v = py::init(py::make<V6>(), 1);
-    B6* b = py::init_fresh(py::make<B6>(), v, 1);  SNK_ROOTS(b6_obj, b, (B6*) same);
-    B6* same = py::init_fresh(b6_obj.make(), v, 1);  SNK_KEEP(same); SNK_GC();
+    B6* b = py::init_fresh(py::make<B6>(), v, 1);
+    V6* snk_u_sameZdv = v;
+    std::int64_t snk_u_sameZdn = 1;  SNK_ROOTS(b);
     py::print(py::len(set<B6*>{b, b}),
-            value_classes_held::union_text_(dict<B6*, Int>{{b, 1}}.get_or_none(b)), same->n);
-            SNK_DROP(b, same); SNK_CHECK_GC(149);
+            value_classes_held::union_text_(dict<B6*, Int>{{b, 1}}.get_or_none(b)), snk_u_sameZdn);
+            SNK_DROP(b); SNK_CHECK_GC(149);
 }
 
 // L169: def use7() -> None:
@@ -491,12 +491,12 @@ SNK_SMALL void use7()
 {
     SNK_DEF("use7", 169, void);
 
-    py::stack<B7> b7_obj;
     V7* v = py::init(py::make<V7>(), 1);
-    B7* b = py::init_fresh(py::make<B7>(), v, 1);  SNK_ROOTS(b7_obj, b, (B7*) same);
-    B7* same = py::init_fresh(b7_obj.make(), v, 1);  SNK_KEEP(same); SNK_GC();
+    B7* b = py::init_fresh(py::make<B7>(), v, 1);
+    V7* snk_u_sameZdv = v;
+    std::int64_t snk_u_sameZdn = 1;  SNK_ROOTS(b);
     py::print(py::py_eq(std::pair<B7*, Int>{b, 1}, std::pair<B7*, Int>{b, 1}),
-            py::py_eq(list<B7*>{b}, list<B7*>{b}), same->n);  SNK_DROP(b, same); SNK_CHECK_GC(173);
+            py::py_eq(list<B7*>{b}, list<B7*>{b}), snk_u_sameZdn);  SNK_DROP(b); SNK_GC();
 }
 
 // L193: def use8() -> None:
@@ -553,7 +553,7 @@ void others()
     Setter* s = py::init(setter_obj.make(), 1);  SNK_GC();
     s->snk_h_set_y(5);  SNK_CHECK(308);
     py::print(s->y());  SNK_CHECK_GC(309);
-    list<Wider*> comp;
+    list<Wider*> comp = list<Wider*>::to_fill();
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(comp); SNK_POLL(310);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);

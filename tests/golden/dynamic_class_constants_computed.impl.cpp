@@ -62,7 +62,7 @@ void snk_h_top()
                     (std::pair<str, Int>) values_1, (Any) snk_u, (str) n_1, (Any) snk_u_1,
                     (Int) v_1, (Any) held17, (Any) held17_2, (Any) snk_u_2, (Panel*) p_1,
                     (Any) object_dict_1, (Panel*) p_2, (Any) held29, (Any) held29_2);
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_class_constants_computed::snk_u_Zudyncls_KnobsZd_gain =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_constants_computed::snk_u_Zudyncls_PanelZd_depth =

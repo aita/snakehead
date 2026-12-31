@@ -23,7 +23,7 @@ constexpr const char* snk_file_ = "bigint_exception_args.py";
 // L3: def f(n: int) -> int:
 Int f(Int n)
 {
-    SNK_DEF("f", 3, Int);
+    SNK_DEF_LEAF("f", 3, Int);
 
     if (n > 5) {
         // L5: raise ValueError(n, 2**100)

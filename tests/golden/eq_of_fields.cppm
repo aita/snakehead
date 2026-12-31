@@ -124,7 +124,7 @@ struct L : Object {
     py::member<P> q{};
     py::member<Q> qq{};
     py::member<P> op{};
-    list<Node*> items{};
+    list<Node*> items = py::unfilled<list<Node*>>();
     py::member<Own> own{};
     py::member<Sub> sub{};
 

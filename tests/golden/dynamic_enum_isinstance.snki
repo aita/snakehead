@@ -1,0 +1,22 @@
+snakehead-interface 1
+module dynamic_enum_isinstance (dynamic_enum_isinstance.py)
+imports _enum
+class S(_enum.StrEnum): heap
+class I(_enum.IntEnum): heap
+  def __str__() -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, spec
+def i(n: Any) -> str: may raise RecursionError; noalloc
+def s(n: S) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; noalloc
+def $ov200_s(n: str) -> str: noalloc
+def $ov250_s(n: int) -> str: noalloc
+def $ov200_l(n: Any) -> bool: noalloc
+def $ov250_l(n: int) -> bool: noalloc
+def $ov200_d(n: Any) -> bool: noalloc
+def $ov250_d(n: int) -> bool: noalloc
+def $ov200_f(n: float) -> bool: noalloc
+def $ov250_f(n: int) -> bool: noalloc
+def b[T](n: T) -> bool: may raise RecursionError; noalloc
+def e(n: Any) -> bool: may raise RecursionError; noalloc
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 48196a671ddc41bb426bb31203171389

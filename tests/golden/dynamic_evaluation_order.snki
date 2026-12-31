@@ -23,6 +23,6 @@ def gen(n: int) -> Iterator[int]: generator; may raise ValueError, KeyboardInter
 class Bag: heap
   def __iter__() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 def Bag___iter__(self: Bag) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
-def $init() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
-def $start() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
-cpp-interface 3e3e866f1e641c60d9a709c84032f914
+def $init() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate
+def $start() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate
+cpp-interface 36249e0e270609b2b5daf0add6bb43ca

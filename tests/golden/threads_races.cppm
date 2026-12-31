@@ -54,8 +54,8 @@ inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 struct Cell : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<Int, str, std::monostate> value{};
-    std::pair<str, Int> pair{};
+    SNK_FIELD(std::variant<Int, str, std::monostate>) value{};
+    SNK_FIELD(std::pair<str, Int>) pair{};
     str text{};
     py::member<Cell> link{};
 

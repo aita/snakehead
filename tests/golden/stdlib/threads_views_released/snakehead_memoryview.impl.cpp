@@ -462,8 +462,10 @@ void memoryview::_put(Int i, Int value)
     if (
             !(kind == 1 ? py::views::store(py::load(this->_data), py::load(this->_where),
             py::load(this->_start), py::load(this->_stop), i, value) : py::views::store_word(
-            py::line_arg(py::load(this->_data)), py::load(this->_where), py::load(this->_start),
-                    py::load(this->_stop), kind, i, value))) {
+            py::line_arg(py::load(this->_data)),
+            py::line_arg(py::load(this->_where)),
+            py::line_arg(py::load(this->_start)),
+            py::line_arg(py::load(this->_stop)), kind, i, value))) {
         _outside(i);  SNK_CHECK(285);
     }
 }
@@ -687,8 +689,8 @@ list<Int> memoryview::tolist()
         return data.to_list();
     }
     std::int64_t stop = static_cast<std::int64_t>(py::len(data).low_bits());
-    list<Int> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    py::ListNote comp_own_1 = comp.look();
     // L389: [_word(data, _NOTHING, _FIXED, i64(0), stop, self._kind, i) for i in range(len(data) //
     //         self._width())]
     Int floordiv_1{};
@@ -796,10 +798,10 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
     }
     std::int64_t first = bytes_per_sep > 0 ? py::mod64(py::len(text).value(), size.value())
             : Int(0).value();
-    list<str> groups = first != 0 ? list<str>{text.slice(0, first)} : list<str>();
+    list<str> groups = first != 0 ? list<str>{text.slice(0, first)} : list<str>::to_fill();
             SNK_KEEP(groups);
     // L427: groups += [text[i:i + size] for i in range(first, len(text), size)]
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     std::int64_t part_range_start = first;
     std::int64_t part_range_stop = py::len(text).value();
     std::int64_t part_range_step = size.value();
@@ -810,7 +812,7 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
             SNK_DROP(bytes_per_sep, tobytes_1);
     std::int64_t part_range_count = py::floordiv64(part_range_stop - part_range_start +
             part_range_step - (part_range_step > 0 ? Int(1) : Int(0 - 1)).value(), part_range_step);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t part_range_at_427_45 = 0; part_range_at_427_45 < part_range_count;
             part_range_at_427_45++) {
         Int i = Int(part_range_start + py::Wide(part_range_at_427_45) * part_range_step);
@@ -832,7 +834,7 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
         Int first = start < 0 ? py::max_of<Int>(start + py::small(n), 0) : start;
         Int last = stop == none ? py::small(n)
                 : py::min_of<Int>(*stop < 0 ? *stop + py::small(n) : *stop, n);
-        const bool items_own_1 = items.unshared();
+        py::ListNote items_own_1 = items.look();
         Int i_from_1 = first;
         Int i_to_1 = last;
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -1497,8 +1499,9 @@ void Export::trace_fields(py::Tracer& t) const
     py::trace(t, this->readonly);
 }
 
-const py::GcType Export::gc_type{sizeof(Export), &py::trace_object<Export>, nullptr, false, 0,
-        &Export::descriptor};
+const py::GcType Export::gc_type =
+        py::by_words(py::GcType{sizeof(Export), &py::trace_object<Export>, nullptr, false, 0,
+        &Export::descriptor});
 const py::Descriptor Export::descriptor{"snakehead_memoryview.Export", nullptr, &Export::gc_type,
         "snakehead_memoryview", py::type_id("snakehead_memoryview", "Export"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Export>};

@@ -5,9 +5,11 @@ each giving a key the next index the first time, whose entries are written as th
 from __future__ import annotations
 
 from syntax.own_member import written
+from vm.inline import Inliner, Raw
+from vm.vm_natives import OP_CODES
 
 IMAGE_MAGIC = 0x43424853
-IMAGE_VERSION = 33
+IMAGE_VERSION = 36
 
 
 class Unsupported(Exception):
@@ -71,6 +73,32 @@ def ztext(b: bytearray, s: bytes) -> None:
     b.append(0)
 
 
+def put_code(b: bytearray, f: Raw) -> None:
+    """A function's code and tables, after its record's head."""
+    u32(b, len(f.words))
+    while len(b) & 3 != 0:
+        b.append(0)
+    for w in f.words:
+        u32(b, w)
+    u32(b, len(f.lines))
+    for pc, line in f.lines:
+        u32(b, pc)
+        u32(b, line)
+    u32(b, len(f.catches))
+    for start, end, target, cls, reg in f.catches:
+        u32(b, start)
+        u32(b, end)
+        u32(b, target)
+        u32(b, cls)
+        u16(b, reg)
+        u16(b, 0)
+    u32(b, len(f.types))
+    for reg, k in f.types:
+        u16(b, reg)
+        u16(b, 0)
+        u32(b, k)
+
+
 class Names:
     """A table of names."""
 
@@ -105,7 +133,8 @@ class Image:
         self.globals: dict[str, int] = {}
         self.globals_out = bytearray()
         self.nfuncs = 0
-        self.funcs: list[tuple[bytearray, bytearray]] = []  # each record's head, then its code and tables
+        # each record's head, where in it the number of the registers stands, and the function
+        self.funcs: list[tuple[bytearray, int, Raw]] = []
         self.classes: list[tuple[str, str, bytearray]] = []  # each class's link, its base's and its record
         self.src_lines: dict[tuple[str, int], str] = {}
 
@@ -189,10 +218,21 @@ class Image:
         u32(self.globals_out, ty)
         return n
 
-    def add_func(self, head: bytearray, rest: bytearray) -> None:
-        self.funcs.append((head, rest))
+    def add_func(self, head: bytearray, regs_at: int, f: Raw) -> None:
+        self.funcs.append((head, regs_at, f))
+
+    def inline_small(self) -> list[Raw]:
+        """The functions, small ones in the place of their calls (inline.py), but in a program that loads modules
+        while it runs."""
+        funcs = [f for _, _, f in self.funcs]
+        natives = list(self.natives.index)
+        loads = any(n.startswith("import.") for n in natives)
+        plain = {self.types[key] for key in ["i", "f", "b", "s"] if key in self.types}
+        calls = {OP_CODES["call"], OP_CODES["callmethod"]}
+        return Inliner(list(self.funcrefs.index), natives, plain, calls).run(funcs, not loads)
 
     def write(self, entry: str) -> bytearray:
+        funcs = self.inline_small()
         b = bytearray()
         u32(b, IMAGE_MAGIC)
         u16(b, IMAGE_VERSION)
@@ -202,11 +242,11 @@ class Image:
         u32(b, len(self.types))
         b.extend(self.types_out)
         u32(b, len(self.funcs))
-        for head, rest in self.funcs:
-            b.extend(head)
-            while len(b) & 3 != 0:
-                b.append(0)
-            b.extend(rest)
+        for (head, regs_at, _), f in zip(self.funcs, funcs):
+            b.extend(head[:regs_at])
+            u16(b, f.count)
+            b.extend(head[regs_at + 2 :])
+            put_code(b, f)
         u32(b, len(self.classes))
         self.put_classes(b)
         for names in [self.funcrefs, self.classrefs]:

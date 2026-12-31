@@ -86,10 +86,10 @@ g 867
 995 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
 1041 61 i = len(d)
 1043 62 while True:
-1044 63 if d._state != state:
-1046 64 raise RuntimeError("deque mutated during iteration")
-1051 65 if i == 0:
-1052 66 return
+1044 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+1045 64 return
+1048 65 if d._state != state:
+1050 66 raise RuntimeError("deque mutated during iteration")
 1055 67 i -= 1
 1057 68 yield d[i]
 1106 479 def _links[K, V](od: "OrderedDict[K, V]", curr: _Link[K] | None, state: int) -> Iterator[K]:

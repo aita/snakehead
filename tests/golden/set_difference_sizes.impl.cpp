@@ -199,7 +199,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    set_difference_sizes::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    set_difference_sizes::LOG = py::stored_global<list<Int>>(list<Int>::to_fill());
 
     set_difference_sizes::main();  SNK_CHECK(37);
 }

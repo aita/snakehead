@@ -231,14 +231,14 @@ bytes ZstdFile::_snk_rest()
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(2)));  SNK_DROP(tmp_1); SNK_CHECK(119);
         or_1 = tmp_2;
     }
-    Any value_1;
+    Any value_2;
     if (or_1) {
-        value_1 = py::box(py::bytes_literal<"">());
+        value_2 = py::box(py::bytes_literal<"">());
     } else {
         Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(119);
-        value_1 = tmp_3;
+        value_2 = tmp_3;
     }
-    bytes tmp_4 = py::dyn::to_bytes(value_1);  SNK_CHECK(119);
+    bytes tmp_4 = py::dyn::to_bytes(value_2);  SNK_CHECK(119);
     return tmp_4;
 }
 
@@ -347,11 +347,11 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
             "\"");  SNK_CHECK(194);
     text = py::box(check_text_1);
             SNK_ROOTS_IN(py::ctx(), file, mode, level, options, zstd_dict, encoding, errors,
-                    newline, text, binary, (ZstdFile*) zstdfile_1);
+                    newline, text, binary);
     // L195: binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options,
     //         zstd_dict=zstd_dict)
     ZstdFile* zstdfile_1 = py::init_rooted(py::make<ZstdFile>(), file, mode.replace("t", ""), level,
-            options, zstd_dict);  SNK_KEEP(zstdfile_1); SNK_CHECK(195);
+            options, zstd_dict);  SNK_DROP(level, mode, options); SNK_CHECK(195);
     binary = py::box(zstdfile_1);  SNK_KEEP(binary);
     // L196: if text:
     //           return as_text(binary, encoding, errors, newline)
@@ -367,15 +367,12 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
         return std::variant<::snk::io::TextIOWrapper*, ZstdFile*>{std::in_place_index<0>,
                 as_text_1};
     }
+            SNK_DROP(encoding, errors, newline);
     // L198: return binary
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-            {binary, py::box(str("TextIOWrapper | ZstdFile")),
-            py::box(&::snk::io::TextIOWrapper::descriptor), py::box(&ZstdFile::descriptor)});
-            SNK_DROP(encoding, errors, level, mode, newline, options, zstdfile_1); SNK_CHECK(198);
-    std::variant<::snk::io::TextIOWrapper*, ZstdFile*> tmp_4 =
-            py::dyn::to_union<std::variant<::snk::io::TextIOWrapper*, ZstdFile*>>(tmp_3,
+    std::variant<::snk::io::TextIOWrapper*, ZstdFile*> tmp_3 =
+            py::dyn::to_union<std::variant<::snk::io::TextIOWrapper*, ZstdFile*>>(binary,
             "TextIOWrapper | ZstdFile");  SNK_CHECK(198);
-    return tmp_4;
+    return tmp_3;
 }
 
 // ../../stdlib/compression/zstd.py's top, which the initialisation runs.

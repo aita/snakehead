@@ -1,0 +1,142 @@
+snakehead-sourcemap 1
+file threading.cppm ../../stdlib/threading.py
+56 92 class Lock:
+96 577 class Thread:
+156 34 def get_ident() -> int:
+200 664 def run() -> None:
+214 665 function(a, b)
+225 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+227 664 def run() -> None:
+228 666 return run
+file threading.impl.cpp ../../stdlib/threading.py
+48 97 def __init__(self) -> None:
+50 98 self._state: int = 0
+57 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+61 105 _check_timeout(blocking, timeout)
+63 106 return _lock_acquire(self, blocking, timeout)
+71 108 def release(self) -> None:
+75 113 _lock_release(self)
+80 115 def locked(self) -> bool:
+82 117 return _lock_locked(self)
+86 119 def __enter__(self) -> bool:
+91 120 return _lock_acquire(self, True, -1.0)
+97 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+101 123 _lock_release(self)
+112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 593 self._target = target
+118 595 self.name = _newname(_target_name) if name is None or name == "" else name
+126 596 self._ident: int = 0  # set before the thread runs
+127 597 self._started: int = 0
+128 598 self._done: int = 0
+136 600 def start(self) -> None:
+140 606 _thread_start(self, self.name, self.run)
+150 608 def run(self) -> None:
+154 615 target = self._target
+155 616 if target is not None:
+156 617 target()
+166 619 def join(self, timeout: float | None = None) -> None:
+170 626 if self._started == 0:
+172 627 raise RuntimeError("cannot join thread before it is started")
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
+312 569 with _counter_lock:
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
+file threads_marked_none.cppm threads_marked_none.py
+32 8 class Leaf:
+45 14 class Slot:
+file threads_marked_none.impl.cpp threads_marked_none.py
+31 9 def __init__(self, n: int) -> None:
+35 10 self.n = n
+37 11 self.text = f"leaf {n}"
+f 32 39 9 __init__
+42 15 def __init__(self, n: int) -> None:
+47 16 self.leaf: Leaf | None = Leaf(n)
+f 43 50 15 __init__
+53 24 def check(leaf: Leaf) -> None:
+59 25 if leaf.text != f"leaf {leaf.n}":
+62 26 WRONG.append("a leaf")
+f 54 64 24 check
+67 29 def move(shared: list[Slot], rounds: int) -> None:
+71 30 slots = [slot for slot in shared]
+80 31 held: dict[int, Leaf] = {}
+93 32 for r in range(rounds):
+106 34 slot = slots[r % 32]
+110 35 taken = slot.leaf
+111 36 slot.leaf = None
+112 37 if taken is not None:
+113 38 held[r % 32] = taken
+115 39 back = (r + 16) % 32
+116 40 if back in held:
+117 41 leaf = held.pop(back)
+118 42 check(leaf)
+120 43 slots[back].leaf = leaf
+131 34 slot = slots[r % 32]
+136 35 taken = slot.leaf
+137 36 slot.leaf = None
+138 37 if taken is not None:
+139 38 held[r % 32] = taken
+142 39 back = (r + 16) % 32
+144 40 if back in held:
+145 41 leaf = held.pop(back)
+146 42 check(leaf)
+148 43 slots[back].leaf = leaf
+155 44 for i in held:
+160 45 slots[i].leaf = held[i]
+166 44 for i in held:
+f 68 167 29 move
+170 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
+184 19 MANY = [Slot(i) for i in range(600)]
+199 20 SLOTS = [[Slot(i) for i in range(32)] for _ in range(3)]
+218 21 WRONG: list[str] = []
+221 48 threads = [threading.Thread(target=move, args=(slots, 1500)) for slots in SLOTS]
+244 49 for t in threads:
+253 50 t.start()
+258 51 for t in threads:
+267 52 t.join()
+273 53 left = 0
+274 54 for slots in SLOTS:
+284 55 for slot in slots:
+293 56 if slot.leaf is not None:
+296 57 check(slot.leaf)
+301 58 left += 1
+309 59 print(WRONG[:3], left, len(MANY))
+f 171 312 1 <module>
+316 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section

@@ -4,6 +4,6 @@
 
 (library
  (name hirjson)
- (libraries syntax hir semantic yojson)
+ (libraries syntax h1 hir semantic)
  (flags
   (:standard -w +8+9 -warn-error +8+9)))

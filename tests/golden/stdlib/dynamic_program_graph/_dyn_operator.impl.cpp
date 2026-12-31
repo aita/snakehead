@@ -13,6 +13,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_operator;

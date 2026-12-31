@@ -166,53 +166,53 @@ f 485 492 105 <lambda>
 614 74 t(lambda: x.fromhex("6162"))
 616 75 t(lambda: dict([b"kv", b"ab"]))
 617 76 t(lambda: dict([bytearray(b"kv")]))
-621 77 t(lambda: dict(["kv"]))
-622 78 t(lambda: dict([b"kvx"]))
-623 79 t(lambda: dict([3]))
-624 80 t(lambda: sum([b"a", b"b"], b""))
-625 81 t(lambda: sum([bytearray(b"a")], bytearray()))
-626 82 t(lambda: sum([b"a", b"b"]))
-627 83 t(lambda: sum(["a"], ""))
-628 84 b = bytearray(b"abcabc")
-630 85 t(lambda: b.find(b"c", Sh(b, 0)))
-632 86 b = bytearray(b"abcabc")
-634 87 t(lambda: b.count(b"c", 0, Sh(b, 6)))
-636 88 b = bytearray(b"abcabc")
-638 89 t(lambda: b.startswith(b"abc", Sh(b, 0)))
-640 90 b = bytearray(b"abcabc")
-642 91 t(lambda: b.split(b"c", Sh(b, 3)))
-644 92 b = bytearray(b"abcabc")
-646 93 t(lambda: b.replace(b"c", b"d", Sh(b, 3)))
-648 94 b = bytearray(b"abcabc")
-650 95 t(lambda: b.center(Sh(b, 10)))
-652 96 b = bytearray(b"abcabc")
-654 97 t(lambda: b.zfill(Sh(b, 10)))
-656 98 b = bytearray(b"ab\tcabc")
-658 99 t(lambda: b.expandtabs(Sh(b, 4)))
-660 100 b = bytearray(b"abcabc")
-662 101 t(lambda: b.hex(":", Sh(b, 2)))
-664 102 b = bytearray(b"abcabc")
-666 103 t(lambda: b[Sh(b, 0):])
-668 104 b = bytearray(b"abcabc")
-670 105 t(lambda: b[Sh(b, 0)])
-f 496 672 57 main
-675 108 main()
-f 676 680 1 <module>
-g 882
-883 108 main()
-g 885
-886 108 main()
-g 888
-889 108 main()
-g 891
-892 108 main()
-g 894
-895 108 main()
-g 912
-913 108 main()
-g 916
-917 108 main()
-g 938
-939 108 main()
-g 942
-943 108 main()
+620 77 t(lambda: dict(["kv"]))
+621 78 t(lambda: dict([b"kvx"]))
+622 79 t(lambda: dict([3]))
+623 80 t(lambda: sum([b"a", b"b"], b""))
+624 81 t(lambda: sum([bytearray(b"a")], bytearray()))
+625 82 t(lambda: sum([b"a", b"b"]))
+626 83 t(lambda: sum(["a"], ""))
+627 84 b = bytearray(b"abcabc")
+629 85 t(lambda: b.find(b"c", Sh(b, 0)))
+631 86 b = bytearray(b"abcabc")
+633 87 t(lambda: b.count(b"c", 0, Sh(b, 6)))
+635 88 b = bytearray(b"abcabc")
+637 89 t(lambda: b.startswith(b"abc", Sh(b, 0)))
+639 90 b = bytearray(b"abcabc")
+641 91 t(lambda: b.split(b"c", Sh(b, 3)))
+643 92 b = bytearray(b"abcabc")
+645 93 t(lambda: b.replace(b"c", b"d", Sh(b, 3)))
+647 94 b = bytearray(b"abcabc")
+649 95 t(lambda: b.center(Sh(b, 10)))
+651 96 b = bytearray(b"abcabc")
+653 97 t(lambda: b.zfill(Sh(b, 10)))
+655 98 b = bytearray(b"ab\tcabc")
+657 99 t(lambda: b.expandtabs(Sh(b, 4)))
+659 100 b = bytearray(b"abcabc")
+661 101 t(lambda: b.hex(":", Sh(b, 2)))
+663 102 b = bytearray(b"abcabc")
+665 103 t(lambda: b[Sh(b, 0):])
+667 104 b = bytearray(b"abcabc")
+669 105 t(lambda: b[Sh(b, 0)])
+f 496 671 57 main
+674 108 main()
+f 675 679 1 <module>
+g 881
+882 108 main()
+g 884
+885 108 main()
+g 887
+888 108 main()
+g 890
+891 108 main()
+g 893
+894 108 main()
+g 911
+912 108 main()
+g 915
+916 108 main()
+g 937
+938 108 main()
+g 941
+942 108 main()

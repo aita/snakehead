@@ -31,14 +31,8 @@ SNK_SMALL Int Same::hash_()
 {
     SNK_DEF("__hash__", 21, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
-    // L22: return hash(frozenset([5]))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(Int(5))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_1});
-            SNK_DROP(tmp_1); SNK_CHECK(22); SNK_GC_WITH(tmp_2);
-    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(22);
-    return tmp_3;
+    py::Unrooted unrooted_;
+    return py::hash_frozenset(py::frozenset_of(list<Int>{5}));
 }
 
 // L24: def __eq__(self, other):
@@ -67,14 +61,12 @@ Any attempt(Any f, tuple_of<Any> _dyn_args)
     bool returning = false;
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, result, args);
-            SNK_ROOTS(f, _dyn_args, result, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4);
+            SNK_ROOTS(f, _dyn_args, result, args, (Any) tmp_1, (Any) tmp_4);
     SNK_TRY {
         // L7: return f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(7); SNK_GC_WITH(tmp_3);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(7);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(7); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(7);
         result = tmp_3;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT_OF(Exception, (TypeError, KeyError), e) {
@@ -118,22 +110,20 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 15, Any);
 
     // L15: {} in s
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
-    bool tmp_2 = py::dyn::is_in(tmp_1, dynamic_set_looked_for::s);  SNK_CHECK(15);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(15);
+    bool tmp_2 = py::dyn::is_in(tmp_1, dynamic_set_looked_for::s);  SNK_CHECK_GC(15);
     return py::box(tmp_2);
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 15, Any);
 
     // L15: {1: 2}[{1}]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_CHECK(15); SNK_GC_WITH(tmp_2);
-    Any tmp_3 = py::dyn::getitem(tmp_1, tmp_2);  SNK_CHECK(15);
-    return tmp_3;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::literal_item(tmp_1, 1, 2);  SNK_CHECK(15); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
 // dynamic_set_looked_for.py's top, which the initialisation runs.
@@ -252,21 +242,21 @@ void snk_h_top()
             SNK_KEEP(tmp_36); SNK_CHECK_GC(15);
     Any held15 = dynamic_set_looked_for::attempt(tmp_35, tuple_of<Any>{tmp_36});
             SNK_KEEP(held15); SNK_CHECK(15);
-    Any tmp_37 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_37 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_37); SNK_CHECK_GC(15);
     Any held15_2 = dynamic_set_looked_for::attempt(tmp_37, tuple_of<Any>());
             SNK_KEEP(held15_2); SNK_CHECK_GC(15);
-    Any tmp_38 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_38 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_38); SNK_CHECK_GC(15);
     Any held15_3 = dynamic_set_looked_for::attempt(tmp_38, tuple_of<Any>());
             SNK_KEEP(held15_3); SNK_CHECK_GC(15);
-    Any tmp_39 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_39 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -275,9 +265,9 @@ void snk_h_top()
             SNK_KEEP(held15_4); SNK_CHECK_GC(15);
     Any tmp_40 = py::dyn::getattr(site_discard_5, dynamic_set_looked_for::s);
             SNK_KEEP(tmp_40); SNK_CHECK(15);
-    Any held15_5 = dynamic_set_looked_for::attempt(tmp_40, tuple_of<Any>{py::box(list<Any>())});
-            SNK_KEEP(held15_5); SNK_CHECK_GC(15);
-    Any tmp_41 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any held15_5 = dynamic_set_looked_for::attempt(tmp_40,
+            tuple_of<Any>{py::box(list<Any>::to_fill())});  SNK_KEEP(held15_5); SNK_CHECK_GC(15);
+    Any tmp_41 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -296,8 +286,7 @@ void snk_h_top()
     Any tmp_45 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_43, tmp_44});
             SNK_KEEP(tmp_45); SNK_CHECK_GC(17);
     bool tmp_46 = py::dyn::is_in(dynamic_set_looked_for::t, tmp_45);  SNK_CHECK(17);
-    Any tmp_47 = py::dyn::run(py::dyn::Op(49), "frozenset",
-            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+    Any tmp_47 = py::dyn::boxed(py::frozenset_of(list<Int>{1, 2}));
             SNK_KEEP(tmp_47); SNK_CHECK_GC(17);
     bool tmp_48 = py::dyn::is_in(tmp_47, dynamic_set_looked_for::s);  SNK_CHECK(17);
     py::print(tmp_46, dynamic_set_looked_for::t, tmp_48);  SNK_CHECK_GC(17);

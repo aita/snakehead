@@ -1,45 +1,46 @@
 snakehead-sourcemap 1
 file dynamic_index_apart_names.cppm dynamic_index_apart_names.py
-27 8 class Own(object):
-38 19 class A(object):
-52 27 class B(A):
+54 8 class Own(object):
+65 19 class A(object):
+79 27 class B(A):
 file dynamic_index_apart_names.impl.cpp dynamic_index_apart_names.py
-25 20 def __init__(self, k):
-29 21 self.v = [k]
-30 22 self.text = [k]
-31 23 if k < 5:
-32 24 self.late = [k]
-f 26 36 20 __init__
-39 28 def __init__(self, k):
-43 29 self.v = "b"
-44 30 self.text = "t"
-45 31 if k < 5:
-46 32 self.late = "l"
-f 40 50 28 __init__
-53 9 def __getitem__(self, i):
-59 10 if isinstance(i, tuple):
-65 11 return "an int"
-67 12 return "no int"
-f 54 68 9 __getitem__
-71 35 def which(o):
-76 37 case B(v=x):
-86 38 return x
-89 39 return "no B"
-f 72 90 35 which
-93 0 
-110 5 tuple = int
-115 15 own = Own()
-117 16 print(own[1], own[1, 2])
-125 42 print(A(1).v[0] + 1, B(1).v + "c", which(B(1)), which(A(1)))
-146 43 print(A(1).text[0] + 1, B(1).text + "c", "{0.text}".format(B(1)))
-163 44 print(A(1).late[0] + 1, B(1).late + "c")
-176 45 try:
-178 46 print(B(7).late)
-l 177 182
-184 48 print(e)
-l 183 186
-f 94 187 1 <module>
-191 0 
-g 249
-g 266
-g 283
+28 20 def __init__(self, k):
+33 21 self.v = [k]
+34 22 self.text = [k]
+36 23 if k < 5:
+38 24 self.late = [k]
+f 29 43 20 __init__
+46 28 def __init__(self, k):
+51 29 self.v = "b"
+52 30 self.text = "t"
+54 31 if k < 5:
+55 32 self.late = "l"
+f 47 57 28 __init__
+60 9 def __getitem__(self, i):
+66 10 if isinstance(i, tuple):
+72 11 return "an int"
+74 12 return "no int"
+f 61 75 9 __getitem__
+78 35 def which(o):
+84 36 match o:
+85 37 case B(v=x):
+94 38 return x
+99 39 return "no B"
+f 79 100 35 which
+103 0 
+121 5 tuple = int
+126 15 own = Own()
+128 16 print(own[1], own[1, 2])
+136 42 print(A(1).v[0] + 1, B(1).v + "c", which(B(1)), which(A(1)))
+155 43 print(A(1).text[0] + 1, B(1).text + "c", "{0.text}".format(B(1)))
+174 44 print(A(1).late[0] + 1, B(1).late + "c")
+187 45 try:
+189 46 print(B(7).late)
+l 188 193
+195 48 print(e)
+l 194 197
+f 104 198 1 <module>
+202 0 
+g 260
+g 280
+g 297

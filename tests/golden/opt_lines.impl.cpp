@@ -29,7 +29,7 @@ constexpr const char* snk_file_ = "opt_lines.py";
 // L7: def bad(x: int) -> int:
 Int bad(Int x)
 {
-    SNK_DEF("bad", 7, Int);
+    SNK_DEF_LEAF("bad", 7, Int);
 
     if (x > 1) {
         // L9: raise ValueError("bad")
@@ -73,7 +73,8 @@ void one(Int k, list<Int> xs)
         }
                 SNK_ROOTS(min_of_comp);
         if (!seen_of_comp) {
-            min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
+            min_of_comp = py::list_min(list<Int>::to_fill());
+                    SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
         }
         py::print(min_of_comp);  SNK_CHECK_GC(20);
     } else if (k == 2) {
@@ -108,7 +109,7 @@ void one(Int k, list<Int> xs)
         //          bad(x)
         //          for x in xs
         //      ]))
-        list<Int> comp;
+        list<Int> comp = list<Int>::with_room(py::room_of(xs));
         for (Int x_5 : xs) {  SNK_GC_WITH(k, xs, comp, x_5); SNK_POLL(36);
             // L37: bad(x)
             Int bad_3 = opt_lines::bad(x_5);  SNK_CHECK(37);

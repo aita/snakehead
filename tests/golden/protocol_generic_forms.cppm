@@ -536,7 +536,7 @@ concept IntPipe_protocol = requires(T x) { x->get(); x->more(); };
 struct Queue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     Int size{};
 
     // L40: def __init__(self) -> None:

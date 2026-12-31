@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_class_as_function {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_class_as_function.py";
 
@@ -25,7 +25,7 @@ void V::init_(Any x)
 {
     SNK_DEF("__init__", 6, void);
 
-    list<Any> comp;  SNK_ROOTS(this, x, comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(this, x, comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp.append(py::box(py::to_str(Int(i))));  SNK_CHECK(7);
     }
@@ -41,8 +41,8 @@ V* V::operator+(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
-            SNK_ROOTS(this, o, (Any) tmp_2, (list<V*>) value_1, (list<V*>) comp, (list<V*>) more,
-                    (Any) snk_u, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
+            SNK_ROOTS(this, o, (Any) tmp_2, (list<V*>) comp, (list<V*>) more, (Any) snk_u,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
     // L11: more = [V(0) for i in range(3)] if self.x >= 0 and o.x > 0 else []
     bool tmp_1 = py::dyn::ge(this->x, py::box(Int(0)));  SNK_CHECK_GC(11);
     bool and_1 = tmp_1;
@@ -52,9 +52,9 @@ V* V::operator+(Any o)
         bool tmp_3 = py::dyn::gt(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
         and_1 = tmp_3;
     }
-    list<V*> value_1 = py::unset<list<V*>>();
+    list<V*> value_2 = py::unset<list<V*>>();
     if (and_1) {
-        list<V*> comp;  SNK_KEEP(comp);
+        list<V*> comp = list<V*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(11);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -62,11 +62,11 @@ V* V::operator+(Any o)
                 comp.append(v_1);
             }
         }
-        value_1 = comp;  SNK_DROP(comp);
+        value_2 = comp;  SNK_DROP(comp);
     } else {
-        value_1 = list<V*>();  SNK_KEEP(value_1); SNK_GC();
+        value_2 = list<V*>::to_fill();
     }
-    list<V*> more = value_1;  SNK_KEEP(more); SNK_DROP(value_1);
+    list<V*> more = value_2;  SNK_KEEP(more);
     // L12: return V(self.x + o.x + len(more) - len(more))
     Any snk_u = this->x;  SNK_KEEP(snk_u);
     Any tmp_4 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->x : py::dyn::getattr(site_x_2, o);
@@ -83,8 +83,23 @@ V* V::operator+(Any o)
 // L14: def __lt__(self, o):
 SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 14, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_1 = this->x;
+            if (!py::dyn::is_exactly<V>(o))
+                break;
+            V* const object_1 = py::dyn::as_a<V>(o);
+            const Any x_2 = object_1->x;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(x_1, x_2, is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 14};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L15: return self.x < o.x
@@ -98,7 +113,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
 gen::gen(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::snk_h_step(Any& out)
+bool gen::snk_h_step(V*& out)
 {
     SNK_PART_OF("gen", 18);
 
@@ -114,11 +129,10 @@ bool gen::snk_h_step(Any& out)
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L20: yield V(i)
             v_1 = py::init_rooted(py::make<V>(), py::box(i));  SNK_LEAVE_CHECK(20);
-            out = py::box(v_1);  SNK_KEEP(out);
+            out = v_1;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(20);
-            sent = py::none_value<decltype(sent)>();
         }
                 SNK_GC();
     }
@@ -127,7 +141,7 @@ bool gen::snk_h_step(Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(V*& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -140,7 +154,7 @@ SNK_ALWAYS_INLINE bool gen::snk_h_next(Any& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen::next(Any& out)
+bool gen::next(V*& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -150,16 +164,13 @@ bool gen::next(Any& out)
     return yielded_;
 }
 
-Any lambda_closure_0::operator()(Any v)
+Any lambda_closure_0::operator()(V* v)
 {
-    SNK_DEF("<lambda>", 24, Any);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(v);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(v);
     // L24: -v.x
-    Any tmp_1 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->x : py::dyn::getattr(site_x_1, v);
-            SNK_DROP(v); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
-    Any tmp_2 = py::dyn::neg(tmp_1);  SNK_CHECK(24);
-    return tmp_2;
+    Any tmp_1 = py::dyn::neg(v->x);  SNK_DROP(v); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any v)
@@ -179,72 +190,93 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_x_1{"x"};
+    py::stack<V> v_obj;
     static constinit const py::dyn::Site site_y_1{"y"};
-    static constinit const py::dyn::Site site_x_2{"x"};
-    static constinit const py::dyn::Site site_x_3{"x"};
+    py::stack<V> v_obj_1;
+    static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_2{"y"};
     static constinit const py::dyn::Site site_y_3{"y"};
-            SNK_ROOTS((Any) snk_u, (V*) v_1, (Any) snk_u_1, (Any) tmp_1, (Any) held23, (Any) tmp_2,
-                    (V*) v_2, (Any) tmp_3, (Any) held23_2, (V*) v_3, (Any) tmp_4, (V*) v_4,
-                    (Any) tmp_5, (Any) snk_u_2, (V*) v_5, (Any) snk_u_3, (Any) tmp_6, (Any) held24,
-                    (Any) tmp_7, (Any) tmp_8, (Any) held24_2, (Any) snk_u_4, (Any) tmp_9,
-                    (Any) tmp_10, (Any) held24_3, (Any) held25, (Any) held25_2, (list<Any>) comp,
-                    (Any) v, (py::dyn::Loop) loop_1, (Any) held25_3);
+
     // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
+    Iterator<V*>* taken23_10 = py::make<dynamic_class_as_function::gen>(5);
 
-    Any snk_u = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(5));
-            SNK_KEEP(snk_u); SNK_GC();
-    V* v_1 = py::init_rooted(py::make<V>(), py::box(Int(1)));  SNK_KEEP(v_1); SNK_CHECK_GC(23);
-    Any snk_u_1 = py::box(v_1);  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {snk_u, snk_u_1});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    Any held23 = py::dyn::is_exactly<V>(tmp_1) ? py::dyn::as_a<V>(tmp_1)->x
-            : py::dyn::getattr(site_x_1, tmp_1);  SNK_KEEP(held23); SNK_CHECK(23);
+    list<V*> comp = list<V*>::to_fill();
 
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "map",
+    V* elt = nullptr;
+
+    Iterator<V*>* generator_1 = taken23_10;
+            SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, taken23_10, comp, elt,
+                    generator_1, (list<V*>) part_sum_items, (V*) part_sum_of, (V*) part_sum_item,
+                    (V*) taken_items23_6, (Any) held23, (Any) tmp_1, (V*) v_1, (Any) tmp_2,
+                    (Any) held23_2, (V*) v_2, (V*) v_3, (list<V*>) part_sum_items_2,
+                    (V*) part_sum_of_2, (V*) part_sum_item_2, (Any) held24, (Any) tmp_3,
+                    (Any) tmp_4, (Any) held24_2, (Any) snk_u, (Any) tmp_5, (Any) tmp_6,
+                    (Any) held24_3, (Any) held25, (Any) held25_2, (list<Any>) comp_2, (Any) v,
+                    (py::dyn::Loop) loop_1, (Any) held25_3);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(23);
+
+
+        comp.append(elt);
+    }
+            SNK_KEEP(elt); SNK_CHECK(23);
+    list<V*> part_sum_items = comp;  SNK_KEEP(part_sum_items, v_obj);
+
+    V* part_sum_of = py::init_rooted(v_obj.make(), py::box(Int(1)));
+            SNK_KEEP(part_sum_of); SNK_CHECK_GC(23);
+
+    for (V* part_sum_item : part_sum_items) {  SNK_KEEP(part_sum_item); SNK_GC_POLL(23);
+
+
+        part_sum_of = part_sum_of->operator+(py::box(part_sum_item));
+                SNK_KEEP(part_sum_of); SNK_CHECK(23);
+    }
+
+    V* taken_items23_6 = part_sum_of;  SNK_KEEP(taken_items23_6);
+
+    Any held23 = taken_items23_6->x;  SNK_KEEP(held23);
+
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "map",
             {py::box(&V::descriptor),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    V* v_1 = py::init_rooted(py::make<V>(), py::box(Int(0)));  SNK_KEEP(v_1); SNK_CHECK_GC(23);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_1, py::box(v_1)});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-    V* v_2 = py::init_rooted(py::make<V>(), py::box(Int(0)));  SNK_KEEP(v_2); SNK_CHECK_GC(23);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_2, py::box(v_2)});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    Any held23_2 = py::dyn::is_exactly<V>(tmp_3) ? py::dyn::as_a<V>(tmp_3)->y
-            : py::dyn::getattr(site_y_1, tmp_3);  SNK_KEEP(held23_2); SNK_CHECK(23);
+    Any held23_2 = py::dyn::is_exactly<V>(tmp_2) ? py::dyn::as_a<V>(tmp_2)->y
+            : py::dyn::getattr(site_y_1, tmp_2);  SNK_KEEP(held23_2); SNK_CHECK(23);
 
     py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     // L24: print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v:
     //         -v.x).y)
-    V* v_3 = py::init_rooted(py::make<V>(), py::box(Int(1)));  SNK_KEEP(v_3); SNK_CHECK_GC(24);
-    Any tmp_4 = py::box(v_3);  SNK_KEEP(tmp_4); SNK_GC();
-    V* v_4 = py::init_rooted(py::make<V>(), py::box(Int(2)));  SNK_KEEP(v_4); SNK_CHECK_GC(24);
-    Any tmp_5 = py::box(v_4);  SNK_KEEP(tmp_5); SNK_GC();
-    Any snk_u_2 = py::box(list<Any>{tmp_4, tmp_5});  SNK_KEEP(snk_u_2); SNK_GC();
-    V* v_5 = py::init_rooted(py::make<V>(), py::box(Int(0)));  SNK_KEEP(v_5); SNK_CHECK_GC(24);
-    Any snk_u_3 = py::box(v_5);  SNK_KEEP(snk_u_3); SNK_GC();
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sum", {snk_u_2, snk_u_3});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(24);
-    Any held24 = py::dyn::is_exactly<V>(tmp_6) ? py::dyn::as_a<V>(tmp_6)->x
-            : py::dyn::getattr(site_x_2, tmp_6);  SNK_KEEP(held24); SNK_CHECK(24);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "map",
+    V* v_2 = py::init_rooted(py::make<V>(), py::box(Int(1)));  SNK_KEEP(v_2); SNK_CHECK_GC(24);
+    V* v_3 = py::init_rooted(py::make<V>(), py::box(Int(2)));  SNK_KEEP(v_3); SNK_CHECK_GC(24);
+    list<V*> part_sum_items_2{v_2, v_3};  SNK_KEEP(part_sum_items_2, v_obj_1);
+    V* part_sum_of_2 = py::init_rooted(v_obj_1.make(), py::box(Int(0)));
+            SNK_KEEP(part_sum_of_2); SNK_CHECK_GC(24);
+    for (V* part_sum_item_2 : part_sum_items_2) {  SNK_KEEP(part_sum_item_2); SNK_GC_POLL(24);
+        part_sum_of_2 = part_sum_of_2->operator+(py::box(part_sum_item_2));
+                SNK_KEEP(part_sum_of_2); SNK_CHECK(24);
+    }
+    Any held24 = part_sum_of_2->x;  SNK_KEEP(held24);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "map",
             {py::box(&V::descriptor),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(3)), py::box(Int(2))})});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "max", {tmp_7});  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
-    Any held24_2 = py::dyn::is_exactly<V>(tmp_8) ? py::dyn::as_a<V>(tmp_8)->x
-            : py::dyn::getattr(site_x_3, tmp_8);  SNK_KEEP(held24_2); SNK_CHECK(24);
-    Any snk_u_4 = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(3));
-            SNK_KEEP(snk_u_4); SNK_GC();
-    Any tmp_9 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(24);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "max", {tmp_3});  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
+    Any held24_2 = py::dyn::is_exactly<V>(tmp_4) ? py::dyn::as_a<V>(tmp_4)->x
+            : py::dyn::getattr(site_x_1, tmp_4);  SNK_KEEP(held24_2); SNK_CHECK(24);
+    Any snk_u = py::dyn::from_iterator(py::make<dynamic_class_as_function::gen>(3));
+            SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_5 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(24);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "min/key", {snk_u_4, tmp_9});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(24);
-    Any held24_3 = py::dyn::is_exactly<V>(tmp_10) ? py::dyn::as_a<V>(tmp_10)->y
-            : py::dyn::getattr(site_y_2, tmp_10);  SNK_KEEP(held24_3); SNK_CHECK(24);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(24);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "min/key", {snk_u, tmp_5});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(24);
+    Any held24_3 = py::dyn::is_exactly<V>(tmp_6) ? py::dyn::as_a<V>(tmp_6)->y
+            : py::dyn::getattr(site_y_2, tmp_6);  SNK_KEEP(held24_3); SNK_CHECK(24);
     py::print_in_turn(held24, held24_2, held24_3);  SNK_CHECK_GC(24);
     // L25: print(sorted([3, 1, 2], key=V), max([3, 1, 2], key=V), [v.y for v in map(V, "ab")])
     Any held25 = py::dyn::run(py::dyn::Op(49), "sorted/key",
@@ -253,22 +285,21 @@ void snk_h_top()
     Any held25_2 = py::dyn::run(py::dyn::Op(49), "max/key",
             {py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))}),
             py::box(&V::descriptor)});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any v;  SNK_KEEP(v);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "map",
-            {py::box(&V::descriptor), py::box(str("ab"))});
-            SNK_DROP(held23_2, held23, held24_2, held24_3, held24, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(snk_u_3, snk_u_4, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, v_1, v_2, v_3, v_4); SNK_DROP(v_5); SNK_CHECK(25);
-            SNK_GC_WITH(tmp_11);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_11);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "map", {py::box(&V::descriptor), py::box(str("ab"))});
+            SNK_DROP(generator_1, comp, elt, held23_2, held23, held24_2, held24_3, held24);
+            SNK_DROP(part_sum_items, part_sum_items_2, part_sum_of, part_sum_of_2, taken23_10);
+            SNK_DROP(taken_items23_6, snk_u, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(v_1, v_2, v_3); SNK_CHECK(25); SNK_GC_WITH(tmp_7);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_7);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
     while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(25);
-        Any tmp_12 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->y
+        Any tmp_8 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->y
                 : py::dyn::getattr(site_y_3, v);  SNK_CHECK(25);
-        comp.append(tmp_12);  SNK_CHECK(25);
+        comp_2.append(tmp_8);  SNK_CHECK(25);
     }
             SNK_DROP(loop_1, v); SNK_CHECK_GC(25);
-    Any held25_3 = py::box(comp);  SNK_KEEP(held25_3); SNK_DROP(comp); SNK_GC();
+    Any held25_3 = py::box(comp_2);  SNK_KEEP(held25_3); SNK_DROP(comp_2); SNK_GC();
     py::print_in_turn(held25, held25_2, held25_3);
             SNK_DROP(held25_2, held25_3, held25); SNK_CHECK_GC(25);
 }
@@ -311,7 +342,7 @@ SNK_CLASS_TABLES(V, "V", "__main__");
 
 void gen::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<V*, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->n);
     py::trace(t, this->i);
     py::trace(t, this->i_from_1);

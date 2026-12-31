@@ -20,6 +20,11 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: none.
+module;
+
+#include <cstdint>
+#include "snakehead/check.hpp"
+
 module operator_;
 
 import snakehead;

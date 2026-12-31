@@ -29,9 +29,9 @@ let property_fn (p : cls) (m : meth) = Semantic.Names.join (Semantic.Names.cpp p
 let params_text (me : meth) = List.map (fun (q : param) -> param_ty q.pty ^ " " ^ Semantic.Names.cpp q.pname) me.msig.params
 
 let lower_protocol src (p : cls) : C.decl list =
-  let name = Semantic.Names.type_cpp p.cname in
+  let name = Semantic.Names.type_cpp ~md:p.cmod p.cname in
   (* the C++ name of Types.wrapper_of's class P_of (of a private _P: P_of_, not P__of) *)
-  let wrapper = Semantic.Names.type_cpp (Semantic.Types.wrapper_name p) in
+  let wrapper = Semantic.Names.type_cpp ~md:p.cmod (Semantic.Types.wrapper_name p) in
   let comment = header_comment src ~decorators:[] p.cloc @ doc_comment p.doc in
   (* an attribute a bound class may leave unset (item 6, Hir.proto_checked): the wrapped
      object's set bit beside the reference, which a read tests (snakehead::proto_get) *)

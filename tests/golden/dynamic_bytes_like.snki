@@ -8,6 +8,6 @@ class Other: heap
   def update(data: Any) -> None: may raise TypeError; may allocate; escapes data
 def strict(b: bytes) -> int: noalloc
 def fed(o: Any, data: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, zlib.error; may allocate; escapes o, data
-def $init() -> None: may raise Exception, IndexError, OverflowError, ValueError, TypeError, MemoryError, zlib.error, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-def $start() -> None: may raise Exception, IndexError, OverflowError, ValueError, TypeError, MemoryError, zlib.error, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface c0e483c0bbf6d106b79de5f39743a09d
+def $init() -> None: may raise Exception, IndexError, OverflowError, ValueError, TypeError, MemoryError, zlib.error, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+def $start() -> None: may raise Exception, IndexError, OverflowError, ValueError, TypeError, MemoryError, zlib.error, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+cpp-interface ae3e649661c9fe50d427ee73af1966ce

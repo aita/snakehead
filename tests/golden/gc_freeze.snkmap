@@ -29,10 +29,10 @@ file collections.cppm ../../stdlib/collections.py
 277 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
 321 61 i = len(d)
 322 62 while True:
-323 63 if d._state != state:
-325 64 raise RuntimeError("deque mutated during iteration")
-330 65 if i == 0:
-331 66 return
+323 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+324 64 return
+327 65 if d._state != state:
+329 66 raise RuntimeError("deque mutated during iteration")
 334 67 i -= 1
 336 68 yield d[i]
 386 86 def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
@@ -331,62 +331,60 @@ f 145 153 45 step
 f 157 168 42 counter
 170 83 nodes.sort(key=lambda k: -k.n)
 176 53 def main() -> None:
-189 54 print(gc.get_freeze_count())
-190 55 nodes = [Node(i) for i in range(50)]
-201 56 ints = [1, 2, 3]
-202 57 big = [10**30]
-207 58 table = {i: Node(i) for i in range(10)}
-218 59 counts: dict[str, int] = {}
-219 60 seen = {f"k{i}" for i in range(4)}
-225 61 line: deque[Node] = deque([Node(7)])
-230 62 gen = numbers()
-231 63 step = counter()
-232 64 next(gen)
-233 65 gc.freeze()
-234 66 print(gc.get_freeze_count() > 0)
-235 67 churn()
-237 69 nodes[3].next = Node(1003)
-242 70 nodes[4].name = "new " + str(nodes[4].n)
-248 71 nodes[5].tags.append("tag " + str(len(nodes)))
-252 72 nodes[6].size = 10**25
-259 73 nodes[7] = Node(1007)
-261 74 for i in range(300):
-265 75 nodes.append(Node(2000 + i))
-268 76 ints.append(i)
-269 77 big.append(10**20 + i)
-274 78 counts[f"key {i}"] = i
-275 79 seen.add(f"seen {i}")
-277 80 table[100 + i] = Node(i)
-280 81 line.append(Node(i))
-284 82 churn()
-285 83 nodes.sort(key=lambda k: -k.n)
-287 84 nodes.insert(1, Node(5))
-289 85 del nodes[2:20]
-290 86 line.popleft()
-291 87 a, b = next(gen), next(gen)
-294 88 c, d = step(), step()
-299 89 churn()
-301 90 print(sum(k.n for k in nodes), len(nodes), nodes[0].name, nodes[-1].name)
-312 91 print(nodes[-4].next is None, [names(k) for k in nodes if k.next is not None], [k.tags for k in nodes if k.tags], [k.size for k in nodes if k.size > 1])
-336 92 print(sum(ints), sum(big), len(counts), counts["key 299"], len(seen), "seen 77" in seen)
-344 93 print(sum(k.n for k in table.values()), sum(k.n for k in line), line[-1].name)
-l 356 359
-l 360 361
-365 94 print(a.name, b.name, b.next is a, c.name, d.name)
-367 96 gc.freeze()
-368 97 first = Node(1)
-370 98 nodes[0].next = first
-373 99 churn()
-375 100 first.next = Node(2)
-377 101 churn()
-379 102 print(names(nodes[0]))
-383 103 gc.unfreeze()
-384 104 print(gc.get_freeze_count())
-385 105 del nodes[5:]
-386 106 churn()
-388 107 print([k.name for k in nodes], names(nodes[0]), line[0].name)
-f 177 399 53 main
-402 5 import gc
-406 110 main()
-f 403 407 1 <module>
-411 5 import gc
+190 54 print(gc.get_freeze_count())
+191 55 nodes = [Node(i) for i in range(50)]
+202 56 ints = [1, 2, 3]
+203 57 big = [10**30]
+208 58 table = {i: Node(i) for i in range(10)}
+219 59 counts: dict[str, int] = {}
+220 60 seen = {f"k{i}" for i in range(4)}
+226 61 line: deque[Node] = deque([Node(7)])
+231 62 gen = numbers()
+232 63 step = counter()
+233 64 next(gen)
+234 65 gc.freeze()
+235 66 print(gc.get_freeze_count() > 0)
+236 67 churn()
+238 69 nodes[3].next = Node(1003)
+243 70 nodes[4].name = "new " + str(nodes[4].n)
+249 71 nodes[5].tags.append("tag " + str(len(nodes)))
+253 72 nodes[6].size = 10**25
+260 73 nodes[7] = Node(1007)
+262 74 for i in range(300):
+266 75 nodes.append(Node(2000 + i))
+269 76 ints.append(i)
+270 77 big.append(10**20 + i)
+275 78 counts[f"key {i}"] = i
+276 79 seen.add(f"seen {i}")
+278 80 table[100 + i] = Node(i)
+281 81 line.append(Node(i))
+285 82 churn()
+286 83 nodes.sort(key=lambda k: -k.n)
+288 84 nodes.insert(1, Node(5))
+290 85 del nodes[2:20]
+291 86 line.popleft()
+292 87 a, b = next(gen), next(gen)
+295 88 c, d = step(), step()
+300 89 churn()
+302 90 print(sum(k.n for k in nodes), len(nodes), nodes[0].name, nodes[-1].name)
+313 91 print(nodes[-4].next is None, [names(k) for k in nodes if k.next is not None], [k.tags for k in nodes if k.tags], [k.size for k in nodes if k.size > 1])
+337 92 print(sum(ints), sum(big), len(counts), counts["key 299"], len(seen), "seen 77" in seen)
+345 93 print(sum(k.n for k in table.values()), sum(k.n for k in line), line[-1].name)
+378 94 print(a.name, b.name, b.next is a, c.name, d.name)
+380 96 gc.freeze()
+381 97 first = Node(1)
+383 98 nodes[0].next = first
+386 99 churn()
+388 100 first.next = Node(2)
+390 101 churn()
+392 102 print(names(nodes[0]))
+396 103 gc.unfreeze()
+397 104 print(gc.get_freeze_count())
+398 105 del nodes[5:]
+399 106 churn()
+401 107 print([k.name for k in nodes], names(nodes[0]), line[0].name)
+f 177 411 53 main
+414 5 import gc
+418 110 main()
+f 415 419 1 <module>
+423 5 import gc

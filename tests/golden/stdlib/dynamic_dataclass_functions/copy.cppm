@@ -91,7 +91,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
 
 export namespace snk::copy {
 
-// L66: class Error(Exception):
+// L72: class Error(Exception):
 struct Error : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -104,7 +104,7 @@ struct Error : Exception {
 
 namespace snk::copy {
 
-// L129: class _Nothing:
+// L135: class _Nothing:
 struct Nothing_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -122,21 +122,32 @@ inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
 inline Any _nil{};
 
-// L73: def copy(x: Any) -> Any:
+}  // namespace snk::copy
+
+namespace snk::copy {
+
+// L69: def _module_is(cls: Any, name: str, /) -> bool:
+SNK_SMALL bool _module_is(Any cls, str name);
+
+}  // namespace snk::copy
+
+export namespace snk::copy {
+
+// L79: def copy(x: Any) -> Any:
 Any copy(Any x);
 
 }  // namespace snk::copy
 
 namespace snk::copy {
 
-// L102: def _reduced(x, how):
+// L108: def _reduced(x, how):
 Any _reduced(Any x, Any how);
 
 }  // namespace snk::copy
 
 export namespace snk::copy {
 
-// L121: def deepcopy(x: Any, memo: Any = None) -> Any:
+// L127: def deepcopy(x: Any, memo: Any = None) -> Any:
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
@@ -144,16 +155,16 @@ inline SNK_SMALL Any deepcopy(Any x, Any memo = Any())
 {
     SNK_LIB_FRAME(Any);
 
-    // L126: return _deepcopy(x, {} if memo is None else memo)
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo, value_1);
+    // L132: return _deepcopy(x, {} if memo is None else memo)
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo);
     if (memo.is_none()) {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(126);
+        Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(132);
         value_1 = tmp_1;
     } else {
         value_1 = memo;
     }
             SNK_DROP(memo);
-    Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(126);
+    Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(132);
     return _deepcopy_1;
 }
 
@@ -161,28 +172,31 @@ inline SNK_SMALL Any deepcopy(Any x, Any memo = Any())
 
 namespace snk::copy {
 
-// L136: def _deepcopy(x, memo):
+// L142: def _deepcopy(x, memo):
 Any _deepcopy(Any x, Any memo);
 
-// L167: def _deepcopy_other(x, cls, memo):
+// L173: def _deepcopy_other(x, cls, memo):
 Any _deepcopy_other(Any x, Any cls, Any memo);
 
-// L186: def _deepcopy_list(x, memo):
+// L193: def _deepcopy_list(x, memo):
 Any _deepcopy_list(Any x, Any memo);
 
-// L196: def _deepcopy_tuple(x, memo):
+// L203: def _deepcopy_tuple(x, memo):
 Any _deepcopy_tuple(Any x, Any memo);
 
-// L214: def _deepcopy_dict(x, memo):
+// L221: def _deepcopy_dict(x, memo):
 Any _deepcopy_dict(Any x, Any memo);
 
-// L222: def _deepcopy_object(x, memo):
+// L229: def _deepcopy_object(x, memo):
 Any _deepcopy_object(Any x, Any memo);
 
-// L244: def _keep_alive(x, memo):
+// L251: def _flat_attributes(x):
+Any _flat_attributes(Any x);
+
+// L265: def _keep_alive(x, memo):
 void _keep_alive(Any x, Any memo);
 
-// L262: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
+// L283: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
 Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any listiter = Any(),
         Any dictiter = Any());
 
@@ -190,7 +204,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any li
 
 export namespace snk::copy {
 
-// L308: def replace(obj: Any, /, **changes: Any) -> Any:
+// L333: def replace(obj: Any, /, **changes: Any) -> Any:
 Any replace(Any obj, dict<str, Any> changes);
 
 // The module variables that hold references: roots of the collector.

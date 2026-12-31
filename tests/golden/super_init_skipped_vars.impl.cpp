@@ -72,7 +72,7 @@ void show(Base* o)
 {
     SNK_DEF("show", 34, void);
 
-    list<str> names;  SNK_ROOTS(o, names, (dict<str, Any>) tmp_1);
+    list<str> names = list<str>::to_fill();  SNK_ROOTS(o, names, (dict<str, Any>) tmp_1);
     // L36: for k, v in vars(o).items():
     //          names.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);

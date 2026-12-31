@@ -47,4 +47,4 @@ class _Dis: heap
 def _count(n: int) -> str: may raise ValueError; may allocate
 def dis(code: list[int]) -> None: may raise IndexError, UnicodeEncodeError, OverflowError, MemoryError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes code
 def $init() -> None: may allocate
-cpp-interface 26259f63a7298d370d4860b459a86b9f
+cpp-interface 296d31dfa96b6a80d778fde22836f66a

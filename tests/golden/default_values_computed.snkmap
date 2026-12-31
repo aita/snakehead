@@ -60,20 +60,20 @@ f 179 189 85 recursive
 230 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
 238 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
 245 56 def n(self, item: Item = Item("i", [])) -> Item:
-248 50 seen: list[str] = []
-251 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-257 66 W = 9
-258 67 H = 0
-260 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-276 75 print(f(), f(1), f(h=2), P().n)
-283 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
-296 77 print(h(), h(), h([5]), h())
-305 78 c = C()
-307 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
-329 80 print(D().m(), D().m(), c.m())
-338 81 W = 100
-340 82 print(late(), late(1), late())
-350 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
-354 92 print(recursive(3), recursive(2), recursive(1, []))
-f 198 364 1 <module>
-368 6 W = 3
+247 50 seen: list[str] = []
+250 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
+256 66 W = 9
+257 67 H = 0
+259 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+275 75 print(f(), f(1), f(h=2), P().n)
+282 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
+295 77 print(h(), h(), h([5]), h())
+304 78 c = C()
+306 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
+328 80 print(D().m(), D().m(), c.m())
+337 81 W = 100
+339 82 print(late(), late(1), late())
+349 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
+353 92 print(recursive(3), recursive(2), recursive(1, []))
+f 198 363 1 <module>
+367 6 W = 3

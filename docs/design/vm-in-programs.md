@@ -56,6 +56,7 @@ are right without further work. Two rules make it so:
 | a function of the VM's, a bound method, a built-in's method | a `FuncObj` at each crossing, told apart by the function it holds, as the runtime's `is` compares functions |
 | an object of a loaded class | the same object. Its class gets a `ClassTable` when the first one crosses: fields, methods and properties by name, those of its bases too, and what a dataclass or a NamedTuple has without writing it. Attributes given later, and a class's own, are asked of the VM (`border::hooks`) |
 | a loaded class as a value | the type; calling it makes an object |
+| a list that typed code of the VM's holds | a `FieldList`, one a crossing, whose table of functions (`typed_kind`) reads and changes that same list; `is` and `id()` ask for it (`Hooks::behind`) |
 | a generator or an iterator of the VM's | a `DynIterator`, one for each |
 
 A `ClassTable`'s functions are given the object alone, and one C++ function would serve all methods. So there is a function for each of 128
@@ -89,8 +90,8 @@ not see. In a program that loads modules (`Front.loads`):
 | what running a function value or such an operation may change (Touches), its level, what escapes into it, whether it allocates | everything already, with modules or without |
 | the types of parameters, fields and results; `None` where the type has none | holds: what comes in is converted, or is a TypeError (`dyn::to_...`), before typed code sees it |
 | the range of an int | holds: a range comes from a function's own code, never from its callers |
-| which classes derive from a class, and what they override | holds: a loaded class derives from none of the program's |
-| that nobody sets a module's variable | holds: a loaded module cannot |
+| which classes derive from a class, and what they override | holds: a loaded class derives from the one below the program's that is there for it (loading.md, section 11) |
+| that nobody sets a module's variable | holds: one that a loaded module can set has a function in its module that sets it (loading.md, section 9) |
 | which function is recursive, and so counts its depth | holds: a function that a module may call is a value in the made module, and what the VM pushes is counted |
 | what a function does with a list it is given (Given) | holds: a call of a function value counts as code that sees the list |
 | that no other thread runs | holds: a program with threads loads no modules |
@@ -113,8 +114,7 @@ take them for the VM's without a test. In a VM with a border these three test th
 **A list that typed code holds.** A module of the standard library compiled with hints may hold a list while it crosses; its instructions are the
 same three. A list that is lent (`dyn::lend`) has another type in its header and does not cross yet.
 
-A loaded class derives from none of the program's yet: `snakehead vm --module` says so. (Decided for the first version: from an exception alone. That
-is not built either: an object of such a class would need the C++ struct of its base, whose fields typed code reads.)
+**A loaded class that derives from the program's** is of [loading.md](loading.md), section 11: its objects are C++'s, of a class that the compiler wrote below the program's.
 
 ### The rest
 
@@ -124,7 +124,7 @@ loading, but for one conversion: an `Any` becomes a typed `Callable` (`dyn::to_c
 asked for once, a variable at each read. The program's first module imports it before all others, since one of them may load a module at its top; so it imports none of
 the program's modules itself. A loaded module's import of one does, through that function, and runs it where the program has not yet. The names are known only once the program has been loaded, so the front end
 runs twice. `Driver.Build` compiles `runtime/vm`'s three units with the runtime's, into the same cache, all with `SNAKEHEAD_VM_BORDER`,
-`SNAKEHEAD_VM_LOADING` and `SNAKEHEAD_GC_CONSERVATIVE`; the JIT's stencils are made once for each clang, where the target is x86-64 Linux.
+`SNAKEHEAD_VM_LOADING` and `SNAKEHEAD_GC_CONSERVATIVE`; the JIT's stencils are made once for each clang, where the target is x86-64 Linux, arm64 Linux or arm64 macOS.
 
 **Recursion.** Both count into the context's depth, so that 500 calls of one side and 500 of the other are 1,000: when the program calls the VM, the VM may push
 as many frames as the context has levels left, and when the VM calls the program, what it pushed is taken from the context. The VM's array of
@@ -132,8 +132,8 @@ frames stays its own limit (50,001 after a higher `sys.setrecursionlimit()`), an
 
 **Tracebacks** need nothing: the entries of both sides are the runtime's, and a return with an exception pending adds its own.
 
-**Not yet**, by an error or an AttributeError: a typed list that dynamic code of the module holds, a class's attribute read from the class itself (`Shape.limit`), `throw()` and
-`close()` of a generator, `itertools.islice`, `tee` and `compress` in a loaded module (said by `vm --module`), a call of the program's with more than 15 arguments, setting a variable of the program's module.
+**Not yet**, by an error or an AttributeError: a class's attribute read from the class itself (`Shape.limit`), `throw()` and
+`close()` of a generator, a call of the program's with more than 15 arguments.
 
 **Differences that stay.** A tuple in an exception's args is a copy, as any that crosses, so the repr of one that leads back to itself through it goes one turn further. The repr of an `enumerate` names an iterator; `type(len).__name__` is
 `function`; a typed `float` result that is whole is a float (`colorsys.rgb_to_hsv` gives 1.0 where CPython gives 1). A function that gives `None` where a `Callable`'s type says
@@ -148,7 +148,7 @@ What crosses costs more, as each name is looked up by its text (release profile,
 the program's by the module 77 (24), an append to the program's list 64 (23), a read of a field of the program's object 38 (15). The inline caches of
 compiled dynamic code (SPEC.md 10, item 6 of 0.4) are the place to bring them down.
 
-**Threads** stay out: a VM runs on one thread, and a program with `threading` that loads modules is refused at first. What
+**Threads** stay out: this VM runs on one thread (one that is not in a compiled program has threads: [vm-threads.md](vm-threads.md)), and a program with `threading` that loads modules is refused at first. What
 keeps the way open: the VM's state reached from the context and not in globals, and stores through one function, where the shared heap's rule would go.
 
 **Tests.** `tests/loading_test.py --compiled`: the programs of `tests/loading` against CPython; the programs of `tests/cases` that compile as modules, each imported by a
@@ -249,7 +249,7 @@ with 1, 2, 4, 8 and 16 MiB, on a processor with 2 MiB of second-level cache for 
 
 shvm has 164 KB more of text (2.57 to 2.73 MB).
 
-**The choice**: `--gc incremental|mini`, of `snakehead vm`, `repl`, `run` and `build` and of `runtime/vm/build.py`; the incremental one the default (`DEFAULT_GC` in `runtime/vm/profiles.py`), but for a board's profile. A program that holds the
+**The choice**: `--gc incremental|mini`, of `repl`, `run` and `build` and of `runtime/vm/build.py`; the incremental one the default (`DEFAULT_GC` in `runtime/vm/profiles.py`), but for a board's profile. A program that holds the
 VM will have the incremental one. With the mini collector the VM's object code is the same as before on a desktop, to the byte, with the JIT and without;
 on a Cortex-M3 it is 342 bytes smaller.
 
@@ -310,7 +310,7 @@ less certain. The full CI and reviews are not in them.
 | part | what changes | estimate | alone it gives |
 |---|---|---|---|
 | A. the border (built) | the VM linked into a compiled program, class tables, functions, lists in place, the depth | 3 to 5 hours | the feature's trial, whole but for dicts and sets, in a program built with `--gc mini` |
-| B. the VM on the incremental collector (built) | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL |
+| B. the VM on the incremental collector (built) | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead build --vm`, bundles and the REPL |
 | C. dicts and sets of `Any`s (built) | in place, as lists | 1 to 2 hours | nothing without A |
 | D. in the product (built) | A on B; the loader (`verify.cpp`, modules registered by name) and the driver; tracebacks of both sides | 2 to 4 hours | the feature |
 
@@ -321,6 +321,6 @@ cells over the whole corpus before D.
 
 ## 7. Decided, and open
 
-1. A loaded class derives from a compiled one only where it is an exception, in the first version. (Not built: section 3.)
+1. A loaded class derives from a compiled one only where it is an exception, in the first version. (Built for 0.5, of all classes: loading.md, section 11.)
 2. A program with `threading` that loads modules is refused in 0.4, by an error that says so.
 3. `shvm` takes either collector, by `--gc`; the incremental one is the default on a PC (decided, 2026-12-25: the mini collector's pauses are too long), mini a board's.

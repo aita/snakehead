@@ -62,7 +62,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     SNK_LIB_FRAME(double);
 
     // L329: ps = list(p)
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     double elt;
     Iterator<double>* generator_1 = p;
             SNK_ROOTS_IN(py::ctx(), q, comp, generator_1, (list<double>) ps, (list<double>) comp_2,
@@ -73,7 +73,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
             SNK_DROP(generator_1); SNK_CHECK(329);
     list<double> ps = comp;  SNK_KEEP(ps); SNK_DROP(comp);
     // L330: qs = list(q)
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     double elt_2;
     Iterator<double>* generator_2 = q;  SNK_KEEP(generator_2); SNK_DROP(q);
     while (generator_2->next(elt_2)) {
@@ -86,7 +86,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("both points must have the same number of dimensions"))), 332);
     }
-    list<double> vec;
+    list<double> vec = list<double>::to_fill();
     double biggest = 0.0;
     bool found_nan = false;
     // L336: for i in range(len(ps)):
@@ -130,7 +130,7 @@ double fsum(Iterator<double>* seq)
 {
     SNK_LIB_FRAME(double);
 
-    list<double> partials;
+    list<double> partials = list<double>::to_fill();
     double special_sum = 0.0;
     double inf_sum = 0.0;
     double item;
@@ -171,7 +171,8 @@ double fsum(Iterator<double>* seq)
     //                   else:
     //                       partials.append(x)
     //                   n += 1
-    //           del partials[n:]
+    //           if n < len(partials):
+    //               del partials[n:]
     Iterator<double>* generator_1 = seq;  SNK_ROOTS_IN(py::ctx(), partials, generator_1);
     while (generator_1->next(item)) {
         x = item;
@@ -216,13 +217,15 @@ double fsum(Iterator<double>* seq)
                 n += 1;
             }
         }
-        partials.erase_slice(n, nullptr);  SNK_CHECK(651);
+        if (py::small(n) < py::len(partials)) {
+            partials.erase_slice(n, nullptr);  SNK_CHECK(652);
+        }
     }
             SNK_CHECK(620);
     if (special_sum != 0.0) {
         if (py::math::isnan(inf_sum)) {
-            // L654: raise ValueError("-inf + inf in fsum")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 654);
+            // L655: raise ValueError("-inf + inf in fsum")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 655);
         }
         return special_sum;
     }
@@ -256,24 +259,24 @@ double fsum(Iterator<double>* seq)
     return hi;
 }
 
-// L685: def factorial(n: int, /) -> int:
+// L686: def factorial(n: int, /) -> int:
 // Find n!.
 Int factorial(Int n)
 {
     SNK_LIB_FRAME(Int);
 
     if (n < 0) {  SNK_ROOTS_IN(py::ctx(), n);
-        // L688: raise ValueError("factorial() not defined for negative values")
+        // L689: raise ValueError("factorial() not defined for negative values")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("factorial() not defined for negative values"))), 688);
+                py::box(str("factorial() not defined for negative values"))), 689);
     }
     if (n > std::int64_t{9223372036854775807}) {  SNK_ROOTS_IN(py::ctx(), n);
-        // L690: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+        // L691: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 690);
+                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 691);
     }
     Int r = 1;
-    // L692: for i in range(2, n + 1):
+    // L693: for i in range(2, n + 1):
     //           r *= i
     Int i_from_1 = Int(2);
     Int i_to_1 = n + 1;
@@ -295,7 +298,7 @@ Int factorial(Int n)
     return r;
 }
 
-// L799: def perm(n: int, k: int | None = None, /) -> int:
+// L809: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates
@@ -311,25 +314,25 @@ Int perm(Int n, Optional<Int> k)
     SNK_LIB_FRAME(Int);
 
     if (k == none) {
-        // L812: return factorial(n)
-        Int factorial_1 = math::factorial(n);  SNK_CHECK(812);
+        // L822: return factorial(n)
+        Int factorial_1 = math::factorial(n);  SNK_CHECK(822);
         return factorial_1;
     }
     if (n < 0) {
-        // L814: raise ValueError("n must be a non-negative integer")
+        // L824: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
-                814);
+                824);
     }
     if (*k < 0) {
-        // L816: raise ValueError("k must be a non-negative integer")
+        // L826: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
-                816);
+                826);
     }
     if (*k > n) {
         return 0;
     }
     Int r = 1;
-    // L821: for i in range(k):
+    // L831: for i in range(k):
     //           r *= n - i
     Int i_from_1 = Int(0);
     Int i_to_1 = *k;
@@ -362,6 +365,8 @@ void snk_h_top()
     // L47: nan: Final = float("nan")
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
     math::nan = tmp_2;  SNK_CHECK(47);
+
+    math::COMB_SMALL_ = py::stored_global<Int>(std::int64_t{1099511627776} > 1 ? Int(60) : Int(28));
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
@@ -373,6 +378,11 @@ void snk_h_init()
         return;
     }
     done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (py::raised()) {
         done = false;

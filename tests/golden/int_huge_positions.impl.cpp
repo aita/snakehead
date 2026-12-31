@@ -2900,7 +2900,7 @@ void empty_pops()
 {
     SNK_DEF("empty_pops", 164, void);
 
-    list<Int> xs;  SNK_ROOTS(xs, (bytearray) ba);
+    list<Int> xs = list<Int>::to_fill();  SNK_ROOTS(xs, (bytearray) ba);
     bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(167);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);

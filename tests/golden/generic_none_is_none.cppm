@@ -659,7 +659,7 @@ template <class T> void shown(T x, T y)
     Int none_of_2 = generic_none_is_none::none_of<T>(
             tuple_of<Optional<T>>{py::some_of<T>(x), py::none_of<T>()});
             SNK_KEEP(none_of_2); SNK_CHECK(105);
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     Optional<T> a = py::unset<Optional<T>>();  SNK_KEEP(a);
     generic_none_is_none::each<T>* each_1 = py::make<generic_none_is_none::each<T>>(x);
             SNK_KEEP(each_1); SNK_DROP(x);
@@ -688,7 +688,7 @@ template <class T> str handed_on(T y)
     SNK_DEF("handed_on", 127, str);
 
     // L128: return str([a is None for a in outer(y)])
-    list<bool> comp;
+    list<bool> comp = list<bool>::to_fill();
     Optional<T> a = py::unset<Optional<T>>();
     generic_none_is_none::outer<T>* outer_1 = py::make<generic_none_is_none::outer<T>>(y);
             SNK_ROOTS(comp, a, outer_1);

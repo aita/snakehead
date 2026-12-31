@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_none_updates;
@@ -15,16 +18,15 @@ import snakehead;
 namespace snk::dynamic_none_updates {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::TypeError, py::list;
+using py::Int, py::Optional, py::TypeError, py::list, py::str;
+using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_none_updates.py";
 
 // L5: def __init__(self):
 SNK_SMALL void B::init_()
 {
-    SNK_DEF("__init__", 5, void);
-
-    this->xs = py::stored<Any>(this, Any());
+    this->xs = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::nothing});
 }
 
 // L6: def fill(self):
@@ -32,50 +34,42 @@ SNK_SMALL void B::fill()
 {
     SNK_DEF("fill", 6, void);
 
-    this->xs = py::stored<Any>(this, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_GC_WITH(this);
+    this->xs = py::stored<Optional<list<Int>>>(this,
+            Optional<list<Int>>{py::some, list<Int>{1, 2}});
 }
 
 // L7: def swap(self):
-SNK_SMALL Any B::swap()
+SNK_SMALL list<Int> B::swap()
 {
-    SNK_DEF("swap", 7, Any);
+    SNK_DEF("swap", 7, list<Int>);
 
-    this->xs = py::stored<Any>(this, py::box(list<Any>{py::box(Int(9))}));  SNK_GC_WITH(this);
-    return py::box(list<Any>{py::box(Int(3))});
+    this->xs = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::some, list<Int>{9}});
+    return list<Int>{3};
 }
 
 // L12: def __init__(self):
 SNK_SMALL void B2::init_()
 {
-    SNK_DEF("__init__", 12, void);
-
-    this->xs = py::stored<Any>(this, Any());
+    this->xs = py::stored<Optional<Int>>(this, Optional<Int>{py::nothing});
 }
 
 // L13: def fill(self):
 SNK_SMALL void B2::fill()
 {
-    SNK_DEF("fill", 13, void);
-
-    this->xs = py::stored<Any>(this, py::box(Int(1)));
+    this->xs = py::stored<Optional<Int>>(this, Optional<Int>{py::some, 1});
 }
 
 // L14: def swap(self):
 SNK_SMALL Int B2::swap()
 {
-    SNK_DEF("swap", 14, Int);
-
-    this->xs = py::stored<Any>(this, py::box(Int(9)));
+    this->xs = py::stored<Optional<Int>>(this, Optional<Int>{py::some, 9});
     return 3;
 }
 
 // L19: def __init__(self):
 SNK_SMALL void B3::init_()
 {
-    SNK_DEF("__init__", 19, void);
-
-    this->xs = py::stored<Any>(this, Any());
+    this->xs = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::nothing});
 }
 
 // L20: def fill(self):
@@ -83,30 +77,38 @@ SNK_SMALL void B3::fill()
 {
     SNK_DEF("fill", 20, void);
 
-    this->xs = py::stored<Any>(this, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_GC_WITH(this);
+    this->xs = py::stored<Optional<list<Int>>>(this,
+            Optional<list<Int>>{py::some, list<Int>{1, 2}});
 }
 
 // L21: def swap(self):
-SNK_SMALL Any B3::swap()
+SNK_SMALL list<Int> B3::swap()
 {
-    SNK_DEF("swap", 21, Any);
+    SNK_DEF("swap", 21, list<Int>);
 
-    this->xs = py::stored<Any>(this, py::box(list<Any>{py::box(Int(9))}));  SNK_GC_WITH(this);
-    return py::box(list<Any>{py::box(Int(3))});
+    this->xs = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::some, list<Int>{9}});
+    return list<Int>{3};
 }
 
 // L22: def go(self):
-SNK_SMALL Any B3::go()
+SNK_SMALL Optional<list<Int>> B3::go()
 {
-    SNK_DEF("go", 22, Any);
+    SNK_DEF("go", 22, Optional<list<Int>>);
 
-    Any aug_item22_18 = this->xs;  SNK_ROOTS(this, aug_item22_18);
+    Optional<list<Int>> part_none_before_22_25 = this->xs;
+            SNK_ROOTS(this, part_none_before_22_25, (list<Int>) part_none_given_22_25);
+    list<Int> part_none_given_22_25 = swap();  SNK_KEEP(part_none_given_22_25); SNK_CHECK_GC(22);
     // L22: self.xs += self.swap(); return self.xs
-    Any swap_1 = swap();  SNK_CHECK(22); SNK_GC_WITH(swap_1);
-    aug_item22_18 = py::dyn::iadd(aug_item22_18, swap_1);  SNK_CHECK(22);
-    this->xs = py::stored<Any>(this, aug_item22_18);
-    return this->xs;
+    SNK_REQUIRE(py::not_none_or(part_none_before_22_25,
+            "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 22);  SNK_GC();
+    list<Int> part_none_held_22_25 = py::not_none(part_none_before_22_25);
+            SNK_DROP(part_none_before_22_25);
+    part_none_held_22_25 += part_none_given_22_25;
+            SNK_DROP(part_none_given_22_25); SNK_GC_WITH(part_none_held_22_25);
+    this->xs = py::stored<Optional<list<Int>>>(this,
+            Optional<list<Int>>{py::some, part_none_held_22_25});
+    SNK_REQUIRE(py::holds_member<0>(this->xs, "field 'xs' of 'B3'", "list", "list|NoneType"), 22);
+    return Optional<list<Int>>{py::some, *this->xs};
 }
 
 // dynamic_none_updates.py's top, which the initialisation runs.
@@ -114,105 +116,120 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_fill_1{"fill"};
-    static constinit const py::dyn::Site site_xs_1{"xs"};
-    static constinit const py::dyn::Site site_swap_1{"swap"};
-    static constinit const py::dyn::Site site_xs_2{"xs"};
-    static constinit const py::dyn::Site site_xs_3{"xs"};
-    static constinit const py::dyn::Site site_fill_2{"fill"};
-    static constinit const py::dyn::Site site_go_1{"go"};
-    dynamic_none_updates::b = py::stored_global<Any>(py::dyn::unbound());
-    // L8: b = B(); b.fill()
-    B* b_1 = py::init(py::make<B>());  SNK_CHECK(8);
-    dynamic_none_updates::b = py::stored_global<Any>(py::box(b_1));  SNK_GC_WITH(b_1);
-            SNK_ROOTS(b_1, (Any) object9_0, (Any) aug_item9_0, (Any) tmp_1, (Any) tmp_2, (B2*) b2_1,
-                    (B2*) object16_0, (Any) aug_item16_0, (Int) swap_1, (B3*) b3_1,
-                    (Any) aug_item26_5, (Any) print_arg1);
-    static_cast<void>(py::dyn::is_exactly_plainly<B>(dynamic_none_updates::b)
-            ? (py::dyn::as_a<B>(dynamic_none_updates::b)->fill() , Any())
-            : py::dyn::is_exactly_plainly<B2>(dynamic_none_updates::b)
-            ? (py::dyn::as_a<B2>(dynamic_none_updates::b)->fill() , Any())
-            : py::dyn::is_exactly_plainly<B3>(dynamic_none_updates::b)
-            ? (py::dyn::as_a<B3>(dynamic_none_updates::b)->fill() , Any())
-            : py::dyn::callmethod(site_fill_1, dynamic_none_updates::b, {}));  SNK_CHECK_GC(8);
-    Any object9_0 = dynamic_none_updates::b;  SNK_KEEP(object9_0);
-    Any aug_item9_0 = py::dyn::is_exactly<B>(object9_0) ? py::dyn::as_a<B>(object9_0)->xs
-            : py::dyn::is_exactly<B2>(object9_0) ? py::dyn::as_a<B2>(object9_0)->xs
-            : py::dyn::is_exactly<B3>(object9_0) ? py::dyn::as_a<B3>(object9_0)->xs
-            : py::dyn::getattr(site_xs_1, object9_0);  SNK_KEEP(aug_item9_0); SNK_CHECK(9);
-    // L9: b.xs += b.swap()
-    Any tmp_1 = py::dyn::is_exactly_plainly<B>(dynamic_none_updates::b)
-            ? py::dyn::as_a<B>(dynamic_none_updates::b)->swap()
-            : py::dyn::is_exactly_plainly<B2>(dynamic_none_updates::b)
-            ? py::box(py::dyn::as_a<B2>(dynamic_none_updates::b)->swap())
-            : py::dyn::is_exactly_plainly<B3>(dynamic_none_updates::b)
-            ? py::dyn::as_a<B3>(dynamic_none_updates::b)->swap()
-            : py::dyn::callmethod(site_swap_1, dynamic_none_updates::b, {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-    aug_item9_0 = py::dyn::iadd(aug_item9_0, tmp_1);  SNK_KEEP(aug_item9_0); SNK_CHECK(9);
-    static_cast<void>(py::dyn::is_exactly<B>(object9_0)
-            ? static_cast<void>(py::dyn::as_a<B>(object9_0)->xs =
-            py::stored<Any>(py::dyn::as_a<B>(object9_0), aug_item9_0))
-            : py::dyn::is_exactly<B2>(object9_0)
-            ? static_cast<void>(py::dyn::as_a<B2>(object9_0)->xs =
-            py::stored<Any>(py::dyn::as_a<B2>(object9_0), aug_item9_0))
-            : py::dyn::is_exactly<B3>(object9_0)
-            ? static_cast<void>(py::dyn::as_a<B3>(object9_0)->xs =
-            py::stored<Any>(py::dyn::as_a<B3>(object9_0), aug_item9_0))
-            : py::dyn::setattr(site_xs_2, object9_0, aug_item9_0));  SNK_CHECK(9);
-    // L10: print(b.xs)
-    Any tmp_2 = py::dyn::is_exactly<B>(dynamic_none_updates::b)
-            ? py::dyn::as_a<B>(dynamic_none_updates::b)->xs
-            : py::dyn::is_exactly<B2>(dynamic_none_updates::b)
-            ? py::dyn::as_a<B2>(dynamic_none_updates::b)->xs
-            : py::dyn::is_exactly<B3>(dynamic_none_updates::b)
-            ? py::dyn::as_a<B3>(dynamic_none_updates::b)->xs
-            : py::dyn::getattr(site_xs_3, dynamic_none_updates::b);  SNK_KEEP(tmp_2); SNK_CHECK(10);
-    py::print(tmp_2);  SNK_CHECK_GC(10);
-    // L15: b2 = B2(); b2.fill()
-    B2* b2_1 = py::init(py::make<B2>());  SNK_KEEP(b2_1); SNK_CHECK(15);
-    dynamic_none_updates::b2 = py::stored_global<B2*>(b2_1);  SNK_CHECK(15);
-    dynamic_none_updates::b2->fill();  SNK_CHECK(15);
-    B2* object16_0 = dynamic_none_updates::b2;  SNK_KEEP(object16_0);
-    Any aug_item16_0 = object16_0->xs;  SNK_KEEP(aug_item16_0);
+    dynamic_none_updates::b = py::stored_global<std::variant<B*, B3*>>(
+            std::variant<B*, B3*>{std::in_place_index<0>, py::init(py::make<B>())});
+            SNK_ROOTS((py::NoneType) part_union_none, (std::variant<B*, B3*>) part_union_object,
+                    (B*) part_union_member0, (Optional<list<Int>>) part_none_before_9_4,
+                    (list<Int>) value_1, (list<Int>) part_none_given_9_4, (B3*) part_union_member1,
+                    (list<Int>) value_2, (Optional<Int>) part_none_before_16_5,
+                    (Int) part_none_given_16_5, (Int) part_none_after_16_5,
+                    (Optional<list<Int>>) go_1, (Optional<list<Int>>) part_none_before_26_9,
+                    (list<Int>) part_none_given_26_9, (Optional<list<Int>>) print_arg1,
+                    (str) print_text0);
+    // L8: b.fill()
+    if (dynamic_none_updates::b.index() == 0) {
+        (*std::get_if<0>(&dynamic_none_updates::b))->fill();  SNK_CHECK(8);
+    } else {
+        (*std::get_if<1>(&dynamic_none_updates::b))->fill();  SNK_CHECK(8);
+    }
+    py::NoneType part_union_none = nullptr;  SNK_KEEP(part_union_none);
+    std::variant<B*, B3*> part_union_object = dynamic_none_updates::b;  SNK_KEEP(part_union_object);
+    if (part_union_object.index() == 0) {
+        B* part_union_member0 = *std::get_if<0>(&part_union_object);  SNK_KEEP(part_union_member0);
+        Optional<list<Int>> part_none_before_9_4 = part_union_member0->xs;
+                SNK_KEEP(part_none_before_9_4);
+        // L9: b.xs += b.swap()
+        list<Int> value_1 = py::unset<list<Int>>();
+        if (dynamic_none_updates::b.index() == 0) {
+            list<Int> swap_1 = (*std::get_if<0>(&dynamic_none_updates::b))->swap();  SNK_CHECK(9);
+            value_1 = swap_1;  SNK_KEEP(value_1);
+        } else {
+            list<Int> swap_2 = (*std::get_if<1>(&dynamic_none_updates::b))->swap();  SNK_CHECK(9);
+            value_1 = swap_2;  SNK_KEEP(value_1);
+        }
+        list<Int> part_none_given_9_4 = value_1;  SNK_KEEP(part_none_given_9_4);
+        // L9: b.xs += b.swap()
+        SNK_REQUIRE(py::not_none_or(part_none_before_9_4,
+                "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 9);
+                SNK_DROP(value_1); SNK_GC();
+        list<Int> part_none_held_9_4 = py::not_none(part_none_before_9_4);
+                SNK_DROP(part_none_before_9_4);
+        part_none_held_9_4 += part_none_given_9_4;
+                SNK_DROP(part_none_given_9_4); SNK_GC_WITH(part_none_held_9_4);
+        part_union_member0->xs = py::stored<Optional<list<Int>>>(part_union_member0,
+                Optional<list<Int>>{py::some, part_none_held_9_4});  SNK_DROP(part_union_member0);
+    } else {
+        B3* part_union_member1 = *std::get_if<1>(&part_union_object);  SNK_KEEP(part_union_member1);
+        Optional<list<Int>> part_none_before_9_4 = part_union_member1->xs;
+                SNK_KEEP(part_none_before_9_4);
+        // L9: b.xs += b.swap()
+        list<Int> value_2 = py::unset<list<Int>>();
+        if (dynamic_none_updates::b.index() == 0) {
+            list<Int> swap_3 = (*std::get_if<0>(&dynamic_none_updates::b))->swap();  SNK_CHECK(9);
+            value_2 = swap_3;  SNK_KEEP(value_2);
+        } else {
+            list<Int> swap_4 = (*std::get_if<1>(&dynamic_none_updates::b))->swap();  SNK_CHECK(9);
+            value_2 = swap_4;  SNK_KEEP(value_2);
+        }
+        list<Int> part_none_given_9_4 = value_2;  SNK_KEEP(part_none_given_9_4);
+        // L9: b.xs += b.swap()
+        SNK_REQUIRE(py::not_none_or(part_none_before_9_4,
+                "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 9);
+                SNK_DROP(value_2); SNK_GC();
+        list<Int> part_none_held_9_4 = py::not_none(part_none_before_9_4);
+                SNK_DROP(part_none_before_9_4);
+        part_none_held_9_4 += part_none_given_9_4;
+                SNK_DROP(part_none_given_9_4); SNK_GC_WITH(part_none_held_9_4);
+        part_union_member1->xs = py::stored<Optional<list<Int>>>(part_union_member1,
+                Optional<list<Int>>{py::some, part_none_held_9_4});  SNK_DROP(part_union_member1);
+    }
+    py::print(dynamic_none_updates::union_text_(dynamic_none_updates::b.index() == 0
+            ? (*std::get_if<0>(&dynamic_none_updates::b))->xs
+            : (*std::get_if<1>(&dynamic_none_updates::b))->xs));  SNK_CHECK_GC(10);
+    dynamic_none_updates::b2 = py::stored_global<B2*>(py::init(py::make<B2>()));
+    dynamic_none_updates::b2->fill();
+    Optional<Int> part_none_before_16_5 = dynamic_none_updates::b2->xs;
+            SNK_KEEP(part_none_before_16_5);
+    Int part_none_given_16_5 = dynamic_none_updates::b2->swap();  SNK_KEEP(part_none_given_16_5);
     // L16: b2.xs += b2.swap()
-    Int swap_1 = dynamic_none_updates::b2->swap();  SNK_KEEP(swap_1); SNK_CHECK(16);
-    aug_item16_0 = py::dyn::iadd(aug_item16_0, py::box(swap_1));
-            SNK_KEEP(aug_item16_0); SNK_CHECK_GC(16);
-    object16_0->xs = py::stored<Any>(object16_0, aug_item16_0);
-    py::print(dynamic_none_updates::b2->xs);  SNK_CHECK_GC(17);
-    // L23: b = B3(); b.fill()
-    B3* b3_1 = py::init(py::make<B3>());  SNK_KEEP(b3_1); SNK_CHECK(23);
-    dynamic_none_updates::b = py::stored_global<Any>(py::box(b3_1));  SNK_GC();
-    static_cast<void>(py::dyn::is_exactly_plainly<B>(dynamic_none_updates::b)
-            ? (py::dyn::as_a<B>(dynamic_none_updates::b)->fill() , Any())
-            : py::dyn::is_exactly_plainly<B2>(dynamic_none_updates::b)
-            ? (py::dyn::as_a<B2>(dynamic_none_updates::b)->fill() , Any())
-            : py::dyn::is_exactly_plainly<B3>(dynamic_none_updates::b)
-            ? (py::dyn::as_a<B3>(dynamic_none_updates::b)->fill() , Any())
-            : py::dyn::callmethod(site_fill_2, dynamic_none_updates::b, {}));
-            SNK_DROP(b2_1, b3_1, b_1, aug_item16_0, aug_item9_0, object16_0, object9_0, tmp_1);
-            SNK_DROP(tmp_2); SNK_CHECK_GC(23);
+    SNK_REQUIRE(py::not_none_or(part_none_before_16_5,
+            "unsupported operand type(s) for +=: 'NoneType' and 'int'"), 16);  SNK_GC();
+    Int part_none_after_16_5 = py::not_none(part_none_before_16_5) + part_none_given_16_5;
+            SNK_KEEP(part_none_after_16_5);
+    dynamic_none_updates::b2->xs = py::stored<Optional<Int>>(dynamic_none_updates::b2,
+            Optional<Int>{py::some, part_none_after_16_5});
+    // L17: print(b2.xs)
+    SNK_REQUIRE(py::holds_member<0>(dynamic_none_updates::b2->xs, "field 'xs' of 'B2'", "int",
+            "int|NoneType"), 17);
+    py::print(*dynamic_none_updates::b2->xs);  SNK_CHECK_GC(17);
+    dynamic_none_updates::b = py::stored_global<std::variant<B*, B3*>>(
+            std::variant<B*, B3*>{std::in_place_index<1>, py::init(py::make<B3>())});
+    (*std::get_if<1>(&dynamic_none_updates::b))->fill();  SNK_CHECK(23);
     // L24: print(b.go())
-    Any tmp_3 = py::dyn::is_exactly_plainly<B3>(dynamic_none_updates::b)
-            ? py::dyn::as_a<B3>(dynamic_none_updates::b)->go()
-            : py::dyn::callmethod(site_go_1, dynamic_none_updates::b, {});  SNK_CHECK(24);
-    py::print(tmp_3);  SNK_CHECK_GC(24);
-    // L25: c = B3()
-    B3* b3_2 = py::init(py::make<B3>());  SNK_CHECK(25);
-    dynamic_none_updates::c = py::stored_global<B3*>(b3_2);  SNK_CHECK(25);
+    Optional<list<Int>> go_1 = (*std::get_if<1>(&dynamic_none_updates::b))->go();
+            SNK_KEEP(go_1); SNK_CHECK(24);
+    py::print(dynamic_none_updates::union_text_(go_1));  SNK_CHECK_GC(24);
+    dynamic_none_updates::c = py::stored_global<B3*>(py::init(py::make<B3>()));
     SNK_TRY {
-        Any aug_item26_5 = dynamic_none_updates::c->xs;  SNK_KEEP(aug_item26_5);
+        Optional<list<Int>> part_none_before_26_9 = dynamic_none_updates::c->xs;
+                SNK_KEEP(part_none_before_26_9);
+        list<Int> part_none_given_26_9 = dynamic_none_updates::c->swap();
+                SNK_KEEP(part_none_given_26_9); SNK_CHECK(26);
         // L26: c.xs += c.swap()
-        Any swap_2 = dynamic_none_updates::c->swap();  SNK_CHECK(26);
-        Any tmp_4 = py::dyn::iadd(aug_item26_5, swap_2);  SNK_CHECK(26);
-        aug_item26_5 = tmp_4;
-        dynamic_none_updates::c->xs = py::stored<Any>(dynamic_none_updates::c, aug_item26_5);
+        SNK_REQUIRE(py::not_none_or(part_none_before_26_9,
+                "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 26);  SNK_GC();
+        list<Int> part_none_held_26_9 = py::not_none(part_none_before_26_9);
+                SNK_DROP(part_none_before_26_9);
+        part_none_held_26_9 += part_none_given_26_9;
+                SNK_DROP(part_none_given_26_9); SNK_GC_WITH(part_none_held_26_9);
+        dynamic_none_updates::c->xs = py::stored<Optional<list<Int>>>(dynamic_none_updates::c,
+                Optional<list<Int>>{py::some, part_none_held_26_9});
     } SNK_EXCEPT(TypeError, e) {
         // L27: print(e, c.xs)
-        Any print_arg1 = dynamic_none_updates::c->xs;  SNK_KEEP(print_arg1);
-        py::print_in_turn(py::text_of_exception(e), print_arg1);
-                SNK_DROP(print_arg1); SNK_CHECK_GC(27);
+        Optional<list<Int>> print_arg1 = dynamic_none_updates::c->xs;  SNK_KEEP(print_arg1);
+        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(27);
+        py::print(print_text0, dynamic_none_updates::union_text_(print_arg1));
+                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(27);
     } SNK_END_TRY
 }
 
@@ -236,12 +253,12 @@ void snk_h_init()
     }
 }
 
-// L0: class B:
+// L8: b = B(); b.fill() b.xs += b.swap() print(b.xs) class B2:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_none_updates::snk_h_init();  SNK_CHECK(0);
+    dynamic_none_updates::snk_h_init();  SNK_CHECK(8);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -249,7 +266,6 @@ void snk_h_start()
 void B::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
@@ -257,7 +273,6 @@ SNK_CLASS_TABLES(B, "B", "__main__");
 void B2::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(B2, "B2", "__main__");
@@ -265,76 +280,8 @@ SNK_CLASS_TABLES(B2, "B2", "__main__");
 void B3::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(B3, "B3", "__main__");
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_B_fields_[] = {
-    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<B*>(o)->xs; }),
-};
-static const py::dyn::Method snk_dyn_B_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->init_();
-        return Any(); }},
-    {"fill", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->fill();
-        return Any(); }},
-    {"swap", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B*>(o)->swap(); }},
-};
-static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 1,
-        snk_dyn_B_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B>()))); },
-        "B.__init__", 0, nullptr, 0, &py::dyn::clone_object<B>};
-static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
-// the names of class B2 for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_B2_fields_[] = {
-    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<B2*>(o)->xs; }),
-};
-static const py::dyn::Method snk_dyn_B2_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B2*>(o)->init_();
-        return Any(); }},
-    {"fill", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B2*>(o)->fill();
-        return Any(); }},
-    {"swap", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<B2*>(o)->swap()); }},
-};
-static const py::dyn::ClassTable snk_dyn_B2_{&B2::descriptor, snk_dyn_B2_fields_, 1,
-        snk_dyn_B2_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<B2*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B2>()))); },
-        "B2.__init__", 0, nullptr, 0, &py::dyn::clone_object<B2>};
-static const bool snk_dyn_B2_registered_ = py::dyn::register_class(&snk_dyn_B2_);
-// the names of class B3 for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_B3_fields_[] = {
-    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<B3*>(o)->xs; }),
-};
-static const py::dyn::Method snk_dyn_B3_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B3*>(o)->init_();
-        return Any(); }},
-    {"fill", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B3*>(o)->fill();
-        return Any(); }},
-    {"swap", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B3*>(o)->swap();
-        }},
-    {"go", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B3*>(o)->go(); }},
-};
-static const py::dyn::ClassTable snk_dyn_B3_{&B3::descriptor, snk_dyn_B3_fields_, 1,
-        snk_dyn_B3_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<B3*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B3>()))); },
-        "B3.__init__", 0, nullptr, 0, &py::dyn::clone_object<B3>};
-static const bool snk_dyn_B3_registered_ = py::dyn::register_class(&snk_dyn_B3_);
 
 }  // namespace snk::dynamic_none_updates

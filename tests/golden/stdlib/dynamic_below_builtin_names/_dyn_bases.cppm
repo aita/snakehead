@@ -110,6 +110,8 @@ struct ListObject : Object {
 
     SNK_SMALL void _snk_start();
 
+    SNK_SMALL list<Any> _snk_held();
+
     SNK_SMALL str repr_();
 
     void snk_u_ZuZucopy_Zu();
@@ -124,9 +126,9 @@ struct ListObject : Object {
 
     virtual Any snk_u_ZuZugetitem_Zu(Any i);
 
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any i, Any value);
+    void snk_u_ZuZusetitem_Zu(Any i, Any value);
 
-    SNK_SMALL void snk_u_ZuZudelitem_Zu(Any i);
+    void snk_u_ZuZudelitem_Zu(Any i);
 
     virtual bool eq_(Any other);
 

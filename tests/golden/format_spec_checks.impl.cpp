@@ -69,7 +69,7 @@ Int mix(Int h, str r)
     Int sum_of_comp = 0;
     std::int64_t count20_55 = 0;
     {  SNK_ROOTS(h, r, sum_of_comp);
-        auto held = r.chars();  SNK_GC_WITH(held);
+        auto held = r.each_char();  SNK_GC_WITH(held);
         for (str counted20_55 : held) {  SNK_GC_WITH(held, counted20_55); SNK_POLL(20);
             Int j = py::small(count20_55);
             str c = counted20_55;
@@ -115,7 +115,7 @@ void main()
         }();  SNK_KEEP(held);
         for (str spec : held) {  SNK_KEEP(spec); SNK_GC_POLL(24);
             // L25: print(spec, [one(k, spec) for k in range(4)])
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(25);
                 const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
                 for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();

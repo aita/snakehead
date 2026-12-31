@@ -6,8 +6,8 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_early_reads.cppm dynamic_early_reads.py
 25 14 class K:
 61 33 tried(lambda: GIVEN)
-69 35 tried(lambda a: a + a, k)
-77 45 tried(lambda a: a + a, k)
+85 35 tried(lambda a: a + a, k)
+93 45 tried(lambda a: a + a, k)
 file dynamic_early_reads.impl.cpp dynamic_early_reads.py
 24 15 def __init__(self, x):
 26 16 self.x = x
@@ -18,60 +18,62 @@ f 31 38 18 __add__
 47 22 return "K" + str(SHOWN)
 f 42 51 21 __repr__
 54 6 def apply(f, *a):
-61 7 return f(*a)
-f 55 66 6 apply
-69 10 def g():
-74 11 return LATER
-f 70 77 10 g
-80 25 def tried(f, *a):
-86 26 try:
-88 27 print(apply(f, *a))
-g 94
-95 27 print(apply(f, *a))
-l 87 104
-105 29 print("NameError", e)
-l 105 106
-f 81 107 25 tried
-109 33 tried(lambda: GIVEN)
-f 110 117 33 <lambda>
-119 35 tried(lambda a: a + a, k)
-f 120 126 35 <lambda>
-128 45 tried(lambda a: a + a, k)
-f 129 135 45 <lambda>
-138 0 
-146 32 tried(g)
-g 150
-151 32 tried(g)
-154 33 tried(lambda: GIVEN)
-g 157
-158 33 tried(lambda: GIVEN)
-160 34 k = K(1)
-162 35 tried(lambda a: a + a, k)
-g 166
-167 35 tried(lambda a: a + a, k)
-171 36 tried(repr, k)
+60 7 return f(*a)
+f 55 65 6 apply
+68 10 def g():
+73 11 return LATER
+f 69 76 10 g
+79 25 def tried(f, *a):
+85 26 try:
+87 27 print(apply(f, *a))
+g 93
+94 27 print(apply(f, *a))
+l 86 103
+104 29 print("NameError", e)
+l 104 105
+f 80 106 25 tried
+108 33 tried(lambda: GIVEN)
+f 109 116 33 <lambda>
+f 119 126 33 <lambda>
+f 129 136 33 <lambda>
+138 35 tried(lambda a: a + a, k)
+f 139 145 35 <lambda>
+147 45 tried(lambda a: a + a, k)
+f 148 154 45 <lambda>
+157 0 
+166 32 tried(g)
+g 170
+171 32 tried(g)
+174 33 tried(lambda: GIVEN)
 g 177
-178 36 tried(repr, k)
-182 37 fs = {"g": g}
-g 187
-188 37 fs = {"g": g}
-193 38 tried(fs["g"])
-197 39 tried(getattr(k, "__add__"), 1)
-201 40 LATER = 1
-203 41 ADDED = 3
-205 42 SHOWN = 4
-207 43 GIVEN = 6
-210 44 tried(g)
-g 214
-215 44 tried(g)
-218 45 tried(lambda a: a + a, k)
-g 222
-223 45 tried(lambda a: a + a, k)
-227 46 tried(repr, k)
-g 233
-234 46 tried(repr, k)
-f 139 238 1 <module>
-242 0 
-g 294
-g 298
-g 301
+178 33 tried(lambda: GIVEN)
+180 34 k = K(1)
+182 35 tried(lambda a: a + a, k)
+g 186
+187 35 tried(lambda a: a + a, k)
+191 36 tried(repr, k)
+g 197
+198 36 tried(repr, k)
+202 37 fs = {"g": g}
+g 207
+208 37 fs = {"g": g}
+213 38 tried(fs["g"])
+217 39 tried(getattr(k, "__add__"), 1)
+221 40 LATER = 1
+223 41 ADDED = 3
+225 42 SHOWN = 4
+227 43 GIVEN = 6
+230 44 tried(g)
+g 234
+235 44 tried(g)
+238 45 tried(lambda a: a + a, k)
+g 242
+243 45 tried(lambda a: a + a, k)
+247 46 tried(repr, k)
+g 253
+254 46 tried(repr, k)
+f 158 258 1 <module>
+262 0 
+g 318
+g 322
+g 325

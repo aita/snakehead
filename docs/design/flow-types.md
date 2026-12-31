@@ -76,6 +76,8 @@ Where the solver stops following, it must take everything as possible:
 | `x.name`, `x.name(...)`, `x.name = v` of an `x` that may be anything | every field and class attribute of that name leaves, every method of that name may be called with anything, `v` is in every field of the name |
 | the methods that the runtime calls of itself (`__eq__`, `__contains__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
 | an operator's own method (`__add__`, `__radd__`, `__iadd__` ...) | it gets what the operand is, at each operator that meets an object of its class. Where an operand may be anything, every method of the operator's name may be called with anything; so may those of an object that has left |
+| an order's method (`__lt__`, `__le__`, `__gt__`, `__ge__`) | the same: it gets what a comparison, `sorted()`, `sort()`, `min()` or `max()` compares its object with |
+| `Counter`, `defaultdict`, `OrderedDict` and `deque` of `collections` | followed as a dict or a list of the place that makes them, a `defaultdict`'s values with what its factory gives. No hint says such a type: the object stays dynamic code's, and what is read from it has a type |
 | `__iter__` and `__next__` | they run; what they give goes to what iterates the object, and leaves where the object has left or anything is iterated |
 | an object that is in a place that holds anything, and goes no further than the program's own code | what that code does by a name is done to it (the row on `x.name`). It has left once anything but numbers, strs and the like, or a container that holds only those, is given to code that is not followed: an iterator, a function's result, an object's attribute may lead to it (`Flow.goes`) |
 | an object that has left, in a program with standard modules | those modules may call the methods and read the attributes that their code names (not of `self`, of a module, or of a parameter whose hint is a built-in type or a class of theirs), and store what they store into such a parameter |
@@ -89,15 +91,23 @@ Where the solver stops following, it must take everything as possible:
 | the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
 | `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or are not followed anyway (section 9, item 2), so the program is solved. Not one that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str |
 
-An Enum's members are objects of its class; what `Enum` itself gives them (`name`, `value`) is anything. An
+An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of
+one type; anything else that `Enum` itself gives them is anything. An
 operation on None that CPython refuses (`None.x`, `None[i]`, `None + 1`) gives nothing: the other members of the set
 decide.
 
-Not followed yet, so open by these rules: the arguments of a comparison's method (its result is followed), `with`, `match`, `*args` and `**kwargs`, a call with
-`*` or `**`, a method of a built-in type taken as a value. Section 8 has the order in which they get rules of
+Not followed yet, so open by these rules: the arguments of a comparison's method (its result is followed), `with`, `match`, a call with `*` of a
+list or of what may be anything, a `**` of what is not the function's own `**kwargs`, a method of a built-in type taken as a value. Section 8 has the order in which they get rules of
 their own.
 
 ## 4. How it meets the inference
+
+**The tries below without any round** (`SNAKEHEAD_FLOW_ROUNDS=-1`; by default there is one after the first): the solver's types are
+hints from the second load on (section 9), and what is an `Any` when those loads end stays one. The tries are a load for each round and
+the loads before them again. Without them, of 645 programs with every module dynamic (the tests' dynamic code, `tests/flow`, four of pyperformance):
+4,886 loads to 4,338 and 7,569 checks to 6,484; `check` of pyperformance's pyflate 4.1 s to 2.4 s, of its raytrace 3.3 s to
+1.6 s. 1% more names are `Any`s. That was the default on the branch it was measured on (2026-12-30), and is not since the types of a function called by name out of a table
+came (`tests/table_calls_test.py`: scimark's loops lose their quick copies without the tries), and as two random programs then gave typed code a None.
 
 **When.** The sets are of the program as it is written, whatever the compiler then makes of a name, so they are
 found once: in the first load (`Front.load_program_once`), where the modules with the marker are still taken as
@@ -107,7 +117,7 @@ dynamic code that is seen whole.
 **With `SNAKEHEAD_FLOW_FIRST=0` the inference runs as it did** ([dynamic-speed.md](dynamic-speed.md), section 2), to its end. Then the
 names that it left `Any` and for which the solver has one type are **tried**: the program is loaded once more with
 those names out of the set of `Any`s and the solver's type as their hint (`Front.load_program`, `typed_more`).
-`Infer` writes the hints with its own writer before its runs, marked as inferred: they are in `--show-inferred`, in
+`Infer` writes the hints with its own writer before its runs, marked as inferred: they are in `--report=types`, in
 `snakehead annotate`'s output and in the record of hints like the others.
 
 | set | hint |
@@ -160,7 +170,7 @@ hold anything, and where.
 
 **Measured** (2026-12-26), on the rules of [dynamic-speed.md](dynamic-speed.md) that type an attribute by the one
 class that has it and call stored methods by name: are-we-fast-yet with the marker, the names without a hint that
-are `Any` (`snakehead check --show-inferred`) and the seconds of `check`.
+are `Any` (`snakehead check --report=types`) and the seconds of `check`.
 
 | | names | `Any` without the pass | with it | s without | s with |
 |---|---:|---:|---:|---:|---:|
@@ -210,6 +220,30 @@ the object that an `except` clause names (one of the program's classes below the
 exception E, which stands for those below it); `getattr` and `setattr` of a constant name, and those built-ins whose result is
 one type; `del` of an attribute.
 
+**Calls out of a table** (`Flow.call`, `Flow.call_fn`). `TABLE = {"lu": (bench_lu, 100), "sor": (bench_sor, 10, Grid)}`, then `args = TABLE[name]`
+and `run(name, *args)`: the table's items are in the sets as any container's, so one that is stored into holds what is stored, and
+one that goes where it is not followed holds anything. While it is known what it holds:
+
+- A call `f(*t)` is looked at once for each tuple that `t` may be. One that gives a function more arguments than it takes, or not all it
+  needs, is a TypeError and runs nothing, so it adds nothing.
+- `*args` of a function is a tuple of its own for each place that calls it (and each tuple spread there). What the other parameters
+  get in those calls is kept beside that tuple (`Paired`). `func(loops, *args)` in the function, or in one inside it, takes both from
+  the same call: `bench_lu` is never given `Grid`. Only while nothing binds the names again.
+- The table need not be one display. What counts is all that is ever put into it, wherever that is written: another name for it,
+  `Final` or not, `TABLE[k] = ...`, `update`, a function that registers entries, a loop, a comprehension, `dict(...)`, `{**a, ...}`, `a | b`.
+  It is not asked when an entry is put in: one that is stored after the calls counts for them too. `Final` and `__all__` tell nothing
+  that the sets do not (`Final` lets the contents change).
+- An entry that is a list (`[f, 1, 2]`) has no length of its own in the sets: `*entry` of it is anything, though `entry[1]` is known by its place (section 19).
+- More than 64 tuples in one place (those of one long display are one: section 19), or an `*args` with a hint, are anything.
+- The functions of a table have no one `Callable` that says them all. Each gets the hints of its own set: it is an `Any` in the table, and
+  a call through that converts to its types. Functions that are in no tuple keep the rule of section 4.
+
+**A name used again for something else** (`Flow.lone_values`): `args = parse(); ... args.name ...; args = TABLE[args.name]`. An
+assignment whose value only the statements after it in its block read, up to the next assignment there, is not in the name's
+set while the program is solved, and those statements read what it gave alone. It is put into the name's set at the end, which
+is what a hint is made of. Not in a `try`, nor for a name that a function inside, another module or any other binding shares. For the object of
+`x.name` and for `*x` alone, a name of several types is what the last assignment before it in the block gave, without that condition on what follows.
+
 **Tests** (`Flow.cond`). A read of a local under a test holds what the test lets through: `x is None` and
 `x is not None`; `x` alone, which is no None where it is true; `isinstance(x, C)` with a class of the program, a
 built-in type or a tuple of them, where an object of a class that is not followed may be an instance of anything;
@@ -229,9 +263,11 @@ the name itself stays whole: what is narrower is what is assigned, passed and re
   the same names; no recorded type may be outside its set. Over `tests/cases`, `tests/corpus` and the programs of
   are-we-fast-yet. A recorded run sees fewer types than the solver allows, so the test finds a flow that is
   missing and never a set that is too wide.
+- **Random programs** (`tests/flow_tables_random_test.py`): tables called through `*args`, stored into or not, and names used again in
+  random loops, branches and `try`, on the VM against CPython.
 - **Order**: the definitions of a program shuffled give the same sets.
 - **No program slower or refused**: the tests of dynamic code and of inference as they are; the count of names
-  that are `Any` (`check --show-inferred`) with the pass and without it.
+  that are `Any` (`check --report=types`) with the pass and without it.
 
 ## 7. Objects kept apart by the place that makes them
 
@@ -354,15 +390,48 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    field that every member has with one type read through the base, at most four versions of what follows a
    test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
    measured, that was slower.
+4. **For 0.5: fields in a program that imports `argparse`.** A field that is of one type in a class and of another in a class below it
+   is written as two fields (`Semantic.Apart`, section 11). Not where a standard module that is loaded names an attribute of that name (`lib_reads`,
+   `lib_stores`): the test is by the name alone, whether or not an object of the class ever goes to a library.
+
+   ```python
+   import argparse                  # without it `data` is a float in Box and a list[int] in Other
+
+
+   class Box:
+       def __init__(self, n):
+           self.width = n
+           self.data = 1.5
+
+
+   class Other(Box):
+       def __init__(self, n):
+           self.width = n
+           self.data = [n]
+
+
+   print(Box(1).data, Other(2).data)
+   ```
+
+   `snakehead check --dynamic --report=types` tells `self.data: float | list[int]`; with the field called `zqdata` it is two fields again. In
+   pyperformance's scimark (`array` in one class, a list of arrays in the one below) there is no such union: `data` is an `Any`, and with the import
+   all 7 fields of its classes are. Called directly its sor takes 10.9 ms and not 5.5, lu 7.0 and not 4.4, monte_carlo 27 and not 1.6
+   (measured 2026-12-30). That the other six fall for the same reason is a guess. What to try: ask `left` and `strange` (section 3) of the
+   classes, as `add` does for a field's values, and not the name alone.
+5. **For 0.5: a starred target that takes values of many kinds.** `tests/vm/cases/dynamic_star_objects.py` loses every type since `f, *args = t`
+   is followed into `f(*args)`: 43 of its 44 names without hints are `Any`s, 27 before, for the error "25:5: an Any value where only int was seen"
+   (`Loud.__getitem__`, which overrides `Seq`'s and gives a tuple). Its results are right; it is only slower. The program gives lists, tuples, a str,
+   a generator, a dict and objects of its own to the same `a, *b, c = v`. Which part of the change does it is not looked into.
 
 ## 9. The solver first
 
 The first load is that of an ordinary program, without hints of the solver's: a program that passes it is the same with
 the marker as without, which SPEC.md 3.2 says and `tests/marker_test.py` holds. The solver runs in it too. Where the load does not
 pass, nothing of it is kept, and in the next one every name for which the solver has one type gets that hint at once, and the inference finds the rest. The checker judges as ever. A
-hinted name that an error or an `Any` reaches loses its hint in the next load; one that is an `Any` at the end is tried
-once more, as in section 4. A program that ends with every name of a module an `Any` is loaded again in today's order.
-`SNAKEHEAD_FLOW_WAVES=N`: today's order after N loads that took hints away.
+hinted name that an error or an `Any` reaches loses its hint in the next load (one that is an `Any` at the end is tried
+once more, as in section 4). A program that ends with every name of a module an `Any` is loaded again in today's order.
+`SNAKEHEAD_FLOW_WAVES=N`: today's order after N loads that took hints away. Where the solver has too few hints for
+this order (`Flow.worth`), today's order goes on from the first load, which is the same in both.
 
 **Measured** (2026-12-26) without section 10, same compiler, the order of section 4 ("today's" below) and this one ("turned"),
 when the hints were in the first load already. Seconds are `check`'s user time.
@@ -547,8 +616,9 @@ object may be without, whose error would say another name. A branch is not taken
 a name that this branch alone makes the function's own and the rest reads, a `global`, a yield; nor where `tuple` or `isinstance` is not the built-in all
 through the module. A place in code that runs for which the solver has no set counts as not sure. The rewriting counts what it changes: with a place that was decided on
 and not met again, the program is loaded with nothing apart. Where the inference then has an `Any` for an object that the solver knew
-(`Class_consts.Together`), or the solver's hints are given up for the program so written, it is loaded from the start with nothing apart. `SNAKEHEAD_APART=0` is without it, `SNAKEHEAD_DYNAMIC_WHY=1` says
-what was put apart. A traceback, an error and `--show-inferred` have the names as they are written, but for a field's in the last.
+(`Class_consts.Together`), it is loaded from the start with the classes of that place as they are written and the others still apart (at most three times;
+`Apart.refused`); where the solver's hints are given up for the program so written, with nothing apart. `SNAKEHEAD_APART=0` is without it, `SNAKEHEAD_DYNAMIC_WHY=1` says
+what was put apart. A traceback, an error and `--report=types` have the names as they are written, but for a field's in the last.
 
 **What it gives** (pyperformance's scimark, a Xeon at 2.3 GHz, clang, ms a call; the first column has the shortest ways of dynamic code for them, but none of these types):
 
@@ -560,4 +630,255 @@ what was put apart. A traceback, an error and `--show-inferred` have the names a
 | sparse_mat_mult | 0.51 | 0.24 | 0.24 |
 | fft | 17.5 | 16.9 | 16.8 |
 
-`tests/index_apart_random_test.py` runs random families of such classes against CPython.
+**What no run comes to is no place** (`Semantic.Unreached`, before the types are looked for; of a program that is seen whole and computes no name):
+
+- **A table that nothing reads** (`BENCHMARKS = {"sor": (bench_sor, 100, Grid)}` at the top of a module whose main calls `bench_sor` itself) is None. What it
+  names would be a value that anything may call. Only a display of constants and of functions and classes defined above it, whose name nothing mentions.
+- **The methods of a class that is only a base**, each of which every class below has anew, raise. What they do with a field (`self.data[i] = v` of a base over
+  an array, `self.data[j][i] = v` of the class below it) would give the field two types. A class whose name is anywhere but among bases, a method that `super()` calls and
+  `__init__` stay as they are.
+
+**What no call comes to by the sets** (`Semantic.Apart.idle_defs`, after the first solving). `Unreached` goes by names, and a program may say the name of a method
+that it never calls: `lu.copy_data_from(A)` of another class, `if data is not None: self.setup(data)` where no call gives any data. Such a body was checked as one that
+anything may call: what it stores was an `Any`, and with it the field or the parameter that it stores to. That alone made every loop of scimark's sor and lu dynamic code's
+where the file's benchmarks are called by their names. A function or method of dynamic code that the solver has not reached, in neither of its two states, and that stores into an
+attribute or an item raises now, as the methods above do; its docstring and parameters stay. Not a special method, a generator, one with a decorator or a `global`, or one that is a value
+somewhere. For the solver a side of `if x is None` or `if x is not None` that none of the values of the local x goes to is not come to (`Flow.settled`).
+
+**`f, *args = TABLE[name]`, then `f(n, *args)`** (`Flow.only_spread`). A starred target takes a list, whose items were anything, and what it was given had left. The list has the items of what it is made of
+now. Where nothing sees it but calls that spread it, and one statement binds it, it is followed as the tuple of the items it was made of, each with its own type, and `f`, bound by the
+same statement, is the function of the same entry (the rule for `args = TABLE[name]; f(*args)`). No hint and no proof is made of that tuple: the program has a list.
+
+Scimark with pyperformance's arguments, ms a call, the fastest (2026-12-31, clang 18, `--release`; the ways to call: by name, `run(name, *TABLE[key])`, `f, *args = TABLE[key]` in a function, the same at the module's top):
+
+| | by name, before | by name | `*TABLE[key]` | `f, *args` before | `f, *args` | at the top | PyPy 7.3.23 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| sor | 5.64 | 0.29 | 0.30 | 17.5 | 0.28 | 0.32 | 0.43 to 0.49 |
+| lu | 5.25 | 0.25 | 0.23 | 9.96 | 0.27 | 0.29 | 0.58 to 0.70 |
+
+`tests/table_calls_test.py` looks for the quick copies in the C++ of each way; `tests/cases/dynamic_idle_methods.py`, `dynamic_star_targets.py`, `tests/flow/shape_star_targets.py`.
+
+`tests/index_apart_random_test.py` runs random families of such classes against CPython; `tests/cases/dynamic_unread_table.py`, `dynamic_replaced_methods_of_base.py`.
+
+## 13. A name that holds an int or a float
+
+Where the solver's set is an int and a float and nothing else, the hint is `int | float`, the union of SPEC.md 3.2, in place of
+none. In dynamic code a union that a hint writes has the same arithmetic; typed code refuses it as before (SPEC.md 8.1, item 23). `SNAKEHEAD_NUMBERS=0` is without the hints of the solver.
+
+- **An int stays an int.** With a float beside it the result of `+ - * // %` is a float; of two that may be ints it is an
+  `int | float`; `/` gives a float; `**` an `int | float` where the exponent is a constant that is not negative, and is dynamic
+  code's operation otherwise.
+- **In the tree** an operation is dynamic code's on the two boxed, read as the type it is known to have (`Types.known_as`), so the VM
+  runs what it ran. The lowering to C++ puts `snakehead::num`'s in its place (`Lexpr.number_operation`, dynamic.hpp): two
+  floats first, inline; then a float beside what the compiler knows for an int (`1 - x`); the rest, big ints and errors, out of line.
+- **An `Any` read as one** is tested for the two types; another value is a TypeError.
+
+What had to be followed before a set was one of numbers, since one open parameter opens the fields it reaches:
+
+- `__call__` of an object, where the object is called; it was open to anything once an object of the class was made.
+- `**kwargs`: one dict for each function, with what each name is given (`kw.get("size", 1)`), and `f(**kwargs)` that passes it on.
+- `f(*t)` of a tuple, by its items; `math.pi` and other constants of a standard module.
+- A default that no call takes and whose type the parameter has not (`x=0` of a float) is left out of the def; a call that would take it
+  is an error where it is checked, and the name an `Any` again.
+- What a function that nothing reaches gives is read as the type that is wanted, with the test when it runs.
+
+The same holds of other sets of a few types:
+
+- Objects of up to four classes with no class above them all: their union, `Vector | Point`. A method or a field is the one of the member
+  held; a member that has none is dynamic code's call, with CPython's error.
+- Tuples of one length: a tuple of what each place holds, so `(0, 0)` and `(0.5, 1.5)` are `tuple[int | float, int | float]`. A tuple of
+  floats becomes one as a copy, where the program asks for no tuple's identity.
+- An `int | float` that may be None too is a number where it is used as one; None is the TypeError of dynamic code.
+
+And `a op b` of dynamic code is a direct call of the method where that is all it can be (`Check.calls_own_operator`): the classes a and b may
+be of are the program's, no method in reach says NotImplemented or gives an Any, and b's classes have no reflected one.
+
+**What the collector sees**: a union's slot is copied whole and traced by the member it holds, as every union's was; a big int in it is
+an edge as in an int. An operation of `snakehead::num` that may allocate ends with a safe point of its own, its result in a root, so it
+counts as an operation of dynamic code does (`Shadow.is_dyn_operation`), and none is written after it. No check was left out for the unions.
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call, before and after in the same turns): pyperformance's chaos 4.7 to 2.5 (the solver's
+part alone: 3.4; PyPy 3.11: 6.5), its raytrace 31.8 to 25.3 (PyPy: 11). What is left in raytrace is the objects it makes and the
+roots of its functions more than its numbers; the `Point - Point` that is always a Vector was a `Vector | Point` to the solver (section 16).
+
+Tests: `tests/cases/dynamic_int_or_float.py`, `dynamic_int_or_float_more.py`, `dynamic_class_unions.py`, `union_numbers.py`; `tests/flow/shape_keywords.py`.
+
+## 14. `Any` as a hint
+
+In dynamic code a name whose hint is `Any` (a parameter, a result, a local, a field, a module's variable) is one without a hint to the
+inference, where the program is seen whole, is no ordinary one, and does not ask for its hints when it runs (`Bare_hints`, as a `list`
+with no arguments is). Where no type is found the name is the `Any` that it says. So are `list[Any]`, `set[Any]`,
+`tuple[Any, ...]`, `dict[str, Any]` and `dict[Any, Any]`, where the module imports `Any`: a list that is only ever given ints is a `list[int]` under each of its
+names, and one that is not stays as it is written. `SNAKEHEAD_ANY_HINTS=0` is without this.
+
+**What compiles does not change**: the program is loaded as it is written first, and its errors and warnings are those; only one that passes is
+loaded again without the hints (`Front.load_program`), and as it is written once more should that fail. So `check` of such a program takes
+about twice as long (raytrace with every name an `Any`: 1.2 s, 2.2 s).
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call): with `Any` for every parameter and result, pyperformance's chaos 6.9 to 2.6 and its
+raytrace 56.5 to 25.0, the figures of the programs without hints.
+
+(2026-12-30, clang 18, a loop that adds a list's ints, and one that looks them up in a dict, ms:) hinted `list[Any]` 69.7 to 16.2 and `dict[str, Any]` 70.7 to 31.4,
+the figures of `list[int]` and `dict[str, int]`.
+
+Tests: `tests/cases/dynamic_any_hints.py`, `dynamic_any_items.py`.
+
+## 15. What comes out of a class below `list`
+
+A class of dynamic code below `list` holds its list in a field (`stdlib/_dyn_bases.py`), a list of Anys whatever is put in. What kept its items'
+types from the names around it, and what is done now:
+
+- **The solver takes an object of such a class for a list** (`Flow.below_list`), whose items are one place for each context of the class (section 7), so a
+  list of variables and one of constraints are two. A class with a special method or a list's method of its own is not followed, as before.
+- **The hints of names use the sets with contexts too**, where those without have no one type (`Flow.apart_hint_of`). This is what section 7 tried and
+  took out again; since section 10 the `Any` that comes out of a container is read as the proved type. No union of classes that nothing joins is
+  taken this way: to test which member an `Any` is cost CD and Havlak more than the `Any`, 6% and 16%.
+- **A name with no assignment of its own to hang a hint on**, a for's variable and a name in a tuple of targets (`prev, first = None, None`), asks the
+  solver where it is declared (`Types.target_objects`): the class of all that it ever holds.
+- **A local that may be read before it is assigned keeps its type**, with the flag that a local with a written hint has (`Unset_locals`). Only one
+  that stays an `Any` needs to be declared as one.
+- **`len(xs)`, a loop, `xs[i]` of an int, `append` and `pop`** go to the list that the object holds, with no call between (`Check.held_list`), where no class of
+  its line has another method for them, in its body or stored later.
+- **A method that the static class has not** (`c.execute()` of a `Constraint` that is one of four below it) asks for up to four classes, those below the static one
+  alone (`Known_classes.families`): three was the limit, over the whole program.
+- **A number that a class holds** and is read by the class's name (`Direction.FORWARD`) is an int or a float where that is proved.
+
+In C++ the read of an `int | None` and of an int in a program with Enums tests the value's type in place; both went through the evaluator.
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms, before and after in the same turns): pyperformance's deltablue 1.07 to 0.23 (PyPy 3.11: 0.29 to
+0.52 from run to run), are-we-fast-yet's CD 66 to 42 (PyPy: 113) and Havlak 404 to 384 (PyPy: 470 to 570); the others of both within 2%.
+
+Tests: `tests/flow/shape_below_list.py`, `tests/cases/dynamic_below_list_direct.py`, `dynamic_target_types.py`, `dynamic_unset_typed.py`.
+
+## 16. An `if` that asks an object what it is
+
+`if other.is_point():`, where each class answers with `return True` or `return False` and no more, is a test of the class. The solver
+looks at a side of such an `if` only where some object of `other`'s set gives that answer (`Flow.settled`), and at what follows
+`if x.is_point(): return ...` only where one comes past it. So `Point - Point` is a Vector where every `other` is a Point.
+
+- **What counts**: a call without arguments whose name finds in every class of the set a method of one constant, and nothing stored over
+  it: a field of the object, an attribute of the class. Another answer in reach, or a set that may hold anything, and both sides are looked at. None has no such
+  method, so it comes to neither. The set grows as the program is solved, and a side once looked at stays so.
+- **The side that nothing comes to stays in the program.** Its `return Point(...)` where the result is a Vector is read as a Vector with the test
+  that dynamic code has (`Types.never_comes`), as in a function that nothing reaches: a fault of the solver would be a TypeError, no wrong value.
+- **A number that may be None** (`int | float | None`) and is only used in arithmetic keeps that type: like the `int | float`, it is boxed in the tree
+  alone (`Flow.only_boxed`).
+
+**Measured** (2026-12-30, a cloud machine, clang 18, ms a call): pyperformance's raytrace 28.4 to 21.7 (PyPy 3.11: 9 to 11). No name of its
+inner functions is an `Any` now but the results of `baseColourAt`. What is left is written for each operation on an `int | float`: its root, and the test for an exception.
+
+Tests: `tests/flow/shape_answers.py`, `tests/cases/dynamic_class_answers.py`.
+
+## 17. A name of a few types
+
+A name of dynamic code that holds an `int` here and a `str` there was an `Any`, and so was whatever was given its value. It is a union now:
+
+- **The hint** of a set of two to four of `int`, `float`, `bool`, `str`, `bytes`, `None` and the program's classes is their union (`Flow.members_text`),
+  for a name and for what a container holds: `[1, "a"]` is a `list[int | str]`, `{"a": 1, "b": "x"}` a `dict[str, int | str]`. `bool` and `int` are in no
+  union together, as `isinstance(x, int)` could not tell them apart. Where a union with an object in it is
+  printed or formatted, its text is made as an `Any`'s: the runtime's text of a union has no place for what a `__str__` raises.
+- **An operation that a union has not** (`x + 1` of an `int | str`, `len(x)`, `x.upper()`, a loop) is dynamic code's, with that operand alone made an `Any` there
+  (`Check.boxed_unions`): the result, or CPython's error, is as for an `Any`, and the name keeps its type. This is done where the check of an expression
+  fails and one of its operands is a union; an error that no operand of it is the cause of is not looked at again by the expressions around it.
+- **A list of ints and one of floats** under one name are a `list[int | float]` (`Flow.members_text`), as one list with both in it is.
+- **A list beside other values** is a member too, `int | list[int]`, where the solver sees everything that is put into it and all of it is of one
+  built-in type or class, or a tuple of numbers, strs and bytes. An `Any` made of the union, or of such a list alone, holds that very list, by reference (`Types.held_as_it_is`): what dynamic
+  code puts into it there is among what the solver saw, so it fits (`Flow.proves`). A list that has gone where the solver does not follow stays a list
+  of `Any`s, as before. No dict or set is a member of a union yet.
+
+`SNAKEHEAD_UNIONS=0` is without the hints. Tests: `tests/cases/dynamic_few_types.py`, `dynamic_list_unions.py`, `dynamic_union_texts.py`, and
+`tests/held_lists_random_test.py` and `tests/held_tables_random_test.py`, random programs that hold lists, dicts and sets under names of other types too, against CPython.
+
+**Which names lose their types for an error.** An error of a load takes the types of the names that it is about. Two kinds of errors named none, and every
+name of the module was an `Any` for them: one at a parameter's default is about that parameter now, and one about a container that would be
+copied to become an `Any` is about the names that hold that container, as the solver has them (`Flow.holders`).
+
+**A tuple made into an `Any`** is a new object, which only `is` and `id()` tell. The program was asked as a whole: one `is` between two values that
+might be tuples, and no tuple with a type became an `Any`, so its names lost their types. Now the solver is asked at each `is` whether a tuple may be on both
+sides (`Types.holds_tuple`): `node is self` says nothing of tuples.
+
+**A dict or a set** of a type that the solver proves is held by an `Any` as such a list is, by reference (`Types.held_table`): `MONST.get(k)` of a
+`dict[int, tuple[int, int]]` and a `k` that is an `Any` looks up what `k` is, and `MONST` keeps its type. Its keys are of types whose hash and `==` are not
+the program's own. In C++ it is a `TypedTable` (typed-tables.md). On the register VM the words of a typed dict have no tags, so there the dicts of a type
+that an `Any` is made of are dynamic code's in the whole image (`Vmgen.shared_dicts`). `SNAKEHEAD_HELD_TABLES=0` is without it.
+
+**What an int does not take.** `r.append(t)`, `r[0]`, `r[0] = t` of an `int | list` go to the list alone: the int raises, and `t` goes nowhere. The solver took
+`t` for given to code that it does not see. Nor does `xs.sort()` give the parts of plain tuples to anything.
+
+## 18. What the inference fills since
+
+In code without hints, dynamic or not:
+
+- **`*args` and `**kwargs`**: one type for what all the calls give, and its hint, `*args: int`. A list or a tuple spread into `*args` gives its items; one
+  that would fill named parameters, and `**kw`, still ask for a hint.
+- **A class with a `__next__`** has the generator that a loop walks (`Syntax.Iterclass`) where its `__next__` has no hint too, and in dynamic code whose types are looked for.
+- **`with`** asks for the instances of `__enter__` and `__exit__`, whose parameters are `type[BaseException] | None`, `BaseException | None` and `TracebackType | None`.
+- **`super().f(...)`** of a method without hints.
+- **Generators**: `yield from` of a generator, or of a list, a tuple, a str or a dict, tells what is yielded; one with a `return x` is a `Generator[Y, None, R]`; one that
+  calls itself (a walk of a tree) takes the type of its other yields.
+- **A container that a call fills**: `h = []` given to a function of a `list[int]`, or to `heapq.heappush(h, x)`, is of the type that the parameter or the
+  other argument has.
+
+- **An empty list, set or dict inside another**, `d[k] = []`, `d.setdefault(k, []).append(x)`, `[[] for _ in xs]`, `return []` beside a `return [x]`: each is a
+  partial type of its own (`Check.empty_part`), and a record may say "a list" before it says of what (`Check.partial_part`). `a, b = [], 0` is two
+  assignments (`Syntax.Split_empties`).
+- **Objects of several classes below one**, put into a list or a dict by several statements, as the values of a dict display, or as the two branches of a
+  conditional expression: the nearest base class. In a list also `T | None`.
+- **`functools.cache`** on a function or a method without hints: the program is loaded without the decorator first, and the types found are the hints of
+  the next load (`Syntax.Memo`).
+
+- **An object that begins empty**, `deque()`, `Counter()`, `defaultdict(list)`, `Queue()`, of any generic class whose arguments say nothing of a type parameter: that
+  parameter is a partial type (`Check.infer_generic`), of a record as those of an empty list. A later `append(None)` or an object of a sibling class joins.
+- **A class's attribute that its body begins empty or None** (`items = []`, `best = None`): a partial type of the module variable that holds it, which the
+  attribute that objects have of their own over it shares (`Check.empty_attribute`).
+- **An attribute that a method other than `__init__` gives a value first**: the class's body declares it (`Late_attributes`), and the hint is written on the assignment,
+  `self.n: int = v`. Read before that it is CPython's AttributeError. Of a class whose bases are all of its module; `self.a, self.b = 1, 2` declares nothing yet. (Ordinary code; dynamic code
+  has `Late_fields`.)
+- **Methods as values**: `f = o.m`, `run(o.m)`, `key=o.m` are function values as functions without hints are. A list, a dict, a field and a parameter may hold several,
+  in ordinary code too, which are one group with one type; a lambda in a display that a name holds is one of them. A record names a function by its key (`"@fn:"`).
+- **A parameter whose default is None and that the body fills** (`if seen is None: seen = set()`, `path = path or []`): the partial type of the parameter is that container, or None.
+- **`itertools`**: `product()` and `zip_longest()` of iterables of several types, `groupby()` whose key gives another type than the items' (`Check.mixed_variant`). `chain()` of several types is not one of them:
+  mypy makes its items `object`.
+
+In dynamic code the solver follows classes below `abc.ABC` as any others, and a method whose overrides, with the same parameters, give several types has the union of them as its
+result, and so has each override (`Flow.result_set`).
+
+Not done: the fields of a `namedtuple()` (the solver has no `NamedTuple`s: `_replace` and `_make` make objects that no call shows), a decorator's `def inner(*args)` that wraps functions of
+several signatures (no one type but `Any` says it), `functools.partial`, `cmp_to_key`, `operator.itemgetter` and `argparse`'s namespace, whose results depend on the values given.
+
+In dynamic code, a function that gives a value on some paths and reaches its end on another gives None there, as in CPython: its result is a `str | None`.
+
+Tests: `tests/infer/gathered.py`, `generators_from.py`, `heap_lists.py`, `iterator_classes.py`, `empty_holders.py`, `class_attributes.py`, `late_attributes.py`, `method_values.py`,
+`lambda_tables.py`, `empty_defaults.py`, `mixed_iterables.py`, `spread_arguments.py`, `tests/cases/dynamic_method_family_results.py`, and the `tests/cases/dynamic_*.py` of the same names.
+
+## 19. Values that were an `Any` though they have one type
+
+`tests/anys_count.py` counts the names that are an `Any` in the programs without hints (the benchmarks, `tests/corpus`, `tests/cases`; `--groups dynamic` for the
+rest of the tests' dynamic code), by what the inference says of each and by the first cause in the solver. `--examples N` and `--list` name them, `--json FILE` and
+`--compare FILE` hold two compilers against each other. What stands behind it is `SNAKEHEAD_ANYS_SHOW=1` with `check --show-inferred` (`Anys_list`), a line for each
+`Any`, and `SNAKEHEAD_FLOW_WHY`, which also says what is "not followed", "called by anything" and "too many there".
+
+What the solver follows since, the most frequent causes first:
+
+- **Records told apart by a constant in them** (`Flow.tagged`, `unpacked_with`). `out.append(("line", x, y, c))` and `out.append(("text", s, at))` go into one list, and
+  a function asks `k = op[0]` and then `if k == "line":`. Under that test `op` is the tuples whose place 0 may be that text, so `op[1]` has the type of theirs. Tests by `==`,
+  `!=` and `in` count, with constants that are texts or ints, also through the names that a loop or an unpacking binds with it (`for depth, kind, t in vis`).
+- **What a loop's names hold in its body** (`loops`, `among`): the items of what it goes through, not all that the name holds in the function.
+- **Lists used as records** (`positioned`, `put_at`, `at_place`): the items of `[x, y, name]` are known by their places too, up to the 64th. An `append` and a store by an index that is
+  not known go to every place. What moves the items (`insert`, `pop`, `sort`, `del`, a slice stored into) makes every place hold all of them (`moved`).
+- **`struct`** (`Flow.unpacked`): `unpack`, `unpack_from`, `iter_unpack` and a `Struct`'s, by the formats that the argument may be. One value of each letter, so a tuple of
+  its length. A format that is not known gives anything.
+- **Objects of standard modules** (`Std`): what a function or a class of the library gives by its hint is an object of that class, and its methods and fields give what their hints
+  say (`std_member`). `open()` is by its mode. A class that the program derives from, `memoryview`, `slice` and those with a `__call__` are not among them.
+- **Tuples whose length is not known** (`Tups`): `tuple(xs)`, `t[1:]`, `t * n`, and a sum of two.
+- **Methods of built-in containers as values** (`Meth`): `put = out.append`. Two of them that are compared are anything to the list they belong to.
+- **Long tables** (`share_sites`): a display of more than 16 rows of one form is one row for the solver, where it was more than a set holds and so anything.
+- **An operator between two kinds that have none** (`"a" ^ 1`) gives nothing: it raises.
+
+And the inference: a class whose name starts with `_` is a type for another module of a program with dynamic code (`Types.mixed_mods`); a proved `Any` is also read as a union with bytes, as an optional
+number, as a `bytearray` and as a tuple (`Types.read_as_proved`); `x op= v` of a union of plain values, and `xs[i] op= v`, give the union that the operator gives. A field of a tuple
+is not read as another tuple in a program that asks which object a value is (`Anys.remade`), since such a read makes a new one.
+
+What is left is mostly not one type: a display of several kinds of values, a function given to code that the compiler does not see, a field that several kinds are stored in.
+
+Tests: `tests/flow/shape_records.py`, whose sets are written in it, and `tests/cases/dynamic_tagged_records.py`.

@@ -44,14 +44,13 @@ SNK_SMALL Any Two::_make(Any iterable)
     Any made = py::dyn::unbound();
 
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, iterable, made, (Any) tmp_1);
     // L12: Two
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK(12); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(12);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable); SNK_CHECK(12); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(12);
     return tmp_3;
 }
 
@@ -84,14 +83,13 @@ SNK_SMALL Any Point::_make(Any iterable)
     Any made = py::dyn::unbound();
 
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, iterable, made, (Any) tmp_1);
     // L31: Point
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK(31); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(31);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable); SNK_CHECK(31); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(31);
     return tmp_3;
 }
 
@@ -139,9 +137,9 @@ bool values::snk_h_step(Any& out)
         tmp_11 = py::box(bytearray::of_view(py::bytes_literal<"c">()));  SNK_GC();
         tmp_12 = py::box(std::tuple<>{});  SNK_GC();
         tmp_13 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC();
-        tmp_14 = py::box(list<Any>());  SNK_GC();
+        tmp_14 = py::box(list<Any>::to_fill());  SNK_GC();
         tmp_15 = py::box(list<Any>{py::box(Int(1))});  SNK_GC();
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_GC();
+        tmp_1 = py::dyn::empty_dict();
         if (py::raised()) {
             py::tb_here(&fn_, 35);  SNK_GC();
             state = -1;
@@ -226,12 +224,12 @@ bool values::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        tmp_22 = py::box(py::make<Plain>());  SNK_GC();
-        tmp_23 = py::box(py::init_fresh(py::make<Pair>(), py::box(Int(1)), py::box(Int(2))));
+        tmp_24 = py::box(py::make<Plain>());  SNK_GC();
+        tmp_25 = py::box(py::init_fresh(py::make<Pair>(), py::box(Int(1)), py::box(Int(2))));
                 SNK_GC();
-        tmp_24 = py::box(py::init_fresh(py::make<Below>(), py::box(Int(3)), py::box(Int(4))));
+        tmp_26 = py::box(py::init_fresh(py::make<Below>(), py::box(Int(3)), py::box(Int(4))));
                 SNK_GC();
-        tmp_25 = py::box(py::init_fresh(py::make<Point>(), py::box(Int(5)), py::box(Int(6))));
+        tmp_27 = py::box(py::init_fresh(py::make<Point>(), py::box(Int(5)), py::box(Int(6))));
                 SNK_GC();
         if (!py::var_is_set(dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_RED,
                 py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined")) {
@@ -240,6 +238,12 @@ bool values::snk_h_step(Any& out)
             return py::raised_out(this);
         }
                 SNK_GC();
+        tmp_22 = py::box(dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 36);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
         if (!py::var_is_set(dynamic_type_questions::snk_h_set_Zudyncls_WordZd_YES,
                 py::FaultKind::NameError, "name '_dyncls_Word$_YES' is not defined")) {
             py::tb_here(&fn_, 36);  SNK_GC();
@@ -247,26 +251,31 @@ bool values::snk_h_step(Any& out)
             return py::raised_out(this);
         }
                 SNK_GC();
-        tmp_26 =
-                py::dyn::iterator_of(py::box(
-                list<Any>{tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25,
-                dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED,
-                dynamic_type_questions::snk_u_Zudyncls_WordZd_YES}));  SNK_GC();
+        tmp_23 = py::box(dynamic_type_questions::snk_u_Zudyncls_WordZd_YES);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 36);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_from_it = tmp_26;
+        tmp_28 =
+                py::dyn::iterator_of(py::box(
+                list<Any>{tmp_18, tmp_19, tmp_20, tmp_21, tmp_24, tmp_25, tmp_26, tmp_27, tmp_22,
+                tmp_23}));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 36);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
+        snk_h_from_it = tmp_28;
         // L36: yield from [set(), {1}, frozenset([1]), range(3), Plain(), Pair(1, 2), Below(3, 4),
         //         Point(5, 6), Colour.RED, Word.YES]
-        tmp_27 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
+        tmp_29 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 36);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        if (!tmp_27) {
+        if (!tmp_29) {
             snk_h_from_it = py::dyn::from_generator(
                     py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));  SNK_GC();
         }
@@ -295,26 +304,26 @@ bool values::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        tmp_28 = py::box(ordereddict_1);  SNK_GC();
+        tmp_30 = py::box(ordereddict_1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 37);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_29 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});  SNK_GC();
+        tmp_31 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 37);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        defaultdict_1 = py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_29,
+        defaultdict_1 = py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_31,
                 Any(), dict<str, Any>());  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 37);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_30 = py::box(defaultdict_1);  SNK_GC();
+        tmp_32 = py::box(defaultdict_1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 37);  SNK_GC();
             state = -1;
@@ -327,7 +336,7 @@ bool values::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        tmp_31 = py::box(counter_1);  SNK_GC();
+        tmp_33 = py::box(counter_1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 37);  SNK_GC();
             state = -1;
@@ -340,29 +349,29 @@ bool values::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        tmp_32 = py::box(deque_1);  SNK_GC();
+        tmp_34 = py::box(deque_1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 37);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_33 = py::dyn::iterator_of(py::box(list<Any>{tmp_28, tmp_30, tmp_31, tmp_32}));
+        tmp_35 = py::dyn::iterator_of(py::box(list<Any>{tmp_30, tmp_32, tmp_33, tmp_34}));
                 SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 37);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_from_it = tmp_33;
+        snk_h_from_it = tmp_35;
         // L37: yield from [collections.OrderedDict(), collections.defaultdict(int),
         //         collections.Counter("aab"), collections.deque([1])]
-        tmp_34 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
+        tmp_36 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 37);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        if (!tmp_34) {
+        if (!tmp_36) {
             snk_h_from_it = py::dyn::from_generator(
                     py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));  SNK_GC();
         }
@@ -383,21 +392,21 @@ bool values::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         // L38: yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
-        tmp_35 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});  SNK_GC();
+        tmp_37 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_36 = py::box(&py::tuple_type);  SNK_GC();
+        tmp_38 = py::box(&py::tuple_type);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_40 = py::box(&Plain::descriptor);  SNK_GC();
-        tmp_41 = py::box(&Pair::descriptor);  SNK_GC();
-        tmp_37 =
+        tmp_42 = py::box(&Plain::descriptor);  SNK_GC();
+        tmp_43 = py::box(&Pair::descriptor);  SNK_GC();
+        tmp_39 =
                 py::dyn::module_function<dynamic_type_questions::values,
                 fn<Generator<Any, Any, Any>*()>>(
                 +[]() -> Generator<Any, Any, Any>* {
@@ -411,38 +420,38 @@ bool values::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        tmp_42 = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_GC();
-        tmp_38 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_GC();
+        tmp_44 = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_GC();
+        tmp_40 = py::dyn::empty_dict();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_39 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_38)
-                ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_38)->keys()
-                : py::dyn::callmethod(site_keys_1, tmp_38, {});  SNK_GC();
+        tmp_41 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_40)
+                ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_40)->keys()
+                : py::dyn::callmethod(site_keys_1, tmp_40, {});  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_43 =
+        tmp_45 =
                 py::dyn::iterator_of(py::box(
-                list<Any>{tmp_35, tmp_36, tmp_40, tmp_41, tmp_37, tmp_42, tmp_39}));  SNK_GC();
+                list<Any>{tmp_37, tmp_38, tmp_42, tmp_43, tmp_39, tmp_44, tmp_41}));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_from_it = tmp_43;
+        snk_h_from_it = tmp_45;
         // L38: yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
-        tmp_44 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
+        tmp_46 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        if (!tmp_44) {
+        if (!tmp_46) {
             snk_h_from_it = py::dyn::from_generator(
                     py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));  SNK_GC();
         }
@@ -499,7 +508,7 @@ _genexpr_60_8_gen::_genexpr_60_8_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L60: for: the body, to its next yield (false when it ends)
 bool _genexpr_60_8_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_60_8_gen", 60);
+    SNK_PART_OF("<genexpr>", 60);
 
     switch (tstate_1) {
     case 0:
@@ -532,7 +541,7 @@ bool _genexpr_60_8_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_60_8_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_60_8_gen", 60);
+    SNK_PART_OF("<genexpr>", 60);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -659,7 +668,7 @@ Any asked(Any x)
             py::box(py::any_is_float(x)), py::box(py::any_is_bool(x))}));
             SNK_KEEP(answers); SNK_CHECK_GC(44);
     // L45: return "".join("01"[a] for a in answers)
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any a;  SNK_KEEP(a);
@@ -712,7 +721,7 @@ Any exactly(Any x)
                     (Any) tmp_36, (Any) tmp_39, (py::shadow::ErasedWide) held, (Any) item50_19,
                     (py::shadow::ErasedWide) held_2);
     t = py::dyn::type_of(x);  SNK_KEEP(t); SNK_CHECK(49);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     // L50: [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple",
     //         tuple), ("list", list), ("dict", dict),
     //                      ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray",
@@ -750,26 +759,30 @@ Any exactly(Any x)
     Any tmp_25 = py::box(str("frozenset"));  SNK_KEEP(tmp_25); SNK_GC();
     Any tmp_26 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("frozenset"))});
             SNK_KEEP(tmp_26); SNK_CHECK_GC(51);
-    Any tmp_27 = py::box(std::pair<Any, Any>{tmp_25, tmp_26});  SNK_KEEP(tmp_27); SNK_GC();
+    Any tmp_27 = py::box(std::pair<Any, Any>{tmp_25,
+            tmp_26});  SNK_KEEP(tmp_27); SNK_GC();
     Any tmp_28 = py::box(str("bytes"));  SNK_KEEP(tmp_28); SNK_GC();
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bytes"))});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(51);
-    Any tmp_30 = py::box(std::pair<Any, Any>{tmp_28, tmp_29});  SNK_KEEP(tmp_30); SNK_GC();
+    Any tmp_30 = py::box(std::pair<Any, Any>{tmp_28,
+            tmp_29});  SNK_KEEP(tmp_30); SNK_GC();
     Any tmp_31 = py::box(str("bytearray"));  SNK_KEEP(tmp_31); SNK_GC();
     Any tmp_32 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bytearray"))});
             SNK_KEEP(tmp_32); SNK_CHECK_GC(51);
-    Any tmp_33 = py::box(std::pair<Any, Any>{tmp_31, tmp_32});  SNK_KEEP(tmp_33); SNK_GC();
+    Any tmp_33 = py::box(std::pair<Any, Any>{tmp_31,
+            tmp_32});  SNK_KEEP(tmp_33); SNK_GC();
     Any tmp_34 = py::box(str("range"));  SNK_KEEP(tmp_34); SNK_GC();
     Any tmp_35 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("range"))});
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_13, tmp_14, tmp_16, tmp_17, tmp_19);
             SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_23, tmp_25, tmp_26, tmp_28, tmp_29);
             SNK_DROP(tmp_31, tmp_32, tmp_4, tmp_5, tmp_7, tmp_8, x); SNK_CHECK(51);
             SNK_GC_WITH(tmp_35);
-    Any tmp_36 = py::box(std::pair<Any, Any>{tmp_34, tmp_35});
-            SNK_KEEP(tmp_36); SNK_DROP(tmp_34); SNK_GC();
+    Any tmp_36 = py::box(std::pair<Any, Any>{tmp_34,
+            tmp_35});  SNK_KEEP(tmp_36); SNK_DROP(tmp_34); SNK_GC();
     Any tmp_37 = py::box(str("type"));  SNK_GC_WITH(tmp_37);
     Any tmp_38 = py::box(&py::type_type);  SNK_CHECK(51); SNK_GC_WITH(tmp_37, tmp_38);
-    Any tmp_39 = py::box(std::pair<Any, Any>{tmp_37, tmp_38});  SNK_KEEP(tmp_39); SNK_GC();
+    Any tmp_39 = py::box(std::pair<Any, Any>{tmp_37,
+            tmp_38});  SNK_KEEP(tmp_39); SNK_GC();
     {
         auto&& held = list<Any>{tmp_3, tmp_6, tmp_9, tmp_12, tmp_15, tmp_18, tmp_21, tmp_24, tmp_27,
                 tmp_30, tmp_33, tmp_36, tmp_39,
@@ -798,7 +811,7 @@ Any exactly(Any x)
 
 Iterator<Any>* _genexpr_60_8_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_60_8", 60, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 60, Iterator<Any>*);
 
     return py::make<dynamic_type_questions::_genexpr_60_8_gen>(_gen_iter);
 }
@@ -869,10 +882,10 @@ void main()
             SNK_DROP(held61_3, snk_u, snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(values_1, x); SNK_CHECK_GC(62);
     // L63: print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), py::box(std::tuple<>{}),
-                py::box(list<Any>()), py::box(true)};  SNK_KEEP(held); SNK_GC();
+                py::box(list<Any>::to_fill()), py::box(true)};  SNK_KEEP(held); SNK_GC();
         for (Any x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(63);
             Any tmp_6 = py::dyn::method_there(site_get_1, kinds);  SNK_KEEP(tmp_6); SNK_CHECK(63);
             Any tmp_7 = py::dyn::type_of(x_2);  SNK_KEEP(tmp_7); SNK_CHECK(63);
@@ -895,7 +908,7 @@ void main()
     }
             SNK_DROP(part_asked);
     bool part_asked_result = or_1;
-    list<Any> part_asked_2;  SNK_KEEP(part_asked_2);
+    list<Any> part_asked_2 = list<Any>::to_fill();  SNK_KEEP(part_asked_2);
     bool or_2 = py::any_is_dict(py::box(part_asked_2));  SNK_GC();
     if (!or_2) {
         bool tmp_10 = py::dyn::is_tuple_value(py::box(part_asked_2));  SNK_CHECK_GC(64);
@@ -910,8 +923,7 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Colour*) self_1, (Any) _dyncls_Colour_members_1, (Colour*) colour_1,
-            (Any) tmp_2, (Any) _add_1, (Any) _dyncls_Word_members_1);
+    SNK_ROOTS((Any) _dyncls_Colour_members_1, (Any) _dyncls_Word_members_1);
 
     ::snk::_dyn_collections::snk_h_init();
     dynamic_type_questions::snk_u_Zudyncls_TwoZd_Zufields =
@@ -919,14 +931,9 @@ void snk_h_top()
     dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu = false;
-    dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED =
-            py::stored_global<Any>(py::dyn::unbound());
-    dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_RED = false;
     dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_type_questions::snk_h_set_Zudyncls_WordZd_ZuZumembers_Zu = false;
-    dynamic_type_questions::snk_u_Zudyncls_WordZd_YES = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_type_questions::snk_h_set_Zudyncls_WordZd_YES = false;
     dynamic_type_questions::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
 
@@ -936,29 +943,29 @@ void snk_h_top()
 
     // L23: class Colour(enum.IntEnum):
     //          RED = 1
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(23);
     dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(23);
 
     dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu = true;
     // L24: RED = 1
-    Colour* self_1 = py::class_object<Colour>();  SNK_KEEP(self_1); SNK_GC();
+    Colour* self_1 = py::class_object<Colour>();  SNK_GC();
     Any _dyncls_Colour_members_1 = dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Colour_members_1);
     Colour* colour_1 = py::init_rooted(py::make<Colour>(), py::box(str("RED")), py::box(Int(1)));
-            SNK_KEEP(colour_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::box(colour_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    Any _add_1 = Colour::_add_(_dyncls_Colour_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(24);
-    dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED = py::stored_global<Any>(_add_1);
+            SNK_CHECK(24); SNK_GC_WITH(colour_1);
+    Any tmp_2 = py::box(colour_1);  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
+    Any _add_1 = Colour::_add_(_dyncls_Colour_members_1, tmp_2);
+            SNK_DROP(_dyncls_Colour_members_1); SNK_CHECK(24);
+    Colour* tmp_3 = py::dyn::to_object<Colour>(_add_1, false);  SNK_CHECK(24); SNK_GC_WITH(tmp_3);
+    dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED = py::stored_global<Colour*>(tmp_3);
             SNK_CHECK(24);
     dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_RED = true;
 
     // L27: class Word(enum.StrEnum):
     //          YES = "yes"
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_DROP(_add_1, _dyncls_Colour_members_1, colour_1, self_1, tmp_1, tmp_2);
-            SNK_CHECK(27); SNK_GC_WITH(tmp_3);
-    dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_3);
+    Any tmp_4 = py::dyn::empty_dict();  SNK_CHECK(27);
+    dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_4);
             SNK_CHECK(27);
 
     dynamic_type_questions::snk_h_set_Zudyncls_WordZd_ZuZumembers_Zu = true;
@@ -968,10 +975,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Word_members_1);
     Word* word_1 = py::init_rooted(py::make<Word>(), py::box(str("YES")), py::box(str("yes")));
             SNK_CHECK(28); SNK_GC_WITH(word_1);
-    Any tmp_4 = py::box(word_1);  SNK_CHECK(28); SNK_GC_WITH(tmp_4);
-    Any _add_2 = Word::_add_(_dyncls_Word_members_1, tmp_4);
+    Any tmp_5 = py::box(word_1);  SNK_CHECK(28); SNK_GC_WITH(tmp_5);
+    Any _add_2 = Word::_add_(_dyncls_Word_members_1, tmp_5);
             SNK_DROP(_dyncls_Word_members_1); SNK_CHECK(28);
-    dynamic_type_questions::snk_u_Zudyncls_WordZd_YES = py::stored_global<Any>(_add_2);
+    Word* tmp_6 = py::dyn::to_object<Word>(_add_2, false);  SNK_CHECK(28); SNK_GC_WITH(tmp_6);
+    dynamic_type_questions::snk_u_Zudyncls_WordZd_YES = py::stored_global<Word*>(tmp_6);
             SNK_CHECK(28);
     dynamic_type_questions::snk_h_set_Zudyncls_WordZd_YES = true;
 
@@ -1119,33 +1127,35 @@ void values::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_19);
     py::trace(t, this->tmp_20);
     py::trace(t, this->tmp_21);
-    py::trace(t, this->tmp_22);
-    py::trace(t, this->tmp_23);
     py::trace(t, this->tmp_24);
     py::trace(t, this->tmp_25);
     py::trace(t, this->tmp_26);
     py::trace(t, this->tmp_27);
-    py::trace(t, this->ordereddict_1);
+    py::trace(t, this->tmp_22);
+    py::trace(t, this->tmp_23);
     py::trace(t, this->tmp_28);
     py::trace(t, this->tmp_29);
-    py::trace(t, this->defaultdict_1);
+    py::trace(t, this->ordereddict_1);
     py::trace(t, this->tmp_30);
-    py::trace(t, this->counter_1);
     py::trace(t, this->tmp_31);
-    py::trace(t, this->deque_1);
+    py::trace(t, this->defaultdict_1);
     py::trace(t, this->tmp_32);
+    py::trace(t, this->counter_1);
     py::trace(t, this->tmp_33);
+    py::trace(t, this->deque_1);
     py::trace(t, this->tmp_34);
     py::trace(t, this->tmp_35);
     py::trace(t, this->tmp_36);
+    py::trace(t, this->tmp_37);
+    py::trace(t, this->tmp_38);
+    py::trace(t, this->tmp_42);
+    py::trace(t, this->tmp_43);
+    py::trace(t, this->tmp_39);
+    py::trace(t, this->tmp_44);
     py::trace(t, this->tmp_40);
     py::trace(t, this->tmp_41);
-    py::trace(t, this->tmp_37);
-    py::trace(t, this->tmp_42);
-    py::trace(t, this->tmp_38);
-    py::trace(t, this->tmp_39);
-    py::trace(t, this->tmp_43);
-    py::trace(t, this->tmp_44);
+    py::trace(t, this->tmp_45);
+    py::trace(t, this->tmp_46);
     py::trace(t, this->inner_1);
     py::trace(t, this->inner_2);
     py::trace(t, this->inner_3);
@@ -1245,10 +1255,10 @@ static const py::dyn::Field snk_dyn_Colour_attrs_[] = {
         const Any& v) { dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu},
-    {"RED", [](Object* ) -> Any { return dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED; },
-        [](Object* , const Any& v) { dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED},
+    {"RED",
+        [](Object* ) -> Any { return py::box(
+        static_cast<Colour*>(dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED)); },
+        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
 };
 static const py::dyn::Param snk_dyn_Colour_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -1267,10 +1277,10 @@ static const py::dyn::Field snk_dyn_Word_attrs_[] = {
         [](Object* , const Any& v) { dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu},
-    {"YES", [](Object* ) -> Any { return dynamic_type_questions::snk_u_Zudyncls_WordZd_YES; },
-        [](Object* , const Any& v) { dynamic_type_questions::snk_u_Zudyncls_WordZd_YES =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_type_questions::snk_u_Zudyncls_WordZd_YES},
+    {"YES",
+        [](Object* ) -> Any { return py::box(
+        static_cast<Word*>(dynamic_type_questions::snk_u_Zudyncls_WordZd_YES)); },
+        [](Object*, const Any&) { py::dyn::over_member("YES"); }},
 };
 static const py::dyn::Param snk_dyn_Word_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

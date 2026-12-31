@@ -48,9 +48,9 @@ f 41 45 1 <module>
 63 7 def main() -> None:
 68 14 main()
 file shapes_b.cycle_.hpp shapes_b.py
-82 9 class Square(Shape):
-97 17 def label(s: Shape) -> str:
-102 18 return "shape #" + str(shapes_a.count)
-f 98 105 17 label
+76 9 class Square(Shape):
+99 17 def label(s: Shape) -> str:
+104 18 return "shape #" + str(shapes_a.count)
+f 100 107 17 label
 file shapes_b.cycle_.hpp shapes_a.py
 41 6 class Shape:

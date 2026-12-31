@@ -1,0 +1,5 @@
+snakehead-interface 1
+module time (../../stdlib/time.py)
+imports 
+def perf_counter() -> float: noalloc
+cpp-interface c847da76ab14032425361b4b83604a3a

@@ -119,7 +119,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_pop_none_calls::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>());  SNK_GC();
+    dict_pop_none_calls::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>::to_fill());
 
     dict_pop_none_calls::main();  SNK_CHECK(45);
 }

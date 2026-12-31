@@ -1,0 +1,8 @@
+snakehead-interface 1
+module _dyn_itertools (../../stdlib/_dyn_itertools.py)
+imports 
+def _starmap(function: Any, iterable: Any) -> Any: may raise Exception; may allocate; escapes function, iterable
+def starmap(function: Any, iterable: Any) -> Any: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes function, iterable
+def _starred(function: Any, iterable: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes function, iterable
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface f63972b4852725cdfdbf9b6f1eea697d

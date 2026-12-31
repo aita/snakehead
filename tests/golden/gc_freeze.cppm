@@ -30,7 +30,7 @@ struct Node : Object {
     Int n{};
     py::member<Node> next{};
     str name{};
-    list<str> tags{};
+    list<str> tags = py::unfilled<list<str>>();
     Int size{};
 
     // L11: def __init__(self, n: int, next: Node | None = None) -> None:

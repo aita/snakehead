@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The VM's generator (compiler/ocaml/src/vm/vmgen.ml), but for the host glue and reflect.fields(): reads
-a program's HIR and makes the image `snakehead vm --from-hir` writes, byte for byte, or says what it does not
+a program's HIR and makes the image `snakehead build --vm -X from-hir` writes, byte for byte, or says what it does not
 generate yet (docs/design/self-hosting-vm.md).
 """
 
@@ -9,7 +9,10 @@ from __future__ import annotations
 from hir.hir import (
     Assign,
     Await,
+    Call,
+    CBuiltin,
     Cls,
+    Comp,
     Expr,
     Func,
     Handler,
@@ -22,23 +25,35 @@ from hir.hir import (
     Raise,
     Return,
     Stmt,
+    TAny,
     TClass,
+    TDict,
+    TFrozenSet,
     TGen,
     TIter,
+    TList,
+    TOptional,
     Try,
+    TSet,
+    TStr,
     TTuple,
+    TTupleOf,
+    TUnion,
     Ty,
     Var,
     Yield,
     YieldFrom,
+    children,
     generic_of,
     is_bridge,
     shown_own,
     stmt_blocks,
+    stmt_exprs,
 )
+from syntax.made import written_name
 from vm.image import Unsupported
 from vm.vm_class import compile_dc_init, emit_class, ordered_classes
-from vm.vm_code import Code, Frame, Locals, emit_func
+from vm.vm_code import SENT, Code, Frame, Locals, emit_func
 from vm.vm_expr import func_link
 from vm.vm_layout import link_name, meth_link, note_own, note_std, refuse_hosts
 from vm.vm_ops import GEN, LOADNIL, NEWTUP, RET0
@@ -46,6 +61,7 @@ from vm.vm_stmt import stmts
 from vm.vm_types import (
     BOOL,
     BOUND,
+    SHARED,
     ClassInstance,
     ClosureInstance,
     FuncInstance,
@@ -54,6 +70,7 @@ from vm.vm_types import (
     class_link,
     combination,
     constrained_args,
+    dict_key_ok,
     has_tvar,
     in_instance,
     tuple_type,
@@ -175,7 +192,7 @@ def shown_name(f: Func) -> str:
     if f.traceback_name is not None:
         return f.traceback_name
     # (a built-in as a value, stdlib/_dyn_builtins.py: max, where the module calls it max_)
-    return f.name.removesuffix("_") if f.module == "_dyn_builtins" and len(f.name) > 1 else f.name
+    return f.name.removesuffix("_") if f.module == "_dyn_builtins" and len(f.name) > 1 else written_name(f.name)
 
 
 def compile_func(g: Gen, file: str, f: Func) -> None:
@@ -278,17 +295,81 @@ def meth_body(g: Gen, file: str, link: str, m: Meth, of: Meth, owner: Cls) -> No
     code = compile_body(g, of.params, of.result, block_yields(of.body), of.body, TClass(owner.index), [], False)
     g.cur_self = None
     shown = shown_own(m.name.removeprefix("$set_")) if m.traceback_name is None else m.traceback_name
-    name = f"{generic_of(m.cls).name}.{shown}"
+    name = f"{written_name(generic_of(m.cls).name)}.{shown}"
     # (no file for a method the compiler made, whose frame no traceback shows)
     where = "" if m.name.startswith("$dflt_") or m.name.startswith("$new_") or is_bridge(m) else file
     emit_func(g, Frame(link, shown, name, where, m.loc[0], 1 + len(of.params), of.params, of.result), code)
 
 
+def note_dicts(t: Ty) -> None:
+    """The dicts in a type that a typed one of them would be for dynamic code to read (vm_types.SHARED)."""
+    match t:
+        case TDict(TStr(), TAny()):
+            return
+        case TDict(k, v):
+            if dict_key_ok(k):
+                SHARED[t] = True
+            note_dicts(v)
+        case TList(e) | TSet(e) | TFrozenSet(e) | TTupleOf(e) | TOptional(e, _):
+            note_dicts(e)
+        case TTuple(ts):
+            for u in ts:
+                note_dicts(u)
+        case TUnion(ms):
+            for u in ms:
+                note_dicts(u)
+        case _:
+            pass
+
+
+def shared_in(x: Expr) -> None:
+    match x.e:
+        case Call(CBuiltin(built), [y]) if built.op == "dynamic" and built.name == "reflist":
+            note_dicts(y.ty)
+        case Comp(body, _):
+            shared_of(body)
+        case _:
+            pass
+    for y in children(x):
+        shared_in(y)
+
+
+def shared_of(body: list[Stmt]) -> None:
+    """The types of dicts that an Any is made of in these statements."""
+    for s in body:
+        for x in stmt_exprs(s):
+            shared_in(x)
+        for b in stmt_blocks(s):
+            shared_of(b)
+
+
 def compile_program(p: Program) -> bytearray:
-    BOUND.clear()
     note_std(p)
     note_own(p)
-    g = Gen(p)
+    SHARED.clear()
+    SENT.clear()
+    for m in p.modules:
+        if m.main is not None:
+            shared_of(m.main.body)
+        for f in m.funcs + m.closures + m.method_closures:
+            shared_of(f.body)
+        for c in m.classes:
+            for meth in c.methods:
+                shared_of(meth.body)
+    if len(SHARED) > 0:
+        try:
+            g = Gen(p)
+            image = generated(g, p)
+            if not any(n.startswith("import.") for n in g.image.natives.index):  # (with images of other modules, each dict is as its type alone says)
+                return image
+        except Unsupported:
+            pass
+        SHARED.clear()
+    return generated(Gen(p), p)
+
+
+def generated(g: Gen, p: Program) -> bytearray:
+    BOUND.clear()
     root = p.modules[p.root]
     for m in p.modules:
         g.files[m.name] = file_of(p, m is root, m.file)

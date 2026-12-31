@@ -132,7 +132,7 @@ template <class T> list<T> read_all(fn<T(str)> parse, str text)
 {
     SNK_DEF("read_all", 23, list<T>);
 
-    list<T> comp;
+    list<T> comp = list<T>::to_fill();
     {  SNK_ROOTS(parse, text, comp, (py::shadow::ErasedWide) held, (str) x);
         auto&& held = text.split();  SNK_KEEP(held); SNK_GC();
         for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(24);
@@ -160,7 +160,7 @@ template <class S, class T> list<T> convert(list<S> xs, fn<T(S)> f)
 {
     SNK_DEF("convert", 31, list<T>);
 
-    list<T> comp;  SNK_ROOTS(xs, f, comp, (S) x);
+    list<T> comp = list<T>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, comp, (S) x);
     for (S x : xs) {  SNK_KEEP(x); SNK_GC_POLL(32);
         // L32: [f(x) for x in xs]
         T result_1 = f(x);  SNK_CHECK(32);

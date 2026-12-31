@@ -38,7 +38,7 @@ SNK_SMALL void Node::init_(Int n, Node* below)
     py::store(this, this->n, py::stored<Int>(this, n));
     py::store(this, this->below, below);
     py::store(this, this->more, py::stored<dict<str, list<Int>>>(this,
-            dict<str, list<Int>>{{"a", list<Int>{n}}, {"b", list<Int>()}}));  SNK_GC_WITH(this);
+            dict<str, list<Int>>{{"a", list<Int>{n}}, {"b", list<Int>::to_fill()}}));
 }
 
 counting::counting(Node* node) : node(node) {}
@@ -160,7 +160,7 @@ SNK_SMALL list<Node*> listed(std::variant<Node*, Int, list<Node*>> value)
 {
     SNK_DEF("listed", 54, list<Node*>);
 
-    return value.index() == 2 ? *std::get_if<2>(&value) : list<Node*>();
+    return value.index() == 2 ? *std::get_if<2>(&value) : list<Node*>::to_fill();
 }
 
 // L58: def length() -> int:
@@ -209,8 +209,8 @@ void work(Int k)
                         Node* node_2 = py::init_rooted(py::make<Node>(), k, nullptr);
                                 SNK_CHECK(76);
                         list<Node*> part_display{node_2};  SNK_KEEP(part_display);
-                        list<Node*> comp;  SNK_KEEP(comp);
-                        const bool comp_own_1 = comp.unshared();
+                        list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
+                        py::ListNote comp_own_1 = comp.look();
                         list<Node*> listed_1 = threads_first_start::listed(
                                 py::load_global(threads_first_start::EITHER));  SNK_CHECK(76);
                         for (Node* elt : listed_1) {  SNK_GC_WITH(listed_1, elt);
@@ -272,7 +272,7 @@ void run(Int threads)
 {
     SNK_DEF("run", 88, void);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
     // L89: [Thread(target=work, args=(k,)) for k in range(threads)]
     Int k_from_1 = Int(0);
     Int k_to_1 = threads;
@@ -362,7 +362,7 @@ void main()
     //       )
     Int length_2 = threads_first_start::length();  SNK_KEEP(length_2); SNK_CHECK(104);
     Int result_2 = py::load_global(threads_first_start::ADD)(Int(0));
-            SNK_KEEP(result_2); SNK_CHECK_GC(104);
+            SNK_KEEP(result_2); SNK_CHECK_GC(103);
     Int tmp_2 = py::next_or_stop(py::load_own_global(threads_first_start::COUNT));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(106);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
@@ -381,7 +381,7 @@ void main()
                     (
                     []() noexcept { static constexpr py::bigint::Constant<7> k{
                     &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                    return py::bigint::constant_int(k); }()));  SNK_CHECK_GC(106);
+                    return py::bigint::constant_int(k); }()));  SNK_CHECK_GC(103);
     // L110: print(len(held), sum(held), len(listed(EITHER)))
     Int snk_u = py::len(held);  SNK_KEEP(snk_u);
     Int snk_u_1 = py::list_sum(held);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -403,7 +403,7 @@ void main()
     Int length_3 = threads_first_start::length();  SNK_KEEP(length_3); SNK_CHECK(116);
     py::print(
             py::line_arg(length_3), py::len(held), kept != none ?
-            py::load(kept->n) : Int(-1));  SNK_DROP(held, kept); SNK_CHECK_GC(118);
+            py::load(kept->n) : Int(-1));  SNK_DROP(held, kept); SNK_CHECK_GC(115);
 }
 
 // threads_first_start.py's top, which the initialisation runs.
@@ -456,8 +456,8 @@ void snk_h_top()
             (
             []() noexcept { static constexpr py::bigint::Constant<7> k{&py::bigint::Big::gc_type, 7,
             7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())));
-    py::store_global(threads_first_start::LATER, py::stored_global<list<Node*>>(list<Node*>()));
-            SNK_GC();
+    py::store_global(threads_first_start::LATER,
+            py::stored_global<list<Node*>>(list<Node*>::to_fill()));
 
     threads_first_start::main();  SNK_CHECK(122);
 }
@@ -500,7 +500,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->more);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void counting::trace_fields(py::Tracer& t) const
 {

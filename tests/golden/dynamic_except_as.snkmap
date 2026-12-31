@@ -19,61 +19,61 @@ l 45 48
 l 49 50
 f 28 51 6 after_clause
 54 18 def in_loop():
-58 19 e = 1
-61 20 for i in range(3):
-65 21 try:
-67 22 print(i, e)
-l 66 69
-70 24 print("unbound:", x)
-l 70 71
-72 25 try:
+59 19 e = 1
+62 20 for i in range(3):
+67 21 try:
+69 22 print(i, e)
+l 68 71
+72 24 print("unbound:", x)
+l 72 73
+74 25 try:
 75 26 if i == 1:
-77 27 continue
-81 28 raise ValueError(str(i))
-l 73 83
-85 29 except ValueError as e:
-89 30 if i == 2:
-91 31 break
-l 86 94
-95 29 except ValueError as e:
-l 95 96
-l 84 99
-100 25 try:
-106 32 return i
-f 55 108 18 in_loop
-111 35 def left_by_raise():
-115 36 e = 1
-117 37 try:
-118 38 try:
-120 39 raise ValueError("b")
-l 119 121
-122 40 except ValueError as e:
-125 41 raise KeyError("k")
-l 123 126
-127 40 except ValueError as e:
-l 127 128
-l 122 129
-l 118 130
-131 43 try:
-133 44 print(e)
-l 132 135
-136 46 print("unbound:", x)
-l 136 137
-l 131 138
-f 112 139 35 left_by_raise
-142 49 def not_run():
-146 50 e = 1
-148 51 try:
-l 149 149
-150 53 except ValueError as e:
-l 151 152
+76 27 continue
+80 28 raise ValueError(str(i))
+l 75 82
+84 29 except ValueError as e:
+86 30 if i == 2:
+87 31 break
+l 85 90
+91 29 except ValueError as e:
+l 91 92
+l 83 95
+96 25 try:
+102 32 return i
+f 55 110 18 in_loop
+113 35 def left_by_raise():
+117 36 e = 1
+119 37 try:
+120 38 try:
+122 39 raise ValueError("b")
+l 121 123
+124 40 except ValueError as e:
+127 41 raise KeyError("k")
+l 125 128
+129 40 except ValueError as e:
+l 129 130
+l 124 131
+l 120 132
+133 43 try:
+135 44 print(e)
+l 134 137
+138 46 print("unbound:", x)
+l 138 139
+l 133 140
+f 114 141 35 left_by_raise
+144 49 def not_run():
+148 50 e = 1
+150 51 try:
+l 151 151
+152 53 except ValueError as e:
 l 153 154
-l 150 155
-157 55 return e
-f 143 159 49 not_run
-162 58 after_clause()
-168 59 print(in_loop())
-170 60 left_by_raise()
-172 61 print(not_run())
-f 163 174 1 <module>
-178 58 after_clause()
+l 155 156
+l 152 157
+159 55 return e
+f 145 161 49 not_run
+164 58 after_clause()
+170 59 print(in_loop())
+172 60 left_by_raise()
+174 61 print(not_run())
+f 165 176 1 <module>
+180 58 after_clause()

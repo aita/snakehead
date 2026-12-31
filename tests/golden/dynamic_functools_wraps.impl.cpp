@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -35,12 +36,10 @@ Any _decorated_w_closure_3::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn
     SNK_DEF("w", 5, Any);
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
-    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
-            SNK_ROOTS(_dyn_a, _dyn_k, a, k, (Any) tmp_1);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(a);
     // L6: return f(*a, **k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-            SNK_DROP(_dyn_a, _dyn_k, a, k, tmp_1); SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(6);
+    Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(6);
     return tmp_2;
 }
 
@@ -68,29 +67,17 @@ Any log(Any f)
     return w;
 }
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L8: @log def area(x):
 SNK_SMALL Any _decorated_area(Any x)
 {
     return x;
 }
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L10: def plain(x):
 SNK_SMALL Any plain(Any x)
 {
     return x;
 }
-
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
 
 Any go_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
@@ -100,33 +87,31 @@ Any go_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
             "_snk_plain_dynamic_functools_wraps_M_snk_as_go"};
     Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
-            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
     // L14: log
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_functools_wraps_M_snk_as_go_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_DROP(_dyn_a, _dyn_k, a, k, self, tmp_1, tmp_2, tmp_3); SNK_CHECK(14);
-            SNK_GC_WITH(tmp_4);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, self); SNK_CHECK_GC(14);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(14);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(14);
     return tmp_4;
 }
 
 // L14: log def go(self, x):
 Any _snk_function_dynamic_functools_wraps_M_snk_as_go()
 {
-    SNK_DEF("_snk_function_dynamic_functools_wraps_M_snk_as_go", 14, Any);
+    SNK_DEF("<class>M", 14, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) go);
 
-    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go = go_closure_4{};  SNK_ROOTS(go);
+    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go =
+            fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(go_closure_4{});
+            SNK_KEEP(go); SNK_GC();
     // L14: log
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(go),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{
-            "_snk_function_dynamic_functools_wraps_M_snk_as_go.<locals>.go", ps, 3}; return &info;
-            }(),
+            static constexpr py::dyn::FuncInfo info{"M.go", ps, 3}; return &info; }(),
             [](
             const fn<Any(Any, tuple_of<Any>,
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
@@ -135,10 +120,6 @@ Any _snk_function_dynamic_functools_wraps_M_snk_as_go()
             SNK_DROP(go); SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
-
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
 
 Any snk_u_Zudecorated_wZd_2_closure_5::operator()(Any x)
 {
@@ -176,15 +157,24 @@ Any twice(Any f)
     return w;
 }
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L24: @log def fact(n):
 SNK_SMALL Any _decorated_fact(Any n)
 {
-    SNK_DEF("fact", 24, Any);  SNK_ROOTS(n, (Any) value_1, (Any) snk_u);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(n, py::box(Int(2)), is_1))
+                break;
+            if (is_1) {
+                return py::box(Int(1));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"fact", snk_file_, 24};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n, (Any) value_1, (Any) snk_u);
     // L25: return 1 if n < 2 else n * fact(n - 1)
     bool tmp_1 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK_GC(25);
     Any value_1;
@@ -201,10 +191,6 @@ SNK_SMALL Any _decorated_fact(Any n)
     }
     return value_1;
 }
-
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
 
 // L29: def late(x):
 SNK_SMALL Any late(Any x)
@@ -285,10 +271,13 @@ void snk_h_top()
                     (Any) held37_2, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) held37_4,
                     (Any) result_1, (Any) held38, (Any) tmp_17, (Any) wraps_1, (Any) held38_2);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
+    dynamic_functools_wraps::area = py::stored_global<Any>(py::dyn::unbound());
     dynamic_functools_wraps::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_functools_wraps::snk_u_Zudyncls_MZd_go = py::stored_global<Any>(py::dyn::unbound());
     dynamic_functools_wraps::snk_h_set_Zudyncls_MZd_go = false;
     dynamic_functools_wraps::t = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_functools_wraps::fact = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_functools_wraps::snk_h_set_fact = false;
     // L8: log
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_functools_wraps::_decorated_area>,
@@ -356,7 +345,7 @@ void snk_h_top()
     Any held16_3 = py::dyn::getitem(tmp_6, py::box(Int(1)));  SNK_KEEP(held16_3); SNK_CHECK_GC(16);
     py::print_in_turn(held16, held16_2, held16_3);  SNK_CHECK_GC(16);
     // L23: t = twice(lambda x: x + 1); print(t(1), t.__name__)
-    Any tmp_7 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_7 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -460,7 +449,7 @@ void snk_h_top()
     py::print_in_turn(held37, held37_2, held37_3, held37_4);  SNK_CHECK_GC(37);
 
     // L38: print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-    Any result_1 = lambda_closure_1{}();  SNK_KEEP(result_1); SNK_CHECK_GC(38);
+    Any result_1 = fn<Any()>::anew(lambda_closure_1{})();  SNK_KEEP(result_1); SNK_CHECK_GC(38);
     Any held38 = py::dyn::getattr(site_name_10, result_1);  SNK_KEEP(held38); SNK_CHECK(38);
     Any tmp_17 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_functools_wraps::late>,
@@ -472,7 +461,7 @@ void snk_h_top()
             SNK_KEEP(tmp_17); SNK_CHECK_GC(38);
     Any wraps_1 = ::snk::_dyn_functools::wraps(tmp_17, Any(), Any());
             SNK_KEEP(wraps_1); SNK_CHECK_GC(38);
-    Any tmp_18 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
+    Any tmp_18 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),

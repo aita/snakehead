@@ -43,7 +43,7 @@ SNK_SMALL bool E::eq_(E* o)
 // L14: def __eq__(self, o: object) -> bool:
 Int E::hash_()
 {
-    SNK_DEF("__hash__", 14, Int);
+    SNK_DEF_LEAF("__hash__", 14, Int);
 
     // L14: def __eq__(self, o: object) -> bool:
     //          return True
@@ -72,7 +72,7 @@ void snk_h_top()
         py::print(tmp_2);  SNK_GC();
     } SNK_EXCEPT(TypeError) {
         py::print("no key");  SNK_GC();
-    } SNK_END_TRY
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     SNK_TRY {
                 SNK_KEEP(e_obj);
         // L23: print(hash(E()))

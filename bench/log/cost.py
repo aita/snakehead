@@ -52,7 +52,7 @@ def main() -> int:
     ap.add_argument("--update", action="store_true")
     a = ap.parse_args()
     out = ROOT / "build" / "bench-log"
-    built = subprocess.run([str(a.snakehead), "build", str(HERE / "calls.py"), "--release", "-o", str(out)], capture_output=True, text=True, cwd=ROOT)
+    built = subprocess.run([str(a.snakehead), "build", str(HERE / "calls.py"), "--release", "--build-dir", str(out)], capture_output=True, text=True, cwd=ROOT)
     if built.returncode != 0:
         raise SystemExit(built.stderr)
     exe = next(p for p in out.rglob("calls*") if p.name in ("calls", "calls.exe"))

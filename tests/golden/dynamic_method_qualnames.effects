@@ -1,17 +1,17 @@
-f.<locals>.B.g: noraise; may allocate: line 6 makes a function value, which allocates
+f.<locals>.B.g: may raise BaseException; may allocate: line 6 makes a function value, which allocates
 f.<locals>.B.s: noraise; noalloc
 f.<locals>.B.c: noraise; noalloc
 f.<locals>.B.__call__: noraise; noalloc
 f: noraise; noalloc
 outer.<locals>.inner.<locals>.D.m: noraise; noalloc
-outer: noraise; may allocate: line 15 makes a function value, which allocates
+outer: may raise BaseException; may allocate: line 15 makes a function value, which allocates
 A.mk.<locals>.L.q: noraise; noalloc
 A.In.k: noraise; noalloc
 A.mk: noraise; may allocate: line 26 allocates a A.mk.<locals>.L object (it escapes: returned at line 26)
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which runs a dynamic operation, which may do anything (line 27)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 27 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 0 calls $init, which runs a dynamic operation, which may do anything (line 27)
 lambda (line 31): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything
-lambda (line 31): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 calls outer, which makes a function value, which allocates (line 15)
+lambda (line 31): may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 calls outer, which makes a function value, which allocates (line 15)
 lambda (line 31): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything
 lambda (line 31): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 calls A.mk, which allocates a A.mk.<locals>.L object (it escapes: returned at line 26) (line 26)
 lambda (line 31): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything

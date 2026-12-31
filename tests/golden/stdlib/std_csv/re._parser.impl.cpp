@@ -104,7 +104,7 @@ SNK_SMALL bool Tokenizer::match(str char_)
 {
     SNK_LIB_FRAME(bool);
 
-    if (this->next == Optional<str>{py::some, char_}) {  SNK_ROOTS_IN(py::ctx(), this);
+    if (this->next == char_) {  SNK_ROOTS_IN(py::ctx(), this);
         _advance();  SNK_CHECK(390);
         return true;
     }
@@ -391,9 +391,9 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
 
     Tokenizer* s = py::init_rooted(py::make<Tokenizer>(), source, istext);
             SNK_KEEP(s); SNK_DROP(source); SNK_CHECK(1066);
-    list<str> literals;  SNK_KEEP(literals);
-    list<Int> indices;  SNK_KEEP(indices);
-    list<str> literal;  SNK_KEEP(literal);
+    list<str> literals = list<str>::to_fill();  SNK_KEEP(literals);
+    list<Int> indices = list<Int>::to_fill();  SNK_KEEP(indices);
+    list<str> literal = list<str>::to_fill();  SNK_KEEP(literal);
     while (true) {
         Optional<str> this_ = s->get();  SNK_KEEP(this_); SNK_CHECK(1071);
         if (this_ == none) {

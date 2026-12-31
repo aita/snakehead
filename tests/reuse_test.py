@@ -7,11 +7,11 @@ wrote (Implicit, "instances reused across runs"); SNAKEHEAD_INFER_RESTART=1 make
 the whole program again. The normal mode also settles most records within a run, checking again only what
 read them (Implicit, "records settled within a run"), which the other does not. Both modes run over:
 
-- the programs of tests/infer: `snakehead check --show-inferred`, then `snakehead annotate` on a copy
-  (the file it writes and the record, snakehead.hints), then `--show-inferred` again with that
+- the programs of tests/infer: `snakehead check --report=types`, then `snakehead annotate` on a copy
+  (the file it writes and the record, snakehead.hints), then `--report=types` again with that
   record present (the recorded hints inferred again);
 - the corpus programs and tests/cases with their hints stripped (parameters, results, and
-  annotated assignments inside functions): `--show-inferred`, whatever it gives, an error too;
+  annotated assignments inside functions): `--report=types`, whatever it gives, an error too;
 - generated programs where each group of definitions settles four records.
 
 The output (stdout, stderr and the exit code) must be the same in both modes. The test also
@@ -180,7 +180,7 @@ def main() -> int:
         # the programs of tests/infer, then annotate and the record
         def written(p: Path) -> None:
             nonlocal failed
-            same(p.name, [snakehead, "check", "--no-ast-compare", "--show-inferred", str(p)], ROOT)
+            same(p.name, [snakehead, "check", "-X", "no-ast-compare", "--report=types", str(p)], ROOT)
             da, db = t / "a" / p.stem, t / "b" / p.stem
             for d in (da, db):
                 d.mkdir(parents=True)
@@ -192,7 +192,7 @@ def main() -> int:
                         with lock:
                             print(f"FAIL annotate {p.name}: {f} differs between reuse and restarts")
                             failed += 1
-                same(f"{p.name} with its record", [snakehead, "check", "--no-ast-compare", "--show-inferred", p.name], da, db)
+                same(f"{p.name} with its record", [snakehead, "check", "-X", "no-ast-compare", "--report=types", p.name], da, db)
         list(pool.map(written, sorted((ROOT / "tests" / "infer").glob("*.py"))))
 
         # corpus programs and tests/cases without their hints
@@ -207,14 +207,14 @@ def main() -> int:
                 return
             q = stripped / f"{p.parent.name}_{p.name}"
             q.write_text(src, encoding="utf-8")
-            same(f"{p.relative_to(ROOT).as_posix()} without hints", [snakehead, "check", "--no-ast-compare", "--show-inferred", q.name], stripped)
+            same(f"{p.relative_to(ROOT).as_posix()} without hints", [snakehead, "check", "-X", "no-ast-compare", "--report=types", q.name], stripped)
         list(pool.map(unhinted, programs))
 
         # generated programs
         for groups in (1, 3, 8):
             q = t / f"generated{groups}.py"
             q.write_text(generated(groups), encoding="utf-8")
-            same(f"generated, {groups} groups", [snakehead, "check", "--no-ast-compare", "--show-inferred", q.name], t)
+            same(f"generated, {groups} groups", [snakehead, "check", "-X", "no-ast-compare", "--report=types", q.name], t)
     if reused == 0 or settled == 0:
         print(f"FAIL {reused} instances reused, {settled} records settled within a run: one of the two is not compared")
         failed += 1

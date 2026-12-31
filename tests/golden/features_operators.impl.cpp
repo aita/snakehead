@@ -164,9 +164,8 @@ void builtins()
     Int tmp_8 = py::round_float(-2.5);  SNK_KEEP(tmp_8); SNK_CHECK_GC(57);
     py::print(tmp_5, tmp_6, tmp_7, tmp_8, py::round_int_digits(1234, -2), py::abs(-2.5));
             SNK_CHECK_GC(57);
-    py::print(py::format(py::format_int(255, "#x")), py::format(py::format_int(10, "#b")),
-            py::format(py::format_int(8, "#o")), py::format(py::format_int(42, ">6")),
-            py::format(py::format_int(255, "x")), py::format(py::fixed(1234.5, 2)));
+    py::print(py::format_int(255, "#x"), py::format_int(10, "#b"), py::format_int(8, "#o"),
+            py::format_int(42, ">6"), py::format_int(255, "x"), py::format(py::fixed(1234.5, 2)));
             SNK_CHECK_GC(58);
     py::print(py::hash_int(42), py::hash_float(2.0), py::hash_bool(true),
             py::hash_tuple(std::pair<Int, Int>{1, 2}));  SNK_CHECK_GC(59);
@@ -192,7 +191,7 @@ void builtins()
     SNK_REQUIRE(arg0.item("name", item_1), 62);
     str formatted = py::format(item_1);  SNK_KEEP(formatted); SNK_GC();
     py::print(formatted, py::format("a", " ", py::format_int(2, "d")),
-            py::format(py::format_float(3.14159, "5.2f")));  SNK_DROP(formatted); SNK_CHECK_GC(62);
+            py::format_float(3.14159, "5.2f"));  SNK_DROP(formatted); SNK_CHECK_GC(62);
     // L63: print("{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
     list<Int> arg0_2{10, 20};
     dict<str, Int> arg1 = dict<str, Int>{{"x", 99}};

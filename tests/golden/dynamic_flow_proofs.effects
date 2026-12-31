@@ -138,6 +138,7 @@ StrEnum.zfill: may raise AttributeError, TypeError, ValueError, IndexError, KeyE
 Box.__init__: noraise; noalloc
 Other.__init__: noraise; noalloc
 N.__init__: noraise; noalloc
+N.__repr__: noraise; may allocate: line 27 allocates a str
 Sink.__init__: noraise; noalloc
 Sink.write: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 39 runs a dynamic operation, which may do anything
 Sink.flush: noraise; noalloc
@@ -149,13 +150,13 @@ a_str: noraise; noalloc
 a_node: noraise; noalloc
 show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 72 runs a dynamic operation, which may do anything
 one: noraise; noalloc
-member: may raise NameError, TypeError; noalloc
+member: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
 words: noraise; noalloc
 numbers: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 88 allocates a list
-iterators: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 109 makes a function value, which allocates
+iterators: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 109 makes a function value, which allocates
 used: noraise; noalloc
 walrus: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 122 allocates a N object (it escapes: passed to N(), which keeps it at line 122)
 calls_back: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 133 allocates a str
 through_an_else: noraise; noalloc
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 calls $init, which runs a dynamic operation, which may do anything (line 9)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 9 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 6 calls $init, which runs a dynamic operation, which may do anything (line 9)

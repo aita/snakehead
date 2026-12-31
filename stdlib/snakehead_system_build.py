@@ -36,6 +36,7 @@ ffibuilder.cdef("""
     int64_t sys_open_as(const char *path, int64_t flags, int64_t mode);
     int64_t sys_open_flag(int64_t which);
     int64_t sys_check(int64_t fd);
+    int64_t sys_look(int64_t fd);
     int64_t sys_close(int64_t fd);
     int64_t sys_size_left(int64_t fd);
     int64_t sys_isatty(int64_t fd);
@@ -169,7 +170,7 @@ ffibuilder.set_source("snakehead_system", r"""
 #endif
 #include <time.h>
 #include <unistd.h>
-#if defined(__APPLE__) || defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__)
 #include <sys/random.h>
 #endif
 #define SYS_THREAD _Thread_local
@@ -488,6 +489,26 @@ static int64_t sys_check(int64_t fd)
     if (S_ISDIR(st.st_mode))
         return -sys_code(EISDIR);
     return !S_ISREG(st.st_mode);
+#endif
+}
+
+/* The same with a file's size: 0 for one whose read may wait, 1 and the bytes of a file on a disk */
+static int64_t sys_look(int64_t fd)
+{
+#if defined(_WIN32)
+    struct _stat64 st;
+    int r = 0;
+    SYS_QUIET(r = _fstat64((int)fd, &st));
+    if (r < 0)
+        return sys_error();
+    return (st.st_mode & _S_IFMT) != _S_IFREG ? 0 : 1 + (int64_t)st.st_size;
+#else
+    struct stat st;
+    if (fstat((int)fd, &st) < 0)
+        return sys_error();
+    if (S_ISDIR(st.st_mode))
+        return -sys_code(EISDIR);
+    return !S_ISREG(st.st_mode) ? 0 : 1 + (int64_t)st.st_size;
 #endif
 }
 
@@ -1353,13 +1374,18 @@ static int64_t sys_random(int64_t n)
     int64_t at = 0;
     if (sys_room((size_t)n) == NULL)
         return -sys_code(ENOMEM);
+#if defined(__APPLE__)   /* (iOS has no getentropy()) */
+    arc4random_buf(sys_bytes, (size_t)n);
+    at = n;
+#else
     while (at < n) {   /* (getentropy gives 256 bytes at most) */
         int64_t k = n - at < 256 ? n - at : 256;
         if (getentropy(sys_bytes + at, (size_t)k) < 0)
             return sys_error();
         at += k;
     }
-    return n;
+#endif
+    return at;
 }
 
 extern char **environ;
@@ -1430,7 +1456,7 @@ static int64_t sys_pwrite(int64_t fd, const char *data, int64_t n, int64_t offse
 static int64_t sys_copy(int64_t from, int64_t to)
 {
     int64_t n, at = 0;
-#if defined(__linux__)
+#if defined(__linux__) && (!defined(__ANDROID__) || __ANDROID_API__ >= 34)
     /* (refused between some file systems, and 0 for a file whose size is not known, as of /proc) */
     ssize_t k = copy_file_range((int)from, NULL, (int)to, NULL, (size_t)1 << 30, 0);
     if (k > 0)

@@ -48,7 +48,7 @@ void snk_h_top()
                     (Any) held17, (Any) held17_2, (Any) tmp_5, (Any) held17_3, (Any) tmp_6,
                     (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) make_item_1,
                     (py::shadow::ErasedWide) held_2, (Any) args_item_1, (Any) make_1, (Any) args_1,
-                    (Any) tmp_8, (Any) tmp_9);
+                    (Any) tmp_8);
     ::snk::_dyn_collections::snk_h_init();
 
     // L5: d = defaultdict()
@@ -128,12 +128,11 @@ void snk_h_top()
                         // L21: print(make(*args))
                         Any make_1 = dynamic_defaultdict_inside::make;  SNK_KEEP(make_1);
                         Any args_1 = dynamic_defaultdict_inside::args;  SNK_KEEP(args_1);
-                        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "args*1", {args_1});
-                                SNK_KEEP(tmp_8); SNK_CHECK(21);
+                        Any tmp_8 = py::dyn::positional_of(args_1);  SNK_KEEP(tmp_8); SNK_CHECK(21);
                         Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                                SNK_KEEP(tmp_9); SNK_CHECK(21);
-                        Any tmp_10 = py::dyn::run(py::dyn::Op(37), "/*", {make_1, tmp_8, tmp_9});
-                                SNK_DROP(args_1, make_1, tmp_8, tmp_9); SNK_CHECK(21);
+                                SNK_DROP(args_1); SNK_CHECK(21);
+                        Any tmp_10 = py::dyn::call_spread(make_1, tmp_8, tmp_9);
+                                SNK_DROP(make_1, tmp_8); SNK_CHECK(21);
                         py::print(tmp_10);  SNK_CHECK(21);
                     } SNK_EXCEPT(TypeError, err) {
                         // L23: print(err)

@@ -30,6 +30,7 @@
 #include <map>
 #include <mutex>
 #include <set>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -82,6 +83,27 @@
 #else
 #define SNAKEHEAD_GC_PREFETCH(p) static_cast<void>(p)
 #endif
+
+namespace snakehead::detail {
+int write_whole(bool err, std::string_view text);   // (str.hpp: text.cpp)
+}
+
+namespace snakehead::gc {
+namespace {
+
+/* Bytes of a cell that its caller writes at once, all of them: they are not cleared before. */
+struct Gap {
+    std::size_t from = 0, size = 0;
+};
+void clear_around(void *p, std::size_t bytes, Gap gap) noexcept
+{
+    std::memset(p, 0, gap.size == 0 ? bytes : gap.from);
+    if (gap.size != 0)
+        std::memset(static_cast<char *>(p) + gap.from + gap.size, 0, bytes - gap.from - gap.size);
+}
+
+}  // namespace
+}  // namespace snakehead::gc
 
 #include "space.inc"
 
@@ -351,6 +373,7 @@ struct Records {
     } runs_at[size_classes];
 #endif
     std::map<std::uintptr_t, Large> larges;
+    std::vector<std::map<std::uintptr_t, Large>::node_type> spare_nodes;  /* of ones freed: the next ones' */
     Stack grey;
     /* The barrier's log: what was stored into the heap (and what was made)
      * while the mark under way was open, not marked yet. The collector marks
@@ -576,12 +599,12 @@ std::size_t run_pages_for(std::size_t bytes) noexcept
  * memory): of a page of its medium class, or a run of pages of its own. The
  * classes' cursors and free cells are `blocks`, their pages go to `pages`. */
 void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageHeader *> &pages, std::size_t bytes,
-                 std::uint64_t swept) noexcept
+                 std::uint64_t swept, Gap gap = {}) noexcept
 {
     if (bytes > medium_max) {
         const std::size_t n = run_pages_for(bytes);
         std::uint32_t committed = 0;
-        PageHeader *pg = take_run(n, page_header + bytes, id, &committed);
+        PageHeader *pg = take_run(n, page_header + bytes, id, &committed, gap);
         if (pg == nullptr)
             return nullptr;
         /* (the header's bytes are zero already, and so is the cell) */
@@ -614,7 +637,7 @@ void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageH
         c.limit = static_cast<char *>(p) + pg->cells * cell;
     }
     detail::page_of(p)->used += 1;
-    std::memset(p, 0, bytes);
+    clear_around(p, bytes, gap);
     return p;
 }
 
@@ -716,23 +739,40 @@ constexpr std::uint64_t spare_floor = std::uint64_t{1} << 20;
 /* What counts as live when less is, for a mark's due and its room. */
 constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;
 
-/* A mark is due once this many times what is live was allocated: 2, or what SNAKEHEAD_GC_PACE says (0.25 to 16; 1 is the
+/* A mark is due once this many times what is live was allocated (more in a small heap: below): 2, or what SNAKEHEAD_GC_PACE says (0.25 to 16; 1 is the
  * pace of 0.3, with less memory and more marks). */
-double pace() noexcept
+struct Pace {
+    double times = 2.0;
+    bool given = false;   /* by the environment */
+};
+const Pace &pace() noexcept
 {
-    static const double times = [] {
+    static const Pace p = [] {
         const char *text = std::getenv("SNAKEHEAD_GC_PACE");
         if (text == nullptr || *text == '\0')
-            return 2.0;
+            return Pace{};
         char *end = nullptr;
         const double given = std::strtod(text, &end);
-        return *end == '\0' && given >= 0.25 && given <= 16.0 ? given : 2.0;
+        return *end == '\0' && given >= 0.25 && given <= 16.0 ? Pace{given, true} : Pace{};
     }();
-    return times;
+    return p;
+}
+/* While little is live a mark waits longer, for this many times it, but for no more than small_heap_wait bytes: the marks of
+ * a small heap are what a program that allocates much spends its time on, and the memory this costs has a bound. */
+constexpr double small_heap_pace = 8.0;
+constexpr double small_heap_wait = 64.0 * (1 << 20);
+
+/* A freed large object's entry out of the table, its node kept for the next one; the entry after it. */
+std::map<std::uintptr_t, Large>::iterator drop_node(Records &r, std::map<std::uintptr_t, Large>::iterator it) noexcept
+{
+    if (r.spare_nodes.size() >= 1024)
+        return r.larges.erase(it);
+    r.spare_nodes.push_back(r.larges.extract(it++));
+    return it;
 }
 
 /* A spare of `bytes` bytes, zeroed (null: none). */
-void *take_spare(Records &r, std::size_t bytes) noexcept
+void *take_spare(Records &r, std::size_t bytes, Gap gap) noexcept
 {
     auto it = r.spares.find(bytes);
     if (it == r.spares.end())
@@ -743,7 +783,7 @@ void *take_spare(Records &r, std::size_t bytes) noexcept
         r.spares.erase(it);
     r.reusable_bytes -= bytes;
     unpoison(p, bytes);
-    std::memset(p, 0, bytes);
+    clear_around(p, bytes, gap);
     return p;
 }
 
@@ -943,6 +983,21 @@ void detail::fail_chunks(std::uint32_t n) noexcept
     g_fail_chunks.store(n, std::memory_order_relaxed);
 }
 
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+void detail::mark_not_counted() noexcept
+{
+    snakehead::detail::write_whole(true, "fatal error: a heap marks and is not among those that do (snakehead::gc::detail::heaps_marking)\n");
+    std::abort();
+}
+#endif
+
+void detail::shade_now(const Object *o) noexcept
+{
+    Heap &h = *current;
+    if (h.state.marking)
+        log_store(h, o);
+}
+
 void detail::log_slow(Heap &h, const Object *o) noexcept
 {
     if (o == nullptr)
@@ -980,7 +1035,7 @@ Records &make_records(Heap &h) noexcept
 {
     h.records = new Records;
     /* (above what is there when a mark starts, at any pace) */
-    h.records->settings.heap_limit = std::max(h.records->settings.heap_limit, pace() + 2.0);
+    h.records->settings.heap_limit = std::max(h.records->settings.heap_limit, pace().times + 2.0);
     h.state.id = take_id();
     open_owner(h);
     return *h.records;
@@ -1171,25 +1226,40 @@ PageHeader *vacant_of_another(Records &r) noexcept
 
 namespace detail {
 
+Status allocate_large(Heap &h, std::size_t bytes, std::size_t from, std::size_t size, void **out) noexcept
+{
+    Records &r = records(h);
+    if (h.state.id == 0) [[unlikely]]
+        return Status::out_of_memory;
+    void *p = take_spare(r, bytes, {from, size});
+    if (p == nullptr)
+        p = take_block(h.state.id, r.blocks, r.block_pages, bytes, r.sweep_number, {from, size});
+    if (p == nullptr)
+        return Status::out_of_memory;
+    const Cell c = cell_of(p);
+    c.page->alloc[c.word()] |= c.bit();
+    owner(h.state.id).content.store(true, std::memory_order_relaxed);
+    if (r.spare_nodes.empty()) {
+        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
+    } else {
+        auto node = std::move(r.spare_nodes.back());
+        r.spare_nodes.pop_back();
+        node.key() = reinterpret_cast<std::uintptr_t>(p);
+        node.mapped() = Large{bytes, 0, r.sweep_number};
+        r.larges.insert(std::move(node));
+    }
+    count_allocated(h, bytes);
+    *out = p;
+    return Status::ok;
+}
+
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
 {
     Records &r = records(h);
     if (h.state.id == 0) [[unlikely]]
         return Status::out_of_memory;  /* (no id left: more heaps than the side table names) */
-    if (bytes > small_max) {
-        void *p = take_spare(r, bytes);
-        if (p == nullptr)
-            p = take_block(h.state.id, r.blocks, r.block_pages, bytes, r.sweep_number);
-        if (p == nullptr)
-            return Status::out_of_memory;
-        const Cell c = cell_of(p);
-        c.page->alloc[c.word()] |= c.bit();
-        owner(h.state.id).content.store(true, std::memory_order_relaxed);
-        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
-        count_allocated(h, bytes);
-        *out = p;
-        return Status::ok;
-    }
+    if (bytes > small_max)
+        return allocate_large(h, bytes, 0, 0, out);
     /* The class's page is full and nothing is free: a vacant page, else a new one. */
     const std::size_t k = small_class(bytes);
     const std::size_t cell = (k + 1) * cell_step;
@@ -1383,31 +1453,34 @@ struct Taken {
 };
 Taken taken_at(Heap &h, std::uintptr_t a) noexcept
 {
-    if ((detail::entry_of(reinterpret_cast<const void *>(a)) & id_mask) != h.state.id || h.state.id < detail::first_heap_id)
+    const std::uint16_t entry = detail::entry_of(reinterpret_cast<const void *>(a));
+    if ((entry & id_mask) != h.state.id || h.state.id < detail::first_heap_id)
         return {};
+    /* a page of small cells, which has a header: no large object is in it, so the map of them is not asked */
+    const std::uintptr_t base = a & ~(page_size - 1);
+    const auto *pg = reinterpret_cast<const PageHeader *>(base);
+    if ((entry & detail::cont_bit) == 0 && pg->kind == detail::PageKind::small) [[likely]] {
+        if (a < base + page_header)
+            return {};
+        const std::size_t i = detail::cell_index(pg, a - base - page_header);
+        if (i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0)
+            return {};
+#if defined(SNAKEHEAD_GC_RUNS)
+        if (unused(h, pg, a))
+            return {};
+#endif
+        const std::uintptr_t cell = base + page_header + i * pg->cell;
+        const bool shifted = (pg->shifted[i >> 6] >> (i & 63) & 1) != 0;
+        return {reinterpret_cast<Object *>(cell + (shifted ? header_after_vtable : 0)), cell + pg->cell};
+    }
+    /* else a large object's, or none's: a freed run's page waits as a spare or a stale one and is this heap's still */
     const Records &r = *h.records;
-    /* a large object first: only a run's first page has a header */
     if (auto it = r.larges.upper_bound(a); it != r.larges.begin()) {
         --it;
         if (a - it->first < it->second.size)
             return {reinterpret_cast<Object *>(it->first + it->second.offset), it->first + it->second.size};
-        if (it->second.size > medium_max && a - it->first < (it->second.size + page_size) / page_size * page_size)
-            return {};  /* (past its end, in its last page) */
     }
-    const std::uintptr_t base = a & ~(page_size - 1);
-    if (a < base + page_header)
-        return {};
-    const auto *pg = reinterpret_cast<const PageHeader *>(base);
-    const std::size_t i = detail::cell_index(pg, a - base - page_header);
-    if (pg->kind != detail::PageKind::small || i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0)
-        return {};
-#if defined(SNAKEHEAD_GC_RUNS)
-    if (unused(h, pg, a))
-        return {};
-#endif
-    const std::uintptr_t cell = base + page_header + i * pg->cell;
-    const bool shifted = (pg->shifted[i >> 6] >> (i & 63) & 1) != 0;
-    return {reinterpret_cast<Object *>(cell + (shifted ? header_after_vtable : 0)), cell + pg->cell};
+    return {};
 }
 
 }  // namespace
@@ -1426,8 +1499,9 @@ const Object *object_of(std::uintptr_t word) noexcept
     const std::uintptr_t a = (word & 3) == 1 ? word - 1 : word;
     if ((a & 7) != 0)
         return nullptr;
-    const Object *const o = taken_at(*detail::current, a).object;
-    return o != nullptr && is_object(reinterpret_cast<const void *>(a)) ? o : nullptr;
+    const auto o = reinterpret_cast<std::uintptr_t>(taken_at(*detail::current, a).object);
+    /* (as is_object) */
+    return o != 0 && (o == a || o - header_after_vtable == a) ? reinterpret_cast<const Object *>(o) : nullptr;
 }
 
 void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) noexcept
@@ -1495,7 +1569,7 @@ void release_large(Heap &h, const void *p) noexcept
     }
     c.page->alloc[c.word()] &= ~c.bit();
     c.page->mark[c.word()] &= ~c.bit();
-    r.larges.erase(it);
+    drop_node(r, it);
     fill_freed(cell, size);
     give_block(r.blocks, cell, size, &r.empty_blocks);
     r.sealed = false;
@@ -1767,7 +1841,7 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
                 bits->local[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
             give_spare(r, reinterpret_cast<void *>(it->first), l.size);
             *freed += 1;
-            it = r.larges.erase(it);
+            it = drop_node(r, it);
         }
         if (it == r.larges.end())
             r.larges_left = false;
@@ -2005,13 +2079,18 @@ bool is_marked(Records &, const Object *o) noexcept
     return bits != nullptr && test_bit(bits->shared, c);
 }
 
-/* How much is allocated before a mark: pace() times what is live, and at least as many MiB in the program's own heap.
+/* How much is allocated before a mark: pace() times what is live, and at least as many MiB in the program's own heap;
+ * more while little is live there (small_heap_pace), unless the environment gave the pace.
  * A thread's or a job's waits for no more than 1 MiB of a small one: there may be many of them. */
 std::uint64_t mark_after(const Heap &h, const Records &r) noexcept
 {
-    const double times = pace();
-    const double least = &h == &detail::the_default_heap.heap || times < 1.0 ? times : 1.0;
-    return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(mark_floor)));
+    const bool own = &h == &detail::the_default_heap.heap;
+    const Pace &p = pace();
+    const auto live = static_cast<double>(r.totals.live_bytes);
+    double wait = std::max(p.times * live, (own || p.times < 1.0 ? p.times : 1.0) * static_cast<double>(mark_floor));
+    if (own && !p.given)
+        wait = std::max(wait, std::min(small_heap_pace * live, small_heap_wait));
+    return static_cast<std::uint64_t>(wait);
 }
 
 void start_mark(Heap &h, Records &r) noexcept
@@ -2049,7 +2128,7 @@ void start_mark(Heap &h, Records &r) noexcept
     take_back_unreached(h);
     /* which shared cycle this mark answers, if one is marking */
     r.mark_cycle = detail::shared_marking.load(std::memory_order_acquire) ? g_cycle.load(std::memory_order_acquire) : 0;
-    h.state.marking = true;
+    detail::set_marking(h, true);
     h.state.mark_asked = false;
     Tracer t = marker(h);
     mark_roots(h, r, t);
@@ -2229,7 +2308,7 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     const bool cross_heap = r.cross_heap;
     auto &rs = r.rescans;
     rs.erase(std::remove_if(rs.begin(), rs.end(), [&r](Object *o) { return !is_marked(r, o); }), rs.end());
-    s.marking = false;
+    detail::set_marking(h, false);
     /* (both stacks are empty until the next mark: one chunk each stays) */
     r.grey.trim(1);
     r.log.trim(1);
@@ -2260,9 +2339,9 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
      * object this heap reaches: the cycle no longer waits for this heap */
     if (r.mark_cycle != 0 && h.state.id != 0)
         owner(h.state.id).acked_cycle.store(r.mark_cycle, std::memory_order_release);
-    if (cross_heap)
-        return Status::cross_heap;
-    return verified ? Status::ok : Status::mark_missed;
+    if (!verified)  /* (the worse of the two) */
+        return Status::mark_missed;
+    return cross_heap ? Status::cross_heap : Status::ok;
 }
 
 Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
@@ -2463,6 +2542,7 @@ Heap::~Heap() noexcept
         release_id(state.id);
     }
     state.id = 0;
+    detail::set_marking(*this, false);  /* (its mark, if one was under way, is no more) */
     delete records;
     records = nullptr;
 }

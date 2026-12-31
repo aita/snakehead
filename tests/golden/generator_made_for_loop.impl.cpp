@@ -144,7 +144,7 @@ local_gen::local_gen() {}
 // L60: try (finally): the body, to its next yield (false when it ends)
 bool local_gen::body_1(Int& out)
 {
-    SNK_PART_OF("local_gen", 59);
+    SNK_PART_OF("local", 59);
 
     switch (tstate_1) {
     case 0:
@@ -176,7 +176,7 @@ bool local_gen::body_1(Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool local_gen::snk_h_step(Int& out)
 {
-    SNK_PART_OF("local_gen", 59);
+    SNK_PART_OF("local", 59);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -438,7 +438,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_1); SNK_CHECK(77);
     // L79: print(list(held[0]))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* item_1 = nullptr;
     SNK_REQUIRE(generator_made_for_loop::held.item(0, item_1), 79);
@@ -461,7 +461,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_3); SNK_CHECK(81);
     // L83: print(list(d["a"]))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* item_3 = nullptr;
     SNK_REQUIRE(generator_made_for_loop::d.item("a", item_3), 83);

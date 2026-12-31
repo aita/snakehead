@@ -180,8 +180,8 @@ void main()
     SNK_DEF("main", 67, void);
 
     py::stack<::snk::threading::Thread> thread_obj;
-    list<str> out_;
-    list<::snk::threading::Thread*> comp;
+    list<str> out_ = list<str>::to_fill();
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj, out_, comp,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
@@ -221,10 +221,11 @@ void main()
             py::print(line);  SNK_CHECK(75);
         }
     }
-    out_ = list<str>();  SNK_KEEP(out_); SNK_GC();
+    out_ = list<str>::to_fill();  SNK_KEEP(out_);
     ::snk::threading::Event* gate = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(gate);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu78_9 = 0; ZuZu78_9 < 3; ) {  SNK_GC_POLL(78);
         const std::int64_t ZuZu78_9_end_1 = py::range_block_end(ZuZu78_9, 3, 1);
         for (; ZuZu78_9 < ZuZu78_9_end_1; ZuZu78_9++) {  SNK_GC();
@@ -259,7 +260,7 @@ void main()
     t->start();  SNK_CHECK(87);
     t->join(Optional<double>{py::nothing});  SNK_CHECK(88);
     py::print("left", done->is_set(), t->is_alive());  SNK_DROP(done); SNK_GC();
-    list<Worker*> comp_3;  SNK_KEEP(comp_3);
+    list<Worker*> comp_3 = list<Worker*>::to_fill();  SNK_KEEP(comp_3);
     {
         auto held_2 = list<Int>{10, 100, 1000};  SNK_KEEP(held_2);
         for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(90);
@@ -280,9 +281,9 @@ void main()
     }
             SNK_DROP(w);
     // L95: print([(w.name, w.result) for w in ws])
-    list<std::pair<str, Int>> comp_4;
-    const bool ws_own_1 = ws.unshared();
-    const bool comp_own_1 = comp_4.unshared();
+    list<std::pair<str, Int>> comp_4 = list<std::pair<str, Int>>::with_room(py::room_of(ws));
+    py::ListNote ws_own_1 = ws.look();
+    py::ListNote comp_own_1 = comp_4.look();
     for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_GC_WITH(comp_4, w_2);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_4, w_2), 95);
         comp_4.append(std::pair<str, Int>{py::load(w_2->name), py::load(w_2->result)},

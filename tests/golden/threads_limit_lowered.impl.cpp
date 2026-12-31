@@ -89,7 +89,7 @@ void main()
     ::snk::threading::Event* deep = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(deep);
     Flag* told = py::init(py::make<Flag>());  SNK_KEEP(told);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     // L41: t = Thread(target=wait_deep, args=(400, deep, told, out))
     fn<void()> _call4_1 = ::snk::threading::_call4<Int, ::snk::threading::Event*, Flag*, list<str>>(
             threads_limit_lowered::wait_deep, 400, deep, told, out_);  SNK_KEEP(_call4_1);

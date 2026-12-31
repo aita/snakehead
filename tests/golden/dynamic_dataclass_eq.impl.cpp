@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_dataclass_eq;
@@ -102,7 +103,7 @@ SNK_SMALL str N::repr_()
 Any f(V* v, Any C)
 {
     SNK_DEF("f", 18, Any);
-    SNK_ROOTS(v, C, (Any) a, (Any) b, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6, (Any) value_1,
+    SNK_ROOTS(v, C, (Any) a, (Any) b, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6, (Any) value_2,
             (Any) tmp_7, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_17);
 
     Any a = py::dyn::call(C, {py::box(v), py::box(Int(1))});  SNK_KEEP(a); SNK_CHECK_GC(19);
@@ -115,14 +116,14 @@ Any f(V* v, Any C)
     Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
     bool tmp_5 = py::dyn::eq(a, a);  SNK_CHECK(20);
     Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_2;  SNK_KEEP(value_2);
     if (py::any_is(C, py::box(&P::descriptor))) {
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hash", {a});  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
         Any tmp_8 = py::dyn::run(py::dyn::Op(49), "hash", {b});  SNK_CHECK(20); SNK_GC_WITH(tmp_8);
         bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7); SNK_CHECK(20);
-        value_1 = py::box(tmp_9);  SNK_KEEP(value_1); SNK_GC();
+        value_2 = py::box(tmp_9);  SNK_KEEP(value_2); SNK_GC();
     } else {
-        value_1 = py::box(Int(0));  SNK_KEEP(value_1); SNK_GC();
+        value_2 = py::box(Int(0));  SNK_KEEP(value_2); SNK_GC();
     }
             SNK_GC();
     bool tmp_10 = py::dyn::eq(py::box(list<Any>{a}), py::box(list<Any>{b}));  SNK_CHECK_GC(20);
@@ -137,7 +138,7 @@ Any f(V* v, Any C)
     bool tmp_16 = py::dyn::eq(tmp_14, tmp_15);  SNK_DROP(tmp_14); SNK_CHECK(20);
     Any tmp_17 = py::box(tmp_16);  SNK_KEEP(tmp_17); SNK_GC();
     Any tmp_18 = py::box(py::py_contains(list<V*>{v}, v));  SNK_DROP(v); SNK_GC_WITH(tmp_18);
-    return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any>{tmp_2, tmp_4, tmp_6, value_1,
+    return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any>{tmp_2, tmp_4, tmp_6, value_2,
             tmp_11, tmp_13, tmp_17, tmp_18});
 }
 
@@ -146,13 +147,14 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_dataclass_eq::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::C = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::snk_h_set_C = false;
     dynamic_dataclass_eq::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::ps = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_dataclass_eq::x = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    dynamic_dataclass_eq::x = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
+    dynamic_dataclass_eq::x = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 1});
+    dynamic_dataclass_eq::x = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<1>, "a"});
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_C_23_0_item_1, (Any) snk_u,
                     (V*) v_2, (Any) snk_u_1, (V*) v_4, (Any) snk_u_2, (V*) v_6, (Any) snk_u_3,
                     (V*) v_8, (Any) snk_u_10, (V*) v_10, (Any) snk_u_11, (V*) v_12, (Any) tmp_29,

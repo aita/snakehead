@@ -125,7 +125,7 @@ let stmt ~ret (s : stmt) =
   | Return (Some x) -> Option.iter (fun t -> into t x) ret
   | _ -> ()
 
-let body (fast : A.funcdef) ret b =
+let body (fast : H1.Tree.funcdef) ret b =
   let ret = match fast.body with st :: _ when Hashtbl.mem Types.hinted_rets (!cur_mod, st.sloc) -> Some ret | _ -> None in
   List.iter (iter_stmt (stmt ~ret)) b
 

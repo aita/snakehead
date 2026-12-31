@@ -11,10 +11,11 @@ NUMBERED = [
     # a function's def line, a test's line, a call's place in the runtime's helpers
     (re.compile(r'\b(SNK_(?:DEF\w*|PART_OF)\("[^"]*", )\d+'), r"\1L"),
     (re.compile(r"\b(SNK_(?:CHECK|CHECK_GC|POLL|GC_POLL|LEAVE_CHECK)\()\d+\)"), r"\1L)"),
-    (re.compile(r"\b((?:SNK_(?:REQUIRE|RAISE|LEAVE_REQUIRE)|snakehead::tb_here|snakehead::run_main)\(.*, )\d+(\);)$"), r"\1L\2"),
+    (re.compile(r"\b((?:SNK_(?:REQUIRE|RAISE|LEAVE_REQUIRE)|(?:snakehead|py)::tb_here|snakehead::run_main)\(.*, )\d+(\);)$"), r"\1L\2"),
     (re.compile(r"\b(SNK_WITH(?:_ASKED)?\(.*, )\d+, "), r"\1L, "),
     # names made from a place (snk_h_comp_52_11)
-    (re.compile(r"_\d+_\d+\b"), "_L_C"),
+    (re.compile(r"_\d+_\d+(?=\b|_[a-z])"), "_L_C"),
+    (re.compile(r"\bitem\d+_\d+\b"), "itemL_C"),
 ]
 
 

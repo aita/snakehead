@@ -1,12 +1,13 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
-55 552 def isnan(x: float, /) -> bool:
-62 558 def isinf(x: float, /) -> bool:
-69 564 def isfinite(x: float, /) -> bool:
+57 552 def isnan(x: float, /) -> bool:
+64 558 def isinf(x: float, /) -> bool:
+71 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
-47 46 inf: Final = float("inf")
-55 47 nan: Final = float("nan")
-61 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file float_nan_conditions.cppm float_nan_conditions.py
 file float_nan_conditions.impl.cpp float_nan_conditions.py
 24 7 def u0() -> None:

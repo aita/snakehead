@@ -51,7 +51,7 @@ Code that only adds methods to a class needs none of this: that is `comptime`, t
 - **Kept results.** A module's reports and its rewritten source are used again while the module, the plugin's own files and the
   files that it said it read are the same.
 - The interface is a small tree of its own with a version, not the HIR: the [HIR as JSON](hir-json.md) changes with the compiler, and remains
-  for tools that want all of it (`snakehead hir`, `--from-hir`: passes written in other languages work through it today).
+  for tools that want all of it (`snakehead emit hir`, `-X from-hir`: passes written in other languages work through it today).
 
 ## 4. Steps
 

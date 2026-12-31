@@ -8,4 +8,4 @@ def floor(x: float | int) -> int: may raise ValueError, OverflowError; may alloc
 def ceil(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
 def trunc(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 1dbef7e5af37738caa1fdc70ed7fc91c
+cpp-interface bd5e405decf926d3f659bdb380f51766

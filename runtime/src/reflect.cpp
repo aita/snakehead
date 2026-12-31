@@ -687,18 +687,22 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
     }
 }
 
-static Status class_vars_status(const Object* o, dict<str, Any>* out);
-Status vars_status(const Object* o, dict<str, Any>* out)
+static Status class_vars_status(const Object* o, VarsPut put, void* to);
+Status vars_into(const Object* o, VarsPut put, void* to)
 {
-    const Status s = class_vars_status(o, out);
+    const Status s = class_vars_status(o, put, to);
     if (s == Status::ok)
         if (const Any held = extras_of(o); !held.is_none())
             for (auto [k, v] : dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(held.object())).items())
-                out->set(k, v);
+                put(to, k, v);
     return s;
 }
+Status vars_status(const Object* o, dict<str, Any>* out)
+{
+    return vars_into(o, [](void* to, const str& k, const Any& v) { static_cast<dict<str, Any>*>(to)->set(k, v); }, out);
+}
 
-static Status class_vars_status(const Object* o, dict<str, Any>* out)
+static Status class_vars_status(const Object* o, VarsPut put, void* to)
 {
     const Descriptor* d = descriptor_of(o);
     const TypeTable* t = d->members;
@@ -720,7 +724,7 @@ static Status class_vars_status(const Object* o, dict<str, Any>* out)
         Any v;
         result = read_value(f.m->type, at(o, *f.m), false, &v);
         if (result == Status::ok)
-            out->set(str(name_of(f.table, *f.m)), v);
+            put(to, str::of_literal(name_of(f.table, *f.m).data(), name_of(f.table, *f.m).size()), v);
         else
             last_vars_field = name_of(f.table, *f.m);   // for the message
     };

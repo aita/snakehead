@@ -361,10 +361,12 @@ inline SNK_SMALL Any sub(Any pattern, Any repl, Any string, Any count = py::box(
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_sub_1{"sub"};
-            SNK_ROOTS_IN(py::ctx(), repl, string, count);
+            SNK_ROOTS_IN(py::ctx(), repl, string, count, (Any) compile_1);
     // L405: return compile(pattern, flags).sub(repl, string, count)
-    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(405);
-    Any tmp_1 = py::dyn::callmethod(site_sub_1, compile_1, {repl, string, count});  SNK_CHECK(405);
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_KEEP(compile_1); SNK_CHECK(405);
+    Any tmp_1 = py::dyn::is_exactly_plainly<Pattern>(compile_1)
+            ? py::dyn::as_a<Pattern>(compile_1)->sub(repl, string, count)
+            : py::dyn::callmethod(site_sub_1, compile_1, {repl, string, count});  SNK_CHECK(405);
     return tmp_1;
 }
 

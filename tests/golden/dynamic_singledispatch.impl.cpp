@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -38,7 +40,7 @@ _genexpr_15_50_gen::_genexpr_15_50_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L15: for: the body, to its next yield (false when it ends)
 bool _genexpr_15_50_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_15_50_gen", 15);
+    SNK_PART_OF("<genexpr>", 15);
 
     switch (tstate_1) {
     case 0:
@@ -77,7 +79,7 @@ bool _genexpr_15_50_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_15_50_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_15_50_gen", 15);
+    SNK_PART_OF("<genexpr>", 15);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -173,7 +175,7 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x, Any sep)
 
 Iterator<Any>* _genexpr_15_50_closure_1::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_15_50", 15, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 15, Iterator<Any>*);
 
     return py::make<dynamic_singledispatch::_genexpr_15_50_gen>(_gen_iter);
 }
@@ -230,8 +232,29 @@ void _decorated_area(Any s)
 // L35: @area.register def _(s: Sq):
 SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
 {
-    SNK_DEF("_", 35, Any);  SNK_ROOTS(s);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_1 = s->a;
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(a_1, real_1))
+                break;
+            const double square_1 = py::squared(real_1);
+            if (!py::dyn::quick_finite(square_1))
+                break;
+            return py::box(square_1);
+        }
+        while (true) {
+            const Any a_3 = s->a;
+            Any square_3 = {};
+            if (!py::dyn::quick_square(a_3, square_3))
+                break;
+            return square_3;
+        }
+    }
+    static constexpr py::Function fn_{"_", snk_file_, 35};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(s);
     // L36: return s.a ** 2
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), s->a, py::box(Int(2)));
             SNK_DROP(s); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
@@ -470,7 +493,7 @@ void snk_h_top()
     Any tmp_28 = py::dyn::method_there(site_register_7, dynamic_singledispatch::show);
             SNK_KEEP(tmp_28); SNK_CHECK(25);
     Any snk_u = py::box(&py::none_type);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_29 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_29 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"sep", 0, true}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),

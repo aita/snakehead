@@ -70,6 +70,9 @@ let protocol_instance = "isinstance of a protocol"
 (* ... and what a call of an abstract class as a value raises (Check.check_module) *)
 let abstract = "abstract class of dynamic code"
 
+(* ... and that a class is a copy of another, one of several bases of a class (Syntax.Several_bases) *)
+let copied = "copy of a class of dynamic code"
+
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
 
@@ -120,7 +123,7 @@ let value_of ~fmod f = hidden ("called_" ^ f ^ "_of_" ^ fmod)
 let shown name =
   let prefix = hidden "called_" in
   let n = String.length prefix in
-  if not (String.starts_with ~prefix name) then name
+  if not (String.starts_with ~prefix name) then Syntax.Redefined.written_name name
   else
     let rec cut i = if i <= n then String.length name else if String.length name - i >= 4 && String.sub name i 4 = "_of_" then i else cut (i - 1) in
     String.sub name n (cut (String.length name) - n)
@@ -226,13 +229,13 @@ let cpp name =
 (* The C++ names of the program's classes, enums and constants that something inside a struct or a function
    of the program's is named too (a field, a method, a parameter, a local, a type parameter): C++
    would take the name for that one where the type or the constant is meant (Cnames.note_hidden_types fills it
-   before the lowering). *)
-let hidden_types : (string, unit) Hashtbl.t = Hashtbl.create 4
+   before the lowering), each with its module. *)
+let hidden_types : (string * string, unit) Hashtbl.t = Hashtbl.create 4
 
-(* The C++ name of a class or an enum: a name of the compiler's own where its usual one is hidden *)
-let type_cpp name =
+(* The C++ name of a class or an enum of the module [md]: a name of the compiler's own where its usual one is hidden *)
+let type_cpp ~md name =
   let n = cpp name in
-  if Hashtbl.mem hidden_types n then hidden_prefix ^ "type_" ^ spell name else n
+  if Hashtbl.mem hidden_types (md, n) then hidden_prefix ^ "type_" ^ spell name else n
 
 (* The flag of a local that may be read before it is set (Unset_locals) *)
 let set_flag name = hidden ("is_set_" ^ name)

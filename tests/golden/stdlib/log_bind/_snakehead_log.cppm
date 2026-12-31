@@ -266,7 +266,7 @@ struct State_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     fn<void(Record*)> sink{};
-    dict<Int, list<fn<void(Record*)>>> stacks{};
+    dict<Int, list<fn<void(Record*)>>> stacks = py::unfilled<dict<Int, list<fn<void(Record*)>>>>();
 
     // L343: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -285,7 +285,7 @@ struct Logger : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str _name{};
-    dict<str, Any> _values{};
+    dict<str, Any> _values = py::unfilled<dict<str, Any>>();
 
     // L472: def __init__(self, name: str, values: dict[str, Any]) -> None:
     SNK_SMALL void init_(str name, dict<str, Any> values);

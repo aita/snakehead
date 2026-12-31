@@ -154,7 +154,7 @@ struct Tree : Object {
     static const py::Descriptor descriptor;
     str name{};
     py::member<Tree> up{};
-    list<Tree*> kids{};
+    list<Tree*> kids = py::unfilled<list<Tree*>>();
     Color c{};
     std::tuple<Int, str, double> t{};
     std::pair<P*, Int> tp{};
@@ -164,12 +164,12 @@ struct Tree : Object {
     bytes b{};
     fn<Int()> f{};
     Any any{};
-    list<P*> ps{};
-    list<std::pair<Int, str>> pairs{};
+    list<P*> ps = py::unfilled<list<P*>>();
+    list<std::pair<Int, str>> pairs = py::unfilled<list<std::pair<Int, str>>>();
     Int big{};
-    list<double> fl{};
-    list<bool> bs{};
-    dict<str, Any> d{};
+    list<double> fl = py::unfilled<list<double>>();
+    list<bool> bs = py::unfilled<list<bool>>();
+    dict<str, Any> d = py::unfilled<dict<str, Any>>();
 
     // L25: def __init__(self, name: str, up: "Tree | None" = None) -> None:
     void init_(str name, Tree* up = nullptr);

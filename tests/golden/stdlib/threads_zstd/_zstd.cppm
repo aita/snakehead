@@ -315,7 +315,7 @@ struct ZstdError : Exception {
 struct FrameInfo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<Int> _snk_decompressed_size{};
+    SNK_FIELD(Optional<Int>) _snk_decompressed_size{};
     Int _snk_dictionary_id{};
     Any dyn_attrs_{};
 
@@ -349,7 +349,7 @@ struct FrameInfo : Object {
 struct ZstdDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _snk_dict{};
+    SNK_FIELD(Any) _snk_dict{};
     bytes dict_content{};
     Int dict_id{};
     Any dyn_attrs_{};
@@ -424,7 +424,7 @@ struct ZstdCompressor : Object {
     static constexpr std::int64_t CONTINUE = 0;
     static constexpr std::int64_t FLUSH_BLOCK = 1;
     static constexpr std::int64_t FLUSH_FRAME = 2;
-    Any _snk_stream{};
+    SNK_FIELD(Any) _snk_stream{};
     Int last_mode{};
     Any dyn_attrs_{};
 
@@ -502,7 +502,7 @@ struct ZstdCompressor : Object {
 struct ZstdDecompressor : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _snk_stream{};
+    SNK_FIELD(Any) _snk_stream{};
     bytes _snk_input{};
     bool eof{};
     bool needs_input{};

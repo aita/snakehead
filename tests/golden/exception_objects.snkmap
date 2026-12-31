@@ -70,21 +70,21 @@ l 231 234
 259 89 print(caught.b, len(caught.args))
 l 235 262
 263 90 try:
-265 91 {"a": 1}["missing"]
-l 264 267
-269 93 print(k, repr(k), len(k.args))
-l 268 273
-274 94 try:
-276 95 [1][5]
-l 275 278
-280 97 print(i, repr(i))
-l 279 283
-284 98 zero = len(e.args) - 2
-285 99 try:
-287 100 print(1 // zero)
-l 286 290
-292 102 print(z, repr(z))
-l 291 295
-f 160 296 54 main
-299 105 main()
-f 300 304 1 <module>
+264 91 {"a": 1}["missing"]
+l 264 265
+267 93 print(k, repr(k), len(k.args))
+l 266 271
+272 94 try:
+274 95 [1][5]
+l 273 276
+278 97 print(i, repr(i))
+l 277 281
+282 98 zero = len(e.args) - 2
+283 99 try:
+285 100 print(1 // zero)
+l 284 288
+290 102 print(z, repr(z))
+l 289 293
+f 160 294 54 main
+297 105 main()
+f 298 302 1 <module>

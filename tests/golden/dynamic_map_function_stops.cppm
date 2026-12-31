@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_map_function_stops {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int;
+using py::BaseException, py::Generator, py::Int, py::Iterator;
 
 }  // namespace snk::dynamic_map_function_stops
 
@@ -64,7 +64,7 @@ Int f(Int x);
 SNK_SMALL bool keep(Int x);
 
 // L23: def drain(it):
-void drain(Any it);
+void drain(Iterator<Int>* it);
 
 // L32: def main():
 void main();

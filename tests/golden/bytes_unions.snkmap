@@ -94,20 +94,20 @@ f 168 181 55 optional
 244 98 print(either("a"), either(b""), flip("é"), flip(b"abc"))
 255 99 xs: list[str | bytes] = ["a", b"b", b"", ""]
 260 100 print(xs, [flip(x) for x in xs])
-266 101 print(xs == ["a", b"b", b"", ""], xs[0] == xs[1], xs[0] == "a", xs[1] == b"b")
-276 102 o = optional(1)
-278 103 print(o, optional(0), optional(0) is None)
-282 104 if o is not None:
-284 105 print(o[0], o + b"!")
-290 106 print(matched(b"az"), matched(bytearray(b"az")), matched("s"), matched(3))
-304 107 print(default(), default(b""), default(b"abc"))
-309 108 print(join("a", "b"), join(b"a", b"b"), first("hello", 2), first(b"hello", 2))
-317 109 print(same("a", "a"), same(b"a", b"b"), shown("a"), shown(b"a"))
-323 110 t = Text("abc")
-324 111 b = Text(b"abc")
-327 112 print(t.cut(1, 3), b.cut(1, 3), len(t.twice()), b.twice().s, t.starts("ab"), b.starts(b"b"))
-338 113 d: dict[str, str | bytes] = {"s": "x", "b": b"x"}
-344 114 print(d, d["b"])
-f 185 347 92 main
-350 117 main()
-f 351 355 1 <module>
+267 101 print(xs == ["a", b"b", b"", ""], xs[0] == xs[1], xs[0] == "a", xs[1] == b"b")
+277 102 o = optional(1)
+279 103 print(o, optional(0), optional(0) is None)
+283 104 if o is not None:
+285 105 print(o[0], o + b"!")
+291 106 print(matched(b"az"), matched(bytearray(b"az")), matched("s"), matched(3))
+305 107 print(default(), default(b""), default(b"abc"))
+310 108 print(join("a", "b"), join(b"a", b"b"), first("hello", 2), first(b"hello", 2))
+318 109 print(same("a", "a"), same(b"a", b"b"), shown("a"), shown(b"a"))
+324 110 t = Text("abc")
+325 111 b = Text(b"abc")
+328 112 print(t.cut(1, 3), b.cut(1, 3), len(t.twice()), b.twice().s, t.starts("ab"), b.starts(b"b"))
+339 113 d: dict[str, str | bytes] = {"s": "x", "b": b"x"}
+345 114 print(d, d["b"])
+f 185 348 92 main
+351 117 main()
+f 352 356 1 <module>

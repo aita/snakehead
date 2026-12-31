@@ -186,9 +186,10 @@ void main()
             (::snk::threading::Thread*) t_item_2, (Int) snk_u);
 
     bytearray buf = bytearray::of_view(py::bytes_literal<"\007">() * 64);  SNK_KEEP(buf); SNK_GC();
-    list<Int> bad;  SNK_KEEP(bad);
+    list<Int> bad = list<Int>::to_fill();  SNK_KEEP(bad);
     ::snk::threading::Lock* lock = py::init(py::make<::snk::threading::Lock>());  SNK_KEEP(lock);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu32_9 = 0; ZuZu32_9 < 3; ) {  SNK_GC_POLL(32);
         const std::int64_t ZuZu32_9_end_1 = py::range_block_end(ZuZu32_9, 3, 1);
         for (; ZuZu32_9 < ZuZu32_9_end_1; ZuZu32_9++) {  SNK_GC();

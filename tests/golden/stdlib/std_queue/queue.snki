@@ -61,4 +61,4 @@ class SimpleQueue: heap
   def empty() -> bool: noalloc
   def qsize() -> int: noalloc
 def $init() -> None: may allocate
-cpp-interface b812a361e90e6c23358298c663b3d8ab
+cpp-interface 2960ca95d10233f793ff85127c079f6d

@@ -96,7 +96,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import collections
+// L0: """Shortest paths and the containers of collections without hints.""" import collections
 void snk_h_start();
 
 }  // namespace snk::dynamic_program_graph

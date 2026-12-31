@@ -103,7 +103,7 @@ void main()
     py::stack<::snk::collections::Counter<Int>> counter_obj;
     list<A*> xs{py::init(py::make<A>(), 1), py::init(py::make<B>(), 2), py::init(py::make<A>(), 0)};
     // L36: print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
             SNK_ROOTS((py::stack<::snk::collections::deque<Int>>) deque_obj,
                     (py::stack<::snk::collections::deque<Int>>) deque_obj_1,
                     (py::stack<::snk::collections::deque<Int>>) deque_obj_2,
@@ -120,7 +120,7 @@ void main()
         Int tmp_1 = py::len_result(_len_1);  SNK_CHECK(36);
         comp.append(tmp_1);
     }
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));
     for (A* x_3 : xs) {  SNK_GC_WITH(comp_2, x_3); SNK_POLL(36);
         Int pick_1 = special_methods_truth::pick(x_3);  SNK_CHECK(36);
         comp_2.append(pick_1);
@@ -213,7 +213,7 @@ void main()
     str _str_2 = f->str_();  SNK_CHECK(55);
     py::print(_str_2);  SNK_CHECK_GC(55);
     // L56: c = Counter(len(w) for w in ["a", "bb", "cc"])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     {
         auto held = list<str>{"a", "bb", "cc"};
         for (str w : held) {  SNK_GC_WITH(held, w); SNK_POLL(56);

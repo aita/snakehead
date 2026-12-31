@@ -1,0 +1,2 @@
+$init: may raise ValueError; may allocate: line 6 allocates a dict
+$start: may raise ValueError; may allocate: line 5 calls $init, which allocates a dict (line 6)

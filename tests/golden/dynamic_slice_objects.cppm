@@ -14,11 +14,12 @@ module;
 export module dynamic_slice_objects;
 
 import snakehead;
+import _dyn_slice;
 
 namespace snk::dynamic_slice_objects {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_slice_objects
 
@@ -78,7 +79,7 @@ struct Grid : Object {
     Any snk_u_ZuZugetitem_Zu(Any key);
 
     // L41: def __setitem__(self, key, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(std::pair<Int, Int> key, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(std::pair<Int, Int> key, Int v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -109,7 +110,7 @@ struct Log : Object {
 struct Text : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    str s{};
+    Any s{};
     Any dyn_attrs_{};
 
     // L75: def __init__(self, s):
@@ -139,13 +140,13 @@ struct Echo : Object {
 inline Any s{};
 inline Any xs{};
 inline bool snk_h_set_xs{};
-inline Any sl{};
 inline Any t{};
 inline Any b{};
 inline Vec* v{};
 inline bool snk_h_set_v{};
 inline Any k{};
 inline bool snk_h_set_k{};
+inline ::snk::_dyn_slice::slice* sl{};
 inline Grid* g{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
@@ -155,7 +156,7 @@ inline Any w{};
 inline bool snk_h_set_w{};
 
 // L46: def get(o, i):
-SNK_SMALL Any get(Any o, Any i);
+Any get(list<Int> o, Any i);
 
 // L56: def f(n):
 SNK_SMALL Int f(Int n);
@@ -164,7 +165,7 @@ SNK_SMALL Int f(Int n);
 SNK_SMALL Any first(Any seq, Int n);
 
 // L95: def turned(make):
-SNK_SMALL Any turned(fn<Any()> make);
+SNK_SMALL Any turned(Any make);
 
 // L67: lambda:
 struct lambda_closure_0 {
@@ -246,16 +247,48 @@ struct lambda_closure_9 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L99: lambda:
+struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L99: lambda:
+struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L99: lambda:
+struct lambda_closure_12 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L99: lambda:
+struct lambda_closure_13 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, s);
     py::trace(tracer, xs);
-    py::trace(tracer, sl);
     py::trace(tracer, t);
     py::trace(tracer, b);
     py::trace(tracer, v);
     py::trace(tracer, k);
+    py::trace(tracer, sl);
     py::trace(tracer, g);
     py::trace(tracer, bad);
     py::trace(tracer, n);

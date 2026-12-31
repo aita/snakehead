@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file dynamic_percent_huge_width.cppm dynamic_percent_huge_width.py
-32 4 def shown(w, x, conv):
-37 5 try:
-39 6 return repr(("%*" + conv) % (w, x))
-l 38 43
-44 8 return "MemoryError"
-l 44 45
-46 5 try:
-f 33 47 4 shown
-49 4 def shown(w, x, conv):
-54 5 try:
-56 6 return repr(("%*" + conv) % (w, x))
-l 55 60
-61 8 return "MemoryError"
-l 61 62
-63 5 try:
-f 50 64 4 shown
 file dynamic_percent_huge_width.impl.cpp dynamic_percent_huge_width.py
-23 11 for w in [5, -5, 0, 2**61, 2**62, 2**63 - 1, -(2**62)]:
-42 12 print(w, shown(w, 7, "d"), shown(w, "é", "s"), shown(w, 7, "x"))
-f 24 54 1 <module>
-58 11 for w in [5, -5, 0, 2**61, 2**62, 2**63 - 1, -(2**62)]:
+25 4 def shown(w, x, conv):
+30 5 try:
+32 6 return repr(("%*" + conv) % (w, x))
+l 31 36
+37 8 return "MemoryError"
+l 37 38
+39 5 try:
+f 26 40 4 shown
+43 4 def shown(w, x, conv):
+48 5 try:
+50 6 return repr(("%*" + conv) % (w, x))
+l 49 54
+55 8 return "MemoryError"
+l 55 56
+57 5 try:
+f 44 58 4 shown
+61 11 for w in [5, -5, 0, 2**61, 2**62, 2**63 - 1, -(2**62)]:
+80 12 print(w, shown(w, 7, "d"), shown(w, "é", "s"), shown(w, 7, "x"))
+f 62 94 1 <module>
+98 11 for w in [5, -5, 0, 2**61, 2**62, 2**63 - 1, -(2**62)]:

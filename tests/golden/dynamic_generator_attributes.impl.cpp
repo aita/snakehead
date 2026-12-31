@@ -25,18 +25,6 @@ using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::StopIterati
 
 constexpr const char* snk_file_ = "dynamic_generator_attributes.py";
 
-// L35: def __iter__(self):
-SNK_SMALL It* It::snk_u_ZuZuiter_Zu()
-{
-    return this;
-}
-
-// L38: def __next__(self):
-SNK_SMALL Int It::snk_u_ZuZunext_Zu()
-{
-    return 1;
-}
-
 plain::plain() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
@@ -96,7 +84,7 @@ bool plain::next(Any& out)
 values::values() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool values::snk_h_step(Any& out)
+bool values::snk_h_step(Int& out)
 {
     SNK_PART_OF("values", 60);
 
@@ -106,9 +94,8 @@ bool values::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        sent_1 = py::dyn::unbound();
         // L61: yield 1
-        out = py::box(Int(1));  SNK_KEEP(out); SNK_GC();
+        out = 1;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
@@ -125,7 +112,7 @@ bool values::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         // L62: yield 2
-        out = py::box(Int(2));  SNK_KEEP(out); SNK_GC();
+        out = 2;  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
@@ -136,7 +123,7 @@ bool values::snk_h_step(Any& out)
         }
         sent = py::none_value<decltype(sent)>();  SNK_GC();
         // L63: yield 3
-        out = py::box(Int(3));  SNK_KEEP(out); SNK_GC();
+        out = 3;  SNK_KEEP(out);
         state = 3;
         return true;
     case 3:;
@@ -152,7 +139,7 @@ bool values::snk_h_step(Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool values::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool values::snk_h_next(Int& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -165,7 +152,68 @@ SNK_ALWAYS_INLINE bool values::snk_h_next(Any& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool values::next(Any& out)
+bool values::next(Int& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+It_Zusnk_iterate::It_Zusnk_iterate(It* self) : self(self) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool It_Zusnk_iterate::snk_h_step(Int& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
+
+
+            SNK_TRY {
+                _snk_value = self->snk_u_ZuZunext_Zu();
+            } SNK_EXCEPT(StopIteration) {
+                returning = true;
+            } SNK_END_GUARD  py::expect_only_exit_left();
+            if (returning) {
+                state = -1;
+                return false;
+            }
+
+            // L38: def __next__(self):
+            //          return 1
+            out = _snk_value;  SNK_KEEP(out);
+            state = 1;
+            return true;
+        case 1:;  SNK_LEAVE_PASS();
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool It_Zusnk_iterate::snk_h_next(Int& out)
+{
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool It_Zusnk_iterate::next(Int& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -184,7 +232,7 @@ _genexpr_31_27_gen::_genexpr_31_27_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L31: for: the body, to its next yield (false when it ends)
 bool _genexpr_31_27_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_31_27_gen", 31);
+    SNK_PART_OF("<genexpr>", 31);
 
     switch (tstate_1) {
     case 0:
@@ -218,7 +266,7 @@ bool _genexpr_31_27_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_31_27_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_31_27_gen", 31);
+    SNK_PART_OF("<genexpr>", 31);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -287,7 +335,7 @@ _genexpr_49_50_gen::_genexpr_49_50_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L49: for: the body, to its next yield (false when it ends)
 bool _genexpr_49_50_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_49_50_gen", 49);
+    SNK_PART_OF("<genexpr>", 49);
 
     switch (tstate_1) {
     case 0:
@@ -321,7 +369,7 @@ bool _genexpr_49_50_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_49_50_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_49_50_gen", 49);
+    SNK_PART_OF("<genexpr>", 49);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -389,6 +437,26 @@ void _genexpr_49_50_gen::snk_h_release()
 
 namespace snk::dynamic_generator_attributes {
 
+// L35: def __iter__(self):
+It* It::snk_u_ZuZuiter_Zu()
+{
+    return this;
+}
+
+// L38: def __next__(self):
+Int It::snk_u_ZuZunext_Zu()
+{
+    return 1;
+}
+
+// L38: ef __next__(self):
+Iterator<Int>* It::_snk_iterate()
+{
+    SNK_DEF("_snk_iterate", 38, Iterator<Int>*);
+
+    return py::make<dynamic_generator_attributes::It_Zusnk_iterate>(this);
+}
+
 // L14: def sends(g):
 Any sends(Any g)
 {
@@ -411,7 +479,7 @@ Any sends(Any g)
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_append_10{"append"};
     Any out_ = py::dyn::unbound();
-    out_ = py::box(list<Any>());  SNK_GC_WITH(g, out_);
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(g, out_);
             SNK_ROOTS(g, out_, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_7,
                     (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     SNK_TRY {
@@ -459,11 +527,12 @@ Any has(Any x)
 {
     SNK_DEF("has", 42, Any);
 
+    static constinit const py::dyn::Site site_send_1{"send"};
     // L43: return (
     //          [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
     //          getattr(x, "send", None) is None,
     //      )
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (str) n, (Any) tmp_2, (Any) tmp_3);
     {
         auto&& held = list<str>{"send", "throw", "close", "__next__", "zz"};  SNK_KEEP(held);
@@ -472,9 +541,9 @@ Any has(Any x)
             comp.append(tmp_1);  SNK_CHECK(44);
         }
     }
-    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("send")), Any()});
-            SNK_KEEP(tmp_3); SNK_DROP(comp, x); SNK_CHECK_GC(45);
+    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_GC();
+    Any tmp_3 = py::dyn::getattr_or(site_send_1, x, Any());
+            SNK_KEEP(tmp_3); SNK_DROP(x); SNK_CHECK_GC(45);
     Any tmp_4 = py::box(
             tmp_3.is_none());  SNK_DROP(tmp_3); SNK_GC_WITH(tmp_4);
     return py::box(std::pair<Any, Any>{tmp_2, tmp_4});
@@ -509,14 +578,14 @@ void bound(Any x)
 
 Iterator<Any>* _genexpr_31_27_closure_0::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_31_27", 31, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 31, Iterator<Any>*);
 
     return py::make<dynamic_generator_attributes::_genexpr_31_27_gen>(_gen_iter);
 }
 
 Iterator<Any>* _genexpr_49_50_closure_1::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_49_50", 49, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 49, Iterator<Any>*);
 
     return py::make<dynamic_generator_attributes::_genexpr_49_50_gen>(_gen_iter);
 }
@@ -621,11 +690,21 @@ SNK_GENERATOR_TABLES(plain, "plain");
 
 void values::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Int, Any, py::NoneType>::trace_fields(t);
     py::trace(t, this->sent_1);
 }
 
 SNK_GENERATOR_TABLES(values, "values");
+
+void It_Zusnk_iterate::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->_snk_value);
+    py::trace(t, this->returning);
+}
+
+SNK_GENERATOR_TABLES(It_Zusnk_iterate, "It__snk_iterate");
 
 void _genexpr_31_27_gen::trace_fields(py::Tracer& t) const
 {
@@ -675,8 +754,11 @@ static const py::dyn::Method snk_dyn_It_methods_[] = {
     {"__next__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<It*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<It*>(o)->_snk_iterate()); }},
 };
-static const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, nullptr, 0, snk_dyn_It_methods_, 2,
+static const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, nullptr, 0, snk_dyn_It_methods_, 3,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<It*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<It>())); }, "It", 0, nullptr, 0,

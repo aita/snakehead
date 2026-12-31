@@ -139,9 +139,9 @@ void main()
 {
     SNK_DEF("main", 81, void);
 
-    list<Derived*> made;
-    list<Below*> below;
-    list<Point*> points;
+    list<Derived*> made = list<Derived*>::to_fill();
+    list<Below*> below = list<Below*>::to_fill();
+    list<Point*> points = list<Point*>::to_fill();
     std::int64_t i;  SNK_ROOTS(made, below, points, (list<Strict*>) kept, (str) tmp_1);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(85);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -164,27 +164,27 @@ void main()
         }
     }
     // L90: print([d.k for d in made])
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(made));
     for (Derived* d : made) {  SNK_GC_WITH(comp, d); SNK_POLL(90);
         comp.append(d->k);
     }
             SNK_DROP(made);
     py::print(comp);  SNK_CHECK_GC(90);
     // L91: print([(b.k, b.twice) for b in below])
-    list<std::pair<Int, Int>> comp_2;
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::with_room(py::room_of(below));
     for (Below* b : below) {  SNK_GC_WITH(comp_2, b); SNK_POLL(91);
         comp_2.append(std::pair<Int, Int>{b->k, b->twice});
     }
             SNK_DROP(below);
     py::print(comp_2);  SNK_CHECK_GC(91);
     // L92: print([(p.x, p.y) for p in points])
-    list<std::pair<Int, Int>> comp_3;
+    list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::with_room(py::room_of(points));
     for (Point* p : points) {  SNK_GC_WITH(comp_3, p); SNK_POLL(92);
         comp_3.append(std::pair<Int, Int>{p->x, p->y});
     }
             SNK_DROP(points);
     py::print(comp_3);  SNK_CHECK_GC(92);
-    list<Strict*> kept;  SNK_KEEP(kept);
+    list<Strict*> kept = list<Strict*>::to_fill();  SNK_KEEP(kept);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(94);
         const std::int64_t i_end_2 = py::range_block_end(i, 4, 1);
         for (; i < i_end_2; i++) {  SNK_GC();
@@ -201,7 +201,7 @@ void main()
         }
     }
     // L99: print([(s.k, s.tag) for s in kept])
-    list<std::pair<Int, Int>> comp_4;
+    list<std::pair<Int, Int>> comp_4 = list<std::pair<Int, Int>>::with_room(py::room_of(kept));
     for (Strict* s : kept) {  SNK_GC_WITH(comp_4, s); SNK_POLL(99);
         comp_4.append(std::pair<Int, Int>{s->k, s->tag});
     }

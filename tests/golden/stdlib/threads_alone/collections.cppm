@@ -73,8 +73,8 @@ template <class T>
 struct deque : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> _left{};
-    list<T> _right{};
+    list<T> _left = snakehead::unfilled<snakehead::list<T>>();
+    list<T> _right = snakehead::unfilled<snakehead::list<T>>();
     Int _limit{};
     Int _state{};
     bool _in_repr{};
@@ -161,8 +161,9 @@ template <class T> void deque<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->_in_repr);
 }
 
-template <class T> const py::GcType deque<T>::gc_type{sizeof(deque<T>), &py::trace_object<deque<T>>,
-        nullptr, false, 0, &deque<T>::descriptor};
+template <class T> const py::GcType deque<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(deque<T>), &snakehead::trace_object<deque<T>>,
+        nullptr, false, 0, &deque<T>::descriptor});
 template <class T> const py::Descriptor deque<T>::descriptor{"collections.deque", nullptr,
         &deque<T>::gc_type, "collections", py::type_id("collections", "deque"), py::Kind::Class, 0,
         py::object_offset_of<deque<T>>};
@@ -323,16 +324,16 @@ template <class T> bool _deque_items_reversed<T>::snk_h_step(T& out)
     case 0:
         i = d->snk_u_ZuZulen_Zu();
         while (true) {
+            if (i == 0) {
+                state = -1;
+                return false;
+            }
             if (py::load(d->_state) != state_) {
-                // L64: raise RuntimeError("deque mutated during iteration")
+                // L66: raise RuntimeError("deque mutated during iteration")
                 py::raise(py::exception_with<RuntimeError>(
                         py::box(str("deque mutated during iteration"))));
                 state = -1;
                 return py::raised_out(this);
-            }
-            if (i == 0) {
-                state = -1;
-                return false;
             }
             i -= 1;
             // L68: yield d[i]
@@ -403,8 +404,8 @@ template <class T> void deque<T>::init_(Iterator<T>* iterable, Optional<Int> max
                     88);
         }
     }
-    py::store(this, this->_left, py::stored<list<T>>(this, list<T>()));
-    py::store(this, this->_right, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->_left, py::stored<list<T>>(this, list<T>::to_fill()));
+    py::store(this, this->_right, py::stored<list<T>>(this, list<T>::to_fill()));
     py::store(this, this->_limit, py::stored<Int>(this, maxlen == none ? Int(-1) : *maxlen));
     py::store(this, this->_state, 0);
     py::store(this->_in_repr, false);

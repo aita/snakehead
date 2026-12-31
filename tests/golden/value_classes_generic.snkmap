@@ -1,0 +1,322 @@
+snakehead-sourcemap 1
+file value_classes_generic.cppm value_classes_generic.py
+40 5 class Ordered:
+52 12 class Point(Ordered):
+68 27 class Number(Ordered):
+80 37 class Counted(Ordered):
+96 50 class Node[K: Ordered, T]:
+111 51 def __init__(self, key: K, value: T) -> None:
+113 52 self.key = key
+114 53 self.value = value
+115 54 self.next: Node[K, T] | None = None
+132 50 class Node[K: Ordered, T]:
+147 51 def __init__(self, key: K, value: T) -> None:
+149 52 self.key = key
+150 53 self.value = value
+151 54 self.next: Node[K, T] | None = None
+169 50 class Node[K: Ordered, T]:
+184 51 def __init__(self, key: K, value: T) -> None:
+186 52 self.key = key
+187 53 self.value = value
+188 54 self.next: Node[K, T] | None = None
+206 67 class Chain[K: Ordered, T]:
+231 68 def __init__(self) -> None:
+233 69 self.head: Node[K, T] | None = None
+237 71 def put(self, key: K, value: T) -> T | None:
+241 72 n = self.head
+242 73 while n is not None:
+247 74 if key.compare_to(n.key) == 0:
+249 75 old = n.value
+250 76 n.value = value
+251 77 return old
+253 78 n = n.next
+255 79 new = Node(key, value)
+256 80 if self.head is None:
+257 81 self.head = new
+260 83 last(self.head).next = new
+265 84 return None
+f 238 266 71 put
+269 86 def each(self, f: Callable[[K, T], None]) -> None:
+273 87 n = self.head
+274 88 while n is not None:
+275 89 f(n.key, n.value)
+276 90 n = n.next
+f 270 278 86 each
+281 92 def first(self) -> K:
+285 93 if self.head is None:
+287 94 raise LookupError("an empty Chain")
+290 95 return self.head.key
+f 282 292 92 first
+295 97 def ends(self) -> bool:
+300 98 return self.head is not None and last(self.head) is self.head
+f 296 309 97 ends
+323 67 class Chain[K: Ordered, T]:
+348 68 def __init__(self) -> None:
+350 69 self.head: Node[K, T] | None = None
+354 71 def put(self, key: K, value: T) -> T | None:
+358 72 n = self.head
+359 73 while n is not None:
+360 74 if key.compare_to(n.key) == 0:
+361 75 old = n.value
+362 76 n.value = value
+363 77 return old
+365 78 n = n.next
+367 79 new = Node(key, value)
+368 80 if self.head is None:
+369 81 self.head = new
+372 83 last(self.head).next = new
+379 84 return None
+f 355 380 71 put
+383 86 def each(self, f: Callable[[K, T], None]) -> None:
+387 87 n = self.head
+388 88 while n is not None:
+389 89 f(n.key, n.value)
+390 90 n = n.next
+f 384 392 86 each
+395 92 def first(self) -> K:
+399 93 if self.head is None:
+401 94 raise LookupError("an empty Chain")
+404 95 return self.head.key
+f 396 406 92 first
+409 97 def ends(self) -> bool:
+414 98 return self.head is not None and last(self.head) is self.head
+f 410 424 97 ends
+439 67 class Chain[K: Ordered, T]:
+464 68 def __init__(self) -> None:
+466 69 self.head: Node[K, T] | None = None
+470 71 def put(self, key: K, value: T) -> T | None:
+474 72 n = self.head
+475 73 while n is not None:
+476 74 if key.compare_to(n.key) == 0:
+477 75 old = n.value
+478 76 n.value = value
+479 77 return old
+481 78 n = n.next
+483 79 new = Node(key, value)
+484 80 if self.head is None:
+485 81 self.head = new
+488 83 last(self.head).next = new
+495 84 return None
+f 471 496 71 put
+499 86 def each(self, f: Callable[[K, T], None]) -> None:
+503 87 n = self.head
+504 88 while n is not None:
+505 89 f(n.key, n.value)
+506 90 n = n.next
+f 500 508 86 each
+511 92 def first(self) -> K:
+515 93 if self.head is None:
+517 94 raise LookupError("an empty Chain")
+520 95 return self.head.key
+f 512 522 92 first
+525 97 def ends(self) -> bool:
+530 98 return self.head is not None and last(self.head) is self.head
+f 526 540 97 ends
+556 135 class Cell:
+565 141 class Box[T]:
+582 142 def __init__(self, item: T) -> None:
+586 143 self.item = item
+587 144 self.all: list[T] = [item]
+f 583 588 142 __init__
+591 146 def swap(self, item: T) -> T:
+593 147 old = self.item
+594 148 self.item = item
+595 149 self.all.append(item)
+596 150 return old
+612 153 class Pair[T]:
+626 154 def __init__(self, a: T, b: T) -> None:
+631 155 self.a = Box(a)
+635 156 self.b = Box(b)
+f 627 637 154 __init__
+652 169 class InList:
+667 181 class Passed:
+679 190 class Moved:
+691 212 class Shape:
+702 217 class Square(Shape):
+717 225 class Round(Shape):
+732 233 class Tested:
+743 238 class Test(Tested):
+758 246 class Partly:
+772 254 class Part(Partly):
+787 262 class Named:
+799 267 class Tag(Named):
+810 275 class Holder[T: Named]:
+826 276 def __init__(self, x: T) -> None:
+828 277 self.x = x
+832 279 def __repr__(self) -> str:
+837 280 return f"{type(self).__name__} of {self.x.name()}"
+f 833 838 279 __repr__
+852 275 class Holder[T: Named]:
+871 296 class Hidden:
+883 305 class ByName:
+896 310 class Mirror:
+905 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
+909 58 while n.next is not None:
+911 59 n = n.next
+914 60 return n
+f 906 915 57 last
+918 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
+922 58 while n.next is not None:
+924 59 n = n.next
+927 60 return n
+f 919 928 57 last
+931 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
+935 58 while n.next is not None:
+937 59 n = n.next
+940 60 return n
+f 932 941 57 last
+944 63 def least[K: Ordered](a: K, b: K) -> K:
+949 64 return a if a.compare_to(b) <= 0 else b
+f 945 951 63 least
+960 119 def show(k: Point, v: Point) -> None:
+967 123 d.each(lambda k, v: print(k.n, k.hits, v.y))
+980 177 def holds[T](xs: list[T], x: T) -> bool:
+984 178 return x in xs
+f 981 985 177 holds
+988 186 def through[T](x: T, y: T) -> bool:
+993 187 return holds([x], y)
+f 989 995 186 through
+998 195 def move[T: Moved](x: T) -> T:
+1000 196 x.n += 1
+1001 197 return x
+file value_classes_generic.impl.cpp value_classes_generic.py
+28 8 def compare_to(self, other: "Ordered") -> int:
+33 9 raise NotImplementedError
+f 29 34 8 compare_to
+37 17 def plus(self, o: "Point") -> "Point":
+39 18 return Point(self.x + o.x, self.y + o.y)
+43 20 def compare_to(self, other: Ordered) -> int:
+45 22 if self.x < other.x:
+46 23 return -1
+48 24 return 1 if self.x > other.x else 0
+52 31 def compare_to(self, other: "Ordered") -> int:
+54 34 return self._value - other._value
+58 40 def __init__(self, n: int) -> None:
+60 41 self.n = n
+61 42 self.hits = 0
+65 44 def compare_to(self, other: Ordered) -> int:
+69 45 assert isinstance(other, Counted)
+72 46 self.hits += 1
+73 47 return self.n - other.n
+f 66 74 44 compare_to
+77 170 def __init__(self, n: int) -> None:
+79 171 self.n = n
+83 173 def __eq__(self, o: object) -> bool:
+85 174 return isinstance(o, InList) and self.n == o.n
+89 182 def __init__(self, n: int) -> None:
+91 183 self.n = n
+95 191 def __init__(self, n: int) -> None:
+97 192 self.n = n
+101 213 def area(self) -> float:
+106 214 raise NotImplementedError
+f 102 107 213 area
+110 218 def __init__(self, a: float) -> None:
+112 219 self.a = a
+116 221 def area(self) -> float:
+118 222 return self.a * self.a
+122 226 def __init__(self, r: float) -> None:
+124 227 self.r = r
+128 229 def area(self) -> float:
+130 230 return 3.0 * self.r * self.r
+134 234 def kind(self) -> str:
+136 235 return "tested"
+140 239 def __init__(self, n: int) -> None:
+142 240 self.n = n
+146 242 def kind(self) -> str:
+148 243 return "test"
+152 247 def one(self) -> int:
+154 248 return 1
+158 250 def two(self) -> int:
+160 251 return 2
+164 255 def __init__(self, n: int) -> None:
+166 256 self.n = n
+170 258 def one(self) -> int:
+172 259 return self.n
+176 263 def name(self) -> str:
+178 264 return "?"
+182 271 def name(self) -> str:
+188 272 return f"tag {self.n}"
+f 183 190 271 name
+g 193
+199 276 def __init__(self, x: T) -> None:
+201 277 self.x = x
+205 279 def __repr__(self) -> str:
+211 280 return f"{type(self).__name__} of {self.x.name()}"
+f 206 214 279 __repr__
+217 301 def both(self) -> float:
+222 302 return self._n + self._w
+f 218 225 301 both
+228 306 def __init__(self, n: int) -> None:
+230 307 self._n = n
+234 63 def least[K: Ordered](a: K, b: K) -> K:
+236 64 return a if a.compare_to(b) <= 0 else b
+240 63 def least[K: Ordered](a: K, b: K) -> K:
+242 64 return a if a.compare_to(b) <= 0 else b
+245 119 def show(k: Point, v: Point) -> None:
+249 120 print(k.x, k.y, v.x)
+f 246 250 119 show
+252 123 d.each(lambda k, v: print(k.n, k.hits, v.y))
+f 253 257 123 <lambda>
+260 101 def chains() -> None:
+273 102 c: Chain[Point, Point] = Chain()
+274 103 d: Chain[Counted, Point] = Chain()
+275 104 e: "Chain[Number, Chain[Point, int]]" = Chain()
+276 105 p = Point(0.0, 1.0)
+277 106 for i in range(5):
+280 107 p = p.plus(Point(1.0, 2.0))
+282 108 print(c.put(p, p) is None, d.put(Counted(i % 3), p) is None, c.ends())
+289 109 inner: Chain[Point, int] = Chain()
+291 110 inner.put(p, i)
+293 111 inner.put(least(p, c.first()), -i)
+296 112 was = e.put(Number(i % 2), inner)
+298 113 if was is not None:
+300 114 print("was", was.first().x)
+307 115 old = c.put(Point(3.0, 0.0), Point(9.0, 9.0))
+308 116 if old is not None:
+309 117 print(old.x, old.y)
+313 119 def show(k: Point, v: Point) -> None:
+315 122 c.each(show)
+316 123 d.each(lambda k, v: print(k.n, k.hits, v.y))
+318 124 print(least(Number(4), Number(3))._value, least(Counted(4), Counted(5)).hits)
+323 125 try:
+325 126 nothing: Chain[Number, int] = Chain()
+326 127 nothing.first()
+l 324 327
+329 129 print(x)
+l 328 331
+f 261 332 101 chains
+335 159 def boxes() -> None:
+342 160 b = Box(Cell(1))
+344 161 print(b.swap(Cell(2)).n, b.item.w, len(b.all))
+347 162 q = Pair(Cell(3), Cell(4, 1.5))
+349 163 print(q.a.item.n, q.b.item.w)
+f 336 350 159 boxes
+353 200 def objects() -> None:
+357 201 p = Passed(1)
+359 202 print(through(p, p), through(p, Passed(1)))
+363 203 i = InList(1)
+365 204 print(holds([i], InList(1)), holds([i], InList(2)))
+370 205 m = Moved(1)
+372 206 print(move(m).n, m.n)
+f 354 375 200 objects
+378 283 def bases() -> None:
+385 284 shapes: list[Shape] = [Square(2.0), Round(1.0)]
+387 285 print(sum((s.area() for s in shapes), 0.0))
+405 286 t = Test(1)
+406 287 print(isinstance(t, Tested), t.kind())
+407 288 q = Part(5)
+408 289 print(q.one(), q.two())
+410 290 print(Holder(Tag(3)))
+f 379 413 283 bases
+416 316 def renamed() -> None:
+422 317 print(Hidden(1, 0.5).both(), ByName(n=2)._n)
+424 318 m = Mirror(1, 2)
+425 319 print(m.a, m.b)
+f 417 426 316 renamed
+429 322 chains()
+434 323 boxes()
+435 324 objects()
+436 325 bases()
+437 326 renamed()
+f 430 438 1 <module>
+442 322 chains()

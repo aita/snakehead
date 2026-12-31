@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module print_texts_written;
@@ -18,7 +19,7 @@ import io;
 namespace snk::print_texts_written {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "print_texts_written.py";
 
@@ -75,9 +76,10 @@ str T::str_()
 void go(R* a, R* b)
 {
     SNK_DEF("go", 24, void);
-    SNK_ROOTS(a, b, (Any) held30, (Any) held30_2, (Any) held30_3, (Any) print_arg1,
-            (Int) print_arg3, (Any) held36, (str) _format_1, (str) print_arg0, (str) _str_1,
-            (str) print_arg2, (Any) print_arg3_2, (str) _format_3, (str) print_arg4);
+    SNK_ROOTS(a, b, (list<R*>) held30, (std::pair<R*, Int>) held30_2, (dict<Int, R*>) held30_3,
+            (list<R*>) print_arg1, (Int) print_arg3, (str) print_text1, (list<R*>) held36,
+            (str) _format_1, (str) print_arg0, (str) _str_1, (str) print_arg2, (str) _str_3,
+            (str) print_arg3_2, (str) _format_3, (str) print_arg4);
 
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
@@ -87,24 +89,26 @@ void go(R* a, R* b)
                     py::print("a", py::text_of(a), "b", py::text_of(b), "c");  SNK_CHECK(28);
                 } else if (k == 1) {
                     // L30: print("l", [a], (b, 1), {1: a}, sep="-", end="!\n")
-                    Any held30 = py::box(list<Any>{py::box(a)});  SNK_KEEP(held30);
-                    Any held30_2 = py::box(std::pair<Any, Any>{py::box(b), py::box(Int(1))});
-                            SNK_KEEP(held30_2);
-                    Any held30_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                            {py::box(Int(1)), py::box(a)});  SNK_KEEP(held30_3); SNK_CHECK(30);
+                    list<R*> held30{a};  SNK_KEEP(held30);
+                    std::pair<R*, Int> held30_2 = std::pair<R*, Int>{b, 1};  SNK_KEEP(held30_2);
+                    dict<Int, R*> held30_3 = dict<Int, R*>{{1, a}};  SNK_KEEP(held30_3);
                     py::print_in_turn_with("-", "!\n", "l", held30, held30_2, held30_3);
                             SNK_DROP(held30, held30_2, held30_3); SNK_CHECK(30);
                 } else if (k == 2) {
                     // L32: print(a, [b], b, a.n)
-                    Any print_arg1 = py::box(list<Any>{py::box(b)});  SNK_KEEP(print_arg1);
+                    list<R*> print_arg1{b};  SNK_KEEP(print_arg1);
                     Int print_arg3 = a->n;  SNK_KEEP(print_arg3);
-                    py::print_in_turn(py::text_of(a), print_arg1, py::text_of(b), print_arg3);
-                            SNK_DROP(print_arg1); SNK_CHECK(32);
+                    py::print_with(" ", " ", py::text_of(a));  SNK_CHECK(32);
+                    // L32: print(a, [b], b, a.n)
+                    str value_1 = py::format(print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(32);
+                    str print_text1 = value_1;  SNK_KEEP(print_text1);
+                    py::print(print_text1, py::text_of(b), print_arg3);
+                            SNK_DROP(print_text1); SNK_CHECK(32);
                 } else if (k == 3) {
                     py::print_with("", "\n", "x", py::text_of(a));  SNK_CHECK(34);
                 } else if (k == 4) {
                     // L36: print("x", 1, 2, [a, b], end="\n\n")
-                    Any held36 = py::box(list<Any>{py::box(a), py::box(b)});  SNK_KEEP(held36);
+                    list<R*> held36{a, b};  SNK_KEEP(held36);
                     py::print_in_turn_with(" ", "\n\n", "x", 1, 2, held36);
                             SNK_DROP(held36); SNK_CHECK(36);
                 } else {
@@ -118,15 +122,14 @@ void go(R* a, R* b)
                     str _str_2 = b->str_();  SNK_CHECK(38);
                     str print_arg2 = py::format(_str_1, " ", _str_2);
                             SNK_KEEP(print_arg2); SNK_DROP(_str_1);
-                    Any print_arg3_2 = py::dyn::mod(py::box(str("%s %d")),
-                            py::box(std::pair<R*, Int>{b, 1}));
-                            SNK_KEEP(print_arg3_2); SNK_CHECK(38);
+                    str _str_3 = b->str_();  SNK_KEEP(_str_3); SNK_CHECK(38);
+                    str print_arg3_2 = py::format(_str_3, " ", py::format_int(1, "d"));
+                            SNK_KEEP(print_arg3_2); SNK_DROP(_str_3);
                     str _format_3 = a->format_("");  SNK_KEEP(_format_3); SNK_CHECK(38);
                     str _format_4 = b->format_("");  SNK_CHECK(38);
                     str print_arg4 = py::format(_format_3, " ", _format_4);
                             SNK_KEEP(print_arg4); SNK_DROP(_format_3);
-                    py::print_in_turn(print_arg0, py::text_of(b), print_arg2, print_arg3_2,
-                            print_arg4);
+                    py::print(print_arg0, py::text_of(b), print_arg2, print_arg3_2, print_arg4);
                             SNK_DROP(print_arg0, print_arg2, print_arg3_2, print_arg4);
                             SNK_CHECK(38);
                 }
@@ -142,17 +145,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::io::snk_h_init();  SNK_ROOTS((Any) held47, (Any) held47_2, (Any) held47_3);
+    ::snk::io::snk_h_init();
+            SNK_ROOTS((list<std::variant<R*, Int>>) held47, (Any) held47_2, (Any) held47_3);
 
     print_texts_written::go(py::init(py::make<R>(), 1), py::init(py::make<R>(), 2));  SNK_CHECK(43);
     print_texts_written::go(py::init(py::make<T>(), 1), py::init(py::make<R>(), 0));  SNK_CHECK(44);
     print_texts_written::go(py::init(py::make<R>(), 0), py::init(py::make<T>(), 3));  SNK_CHECK(45);
-    print_texts_written::xs = py::stored_global<list<Any>>(
-            list<Any>{py::box(py::init(py::make<R>(), 4)), py::box(Int(5))});  SNK_GC();
+    print_texts_written::xs = py::stored_global<list<std::variant<R*, Int>>>(
+            list<std::variant<R*, Int>>{std::variant<R*, Int>{std::in_place_index<0>,
+            py::init(py::make<R>(), 4)}, std::variant<R*, Int>{std::in_place_index<1>, 5}});
     // L47: print("m", xs, xs[0], xs[1])
-    Any held47 = py::box(print_texts_written::xs);  SNK_KEEP(held47); SNK_GC();
-    Any held47_2 = print_texts_written::xs.unchecked(0);  SNK_KEEP(held47_2);
-    Any held47_3 = print_texts_written::xs.unchecked(1);  SNK_KEEP(held47_3);
+    list<std::variant<R*, Int>> held47 = print_texts_written::xs;  SNK_KEEP(held47);
+    Any held47_2 = std::visit([](const auto& v) { return py::box(v); },
+            print_texts_written::xs.unchecked(0));  SNK_KEEP(held47_2); SNK_GC();
+    Any held47_3 = std::visit([](const auto& v) { return py::box(v); },
+            print_texts_written::xs.unchecked(1));  SNK_KEEP(held47_3); SNK_GC();
     py::print_in_turn("m", held47, held47_2, held47_3);
             SNK_DROP(held47, held47_2, held47_3); SNK_CHECK_GC(47);
 }

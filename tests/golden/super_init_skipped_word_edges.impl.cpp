@@ -585,7 +585,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
 {
     SNK_DEF("count", 520, std::tuple<Int, str, str>);
 
-    list<str> names;
+    list<str> names = list<str>::to_fill();
     str k;
     Any v;
     if (o.index() == 3) {  SNK_ROOTS(o, names, k, v, (dict<str, Any>) tmp_1);

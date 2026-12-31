@@ -2,4 +2,4 @@ snakehead-interface 1
 module _dyn_builtins (../../stdlib/_dyn_builtins.py)
 imports 
 def len_(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, zlib.error; may allocate; escapes obj
-cpp-interface 24f4a75b960feabbd9a37688dafcfdf6
+cpp-interface d0f7b4b06a5eedb33909770ef42e5291

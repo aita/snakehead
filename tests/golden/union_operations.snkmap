@@ -39,31 +39,31 @@ f 118 122 51 same
 129 56 if k == None:   # noqa: E711
 130 57 return "none"
 132 58 if k == 0 or k == "zero":
-134 59 return "zero"
-136 60 if k != 1:
-137 61 return "other"
-139 62 return "one"
-f 126 140 55 describe
-143 65 def main() -> None:
-148 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-161 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-169 68 print([describe(k) for k in keys])
-176 69 shade: Color | int = Color.RED
-178 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-182 71 flag: bool | str = True
-184 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-188 73 c = Counter()
-189 74 c.bump()
-190 75 c.bump()
-191 76 print(c.count)
-192 77 c.relabel()
-193 78 print(c.label)
-194 79 c.label = "x"
-196 80 c.relabel()
-197 81 c.relabel()
-199 82 print(c.label)
-201 83 c.head = Node("a", Node("b", None))
-203 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-207 85 a = Tagged(1, [1, "x"])
-211 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 144 227 65 main
+133 59 return "zero"
+135 60 if k != 1:
+136 61 return "other"
+138 62 return "one"
+f 126 139 55 describe
+142 65 def main() -> None:
+147 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
+160 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+168 68 print([describe(k) for k in keys])
+175 69 shade: Color | int = Color.RED
+177 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+181 71 flag: bool | str = True
+183 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+185 73 c = Counter()
+186 74 c.bump()
+187 75 c.bump()
+188 76 print(c.count)
+189 77 c.relabel()
+190 78 print(c.label)
+191 79 c.label = "x"
+193 80 c.relabel()
+194 81 c.relabel()
+196 82 print(c.label)
+198 83 c.head = Node("a", Node("b", None))
+200 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+204 85 a = Tagged(1, [1, "x"])
+208 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 143 224 65 main

@@ -31,48 +31,48 @@ f 103 159 18 lists
 200 38 *o, q = gen(5)
 218 39 print(o, q)
 219 40 *w, z = range(3)
-232 41 print(w, z)
-233 42 q1, *q2 = (1, 2, 3)
-237 43 print(q1, q2)
-238 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
-245 45 print(h, i)
-248 46 for h2, *i2 in [[7, 8, 9], [1]]:
-261 47 print(h2, i2)
-265 48 print([j for _, *j in [[1, 2, 3], [4]]])
-283 49 x, (y, *ys) = 1, [2, 3, 4]
-300 50 print(x, y, ys)
-f 163 301 31 others
-304 53 def targets() -> None:
-313 54 p = P([1, 2, 3])
-314 55 print(p.a, p.b)
-315 56 xs = [10, 20, 30]
-316 57 xs[1], *p.b = xs
-329 58 print(xs, p.b)
-330 59 xs, *_ = [xs, [5]]
-340 60 fl: list[float] = []
-341 61 x4, *fl = 1, 2.0, 3.5
-345 62 print(x4, fl)
-346 63 rest = [0]
-347 64 n, *rest = xs
-358 65 print(n, rest)
-f 305 359 53 targets
-362 68 def short(xs: list[int]) -> None:
-366 69 try:
-367 70 a, b, *c = xs
-378 71 print(a, b, c)
-l 367 379
-380 73 print("ValueError", e)
-l 380 381
-f 363 382 68 short
-385 76 def main() -> None:
-391 77 lists([1, 2, 3, 4])
-392 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
-394 79 targets()
-395 80 short([])
-396 81 short([1])
-397 82 short([1, 2])
-398 83 a, *b = gen(0)
-418 84 print(a, b)
-f 386 419 76 main
-422 87 main()
-f 423 427 1 <module>
+229 41 print(w, z)
+230 42 q1, *q2 = (1, 2, 3)
+234 43 print(q1, q2)
+235 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
+242 45 print(h, i)
+245 46 for h2, *i2 in [[7, 8, 9], [1]]:
+258 47 print(h2, i2)
+262 48 print([j for _, *j in [[1, 2, 3], [4]]])
+280 49 x, (y, *ys) = 1, [2, 3, 4]
+297 50 print(x, y, ys)
+f 163 298 31 others
+301 53 def targets() -> None:
+310 54 p = P([1, 2, 3])
+311 55 print(p.a, p.b)
+312 56 xs = [10, 20, 30]
+313 57 xs[1], *p.b = xs
+326 58 print(xs, p.b)
+327 59 xs, *_ = [xs, [5]]
+337 60 fl: list[float] = []
+338 61 x4, *fl = 1, 2.0, 3.5
+342 62 print(x4, fl)
+343 63 rest = [0]
+344 64 n, *rest = xs
+355 65 print(n, rest)
+f 302 356 53 targets
+359 68 def short(xs: list[int]) -> None:
+363 69 try:
+364 70 a, b, *c = xs
+375 71 print(a, b, c)
+l 364 376
+377 73 print("ValueError", e)
+l 377 378
+f 360 379 68 short
+382 76 def main() -> None:
+388 77 lists([1, 2, 3, 4])
+389 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
+391 79 targets()
+392 80 short([])
+393 81 short([1])
+394 82 short([1, 2])
+395 83 a, *b = gen(0)
+415 84 print(a, b)
+f 383 416 76 main
+419 87 main()
+f 420 424 1 <module>

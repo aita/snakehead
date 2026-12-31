@@ -14,6 +14,7 @@
 // Changes: bisect and insort are functions of their own.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_bisect;
@@ -31,7 +32,7 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
     SNK_LIB_FRAME(Any);
 
     Any mid = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, key, mid, (Any) tmp_5, (Any) tmp_9);
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, key, mid, (Any) tmp_5, (Any) tmp_10);
     // L42: if lo < 0:
     //          raise ValueError('lo must be non-negative')
 
@@ -63,17 +64,55 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
             bool tmp_4 = py::dyn::lt(lo, hi);  SNK_CHECK(49);
             if (!tmp_4)
                 break;
-            // L50: mid = (lo + hi) // 2
-            Any tmp_5 = py::dyn::add(lo, hi);  SNK_KEEP(tmp_5); SNK_CHECK(50);
-            mid = py::dyn::floordiv(tmp_5, py::box(Int(2)));
-                    SNK_KEEP(mid); SNK_DROP(tmp_5); SNK_CHECK(50);
-            // L51: if x < a[mid]:
-            //          hi = mid
-            //      else:
-            //          lo = mid + 1
-            Any tmp_6 = py::dyn::getitem(a, mid);  SNK_CHECK(51);
-            bool tmp_7 = py::dyn::lt(x, tmp_6);  SNK_CHECK(51);
-            if (tmp_7) {
+            Any value_1;
+            bool quick_1 = false;
+            while (!quick_1) {
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(lo, hi, sum_1))
+                    break;
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(sum_1, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::quick_floordiv(n_1, 2, n_2))
+                    break;
+                value_1 = py::box(Int(n_2));
+                quick_1 = true;
+                break;
+            }
+            if (!quick_1) {
+                Any tmp_5 = py::dyn::add(lo, hi);  SNK_KEEP(tmp_5); SNK_CHECK(50);
+                Any tmp_6 = py::dyn::floordiv(tmp_5, py::box(Int(2)));
+                        SNK_DROP(tmp_5); SNK_CHECK(50);
+                value_1 = tmp_6;  SNK_CHECK(50);
+            }
+            mid = value_1;  SNK_KEEP(mid);
+            bool value_2;
+            bool quick_2 = false;
+            while (!quick_2) {
+                std::int64_t n_3 = 0;
+                if (!py::dyn::quick_small(mid, n_3))
+                    break;
+                std::int64_t size_1 = 0;
+                if (!py::dyn::quick_length(a, size_1))
+                    break;
+                std::int64_t at_1 = 0;
+                if (!py::quick_index(n_3, size_1, at_1))
+                    break;
+                const Any item_1 = py::dyn::quick_part(a, at_1);
+                bool is_1 = false;
+                if (!py::dyn::quick_lt(x, item_1, is_1))
+                    break;
+                value_2 = is_1;
+                quick_2 = true;
+                break;
+            }
+            if (!quick_2) {
+                Any tmp_7 = py::dyn::getitem(a, mid);  SNK_CHECK(51);
+                bool tmp_8 = py::dyn::lt(x, tmp_7);  SNK_CHECK(51);
+                value_2 = tmp_8;  SNK_CHECK(51);
+            }
+            if (value_2) {
                 hi = mid;  SNK_KEEP(hi);
             } else {
                 lo = py::dyn::add(mid, py::box(Int(1)));  SNK_KEEP(lo); SNK_CHECK(54);
@@ -87,21 +126,40 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
         //          else:
         //              lo = mid + 1
         while (true) {
-            bool tmp_8 = py::dyn::lt(lo, hi);  SNK_CHECK(56);
-            if (!tmp_8)
+            bool tmp_9 = py::dyn::lt(lo, hi);  SNK_CHECK(56);
+            if (!tmp_9)
                 break;
-            // L57: mid = (lo + hi) // 2
-            Any tmp_9 = py::dyn::add(lo, hi);  SNK_KEEP(tmp_9); SNK_CHECK(57);
-            mid = py::dyn::floordiv(tmp_9, py::box(Int(2)));
-                    SNK_KEEP(mid); SNK_DROP(tmp_9); SNK_CHECK(57);
+            Any value_3;
+            bool quick_3 = false;
+            while (!quick_3) {
+                Any sum_2 = {};
+                if (!py::dyn::quick_add(lo, hi, sum_2))
+                    break;
+                std::int64_t n_4 = 0;
+                if (!py::dyn::quick_small(sum_2, n_4))
+                    break;
+                std::int64_t n_5 = 0;
+                if (!py::quick_floordiv(n_4, 2, n_5))
+                    break;
+                value_3 = py::box(Int(n_5));
+                quick_3 = true;
+                break;
+            }
+            if (!quick_3) {
+                Any tmp_10 = py::dyn::add(lo, hi);  SNK_KEEP(tmp_10); SNK_CHECK(57);
+                Any tmp_11 = py::dyn::floordiv(tmp_10, py::box(Int(2)));
+                        SNK_DROP(tmp_10); SNK_CHECK(57);
+                value_3 = tmp_11;  SNK_CHECK(57);
+            }
+            mid = value_3;  SNK_KEEP(mid);
             // L58: if x < key(a[mid]):
             //          hi = mid
             //      else:
             //          lo = mid + 1
-            Any tmp_10 = py::dyn::getitem(a, mid);  SNK_CHECK(58);
-            Any tmp_11 = py::dyn::call(key, {tmp_10});  SNK_CHECK(58);
-            bool tmp_12 = py::dyn::lt(x, tmp_11);  SNK_CHECK(58);
-            if (tmp_12) {
+            Any tmp_12 = py::dyn::getitem(a, mid);  SNK_CHECK(58);
+            Any tmp_13 = py::dyn::call(key, {tmp_12});  SNK_CHECK(58);
+            bool tmp_14 = py::dyn::lt(x, tmp_13);  SNK_CHECK(58);
+            if (tmp_14) {
                 hi = mid;  SNK_KEEP(hi);
             } else {
                 lo = py::dyn::add(mid, py::box(Int(1)));  SNK_KEEP(lo); SNK_CHECK(61);

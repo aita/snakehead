@@ -27,6 +27,15 @@ class Template:
         if type(self) is not Template:
             raise TypeError("a class derived from string.Template is not supported by Snakehead yet")
         self.template = template
+        self._snk_read = None    # the text that _snk_parts are the parts of
+        self._snk_parts = []
+
+    def _snk_known(self):
+        """_snk_pieces() of the template as it is now, read once"""
+        if self._snk_read is not self.template:
+            self._snk_parts = list(self._snk_pieces())
+            self._snk_read = self.template
+        return self._snk_parts
 
     def _snk_pieces(self):
         """The template's parts in turn: (what stands there, its identifier or None, whether it is valid)"""
@@ -74,7 +83,7 @@ class Template:
 
     def substitute(self, mapping=_nothing, /, **kws):
         out = []
-        for text, name, valid in self._snk_pieces():
+        for text, name, valid in self._snk_known():
             if not valid:
                 self._invalid(text)
             if name is None:
@@ -87,7 +96,7 @@ class Template:
 
     def safe_substitute(self, mapping=_nothing, /, **kws):
         out = []
-        for text, name, valid in self._snk_pieces():
+        for text, name, valid in self._snk_known():
             if not valid:
                 out.append("$")
             elif name is None:
@@ -102,14 +111,14 @@ class Template:
         return "".join(out)
 
     def is_valid(self):
-        for _, _, valid in self._snk_pieces():
+        for _, _, valid in self._snk_known():
             if not valid:
                 return False
         return True
 
     def get_identifiers(self):
         ids = []
-        for _, name, _ in self._snk_pieces():
+        for _, name, _ in self._snk_known():
             if name is not None and name not in ids:
                 ids.append(name)
         return ids

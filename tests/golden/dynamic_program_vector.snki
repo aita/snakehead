@@ -1,0 +1,21 @@
+snakehead-interface 1
+module dynamic_program_vector (dynamic_program_vector.py)
+imports functools operator_ copy _dyn_operator _dyn_functools _dyn_builtins
+class Vec: heap
+  field x: Any
+  field y: Any
+  def __init__(x: Any, y: Any) -> None: noalloc; escapes x, y
+  def __iter__() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
+  def __eq__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes self, o
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes self
+  def __truediv__(k: Any) -> Vec: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes k
+  def __abs__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
+  def __matmul__(o: Any) -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes self, o
+  def __round__(n: Any) -> Vec: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes n
+  def __pos__() -> Vec: noalloc; escapes self
+  def __invert__() -> Vec: may raise RecursionError; may allocate
+  def __add__(a0: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes self, a0
+def Vec___iter__(self: Vec) -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc; escapes self
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface bee8a6ce5de8f5173f3773a6ca3dd31f

@@ -56,7 +56,7 @@ void Tree::init_(str name, Tree* up)
 
     this->name = py::stored<str>(this, name);
     this->up = up;
-    this->kids = py::stored<list<Tree*>>(this, list<Tree*>());  SNK_GC_WITH(this, name, up);
+    this->kids = py::stored<list<Tree*>>(this, list<Tree*>::to_fill());
     this->c = Color::RED;
     this->t = py::stored<std::tuple<Int, str, double>>(this,
             std::tuple<Int, str, double>{1, "a", 2.5});
@@ -98,7 +98,7 @@ void main()
     SNK_ROOTS((Tree*) r, (Tree*) k, (Tree*) s, (str) snk_u, (str) snk_u_1,
             (std::tuple<Int, str, double>) snk_u_4, (std::pair<P*, Int>) snk_u_5,
             (tuple_of<Int>) snk_u_6, (Optional<Int>) snk_u_7, (std::variant<Int, str>) snk_u_8,
-            (bytes) snk_u_9, (Int) snk_u_10, (Tree*) s2, (str) snk_u_11, (Tree*) item_3);
+            (bytes) snk_u_9, (Int) result_1, (Tree*) s2, (str) snk_u_10, (Tree*) item_3);
 
     Tree* r = py::init_rooted(py::make<Tree>(), "r", nullptr);  SNK_KEEP(r); SNK_CHECK(47);
     Tree* k = py::init_rooted(py::make<Tree>(), "k", r);  SNK_KEEP(k); SNK_CHECK(48);
@@ -128,22 +128,22 @@ void main()
     Optional<Int> snk_u_7 = s->o;  SNK_KEEP(snk_u_7);
     std::variant<Int, str> snk_u_8 = s->u;  SNK_KEEP(snk_u_8);
     bytes snk_u_9 = s->b;  SNK_KEEP(snk_u_9);
-    Int snk_u_10 = s->f();  SNK_KEEP(snk_u_10);
+    Int result_1 = s->f();  SNK_KEEP(result_1); SNK_CHECK(55);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6,
             std_deepcopy_fields::union_text_(snk_u_7), std_deepcopy_fields::union_text_(snk_u_8),
-            snk_u_9, snk_u_10, s->ps, s->pairs, s->big, s->fl, s->bs, py::len(s->d));
+            snk_u_9, result_1, s->ps, s->pairs, s->big, s->fl, s->bs, py::len(s->d));
             SNK_DROP(s, snk_u, snk_u_1, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8);
             SNK_DROP(snk_u_9); SNK_CHECK_GC(55);
     // L56: s2 = copy.copy(r)
     Any copy_1 = ::snk::copy::copy(py::box(r));  SNK_CHECK(56); SNK_GC_WITH(copy_1);
     Tree* s2 = py::dyn::to_object<Tree>(copy_1, false);  SNK_KEEP(s2); SNK_CHECK_GC(56);
     // L57: print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-    str snk_u_11 = s2->name;  SNK_KEEP(snk_u_11);
-    bool snk_u_12 = py::py_eq(s2->ps, r->ps);  SNK_DROP(r); SNK_GC();
+    str snk_u_10 = s2->name;  SNK_KEEP(snk_u_10);
+    bool snk_u_11 = py::py_eq(s2->ps, r->ps);  SNK_DROP(r); SNK_GC();
     Tree* item_3 = nullptr;
     SNK_REQUIRE(s2->kids.item(0, item_3), 57);  SNK_KEEP(item_3); SNK_DROP(s2);
-    py::print(snk_u_11, snk_u_12, py::same_object(item_3, k));
-            SNK_DROP(item_3, k, snk_u_11); SNK_CHECK_GC(57);
+    py::print(snk_u_10, snk_u_11, py::same_object(item_3, k));
+            SNK_DROP(item_3, k, snk_u_10); SNK_CHECK_GC(57);
 }
 
 // std_deepcopy_fields.py's top, which the initialisation runs.

@@ -1,0 +1,5 @@
+V.__init__: noraise; noalloc
+V.__str__: may raise ValueError; may allocate: line 13 allocates a str
+pick: noraise; may allocate: line 20 allocates a V object (it escapes: returned at line 20)
+$init: may raise NameError; may allocate: line 24 allocates a list
+$start: may raise NameError; may allocate: line 24 calls $init, which allocates a list (line 24)

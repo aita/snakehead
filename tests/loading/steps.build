@@ -1,0 +1,3 @@
+"""The program of steps.py."""
+
+build(register=["steps_api"])

@@ -117,6 +117,13 @@ _NAME = 4        # and a module with a name, which is not remembered
 
 # The program's own modules, by name (the compiler writes them here)
 _program_modules = ""
+# Those of the library, where the program loads others while it runs (else none): a module that is no one's of these is one of them
+_library_modules = ""
+
+
+def _is_program(name):
+    return name in _program_modules.split(" ") or _library_modules != "" and name not in _library_modules.split(" ")
+
 
 # What of a class pickle does not call yet: its objects are refused, never pickled in another way than CPython's
 _special = ("__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__", "__new__",
@@ -159,7 +166,7 @@ class _Class:
             self.why = "pickle of Snakehead does not take the members of Enums yet"
         else:
             for name in facts[2].split():
-                if name != "abc" and name not in _program_modules.split(" "):
+                if name != "abc" and not _is_program(name):
                     self.why = "pickle of Snakehead does not take objects of the library's classes yet"
 
 
@@ -222,10 +229,10 @@ _named = {}     # the program's classes by module and name, once a name was look
 
 def _find(module, name):
     """The class of the program's that the module has by the name, or None"""
-    if not _named:
+    if not _named or _library_modules != "" and (module, name) not in _named:
         for cls in _snakehead_pickle.classes():
-            if (cls.__module__ in _program_modules.split(" ") or cls.__module__ == "datetime" and cls.__qualname__ == "date") and "<locals>" not in cls.__qualname__:
-                _named[(cls.__module__, cls.__qualname__)] = cls
+            if (_is_program(cls.__module__) or cls.__module__ == "datetime" and cls.__qualname__ == "date") and "<locals>" not in cls.__qualname__:
+                _named.setdefault((cls.__module__, cls.__qualname__), cls)   # (a program and the library that it loads may each have one)
     return _named.get((module, name))
 
 
@@ -1481,7 +1488,7 @@ class _Reader:
                 return _reconstructor
         elif _find(module, name) is not None:
             return _find(module, name)
-        elif module in _program_modules.split(" "):
+        elif _is_program(module):
             if self.proto >= 4 and "." in name:
                 raise AttributeError("Can't resolve path %r on module %r" % (name, module))
             raise AttributeError("module '%s' has no attribute '%s'" % (module, name))
@@ -1920,7 +1927,7 @@ def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) ->
     """
     proto = _protocol(protocol)
     if proto >= 4:
-        data = _snakehead_pickle.plain_dumps(obj, proto)
+        data = _snakehead_pickle.plain_dumps(obj, proto, _program_modules)
         if data is not None:
             return data
     return _Writer(proto, fix_imports).dump(obj)
@@ -1943,5 +1950,5 @@ def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str
     string instances as bytes objects.
     """
     stream = data if isinstance(data, bytes) else bytes(data)
-    plain = _snakehead_pickle.plain_loads(stream)
+    plain = _snakehead_pickle.plain_loads(stream, _program_modules)
     return plain[0] if plain is not None else _Reader(stream, fix_imports, encoding, errors).load()

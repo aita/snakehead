@@ -44,7 +44,7 @@ void main()
     board_obj.make()->reset();  SNK_CHECK_GC(19);
     py::print(::snk::score::SCORE, ::snk::score::HISTORY, globals::HISTORY);  SNK_CHECK_GC(20);
     // L21: print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     ::snk::score::ticker* ticker_1 = py::make<::snk::score::ticker>(3);  SNK_KEEP(ticker_1);
     while (ticker_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);

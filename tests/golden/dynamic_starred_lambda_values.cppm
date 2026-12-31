@@ -17,15 +17,15 @@ import snakehead;
 namespace snk::dynamic_starred_lambda_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_starred_lambda_values
 
 export namespace snk::dynamic_starred_lambda_values {
 
-inline Any snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k{};
-inline bool snk_h_set_Zudyndef_Zusnk_lambda_7_4Zd_k{};
 inline Any h{};
+inline list<Int> snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k = list<Int>::of_object(nullptr);
+inline bool snk_h_set_Zudyndef_Zusnk_lambda_7_4Zd_k{};
 
 // L4: lambda *a
 struct _snk_lambda_4_8_closure_0 {
@@ -46,22 +46,14 @@ struct _snk_lambda_5_18_closure_1 {
 // L3: def f(o):
 Any f(Int o);
 
-}  // namespace snk::dynamic_starred_lambda_values
-
-namespace snk::dynamic_starred_lambda_values {
-
 // L7: lambda *a
 SNK_SMALL Any _snk_lambda_7_4(tuple_of<Any> _dyn_a, Any k = Any::of_type(&py::dyn::omitted));
-
-}  // namespace snk::dynamic_starred_lambda_values
-
-export namespace snk::dynamic_starred_lambda_values {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k);
     py::trace(tracer, h);
+    py::trace(tracer, snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k);
 }
 
 // dynamic_starred_lambda_values.py's top, which the initialisation runs.

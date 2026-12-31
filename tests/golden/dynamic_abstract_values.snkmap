@@ -5,76 +5,73 @@ file abc.cppm ../../stdlib/abc.py
 70 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file dynamic_abstract_values.cppm dynamic_abstract_values.py
-26 4 class A(ABC):
-45 10 class M(A):
-56 12 class B(M):
-67 28 class S(A):
-81 31 class T(S):
+53 4 class A(ABC):
+72 10 class M(A):
+83 12 class B(M):
+94 28 class S(A):
+108 31 class T(S):
 file dynamic_abstract_values.impl.cpp dynamic_abstract_values.py
-24 5 def __init__(self, v=0): self.v = v
-30 7 def f(self): ...
-f 31 35 7 f
-38 9 def g(self): ...
-f 39 43 9 g
-46 11 def f(self): return "M.f"
-f 47 51 11 f
+28 5 def __init__(self, v=0): self.v = v
+34 7 def f(self): ...
+40 9 def g(self): ...
+f 41 45 9 g
+48 11 def f(self): return "M.f"
 54 13 def g(self): return "g"
 f 55 59 13 g
 62 30 def make(cls): return cls()
-f 63 69 30 make
-85 32 def f(self): return 1
-f 86 90 32 f
-93 33 def g(self): return 2
-f 94 98 33 g
-101 31 class T(S):
-109 14 def h(c, *a):
-116 15 try: return type(c(*a)).__name__
-l 117 127
-129 16 except TypeError as e: return str(e)
-l 128 131
+f 63 83 30 make
+99 32 def f(self): return 1
+105 33 def g(self): return 2
+f 106 110 33 g
+113 31 class T(S):
+127 14 def h(c, *a):
 132 15 try: return type(c(*a)).__name__
-f 110 133 14 h
-136 21 def mk(c=A): return c()
-f 137 151 21 mk
-154 4 class A(ABC):
-170 10 class M(A):
-176 28 class S(A):
-182 0 
-186 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
-197 18 for c in (A, M, B): print(h(c))
-210 19 kinds = {"a": A, "b": B}
-214 20 print([h(k) for k in kinds.values()])
-224 21 def mk(c=A): return c()
-227 22 try: mk()
-l 228 229
-231 23 except TypeError as e: print(e)
-l 230 233
-235 24 print(mk(B).f())
-240 25 k = A
-241 26 try: k(**{"v": 3})
-l 242 250
-252 27 except TypeError as e: print(e)
-l 251 254
-256 34 print(T.make().f())
-259 35 try: S.make()
-l 260 261
-263 36 except TypeError as e: print(e)
-l 262 265
-266 37 try: A(1)
-l 267 275
-277 38 except TypeError as e: print(e)
-l 276 279
-f 155 280 1 <module>
-284 4 class A(ABC):
-g 375
-376 4 class A(ABC):
-g 394
-395 4 class A(ABC):
-g 408
-409 4 class A(ABC):
+l 133 142
+144 16 except TypeError as e: return str(e)
+l 143 146
+147 15 try: return type(c(*a)).__name__
+f 128 148 14 h
+151 21 def mk(c=A): return c()
+f 152 167 21 mk
+170 4 class A(ABC):
+185 10 class M(A):
+191 28 class S(A):
+197 0 
+201 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
+212 18 for c in (A, M, B): print(h(c))
+225 19 kinds = {"a": A, "b": B}
+229 20 print([h(k) for k in kinds.values()])
+239 21 def mk(c=A): return c()
+242 22 try: mk()
+l 243 244
+246 23 except TypeError as e: print(e)
+l 245 248
+250 24 print(mk(B).f())
+254 25 k = A
+255 26 try: k(**{"v": 3})
+l 256 263
+265 27 except TypeError as e: print(e)
+l 264 267
+269 34 print(T.make().f())
+272 35 try: S.make()
+l 273 274
+276 36 except TypeError as e: print(e)
+l 275 278
+279 37 try: A(1)
+l 280 288
+290 38 except TypeError as e: print(e)
+l 289 292
+f 171 293 1 <module>
+297 4 class A(ABC):
+g 388
+389 4 class A(ABC):
+g 407
+408 4 class A(ABC):
 g 422
 423 4 class A(ABC):
-g 437
-438 4 class A(ABC):
-g 439
-440 4 class A(ABC):
+g 436
+437 4 class A(ABC):
+g 451
+452 4 class A(ABC):
+g 454
+455 4 class A(ABC):

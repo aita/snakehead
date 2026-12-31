@@ -58,7 +58,7 @@ void Inventory::init_(str owner, list<Item*> items, set<str> tags, dict<str, Int
     this->counts = py::stored<dict<str, Int>>(this, counts);
     this->starters = py::stored<list<Item*>>(this, starters);
     this->slots = py::stored<list<Int>>(this, slots);
-    this->log = py::stored<list<str>>(this, list<str>());
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
     this->version = 1;
 }
 
@@ -276,7 +276,7 @@ void main()
     py::stack<Account> account_obj_4;
     py::stack<Rgb> rgb_obj;
     // L110: a = Inventory("ann")
-    list<Item*> items = list<Item*>();  SNK_GC_WITH(items);
+    list<Item*> items = list<Item*>::to_fill();
             SNK_ROOTS((py::stack<Inventory>) inventory_obj, (py::stack<Inventory>) inventory_obj_1,
                     (py::stack<Inventory>) inventory_obj_2, (py::stack<Inventory>) inventory_obj_3,
                     (py::stack<Options>) options_obj, (py::stack<Options>) options_obj_1,
@@ -302,7 +302,7 @@ void main()
             starter_items_1, list<Int>{0, 0, 0});
             SNK_DROP(counts, items, starter_items_1, tags); SNK_GC();
     // L111: b = Inventory("bob")
-    list<Item*> items_1 = list<Item*>();  SNK_KEEP(items_1); SNK_GC();
+    list<Item*> items_1 = list<Item*>::to_fill();  SNK_KEEP(items_1);
     set<str> tags_1 = set<str>();  SNK_KEEP(tags_1); SNK_GC();
     dict<str, Int> counts_1 = dict<str, Int>();  SNK_KEEP(counts_1); SNK_GC();
     list<Item*> starter_items_2 = dataclass_fields::starter_items();

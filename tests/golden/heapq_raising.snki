@@ -5,7 +5,7 @@ class Job: heap
   field name: str
   field pri: int | None
   def __init__(name: str, pri: int | None) -> None: noalloc; escapes name, pri
-  def __lt__(other: Job) -> bool: may raise ValueError, TypeError, RecursionError; noalloc
+  def __lt__(other: Job) -> bool: may raise ValueError, TypeError; noalloc
 class Grows: heap
   field n: int
   field how: str

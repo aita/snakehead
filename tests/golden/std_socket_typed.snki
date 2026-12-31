@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_socket_typed (std_socket_typed.py)
+imports threading socket
+def serve(srv: socket) -> None: may raise TypeError, Exception, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, KeyboardInterrupt, TimeoutError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, ImportError, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, UnicodeError, TimeoutError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, ImportError, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, UnicodeError, TimeoutError, KeyboardInterrupt; may allocate
+cpp-interface 322f431c536e3bf67b680301782fb679

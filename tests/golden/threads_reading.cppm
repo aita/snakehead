@@ -35,7 +35,7 @@ struct Pieces : ::snk::threading::Thread {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::io::BufferedReader> file{};
-    list<bytes> pieces{};
+    list<bytes> pieces = py::unfilled<list<bytes>>();
 
     // L20: def __init__(self, file: io.BufferedReader) -> None:
     SNK_SMALL void init_(::snk::io::BufferedReader* file);

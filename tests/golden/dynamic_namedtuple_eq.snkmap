@@ -12,39 +12,39 @@ f 35 50 11 __eq__
 58 15 return not self == o
 f 54 61 14 __ne__
 64 17 def __hash__(self):
-70 18 return hash(self[0])
-f 65 74 17 __hash__
-83 24 def __eq__(self, o):
-85 25 return True
-89 28 def show(f):
-93 29 try:
-95 30 print(f())
-l 94 97
-99 32 print(type(e).__name__, e)
-l 98 101
-f 90 102 28 show
-104 43 show(lambda: r[2])
-f 105 111 43 <lambda>
-113 44 show(lambda: mk())
-f 114 120 44 <lambda>
-123 35 def main():
-142 36 mk, mu = [R, U]
-147 37 r, u = mk(1), mu(5)
-151 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
-168 39 x, y = r
-172 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
-198 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
-220 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
-232 43 show(lambda: r[2])
-234 44 show(lambda: mk())
-f 124 236 35 main
-239 0 
-246 7 class R(NamedTuple):
-250 21 class U(NamedTuple):
-253 47 main()
-f 240 254 1 <module>
-258 0 
-g 330
-g 333
-g 336
-g 368
+68 18 return hash(self[0])
+f 65 69 17 __hash__
+78 24 def __eq__(self, o):
+80 25 return True
+84 28 def show(f):
+88 29 try:
+90 30 print(f())
+l 89 92
+94 32 print(type(e).__name__, e)
+l 93 96
+f 85 97 28 show
+99 43 show(lambda: r[2])
+f 100 106 43 <lambda>
+108 44 show(lambda: mk())
+f 109 115 44 <lambda>
+118 35 def main():
+136 36 mk, mu = [R, U]
+141 37 r, u = mk(1), mu(5)
+145 38 print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r + (2,), r * 2, r._fields, r._asdict())
+162 39 x, y = r
+166 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
+190 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
+212 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
+224 43 show(lambda: r[2])
+226 44 show(lambda: mk())
+f 119 228 35 main
+231 0 
+238 7 class R(NamedTuple):
+242 21 class U(NamedTuple):
+245 47 main()
+f 232 246 1 <module>
+250 0 
+g 322
+g 325
+g 328
+g 360

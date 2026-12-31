@@ -10,6 +10,10 @@ exception Unsupported of Location.t * string
 
 let unsupported loc fmt = Printf.ksprintf (fun s -> raise (Unsupported (loc, s))) fmt
 
+let rt_defs : (string, unit) Hashtbl.t = Hashtbl.create 200       (* what ocaml_rt.py defines *)
+(* the modules that are not translated, for a file of Python is given in their place (--given) *)
+let given : (string, string) Hashtbl.t = Hashtbl.create 4
+
 (* Names the output uses itself, or that Python keeps (mro: a method of every class, which a dataclass takes for the
    default of a field of that name) *)
 let reserved =
@@ -21,7 +25,12 @@ let reserved =
 
 let python_name s =
   let b = Buffer.create 16 in
-  String.iter (fun c -> if c = '\'' then Buffer.add_string b "_p" else Buffer.add_char b c) s;
+  (* (an operator that the program defines, `let ( + ) = Vars.union`: op_2b) *)
+  if s <> "" && String.contains "!$%&*+-/:<=>?@^|~#" s.[0] then Buffer.add_string b "op";
+  String.iter (fun c -> match c with
+      | '\'' -> Buffer.add_string b "_p"
+      | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '.' | '$' | '\128' .. '\255' -> Buffer.add_char b c
+      | c -> Buffer.add_string b (strf "_%02x" (Char.code c))) s;
   let s = Buffer.contents b in
   if List.mem s reserved then s ^ "_" else s
 
@@ -73,8 +82,12 @@ let wrappers : (string, unit) Hashtbl.t = Hashtbl.create 8
 (* A field's name: not a module's, which the class's hints name (ast: ast.Module_) *)
 let field n = let p = python_name n in if Hashtbl.mem units (String.capitalize_ascii p) then p ^ "_" else p
 
+(* (an executable's modules: Dune__exe__Vm_cmd, and Dune__exe their wrapper) *)
 let after_wrapper s =
   let n = String.length s in
+  if s = "Dune__exe" then None
+  else if String.starts_with ~prefix:"Dune__exe__" s then Some (String.length "Dune__exe")
+  else
   let rec go i = if i + 2 >= n then None else if s.[i] = '_' && s.[i + 1] = '_' then Some i else go (i + 1) in
   go 0
 
@@ -114,6 +127,7 @@ let scan () =
       Array.iter (fun f ->
           if Filename.check_suffix f ".cmt" || (Filename.check_suffix f ".cmti" && not (Sys.file_exists (Filename.concat dir (Filename.chop_suffix f "i")))) then
             let base = Filename.remove_extension f in
+            let base = if String.starts_with ~prefix:"dune__exe" base then String.capitalize_ascii base else base in
             match after_wrapper base with
             | Some i ->
               Hashtbl.replace wrappers (String.capitalize_ascii (String.sub base 0 i)) ();
@@ -224,7 +238,8 @@ let rec load mname : modinfo =
           Hashtbl.replace m.valiases (prefix ^ Ident.name id) p
         | Tstr_value (_, vbs) ->
           List.iter (fun id ->
-              let py = fresh (python_name (String.lowercase_ascii (String.map (fun c -> if c = '.' then '_' else c) prefix) ^ Ident.name id)) in
+              let py = python_name (String.lowercase_ascii (String.map (fun c -> if c = '.' then '_' else c) prefix) ^ Ident.name id) in
+              let py = fresh (if Hashtbl.mem rt_defs py && not (Hashtbl.mem given mname) then py ^ "_" else py) in
               Hashtbl.replace m.stamps (Ident.unique_name id) py;
               Hashtbl.replace m.values (prefix ^ Ident.name id) py) (let_bound_idents vbs)
         | Tstr_include { incl_mod; _ } ->
@@ -251,7 +266,8 @@ let rec load mname : modinfo =
              (match List.rev (path_names p) with
               | u :: _ when Hashtbl.mem units u ->
                 let i = load u in
-                Hashtbl.iter (fun n py -> if not (String.contains n '.') then Hashtbl.replace m.included_values n (i, py)) i.values;
+                (* (with those of the modules inside it: Dec.mul) *)
+                Hashtbl.iter (fun n py -> Hashtbl.replace m.included_values n (i, py)) i.values;
                 (* (an included name that is another name: runtime = fact) *)
                 Hashtbl.iter (fun n p ->
                     if not (String.contains n '.') then
@@ -261,7 +277,7 @@ let rec load mname : modinfo =
                         let j = load (Ident.name w) in
                         (match Hashtbl.find_opt j.values name with Some py -> Hashtbl.replace m.included_values n (j, py) | None -> ())
                       | _ -> ()) i.valiases;
-                Hashtbl.iter (fun n x -> if not (String.contains n '.') then Hashtbl.replace m.included_values n x) i.included_values;
+                Hashtbl.iter (fun n x -> Hashtbl.replace m.included_values n x) i.included_values;
                 Hashtbl.iter (fun n ti -> if not (String.contains n '.') then Hashtbl.replace m.included_types n (i, n)) i.types;
                 Hashtbl.iter (fun n x -> if not (String.contains n '.') then Hashtbl.replace m.included_types n x) i.included_types
               (* a module of this very file: its names are here, under the module's prefix *)
@@ -288,6 +304,20 @@ let rec load mname : modinfo =
 
 let current : modinfo option ref = ref None
 
+(* A library's module of the library's own name that is written by hand (opt/opt.ml), not the list of aliases that dune makes:
+   it has names of its own (Opt.run) beside the library's modules (Opt.Fuse_prints) *)
+let by_hand : (string, bool) Hashtbl.t = Hashtbl.create 8
+let written_wrapper n =
+  Hashtbl.mem wrappers n && Hashtbl.mem units n
+  && (match Hashtbl.find_opt by_hand n with
+      | Some b -> b
+      | None ->
+        let b = match (Cmt_format.read_cmt (snd (Hashtbl.find units n))).cmt_sourcefile with
+          | Some f -> Filename.check_suffix f ".ml" | None -> false in
+        Hashtbl.replace by_hand n b; b)
+
+let only_aliases n = Hashtbl.mem wrappers n && not (written_wrapper n)
+
 let rec flat = function
   | Path.Pident id ->
     (match !current with
@@ -300,6 +330,9 @@ let rec flat = function
         | _ -> if Hashtbl.mem wrappers n && not (Hashtbl.mem units n && not (Hashtbl.mem wrappers n)) then [] else [ n ]))
   | Pdot (p, s) ->
     let l = flat p in
+    let l = match l, p with
+      | [], Path.Pident id when written_wrapper (Ident.name id) && not (Hashtbl.mem units s) -> [ Ident.name id ]
+      | _ -> l in
     (match l with
      | [ m ] when m <> "Stdlib" && Hashtbl.mem units m ->
        (* an alias of a module, seen through another module *)
@@ -348,7 +381,8 @@ let functor_of_path (p : Path.t) : (modinfo * functor_app * string) option =
     Some (Option.get !current, Option.get (functor_by_ident id), op)
   | _ ->
     let names, op = split_last (flat p) in
-    match functor_of_names names with Some (m, f) -> Some (m, f, op) | None -> None
+    (* (a compilation unit's own path, Semantic.Names.f, is not of a functor's module that has the unit's name here) *)
+    match (match names with [ u ] when Hashtbl.mem units u && Ident.global (Path.head p) -> None | _ -> functor_of_names names) with Some (m, f) -> Some (m, f, op) | None -> None
 
 (* What a type's path names: one of a module of the program, or another's (its flat path) *)
 type tyref = User of modinfo * string * tyinfo | Fun of modinfo * functor_app * string | Other of string
@@ -358,6 +392,25 @@ let again (d : T.type_declaration) = match d.type_kind, d.type_manifest with
   | (T.Type_record _ | Type_variant _), Some t -> (match T.get_desc t with T.Tconstr (p, _, _) -> Some p | _ -> None)
   | _ -> None
 
+(* A declaration whose parts are types by paths that every module reads (Trans.absolute): an ident's number, which its own module
+   gave it, may be another type's in the module that asks. Of each type once *)
+let everywhere : (modinfo -> T.type_expr -> T.type_expr) ref = ref (fun _ t -> t)
+let read_everywhere : (string, tyinfo * tyinfo) Hashtbl.t = Hashtbl.create 256
+let for_all_modules m n i =
+  match Hashtbl.find_opt read_everywhere (m.mname ^ "." ^ n) with
+  | Some (was, made) when was == i -> made
+  | _ ->
+    let part t = !everywhere m t in
+    let label (l : T.label_declaration) = { l with ld_type = part l.ld_type } in
+    let made = { i with decl = { i.decl with type_kind = (match i.decl.type_kind with
+        | T.Type_record (ls, r) -> T.Type_record (List.map label ls, r)
+        | Type_variant (cs, r) ->
+          T.Type_variant (List.map (fun (c : T.constructor_declaration) ->
+              { c with cd_args = (match c.cd_args with T.Cstr_tuple l -> T.Cstr_tuple (List.map part l) | Cstr_record ls -> Cstr_record (List.map label ls)) }) cs, r)
+        | k -> k) } } in
+    Hashtbl.replace read_everywhere (m.mname ^ "." ^ n) (i, made);
+    made
+
 let rec type_of_path p = match declared_type p with
   | User (m, _, i) as u ->
     (match again i.decl with
@@ -365,7 +418,7 @@ let rec type_of_path p = match declared_type p with
        let here = !current in
        current := Some m;
        Fun.protect ~finally:(fun () -> current := here) (fun () -> type_of_path q)
-     | None -> u)
+     | None -> match u with User (m, n, i) -> User (m, n, for_all_modules m n i) | u -> u)
   | u -> u
 
 and declared_type p =
@@ -465,5 +518,10 @@ let rec vflat p =
     match flat p with
     | m :: (_ :: _ as l) when m <> "Stdlib" && Hashtbl.mem units m ->
       let i = load m in
-      (match Hashtbl.find_opt i.valiases (String.concat "." l) with Some a -> own (within i a) i | None -> m :: l)
+      (match Hashtbl.find_opt i.valiases (String.concat "." l) with
+       (* (another name of a definition that a later one of its name hides: value_of knows it by its ident) *)
+       | Some (Path.Pident id) when (match Hashtbl.find_opt i.stamps (Ident.unique_name id) with
+           | Some py -> Hashtbl.find_opt i.values (Ident.name id) <> Some py | None -> false) -> m :: l
+       | Some a -> own (within i a) i
+       | None -> m :: l)
     | l -> l

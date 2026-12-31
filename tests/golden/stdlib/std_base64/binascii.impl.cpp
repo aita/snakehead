@@ -32,31 +32,31 @@ namespace py = snakehead;
 using py::BaseException, py::Exception, py::Int, py::ValueError, py::bytearray, py::bytes, py::list,
         py::str;
 
-// L38: def _hex_text(data: bytes, /) -> bytes:
+// L36: def _hex_text(data: bytes, /) -> bytes:
 SNK_SMALL bytes _hex_text(bytes data)
 {
     return py::binascii::hex_text(data);
 }
 
-// L42: def _hex_data(text: bytes, /) -> bytes:
+// L40: def _hex_data(text: bytes, /) -> bytes:
 SNK_SMALL bytes _hex_data(bytes text)
 {
     return py::binascii::hex_data(text);
 }
 
-// L46: def _base64_text(data: bytes, newline: bool, /) -> bytes:
+// L52: def _base64_text(data: bytes, newline: bool, /) -> bytes:
 SNK_SMALL bytes _base64_text(bytes data, bool newline)
 {
     return py::binascii::base64_text(data, newline);
 }
 
-// L50: def _base64_data(text: bytes, /) -> bytes:
+// L56: def _base64_data(text: bytes, /) -> bytes:
 SNK_SMALL bytes _base64_data(bytes text)
 {
     return py::binascii::base64_data(text);
 }
 
-// L56: def _values(alphabet: bytes) -> list[int]:
+// L62: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet)
 {
@@ -71,7 +71,7 @@ list<Int> _values(bytes alphabet)
 
 namespace snk::binascii {
 
-// L67: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L73: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
 {
@@ -83,15 +83,15 @@ bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
     std::int64_t mark = 0;
     if (py::len(sep) != 0) {
         if (py::len(sep) != 1) {
-            // L75: raise ValueError("sep must be length 1.")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be length 1."))), 75);
+            // L81: raise ValueError("sep must be length 1.")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be length 1."))), 81);
         }
-        // L76: mark = ord(sep)
-        Int tmp_1 = py::ord(sep);  SNK_CHECK(76);
+        // L82: mark = ord(sep)
+        Int tmp_1 = py::ord(sep);  SNK_CHECK(82);
         mark = tmp_1.value();
         if (mark > 127) {
-            // L78: raise ValueError("sep must be ASCII.")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be ASCII."))), 78);
+            // L84: raise ValueError("sep must be ASCII.")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be ASCII."))), 84);
         }
         group = py::abs_int(bytes_per_sep);  SNK_KEEP(group);
     }
@@ -102,41 +102,41 @@ bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
     for (std::int64_t i = 0; i < n; i++) {
         if (i != 0 && (bytes_per_sep > 0 ? py::small(n - i) % group == 0
                 : py::small(i) % group == 0)) {
-            out_.append(py::small(mark));  SNK_CHECK(85);
+            out_.append(py::small(mark));  SNK_CHECK(91);
         }
         Int b = data.unchecked(i);
-        // L87: out.append(_HEX[b >> 4])
+        // L93: out.append(_HEX[b >> 4])
         Int item_1{};
-        SNK_REQUIRE(binascii::HEX_.item(py::rshift64(b.value(), 4), item_1), 87);
-        out_.append(item_1);  SNK_CHECK(87);
-        // L88: out.append(_HEX[b & 15])
+        SNK_REQUIRE(binascii::HEX_.item(py::rshift64(b.value(), 4), item_1), 93);
+        out_.append(item_1);  SNK_CHECK(93);
+        // L94: out.append(_HEX[b & 15])
         Int item_2{};
-        SNK_REQUIRE(binascii::HEX_.item(b.value() & 15, item_2), 88);
-        out_.append(item_2);  SNK_CHECK(88);
+        SNK_REQUIRE(binascii::HEX_.item(b.value() & 15, item_2), 94);
+        out_.append(item_2);  SNK_CHECK(94);
     }
     return bytes::of_view(out_);
 }
 
-// L97: def a2b_hex(hexstr: bytes, /) -> bytes:
+// L103: def a2b_hex(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
 bytes a2b_hex(bytes hexstr)
 {
     SNK_LIB_FRAME(bytes);
 
     if (py::mod64(py::len(hexstr).value(), 2) != 0) {
-        // L100: raise Error("Odd-length string")
-        SNK_RAISE(py::exception_with<Error>(py::box(str("Odd-length string"))), 100);
+        // L106: raise Error("Odd-length string")
+        SNK_RAISE(py::exception_with<Error>(py::box(str("Odd-length string"))), 106);
     }
             SNK_ROOTS_IN(py::ctx(), hexstr);
     bytes out_ = py::binascii::hex_data(hexstr);
     if (py::small(py::len(out_).value() * 2) < py::len(hexstr)) {
-        // L103: raise Error("Non-hexadecimal digit found")
-        SNK_RAISE(py::exception_with<Error>(py::box(str("Non-hexadecimal digit found"))), 103);
+        // L109: raise Error("Non-hexadecimal digit found")
+        SNK_RAISE(py::exception_with<Error>(py::box(str("Non-hexadecimal digit found"))), 109);
     }
     return out_;
 }
 
-// L117: def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
+// L123: def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
 // Decode a line of base64 data.
 bytes a2b_base64(bytes data, bool strict_mode)
 {
@@ -152,7 +152,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
     std::int64_t quad = 0;
     Int left = 0;  SNK_KEEP(left);
     std::int64_t pads = 0;
-    // L128: for i in range(done, len(data)):
+    // L134: for i in range(done, len(data)):
     //           c = data[i]
     //           if c == 61:  # =
     //               pads += 1
@@ -198,33 +198,33 @@ bytes a2b_base64(bytes data, bool strict_mode)
             if (quad == 1) {
                 break;
             }
-            // L136: raise Error("Leading padding not allowed" if i == 0 else "Excess padding not
+            // L142: raise Error("Leading padding not allowed" if i == 0 else "Excess padding not
             //         allowed")
             SNK_RAISE(py::exception_with<Error>(
                     py::box(i == 0 ? str("Leading padding not allowed")
-                    : str("Excess padding not allowed"))), 136);
+                    : str("Excess padding not allowed"))), 142);
         }
-        // L137: v = _BASE64_VALUES[c]
+        // L143: v = _BASE64_VALUES[c]
         Int item_1{};
-        SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_1), 137);
+        SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_1), 143);
         Int v = item_1;
         if (v >= 64) {
             if (strict_mode) {
-                // L140: raise Error("Only base64 data is allowed")
+                // L146: raise Error("Only base64 data is allowed")
                 SNK_RAISE(py::exception_with<Error>(py::box(str("Only base64 data is allowed"))),
-                        140);
+                        146);
             }
             continue;
         }
         if (strict_mode && pads != 0) {
             if (quad + pads == 4) {
-                // L144: raise Error("Excess data after padding")
+                // L150: raise Error("Excess data after padding")
                 SNK_RAISE(py::exception_with<Error>(py::box(str("Excess data after padding"))),
-                        144);
+                        150);
             }
-            // L145: raise Error("Discontinuous padding not allowed")
+            // L151: raise Error("Discontinuous padding not allowed")
             SNK_RAISE(py::exception_with<Error>(py::box(str("Discontinuous padding not allowed"))),
-                    145);
+                    151);
         }
         pads = 0;
         if (quad == 0) {
@@ -235,34 +235,34 @@ bytes a2b_base64(bytes data, bool strict_mode)
             out_.append(
                     py::small(static_cast<std::int64_t>(
                     (left.low_bits() << 2 | py::own::low_bits(py::rshift(v, Int(4)))) & 255ULL)));
-                    SNK_CHECK(152);
+                    SNK_CHECK(158);
             left = py::small(static_cast<std::int64_t>(v.low_bits() & 15ULL));  SNK_KEEP(left);
         } else if (quad == 2) {
             quad = 3;
             out_.append(
                     py::small(static_cast<std::int64_t>(
                     (left.low_bits() << 4 | py::own::low_bits(py::rshift(v, Int(2)))) & 255ULL)));
-                    SNK_CHECK(156);
+                    SNK_CHECK(162);
             left = py::small(static_cast<std::int64_t>(v.low_bits() & 3ULL));  SNK_KEEP(left);
         } else {
             quad = 0;
             out_.append(
                     py::small(static_cast<std::int64_t>(
-                    (left.low_bits() << 6 | v.low_bits()) & 255ULL)));  SNK_CHECK(160);
+                    (left.low_bits() << 6 | v.low_bits()) & 255ULL)));  SNK_CHECK(166);
             left = 0;  SNK_KEEP(left);
         }
     }
     if (quad == 1) {
-        // L163: raise Error("Invalid base64-encoded string: number of data characters "
+        // L169: raise Error("Invalid base64-encoded string: number of data characters "
         //                   f"({len(out) // 3 * 4 + 1}) cannot be 1 more than a multiple of 4")
         SNK_RAISE(py::exception_with<Error>(
                 py::box(py::format("Invalid base64-encoded string: number of data characters (",
                 py::floordiv64(py::len(out_).value(), 3) * 4 + 1,
-                ") cannot be 1 more than a multiple of 4"))), 163);
+                ") cannot be 1 more than a multiple of 4"))), 169);
     }
     if (quad != 0 && quad + pads < 4) {
-        // L166: raise Error("Incorrect padding")
-        SNK_RAISE(py::exception_with<Error>(py::box(str("Incorrect padding"))), 166);
+        // L172: raise Error("Incorrect padding")
+        SNK_RAISE(py::exception_with<Error>(py::box(str("Incorrect padding"))), 172);
     }
     return bytes::of_view(out_);
 }
@@ -271,10 +271,10 @@ bytes a2b_base64(bytes data, bool strict_mode)
 
 namespace snk::binascii {
 
-// L170: def _crc_table() -> list[int]:
+// L176: def _crc_table() -> list[int]:
 list<Int> _crc_table()
 {
-    list<Int> table;
+    list<Int> table = list<Int>::to_fill();
     for (std::int64_t n = 0; n < 256; n++) {
         Int c = py::small(n);
         for (std::int64_t k = 0; k < 8; k++) {
@@ -295,17 +295,16 @@ namespace snk::binascii {
 void snk_h_top()
 {
     binascii::HEX_ = py::stored_global<bytes>(py::bytes_literal<"0123456789abcdef">());
-    binascii::HEX_UPPER_ = py::stored_global<bytes>(py::bytes_literal<"0123456789ABCDEF">());
 
     binascii::BASE64_ = py::stored_global<bytes>(
             py::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">(
             ));
 
-    // L64: _BASE64_VALUES = _values(_BASE64)
+    // L70: _BASE64_VALUES = _values(_BASE64)
     list<Int> _values_1 = binascii::_values(binascii::BASE64_);
     binascii::BASE64_VALUES_ = py::stored_global<list<Int>>(_values_1);
 
-    // L180: _CRC = _crc_table()
+    // L186: _CRC = _crc_table()
     list<Int> _crc_table_1 = binascii::_crc_table();
     binascii::CRC_ = py::stored_global<list<Int>>(_crc_table_1);
 }

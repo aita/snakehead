@@ -313,7 +313,7 @@ void main()
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<0>, c}};
             SNK_KEEP(subjects);
     // L193: print([nested(s) for s in subjects])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(subjects));  SNK_KEEP(comp);
     for (std::variant<Circle*, Rect*, std::monostate> s : subjects) {
                 SNK_KEEP(s); SNK_GC_POLL(193);
         str nested_1 = exhausted_cases::nested(s);  SNK_CHECK(193);

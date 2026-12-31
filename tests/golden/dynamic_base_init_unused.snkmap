@@ -1,116 +1,116 @@
 snakehead-sourcemap 1
 file dynamic_base_init_unused.cppm dynamic_base_init_unused.py
-27 7 class Grid(object):
-55 30 class Rows(Grid):
-73 57 class Shape(object):
-91 66 class Half(Shape):
-102 71 class Early(Shape):
-118 84 class Some(Shape):
+28 7 class Grid(object):
+56 30 class Rows(Grid):
+74 57 class Shape(object):
+92 66 class Half(Shape):
+103 71 class Early(Shape):
+119 84 class Some(Shape):
 file dynamic_base_init_unused.impl.cpp dynamic_base_init_unused.py
-25 8 def __init__(self, w, h):
-29 9 self.w = w
-30 10 self.h = h
-33 11 self.data = array("d", [0]) * (w * h)
-f 26 39 8 __init__
-42 13 def at(self, x, y):
-48 14 if 0 <= x < self.w and 0 <= y < self.h:
-63 15 return y * self.w + x
-69 16 raise IndexError
-f 43 70 13 at
-73 18 def __getitem__(self, xy):
-78 19 (x, y) = xy
-81 20 return self.data[self.at(x, y)]
-f 74 90 18 __getitem__
-93 22 def __setitem__(self, xy, v):
-97 23 (x, y) = xy
-99 24 self.data[self.at(x, y)] = v
-f 94 104 22 __setitem__
-107 26 def size(self):
-112 27 return self.w * self.h
-f 108 116 26 size
-119 31 def __init__(self, w, h):
-123 32 self.w = w
-124 33 self.h = h
-125 34 self.data = [array("d", [0]) * w for _ in range(h)]
-164 35 self.fill(0.25)
-f 120 165 31 __init__
-168 37 def fill(self, v):
-172 38 for r in self.data:
-175 39 for i in range(self.w):
-207 40 r[i] = v
-f 169 218 37 fill
-221 42 def __getitem__(self, y):
-226 43 return self.data[y]
-f 222 240 42 __getitem__
-243 58 def __init__(self, n):
-245 59 self.n = n
-246 60 self.name = "shape"
-250 62 def show(self):
-255 63 return "%s %s" % (self.name, self.n)
-f 251 262 62 show
-265 67 def __init__(self, n):
-267 68 self.n = n
-271 72 def __init__(self, n):
-275 73 self.n = n
-278 74 self.seen = self.look()
-280 75 self.name = "early"
-f 272 281 72 __init__
-284 77 def look(self):
-289 78 try:
-291 79 return self.show()
-l 290 293
-295 81 return str(e)
-l 294 297
-298 78 try:
-f 285 299 77 look
-302 85 def __init__(self, n):
-304 86 self.n = n
-305 87 if n:
-306 88 self.name = "some"
-311 46 g = Grid(3, 2)
-334 47 g[2, 1] = 1.5
-336 48 g[0, 0] = 2
-339 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
-359 50 for xy in ((3, 0), (0, 2), (-1, 0)):
-365 51 try:
-367 52 g[xy]
-l 366 370
-372 54 print("IndexError", repr(e))
-l 371 374
-380 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
-390 92 for s in (Half(3), Some(0)):
-396 93 try:
-398 94 print(s.show())
-l 397 404
-405 96 print("AttributeError", e)
-l 405 406
-f 312 409 1 <module>
-413 46 g = Grid(3, 2)
-g 533
-534 46 g = Grid(3, 2)
-g 537
-538 46 g = Grid(3, 2)
-g 541
-542 46 g = Grid(3, 2)
-g 544
-545 46 g = Grid(3, 2)
-g 551
-552 46 g = Grid(3, 2)
-g 582
-583 46 g = Grid(3, 2)
-g 586
-587 46 g = Grid(3, 2)
-g 590
-591 46 g = Grid(3, 2)
-g 619
-620 46 g = Grid(3, 2)
-g 623
-624 46 g = Grid(3, 2)
-g 639
-640 46 g = Grid(3, 2)
-g 663
-664 46 g = Grid(3, 2)
-g 667
-668 46 g = Grid(3, 2)
-g 682
-683 46 g = Grid(3, 2)
+26 8 def __init__(self, w, h):
+30 9 self.w = w
+31 10 self.h = h
+34 11 self.data = array("d", [0]) * (w * h)
+f 27 40 8 __init__
+43 13 def at(self, x, y):
+49 14 if 0 <= x < self.w and 0 <= y < self.h:
+64 15 return y * self.w + x
+70 16 raise IndexError
+f 44 71 13 at
+74 18 def __getitem__(self, xy):
+79 19 (x, y) = xy
+82 20 return self.data[self.at(x, y)]
+f 75 91 18 __getitem__
+94 22 def __setitem__(self, xy, v):
+98 23 (x, y) = xy
+100 24 self.data[self.at(x, y)] = v
+f 95 105 22 __setitem__
+108 26 def size(self):
+113 27 return self.w * self.h
+f 109 117 26 size
+120 31 def __init__(self, w, h):
+124 32 self.w = w
+125 33 self.h = h
+126 34 self.data = [array("d", [0]) * w for _ in range(h)]
+165 35 self.fill(0.25)
+f 121 166 31 __init__
+169 37 def fill(self, v):
+173 38 for r in self.data:
+176 39 for i in range(self.w):
+208 40 r[i] = v
+f 170 219 37 fill
+222 42 def __getitem__(self, y):
+227 43 return self.data[y]
+f 223 241 42 __getitem__
+244 58 def __init__(self, n):
+246 59 self.n = n
+247 60 self.name = "shape"
+251 62 def show(self):
+256 63 return "%s %s" % (self.name, self.n)
+f 252 263 62 show
+266 67 def __init__(self, n):
+268 68 self.n = n
+272 72 def __init__(self, n):
+276 73 self.n = n
+279 74 self.seen = self.look()
+281 75 self.name = "early"
+f 273 282 72 __init__
+285 77 def look(self):
+290 78 try:
+292 79 return self.show()
+l 291 294
+296 81 return str(e)
+l 295 298
+299 78 try:
+f 286 300 77 look
+303 85 def __init__(self, n):
+305 86 self.n = n
+306 87 if n:
+307 88 self.name = "some"
+312 46 g = Grid(3, 2)
+335 47 g[2, 1] = 1.5
+337 48 g[0, 0] = 2
+340 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
+360 50 for xy in ((3, 0), (0, 2), (-1, 0)):
+366 51 try:
+368 52 g[xy]
+l 367 371
+373 54 print("IndexError", repr(e))
+l 372 375
+381 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
+391 92 for s in (Half(3), Some(0)):
+397 93 try:
+399 94 print(s.show())
+l 398 405
+406 96 print("AttributeError", e)
+l 406 407
+f 313 410 1 <module>
+414 46 g = Grid(3, 2)
+g 534
+535 46 g = Grid(3, 2)
+g 538
+539 46 g = Grid(3, 2)
+g 542
+543 46 g = Grid(3, 2)
+g 545
+546 46 g = Grid(3, 2)
+g 553
+554 46 g = Grid(3, 2)
+g 584
+585 46 g = Grid(3, 2)
+g 588
+589 46 g = Grid(3, 2)
+g 592
+593 46 g = Grid(3, 2)
+g 621
+622 46 g = Grid(3, 2)
+g 625
+626 46 g = Grid(3, 2)
+g 641
+642 46 g = Grid(3, 2)
+g 665
+666 46 g = Grid(3, 2)
+g 669
+670 46 g = Grid(3, 2)
+g 684
+685 46 g = Grid(3, 2)

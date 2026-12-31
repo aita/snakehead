@@ -1,0 +1,26 @@
+snakehead-sourcemap 1
+file dynamic_union_texts.cppm dynamic_union_texts.py
+28 6 class V:
+file dynamic_union_texts.impl.cpp dynamic_union_texts.py
+26 7 def __init__(self, n):
+28 8 self.n = n
+32 10 def __str__(self):
+37 11 if self.n > 5:
+39 12 raise ValueError("big")
+42 13 return "V%d" % self.n
+f 33 44 10 __str__
+47 17 def pick(n):
+51 18 if n < 0:
+52 19 return None
+54 20 return V(n)
+f 48 55 17 pick
+58 24 for i in (-1, 2, 9):
+74 25 x = pick(i)
+78 26 try:
+80 27 print(x)
+83 28 print(f"{x}!", str(x), "%s" % x)
+l 79 91
+92 30 print("raised", e)
+l 92 93
+f 59 96 1 <module>
+100 24 for i in (-1, 2, 9):

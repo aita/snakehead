@@ -33,8 +33,8 @@ void change(::snk::threading::Event* done)
 {
     SNK_DEF("change", 13, void);
 
-    list<str> comp;
-    const bool comp_own_1 = comp.unshared();
+    list<str> comp = list<str>::to_fill();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(done, comp, (list<str>) new_, (set<Int>) keys, (set<Int>) comp_2);
     for (std::int64_t i = 0; i < 64; i++) {  SNK_GC();
         comp.append(py::to_str(Int(py::mod64(i, 10))), py::Asked{comp_own_1});
@@ -95,10 +95,10 @@ void look(::snk::threading::Event* done, list<str> torn)
 {
     SNK_DEF("look", 35, void);
 
-    list<Int> none;
+    list<Int> none = list<Int>::to_fill();
     set<Int> no_keys;
     dict<Int, Int> no_table;
-    const bool torn_own_1 = torn.unshared();
+    py::ListNote torn_own_1 = torn.look();
             SNK_ROOTS(done, torn, none, no_keys, no_table, (list<Int>) more,
                     (std::pair<str, Int>) tmp_1, (std::pair<str, Int>) tmp_2,
                     (std::pair<str, Int>) tmp_3, (std::pair<str, Int>) tmp_4,
@@ -111,7 +111,7 @@ void look(::snk::threading::Event* done, list<str> torn)
                     (std::pair<str, Int>) tmp_18, (Int) value_2, (std::pair<str, Int>) tmp_20,
                     (std::pair<str, Int>) tmp_22);
     while (!done->is_set()) {  SNK_GC_POLL(39);
-        list<Int> more;  SNK_KEEP(more);
+        list<Int> more = list<Int>::to_fill();  SNK_KEEP(more);
         more.extend(py::load_global(threads_whole_reads::ONES));
         more += py::load_global(threads_whole_reads::ONES);  SNK_KEEP(more);
         // L43: sizes = [
@@ -151,7 +151,7 @@ void look(::snk::threading::Event* done, list<str> torn)
         std::pair<str, Int> tmp_4 = std::pair<str, Int>{"spread",
                 threads_whole_reads::count(tuple_of<Int>::of(
                 py::spread(py::load_global(threads_whole_reads::ONES))))};  SNK_KEEP(tmp_4);
-        list<Int> part_display;  SNK_KEEP(part_display);
+        list<Int> part_display = list<Int>::to_fill();  SNK_KEEP(part_display);
         part_display.extend(py::load_global(threads_whole_reads::ONES));
         std::pair<str, Int> tmp_5 = std::pair<str, Int>{"display", py::len(part_display)};
                 SNK_KEEP(tmp_5); SNK_DROP(part_display);
@@ -214,7 +214,7 @@ void look(::snk::threading::Event* done, list<str> torn)
                 SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_14, tmp_16, tmp_17, tmp_18);
                 SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
                 SNK_DROP(tmp_8, tmp_9);
-        const bool sizes_own_1 = sizes.unshared();
+        py::ListNote sizes_own_1 = sizes.look();
         // L69: for name, n in sizes:
         for (auto held : sizes.each_asked(sizes_own_1)) {  SNK_GC_WITH(sizes, held);
             auto& [name, n] = held;
@@ -241,10 +241,11 @@ void main()
 
     ::snk::threading::Event* done = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(done);
-    list<str> torn;  SNK_KEEP(torn);
+    list<str> torn = list<str>::to_fill();  SNK_KEEP(torn);
     // L79: ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change,
     //         args=(done,))]
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu79_9 = 0; ZuZu79_9 < 2; ) {  SNK_GC_POLL(79);
         const std::int64_t ZuZu79_9_end_1 = py::range_block_end(ZuZu79_9, 2, 1);
         for (; ZuZu79_9 < ZuZu79_9_end_1; ZuZu79_9++) {  SNK_GC();
@@ -285,12 +286,11 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();
 
-    py::store_global(threads_whole_reads::ONES, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_whole_reads::WORDS, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
-    py::store_global(threads_whole_reads::BYTES, py::stored_global<list<bytes>>(list<bytes>()));
-            SNK_GC();
+    py::store_global(threads_whole_reads::ONES, py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_whole_reads::WORDS,
+            py::stored_global<list<str>>(list<str>::to_fill()));
+    py::store_global(threads_whole_reads::BYTES,
+            py::stored_global<list<bytes>>(list<bytes>::to_fill()));
     py::store_global(threads_whole_reads::KEYS, py::stored_global<set<Int>>(set<Int>()));  SNK_GC();
     py::store_global(threads_whole_reads::TABLE,
             py::stored_global<dict<Int, Int>>(dict<Int, Int>()));  SNK_GC();

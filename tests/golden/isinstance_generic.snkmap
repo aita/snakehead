@@ -73,8 +73,8 @@ f 105 117 87 total
 213 108 l2: Leaf[int] | Node[int] = Leaf(2)
 216 109 n: Leaf[int] | Node[int] = Node(l1, l2)
 222 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
-223 110 print(
+227 110 print(
 228 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
-f 121 230 93 main
-233 115 main()
-f 234 238 1 <module>
+f 121 231 93 main
+234 115 main()
+f 235 239 1 <module>

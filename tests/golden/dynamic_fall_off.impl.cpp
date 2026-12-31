@@ -7,6 +7,9 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_fall_off;
@@ -16,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_fall_off {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::ValueError, py::fn, py::list, py::str;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_fall_off.py";
 
@@ -27,93 +30,83 @@ SNK_SMALL void Box::init_(Int v)
 }
 
 // L29: def get(self, want):
-SNK_SMALL Any Box::get(Int want)
+SNK_SMALL Optional<Int> Box::get(Int want)
 {
-    SNK_DEF("get", 29, Any);
-
     if (want != 0) {
-        return py::box(this->v);
+        return Optional<Int>{py::some, this->v};
     }
-    return Any();
+    return Optional<Int>{py::nothing};
 }
 
 // L5: def sign(x):
-SNK_SMALL Any sign(Int x)
+SNK_SMALL Optional<str> sign(Int x)
 {
-    SNK_DEF("sign", 5, Any);
-
     if (x > 0) {
-        return py::box(str("plus"));
+        return Optional<str>{py::some, "plus"};
     } else if (x < 0) {
-        return py::box(str("minus"));
+        return Optional<str>{py::some, "minus"};
     }
-    return Any();
+    return Optional<str>{py::nothing};
 }
 
 // L12: def find(xs, y):
-Any find(list<Int> xs, Int y)
+Optional<Int> find(list<Int> xs, Int y)
 {
-    SNK_DEF("find", 12, Any);
+    SNK_DEF("find", 12, Optional<Int>);
 
-    // L13: for i in range(len(xs)):
-    //          if xs[i] == y:
-    //              return i
-    std::int64_t i_stop_1 = py::len(xs).value();
-    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_POLL(13);
-        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_POLL(13);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
             if (xs.unchecked(i) == y) {
-                return py::box(Int(i));
+                return Optional<Int>{py::some, i};
             }
         }
     }
-    return Any();
+    return Optional<Int>{py::nothing};
 }
 
 // L18: def tried(s):
-Any tried(str s)
+Optional<Int> tried(str s)
 {
-    SNK_DEF("tried", 18, Any);
+    SNK_DEF("tried", 18, Optional<Int>);
 
-    Any result = {};
+    Optional<Int> result = {};
     bool returning = false;  SNK_ROOTS(s, result);
     SNK_TRY {
         // L20: return int(s)
         Int tmp_1 = py::parse_int(s);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
+        result = Optional<Int>{py::some, tmp_1};  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(ValueError) {
         returning = false;
         py::print("not a number:", s);  SNK_CHECK_GC(22);
-    } SNK_END_GUARD  SNK_DROP(s); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        return result;
+    return Optional<Int>{py::nothing};
 }
 
-Any inner_closure_0::operator()(Int m)
+Optional<Int> inner_closure_0::operator()(Int m)
 {
-    SNK_DEF("inner", 35, Any);
-
     if (m != 0) {
-        return py::box(n);
+        return Optional<Int>{py::some, n};
     }
-    return Any();
+    return Optional<Int>{py::nothing};
 }
 
 // L34: def outer(n):
-list<Any> outer(Int n)
+list<Optional<Int>> outer(Int n)
 {
-    SNK_DEF("outer", 34, list<Any>);
+    SNK_DEF("outer", 34, list<Optional<Int>>);
 
-    py::stack<py::fn_object<fn<Any(Int)>, inner_closure_0>> inner_frame;
-            SNK_ROOTS(inner_frame, (Any) result_1);
-    fn<Any(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
+    py::stack<py::fn_object<fn<Optional<Int>(Int)>, inner_closure_0>> inner_frame;
+            SNK_ROOTS(inner_frame, (Optional<Int>) tmp_1);
+    fn<Optional<Int>(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
 
     // L39: return [inner(0), inner(1)]
-    Any result_1 = inner(Int(0));  SNK_KEEP(result_1); SNK_CHECK_GC(39);
-    Any result_2 = inner(Int(1));  SNK_CHECK(39); SNK_GC_WITH(result_2);
-    return list<Any>{result_1, result_2};
+    Optional<Int> tmp_1 = inner(Int(0));  SNK_KEEP(tmp_1); SNK_GC();
+    Optional<Int> tmp_2 = inner(Int(1));  SNK_GC_WITH(tmp_2);
+    return list<Optional<Int>>{tmp_1, tmp_2};
 }
 
 // dynamic_fall_off.py's top, which the initialisation runs.
@@ -123,31 +116,32 @@ void snk_h_top()
 
     py::stack<Box> box_obj;
     py::stack<Box> box_obj_1;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Optional<Int>) find_1,
+                    (Optional<Int>) find_2, (Optional<Int>) tried_1, (Optional<Int>) tried_2,
+                    (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (list<Optional<Int>>) outer_1);
 
-    // L42: print(sign(2), sign(-1), sign(0))
-    Any sign_1 = dynamic_fall_off::sign(2);  SNK_CHECK(42);
-    Any sign_2 = dynamic_fall_off::sign(-1);  SNK_CHECK(42);
-    Any sign_3 = dynamic_fall_off::sign(0);  SNK_CHECK(42);
-            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Any) held44,
-                    (Any) held44_2, (Any) held45, (Any) held45_2, (Any) held45_3);
-    py::print(sign_1, sign_2, sign_3);  SNK_CHECK_GC(42);
+    py::print(dynamic_fall_off::union_text_(dynamic_fall_off::sign(2)),
+            dynamic_fall_off::union_text_(dynamic_fall_off::sign(-1)),
+            dynamic_fall_off::union_text_(dynamic_fall_off::sign(0)));  SNK_CHECK_GC(42);
     // L43: print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-    Any find_1 = dynamic_fall_off::find(list<Int>{1, 2, 3}, 2);  SNK_CHECK(43);
-    Any find_2 = dynamic_fall_off::find(list<Int>{1, 2, 3}, 9);  SNK_CHECK(43);
-    py::print(find_1, find_2);  SNK_CHECK_GC(43);
+    Optional<Int> find_1 = dynamic_fall_off::find(list<Int>{1, 2, 3}, 2);
+            SNK_KEEP(find_1); SNK_CHECK(43);
+    Optional<Int> find_2 = dynamic_fall_off::find(list<Int>{1, 2, 3}, 9);
+            SNK_KEEP(find_2); SNK_CHECK(43);
+    py::print(dynamic_fall_off::union_text_(find_1), dynamic_fall_off::union_text_(find_2));
+            SNK_DROP(find_1, find_2); SNK_CHECK_GC(43);
     // L44: print(tried("12"), tried("x"))
-    Any held44 = dynamic_fall_off::tried("12");  SNK_KEEP(held44); SNK_CHECK(44);
-    Any held44_2 = dynamic_fall_off::tried("x");  SNK_KEEP(held44_2); SNK_CHECK(44);
-    py::print_in_turn(held44, held44_2);
-            SNK_DROP(held44_2, held44); SNK_CHECK_GC(44); SNK_KEEP(box_obj);
+    Optional<Int> tried_1 = dynamic_fall_off::tried("12");  SNK_KEEP(tried_1); SNK_CHECK(44);
+    Optional<Int> tried_2 = dynamic_fall_off::tried("x");  SNK_KEEP(tried_2); SNK_CHECK(44);
+    py::print(dynamic_fall_off::union_text_(tried_1), dynamic_fall_off::union_text_(tried_2));
+            SNK_DROP(tried_1, tried_2); SNK_CHECK_GC(44); SNK_KEEP(box_obj);
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
-    Any held45 = py::init(box_obj.make(), 5)->get(1);
-            SNK_KEEP(held45); SNK_CHECK_GC(45); SNK_KEEP(box_obj_1);
-    Any held45_2 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(held45_2); SNK_CHECK_GC(45);
-    list<Any> outer_1 = dynamic_fall_off::outer(3);  SNK_CHECK(45);
-    Any held45_3 = py::box(outer_1);  SNK_KEEP(held45_3); SNK_GC();
-    py::print_in_turn(held45, held45_2, held45_3);
-            SNK_DROP(held45_2, held45_3, held45); SNK_CHECK_GC(45);
+    Optional<Int> snk_u = py::init(box_obj.make(), 5)->get(1);
+            SNK_KEEP(snk_u); SNK_GC(); SNK_KEEP(box_obj_1);
+    Optional<Int> snk_u_1 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(snk_u_1); SNK_GC();
+    list<Optional<Int>> outer_1 = dynamic_fall_off::outer(3);  SNK_KEEP(outer_1); SNK_CHECK(45);
+    py::print(dynamic_fall_off::union_text_(snk_u), dynamic_fall_off::union_text_(snk_u_1),
+            outer_1);  SNK_DROP(outer_1, snk_u, snk_u_1); SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (dynamic_fall_off.py's top): it runs once, at the first import of the
@@ -179,7 +173,6 @@ void snk_h_start()
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
@@ -188,33 +181,5 @@ void inner_closure_0::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
-
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->v); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Box*>(o)->v = py::stored<Int>(o, x); }, true},
-};
-static const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
-static const py::dyn::Param snk_dyn_Box_params1_[] = {{"want", 0, false}};
-static const py::dyn::Method snk_dyn_Box_methods_[] = {
-    {"__init__", snk_dyn_Box_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Box*>(o)->init_(a0_); return Any(); }},
-    {"get", snk_dyn_Box_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return static_cast<Box*>(o)->get(a0_); }},
-};
-static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
-static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
-        snk_dyn_Box_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },
-        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
-static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_fall_off

@@ -1,10 +1,12 @@
 snakehead-interface 1
 module _dyn_heapq (../../stdlib/_dyn_heapq.py)
 imports 
+def _heap_down(heap: Any, startpos: int, pos: int, most: bool) -> bool: may raise Exception; may allocate
+def _heap_up(heap: Any, pos: int, most: bool) -> bool: may raise Exception; may allocate
 def _no_list(what: Any, x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes what, x
-def heappush(heap: Any, item: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes heap, item
-def heappop(heap: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes heap
-def _siftdown(heap: Any, startpos: Any, pos: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes heap, startpos, pos
-def _siftup(heap: Any, pos: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes heap, pos
+def heappush(heap: Any, item: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate; escapes heap, item
+def heappop(heap: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate; escapes heap
+def _siftdown(heap: Any, startpos: Any, pos: Any) -> None: may raise TypeError, Exception, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes heap, startpos, pos
+def _siftup(heap: Any, pos: Any) -> None: may raise TypeError, Exception, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes heap, pos
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface b5253e449558f89459f7519fab51aadb
+cpp-interface fa72fc5a0bd0a7784ba7b15cfaeaeb3e

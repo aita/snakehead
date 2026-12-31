@@ -82,7 +82,12 @@ struct StrObject : Object {
     inline std::int64_t kept_hash() const { return 0; }
     inline void keep_hash(std::int64_t) {}
 #endif
+    // The code points between two kept offsets: what an index walks at most. A board keeps fewer, for its memory.
+#if defined(SNAKEHEAD_MCU)
     static constexpr std::int64_t index_step = 64;
+#else
+    static constexpr std::int64_t index_step = 16;
+#endif
 
     StrObject() = default;
     // one in static storage (the one-character strs, str.cpp)
@@ -115,6 +120,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD SNAKEHEAD_NOINLINE R no_separator()
     return unfilled<R>();
 }
 }  // namespace detail
+
+struct str_each;
 
 class str {
 public:
@@ -272,7 +279,10 @@ public:
         return i;
     }
 
-    list<str> chars() const;   // for c in s: each code point as a str
+    list<str> chars() const;   // each code point as a str
+    str_each each_char() const;   // for c in s: the same, one made at a time
+    // the code point that starts at byte `at`, which moves past it
+    str char_at_byte(std::size_t& at) const;
 
     // find, rfind, index, rindex, count, startswith, endswith within s[start:end], with the
     // positions in code points of the whole string, as CPython adjusts them
@@ -402,16 +412,37 @@ private:
 inline Int len(const str& s) { return s.size(); }
 
 // Comparison in code point order, which is UTF-8's byte order.
-inline bool operator==(const str& a, const str& b) { return a.view() == b.view(); }
-inline bool operator!=(const str& a, const str& b) { return a.view() != b.view(); }
+// Two strs are most often told apart by their sizes, their first or their last characters: those are
+// compared in place, and only then the text between them, by a call.
+inline bool operator==(const str& a, const str& b)
+{
+    const StrObject* const x = a.object();
+    const StrObject* const y = b.object();
+    if (x == y)
+        return true;
+    const std::size_t n = x != nullptr ? x->size : 0;
+    if (n != (y != nullptr ? y->size : 0))
+        return false;
+    if (n == 0)
+        return true;
+    const char* const p = x->data();
+    const char* const q = y->data();
+    if (p[0] != q[0] || p[n - 1] != q[n - 1])
+        return false;
+    return n <= 2 || std::memcmp(p + 1, q + 1, n - 2) == 0;
+}
+inline bool operator!=(const str& a, const str& b) { return !(a == b); }
 // With a literal (the compiler writes none with a NUL inside so): no str is made of it, and its
 // size, known when compiling, is compared first. (!= is written with ==: from a module, MSVC does
 // not find the standard library's rewritten != in a template.)
 template <std::size_t N>
 SNAKEHEAD_INLINE bool operator==(const str& a, const char (&text)[N])
 {
-    const std::string_view v = a.view();
-    return v.size() == N - 1 && std::memcmp(v.data(), text, N - 1) == 0;
+    const StrObject* const o = a.object();
+    if constexpr (N == 1)
+        return o == nullptr || o->size == 0;
+    else
+        return o != nullptr && o->size == N - 1 && o->data()[0] == text[0] && std::memcmp(o->data(), text, N - 1) == 0;
 }
 template <std::size_t N>
 SNAKEHEAD_INLINE bool operator!=(const str& a, const char (&text)[N]) { return !(a == text); }
@@ -419,6 +450,25 @@ template <std::size_t N>
 SNAKEHEAD_INLINE bool operator==(const char (&text)[N], const str& a) { return a == text; }
 template <std::size_t N>
 SNAKEHEAD_INLINE bool operator!=(const char (&text)[N], const str& a) { return !(a == text); }
+// A union that may hold a str (a str | None) with a str or a literal: no union is made of the other.
+template <class T, class... Ts>
+concept holds_str = (std::is_same_v<Ts, str> || ...) && (std::is_same_v<T, str> || std::is_array_v<T>);
+template <class T, class... Ts>
+    requires holds_str<T, Ts...>
+SNAKEHEAD_INLINE bool operator==(const std::variant<Ts...>& v, const T& s)
+{
+    const str* const held = std::get_if<str>(&v);
+    return held != nullptr && *held == s;
+}
+template <class T, class... Ts>
+    requires holds_str<T, Ts...>
+SNAKEHEAD_INLINE bool operator!=(const std::variant<Ts...>& v, const T& s) { return !(v == s); }
+template <class T, class... Ts>
+    requires holds_str<T, Ts...>
+SNAKEHEAD_INLINE bool operator==(const T& s, const std::variant<Ts...>& v) { return v == s; }
+template <class T, class... Ts>
+    requires holds_str<T, Ts...>
+SNAKEHEAD_INLINE bool operator!=(const T& s, const std::variant<Ts...>& v) { return !(v == s); }
 // c in "abc", of a literal: no str is made of it; one ASCII character, the usual case, is looked
 // for by its byte. The second form takes a code point (s[i] in "abc").
 template <std::size_t N>
@@ -518,6 +568,36 @@ inline const str& share(const str& s, std::uint64_t& room)
 
 }  // namespace own
 
+// `for c in s`: the code points as strs, each made as the loop comes to it, from the str as the loop found it (its
+// text never changes while this holds it: a str that grows in place is a local nothing else reads, Lexpr).
+struct str_each {
+    str s;
+    struct iterator {
+        const str_each* of;
+        std::size_t at, next;
+        SNAKEHEAD_INLINE str operator*()
+        {
+            next = at;
+            const std::string_view t = of->s.view();
+            if (const auto c = static_cast<unsigned char>(t[at]); c < 0x80) [[likely]] {
+                next = at + 1;
+                return str::of_object(detail::short_str(c));
+            }
+            return of->s.char_at_byte(next);
+        }
+        SNAKEHEAD_INLINE iterator& operator++()
+        {
+            at = next;
+            return *this;
+        }
+        SNAKEHEAD_INLINE bool operator!=(const iterator& end) const { return at != end.at; }
+    };
+    SNAKEHEAD_INLINE iterator begin() const { return {this, 0, 0}; }
+    SNAKEHEAD_INLINE iterator end() const { return {this, s.view().size(), 0}; }
+    inline void trace_fields(Tracer& t) const { s.trace_fields(t); }
+};
+SNAKEHEAD_INLINE str_each str::each_char() const { return {*this}; }
+
 // s += t and s *= n: a new str in s, as in Python (a str is immutable)
 inline str& operator+=(str& a, const str& b)
 {
@@ -555,6 +635,65 @@ namespace detail {
 std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
 std::vector<char32_t> code_points_of(const str& s);
 void append_code_point(std::string& out, char32_t c);   // UTF-8
+// The text of s.translate(): append(to, c) appends what c maps to, false at an error. With `once` it is asked
+// one time for an ASCII character, as CPython asks its table
+template <class Append>
+bool translate_text(std::string& out, const str& s, Append&& append, bool once = true)
+{
+    // of an ASCII character: the byte it becomes, and above it how many it becomes (0 or 1), or that it is to be asked
+    constexpr unsigned ask = 0x200;
+    std::uint16_t known[128];
+    std::fill(std::begin(known), std::end(known), static_cast<std::uint16_t>(ask));
+    std::string text;
+    const auto step = [&](char32_t c) {
+        if (!once || c >= 128)
+            return static_cast<bool>(append(out, c));
+        if (known[c] < ask) {
+            if (known[c] != 0)
+                out.push_back(static_cast<char>(known[c] & 0xff));
+            return true;
+        }
+        text.clear();
+        if (!append(text, c))
+            return false;
+        if (text.size() <= 1)
+            known[c] = text.empty() ? std::uint16_t{0} : static_cast<std::uint16_t>(0x100 | static_cast<unsigned char>(text[0]));
+        out += text;
+        return true;
+    };
+    out.reserve(s.view().size());
+    if (s.size() == Int(static_cast<std::int64_t>(s.view().size()))) {   // (ASCII alone)
+        const std::string_view t = s.view();
+        for (std::size_t i = 0; i < t.size();) {
+            // (a run of characters that are known: in their places at once, eight by eight)
+            char run[256 + 24];
+            std::size_t n = 0;
+            while (n < 256 && t.size() - i >= 8) {
+                unsigned seen = 0;
+                std::size_t to = n;
+                for (std::size_t k = 0; k < 8; ++k) {
+                    const unsigned v = known[static_cast<unsigned char>(t[i + k])];
+                    seen |= v;
+                    run[to] = static_cast<char>(v);
+                    to += v >> 8;
+                }
+                if (seen >= ask)
+                    break;
+                n = to;
+                i += 8;
+            }
+            out.append(run, n);
+            for (const std::size_t end = (std::min)(t.size(), i + 8); i < end; ++i)
+                if (!step(static_cast<unsigned char>(t[i])))
+                    return false;
+        }
+        return true;
+    }
+    for (const char32_t c : code_points_of(s))
+        if (!step(c))
+            return false;
+    return true;
+}
 bool parse_float(std::string_view text, double& out);
 // int(s): 0 for a valid decimal literal (in out), 1 for an invalid one, 2 for one beyond 64 bits
 int parse_int(std::string_view text, std::int64_t& out);
@@ -566,7 +705,15 @@ int parse_int_base(std::string_view text, int base, std::int64_t& out);
 SNAKEHEAD_RAISES Int parse_big(std::string_view text, int base);
 }  // namespace detail
 
+// The int of the `count` ASCII digits (18 at most) at the character `at`, or -1 (stdlib/datetime.py)
+Int digits_at(const str& s, const Int& at, const Int& count);
+// os.path.normpath() of a POSIX path (stdlib/posixpath.py)
+str posix_normpath(const str& path);
+
 // ord(c)
+// ord(s[i]), whose code point the compiler reads with no str of it (str::code_at)
+SNAKEHEAD_INLINE Int ord_code(char32_t c) { return static_cast<std::int32_t>(c); }
+
 SNAKEHEAD_INLINE Int ord(const str& c)
 {
     const std::int32_t code = detail::single_code_point(c);
@@ -720,7 +867,7 @@ inline std::uint64_t hash_key(bool v) { return hash_key(Int(v ? 1 : 0)); }
 std::uint64_t hash_key(const str& s);
 inline bool key_equal(Int a, Int b) { return a == b; }
 inline bool key_equal(bool a, bool b) { return a == b; }
-inline bool key_equal(const str& a, const str& b) { return a.view() == b.view(); }
+inline bool key_equal(const str& a, const str& b) { return a == b; }
 
 namespace detail {
 // Whether hash_key and key_equal of a K run code of the program (an object's __hash__ and
@@ -1095,10 +1242,25 @@ namespace detail {
 // raise, and nothing more of the program's runs then
 template <class T>
 inline constexpr bool text_raises = !(std::is_arithmetic_v<T> || std::is_same_v<T, str> || (!SNAKEHEAD_BIGINT && std::is_same_v<T, Int>));
+// ... of a number and a str, without a text of its own between
+void put_repr(std::string& out, const str& s);
+void put_repr(std::string& out, std::int64_t v);
+void put_repr(std::string& out, double v);
 template <class T>
 SNAKEHEAD_INLINE bool add_repr(std::string& out, const T& v)
 {
-    out += repr_text(v);
+    if constexpr (std::is_same_v<T, str> || std::is_same_v<T, double> || std::is_same_v<T, std::int64_t>)
+        return put_repr(out, v), true;
+    if constexpr (std::is_same_v<T, Int>) {
+#if SNAKEHEAD_BIGINT
+        if (v.is_small()) [[likely]]
+#endif
+            return put_repr(out, static_cast<std::int64_t>(v.value())), true;
+    }
+    if constexpr (std::is_pointer_v<T> && requires { v->repr_().view(); })
+        out += v ? v->repr_().view() : std::string_view("None");
+    else
+        out += repr_text(v);
     if constexpr (text_raises<T>)
         return !raised();
     else
@@ -1250,6 +1412,7 @@ SNAKEHEAD_INLINE TextPart plain_part(const T& v, [[maybe_unused]] std::string*& 
 template <class... Parts>
 str format(const Parts&... parts)
 {
+    // (always a new str, f"{s}" too: the compiler grows s in place after it)
     if constexpr (sizeof...(Parts) > 0 && (detail::is_plain_part<Parts> && ...)) {
         constexpr std::size_t numbers = (std::size_t{0} + ... + (detail::is_number_part<Parts> ? 1 : 0));
         std::string held[numbers + 1];

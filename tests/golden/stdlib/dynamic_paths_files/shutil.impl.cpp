@@ -57,6 +57,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(cons
         std::int64_t, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_look)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
@@ -279,6 +280,16 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexc
         return {};
     }
     return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+            static_cast<std::int64_t>(a0.low_bits())));
+}
+
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept
+{
+    if (!py::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_look(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
@@ -2061,7 +2072,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
         }
         onexc(what == "u" ? py::fn<void(str)>(shutil::_unlink) : what == "r"
                 ? py::fn<void(str)>(shutil::_rmdir) : py::fn<void(str)>(shutil::_list), failed, e);
-                SNK_DROP(e, failed, tmp_2, what);
+                SNK_DROP(e, failed, tmp_2, what); SNK_CHECK(345);
     }
 }
 

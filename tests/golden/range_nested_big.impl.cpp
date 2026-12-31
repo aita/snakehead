@@ -25,7 +25,7 @@ list<Int> up(Int a, Int b, Int c)
 {
     SNK_DEF("up", 3, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int i_from_1 = a;
     Int i_to_1 = a + 2;
     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -82,7 +82,7 @@ list<Int> down(Int a, Int b, Int c)
 {
     SNK_DEF("down", 13, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     // L15: for i in reversed(range(a, a + 2)):
     //          for j in range(b, b - 3, -1):
     //              if j % 5 == 4:
@@ -96,8 +96,8 @@ list<Int> down(Int a, Int b, Int c)
     Int i_to_1 = a + 2;
     Int i_by_1 = Int(1);
             SNK_ROOTS(b, c, out_, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
-                    (Int) i_big_1, (py::RangeLoop<false>) j_range_2, (Int) j, (Int) k_from_2,
-                    (Int) k_to_2, (Int) k_by_2, (py::RangeLoop<false>) j_range_1, (Int) k_from_1,
+                    (Int) i_big_1, (py::RangeLoop<false>) j_range_2, (Int) j, (Int) k_from_3,
+                    (Int) k_to_3, (Int) k_by_2, (py::RangeLoop<false>) j_range_1, (Int) k_from_1,
                     (Int) k_to_1, (Int) k_by_1);
     const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
     if (i_past_1) {
@@ -122,14 +122,14 @@ list<Int> down(Int a, Int b, Int c)
                     //          if k % 3 == 0:
                     //              break
                     //          out.append(i - j + k)
-                    Int k_from_2 = c;  SNK_KEEP(k_from_2);
-                    Int k_to_2 = c + 3;  SNK_KEEP(k_to_2);
+                    Int k_from_3 = c;  SNK_KEEP(k_from_3);
+                    Int k_to_3 = c + 3;  SNK_KEEP(k_to_3);
                     Int k_by_2 = Int(1);  SNK_KEEP(k_by_2);
-                    const bool k_past_2 = py::range_past(k_from_2, k_to_2, k_by_2);
+                    const bool k_past_2 = py::range_past(k_from_3, k_to_3, k_by_2);
                     {
                         py::RangeLoop<false> k_range_2 =
-                                py::RangeLoop<false>(py::range_last(k_from_2, k_to_2, k_by_2),
-                                k_from_2 - k_by_2, -1);
+                                py::RangeLoop<false>(py::range_last(k_from_3, k_to_3, k_by_2),
+                                k_from_3 - k_by_2, -1);
                         Int k_big_2;
                         for (; k_range_2.next(k_big_2); ) {
                                     SNK_GC_WITH(k_range_2, k_big_2); SNK_POLL(19);
@@ -186,7 +186,7 @@ list<Int> down(Int a, Int b, Int c)
                             std::uint64_t k_left_1 = py::range_count(k_from_1, k_to_1, k_by_1);
                             for (std::int64_t k = py::range_last(k_from_1, k_to_1, k_by_1).value();
                                     k_left_1-- != 0; k = py::range_next(k, -1)) {  SNK_GC_POLL(19);
-                                if (Int(k) % 3 == 0) {
+                                if (py::small(py::mod64(k, 3)) == 0) {
                                     break;
                                 }
                                 out_.append(py::own::add<1>(i - j, Int(k)));

@@ -453,7 +453,7 @@ void main()
     assignment_expr_order::global_();  SNK_CHECK(99);
     assignment_expr_order::cell();  SNK_CHECK(100);
     // L101: print(list(gen(8)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     assignment_expr_order::gen* gen_1 = py::make<assignment_expr_order::gen>(8);  SNK_KEEP(gen_1);
     while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(101);

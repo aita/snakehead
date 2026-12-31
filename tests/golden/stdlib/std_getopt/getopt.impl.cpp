@@ -77,8 +77,9 @@ std::pair<list<std::pair<str, str>>, list<str>> getopt(list<str> args, str short
 {
     SNK_LIB_FRAME(std::pair<list<std::pair<str, str>>, list<str>>);
 
-    list<std::pair<str, str>> opts;
-    list<str> names;  SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, names, (Int) at);
+    list<std::pair<str, str>> opts = list<std::pair<str, str>>::to_fill();
+    list<str> names = list<str>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, names, (Int) at);
     if (longopts != none) {
         names.extend(*longopts);
     }
@@ -138,9 +139,9 @@ std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(list<str> args, str s
 {
     SNK_LIB_FRAME(std::pair<list<std::pair<str, str>>, list<str>>);
 
-    list<std::pair<str, str>> opts;
-    list<str> prog_args;
-    list<str> names;
+    list<std::pair<str, str>> opts = list<std::pair<str, str>>::to_fill();
+    list<str> prog_args = list<str>::to_fill();
+    list<str> names = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, prog_args, names, (Int) at,
                     (str) arg);
     if (longopts != none) {
@@ -241,7 +242,7 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
 {
     SNK_LIB_FRAME(std::pair<Int, str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     for (str o : longopts) {
         if (o.startswith(opt)) {
             comp.append(o);

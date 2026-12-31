@@ -130,7 +130,7 @@ def insert_list(b: Any) -> None:
 
 
 def append_pair(b: Any) -> None:
-    b.pairs.append((1, 2))
+    b.pairs.append(("a", 2))
 
 
 def append_nested(b: Any) -> None:

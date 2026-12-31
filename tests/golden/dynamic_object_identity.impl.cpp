@@ -36,7 +36,7 @@ void f()
                     (Any) held21, (Any) tmp_14, (Any) tmp_15, (Int) held23, (Any) tmp_16,
                     (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
                     (Any) tmp_22, (Any) d, (Any) held31, (Any) held31_2, (Int) held31_3, (Any) s,
-                    (Int) tmp_23, (Any) tmp_24, (Any) tmp_25, (Int) tmp_26, (Any) tmp_31);
+                    (Int) tmp_23, (Any) tmp_24, (Any) tmp_25, (Int) tmp_26);
     Any a = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(a); SNK_CHECK_GC(6);
     Any b = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(b); SNK_CHECK_GC(7);
     // L8: print(object() == object(), object() != object())
@@ -143,13 +143,11 @@ void f()
     Any snk_u_1 = py::box(py::exception_with<ValueError>(py::box(str("x"))));
             SNK_GC_WITH(snk_u, snk_u_1);
     bool tmp_30 = py::dyn::eq(snk_u, snk_u_1);  SNK_CHECK(36);
-    Any tmp_31 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
-            SNK_KEEP(tmp_31); SNK_CHECK_GC(36);
-    Any tmp_32 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
-            SNK_CHECK(36); SNK_GC_WITH(tmp_32);
-    bool tmp_33 = py::dyn::eq(tmp_31, tmp_32);  SNK_DROP(tmp_31); SNK_CHECK(36);
+    bool tmp_31 = py::dyn::eq(py::dyn::from_iterator(py::iter_list(list<Int>{1})),
+            py::dyn::from_iterator(py::iter_list(list<Int>{1})));  SNK_CHECK_GC(36);
     py::print(
-            py::line_arg(tmp_30), tmp_33);  SNK_GC();
+            py::line_arg(tmp_30),
+            py::line_arg(tmp_31));  SNK_GC();
 }
 
 // dynamic_object_identity.py's top, which the initialisation runs.

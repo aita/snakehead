@@ -51,7 +51,7 @@ void Graph::init_(Any edges)
     this->adj = py::stored<Any>(this, tmp_2);
     Any item7_12;  SNK_KEEP(item7_12);
     // L7: for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
-    py::dyn::Loop loop_1 = py::dyn::loop(edges);  SNK_KEEP(loop_1); SNK_CHECK_GC(7);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(edges);  SNK_KEEP(loop_1); SNK_CHECK_GC(7);
     while (loop_1.next(item7_12)) {  SNK_KEEP(item7_12); SNK_GC_POLL(7);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -87,17 +87,16 @@ Any Graph::dijkstra(Any s)
     Any v = py::dyn::unbound();
     Any w = py::dyn::unbound();
     Any nd = py::dyn::unbound();
-            SNK_ROOTS(this, s, dist, prev, q, d, u, v, w, nd, (Any) tmp_1, (Any) heappop_1,
-                    (Any) tmp_4, (Any) item13_16, (Any) tmp_8, (py::dyn::Loop) loop_1,
-                    (Any) tmp_10);
+            SNK_ROOTS(this, s, dist, prev, q, d, u, v, w, nd, (Any) heappop_1, (Any) tmp_4,
+                    (Any) item13_16, (Any) tmp_8, (py::dyn::Loop) loop_1, (Any) tmp_10);
     // L9: dist, prev, q = {s: 0}, {}, [(0, s)]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {s, py::box(Int(0))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(9); SNK_GC_WITH(tmp_2);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(9);
     std::tuple<Any, Any, Any> values_1 =
             std::tuple<Any, Any, Any>{tmp_1, tmp_2,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(0)), s})})};
-            SNK_DROP(s, tmp_1); SNK_GC_WITH(values_1);
+            SNK_DROP(s); SNK_GC_WITH(values_1);
     dist = std::get<0>(values_1);  SNK_KEEP(dist);
     prev = std::get<1>(values_1);  SNK_KEEP(prev);
     q = std::get<2>(values_1);  SNK_KEEP(q);
@@ -142,7 +141,7 @@ Any Graph::dijkstra(Any s)
                 : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_8)
                 ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_8)->items()
                 : py::dyn::callmethod(site_items_1, tmp_8, {});  SNK_DROP(tmp_8); SNK_CHECK(13);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(13);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(13);
         while (loop_1.next(item13_16)) {  SNK_KEEP(item13_16); SNK_GC_POLL(13);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item13_16, 2));
             auto& [_dyn_v_13_12, _dyn_w_13_12] = held;  SNK_CHECK(13);
@@ -223,13 +222,12 @@ SNK_SMALL Any P::_make(Any iterable)
 
     Any made = py::dyn::unbound();
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, iterable, made, (Any) tmp_1);
     // L26: P
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK(26); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(26);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable); SNK_CHECK(26); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(26);
     return tmp_3;
 }
 
@@ -441,12 +439,12 @@ void snk_h_init()
     }
 }
 
-// L3: import collections
+// L0: """Shortest paths and the containers of collections without hints.""" import collections
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_program_graph::snk_h_init();  SNK_CHECK(3);
+    dynamic_program_graph::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

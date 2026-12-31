@@ -1,21 +1,36 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
-62 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
-69 607 for x in iterable:
-71 608 start = start * x
-73 607 for x in iterable:
-74 609 return start
+63 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
+70 607 for x in iterable:
+72 608 start = start * x
+74 607 for x in iterable:
+75 609 return start
 file math.impl.cpp ../../stdlib/math.py
-47 46 inf: Final = float("inf")
-55 47 nan: Final = float("nan")
-61 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file std_math_prod.cppm std_math_prod.py
 file std_math_prod.impl.cpp std_math_prod.py
 25 6 def total(xs: list[int]) -> int:
 30 7 return prod(xs)
-f 26 33 6 total
-36 2 import math
-46 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
-61 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-f 37 75 1 <module>
-79 2 import math
+32 598 
+33 7 return prod(xs)
+f 26 38 6 total
+41 2 import math
+49 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+51 598 
+53 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+61 598 
+63 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+74 598 
+76 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+105 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+114 598 
+115 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+121 598 
+122 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+127 598 
+128 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+f 42 133 1 <module>
+137 2 import math

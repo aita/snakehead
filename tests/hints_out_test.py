@@ -35,27 +35,21 @@ FOLDERS = ("corpus", "cases", "vm/cases", "infer")
 GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
 # (in both back ends)
 GAPS = {
-    "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
-    "cases/functools_cache": "cache_info()[0] is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
-    "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
-    "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
-    "cases/generator_made_for_loop": "a generator that a function without hints returns is closed later (docs/differences.md)",
     "cases/yield_from_iterators": "an iterator of a dict that a function returns beside a generator is over after a close() (docs/differences.md)",
 }
 # (on the VM alone)
 ONLY_VM = {
     "cases/many_locals": "a function of more than 256 registers",
+    "cases/enum_isinstance_union": "isinstance() of a union that has an IntFlag",
 }
 UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError when compiled yet"
 # (compiled alone)
 COMPILED = {
-    **dict.fromkeys(("cases/match_or_nested", "cases/threads_dataclass", "cases/union_classes", "cases/union_many", "cases/union_nested_fields"), UNION_FIELD),
-    "cases/recursion_limit_deep": UNION_FIELD,
-    "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
+    "cases/threads_dataclass": UNION_FIELD,
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/threads_vars": "an Any as a Callable[[], None] is not compiled to C++ yet",
@@ -88,7 +82,7 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/assignment_expr_constrained", "cases/bytes_unions",
         "cases/callable_objects_kinds", "cases/class_declared_fields", "cases/class_slots",
-        "cases/generator_generic",
+        "cases/functions_by_type", "cases/generator_generic",
         "cases/generic_base", "cases/generic_base_match",
         "cases/generic_base_members", "cases/generic_base_operators", "cases/generic_class_bounds",
         "cases/generic_class_constrained", "cases/generic_constrained_branches",
@@ -98,44 +92,40 @@ REFUSED: dict[str, str] = {
         "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
         "cases/isinstance_generic_below",
         "cases/special_methods_generic",
-        "cases/std_collections_more", "cases/std_queue", "cases/std_re_threads",
+        "cases/std_collections_more",
         "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
         "cases/threads_unshared", "cases/threads_unshared_fixed", "cases/threads_unshared_function",
         "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
     **dict.fromkeys((
         "cases/decorators_methods", "cases/decorators_methods_overrides",
-        "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
-        "cases/local_classes", "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
+        "cases/decorators_paramspec_state", "cases/identity_keys",
+        "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
-        "cases/genexp_stop_consumer", "cases/hidden_names", "cases/iterator_classes",
+        "cases/genexp_stop_consumer",
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
-        "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
-        "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads",
-        "cases/std_csv_sniffer", "cases/std_itertools",
-        "cases/std_shutil", "cases/std_traceback_generators", "cases/std_zstd", "cases/threads_array",
+        "cases/features_structural", "cases/jobs_generic", "cases/os_files",
+        "cases/overloads",
+        "cases/std_csv_sniffer",
+        "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
     **dict.fromkeys((
-        "cases/attr_narrowing", "cases/exhausted_bools", "cases/exhausted_cases", "cases/if_covers_every_value",
+        "cases/attr_narrowing", "cases/exhausted_cases", "cases/if_covers_every_value",
         "cases/type_statement"), NEVER),
     **dict.fromkeys((
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
     **dict.fromkeys((
-        "cases/empty_constructors", "cases/literals", "cases/nested_classes",
+        "cases/literals", "cases/nested_classes",
         "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
+    "cases/exception_late_parts": "a traceback, which no Any holds yet",
     "cases/functools_reduce_initial": "reduce(initial=...)",
-    "cases/module_forms": "collections.abc as an attribute of collections",
-    "cases/slice_annotation": "xs[*k]",
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
-    "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
-    "cases/union_operations": "an augmented assignment to a narrowed field",
-    "cases/empty_constructors": "`...` as a value",
-    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic"), GENERIC),
+    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic", "cases/value_classes_generic"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}
@@ -215,9 +205,9 @@ def expected(program: Path) -> bytes | None:
 def outcome(program: Path, want: bytes, cc: str | None) -> tuple[str, str]:
     """'same', 'differs' or 'refused', and why; compiled with [cc], or on the VM."""
     if cc is None:
-        command = [SNAKEHEAD, "vm", program.name, "--run", "--dynamic", "-o", program.stem + ".shbc"]
+        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--build-dir", program.stem + "_vm"]
     else:
-        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--cc", cc, "--no-debug", "-o", program.stem + "_" + cc]
+        command = [SNAKEHEAD, "run", "--native", program.name, "--dynamic", "--cc", cc, "--no-debug", "--build-dir", program.stem + "_" + cc]
     _, out, err = run([*command], program.parent, timeout=600)
     if out == want:
         return "same", ""
@@ -254,8 +244,6 @@ def main() -> int:
         wanted = dict(zip(programs, pool.map(expected, programs.values()), strict=True))
         run_all = [name for name in programs if wanted[name] is not None]
         results = {(name, "vm"): r for name, r in zip(run_all, pool.map(lambda n: outcome(programs[n], wanted[n] or b"", None), run_all), strict=True)}
-        # (what only the VM refuses: threads)
-        results = {key: r for key, r in results.items() if not (r[0] == "refused" and "the register VM runs one thread" in r[1])}
         some = [n for n in run_all if n not in REFUSED]
         native = sorted(random.Random(args.seed).sample(some, min(args.native, len(some))))
         results |= {(name, args.cc): r for name, r in zip(native, pool.map(lambda n: outcome(programs[n], wanted[n] or b"", args.cc), native), strict=True)}

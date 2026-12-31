@@ -46,12 +46,12 @@ f 170 180 45 __setitem__
 192 52 for p in range(cycles):
 207 53 for y in range(1, g.height - 1):
 221 54 for x in range(1, g.width - 1):
-324 55 g[x, y] = (omega * 0.25 * (g[x, y - 1] + g[x, y + 1] + g[x - 1, y] + g[x + 1, y]) + (1.0 - omega) * g[x, y])
-f 184 347 51 relax
-350 58 def past(g, k):
-356 59 for x in range(1, g.width + 1):
+325 55 g[x, y] = (omega * 0.25 * (g[x, y - 1] + g[x, y + 1] + g[x - 1, y] + g[x + 1, y]) + (1.0 - omega) * g[x, y])
+f 184 348 51 relax
+351 58 def past(g, k):
+357 59 for x in range(1, g.width + 1):
 418 60 g[x, 1] = g[x - 1, 1] * k
-f 351 436 58 past
+f 352 436 58 past
 439 63 def shown(g):
 443 64 return [round(v, 6) for v in g.data]
 f 440 453 63 shown

@@ -78,7 +78,7 @@ void main()
     py::print(a->n, b.i, c->n);  SNK_DROP(a, b); SNK_CHECK_GC(55);
     std::pair<Node*, Nine> held_2 = unpack_wide_values::make(3);  SNK_KEEP(held_2);
     auto& [d, e] = held_2;  SNK_CHECK(56);
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_WITH(comp); SNK_POLL(57);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC_WITH(comp);
@@ -135,7 +135,8 @@ void main()
     Node* z = py::init(node_obj_4.make(), 2);  SNK_GC_WITH(y);
     py::print(v->n, w.a, x.b, y, z->n);  SNK_DROP(v, w, x); SNK_CHECK_GC(72);
     // L73: print([(m.n, n.i, Node(5).n) for m, n in pairs])
-    list<std::tuple<Int, double, Int>> comp_2;
+    list<std::tuple<Int, double, Int>> comp_2 =
+            list<std::tuple<Int, double, Int>>::with_room(py::room_of(pairs));
     for (std::pair<Node*, Nine> held_9 : pairs) {  SNK_GC_WITH(comp_2, held_9);
         auto& [m_2, n_2] = held_9;  SNK_POLL(73); SNK_KEEP(node_obj_5);
         comp_2.append(std::tuple<Int, double, Int>{m_2->n, n_2.i,

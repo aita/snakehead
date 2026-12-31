@@ -45,7 +45,7 @@
 #include "snakehead/log.hpp"
 #include "snakehead/modules.hpp"
 #include "snakehead/os.hpp"
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
 #include "snakehead/threads.hpp"
 #endif
 #endif
@@ -1259,7 +1259,7 @@ Any to_any(const Value& v)
 // (a program without threads has one, whose number is 1; a job's thread is told by an address of its own)
 std::int64_t thread_number()
 {
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
     if (const Int n = threading::get_ident(); n.value() != 0 && !here.in_job)
         return n.value();
 #endif

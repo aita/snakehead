@@ -131,7 +131,8 @@ list<Int> apply_all(list<fn<Int(Int)>> fs, Int x)
 {
     SNK_DEF("apply_all", 20, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(fs, x, out_, (fn<Int(Int)>) f);
+    list<Int> out_ = list<Int>::with_room(py::room_of(fs));
+            SNK_ROOTS(fs, x, out_, (fn<Int(Int)>) f);
     for (fn<Int(Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(22);
         // L23: out.append(f(x))
         Int result_1 = f(x);  SNK_CHECK(23);

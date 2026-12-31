@@ -167,7 +167,7 @@ void dict_iteration()
     SNK_DEF("dict_iteration", 35, void);
 
     dict<Int, Int> d = dict<Int, Int>{{1, 1}, {2, 2}, {3, 3}};
-    list<Int> seen;
+    list<Int> seen = list<Int>::to_fill();
     Int k;
             SNK_ROOTS(d, seen, k, (Int) k_item_1, (dict<Int, Int>) e, (list<Int>) got,
                     (Int) k_item_2, (dict<Int, Int>) f, (dict<str, Int>) g, (list<Int>) vals,
@@ -184,7 +184,7 @@ void dict_iteration()
             SNK_CHECK(38);
     py::print(seen, d);  SNK_DROP(seen); SNK_CHECK_GC(43);
     dict<Int, Int> e = dict<Int, Int>{{1, 1}, {2, 2}};  SNK_KEEP(e);
-    list<Int> got;  SNK_KEEP(got);
+    list<Int> got = list<Int>::to_fill();  SNK_KEEP(got);
     SNK_TRY {
         for (Int k_item_2 : e) {  SNK_KEEP(k_item_2); SNK_GC();
             k = k_item_2;  SNK_KEEP(k); SNK_POLL(48);
@@ -209,7 +209,7 @@ void dict_iteration()
         py::print("RuntimeError", py::text_of_exception(err));  SNK_CHECK_GC(60);
     } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
     dict<str, Int> g = dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}};  SNK_KEEP(g);
-    list<Int> vals;  SNK_KEEP(vals);
+    list<Int> vals = list<Int>::to_fill();  SNK_KEEP(vals);
     {
         auto&& held = g.values();  SNK_KEEP(held); SNK_GC();
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(63);
@@ -274,20 +274,20 @@ void dataclass_repr()
 {
     SNK_DEF("dataclass_repr", 126, void);
 
-    N* a = py::init(py::make<N>(), 1, nullptr, list<N*>(), nullptr);  SNK_GC_WITH(a);
+    N* a = py::init(py::make<N>(), 1, nullptr, list<N*>::to_fill(), nullptr);
     a->nxt = a;  SNK_ROOTS(a, (N*) b, (N*) d);
     // L129: print(a)
     str _str_1 = a->str_();  SNK_CHECK(129);
     py::print(_str_1);  SNK_CHECK_GC(129);
-    N* b = py::init(py::make<N>(), 2, nullptr, list<N*>(), nullptr);  SNK_KEEP(b); SNK_GC();
-    N* c = py::init(py::make<N>(), 3, b, list<N*>(), nullptr);  SNK_GC_WITH(c);
+    N* b = py::init(py::make<N>(), 2, nullptr, list<N*>::to_fill(), nullptr);  SNK_KEEP(b);
+    N* c = py::init(py::make<N>(), 3, b, list<N*>::to_fill(), nullptr);
     b->kids.append(c);  SNK_CHECK(132);
     b->kids.append(b);  SNK_CHECK(133);
     // L134: print(repr(b))
     str tmp_1 = str(repr_text(b));  SNK_CHECK(134); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(134);
     py::print(list<N*>{a, b});  SNK_DROP(a, b); SNK_CHECK_GC(135);
-    N* d = py::init(py::make<N>(), 4, nullptr, list<N*>(), nullptr);  SNK_KEEP(d); SNK_GC();
+    N* d = py::init(py::make<N>(), 4, nullptr, list<N*>::to_fill(), nullptr);  SNK_KEEP(d);
     d->nxt = d;
     d->boom = py::init(py::make<Boom>(), 5);
     SNK_TRY {

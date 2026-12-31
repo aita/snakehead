@@ -86,11 +86,11 @@ Int churn()
     SNK_DEF("churn", 39, Int);  SNK_ROOTS((list<list<str>>) comp, (list<str>) comp_2);
 
     ::snk::gc::collect(2);  SNK_CHECK(40);
-    list<list<str>> comp;  SNK_KEEP(comp);
+    list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 500; ) {  SNK_GC_POLL(41);
         const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<str> comp_2;  SNK_KEEP(comp_2);
+            list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
                 comp_2.append(py::format("junk ", i, " ", j));
             }
@@ -107,7 +107,7 @@ void main()
     SNK_DEF("main", 45, void);
 
     // L46: bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
-    list<Bag*> comp;
+    list<Bag*> comp = list<Bag*>::to_fill();
             SNK_ROOTS(comp, (list<Bag*>) bags, (list<Rope*>) comp_2, (list<Rope*>) ropes,
                     (list<Named*>) part_display, (list<Named*>) named, (str) snk_u, (Rope*) item_2);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(46);
@@ -119,7 +119,7 @@ void main()
     }
     list<Bag*> bags = comp;  SNK_KEEP(bags); SNK_DROP(comp);
     // L46: bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
-    list<Rope*> comp_2;  SNK_KEEP(comp_2);
+    list<Rope*> comp_2 = list<Rope*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(46);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -129,13 +129,13 @@ void main()
     }
     list<Rope*> ropes = comp_2;  SNK_KEEP(ropes); SNK_DROP(comp_2);
     // L47: named: list[Named] = [*bags, *ropes]
-    list<Named*> part_display;  SNK_KEEP(part_display);
-    list<Named*> comp_3;
+    list<Named*> part_display = list<Named*>::to_fill();  SNK_KEEP(part_display);
+    list<Named*> comp_3 = list<Named*>::with_room(py::room_of(bags));
     for (Bag* elt : bags) {  SNK_GC_WITH(comp_3, elt); SNK_POLL(47);
         comp_3.append(py::make<Named_of<Bag*>>(elt));
     }
     part_display.extend(comp_3);  SNK_GC();
-    list<Named*> comp_4;
+    list<Named*> comp_4 = list<Named*>::with_room(py::room_of(ropes));
     for (Rope* elt_2 : ropes) {  SNK_GC_WITH(comp_4, elt_2); SNK_POLL(47);
         comp_4.append(py::make<Named_of<Rope*>>(elt_2));
     }
@@ -151,21 +151,21 @@ void main()
     }
             SNK_DROP(named);
     // L52: print([b.unit for b in bags], [b.parts for b in bags])
-    list<str> comp_5;
+    list<str> comp_5 = list<str>::with_room(py::room_of(bags));
     for (Bag* b : bags) {  SNK_GC_WITH(comp_5, b); SNK_POLL(52);
         comp_5.append(b->unit);
     }
-    list<list<Int>> comp_6;
+    list<list<Int>> comp_6 = list<list<Int>>::with_room(py::room_of(bags));
     for (Bag* b_2 : bags) {  SNK_GC_WITH(comp_5, comp_6, b_2); SNK_POLL(52);
         comp_6.append(b_2->parts);
     }
     py::print(comp_5, comp_6);  SNK_CHECK_GC(52);
     // L53: print([r.unit for r in ropes], [r.parts for r in ropes])
-    list<str> comp_7;
+    list<str> comp_7 = list<str>::with_room(py::room_of(ropes));
     for (Rope* r : ropes) {  SNK_GC_WITH(comp_7, r); SNK_POLL(53);
         comp_7.append(r->unit);
     }
-    list<list<Int>> comp_8;
+    list<list<Int>> comp_8 = list<list<Int>>::with_room(py::room_of(ropes));
     for (Rope* r_2 : ropes) {  SNK_GC_WITH(comp_7, comp_8, r_2); SNK_POLL(53);
         comp_8.append(r_2->parts);
     }

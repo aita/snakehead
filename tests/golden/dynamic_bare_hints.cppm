@@ -28,7 +28,7 @@ export namespace snk::dynamic_bare_hints {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> items{};
+    list<Any> items = py::unfilled<list<Any>>();
     Any seen{};
     Any names{};
     tuple_of<Any> one{};

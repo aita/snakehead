@@ -108,7 +108,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     score::SCORE = 0;
-    score::HISTORY = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    score::HISTORY = py::stored_global<list<Int>>(list<Int>::to_fill());
     score::NAME = py::stored_global<str>("none");
     score::TICKS = 0;
 }

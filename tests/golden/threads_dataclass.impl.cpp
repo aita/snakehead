@@ -215,13 +215,13 @@ void main()
     SNK_DEF("main", 58, void);
 
     Q* q = py::init_fresh(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
-            dict<str, list<Int>>{{"k", list<Int>{1}}}, py::init(py::make<P>(), 1, 2, list<str>()));
-            SNK_GC_WITH(q);
+            dict<str, list<Int>>{{"k", list<Int>{1}}},
+            py::init(py::make<P>(), 1, 2, list<str>::to_fill()));
     Q* r = py::init_fresh(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
-            dict<str, list<Int>>{{"k", list<Int>{1}}}, py::init(py::make<P>(), 1, 2, list<str>()));
-            SNK_GC_WITH(q, r);
-    list<Int> out_;
-    list<::snk::threading::Thread*> comp;
+            dict<str, list<Int>>{{"k", list<Int>{1}}},
+            py::init(py::make<P>(), 1, 2, list<str>::to_fill()));
+    list<Int> out_ = list<Int>::to_fill();
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(q, r, out_, comp, (fn<void()>) _call4_1, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (::snk::threading::Thread*) t_item_2);
@@ -290,7 +290,8 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->tags);
 }
 
-const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::GcType P::gc_type = py::by_words(
+        py::GcType{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor});
 const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
         py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
@@ -301,7 +302,8 @@ void Q::trace_fields(py::Tracer& t) const
     py::trace(t, this->p);
 }
 
-const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, nullptr, false, 0, &Q::descriptor};
+const py::GcType Q::gc_type = py::by_words(
+        py::GcType{sizeof(Q), &py::trace_object<Q>, nullptr, false, 0, &Q::descriptor});
 const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
         py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>};
 

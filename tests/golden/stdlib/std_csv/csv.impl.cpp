@@ -335,8 +335,8 @@ namespace snk::csv {
 void Parser_::init_(csv::_core::Dialect* dialect)
 {
     this->dialect = dialect;
-    this->fields = py::stored<list<str>>(this, list<str>());
-    this->_chars = py::stored<list<str>>(this, list<str>());
+    this->fields = py::stored<list<str>>(this, list<str>::to_fill());
+    this->_chars = py::stored<list<str>>(this, list<str>::to_fill());
     this->size = 0;
     this->state_ = py::stored<Int>(this, csv::START_RECORD_);
 }
@@ -344,7 +344,8 @@ void Parser_::init_(csv::_core::Dialect* dialect)
 // L55: def reset(self) -> None:
 void Parser_::reset()
 {
-    this->fields = py::stored<list<str>>(this, list<str>());  SNK_ROOTS_IN(py::ctx(), this);
+    this->fields = py::stored<list<str>>(this, list<str>::to_fill());
+            SNK_ROOTS_IN(py::ctx(), this);
     this->_chars.clear();
     this->size = 0;
     this->state_ = py::stored<Int>(this, csv::START_RECORD_);
@@ -428,7 +429,7 @@ void Parser_::process(str c)
             } else {
                 attribute_value_4 = d->snk_h_get0_quotechar();
             }
-            bool and_1 = Optional<str>{py::some, c} == attribute_value_4;
+            bool and_1 = c == attribute_value_4;
             if (and_1) {
                 Int attribute_value_5;
                 if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 6)) {
@@ -462,7 +463,7 @@ void Parser_::process(str c)
                 } else {
                     attribute_value_6 = csv::_core::snk_h_class_DialectZd_escapechar;
                 }
-                if (Optional<str>{py::some, c} == attribute_value_6) {
+                if (c == attribute_value_6) {
                     this->state_ = py::stored<Int>(this, csv::ESCAPED_CHAR_);
                 } else {
                     // L93: elif c == " " and d.skipinitialspace:
@@ -552,7 +553,7 @@ void Parser_::process(str c)
             } else {
                 attribute_value_9 = csv::_core::snk_h_class_DialectZd_escapechar;
             }
-            if (Optional<str>{py::some, c} == attribute_value_9) {
+            if (c == attribute_value_9) {
                 this->state_ = py::stored<Int>(this, csv::ESCAPED_CHAR_);
             } else {
                 // L119: elif c == d.delimiter:
@@ -595,7 +596,7 @@ void Parser_::process(str c)
             } else {
                 attribute_value_11 = csv::_core::snk_h_class_DialectZd_escapechar;
             }
-            if (Optional<str>{py::some, c} == attribute_value_11) {
+            if (c == attribute_value_11) {
                 this->state_ = py::stored<Int>(this, csv::ESCAPE_IN_QUOTED_FIELD_);
             } else {
                 // L129: elif c == d.quotechar and d.quoting != QUOTE_NONE:
@@ -611,7 +612,7 @@ void Parser_::process(str c)
                 } else {
                     attribute_value_12 = d->snk_h_get0_quotechar();
                 }
-                bool and_3 = Optional<str>{py::some, c} == attribute_value_12;
+                bool and_3 = c == attribute_value_12;
                 if (and_3) {
                     Int attribute_value_13;
                     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 6)) {
@@ -679,7 +680,7 @@ void Parser_::process(str c)
             } else {
                 attribute_value_16 = d->snk_h_get0_quotechar();
             }
-            and_4 = Optional<str>{py::some, c} == attribute_value_16;
+            and_4 = c == attribute_value_16;
         }
         if (and_4) {  SNK_ROOTS_IN(py::ctx(), this);
             _add(c);  SNK_CHECK(138);
@@ -840,7 +841,7 @@ list<str> Reader::snk_u_ZuZunext_Zu()
             }
         }
         {
-            auto&& held = (*line).chars();  SNK_KEEP(held);
+            auto&& held = (*line).each_char();  SNK_KEEP(held);
             for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(242);
                 parser->process(c);  SNK_CHECK(243);
             }
@@ -1086,7 +1087,7 @@ Optional<list<str>> _whole_line(str line, csv::_core::Dialect* d)
         list<str> tmp_1 = body.split(delimiter);  SNK_CHECK(180);
         return Optional<list<str>>{py::some, tmp_1};
     }
-    list<str> fields;  SNK_KEEP(fields);
+    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
     Int at = 0;  SNK_KEEP(at);
     str pair = *quote + *quote;  SNK_KEEP(pair);
     // L184: double = d.doublequote

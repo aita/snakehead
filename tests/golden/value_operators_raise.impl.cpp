@@ -30,7 +30,7 @@ SNK_SMALL void V::init_(Int x)
 // L9: def __add__(self, o: int) -> int:
 Int V::operator+(Int o)
 {
-    SNK_DEF("__add__", 9, Int);
+    SNK_DEF_LEAF("__add__", 9, Int);
 
     if (o > 1) {
         // L11: raise ValueError("too much")
@@ -55,7 +55,7 @@ V* V::operator-(Int o)
 // L24: def __add__(self, o: int) -> int:
 Int F::operator+(Int o) const
 {
-    SNK_DEF("__add__", 24, Int);
+    SNK_DEF_LEAF("__add__", 24, Int);
 
     const F self = *this;
     if (o > 1) {
@@ -68,7 +68,7 @@ Int F::operator+(Int o) const
 // L29: def __sub__(self, o: int) -> "F":
 F F::operator-(Int o) const
 {
-    SNK_DEF("__sub__", 29, F);
+    SNK_DEF_LEAF("__sub__", 29, F);
 
     const F self = *this;
     if (o > 1) {
@@ -113,7 +113,8 @@ void own(V* v)
 {
     SNK_DEF("own", 40, void);
 
-    list<str> seen;  SNK_ROOTS(v, seen, (V*) w, (V*) _sub_3, (V*) _sub_4, (Int) _add_3);
+    list<str> seen = list<str>::to_fill();
+            SNK_ROOTS(v, seen, (V*) w, (V*) _sub_3, (V*) _sub_4, (Int) _add_3);
     SNK_TRY {
         v->operator+(2);  SNK_CHECK(43);
         seen.append("after a statement");
@@ -229,7 +230,7 @@ void frozen(const F& v)
 {
     SNK_DEF("frozen", 89, void);
 
-    list<str> seen;  SNK_ROOTS(v, seen, (F) w, (F) _sub_4, (Int) _add_3);
+    list<str> seen = list<str>::to_fill();  SNK_ROOTS(v, seen, (F) w, (F) _sub_4, (Int) _add_3);
     SNK_TRY {
         v.operator+(2);  SNK_CHECK(92);
         seen.append("after a statement");
@@ -364,7 +365,7 @@ void main()
     py::stack<V> v_obj_1;  SNK_ROOTS(v_obj, (py::stack<V>) v_obj_1, (list<str>) seen, (F) _sub_2);
     value_operators_raise::own(py::init(v_obj.make(), 3));  SNK_CHECK_GC(157);
     value_operators_raise::frozen(F{3});  SNK_CHECK(158);
-    list<str> seen;  SNK_KEEP(seen);
+    list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
     value_operators_raise::deep(seen);  SNK_CHECK(160); SNK_KEEP(v_obj_1);
     // L161: print(seen, V(3) + 1, (F(3) - 1 - 1).x)
     Int _add_1 = py::init(v_obj_1.make(), 3)->operator+(1);  SNK_CHECK(161); SNK_GC_WITH(_add_1);

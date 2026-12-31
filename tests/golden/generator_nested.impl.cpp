@@ -36,7 +36,7 @@ each_gen::each_gen(list<Int> xs, Int offset, Int k, Int extra)
 // The machine: runs to the next yield (true) or to the end (false).
 bool each_gen::snk_h_step(Int& out)
 {
-    SNK_PART_OF("each_gen", 11);
+    SNK_PART_OF("each", 11);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -90,7 +90,7 @@ walk_gen::walk_gen(list<str> xs, str label) : xs(xs), label(label) {}
 // L22: try (finally): the body, to its next yield (false when it ends)
 bool walk_gen::body_1(str& out)
 {
-    SNK_PART_OF("walk_gen", 21);
+    SNK_PART_OF("walk", 21);
 
     switch (tstate_1) {
     case 0:
@@ -122,7 +122,7 @@ bool walk_gen::body_1(str& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool walk_gen::snk_h_step(str& out)
 {
-    SNK_PART_OF("walk_gen", 21);
+    SNK_PART_OF("walk", 21);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -190,7 +190,7 @@ count_gen::count_gen(Int start, Int n) : start(start), n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool count_gen::snk_h_step(Int& out)
 {
-    SNK_PART_OF("count_gen", 37);
+    SNK_PART_OF("count", 37);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -243,7 +243,7 @@ inner_gen::inner_gen(list<str> names, str prefix) : names(names), prefix(prefix)
 // The machine: runs to the next yield (true) or to the end (false).
 bool inner_gen::snk_h_step(str& out)
 {
-    SNK_PART_OF("inner_gen", 48);
+    SNK_PART_OF("inner", 48);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -297,7 +297,7 @@ avg_gen::avg_gen(double scale) : scale(scale) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool avg_gen::snk_h_step(double& out)
 {
-    SNK_PART_OF("avg_gen", 61);
+    SNK_PART_OF("avg", 61);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -375,7 +375,7 @@ list<Int> scaled(list<Int> xs, Int k)
 
     fn<Iterator<Int>*(Int)> each = py::in_frame(each_frame.make(each_closure_0{xs, offset, k}));
 
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int y;  SNK_KEEP(y);
 
     // L15: [y for y in each(1)]

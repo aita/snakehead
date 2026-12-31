@@ -40,7 +40,7 @@ SNK_SMALL void Pieces::init_(::snk::io::BufferedReader* file)
 
     ::snk::threading::Thread::init_(nullptr, Optional<str>{py::nothing}, "");  SNK_CHECK_GC(21);
     py::store(this, this->file, file);
-    py::store(this, this->pieces, py::stored<list<bytes>>(this, list<bytes>()));  SNK_GC();
+    py::store(this, this->pieces, py::stored<list<bytes>>(this, list<bytes>::to_fill()));
 }
 
 // L25: def run(self) -> None:
@@ -186,7 +186,7 @@ void main()
     SNK_WITH(tmp_2, 57, ::snk::io::BufferedReader* f_1) {
                 SNK_KEEP(f_1);
         f = f_1;  SNK_KEEP(f);
-        list<Pieces*> comp;  SNK_KEEP(comp);
+        list<Pieces*> comp = list<Pieces*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t ZuZu58_15 = 0; ZuZu58_15 < 3; ) {  SNK_GC_POLL(58);
             const std::int64_t ZuZu58_15_end_1 = py::range_block_end(ZuZu58_15, 3, 1);
             for (; ZuZu58_15 < ZuZu58_15_end_1; ZuZu58_15++) {  SNK_GC();
@@ -204,8 +204,8 @@ void main()
             p = p_item_2;  SNK_KEEP(p); SNK_POLL(61);
             p->join(Optional<double>{py::nothing});  SNK_CHECK(62);
         }
-        list<bytes> pieces;  SNK_KEEP(pieces);
-        const bool some_own_1 = some.unshared();
+        list<bytes> pieces = list<bytes>::to_fill();  SNK_KEEP(pieces);
+        py::ListNote some_own_1 = some.look();
         for (Pieces* p_item_3 : some.each_asked(some_own_1)) {  SNK_KEEP(p_item_3); SNK_GC();
             p = p_item_3;  SNK_KEEP(p); SNK_POLL(64);
             pieces.extend(py::load(p->pieces));
@@ -213,17 +213,17 @@ void main()
         // L66: print(len(pieces), sorted(b.decode() for b in pieces) == sorted(data[i : i +
         //         10].decode() for i in range(0, len(data), 10)))
         Int snk_u = py::len(pieces);  SNK_KEEP(snk_u);
-        list<str> comp_2;  SNK_KEEP(comp_2);
-        const bool pieces_own_1 = pieces.unshared();
-        const bool comp_own_1 = comp_2.unshared();
+        list<str> comp_2 = list<str>::with_room(py::room_of(pieces));  SNK_KEEP(comp_2);
+        py::ListNote pieces_own_1 = pieces.look();
+        py::ListNote comp_own_1 = comp_2.look();
         for (bytes b : pieces.each_asked(pieces_own_1)) {  SNK_KEEP(b); SNK_GC_POLL(66);
             str tmp_3 = b.decode_utf8();  SNK_CHECK(66);
             comp_2.append(tmp_3, py::Asked{comp_own_1});
         }
                 SNK_DROP(pieces);
         comp_2.sort(false);  SNK_GC();
-        list<str> comp_3;  SNK_KEEP(comp_3);
-        const bool comp_own_1_2 = comp_3.unshared();
+        list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
+        py::ListNote comp_own_1_2 = comp_3.look();
         std::int64_t i_stop_1 = py::len(data).value();
         for (std::int64_t i_2 = 0; i_2 < i_stop_1; ) {  SNK_GC_POLL(66);
             const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_stop_1, 10);
@@ -258,7 +258,7 @@ void main()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(68);
     SNK_WITH(tmp_5, 68, ::snk::io::BufferedRandom* g) {
                 SNK_KEEP(g);
-        list<Appends*> comp_4;  SNK_KEEP(comp_4);
+        list<Appends*> comp_4 = list<Appends*>::to_fill();  SNK_KEEP(comp_4);
         for (std::int64_t who = 1; who < 4; ) {  SNK_GC_POLL(69);
             const std::int64_t who_end_1 = py::range_block_end(who, 4, 1);
             for (; who < who_end_1; who++) {  SNK_GC();
@@ -278,7 +278,7 @@ void main()
             a->join(Optional<double>{py::nothing});  SNK_CHECK(73);
         }
         g->seek(0, 0);  SNK_CHECK(74);
-        list<bytes> comp_5;  SNK_KEEP(comp_5);
+        list<bytes> comp_5 = list<bytes>::to_fill();  SNK_KEEP(comp_5);
         for (std::int64_t ZuZu75_18 = 0; ZuZu75_18 < 900; ) {  SNK_GC_POLL(75);
             const std::int64_t ZuZu75_18_end_1 = py::range_block_end(ZuZu75_18, 900, 1);
             for (; ZuZu75_18 < ZuZu75_18_end_1; ZuZu75_18++) {  SNK_GC();
@@ -289,8 +289,8 @@ void main()
         list<bytes> records = comp_5;  SNK_KEEP(records); SNK_DROP(comp_5);
         // L76: print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
         bytes read_3 = g->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_3); SNK_CHECK(76);
-        list<Int> comp_6;  SNK_KEEP(comp_6);
-        const bool comp_own_1_3 = comp_6.unshared();
+        list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
+        py::ListNote comp_own_1_3 = comp_6.look();
         for (std::int64_t who_2 = 1; who_2 < 4; who_2++) {  SNK_GC();
             bytes tmp_6 = bytes::of_ints(list<Int>{who_2});  SNK_CHECK(76);
             bytes value_1 = tmp_6 * 9;  SNK_KEEP(value_1); SNK_CHECK(76);

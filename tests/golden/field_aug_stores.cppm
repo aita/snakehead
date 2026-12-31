@@ -35,7 +35,7 @@ struct Box : Object {
     tuple_of<Int> t{};
     frozenset<Int> fs{};
     bytearray ba{};
-    list<Int> l{};
+    list<Int> l = py::unfilled<list<Int>>();
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

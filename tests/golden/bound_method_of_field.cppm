@@ -25,7 +25,7 @@ export namespace snk::bound_method_of_field {
 struct Inner : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Int, bool> seen{};
+    dict<Int, bool> seen = py::unfilled<dict<Int, bool>>();
     Int limit{};
 
     // L9: def __init__(self, limit: int) -> None:

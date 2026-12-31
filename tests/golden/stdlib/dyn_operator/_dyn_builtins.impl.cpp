@@ -12,6 +12,8 @@
 // the compiler's.
 module;
 
+#include <cmath>
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_builtins;

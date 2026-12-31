@@ -28,7 +28,7 @@ SNK_SMALL void C::init_()
     SNK_DEF("__init__", 9, void);
 
     this->x = 1.0;
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L13: def __enter__(self) -> "C":
@@ -388,15 +388,20 @@ str zero(Int n, Int d)
 {
     SNK_DEF("zero", 64, str);
 
-    str result = {};  SNK_ROOTS((str) result);
+    str result = {};
+    bool missed = false;  SNK_ROOTS(n, d, result);
     SNK_TRY {
         // L66: return str(n / d)
+        SNK_MISSED(py::divides(d), missed);  SNK_GC();
         double truediv_1{};
         SNK_REQUIRE(py::truediv(n, d, truediv_1), 66);
         result = py::to_str(truediv_1);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ZeroDivisionError) {
-        result = "zero";
+        missed = true;
     } SNK_END_TRY
+    if (missed) {
+        return "zero";
+    }
     return result;
 }
 
@@ -497,7 +502,7 @@ void main()
         py::print(tmp_2);  SNK_CHECK_GC(100);
     } SNK_END_TRY
     // L101: print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp.append(py::truediv(i, 2));
     }
@@ -584,7 +589,7 @@ void more()
 {
     SNK_DEF("more", 139, void);
 
-    list<double> ys;  SNK_ROOTS(ys);
+    list<double> ys = list<double>::to_fill();  SNK_ROOTS(ys);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(141);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

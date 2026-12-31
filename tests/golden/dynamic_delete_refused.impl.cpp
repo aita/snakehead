@@ -33,9 +33,9 @@ void P::init_(Int x)
 // L15: def drop(o, k):
 SNK_SMALL void drop(Any o, Any k)
 {
-    SNK_DEF("drop", 15, void);  SNK_ROOTS(o, k);
+    SNK_DEF("drop", 15, void);
 
-    py::dyn::run(py::dyn::Op(46), "", {o, k});  SNK_DROP(k, o); SNK_CHECK_GC(16);
+    py::dyn::delitem(o, k);  SNK_CHECK_GC(16);
 }
 
 // L27: def store(o, v):

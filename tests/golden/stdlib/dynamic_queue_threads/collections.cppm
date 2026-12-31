@@ -73,8 +73,8 @@ template <class T>
 struct deque : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> _left{};
-    list<T> _right{};
+    list<T> _left = snakehead::unfilled<snakehead::list<T>>();
+    list<T> _right = snakehead::unfilled<snakehead::list<T>>();
     Int _limit{};
     Int _state{};
     bool _in_repr{};
@@ -161,8 +161,9 @@ template <class T> void deque<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->_in_repr);
 }
 
-template <class T> const py::GcType deque<T>::gc_type{sizeof(deque<T>), &py::trace_object<deque<T>>,
-        nullptr, false, 0, &deque<T>::descriptor};
+template <class T> const py::GcType deque<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(deque<T>), &snakehead::trace_object<deque<T>>,
+        nullptr, false, 0, &deque<T>::descriptor});
 template <class T> const py::Descriptor deque<T>::descriptor{"collections.deque", nullptr,
         &deque<T>::gc_type, "collections", py::type_id("collections", "deque"), py::Kind::Class, 0,
         py::object_offset_of<deque<T>>};
@@ -323,16 +324,16 @@ template <class T> bool _deque_items_reversed<T>::snk_h_step(T& out)
     case 0:
         i = d->snk_u_ZuZulen_Zu();
         while (true) {
+            if (i == 0) {
+                state = -1;
+                return false;
+            }
             if (py::load(d->_state) != state_) {
-                // L64: raise RuntimeError("deque mutated during iteration")
+                // L66: raise RuntimeError("deque mutated during iteration")
                 py::raise(py::exception_with<RuntimeError>(
                         py::box(str("deque mutated during iteration"))));
                 state = -1;
                 return py::raised_out(this);
-            }
-            if (i == 0) {
-                state = -1;
-                return false;
             }
             i -= 1;
             // L68: yield d[i]
@@ -403,8 +404,8 @@ template <class T> void deque<T>::init_(Iterator<T>* iterable, Optional<Int> max
                     88);
         }
     }
-    py::store(this, this->_left, py::stored<list<T>>(this, list<T>()));
-    py::store(this, this->_right, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->_left, py::stored<list<T>>(this, list<T>::to_fill()));
+    py::store(this, this->_right, py::stored<list<T>>(this, list<T>::to_fill()));
     py::store(this, this->_limit, py::stored<Int>(this, maxlen == none ? Int(-1) : *maxlen));
     py::store(this, this->_state, 0);
     py::store(this->_in_repr, false);
@@ -433,7 +434,7 @@ template <class T> void deque<T>::_fill_left()
         list<T> snk_u = py::load(this->_left);
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(py::load(this->_right).item(i, item_1), 106);
-        snk_u.append(item_1);  SNK_CHECK(106);
+        snk_u.append(item_1);
     }
     py::load(this->_right).erase_slice(nullptr, n);  SNK_CHECK(107);
 }
@@ -450,7 +451,7 @@ template <class T> void deque<T>::_fill_right()
         list<T> snk_u = py::load(this->_right);
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(py::load(this->_left).item(i, item_1), 113);
-        snk_u.append(item_1);  SNK_CHECK(113);
+        snk_u.append(item_1);
     }
     py::load(this->_left).erase_slice(nullptr, n);  SNK_CHECK(114);
 }
@@ -461,7 +462,7 @@ template <class T> void deque<T>::append(T x)
 {
     SNK_LIB_FRAME(void);
 
-    py::load(this->_right).append(x);  SNK_CHECK(118);
+    py::load(this->_right).append(x);
     py::store(this, this->_state, py::stored<Int>(this, py::load(this->_state) + 1));
     if (py::load(this->_limit) >= 0 && snk_u_ZuZulen_Zu() > py::load(this->_limit)) {
                 SNK_ROOTS_IN(py::ctx(), this);
@@ -475,7 +476,7 @@ template <class T> void deque<T>::appendleft(T x)
 {
     SNK_LIB_FRAME(void);
 
-    py::load(this->_left).append(x);  SNK_CHECK(125);
+    py::load(this->_left).append(x);
     py::store(this, this->_state, py::stored<Int>(this, py::load(this->_state) + 1));
     if (py::load(this->_limit) >= 0 && snk_u_ZuZulen_Zu() > py::load(this->_limit)) {
                 SNK_ROOTS_IN(py::ctx(), this);
@@ -560,7 +561,7 @@ template <class T> list<T> deque<T>::_items()
 
     list<T> items = py::load(this->_left).slice(nullptr, nullptr, -1);  SNK_CHECK(159);
             SNK_ROOTS_IN(py::ctx(), this, items);
-    items.extend(py::load(this->_right));  SNK_CHECK(160);
+    items.extend(py::load(this->_right));
     return items;
 }
 
@@ -643,9 +644,9 @@ template <class T> void deque<T>::snk_u_ZuZusetitem_Zu(Int i, T x)
         SNK_RAISE(_bad_index_1, 193);
     }
     if (i < py::small(n)) {
-        SNK_REQUIRE(py::load(this->_left).put(n - 1 - i.value(), x), 195);  SNK_CHECK(194);
+        SNK_REQUIRE(py::load(this->_left).put(n - 1 - i.value(), x), 195);
     } else {
-        SNK_REQUIRE(py::load(this->_right).put(i.value() - n, x), 197);  SNK_CHECK(194);
+        SNK_REQUIRE(py::load(this->_right).put(i.value() - n, x), 197);
     }
 }
 
@@ -761,13 +762,11 @@ template <class T> str deque<T>::repr_()
 // Remove all elements from the deque.
 template <class T> void deque<T>::clear()
 {
-    SNK_LIB_FRAME(void);
-
     if (snk_u_ZuZulen_Zu() == 0) {
         return;
     }
-    py::load(this->_left).clear();  SNK_CHECK(237);
-    py::load(this->_right).clear();  SNK_CHECK(238);
+    py::load(this->_left).clear();
+    py::load(this->_right).clear();
     py::store(this, this->_state, py::stored<Int>(this, py::load(this->_state) + 1));
 }
 
@@ -1078,7 +1077,7 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(Int value)
     SNK_LIB_FRAME(deque<T>*);
 
     if (value <= 0) {
-        clear();  SNK_CHECK(357);
+        clear();
         return this;
     }
             SNK_ROOTS_IN(py::ctx(), this, value, (list<T>) items, (Int) _from_1, (Int) _to_1,
@@ -1154,13 +1153,13 @@ template <class T> void _move(list<T> a, list<T> b, Int n)
         for (; _range_1.next(_big_1); ) {  SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1);
             // L74: b.append(a.pop())
             T tmp_1 = a.pop();  SNK_CHECK(74);
-            b.append(tmp_1);  SNK_CHECK(74);
+            b.append(tmp_1);
         }
     } else {  SNK_ROOTS_IN(py::ctx(), a, b);
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
             // L74: b.append(a.pop())
             T tmp_2 = a.pop();  SNK_CHECK(74);
-            b.append(tmp_2);  SNK_CHECK(74);
+            b.append(tmp_2);
         }
     }
 }

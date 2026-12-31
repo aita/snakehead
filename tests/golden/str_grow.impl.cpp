@@ -40,7 +40,7 @@ SNK_SMALL str keep(str s)
 // L21: def fail(s: str) -> str:
 str fail(str s)
 {
-    SNK_DEF("fail", 21, str);
+    SNK_DEF_LEAF("fail", 21, str);
 
     str_grow::kept.append(s);
     if (py::len(s) > 0) {
@@ -71,7 +71,7 @@ void aliases()
         py::print(t, py::own::share(s, s_room));  SNK_DROP(t); SNK_CHECK(34);
     }
             SNK_DROP(s);
-    list<str> held;  SNK_KEEP(held);
+    list<str> held = list<str>::to_fill();  SNK_KEEP(held);
     a_room = 0;
     str a = "a";  SNK_KEEP(a);
     for (std::int64_t i = 0; i < 5; i++) {  SNK_GC();
@@ -151,7 +151,7 @@ void calls()
         s = py::own::append(s, s_room, fail_1);  SNK_KEEP(s); SNK_GC();
     } SNK_EXCEPT(ValueError) {
         s = py::own::append(s, s_room, "3");  SNK_KEEP(s); SNK_GC();
-    } SNK_END_TRY
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(py::own::share(s, s_room), str_grow::kept);  SNK_CHECK_GC(80);
     s = py::own::append(s, s_room, "4");  SNK_KEEP(s); SNK_GC();
     SNK_TRY {
@@ -161,7 +161,7 @@ void calls()
         s = fail_2;  SNK_KEEP(s);
     } SNK_EXCEPT(ValueError) {
         s = py::own::append(s, s_room, "5");  SNK_KEEP(s); SNK_GC();
-    } SNK_END_TRY
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(py::own::share(s, s_room), str_grow::kept);  SNK_DROP(s); SNK_CHECK_GC(86);
 }
 
@@ -274,7 +274,7 @@ void loops()
     s_room = 0;
     str s = "ab";  SNK_ROOTS(s, (str) r, (str) original, (list<str>) comp);
     {
-        auto held = py::own::share(s, s_room).chars();  SNK_GC_WITH(held);
+        auto held = py::own::share(s, s_room).each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(110);
             // L111: s += c * 2
             str value_1 = c * 2;  SNK_CHECK(111);
@@ -312,7 +312,7 @@ void loops()
     // L126: print(grow_param(original, 4), original)
     str grow_param_1 = str_grow::grow_param(original, 4);  SNK_CHECK(126);
     py::print(grow_param_1, original);  SNK_CHECK_GC(126);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(127);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
@@ -443,8 +443,8 @@ void wide()
         const std::int64_t i_end_1 = py::range_block_end(i, n, 7);
         for (; i < i_end_1; i += 7) {  SNK_GC();
             // L180: total += ord(t[i]) + ord(t[n - 1 - i])
-            Int tmp_1 = py::ord(t.unchecked(i));  SNK_CHECK(180);
-            Int tmp_2 = py::ord(t.unchecked(n - 1 - i));  SNK_CHECK(180);
+            Int tmp_1 = py::ord_code(t.code_unchecked(i));  SNK_CHECK(180);
+            Int tmp_2 = py::ord_code(t.code_unchecked(n - 1 - i));  SNK_CHECK(180);
             total += tmp_1.value() + tmp_2.value();  SNK_KEEP(total);
             // L181: assert t[i] == t[i : i + 1] == "aé日😀"[i % 4]
             str tmp_3 = t.unchecked(i);
@@ -499,22 +499,22 @@ void wide()
     // L188: print(len([c for c in t]), "".join([c for c in t]) == t, [c for c in "añb日"])
     std::int64_t len_of_comp = 0;
     {
-        auto held = t.chars();  SNK_GC_WITH(held);
+        auto held = t.each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held); SNK_POLL(188);
             len_of_comp += 1;
         }
     }
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto held_2 = t.chars();  SNK_GC_WITH(held_2);
+        auto held_2 = t.each_char();  SNK_GC_WITH(held_2);
         for (str c_2 : held_2) {  SNK_GC_WITH(held_2, c_2); SNK_POLL(188);
             comp.append(c_2);
         }
     }
     bool snk_u_12 = str("").join(comp) == t;  SNK_DROP(comp); SNK_GC();
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
-        auto held_3 = str("añb日").chars();  SNK_GC_WITH(held_3);
+        auto held_3 = str("añb日").each_char();  SNK_GC_WITH(held_3);
         for (str c_3 : held_3) {  SNK_GC_WITH(held_3, c_3); SNK_POLL(188);
             comp_2.append(c_3);
         }
@@ -536,7 +536,7 @@ void small()
     SNK_ROOTS((list<str>) tmp_1, (list<str>) tmp_2, (list<str>) snk_u, (list<str>) comp,
             (list<str>) tmp_4, (char32_t) code_1, (char32_t) code_4);
 
-    py::print(str("").join(list<str>()) == "", str(",").join(list<str>{"a"}),
+    py::print(str("").join(list<str>::to_fill()) == "", str(",").join(list<str>{"a"}),
             str("").join(list<str>{"", "b", ""}), str("--").join(list<str>{"", ""}));
             SNK_CHECK_GC(193);
     // L194: print("a,b,,c".split(","), ",".split(","), " x  y ".split(), "é,日,a".split(","))
@@ -546,9 +546,9 @@ void small()
     list<str> tmp_3 = str("é,日,a").split(",");  SNK_CHECK(194); SNK_GC_WITH(tmp_3);
     py::print(tmp_1, tmp_2, snk_u, tmp_3);  SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(194);
     // L195: print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto held = str("hello").chars();  SNK_GC_WITH(held);
+        auto held = str("hello").each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(195);
             comp.append(c);
         }
@@ -579,8 +579,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    str_grow::kept = py::stored_global<list<str>>(list<str>());  SNK_GC();
-            SNK_ROOTS((str) final_1);
+    str_grow::kept = py::stored_global<list<str>>(list<str>::to_fill());  SNK_ROOTS((str) final_1);
 
     str_grow::aliases();  SNK_CHECK(199);
     str_grow::itself();  SNK_CHECK(200);

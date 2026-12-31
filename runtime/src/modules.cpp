@@ -261,6 +261,8 @@ Int thread_number()
     static std::atomic<std::int64_t> given{0};
     thread_local const std::int64_t mine = ++given;
     return Int(mine);
+#elif defined(SNAKEHEAD_VM_THREADS)
+    return threading::get_ident();
 #else
     return Int(std::int64_t{1});
 #endif

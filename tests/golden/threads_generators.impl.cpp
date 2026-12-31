@@ -96,8 +96,8 @@ Int churn(Int k)
 {
     SNK_DEF("churn", 18, Int);
 
-    list<list<Int>> xs;
-    const bool xs_own_1 = xs.unshared();
+    list<list<Int>> xs = list<list<Int>>::to_fill();
+    py::ListNote xs_own_1 = xs.look();
     // L20: for i in range(k):
     //          xs.append([i])
     //          if len(xs) > 100:
@@ -181,15 +181,15 @@ void main()
     SNK_DEF("main", 40, void);
 
     py::stack<Holder> holder_obj;
-    list<Iterator<Int>*> box;
-    list<Iterator<Int>*> back;
+    list<Iterator<Int>*> box = list<Iterator<Int>*>::to_fill();
+    list<Iterator<Int>*> back = list<Iterator<Int>*>::to_fill();
     Holder* h = py::init(py::make<Holder>());
             SNK_ROOTS(holder_obj, box, back, h, (list<Int>) out_, (::snk::threading::Event*) made,
                     (::snk::threading::Event*) taken, (fn<void()>) _call6_1,
                     (::snk::threading::Thread*) t, (list<Iterator<Int>*>) comp,
                     (list<Iterator<Int>*>) mine, (Iterator<Int>*) local);
     Holder* h2 = py::init(holder_obj.make());  SNK_GC();
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     ::snk::threading::Event* made = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(made);
     ::snk::threading::Event* taken = py::init_rooted(py::make<::snk::threading::Event>());
@@ -204,9 +204,9 @@ void main()
             Optional<str>{py::nothing}, "make");  SNK_KEEP(t); SNK_DROP(_call6_1); SNK_CHECK(47);
     t->start();  SNK_CHECK(48);
     made->wait(Optional<double>{py::nothing});  SNK_DROP(made); SNK_CHECK(49);
-    list<Iterator<Int>*> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
-    const bool box_own_1 = box.unshared();
+    list<Iterator<Int>*> comp = list<Iterator<Int>*>::to_fill();  SNK_KEEP(comp);
+    py::ListNote comp_own_1 = comp.look();
+    py::ListNote box_own_1 = box.look();
     for (std::int64_t ZuZu50_11 = 0; ZuZu50_11 < 4; ZuZu50_11++) {  SNK_GC();
         // L50: [box.pop() for _ in range(4)]
         Iterator<Int>* tmp_1 = box.pop(py::Asked{box_own_1});  SNK_CHECK(50);

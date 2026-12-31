@@ -6,11 +6,11 @@ class _Redirectable: heap
 class redirect_stdout: heap
   field _new_target: T
   def __init__(new_target: T) -> None: noalloc; escapes new_target
-  def __enter__() -> T: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
-  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
+  def __enter__() -> T: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
+  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
 class redirect_stderr: heap
   field _new_target: T
   def __init__(new_target: T) -> None: noalloc; escapes new_target
-  def __enter__() -> T: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
-  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
+  def __enter__() -> T: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
+  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
 cpp-interface 531e161e8a53d731d54d55a96edfc182

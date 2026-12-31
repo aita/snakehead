@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_object_index {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn;
+using py::Any, py::Int, py::Object, py::fn, py::list;
 
 }  // namespace snk::dynamic_object_index
 
@@ -46,7 +46,7 @@ SNK_SMALL Any pick(Any x);
 
 // L33: lambda:
 struct lambda_closure_0 {
-    Any xs;
+    list<Int> xs;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -54,7 +54,7 @@ struct lambda_closure_0 {
 
 // L34: lambda:
 struct lambda_closure_1 {
-    Any xs;
+    list<Int> xs;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

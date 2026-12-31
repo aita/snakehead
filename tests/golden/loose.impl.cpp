@@ -20,7 +20,7 @@ namespace py = snakehead;
 using py::Any, py::BaseException, py::Int, py::ValueError, py::list, py::str;
 
 // L7: def use(cm: Any, fail: Any) -> None:
-void use(Any cm, Any fail)
+void use(Any cm, bool fail)
 {
     SNK_DEF("use", 7, void);
 
@@ -29,7 +29,7 @@ void use(Any cm, Any fail)
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
-    Any _dyn_with_mgr_8_9 = cm;  SNK_ROOTS(fail, _dyn_with_mgr_8_9, (Any) held9, (Any) tmp_2);
+    Any _dyn_with_mgr_8_9 = cm;  SNK_ROOTS(_dyn_with_mgr_8_9, (Any) held9, (Any) tmp_1);
     Any _dyn_with_got_8_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_8_9, {});  SNK_CHECK(8);
     bool _dyn_with_left_8_9 = false;
     SNK_TRY {
@@ -38,10 +38,7 @@ void use(Any cm, Any fail)
             // L9: print("in", c.n)
             Any held9 = py::dyn::getattr(site_n_1, c);  SNK_KEEP(held9); SNK_CHECK(9);
             py::print_in_turn("in", held9);  SNK_DROP(held9); SNK_CHECK_GC(9);
-            // L10: if fail:
-            //          raise ValueError("no")
-            bool tmp_1 = py::dyn::truth(fail);  SNK_CHECK(10);
-            if (tmp_1) {
+            if (fail) {
                 // L11: raise ValueError("no")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("no"))), 11);
             }
@@ -51,13 +48,13 @@ void use(Any cm, Any fail)
             //         print("in", c.n)
             //         if fail:
             //             raise ValueError("no")
-            Any tmp_2 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_8_9);
-                    SNK_KEEP(tmp_2); SNK_CHECK(8);
-            Any tmp_3 = py::dyn::callmethod(site_exit_2, tmp_2,
+            Any tmp_1 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_8_9);
+                    SNK_KEEP(tmp_1); SNK_CHECK(8);
+            Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
                     {py::box(py::type_of(_dyn_with_e_8_9)), py::box(_dyn_with_e_8_9), Any()});
-                    SNK_DROP(tmp_2); SNK_CHECK(8); SNK_GC_WITH(tmp_3);
-            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(8);
-            if (!tmp_4) {
+                    SNK_DROP(tmp_1); SNK_CHECK(8); SNK_GC_WITH(tmp_2);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(8);
+            if (!tmp_3) {
                 // L8: with cm as c:
                 //         print("in", c.n)
                 //         if fail:
@@ -70,7 +67,7 @@ void use(Any cm, Any fail)
             py::dyn::callmethod(site_exit_3, _dyn_with_mgr_8_9, {Any(), Any(), Any()});
                     SNK_CHECK_GC(8);
         }
-    } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_8_9, fail); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_8_9); SNK_PASS();
     py::print("after");  SNK_GC();
 }
 
@@ -93,7 +90,7 @@ Any make(Any cls)
     Any tmp_4 = py::dyn::handed_over(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
     Any snk_u_3 = py::box(str("y"));  SNK_KEEP(snk_u_3); SNK_GC();
     Any snk_u_4 = py::box(Int(4));  SNK_KEEP(snk_u_4); SNK_GC();
-    Any snk_u_5 = py::dyn::hand(py::box(list<Any>()), 100);  SNK_KEEP(snk_u_5); SNK_GC();
+    Any snk_u_5 = py::dyn::hand(py::box(list<Any>::to_fill()), 100);  SNK_KEEP(snk_u_5); SNK_GC();
     Any tmp_5 = py::dyn::box_copy(list<str>{"c"});  SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
     Any snk_u_6 = py::dyn::hand(tmp_5, 100);  SNK_KEEP(snk_u_6); SNK_GC();
     Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/name,n,xs,ks",
@@ -214,7 +211,7 @@ void reads(Any o)
             SNK_KEEP(held30_3); SNK_CHECK_GC(30);
     Any held30_4 = py::dyn::run(py::dyn::Op(49), "tuple", {xs});
             SNK_KEEP(held30_4); SNK_CHECK_GC(30);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(xs);  SNK_KEEP(loop_2); SNK_CHECK_GC(30);
     while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(30);

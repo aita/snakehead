@@ -47,7 +47,7 @@ list<Int> squares()
 {
     SNK_DEF("squares", 31, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t math = 0; math < 4; math++) {  SNK_GC_WITH(comp);
         comp.append(py::small(math * math));
     }
@@ -60,8 +60,8 @@ SNK_SMALL void main()
     SNK_DEF("main", 35, void);
 
     py::stack<Page> page_obj;  SNK_ROOTS(page_obj, (Page*) page, (Int) snk_u);
-    Page* page = py::init_fresh(page_obj.make(), nullptr, list<::snk::string::Template*>());
-            SNK_KEEP(page); SNK_GC();
+    Page* page = py::init_fresh(page_obj.make(), nullptr,
+            list<::snk::string::Template*>::to_fill());  SNK_KEEP(page); SNK_GC();
     py::print(page->title == none, py::len(page->parts), type_checking_annotations::shown == none);
             SNK_DROP(page); SNK_GC();
     // L38: print(shifted(2), squares())

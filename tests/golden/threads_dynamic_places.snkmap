@@ -91,14 +91,16 @@ g 404
 405 30 TIMEOUT_MAX: float = 9223372036.0
 g 407
 408 30 TIMEOUT_MAX: float = 9223372036.0
-g 439
-440 30 TIMEOUT_MAX: float = 9223372036.0
-g 442
-443 30 TIMEOUT_MAX: float = 9223372036.0
-g 445
-446 30 TIMEOUT_MAX: float = 9223372036.0
-g 451
-452 30 TIMEOUT_MAX: float = 9223372036.0
+g 438
+439 30 TIMEOUT_MAX: float = 9223372036.0
+g 450
+451 30 TIMEOUT_MAX: float = 9223372036.0
+g 453
+454 30 TIMEOUT_MAX: float = 9223372036.0
+g 456
+457 30 TIMEOUT_MAX: float = 9223372036.0
+g 462
+463 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_places.cppm threads_dynamic_places.py
 27 8 class A:
 51 24 class B:
@@ -148,47 +150,47 @@ f 129 137 51 __add__
 f 147 169 58 visit
 172 63 def work(make, out, at):
 176 64 total = 0
-178 65 for i in range(4000):
-182 66 total += visit(make(5))
-188 67 out[at] = total
-f 173 189 63 work
-192 70 def main():
-198 71 makers = [A, B, C, A, B, C]
-210 72 out = [0] * len(makers)
-213 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-236 74 for t in threads:
-238 75 t.start()
-243 76 for t in threads:
-246 77 t.join()
-249 78 print(out)
-f 193 250 70 main
-253 5 import threading
-258 0 
-260 40 k = 7
-263 81 main()
-f 254 264 1 <module>
-268 5 import threading
-g 334
-335 5 import threading
-g 337
-338 5 import threading
-g 340
-341 5 import threading
-g 343
-344 5 import threading
-g 366
-367 5 import threading
-g 369
-370 5 import threading
-g 372
-373 5 import threading
-g 375
-376 5 import threading
-g 406
-407 5 import threading
-g 409
-410 5 import threading
-g 412
-413 5 import threading
-g 415
-416 5 import threading
+180 65 for i in range(4000):
+185 66 total += visit(make(5))
+191 67 out[at] = total
+f 173 192 63 work
+195 70 def main():
+199 71 makers = [A, B, C, A, B, C]
+205 72 out = [0] * len(makers)
+212 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
+230 74 for t in threads:
+232 75 t.start()
+234 76 for t in threads:
+236 77 t.join()
+239 78 print(out)
+f 196 240 70 main
+243 5 import threading
+248 0 
+250 40 k = 7
+253 81 main()
+f 244 254 1 <module>
+258 5 import threading
+g 324
+325 5 import threading
+g 327
+328 5 import threading
+g 330
+331 5 import threading
+g 333
+334 5 import threading
+g 356
+357 5 import threading
+g 359
+360 5 import threading
+g 362
+363 5 import threading
+g 365
+366 5 import threading
+g 396
+397 5 import threading
+g 399
+400 5 import threading
+g 402
+403 5 import threading
+g 405
+406 5 import threading

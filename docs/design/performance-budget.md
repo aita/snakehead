@@ -100,7 +100,7 @@ read instruction by instruction.
 ### The ints
 
 Of the int operations each program executes, how many are done on machine ints by a proven range,
-and where the operand of the others comes from (`snakehead check --ranges`, weighted with the runs
+and where the operand of the others comes from (`snakehead check --report=ranges`, weighted with the runs
 of each line under CPython):
 
 | | Machine | Tagged, from |

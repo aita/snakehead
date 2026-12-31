@@ -46,7 +46,7 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
                     (Int) snk_u_Zudyn_ZuZu11_12_big_1, (Any) tmp_3, (str) tmp_4, (Any) tmp_5,
                     (str) tmp_6, (str) tmp_7, (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11,
                     (str) tmp_12, (Any) tmp_13, (str) tmp_14, (str) tmp_15, (Any) tmp_16,
-                    (Any) tmp_17, (str) tmp_18, (Any) tmp_19);
+                    (Any) tmp_17, (str) tmp_18);
     Any tmp_1 = py::box(py::dyn::index_value(times));  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(11);
     Int snk_u_Zudyn_ZuZu11_12_to_1 = tmp_2;
@@ -115,11 +115,10 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             }
         }
     }
+            SNK_DROP(_, _dyn_a, _dyn_k, tmp_1);
     // L13: return f(*a, **k)
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(13);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_19});
-            SNK_DROP(_, _dyn_a, _dyn_k, a, k, tmp_1, tmp_19); SNK_CHECK(13); SNK_GC_WITH(tmp_20);
+    Any tmp_19 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(13);
+    Any tmp_20 = py::dyn::call_spread(f, a, tmp_19);  SNK_CHECK(13);
     return tmp_20;
 }
 
@@ -200,8 +199,19 @@ SNK_SMALL Any _decorated_add(Any a, Any b, tuple_of<Any> _dyn_c, Any d)
 // L34: @logged(times=2) def neg(a):
 SNK_SMALL Any _decorated_neg(Any a)
 {
-    SNK_DEF("neg", 34, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(a, real_1))
+                break;
+            const double real_2 = -real_1;
+            return py::box(real_2);
+        }
+    }
+    static constexpr py::Function fn_{"neg", snk_file_, 34};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L36: return -a
     Any tmp_1 = py::dyn::neg(a);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -228,16 +238,16 @@ void snk_h_top()
     dynamic_decorated_names::log = py::stored_global<Any>(py::dyn::unbound());
     dynamic_decorated_names::registry = py::stored_global<Any>(py::dyn::unbound());
 
-    dynamic_decorated_names::log = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
-            SNK_ROOTS((Any) tmp_1, (Any) logged_1, (Any) tmp_2, (Any) tmp_3, (Any) logged_2,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) register_1, (Any) held44,
-                    (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6);
+    dynamic_decorated_names::log = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
+
     // L20: registry = {}
-
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(20);
     dynamic_decorated_names::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
-
+            SNK_ROOTS(tmp_1, (Any) logged_1, (Any) tmp_2, (Any) tmp_3, (Any) logged_2, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) register_1, (Any) held44, (Any) held44_2,
+                    (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6);
     // L29: logged("> ")
+
     Any logged_1 = dynamic_decorated_names::logged(py::box(str("> ")), py::box(Int(1)));
             SNK_KEEP(logged_1); SNK_CHECK_GC(29);
     Any tmp_2 =

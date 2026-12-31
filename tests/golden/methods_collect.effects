@@ -41,7 +41,7 @@ unequal: may raise TypeError, AttributeError; may allocate: line 191 calls Num._
 true: noraise; may allocate: line 195 calls Num.__bool__, which calls churn, which allocates a list (line 15)
 negated: noraise; may allocate: line 199 calls Num.__bool__, which calls churn, which allocates a list (line 15)
 one: noraise; may allocate: line 203 calls Num.__bool__, which calls churn, which allocates a list (line 15)
-size: may raise ValueError; may allocate: line 207 calls Box.__len__, which calls churn, which allocates a list (line 15)
+size: may raise ValueError, OverflowError; may allocate: line 207 calls Box.__len__, which calls churn, which allocates a list (line 15)
 holds: noraise; may allocate: line 211 calls Box.__contains__, which calls churn, which allocates a list (line 15)
 seen: noraise; may allocate: line 215 allocates a Seen object (it escapes: returned at line 215)
 hashed: noraise; may allocate: line 219 calls Num.__hash__, which calls churn, which allocates a list (line 15)
@@ -89,7 +89,7 @@ loud_ne: may raise TypeError, AttributeError; noalloc
 loud_eq: noraise; noalloc
 loud_true: noraise; noalloc
 loud_not: noraise; noalloc
-loud_len: may raise ValueError; noalloc
+loud_len: may raise ValueError, OverflowError; noalloc
 loud_in: noraise; noalloc
 loud_hash: noraise; may allocate: line 422 makes an int that has no range (`hash(a)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 loud_key: may raise KeyError; noalloc
@@ -108,8 +108,8 @@ loud_neg: noraise; may allocate: line 474 calls Loud.__neg__, which makes an int
 loud_with: noraise; noalloc
 loud_made: noraise; may allocate: line 483 allocates a Told object (it escapes: returned at line 483)
 loud_kept: noraise; may allocate: line 487 allocates a ToldMore object (it escapes: returned at line 487)
-loud: may raise TypeError, AttributeError, ValueError, KeyError; may allocate: line 491 allocates a Loud object (it escapes: stored in a literal at line 491)
-main: may raise TypeError, AttributeError, ZeroDivisionError, ValueError, IndexError, KeyError; may allocate: line 504 allocates a Num object (it escapes: stored in a literal at line 504)
+loud: may raise TypeError, AttributeError, ValueError, OverflowError, KeyError; may allocate: line 491 allocates a Loud object (it escapes: stored in a literal at line 491)
+main: may raise TypeError, AttributeError, ZeroDivisionError, ValueError, IndexError, OverflowError, KeyError; may allocate: line 504 allocates a Num object (it escapes: stored in a literal at line 504)
 lambda (line 500): noraise; noalloc
 lambda (line 500): noraise; noalloc
 lambda (line 500): noraise; noalloc

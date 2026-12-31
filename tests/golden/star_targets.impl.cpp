@@ -198,7 +198,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
             SNK_KEEP(k); SNK_GC();
     py::print(k);  SNK_CHECK_GC(37);
     Iterator<Int>* unpacked38_4 = py::make<star_targets::gen>(5);  SNK_KEEP(unpacked38_4);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     // L38: gen(5)
     Iterator<Int>* generator_1 = unpacked38_4;  SNK_KEEP(generator_1);
@@ -216,10 +216,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     list<Int> o = items38_4.slice(0, -1);  SNK_KEEP(o); SNK_GC();
     Int q = items38_4[-1];  SNK_KEEP(q);
     py::print(o, q);  SNK_CHECK_GC(39);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t elt_2 = 0; elt_2 < 3; elt_2++) {  SNK_GC();
-        comp_2.append(py::small(elt_2));
-    }
+    list<Int> comp_2 = py::range_list(0, 3, 1);  SNK_KEEP(comp_2); SNK_GC();
     list<Int> unpacked40_4 = comp_2;  SNK_KEEP(unpacked40_4);
     if (py::len(unpacked40_4) < 1) {
         // L40: *w, z = range(3)
@@ -262,7 +259,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
         }
     }
     // L48: print([j for _, *j in [[1, 2, 3], [4]]])
-    list<list<Int>> comp_3;  SNK_KEEP(comp_3);
+    list<list<Int>> comp_3 = list<list<Int>>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_3 = list<list<Int>>{list<Int>{1, 2, 3}, list<Int>{4}};  SNK_KEEP(held_3);
         for (list<Int> item48_17 : held_3) {  SNK_KEEP(item48_17); SNK_GC_POLL(48);
@@ -337,7 +334,7 @@ void targets()
     xs = unpacked59_4.unchecked(0);  SNK_KEEP(xs);
     list<list<Int>> _ = unpacked59_4.slice(1,
             py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(_); SNK_GC();
-    list<double> fl;
+    list<double> fl = list<double>::to_fill();
     std::tuple<Int, double, double> unpacked61_4 = std::tuple<Int, double, double>{1, 2.0, 3.5};
             SNK_KEEP(unpacked61_4);
     Int x4 = std::get<0>(unpacked61_4);  SNK_KEEP(x4);
@@ -392,11 +389,11 @@ void main()
     star_targets::others(tuple_of<Int>{1, 2, 3}, std::tuple<Int, str, double>{1, "a", 2.5},
             dict<str, Int>{{"a", 1}, {"b", 2}});  SNK_CHECK(78);
     star_targets::targets();  SNK_CHECK(79);
-    star_targets::short_(list<Int>());  SNK_CHECK_GC(80);
+    star_targets::short_(list<Int>::to_fill());  SNK_CHECK(80);
     star_targets::short_(list<Int>{1});  SNK_CHECK(81);
     star_targets::short_(list<Int>{1, 2});  SNK_CHECK(82);
     Iterator<Int>* unpacked83_4 = py::make<star_targets::gen>(0);  SNK_KEEP(unpacked83_4);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     // L83: gen(0)
     Iterator<Int>* generator_1 = unpacked83_4;  SNK_KEEP(generator_1);

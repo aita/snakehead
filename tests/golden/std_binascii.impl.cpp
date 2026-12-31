@@ -113,7 +113,8 @@ void snk_h_top()
             bytes hexlify_4 = ::snk::binascii::hexlify(data_8, ".", 0);
                     SNK_KEEP(hexlify_4); SNK_CHECK(18);
             py::print(hexlify_1, b2a_hex_1, hexlify_2,
-                    py::line_arg(hexlify_3), hexlify_4);
+                    py::line_arg(hexlify_3),
+                    py::line_arg(hexlify_4));
             // L19: print(binascii.a2b_hex(binascii.hexlify(data)) == data,
             //         binascii.unhexlify(binascii.hexlify(data).upper()) == data)
             bytes data_9 = std_binascii::data;  SNK_KEEP(data_9);

@@ -142,7 +142,7 @@ struct ThreadPoolExecutor : Object {
     py::member<::snk::collections::deque<Work_*>> _work{};
     py::member<::snk::threading::Condition> _changed{};
     Int _idle{};
-    list<::snk::threading::Thread*> _threads{};
+    list<::snk::threading::Thread*> _threads = py::unfilled<list<::snk::threading::Thread*>>();
     bool _shutdown{};
     str _thread_name_prefix{};
 
@@ -176,7 +176,7 @@ struct Pools_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Lock> lock{};
-    list<ThreadPoolExecutor*> open{};
+    list<ThreadPoolExecutor*> open = py::unfilled<list<ThreadPoolExecutor*>>();
     Int made{};
     bool told{};
     bool ended{};

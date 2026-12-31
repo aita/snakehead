@@ -1,0 +1,34 @@
+[../../stdlib/snakehead_sys.py]
+_platform: noraise; may allocate: line 21 allocates a str
+float_info.__init__: noraise; noalloc
+float_info.__repr__: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 24 allocates a str
+[../../stdlib/snakehead_pattern.py]
+Piece.__init__: noraise; noalloc
+Piece.takes: noraise; noalloc
+_set: may raise IndexError, KeyError; may allocate: line 49 allocates a str
+Pattern.__init__: may raise ValueError, IndexError, KeyError; may allocate: line 94 allocates a list
+Pattern.matches: may raise IndexError; may allocate: line 141 allocates a str
+$init: noraise; noalloc
+[../../stdlib/fnmatch.py]
+_normcase: noraise; may allocate: line 27 allocates a str
+_pattern: may raise ValueError, IndexError, KeyError; may allocate: line 38 allocates a Pattern object (it escapes: passed to a built-in at line 41)
+filter: may raise ValueError, IndexError, KeyError, OverflowError; may allocate: line 65 calls _normcase, which allocates a str (line 27)
+fnmatchcase: may raise ValueError, IndexError, KeyError; may allocate: line 81 calls _pattern, which allocates a Pattern object (it escapes: passed to a built-in at line 41) (line 38)
+$init: noraise; may allocate: line 2 calls $init, which allocates a str (line 24)
+[../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+_fits: noraise; noalloc
+_size: may raise OverflowError; noalloc
+repeat: may raise OverflowError; may allocate: line 88 is a generator, whose call allocates its frame
+product: may raise OverflowError, ValueError, IndexError; may allocate: line 590 allocates a list
+_product: may raise IndexError; may allocate: line 596 is a generator, whose call allocates its frame
+_snk_product_mixed_2: may raise OverflowError, IndexError, ValueError; may allocate: line 632 allocates a list
+_product_2: noraise; may allocate: line 635 is a generator, whose call allocates its frame
+_snk_product_mixed_3: may raise OverflowError, IndexError, ValueError; may allocate: line 642 allocates a list
+_product_3: noraise; may allocate: line 645 is a generator, whose call allocates its frame
+_snk_product_mixed_4: may raise OverflowError, IndexError, ValueError; may allocate: line 653 allocates a list
+_product_4: noraise; may allocate: line 656 is a generator, whose call allocates its frame
+[std_fnmatch_all.py]
+$init: may raise OverflowError, ValueError, IndexError, NameError, KeyError, AssertionError; may allocate: line 4 calls $init, which calls $init, which allocates a str (line 24)
+$start: may raise OverflowError, ValueError, IndexError, NameError, KeyError, AssertionError; may allocate: line 4 calls $init, which calls $init, which calls $init, which allocates a str (line 24)

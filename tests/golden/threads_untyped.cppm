@@ -8,7 +8,6 @@
 //         write.
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -20,7 +19,7 @@ import threading;
 namespace snk::threads_untyped {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::threads_untyped
 
@@ -30,8 +29,8 @@ export namespace snk::threads_untyped {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
-    list<Any> items{};
+    SNK_FIELD(Any) v{};
+    list<Any> items = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     // L10: def __init__(self, v):
@@ -57,7 +56,7 @@ struct Named : Box {
 inline Any snk_u_Zudyncls_BoxZd_kind{};
 inline Any box{};
 inline ::snk::threading::Lock* lock{};
-inline list<Any> done = list<Any>::of_object(nullptr);
+inline list<Int> done = list<Int>::of_object(nullptr);
 inline list<Any> shared = list<Any>::of_object(nullptr);
 inline Any table{};
 inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
@@ -65,10 +64,10 @@ inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
 
 // L25: def pick(table, key, other=None):
-SNK_SMALL Any pick(Any table, Any key, Any other = Any());
+SNK_SMALL Any pick(Any table, str key, Optional<Int> other = Optional<Int>{py::nothing});
 
 // L38: def work(n):
-Any work(Any n);
+Any work(Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

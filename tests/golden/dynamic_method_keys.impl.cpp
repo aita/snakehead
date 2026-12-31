@@ -188,7 +188,7 @@ void of_values(Any xs, Any ys, A* o, Int n)
     py::print(
             py::line_arg(tmp_15),
             py::line_arg(tmp_18),
-            py::line_arg(tmp_24));  SNK_CHECK_GC(43);
+            py::line_arg(tmp_24));  SNK_CHECK_GC(40);
 }
 
 // dynamic_method_keys.py's top, which the initialisation runs.
@@ -212,8 +212,8 @@ void snk_h_top()
 
     dynamic_method_keys::of_class(&A::descriptor, &B::descriptor);  SNK_CHECK(30);
 
-    dynamic_method_keys::of_values(py::box(list<Any>()), py::box(list<Any>()), py::make<A>(), 5);
-            SNK_CHECK_GC(47);
+    dynamic_method_keys::of_values(py::box(list<Any>::to_fill()), py::box(list<Any>::to_fill()),
+            py::make<A>(), 5);  SNK_CHECK_GC(47);
     // L48: print(
     //          str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
     //      )

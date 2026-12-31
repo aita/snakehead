@@ -5,6 +5,11 @@ open Hir
 open Vmgen
 open Vmgen.Chunk
 
+(* What the device has of the functions that give modules' names to their objects (Semantic.Module_values). A module loaded
+   again (%reload) has other code by the same names: they are compiled anew. Lifetime: the process *)
+let of_values : string list ref = ref []
+let forget_values () = List.iter (Hashtbl.remove on_device) !of_values; of_values := []
+
 (* A REPL chunk: an image of what the device does not have yet. The program is all that is still
    defined of what was typed; of its first module, [fresh] says which places the chunk itself is
    at, and [again] which earlier definitions are compiled again, because a name in them was bound
@@ -40,7 +45,7 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk
   compiled_again := (fun l -> again l);
   late_bind := true;
   Fun.protect ~finally:(fun () -> late_bind := false; chunk_mod := ""; chunk_place := (fun l -> ("", l)); compiled_again := (fun _ -> false)) @@ fun () ->
-  let added = ref [] in
+  let added = ref [] and more_names = ref false in
   (* whether the image has what [link] names: a definition of the first module by its place *)
   let wanted (k : module_) link (l : loc) =
     if k == m then fresh l || again l
@@ -58,7 +63,19 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk
       if (generic_of c).dataclass && (generic_of c).dinit <> None then compile_dc_init file c) classes;
   List.iter (fun (k : module_) ->
       let file = file_of k in
-      let func (f : func) = if wanted k (fn_link f) f.floc_ then compile_func file f in
+      let func (f : func) =
+        let link = fn_link f in
+        (* (what gives a module's names to its object is at no place of the chunk's, and gets more names: again on the
+           device where its text is another: Module_values) *)
+        let wanted = match Hashtbl.find_opt Semantic.Module_values.texts f.name with
+          | Some text when k == m ->
+            let this = Printf.sprintf "%s %s" link (Digest.to_hex (Digest.string text)) in
+            not (Hashtbl.mem on_device this) && (of_values := this :: !of_values; added := this :: link :: !added; more_names := true; true)
+          (* (made for what one of those reads: `return _snk_m.floor`) *)
+          | _ when k == m && f.floc_.line >= Semantic.Module_values.first_line ->
+            not (Hashtbl.mem on_device link) && (of_values := link :: !of_values; added := link :: !added; true)
+          | _ -> wanted k link f.floc_ in
+        if wanted then compile_func file f in
       List.iter (function
           | IFunc f when k == m && (f.name = "$init" || f.name = "$start") -> ()
           | IFunc f -> func f
@@ -69,7 +86,12 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk
   List.iter emit_class (ordered_classes (List.filter_map (fun ((k : module_), (c : cls)) -> if k == m && again c.cloc then None else Some c) classes));
   if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   let top = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) m.items in
-  let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc) f.body | None -> [] in
+  (* The tops too of the modules that come to the device with this chunk, though the lines of their imports ran before
+     it, or the compiler takes them for itself (slice's: Implicit_import) *)
+  let import (s : stmt) = match s.s with
+    | ExprStmt { e = Call (Func f, [], _); _ } -> f.name = "$init" && f.extern = None && List.mem (fn_link f) !added
+    | _ -> false in
+  let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc || import s || (!more_names && s.sloc.line = Semantic.Module_values.first_line)) f.body | None -> [] in
   here_mod := m.mod_name;
   cur_file := "<stdin>";
   let fc, n = compile_body ~echo:true ~self:false ~params:[] body in

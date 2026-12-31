@@ -37,7 +37,7 @@ SNK_SMALL void H::init_()
 {
     SNK_DEF("__init__", 15, void);
 
-    this->items = py::stored<list<V*>>(this, list<V*>());  SNK_GC_WITH(this);
+    this->items = py::stored<list<V*>>(this, list<V*>::to_fill());
 }
 
 // L18: def get(self) -> list[V]:

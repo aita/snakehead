@@ -58,7 +58,7 @@ str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
+str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L105: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
@@ -72,7 +72,7 @@ SNK_SMALL str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> pa
 
 // L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
+SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

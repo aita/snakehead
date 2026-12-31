@@ -24,7 +24,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
 #include "snakehead/threads.hpp"
 #endif
 #if defined(SNAKEHEAD_HOST_TRACE)
@@ -114,6 +114,13 @@ bool detail::safepoint_slow()
 #if defined(SNAKEHEAD_THREADS)
     if ((state & interrupt_pass) != 0)
         threading::at_safe_point();
+#elif defined(SNAKEHEAD_VM_THREADS)
+    if ((state & interrupt_turn) != 0 && threading::turn_wanted != nullptr)
+        threading::turn_wanted();
+#endif
+#if !defined(SNAKEHEAD_MCU)
+    if ((state & interrupt_record) != 0 && (interrupt_state.fetch_and(~interrupt_record, std::memory_order_acq_rel) & interrupt_record) != 0 && record_wanted != nullptr)
+        record_wanted();
 #endif
     // the request is taken by one safe point of a thread that takes them: the first to clear the
     // bit raises

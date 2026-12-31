@@ -39,7 +39,7 @@ void Bag::init_(Int n)
 {
     SNK_DEF("__init__", 18, void);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     // L19: [Node(i, None) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -89,7 +89,7 @@ Int Loud::bump(Int by)
 {
     SNK_DEF("bump", 35, Int);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     for (std::int64_t i = 0; i < (by % 7).value() + 1; ) {
                 SNK_GC_WITH(this, by, comp); SNK_POLL(36);
         const std::int64_t i_end_1 = py::range_block_end(i, (by % 7).value() + 1, 1);
@@ -226,7 +226,7 @@ Node* chain(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(head); SNK_POLL(85);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(head);
-                head = py::init(py::make<Node>(), Int(i) % 10, head);
+                head = py::init(py::make<Node>(), py::small(py::mod64(i, 10)), head);
             }
         }
     }
@@ -238,7 +238,7 @@ list<Node*> in_a_branch(list<Node*> nodes)
 {
     SNK_DEF("in_a_branch", 90, list<Node*>);
 
-    list<Node*> kept;
+    list<Node*> kept = list<Node*>::to_fill();
     for (Node* n : nodes) {  SNK_GC_WITH(nodes, kept, n); SNK_POLL(92);
         Node* twin = n->next;
         if (n->tag % 3 == 0) {
@@ -258,7 +258,7 @@ Int grids(Int w, Int h)
 {
     SNK_DEF("grids", 103, Int);
 
-    list<list<Node*>> comp;
+    list<list<Node*>> comp = list<list<Node*>>::to_fill();
     // L104: [[Node(x * y, None) for x in range(w)] for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;
@@ -272,7 +272,7 @@ Int grids(Int w, Int h)
         Int y_big_1;
         for (; y_range_1.next(y_big_1); ) {
                     SNK_GC_WITH(w, h, comp, y_from_1, y_to_1, y_range_1, y_big_1); SNK_POLL(104);
-            list<Node*> comp_2;
+            list<Node*> comp_2 = list<Node*>::to_fill();
             Int x_from_2 = Int(0);
             Int x_to_2 = w;
             std::int64_t x_a_2 = 0;
@@ -297,7 +297,7 @@ Int grids(Int w, Int h)
                     SNK_GC_WITH(w, h, comp, y_from_1, y_to_1); SNK_POLL(104);
             const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
             for (; y < y_end_1; y++) {  SNK_GC_WITH(w, h, comp, y_from_1, y_to_1);
-                list<Node*> comp_2;
+                list<Node*> comp_2 = list<Node*>::to_fill();
                 Int x_from_1_2 = Int(0);
                 Int x_to_1_2 = w;
                 std::int64_t x_a_1_2 = 0;
@@ -488,7 +488,7 @@ void main()
     list<Counter*> counters{py::init(py::make<Counter>()), py::init(py::make<Loud>()),
             py::init(py::make<Counter>())};
     // L139: print([through_base(c, k) for k in range(12) for c in counters])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(counters, comp, (Counter*) c, (list<Node*>) nodes, (Int) sum_of_comp,
                     (Node*) n, (Int) print_arg1, (Int) print_arg2, (list<Node*>) kept,
                     (list<std::pair<Int, Int>>) comp_3, (Node*) k_2, (Int) tmp_1,
@@ -504,7 +504,7 @@ void main()
         }
     }
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(139);
-    list<Node*> comp_2;
+    list<Node*> comp_2 = list<Node*>::to_fill();
     for (std::int64_t i = 0; i < 40; ) {  SNK_GC_WITH(comp_2); SNK_POLL(140);
         const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp_2);
@@ -535,7 +535,8 @@ void main()
     list<Node*> kept = shadow_quiet::in_a_branch(nodes);
             SNK_KEEP(kept); SNK_DROP(nodes); SNK_CHECK(146);
     // L147: print([(k.tag, total(k)) for k in kept])
-    list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::with_room(py::room_of(kept));
+            SNK_KEEP(comp_3);
     for (Node* k_2 : kept) {  SNK_KEEP(k_2); SNK_GC_POLL(147);
         Int tmp_1 = k_2->tag;  SNK_KEEP(tmp_1);
         Int total_1 = shadow_quiet::total(k_2);  SNK_CHECK(147);
@@ -546,7 +547,7 @@ void main()
     // L148: print(grids(20, 15))
     Int grids_1 = shadow_quiet::grids(20, 15);  SNK_CHECK(148);
     py::print(grids_1);  SNK_CHECK_GC(148);
-    list<Bag*> comp_4;  SNK_KEEP(comp_4);
+    list<Bag*> comp_4 = list<Bag*>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t k_3 = 0; k_3 < 6; ) {  SNK_GC_POLL(149);
         const std::int64_t k_end_1_2 = py::range_block_end(k_3, 6, 1);
         for (; k_3 < k_end_1_2; k_3++) {  SNK_GC();
@@ -557,7 +558,7 @@ void main()
     }
     list<Bag*> bags = comp_4;  SNK_DROP(comp_4);
     // L150: print([(b.label, sum(n.tag for n in b.items)) for b in bags])
-    list<std::pair<str, Int>> comp_5;
+    list<std::pair<str, Int>> comp_5 = list<std::pair<str, Int>>::with_room(py::room_of(bags));
     for (Bag* b : bags) {  SNK_GC_WITH(bags, comp_5, b); SNK_POLL(150);
         str tmp_2 = b->label;
         Int sum_of_comp_2 = 0;
@@ -569,7 +570,7 @@ void main()
     }
     py::print(comp_5);  SNK_CHECK_GC(150);
     // L151: print([big_locals(c, k) for k, c in enumerate(counters)])
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     std::int64_t count151_40 = 0;
     for (Counter* counted151_40 : counters) {  SNK_KEEP(counted151_40); SNK_GC_POLL(151);
         Int k_4 = py::small(count151_40);
@@ -580,7 +581,7 @@ void main()
     }
     py::print(comp_6);  SNK_DROP(comp_6); SNK_CHECK_GC(151);
     // L152: print([replaced(c, 30) for c in counters])
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::with_room(py::room_of(counters));  SNK_KEEP(comp_7);
     for (Counter* c_3 : counters) {  SNK_KEEP(c_3); SNK_GC_POLL(152);
         Int replaced_1 = shadow_quiet::replaced(c_3, 30);  SNK_CHECK(152);
         comp_7.append(replaced_1);

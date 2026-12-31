@@ -43,11 +43,17 @@ namespace detail {
 // Also, in a program with threads: the shared heap's collector asks every thread to stop at its
 // next stopping point (interrupt_stop), or for the mark of its own region of one that may be in a
 // loop that allocates nothing (interrupt_mark; threads.hpp); or one thread waits until each other one was at a
-// safe point (interrupt_pass: threading::wait_for_readers).
+// safe point (interrupt_pass: threading::wait_for_readers). On the register VM a thread waits for its turn (interrupt_turn:
+// runtime/vm/threads.inc).
 enum : std::uint32_t {
-    interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u, interrupt_output = 16u, interrupt_pass = 32u
+    interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u, interrupt_output = 16u, interrupt_pass = 32u, interrupt_turn = 64u,
+    interrupt_record = 128u
 };
 inline constinit std::atomic<std::uint32_t> interrupt_state{0};
+#if !defined(SNAKEHEAD_MCU)
+// (interrupt_record: the register VM is to write what types came, by this: runtime/vm/record.inc)
+inline constinit void (*record_wanted)() = nullptr;
+#endif
 // a signal handler may touch it: it must be lock-free on every target (a microcontroller has no
 // signals; Cortex-M0+ has no atomic read-modify-write, and the board port's atomics turn
 // interrupts off around one: docs/design/microcontroller.md)
@@ -117,6 +123,9 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every = 1
     }
     return true;
 }
+
+// Whether a loop of the quick way through a function (compiler/ocaml/src/lower/twin.ml) has to leave for one with safe points
+[[nodiscard]] SNAKEHEAD_INLINE bool quick_poll() noexcept { return detail::interrupt_state.load(std::memory_order_relaxed) != 0; }
 
 // A safe point that a module of stdlib/ takes itself, whose functions have none of their own: after a
 // call of the system that a signal interrupted, before it is made again (io; PEP 475).

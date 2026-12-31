@@ -279,13 +279,14 @@ TEST(concurrent_mark_the_value_a_store_publishes)
 TEST(concurrent_mark_the_value_a_store_overwrites)
 {
     /* Region 1, its mark over, loads x out of h, not traced yet, and overwrites it there. */
-    for (int mutant : {0, 51}) {
+    for (int round = 0; round < 4; ++round) {
+        const int mutant = round % 2 == 0 ? 0 : 51;
         Settle settle;
         Globals globals;
         World w(2);
         Thing *h = nullptr, *x = nullptr;
         w[0].in([&] {
-            h = make();
+            h = make(round < 2 ? &Thing::data : &Thing::words);
             x = make();
             put(h, 0, x);
             put(globals, 0, h);
@@ -482,7 +483,7 @@ bool episode(std::uint64_t seed) noexcept
     World w(n);
     Random r{seed * 0x9e3779b97f4a7c15ULL + 1};
     const OneThread alone(seed % 2 != 0);
-    const auto one = [&r] { return make(r.below(4) == 0 ? &Thing::plain : &Thing::data); };
+    const auto one = [&r] { return make(r.below(4) == 0 ? &Thing::plain : r.below(2) == 0 ? &Thing::words : &Thing::data); };
     for (std::size_t i = 0; i < n; ++i)
         w[i].in([&] {
             w[i].locals.assign(held, nullptr);

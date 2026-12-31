@@ -4,9 +4,9 @@ imports _dyn_builtins
 class Dice: heap
   field seed: int
   def __init__(seed: int) -> None: noalloc; escapes seed
-  def roll(n: int) -> Any: may raise ZeroDivisionError, RecursionError; may allocate
-def some(d: Dice, n: int, top: int) -> Any: may raise ZeroDivisionError, RecursionError, TypeError, KeyboardInterrupt; may allocate
+  def roll(n: int) -> int: may raise ZeroDivisionError; may allocate
+def some(d: Dice, n: int, top: int) -> list[int]: may raise ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
 def told(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
-def $init() -> None: may raise NameError, TypeError, AttributeError, KeyboardInterrupt, RecursionError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise NameError, TypeError, AttributeError, KeyboardInterrupt, RecursionError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface b245e550f2ca593c114ba2f0318e78f8
+def $init() -> None: may raise NameError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate
+def $start() -> None: may raise NameError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate
+cpp-interface 64639816d901405cfd9214504ccf2083

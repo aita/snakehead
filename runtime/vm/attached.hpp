@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // A program's image attached to shvm (docs/design/build-kinds.md, section 4): `snakehead build
-// --kind=bundle` appends the image to a copy of shvm and writes where it is into a slot of shvm's
+// --vm --standalone` appends the image to a copy of shvm and writes where it is into a slot of shvm's
 // data. compiler/ocaml/src/driver/bundle.ml is the writer.
 #pragma once
 

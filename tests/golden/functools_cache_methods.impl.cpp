@@ -427,9 +427,10 @@ void main()
     Grid g{12, 12};
             SNK_ROOTS(g, (Int) cached_GridZd_ways_1, (str) cached_GridZd_name_1,
                     (str) cached_GridZd_name_2, (str) cached_GridZd_name_3,
-                    (str) cached_GridZd_name_4, (str) cached_GridZd_name_5, (Node*) a, (Node*) b,
-                    (Int) cached_NodeZd_total_1, (Int) cached_NodeZd_total_2,
-                    (Int) cached_NodeZd_total_3, (Int) go_1, (Int) go_2);
+                    (str) cached_GridZd_name_4, (str) cached_GridZd_name_5,
+                    (str) cached_GridZd_name_6, (Node*) a, (Node*) b, (Int) cached_NodeZd_total_1,
+                    (Int) cached_NodeZd_total_2, (Int) cached_NodeZd_total_3, (Int) go_1,
+                    (Int) go_2);
     // L59: print(g.ways(0, 0), Grid.ways.cache_info())
     Int cached_GridZd_ways_1 = functools_cache_methods::snk_h_cached_GridZd_ways(4, g, 0, 0);
             SNK_KEEP(cached_GridZd_ways_1); SNK_CHECK(59);
@@ -449,12 +450,17 @@ void main()
     str cached_GridZd_name_5 = functools_cache_methods::snk_h_cached_GridZd_name(12, g, "g", 1);
             SNK_KEEP(cached_GridZd_name_5); SNK_CHECK(61);
     str cached_GridZd_name_6 = functools_cache_methods::snk_h_cached_GridZd_name(13, g, "g", 2);
-            SNK_CHECK(61);
+            SNK_KEEP(cached_GridZd_name_6); SNK_CHECK(61);
     py::print(
-            py::line_arg(cached_GridZd_name_1), cached_GridZd_name_2, cached_GridZd_name_3,
-                    cached_GridZd_name_4, cached_GridZd_name_5, cached_GridZd_name_6);
+            py::line_arg(cached_GridZd_name_1),
+            py::line_arg(cached_GridZd_name_2),
+            py::line_arg(cached_GridZd_name_3),
+            py::line_arg(cached_GridZd_name_4),
+            py::line_arg(cached_GridZd_name_5),
+            py::line_arg(cached_GridZd_name_6));
             SNK_DROP(cached_GridZd_name_1, cached_GridZd_name_2, cached_GridZd_name_3);
-            SNK_DROP(cached_GridZd_name_4, cached_GridZd_name_5); SNK_CHECK_GC(61);
+            SNK_DROP(cached_GridZd_name_4, cached_GridZd_name_5, cached_GridZd_name_6);
+            SNK_CHECK_GC(60);
     py::print(functools_cache_methods::snk_h_info_GridZd_name());  SNK_CHECK_GC(63);
     functools_cache_methods::snk_h_clear_GridZd_name();
     py::print(functools_cache_methods::snk_h_info_GridZd_name()->currsize);  SNK_CHECK_GC(65);

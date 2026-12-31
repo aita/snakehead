@@ -163,7 +163,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dataclass_hash_fields::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    dataclass_hash_fields::LOG = py::stored_global<list<Int>>(list<Int>::to_fill());
 
     dataclass_hash_fields::main();  SNK_CHECK(71);
 }

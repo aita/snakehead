@@ -14,6 +14,7 @@
 // Enum is a value of the compiler's own. The names in `_x_` are for the code the compiler writes.
 module;
 
+#include <cmath>
 #include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
@@ -474,8 +475,15 @@ Any own(Any x);
 // An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is.
 inline SNK_SMALL Any plain(Any v)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(v))
+            break;
+        if (py::dyn::is_a<StrEnum>(v))
+            break;
+        return v;
+    }
     SNK_LIB_FRAME(Any);
-
     static constinit const py::dyn::Site site_value_1{"_value_"};
     // L76: return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
     Any value_1;  SNK_ROOTS_IN(py::ctx(), v);
@@ -491,7 +499,7 @@ inline SNK_SMALL Any plain(Any v)
 // L79: def number(v) -> bool:
 inline SNK_SMALL bool number(Any v)
 {
-    return py::dyn::is_int(v) || py::any_is_float(v);
+    return py::any_is_object<IntEnum>(v) || py::dyn::is_int(v) || py::any_is_float(v);
 }
 
 }  // namespace snk::_enum

@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_packed_arguments;
@@ -16,6 +19,30 @@ namespace snk::dynamic_packed_arguments {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_packed_arguments
 
@@ -45,7 +72,7 @@ inline Log* log{};
 SNK_SMALL Any tries(Any f, tuple_of<Any> _dyn_a);
 
 // L10: def named(first, *rest, sep=", ", **more):
-str named(Any first, tuple_of<Any> _dyn_rest, str sep, dict<str, Any> _dyn_more);
+str named(std::variant<Int, str> first, tuple_of<Any> rest, str sep, dict<str, Any> _dyn_more);
 
 // L14: def total(n, *xs: int) -> int:
 SNK_SMALL Int total(Int n, tuple_of<Int> xs);

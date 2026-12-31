@@ -4,13 +4,16 @@ is the same program with it.
 
     python tests/marker_test.py [NAME ...]
 
-For each program of tests/cases and tests/infer without the line that compiles, `snakehead hir` and
-`snakehead hir --dynamic` print the same document, so both back ends are given the same program. The
+For each program of tests/cases and tests/infer without the line that compiles, `snakehead emit hir` and
+`snakehead emit hir --dynamic` print the same document, so both back ends are given the same program. The
 others are listed: in CONVERTS an int reaches a float whose type no hint gives, which an ordinary
 module converts and dynamic code, as CPython, does not; in WHEN_RUN a value's type is known only when it
-runs (`2 ** k` of an int without a hint, a SystemExit's code), which an ordinary module takes for one.
+runs (`2 ** k` of an int without a hint, a SystemExit's code, a struct format that is no constant, whether
+an attribute that a method other than __init__ sets first is there yet, what a function
+whose result is a TypeIs[T] says without being the test itself), which an ordinary module takes for one.
 """
 
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -22,11 +25,15 @@ ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 MARKER = "# snakehead: dynamic"
 CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py", "union_equal_nested.py"}
-WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "int_large_products.py", "released_int_slots.py", "sequences.py", "std_sys.py", "system_exit.py"}
+WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "int_large_products.py", "late_attributes.py", "isinstance_members_below.py", "released_int_slots.py", "sequences.py", "std_struct_formats.py", "std_sys.py", "system_exit.py",
+            "type_is.py"}
+
+# (the numbers of variables and statements start where the runs of the inference before left them)
+NUMBERS = re.compile(rb'"id":\d+')
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run([SNAKEHEAD, "hir", *options, path], capture_output=True, cwd=ROOT)
+    return subprocess.run([SNAKEHEAD, "emit", "hir", *options, path], capture_output=True, cwd=ROOT)
 
 
 def check(path: Path) -> tuple[str, str]:
@@ -39,7 +46,7 @@ def check(path: Path) -> tuple[str, str]:
     marked = hir(path, "--dynamic")
     if marked.returncode:
         return "FAIL", "refused with the marker: " + marked.stderr.decode(errors="replace").strip()
-    same = plain.stdout == marked.stdout
+    same = plain.stdout == marked.stdout or NUMBERS.sub(b"", plain.stdout) == NUMBERS.sub(b"", marked.stdout)
     if same == (path.name in CONVERTS | WHEN_RUN):
         return "FAIL", "another program with the marker" if not same else "the same program now: take it out of CONVERTS or WHEN_RUN"
     return "ok", ""

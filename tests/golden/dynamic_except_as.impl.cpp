@@ -51,17 +51,19 @@ void after_clause()
 }
 
 // L18: def in_loop():
-Any in_loop()
+Int in_loop()
 {
-    SNK_DEF("in_loop", 18, Any);
+    SNK_DEF("in_loop", 18, Int);
 
+    Int i;
+    bool is_set_i = false;
     Any e = py::dyn::unbound();
-    Any i = py::dyn::unbound();
-    e = py::box(Int(1));  SNK_GC_WITH(e, i);  SNK_ROOTS(e, i);
-    for (std::int64_t _dyn_i_20_4 = 0; _dyn_i_20_4 < 3; _dyn_i_20_4++) {  SNK_GC();
+    e = py::box(Int(1));  SNK_GC_WITH(i, e);  SNK_ROOTS(i, e);
+    for (std::int64_t i_i_1 = 0; i_i_1 < 3; i_i_1++) {  SNK_GC();
+        i = i_i_1;  SNK_KEEP(i);
         bool breaking = false;
         bool continuing = false;  SNK_POLL(20);
-        i = py::box(Int(_dyn_i_20_4));  SNK_KEEP(i);
+        is_set_i = true;
         SNK_TRY {
             // L22: print(i, e)
             Any tmp_1 = py::dyn::bound(e, "e");  SNK_CHECK(22);
@@ -70,41 +72,41 @@ Any in_loop()
             py::print("unbound:", py::text_of_exception(x));  SNK_CHECK(24);
         } SNK_END_TRY
         SNK_TRY {
-            // L26: if i == 1:
-            //          continue
-            bool tmp_2 = py::dyn::eq(i, py::box(Int(1)));  SNK_CHECK(26);
-            if (tmp_2) {
+            if (i == 1) {
                 continuing = true;
                 return;
             }
             // L28: raise ValueError(str(i))
-            str tmp_3 = py::dyn::as_str(py::dyn::str_text(i));  SNK_CHECK(28);
-            SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_3)), 28);
+            str tmp_2 = py::to_str(i);  SNK_CHECK(28);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_2)), 28);
         } SNK_EXCEPT(ValueError, e_2) {
             continuing = false;
             SNK_TRY {
                 e = py::box(e_2);  SNK_KEEP(e);
-                // L30: if i == 2:
-                //          break
-                bool tmp_4 = py::dyn::eq(i, py::box(Int(2)));  SNK_CHECK(30);
-                if (tmp_4) {
+                if (i == 2) {
                     breaking = true;
                     return;
                 }
             } SNK_FINALLY {
                 e = py::dyn::unbound();  SNK_KEEP(e);
-            } SNK_END_TRY
+            } SNK_END_GUARD  py::expect_none_left();
             if (breaking)
                 return;
-        } SNK_END_TRY
+        } SNK_END_GUARD  py::expect_none_left();
         if (breaking)
             break;
         if (continuing)
             continue;
     }
     // L32: return i
-    Any tmp_5 = py::dyn::bound(i, "i");  SNK_CHECK(32);
-    return tmp_5;
+    if (!is_set_i) {
+        SNK_RAISE(py::exception_with<UnboundLocalError>(
+                py::box(
+                str("cannot access local variable 'i' where it is not associated with a value"))),
+                32);
+    }
+    std::int64_t read32 = i.value();
+    return py::small(read32);
 }
 
 // L35: def left_by_raise():
@@ -165,7 +167,7 @@ void snk_h_top()
 
     dynamic_except_as::after_clause();  SNK_CHECK(58);
     // L59: print(in_loop())
-    Any in_loop_1 = dynamic_except_as::in_loop();  SNK_CHECK(59);
+    Int in_loop_1 = dynamic_except_as::in_loop();  SNK_CHECK(59);
     py::print(in_loop_1);  SNK_CHECK_GC(59);
     dynamic_except_as::left_by_raise();  SNK_CHECK(60);
     // L61: print(not_run())

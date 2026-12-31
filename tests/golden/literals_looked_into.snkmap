@@ -1,0 +1,86 @@
+snakehead-sourcemap 1
+file literals_looked_into.cppm literals_looked_into.py
+file literals_looked_into.impl.cpp literals_looked_into.py
+27 5 def in_set(k: int) -> bool:
+29 6 return k in {1, 3, 6}
+33 9 def in_list(k: int) -> bool:
+35 10 return k not in [1, 3, 6]
+39 13 def word(w: str) -> bool:
+41 14 return w in {"if", "for", "a longer word than sixty-four characters, which is no short literal of the runtime's"}
+47 17 def in_dict(w: str) -> bool:
+49 18 return w in {"a": 1, "b": 2}
+53 21 def item(w: str) -> int:
+58 22 return {"n": 1, "e": 2, "s": 3, "w": 4}[w]
+f 54 60 21 item
+63 25 def name(k: int) -> str:
+68 26 return {1: "one", 2: "two", -3: "minus three"}[k]
+f 64 71 25 name
+74 29 def ratio(k: int) -> float:
+78 30 return {1: 0.5, 2: 0.25}.get(k, -1.0)
+f 75 79 29 ratio
+82 33 def maybe(w: str) -> str | None:
+86 34 return {"x": "found", "": "empty"}.get(w)
+f 83 87 33 maybe
+90 37 def flag(w: str) -> bool:
+95 38 return {"yes": True, "no": False}[w]
+f 91 97 37 flag
+100 41 def near(x: float) -> bool:
+102 42 return x in {0.5, 1.5, 0.0}
+106 45 def twice(w: str) -> int:
+111 46 return {"a": 1, "a": 2, "b": 3}[w]  # a key written twice: the last value
+f 107 114 45 twice
+117 53 def called(k: int) -> int:
+119 55 calls += 1
+121 56 return k
+125 59 def char_kinds(text: str) -> list[int]:
+129 60 kinds = [0, 0, 0]
+137 61 for i in range(len(text)):
+141 62 if text[i] in {"(", ")", "["}:
+142 63 kinds[0] += 1
+143 64 elif text[i] in ["+", "-"]:
+144 65 kinds[1] += 1
+145 66 elif text[i] not in {" ", "\t"}:
+146 67 kinds[2] += 1
+150 68 return kinds
+f 126 151 59 char_kinds
+154 71 def caught(w: str) -> str:
+159 72 try:
+161 73 return "value " + str({"a": 10, "b": 20}[w])
+l 160 164
+166 75 return "KeyError " + str(e)
+l 165 168
+169 72 try:
+f 155 170 71 caught
+173 49 calls = 0
+178 50 level = 3
+182 78 print([in_set(k) for k in range(8)], [in_list(k) for k in range(8)], in_set(10**20), in_set(-(10**30)))
+219 79 print(word("if"), word("fo"), word("for"), word(""), word("a longer word than sixty-four characters, which is no short literal of the runtime's"))
+226 80 print(in_dict("a"), in_dict("c"), item("s"), item("n"), name(1), name(-3), ratio(1), ratio(5), maybe("x"), maybe("y"), maybe(""))
+242 81 print(flag("yes"), flag("no"), near(0.5), near(-0.0), near(float("nan")), near(float("inf")), twice("a"), twice("b"))
+256 82 print(called(3) in {1, 2, 3}, called(4) in [1, 2, 3], {1: "x", 5: "y"}.get(called(5)), calls)
+266 83 print(level in {1, 2, 3}, level in [4, 5], {3: "three"}[level])
+272 84 print(char_kinds("(a + b) - [c]\t"))
+277 85 print(caught("a"), caught("zz"), caught(""))
+281 86 for w in ("one", "two"):
+290 87 if w in {"one"}:
+292 88 print("just one")
+296 89 elif w not in {"three": 3, "four": 4}:
+298 90 print("neither")
+305 91 try:
+307 92 print(item("missing"))
+l 306 309
+310 94 print("KeyError", e)
+l 310 311
+312 95 try:
+314 96 print(name(7))
+l 313 316
+317 98 print("KeyError", e)
+l 317 318
+321 99 print("a" in {"a", "b"}, "c" in ["a", "b"], {"a": 1}.get("a"), {"a": 1}.get("b"), 3 in {3, 4}, {1: "x"}[1])
+330 100 try:
+332 101 print({"a": 1, "it's": 2}["missing"])
+l 331 335
+337 103 print("KeyError", e, repr(e))
+l 336 340
+f 174 341 1 <module>
+345 49 calls = 0

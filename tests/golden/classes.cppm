@@ -77,7 +77,7 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int size{};
-    list<Item*> items{};
+    list<Item*> items = py::unfilled<list<Item*>>();
     bool opened{};
 
     // L34: def __init__(self, size: int) -> None:
@@ -90,7 +90,7 @@ struct Box : Object {
 struct Shelf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Box*> boxes{};
+    list<Box*> boxes = py::unfilled<list<Box*>>();
     Int total{};
 
     // L41: def __init__(self, n: int) -> None:

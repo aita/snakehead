@@ -16,27 +16,27 @@ file generator_nested.impl.cpp generator_nested.py
 0 86 main()
 47 12 for x in xs:
 53 13 yield x * k + offset + extra
-c 38 62 11 each_gen
+c 38 62 11 each
 97 23 for x in xs:
 107 24 yield f"{label} {x}"
-c 92 120 21 walk_gen
+c 92 120 21 walk
 135 22 try:
 143 26 print("walk closed")
 144 22 try:
-c 124 153 21 walk_gen
+c 124 153 21 walk
 201 38 for i in range(n):
 206 39 yield start + i
-c 192 215 37 count_gen
+c 192 215 37 count
 254 49 for n in names:
 260 50 yield prefix + n
-c 245 269 48 inner_gen
+c 245 269 48 inner
 308 62 total = 0.0
 309 63 n = 0
 310 64 while True:
 312 65 x = yield total / n * scale if n > 0 else 0.0
 324 66 total += x
 325 67 n += 1
-c 299 330 61 avg_gen
+c 299 330 61 avg
 360 11 def each(extra: int) -> Iterator[int]:
 f 361 365 11 each
 368 8 def scaled(xs: list[int], k: int) -> list[int]:

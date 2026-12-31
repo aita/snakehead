@@ -502,7 +502,7 @@ void snk_h_top()
             py::line_arg(cached_show_4),
             py::line_arg(cached_show_5));
             SNK_DROP(cached_show_1, cached_show_2, cached_show_3, cached_show_4, cached_show_5);
-            SNK_CHECK_GC(55);
+            SNK_CHECK_GC(50);
     // L57: print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
     Int twice_1 = py::init(py::make<Q>(), 3)->twice();  SNK_KEEP(twice_1); SNK_CHECK(57);
     Int twice_2 = py::init(py::make<Q>(), 3)->twice();  SNK_KEEP(twice_2); SNK_CHECK(57);

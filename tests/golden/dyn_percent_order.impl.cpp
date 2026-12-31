@@ -87,126 +87,157 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dyn_percent_order::t = py::stored_global<Any>(py::dyn::unbound());
     dyn_percent_order::g = 65;
     dyn_percent_order::shown = 0;
 
     dyn_percent_order::a = py::stored_global<A*>(py::init(py::make<A>(), 0));
     dyn_percent_order::b = py::stored_global<A*>(py::init(py::make<A>(), 1));
-            SNK_ROOTS((str) _str_1, (Int) tmp_1, (str) tmp_2, (str) value_1, (Any) tmp_3,
-                    (Any) tmp_4, (str) _str_2, (str) value_2, (str) _str_3, (str) tmp_5,
-                    (str) value_3, (str) _str_4, (str) tmp_6, (str) _str_5, (str) tmp_7,
-                    (str) value_4, (Any) tmp_8, (Any) tmp_9, (str) _str_6, (str) _str_7,
-                    (str) tmp_10, (str) value_5, (str) _str_8, (str) _str_9, (str) _str_10,
-                    (Any) tmp_11, (Any) held40, (Int) held40_2, (Any) tmp_12, (str) tmp_13,
-                    (str) value_6, (str) held43, (Any) held43_2, (Int) held43_3, (str) tmp_14,
-                    (str) value_7, (Any) x);
+            SNK_ROOTS_GROUPS(((str) _str_1, (Int) tmp_1, (str) tmp_2, (str) value_1, (A*) arg1,
+                    (Int) arg2, (Int) arg3, (str) _str_2, (Int) tmp_3, (str) tmp_4, (str) value_2,
+                    (str) formatted, (A*) arg1_2, (Int) arg2_2, (str) _str_3, (str) tmp_5,
+                    (str) formatted_2, (str) _str_4, (str) value_3, (str) _str_5, (str) tmp_6,
+                    (str) value_4, (str) _str_6, (str) tmp_7, (str) _str_7, (str) tmp_8,
+                    (str) value_5, (A*) arg1_3, (Int) arg2_3, (str) _str_8, (str) value_6,
+                    (str) formatted_3, (A*) arg1_4, (Int) arg2_4, (str) _str_9, (str) value_7,
+                    (str) formatted_4, (str) _str_10, (str) _str_11, (str) tmp_9, (str) value_8,
+                    (str) _str_12, (str) _str_13, (str) _str_14, (Int) tmp_10, (str) tmp_11,
+                    (str) _str_15, (str) value_9, (std::tuple<A*, Int, A*>) arg0, (A*) arg1_5,
+                    (Int) arg2_5, (A*) arg3_2, (str) _str_16, (Int) tmp_12, (str) _str_17,
+                    (str) value_10, (str) formatted_5, (A*) arg1_6, (Int) arg3_3, (Int) arg4,
+                    (str) _str_18, (str) tmp_13, (str) value_11, (str) formatted_6),
+                    ((str) tmp_14, (str) value_12, (str) _str_19, (str) snk_u, (str) tmp_15,
+                    (str) value_13, (Any) x));
     // L28: print("%s %s %s" % (a, g, [b]))
     str _str_1 = dyn_percent_order::a->str_();  SNK_KEEP(_str_1); SNK_CHECK(28);
     Int tmp_1 = py::int_text(dyn_percent_order::g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    str tmp_2 =
-            py::dyn::as_str(py::dyn::str_text(py::box(list<Any>{py::box(dyn_percent_order::b)})));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+    str tmp_2 = str(repr_text(list<A*>{dyn_percent_order::b}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
     str value_1 = py::format(_str_1, " ", tmp_1, " ", tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(28);
     py::print(value_1);  SNK_CHECK_GC(28);
     // L29: print("%s %s %d" % (a, g, g))
-    Any tmp_3 = py::dyn::mod(py::box(str("%s %s %d")),
-            py::box(std::tuple<A*, Int, Int>{dyn_percent_order::a, dyn_percent_order::g,
-            dyn_percent_order::g}));  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
-    py::print(tmp_3);  SNK_CHECK_GC(29);
+    A* arg1 = dyn_percent_order::a;  SNK_KEEP(arg1);
+    Int arg2 = dyn_percent_order::g;  SNK_KEEP(arg2);
+    Int arg3 = dyn_percent_order::g;  SNK_KEEP(arg3);
+    str _str_2 = arg1->str_();  SNK_KEEP(_str_2); SNK_CHECK(29);
+    Int tmp_3 = py::int_text(arg2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
+    str tmp_4 = py::format_int(arg3, "d");  SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
+    str value_2 = py::format(_str_2, " ", tmp_3, " ", tmp_4);  SNK_KEEP(value_2); SNK_CHECK_GC(29);
+    str formatted = value_2;  SNK_KEEP(formatted);
+    py::print(formatted);  SNK_CHECK_GC(29);
     // L30: print("%s %d" % (a, a.n))
-    Any tmp_4 = py::dyn::mod(py::box(str("%s %d")),
-            py::box(std::pair<A*, Int>{dyn_percent_order::a, dyn_percent_order::a->n}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
-    py::print(tmp_4);  SNK_CHECK_GC(30);
+    A* arg1_2 = dyn_percent_order::a;  SNK_KEEP(arg1_2);
+    Int arg2_2 = dyn_percent_order::a->n;  SNK_KEEP(arg2_2);
+    str _str_3 = arg1_2->str_();  SNK_KEEP(_str_3); SNK_CHECK(30);
+    str tmp_5 = py::format_int(arg2_2, "d");  SNK_KEEP(tmp_5); SNK_CHECK_GC(30);
+    str formatted_2 = py::format(_str_3, " ", tmp_5);  SNK_KEEP(formatted_2); SNK_GC();
+    py::print(formatted_2);  SNK_CHECK_GC(30);
     // L31: print("%s %s" % (a, a.n))
-    str _str_2 = dyn_percent_order::a->str_();  SNK_KEEP(_str_2); SNK_CHECK(31);
-    str value_2 = py::format(_str_2, " ", dyn_percent_order::a->n);
-            SNK_KEEP(value_2); SNK_CHECK_GC(31);
-    py::print(value_2);  SNK_CHECK_GC(31);
+    str _str_4 = dyn_percent_order::a->str_();  SNK_KEEP(_str_4); SNK_CHECK(31);
+    str value_3 = py::format(_str_4, " ", dyn_percent_order::a->n);
+            SNK_KEEP(value_3); SNK_CHECK_GC(31);
+    py::print(value_3);  SNK_CHECK_GC(31);
     // L32: print("%s%% %r %s" % (a, b, g))
-    str _str_3 = dyn_percent_order::a->str_();  SNK_KEEP(_str_3); SNK_CHECK(32);
-    str tmp_5 = str(repr_text(dyn_percent_order::b));  SNK_KEEP(tmp_5); SNK_CHECK_GC(32);
-    str value_3 = py::format(_str_3, "% ", tmp_5, " ", dyn_percent_order::g);
-            SNK_KEEP(value_3); SNK_CHECK_GC(32);
-    py::print(value_3);  SNK_CHECK_GC(32);
+    str _str_5 = dyn_percent_order::a->str_();  SNK_KEEP(_str_5); SNK_CHECK(32);
+    str tmp_6 = str(repr_text(dyn_percent_order::b));  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
+    str value_4 = py::format(_str_5, "% ", tmp_6, " ", dyn_percent_order::g);
+            SNK_KEEP(value_4); SNK_CHECK_GC(32);
+    py::print(value_4);  SNK_CHECK_GC(32);
     // L33: print("%5s|%-5.2s|%s" % (a, b, g + 1))
-    str _str_4 = dyn_percent_order::a->str_();  SNK_KEEP(_str_4); SNK_CHECK(33);
-    str tmp_6 = py::format_str(_str_4, ">5");  SNK_KEEP(tmp_6); SNK_GC();
-    str _str_5 = dyn_percent_order::b->str_();  SNK_KEEP(_str_5); SNK_CHECK(33);
-    str tmp_7 = py::format_str(_str_5, "<5.2");  SNK_KEEP(tmp_7); SNK_GC();
-    str value_4 = py::format(tmp_6, "|", tmp_7, "|", dyn_percent_order::g + 1);
-            SNK_KEEP(value_4); SNK_CHECK_GC(33);
-    py::print(value_4);  SNK_CHECK_GC(33);
+    str _str_6 = dyn_percent_order::a->str_();  SNK_KEEP(_str_6); SNK_CHECK(33);
+    str tmp_7 = py::format_str(_str_6, ">5");  SNK_KEEP(tmp_7); SNK_GC();
+    str _str_7 = dyn_percent_order::b->str_();  SNK_KEEP(_str_7); SNK_CHECK(33);
+    str tmp_8 = py::format_str(_str_7, "<5.2");  SNK_KEEP(tmp_8); SNK_GC();
+    str value_5 = py::format(tmp_7, "|", tmp_8, "|", dyn_percent_order::g + 1);
+            SNK_KEEP(value_5); SNK_CHECK_GC(33);
+    py::print(value_5);  SNK_CHECK_GC(33);
     // L34: print("%100s %s" % (a, g))
-    Any tmp_8 = py::dyn::mod(py::box(str("%100s %s")),
-            py::box(std::pair<A*, Int>{dyn_percent_order::a, dyn_percent_order::g}));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
-    py::print(tmp_8);  SNK_CHECK_GC(34);
+    A* arg1_3 = dyn_percent_order::a;  SNK_KEEP(arg1_3);
+    Int arg2_3 = dyn_percent_order::g;  SNK_KEEP(arg2_3);
+    str _str_8 = arg1_3->str_();  SNK_KEEP(_str_8); SNK_CHECK(34);
+    str value_6 = py::format(py::format_str(_str_8, ">100"), " ", arg2_3);
+            SNK_KEEP(value_6); SNK_CHECK_GC(34);
+    str formatted_3 = value_6;  SNK_KEEP(formatted_3);
+    py::print(formatted_3);  SNK_CHECK_GC(34);
     // L35: print("%.100s %s" % (a, g))
-    Any tmp_9 = py::dyn::mod(py::box(str("%.100s %s")),
-            py::box(std::pair<A*, Int>{dyn_percent_order::a, dyn_percent_order::g}));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
-    py::print(tmp_9);  SNK_CHECK_GC(35);
+    A* arg1_4 = dyn_percent_order::a;  SNK_KEEP(arg1_4);
+    Int arg2_4 = dyn_percent_order::g;  SNK_KEEP(arg2_4);
+    str _str_9 = arg1_4->str_();  SNK_KEEP(_str_9); SNK_CHECK(35);
+    str value_7 = py::format(py::format_str(_str_9, ".100"), " ", arg2_4);
+            SNK_KEEP(value_7); SNK_CHECK_GC(35);
+    str formatted_4 = value_7;  SNK_KEEP(formatted_4);
+    py::print(formatted_4);  SNK_CHECK_GC(35);
     // L36: print("%+s %05s %s" % (a, b, g))
-    str _str_6 = dyn_percent_order::a->str_();  SNK_KEEP(_str_6); SNK_CHECK(36);
-    str _str_7 = dyn_percent_order::b->str_();  SNK_KEEP(_str_7); SNK_CHECK(36);
-    str tmp_10 = py::format_str(_str_7, ">5");  SNK_KEEP(tmp_10); SNK_GC();
-    str value_5 = py::format(_str_6, " ", tmp_10, " ", dyn_percent_order::g);
-            SNK_KEEP(value_5); SNK_CHECK_GC(36);
-    py::print(value_5);  SNK_CHECK_GC(36);
+    str _str_10 = dyn_percent_order::a->str_();  SNK_KEEP(_str_10); SNK_CHECK(36);
+    str _str_11 = dyn_percent_order::b->str_();  SNK_KEEP(_str_11); SNK_CHECK(36);
+    str tmp_9 = py::format_str(_str_11, ">5");  SNK_KEEP(tmp_9); SNK_GC();
+    str value_8 = py::format(_str_10, " ", tmp_9, " ", dyn_percent_order::g);
+            SNK_KEEP(value_8); SNK_CHECK_GC(36);
+    py::print(value_8);  SNK_CHECK_GC(36);
     // L37: print("%s %s %s" % (a, b, a))
-    str _str_8 = dyn_percent_order::a->str_();  SNK_KEEP(_str_8); SNK_CHECK(37);
-    str _str_9 = dyn_percent_order::b->str_();  SNK_KEEP(_str_9); SNK_CHECK(37);
-    str _str_10 = dyn_percent_order::a->str_();  SNK_KEEP(_str_10); SNK_CHECK(37);
-    py::print(py::format(_str_8, " ", _str_9, " ", _str_10));  SNK_CHECK_GC(37);
+    str _str_12 = dyn_percent_order::a->str_();  SNK_KEEP(_str_12); SNK_CHECK(37);
+    str _str_13 = dyn_percent_order::b->str_();  SNK_KEEP(_str_13); SNK_CHECK(37);
+    str _str_14 = dyn_percent_order::a->str_();  SNK_KEEP(_str_14); SNK_CHECK(37);
+    py::print(py::format(_str_12, " ", _str_13, " ", _str_14));  SNK_CHECK_GC(37);
     // L38: print("%s %x %s" % (g, g, a))
-    Any tmp_11 = py::dyn::mod(py::box(str("%s %x %s")),
-            py::box(std::tuple<Int, Int, A*>{dyn_percent_order::g, dyn_percent_order::g,
-            dyn_percent_order::a}));  SNK_KEEP(tmp_11); SNK_CHECK_GC(38);
-    py::print(tmp_11);  SNK_CHECK_GC(38);
-    dyn_percent_order::t = py::stored_global<Any>(
-            py::box(std::tuple<Any, Any, Any>{py::box(dyn_percent_order::a),
-            py::box(dyn_percent_order::g), py::box(dyn_percent_order::b)}));  SNK_GC();
+    Int tmp_10 = py::int_text(dyn_percent_order::g);  SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
+    str tmp_11 = py::format_int(dyn_percent_order::g, "x");  SNK_KEEP(tmp_11); SNK_GC();
+    str _str_15 = dyn_percent_order::a->str_();  SNK_KEEP(_str_15); SNK_CHECK(38);
+    str value_9 = py::format(tmp_10, " ", tmp_11, " ", _str_15);
+            SNK_KEEP(value_9); SNK_CHECK_GC(38);
+    py::print(value_9);  SNK_CHECK_GC(38);
+    dyn_percent_order::t = py::stored_global<std::tuple<A*, Int, A*>>(
+            std::tuple<A*, Int, A*>{dyn_percent_order::a, dyn_percent_order::g,
+            dyn_percent_order::b});
     // L40: print("%s %s %s" % t, g)
-    Any held40 = py::dyn::mod(py::box(str("%s %s %s")), dyn_percent_order::t);
-            SNK_KEEP(held40); SNK_CHECK_GC(40);
-    Int held40_2 = dyn_percent_order::g;  SNK_KEEP(held40_2);
-    py::print(held40, held40_2);  SNK_CHECK_GC(40);
+    std::tuple<A*, Int, A*> arg0 = dyn_percent_order::t;  SNK_KEEP(arg0);
+    A* arg1_5 = std::get<0>(arg0);  SNK_KEEP(arg1_5);
+    Int arg2_5 = std::get<1>(arg0);  SNK_KEEP(arg2_5);
+    A* arg3_2 = std::get<2>(arg0);  SNK_KEEP(arg3_2);
+    str _str_16 = arg1_5->str_();  SNK_KEEP(_str_16); SNK_CHECK(40);
+    Int tmp_12 = py::int_text(arg2_5);  SNK_KEEP(tmp_12); SNK_CHECK_GC(40);
+    str _str_17 = arg3_2->str_();  SNK_KEEP(_str_17); SNK_CHECK(40);
+    str value_10 = py::format(_str_16, " ", tmp_12, " ", _str_17);
+            SNK_KEEP(value_10); SNK_CHECK_GC(40);
+    str formatted_5 = value_10;  SNK_KEEP(formatted_5);
+    py::print(formatted_5, dyn_percent_order::g);  SNK_CHECK_GC(40);
     // L41: print("%s %*d %s" % (a, 5, g, g))
-    Any tmp_12 = py::dyn::mod(py::box(str("%s %*d %s")),
-            py::box(std::tuple<A*, Int, Int, Int>{dyn_percent_order::a, 5, dyn_percent_order::g,
-            dyn_percent_order::g}));  SNK_KEEP(tmp_12); SNK_CHECK_GC(41);
-    py::print(tmp_12);  SNK_CHECK_GC(41);
+    A* arg1_6 = dyn_percent_order::a;  SNK_KEEP(arg1_6);
+    Int arg3_3 = dyn_percent_order::g;  SNK_KEEP(arg3_3);
+    Int arg4 = dyn_percent_order::g;  SNK_KEEP(arg4);
+    str _str_18 = arg1_6->str_();  SNK_KEEP(_str_18); SNK_CHECK(41);
+    str tmp_13 = py::format_int(arg3_3, py::format(py::percent_spec("", "d", "d", 5, false, 0)));
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(41);
+    str value_11 = py::format(_str_18, " ", tmp_13, " ", arg4);
+            SNK_KEEP(value_11); SNK_CHECK_GC(41);
+    str formatted_6 = value_11;  SNK_KEEP(formatted_6);
+    py::print(formatted_6);  SNK_CHECK_GC(41);
     dyn_percent_order::fmt = py::stored_global<str>("%s %s");
     // L43: print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
-    str tmp_13 = str(repr_text(dyn_percent_order::a));  SNK_KEEP(tmp_13); SNK_CHECK_GC(43);
-    str value_6 = py::format(tmp_13, dyn_percent_order::g);  SNK_KEEP(value_6); SNK_CHECK_GC(43);
-    str held43 = value_6;  SNK_KEEP(held43);
-    Any held43_2 = py::dyn::mod(py::box(str("%s")), py::box(dyn_percent_order::a));
-            SNK_KEEP(held43_2); SNK_CHECK_GC(43);
-    Int held43_3 = dyn_percent_order::g;  SNK_KEEP(held43_3);
-    py::print_in_turn(held43, held43_2, held43_3);  SNK_CHECK_GC(43);
+    str tmp_14 = str(repr_text(dyn_percent_order::a));  SNK_KEEP(tmp_14); SNK_CHECK_GC(43);
+    str value_12 = py::format(tmp_14, dyn_percent_order::g);  SNK_KEEP(value_12); SNK_CHECK_GC(43);
+    str _str_19 = dyn_percent_order::a->str_();  SNK_KEEP(_str_19); SNK_CHECK(43);
+    str snk_u = py::format(_str_19);  SNK_KEEP(snk_u); SNK_GC();
+    py::print(value_12, snk_u, dyn_percent_order::g);  SNK_CHECK_GC(43);
     // L44: print("%s: %s" % ([a, b], g), shown)
-    str tmp_14 =
-            py::dyn::as_str(py::dyn::str_text(
-            py::box(list<Any>{py::box(dyn_percent_order::a), py::box(dyn_percent_order::b)})));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(44);
-    str value_7 = py::format(tmp_14, ": ", dyn_percent_order::g);
-            SNK_KEEP(value_7); SNK_CHECK_GC(44);
-    py::print(value_7, dyn_percent_order::shown);  SNK_CHECK_GC(44);
+    str tmp_15 = str(repr_text(list<A*>{dyn_percent_order::a, dyn_percent_order::b}));
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(44);
+    str value_13 = py::format(tmp_15, ": ", dyn_percent_order::g);
+            SNK_KEEP(value_13); SNK_CHECK_GC(44);
+    py::print(value_13, dyn_percent_order::shown);  SNK_CHECK_GC(44);
 
     dyn_percent_order::f(py::box(str("é")), py::box(Int(2)));  SNK_CHECK_GC(51);
     // L52: f(2.5, {"a": (1, "b")})
     Any x = py::box(2.5);  SNK_KEEP(x); SNK_GC();
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("b"))})});
-            SNK_DROP(_str_1, _str_10, _str_2, _str_3, _str_4, _str_5, _str_6, _str_7);
-            SNK_DROP(_str_8, _str_9, held40, held43_2, held43, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, value_1, value_2, value_3, value_4, value_5, value_6);
-            SNK_DROP(value_7); SNK_CHECK(52); SNK_GC_WITH(tmp_15);
-    dyn_percent_order::f(x, tmp_15);  SNK_CHECK(52);
+            SNK_DROP(_str_1, _str_10, _str_11, _str_12, _str_13, _str_14, _str_15, _str_16);
+            SNK_DROP(_str_17, _str_18, _str_19, _str_2, _str_3, _str_4, _str_5, _str_6);
+            SNK_DROP(_str_7, _str_8, _str_9, arg0, arg1, arg1_2, arg1_3, arg1_4);
+            SNK_DROP(arg1_5, arg1_6, arg3_2, formatted, formatted_2, formatted_3, formatted_4);
+            SNK_DROP(formatted_5, formatted_6, snk_u, tmp_11, tmp_13, tmp_14, tmp_15, tmp_2);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, value_1, value_10);
+            SNK_DROP(value_11, value_12, value_13, value_2, value_3, value_4, value_5, value_6);
+            SNK_DROP(value_7, value_8, value_9); SNK_CHECK(52); SNK_GC_WITH(tmp_16);
+    dyn_percent_order::f(x, tmp_16);  SNK_CHECK(52);
     dyn_percent_order::f(py::box(py::bytes_literal<"x">()), py::box(true));
             SNK_DROP(x); SNK_CHECK_GC(53);
     dyn_percent_order::f(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
@@ -233,12 +264,12 @@ void snk_h_init()
     }
 }
 
-// L0: g = 65 shown = 0 class A:
+// L4: g = 65 shown = 0 class A:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dyn_percent_order::snk_h_init();  SNK_CHECK(0);
+    dyn_percent_order::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

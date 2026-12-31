@@ -39,17 +39,18 @@ Any f(Any x)
     SNK_DEF("f", 14, Any);
 
     static constinit const py::dyn::Site site_c_1{"c"};
+    static constinit const py::dyn::Site site_c_2{"c"};
     bool matched = false;  SNK_ROOTS(x, (Any) part_object);
     if (py::any_is_object<D>(x)) {
         Any part_object = x;  SNK_KEEP(part_object);
         // L16: D(q)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("c"))});
+        Any tmp_1 = py::box(py::dyn::hasattr_of(site_c_1, part_object));
                 SNK_CHECK(16); SNK_GC_WITH(tmp_1);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(16);
         if (tmp_2) {
             Any q = py::dyn::is_exactly<E>(part_object) ? py::box(py::dyn::as_a<E>(part_object)->c)
                     : py::dyn::is_a<D>(part_object) ? py::box(py::dyn::as_a<D>(part_object)->c)
-                    : py::dyn::getattr(site_c_1, part_object);  SNK_CHECK(16); SNK_GC_WITH(q);
+                    : py::dyn::getattr(site_c_2, part_object);  SNK_CHECK(16); SNK_GC_WITH(q);
             matched = true;
             return q;
         }
@@ -68,14 +69,15 @@ Any g(E* x)
     SNK_DEF("g", 18, Any);
 
     static constinit const py::dyn::Site site_a_1{"a"};
+    static constinit const py::dyn::Site site_a_2{"a"};
     bool matched = false;
-    Any part_object = py::box(x);  SNK_GC_WITH(x, part_object);  SNK_ROOTS(x, part_object);
+    Any part_object = py::box(x);  SNK_GC_WITH(x, part_object);  SNK_ROOTS(part_object);
     // L20: E(q)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("a"))});
-            SNK_DROP(x); SNK_CHECK(20); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_a_1, part_object));
+            SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(20);
     if (tmp_2) {
-        Any q = py::dyn::getattr(site_a_1, part_object);  SNK_CHECK(20);
+        Any q = py::dyn::getattr(site_a_2, part_object);  SNK_CHECK(20);
         matched = true;
         return q;
     }
@@ -92,14 +94,15 @@ Any h(G* x)
     SNK_DEF("h", 22, Any);
 
     static constinit const py::dyn::Site site_b_1{"b"};
+    static constinit const py::dyn::Site site_b_2{"b"};
     bool matched = false;
-    Any part_object = py::box(x);  SNK_GC_WITH(x, part_object);  SNK_ROOTS(x, part_object);
+    Any part_object = py::box(x);  SNK_GC_WITH(x, part_object);  SNK_ROOTS(part_object);
     // L24: G(q)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("b"))});
-            SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_b_1, part_object));
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(24);
     if (tmp_2) {
-        Any q = py::dyn::getattr(site_b_1, part_object);  SNK_CHECK(24);
+        Any q = py::dyn::getattr(site_b_2, part_object);  SNK_CHECK(24);
         matched = true;
         return q;
     }

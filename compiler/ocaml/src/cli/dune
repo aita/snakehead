@@ -15,4 +15,17 @@
   repl_chunk
   hir
   hirjson
-  unix))
+  host))
+
+; What the files of the standard modules are kept by (Semantic.Library_store): the source of all that they come from
+(rule
+ (targets compiler_digest.ml)
+ (deps
+  (glob_files ../syntax/*.ml)
+  (glob_files ../hir/*.ml)
+  (glob_files ../h1/*.ml)
+  (glob_files ../semantic/*.ml))
+ (action
+  (with-stdout-to
+   %{targets}
+   (run ../digest/digest.exe %{deps}))))

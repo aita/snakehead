@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::flow_kept_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::str;
 
 }  // namespace snk::flow_kept_dynamic
 
@@ -47,25 +47,25 @@ struct Sheets : Object {
 
 // L23: def key(x):
 struct key_closure_0 {
-    Any xs;
-    Any operator()(Any x);
+    list<Int> xs;
+    Int operator()(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def grow(xs):
-Any grow(Any xs);
+fn<Int(Int)> grow(list<Int> xs);
 
 // L32: def key(x):
 struct key_closure_1 {
     static constexpr bool made_anew = true;
-    Any operator()(Any x);
+    Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L31: def plain(xs):
-Any plain(Any xs);
+fn<Int(Int)> plain(list<Int> xs);
 
 // L38: def main():
 void main();

@@ -121,7 +121,7 @@ void snk_h_top()
         }
     }
     // L42: print([x.label() for x in [A(), B(), C(), D()]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<A*>{py::make<A>(), py::make<B>(), py::make<C>(), py::make<D>()};
                 SNK_KEEP(held_2);

@@ -1,10 +1,11 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
-58 444 def copysign(x: float, y: float, /) -> float:
+60 444 def copysign(x: float, y: float, /) -> float:
 file math.impl.cpp ../../stdlib/math.py
-47 46 inf: Final = float("inf")
-55 47 nan: Final = float("nan")
-61 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file value_dataclass_own_eq.cppm value_dataclass_own_eq.py
 35 12 class Never:
 64 23 class Close:

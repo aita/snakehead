@@ -93,6 +93,16 @@ let names_later (ordered : item list) (classes : cls list) (c : cls) (methods : 
 
 let out_of_line ordered classes (c : cls) = names_later ordered classes c c.methods
 
+(* The type arguments that a body calls the function [f] with. *)
+let rec own_types (f : func) (body : stmt list) =
+  let rec e (x : expr) =
+    (match x.e with
+     | Call (Generic (g, tys), _, _) | GenericRef (g, tys) when g.name = f.name && g.fmod = f.fmod -> [ tys ]
+     | Closure c -> own_types f c.body
+     | _ -> [])
+    @ List.concat_map e (Hir.children x) in
+  List.concat_map e (Hir.block_exprs body)
+
 (* The functions of the module called before their definition: they need prototypes. *)
 let used_early (m : module_) =
   let defined = Hashtbl.create 16 in
@@ -110,6 +120,11 @@ let used_early (m : module_) =
   List.iter (function
       | IFunc f ->
         List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) && g.name <> f.name then Hashtbl.replace used_early g.name g) (calls_in f.body);
+        (* (one checked once for each type, whose body for one calls the one for a type after it: C++ takes no specialisation after the call) *)
+        let rec later = function
+          | [] -> false
+          | (_, (one : func)) :: rest -> List.exists (fun tys -> List.exists (fun (ts, _) -> List.map cty ts = List.map cty tys) rest) (own_types f one.body) || later rest in
+        if later f.mono then Hashtbl.replace used_early f.name f;
         (* (a template's own inner function that calls it: its struct is a template too, before the function) *)
         if f.fast.type_params <> [] && List.memq f (calls_in ~closures_only:true f.body) then Hashtbl.replace used_early f.name f;
         Hashtbl.replace defined f.name ()
@@ -123,7 +138,8 @@ let used_early (m : module_) =
 let forward_classes (m : module_) used_early =
   let seen = Hashtbl.create 16 and forward = ref [] in
   let note_ty t = List.iter (fun (c : cls) -> if not (Hashtbl.mem seen c.cname) && not (List.memq c !forward) then forward := !forward @ [ c ]) (classes_in_ty [] t) in
-  Hashtbl.iter (fun _ (g : func) -> List.iter (fun p -> note_ty p.pty) g.fsig.params; note_ty g.fsig.ret) used_early;
+  let note_sig (g : func) = List.iter (fun p -> note_ty p.pty) g.fsig.params; note_ty g.fsig.ret in
+  Hashtbl.iter (fun _ (g : func) -> note_sig g; List.iter (fun (_, one) -> note_sig one) g.mono) used_early;
   List.iter (function
       | IClass c ->
         Hashtbl.replace seen c.cname ();   (* named in its own body: declared by `struct C {` *)

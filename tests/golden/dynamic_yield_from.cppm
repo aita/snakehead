@@ -28,6 +28,8 @@ using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::KeyE
 
 export namespace snk::dynamic_yield_from {
 
+struct It;
+
 // L42: class It:
 struct It : Object {
     static const py::GcType gc_type;
@@ -35,14 +37,13 @@ struct It : Object {
     std::int64_t n{};
     Any dyn_attrs_{};
 
-    // L43: def __init__(self):
     SNK_SMALL void init_();
 
-    // L46: def __iter__(self):
     SNK_SMALL It* snk_u_ZuZuiter_Zu();
 
-    // L49: def __next__(self):
     Int snk_u_ZuZunext_Zu();
+
+    SNK_SMALL Iterator<Int>* _snk_iterate();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,10 +69,12 @@ inline Any f{};
 inline bool snk_h_set_f{};
 inline Any g{};
 inline bool snk_h_set_g{};
+inline Any c{};
+inline bool snk_h_set_c{};
 inline Any _dyn_f_67_0{};
 inline bool snk_h_set_Zudyn_f_67_0{};
-inline const py::Descriptor* c{};
-inline bool snk_h_set_c{};
+inline const py::Descriptor* _dyn_c_79_0{};
+inline bool snk_h_set_Zudyn_c_79_0{};
 
 // L6: def gen():
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -192,7 +195,6 @@ struct flat final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any x;
     Any y;
-    Any _dyn_y_89_8;
     bool or_1;
     bool tmp_1;
     Iterator<Any>* tmp_2 = nullptr;
@@ -231,9 +233,9 @@ struct two final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Any x;
-    Any b;
     Any a;
     Any snk_h_from_it;
+    Any b;
     Any tmp_1;
     bool tmp_2;
     dynamic_yield_from::flat* inner_1 = nullptr;
@@ -347,6 +349,32 @@ struct bad final : Generator<Int, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L49: ef __next__(self):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct It_Zusnk_iterate final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    It* self = nullptr;
+    Int _snk_value;
+    bool returning = false;
+
+    explicit It_Zusnk_iterate(It* self);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Int& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L29: def use(g, *vs):
 Any use(Any g, tuple_of<Any> _dyn_vs);
 
@@ -355,6 +383,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, f);
     py::trace(tracer, g);
+    py::trace(tracer, c);
     py::trace(tracer, _dyn_f_67_0);
 }
 

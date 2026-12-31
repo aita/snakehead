@@ -130,13 +130,31 @@ void g()
     } SNK_END_TRY
 }
 
+str lambda_closure_0::operator()(Int key)
+{
+    SNK_DEF("<lambda>", 26, str);
+
+    // L26: str
+    str tmp_1 = py::to_str(key);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+    return tmp_1;
+}
+
+str lambda_closure_1::operator()(Int key)
+{
+    SNK_DEF("<lambda>", 26, str);
+
+    // L26: str
+    str tmp_1 = py::to_str(key);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+    return tmp_1;
+}
+
 // dynamic_random_sample_given.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
-    ::snk::random::snk_h_init();  SNK_CHECK(2);
+    ::snk::random::snk_h_init();  SNK_CHECK(0);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(2);
 
     dynamic_random_sample_given::f("gen",
@@ -194,12 +212,12 @@ void snk_h_init()
     }
 }
 
-// L2: import random def gen():
+// L0: import random def gen():
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_random_sample_given::snk_h_init();  SNK_CHECK(2);
+    dynamic_random_sample_given::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -210,5 +228,9 @@ void gen::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_random_sample_given

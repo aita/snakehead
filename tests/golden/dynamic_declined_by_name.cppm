@@ -6,7 +6,10 @@
 // does not read like the Python.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_declined_by_name;
@@ -16,13 +19,35 @@ import snakehead;
 namespace snk::dynamic_declined_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_declined_by_name
 
 export namespace snk::dynamic_declined_by_name {
-
-inline constexpr const char* snk_file_ = "dynamic_declined_by_name.py";
 
 // L7: class A:
 struct A : Object {
@@ -43,7 +68,7 @@ struct A : Object {
     SNK_SMALL Int operator/(Any o);
 
     // L19: def __add__(self, o) -> bool:
-    bool operator+(Int o);
+    SNK_SMALL bool operator+(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,7 +106,7 @@ struct M : Object {
     SNK_SMALL bool eq_(Any o);
 
     // L64: def __lt__(self, o):
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZult_Zu(M* o);
 
     // L67: def __ne__(self, o):
     SNK_SMALL bool ne_(Any o);
@@ -92,40 +117,22 @@ struct M : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any x{};
+inline bool snk_h_set_x{};
 inline Any f{};
 inline bool snk_h_set_f{};
 inline A* a{};
 inline bool snk_h_set_a{};
-inline Any x{};
-inline bool snk_h_set_x{};
+inline Any _dyn_x_86_0{};
+inline bool snk_h_set_Zudyn_x_86_0{};
 inline M* o{};
 inline bool snk_h_set_o{};
 
-template <class U> SNK_SMALL Int div(A* a, U b);
+// L35: def div(a, b):
+SNK_SMALL Int div(A* a, A* b);
 
-template <> inline Int div<Int>(A* a, Int b)
-{
-    SNK_DEF("div", 35, Int);
-
-    // L36: return a / b
-    Any tmp_1 = py::box(a);  SNK_CHECK(36); SNK_GC_WITH(a, b, tmp_1);  SNK_ROOTS(b, tmp_1);
-    Any tmp_2 = py::dyn::truediv(tmp_1, py::box(b));
-            SNK_DROP(b, tmp_1); SNK_CHECK(36); SNK_GC_WITH(tmp_2);
-    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_CHECK(36); SNK_GC_WITH(tmp_3);
-    return tmp_3;
-}
-
-template <> inline Int div<A*>(A* a, A* b)
-{
-    SNK_DEF("div", 35, Int);
-
-    // L36: return a / b
-    Any tmp_1 = py::box(a);  SNK_CHECK(36); SNK_GC_WITH(b, tmp_1);
-    Any tmp_2 = py::box(b);  SNK_CHECK(36); SNK_GC_WITH(tmp_1, tmp_2);
-    Any tmp_3 = py::dyn::truediv(tmp_1, tmp_2);  SNK_CHECK(36);
-    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(36); SNK_GC_WITH(tmp_4);
-    return tmp_4;
-}
+// L35: def div(a, b):
+Int snk_h_ov200_div(A* a, Int b);
 
 // L39: def add(a, b):
 SNK_SMALL bool add(A* a, Int b);
@@ -140,7 +147,7 @@ SNK_SMALL Any eq(Any a, Any b);
 SNK_SMALL Any le(Any a, Any b);
 
 // L94: def lt(a, b):
-Any lt(M* a, M* b);
+std::variant<bool, str> lt(M* a, M* b);
 
 // L104: def taken(o):
 SNK_SMALL Any taken(Any o);
@@ -148,9 +155,10 @@ SNK_SMALL Any taken(Any o);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, x);
     py::trace(tracer, f);
     py::trace(tracer, a);
-    py::trace(tracer, x);
+    py::trace(tracer, _dyn_x_86_0);
     py::trace(tracer, o);
 }
 

@@ -99,13 +99,13 @@ void C::trace_fields(py::Tracer& t) const
     py::trace(t, this->next);
 }
 
-SNK_CLASS_TABLES(C, "C", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(C, "C", "__main__");
 
 void Free::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Free, "Free", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Free, "Free", "__main__");
 
 }  // namespace snk::threads_unshared_fixed

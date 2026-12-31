@@ -177,10 +177,10 @@ template <class T> bool merge<T>::snk_h_step(T& out)
         return py::detail::already_running();
     case 0:
         direction = (reverse ? Int(-1) : Int(1)).value();
-        values = list<T>();
-        orders = list<Int>();
-        sources = list<Iterator<T>*>();
-        h = list<Int>();
+        values = list<T>::to_fill();
+        orders = list<Int>::to_fill();
+        sources = list<Iterator<T>*>::to_fill();
+        h = list<Int>::to_fill();
         order = 0;
         iterable_seq_1 = iterables;
         iterable_it_1 = iterable_seq_1.begin();
@@ -450,9 +450,9 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
     SNK_LIB_FRAME(list<T>);
 
     if (n <= 0) {
-        return list<T>();
+        return list<T>::to_fill();
     }
-    list<T> comp;
+    list<T> comp = list<T>::to_fill();
     T x = py::unset<T>();
     // L104: [x for x in iterable]
     Iterator<T>* generator_1 = iterable;
@@ -471,7 +471,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
             T tmp_1 = py::list_min(items);  SNK_CHECK(106);
             value_1 = list<T>{tmp_1};
         } else {
-            value_1 = list<T>();
+            value_1 = list<T>::to_fill();
         }
         return value_1;
     }
@@ -479,15 +479,9 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
         return py::sorted(items, false).slice(0, n);
     }
     list<T> values = items.slice(0, n);  SNK_KEEP(values);
-    list<Int> comp_2;
-    for (std::int64_t i_2 = 0; i_2 < n.value(); i_2++) {
-        comp_2.append(py::small(i_2));
-    }
+    list<Int> comp_2 = py::range_list(0, n, 1);
     list<Int> orders = comp_2;  SNK_KEEP(orders);
-    list<Int> comp_3;
-    for (std::int64_t i_3 = 0; i_3 < n.value(); i_3++) {
-        comp_3.append(py::small(i_3));
-    }
+    list<Int> comp_3 = py::range_list(0, n, 1);
     list<Int> h = comp_3;  SNK_KEEP(h);
     // L112: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, True)
@@ -545,9 +539,9 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
     SNK_LIB_FRAME(list<T>);
 
     if (n <= 0) {
-        return list<T>();
+        return list<T>::to_fill();
     }
-    list<T> comp;
+    list<T> comp = list<T>::to_fill();
     T x = py::unset<T>();
     // L139: [x for x in iterable]
     Iterator<T>* generator_1 = iterable;
@@ -566,7 +560,7 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
             T tmp_1 = py::list_max(items);  SNK_CHECK(141);
             value_1 = list<T>{tmp_1};
         } else {
-            value_1 = list<T>();
+            value_1 = list<T>::to_fill();
         }
         return value_1;
     }
@@ -574,15 +568,12 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
         return py::sorted(items, true).slice(0, n);
     }
     list<T> values = items.slice(0, n);  SNK_KEEP(values);
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     for (std::int64_t i_2 = 0; i_2 < n.value(); i_2++) {
         comp_2.append(py::small(-i_2));
     }
     list<Int> orders = comp_2;  SNK_KEEP(orders);
-    list<Int> comp_3;
-    for (std::int64_t i_3 = 0; i_3 < n.value(); i_3++) {
-        comp_3.append(py::small(i_3));
-    }
+    list<Int> comp_3 = py::range_list(0, n, 1);
     list<Int> h = comp_3;  SNK_KEEP(h);
     // L147: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, False)
@@ -698,7 +689,7 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
 
     // L167: ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e],
     //         orders[e]))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS_IN(py::ctx(), h, values, orders, comp, (Int) e, (T) item_1,
                     (list<Int>) ranked, (list<double>) comp_2, (list<double>) rank,
                     (list<Int>) entries);
@@ -712,7 +703,7 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
     }
     comp.sort_by(lambda_closure_0<T>{values, orders}, false);  SNK_DROP(orders); SNK_CHECK(167);
     list<Int> ranked = comp;  SNK_KEEP(ranked); SNK_DROP(comp);
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::with_room(py::room_of(values));  SNK_KEEP(comp_2);
     for (T ZuZu168_11 : values) {
         // L168: [float("nan") for _ in values]
         double tmp_1 = py::parse_float("nan");  SNK_CHECK(168);
@@ -723,14 +714,14 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
         SNK_REQUIRE(rank.put(ranked.unchecked(r), static_cast<double>(r)), 170);
     }
             SNK_DROP(ranked);
-    list<Int> comp_3;
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(h));
     for (Int e_2 : h) {
         comp_3.append(e_2);
     }
             SNK_DROP(h);
     list<Int> entries = comp_3;  SNK_KEEP(entries);
     entries.sort_by(lambda_closure_1<T>{rank}, reverse);  SNK_CHECK(172);
-    list<T> comp_4;
+    list<T> comp_4 = list<T>::with_room(py::room_of(entries));
     for (Int e_3 : entries) {
         // L173: [values[e] for e in entries]
         T item_2 = py::unfilled<T>();
@@ -919,7 +910,7 @@ template <class T> list<T> _take(Iterator<T>* it)
         return list<T>{x};
     }
             SNK_CHECK(391);
-    return list<T>();
+    return list<T>::to_fill();
 }
 
 }  // namespace snk::heapq

@@ -33,7 +33,13 @@ from syntax.dynamic_classes import (
     special_attr,
     special_def,
 )
-from syntax.dynamic_clauses import ComputedHandlers, ExceptNames, OwnMatchArgs, StarredLambdas
+from syntax.dynamic_clauses import (
+    ComputedHandlers,
+    ExceptNames,
+    OwnMatchArgs,
+    SpecialGetattrs,
+    StarredLambdas,
+)
 from syntax.dynamic_forms import CachedProperties, UnionAliases
 from syntax.dynamic_methods import DecoratedMethods, SubclassHooks, named_factories
 from syntax.early_names import built_ins_first, clause_names
@@ -879,6 +885,8 @@ def slots_of(c: ClassDef) -> list[Stmt]:
         match s.s:
             case FunctionDef() as f:
                 add_all(stored, assigned_fields(False, f.body))
+            case AnnAssign(Expr(e=Name(n))):   # a field that the body declares
+                stored[n] = True
             case _:
                 pass
     out: list[Stmt] = []
@@ -941,7 +949,8 @@ def class_attrs(ss: list[Stmt], given: Given) -> list[Stmt]:
                             attrs.append((n, v, t.loc))
                         case _:
                             rest.append(t)
-                rest = slots_of(c) + rest
+                doc = 1 if len(rest) > 0 and is_doc(rest[0]) else 0   # (a docstring stays the first statement)
+                rest = rest[:doc] + slots_of(c) + rest[doc:]
                 end = Loc(s.loc.end_line, s.loc.end_col, s.loc.end_line, s.loc.end_col)
                 attrs.extend([(n, name_expr(UNBOUND, s.loc), end) for n in given.names(c.name)])
                 for n, _, loc in attrs:
@@ -1044,7 +1053,8 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
 
 def written(stem: str, ss: list[Stmt], first: list[Stmt]) -> list[Stmt]:
     """The module's forms that the checker knows by others, before its classes are read."""
-    body = ComputedHandlers(first).scope({}, OwnMatchArgs().module(first))
+    plain = SpecialGetattrs().module(first)
+    body = ComputedHandlers(plain).scope({}, OwnMatchArgs().module(plain))
     body = ExceptNames(True, [], body).block(body)
     body = StarredLambdas().block(False, named_factories(body))
     return SubclassHooks(stem).module(BuiltinBases(ss, body).module(body))

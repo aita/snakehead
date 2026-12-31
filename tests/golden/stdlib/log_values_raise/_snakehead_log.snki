@@ -77,24 +77,24 @@ class _State: heap
   field stacks: dict[int, list[Callable[[Record], None]]]
   def __init__() -> None: may raise IndexError, KeyError; may allocate
 def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise RuntimeError, ValueError, TypeError, SystemExit; may allocate; escapes sink
-def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None: may raise SystemExit; may allocate; escapes values, logger, level, msg, file, line, func
+def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None: may raise BaseException, SystemExit; may allocate; escapes values, logger, level, msg, file, line, func
 def _untyped() -> None: may raise TypeError; noalloc
 class Logger: heap
   field _name: str
   field _values: dict[str, Any]
   def __init__(name: str, values: dict[str, Any]) -> None: noalloc; escapes name, values
   def name() -> str: noalloc
-  def debug(msg: str) -> None: may raise TypeError, SystemExit; may allocate; escapes msg
-  def info(msg: str) -> None: may raise TypeError, SystemExit; may allocate; escapes msg
-  def warning(msg: str) -> None: may raise TypeError, SystemExit; may allocate; escapes msg
-  def error(msg: str) -> None: may raise TypeError, SystemExit; may allocate; escapes msg
-  def log(level: int, msg: str) -> None: may raise TypeError, SystemExit; may allocate; escapes level, msg
+  def debug(msg: str) -> None: may raise TypeError, BaseException, SystemExit; may allocate; escapes msg
+  def info(msg: str) -> None: may raise TypeError, BaseException, SystemExit; may allocate; escapes msg
+  def warning(msg: str) -> None: may raise TypeError, BaseException, SystemExit; may allocate; escapes msg
+  def error(msg: str) -> None: may raise TypeError, BaseException, SystemExit; may allocate; escapes msg
+  def log(level: int, msg: str) -> None: may raise TypeError, BaseException, SystemExit; may allocate; escapes level, msg
   def enabled(level: int) -> bool: noalloc
   def bind() -> Logger: may raise RuntimeError; may allocate
   def _bind(values: dict[str, Any]) -> Logger: may raise RuntimeError; may allocate; escapes values
 def _logger(name: str, values: dict[str, Any]) -> Logger: may allocate; escapes name, values
-def info(msg: str) -> None: may raise TypeError, SystemExit; may allocate; escapes msg
+def info(msg: str) -> None: may raise TypeError, BaseException, SystemExit; may allocate; escapes msg
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface cc966f43a64dc2f3d80884b07ff4bd58
+cpp-interface 1f58c49199bad56b6d06ef1b6589af3c

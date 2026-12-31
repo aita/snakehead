@@ -1,73 +1,72 @@
 snakehead-sourcemap 1
 file dynamic_list_of_tuples.cppm dynamic_list_of_tuples.py
-27 59 class Q:
+28 59 class Q:
 file dynamic_list_of_tuples.impl.cpp dynamic_list_of_tuples.py
-26 60 def __init__(self, a):
-30 61 self.items = [(a, i) for i in range(2)]
-f 27 35 60 __init__
-38 63 def add(self, x):
-43 64 self.items.append((x, x))
-f 39 45 63 add
-48 5 def f(px, py):
-52 6 spots = [(px, py, a) for a in (0, 90)]
-62 7 return spots
-f 49 63 5 f
-66 10 def pairs(xs):
-70 11 return [(i, x) for i, x in enumerate(xs)]
-f 67 82 10 pairs
-85 14 def lit(a):
-90 15 v = [(a, 1), (2, a)]
-95 16 v.append((a, a, a))
-98 17 return v
-f 86 99 14 lit
-102 20 def nested(a):
-106 21 return [((a, 1), "x", [a]) for _ in range(2)]
-f 103 114 20 nested
-117 24 def lists(a):
-121 25 return [[a, i] for i in range(2)]
-f 118 126 24 lists
-129 28 def lol(a):
-133 29 return [[(a, i), (i, a)] for i in range(2)]
-f 130 140 28 lol
-143 32 def tup(a):
-147 33 return ([(a, 1)], a)
-f 144 150 32 tup
-153 36 def keyed(a):
-157 37 return {k: (k, a) for k in range(2)}
-f 154 163 36 keyed
-166 40 def dl(a):
-170 41 return {k: [(k, a)] for k in range(2)}
-f 167 177 40 dl
-180 44 def sets(a):
-184 45 return {(a, k) for k in range(1)}
-f 181 190 44 sets
-193 48 def default():
-197 49 return [("a b".split(), 1) for _ in range(1)]
-f 194 204 48 default
-207 52 def typed(n: int):
-211 53 xs = [i for i in range(n)]
-241 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
-275 55 zs = [(xs, n, None, 1.5, True)]
-281 56 return (ys, zs)
-f 208 284 52 typed
-287 79 def annotated(n: int):
-291 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
-318 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
-356 82 return [ys, n, fs, (ys, fs)]
-f 288 365 79 annotated
-368 0 
-385 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-412 68 print(r)
-417 69 q = Q(3)
-419 70 q.add("s")
-421 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-430 72 s = f(1, 2)
-432 73 s[0] = (0, 0)
-434 74 s.append(None)
-437 75 for x in s:
-442 76 print(x)
-448 85 print(annotated(2))
-f 369 450 1 <module>
-454 0 
-g 497
-g 501
+27 60 def __init__(self, a):
+31 61 self.items = [(a, i) for i in range(2)]
+f 28 40 60 __init__
+43 63 def add(self, x):
+45 64 self.items.append((x, x))
+51 5 def f(px, py):
+55 6 spots = [(px, py, a) for a in (0, 90)]
+65 7 return spots
+f 52 66 5 f
+69 10 def pairs(xs):
+73 11 return [(i, x) for i, x in enumerate(xs)]
+f 70 85 10 pairs
+88 14 def lit(a):
+93 15 v = [(a, 1), (2, a)]
+98 16 v.append((a, a, a))
+101 17 return v
+f 89 102 14 lit
+105 20 def nested(a):
+109 21 return [((a, 1), "x", [a]) for _ in range(2)]
+f 106 117 20 nested
+120 24 def lists(a):
+124 25 return [[a, i] for i in range(2)]
+f 121 129 24 lists
+132 28 def lol(a):
+136 29 return [[(a, i), (i, a)] for i in range(2)]
+f 133 143 28 lol
+146 32 def tup(a):
+150 33 return ([(a, 1)], a)
+f 147 153 32 tup
+156 36 def keyed(a):
+160 37 return {k: (k, a) for k in range(2)}
+f 157 165 36 keyed
+168 40 def dl(a):
+172 41 return {k: [(k, a)] for k in range(2)}
+f 169 179 40 dl
+182 44 def sets(a):
+186 45 return {(a, k) for k in range(1)}
+f 183 191 44 sets
+194 48 def default():
+198 49 return [("a b".split(), 1) for _ in range(1)]
+f 195 205 48 default
+208 52 def typed(n: int):
+212 53 xs = [i for i in range(n)]
+217 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
+244 55 zs = [(xs, n, None, 1.5, True)]
+251 56 return (ys, zs)
+f 209 254 52 typed
+257 79 def annotated(n: int):
+261 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
+288 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
+326 82 return [ys, n, fs, (ys, fs)]
+f 258 335 79 annotated
+338 0 
+358 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+392 68 print(r)
+397 69 q = Q(3)
+399 70 q.add("s")
+401 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+412 72 s = f(1, 2)
+414 73 s[0] = (0, 0)
+416 74 s.append(None)
+419 75 for x in s:
+424 76 print(x)
+430 85 print(annotated(2))
+f 339 433 1 <module>
+437 0 
+g 496
+g 500

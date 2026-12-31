@@ -692,6 +692,7 @@ and ty_in env (t : ty) : F.ty =
   | TClass c when protocol_class c <> None ->
     let p = Option.get (protocol_class c) in
     F.TParam (abs_index ("Protocol " ^ p.cname) (TClass p))
+  | TClass c when c.cself && c.targs = [] && (generic_of c).subclasses <> [] -> ty env (TClass (generic_of c))   (* (Self: any of them) *)
   | TClass c when c.subclasses = [] -> F.TClass (cls_index env c)
   (* a class with subclasses: an object of any of them *)
   | TClass c -> F.TUnion (List.map (fun d -> F.TClass (cls_index env d)) (subtree c))
@@ -3741,20 +3742,20 @@ let rec ty_text (cs : cls list) (t : F.ty) =
 
 (* The names a function's source annotates (x: T = ..., x: T), not in its nested functions or
    classes, without those the compiler's inference wrote in (Infer.last) *)
-let annotated (fd : Syntax.Ast.funcdef) =
+let annotated (fd : H1.Tree.funcdef) =
   let filled = match !Semantic.Infer.last with
     | Some r ->
       List.concat_map (fun (ff : Semantic.Infer.fn_fill) -> match ff.forms with fm :: _ -> List.map fst fm.locals | [] -> []) r.fns
       @ List.map (fun (v : Semantic.Infer.var_fill) -> v.vloc) r.vars
     | None -> [] in
   let names = ref [] in
-  let rec go (l : Syntax.Ast.stmt list) =
-    List.iter (fun (st : Syntax.Ast.stmt) -> match[@warning "-4"] st.s with
-        | AnnAssign ({ desc = Name n; _ }, _, _, _) when not (List.mem st.sloc filled) -> names := n :: !names
+  let rec go (l : H1.Tree.stmt list) =
+    List.iter (fun (st : H1.Tree.stmt) -> match[@warning "-4"] st.s with
+        | AnnAssign ({ desc = Name (n, _); _ }, _, _, _) when not (List.mem st.sloc filled) -> names := n :: !names
         | For (_, _, a, b) | While (_, a, b) | If (_, a, b) -> go a; go b
         | With (_, a) -> go a
-        | Try (a, hs, b, c) -> go a; List.iter (fun (h : Syntax.Ast.handler) -> go h.hbody) hs; go b; go c
-        | Match (_, cases) -> List.iter (fun (c : Syntax.Ast.match_case) -> go c.mbody) cases
+        | Try (a, hs, b, c) -> go a; List.iter (fun (h : H1.Tree.handler) -> go h.hbody) hs; go b; go c
+        | Match (_, cases) -> List.iter (fun (c : H1.Tree.match_case) -> go c.mbody) cases
         | _ -> ()) l in
   go fd.body;
   !names
@@ -3779,7 +3780,7 @@ let source_fill u : Semantic.Infer.fn_fill option =
     | UMeth _ | UInit _ -> List.find_opt by_qual r.fns
 
 (* A lambda's parameters and result are never annotated *)
-let source_def u : Syntax.Ast.funcdef option =
+let source_def u : H1.Tree.funcdef option =
   match[@warning "-4"] source_fill u, u with
   | Some ff, _ -> Some ff.fdef
   | None, (UFunc f | UVal (FClo f)) when f.name = "lambda" -> Some f.fast
@@ -3787,9 +3788,15 @@ let source_def u : Syntax.Ast.funcdef option =
 
 (* The source's parameters, as the slice's function takes them: an __init__'s without self (the
    slice's makes the object itself) *)
-let source_params u (fd : Syntax.Ast.funcdef) =
+let source_params u (fd : H1.Tree.funcdef) =
   let ps = fd.fargs.posonlyargs @ fd.fargs.args in
   match u with UInit _ -> (match ps with _ :: r -> r | [] -> []) | UFunc _ | UMeth _ | UVal _ -> ps
+
+(* A union of dynamic code that the flow of types found (`int | float`, two classes that nothing joins): it is a hint given to the
+   compiler's inference, and the verified one, which makes no union of its own but of a class and those below, takes it as given too *)
+let given_union md (t : F.ty) =
+  Hashtbl.mem Semantic.Types.dynamic_mods md
+  && (match[@warning "-4"] t with F.TUnion ts -> List.length (List.filter (fun t -> t <> F.TNone) ts) > 1 | _ -> false)
 
 (* The parameters and return type the source leaves unannotated: holes, as the locals' (a
    method's self never: it is its class) *)
@@ -3930,6 +3937,8 @@ let inference (p : program) : (unit_ * inferred) list =
       let names = !last_names and written = annotated (unit_ast u) in
       let np = List.length fn.fparams in
       let pholes, rhole = sig_holes u fn in
+      let given = given_union (unit_module u) in
+      let pholes = List.map2 (fun h t -> h && not (given t)) pholes fn.fparams and rhole = rhole && not (given fn.fret) in
       let hole k = match List.assoc_opt (np + k) names with
         (* a module of dynamic code: a name without a hint there is an Any, never inferred *)
         | _ when Hashtbl.mem Semantic.Types.dynamic_mods (unit_module u) -> false
@@ -3964,8 +3973,8 @@ let inference (p : program) : (unit_ * inferred) list =
   let pcl = List.mapi (fun ci ftys ->
       if ci < nh then
         List.mapi (fun fi ((c, f), t) -> match hint_of c f with
-            | Some q -> holes := (ci, fi, q, "self." ^ f.fname) :: !holes; None
-            | None -> Some t) (List.combine (owned (List.nth env.classes ci)) ftys)
+            | Some q when not (given_union c.cmod t) -> holes := (ci, fi, q, "self." ^ f.fname) :: !holes; None
+            | Some _ | None -> Some t) (List.combine (owned (List.nth env.classes ci)) ftys)
       else if ci < nh + nf then List.map Option.some ftys
       else begin
         let v = List.nth !cell_list (ci - nh - nf) in
@@ -4161,7 +4170,7 @@ let verified_inference (p : program) : int * int =
       | Infer_different d ->
         Syntax.Diag.error at "%s: the verified inference types it otherwise than the compiler's inference (%s): a bug of the compiler; write the hints" (unit_name u) d
       | Infer_failed [] ->
-        (* the signature the compiler's inference wrote, as --show-inferred prints it *)
+        (* the signature the compiler's inference wrote, as --report=types prints it *)
         let written = match !Semantic.Infer.last with
           | Some r ->
             let q = "def " ^ unit_qual u in
@@ -4174,7 +4183,7 @@ let verified_inference (p : program) : int * int =
         Syntax.Diag.error at "%s: the verified inference finds no types for its unannotated names that the checker accepts; write their hints%s" (unit_name u)
           (match written with Some d -> " (the compiler's inference's: " ^ d ^ ")" | None -> "")
       | Infer_failed ((n, c, t) :: _) ->
-        let loc = match source_def u with Some fd -> Option.value (name_loc fd n) ~default:at | None -> at in
+        let loc = match source_def u with Some fd -> Option.value (name_loc (H1.Lower.back_def fd) n) ~default:at | None -> at in
         match c with
         | Unseen_param ->
           Syntax.Diag.error loc "parameter %s of %s: no call the verified inference sees gives it a type (its calls are through a function value, an operator or a generic function); write its hint (%s: %s, the compiler's inference's)" n (unit_name u) n t

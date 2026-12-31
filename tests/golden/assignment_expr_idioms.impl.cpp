@@ -59,7 +59,7 @@ list<str> Lexer::all()
 {
     SNK_DEF("all", 47, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     str c;  SNK_ROOTS(this, out_, c);
     // L49: while (c := self.next()) != "":
     //          if (up := c.upper()) in ("A", "B"):
@@ -198,7 +198,7 @@ void main()
             SNK_CHECK(64); SNK_GC_WITH(attr_3);
     py::print(attr_1, attr_2, attr_3);  SNK_CHECK_GC(64);
     // L65: print([z.v for x in range(5) if (z := mk(x)) is not None])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t x = 0; x < 5; ) {  SNK_GC_POLL(65);
         const std::int64_t x_end_1 = py::range_block_end(x, 5, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
@@ -255,7 +255,7 @@ void main()
     py::print(tmp_1, xs, py::len(s), s);  SNK_DROP(s, xs); SNK_CHECK_GC(75);
     str text = "a,b;c";  SNK_KEEP(text);
     // L77: print([p for part in text.split(";") if len(p := part.strip()) > 1])
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     list<str> tmp_2 = text.split(";");  SNK_KEEP(tmp_2); SNK_DROP(text); SNK_CHECK_GC(77);
     for (str part : tmp_2) {  SNK_KEEP(part); SNK_GC_POLL(77);
         str p;

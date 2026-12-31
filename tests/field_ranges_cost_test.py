@@ -49,7 +49,7 @@ def main() -> int:
             source.write_text(text, encoding="utf-8")
             begun = time.monotonic()
             try:
-                r = subprocess.run([str(args.snakehead), "cpp", str(source), "-o", tmp], capture_output=True, text=True, timeout=args.limit, check=False)
+                r = subprocess.run([str(args.snakehead), "emit", "cpp", str(source), "-o", tmp], capture_output=True, text=True, timeout=args.limit, check=False)
                 said = "ok" if r.returncode == 0 else f"FAIL: {r.stderr[-400:]}"
             except subprocess.TimeoutExpired:
                 said = f"FAIL: more than {args.limit:g} s"

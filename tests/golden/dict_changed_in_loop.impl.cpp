@@ -176,7 +176,7 @@ void main()
                                         SNK_CHECK(51);
                             } else if (how == 5) {
                                 // L55: print([bool(d.pop(k, 0)) for k in d])
-                                list<bool> comp;  SNK_KEEP(comp);
+                                list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
                                 {
                                     auto&& held_6 = d->value;  SNK_KEEP(held_6);
                                     for (std::pair<Int, str> k_2 : held_6) {

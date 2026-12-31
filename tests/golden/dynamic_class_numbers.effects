@@ -1,5 +1,7 @@
 Numbers.all: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 33 runs a dynamic operation, which may do anything
-Numbers.used: may raise OverflowError, TypeError, AttributeError; may allocate: line 37 makes an int that has no range (`k` has no range), which may be a big int, which allocates
+Numbers.used: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 runs a dynamic operation, which may do anything
+Numbers.$ov200_used: may raise OverflowError, TypeError, AttributeError; may allocate: line 37 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Numbers.$ov250_used: may raise TypeError, AttributeError; may allocate: line 38 makes an int that has no range (`self.lowest` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Made.read: may raise TypeError, AttributeError, OverflowError; noalloc
 Stored.read: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 61 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything

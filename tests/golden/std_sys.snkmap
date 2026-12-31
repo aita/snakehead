@@ -20,16 +20,16 @@ g 32
 54 49 def __repr__(self) -> str:
 64 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
 66 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
-68 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
-69 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-78 21 def _platform() -> str: ...
-94 68 def _sys_exit(status: int | str | None = None, /) -> None:
-99 75 sys.exit(status)
-103 24 _sys_platform: str = _platform()
-106 25 _sys_byteorder: str = "little"
-107 26 _sys_maxunicode: int = 0x10FFFF
-109 55 _sys_float_info = float_info()
-115 24 _sys_platform: str = _platform()
+70 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+73 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+81 21 def _platform() -> str: ...
+97 68 def _sys_exit(status: int | str | None = None, /) -> None:
+102 75 sys.exit(status)
+106 24 _sys_platform: str = _platform()
+109 25 _sys_byteorder: str = "little"
+110 26 _sys_maxunicode: int = 0x10FFFF
+112 55 _sys_float_info = float_info()
+118 24 _sys_platform: str = _platform()
 file std_sys.cppm std_sys.py
 file std_sys.impl.cpp std_sys.py
 28 7 def leave(how: Callable[[int | str | None], None]) -> None:

@@ -23,8 +23,20 @@ constexpr const char* snk_file_ = "dynamic_init_again.py";
 // L5: def __init__(self, x, y=2):
 SNK_SMALL void A::init_(Any x, Any y)
 {
-    SNK_DEF_LEAF("__init__", 5, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(x, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(y, n_2))
+            break;
+        py::quick_store<Int>(this, this->x, Int(n_1));
+        py::quick_store<Int>(this, this->y, Int(n_2));
+        return;
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 5};
+    SNK_FRAME(void);
     // L6: self.x = x
     Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(6);
     this->x = py::stored<Int>(this, tmp_1);

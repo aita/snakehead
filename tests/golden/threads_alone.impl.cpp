@@ -65,7 +65,7 @@ Int fill(Int n)
                 auto held = py::load_own_global(threads_alone::LOCK);  SNK_KEEP(held);
                 SNK_WITH(held, 23, bool) {
                     list<Int> row = py::load_own_global(threads_alone::TABLE).setdefault(
-                            i_big_1 % 10, list<Int>());
+                            i_big_1 % 10, list<Int>::to_fill());
                     row.append(i_big_1);
                     py::store_global(threads_alone::LAST,
                             py::stored_own_global<Optional<list<Int>>>(
@@ -86,7 +86,7 @@ Int fill(Int n)
                     auto held_2 = py::load_own_global(threads_alone::LOCK);  SNK_KEEP(held_2);
                     SNK_WITH(held_2, 23, bool) {
                         list<Int> row = py::load_own_global(threads_alone::TABLE).setdefault(
-                                Int(i) % 10, list<Int>());
+                                py::small(py::mod64(i, 10)), list<Int>::to_fill());
                         row.append(i);
                         py::store_global(threads_alone::LAST,
                                 py::stored_own_global<Optional<list<Int>>>(
@@ -95,7 +95,7 @@ Int fill(Int n)
                 }
                         SNK_PASS();
                 Item* item = py::init(py::make<Item>(), i);
-                py::store(item, item->next, Int(i) % 50 != 0 ? kept : nullptr);
+                py::store(item, item->next, py::small(py::mod64(i, 50)) != 0 ? kept : nullptr);
                 kept = item;  SNK_KEEP(kept);
             }
         }
@@ -268,6 +268,6 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->next);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Item, "Item", "__main__");
 
 }  // namespace snk::threads_alone

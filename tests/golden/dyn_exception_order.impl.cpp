@@ -33,14 +33,14 @@ void Below::init_(Int n)
     SNK_DEF("__init__", 11, void);
 
     static constinit const py::dyn::Site site_errno_1{"errno"};
+    static constinit const py::dyn::Site site_filename_1{"filename"};
     static constinit const py::dyn::Site site_errno_2{"errno"};
     this->k = py::stored<Any>(this, py::box(n));  SNK_GC_WITH(this, n);
     if (n > 1) {  SNK_ROOTS(this, n);
         py::dyn::setattr(site_errno_1, py::box(this), py::box(n));  SNK_DROP(n); SNK_CHECK_GC(14);
-    } else {  SNK_ROOTS(this, n);
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("filename")), py::box(str("f"))});
-                SNK_DROP(n); SNK_CHECK_GC(16);
+    } else {  SNK_ROOTS(this);
+        py::dyn::setattr_value(site_filename_1, py::box(this), py::box(str("f")));
+                SNK_CHECK_GC(16);
         py::dyn::setattr(site_errno_2, py::box(this), py::box(Int(4)));  SNK_CHECK_GC(17);
     }
 }
@@ -75,7 +75,7 @@ void noted()
     static constinit const py::dyn::Site site_add_note_2{"add_note"};
     Os* e = py::exception_with<Os>(py::box(str("a")));  SNK_GC_WITH(e);  SNK_ROOTS(e, (Any) tmp_1);
     // L33: e.add_note = lambda t: print("mine", t)
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"t", 0, false}};
             static constexpr py::dyn::FuncInfo info{"noted.<locals>.<lambda>", ps, 1}; return &info;
@@ -93,7 +93,7 @@ void snk_h_top()
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
             (Any) e_item_1);
 
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 
     // L27: for e in [Below(1), Below(3), End(0), End(5)]:
     //          print(vars(e))

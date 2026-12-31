@@ -173,7 +173,7 @@ void main()
     list<str> modes{"fast", "slow"};
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(modes));
     for (str k : modes) {  SNK_GC_WITH(modes, comp, k); SNK_POLL(92);
         Int speed_5 = literals::speed(k);  SNK_CHECK(92);
         comp.append(speed_5);

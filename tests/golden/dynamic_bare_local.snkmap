@@ -2,56 +2,56 @@ snakehead-sourcemap 1
 file dynamic_bare_local.cppm dynamic_bare_local.py
 35 28 for read in [lambda: n, lambda: s, lambda: l]:
 file dynamic_bare_local.impl.cpp dynamic_bare_local.py
-25 7 def outside():
-27 9 return a
-31 12 def never():
-35 13 a: int
-36 14 try:
-38 15 print(a)
-l 37 40
-42 17 print(e)
-l 41 44
-f 32 45 12 never
-47 28 for read in [lambda: n, lambda: s, lambda: l]:
-f 48 54 28 <lambda>
-f 57 63 28 <lambda>
-f 66 72 28 <lambda>
-f 75 81 28 <lambda>
-f 84 90 28 <lambda>
-f 93 99 28 <lambda>
-102 20 def sometimes(c):
-106 21 n: int
-109 24 if c:
-110 25 n = 1
-111 26 s = "a"
-112 27 l = [n]
-121 28 for read in [lambda: n, lambda: s, lambda: l]:
-g 125
-126 28 for read in [lambda: n, lambda: s, lambda: l]:
-g 131
-132 28 for read in [lambda: n, lambda: s, lambda: l]:
-g 137
-138 28 for read in [lambda: n, lambda: s, lambda: l]:
-142 29 try:
-144 30 print(read())
-l 143 146
-147 32 print(type(e).__name__)
-l 147 148
-151 33 try:
-153 34 print(n, s, l)
-l 152 157
-159 36 print(e)
-l 158 161
-f 103 162 20 sometimes
-165 39 def hint_only():
-169 40 x: int
-170 41 return 1
-f 166 171 39 hint_only
-174 4 a = 5
-180 44 print(outside())
-181 45 never()
-182 46 sometimes(True)
-183 47 sometimes(False)
-185 48 print(hint_only())
-f 175 187 1 <module>
-191 4 a = 5
+26 7 def outside():
+28 9 return a
+32 12 def never():
+36 13 a: int
+37 14 try:
+39 15 print(a)
+l 38 41
+43 17 print(e)
+l 42 45
+f 33 46 12 never
+48 28 for read in [lambda: n, lambda: s, lambda: l]:
+f 49 53 28 <lambda>
+f 56 60 28 <lambda>
+f 63 69 28 <lambda>
+f 72 86 28 <lambda>
+f 89 103 28 <lambda>
+f 106 122 28 <lambda>
+125 20 def sometimes(c):
+130 21 n: int
+135 24 if c:
+136 25 n = 1
+138 26 s = "a"
+140 27 l = [n]
+150 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 154
+155 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 160
+161 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 166
+167 28 for read in [lambda: n, lambda: s, lambda: l]:
+171 29 try:
+173 30 print(read())
+l 172 175
+176 32 print(type(e).__name__)
+l 176 177
+180 33 try:
+182 34 print(n, s, l)
+l 181 207
+209 36 print(e)
+l 208 211
+f 126 212 20 sometimes
+215 39 def hint_only():
+219 40 x: int
+220 41 return 1
+f 216 221 39 hint_only
+224 4 a = 5
+230 44 print(outside())
+231 45 never()
+232 46 sometimes(True)
+233 47 sometimes(False)
+235 48 print(hint_only())
+f 225 237 1 <module>
+241 4 a = 5

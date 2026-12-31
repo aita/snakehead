@@ -68,7 +68,7 @@ struct B : Object {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<std::variant<A, B*>> xs{};
+    list<std::variant<A, B*>> xs = py::unfilled<list<std::variant<A, B*>>>();
 
     // L36: def __init__(self) -> None:
     SNK_SMALL void init_();

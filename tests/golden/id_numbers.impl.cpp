@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::id_numbers {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::dict, py::list, py::set;
+using py::Int, py::dict, py::list, py::set;
 
 constexpr const char* snk_file_ = "id_numbers.py";
 
@@ -35,7 +35,7 @@ void main()
     SNK_DEF("main", 10, void);
 
     py::stack<Node> node_obj;
-    list<Node*> xs;
+    list<Node*> xs = list<Node*>::to_fill();
     for (std::int64_t i = 0; i < 100; ) {  SNK_GC_WITH(xs); SNK_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
@@ -44,12 +44,12 @@ void main()
     }
             SNK_ROOTS(node_obj, xs, (list<Int>) comp, (Node*) x, (list<Int>) ids,
                     (dict<Int, Int>) d, (set<Int>) s, (list<Int>) others, (Int) snk_u,
-                    (Int) snk_u_1, (set<Int>) tmp_3, (std::pair<Node*, Int>) item20_29,
-                    (Iterator<std::pair<Node*, Int>>*) generator_1, (py::shadow::ErasedWide) held,
-                    (Int) tmp_4, (Int) item_1, (Int) tmp_5, (Int) item_2, (Int) tmp_6, (Int) item_4,
-                    (Int) tmp_7, (Int) item_5);
+                    (Int) snk_u_1, (set<Int>) tmp_3, (list<Node*>) from0_1_item20_29,
+                    (list<Int>) from1_1_item20_29, (py::shadow::ErasedWide) held, (Int) tmp_4,
+                    (Int) item_1, (Int) tmp_5, (Int) item_2, (Int) tmp_6, (Int) item_4, (Int) tmp_7,
+                    (Int) item_5);
     Node* local = py::init(node_obj.make(), -1);  SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
         comp.append(py::id_of(x));
     }
@@ -68,10 +68,19 @@ void main()
     // L20: print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
     bool comp_2 = true;
     bool part_running = false;
-    std::pair<Node*, Int> item20_29;  SNK_KEEP(item20_29);
-    Iterator<std::pair<Node*, Int>>* generator_1 =
-            py::zip_iter(py::iter_list(xs), py::iter_list(ids));  SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(item20_29)) {  SNK_KEEP(item20_29); SNK_GC_POLL(20);
+    list<Node*> from0_1_item20_29 = xs;  SNK_KEEP(from0_1_item20_29);
+    list<Int> from1_1_item20_29 = ids;  SNK_KEEP(from1_1_item20_29);
+    for (std::int64_t k1_item20_29 = 0; k1_item20_29 < std::int64_t{1152921504606846975};
+            k1_item20_29++) {  SNK_GC_POLL(20);
+        if (py::small(k1_item20_29) >= py::len(from0_1_item20_29)) {
+            break;
+        }
+        Node* now0_1_item20_29 = from0_1_item20_29.unchecked(k1_item20_29);
+        if (py::small(k1_item20_29) >= py::len(from1_1_item20_29)) {
+            break;
+        }
+        Int now1_1_item20_29 = from1_1_item20_29.unchecked(k1_item20_29);
+        std::pair<Node*, Int> item20_29 = std::pair<Node*, Int>{now0_1_item20_29, now1_1_item20_29};
         part_running = true;
         auto held = item20_29;  SNK_KEEP(held);
         auto& [x_2, n] = held;
@@ -80,7 +89,7 @@ void main()
             break;
         }
     }
-            SNK_DROP(generator_1, item20_29); SNK_CHECK(20);
+            SNK_DROP(from0_1_item20_29, from1_1_item20_29);
     Int tmp_4 = py::id_of(local);  SNK_KEEP(tmp_4); SNK_GC();
     Int item_1{};
     SNK_REQUIRE(others.item(0, item_1), 20);  SNK_KEEP(item_1);

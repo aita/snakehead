@@ -25,7 +25,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // round(x) of a float: the nearest int, a half to the even one; nan is a ValueError and an
 // infinity an OverflowError, as CPython raises them (pending, the result 0); a result beyond 64
-// bits is a big int (with --no-bigint an int's overflow, a fault).
+// bits is a big int (with --int=native an int's overflow, a fault).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int round_float(double x)
 {
     expect_clear();
@@ -65,7 +65,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigit
 }
 
 // round(n, ndigits) of an int: n itself for ndigits >= 0, otherwise rounded to a multiple of
-// 10 ** -ndigits, a half to even (with --no-bigint a result beyond 64 bits wraps modulo 2**64, as
+// 10 ** -ndigits, a half to even (with --int=native a result beyond 64 bits wraps modulo 2**64, as
 // int arithmetic does, specification 3.3).
 #if SNAKEHEAD_BIGINT
 inline Int round_int_digits(Int n, Int ndigits)
@@ -338,10 +338,10 @@ public:
     {
         std::vector<T> items;
         each([&](const T& item) { items.push_back(item); });
-        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return detail::sort_less(a, b); });
         list<T> out;
         for (const T& item : items)
             out.append(item);
+        out.sort();   // (CPython's sort: a float that is no number is in no order with the others, which std::sort may not be given)
         return out;
     }
 
@@ -349,9 +349,7 @@ public:
     friend frozenset operator|(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        out.o_->table.merge(a.o_->table);
-        if (a.o_ != b.o_)
-            out.o_->table.merge(b.o_->table);
+        out.o_->table.union_of(a.o_->table, b.o_->table);
         return out;
     }
     friend frozenset operator&(const frozenset& a, const frozenset& b)
@@ -406,6 +404,13 @@ private:
     SetObject<T>* o_;
 };
 
+// Whether xs[i] is there, and whether a number divides another: asked before the operation where the clause of its try
+// cannot tell its exception from a jump (branch: docs/design/exceptions.md)
+template <class C, class I>
+SNAKEHEAD_INLINE bool reaches(const C& xs, I i) { return detail::in_reach(i, xs.size().value()); }
+template <class T>
+SNAKEHEAD_INLINE bool divides(const T& by) { return !(by == T(0)); }
+
 template <class T>
 Int len(const frozenset<T>& s)
 {
@@ -445,8 +450,11 @@ frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
     const list<T> items = xs.stable();
-    for (const T& x : items) {
-        out.add_(x);
+    std::size_t begun = 0;
+    if constexpr (decltype(out.object()->table)::begins)
+        begun = out.object()->table.begin(items.object()->items.begin(), items.object()->items.size());
+    for (std::size_t i = begun; i < items.object()->items.size(); ++i) {
+        out.add_(items.unchecked(static_cast<std::int64_t>(i)));
         if (raised()) [[unlikely]]
             break;
     }
@@ -467,8 +475,11 @@ set<T> set_of(const list<T>& xs)
 {
     set<T> out;
     const list<T> items = xs.stable();   // (at one moment, T7)
-    for (const T& x : items) {
-        out.add(x);
+    std::size_t begun = 0;
+    if constexpr (decltype(out.object()->table)::begins)
+        begun = out.object()->table.begin(items.object()->items.begin(), items.object()->items.size());
+    for (std::size_t i = begun; i < items.object()->items.size(); ++i) {
+        out.add(items.unchecked(static_cast<std::int64_t>(i)));
         if (raised()) [[unlikely]]
             break;
     }
@@ -721,6 +732,9 @@ SNAKEHEAD_INLINE bool truthy(const std::variant<T, std::monostate>& v)
         return *v != 0;
 }
 
+// (The iterators below keep where they are in words that are read and stored whole: two threads that step one get some
+// element each, which may be the same one, and nothing worse; SPEC.md 5.3 T7.)
+//
 // iter(xs) of a list: CPython's list iterator, which reads the element at its next index
 // while the list has one (so it sees appends), and stays at its end once it got there.
 template <class T>
@@ -733,18 +747,23 @@ struct ListIter final : Iterator<T> {
     explicit ListIter(list<T> items) : xs(items) {}
     bool next(T& out) override
     {
-        if (this->state < 0 || raised())
-            return (this->state = -1, false);
-        if (xs.read_at(at, out)) {
-            at += 1;
-            this->state = 1;
+        if (load(this->state) < 0 || raised())
+            return (store(this->state, -1), false);
+        const std::int64_t i = load(at);
+        if (xs.read_at(i, out)) {
+            store(at, i + 1);
+            store(this->state, 1);
             return true;
         }
-        this->state = -1;
+        store(this->state, -1);
         return false;
     }
     void trace_fields(Tracer& t) const { trace(t, xs); }
 };
+#if defined(SNAKEHEAD_THREADS)
+// (what the compiler takes for one word: Lower.Decls.by_words)
+static_assert(detail::one_word<Int> && detail::one_word<str> && detail::one_word<list<Int>> && detail::one_word<dict<Int, Int>> && detail::one_word<Object*>);
+#endif
 template <class T>
 const GcType ListIter<T>::gc_type = heap_type<ListIter<T>>();
 template <class T>
@@ -762,14 +781,15 @@ struct ReversedIter final : Iterator<T> {
     explicit ReversedIter(list<T> items) : xs(items), at(items.size().value() - 1) {}
     bool next(T& out) override
     {
-        if (this->state < 0 || raised())
-            return (this->state = -1, false);
-        if (xs.read_at(at, out)) {
-            at -= 1;
-            this->state = 1;
+        if (load(this->state) < 0 || raised())
+            return (store(this->state, -1), false);
+        const std::int64_t i = load(at);
+        if (xs.read_at(i, out)) {
+            store(at, i - 1);
+            store(this->state, 1);
             return true;
         }
-        this->state = -1;
+        store(this->state, -1);
         return false;
     }
     void trace_fields(Tracer& t) const { trace(t, xs); }
@@ -803,8 +823,8 @@ struct ViewIter final : Iterator<T> {
     explicit ViewIter(View v) : view(v), it(v.begin()) {}
     bool next(T& out) override
     {
-        if (this->state < 0 || raised())
-            return (this->state = -1, false);
+        if (load(this->state) < 0 || raised())
+            return (store(this->state, -1), false);
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         {   // (another thread may step it too: each a copy of its own)
             typename View::iterator mine;
@@ -821,7 +841,7 @@ struct ViewIter final : Iterator<T> {
             {
                 const Locked hold(this);
                 it = mine;
-                this->state = more ? 1 : step == View::iterator::Step::ended ? -1 : this->state;
+                store(this->state, more ? 1 : step == View::iterator::Step::ended ? -1 : load(this->state));
             }
             return View::iterator::told(step);
         }
@@ -829,10 +849,10 @@ struct ViewIter final : Iterator<T> {
         if (it != view.end()) {
             out = *it;
             ++it;
-            this->state = 1;
+            store(this->state, 1);
             return true;
         }
-        this->state = -1;
+        store(this->state, -1);
         return false;
 #endif
     }
@@ -882,13 +902,13 @@ struct ReversedViewIter final : Iterator<T> {
     }
     bool next(T& out) override
     {
-        if (this->state < 0 || raised())
-            return (this->state = -1, false);
+        if (load(this->state) < 0 || raised())
+            return (store(this->state, -1), false);
         if (!step(out)) [[unlikely]] {
-            this->state = -1;
+            store(this->state, -1);
             raise_kind(FaultKind::RuntimeError, "dictionary changed size during iteration");
         }
-        return this->state > 0;
+        return load(this->state) > 0;
     }
     void trace_fields(Tracer& t) const { trace(t, view); }
 
@@ -900,21 +920,23 @@ private:
         const auto& table = view.object()->table;
         if (table.used != used) [[unlikely]]
             return false;
-        while (at >= 0 && (at >= static_cast<std::int64_t>(table.entries.size()) || !table.entries[static_cast<std::size_t>(at)].live))
-            --at;
-        if (at < 0) {
-            this->state = -1;
+        std::int64_t i = load(at);
+        while (i >= 0 && (i >= static_cast<std::int64_t>(table.entries.size()) || !table.entries[static_cast<std::size_t>(i)].live))
+            --i;
+        if (i < 0) {
+            store(at, i);
+            store(this->state, -1);
             return true;
         }
-        const auto& e = table.entries[static_cast<std::size_t>(at)];
+        const auto& e = table.entries[static_cast<std::size_t>(i)];
         if constexpr (std::is_same_v<View, dict_keys<typename View::key_type, typename View::mapped_type>>)
             out = e.key;
         else if constexpr (std::is_same_v<View, dict_values<typename View::key_type, typename View::mapped_type>>)
             out = e.value;
         else
             out = T{e.key, e.value};
-        --at;
-        this->state = 1;
+        store(at, i - 1);
+        store(this->state, 1);
         return true;
     }
 };
@@ -947,7 +969,7 @@ namespace detail {
 SNAKEHEAD_COLD inline bool function_stopped(Object* owner, Object*& args)
 {
     if (raised_is<StopIteration>())
-        args = stored(owner, take_raised()->args_);
+        store(args, stored(owner, take_raised()->args()));
     return false;
 }
 }  // namespace detail
@@ -967,15 +989,15 @@ struct MapIter final : Iterator<R> {
     bool next(R& out) override
     {
         const Unrooted held;   // (what the sources gave is in no root while the function runs)
-        if (this->state < 0)
+        if (load(this->state) < 0)
             return false;
         if (raised()) {   // closed: what it took goes too
-            this->state = -1;
+            store(this->state, -1);
             std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
             return false;
         }
-        this->state = 1;
-        stop = nullptr;
+        store(this->state, 1);
+        store(stop, nullptr);
         return take(out, std::index_sequence_for<S...>{});
     }
     void trace_fields(Tracer& t) const
@@ -984,7 +1006,7 @@ struct MapIter final : Iterator<R> {
         t.edge(stop);
         std::apply([&](const auto&... s) { (detail::trace_source(t, s), ...); }, sources);
     }
-    Object* stop_args() override { return stop; }
+    Object* stop_args() override { return load(stop); }
 
 private:
     template <std::size_t... I>
@@ -996,7 +1018,7 @@ private:
         if (!more) {
             // one source ended: the others, which nothing else holds, are dropped here, and
             // CPython would close a generator among them now (its finally runs)
-            this->state = -1;
+            store(this->state, -1);
             std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
             return false;
         }
@@ -1044,14 +1066,14 @@ struct ZipIter final : Iterator<detail::py_tuple_t<detail::source_t<S>...>> {
     bool next(R& out) override
     {
         const Unrooted held;   // (what the sources gave is in no root while the next one runs)
-        if (this->state < 0)
+        if (load(this->state) < 0)
             return false;
         if (raised()) {   // closed: what it took goes too
-            this->state = -1;
+            store(this->state, -1);
             std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
             return false;
         }
-        this->state = 1;
+        store(this->state, 1);
         return take(out, std::index_sequence_for<S...>{});
     }
     void trace_fields(Tracer& t) const
@@ -1069,7 +1091,7 @@ private:
         if (!more) {
             // one source ended: the others, which nothing else holds, are dropped here, and
             // CPython would close a generator among them now (its finally runs)
-            this->state = -1;
+            store(this->state, -1);
             std::apply([](const auto&... s) { (detail::close_source(s), ...); }, sources);
             return false;
         }
@@ -1101,17 +1123,17 @@ struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
     EnumerateIter(S src, Int start) : source(src), count(start) {}
     bool next(std::pair<Int, T>& out) override
     {
-        if (this->state < 0)
+        if (load(this->state) < 0)
             return false;
         if (raised()) {
-            this->state = -1;
+            store(this->state, -1);
             detail::close_source(source);
             return false;
         }
-        this->state = 1;
+        store(this->state, 1);
         T x;
         if (!detail::source(source)->next(x)) {
-            this->state = -1;
+            store(this->state, -1);
             return false;
         }
         const Int at = load(count);
@@ -1152,15 +1174,15 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
     bool next(T& out) override
     {
         const Unrooted held;   // (what the source gave is in no root while the function runs)
-        if (this->state < 0)
+        if (load(this->state) < 0)
             return false;
         if (raised()) {
-            this->state = -1;
+            store(this->state, -1);
             detail::close_source(source);
             return false;
         }
-        this->state = 1;
-        stop = nullptr;
+        store(this->state, 1);
+        store(stop, nullptr);
         while (detail::source(source)->next(out)) {
             bool keep;
             if constexpr (std::is_same_v<F, std::nullptr_t>)
@@ -1173,7 +1195,7 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
             if (keep)
                 return true;
         }
-        this->state = -1;
+        store(this->state, -1);
         return false;
     }
     void trace_fields(Tracer& t) const
@@ -1183,7 +1205,7 @@ struct FilterIter final : Iterator<detail::source_t<S>> {
         t.edge(stop);
         detail::trace_source(t, source);
     }
-    Object* stop_args() override { return stop; }
+    Object* stop_args() override { return load(stop); }
 };
 template <class F, class S>
 const GcType FilterIter<F, S>::gc_type = heap_type<FilterIter<F, S>>();

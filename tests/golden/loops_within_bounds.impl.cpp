@@ -36,20 +36,24 @@ std::pair<Int, Int> through(list<Int> xs, Int n)
     std::int64_t i = 0;
     Int last = -1;
     Int t = 0;
+    bool missed = false;  SNK_ROOTS(xs, n, result, last, t);
     SNK_TRY {
-        while (py::small(i) < n) {  SNK_GC_WITH(xs, n, result, last, t); SNK_POLL(14);
+        while (py::small(i) < n) {  SNK_GC_POLL(14);
             // L15: last = xs[i] * 3 + 1
+            SNK_MISSED(py::reaches(xs, i), missed);
             Int item_1{};
             SNK_REQUIRE(xs.item(i, item_1), 15);
-            last = py::own::add<1>(item_1 * 3, Int(1));
+            last = py::own::add<1>(item_1 * 3, Int(1));  SNK_KEEP(last);
             t += py::own::sub<1>(last * py::small(i),
-                    py::small(static_cast<std::int64_t>(last.low_bits() & 7ULL)));
+                    py::small(static_cast<std::int64_t>(last.low_bits() & 7ULL)));  SNK_KEEP(t);
             i += 1;
         }
     } SNK_EXCEPT(IndexError) {
-        result = std::pair<Int, Int>{i, last};
-        returning = true;
+        missed = true;
     } SNK_END_TRY
+    if (missed) {
+        return {i, last};
+    }
     if (returning)
         return result;
     return {t, last};
@@ -428,7 +432,7 @@ void snk_h_top()
             std::int64_t{4611686018427387895}, std::int64_t{576460752303423488}, 8, 1,
             std::int64_t{2305843009213693952});  SNK_KEEP(pixels_2); SNK_CHECK(112);
     py::print(
-            py::line_arg(pixels_2), loops_within_bounds::screen.hex());  SNK_CHECK_GC(112);
+            py::line_arg(pixels_2), loops_within_bounds::screen.hex());  SNK_CHECK_GC(111);
     {
         auto&& held = list<Int>{0, 1, 5, 40};  SNK_KEEP(held);
         for (Int a_item_1 : held) {  SNK_KEEP(a_item_1); SNK_GC();
@@ -479,8 +483,8 @@ void snk_h_top()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }())}, 5);
             SNK_KEEP(through_2); SNK_CHECK(119);
-    std::pair<Int, Int> through_3 = loops_within_bounds::through(list<Int>(), 1);
-            SNK_CHECK(119); SNK_GC_WITH(through_3);
+    std::pair<Int, Int> through_3 = loops_within_bounds::through(list<Int>::to_fill(), 1);
+            SNK_CHECK(119);
     py::print(through_1, through_2, through_3);  SNK_DROP(through_1, through_2); SNK_CHECK_GC(119);
     {
         auto&& held_3 = list<Int>{3, std::int64_t{2147483648}, std::int64_t{35184372088832},

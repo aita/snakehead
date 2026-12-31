@@ -420,7 +420,7 @@ void main()
             py::line_arg(pair_2),
             py::line_arg(pair_or_str_1),
             py::line_arg(pair_or_str_2),
-            py::line_arg(pair_or_str_3));  SNK_CHECK_GC(138);
+            py::line_arg(pair_or_str_3));  SNK_CHECK_GC(133);
     // L140: print(of_dicts([{1: 8}]), of_dicts(3))
     Int of_dicts_1 = union_containers_narrowed::of_dicts(
             std::variant<Int, list<dict<Int, Int>>>{std::in_place_index<1>,

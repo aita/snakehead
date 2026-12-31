@@ -81,13 +81,13 @@ void main()
             SNK_DROP(grown_3); SNK_GC();
     Box* box = py::init(py::make<Box>(), a, Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(box);
     py::print(py::same_object(box->items, a), py::same_object(box->items, b),
-            py::same_object(py::init(py::make<Box>(), list<Int>(),
+            py::same_object(py::init(py::make<Box>(), list<Int>::to_fill(),
             Optional<dict<str, Int>>{py::nothing})->items,
-            py::init(py::make<Box>(), list<Int>(), Optional<dict<str, Int>>{py::nothing})->items));
-            SNK_GC();
+            py::init(py::make<Box>(), list<Int>::to_fill(),
+            Optional<dict<str, Int>>{py::nothing})->items));  SNK_GC();
     list<list<Int>> rows{a, b, a};  SNK_KEEP(rows);
     // L36: print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(rows));  SNK_KEEP(comp);
     for (list<Int> r : rows) {  SNK_GC_WITH(r); SNK_POLL(36);
         comp.append(py::same_object(r, a));
     }
@@ -134,7 +134,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    identity_containers::EMPTY = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    identity_containers::EMPTY = py::stored_global<list<Int>>(list<Int>::to_fill());
 }
 
 // The module's initialisation (identity_containers.py's top): it runs once, at the first import of

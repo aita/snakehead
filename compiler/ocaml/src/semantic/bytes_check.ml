@@ -3,11 +3,15 @@
    codecs, checked. The checker passes its own check of an expression ([chk]: Check.check_expr
    of the function's state), so that this module stays apart from its recursion. *)
 
-module A = Syntax.Ast
 open Hir
 open Context
 open Types
 open Builtin_facts
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
 
 let error = Syntax.Diag.error
 

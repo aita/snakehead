@@ -197,14 +197,14 @@ and field_opts = {
   fcompare : bool;  (** compared by the generated __eq__ and order methods *)
   fhash : bool option;  (** field(hash=...): None follows compare *)
   fkw_only : bool;  (** a keyword-only parameter (kw_only=True, or after KW_ONLY) *)
-  ffactory : Syntax.Ast.expr option;
+  ffactory : H1.Tree.expr option;
       (** field(default_factory=f): an expression making a new value, checked where the value is
           needed ([] for list, {} for dict, a call of a class or function, a lambda's body) *)
   mutable ffactory_x : expr option;  (** that expression checked, for a field not in __init__ *)
   finitvar : bool;  (** an InitVar: a parameter of __init__ passed to __post_init__, not stored *)
-  ftags_src : Syntax.Ast.expr list;  (** the extras of its Annotated[T, ...] annotation, as written *)
+  ftags_src : H1.Tree.expr list;  (** the extras of its Annotated[T, ...] annotation, as written *)
   mutable ftags : tagv list;  (** those extras as constants (N5), once the checker resolved them *)
-  fmeta_src : (string * Syntax.Ast.expr) list;  (** field(metadata={...}), as written *)
+  fmeta_src : (string * H1.Tree.expr) list;  (** field(metadata={...}), as written *)
   mutable fmeta : (string * tagv) list;  (** that metadata as constants *)
 }
 
@@ -227,7 +227,7 @@ and meth = {
   mutable mbody : stmt list;
   mloc : loc;
   mdoc : string option;
-  mast : Syntax.Ast.funcdef;
+  mast : H1.Tree.funcdef;
   mutable mraises : cls list;
   mutable mfails : bool;
   mutable mvirtual : bool;  (** virtual: a host class's, or overridden by a subclass *)
@@ -285,7 +285,7 @@ and func = {
   mutable body : stmt list;
   floc_ : loc;
   fdoc : string option;
-  fast : Syntax.Ast.funcdef;
+  fast : H1.Tree.funcdef;
   generator : ty option;  (** the element type of a generator *)
   mutable raises : cls list;
   mutable fails : bool;
@@ -679,11 +679,12 @@ let class_module (c : cls) =
 let built_ins_module = "_dyn_builtins"
 let func_shown (f : func) =
   let n = String.length f.name in
-  if f.fmod = built_ins_module && n > 1 && f.name.[n - 1] = '_' then String.sub f.name 0 (n - 1) else f.name
+  if f.fmod = built_ins_module && n > 1 && f.name.[n - 1] = '_' then String.sub f.name 0 (n - 1) else Syntax.Redefined.written_name f.name
 
 (* A class's name as CPython prints an uncaught exception of it. *)
 let exc_type_name (c : cls) =
-  match class_module c with Some p -> p ^ "." ^ c.cname | None -> c.cname
+  let n = Syntax.Redefined.written_name c.cname in
+  match class_module c with Some p -> p ^ "." ^ n | None -> n
 
 (* Each host class's Python module (its stub's), by its C++ name. Lifetime: the process (a
    stub is read once). *)
@@ -703,13 +704,13 @@ let is_host_property (m : meth) =
 (* A script class's read-only property: a method decorated @property, which a script reads as
    `obj.name` (a call of the method on the object; reflection's step 2 reads it by name). *)
 let is_user_property (m : meth) =
-  m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name "property" -> true | _ -> false) m.mast.decorators
+  m.mhost = None && List.exists (H1.Tree.is_name "property") m.mast.decorators
 
 (* A method called on the class as well as on an object of it: decorated @staticmethod (it has
    no self) or @classmethod (its `cls` is the class of the receiver, type(self)). It is a method
    as any other, virtual where a subclass overrides it; `C.m()` runs it on [ClassObject]. *)
 let has_decorator n (m : meth) =
-  m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name k -> k = n | _ -> false) m.mast.decorators
+  m.mhost = None && List.exists (H1.Tree.is_name n) m.mast.decorators
 
 (** A parameter's default: of a method's **kwargs, [pdefault] is no such value but the name, self or cls, that a keyword
     argument of a call may not have (Decl.plain_signature; the runtimes look when they bind dynamic code's calls) *)
@@ -930,7 +931,8 @@ let given_name (c : cls) =
 let new_type_mark = "$new:"
 let is_new_type = function LStr s -> String.starts_with ~prefix:new_type_mark s | _ -> false
 
-let rec ty_name = function
+(* A type as Python writes it; [q]: what a class or an enum of a module is called (the module, its name) *)
+let rec ty_name_by q = function
   | TClass { cself = true; _ } -> "Self"
   | TClass c when given_name c <> None -> let g, a = Option.get (given_name c) in g ^ "[" ^ a ^ "]"
   | TInt -> "int"
@@ -939,40 +941,40 @@ let rec ty_name = function
   | TStr -> "str"
   | TBytes -> "bytes"
   | TByteArray -> "bytearray"
-  | TArray t -> "array[" ^ ty_name t ^ "]"
+  | TArray t -> "array[" ^ ty_name_by q t ^ "]"
   | TNone -> "None"
-  | TList t -> "list[" ^ ty_name t ^ "]"
-  | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
-  | TTupleOf t -> "tuple[" ^ ty_name t ^ ", ...]"
-  | TClass { origin = Some g; targs; _ } -> g.cname ^ "[" ^ String.concat ", " (List.map ty_name targs) ^ "]"
+  | TList t -> "list[" ^ ty_name_by q t ^ "]"
+  | TTuple ts -> "tuple[" ^ String.concat ", " (List.map (ty_name_by q) ts) ^ "]"
+  | TTupleOf t -> "tuple[" ^ ty_name_by q t ^ ", ...]"
+  | TClass { origin = Some g; targs; _ } -> q g.cmod g.cname ^ "[" ^ String.concat ", " (List.map (ty_name_by q) targs) ^ "]"
   | TClass ({ tparams = _ :: _; _ } as c) ->   (* the generic class itself, in its own members *)
-    c.cname ^ "[" ^ String.concat ", " (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) c.tparams) ^ "]"
-  | TClass c -> c.cname
-  | TOptional t -> ty_name t ^ " | None"
-  | TIter t -> "Iterator[" ^ ty_name t ^ "]"
-  | TGen (y, s, r) -> "Generator[" ^ ty_name y ^ ", " ^ ty_name s ^ ", " ^ ty_name r ^ "]"
-  | TCoro t -> "Coroutine[None, None, " ^ ty_name t ^ "]"
-  | TJob t -> "Future[" ^ ty_name t ^ "]"
+    q c.cmod c.cname ^ "[" ^ String.concat ", " (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) c.tparams) ^ "]"
+  | TClass c -> if c.cbuiltin then c.cname else q c.cmod c.cname
+  | TOptional t -> ty_name_by q t ^ " | None"
+  | TIter t -> "Iterator[" ^ ty_name_by q t ^ "]"
+  | TGen (y, s, r) -> "Generator[" ^ ty_name_by q y ^ ", " ^ ty_name_by q s ^ ", " ^ ty_name_by q r ^ "]"
+  | TCoro t -> "Coroutine[None, None, " ^ ty_name_by q t ^ "]"
+  | TJob t -> "Future[" ^ ty_name_by q t ^ "]"
   | TExecutor -> "InterpreterPoolExecutor"
-  | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
-  | TDictView (w, k, v) -> dview_name w ^ "[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
-  | TSet t -> "set[" ^ ty_name t ^ "]"
-  | TFrozenSet t -> "frozenset[" ^ ty_name t ^ "]"
+  | TDict (k, v) -> "dict[" ^ ty_name_by q k ^ ", " ^ ty_name_by q v ^ "]"
+  | TDictView (w, k, v) -> dview_name w ^ "[" ^ ty_name_by q k ^ ", " ^ ty_name_by q v ^ "]"
+  | TSet t -> "set[" ^ ty_name_by q t ^ "]"
+  | TFrozenSet t -> "frozenset[" ^ ty_name_by q t ^ "]"
   | TExcType -> "type[BaseException]"
   | TTraceback -> "TracebackType"
-  | TEnum e -> e.ename
+  | TEnum e -> q e.emod e.ename
   | TFixed k -> fixed_name k
-  | TUnion ts -> String.concat " | " (List.map ty_name ts)
-  | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map ty_name ps) ^ "], " ^ ty_name r ^ "]"
+  | TUnion ts -> String.concat " | " (List.map (ty_name_by q) ts)
+  | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map (ty_name_by q) ps) ^ "], " ^ ty_name_by q r ^ "]"
   | TAny -> "Any"
   | TVar n when Hashtbl.mem protocol_tvars n -> (Hashtbl.find protocol_tvars n).cname
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
-  | TType t -> "type[" ^ ty_name t ^ "]"
+  | TType t -> "type[" ^ ty_name_by q t ^ "]"
   | TLiteral (_, []) -> "Never"
   | TLiteral (_, ls) when List.exists is_new_type ls ->
     String.concat " | " (List.map (function LStr s as l when is_new_type l -> (let k = String.rindex s '.' in String.sub s (k + 1) (String.length s - k - 1)) | l -> lit_name (TNone) l) ls)
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
-  | TMaybe t -> ty_name t ^ " | Any"
+  | TMaybe t -> ty_name_by q t ^ " | Any"
 
 (* A Literal's value as Python writes it (mypy's form: 'a', 1, True, Color.RED). *)
 and lit_name b = function
@@ -984,6 +986,8 @@ and lit_name b = function
 and fixed_name = function
   | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
   | U8 -> "u8" | U16 -> "u16" | U32 -> "u32" | U64 -> "u64" | F32 -> "f32" | F64 -> "f64"
+
+let ty_name t = ty_name_by (fun _ name -> name) t
 
 let fixed_of_name = function
   | "i8" -> Some I8 | "i16" -> Some I16 | "i32" -> Some I32 | "i64" -> Some I64
@@ -1446,6 +1450,11 @@ let pattern_fields : (string * loc, unit) Hashtbl.t = Hashtbl.create 16
 
 let mk e ty loc = { e; ty; loc }
 
+(* The names of code that the compiler put in the place of its call (Opt.Inline): $in1_x. A Comp whose value is one is that code,
+   and no comprehension: it has no loop, and does what its statements do. *)
+let taken_in_name k base = Printf.sprintf "$in%d_%s" k base
+let taken_in (v : var) = String.length v.vname > 3 && String.starts_with ~prefix:"$in" v.vname && v.vname.[3] >= '0' && v.vname.[3] <= '9'
+
 (* -- walking -------------------------------------------------------------------- *)
 
 (* A walker over the HIR is written as its special cases, then the default over the children:
@@ -1621,8 +1630,12 @@ let closure_qualnames (m : module_) : (func * string) list =
             | _ -> List.find_map (List.find_map attr_of) (sub_blocks s) in
           List.find_map (function IFunc { name = "$init"; body; _ } -> List.find_map attr_of body | _ -> None) m.items in
         let q = match parent with
+          (* (a decorated method's, which a function of the module makes: by its class. Dynamic.decorated_methods) *)
+          | Some p when String.starts_with ~prefix:Syntax.Made.of_class p ->
+            let n = String.length Syntax.Made.of_class in String.sub p n (String.length p - n) ^ "." ^ own c
           | Some p when p <> "$init" -> p ^ ".<locals>." ^ own c
           | _ -> (match of_class () with Some k -> k ^ "." ^ own c | None -> own c) in
+        let q = Syntax.Redefined.written_name q in
         memo := (c, q) :: !memo;
         q in
   List.map (fun c -> (c, qual c)) inner

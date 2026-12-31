@@ -137,7 +137,7 @@ void main()
             py::init(py::make<Box<str>>(), "s"), py::init(py::make<Num<Int>>(), 1),
             py::init(py::make<Num<double>>(), 2.5), py::make<Other>()};
     // L95: print([kind(a) for a in things], [isinstance(a, Num) for a in things])
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(things));
             SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<Int>>) box_obj_1,
                     (py::stack<Pair<Int, str>>) pair_obj, (py::stack<Pair<str, Int>>) pair_obj_1,
                     (py::stack<Pair<str, Int>>) pair_obj_2, (py::stack<Box<double>>) box_obj_2,
@@ -153,7 +153,7 @@ void main()
         str kind_1 = isinstance_generic::kind(a);  SNK_CHECK(95);
         comp.append(kind_1);
     }
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::with_room(py::room_of(things));  SNK_KEEP(comp_2);
     for (A* a_2 : things) {  SNK_KEEP(a_2); SNK_GC_POLL(95);
         comp_2.append(py::is_of_generic(a_2, py::type_id("__main__", "Num")));
     }
@@ -195,7 +195,7 @@ void main()
     py::print(snk_u_2, snk_u_3, snk_u_4,
             py::line_arg(three_1),
             py::line_arg(three_2));
-            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, three_1, three_2); SNK_CHECK_GC(102);
+            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, three_1, three_2); SNK_CHECK_GC(97);
             SNK_KEEP(box_obj_2, other_obj);
     py::print(isinstance_generic::not_box(nullptr),
             isinstance_generic::not_box(py::init(box_obj_2.make(), 2.5)),
@@ -225,8 +225,9 @@ void main()
             std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<1>,
             py::init_fresh(py::make<Node<Int>>(), n, n)});  SNK_KEEP(total_3); SNK_CHECK(111);
     py::print(
-            py::line_arg(total_1), total_2, total_3, n.index() == 0, n.index() == 1);
-            SNK_DROP(n); SNK_CHECK_GC(111);
+            py::line_arg(total_1),
+            py::line_arg(total_2),
+            py::line_arg(total_3), n.index() == 0, n.index() == 1);  SNK_DROP(n); SNK_CHECK_GC(110);
 }
 
 // isinstance_generic.py's top, which the initialisation runs.

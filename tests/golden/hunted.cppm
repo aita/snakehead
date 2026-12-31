@@ -307,7 +307,7 @@ struct Perms : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Perm p{};
-    list<Perm> all{};
+    list<Perm> all = py::unfilled<list<Perm>>();
 
     // L101: def __init__(self) -> None:
     SNK_SMALL void init_();

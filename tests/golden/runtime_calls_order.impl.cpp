@@ -539,7 +539,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    runtime_calls_order::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    runtime_calls_order::LOG = py::stored_global<list<str>>(list<str>::to_fill());
     runtime_calls_order::COUNT = py::stored_global<dict<str, Int>>(dict<str, Int>{{"n", 0}});
 
     runtime_calls_order::main();  SNK_CHECK(97);

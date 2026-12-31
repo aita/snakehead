@@ -192,6 +192,7 @@ class Dynamic:
     def __init__(self, u: survey.Unit):
         self.unit = u
         self.id, self.module, self.excluded, self.body = u.id, u.module, u.excluded, u.body
+        self.invalid = u.invalid
 
     def text(self, dynamic: bool, body: list[ast.stmt] | None = None) -> str:
         return self.unit.text(True, body)

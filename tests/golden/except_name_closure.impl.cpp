@@ -82,11 +82,11 @@ list<str> lam()
 {
     SNK_DEF("lam", 16, list<str>);
 
-    list<str> out_;
-    list<fn<str()>> fs;
+    list<str> out_ = list<str>::to_fill();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
     py::Cell<ValueError*>* e = py::make<py::Cell<ValueError*>>();
-            SNK_ROOTS(out_, fs, clause_e, e, (fn<str()>) f);
+    list<fn<str()>> fs = list<fn<str()>>::to_fill();
+            SNK_ROOTS(out_, clause_e, e, fs, (fn<str()>) f);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(19);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

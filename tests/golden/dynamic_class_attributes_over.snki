@@ -7,7 +7,7 @@ class P: heap
   def m() -> str: noalloc
 class Q(P): heap
 class R(P): heap
-def of(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+def of(o: Any) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
 class T(Q): heap
 class Set: heap
   def a() -> Any: may raise RecursionError; noalloc
@@ -18,12 +18,13 @@ def store(o: Any) -> int: may raise TypeError, AttributeError, ValueError, Index
 class Shown: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
+  def __repr__() -> str: may raise RecursionError; may allocate
 class E: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
 class H: heap
 class S: heap
   field a: Any
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface a769678a05cb9f6e6c2969d2aee12072
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+cpp-interface cab49c070d4951a93a4df9bb7378960d

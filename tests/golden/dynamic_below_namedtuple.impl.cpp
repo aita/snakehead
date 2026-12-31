@@ -37,13 +37,12 @@ SNK_SMALL Any Base_0::_make(Any iterable)
 
     Any made = py::dyn::unbound();
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, iterable, made, (Any) tmp_1);
     // L5: Base_0
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK(5); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(5);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable); SNK_CHECK(5); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(5);
     return tmp_3;
 }
 
@@ -85,14 +84,13 @@ SNK_SMALL Any B_1::_make(Any iterable)
     Any made = py::dyn::unbound();
 
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, iterable, made, (Any) tmp_1);
     // L11: NamedTuple
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK(11); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(11);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable); SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(11);
     return tmp_3;
 }
 
@@ -131,13 +129,12 @@ SNK_SMALL Any Token_2::_make(Any iterable)
 
     Any made = py::dyn::unbound();
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, iterable, made, (Any) tmp_1);
     // L20: namedtuple("Token_2", ["kind", "value"], defaults=[None])
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK(20); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(20);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable); SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(20);
     return tmp_3;
 }
 
@@ -222,13 +219,12 @@ SNK_SMALL Any Point_3::_make(Any iterable)
 
     Any made = py::dyn::unbound();
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, iterable, made, (Any) tmp_1);
     // L28: namedtuple("PointBase", "x y")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK(28); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(28);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable); SNK_CHECK(28); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(28);
     return tmp_3;
 }
 
@@ -258,13 +254,12 @@ SNK_SMALL Any Named_3::_make(Any iterable)
 
     Any made = py::dyn::unbound();
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, iterable, made, (Any) tmp_1);
     // L38: collections.namedtuple("Named_3", "name")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK(38); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(38);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable); SNK_CHECK(38); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(38);
     return tmp_3;
 }
 

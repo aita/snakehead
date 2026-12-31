@@ -28,7 +28,7 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Int n{};
     py::member<Node> next{};
-    list<Int> tags{};
+    list<Int> tags = py::unfilled<list<Int>>();
 
     // L9: def __init__(self, n: int, next: "Node | None" = None) -> None:
     SNK_SMALL void init_(Int n, Node* next = nullptr);
@@ -50,7 +50,7 @@ struct Keeper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<Node> last{};
-    list<Node*> all{};
+    list<Node*> all = py::unfilled<list<Node*>>();
 
     // L26: def __init__(self) -> None:
     SNK_SMALL void init_();

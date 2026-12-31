@@ -67,7 +67,7 @@ SNK_SMALL void Box::init_(Int size)
     SNK_DEF("__init__", 34, void);
 
     this->size = py::stored<Int>(this, size);
-    this->items = py::stored<list<Item*>>(this, list<Item*>());  SNK_GC_WITH(this);
+    this->items = py::stored<list<Item*>>(this, list<Item*>::to_fill());
     this->opened = false;
 }
 
@@ -76,7 +76,7 @@ void Shelf::init_(Int n)
 {
     SNK_DEF("__init__", 41, void);
 
-    this->boxes = py::stored<list<Box*>>(this, list<Box*>());  SNK_GC_WITH(this, n);
+    this->boxes = py::stored<list<Box*>>(this, list<Box*>::to_fill());
     // L43: for i in range(n):
     //          self.boxes.append(Box(i + 1))
     Int i_from_1 = Int(0);

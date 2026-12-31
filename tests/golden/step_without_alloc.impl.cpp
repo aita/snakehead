@@ -400,7 +400,7 @@ void main()
                     (list<Withs*>) comp_11, (list<Runtime*>) comp_13, (list<Makes*>) comp_15,
                     (list<Control*>) comp_17);
     Enters* e = enters_obj.make();  SNK_GC();
-    list<Derived*> comp;  SNK_KEEP(comp);
+    list<Derived*> comp = list<Derived*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 100; i < 105; ) {  SNK_GC_POLL(215);
         const std::int64_t i_end_1 = py::range_block_end(i, 105, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -412,13 +412,13 @@ void main()
     }
     list<Derived*> derived = comp;  SNK_DROP(comp);
     // L216: print([x.k for x in derived])
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(derived));
     for (Derived* x : derived) {  SNK_GC_WITH(derived, comp_2, x); SNK_POLL(216);
         SNK_REQUIRE(py::field_set_ok(x, &Base::fields_set_, 0, "k"), 216);
         comp_2.append(py::get_field(x, &Base::k, &Base::fields_set_, 0, "k"));
     }
     py::print(comp_2);  SNK_CHECK_GC(216);
-    list<Below*> comp_3;  SNK_KEEP(comp_3);
+    list<Below*> comp_3 = list<Below*>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t i_2 = 100; i_2 < 105; ) {  SNK_GC_POLL(217);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 105, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -429,13 +429,13 @@ void main()
     }
     list<Below*> below = comp_3;  SNK_DROP(comp_3);
     // L218: print([x.k for x in below])
-    list<Int> comp_4;
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(below));
     for (Below* x_2 : below) {  SNK_GC_WITH(below, comp_4, x_2); SNK_POLL(218);
         SNK_REQUIRE(py::field_set_ok(x_2, &Base::fields_set_, 0, "k"), 218);
         comp_4.append(py::get_field(x_2, &Base::k, &Base::fields_set_, 0, "k"));
     }
     py::print(comp_4);  SNK_CHECK_GC(218);
-    list<PostBelow*> comp_5;  SNK_KEEP(comp_5);
+    list<PostBelow*> comp_5 = list<PostBelow*>::to_fill();  SNK_KEEP(comp_5);
     for (std::int64_t i_3 = 100; i_3 < 105; ) {  SNK_GC_POLL(219);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 105, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
@@ -447,12 +447,12 @@ void main()
     }
     list<PostBelow*> posts = comp_5;  SNK_DROP(comp_5);
     // L220: print([x.k for x in posts])
-    list<Int> comp_6;
+    list<Int> comp_6 = list<Int>::with_room(py::room_of(posts));
     for (PostBelow* x_3 : posts) {  SNK_GC_WITH(posts, comp_6, x_3); SNK_POLL(220);
         comp_6.append(x_3->k);
     }
     py::print(comp_6);  SNK_CHECK_GC(220);
-    list<Operators*> comp_7;  SNK_KEEP(comp_7);
+    list<Operators*> comp_7 = list<Operators*>::to_fill();  SNK_KEEP(comp_7);
     for (std::int64_t i_4 = 100; i_4 < 105; ) {  SNK_GC_POLL(221);
         const std::int64_t i_end_1_4 = py::range_block_end(i_4, 105, 1);
         for (; i_4 < i_end_1_4; i_4++) {  SNK_GC();
@@ -464,12 +464,12 @@ void main()
     }
     list<Operators*> operators = comp_7;  SNK_DROP(comp_7);
     // L222: print([x.k for x in operators])
-    list<Int> comp_8;
+    list<Int> comp_8 = list<Int>::with_room(py::room_of(operators));
     for (Operators* x_4 : operators) {  SNK_GC_WITH(operators, comp_8, x_4); SNK_POLL(222);
         comp_8.append(x_4->k);
     }
     py::print(comp_8);  SNK_CHECK_GC(222);
-    list<Calls*> comp_9;  SNK_KEEP(comp_9);
+    list<Calls*> comp_9 = list<Calls*>::to_fill();  SNK_KEEP(comp_9);
     for (std::int64_t i_5 = 100; i_5 < 105; ) {  SNK_GC_POLL(223);
         const std::int64_t i_end_1_5 = py::range_block_end(i_5, 105, 1);
         for (; i_5 < i_end_1_5; i_5++) {  SNK_GC();
@@ -480,12 +480,12 @@ void main()
     }
     list<Calls*> calls = comp_9;  SNK_DROP(comp_9);
     // L224: print([x.k for x in calls])
-    list<Int> comp_10;
+    list<Int> comp_10 = list<Int>::with_room(py::room_of(calls));
     for (Calls* x_5 : calls) {  SNK_GC_WITH(calls, comp_10, x_5); SNK_POLL(224);
         comp_10.append(x_5->k);
     }
     py::print(comp_10);  SNK_CHECK_GC(224);
-    list<Withs*> comp_11;  SNK_KEEP(comp_11);
+    list<Withs*> comp_11 = list<Withs*>::to_fill();  SNK_KEEP(comp_11);
     for (std::int64_t i_6 = 100; i_6 < 105; ) {  SNK_GC_POLL(225);
         const std::int64_t i_end_1_6 = py::range_block_end(i_6, 105, 1);
         for (; i_6 < i_end_1_6; i_6++) {  SNK_GC();
@@ -496,12 +496,12 @@ void main()
     }
     list<Withs*> withs = comp_11;  SNK_DROP(comp_11);
     // L226: print([x.k for x in withs])
-    list<Int> comp_12;
+    list<Int> comp_12 = list<Int>::with_room(py::room_of(withs));
     for (Withs* x_6 : withs) {  SNK_GC_WITH(withs, comp_12, x_6); SNK_POLL(226);
         comp_12.append(x_6->k);
     }
     py::print(comp_12);  SNK_CHECK_GC(226);
-    list<Runtime*> comp_13;  SNK_KEEP(comp_13);
+    list<Runtime*> comp_13 = list<Runtime*>::to_fill();  SNK_KEEP(comp_13);
     for (std::int64_t i_7 = 100; i_7 < 105; ) {  SNK_GC_POLL(227);
         const std::int64_t i_end_1_7 = py::range_block_end(i_7, 105, 1);
         for (; i_7 < i_end_1_7; i_7++) {  SNK_GC();
@@ -514,12 +514,12 @@ void main()
             SNK_DROP(p);
     list<Runtime*> runtime = comp_13;  SNK_DROP(comp_13);
     // L228: print([x.k for x in runtime])
-    list<Int> comp_14;
+    list<Int> comp_14 = list<Int>::with_room(py::room_of(runtime));
     for (Runtime* x_7 : runtime) {  SNK_GC_WITH(runtime, comp_14, x_7); SNK_POLL(228);
         comp_14.append(x_7->k);
     }
     py::print(comp_14);  SNK_CHECK_GC(228);
-    list<Makes*> comp_15;  SNK_KEEP(comp_15);
+    list<Makes*> comp_15 = list<Makes*>::to_fill();  SNK_KEEP(comp_15);
     for (std::int64_t i_8 = 100; i_8 < 105; ) {  SNK_GC_POLL(229);
         const std::int64_t i_end_1_8 = py::range_block_end(i_8, 105, 1);
         for (; i_8 < i_end_1_8; i_8++) {  SNK_GC();
@@ -530,12 +530,12 @@ void main()
     }
     list<Makes*> makes = comp_15;  SNK_DROP(comp_15);
     // L230: print([x.k for x in makes])
-    list<Int> comp_16;
+    list<Int> comp_16 = list<Int>::with_room(py::room_of(makes));
     for (Makes* x_8 : makes) {  SNK_GC_WITH(makes, comp_16, x_8); SNK_POLL(230);
         comp_16.append(x_8->k);
     }
     py::print(comp_16);  SNK_CHECK_GC(230);
-    list<Control*> comp_17;  SNK_KEEP(comp_17);
+    list<Control*> comp_17 = list<Control*>::to_fill();  SNK_KEEP(comp_17);
     for (std::int64_t i_9 = 100; i_9 < 105; ) {  SNK_GC_POLL(231);
         const std::int64_t i_end_1_9 = py::range_block_end(i_9, 105, 1);
         for (; i_9 < i_end_1_9; i_9++) {  SNK_GC();
@@ -548,7 +548,7 @@ void main()
             SNK_DROP(o);
     list<Control*> control = comp_17;  SNK_DROP(comp_17);
     // L232: print([x.k for x in control])
-    list<Int> comp_18;
+    list<Int> comp_18 = list<Int>::with_room(py::room_of(control));
     for (Control* x_9 : control) {  SNK_GC_WITH(control, comp_18, x_9); SNK_POLL(232);
         comp_18.append(x_9->k);
     }

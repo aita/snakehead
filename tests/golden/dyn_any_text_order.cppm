@@ -7,6 +7,7 @@
 module;
 
 #include <tuple>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dyn_any_text_order;
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::dyn_any_text_order {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dyn_any_text_order
 
@@ -39,8 +40,9 @@ struct A : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any seen{};
 inline A* g{};
+inline list<std::variant<A*, str, std::monostate>> seen =
+        list<std::variant<A*, str, std::monostate>>::of_object(nullptr);
 inline Any v{};
 inline bool snk_h_set_v{};
 
@@ -50,8 +52,8 @@ void show(Any x, A* y);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, seen);
     py::trace(tracer, g);
+    py::trace(tracer, seen);
     py::trace(tracer, v);
 }
 
@@ -62,7 +64,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: g = None seen = [] class A:
+// L4: g = None seen = [] class A:
 void snk_h_start();
 
 }  // namespace snk::dyn_any_text_order

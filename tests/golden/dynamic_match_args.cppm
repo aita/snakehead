@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_match_args {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::tuple_of;
+using py::Any, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_match_args
 
@@ -71,7 +71,7 @@ struct Expr : Object {
     Any dyn_attrs_{};
 
     // L27: def __init__(self, op, *args):
-    SNK_SMALL void init_(Any op, tuple_of<Any> _dyn_args);
+    SNK_SMALL void init_(str op, tuple_of<Any> _dyn_args);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -17,8 +17,8 @@ import snakehead;
 namespace snk::index_proofs_broken {
 
 namespace py = snakehead;
-using py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator, py::dict, py::fn,
-        py::list, py::set, py::str;
+using py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator, py::StopIteration,
+        py::dict, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "index_proofs_broken.py";
 
@@ -173,8 +173,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         value_1 = tmp_1;
     } else {
         dict<Popper*, Int> tmp_2 = dict<Popper*, Int>{
-                {py::init(py::make<Popper>(), list<Int>(), 1), 1}};
-                SNK_CHECK(57); SNK_GC_WITH(k, xs, p, f, t, ys, ps, value_1, tmp_2);
+                {py::init(py::make<Popper>(), list<Int>::to_fill(), 1), 1}};  SNK_CHECK(57);
         value_1 = tmp_2;
     }
     dict<Popper*, Int> d = value_1;
@@ -435,12 +434,12 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 16) {
-        Int i_from_1 = Int(0);
-        Int i_to_1 = py::len(xs);
-        Int i_by_1 = Int(1);  SNK_ROOTS(xs, p, t, ys, i, i_from_1, i_to_1, i_by_1);
-        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
-        for (std::int64_t i_i_17 = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0;
-                ) {  SNK_GC_POLL(130);
+        Int i_from_17 = Int(0);
+        Int i_to_17 = py::len(xs);
+        Int i_by_1 = Int(1);  SNK_ROOTS(xs, p, t, ys, i, i_from_17, i_to_17, i_by_1);
+        std::uint64_t i_left_1 = py::range_count(i_from_17, i_to_17, i_by_1);  SNK_GC();
+        for (std::int64_t i_i_17 = py::range_last(i_from_17, i_to_17, i_by_1).value();
+                i_left_1 != 0; ) {  SNK_GC_POLL(130);
             std::uint64_t i_i_17_block_1 = py::range_block_steps(i_left_1);
             i_left_1 -= i_i_17_block_1;
             for (; i_i_17_block_1-- != 0; i_i_17 = py::range_next(i_i_17, -1)) {  SNK_GC();
@@ -562,7 +561,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 Int item_24{};
                 SNK_REQUIRE(xs.item(i, item_24), 166);
                 t += item_24;
-                list<Int> comp;
+                list<Int> comp = list<Int>::to_fill();
                 for (Int a : xs) {  SNK_POLL(167);
                     if (a != i) {  SNK_GC_WITH(xs, p, t, i, comp, a);
                         comp.append(a);
@@ -638,8 +637,8 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 28) {
-                SNK_ROOTS(xs, p, f, t, i, (Int) sum_of_comp_2, (Int) elt,
-                        (Iterator<Int>*) generator_1);
+                SNK_ROOTS(xs, p, f, t, i, (Int) sum_of_comp_2, (fn<Int(Int)>) made1_elt,
+                        (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt);
         for (std::int64_t i_i_28 = 0; i_i_28 < n; ) {  SNK_GC_POLL(186);
             const std::int64_t i_i_28_end_1 = py::range_block_end(i_i_28, n, 1);
             for (; i_i_28 < i_i_28_end_1; i_i_28++) {  SNK_GC();
@@ -650,14 +649,23 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 t += item_28;  SNK_KEEP(t);
                 // L188: t += sum(map(f, [1]))
                 Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-                Int elt;  SNK_KEEP(elt);
-                Iterator<Int>* tmp_14 = py::map_iter(f, py::iter_list(list<Int>{1}));
-                        SNK_CHECK(188);
-                Iterator<Int>* generator_1 = tmp_14;  SNK_KEEP(generator_1);
-                while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(188);
+                fn<Int(Int)> made1_elt = f;  SNK_KEEP(made1_elt);
+                list<Int> from2_elt{1};  SNK_KEEP(from2_elt);
+                for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+                    bool breaking = false;  SNK_POLL(188);
+                    Int asked1_elt;  SNK_KEEP(asked1_elt);
+                    SNK_TRY {
+                        Int result_4 = made1_elt(now1_elt);  SNK_CHECK(188);
+                        asked1_elt = result_4;  SNK_KEEP(asked1_elt);
+                    } SNK_EXCEPT(StopIteration) {
+                        breaking = true;
+                    } SNK_END_TRY
+                    if (breaking)
+                        break;
+                    Int elt = asked1_elt;
                     sum_of_comp_2 = py::own::add<1>(sum_of_comp_2, elt);  SNK_KEEP(sum_of_comp_2);
                 }
-                        SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(188);
+                        SNK_DROP(from2_elt, made1_elt);
                 t += sum_of_comp_2;  SNK_KEEP(t);
             }
         }
@@ -671,8 +679,8 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 SNK_REQUIRE(xs.item(i, item_29), 191);
                 t += item_29;  SNK_KEEP(t);
                 // L192: t += [f][0](1)
-                Int result_4 = list<fn<Int(Int)>>{f}.unchecked(0)(Int(1));  SNK_CHECK(192);
-                t += result_4;  SNK_KEEP(t);
+                Int result_5 = list<fn<Int(Int)>>{f}.unchecked(0)(Int(1));  SNK_CHECK(192);
+                t += result_5;  SNK_KEEP(t);
             }
         }
     }
@@ -739,7 +747,7 @@ void main()
     for (std::int64_t k = 0; k < 30; ) {  SNK_GC_POLL(213);
         const std::int64_t k_end_1 = py::range_block_end(k, 30, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            list<Int> comp;
+            list<Int> comp = list<Int>::to_fill();
             for (std::int64_t i = 0; i < 6; i++) {  SNK_GC_WITH(comp);
                 comp.append(py::small(i * i + 1));
             }

@@ -210,7 +210,7 @@ void main()
             py::init(py::make<::snk::inventory::Stock>(), ::snk::inventory::Kind::FOOD, 3),
             py::init(py::make<::snk::inventory::Stock>(), ::snk::inventory::Kind::TOY, 1)};
             SNK_KEEP(stocks);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int c_2;  SNK_KEEP(c_2);
     ::snk::inventory::counts* counts_1 = py::make<::snk::inventory::counts>(stocks);
             SNK_KEEP(counts_1);
@@ -258,7 +258,7 @@ void main()
     } SNK_FINALLY {
         py::close_generator(guarded_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(guarded_1); SNK_PASS();
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int c_3;  SNK_KEEP(c_3);
     ::snk::inventory::guarded* guarded_2 = py::make<::snk::inventory::guarded>(stocks);
             SNK_KEEP(guarded_2);

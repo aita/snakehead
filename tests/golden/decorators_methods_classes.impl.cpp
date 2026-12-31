@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::decorators_methods_classes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::StopIteration, py::ValueError, py::fn, py::list, py::str;
 
 // (the __init__ @dataclass generates)
 void P2::init_(Int x)
@@ -216,7 +216,8 @@ void main()
                     (py::stack<HasDist_of<P2*>>) hasdist_of_obj, (py::stack<Grand>) grand_obj,
                     (P2*) p, (P2*) q, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
                     (py::shadow::ErasedWide) held, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
-                    (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
+                    (list<Int>) comp, (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt,
+                    (Int) now1_elt, (Int) asked1_elt);
     Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
     b->put(4);  SNK_CHECK(104);
     // L105: print(b.get(), b.val, Box("s").get())
@@ -254,15 +255,25 @@ void main()
     fn<Int(Int)> g = py::bind_method(py::make<Grand>(), &Grand::go);  SNK_KEEP(g); SNK_GC();
     // L114: print(g(7), list(map(Base().go, [1, 2])))
     Int result_1 = g(Int(7));  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(114);
-    list<Int> comp;  SNK_KEEP(comp);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_1 = py::map_iter(py::bind_method(py::make<Base>(), &Base::go),
-            py::iter_list(list<Int>{1, 2}));  SNK_CHECK(114); SNK_GC_WITH(tmp_1);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(114);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    fn<Int(Int)> made1_elt = py::bind_method(py::make<Base>(), &Base::go);
+            SNK_KEEP(made1_elt); SNK_GC();
+    list<Int> from2_elt{1, 2};  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+        bool breaking = false;  SNK_POLL(114);
+        Int asked1_elt;  SNK_KEEP(asked1_elt);
+        SNK_TRY {
+            Int result_2 = made1_elt(now1_elt);  SNK_CHECK(114);
+            asked1_elt = result_2;  SNK_KEEP(asked1_elt);
+        } SNK_EXCEPT(StopIteration) {
+            breaking = true;
+        } SNK_END_TRY
+        if (breaking)
+            break;
+        Int elt = asked1_elt;
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(114);
+            SNK_DROP(from2_elt, made1_elt);
     py::print(result_1, comp);  SNK_DROP(comp); SNK_CHECK_GC(114); SNK_KEEP(grand_obj);
     grand_obj.make()->fail();  SNK_CHECK_GC(115);
 }

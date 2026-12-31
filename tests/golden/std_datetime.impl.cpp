@@ -276,10 +276,18 @@ void deltas()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(34);
     list<::snk::datetime::timedelta*> values{
-            timedelta_1, timedelta_2, timedelta_3, timedelta_4,
-            timedelta_5, timedelta_6,
-            timedelta_7, timedelta_8, timedelta_9,
-            timedelta_10, timedelta_11, timedelta_12};
+            timedelta_1,
+            timedelta_2,
+            timedelta_3,
+            timedelta_4,
+            timedelta_5,
+            timedelta_6,
+            timedelta_7,
+            timedelta_8,
+            timedelta_9,
+            timedelta_10,
+            timedelta_11,
+            timedelta_12};
             SNK_KEEP(values);
             SNK_DROP(timedelta_1, timedelta_10, timedelta_11, timedelta_2, timedelta_3);
             SNK_DROP(timedelta_4, timedelta_5, timedelta_6, timedelta_7, timedelta_8, timedelta_9);
@@ -770,8 +778,8 @@ void times()
             py::init(py::make<::snk::datetime::snk_h_type_time>(), 12, 30, 0, 0, fixed_1, 0);
             SNK_CHECK(84);
     list<::snk::datetime::snk_h_type_time*> values{time_1, time_2, time_3, time_4, time_5,
-            time_6, time_7};
-            SNK_KEEP(values); SNK_DROP(time_1, time_2, time_3, time_4, time_5, time_6);
+            time_6,
+            time_7};  SNK_KEEP(values); SNK_DROP(time_1, time_2, time_3, time_4, time_5, time_6);
     ::snk::datetime::snk_h_type_time* t;
     for (::snk::datetime::snk_h_type_time* t_item_1 : values) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(85);
@@ -1012,7 +1020,8 @@ void datetimes()
             py::init(py::make<::snk::datetime::datetime>(), 2024, 3, 5, 13, 4, 0, 0, fixed_1, 0);
             SNK_CHECK(111);
     list<::snk::datetime::datetime*> values{datetime_1, datetime_2, datetime_3,
-            datetime_4, datetime_5,
+            datetime_4,
+            datetime_5,
             datetime_6,
             datetime_7,
             datetime_8, ::snk::datetime::snk_h_class_datetimeZd_max};
@@ -1567,15 +1576,15 @@ void clocks()
             std::in_place_index<2>}, Optional<Int>{py::nothing});
             SNK_KEEP(replace_1); SNK_CHECK(179);
     bool eq_2 =
-            replace_1->eq_(local);  SNK_KEEP(local); SNK_CHECK(179);
+            replace_1->eq_(local);  SNK_KEEP(local); SNK_CHECK(178);
     ::snk::datetime::snk_h_type_date* fromtimestamp_2 =
             py::class_object<::snk::datetime::snk_h_type_date>()->fromtimestamp(
             std::variant<double, Int>{std::in_place_index<0>, stamp});
             SNK_KEEP(fromtimestamp_2); SNK_CHECK_GC(180);
     ::snk::datetime::snk_h_type_date* date_1 = local->date();  SNK_KEEP(date_1); SNK_CHECK(180);
     bool snk_u_2 = py::reflected(
-            py::line_arg(fromtimestamp_2), date_1,
-                    [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+            py::line_arg(fromtimestamp_2),
+            py::line_arg(date_1), [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_DROP(after, astimezone_1, astimezone_2, astimezone_3, before, date_1);
             SNK_DROP(fromtimestamp_1, fromtimestamp_2, local, now_1, replace_1, today_1, tzname_1);
             SNK_GC();

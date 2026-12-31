@@ -205,7 +205,7 @@ void main()
     list<Shape*> shapes{py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)),
             py::make<Shape_of<Circle*>>(py::init(py::make<Circle>(), 1.0))};  SNK_KEEP(shapes);
     // L91: print([describe(s) for s in shapes])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(shapes));  SNK_KEEP(comp);
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(91);
         str describe_3 = features_structural::describe<Shape*>(s);  SNK_CHECK(91);
         comp.append(describe_3);

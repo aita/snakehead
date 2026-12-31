@@ -36,44 +36,13 @@ let device_name md n =
           | None -> n in
     go n
 
-(* A type's name as part of a link (Box[P]): the classes in it by their device's names *)
-let link_ty t =
-  let s = ty_name t in
-  if !chunk_mod = "" || Hashtbl.length device_names = 0 then s
-  else begin
-    let b = Buffer.create (String.length s) and n = String.length s in
-    let ident c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || c = '$' || Char.code c >= 128 in
-    let rec go i =
-      if i < n then
-        if ident s.[i] then begin
-          let j = ref i in
-          while !j < n && ident s.[!j] do incr j done;
-          Buffer.add_string b (device_name !chunk_mod (String.sub s i (!j - i)));
-          go !j
-        end
-        else (Buffer.add_char b s.[i]; go (i + 1)) in
-    go 0;
-    Buffer.contents b
-  end
+(* A type's name as part of a link (Box[m.P]): the classes in it by their modules too, as two modules may each have a P, and by their
+   device's names *)
+let link_ty = ty_name_by (fun md name -> if md = "" then device_name md name else device_module md ^ "." ^ device_name md name)
 
 (* A name, or a text with names in it, as the program wrote it: an earlier definition's (`P$1`)
    without its number *)
-let written_name s =
-  if not (String.contains s '$') then s
-  else begin
-    let b = Buffer.create (String.length s) and n = String.length s in
-    let digit i = i < n && s.[i] >= '0' && s.[i] <= '9' in
-    let rec go i =
-      if i < n then
-        if s.[i] = '$' && i > 0 && digit (i + 1) then begin
-          let j = ref (i + 1) in
-          while digit !j do incr j done;
-          go !j
-        end
-        else (Buffer.add_char b s.[i]; go (i + 1)) in
-    go 0;
-    Buffer.contents b
-  end
+let written_name = Syntax.Redefined.written_name
 
 (* -- code ------------------------------------------------------------------------------ *)
 

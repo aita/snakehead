@@ -1,0 +1,17 @@
+tests/infer/iterator_classes.py:4: def R.__init__(self, n: int) -> None
+tests/infer/iterator_classes.py:8: def R.__iter__(self) -> R
+tests/infer/iterator_classes.py:11: def R.__next__(self) -> int
+tests/infer/iterator_classes.py:19: def Pairs.__init__(self, words: list[str]) -> None
+tests/infer/iterator_classes.py:23: def Pairs.__iter__(self) -> Pairs
+tests/infer/iterator_classes.py:26: def Pairs.__next__(self) -> tuple[int, str]
+tests/infer/iterator_classes.py:34: def Even.__next__(self) -> int
+tests/infer/iterator_classes.py:42: def Bag.__init__(self, n: int) -> None
+tests/infer/iterator_classes.py:45: def Bag.__iter__(self) -> R
+tests/infer/iterator_classes.py:49: def total(n: int) -> int
+tests/infer/iterator_classes.py:74: def Base.__init__(self, n: int) -> None
+tests/infer/iterator_classes.py:77: def Base.grow(self, k: int) -> int
+tests/infer/iterator_classes.py:81: def Base.name(self) -> str
+tests/infer/iterator_classes.py:86: def Above.__init__(self, n: int, m: int) -> None
+tests/infer/iterator_classes.py:90: def Above.grow(self, k: int) -> int
+tests/infer/iterator_classes.py:93: def Above.name(self) -> str
+tests/infer/iterator_classes.py:99: xs: list[Base]

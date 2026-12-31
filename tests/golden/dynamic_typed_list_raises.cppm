@@ -27,7 +27,7 @@ export namespace snk::dynamic_typed_list_raises {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L12: def __init__(self):

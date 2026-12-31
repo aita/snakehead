@@ -32,7 +32,7 @@ export namespace snk::relations_claims {
 struct Ring : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
     std::int64_t at{};
 
     // L77: def __init__(self, size: int) -> None:

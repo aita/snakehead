@@ -238,9 +238,10 @@ str ascii_only(str s)
     SNK_DEF("ascii_only", 57, str);
 
     // L58: return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
-    list<str> comp;  SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c, (Int) tmp_1);
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c, (Int) tmp_1);
     {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(58);
             str value_1;
             if (" " <= c && c <= "~") {

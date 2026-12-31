@@ -35,7 +35,7 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     T item{};
-    list<T> log{};
+    list<T> log = snakehead::unfilled<snakehead::list<T>>();
 
     SNK_SMALL void init_(T item);
 

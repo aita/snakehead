@@ -264,21 +264,21 @@ void main()
             py::print(how, use_1);  SNK_CHECK(80);
             escape_kept_by_runtime::burn(20);  SNK_CHECK(81);
             // L82: print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
-            list<Int> comp;
+            list<Int> comp = list<Int>::with_room(py::room_of(escape_kept_by_runtime::KEPT));
             {
                 auto held = escape_kept_by_runtime::KEPT;
                 for (K* k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(82);
                     comp.append(k->n);
                 }
             }
-            list<Int> comp_2;
+            list<Int> comp_2 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::REPR));
             {
                 auto held_2 = escape_kept_by_runtime::REPR;
                 for (R* r : held_2) {  SNK_GC_WITH(comp, comp_2, held_2, r); SNK_POLL(82);
                     comp_2.append(r->n);
                 }
             }
-            list<Int> comp_3;
+            list<Int> comp_3 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::STR));
             {
                 auto held_3 = escape_kept_by_runtime::STR;
                 for (T* t : held_3) {  SNK_GC_WITH(comp, comp_2, comp_3, held_3, t); SNK_POLL(82);
@@ -297,9 +297,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    escape_kept_by_runtime::KEPT = py::stored_global<list<K*>>(list<K*>());  SNK_GC();
-    escape_kept_by_runtime::REPR = py::stored_global<list<R*>>(list<R*>());  SNK_GC();
-    escape_kept_by_runtime::STR = py::stored_global<list<T*>>(list<T*>());  SNK_GC();
+    escape_kept_by_runtime::KEPT = py::stored_global<list<K*>>(list<K*>::to_fill());
+    escape_kept_by_runtime::REPR = py::stored_global<list<R*>>(list<R*>::to_fill());
+    escape_kept_by_runtime::STR = py::stored_global<list<T*>>(list<T*>::to_fill());
 
     escape_kept_by_runtime::main();  SNK_CHECK(87);
 }

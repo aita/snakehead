@@ -330,7 +330,7 @@ void reads(::snk::mmap::mmap* m)
     // L52: print(m.size(), m.closed, list(m)[:3])
     Int size_1 = m->size();  SNK_KEEP(size_1); SNK_CHECK(52);
     bool closed_1 = m->closed();  SNK_CHECK(52);
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
     bytes elt;  SNK_KEEP(elt);
     ::snk::mmap::mmap_ZuZuiter_Zu* mmap_iter_1 = py::make<::snk::mmap::mmap_ZuZuiter_Zu>(m);
             SNK_KEEP(mmap_iter_1);

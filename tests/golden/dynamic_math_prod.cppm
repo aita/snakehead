@@ -34,7 +34,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L3: import math def p(xs):
+// L0: """math.prod of numbers of several types.""" import math def p(xs):
 void snk_h_start();
 
 }  // namespace snk::dynamic_math_prod

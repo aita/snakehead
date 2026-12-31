@@ -6,7 +6,11 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_hint_guarded;
@@ -37,8 +41,23 @@ SNK_SMALL void Holder::init_(Any v)
 // L101: def go(self):
 SNK_SMALL Any Holder::go()
 {
-    SNK_DEF("go", 101, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const bool ok_1 = this->ok;
+            if (ok_1) {
+                const Any v_1 = this->v;
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(v_1, n_1))
+                    break;
+                return py::box(Int(n_1));
+            }
+            return py::box(str("no"));
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 101};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     if (this->ok) {
         // L103: return f(self.v)
         Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(103);
@@ -84,6 +103,7 @@ Any tests(Any v)
     static constinit const py::dyn::Site site_append_10{"append"};
     static constinit const py::dyn::Site site_append_11{"append"};
     static constinit const py::dyn::Site site_append_12{"append"};
+    static constinit const py::dyn::Site site_upper_1{"upper"};
     static constinit const py::dyn::Site site_append_13{"append"};
     static constinit const py::dyn::Site site_append_14{"append"};
     static constinit const py::dyn::Site site_append_15{"append"};
@@ -101,7 +121,7 @@ Any tests(Any v)
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     Any out_ = py::dyn::unbound();
-    out_ = py::box(list<Any>());  SNK_GC_WITH(v, out_);
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(v, out_);
             SNK_ROOTS(v, out_, (Any) tmp_2, (Int) tmp_3, (Any) tmp_5, (Int) tmp_6, (Any) tmp_7,
                     (Any) tmp_9, (Int) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
                     (Any) tmp_15, (Int) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_20,
@@ -189,8 +209,7 @@ Any tests(Any v)
     }
     // L29: if not hasattr(v, "upper"):
     //          out.append(f(v))
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "hasattr", {v, py::box(str("upper"))});
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(29);
+    Any tmp_25 = py::box(py::dyn::hasattr_of(site_upper_1, v));  SNK_KEEP(tmp_25); SNK_CHECK_GC(29);
     bool tmp_26 = py::dyn::truth(tmp_25);  SNK_CHECK(29);
     if (!tmp_26) {
         // L30: out.append(f(v))
@@ -279,7 +298,7 @@ Any tests(Any v)
     py::dyn::callmethod(site_append_26, tmp_44, {boolop});  SNK_CHECK(41);
     // L42: out.extend([f(x) for x in [v] if type(x) is int])
     Any tmp_48 = py::dyn::method_there(site_extend_1, out_);  SNK_KEEP(tmp_48); SNK_CHECK(42);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{v};  SNK_KEEP(held);
         for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(42);
@@ -403,8 +422,18 @@ Any tried(Any v)
 // L83: def inner(x):
 SNK_SMALL Int inner(Any x)
 {
-    SNK_DEF("inner", 83, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(x, n_1))
+                break;
+            return Int(n_1);
+        }
+    }
+    static constexpr py::Function fn_{"inner", snk_file_, 83};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L84: return f(x)
     Int tmp_1 = py::dyn::to_int(x);  SNK_CHECK(84);
     return dynamic_hint_guarded::f(tmp_1);
@@ -429,9 +458,9 @@ SNK_SMALL Any caller(Any v)
 }
 
 // L110: def by_name(o, v):
-SNK_SMALL Int by_name(Holder* o, Any v)
+SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v)
 {
-    SNK_DEF("by_name", 110, Int);  SNK_ROOTS(o, v);
+    SNK_DEF("by_name", 110, std::variant<Int, str>);  SNK_ROOTS(o, v);
 
     // L111: if type(v) is int:
     //           o.x = v
@@ -445,16 +474,27 @@ SNK_SMALL Int by_name(Holder* o, Any v)
         o->x = py::stored<Int>(o, tmp_2);
         // L113: return o.take(v)
         Int tmp_3 = py::dyn::to_int(v);  SNK_CHECK(113);
-        return o->take(tmp_3);
+        return std::variant<Int, str>{std::in_place_index<0>, o->take(tmp_3)};
     }
-    return o->x;
+    return std::variant<Int, str>{std::in_place_index<0>, o->x};
 }
 
 // L120: def reads():
 SNK_SMALL Int reads()
 {
-    SNK_DEF("reads", 120, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any word_1 = dynamic_hint_guarded::word;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(word_1, n_1))
+                break;
+            return Int(n_1);
+        }
+    }
+    static constexpr py::Function fn_{"reads", snk_file_, 120};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L121: return f(word)
     Int tmp_1 = py::dyn::to_int(dynamic_hint_guarded::word);  SNK_CHECK(121);
     return dynamic_hint_guarded::f(tmp_1);
@@ -490,8 +530,8 @@ void snk_h_top()
     dynamic_hint_guarded::word = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
             SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
                     (Any) held131, (Any) held131_2, (Any) held131_3, (Any) held131_4,
-                    (Any) held131_5, (Any) held131_6, (Any) held132, (Int) held132_2,
-                    (Any) held132_3);
+                    (Any) held131_5, (Any) held131_6, (Any) held132,
+                    (std::variant<Int, str>) held132_2, (Any) held132_3);
     // L130: print(tests("a"))
 
     Any tests_1 = dynamic_hint_guarded::tests(py::box(str("a")));
@@ -516,11 +556,12 @@ void snk_h_top()
     Holder* holder_1 = py::init_rooted(holder_obj.make(), py::box(str("a")));  SNK_CHECK_GC(132);
     Any held132 = holder_1->go();  SNK_KEEP(held132); SNK_CHECK(132); SNK_KEEP(holder_obj_1);
     Holder* holder_2 = py::init_rooted(holder_obj_1.make(), py::box(str("a")));  SNK_CHECK_GC(132);
-    Int held132_2 = dynamic_hint_guarded::by_name(holder_2, py::box(str("b")));
+    std::variant<Int, str> held132_2 = dynamic_hint_guarded::by_name(holder_2, py::box(str("b")));
             SNK_KEEP(held132_2); SNK_CHECK_GC(132);
     Any held132_3 = dynamic_hint_guarded::asks();  SNK_KEEP(held132_3); SNK_CHECK(132);
-    py::print_in_turn(held132, held132_2, held132_3);
-            SNK_DROP(held132_3, held132); SNK_CHECK_GC(132);
+    py::print_with(" ", " ", held132, dynamic_hint_guarded::union_text_(held132_2));
+            SNK_DROP(held132_2, held132); SNK_CHECK_GC(132);
+    py::print(held132_3);  SNK_DROP(held132_3); SNK_CHECK_GC(132);
 }
 
 // The module's initialisation (dynamic_hint_guarded.py's top): it runs once, at the first import of

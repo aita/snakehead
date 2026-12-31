@@ -295,7 +295,7 @@ struct Statement_ : Object {
     static const py::Descriptor descriptor;
     str sql{};
     Any handle{};
-    list<str> names{};
+    list<str> names = py::unfilled<list<str>>();
     bool is_dml{};
     bool readonly{};
     Any dyn_attrs_{};
@@ -315,7 +315,7 @@ struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any _snk_data{};
-    list<str> _snk_names{};
+    list<str> _snk_names = py::unfilled<list<str>>();
     Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
@@ -408,10 +408,10 @@ struct Connection : Object {
     Optional<str> _snk_level{};
     bool _snk_same_thread{};
     Int _snk_thread{};
-    dict<str, Any> _snk_cache{};
+    dict<str, Any> _snk_cache = py::unfilled<dict<str, Any>>();
     Int _snk_cache_size{};
-    list<Any> _snk_functions{};
-    dict<Int, Any> _snk_aggregates{};
+    list<Any> _snk_functions = py::unfilled<list<Any>>();
+    dict<Int, Any> _snk_aggregates = py::unfilled<dict<Int, Any>>();
     fn<void(Int, Int, Int)> _snk_calls{};
     Any row_factory{};
     Any _snk_handle{};

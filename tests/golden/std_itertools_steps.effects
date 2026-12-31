@@ -1,0 +1,47 @@
+[../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+_fits: noraise; noalloc
+_size: may raise OverflowError; noalloc
+count: noraise; may allocate: line 61 is a generator, whose call allocates its frame
+repeat: may raise OverflowError; may allocate: line 88 is a generator, whose call allocates its frame
+groupby: noraise; may allocate: line 221 allocates a _GroupBy object (its field it is a Iterator[T])
+_snk_groupby_mixed: noraise; may allocate: line 226 allocates a _GroupByKey object (its field it is a Iterator[T])
+_GroupBy.__init__: noraise; may allocate: line 237 allocates a list
+_GroupBy.advance: may raise OverflowError, ValueError, IndexError; may allocate: line 247 resumes a generator, which may do anything
+_GroupBy.same_key: noraise; noalloc
+_GroupBy.groups: noraise; may allocate: line 267 creates a generator, which allocates its frame
+_GroupBy.grouper: noraise; may allocate: line 282 creates a generator, which allocates its frame
+_GroupByKey.__init__: noraise; may allocate: line 299 allocates a list
+_GroupByKey.advance: may raise OverflowError, ValueError, IndexError; may allocate: line 308 calls _take, which resumes a generator, which may do anything (line 459)
+_GroupByKey.same_key: noraise; noalloc
+_GroupByKey.groups: noraise; may allocate: line 320 creates a generator, which allocates its frame
+_GroupByKey.grouper: noraise; may allocate: line 331 creates a generator, which allocates its frame
+zip_longest: may raise OverflowError, ValueError, IndexError; may allocate: line 343 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 411 creates a generator, which allocates its frame
+_islice: may raise ValueError, OverflowError, IndexError; may allocate: line 414 is a generator, whose call allocates its frame
+_advance: may raise OverflowError, ValueError, IndexError; may allocate: line 453 resumes a generator, which may do anything
+_take: may raise OverflowError, ValueError, IndexError; may allocate: line 459 resumes a generator, which may do anything
+_snk_zip_longest_mixed: may raise OverflowError, ValueError, IndexError; may allocate: line 464 is a generator, whose call allocates its frame
+product: may raise OverflowError, ValueError, IndexError; may allocate: line 590 allocates a list
+_product: may raise IndexError; may allocate: line 596 is a generator, whose call allocates its frame
+_snk_product_mixed_2: may raise OverflowError, ValueError, IndexError; may allocate: line 632 allocates a list
+_product_2: noraise; may allocate: line 635 is a generator, whose call allocates its frame
+_snk_product_mixed_3: may raise OverflowError, ValueError, IndexError; may allocate: line 642 allocates a list
+_product_3: noraise; may allocate: line 645 is a generator, whose call allocates its frame
+_snk_product_mixed_4: may raise OverflowError, ValueError, IndexError; may allocate: line 653 allocates a list
+_product_4: noraise; may allocate: line 656 is a generator, whose call allocates its frame
+permutations: may raise OverflowError, ValueError, IndexError; may allocate: line 671 allocates a list
+_permutations: may raise IndexError; may allocate: line 679 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError; may allocate: line 721 allocates a list
+_combinations: may raise IndexError; may allocate: line 724 is a generator, whose call allocates its frame
+combinations_with_replacement: may raise OverflowError, ValueError, IndexError; may allocate: line 756 allocates a list
+_combinations_with_replacement: may raise IndexError; may allocate: line 759 is a generator, whose call allocates its frame
+_GroupBy_groups: may raise OverflowError, ValueError, IndexError; may allocate: line 267 is a generator, whose call allocates its frame
+_GroupBy_grouper: may raise OverflowError, ValueError, IndexError; may allocate: line 282 is a generator, whose call allocates its frame
+_GroupByKey_groups: may raise OverflowError, ValueError, IndexError; may allocate: line 320 is a generator, whose call allocates its frame
+_GroupByKey_grouper: may raise OverflowError, ValueError, IndexError; may allocate: line 331 is a generator, whose call allocates its frame
+[std_itertools_steps.py]
+$init: may raise OverflowError, ValueError, IndexError, NameError, TypeError, StopIteration; may allocate: line 6 allocates a list
+$start: may raise OverflowError, ValueError, IndexError, NameError, TypeError, StopIteration; may allocate: line 4 calls $init, which allocates a list (line 6)
+lambda (line 45): noraise; noalloc
+lambda (line 45): noraise; noalloc

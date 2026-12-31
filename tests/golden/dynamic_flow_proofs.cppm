@@ -23,7 +23,7 @@ import _enum;
 namespace snk::dynamic_flow_proofs {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_flow_proofs
 
@@ -62,11 +62,11 @@ struct Box : Object {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    std::variant<Int, str, std::monostate> v{};
     Any dyn_attrs_{};
 
     // L23: def __init__(self, v):
-    SNK_SMALL void init_(Any v);
+    SNK_SMALL void init_(std::variant<Int, str, std::monostate> v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -82,6 +82,9 @@ struct N : Object {
     // L28: def __init__(self, v, nx):
     SNK_SMALL void init_(Int v, N* nx);
 
+    // L27: class N:
+    SNK_SMALL str repr_();
+
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -90,7 +93,7 @@ struct Sink : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any text{};
-    bool flushed{};
+    Any flushed{};
     Any dyn_attrs_{};
 
     // L34: def __init__(self):
@@ -109,7 +112,7 @@ struct Sink : Object {
 struct Asked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<Int> times{};
+    Any times{};
     Any dyn_attrs_{};
 
     // L46: def __init__(self):
@@ -123,11 +126,11 @@ struct Asked : Object {
 
 inline Any snk_u_Zudyncls_IEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_IEZd_A{};
-inline bool snk_h_set_Zudyncls_IEZd_A{};
 inline Any snk_u_Zudyncls_SEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_SEZd_A{};
+inline IE* snk_u_Zudyncls_IEZd_A{};
+inline bool snk_h_set_Zudyncls_IEZd_A{};
+inline SE* snk_u_Zudyncls_SEZd_A{};
 inline bool snk_h_set_Zudyncls_SEZd_A{};
 inline list<Other*> others = list<Other*>::of_object(nullptr);
 inline Box* none{};
@@ -179,8 +182,8 @@ Any through_an_else(Int k);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_IEZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_IEZd_A);
     py::trace(tracer, snk_u_Zudyncls_SEZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_IEZd_A);
     py::trace(tracer, snk_u_Zudyncls_SEZd_A);
     py::trace(tracer, others);
     py::trace(tracer, none);

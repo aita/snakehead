@@ -2,6 +2,8 @@
 (* The prompt's editor (docs/design/repl.md, section 4): a text of one or more lines edited as a
    whole, with the keys of CPython's prompt, which are Emacs's. *)
 
+module Unix = Host_unix
+
 type t = {
   mutable text : string;
   mutable pos : int;   (* the cursor, a byte of text (a character's first) *)

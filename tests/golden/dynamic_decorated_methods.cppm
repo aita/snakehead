@@ -150,10 +150,6 @@ struct deco_closure_2 {
 // L15: def times(n):
 Any times(Any n);
 
-}  // namespace snk::dynamic_decorated_methods
-
-namespace snk::dynamic_decorated_methods {
-
 // L30: og def go(self, x, y=2):
 struct go_closure_3 {
     static constexpr bool made_anew = true;
@@ -208,10 +204,6 @@ struct go_closure_7 {
 
 // L59: log def go(self, x, y=3):
 Any _snk_function_dynamic_decorated_methods_N_snk_as_go();
-
-}  // namespace snk::dynamic_decorated_methods
-
-export namespace snk::dynamic_decorated_methods {
 
 // L67: def f(o):
 Any f(Any o);

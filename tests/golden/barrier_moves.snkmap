@@ -1,0 +1,153 @@
+snakehead-sourcemap 1
+file barrier_moves.cppm barrier_moves.py
+25 6 class Node:
+51 97 def swap(node: Node) -> None:
+file barrier_moves.impl.cpp barrier_moves.py
+24 7 def __init__(self, value: int) -> None:
+28 8 self.value = value
+29 9 self.next: Node | None = None
+31 10 self.text = "node " + str(value)
+33 11 self.big = 10**20 + value
+38 12 self.any: Any = None
+39 13 self.items: list[int] = []
+f 25 40 7 __init__
+43 16 def chain(n: int) -> list[Node]:
+47 17 return [Node(i) for i in range(n)]
+f 44 77 16 chain
+80 20 def move_fields(nodes: list[Node], rounds: int) -> int:
+84 21 n = len(nodes)
+89 22 for node in nodes:
+92 23 node.next = Node(node.value + 1000)
+122 24 for r in range(rounds):
+136 25 a, b = nodes[(r * 7) % n], nodes[(r * 11 + 3) % n]
+144 26 held = a.next
+145 27 a.next = None
+146 28 old = b.next
+147 29 b.next = held
+148 30 if a.next is None:
+149 31 a.next = old
+151 33 text = a.text
+152 34 a.text = ""
+153 35 spare = b.text
+154 36 b.text = text
+155 37 a.text = spare
+156 38 big = a.big
+157 39 a.big = 0
+158 40 other = b.big
+159 41 b.big = big
+160 42 a.big = other
+161 43 a.any, b.any = b.any, a.any
+165 44 if r % 5 == 0:
+167 45 a.any = Node(r)
+170 46 if r % 17 == 0:
+171 47 b.any = None
+173 48 a.items, b.items = b.items, a.items
+177 49 if r % 13 == 0:
+178 50 a.items = [r]
+188 25 a, b = nodes[(r * 7) % n], nodes[(r * 11 + 3) % n]
+196 26 held = a.next
+197 27 a.next = None
+198 28 old = b.next
+199 29 b.next = held
+200 30 if a.next is None:
+201 31 a.next = old
+203 33 text = a.text
+204 34 a.text = ""
+205 35 spare = b.text
+206 36 b.text = text
+207 37 a.text = spare
+208 38 big = a.big
+209 39 a.big = 0
+210 40 other = b.big
+211 41 b.big = big
+212 42 a.big = other
+213 43 a.any, b.any = b.any, a.any
+217 44 if r % 5 == 0:
+219 45 a.any = Node(r)
+222 46 if r % 17 == 0:
+223 47 b.any = None
+225 48 a.items, b.items = b.items, a.items
+229 49 if r % 13 == 0:
+230 50 a.items = [r]
+236 51 total = 0
+237 52 for node in nodes:
+239 53 total += node.value + len(node.text) + node.big % 1000 + sum(node.items)
+243 54 if node.next is not None:
+245 55 total += node.next.value
+248 56 if isinstance(node.any, Node):
+250 57 total += node.any.value
+255 58 return total
+f 81 256 20 move_fields
+259 61 def move_items(rounds: int) -> int:
+263 62 lists: list[list[Node | None]] = []
+264 63 table: dict[int, Node | None] = {}
+269 64 for i in range(8):
+272 65 row: list[Node | None] = []
+273 66 for k in range(6):
+277 67 row.append(Node(i * 10 + k))
+282 68 lists.append(row)
+284 69 table[i] = Node(i)
+294 70 for r in range(rounds):
+300 71 x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
+306 72 held = x[r % 6]
+309 73 x[r % 6] = None
+311 74 kept = y[(r + 2) % 6]
+314 75 y[(r + 2) % 6] = held
+315 76 x[r % 6] = kept
+317 77 in_table = table[r % 8]
+320 78 table[r % 8] = x[0]
+321 79 x[0] = in_table
+322 80 if r % 9 == 0:
+324 81 y.append(y.pop(0))
+342 70 for r in range(rounds):
+356 71 x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
+364 72 held = x[r % 6]
+367 73 x[r % 6] = None
+369 74 kept = y[(r + 2) % 6]
+372 75 y[(r + 2) % 6] = held
+373 76 x[r % 6] = kept
+375 77 in_table = table[r % 8]
+379 78 table[r % 8] = x[0]
+380 79 x[0] = in_table
+381 80 if r % 9 == 0:
+383 81 y.append(y.pop(0))
+393 71 x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
+402 72 held = x[r % 6]
+405 73 x[r % 6] = None
+407 74 kept = y[(r + 2) % 6]
+410 75 y[(r + 2) % 6] = held
+411 76 x[r % 6] = kept
+413 77 in_table = table[r % 8]
+418 78 table[r % 8] = x[0]
+420 79 x[0] = in_table
+421 80 if r % 9 == 0:
+423 81 y.append(y.pop(0))
+431 82 total = 0
+432 83 for items in lists:
+433 84 for node in items:
+434 85 if node is not None:
+435 86 total += node.value
+440 87 for i in range(8):
+442 88 found = table[i]
+445 89 if found is not None:
+446 90 total += found.value * 2
+449 91 return total
+f 260 450 61 move_items
+452 97 def swap(node: Node) -> None:
+454 99 was = held
+455 100 held = node.next
+456 101 node.next = was
+460 94 def move_from_closure(rounds: int) -> int:
+470 95 held: Node | None = Node(1)
+474 97 def swap(node: Node) -> None:
+476 103 nodes = chain(9)
+479 104 for r in range(rounds):
+493 105 swap(nodes[r % 9])
+509 106 total = 0 if held is None else held.value
+511 107 return total + sum([node.next.value for node in nodes if node.next is not None])
+f 461 519 94 move_from_closure
+522 110 print(move_fields(chain(40), 1500))
+531 111 print(move_items(1500))
+534 112 print(move_from_closure(400))
+f 523 536 1 <module>
+540 110 print(move_fields(chain(40), 1500))

@@ -31,8 +31,34 @@ constexpr const char* snk_file_ = "dynamic_class_called.py";
 // L32: def __init__(self, x):
 SNK_SMALL void K::init_(Any x)
 {
-    SNK_DEF("__init__", 32, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            if (x.is_none()) {
+                py::quick_store<Any>(this, this->x, x);
+                return;
+            }
+            const py::Descriptor* type_1 = x.type();
+            if (type_1 == &N::descriptor) {
+                N* const object_1 = py::dyn::as_a<N>(x);
+                if (!py::dyn::quick_plain(object_1))
+                    break;
+                const Any n_1 = object_1->n;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(n_1, py::box(Int(0)), is_1))
+                    break;
+                if (is_1) {
+                    py::quick_store<Any>(this, this->x, py::box(object_1));
+                    return;
+                }
+                break;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 32};
+    SNK_FRAME(void);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS(this, x);
     if (!x.is_none()) {
         // L34: x.m()
@@ -101,12 +127,11 @@ SNK_SMALL Any Pair::_make(Any iterable)
 
     // L60: Pair
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
-            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1, (Any) tmp_2);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK(60); SNK_GC_WITH(tmp_3);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(60);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable, made); SNK_CHECK(60); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(60);
     return tmp_3;
 }
 
@@ -171,8 +196,18 @@ SNK_SMALL void First::init_(Any x)
 // L83: def __init__(self, x):
 SNK_SMALL void Bare::init_(Any x)
 {
-    SNK_DEF("__init__", 83, void);  SNK_ROOTS(x);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            if (x.is_none()) {
+                return;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 83};
+    SNK_FRAME(void);
+    SNK_ENTER();  SNK_ROOTS(x);
     if (!x.is_none()) {
         dynamic_class_called::churn(x);  SNK_CHECK_GC(85);
     }
@@ -253,8 +288,22 @@ void N::init_(Any n)
 // L22: def m(self):
 Int N::m()
 {
-    SNK_DEF("m", 22, Int);  SNK_ROOTS(this, (N*) x, (Any) tmp_3, (Any) tmp_4);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(n_1, py::box(Int(0)), is_1))
+                break;
+            if (is_1) {
+                return Int(1);
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"m", snk_file_, 22};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(this, (N*) x, (Any) tmp_3, (Any) tmp_4);
     // L23: if self.n == 0:
     //          return 1
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(23);
@@ -342,11 +391,10 @@ void main()
     py::stack<Pair> pair_obj;
     py::stack<Pair> pair_obj_1;
     static constinit const py::dyn::Site site_x_7{"x"};
-    Any late = py::dyn::unbound();
             SNK_ROOTS((py::stack<Bare>) bare_obj, (py::stack<Pair>) pair_obj,
-                    (py::stack<Pair>) pair_obj_1, late, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (py::stack<Pair>) pair_obj_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) make, (Any) made,
-                    (str) held114, (Any) held114_2, (Any) tmp_5, (Failed*) tcall_value,
+                    (str) held114, (Any) held114_2, (Any) late, (Any) tmp_5, (Failed*) tcall_value,
                     (const py::Descriptor*) tcall_type, (str) tcall_arg0, (Failed*) failed,
                     (Any) print_arg1, (Any) print_arg2, (Bare*) tcall_value_2,
                     (const py::Descriptor*) tcall_type_2, (Bare*) bare, (list<str>) comp,
@@ -383,7 +431,7 @@ void main()
             py::print_in_turn(held114, held114_2);  SNK_DROP(held114, held114_2); SNK_CHECK(114);
         }
     }
-    late = py::dyn::run(py::dyn::Op(37), "/key",
+    Any late = py::dyn::run(py::dyn::Op(37), "/key",
             {list<Any>{py::box(&Late::descriptor)}.unchecked(0), py::box(Int(1)), py::box(Int(2)),
             py::box(Int(3)), py::box(list<Any>{py::box(Int(4))})});
             SNK_KEEP(late); SNK_CHECK_GC(115);
@@ -428,7 +476,7 @@ void main()
                 119);
     }
     Bare* bare = tcall_value_2;  SNK_KEEP(bare);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }

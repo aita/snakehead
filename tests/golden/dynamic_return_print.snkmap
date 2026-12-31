@@ -28,12 +28,12 @@ f 66 75 16 f
 92 26 for k in [1, "a", T(), [T(), 2]]:
 104 27 s[k] = k
 108 28 del s[k]
-112 29 print(s.say(k), f(k), s.__setitem__(k, k))
-128 30 print(g(1), g(T()), g(0))
-f 79 133 1 <module>
-137 0 
-g 184
-g 187
-g 190
-g 202
-g 205
+111 29 print(s.say(k), f(k), s.__setitem__(k, k))
+127 30 print(g(1), g(T()), g(0))
+f 79 132 1 <module>
+136 0 
+g 183
+g 186
+g 189
+g 201
+g 204

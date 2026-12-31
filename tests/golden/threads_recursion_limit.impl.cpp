@@ -96,13 +96,14 @@ void in_threads(Int n)
 {
     SNK_DEF("in_threads", 32, void);
 
-    list<list<str>> comp;
-    const bool comp_own_1 = comp.unshared();
+    list<list<str>> comp = list<list<str>>::to_fill();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu33_28 = 0; ZuZu33_28 < 3; ZuZu33_28++) {  SNK_GC_WITH(n, comp);
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;
-    list<::snk::threading::Thread*> comp_2;
+    list<::snk::threading::Thread*> comp_2 =
+            list<::snk::threading::Thread*>::with_room(py::room_of(outs));
             SNK_ROOTS(n, outs, comp_2, (list<str>) out_Zu34_9, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
@@ -144,13 +145,14 @@ void main()
     threads_recursion_limit::in_threads(3000);  SNK_CHECK(45);
     threads_recursion_limit::in_threads(9000);  SNK_CHECK(46);
     py::sys::setrecursionlimit(100000);  SNK_CHECK_GC(47);
-    list<list<str>> comp;
-    const bool comp_own_1 = comp.unshared();
+    list<list<str>> comp = list<list<str>>::to_fill();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu48_28 = 0; ZuZu48_28 < 3; ZuZu48_28++) {  SNK_GC_WITH(comp);
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;  SNK_KEEP(outs);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 =
+            list<::snk::threading::Thread*>::with_room(py::room_of(outs));  SNK_KEEP(comp_2);
     for (list<str> out_Zu49_9 : outs) {  SNK_KEEP(out_Zu49_9); SNK_GC_POLL(49);
         // L49: [Thread(target=run_off, args=(out,)) for out in outs]
         fn<void()> _call1_1 = ::snk::threading::_call1<list<str>>(threads_recursion_limit::run_off,

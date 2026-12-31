@@ -25,6 +25,7 @@ from hir.hir import (
     Handler,
     If,
     Index,
+    Items,
     Leaf,
     Local,
     Meth,
@@ -65,7 +66,7 @@ from hir.hir import (
     exit_returns_truth,
 )
 from vm.image import Unsupported
-from vm.vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop, Nothing, Region
+from vm.vm_code import BIAS, Close, Code, Final, Handled, HandlerRange, Leave, Loop, Nothing, Region, sent_var
 from vm.vm_dyn import adict_view, bytes_native, dyn, is_bytes, key_value, raw_native, set_inplace, view_list
 from vm.vm_expr import (
     any_box,
@@ -384,7 +385,7 @@ def stmt(g: Gen, code: Code, s: Stmt) -> None:
         case Yield(x, target):
             yield_(g, code, line, x, target)
         case YieldFrom(x, target):
-            yield_from(g, code, line, x, target)
+            yield_from(g, code, line, x, target, sent_var(s))
         case Await(x, target):
             match x.ty:
                 case TCoro():
@@ -436,7 +437,7 @@ def set_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, x: Expr) -> None:
 def store_item(line: int, code: Code, t: Ty, rc: int, ri: int, rv: int) -> None:
     match base_ty(t):
         case TList(e):
-            code.abc(lset(e), rc, ri, rv)
+            lset(code, e, rc, ri, rv)
         case TDict():
             code.abc(DSET, rc, ri, rv)
         case _:
@@ -476,7 +477,10 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
     ri = expr(g, code, i)
     key_there(g, code, line, c.ty, rc, ri)
     t = code.temp(line)
-    code.abc(lget(elt) if is_list(c.ty) else DGET, t, rc, ri)
+    if is_list(c.ty):
+        lget(code, elt, t, rc, ri)
+    else:
+        code.abc(DGET, t, rc, ri)
     cur = code.named_reg(-1000 - t, t, elt, line)
     r = code.temp(line)
     aug_value(g, code, line, op, cur, x, t, r)
@@ -484,6 +488,17 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
 
 
 def unpack(g: Gen, code: Code, line: int, vs: list[Var], x: Expr) -> None:
+    match x.e:
+        case Items(xs, False, _) if len(xs) == len(vs):
+            # a, b = b, a + b: the values in registers, and no tuple made
+            base = code.temps(len(xs), line)
+            for i, y in enumerate(xs):
+                into(g, code, y, base + i)
+            for i, v in enumerate(vs):
+                step_var(g, code, line, v, base + i)
+            return
+        case _:
+            pass
     r = expr(g, code, x)
     whole = code.temp(line)
     code.abc(MOV, whole, r, 0)
@@ -495,7 +510,7 @@ def unpack(g: Gen, code: Code, line: int, vs: list[Var], x: Expr) -> None:
             case TList(e) | TTupleOf(e):
                 k = code.temp(line)
                 code.abx(LOADI, k, i + BIAS)
-                code.abc(lget(e), t, whole, k)
+                lget(code, e, t, whole, k)
             case _:
                 raise Unsupported("unpacking this in the VM", line)
         step_var(g, code, line, v, t)
@@ -571,19 +586,28 @@ def reversed_range(g: Gen, code: Code, line: int, v: Var, a: Expr, z: Expr, k: E
 
 
 def for_dict(g: Gen, code: Code, line: int, v: Var, d: Expr, mode: int, body: list[Stmt]) -> None:
-    """Over a dict or a view of one, by position in its entries as CPython's dictiter (dict.next_pos): a key
+    """Over a dict or a view of one, by position in its entries as CPython's dictiter (dict.walk): a key
     deleted and another added go on; its size checked at each step."""
-    w = code.temps(4, line)
-    into(g, code, d, w)
-    top, jf, item = dict_walk_head(g, code, line, w, mode, d.ty)
-    step_var(g, code, line, v, item)
-    one = code.temp(line)
-    code.abx(LOADI, one, 1 + BIAS)
+    w = code.temps(7, line)
+    into(g, code, d, w + 4)
+    # (for k, v in d.items(): the pair has a name of the compiler's own, which nothing else reads)
+    pair: list[Var] = []
+    if mode == 2 and v.name.startswith("$item") and len(body) > 0:
+        match body[0].s:
+            case Unpack([a, b], Expr(Local(x))) if x.id == v.id:
+                pair = [a, b]
+                body = body[1:]
+            case _:
+                pass
+    top, jf, item = dict_walk_head(g, code, line, w, mode, d.ty, apart=len(pair) > 0)
+    if len(pair) > 0:
+        step_var(g, code, line, pair[0], item)
+        step_var(g, code, line, pair[1], item + 1)
+    else:
+        step_var(g, code, line, v, item)
     loop = open_loop(code)
     stmts(g, code, body)
     code.patch_here(loop.conts)
-    code.abc(ADDI, w + 1, w + 1, one)
-    code.abc(SUBI, w + 2, w + 2, one)
     code.jump_to(LOOP, 0, top)
     code.loops.pop()
     code.patch(jf, code.here())
@@ -617,6 +641,13 @@ def for_bytearray(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stm
     code.patch_here(loop.breaks)
 
 
+def for_get(code: Code, elt: Ty | None, d: int, seq: int, i: int) -> None:
+    if elt is None:
+        code.abc(SGET, d, seq, i)
+    else:
+        lget(code, elt, d, seq, i)
+
+
 def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -> None:
     walked = dict_walked(x)
     if walked is not None:
@@ -630,19 +661,18 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
         how = Builtin("runtime", "", None, "method", "to_list", True, False)
         for_list(g, code, line, v, Expr(Call(CBuiltin(how), [x], [0]), TList(INT), x.line), body)
         return
-    text = False
-    get = SGET
+    elt: Ty | None = None   # (none: a str)
     of = x
     if is_adict(x.ty):
         of = adict_view(line, "keys", x)
     match base_ty(of.ty):
         case TDictView():
-            get = lget(elt_of(line, of.ty))
+            elt = elt_of(line, of.ty)
             of = view_list(of)
         case TList(e) | TTupleOf(e):
-            get = lget(e)
+            elt = e
         case TStr():
-            text = True
+            pass
         case _:
             raise Unsupported("a for loop over this in the VM", line)
     seq = code.temp(line)
@@ -654,13 +684,13 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
     n = code.temp(line)
     t = code.temp(line)
     top = code.here()
-    code.abc(STRLEN if text else LLEN, n, seq, 0)
+    code.abc(STRLEN if elt is None else LLEN, n, seq, 0)
     jf = code.jump_words(JFLTI, i, n, 0)
     if v.is_global:
-        code.abc(get, t, seq, i)
+        for_get(code, elt, t, seq, i)
         code.abx(SETG, t, global_index(g, v, line))
     else:
-        code.abc(get, code.reg_of(v, line), seq, i)
+        for_get(code, elt, code.reg_of(v, line), seq, i)
     loop = open_loop(code)
     stmts(g, code, body)
     code.patch_here(loop.conts)
@@ -669,6 +699,17 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
     code.loops.pop()
     code.patch(jf, code.here())
     code.patch_here(loop.breaks)
+
+
+def is_item(x: Expr, v: Var) -> bool:
+    """Whether x is v, or a call of one argument (an unpacking's test) of it."""
+    match x.e:
+        case Local(read):
+            return read.id == v.id
+        case Call(_, [y], _):
+            return is_item(y, v)
+        case _:
+            return False
 
 
 def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[Stmt]) -> None:
@@ -691,7 +732,15 @@ def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[S
         code.regions.append(region)
     top = code.here()
     code.abc(RESUME, t, gen, sent)
-    code.word(1)
+    # (for a, b in x: the item has a name of the compiler's own, which only the unpacking after it reads)
+    apart = False
+    if v.name.startswith("$item") and len(body) > 0:
+        match body[0].s:
+            case Unpack(_, value):
+                apart = is_item(value, v)
+            case _:
+                pass
+    code.word(1 | (0x200 if apart else 0))
     jt = code.jump(JT, t + 1)
     step_var(g, code, line, v, t)
     loop = open_loop(code)
@@ -989,11 +1038,11 @@ def sends_any(t: Ty) -> bool:
             return False
 
 
-def yield_from(g: Gen, code: Code, line: int, x: Expr, target: Var | None) -> None:
+def yield_from(g: Gen, code: Code, line: int, x: Expr, target: Var | None, taken: Var | None = None) -> None:
     """Each value the generator yields is yielded on, what is sent passed on; its return value is the target's."""
     gen = code.temp(line)
     into(g, code, x, gen)
-    sent = code.temp(line)
+    sent = code.temp(line) if taken is None else code.reg_of(taken, line)
     code.abc(LOADNIL, sent, 0, 0)
     t = code.temps(2, line)
     top = code.here()

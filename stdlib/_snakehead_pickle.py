@@ -28,10 +28,10 @@ def facts(cls: Any, /) -> Any:
 
 
 @cpp("snakehead::pickle::plain_dumps", raises=False, allocates="a bytes object")
-def plain_dumps(obj: Any, protocol: int, /) -> Any:
-    """dumps() of a value of the plain built-in types alone, of protocol 4 or 5. None: another value"""
+def plain_dumps(obj: Any, protocol: int, modules: str, /) -> Any:
+    """dumps() of a value of the built-in types and the plain classes of the program's modules alone, of protocol 4 or 5. None: another value"""
 
 
 @cpp("snakehead::pickle::plain_loads", raises=False, allocates="the values")
-def plain_loads(data: bytes, /) -> Any:
+def plain_loads(data: bytes, modules: str, /) -> Any:
     """[loads() of the stream of such a value]. None: another stream, or one with a fault"""

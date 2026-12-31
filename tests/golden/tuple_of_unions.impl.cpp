@@ -191,7 +191,8 @@ void main()
     ob.append(std::pair<Int, Base*>{3, py::make<Base>()});
     ob.append(std::pair<Int, Base*>{4, none});
     // L66: print([(n, None if b is None else b.name()) for n, b in ob])
-    list<std::pair<Int, Optional<str>>> comp;
+    list<std::pair<Int, Optional<str>>> comp =
+            list<std::pair<Int, Optional<str>>>::with_room(py::room_of(ob));
     for (auto held : ob) {  SNK_GC_WITH(ob, comp, held);
         auto& [n, b] = held;  SNK_POLL(66);
         Optional<str> value_4;

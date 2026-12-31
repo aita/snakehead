@@ -14,42 +14,42 @@ file dynamic_eq_no_method.impl.cpp dynamic_eq_no_method.py
 35 18 def __init__(self, v):
 37 19 self.v = v
 41 21 def __eq__(self, other):
-48 22 return isinstance(other, WithEq) and self.v == other.v
-f 42 57 21 __eq__
-60 30 def __eq__(self, other):
-64 31 print("Loud.__eq__")
-65 32 return True
-f 61 66 30 __eq__
-69 36 def __ne__(self, other):
-71 37 return False
-82 50 def eq(a, b):
-87 51 return a == b
-f 83 89 50 eq
-92 54 def ne(a, b):
-97 55 return a != b
-f 93 99 54 ne
-102 58 def main():
-107 59 p, q, r = Plain(1), Plain(1), Below(1)
-110 60 w, x, y = WithEq(1), WithEq(1), BelowEq(1)
-113 61 loud = Loud()
-116 62 things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"), Failed("a"), None, 1, "a"]
-139 63 for a in things:
-140 64 row = ""
-142 65 for b in things:
-144 66 row += ("1" if eq(a, b) else "0") + ("1" if ne(a, b) else "0") + " "
-151 67 print(row)
-156 68 print(eq(p, p), eq(p, q), ne(p, q), eq(p, r), eq(p, loud), eq(loud, p), [p, q].index(q), q in [p, r], p in [q, p])
-170 69 print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] == [x], [p] == [q])
-f 103 186 58 main
-189 72 main()
-f 190 194 1 <module>
-g 313
-314 72 main()
-g 345
-346 72 main()
-g 349
-350 72 main()
-g 375
-376 72 main()
-g 389
-390 72 main()
+102 22 return isinstance(other, WithEq) and self.v == other.v
+f 42 111 21 __eq__
+114 30 def __eq__(self, other):
+118 31 print("Loud.__eq__")
+119 32 return True
+f 115 120 30 __eq__
+123 36 def __ne__(self, other):
+125 37 return False
+136 50 def eq(a, b):
+151 51 return a == b
+f 137 153 50 eq
+156 54 def ne(a, b):
+171 55 return a != b
+f 157 173 54 ne
+176 58 def main():
+181 59 p, q, r = Plain(1), Plain(1), Below(1)
+184 60 w, x, y = WithEq(1), WithEq(1), BelowEq(1)
+187 61 loud = Loud()
+190 62 things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"), Failed("a"), None, 1, "a"]
+213 63 for a in things:
+214 64 row = ""
+216 65 for b in things:
+218 66 row += ("1" if eq(a, b) else "0") + ("1" if ne(a, b) else "0") + " "
+225 67 print(row)
+230 68 print(eq(p, p), eq(p, q), ne(p, q), eq(p, r), eq(p, loud), eq(loud, p), [p, q].index(q), q in [p, r], p in [q, p])
+244 69 print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] == [x], [p] == [q])
+f 177 255 58 main
+258 72 main()
+f 259 263 1 <module>
+g 382
+383 72 main()
+g 414
+415 72 main()
+g 418
+419 72 main()
+g 444
+445 72 main()
+g 458
+459 72 main()

@@ -111,6 +111,9 @@ Traceback* exception_traceback(const BaseException* e);
 Traceback* exception_traceback_read(BaseException* e);
 // The traceback entry of a frame the pending exception passes (exceptions.hpp).
 SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
+// The same for code that the compiler put in the place of its call (SNK_IN, check.hpp; TakenIn, exceptions.hpp)
+struct TakenIn;
+SNAKEHEAD_COLD void tb_here(const Function* f, const TakenIn* at);
 
 // -- recovery points ---------------------------------------------------------------------
 
@@ -178,7 +181,7 @@ struct Context {
     // safe point of compiled code may collect (snakehead::shadow::safe_point): the depth inside
     // the program's main entry (run_main), whose frames are all compiled code; ~0 when none.
     std::uint32_t rooted_depth;
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
     // The states save_outer and save_host set aside on this thread (errors.cpp), for another
     // thread that collects this one's heap (null: none yet).
     const void* outer_kept;
@@ -237,6 +240,9 @@ SNAKEHEAD_INLINE std::uintptr_t stack_address()
 // stay on the default heap (snakehead::gc::default_heap()) and read the context of the thread that
 // collects it. Defined here, constant-initialized, so that every translation unit sees its
 // initializer (MSVC guards each access to an extern thread_local of class type).
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local Context context;   // (a module that is loaded: the program's, docs/design/loading.md, 4)
+#else
 inline constinit thread_local Context context = {
     .recovery = nullptr,
     .raised = nullptr,
@@ -255,19 +261,28 @@ inline constinit thread_local Context context = {
     .repr_level = 0,
     .shadow_frames = nullptr,
     .rooted_depth = ~std::uint32_t{0},
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
     .outer_kept = nullptr,
     .host_kept = nullptr,
 #endif
 };
+#endif
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
 // `return NotImplemented` of a method whose result is a bool (__eq__, __lt__): false, and this mark, which
 // the comparison clears before it calls the method and reads after it (Asking).
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local bool declined;
+#else
 inline constinit thread_local bool declined = false;
+#endif
 // How many lists the operation of dynamic code under way was given that nothing else holds (dynamic.hpp, hand):
 // a raise forgets them.
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local std::uint32_t handed_now;
+#else
 inline constinit thread_local std::uint32_t handed_now = 0;
+#endif
 SNAKEHEAD_INLINE bool decline()
 {
     declined = true;
@@ -300,6 +315,12 @@ void trace_context(gc::Tracer& t, const Context& c) noexcept;
 }  // namespace detail
 SNAKEHEAD_INLINE const Context& roots_context() { return detail::traced_context != nullptr ? *detail::traced_context : ctx(); }
 #else
+#if defined(SNAKEHEAD_VM_THREADS)
+namespace detail {
+void register_kept_states();
+void trace_context(gc::Tracer& t, const Context& c) noexcept;
+}  // namespace detail
+#endif
 SNAKEHEAD_INLINE const Context& roots_context() { return ctx(); }
 #endif
 // The activations under way (enter(), recursion_guard).
@@ -1310,7 +1331,11 @@ SNAKEHEAD_INLINE bool one_thread_yet() noexcept { return !threads_met.load(std::
 // (all: also the variables that the compiler found no started thread's code to touch, which the first start() leaves
 // to the main thread (stored_own_global): what a host asks for, whose threads may enter anywhere.)
 void begin_sharing(bool all = false);
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local bool in_poll;
+#else
 inline constinit thread_local bool in_poll = false;   // (interrupt.cpp)
+#endif
 #if defined(SNAKEHEAD_SHARE_AT_CALL)
 // A test's: the data is shared at the SNAKEHEAD_SHARE_AT'th (an environment variable) construction of an object of the
 // program's or call of a function value: places where a start() may be, as no loop that asked once has one.

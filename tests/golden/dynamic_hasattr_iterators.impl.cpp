@@ -81,7 +81,7 @@ _genexpr_22_12_gen::_genexpr_22_12_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 // L22: for: the body, to its next yield (false when it ends)
 bool _genexpr_22_12_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_22_12_gen", 22);
+    SNK_PART_OF("<genexpr>", 22);
 
     switch (tstate_1) {
     case 0:
@@ -114,7 +114,7 @@ bool _genexpr_22_12_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_22_12_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_22_12_gen", 22);
+    SNK_PART_OF("<genexpr>", 22);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -186,7 +186,7 @@ void f(str name, Any v)
 {
     SNK_DEF("f", 6, void);
 
-    list<str> r;
+    list<str> r = list<str>::to_fill();
             SNK_ROOTS(name, v, r, (py::shadow::ErasedWide) held, (str) a, (str) tmp_3, (str) tmp_4);
     {
         auto&& held = [] {
@@ -228,9 +228,27 @@ void f(str name, Any v)
     py::print(name, r);  SNK_DROP(name, r); SNK_CHECK_GC(14);
 }
 
-Iterator<Any>* _genexpr_22_12_closure_0::operator()(Any _gen_iter)
+str lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("_genexpr_22_12", 22, Iterator<Any>*);
+    SNK_DEF("<lambda>", 19, str);
+
+    // L19: str
+    str tmp_1 = py::to_str(key);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+    return tmp_1;
+}
+
+str lambda_closure_1::operator()(Int key)
+{
+    SNK_DEF("<lambda>", 19, str);
+
+    // L19: str
+    str tmp_1 = py::to_str(key);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+    return tmp_1;
+}
+
+Iterator<Any>* _genexpr_22_12_closure_2::operator()(Any _gen_iter)
+{
+    SNK_DEF("<genexpr>", 22, Iterator<Any>*);
 
     return py::make<dynamic_hasattr_iterators::_genexpr_22_12_gen>(_gen_iter);
 }
@@ -268,7 +286,7 @@ void snk_h_top()
     dynamic_hasattr_iterators::f("enumerate", tmp_5);  SNK_CHECK(21);
     // L22: f("genexp", (x for x in [1]))
     // L22: f("genexp", (x for x in [1]))
-    fn<Iterator<Any>*(Any)> _genexpr_22_12 = _genexpr_22_12_closure_0{};  SNK_KEEP(_genexpr_22_12);
+    fn<Iterator<Any>*(Any)> _genexpr_22_12 = _genexpr_22_12_closure_2{};  SNK_KEEP(_genexpr_22_12);
     Any tmp_6 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
     Iterator<Any>* result_1 = _genexpr_22_12(tmp_6);  SNK_KEEP(result_1); SNK_CHECK_GC(22);
@@ -358,6 +376,10 @@ const py::Descriptor _genexpr_22_12_gen::descriptor{"_genexpr_22_12_gen", nullpt
         &_genexpr_22_12_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<_genexpr_22_12_gen>};
 
-void _genexpr_22_12_closure_0::trace_fields(py::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+void _genexpr_22_12_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_hasattr_iterators

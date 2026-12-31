@@ -32,10 +32,10 @@ SNK_SMALL void Base::init_(Int k)
 {
     SNK_DEF("__init__", 4, void);
 
+    static constinit const py::dyn::Site site_b_1{"b"};
     this->a = py::stored<Any>(this, py::box(Int(1)));  SNK_GC_WITH(this, k);
-    if (k != 0) {  SNK_ROOTS(this, k);
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("b")), py::box(Int(2))});  SNK_DROP(k); SNK_CHECK_GC(6);
+    if (k != 0) {  SNK_ROOTS(this);
+        py::dyn::setattr_value(site_b_1, py::box(this), py::box(Int(2)));  SNK_CHECK_GC(6);
     }
 }
 
@@ -61,8 +61,18 @@ SNK_SMALL void Root::init_()
 // L14: def __init__(self):
 SNK_SMALL void Mid::init_()
 {
-    SNK_DEF("__init__", 14, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            py::quick_store<Any>(this, this->mid, py::box(Int(1)));
+            py::quick_store<Any>(this, this->tag, py::box(str("r")));
+            py::quick_store<Any>(this, this->z, py::box(Int(3)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->mid = py::stored<Any>(this, py::box(Int(1)));
     Root::init_();  SNK_CHECK(16);
     this->z = py::stored<Any>(this, py::box(Int(3)));
@@ -73,11 +83,10 @@ SNK_SMALL void Lazy::init_(Int k)
 {
     SNK_DEF("__init__", 20, void);
 
+    static constinit const py::dyn::Site site_x_1{"x"};
     this->q = py::stored<Any>(this, py::box(Int(1)));  SNK_GC_WITH(this, k);
-    if (k != 0) {  SNK_ROOTS(this, k);
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("x")), py::box(Int(7))});
-                SNK_DROP(k); SNK_CHECK_GC(22);
+    if (k != 0) {  SNK_ROOTS(this);
+        py::dyn::setattr_value(site_x_1, py::box(this), py::box(Int(7)));  SNK_CHECK_GC(22);
     }
 }
 
@@ -105,8 +114,42 @@ void N::init_(Int k)
 // L40: def __init__(self, k):
 SNK_SMALL void D2::init_(Int k)
 {
-    SNK_DEF("__init__", 40, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            if (k_1 > 1) {
+                py::quick_store<Any>(this, this->first, py::box(Int(1)));
+                py::quick_store<Any>(this, this->z, py::box(Int(0)));
+                py::quick_store<Any>(this, this->y, py::box(Int(1)));
+                py::quick_store<Any>(this, this->b, py::box(Int(2)));
+                py::quick_store<Any>(this, this->a, py::box(Int(4)));
+                py::quick_store<Any>(this, this->last, py::box(Int(2)));
+                return;
+            }
+            if (k_1 != 0) {
+                py::quick_store<Any>(this, this->first, py::box(Int(1)));
+                py::quick_store<Any>(this, this->z, py::box(Int(0)));
+                py::quick_store<Any>(this, this->y, py::box(Int(5)));
+                py::quick_store<Any>(this, this->b, py::box(Int(3)));
+                py::quick_store<Any>(this, this->a, py::box(Int(4)));
+                py::quick_store<Any>(this, this->last, py::box(Int(2)));
+                return;
+            }
+            py::quick_store<Any>(this, this->first, py::box(Int(1)));
+            py::quick_store<Any>(this, this->z, py::box(Int(0)));
+            py::quick_store<Any>(this, this->y, Any());
+            py::quick_store<Any>(this, this->b, Any());
+            py::quick_store<Any>(this, this->a, py::box(Int(4)));
+            py::quick_store<Any>(this, this->last, py::box(Int(2)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->first = py::stored<Any>(this, py::box(Int(1)));
     N::init_(k);  SNK_CHECK(42);
     this->last = py::stored<Any>(this, py::box(Int(2)));
@@ -127,10 +170,9 @@ SNK_SMALL void Few::init_(Int k)
 {
     SNK_DEF("__init__", 52, void);
 
-    if (k != 0) {  SNK_ROOTS(this, k);
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("p")), py::box(Int(1))});
-                SNK_DROP(k); SNK_CHECK_GC(53);
+    static constinit const py::dyn::Site site_p_1{"p"};
+    if (k != 0) {  SNK_ROOTS(this);
+        py::dyn::setattr_value(site_p_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(53);
     }
 }
 
@@ -151,11 +193,11 @@ void show(Any o)
 
     static constinit const py::dyn::Site site_items_1{"items"};
     // L24: print([k for k, v in vars(o).items()])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any item24_17;  SNK_ROOTS(comp, item24_17, (py::dyn::Loop) loop_1);
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(o);  SNK_CHECK(24);
     Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(24);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(24);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(24);
     while (loop_1.next(item24_17)) {  SNK_KEEP(item24_17); SNK_GC_POLL(24);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item24_17, 2));
         auto& [k, v] = held;  SNK_CHECK(24);
@@ -189,7 +231,7 @@ Any names(Any o)
             SNK_KEEP(tmp_2); SNK_CHECK(61);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_2});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(61);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any item61_66;  SNK_KEEP(item61_66);
@@ -213,7 +255,7 @@ Any names(Any o)
     } SNK_END_TRY
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(61);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     bool part_running_2 = false;
     SNK_TRY {
         Any item61_110;  SNK_KEEP(item61_110);
@@ -257,7 +299,7 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (py::shadow::ErasedWide) held, (Any) o_item_1, (N*) n_1, (D2*) d_2, (D2*) d_3,
                     (E*) e_1, (Any) m_1, (Any) held62, (More*) more_2, (Any) held62_2);
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_vars_order::m = py::stored_global<Any>(py::dyn::unbound());
     dynamic_vars_order::snk_h_set_m = false;
@@ -303,10 +345,8 @@ void snk_h_top()
     D2* d_3 = dynamic_vars_order::d;  SNK_KEEP(d_3);
     dynamic_vars_order::show(py::box(d_3));  SNK_DROP(d_3); SNK_CHECK_GC(44);
     // L50: show(E(1))
-    // L50: show(E(1))
     E* e_1 = py::init_rooted(py::make<E>(), 1);  SNK_KEEP(e_1); SNK_CHECK(50);
     dynamic_vars_order::show(py::box(e_1));  SNK_DROP(e_1); SNK_CHECK_GC(50);
-    Any shorter_value = Any();  SNK_GC();
     // L58: m = More(1)
     More* more_1 = py::init_rooted(py::make<More>(), 1);  SNK_CHECK(58);
     dynamic_vars_order::m = py::stored_global<Any>(py::box(more_1));  SNK_GC();

@@ -27,7 +27,7 @@ struct Shown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    list<str> seen{};
+    list<str> seen = py::unfilled<list<str>>();
 
     // (object.__str__: its __repr__)
     virtual str str_();

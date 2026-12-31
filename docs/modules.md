@@ -141,7 +141,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   identifiers without C++'s reserved double underscores: a package's `__main__` is `snk_u_main`.
   `snakehead build` compiles each module's interface after the ones it imports, its
   implementation unit after its own interface, then `<program>_main.cpp`, and
-  links them; `snakehead cpp` writes them all and one source map with a `file` section each. The
+  links them; `snakehead emit cpp` writes them all and one source map with a `file` section each. The
   executable is named after the first module, or after the package.
 - **No reserved identifiers.** The generated C++ uses no identifier
   C++ reserves ([lex.name]: one holding `__` anywhere, one beginning with `_` and a capital, and
@@ -368,7 +368,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   computed for all modules at once (`Passes.analyse`, in its stated order), since a subclass in
   an importing module can override a method of the imported one (the method becomes virtual
   in its own module, and a call of it may raise or fault as the override does). `snakehead check
-  --effects` and `--escapes` print each
+  --report=effects` and `--report=escapes` print each
   module's lines under its file.
 - **Private names stay private.** Names starting with `_` (or not in `__all__`) are not exported
   from their C++ module, so another module that uses one is rejected: `from m import _x` where

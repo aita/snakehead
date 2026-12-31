@@ -40,7 +40,7 @@ struct Piece : Object {
     static const py::Descriptor descriptor;
     Int kind{};
     str chars{};
-    list<std::pair<str, str>> ranges{};
+    list<std::pair<str, str>> ranges = py::unfilled<list<std::pair<str, str>>>();
 
     SNK_SMALL void init_(Int kind, str chars, list<std::pair<str, str>> ranges);
 
@@ -60,10 +60,11 @@ struct Pattern : Object {
     static const py::Descriptor descriptor;
     str _sep{};
     bool _fold{};
-    list<Piece*> _pieces{};
+    list<Piece*> _pieces = py::unfilled<list<Piece*>>();
     bool _ends{};
     str _before{};
     str _after{};
+    Int _star{};
 
     void init_(str pattern, bool fold, str sep = "");
 
@@ -72,7 +73,7 @@ struct Pattern : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L165: class Segment:
+// L185: class Segment:
 // A pattern's part between two separators: ** (any number of the path's), * or a pattern.
 struct Segment : Object {
     static const py::GcType gc_type;
@@ -81,7 +82,7 @@ struct Segment : Object {
     py::member<Pattern> pattern{};
     bool some{};
 
-    // L168: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
+    // L188: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
     SNK_SMALL void init_(str part, bool fold, bool recursive);
 
     void trace_fields(py::Tracer& t) const;
@@ -107,16 +108,16 @@ Piece* _set(str stuff);
 
 export namespace snk::snakehead_pattern {
 
-// L161: def has_magic(s: str) -> bool:
+// L181: def has_magic(s: str) -> bool:
 inline SNK_SMALL bool has_magic(str s)
 {
     return s.contains("*") || s.contains("?") || s.contains("[");
 }
 
-// L174: def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
+// L194: def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
 bool match_from(list<str> names, Int i, list<Segment*> parts, Int k);
 
-// L192: def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
+// L212: def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
 // Whether the whole path matches, part by part.
 bool match_parts(str path, str pattern, str sep, bool fold, bool recursive);
 

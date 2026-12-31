@@ -120,21 +120,17 @@ struct N : ::snk::_enum::IntEnum {
 };
 
 inline Any snk_u_Zudyncls_OutZd_In{};
-inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
-inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_SZd_A{};
-inline bool snk_h_set_Zudyncls_SZd_A{};
-inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
-inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_NZd_ONE{};
-inline bool snk_h_set_Zudyncls_NZd_ONE{};
 inline Any show{};
 inline Any _{};
 inline Any show2{};
-
-}  // namespace snk::dynamic_import_names
-
-namespace snk::dynamic_import_names {
+inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
+inline S* snk_u_Zudyncls_SZd_A{};
+inline bool snk_h_set_Zudyncls_SZd_A{};
+inline N* snk_u_Zudyncls_NZd_ONE{};
+inline bool snk_h_set_Zudyncls_NZd_ONE{};
 
 // L9: ass In:
 SNK_SMALL list<Any> _snk_factory_Out_In_xs();
@@ -154,21 +150,17 @@ SNK_SMALL Any _decorated_show2(Any x);
 // L22: @show2.register def _(x: str):
 SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x);
 
-}  // namespace snk::dynamic_import_names
-
-export namespace snk::dynamic_import_names {
-
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_OutZd_In);
-    py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_SZd_A);
-    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
     py::trace(tracer, show);
     py::trace(tracer, _);
     py::trace(tracer, show2);
+    py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_SZd_A);
+    py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
 }
 
 // dynamic_import_names.py's top, which the initialisation runs.

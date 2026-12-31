@@ -31,6 +31,18 @@ inline size_t snk_bytes_find(const char* s, size_t n, const char* p, size_t np, 
     const uint8_t first = snakehead::low::load<uint8_t>(p, 0);
     const size_t stop = n - np + 1;   // past the last place a match may start
     size_t at = from;
+    if (np > 1 && stop - at >= 9) {   // eight places at a time, by the needle's first two bytes
+        constexpr uint64_t ones = 0x0101010101010101u;
+        const uint64_t one = ones * first, two = ones * snakehead::low::load<uint8_t>(p, 1);
+        for (; stop - at >= 9; at += 8) {   // (the last of the eight has its second byte before the end)
+            const uint64_t other = (snakehead::low::load_at<uint64_t>(s, at) ^ one) | (snakehead::low::load_at<uint64_t>(s, at + 1) ^ two);
+            if (((other - ones) & ~other & ones * 0x80) == 0)
+                continue;
+            for (size_t k = at; k < at + 8; ++k)
+                if (snakehead::low::load<uint8_t>(s, k) == first && snakehead::low::equal(snakehead::low::at(s, k), p, np))
+                    return k;
+        }
+    }
     while (at < stop) {
         const size_t next = snakehead::low::find_byte(snakehead::low::at(s, at), first, stop - at);
         if (next == snakehead::low::none)
@@ -159,5 +171,21 @@ struct snk_unhexed {
     snk_status status;   // SNK_ERR_SYNTAX, SNK_ERR_ODD_LENGTH (the text ends inside a pair)
 };
 snk_unhexed snk_bytes_from_hex(char* out, const char* text, size_t n);
+// The pairs of digits that s starts with, a byte each into out (n / 2 bytes hold them): how many.
+size_t snk_bytes_from_pairs(char* out, const char* s, size_t n);
+
+// -- texts of a few of the standard modules -----------------------------------------------------
+
+// binascii's quoted-printable: how many bytes were written. n bytes hold what is decoded, snk_qp_room(n) what is encoded
+// (three for each byte, and three for a line's end after 24 of these).
+size_t snk_qp_decode(char* out, const char* s, size_t n, bool header);
+inline size_t snk_qp_room(size_t n) { return 3 * n + n / 8 + 8; }
+size_t snk_qp_encode(char* out, const char* s, size_t n, bool quotetabs, bool istext, bool header);
+// The value of n ASCII digits (18 at most), or -1.
+int64_t snk_digits(const char* s, size_t n);
+// hex(), oct() and bin() of an int, by their letter (x, o, b), into out (67 bytes hold it): its size.
+size_t snk_radix_text(char* out, uint64_t magnitude, bool negative, char letter);
+// posixpath.normpath() into out (n + 1 bytes hold it): its size.
+size_t snk_posix_normpath(char* out, const char* s, size_t n);
 
 }  // extern "C"

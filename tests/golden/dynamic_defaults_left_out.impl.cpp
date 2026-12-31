@@ -27,13 +27,16 @@ using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_defaults_left_out.py";
 
 // L6: def __init__(self, size=0, fill=None):
-SNK_SMALL void Vec::init_(Int size, Any fill)
+SNK_SMALL void Vec::init_(Int size, std::variant<Int, str, std::monostate> fill)
 {
     SNK_DEF("__init__", 6, void);
 
     // L7: self.items = [fill] * size
-    list<Any> value_1 = list<Any>{fill} * size;  SNK_CHECK(7); SNK_GC_WITH(this, value_1);
-    this->items = py::stored<Any>(this, py::box(value_1));  SNK_GC_WITH(this);
+    list<std::variant<Int, str, std::monostate>> value_1 =
+            list<std::variant<Int, str, std::monostate>>{fill} * size;
+            SNK_CHECK(7); SNK_GC_WITH(this, size, fill, value_1);  SNK_ROOTS(this);
+    Any tmp_1 = py::dyn::box_copy(value_1);  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+    this->items = py::stored<Any>(this, tmp_1);
 }
 
 // L9: def grow(self, by=2, fill=None):
@@ -54,7 +57,7 @@ SNK_SMALL Int Vec::grow(Int by, Optional<str> fill)
 }
 
 // L14: def make(n=3, label="v", flag=None, other=()):
-SNK_SMALL Any make(Any n, Any label, Any flag, Any other)
+SNK_SMALL Any make(Optional<Int> n, Optional<str> label, Any flag, Any other)
 {
     SNK_DEF("make", 14, Any);  SNK_ROOTS(n, label, flag, other);
 
@@ -62,9 +65,10 @@ SNK_SMALL Any make(Any n, Any label, Any flag, Any other)
 
     bool tmp_1 = py::dyn::is_omitted(other);  SNK_CHECK_GC(14);
     if (tmp_1) {
-        other = dynamic_defaults_left_out::snk_u_Zudyndef_makeZd_other;
+        other = dynamic_defaults_left_out::snk_u_Zudyndef_makeZd_other;  SNK_KEEP(other);
     }
-    return py::box(list<Any>{label, n, flag, other});
+    return py::box(list<Any>{std::visit([](const auto& v) { return py::box(v); }, label),
+            std::visit([](const auto& v) { return py::box(v); }, n), flag, other});
 }
 
 // L18: def main():
@@ -86,11 +90,17 @@ void main()
                     (Any) held24_7, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
                     (Int) held26, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Int) held26_2,
                     (Any) tmp_11, (Any) held26_3, (Any) tmp_12, (Any) held26_4);
-    Vec* a = py::init_rooted(vec_obj.make(), 0, Any());  SNK_CHECK_GC(19); SNK_KEEP(vec_obj_1);
-    Vec* b = py::init_rooted(vec_obj_1.make(), 2, Any());  SNK_CHECK_GC(20); SNK_KEEP(vec_obj_2);
-    Vec* c = py::init_rooted(vec_obj_2.make(), 3, py::box(str("x")));
+    Vec* a = py::init_rooted(vec_obj.make(), 0,
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
+            SNK_CHECK_GC(19); SNK_KEEP(vec_obj_1);
+    Vec* b = py::init_rooted(vec_obj_1.make(), 2,
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
+            SNK_CHECK_GC(20); SNK_KEEP(vec_obj_2);
+    Vec* c = py::init_rooted(vec_obj_2.make(), 3,
+            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});
             SNK_CHECK_GC(21); SNK_KEEP(vec_obj_3);
-    Vec* d = py::init_rooted(vec_obj_3.make(), 0, py::box(Int(1)));  SNK_CHECK_GC(22);
+    Vec* d = py::init_rooted(vec_obj_3.make(), 0,
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});  SNK_CHECK_GC(22);
     // L23: print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"),
     //         c.items)
     Int tmp_1 = py::dyn::len(a->items);  SNK_KEEP(tmp_1); SNK_CHECK(23);
@@ -103,34 +113,46 @@ void main()
     py::print(tmp_1, tmp_2, snk_u, snk_u_1, grow_1, grow_2, grow_3, c->items);  SNK_CHECK_GC(23);
     // L24: print(make(), make(1), make(None), make(label=None), make(2, "w", 0), make(flag=False),
     //         make(other=None))
-    Any held24 = dynamic_defaults_left_out::make(py::box(Int(3)), py::box(str("v")), Any(),
-            py::dyn::omitted_value());  SNK_KEEP(held24); SNK_CHECK_GC(24);
-    Any held24_2 = dynamic_defaults_left_out::make(py::box(Int(1)), py::box(str("v")), Any(),
-            py::dyn::omitted_value());  SNK_KEEP(held24_2); SNK_CHECK_GC(24);
-    Any held24_3 = dynamic_defaults_left_out::make(Any(), py::box(str("v")), Any(),
-            py::dyn::omitted_value());  SNK_KEEP(held24_3); SNK_CHECK_GC(24);
-    Any held24_4 = dynamic_defaults_left_out::make(py::box(Int(3)), Any(), Any(),
-            py::dyn::omitted_value());  SNK_KEEP(held24_4); SNK_CHECK_GC(24);
-    Any held24_5 = dynamic_defaults_left_out::make(py::box(Int(2)), py::box(str("w")),
-            py::box(Int(0)), py::dyn::omitted_value());  SNK_KEEP(held24_5); SNK_CHECK_GC(24);
-    Any held24_6 = dynamic_defaults_left_out::make(py::box(Int(3)), py::box(str("v")),
-            py::box(false), py::dyn::omitted_value());  SNK_KEEP(held24_6); SNK_CHECK_GC(24);
-    Any held24_7 = dynamic_defaults_left_out::make(py::box(Int(3)), py::box(str("v")), Any(),
-            Any());  SNK_KEEP(held24_7); SNK_CHECK_GC(24);
+    Any held24 = dynamic_defaults_left_out::make(Optional<Int>{py::some, 3},
+            Optional<str>{py::some, "v"}, Any(), py::dyn::omitted_value());
+            SNK_KEEP(held24); SNK_CHECK_GC(24);
+    Any held24_2 = dynamic_defaults_left_out::make(Optional<Int>{py::some, 1},
+            Optional<str>{py::some, "v"}, Any(), py::dyn::omitted_value());
+            SNK_KEEP(held24_2); SNK_CHECK_GC(24);
+    Any held24_3 = dynamic_defaults_left_out::make(Optional<Int>{py::nothing},
+            Optional<str>{py::some, "v"}, Any(), py::dyn::omitted_value());
+            SNK_KEEP(held24_3); SNK_CHECK_GC(24);
+    Any held24_4 = dynamic_defaults_left_out::make(Optional<Int>{py::some, 3},
+            Optional<str>{py::nothing}, Any(), py::dyn::omitted_value());
+            SNK_KEEP(held24_4); SNK_CHECK_GC(24);
+    Any held24_5 = dynamic_defaults_left_out::make(Optional<Int>{py::some, 2},
+            Optional<str>{py::some, "w"}, py::box(Int(0)), py::dyn::omitted_value());
+            SNK_KEEP(held24_5); SNK_CHECK_GC(24);
+    Any held24_6 = dynamic_defaults_left_out::make(Optional<Int>{py::some, 3},
+            Optional<str>{py::some, "v"}, py::box(false), py::dyn::omitted_value());
+            SNK_KEEP(held24_6); SNK_CHECK_GC(24);
+    Any held24_7 = dynamic_defaults_left_out::make(Optional<Int>{py::some, 3},
+            Optional<str>{py::some, "v"}, Any(), Any());  SNK_KEEP(held24_7); SNK_CHECK_GC(24);
     py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5, held24_6, held24_7);
             SNK_CHECK_GC(24);
     // L25: fs = [Vec, make]
     Any tmp_3 = py::box(&Vec::descriptor);  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_defaults_left_out::make>,
-            fn<Any(Any, Any, Any, Any)>>(dynamic_defaults_left_out::make,
+            fn<Any(Optional<Int>, Optional<str>, Any, Any)>>(dynamic_defaults_left_out::make,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"n", 0, true}, {"label", 0, true}, {"flag", 0, true}, {"other", 0, true}};
             static constexpr py::dyn::FuncInfo info{"make", ps, 4}; return &info; }(),
-            [](const fn<Any(Any, Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(3))) : a[0]);
-            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("v"))) : a[1]);
+            [](
+            const fn<Any(Optional<Int>, Optional<str>, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = (py::dyn::missing(a[0])
+            ? static_cast<Optional<Int>>(Optional<Int>{py::some, 3})
+            : py::dyn::to_union<Optional<Int>>(a[0], "int | None"));
+            const auto a1_ = (py::dyn::missing(a[1])
+            ? static_cast<Optional<str>>(Optional<str>{py::some, "v"})
+            : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             const auto a3_ = (py::dyn::missing(a[3])
             ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[3]);
@@ -224,7 +246,10 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
     {"__init__", snk_dyn_Vec_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<Int, str, std::monostate>>(
+        std::variant<Int, str, std::monostate>{std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<Int, str, std::monostate>>(a[1], "int | str | None"));
         if (py::raised()) return Any(); static_cast<Vec*>(o)->init_(a0_, a1_); return Any(); }},
     {"grow", snk_dyn_Vec_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -240,7 +265,10 @@ static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fiel
         [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<Int, str, std::monostate>>(
+        std::variant<Int, str, std::monostate>{std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<Int, str, std::monostate>>(a[1], "int | str | None"));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_, a1_))); },
         "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};

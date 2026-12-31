@@ -113,7 +113,7 @@ list<str> names(Root* o)
 {
     SNK_DEF("names", 44, list<str>);
 
-    list<str> out_;  SNK_ROOTS(out_, (dict<str, Any>) tmp_1);
+    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(out_, (dict<str, Any>) tmp_1);
     // L46: for k, v in vars(o).items():
     //          out.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);

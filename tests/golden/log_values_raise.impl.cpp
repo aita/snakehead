@@ -31,7 +31,7 @@ constexpr const char* snk_file_ = "log_values_raise.py";
 // L12: def __repr__(self) -> str:
 str Leaves::repr_()
 {
-    SNK_DEF("__repr__", 12, str);
+    SNK_DEF_LEAF("__repr__", 12, str);
 
     // L13: raise SystemExit(3)
     SNK_RAISE(py::exception_with<SystemExit>(py::box(Int(3))), 13);
@@ -40,7 +40,7 @@ str Leaves::repr_()
 // L17: def __repr__(self) -> str:
 str Fails::repr_()
 {
-    SNK_DEF("__repr__", 17, str);
+    SNK_DEF_LEAF("__repr__", 17, str);
 
     // L18: raise ValueError("no text")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no text"))), 18);

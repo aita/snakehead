@@ -31,7 +31,7 @@ struct Bag;
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     SNK_SMALL void init_(list<Int> xs);
 

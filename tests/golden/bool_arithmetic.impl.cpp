@@ -63,7 +63,7 @@ void main()
     for (bool x : flags) {  SNK_GC_WITH(flags); SNK_POLL(18);
         sum_of_comp += Int(x).value();
     }
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(flags));
     for (bool x_2 : flags) {  SNK_GC_WITH(flags, comp); SNK_POLL(18);
         comp.append(py::small(Int(x_2).value() * 10));
     }

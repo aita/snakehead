@@ -6,7 +6,7 @@
 Valid programs (default: tests/corpus/*.py, tests/parser/cases/*.py and tests/cases/*.py) are
 mutated a token or a line at a time: a token deleted, duplicated, swapped with the next one or
 replaced by another, a line deleted, duplicated, indented or dedented. Each mutant goes to
-CPython's `ast.parse` and to `snakehead parse --dump`:
+CPython's `ast.parse` and to `snakehead emit ast`:
 
 - CPython rejects it and Snakehead accepts it: a failure (the parser accepts what is not Python);
 - both accept it: the trees must be equal, as in diff_test.py;
@@ -153,6 +153,21 @@ def cpython(source: str) -> str | None:
         return None
 
 
+def refused_later(source: str, snakehead: Path, path: Path) -> bool:
+    """Whether CPython's parser refuses the source (at PATH) for a name in a `from __future__ import`, which is no matter of
+    the grammar, and Snakehead does too, with the same words, where it checks the module and not where it parses it."""
+    try:
+        ast_dump.ast.parse(source)
+    except SyntaxError as e:
+        if not str(e.msg).startswith("future feature "):
+            return False
+        r = subprocess.run([str(snakehead), "check", str(path)], capture_output=True, text=True, encoding="utf-8")
+        return r.returncode != 0 and str(e.msg) in r.stdout + r.stderr
+    except (ValueError, RecursionError, MemoryError):
+        pass
+    return False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=default_snakehead())
@@ -180,7 +195,7 @@ def main() -> int:
                 failures.append(f"a known invalid case CPython accepts: {src!r}")
                 continue
             path.write_bytes(src.encode("utf-8"))
-            if subprocess.run([str(args.snakehead), "parse", "--dump", str(path)], capture_output=True).returncode == 0:
+            if subprocess.run([str(args.snakehead), "emit", "ast", str(path)], capture_output=True).returncode == 0:
                 failures.append(f"accepted a known invalid case: {src!r}")
     seen: set[str] = set()
     counts = {"agree-reject": 0, "agree-accept": 0, "subset-reject": 0, "accepted-invalid": 0, "different": 0}
@@ -196,9 +211,9 @@ def main() -> int:
             seen.add(m)
             path.write_bytes(m.encode("utf-8"))
             want = cpython(m)
-            r = subprocess.run([str(args.snakehead), "parse", "--dump", str(path)], capture_output=True)
+            r = subprocess.run([str(args.snakehead), "emit", "ast", str(path)], capture_output=True)
             accepted = r.returncode == 0
-            if want is None and not accepted:
+            if want is None and (not accepted or refused_later(m, args.snakehead, path)):
                 counts["agree-reject"] += 1
             elif want is None:
                 counts["accepted-invalid"] += 1

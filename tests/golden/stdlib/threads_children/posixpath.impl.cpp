@@ -16,7 +16,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -32,7 +31,7 @@ namespace snk::posixpath {
 namespace py = snakehead;
 using py::Int, py::Optional, py::str, py::tuple_of;
 
-// L44: def join(a: StrPath, *p: StrPath) -> str:
+// L46: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -58,26 +57,48 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
     return py::own::share(path, path_room);
 }
 
-// L61: def split(p: StrPath) -> tuple[str, str]:
-// Split a pathname.  Returns tuple "(head, tail)" where "tail" is
-// everything after the final slash.  Either part may be empty.
-std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_LIB_FRAME(std::pair<str, str>);
+}  // namespace snk::posixpath
 
-    str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (Int) i, (str) head);
-    Int i = name.rfind("/") + 1;  SNK_KEEP(i);
-    str head = name.slice(0, i);  SNK_KEEP(head);
-    // L67: if head and head != "/" * len(head):
-    //          head = head.rstrip("/")
-    if (py::len(head) != 0) {
-        str value_1 = str("/") * py::len(head);  SNK_CHECK(67);
-        if (head != value_1) {
-            head = head.rstrip("/");
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i)
+{
+    SNK_LIB_FRAME(Int);
+
+    Int end = i;
+    // L74: while end > 0 and name[end - 1] == "/":
+    //          end -= 1
+    while (true) {
+        bool and_1 = end > 0;
+        if (and_1) {
+            char32_t code_1{};
+            SNK_REQUIRE(name.code(end - 1, code_1), 74);
+            and_1 = code_1 == U'/';
         }
+        if (!and_1)
+            break;
+        end -= 1;
     }
-    return {head, name.slice(i, py::len(name))};
+    return end > 0 ? end : i;
+}
+
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L121: def dirname(p: StrPath) -> str:
+// Returns the directory component of a pathname
+SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
+{
+    SNK_LIB_FRAME(str);
+
+    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name);
+    // L124: return name[: _head_end(name, name.rfind("/") + 1)]
+    Int _head_end_1 = posixpath::_head_end(name, name.rfind("/") + 1);  SNK_CHECK(124);
+    return name.slice(0, _head_end_1);
 }
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.
@@ -85,8 +106,8 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::errno_::snk_h_init();  SNK_CHECK(12);
-    ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(15);
+    ::snk::errno_::snk_h_init();  SNK_CHECK(13);
+    ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(17);
 
     py::store_global(posixpath::curdir, py::stored_global<str>("."));
     py::store_global(posixpath::pardir, py::stored_global<str>(".."));

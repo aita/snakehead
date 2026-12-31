@@ -36,6 +36,8 @@
 #include <execinfo.h>
 #include <unistd.h>
 #include <unwind.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -263,6 +265,17 @@ struct MapFile {
     std::vector<std::pair<unsigned long, unsigned long>> lambdas;
 };
 
+// The number of this build's <program>.snkmap (Driver.Build.map_text; 0: not said, as in a program that a build of the user's own compiles)
+constinit unsigned long long map_number = 0;
+
+unsigned long long number_of(std::string_view text)
+{
+    unsigned long long h = 0xbf29ce484222325;
+    for (const char c : text)
+        h = (h ^ static_cast<unsigned char>(c)) * 0x100000001b3 & 0x3fffffffffffffff;
+    return h;
+}
+
 // The text of <program>.snkmap beside the executable (beside the .js on WebAssembly); empty where
 // there is none.
 std::string source_map_text()
@@ -282,6 +295,11 @@ std::string source_map_text()
     const ssize_t n = readlink("/proc/self/exe", exe, sizeof exe);
     if (n > 0)
         path.assign(exe, static_cast<std::size_t>(n));
+#elif defined(__APPLE__)
+    char exe[4096];
+    std::uint32_t n = sizeof exe;
+    if (_NSGetExecutablePath(exe, &n) == 0)
+        path = exe;
 #endif
     if (path.empty())
         return {};
@@ -309,7 +327,9 @@ const std::vector<MapFile>& source_map()
     if (loaded)
         return files;
     loaded = true;
-    const std::string text = source_map_text();
+    std::string text = source_map_text();
+    if (map_number != 0 && number_of(text) != map_number)
+        text.clear();   // (another build's, or damaged: its lines would be of another text. As where there is none)
     std::size_t start = 0;
     while (start < text.size()) {
         std::size_t end = text.find('\n', start);
@@ -485,7 +505,7 @@ bool runs_own_text(const Any& a, std::unordered_set<const void*>& seen)
         const auto* e = static_cast<const BaseException*>(a.object());
         if (exception_str_of(e) != nullptr || exception_str_of(e, exception_reprs()) != nullptr)
             return true;
-        return e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), seen);
+        return e->args() != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args()), seen);
     }
     if (a.type() == &ListObject<Any>::descriptor || a.type() == &tuple_type || a.type() == &FieldList::descriptor) {
         for (const Any& x : a.type() == &FieldList::descriptor ? field_list_items(a) : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
@@ -581,7 +601,7 @@ std::string exception_text(const BaseException* e, Fatal* stopped)
         *stopped = Fatal::none;
     const ExceptionStrFn call = exception_str_of(e);
     std::unordered_set<const void*> seen;
-    const bool held = call == nullptr && e->args_ != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args_), seen);
+    const bool held = call == nullptr && e->args() != nullptr && runs_own_text(Any::of_object(&tuple_type, e->args()), seen);
     if ((call == nullptr && !held) || snakehead::gc::in_finalizer())
         return std::string(exception_str(e).view());
     Context& c = ctx();
@@ -1200,7 +1220,7 @@ static std::string frames_text(const Traceback* tb) { return format_frames(trace
 
 // -- __traceback__ as scripts read it (E3, SPEC.md 4.2) ------------------------------
 
-Traceback* exception_traceback_read(BaseException* e) { return e != nullptr ? e->traceback : nullptr; }
+Traceback* exception_traceback_read(BaseException* e) { return e != nullptr ? e->trace() : nullptr; }
 Traceback* traceback_next(Traceback* tb) { return tb != nullptr ? tb->next : nullptr; }
 
 Int traceback_lineno(Traceback* tb)
@@ -1266,7 +1286,7 @@ std::string format_exception_text(const BaseException* top)
         if (it->first != nullptr)
             out += it->first;
         const BaseException* e = it->second;
-        const std::string where = frames_text(e->traceback);
+        const std::string where = frames_text(e->trace());
         if (!where.empty())
             out += "Traceback (most recent call last):\n" + where;
         out += exception_only(e);
@@ -1284,7 +1304,7 @@ void each_traceback_frame(const BaseException* e, void (*f)(void* data, const ch
 {
     if (e == nullptr)
         return;
-    for (const TracebackFrame& frame : traceback_frames(e->traceback))
+    for (const TracebackFrame& frame : traceback_frames(e->trace()))
         f(data, frame.name.c_str(), frame.file.c_str(), frame.line);
 }
 
@@ -1318,7 +1338,7 @@ namespace {
 void write_unraisable(const char* heading, const BaseException* e)
 {
     std::string text = heading;
-    const std::string where = frames_text(e->traceback);
+    const std::string where = frames_text(e->trace());
     if (!where.empty())
         text += "Traceback (most recent call last):\n" + where;
     text += descriptor_of(e)->name;
@@ -1416,10 +1436,10 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* const e = uncaught; e != nullptr && top != nullptr) {
         Traceback* tb = make<Traceback>();
-        tb->next = stored(tb, load(e->traceback));
+        tb->next = stored(tb, e->trace());
         tb->function = top;
         tb->line = line;
-        store(e->traceback, stored(e, tb));
+        e->set_trace(tb);
     }
     if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
         return 1;   // (status 1 for every kind, as an uncaught exception)
@@ -1482,3 +1502,7 @@ void add_source_lookup(SourceLookup find)
 }
 
 }  // namespace snakehead
+
+// (called by the build's <program>_map.cpp before main: Driver.Build.map_text)
+extern "C" void snakehead_source_map_is(unsigned long long number);
+extern "C" void snakehead_source_map_is(unsigned long long number) { snakehead::map_number = number; }

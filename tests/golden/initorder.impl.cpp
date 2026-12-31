@@ -137,7 +137,7 @@ void main()
     Point* item_1 = nullptr;
     SNK_REQUIRE(initorder::BY_NAME.item("one", item_1), 104);  SNK_KEEP(item_1);
     bool snk_u = item_1->eq_(initorder::ONE);  SNK_DROP(item_1);
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(initorder::SORTED));
     {
         auto held = initorder::SORTED;
         for (Point* p : held) {  SNK_GC_WITH(comp, held, p); SNK_POLL(104);

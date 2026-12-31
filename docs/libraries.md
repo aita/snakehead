@@ -11,14 +11,16 @@ refuses.
 `abc`, `argparse`, `array`, `base64`, `binascii`, `bisect`, `bz2`, `calendar`, `collections`, `colorsys`,
 `compression.zstd`, `concurrent.futures`¹, `configparser`, `contextlib`, `copy`, `csv`, `dataclasses`,
 `datetime`, `decimal`, `difflib`, `enum`, `errno`, `fnmatch`, `fractions`, `functools`, `gc`, `getopt`,
-`glob`, `graphlib`, `gzip`, `hashlib`, `heapq`, `hmac`, `html`, `http` (the status codes only),
+`glob`, `graphlib`, `gzip`, `hashlib`, `heapq`, `hmac`, `html`, `http`, `http.client`², `http.cookies`, `http.server`²,
 `importlib` (`import_module`), `io`, `ipaddress`, `itertools`, `json`, `keyword`, `logging`, `lzma`, `math`,
 `mimetypes`, `mmap`, `ntpath`, `operator`, `os`, `pathlib`, `pickle` (built-in types and plain classes so far), `posixpath`, `pprint`, `queue`¹, `quopri`,
-`random`, `re`, `shlex`, `shutil`, `sqlite3`, `stat`, `statistics`, `string`, `struct`, `subprocess`
+`random`, `re`, `shlex`, `shutil`, `socket`², `socketserver`², `sqlite3`, `ssl`², `stat`, `statistics`, `string`, `struct`, `subprocess`
 (not on Windows or WebAssembly), `sys`, `tempfile`, `textwrap`, `threading`¹, `time`, `tomllib`,
-`traceback`, `typing`, `types`, `urllib.parse`, `zlib`
+`traceback`, `typing`, `types`, `urllib.parse`, `urllib.request`², `wsgiref`², `xml.etree.ElementTree`, `zlib`
 
 ¹ Compiled programs only, not the register VM.
+² Not on WebAssembly or the consoles. `ssl`, `urllib.request` and the HTTPS classes of `http.client` and `http.server` need OpenSSL 3
+(`libssl-dev` on Debian), which no build downloads.
 
 `bz2`, `compression.zstd`, `lzma`, `sqlite3`, `zlib` and `gzip` use a C library. The build takes the
 system's where its development package is installed (`libsqlite3-dev`, `zlib1g-dev` and so on on Debian),
@@ -30,11 +32,10 @@ and otherwise downloads the sources and compiles them.
 |---|---|
 | `asyncio` | threads with `concurrent.futures`; `async def` and `await` work with what a C++ host gives |
 | `multiprocessing` | `concurrent.futures` |
-| `socket`, `urllib.request`, `http.client` | no network of its own: a C library ([Calling C](ffi.md)) or a C++ host |
 | `ctypes` | [`snakehead.ffi`](ffi.md) |
 | `unittest`, `doctest` | run the tests under CPython |
-| `pickle`, `weakref`, `inspect`, `warnings`, `signal`, `ast`, `dis` | nothing in their place |
-| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `xml`, `unicodedata`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
+| `weakref`, `inspect`, `warnings`, `signal`, `ast`, `dis` | nothing in their place |
+| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `unicodedata`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
 
 ## Packages from PyPI
 

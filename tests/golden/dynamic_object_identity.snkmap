@@ -30,8 +30,8 @@ file dynamic_object_identity.impl.cpp dynamic_object_identity.py
 125 33 s.discard(b)
 127 34 print(len(s), len(s | {b}), len(s & {b}))
 142 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
-146 35 print(
-152 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
-f 27 153 5 f
-156 40 f()
-f 157 161 1 <module>
+148 35 print(
+149 36 ValueError("x") == ValueError("x"), iter([1]) == iter([1])
+f 27 151 5 f
+154 40 f()
+f 155 159 1 <module>

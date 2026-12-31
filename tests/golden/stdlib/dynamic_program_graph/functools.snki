@@ -1,4 +1,6 @@
 snakehead-interface 1
 module functools (../../stdlib/functools.py)
 imports 
-cpp-interface 8208e5652bb24c77b49d2a64c28b1050
+def reduce[T](function: Callable[[T, T], T], iterable: Iterator[T], args: tuple[T, ...]) -> T: may raise TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, StopIteration; may allocate
+def _take[T](it: Iterator[T]) -> list[T]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface a5c125cda53abfd74f8a53cca783cdf6

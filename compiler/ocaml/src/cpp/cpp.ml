@@ -86,6 +86,8 @@ and sdesc =
 and test =
   | TCheck of int  (** SNK_CHECK(line): after a call, or an operation only the flag reports *)
   | TRequire of expr * int  (** SNK_REQUIRE(ok, line): after an operation whose result says it failed *)
+  | TMissed of expr * string
+      (** SNK_MISSED(ok, flag): the same, in a try's body whose clause cannot tell: its flag, and no exception *)
   | TPass  (** SNK_PASS: after a guard, or a bare raise; no entry *)
   | TSafepoint of int  (** SNK_SAFEPOINT(line): a loop's back edge, where KeyboardInterrupt is raised (SPEC.md 4.6) *)
   | TRaise of expr * int  (** SNK_RAISE(object, line): raise X *)
@@ -124,11 +126,13 @@ type decl =
   | DNamespace of string * bool * decl list  (** name, exported *)
   | DBlank
 
+module Name_set = Set.Make (String)
+
 (* The short names a file may use in a namespace (Spelling). *)
 type names = {
   ns : string;
   alias : bool;  (** py for snakehead *)
-  bare : Set.Make (String).t;  (** the runtime's types that stand alone *)
+  bare : Name_set.t;  (** the runtime's types that stand alone *)
   own : bool;  (** a name of the module's own with the last part of its namespace alone *)
 }
 

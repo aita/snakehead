@@ -42,13 +42,12 @@ SNK_SMALL Any call(Any fn, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 34, Any);
 
-    Any a = py::box(_dyn_a);  SNK_GC_WITH(fn, _dyn_a, a);
-            SNK_ROOTS(fn, _dyn_a, a, (Any) tmp_1, (Any) tmp_2);
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(fn, _dyn_a, a);  SNK_ROOTS(fn, _dyn_a, a, (Any) tmp_1);
     // L35: return fn(*a)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {fn, tmp_1, tmp_2});
-            SNK_DROP(_dyn_a, a, fn, tmp_1, tmp_2); SNK_CHECK(35); SNK_GC_WITH(tmp_3);
+    Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(35);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(_dyn_a, a); SNK_CHECK(35); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(fn, tmp_1, tmp_2);  SNK_CHECK(35);
     return tmp_3;
 }
 
@@ -176,8 +175,8 @@ void snk_h_top()
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(held25); SNK_CHECK_GC(25);
     Any tmp_10 = py::dyn::run(py::dyn::Op(37), "/default",
-            {dynamic_own_built_ins::g, py::dyn::hand(py::box(list<Any>()), 100), py::box(Int(4))});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(26);
+            {dynamic_own_built_ins::g, py::dyn::hand(py::box(list<Any>::to_fill()), 100),
+            py::box(Int(4))});  SNK_KEEP(tmp_10); SNK_CHECK_GC(26);
     Any held26 = py::dyn::handed_over(tmp_10);  SNK_KEEP(held26); SNK_GC();
     Any snk_u_1 = py::box(str("a"));  SNK_KEEP(snk_u_1); SNK_GC();
     Any snk_u_2 = py::box(str("bb"));  SNK_KEEP(snk_u_2); SNK_GC();

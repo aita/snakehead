@@ -114,7 +114,7 @@ void main()
     const py::Descriptor* print_arg6 = &py::int_type;  SNK_KEEP(print_arg6);
     str print_arg7 = py::to_str(b);  SNK_KEEP(print_arg7); SNK_GC();
     str print_arg8 = py::to_str(a);  SNK_KEEP(print_arg8); SNK_GC();
-    str print_arg9 = py::format(py::format_int(b, "03d"));  SNK_KEEP(print_arg9); SNK_GC();
+    str print_arg9 = py::format_int(b, "03d");  SNK_KEEP(print_arg9); SNK_GC();
     py::print_with(" ", " ", print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,
             print_arg5);  SNK_CHECK_GC(46);
     str print_text6 = py::type_repr(print_arg6);  SNK_DROP(print_arg6); SNK_GC_WITH(print_text6);
@@ -161,7 +161,7 @@ void main()
     //         range(3)], int(a) * 2)
     Int apply_1 = new_types::apply(new_types::next_id, a);  SNK_CHECK(55);
     bool snk_u_5 = py::hash_int(a) == py::hash_int(4);
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(apply_1, comp);
         comp.append(i);
     }

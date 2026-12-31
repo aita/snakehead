@@ -139,18 +139,15 @@ Any W::go()
 // L6: def rd(d, fmt):
 SNK_SMALL Any rd(bytes d, Any fmt)
 {
-    SNK_DEF("rd", 6, Any);  SNK_ROOTS(d, fmt, (std::variant<bytes, str>) tmp_2);
+    SNK_DEF("rd", 6, Any);  SNK_ROOTS(d, (std::variant<bytes, str>) tmp_1);
 
     // L6: return struct.unpack_from(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {fmt, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_DROP(fmt); SNK_CHECK(6); SNK_GC_WITH(tmp_1);
-    std::variant<bytes, str> tmp_2 =
-            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-    tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(tmp_2,
+    std::variant<bytes, str> tmp_1 =
+            py::dyn::to_union<std::variant<bytes, str>>(fmt, "bytes | str");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(tmp_1,
             std::variant<bytearray, bytes>{std::in_place_index<1>, d}, py::box(Int(0)));
-            SNK_DROP(d, tmp_2); SNK_CHECK(6); SNK_GC_WITH(unpack_from_1);
+            SNK_DROP(d, tmp_1); SNK_CHECK(6); SNK_GC_WITH(unpack_from_1);
     return py::box(unpack_from_1);
 }
 
@@ -182,7 +179,7 @@ list<Any> i()
 {
     SNK_DEF("i", 14, list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     {
         auto&& held = list<str>{"<b", "<i"};
                 SNK_ROOTS(out_, (py::shadow::ErasedWide) held, (str) F); SNK_KEEP(held);
@@ -213,7 +210,7 @@ Any j()
 
     // L18: return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F
     //         in ["<b"])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (str) F, (Any) tmp_1,
                     (fn<Any(Any)>) tmp_2, (Any) result_1, (list<Any>) comp_2,
                     (py::shadow::ErasedWide) held_2, (str) F_2);
@@ -226,9 +223,9 @@ Any j()
         }
     }
     Any tmp_1 = py::box(comp);  SNK_KEEP(tmp_1); SNK_GC();
-    fn<Any(Any)> tmp_2 = lambda_closure_0{};  SNK_KEEP(tmp_2);
+    fn<Any(Any)> tmp_2 = fn<Any(Any)>::anew(lambda_closure_0{});  SNK_KEEP(tmp_2); SNK_GC();
     Any result_1 = tmp_2(py::box(str("<I")));  SNK_KEEP(result_1); SNK_CHECK_GC(18);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     SNK_TRY {
         {
             auto&& held_2 = list<str>{"<b"};  SNK_KEEP(held_2);
@@ -283,9 +280,9 @@ Any inner_closure_2::operator()(str F)
 // L22: def l():
 Any l()
 {
-    SNK_DEF("l", 22, Any);
+    SNK_DEF("l", 22, Any);  SNK_ROOTS((fn<Any(str)>) inner, (Any) result_1);
 
-    fn<Any(str)> inner = inner_closure_2{};  SNK_ROOTS(inner, (Any) result_1);
+    fn<Any(str)> inner = fn<Any(str)>::anew(inner_closure_2{});  SNK_KEEP(inner); SNK_GC();
     // L24: return inner(), inner("<i")
     Any result_1 = inner("<b");  SNK_KEEP(result_1); SNK_CHECK_GC(24);
     Any result_2 = inner("<i");  SNK_DROP(inner); SNK_CHECK(24); SNK_GC_WITH(result_2);
@@ -345,7 +342,6 @@ Any n(Any x)
         Any rd_2 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, F);  SNK_CHECK(31);
         return rd_2;
     }
-    return Any();
 }
 
 // L32: def o():
@@ -486,7 +482,7 @@ void snk_h_top()
         }
     }
     // L44: print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<str>{"<b", "<i"};  SNK_KEEP(held_2);
         for (str F : held_2) {  SNK_KEEP(F); SNK_GC_POLL(44);

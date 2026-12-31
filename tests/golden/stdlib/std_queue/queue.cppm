@@ -533,8 +533,9 @@ template <class T> void Queue<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->is_shutdown);
 }
 
-template <class T> const py::GcType Queue<T>::gc_type{sizeof(Queue<T>), &py::trace_object<Queue<T>>,
-        nullptr, false, 0, &Queue<T>::descriptor};
+template <class T> const py::GcType Queue<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(Queue<T>), &snakehead::trace_object<Queue<T>>,
+        nullptr, false, 0, &Queue<T>::descriptor});
 template <class T> const py::Descriptor Queue<T>::descriptor{"queue.Queue", nullptr,
         &Queue<T>::gc_type, "queue", py::type_id("queue", "Queue"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Queue<T>>};
@@ -546,7 +547,7 @@ struct LifoQueue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int maxsize{};
-    list<T> queue{};
+    list<T> queue = snakehead::unfilled<snakehead::list<T>>();
     py::member<::snk::threading::Lock> mutex{};
     py::member<::snk::threading::Condition> not_empty{};
     py::member<::snk::threading::Condition> not_full{};
@@ -648,7 +649,7 @@ struct LifoQueue : Object {
 template <class T> void LifoQueue<T>::init_(Int maxsize)
 {
     py::store(this, this->maxsize, py::stored<Int>(this, maxsize));
-    py::store(this, this->queue, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->queue, py::stored<list<T>>(this, list<T>::to_fill()));
     py::store(this, this->mutex, py::init(py::make<::snk::threading::Lock>()));
             SNK_ROOTS_IN(py::ctx(), this);
     py::store(this, this->not_empty,
@@ -1000,8 +1001,9 @@ template <class T> void LifoQueue<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->is_shutdown);
 }
 
-template <class T> const py::GcType LifoQueue<T>::gc_type{sizeof(LifoQueue<T>),
-        &py::trace_object<LifoQueue<T>>, nullptr, false, 0, &LifoQueue<T>::descriptor};
+template <class T> const py::GcType LifoQueue<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(LifoQueue<T>),
+        &snakehead::trace_object<LifoQueue<T>>, nullptr, false, 0, &LifoQueue<T>::descriptor});
 template <class T> const py::Descriptor LifoQueue<T>::descriptor{"queue.LifoQueue", nullptr,
         &LifoQueue<T>::gc_type, "queue", py::type_id("queue", "LifoQueue"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<LifoQueue<T>>};
@@ -1189,8 +1191,9 @@ template <class T> void SimpleQueue<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->_ready);
 }
 
-template <class T> const py::GcType SimpleQueue<T>::gc_type{sizeof(SimpleQueue<T>),
-        &py::trace_object<SimpleQueue<T>>, nullptr, false, 0, &SimpleQueue<T>::descriptor};
+template <class T> const py::GcType SimpleQueue<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(SimpleQueue<T>),
+        &snakehead::trace_object<SimpleQueue<T>>, nullptr, false, 0, &SimpleQueue<T>::descriptor});
 template <class T> const py::Descriptor SimpleQueue<T>::descriptor{"queue.SimpleQueue", nullptr,
         &SimpleQueue<T>::gc_type, "queue", py::type_id("queue", "SimpleQueue"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<SimpleQueue<T>>};

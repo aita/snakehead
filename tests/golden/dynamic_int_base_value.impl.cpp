@@ -32,12 +32,10 @@ SNK_SMALL Any f(Any t, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     SNK_DEF("f", 4, Any);
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(t, _dyn_a, _dyn_k, a);
-    Any k = py::box(_dyn_k);  SNK_GC_WITH(t, _dyn_a, _dyn_k, a, k);
-            SNK_ROOTS(t, _dyn_a, _dyn_k, a, k, (Any) tmp_1);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(t, _dyn_a, _dyn_k, a, k);  SNK_ROOTS(t, a);
     // L4: return t(*a, **k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {t, a, tmp_1});
-            SNK_DROP(_dyn_a, _dyn_k, a, k, t, tmp_1); SNK_CHECK(4); SNK_GC_WITH(tmp_2);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(4);
+    Any tmp_2 = py::dyn::call_spread(t, a, tmp_1);  SNK_CHECK(4);
     return tmp_2;
 }
 
@@ -138,13 +136,16 @@ void snk_h_top()
     Any held9_5 = dynamic_int_base_value::f(tmp_5, tuple_of<Any>{py::box(str("7"))},
             dict<str, Any>());  SNK_KEEP(held9_5); SNK_CHECK_GC(9);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_6); SNK_DROP(partial_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_CHECK_GC(9);
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(9);
     Any held9_6 = dynamic_int_base_value::f(tmp_6, tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(held9_6); SNK_DROP(tmp_6); SNK_CHECK_GC(9);
-    Any held9_7 = dynamic_int_base_value::e(lambda_closure_0{});  SNK_KEEP(held9_7); SNK_CHECK(9);
-    Any held9_8 = dynamic_int_base_value::e(lambda_closure_1{});  SNK_KEEP(held9_8); SNK_CHECK(9);
-    Any held9_9 = dynamic_int_base_value::e(lambda_closure_2{});  SNK_KEEP(held9_9); SNK_CHECK(9);
+            SNK_KEEP(held9_6); SNK_CHECK_GC(9);
+    Any held9_7 = dynamic_int_base_value::e(fn<Any()>::anew(lambda_closure_0{}));
+            SNK_KEEP(held9_7); SNK_CHECK_GC(9);
+    Any held9_8 = dynamic_int_base_value::e(fn<Any()>::anew(lambda_closure_1{}));
+            SNK_KEEP(held9_8); SNK_CHECK_GC(9);
+    Any held9_9 = dynamic_int_base_value::e(fn<Any()>::anew(lambda_closure_2{}));
+            SNK_KEEP(held9_9); SNK_DROP(partial_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_CHECK_GC(9);
     py::print_in_turn(held9, held9_2, held9_3, held9_4, held9_5, held9_6, held9_7, held9_8,
             held9_9);
             SNK_DROP(held9_8, held9_9, held9_2, held9_3, held9_4, held9, held9_5, held9_6);

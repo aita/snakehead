@@ -387,9 +387,10 @@ str encode_basestring(str s)
     }
     // L77: return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch
     //         for ch in s]) + '"'
-    list<str> comp;  SNK_ROOTS_IN(py::ctx(), s, comp, (py::shadow::ErasedWide) held);
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), s, comp, (py::shadow::ErasedWide) held);
     {
-        auto&& held = s.chars();  SNK_KEEP(held);
+        auto&& held = s.each_char();  SNK_KEEP(held);
         for (str ch : held) {
             str value_1;
             if (ch < " " || ch == "\"" || ch == "\\") {
@@ -414,9 +415,10 @@ str encode_basestring_ascii(str s)
     if (_encode::_plain_ascii(s)) {  SNK_ROOTS_IN(py::ctx(), s);
         return py::format("\"", s, "\"");
     }
-    list<str> out_;  SNK_ROOTS_IN(py::ctx(), s, out_, (py::shadow::ErasedWide) held);
+    list<str> out_ = list<str>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), s, out_, (py::shadow::ErasedWide) held);
     {
-        auto&& held = s.chars();  SNK_KEEP(held);
+        auto&& held = s.each_char();  SNK_KEEP(held);
         for (str ch : held) {
             // L86: n = ord(ch)
             Int tmp_1 = py::ord(ch);  SNK_CHECK(86);

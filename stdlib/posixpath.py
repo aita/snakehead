@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
+# mypy: disable-error-code="empty-body"
 """posixpath: os.path on POSIX.
 
 The code and the docstrings are CPython 3.14's Lib/posixpath.py and Lib/genericpath.py. Copyright (c) 2001 Python Software Foundation; All
@@ -11,6 +12,7 @@ users (no pwd module).
 from collections.abc import Iterable
 from errno import ELOOP, ENOENT, ENOTDIR
 
+from snakehead.pragma import cpp
 from snakehead_files import StrPath, fspath, path_error
 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
 from snakehead_osbase import AllowMissing, environ, getcwd, lstat, readlink, stat, stat_result
@@ -63,10 +65,15 @@ def split(p: StrPath) -> tuple[str, str]:
     everything after the final slash.  Either part may be empty."""
     name = fspath(p)
     i = name.rfind("/") + 1
-    head = name[:i]
-    if head and head != "/" * len(head):
-        head = head.rstrip("/")
-    return head, name[i:]
+    return name[: _head_end(name, i)], name[i:]
+
+
+def _head_end(name: str, i: int) -> int:
+    """Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it has nothing else."""
+    end = i
+    while end > 0 and name[end - 1] == "/":
+        end -= 1
+    return end if end > 0 else i
 
 
 def splitext(p: StrPath) -> tuple[str, str]:
@@ -113,7 +120,8 @@ def basename(p: StrPath) -> str:
 
 def dirname(p: StrPath) -> str:
     """Returns the directory component of a pathname"""
-    return split(p)[0]
+    name = fspath(p)
+    return name[: _head_end(name, name.rfind("/") + 1)]
 
 
 def ismount(path: StrPath) -> bool:
@@ -183,22 +191,13 @@ def expandvars(path: StrPath) -> str:
     return "".join(parts)
 
 
+@cpp("snakehead::posix_normpath", raises=False, allocates="allocates a str")
+def _normal(name: str, /) -> str: ...
+
+
 def normpath(path: StrPath) -> str:
     """Normalize path, eliminating double slashes, etc."""
-    name = fspath(path)
-    if not name:
-        return "."
-    root = splitroot(name)[1]
-    kept: list[str] = []
-    for part in name.split("/"):
-        if not part or part == ".":
-            continue
-        if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
-            kept.append(part)
-        elif kept:
-            kept.pop()
-    whole = root + "/".join(kept)
-    return whole if whole else "."
+    return _normal(fspath(path))
 
 
 def abspath(path: StrPath) -> str:

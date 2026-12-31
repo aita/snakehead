@@ -138,18 +138,19 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
             bool and_1 =
                     py::load(s->ints).contains(mine);
             if (and_1) {
-                str value_3 = py::format("w", mine);  SNK_CHECK(40);
+                str value_3 = py::format("w", mine);  SNK_CHECK(39);
                 and_1 =
                         py::load(s->words).contains(value_3);
             }
             if (and_1) {  SNK_KEEP(key_obj);
                 Key* key_2 = py::init_rooted(key_obj.make(), mine);  SNK_CHECK(42);
-                bool tmp_1 = py::load(s->keys).contains(
-                        py::line_arg(key_2));  SNK_CHECK(42);
+                bool tmp_1 =
+                        py::load(s->keys).contains(
+                        py::line_arg(key_2));  SNK_CHECK(39);
                 and_1 = tmp_1;
             }
             if (and_1) {
-                str value_4 = py::format("p", mine);  SNK_KEEP(value_4); SNK_CHECK(42);
+                str value_4 = py::format("p", mine);  SNK_KEEP(value_4); SNK_CHECK(39);
                 and_1 =
                         py::load(s->pairs).contains(std::pair<Int, str>{mine, value_4});
                         SNK_DROP(value_4);
@@ -210,7 +211,8 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(33);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                Int mine = py::own::add<3>(who * 10000, Int(i) % 50);  SNK_KEEP(mine);
+                Int mine = py::own::add<3>(who * 10000, py::small(py::mod64(i, 50)));
+                        SNK_KEEP(mine);
                 py::load(s->ints).add(mine);
                 // L36: s.words.add(f"w{mine}")
                 set<str> snk_u = py::load(s->words);  SNK_KEEP(snk_u);
@@ -233,24 +235,25 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                 bool and_3 =
                         py::load(s->ints).contains(mine);
                 if (and_3) {
-                    str value_9 = py::format("w", mine);  SNK_CHECK(40);
+                    str value_9 = py::format("w", mine);  SNK_CHECK(39);
                     and_3 =
                             py::load(s->words).contains(value_9);
                 }
                 if (and_3) {  SNK_KEEP(key_obj);
                     Key* key_7 = py::init_rooted(key_obj.make(), mine);  SNK_CHECK(42);
-                    bool tmp_4 = py::load(s->keys).contains(
-                            py::line_arg(key_7));  SNK_CHECK(42);
+                    bool tmp_4 =
+                            py::load(s->keys).contains(
+                            py::line_arg(key_7));  SNK_CHECK(39);
                     and_3 = tmp_4;
                 }
                 if (and_3) {
-                    str value_10 = py::format("p", mine);  SNK_KEEP(value_10); SNK_CHECK(42);
+                    str value_10 = py::format("p", mine);  SNK_KEEP(value_10); SNK_CHECK(39);
                     and_3 =
                             py::load(s->pairs).contains(std::pair<Int, str>{mine, value_10});
                             SNK_DROP(value_10);
                 }
                 bool ok = and_3;
-                if (Int(i) % 3 == 0) {
+                if (py::small(py::mod64(i, 3)) == 0) {
                     py::load(s->ints).remove(mine);  SNK_CHECK(46);
                     // L47: s.words.discard(f"w{mine}")
                     set<str> snk_u_9 = py::load(s->words);  SNK_KEEP(snk_u_9);
@@ -304,7 +307,7 @@ void reads(Shared* s, Int rounds, list<Int> lost)
 {
     SNK_DEF("reads", 58, void);
 
-    const bool lost_own_1 = lost.unshared();
+    py::ListNote lost_own_1 = lost.look();
     // L59: for _ in range(rounds):
     //          both = s.ints | s.updated
     //          some = s.ints & both
@@ -434,11 +437,12 @@ void main()
             (set<Int>) order, (Shared*) box, (fn<void()>) changes, (fn<void()>) _call0_1);
 
     Shared* s = py::init_rooted(py::make<Shared>());  SNK_KEEP(s); SNK_CHECK(72);
-    list<Int> lost;  SNK_KEEP(lost);
+    list<Int> lost = list<Int>::to_fill();  SNK_KEEP(lost);
     // L74: ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
     //          Thread(target=reads, args=(s, 60, lost))
     //      ]
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(74);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -467,8 +471,8 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(80);
     }
             SNK_DROP(ts);
-    list<Int> comp_2;
-    const bool comp_own_1 = comp_2.unshared();
+    list<Int> comp_2 = list<Int>::to_fill();
+    py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t k_2 = 0; k_2 < 3; ) {  SNK_GC_WITH(comp_2);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_2), 82);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 3, 1);
@@ -490,18 +494,18 @@ void main()
     bool snk_u = py::py_eq(
             py::load(s->ints).sorted(), left);  SNK_GC();
     Int tmp_1 = py::len(
-            py::line_arg(py::load(s->keys)));  SNK_KEEP(tmp_1); SNK_CHECK(86);
+            py::line_arg(py::load(s->keys)));  SNK_KEEP(tmp_1); SNK_CHECK(83);
     py::print(lost, snk_u, tmp_1 == py::len(left), py::len(
             py::line_arg(py::load(s->pairs))) == py::len(left));
-            SNK_DROP(left, lost); SNK_CHECK_GC(87);
+            SNK_DROP(left, lost); SNK_CHECK_GC(83);
     // L89: print(
     //          sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
     //          len(s.marks),
     //      )
     list<Int> tmp_2 =
             py::load(s->updated).sorted();  SNK_GC_WITH(tmp_2);
-    list<Int> comp_3;
-    const bool comp_own_1_2 = comp_3.unshared();
+    list<Int> comp_3 = list<Int>::to_fill();
+    py::ListNote comp_own_1_2 = comp_3.look();
     for (std::int64_t k_3 = 0; k_3 < 3; ) {  SNK_GC_WITH(tmp_2, comp_3);
         SNK_REQUIRE(SNK_POLLED_WITH(tmp_2, comp_3), 90);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 3, 1);
@@ -513,7 +517,7 @@ void main()
     }
     bool snk_u_1 = py::py_eq(tmp_2, comp_3);  SNK_GC();
     Int tmp_3 = py::len(
-            py::line_arg(py::load(s->marks)));  SNK_DROP(s); SNK_CHECK(91);
+            py::line_arg(py::load(s->marks)));  SNK_DROP(s); SNK_CHECK(89);
     py::print(snk_u_1, tmp_3);  SNK_GC();
 
     set<Int> comp_4;  SNK_KEEP(comp_4);
@@ -577,8 +581,8 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->word);
 }
 
-const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
-        &Key::descriptor};
+const py::GcType Key::gc_type = py::by_words(
+        py::GcType{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0, &Key::descriptor});
 const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
         py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 

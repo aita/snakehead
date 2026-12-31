@@ -68,22 +68,18 @@ Int many(list<Any> vs, Int n)
     {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_GC_WITH(vs, n, total, _from_1, _to_1, _range_1);
-        Int _big_1;  SNK_ROOTS(vs, n, total, _from_1, _to_1, _range_1, _big_1, (Any) v);
+        Int _big_1;  SNK_ROOTS(vs, total, _range_1, _big_1, (Any) v);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(21);
             for (Any v : vs) {  SNK_KEEP(v); SNK_GC_POLL(22);
                 // L23: total += after(v)
-                Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-                        {v, py::box(str("int | str")), py::box(&py::int_type),
-                        py::box(&py::StrObject::descriptor)});  SNK_CHECK(23);
-                std::variant<Int, str> tmp_2 =
-                        py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-                        SNK_CHECK(23);
-                total = py::own::add<1>(total, dynamic_bool_in_union::after(tmp_2));
+                std::variant<Int, str> tmp_7 =
+                        py::dyn::to_union<std::variant<Int, str>>(v, "int | str");  SNK_CHECK(23);
+                total = py::own::add<1>(total, dynamic_bool_in_union::after(tmp_7));
                         SNK_KEEP(total);
             }
         }
-                SNK_DROP(n, vs); SNK_GC();
+                SNK_DROP(vs); SNK_GC();
     }
     return total;
 }
@@ -92,8 +88,8 @@ Int many(list<Any> vs, Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1, (Any) tmp_1,
-            (std::variant<Int, str>) tmp_2, (Int) snk_u, (Any) x_2, (Int) snk_u_1, (str) kind_2,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1,
+            (std::variant<Int, str>) tmp_1, (Int) snk_u, (Any) x_2, (Int) snk_u_1, (str) kind_2,
             (str) kind_3);
 
     {
@@ -107,22 +103,19 @@ void snk_h_top()
             dynamic_bool_in_union::snk_h_set_x = true;
             // L28: print(after(x), kind(x))
             Any x_1 = dynamic_bool_in_union::x;  SNK_KEEP(x_1);
-            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-                    {x_1, py::box(str("int | str")), py::box(&py::int_type),
-                    py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK(28);
-            std::variant<Int, str> tmp_2 =
-                    py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-                    SNK_KEEP(tmp_2); SNK_CHECK(28);
-            Int snk_u = dynamic_bool_in_union::after(tmp_2);  SNK_KEEP(snk_u);
+            std::variant<Int, str> tmp_1 =
+                    py::dyn::to_union<std::variant<Int, str>>(x_1, "int | str");
+                    SNK_KEEP(tmp_1); SNK_CHECK(28);
+            Int snk_u = dynamic_bool_in_union::after(tmp_1);  SNK_KEEP(snk_u);
             Any x_2 = dynamic_bool_in_union::x;  SNK_KEEP(x_2);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
+            Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
                     {x_2, py::box(str("float | int | None")), py::box(&py::float_type),
                     py::box(&py::int_type), py::box(&py::none_type)});
-                    SNK_DROP(tmp_1, tmp_2, x_1, x_2); SNK_CHECK(28);
-            std::variant<double, Int, std::monostate> tmp_4 =
-                    py::dyn::to_union<std::variant<double, Int, std::monostate>>(tmp_3,
+                    SNK_DROP(tmp_1, x_1, x_2); SNK_CHECK(28);
+            std::variant<double, Int, std::monostate> tmp_3 =
+                    py::dyn::to_union<std::variant<double, Int, std::monostate>>(tmp_2,
                     "float | int | None");  SNK_CHECK(28);
-            str kind_1 = dynamic_bool_in_union::kind(tmp_4);  SNK_CHECK(28);
+            str kind_1 = dynamic_bool_in_union::kind(tmp_3);  SNK_CHECK(28);
             py::print(snk_u, kind_1);  SNK_CHECK(28);
         }
     }

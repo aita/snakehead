@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* The C++ trees of `snakehead cpp --dump-cpp-tree` (Driver.Tree_dump), read back and printed by
+(* The C++ trees of `snakehead emit cpp -X dump-cpp-tree` (Driver.Tree_dump), read back and printed by
    Cppgen: what the port in compiler/python/ is compared with (tests/selfhost_test.py) and timed against
    (bench/selfhost.py). `print_cpp.py --trees` does the same work and writes the same files.
 
@@ -51,6 +51,7 @@ let init = function
 let test = function
   | `List [ `String "TCheck"; l ] -> TCheck (int l)
   | `List [ `String "TRequire"; e; l ] -> TRequire (expr e, int l)
+  | `List [ `String "TMissed"; e; `String f ] -> TMissed (expr e, f)
   | `List [ `String "TPass" ] -> TPass
   | `List [ `String "TSafepoint"; l ] -> TSafepoint (int l)
   | `List [ `String "TRaise"; e; l ] -> TRaise (expr e, int l)

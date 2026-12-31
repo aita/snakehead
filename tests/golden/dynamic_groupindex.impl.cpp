@@ -64,8 +64,7 @@ SNK_SMALL void drop()
 {
     SNK_DEF("drop", 13, void);
 
-    py::dyn::run(py::dyn::Op(46), "", {dynamic_groupindex::g, py::box(str("a"))});
-            SNK_CHECK_GC(13);
+    py::dyn::delitem(dynamic_groupindex::g, py::box(str("a")));  SNK_CHECK_GC(13);
 }
 
 // L17: def f(**k):
@@ -139,20 +138,20 @@ void snk_h_top()
     static constinit const py::dyn::Site site_groupindex_4{"groupindex"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_group_1{"group"};
-            SNK_ROOTS_GROUPS(((Any) compile_1, (Any) tmp_1, (Any) held6, (str) held6_2,
-                    (Any) held6_3, (Any) held6_4, (Int) held6_5, (Any) held6_6, (str) held6_9,
-                    (Any) tmp_2, (Any) held14, (Any) tmp_3, (Any) held14_2, (Any) tmp_4,
-                    (Any) held14_3, (Any) tmp_5, (Any) held14_4, (Any) tmp_6, (Any) held14_5,
-                    (Any) tmp_7, (Any) held14_6, (Any) held15, (Any) held15_2, (Any) tmp_8,
-                    (Any) held15_3, (Any) tmp_9, (Any) held15_4, (Any) tmp_10, (Any) held15_5,
-                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) compile_2, (Any) tmp_14,
-                    (Any) tmp_15, (Any) held16, (Any) tmp_16, (Any) held16_2, (Any) held16_3,
-                    (Any) held16_5, (Any) tmp_18, (Any) held16_6, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) held20, (Any) held20_2,
-                    (Any) held20_3, (list<Any>) comp, (Any) k, (py::dyn::Loop) loop_1,
-                    (Any) held20_4, (Any) tmp_24, (Any) held20_5, (Any) tmp_25, (Any) finditer_1,
-                    (py::dyn::Loop) loop_2, (Any) comp_2, (Any) item23_29, (Any) m_1, (Any) tmp_28,
-                    (py::dyn::Loop) loop_3), ((py::shadow::ErasedWide) held));
+            SNK_ROOTS((Any) compile_1, (Any) tmp_1, (Any) held6, (str) held6_2, (Any) held6_3,
+                    (Any) held6_4, (Int) held6_5, (Any) held6_6, (str) held6_9, (Any) tmp_2,
+                    (Any) held14, (Any) tmp_3, (Any) held14_2, (Any) tmp_4, (Any) held14_3,
+                    (Any) tmp_5, (Any) held14_4, (Any) tmp_6, (Any) held14_5, (Any) tmp_7,
+                    (Any) held14_6, (Any) held15, (Any) held15_2, (Any) tmp_8, (Any) held15_3,
+                    (Any) tmp_9, (Any) held15_4, (Any) tmp_10, (Any) held15_5, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (Any) compile_2, (Any) tmp_14, (Any) tmp_15,
+                    (Any) held16, (Any) tmp_16, (Any) held16_2, (Any) held16_3, (Any) held16_5,
+                    (Any) tmp_18, (Any) held16_6, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
+                    (Any) tmp_22, (Any) tmp_23, (Any) held20, (Any) held20_2, (Any) held20_3,
+                    (list<Any>) comp, (Any) k, (py::dyn::Loop) loop_1, (Any) held20_4, (Any) tmp_24,
+                    (Any) held20_5, (Any) tmp_25, (py::dyn::Loop) loop_2, (Any) comp_2,
+                    (Any) item23_29, (Any) m_1, (Any) tmp_28, (py::dyn::Loop) loop_3,
+                    (py::shadow::ErasedWide) held);
     ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_groupindex::g = py::stored_global<Any>(py::dyn::unbound());
@@ -200,25 +199,25 @@ void snk_h_top()
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
     Any held14_2 = dynamic_groupindex::attempt(tmp_3);  SNK_KEEP(held14_2); SNK_CHECK(14);
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
     Any held14_3 = dynamic_groupindex::attempt(tmp_4);  SNK_KEEP(held14_3); SNK_CHECK(14);
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
     Any held14_4 = dynamic_groupindex::attempt(tmp_5);  SNK_KEEP(held14_4); SNK_CHECK(14);
-    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_6 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
     Any held14_5 = dynamic_groupindex::attempt(tmp_6);  SNK_KEEP(held14_5); SNK_CHECK(14);
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_7 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -257,7 +256,7 @@ void snk_h_top()
     Any tmp_12 = py::dyn::getattr(site_groupindex_2, dynamic_groupindex::p);
             SNK_KEEP(tmp_12); SNK_CHECK(15);
     bool held15_7 = py::dyn::eq(dynamic_groupindex::g, tmp_12);  SNK_CHECK(15);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_13); SNK_CHECK_GC(15);
+    Any tmp_13 = py::dyn::empty_dict();  SNK_KEEP(tmp_13); SNK_CHECK(15);
     bool held15_8 = py::dyn::ne(dynamic_groupindex::g, tmp_13);  SNK_CHECK(15);
     bool held15_9 = py::dyn::truth(dynamic_groupindex::g);  SNK_CHECK(15);
     Any compile_2 = ::snk::_dyn_re::compile(py::box(str("x")), 0);
@@ -305,11 +304,9 @@ void snk_h_top()
             [](const fn<Any(dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any(); return f(a0_);
             });  SNK_KEEP(tmp_19); SNK_CHECK_GC(18);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_20); SNK_CHECK_GC(18);
-    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_groupindex::g});
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(18);
-    Any tmp_22 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_19, tmp_20, tmp_21});
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(18);
+    Any tmp_20 = py::dyn::no_arguments();  SNK_KEEP(tmp_20); SNK_CHECK(18);
+    Any tmp_21 = py::dyn::keywords_of(dynamic_groupindex::g);  SNK_KEEP(tmp_21); SNK_CHECK(18);
+    Any tmp_22 = py::dyn::call_spread(tmp_19, tmp_20, tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(18);
     py::print(tmp_22);  SNK_CHECK_GC(18);
     // L19: c = g.copy(); c['new'] = 1
     Any tmp_23 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(dynamic_groupindex::g)
@@ -324,7 +321,7 @@ void snk_h_top()
     Any held20_2 = dynamic_groupindex::c;  SNK_KEEP(held20_2);
     Any held20_3 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_groupindex::g});
             SNK_KEEP(held20_3); SNK_CHECK_GC(20);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any k;  SNK_KEEP(k);
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_groupindex::g);
             SNK_KEEP(loop_1); SNK_CHECK_GC(20);
@@ -349,12 +346,20 @@ void snk_h_top()
     // L22: for m in re.finditer(r'(?P<k>\w)=(?P<v>\w)', 'a=1 b=2'):
     //          print({n: m.group(i) for n, i in m.re.groupindex.items()})
     Any finditer_1 = ::snk::_dyn_re::finditer(py::box(str("(?P<k>\\w)=(?P<v>\\w)")),
-            py::box(str("a=1 b=2")), 0);  SNK_KEEP(finditer_1); SNK_CHECK_GC(22);
+            py::box(str("a=1 b=2")), 0);
+            SNK_DROP(compile_1, compile_2, loop_1, comp, held14_6, held14_2, held14_3, held14_4);
+            SNK_DROP(held14, held14_5, held15_2, held15_3, held15_4, held15_5, held15, held16_2);
+            SNK_DROP(held16_3, held16, held16_5, held16_6, held20_3, held20_4, held20_5, held20);
+            SNK_DROP(held20_2, held6_3, held6_4, held6_6, held6, held6_9, held6_2, k);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
+            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
+            SNK_DROP(tmp_25, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(22);
+            SNK_GC_WITH(finditer_1);
     py::dyn::Loop loop_2 = py::dyn::loop(finditer_1);  SNK_KEEP(loop_2); SNK_CHECK_GC(22);
     while (loop_2.next(m)) {  SNK_GC_POLL(22);
         dynamic_groupindex::snk_h_set_m = true;
         // L23: print({n: m.group(i) for n, i in m.re.groupindex.items()})
-        Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK(23);
+        Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(23);
         Any item23_29;  SNK_KEEP(item23_29);
         Any m_1 = dynamic_groupindex::m;  SNK_KEEP(m_1);
         Any tmp_27 = py::dyn::is_exactly<::snk::_dyn_re::Match>(m_1)
@@ -364,25 +369,18 @@ void snk_h_top()
         Any tmp_29 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_28)
                 ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_28)->items()
                 : py::dyn::callmethod(site_items_2, tmp_28, {});  SNK_DROP(tmp_28); SNK_CHECK(23);
-        py::dyn::Loop loop_3 = py::dyn::loop(tmp_29);  SNK_KEEP(loop_3); SNK_CHECK(23);
+        py::dyn::Loop loop_3 = py::dyn::loop_apart(tmp_29);  SNK_KEEP(loop_3); SNK_CHECK(23);
         while (loop_3.next(item23_29)) {  SNK_KEEP(item23_29); SNK_GC_POLL(23);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item23_29, 2));  SNK_KEEP(held);
             auto& [n, i] = held;  SNK_CHECK(23);
             Any m_2 = dynamic_groupindex::m;
             Any tmp_30 = py::dyn::callmethod(site_group_1, m_2, {i});  SNK_CHECK(23);
-            py::dyn::setitem(comp_2, n, tmp_30);  SNK_CHECK(23);
+            py::dyn::include_item(comp_2, n, tmp_30);  SNK_CHECK(23);
         }
                 SNK_DROP(loop_3, item23_29); SNK_CHECK(23);
         py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK(23);
     }
-            SNK_DROP(compile_1, compile_2, finditer_1, loop_1, loop_2, comp, held14_6, held14_2);
-            SNK_DROP(held14_3, held14_4, held14, held14_5, held15_2, held15_3, held15_4, held15_5);
-            SNK_DROP(held15, held16_2, held16_3, held16, held16_5, held16_6, held20_3, held20_4);
-            SNK_DROP(held20_5, held20, held20_2, held6_3, held6_4, held6_6, held6, held6_9);
-            SNK_DROP(held6_2, k, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
-            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(22);
+            SNK_DROP(loop_2); SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (dynamic_groupindex.py's top): it runs once, at the first import of

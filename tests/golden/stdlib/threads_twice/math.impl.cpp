@@ -44,7 +44,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
-using py::Iterator, py::OverflowError, py::ValueError, py::list, py::str;
+using py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list, py::str;
 
 // L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
@@ -54,7 +54,7 @@ double fsum(Iterator<double>* seq)
 {
     SNK_LIB_FRAME(double);
 
-    list<double> partials;
+    list<double> partials = list<double>::to_fill();
     double special_sum = 0.0;
     double inf_sum = 0.0;
     double item;
@@ -95,13 +95,14 @@ double fsum(Iterator<double>* seq)
     //                   else:
     //                       partials.append(x)
     //                   n += 1
-    //           del partials[n:]
+    //           if n < len(partials):
+    //               del partials[n:]
     Iterator<double>* generator_1 = seq;  SNK_ROOTS_IN(py::ctx(), partials, generator_1);
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
         std::int64_t i = 0;
-        const bool partials_own_1 = partials.unshared();
+        py::ListNote partials_own_1 = partials.look();
         for (std::int64_t j = 0; j < partials.size_asked(partials_own_1).value(); j++) {
             y = partials.unchecked(j);
             if (py::math::fabs(x) < py::math::fabs(y)) {
@@ -141,13 +142,15 @@ double fsum(Iterator<double>* seq)
                 n += 1;
             }
         }
-        partials.erase_slice(n, nullptr);  SNK_CHECK(651);
+        if (py::small(n) < py::len(partials)) {
+            partials.erase_slice(n, nullptr);  SNK_CHECK(652);
+        }
     }
             SNK_CHECK(620);
     if (special_sum != 0.0) {
         if (py::math::isnan(inf_sum)) {
-            // L654: raise ValueError("-inf + inf in fsum")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 654);
+            // L655: raise ValueError("-inf + inf in fsum")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 655);
         }
         return special_sum;
     }
@@ -157,7 +160,7 @@ double fsum(Iterator<double>* seq)
         n -= 1;
         hi = partials.unchecked(n);
         lo = 0.0;
-        const bool partials_own_2 = partials.unshared();
+        py::ListNote partials_own_2 = partials.look();
         while (n > 0) {
             x = hi;
             n -= 1;
@@ -193,6 +196,9 @@ void snk_h_top()
     // L47: nan: Final = float("nan")
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
     py::store_global(math::nan, tmp_2);  SNK_CHECK(47);
+
+    py::store_global(math::COMB_SMALL_,
+            py::stored_global<Int>(std::int64_t{1099511627776} > 1 ? Int(60) : Int(28)));
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
@@ -202,6 +208,11 @@ void snk_h_init()
     static constinit py::threading::Import done;
     if (!done.begin()) {
         return;
+    }
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
     done.end(!py::raised());

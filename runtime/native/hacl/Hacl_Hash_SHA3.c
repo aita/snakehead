@@ -27,6 +27,8 @@
 
 #include "Hacl_Streaming_Types.h"
 #include "internal/Hacl_Streaming_Types.h"
+#define SNAKEHEAD_SHA_3
+#include "snakehead_blocks.h"   /* (Snakehead: README.md) */
 
 const
 uint32_t
@@ -128,6 +130,8 @@ static void absorb_inner_32(uint8_t *b, uint64_t *s)
   {
     s[i] = s[i] ^ ws[i];
   }
+  if (snakehead_keccak(s))
+    return;
   for (uint32_t i0 = 0U; i0 < 24U; i0++)
   {
     uint64_t _C[5U] = { 0U };

@@ -90,7 +90,7 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
             // L24: r = "%f" % n
             double value_4{};
             SNK_REQUIRE(py::to_float(n, value_4), 24);
-            r = py::format(py::format_float(value_4, "f"));  SNK_KEEP(r); SNK_GC();
+            r = py::format_float(value_4, "f");  SNK_KEEP(r); SNK_GC();
         } else if (k == 12) {
             // L25: r = "%c" % n
             str tmp_7 = py::percent_chr(n);  SNK_CHECK(25); SNK_GC_WITH(tmp_7);
@@ -233,7 +233,7 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
         } else if (k == 38) {
             // L50: r = s.encode("ascii").decode()
             bytes tmp_27 = py::encode_ascii(s);  SNK_KEEP(tmp_27); SNK_CHECK_GC(50);
-            str tmp_28 = tmp_27.decode_utf8();
+            str tmp_28 = py::own::spent(tmp_27, tmp_27.decode_utf8());
                     SNK_DROP(tmp_27); SNK_CHECK(50); SNK_GC_WITH(tmp_28);
             r = tmp_28;  SNK_KEEP(r);
         } else if (k == 39) {
@@ -350,7 +350,8 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
                 }
             }
             if (!seen_of_comp) {
-                Int tmp_35 = py::list_min(list<Int>());  SNK_CHECK(55); SNK_GC_WITH(tmp_35);
+                Int tmp_35 = py::list_min(list<Int>::to_fill());
+                        SNK_CHECK(55); SNK_GC_WITH(tmp_35);
                 min_of_comp = tmp_35;  SNK_KEEP(min_of_comp);
             }
             str tmp_36 = py::to_str(min_of_comp);  SNK_CHECK(55); SNK_GC_WITH(tmp_36);

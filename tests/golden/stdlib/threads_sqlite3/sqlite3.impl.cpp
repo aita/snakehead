@@ -75,7 +75,7 @@ void Statement_::init_(str sql, Any handle, Int flags)
 
     py::store(this, this->sql, py::stored<str>(this, sql));
     py::store(this, this->handle, py::stored<Any>(this, handle));
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L486: [_parameter_name(handle, i) for i in range(1, _parameter_count(handle) + 1)]
     Int i_from_1 = Int(1);
             SNK_ROOTS_IN(py::ctx(), this, handle, flags, comp, i_from_1, (Int) i_to_1,
@@ -131,7 +131,7 @@ void Connection::init_(str database, double timeout, Optional<str> isolation_lev
     py::store(this, this->_snk_thread, py::stored<Int>(this, py::sqlite3::this_thread()));
     py::store(this, this->_snk_cache, py::stored<dict<str, Any>>(this, dict<str, Any>()));
     py::store(this, this->_snk_cache_size, py::stored<Int>(this, cached_statements));
-    py::store(this, this->_snk_functions, py::stored<list<Any>>(this, list<Any>()));
+    py::store(this, this->_snk_functions, py::stored<list<Any>>(this, list<Any>::to_fill()));
     py::store(this, this->_snk_aggregates, py::stored<dict<Int, Any>>(this, dict<Int, Any>()));
     py::store(this, this->_snk_calls,
             py::stored<fn<void(Int, Int, Int)>>(this, sqlite3::_no_calls));
@@ -166,7 +166,7 @@ void Connection::_snk_check_thread()
                 py::format(
                 "SQLite objects created in a thread can only be used in that same thread. The object was created in thread id ",
                 py::line_arg(tmp_1), " and this is thread id ", py::sqlite3::this_thread(), ".");
-                SNK_KEEP(value_1); SNK_CHECK(837);
+                SNK_KEEP(value_1); SNK_CHECK(836);
         SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), value_1), 836);
     }
 }
@@ -203,7 +203,7 @@ Statement_* Connection::_snk_statement_of(str sql)
     // L849: if len(sql.encode()) > _limit(self._snk_handle, SQLITE_LIMIT_SQL_LENGTH, -1):
     //           raise DataError("query string is too large")
     bytes tmp_2 = py::encode_utf8(sql);  SNK_CHECK(849);
-    Int tmp_3 = py::len(tmp_2);  SNK_KEEP(tmp_3);
+    Int tmp_3 = py::own::spent(tmp_2, py::len(tmp_2));  SNK_KEEP(tmp_3);
     Int tmp_4 = py::sqlite3::limit(py::load(this->_snk_handle), SQLITE_LIMIT_SQL_LENGTH, -1);
             SNK_KEEP(tmp_4); SNK_CHECK(849);
     if (tmp_3 > tmp_4) {
@@ -284,7 +284,8 @@ void Connection::snk_h_set_isolation_level(Optional<str> level)
             SNK_ROOTS_IN(py::ctx(), this, level, new_, (Optional<str>) _level_of_1);
     // L878: new = _level_of(level)
     Optional<str> _level_of_1 = sqlite3::_level_of(level);  SNK_KEEP(_level_of_1); SNK_CHECK(878);
-    new_ = std::visit([](const auto& v) { return py::box(v); }, _level_of_1);  SNK_KEEP(new_);
+    new_ = std::visit([](const auto& v) { return py::box(v); }, _level_of_1);
+            SNK_KEEP(new_); SNK_DROP(_level_of_1, level);
     if (new_.is_none()) {
         _snk_check_open();  SNK_CHECK(881);
         // L882: if self.in_transaction:
@@ -295,11 +296,8 @@ void Connection::snk_h_set_isolation_level(Optional<str> level)
         }
     }
     // L884: self._snk_level = new
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {new_, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_DROP(_level_of_1, level, new_); SNK_CHECK(884);
-    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");  SNK_CHECK(884);
-    py::store(this, this->_snk_level, py::stored<Optional<str>>(this, tmp_2));
+    Optional<str> tmp_1 = py::dyn::to_union<Optional<str>>(new_, "str | None");  SNK_CHECK(884);
+    py::store(this, this->_snk_level, py::stored<Optional<str>>(this, tmp_1));
 }
 
 // L887: def in_transaction(self) -> bool:
@@ -420,7 +418,7 @@ void Connection::_snk_define(str what, str name, Int count, Any func, Int kind)
 
     Any most = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, what, name, count, func, kind, (Any) most, (Int) tmp_1,
-                    (Any) part_chained_1, (str) value_1);
+                    (Any) part_chained_1, (str) value_2);
     _snk_check_thread();  SNK_CHECK(934);
     _snk_check_open();  SNK_CHECK(935);
     if (name.contains(str(std::string_view("\000", 1)))) {
@@ -444,9 +442,9 @@ void Connection::_snk_define(str what, str name, Int count, Any func, Int kind)
     if (!part_chained_1_result) {
         // L940: raise ProgrammingError(f"'narg' must be between -1 and {most}, not {count}")
         str tmp_4 = py::dyn::as_str(py::dyn::plain_text(most));  SNK_CHECK(940);
-        str value_1 = py::format("'narg' must be between -1 and ", tmp_4, ", not ", count);
-                SNK_KEEP(value_1); SNK_CHECK(940);
-        SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), value_1), 940);
+        str value_2 = py::format("'narg' must be between -1 and ", tmp_4, ", not ", count);
+                SNK_KEEP(value_2); SNK_CHECK(940);
+        SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), value_2), 940);
     }
     py::load(this->_snk_functions).append(func);  SNK_CHECK(941);
     py::store(this, this->_snk_calls,
@@ -480,8 +478,8 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
     Any finalize = py::dyn::unbound();
     failed = py::box(str("user-defined function raised exception"));
             SNK_ROOTS_IN(py::ctx(), this, what, number, aggregate, failed, (Any) func, step, made,
-                    finalize, (Any) item_1, (Any) values, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) item_2, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
+                    finalize, (Any) item_1, (Any) values, (Any) tmp_3, (Any) tmp_4, (Any) item_2,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
     SNK_TRY {
         // L950: func = self._snk_functions[number]
         Any item_1{};
@@ -504,12 +502,10 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
         if (what == 0) {
             // L956: self._snk_result(func(*values))
             Any tmp_3 = py::dyn::bound(values, "values");  SNK_KEEP(tmp_3); SNK_CHECK(956);
-            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_3});
-                    SNK_KEEP(tmp_4); SNK_CHECK(956);
+            Any tmp_4 = py::dyn::positional_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(956);
             Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_5); SNK_CHECK(956);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_4, tmp_5});
-                    SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK(956);
+                    SNK_DROP(tmp_3); SNK_CHECK(956);
+            Any tmp_6 = py::dyn::call_spread(func, tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(956);
             _snk_result(tmp_6);  SNK_CHECK(956);
             returning = true;
             return;
@@ -534,12 +530,10 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
                     SNK_KEEP(failed);
             // L965: step(*values)
             Any tmp_9 = py::dyn::bound(values, "values");  SNK_KEEP(tmp_9); SNK_CHECK(965);
-            Any tmp_10 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_9});
-                    SNK_KEEP(tmp_10); SNK_CHECK(965);
+            Any tmp_10 = py::dyn::positional_of(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(965);
             Any tmp_11 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_11); SNK_CHECK(965);
-            py::dyn::run(py::dyn::Op(37), "/*", {step, tmp_10, tmp_11});
-                    SNK_DROP(item_2, tmp_10, tmp_11, tmp_8, tmp_9); SNK_CHECK(965);
+                    SNK_DROP(item_2, tmp_8, tmp_9); SNK_CHECK(965);
+            py::dyn::call_spread(step, tmp_10, tmp_11);  SNK_DROP(tmp_10); SNK_CHECK(965);
             returning = true;
             return;
         }
@@ -903,9 +897,9 @@ void Row::init_(Cursor* cursor, tuple_of<Any> data)
     //         described]
     list<str> value_1 = py::unset<list<str>>();
     if (described == none) {
-        value_1 = list<str>();
+        value_1 = list<str>::to_fill();
     } else {
-        list<str> comp;
+        list<str> comp = list<str>::to_fill();
         {
             auto held = *described;
                     SNK_ROOTS_IN(py::ctx(), this, value_1, comp, (py::shadow::ErasedWide) held,
@@ -927,14 +921,12 @@ void Row::init_(Cursor* cursor, tuple_of<Any> data)
 // Returns the keys of the row.
 list<str> Row::keys()
 {
-    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
+    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L499: return list(self._snk_names)
-    Any tmp_1 = py::dyn::box_list(py::load(_snk_names), "list[str]");
-            SNK_KEEP(tmp_1); SNK_CHECK(499);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_DROP(tmp_1); SNK_CHECK(499);
-    list<str> tmp_3 = py::dyn::to_list_str(tmp_2);  SNK_CHECK(499);
-    return tmp_3;
+    Any tmp_1 = py::dyn::box_list(py::load(_snk_names), "list[str]");  SNK_CHECK(499);
+    list<str> tmp_2 = py::dyn::given_strs(tmp_1);  SNK_CHECK(499);
+    return tmp_2;
 }
 
 // L501: def __len__(self) -> int:
@@ -1023,14 +1015,14 @@ Any Row::snk_u_ZuZugetitem_Zu(Any key)
         }
         // L519: raise IndexError("No item with that key" if self._snk_names else f"No item with key
         //         {key!r}")
-        str value_1;
+        str value_2;
         if (py::len(py::load(this->_snk_names)) != 0) {
-            value_1 = "No item with that key";
+            value_2 = "No item with that key";
         } else {
             str tmp_14 = py::unbox_str(key, nullptr);  SNK_KEEP(tmp_14); SNK_CHECK(519);
-            value_1 = py::format("No item with key ", py::repr(tmp_14));
+            value_2 = py::format("No item with key ", py::repr(tmp_14));
         }
-        SNK_RAISE(py::exception_with<IndexError>(py::box(value_1)), 519);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(value_2)), 519);
     }
     // L520: raise IndexError("Index must be int or string")
     SNK_RAISE(py::exception_with<IndexError>(py::box(str("Index must be int or string"))), 520);
@@ -1355,7 +1347,8 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
                 SNK_KEEP(tmp_15); SNK_CHECK(616);
         SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(),
                 py::format("Incorrect number of bindings supplied. The current statement uses ",
-                py::line_arg(tmp_14), ", and there are ", tmp_15, " supplied.")), 615);
+                py::line_arg(tmp_14), ", and there are ",
+                py::line_arg(tmp_15), " supplied.")), 615);
     }
     i = py::box(Int(0));  SNK_KEEP(i);
     Any _dyn_value_618_8;  SNK_KEEP(_dyn_value_618_8);
@@ -1618,7 +1611,7 @@ void Cursor::_snk_run_locked(str sql, Any sets, bool many)
                     // L666: self.description = tuple([(_column_name(statement.handle, i), None,
                     //         None, None, None, None, None)
                     //                                 for i in range(columns)])
-                    list<Any> comp;  SNK_KEEP(comp);
+                    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
                     Any tmp_27 = py::box(py::dyn::index_value(columns));
                             SNK_KEEP(tmp_27); SNK_CHECK(667);
@@ -1755,7 +1748,7 @@ Cursor* Cursor::executescript(str sql_script)
     //         -1):
     //           raise DataError("query string is too large")
     bytes tmp_1 = py::encode_utf8(sql_script);  SNK_CHECK(697);
-    Int tmp_2 = py::len(tmp_1);  SNK_KEEP(tmp_2);
+    Int tmp_2 = py::own::spent(tmp_1, py::len(tmp_1));  SNK_KEEP(tmp_2);
     Int tmp_3 = py::sqlite3::limit(py::load(connection->_snk_handle), SQLITE_LIMIT_SQL_LENGTH, -1);
             SNK_KEEP(tmp_3); SNK_CHECK(697);
     if (tmp_2 > tmp_3) {
@@ -1934,7 +1927,7 @@ list<Any> Cursor::fetchmany(Optional<Int> size)
         SNK_RAISE(py::exception_with<OverflowError>(
                 py::box(str("Python int too large for C uint32_t"))), 756);
     }
-    list<Any> rows;  SNK_KEEP(rows);
+    list<Any> rows = list<Any>::to_fill();  SNK_KEEP(rows);
     // L758: while left > 0:
     //           row: tuple[Any, ...] | None = self._snk_raw()
     //           if row is None:
@@ -1963,7 +1956,8 @@ list<Any> Cursor::fetchall()
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> rows;  SNK_ROOTS_IN(py::ctx(), this, rows, (Optional<tuple_of<Any>>) row);
+    list<Any> rows = list<Any>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), this, rows, (Optional<tuple_of<Any>>) row);
     while (true) {
         Optional<tuple_of<Any>> row = _snk_raw();  SNK_KEEP(row); SNK_CHECK(770);
         if (row == none) {
@@ -2509,14 +2503,13 @@ Optional<str> _level_of(Optional<str> level)
         return Optional<str>{py::nothing};
     }
             SNK_ROOTS_IN(py::ctx(), level, (Any) upper);
-    upper = py::box((*level).upper());  SNK_KEEP(upper);
+    upper = py::box((*level).upper());  SNK_KEEP(upper); SNK_DROP(level);
     // L808: if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
     //           raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or
     //         'EXCLUSIVE'")
-    bool tmp_1 = py::dyn::is_not_in(upper,
-            py::box(list<Any>{py::box(str("")), py::box(str("DEFERRED")), py::box(str("IMMEDIATE")),
-            py::box(str("EXCLUSIVE"))}));  SNK_CHECK(808);
-    if (tmp_1) {
+    bool tmp_1 = py::dyn::in_literal_list(upper, "", "DEFERRED", "IMMEDIATE", "EXCLUSIVE");
+            SNK_CHECK(808);
+    if (!tmp_1) {
         // L809: raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or
         //         'EXCLUSIVE'")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -2525,11 +2518,8 @@ Optional<str> _level_of(Optional<str> level)
                 809);
     }
     // L810: return upper
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {upper, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_DROP(level, upper); SNK_CHECK(810);
-    Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(tmp_2, "str | None");  SNK_CHECK(810);
-    return tmp_3;
+    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(upper, "str | None");  SNK_CHECK(810);
+    return tmp_2;
 }
 
 }  // namespace snk::sqlite3
@@ -2568,8 +2558,8 @@ void snk_h_top()
     py::store_global(sqlite3::sqlite_version, py::stored_global<str>(py::sqlite3::version()));
     // L347: sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in
     //         sqlite_version.split(".")])
-    list<Any> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
+    py::ListNote comp_own_1 = comp.look();
     list<str> tmp_1 = py::load_global(sqlite3::sqlite_version).split(".");
             SNK_KEEP(tmp_1); SNK_CHECK(347);
     for (str x : tmp_1) {

@@ -80,7 +80,7 @@ str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
 
 // L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
+str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     SNK_LIB_FRAME(str);
 
@@ -125,7 +125,7 @@ SNK_SMALL str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> pa
 
 // L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
+SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     SNK_LIB_FRAME(str);
 

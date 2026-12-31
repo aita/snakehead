@@ -43,7 +43,7 @@ def chosen(flag: int) -> int:
 
 def later(flag: bool) -> list[int]:
     v = 1
-    f = lambda: v
+    f: Callable[[], int] = lambda: v
     seen = [f()]
     v = 2
     seen.append(f())
@@ -60,7 +60,7 @@ def loops() -> list[int]:
         v = i * i
         fs.append(lambda: v)
     w = 100
-    g = lambda: w + v
+    g: Callable[[], int] = lambda: w + v
     return [f() for f in fs] + [g()]
 
 
@@ -68,7 +68,7 @@ def after_loop() -> int:
     v = 0
     for i in range(5):
         v += i
-    f = lambda: v
+    f: Callable[[], int] = lambda: v
     return f()
 
 
@@ -83,7 +83,7 @@ def handled(x: int) -> list[str]:
         out.append(f())
     except ValueError:
         s = "b"
-        g = lambda: s
+        g: Callable[[], str] = lambda: s
         out.append(f() + g())
     finally:
         out.append("end")
@@ -98,7 +98,7 @@ def counted() -> int:
     def bump() -> None:
         nonlocal n
         n += 1
-    read = lambda: n
+    read: Callable[[], int] = lambda: n
     bump()
     bump()
     return read()
@@ -130,7 +130,7 @@ def nested_later(x: int) -> int:
 def parameter(x: int) -> list[int]:
     if x < 0:
         x = 0
-    f = lambda: x
+    f: Callable[[], int] = lambda: x
     r = [f()]
 
     def g() -> int:
@@ -150,7 +150,7 @@ def itself(k: int) -> int:
 
 
 def subject(k: int) -> list[int]:
-    f = lambda: k
+    f: Callable[[], int] = lambda: k
     out: list[int] = []
     match f():
         case 1 if f() == 1:

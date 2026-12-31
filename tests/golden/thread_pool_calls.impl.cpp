@@ -63,14 +63,15 @@ list<str> Pooled::run()
 {
     SNK_DEF("run", 42, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L43: [f.result() for f in [self.pool.submit(self.times, c) for c in "abc"]]
-    list<::snk::concurrent::futures::_base::Future<str>*> comp_2;
+    list<::snk::concurrent::futures::_base::Future<str>*> comp_2 =
+            list<::snk::concurrent::futures::_base::Future<str>*>::to_fill();
             SNK_ROOTS(this, comp, comp_2, (py::shadow::ErasedWide) held, (str) c,
                     (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool2,
                     (::snk::concurrent::futures::_base::Future<str>*) f, (list<str>) out_);
     {
-        auto held = str("abc").chars();  SNK_KEEP(held); SNK_GC();
+        auto held = str("abc").each_char();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(43);
             ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool2 =
                     py::load(this->pool);  SNK_KEEP(part_pool2);
@@ -324,7 +325,7 @@ void main()
         py::print(result_1, result_2);  SNK_DROP(result_1); SNK_CHECK_GC(53);
         // L54: print(list(ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4,
         //         5])), deep(ex, 5))
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool6 = ex;
                 SNK_KEEP(part_pool6);
@@ -338,7 +339,7 @@ void main()
             comp.append(elt);
         }
                 SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(54);
-        list<Int> comp_2;  SNK_KEEP(comp_2);
+        list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
         Int elt_2;  SNK_KEEP(elt_2);
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool6_2 = ex;
                 SNK_KEEP(part_pool6_2);
@@ -446,7 +447,7 @@ void main()
         py::print(sum_of_comp);  SNK_CHECK_GC(65);
         set<::snk::concurrent::futures::_base::Future<Int>*> pending =
                 py::set_of_keys(by.keys_view().list());  SNK_KEEP(pending); SNK_CHECK_GC(66);
-        list<Int> seen;  SNK_KEEP(seen);
+        list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
         while (py::len(pending) != 0) {  SNK_GC_POLL(68);
             // L69: done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
             ::snk::concurrent::futures::_base::DoneAndNotDoneFutures<Int>* wait_1 =
@@ -582,7 +583,7 @@ void Pooled::trace_fields(py::Tracer& t) const
     py::trace(t, this->pool);
 }
 
-SNK_CLASS_TABLES(Pooled, "Pooled", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Pooled, "Pooled", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

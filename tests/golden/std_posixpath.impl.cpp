@@ -118,10 +118,10 @@ void snk_h_top()
                     p_7});  SNK_DROP(p_7); SNK_CHECK(10);
             str snk_u_3 = py::repr(dirname_1);  SNK_KEEP(snk_u_3);
             str p_8 = std_posixpath::p;  SNK_KEEP(p_8);
-            str normpath_1 = ::snk::posixpath::normpath(
+            str snk_u_4 =
+                    py::repr(::snk::posixpath::normpath(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    p_8});  SNK_DROP(p_8); SNK_CHECK(10);
-            str snk_u_4 = py::repr(normpath_1);  SNK_KEEP(snk_u_4);
+                    p_8}));  SNK_KEEP(snk_u_4); SNK_DROP(p_8);
             str p_9 = std_posixpath::p;
             bool snk_u_5 = ::snk::posixpath::isabs(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -211,8 +211,8 @@ void snk_h_top()
         }
     }
     {
-        auto&& held_5 = list<list<str>>{list<str>{"/a", "a"}, list<str>()};
-                SNK_KEEP(held_5); SNK_GC();
+        auto&& held_5 = list<list<str>>{list<str>{"/a", "a"}, list<str>::to_fill()};
+                SNK_KEEP(held_5);
         for (list<str> bad_item_1 : held_5) {  SNK_KEEP(bad_item_1); SNK_GC();
             std_posixpath::bad = bad_item_1;  SNK_POLL(18);
             std_posixpath::snk_h_set_bad = true;
@@ -230,7 +230,7 @@ void snk_h_top()
         }
     }
     // L23: print(repr(posixpath.commonprefix([])))
-    str commonprefix_2 = ::snk::posixpath::commonprefix(py::iter_list(list<str>()));
+    str commonprefix_2 = ::snk::posixpath::commonprefix(py::iter_list(list<str>::to_fill()));
             SNK_KEEP(commonprefix_2); SNK_CHECK_GC(23);
     py::print(py::repr(commonprefix_2));  SNK_DROP(commonprefix_2); SNK_CHECK_GC(23);
     py::print(::snk::posixpath::sep, ::snk::posixpath::curdir, ::snk::posixpath::pardir,

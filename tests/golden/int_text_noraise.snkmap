@@ -30,23 +30,23 @@ f 73 85 25 caught
 f 90 107 33 counted
 111 53 def bounded(n: int, xs: list[int], s: str) -> None:
 115 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
-119 55 for i, x in enumerate(xs, 1):
-124 56 print(i, i + 1, x == n)
-f 112 126 53 bounded
-129 42 print(
-143 43 fixed(i64(3), True, 1.5),
-145 44 ranged(7),
-146 45 ranged(10**5000),
-214 46 caught(10**5000),
-282 47 caught(4),
-283 48 counted(i64(2)),
-286 42 print(
-287 43 fixed(i64(3), True, 1.5),
-288 44 ranged(7),
-289 45 ranged(10**5000),
-290 46 caught(10**5000),
-291 47 caught(4),
-292 48 counted(i64(2)),
-295 59 bounded(10**5000, [1, 2], "ab")
-f 130 363 1 <module>
-367 42 print(
+118 55 for i, x in enumerate(xs, 1):
+123 56 print(i, i + 1, x == n)
+f 112 125 53 bounded
+128 42 print(
+142 43 fixed(i64(3), True, 1.5),
+144 44 ranged(7),
+145 45 ranged(10**5000),
+213 46 caught(10**5000),
+281 47 caught(4),
+282 48 counted(i64(2)),
+285 42 print(
+286 43 fixed(i64(3), True, 1.5),
+287 44 ranged(7),
+288 45 ranged(10**5000),
+289 46 caught(10**5000),
+290 47 caught(4),
+291 48 counted(i64(2)),
+294 59 bounded(10**5000, [1, 2], "ab")
+f 129 362 1 <module>
+366 42 print(

@@ -8,13 +8,15 @@
 // A lexer and a precedence parser without hints: re, a deque, a table of lambdas.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_program_parser;
 
 import snakehead;
-import _dyn_collections;
 import _dyn_re;
 import collections;
 import functools;
@@ -24,17 +26,14 @@ import re;
 namespace snk::dynamic_program_parser {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::RuntimeError,
-        py::StopIteration, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::RuntimeError,
+        py::StopIteration, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dynamic_program_parser.py";
 
 // L5: def __init__(self, kind, val, pos):
 SNK_SMALL void Token::init_(Any kind, Any val, Any pos)
 {
-    SNK_DEF("__init__", 5, void);
-
-    this->val = py::stored<Any>(this, Any());
     Any unpacked5 = kind;
     Any unpacked5_2 = val;
     Any unpacked5_3 = pos;
@@ -53,172 +52,6 @@ SNK_SMALL str Token::repr_()
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->kind));  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->val));  SNK_KEEP(tmp_2); SNK_CHECK(6);
     return py::format("Token(", tmp_1, ", ", tmp_2, ")");
-}
-
-// L17: def __init__(self, s):
-SNK_SMALL void Parser::init_(str s)
-{
-    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, s, (::snk::_dyn_collections::deque*) deque_1);
-
-    // L17: self.toks = collections.deque(Lexer(s)); self.env = {}
-    ::snk::_dyn_collections::deque* deque_1 =
-            py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
-            py::box(py::init(py::make<Lexer>(), s)), Any());  SNK_KEEP(deque_1); SNK_CHECK_GC(17);
-    this->toks = deque_1;
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_DROP(deque_1, s); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
-    this->env = py::stored<Any>(this, tmp_1);
-}
-
-// L18: def peek(self):
-SNK_SMALL Any Parser::peek()
-{
-    SNK_DEF("peek", 18, Any);  SNK_ROOTS(this, (Int) _len_1, (Any) value_1);
-
-    // L18: return self.toks[0] if self.toks else None
-    Int _len_1 = this->toks->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK_GC(18);
-    Any value_1;
-    if (_len_1 != 0) {
-        Any _getitem_1 = this->toks->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-                SNK_CHECK(18); SNK_GC_WITH(_getitem_1);
-        value_1 = _getitem_1;
-    } else {
-        value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
-    }
-    return value_1;
-}
-
-// L19: def expr(self, p=0):
-Any Parser::expr(Any p)
-{
-    SNK_DEF_RECURSIVE("expr", 19, Any);
-
-    static constinit const py::dyn::Site site_val_1{"val"};
-    static constinit const py::dyn::Site site_val_2{"val"};
-    static constinit const py::dyn::Site site_kind_1{"kind"};
-    static constinit const py::dyn::Site site_val_3{"val"};
-    static constinit const py::dyn::Site site_val_4{"val"};
-    static constinit const py::dyn::Site site_val_5{"val"};
-    static constinit const py::dyn::Site site_get_1{"get"};
-    static constinit const py::dyn::Site site_val_6{"val"};
-    static constinit const py::dyn::Site site_get_2{"get"};
-    static constinit const py::dyn::Site site_kind_2{"kind"};
-    static constinit const py::dyn::Site site_PREC_1{"PREC"};
-    static constinit const py::dyn::Site site_get_3{"get"};
-    static constinit const py::dyn::Site site_val_7{"val"};
-    static constinit const py::dyn::Site site_get_4{"get"};
-    static constinit const py::dyn::Site site_OPS_1{"OPS"};
-    static constinit const py::dyn::Site site_val_8{"val"};
-    static constinit const py::dyn::Site site_PREC_2{"PREC"};
-    static constinit const py::dyn::Site site_val_9{"val"};
-    Any t = py::dyn::unbound();
-            SNK_ROOTS(this, p, (Any) t, (Any) left, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) snk_u, (Any) value_1, (Any) tmp_13, (Any) tmp_14, (Any) n, (Any) tmp_16,
-                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_23, (Any) tmp_25, (Any) tmp_26);
-    t = this->toks->popleft();  SNK_KEEP(t); SNK_CHECK_GC(20);
-    Any left;  SNK_KEEP(left);
-    // L21: if t.val == "(": left = self.expr(); self.toks.popleft()
-    //      elif t.val == "-": left = -self.expr(3)
-    //      elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
-    //      else: left = self.env.get(t.val, 0)
-    Any tmp_1 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
-            : py::dyn::getattr(site_val_1, t);  SNK_KEEP(tmp_1); SNK_CHECK(21);
-    bool tmp_2 = py::dyn::eq(tmp_1, py::box(str("(")));  SNK_DROP(tmp_1); SNK_CHECK_GC(21);
-    if (tmp_2) {
-        left = expr(py::box(Int(0)));  SNK_KEEP(left); SNK_CHECK_GC(21);
-        this->toks->popleft();  SNK_CHECK(21);
-    } else {
-        // L22: elif t.val == "-": left = -self.expr(3)
-        //      elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
-        //      else: left = self.env.get(t.val, 0)
-        Any tmp_3 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
-                : py::dyn::getattr(site_val_2, t);  SNK_KEEP(tmp_3); SNK_CHECK(22);
-        bool tmp_4 = py::dyn::eq(tmp_3, py::box(str("-")));  SNK_DROP(tmp_3); SNK_CHECK_GC(22);
-        if (tmp_4) {
-            Any expr_1 = expr(py::box(Int(3)));  SNK_CHECK(22); SNK_GC_WITH(expr_1);
-            left = py::dyn::neg(expr_1);  SNK_KEEP(left); SNK_CHECK(22);
-        } else {
-            // L23: elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
-            //      else: left = self.env.get(t.val, 0)
-            Any tmp_5 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->kind
-                    : py::dyn::getattr(site_kind_1, t);  SNK_KEEP(tmp_5); SNK_CHECK(23);
-            bool tmp_6 = py::dyn::eq(tmp_5, py::box(str("NUM")));
-                    SNK_DROP(tmp_5); SNK_CHECK_GC(23);
-            if (tmp_6) {
-                Any snk_u = py::box(str("."));  SNK_KEEP(snk_u); SNK_GC();
-                Any tmp_7 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
-                        : py::dyn::getattr(site_val_3, t);  SNK_CHECK(23);
-                bool tmp_8 = py::dyn::is_in(snk_u, tmp_7);  SNK_DROP(snk_u); SNK_CHECK(23);
-                Any value_1;
-                if (tmp_8) {
-                    Any tmp_9 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
-                            : py::dyn::getattr(site_val_4, t);  SNK_CHECK(23);
-                    double tmp_10 = py::dyn::number_of(tmp_9);  SNK_CHECK(23);
-                    value_1 = py::box(tmp_10);  SNK_KEEP(value_1); SNK_GC();
-                } else {
-                    Any tmp_11 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
-                            : py::dyn::getattr(site_val_5, t);  SNK_CHECK(23);
-                    Int tmp_12 = py::dyn::whole_of(tmp_11);  SNK_CHECK(23);
-                    value_1 = py::box(tmp_12);  SNK_KEEP(value_1); SNK_GC();
-                }
-                left = value_1;  SNK_KEEP(left); SNK_DROP(value_1);
-            } else {
-                Any tmp_13 = py::dyn::method_there(site_get_1, this->env);
-                        SNK_KEEP(tmp_13); SNK_CHECK(24);
-                Any tmp_14 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
-                        : py::dyn::getattr(site_val_6, t);  SNK_KEEP(tmp_14); SNK_CHECK(24);
-                left = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_13)
-                        ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_13)->get(tmp_14,
-                        py::box(Int(0))) : py::dyn::callmethod(site_get_2, tmp_13,
-                        {tmp_14, py::box(Int(0))});
-                        SNK_KEEP(left); SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(24);
-            }
-        }
-    }
-            SNK_DROP(t);
-    Any n;  SNK_KEEP(n);
-    // L25: while (n := self.peek()) and n.kind == "OP" and self.PREC.get(n.val, -1) > p:
-    //          self.toks.popleft(); left = self.OPS[n.val](left, self.expr(self.PREC[n.val]))
-    while (true) {  SNK_GC();
-        n = peek();  SNK_KEEP(n); SNK_CHECK(25);
-        bool tmp_15 = py::dyn::truth(n);  SNK_CHECK(25);
-        bool and_1 = tmp_15;
-        if (and_1) {
-            Any tmp_16 = py::dyn::is_exactly<Token>(n) ? py::dyn::as_a<Token>(n)->kind
-                    : py::dyn::getattr(site_kind_2, n);  SNK_KEEP(tmp_16); SNK_CHECK(25);
-            bool tmp_17 = py::dyn::eq(tmp_16, py::box(str("OP")));  SNK_DROP(tmp_16); SNK_CHECK(25);
-            and_1 = tmp_17;
-        }
-        if (and_1) {
-            Any tmp_18 = py::dyn::getattr(site_PREC_1, py::box(this));  SNK_CHECK(25);
-            Any tmp_19 = py::dyn::method_there(site_get_3, tmp_18);
-                    SNK_KEEP(tmp_19); SNK_CHECK(25);
-            Any tmp_20 = py::dyn::is_exactly<Token>(n) ? py::dyn::as_a<Token>(n)->val
-                    : py::dyn::getattr(site_val_7, n);  SNK_KEEP(tmp_20); SNK_CHECK(25);
-            Any tmp_21 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_19)
-                    ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_19)->get(tmp_20,
-                    py::box(Int(-1))) : py::dyn::callmethod(site_get_4, tmp_19,
-                    {tmp_20, py::box(Int(-1))});  SNK_DROP(tmp_19, tmp_20); SNK_CHECK(25);
-            bool tmp_22 = py::dyn::gt(tmp_21, p);  SNK_CHECK(25);
-            and_1 = tmp_22;
-        }
-        if (!and_1)
-            break;  SNK_POLL(25);
-        this->toks->popleft();  SNK_CHECK(26);
-        Any tmp_23 = py::dyn::getattr(site_OPS_1, py::box(this));  SNK_KEEP(tmp_23); SNK_CHECK(26);
-        Any tmp_24 = py::dyn::is_exactly<Token>(n) ? py::dyn::as_a<Token>(n)->val
-                : py::dyn::getattr(site_val_8, n);  SNK_CHECK(26);
-        Any tmp_25 = py::dyn::getitem(tmp_23, tmp_24);
-                SNK_KEEP(tmp_25); SNK_DROP(tmp_23); SNK_CHECK(26);
-        Any tmp_26 = py::dyn::getattr(site_PREC_2, py::box(this));  SNK_KEEP(tmp_26); SNK_CHECK(26);
-        Any tmp_27 = py::dyn::is_exactly<Token>(n) ? py::dyn::as_a<Token>(n)->val
-                : py::dyn::getattr(site_val_9, n);  SNK_CHECK(26);
-        Any tmp_28 = py::dyn::getitem(tmp_26, tmp_27);  SNK_DROP(tmp_26); SNK_CHECK(26);
-        Any expr_2 = expr(tmp_28);  SNK_CHECK(26);
-        left = py::dyn::call(tmp_25, {left, expr_2});
-                SNK_KEEP(left); SNK_DROP(tmp_25); SNK_CHECK(26);
-    }
-    return left;
 }
 
 Lexer_ZuZuiter_Zu::Lexer_ZuZuiter_Zu(Lexer* self) : self(self) {}
@@ -267,13 +100,7 @@ bool Lexer_ZuZuiter_Zu::body_1(Token*& out)
                     tstate_1 = 0;
                     return false;
                 }
-                token_1 = py::init(py::make<Token>(), tmp_7, tmp_8, tmp_9);
-                if (py::raised()) {
-                    py::tb_here(&fn_, 13);
-                    tstate_1 = 0;
-                    return false;
-                }
-                out = token_1;
+                out = py::init(py::make<Token>(), tmp_7, tmp_8, tmp_9);
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -392,6 +219,139 @@ Iterator<Token*>* Lexer::snk_u_ZuZuiter_Zu()
     return py::make<dynamic_program_parser::Lexer_ZuZuiter_Zu>(this);
 }
 
+// L17: def __init__(self, s):
+void Parser::init_(str s)
+{
+    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, s, (Iterator<Token*>*) _iter_1);
+
+    // L17: self.toks = collections.deque(Lexer(s)); self.env = {}
+    Iterator<Token*>* _iter_1 = py::init(py::make<Lexer>(), s)->snk_u_ZuZuiter_Zu();
+            SNK_KEEP(_iter_1); SNK_DROP(s); SNK_CHECK_GC(17);
+    ::snk::collections::deque<Token*>* deque_1 =
+            py::init_rooted(py::make<::snk::collections::deque<Token*>>(), _iter_1,
+            Optional<Int>{py::nothing});  SNK_CHECK(17);
+    this->toks = deque_1;
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(17);
+    this->env = py::stored<Any>(this, tmp_1);
+}
+
+// L18: def peek(self):
+Token* Parser::peek()
+{
+    SNK_DEF("peek", 18, Token*);
+
+    // L18: return self.toks[0] if self.toks else None
+    Token* value_2 = nullptr;
+    if (this->toks->snk_u_ZuZulen_Zu() != 0) {  SNK_ROOTS(this);
+        Token* _getitem_1 = this->toks->snk_u_ZuZugetitem_Zu(0);
+                SNK_CHECK(18); SNK_GC_WITH(_getitem_1);
+        value_2 = _getitem_1;
+    } else {
+        value_2 = nullptr;
+    }
+    return value_2;
+}
+
+// L19: def expr(self, p=0):
+std::variant<double, Int> Parser::expr(Int p)
+{
+    SNK_DEF_RECURSIVE("expr", 19, std::variant<double, Int>);
+
+    static constinit const py::dyn::Site site_get_1{"get"};
+    static constinit const py::dyn::Site site_get_2{"get"};
+    static constinit const py::dyn::Site site_PREC_1{"PREC"};
+    static constinit const py::dyn::Site site_get_3{"get"};
+    static constinit const py::dyn::Site site_get_4{"get"};
+    static constinit const py::dyn::Site site_OPS_1{"OPS"};
+    static constinit const py::dyn::Site site_PREC_2{"PREC"};
+            SNK_ROOTS(this, p, (Token*) t, (std::variant<double, Int>) left, (Any) tmp_7,
+                    (Token*) n, (Any) tmp_11, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15, (Any) snk_u,
+                    (Any) tmp_16, (Any) tmp_17, (Int) tmp_18, (std::variant<double, Int>) expr_2);
+    Token* t = this->toks->popleft();  SNK_KEEP(t); SNK_CHECK_GC(20);
+    std::variant<double, Int> left;  SNK_KEEP(left);
+    // L21: if t.val == "(": left = self.expr(); self.toks.popleft()
+    //      elif t.val == "-": left = -self.expr(3)
+    //      elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
+    //      else: left = self.env.get(t.val, 0)
+    bool tmp_1 = py::dyn::eq(t->val, py::box(str("(")));  SNK_CHECK_GC(21);
+    if (tmp_1) {
+        left = expr(0);  SNK_KEEP(left); SNK_CHECK(21);
+        this->toks->popleft();  SNK_CHECK(21);
+    } else {
+        // L22: elif t.val == "-": left = -self.expr(3)
+        //      elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
+        //      else: left = self.env.get(t.val, 0)
+        bool tmp_2 = py::dyn::eq(t->val, py::box(str("-")));  SNK_CHECK_GC(22);
+        if (tmp_2) {
+            std::variant<double, Int> expr_1 = expr(3);  SNK_CHECK(22);
+            left = py::num::neg(expr_1);  SNK_KEEP(left); SNK_CHECK(22);
+        } else {
+            // L23: elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
+            //      else: left = self.env.get(t.val, 0)
+            bool tmp_3 = py::dyn::eq(t->kind, py::box(str("NUM")));  SNK_CHECK_GC(23);
+            if (tmp_3) {
+                bool tmp_4 = py::dyn::is_in(py::box(str(".")), t->val);  SNK_CHECK_GC(23);
+                std::variant<double, Int> value_2;
+                if (tmp_4) {
+                    double tmp_5 = py::dyn::number_of(t->val);  SNK_CHECK(23);
+                    value_2 = std::variant<double, Int>{std::in_place_index<0>, tmp_5};
+                } else {
+                    Int tmp_6 = py::dyn::whole_of(t->val);  SNK_CHECK(23);
+                    value_2 = std::variant<double, Int>{std::in_place_index<1>, tmp_6};
+                }
+                left = value_2;  SNK_KEEP(left);
+            } else {
+                Any tmp_7 = py::dyn::method_there(site_get_1, this->env);
+                        SNK_KEEP(tmp_7); SNK_CHECK(24);
+                Any tmp_8 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_7)
+                        ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_7)->get(t->val,
+                        py::box(Int(0))) : py::dyn::callmethod(site_get_2, tmp_7,
+                        {t->val, py::box(Int(0))});
+                        SNK_DROP(tmp_7); SNK_CHECK(24); SNK_GC_WITH(tmp_8);
+                left = py::num::read(tmp_8);  SNK_KEEP(left); SNK_CHECK(24);
+            }
+        }
+    }
+    Token* n;
+    // L25: while (n := self.peek()) and n.kind == "OP" and self.PREC.get(n.val, -1) > p:
+    //          self.toks.popleft(); left = self.OPS[n.val](left, self.expr(self.PREC[n.val]))
+    while (true) {  SNK_GC();
+        n = peek();  SNK_KEEP(n); SNK_CHECK(25);
+        bool and_1 = n != none;
+        if (and_1) {
+            bool tmp_9 = py::dyn::eq(n->kind, py::box(str("OP")));  SNK_CHECK(25);
+            and_1 = tmp_9;
+        }
+        if (and_1) {
+            Any tmp_10 = py::dyn::getattr(site_PREC_1, py::box(this));  SNK_CHECK(25);
+            Any tmp_11 = py::dyn::method_there(site_get_3, tmp_10);
+                    SNK_KEEP(tmp_11); SNK_CHECK(25);
+            Any tmp_12 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_11)
+                    ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_11)->get(n->val,
+                    py::box(Int(-1))) : py::dyn::callmethod(site_get_4, tmp_11,
+                    {n->val, py::box(Int(-1))});  SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK(25);
+            bool tmp_13 = py::dyn::gt(tmp_12, py::box(p));  SNK_DROP(tmp_12); SNK_CHECK(25);
+            and_1 = tmp_13;
+        }
+        if (!and_1)
+            break;  SNK_POLL(25);
+        this->toks->popleft();  SNK_CHECK(26);
+        Any tmp_14 = py::dyn::getattr(site_OPS_1, py::box(this));  SNK_KEEP(tmp_14); SNK_CHECK(26);
+        Any tmp_15 = py::dyn::getitem(tmp_14, n->val);  SNK_KEEP(tmp_15); SNK_CHECK(26);
+        Any snk_u = std::visit([](const auto& v) { return py::box(v); }, left);  SNK_KEEP(snk_u);
+        Any tmp_16 = py::dyn::getattr(site_PREC_2, py::box(this));  SNK_KEEP(tmp_16); SNK_CHECK(26);
+        Any tmp_17 = py::dyn::getitem(tmp_16, n->val);  SNK_KEEP(tmp_17); SNK_CHECK(26);
+        Int tmp_18 = py::unbox_int(tmp_17, nullptr);  SNK_KEEP(tmp_18); SNK_CHECK(26);
+        std::variant<double, Int> expr_2 = expr(tmp_18);  SNK_KEEP(expr_2); SNK_CHECK(26);
+        Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, expr_2);
+                SNK_DROP(expr_2, tmp_14, tmp_16, tmp_17);
+        Any tmp_19 = py::dyn::call(tmp_15, {snk_u, snk_u_1});
+                SNK_DROP(snk_u, tmp_15); SNK_CHECK(26);
+        left = py::num::read(tmp_19);  SNK_KEEP(left); SNK_CHECK(26);
+    }
+    return left;
+}
+
 Any lambda_closure_0::operator()(Any a, Any b)
 {
     SNK_DEF("<lambda>", 16, Any);
@@ -436,12 +396,12 @@ void snk_h_top()
             (py::shadow::ErasedWide) held, (str) tmp_1, (str) tmp_2, (Any) compile_1, (Any) tmp_3,
             (Any) snk_u, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) snk_u_2, (Any) tmp_6,
             (Any) snk_u_3, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2,
-            (str) s_item_1, (str) s_1, (str) held28, (str) s_2, (Parser*) parser_1, (Any) held28_2,
-            (Any) tmp_9);
+            (str) s_item_1, (str) s_1, (str) s_2, (Parser*) parser_1,
+            (std::variant<double, Int>) expr_1, (list<Token*>) comp_2, (Token*) elt,
+            (dynamic_program_parser::Lexer_ZuZuiter_Zu*) Lexer_iter_1);
 
     ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
-    ::snk::_dyn_collections::snk_h_init();
     dynamic_program_parser::snk_u_Zudyncls_LexerZd_SPEC =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_program_parser::snk_u_Zudyncls_LexerZd_RX = py::stored_global<Any>(py::dyn::unbound());
@@ -457,7 +417,7 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(str("OP")), py::box(str("[-+*/()=]"))}),
             py::box(std::pair<Any, Any>{py::box(str("WS")), py::box(str("\\s+"))})}));  SNK_GC();
     // L9: RX = re.compile("|".join(f"(?P<{n}>{p})" for n, p in SPEC))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any item9_49;  SNK_KEEP(item9_49);
@@ -494,28 +454,28 @@ void snk_h_top()
     // L16: OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/":
     //         lambda a, b: a / b}
     Any snk_u = py::box(str("+"));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_4 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_4 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Parser.<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
     Any snk_u_1 = py::box(str("-"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_1{}),
+    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Parser.<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
     Any snk_u_2 = py::box(str("*"));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_6 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_2{}),
+    Any tmp_6 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Parser.<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
     Any snk_u_3 = py::box(str("/"));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any tmp_7 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_3{}),
+    Any tmp_7 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Parser.<lambda>", ps, 2}; return &info; }(),
@@ -534,18 +494,28 @@ void snk_h_top()
             dynamic_program_parser::snk_h_set_s = true;
             // L28: print(s, "=", Parser(s).expr())
             str s_1 = dynamic_program_parser::s;  SNK_KEEP(s_1);
-            str held28 = s_1;  SNK_KEEP(held28);
             str s_2 = dynamic_program_parser::s;  SNK_KEEP(s_2);
             Parser* parser_1 = py::init_rooted(py::make<Parser>(), s_2);
                     SNK_KEEP(parser_1); SNK_CHECK(28);
-            Any held28_2 = parser_1->expr(py::box(Int(0)));  SNK_KEEP(held28_2); SNK_CHECK(28);
-            py::print_in_turn(held28, "=", held28_2);  SNK_CHECK(28);
+            std::variant<double, Int> expr_1 = parser_1->expr(0);  SNK_KEEP(expr_1); SNK_CHECK(28);
+            py::print(s_1, "=", dynamic_program_parser::union_text_(expr_1));  SNK_CHECK(28);
         }
     }
     // L29: print(list(Lexer("a = 1")))
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::box(py::init(py::make<Lexer>(), "a = 1"))});  SNK_KEEP(tmp_9); SNK_CHECK_GC(29);
-    py::print(tmp_9);  SNK_CHECK_GC(29);
+    list<Token*> comp_2 = list<Token*>::to_fill();  SNK_KEEP(comp_2);
+    Token* elt = nullptr;
+    dynamic_program_parser::Lexer_ZuZuiter_Zu* Lexer_iter_1 =
+            py::make<dynamic_program_parser::Lexer_ZuZuiter_Zu>(
+            py::init(py::make<Lexer>(), "a = 1"));  SNK_KEEP(Lexer_iter_1);
+    SNK_TRY {
+        while (Lexer_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(29);
+            comp_2.append(elt);
+        }
+                SNK_KEEP(elt); SNK_CHECK(29);
+    } SNK_FINALLY {
+        py::close_generator(Lexer_iter_1);  SNK_GC();
+    } SNK_END_TRY
+    py::print(comp_2);  SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (dynamic_program_parser.py's top): it runs once, at the first import
@@ -580,8 +550,8 @@ void snk_h_start()
 
 void Token::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->val);
     py::trace(t, this->kind);
+    py::trace(t, this->val);
     py::trace(t, this->pos);
     py::trace(t, this->dyn_attrs_);
 }
@@ -619,7 +589,6 @@ void Lexer_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_8);
     py::trace(t, this->tmp_9);
-    py::trace(t, this->token_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -642,8 +611,8 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 // the names of class Token for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Token_fields_[] = {
-    py::dyn::any_field("val", [](Object* o) -> Any* { return &static_cast<Token*>(o)->val; }),
     py::dyn::any_field("kind", [](Object* o) -> Any* { return &static_cast<Token*>(o)->kind; }),
+    py::dyn::any_field("val", [](Object* o) -> Any* { return &static_cast<Token*>(o)->val; }),
     py::dyn::any_field("pos", [](Object* o) -> Any* { return &static_cast<Token*>(o)->pos; }),
 };
 static const py::dyn::Param snk_dyn_Token_params0_[] =
@@ -706,9 +675,9 @@ static const bool snk_dyn_Lexer_registered_ = py::dyn::register_class(&snk_dyn_L
 static const py::dyn::Field snk_dyn_Parser_fields_[] = {
     {"toks",
         [](Object* o) -> Any { return py::box(
-        static_cast<::snk::_dyn_collections::deque*>(static_cast<Parser*>(o)->toks)); },
+        static_cast<::snk::collections::deque<Token*>*>(static_cast<Parser*>(o)->toks)); },
         [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_object<::snk::_dyn_collections::deque>(v, false); if (py::raised()) return;
+        py::dyn::to_object<::snk::collections::deque<Token*>>(v, false); if (py::raised()) return;
         static_cast<Parser*>(o)->toks = x; }},
     py::dyn::any_field("env", [](Object* o) -> Any* { return &static_cast<Parser*>(o)->env; }),
 };
@@ -721,11 +690,12 @@ static const py::dyn::Method snk_dyn_Parser_methods_[] = {
         static_cast<Parser*>(o)->init_(a0_); return Any(); }},
     {"peek", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Parser*>(o)->peek(); }},
+         return py::box(static_cast<Parser*>(o)->peek()); }},
     {"expr", snk_dyn_Parser_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
-        if (py::raised()) return Any(); return static_cast<Parser*>(o)->expr(a0_); }},
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); return py::dyn::boxed(static_cast<Parser*>(o)->expr(a0_));
+        }},
 };
 static const py::dyn::Field snk_dyn_Parser_attrs_[] = {
     {"PREC", [](Object* ) -> Any { return dynamic_program_parser::snk_u_Zudyncls_ParserZd_PREC; },

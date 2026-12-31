@@ -42,7 +42,7 @@ SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 16, void);
 
-    py::store(this, this->held, py::stored<list<Node*>>(this, list<Node*>()));  SNK_GC_WITH(this);
+    py::store(this, this->held, py::stored<list<Node*>>(this, list<Node*>::to_fill()));
 }
 
 // L39: def wait(self) -> None:
@@ -131,7 +131,7 @@ list<Node*> make(Int n, Int base)
 {
     SNK_DEF("make", 27, list<Node*>);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     // L28: [Node(base + i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -166,7 +166,7 @@ Int total(list<Node*> xs)
     SNK_DEF("total", 31, Int);
 
     Int t = 0;
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
     for (Node* x : xs.each_asked(xs_own_1)) {  SNK_GC_WITH(xs, t, x);
         SNK_REQUIRE(SNK_POLLED_WITH(xs, t, x), 33);
         t = py::own::add<1>(t, py::load(x->v));
@@ -385,7 +385,7 @@ void main()
     Waits* waits = waits_obj.make();  SNK_GC(); SNK_KEEP(spins_obj);
     Spins* spins = py::init(spins_obj.make());  SNK_GC(); SNK_KEEP(above_obj);
     Above* above = above_obj.make();  SNK_GC();
-    list<str> bad;  SNK_KEEP(bad);
+    list<str> bad = list<str>::to_fill();  SNK_KEEP(bad);
     for (std::int64_t r = 0; r < 2; ) {  SNK_GC_POLL(175);
         const std::int64_t r_end_1 = py::range_block_end(r, 2, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
@@ -464,10 +464,10 @@ void snk_h_top()
     // L23: BOX = Box()
     Box* box_1 = py::init_rooted(py::make<Box>());  SNK_CHECK(23);
     py::store_global(threads_roots::BOX, py::stored_own_global<Box*>(box_1));  SNK_CHECK(23);
-    py::store_global(threads_roots::EMPTY, py::stored_own_global<list<Node*>>(list<Node*>()));
-            SNK_GC();
+    py::store_global(threads_roots::EMPTY,
+            py::stored_own_global<list<Node*>>(list<Node*>::to_fill()));
 
-    py::store_global(threads_roots::SHARED, py::stored_global<list<Box*>>(list<Box*>()));  SNK_GC();
+    py::store_global(threads_roots::SHARED, py::stored_global<list<Box*>>(list<Box*>::to_fill()));
 }
 
 // The module's initialisation (threads_roots.py's top): it runs once, at the first import of the
@@ -504,14 +504,14 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->held);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void Base::trace_fields(py::Tracer&) const {}
 

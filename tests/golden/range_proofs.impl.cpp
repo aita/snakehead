@@ -244,7 +244,7 @@ Int doubled_then_summed(list<Int> xs)
     SNK_DEF("doubled_then_summed", 68, Int);
 
     std::int64_t n = py::len(xs).value();
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
     for (Int x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(71);
         comp.append(x * 2);
     }
@@ -505,7 +505,7 @@ void main()
     py::stack<Bag> bag_obj_2;
     // L237: print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
     double pairs_1 = range_proofs::pairs(list<double>{1.0, 2.0, 3.0, 4.0});  SNK_CHECK(237);
-    double pairs_2 = range_proofs::pairs(list<double>());  SNK_CHECK_GC(237);
+    double pairs_2 = range_proofs::pairs(list<double>::to_fill());  SNK_CHECK(237);
     double pairs_3 = range_proofs::pairs(list<double>{5.0});  SNK_CHECK(237);
             SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1,
                     (py::stack<Bag>) bag_obj_2, (Int) steps_1, (Int) steps_2, (Int) from_one_1,
@@ -517,30 +517,30 @@ void main()
     py::print(pairs_1, pairs_2, pairs_3);  SNK_GC();
     // L238: print(steps([1, 4, 9, 16]), steps([]), steps([7]))
     Int steps_1 = range_proofs::steps(list<Int>{1, 4, 9, 16});  SNK_KEEP(steps_1); SNK_CHECK(238);
-    Int steps_2 = range_proofs::steps(list<Int>());  SNK_KEEP(steps_2); SNK_CHECK_GC(238);
+    Int steps_2 = range_proofs::steps(list<Int>::to_fill());  SNK_KEEP(steps_2); SNK_CHECK(238);
     Int steps_3 = range_proofs::steps(list<Int>{7});  SNK_CHECK(238);
     py::print(steps_1, steps_2, steps_3);  SNK_CHECK_GC(238);
     // L239: print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
     Int from_one_1 = range_proofs::from_one(list<Int>{1, 2, 3});
             SNK_KEEP(from_one_1); SNK_CHECK(239);
-    Int from_one_2 = range_proofs::from_one(list<Int>());  SNK_KEEP(from_one_2); SNK_CHECK_GC(239);
+    Int from_one_2 = range_proofs::from_one(list<Int>::to_fill());
+            SNK_KEEP(from_one_2); SNK_CHECK(239);
     Int backwards_1 = range_proofs::backwards(list<Int>{1, 2, 3});
             SNK_KEEP(backwards_1); SNK_CHECK(239);
-    Int backwards_2 = range_proofs::backwards(list<Int>());
-            SNK_CHECK(239); SNK_GC_WITH(backwards_2);
+    Int backwards_2 = range_proofs::backwards(list<Int>::to_fill());  SNK_CHECK(239);
     py::print(from_one_1, from_one_2, backwards_1, backwards_2);  SNK_CHECK_GC(239);
     // L240: print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
     Int reversed_ranges_1 = range_proofs::reversed_ranges(list<Int>{1, 2, 3});
             SNK_KEEP(reversed_ranges_1); SNK_CHECK(240);
-    Int reversed_ranges_2 = range_proofs::reversed_ranges(list<Int>());
-            SNK_KEEP(reversed_ranges_2); SNK_CHECK_GC(240);
+    Int reversed_ranges_2 = range_proofs::reversed_ranges(list<Int>::to_fill());
+            SNK_KEEP(reversed_ranges_2); SNK_CHECK(240);
     Int prefix_pairs_1 = range_proofs::prefix_pairs(list<Int>{3, 1, 2, 5});  SNK_CHECK(240);
     py::print(reversed_ranges_1, reversed_ranges_2, prefix_pairs_1);  SNK_CHECK_GC(240);
     list<Int> ys{1, 2, 3};  SNK_KEEP(ys);
     range_proofs::smooth(ys);  SNK_CHECK(242);
     // L243: print(ys, rounds([1, 2, 3]), rounds([]))
     Int rounds_1 = range_proofs::rounds(list<Int>{1, 2, 3});  SNK_KEEP(rounds_1); SNK_CHECK(243);
-    Int rounds_2 = range_proofs::rounds(list<Int>());  SNK_CHECK(243); SNK_GC_WITH(rounds_2);
+    Int rounds_2 = range_proofs::rounds(list<Int>::to_fill());  SNK_CHECK(243);
     py::print(ys, rounds_1, rounds_2);  SNK_DROP(ys); SNK_CHECK_GC(243);
     // L244: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
     Int negative_start_1 = range_proofs::negative_start(list<Int>{1, 2, 3});
@@ -568,7 +568,7 @@ void main()
     Int neighbours_1 = bag->neighbours();  SNK_KEEP(neighbours_1); SNK_CHECK(248);
     Int aliased_1 = bag->aliased();  SNK_KEEP(aliased_1); SNK_CHECK(248);
     Int backwards_3 = bag->backwards();  SNK_KEEP(backwards_3); SNK_CHECK(248); SNK_KEEP(bag_obj_1);
-    Int total_2 = py::init(bag_obj_1.make(), list<Int>())->total();
+    Int total_2 = py::init(bag_obj_1.make(), list<Int>::to_fill())->total();
             SNK_CHECK(248); SNK_GC_WITH(total_2);
     py::print(total_1, neighbours_1, aliased_1, backwards_3, total_2);
             SNK_CHECK_GC(248); SNK_KEEP(bag_obj_2);

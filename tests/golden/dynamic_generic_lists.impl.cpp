@@ -59,7 +59,8 @@ std::tuple<bool, bool, Int> D::pick()
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(own_6_choice_Random_1, own_6_sample_Random_1, tmp_2, tmp_3);
             SNK_CHECK_GC(6);
-    bool tmp_5 = py::dyn::ne(tmp_4, py::box(list<Any>()));  SNK_DROP(tmp_4); SNK_CHECK_GC(6);
+    bool tmp_5 = py::dyn::ne(tmp_4, py::box(list<Any>::to_fill()));
+            SNK_DROP(tmp_4); SNK_CHECK_GC(6);
     list<Any> own_7_choices_Random_1 =
             this->r->snk_h_own_7_choices_Random(this->xs, Any(), Any(), 4);
             SNK_CHECK(6); SNK_GC_WITH(own_7_choices_Random_1);

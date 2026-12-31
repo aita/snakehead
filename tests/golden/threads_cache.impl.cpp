@@ -80,10 +80,12 @@ str snk_h_cached_small(Int how, Int n)
     str result_2;  SNK_ROOTS_IN(py::ctx(), n, result, key, (str) result_2);
 
     if (py::load_global(threads_cache::snk_h_cache_small).contains(key)) {
+        bool missed = false;
         SNK_TRY {
             // L8: lru_cache(maxsize=8)
             str item_1{};
-            SNK_REQUIRE(py::load_global(threads_cache::snk_h_cache_small).item(key, item_1), 8);
+            SNK_MISSED(py::load_global(threads_cache::snk_h_cache_small).found(key, item_1),
+                    missed);
             result_2 = item_1;  SNK_KEEP(result_2);
 
             py::load_global(threads_cache::snk_h_cache_small).to_end(key);
@@ -94,7 +96,10 @@ str snk_h_cached_small(Int how, Int n)
             returning = true;
         } SNK_EXCEPT(KeyError) {
             returning = false;
+            missed = true;
         } SNK_END_GUARD  py::expect_none_left();
+        if (missed) {
+        }
         if (returning)
             return result;
     }
@@ -188,17 +193,22 @@ Int snk_h_cached_every(Int how, Int n)
     std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, result, key);
 
     if (py::load_global(threads_cache::snk_h_cache_every).contains(key)) {
+        bool missed = false;
         SNK_TRY {
             py::count_lookup(threads_cache::snk_h_hits_every);
 
             // L13: cache
             Int item_1{};
-            SNK_REQUIRE(py::load_global(threads_cache::snk_h_cache_every).item(key, item_1), 13);
+            SNK_MISSED(py::load_global(threads_cache::snk_h_cache_every).found(key, item_1),
+                    missed);
             result = item_1;  SNK_KEEP(result);
             returning = true;
         } SNK_EXCEPT(KeyError) {
             returning = false;
+            missed = true;
         } SNK_END_GUARD  py::expect_none_left();
+        if (missed) {
+        }
         if (returning)
             return result;
     }
@@ -359,8 +369,8 @@ void main()
 {
     SNK_DEF("main", 42, void);
 
-    list<str> bad;
-    list<::snk::threading::Thread*> comp;
+    list<str> bad = list<str>::to_fill();
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(bad, comp, (py::shadow::ErasedWide) held, (Int) k, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
@@ -425,7 +435,7 @@ void snk_h_top()
 
     py::store_global(threads_cache::snk_h_misses_ShapeZd_area, 0);
 
-    list<Shape*> comp;
+    list<Shape*> comp = list<Shape*>::to_fill();
 
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_WITH(comp);
 
@@ -473,6 +483,6 @@ void Shape::trace_fields(py::Tracer& t) const
     py::trace(t, this->side);
 }
 
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Shape, "Shape", "__main__");
 
 }  // namespace snk::threads_cache

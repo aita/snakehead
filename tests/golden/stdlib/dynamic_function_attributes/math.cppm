@@ -51,6 +51,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 }  // namespace snk::math
 
@@ -77,6 +78,12 @@ inline SNK_SMALL Int floor(std::variant<double, Int> x)
     // L406: return _floor(x)
     Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
     return tmp_1;
+}
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
 }
 
 // ../../stdlib/math.py's top, which the initialisation runs.

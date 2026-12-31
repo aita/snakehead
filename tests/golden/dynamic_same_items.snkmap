@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file dynamic_same_items.cppm dynamic_same_items.py
+27 6 class Node:
+file dynamic_same_items.impl.cpp dynamic_same_items.py
+26 7 def __init__(self, size: int) -> None:
+30 8 self.children: list[Node | None] = [None for _ in range(size)]
+f 27 32 7 __init__
+35 6 class Node:
+f 36 44 6 __repr__
+48 11 def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node | None]]:
+57 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
+f 49 89 11 typed
+92 15 def loose(n):
+100 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
+f 93 179 15 loose
+182 19 def others(n: int) -> list[list[int]]:
+186 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
+197 21 rows[0][1] = 5
+202 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
+f 183 288 19 others
+291 25 print(typed(3))
+309 26 print(typed(0), typed(-4))
+315 27 print(loose(3))
+318 28 print(loose(-1))
+321 29 print(others(4))
+325 31 root = Node(3)
+328 32 root.children[1] = Node(2)
+331 33 print(len(root.children), [c is None for c in root.children])
+340 34 root.children.append(None)
+341 35 print(len(root.children))
+343 37 a = [0 for _ in range(100)]
+346 38 b = [0 for _ in range(100)]
+348 39 a[99] = 1
+349 40 a.append(2)
+350 41 print(sum(a), len(a), sum(b), len(b))
+353 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
+363 44 for bad in ("3", None, 2.0):
+372 45 try:
+374 46 loose(bad)
+l 373 376
+377 48 print("TypeError:", e)
+l 377 378
+382 49 print(loose(True)[0])
+f 292 386 1 <module>
+390 25 print(typed(3))
+g 446
+447 25 print(typed(3))
+g 450
+451 25 print(typed(3))

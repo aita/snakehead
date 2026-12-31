@@ -1,0 +1,9 @@
+i: noraise; noalloc
+j: noraise; noalloc
+g: noraise; noalloc
+b: noraise; noalloc
+k: noraise; noalloc
+m: noraise; may allocate: line 41 allocates a str
+v: noraise; noalloc
+$init: noraise; may allocate: line 54 calls m, which allocates a str (line 41)
+$start: noraise; may allocate: line 53 calls $init, which calls m, which allocates a str (line 41)

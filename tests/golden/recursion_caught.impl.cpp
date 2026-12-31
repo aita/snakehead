@@ -373,7 +373,7 @@ void cleanup()
 {
     SNK_DEF("cleanup", 69, void);
 
-    list<str> log;
+    list<str> log = list<str>::to_fill();
     py::Cell<fn<Int(Int)>>* deep = py::make<py::Cell<fn<Int(Int)>>>();
 
     deep->value = py::stored<fn<Int(Int)>>(deep, deep_closure_1{deep, log});  SNK_ROOTS(log, deep);

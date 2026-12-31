@@ -14,6 +14,7 @@ module;
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_array_ops;
@@ -23,8 +24,8 @@ import snakehead;
 namespace snk::dynamic_array_ops {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::fn,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::KeyError, py::Object,
+        py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "";
@@ -104,14 +105,16 @@ inline constexpr py::TypeTable E_table_{reflect_pool_, nullptr, nullptr, 0, null
 inline std::uint64_t hash_key(E* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(E* a, E* b) { return py::py_eq(a, b); }
 
+inline Any g{};
+inline bool snk_h_set_g{};
 inline Any a{};
 inline bool snk_h_set_a{};
 inline str c{};
 inline bool snk_h_set_c{};
 inline Any v{};
 inline bool snk_h_set_v{};
-inline fn<Any()> g{};
-inline bool snk_h_set_g{};
+inline fn<Any()> snk_u_gZd1{};
+inline bool snk_h_set_gZd1{};
 inline Any k{};
 inline bool snk_h_set_k{};
 inline Any kk{};
@@ -134,6 +137,8 @@ inline Any m{};
 inline bool snk_h_set_m{};
 inline Any args{};
 inline bool snk_h_set_args{};
+inline fn<Any()> snk_u_gZd2{};
+inline bool snk_h_set_gZd2{};
 
 }  // namespace snk::dynamic_array_ops
 
@@ -229,10 +234,10 @@ struct g_closure_71 {
 };
 
 // L237: def partial():
-Any partial();
+Optional<std::pair<Any, KeyError*>> partial();
 
 // L34: def g():
-struct g_closure_0 {
+struct snk_u_gZd1_closure_0 {
     static constexpr bool made_anew = true;
     Any operator()();
 
@@ -504,7 +509,7 @@ struct lambda_closure_33 {
 };
 
 // L146: def g():
-struct g_closure_34 {
+struct snk_u_gZd2_closure_34 {
     static constexpr bool made_anew = true;
     Any operator()();
 
@@ -802,10 +807,11 @@ struct lambda_closure_70 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, g);
     py::trace(tracer, a);
     py::trace(tracer, c);
     py::trace(tracer, v);
-    py::trace(tracer, g);
+    py::trace(tracer, snk_u_gZd1);
     py::trace(tracer, k);
     py::trace(tracer, kk);
     py::trace(tracer, d);
@@ -817,6 +823,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, s2);
     py::trace(tracer, m);
     py::trace(tracer, args);
+    py::trace(tracer, snk_u_gZd2);
 }
 
 // dynamic_array_ops.py's top, which the initialisation runs.

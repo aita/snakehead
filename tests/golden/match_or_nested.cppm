@@ -168,7 +168,7 @@ struct Shape : Object {
     static const py::Descriptor descriptor;
     str tag{};
     std::pair<Int, Int> at{};
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L97: def __init__(self, tag: str, at: tuple[int, int], xs: list[int]) -> None:
     SNK_SMALL void init_(str tag, std::pair<Int, Int> at, list<Int> xs);

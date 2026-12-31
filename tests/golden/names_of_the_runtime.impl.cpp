@@ -52,7 +52,7 @@ list<Holder*> root_each(Holder* h)
 {
     SNK_DEF("root_each", 25, list<Holder*>);
 
-    list<Holder*> comp;  SNK_ROOTS(h, comp);
+    list<Holder*> comp = list<Holder*>::to_fill();  SNK_ROOTS(h, comp);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(26);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -88,7 +88,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    names_of_the_runtime::kept = py::stored_global<list<Holder*>>(list<Holder*>());  SNK_GC();
+    names_of_the_runtime::kept = py::stored_global<list<Holder*>>(list<Holder*>::to_fill());
 
     names_of_the_runtime::holder = py::stored_global<Holder*>(py::init(py::make<Holder>(), 5));
     names_of_the_runtime::held(names_of_the_runtime::holder);  SNK_CHECK(36);
@@ -100,7 +100,7 @@ void snk_h_top()
     SNK_REQUIRE(names_of_the_runtime::kept.item(0, item_1), 38);
     item_1->n += 1;
     // L39: print([h.n for h in kept])
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(names_of_the_runtime::kept));
     {
         auto held = names_of_the_runtime::kept;
         for (Holder* h : held) {  SNK_GC_WITH(comp, held, h); SNK_POLL(39);

@@ -32,7 +32,7 @@ SNK_SMALL void Box::init_()
 
     py::store(this, this->n, 0);
     py::store(this, this->s, py::stored<str>(this, ""));
-    py::store(this, this->xs, py::stored<list<str>>(this, list<str>()));  SNK_GC_WITH(this);
+    py::store(this, this->xs, py::stored<list<str>>(this, list<str>::to_fill()));
 }
 
 // L17: def churn(n: int) -> int:
@@ -174,8 +174,8 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
 }
 
-const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
-        &Box::descriptor};
+const py::GcType Box::gc_type = py::by_words(
+        py::GcType{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0, &Box::descriptor});
 const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
         py::type_id("__main__", "Box"), py::Kind::Class,
         py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,

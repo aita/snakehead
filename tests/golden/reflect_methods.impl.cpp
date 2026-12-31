@@ -510,7 +510,7 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(72);
     } SNK_END_TRY
-    list<fn<Int()>> comp;  SNK_KEEP(comp);
+    list<fn<Int()>> comp = list<fn<Int()>>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<str>{"area"};  SNK_KEEP(held_2);
         for (str n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(73);

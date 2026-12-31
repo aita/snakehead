@@ -77,7 +77,7 @@ void start()
     SNK_WITH(tmp_1, 18, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
         // L19: f.write("".join(f"line {i} of the file\n" for i in range(12)).encode())
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 12; i++) {  SNK_GC();
             comp.append(py::format("line ", i, " of the file\n"));
         }
@@ -102,7 +102,7 @@ void mixed(str mode, Int size, Int seed)
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
             SNK_CHECK_GC(23);
     io_mixed::start();  SNK_CHECK(24);
-    list<str> seen;  SNK_KEEP(seen);
+    list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
     // L26: with io.BufferedRandom(io.FileIO(PATH, mode), size) as f:
     //          for step in range(300):
     //              op = rng.randrange(15)
@@ -348,7 +348,7 @@ void update()
                 bytes d = g->read(Optional<Int>{py::some, 8});  SNK_KEEP(d); SNK_CHECK(72);
                 g->seek(-8, 1);  SNK_CHECK(73);
                 // L74: g.write(bytes([b + i % 251 for b in d]))
-                list<Int> comp;
+                list<Int> comp = list<Int>::to_fill();
                 for (Int b : d) {  SNK_GC_WITH(comp, b); SNK_POLL(74);
                     comp.append(b + py::small(py::mod64(i, 251)));
                 }

@@ -153,7 +153,7 @@ template <class T> list<T> Tagged<T>::tags()
 {
     SNK_DEF("tags", 42, list<T>);
 
-    list<T> out_;
+    list<T> out_ = list<T>::to_fill();
     Int _;
     generator_method_later::Bag_each* Bag_each_1 =
             py::make<generator_method_later::Bag_each>(this->bag);
@@ -187,7 +187,7 @@ template <class T> Int Tagged<T>::highest()
     }
             SNK_KEEP(i); SNK_DROP(Bag_each_1); SNK_CHECK_GC(49);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(49);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(49);
     }
     return max_of_comp;
 }

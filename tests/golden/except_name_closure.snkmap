@@ -25,7 +25,7 @@ f 39 67 6 ret_closure
 f 70 78 23 <lambda>
 81 16 def lam() -> list[str]:
 85 17 out: list[str] = []
-86 18 fs: list[Callable[[], str]] = []
+88 18 fs: list[Callable[[], str]] = []
 90 19 for i in range(2):
 93 20 try:
 95 21 raise ValueError(str(i))

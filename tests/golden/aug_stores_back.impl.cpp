@@ -70,7 +70,7 @@ SNK_SMALL list<Int> shift(list<list<Int>> xs)
 {
     SNK_DEF("shift", 8, list<Int>);  SNK_ROOTS(xs);
 
-    xs.insert(0, list<Int>());  SNK_DROP(xs); SNK_GC();
+    xs.insert(0, list<Int>::to_fill());  SNK_DROP(xs); SNK_GC();
     return list<Int>{9};
 }
 

@@ -263,9 +263,9 @@ list<Int> rest(K* k)
     // L20: return [] if k.kept is None else list(k.kept)
     list<Int> value_1 = py::unset<list<Int>>();
     if (k->kept == none) {
-        value_1 = list<Int>();  SNK_GC_WITH(value_1);
+        value_1 = list<Int>::to_fill();
     } else {
-        list<Int> comp;
+        list<Int> comp = list<Int>::to_fill();
         Int elt;  SNK_ROOTS(k, comp, elt, (Iterator<Int>*) generator_1);
         SNK_REQUIRE(py::not_none_ok(k->kept, "field 'kept' of 'K'", "Iterator[int]"), 20);
                 SNK_GC();
@@ -339,7 +339,8 @@ list<Int> by_exception()
 {
     SNK_DEF("by_exception", 44, list<Int>);
 
-    K* k = py::init(py::make<K>());  SNK_ROOTS(k, (Int) x, (Iterator<Int>*) generator_1);
+    K* k = py::init(py::make<K>());
+    bool missed = false;  SNK_ROOTS(k, (Int) x, (Iterator<Int>*) generator_1);
     SNK_TRY {
         Int x;  SNK_KEEP(x);
         // L47: for x in k.keeper():
@@ -350,12 +351,16 @@ list<Int> by_exception()
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(47);
             if (x == 8) {
                 // L49: raise ValueError("x")
-                SNK_RAISE(py::exception_with<ValueError>(py::box(str("x"))), 49);
+                missed = true;
+                return;
             }
         }
                 SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK(47);
     } SNK_EXCEPT(ValueError) {
+        missed = true;
     } SNK_END_TRY
+    if (missed) {
+    }
     // L52: return rest(k)
     list<Int> rest_1 = generator_kept_elsewhere::rest(k);
             SNK_DROP(k); SNK_CHECK(52); SNK_GC_WITH(rest_1);
@@ -365,7 +370,7 @@ list<Int> by_exception()
 // L55: def bad(x: int) -> int:
 Int bad(Int x)
 {
-    SNK_DEF("bad", 55, Int);
+    SNK_DEF_LEAF("bad", 55, Int);
 
     if (x == 8) {
         // L57: raise ValueError("x")
@@ -383,7 +388,7 @@ list<Int> by_comprehension()
             SNK_ROOTS(k, (list<Int>) comp, (Int) x, (Iterator<Int>*) generator_1);
     SNK_TRY {
         // L64: print([bad(x) for x in k.keeper()])
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int x;  SNK_KEEP(x);
         Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(64); SNK_GC_WITH(keeper_1);
         Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
@@ -471,7 +476,7 @@ list<Int> by_next_genexp()
 
     K* k = py::init(py::make<K>());
     // L90: print(next(x for x in k.keeper() if x == 8))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int x;  SNK_ROOTS(k, comp, x, (Iterator<Int>*) generator_1);
     Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(90); SNK_GC_WITH(keeper_1);
     Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
@@ -642,11 +647,11 @@ list<Int> by_unpack()
     SNK_DEF("by_unpack", 142, list<Int>);
 
     K* k = py::init(py::make<K>());
-            SNK_ROOTS(k, (Iterator<Int>*) unpacked145_8, (list<Int>) items145_8, (Int) part_item,
-                    (Iterator<Int>*) generator_1);
+    bool missed = false;
+            SNK_ROOTS(k, (list<Int>) items145_8, (Int) part_item, (Iterator<Int>*) generator_1);
     SNK_TRY {
-        Iterator<Int>* unpacked145_8 = k->keeper();  SNK_KEEP(unpacked145_8); SNK_CHECK_GC(145);
-        list<Int> items145_8;  SNK_KEEP(items145_8);
+        Iterator<Int>* unpacked145_8 = k->keeper();  SNK_CHECK(145); SNK_GC_WITH(unpacked145_8);
+        list<Int> items145_8 = list<Int>::to_fill();  SNK_KEEP(items145_8);
         Int part_item;  SNK_KEEP(part_item);
         // L145: a, b = k.keeper()
         Iterator<Int>* generator_1 = unpacked145_8;  SNK_KEEP(generator_1);
@@ -656,23 +661,24 @@ list<Int> by_unpack()
                 break;
             }
         }
-                SNK_KEEP(part_item); SNK_CHECK(145);
+                SNK_KEEP(part_item); SNK_DROP(generator_1); SNK_CHECK(145);
         if (py::len(items145_8) < 2) {
             // L145: a, b = k.keeper()
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("not enough values to unpack (expected 2, got ",
-                    py::len(items145_8), ")"))), 145);
+            missed = true;
+            return;
         }
         if (py::len(items145_8) > 2) {
             // L145: a, b = k.keeper()
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(str("too many values to unpack (expected 2)"))), 145);
+            missed = true;
+            return;
         }
-                SNK_DROP(generator_1, unpacked145_8);
         Int a = items145_8.unchecked(0);
         Int b = items145_8.unchecked(1);  SNK_DROP(items145_8);
     } SNK_EXCEPT(ValueError) {
+        missed = true;
     } SNK_END_TRY
+    if (missed) {
+    }
     // L148: return rest(k)
     list<Int> rest_1 = generator_kept_elsewhere::rest(k);
             SNK_DROP(k); SNK_CHECK(148); SNK_GC_WITH(rest_1);

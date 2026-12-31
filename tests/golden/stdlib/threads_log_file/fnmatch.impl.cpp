@@ -30,6 +30,7 @@ import snakehead_sys;
 namespace snk::fnmatch {
 
 namespace py = snakehead;
+using py::dict, py::str;
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top()
@@ -37,6 +38,10 @@ void snk_h_top()
     ::snk::snakehead_sys::snk_h_init();
 
     ::snk::snakehead_pattern::snk_h_init();
+
+    py::store_global(fnmatch::_kept,
+            py::stored_global<dict<str, ::snk::snakehead_pattern::Pattern*>>(
+            dict<str, ::snk::snakehead_pattern::Pattern*>()));
 }
 
 // The module's initialisation (../../stdlib/fnmatch.py's top): it runs once, at the first import of
@@ -46,6 +51,11 @@ void snk_h_init()
     static constinit py::threading::Import done;
     if (!done.begin()) {
         return;
+    }
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
     done.end(!py::raised());

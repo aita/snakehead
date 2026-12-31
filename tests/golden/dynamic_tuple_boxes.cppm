@@ -63,15 +63,15 @@ struct Place : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any p{};
 inline Any xs{};
 inline Any ys{};
+inline std::pair<Int, Int> p{};
 inline Place* b{};
 inline Place* c{};
 inline std::pair<double, Int> nan{};
 
 // L9: def pick(k, a, b):
-SNK_SMALL Any pick(Int k, Any a, str b);
+SNK_SMALL Any pick(Int k, std::pair<Int, Int> a, str b);
 
 // L26: def rows(n: int) -> list[tuple[int, ...]]:
 SNK_SMALL list<tuple_of<Int>> rows(Int n);
@@ -82,9 +82,9 @@ SNK_SMALL Optional<list<tuple_of<Int>>> same(Optional<list<tuple_of<Int>>> x);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, p);
     py::trace(tracer, xs);
     py::trace(tracer, ys);
+    py::trace(tracer, p);
     py::trace(tracer, b);
     py::trace(tracer, c);
     py::trace(tracer, nan);

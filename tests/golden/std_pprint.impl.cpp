@@ -29,7 +29,7 @@ void main()
 {
     SNK_DEF("main", 8, void);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     for (std::int64_t x = 0; x < 20; x++) {  SNK_GC_WITH(comp);
         comp.append(py::box(Int(x * 1111)));  SNK_CHECK(9);
     }
@@ -43,7 +43,7 @@ void main()
             py::box(
             dict<str, Any>{
             {"nested", py::box(list<Any>{py::box(Int(1)), py::box(2.5), Any(), py::box(true)})},
-            {"empty", py::box(list<Any>())}, {"long", py::box(str("x") * 90)}})}};
+            {"empty", py::box(list<Any>::to_fill())}, {"long", py::box(str("x") * 90)}})}};
             SNK_KEEP(data); SNK_GC();
     ::snk::pprint::pprint(py::box(data), Any(), 1, 80, Optional<Int>{py::nothing}, false, true,
             false);  SNK_CHECK_GC(15);

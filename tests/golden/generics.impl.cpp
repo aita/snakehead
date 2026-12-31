@@ -129,7 +129,7 @@ void main()
             SNK_DROP(units); SNK_CHECK(85);
     Int first_3 = generics::first<Int>(map_list_5);  SNK_CHECK(85);
     py::print(first_3);  SNK_CHECK_GC(85);
-    list<Int> empty;
+    list<Int> empty = list<Int>::to_fill();
     // L87: print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else
     //         last(empty))
     Int snk_u_1 = py::len(py::sys::argv);  SNK_KEEP(snk_u_1);

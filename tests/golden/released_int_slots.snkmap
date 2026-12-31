@@ -79,38 +79,38 @@ f 161 167 89 __init__
 172 95 return v + 1
 176 98 def heavy(self, q: int) -> int:
 180 99 self.pad = []
-182 100 gc.collect()
-183 101 gc.collect()
-184 102 self.five = [Five(i) for i in range(20000)]
-192 103 gc.collect()
-193 104 self.five = []
-194 105 gc.collect()
-195 106 self.one = [One(i) for i in range(20000)]
-203 107 gc.collect()
-204 108 self.one = []
-205 109 return q
-f 177 206 98 heavy
-209 66 def products(a: int, k: Keep, rounds: int) -> int:
-213 67 t = 0
-217 68 for _ in range(rounds):
-230 69 q = a * a * k.f(a) * k.f(a)
-235 70 t += k.f(q)
-244 69 q = a * a * k.f(a) * k.f(a)
-249 70 t += k.f(q)
-254 71 return t
-f 210 255 66 products
-258 112 def paged(a: int, k: Pages) -> int:
-262 113 t = 0
-263 114 for _ in range(3):
-266 115 k.pad = [a * a * a + j for j in range(300)]
-271 116 q = a * a * k.f(a) * k.f(a)
-273 117 t += k.heavy(q)
-277 118 return t
-f 259 278 112 paged
-281 121 def main() -> None:
-292 122 for e in range(20, 81, 10):
-298 123 print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True), 2) % 1000003)
-312 124 k = Pages()
-313 125 for e in (100, 300, 500, 600, 1300, 1500):
-318 126 print(e, paged(2**e, k) % 1000003)
-f 282 324 121 main
+181 100 gc.collect()
+182 101 gc.collect()
+183 102 self.five = [Five(i) for i in range(20000)]
+191 103 gc.collect()
+192 104 self.five = []
+193 105 gc.collect()
+194 106 self.one = [One(i) for i in range(20000)]
+202 107 gc.collect()
+203 108 self.one = []
+204 109 return q
+f 177 205 98 heavy
+208 66 def products(a: int, k: Keep, rounds: int) -> int:
+212 67 t = 0
+216 68 for _ in range(rounds):
+229 69 q = a * a * k.f(a) * k.f(a)
+234 70 t += k.f(q)
+243 69 q = a * a * k.f(a) * k.f(a)
+248 70 t += k.f(q)
+253 71 return t
+f 209 254 66 products
+257 112 def paged(a: int, k: Pages) -> int:
+261 113 t = 0
+262 114 for _ in range(3):
+265 115 k.pad = [a * a * a + j for j in range(300)]
+270 116 q = a * a * k.f(a) * k.f(a)
+272 117 t += k.heavy(q)
+276 118 return t
+f 258 277 112 paged
+280 121 def main() -> None:
+291 122 for e in range(20, 81, 10):
+297 123 print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True), 2) % 1000003)
+311 124 k = Pages()
+312 125 for e in (100, 300, 500, 600, 1300, 1500):
+317 126 print(e, paged(2**e, k) % 1000003)
+f 281 323 121 main

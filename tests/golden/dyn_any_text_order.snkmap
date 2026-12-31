@@ -1,29 +1,30 @@
 snakehead-sourcemap 1
 file dyn_any_text_order.cppm dyn_any_text_order.py
-26 8 class A:
+27 8 class A:
 file dyn_any_text_order.impl.cpp dyn_any_text_order.py
-g 24
-30 9 def __init__(self, n):
-32 10 self.n = n
-36 12 def __repr__(self):
-41 14 g = A(self.n + 1)
-44 15 return f"A{self.n}"
-f 37 46 12 __repr__
-49 18 def show(x, y):
-54 19 print(x, g, y)
-59 20 print([x], g, sep="-")
-64 21 print(f"{x} {g} {y}", "%s %d %s" % (x, 1, g), "{} {}".format(x, g))
-f 50 80 18 show
-83 0 
-90 4 g = None
-91 5 seen = []
-93 24 g = A(1)
-96 25 for v in (A(5), 3, "s", [A(7)], None, 2.5):
-110 26 show(v, g)
-114 27 seen.append(g)
-116 28 seen.append("t")
-119 29 print(seen[0], g, seen[1])
-f 84 126 1 <module>
-130 0 
-g 174
-g 178
+g 25
+31 9 def __init__(self, n):
+33 10 self.n = n
+37 12 def __repr__(self):
+42 14 g = A(self.n + 1)
+45 15 return f"A{self.n}"
+f 38 47 12 __repr__
+50 18 def show(x, y):
+55 19 print(x, g, y)
+61 20 print([x], g, sep="-")
+66 21 print(f"{x} {g} {y}", "%s %d %s" % (x, 1, g), "{} {}".format(x, g))
+f 51 84 18 show
+87 4 g = None
+93 5 seen = []
+96 24 g = A(1)
+99 25 for v in (A(5), 3, "s", [A(7)], None, 2.5):
+114 26 show(v, g)
+119 27 seen.append(g)
+122 28 seen.append("t")
+125 29 print(seen[0], g, seen[1])
+f 88 134 1 <module>
+138 4 g = None
+g 182
+183 4 g = None
+g 186
+187 4 g = None

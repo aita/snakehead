@@ -25,7 +25,7 @@ constexpr const char* snk_file_ = "dynamic_class_named_as_std.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held20, (Any) held20_2, (Int) attribute_value_5, (Int) held20_3);
+    SNK_ROOTS((Int) held20, (Any) held20_2, (Int) attribute_value_5, (Int) held20_3);
 
     ::snk::csv::snk_h_init();
     dynamic_class_named_as_std::snk_u_Zudyncls_excelZd_delimiter =
@@ -61,7 +61,8 @@ void snk_h_top()
     py::print(dynamic_class_named_as_std::snk_u_Zudyncls_excelZd_delimiter, ",", attribute_value_3);
             SNK_CHECK_GC(19);
     // L20: print(Dialect.quoting, Dialect.strict, csv.excel.quoting, csv.excel().quoting)
-    Any held20 = dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_quoting;  SNK_KEEP(held20);
+    Int held20 = py::unbox_int(dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_quoting,
+            nullptr);  SNK_KEEP(held20); SNK_CHECK_GC(20);
     Any held20_2 = dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_strict;  SNK_KEEP(held20_2);
     ::snk::csv::_core::excel* attribute_of_5 = py::make<::snk::csv::_core::excel>();
     Int attribute_value_5;
@@ -76,7 +77,7 @@ void snk_h_top()
     }
     Int held20_3 = attribute_value_5;  SNK_KEEP(held20_3);
     py::print_in_turn(held20, held20_2, ::snk::csv::_core::excel::snk_h_value_quoting, held20_3);
-            SNK_DROP(held20_2, held20); SNK_CHECK_GC(20);
+            SNK_DROP(held20_2); SNK_CHECK_GC(20);
 }
 
 // The module's initialisation (dynamic_class_named_as_std.py's top): it runs once, at the first

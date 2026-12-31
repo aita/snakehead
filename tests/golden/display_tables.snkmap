@@ -48,32 +48,32 @@ f 161 190 77 rows_of_words
 268 104 print(seen)
 270 106 print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
 287 107 print(
-313 111 print(
-341 114 for n, name in [
-357 124 if n % 3 == 0:
-358 125 print(n, name)
-363 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
-379 127 print(rows_of_words())
-381 128 try:
-383 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
-l 382 387
-389 131 print(e)
+301 111 print(
+329 114 for n, name in [
+345 124 if n % 3 == 0:
+346 125 print(n, name)
+351 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
+355 127 print(rows_of_words())
+357 128 try:
+359 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
+l 358 363
+365 131 print(e)
+l 364 367
+368 132 try:
+370 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
+l 369 387
+389 135 print(e)
 l 388 391
-392 132 try:
-394 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
-l 393 411
-413 135 print(e)
-l 412 415
-f 194 416 85 main
-419 7 CODES = {
-427 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
-432 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
-440 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
-453 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
-455 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
-468 24 FLAGS = [True, False, True, True, False, False, True, False]
-481 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
-f 420 484 1 <module>
-488 7 CODES = {
-507 85 def main() -> None:
-512 139 main()
+f 194 392 85 main
+395 7 CODES = {
+403 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
+408 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
+416 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
+429 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
+431 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
+444 24 FLAGS = [True, False, True, True, False, False, True, False]
+457 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
+f 396 460 1 <module>
+464 7 CODES = {
+483 85 def main() -> None:
+488 139 main()

@@ -1,0 +1,5 @@
+half: may raise ValueError; noalloc
+f: noraise; noalloc
+g: may raise ValueError; may allocate: line 18 makes an int that has no range (`f(k)` is a call's result of plain int), which may be a big int, which allocates
+$init: may raise ValueError; may allocate: line 25 calls g, which makes an int that has no range (`f(k)` is a call's result of plain int), which may be a big int, which allocates (line 18)
+$start: may raise ValueError; may allocate: line 25 calls $init, which calls g, which makes an int that has no range (`f(k)` is a call's result of plain int), which may be a big int, which allocates (line 18)

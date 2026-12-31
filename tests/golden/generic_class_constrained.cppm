@@ -72,7 +72,7 @@ template <class T>
 struct Acc : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items{};
+    list<T> items = snakehead::unfilled<snakehead::list<T>>();
 
     // L28: def __init__(self, first: T) -> None:
     SNK_SMALL void init_(T first);

@@ -212,7 +212,7 @@ void tracks()
 {
     SNK_DEF("tracks", 60, void);
 
-    list<Lap*> comp;
+    list<Lap*> comp = list<Lap*>::to_fill();
             SNK_ROOTS(comp, (list<Lap*>) laps, (list<str>) comp_2, (Lap*) t, (Lap*) item_1,
                     (Int) snk_u, (vectors::Track*) track_1, (vectors::Vec*) end_2, (str) text_2,
                     (Loop*) loop_1);
@@ -228,7 +228,7 @@ void tracks()
     motion::garbage(5);  SNK_CHECK(62);
     // L63: print([text(t.end()) for t in laps], laps[-1].laps, text(Track().end()),
     //         text(Loop(3.0).twice()))
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(laps));  SNK_KEEP(comp_2);
     for (Lap* t : laps) {  SNK_KEEP(t); SNK_GC_POLL(63);
         vectors::Vec* end_1 = py::host_call([](const auto& o, auto... a) { return o->end(a...); },
                 t);  SNK_CHECK(63);
@@ -569,7 +569,7 @@ void arithmetic()
     str text_9 = motion::text(_sub_2);  SNK_KEEP(text_9); SNK_CHECK(127);
     py::print(longer_2, text_9);  SNK_CHECK_GC(127);
     // L128: print([text(a + b * float(k)) for k in range(4) if (a + b * float(k)).x > 1.0])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(128);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -643,7 +643,7 @@ void arithmetic()
         }
     }
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<double>());  SNK_CHECK_GC(129);
+        max_of_comp = py::list_max(list<double>::to_fill());  SNK_CHECK_GC(129);
     }
     py::print(sum_of_comp, max_of_comp);  SNK_GC();
     vectors::Vec* total = py::host_call_allocating(
@@ -782,7 +782,7 @@ void in_place()
             SNK_DROP(text_4, text_5, v, vec_1, vec_2); SNK_CHECK_GC(157);
     path.set(-2, aug_item157_4);  SNK_DROP(aug_item157_4);
     // L158: print([text(p) for p in path])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(path));  SNK_KEEP(comp);
     for (vectors::Vec* p : path) {  SNK_KEEP(p); SNK_GC_POLL(158);
         str text_6 = motion::text(p);  SNK_CHECK(158);
         comp.append(text_6);
@@ -1098,7 +1098,7 @@ void unpacking()
         }
     }
     // L196: print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     vectors::Vec* vec_3 = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 1.0, 2.0);
             SNK_KEEP(vec_3); SNK_GC();
@@ -1161,7 +1161,7 @@ void unpacking()
     vectors::Cell* c = unpacked198_3;  SNK_KEEP(c);
     py::print(a->row, b->row, c->row);  SNK_CHECK_GC(199);
     vectors::Row* unpacked200_4 = row;  SNK_KEEP(unpacked200_4);
-    list<vectors::Cell*> comp_2;  SNK_KEEP(comp_2);
+    list<vectors::Cell*> comp_2 = list<vectors::Cell*>::to_fill();  SNK_KEEP(comp_2);
     vectors::Row* container200_19 = unpacked200_4;  SNK_KEEP(container200_19);
     // L200: row
     Int index200_19_from_1 = Int(0);
@@ -1265,7 +1265,7 @@ void unpacking()
     }
     // L208: print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
     Int snk_u_2 = c->row;  SNK_KEEP(snk_u_2);
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3 = list<double>::to_fill();  SNK_KEEP(comp_3);
     vectors::Vec* container208_22 = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 5.0, 6.0);
             SNK_KEEP(container208_22); SNK_GC();

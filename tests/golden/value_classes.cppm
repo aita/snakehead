@@ -150,7 +150,7 @@ struct Body : Object {
     static const py::Descriptor descriptor;
     Vec at{};
     Optional<Vec> last{};
-    list<Vec> trail{};
+    list<Vec> trail = py::unfilled<list<Vec>>();
 
     // L89: def __init__(self, at: Vec) -> None:
     SNK_SMALL void init_(const Vec& at);

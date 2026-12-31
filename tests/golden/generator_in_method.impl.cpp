@@ -34,7 +34,7 @@ list<Int> Box::items()
     SNK_DEF("items", 10, list<Int>);
 
     fn<Iterator<Int>*()> g = g_closure_0{};
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int x;  SNK_ROOTS(g, comp, x, (Iterator<Int>*) generator_1);
     // L13: [x for x in g()]
     Iterator<Int>* result_1 = g();  SNK_DROP(g); SNK_CHECK(13); SNK_GC_WITH(result_1);
@@ -61,7 +61,7 @@ list<Int> Box::below()
                     (list<Int>) comp_2, (Int) x_2, (Iterator<Int>*) generator_2);
     fn<Iterator<Int>*(Int)> g = py::in_frame(g_frame.make(g_closure_1{_gen_self}));
     // L20: return [x for x in g(0)] + [x for x in g(1)]
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int x;  SNK_KEEP(x);
     Iterator<Int>* result_1 = g(Int(0));  SNK_CHECK(20); SNK_GC_WITH(result_1);
     Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1);
@@ -73,7 +73,7 @@ list<Int> Box::below()
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(20);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int x_2;  SNK_KEEP(x_2);
     Iterator<Int>* result_2 = g(Int(1));  SNK_CHECK(20); SNK_GC_WITH(result_2);
     Iterator<Int>* generator_2 = result_2;  SNK_KEEP(generator_2);
@@ -113,7 +113,7 @@ g_gen::g_gen() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool g_gen::snk_h_step(Int& out)
 {
-    SNK_PART_OF("g_gen", 11);
+    SNK_PART_OF("g", 11);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -165,7 +165,7 @@ g_gen2::g_gen2(Box* _gen_self, Int start) : _gen_self(_gen_self), start(start) {
 // The machine: runs to the next yield (true) or to the end (false).
 bool g_gen2::snk_h_step(Int& out)
 {
-    SNK_PART_OF("g_gen2", 16);
+    SNK_PART_OF("g", 16);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);

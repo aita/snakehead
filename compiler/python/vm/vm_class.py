@@ -41,6 +41,7 @@ from hir.hir import (
     is_default_text,
 )
 from semantic.unset import vars_order
+from syntax.made import written_name
 from syntax.own_member import MARK
 from vm.image import Unsupported, float_bits, text, u8, u32, ztext
 from vm.vm_code import Code, Frame, emit_func
@@ -120,7 +121,7 @@ def compile_dc_init(g: Gen, file: str, c: Cls) -> None:
         code.abc(CALL, base, 1 + len(given), 0)
         code.word(g.image.funcrefs.intern(mlink(g, c, post)))
     code.abc(RET0, 0, 0, 0)
-    name = generic_of(c).name + ".__init__"
+    name = written_name(generic_of(c).name) + ".__init__"
     # its parameters' names and defaults, for dynamic code's calls of the class (a default_factory's value is none of
     # the image's constants: such a call must pass it)
     params: list[Param] = []
@@ -443,9 +444,10 @@ def emit_class(g: Gen, c: Cls) -> None:
     if module == "re._constants":
         module = "re"  # re.PatternError's own __module__
     text(b, class_link(g, c).encode("utf-8"))
-    text(b, d.name.encode("utf-8"))
+    text(b, written_name(d.name).encode("utf-8"))
     text(b, ("__main__" if module == "" else module).encode("utf-8"))
-    text(b, (c.name if module == "" else f"{module}.{c.name}").encode("utf-8"))
+    shown = written_name(c.name)
+    text(b, (shown if module == "" else f"{module}.{shown}").encode("utf-8"))
     above = base_of(g, c)
     base_link = "" if above is None else class_link(g, above)
     text(b, base_link.encode("utf-8"))

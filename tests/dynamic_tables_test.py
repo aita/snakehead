@@ -70,10 +70,10 @@ def check(snakehead: Path, clang: str, pchs: dict[bool, Path], work: Path, file:
     (d / file.name).write_text(with_import(file.read_text(encoding="utf-8")), encoding="utf-8")
     (d / f"{PROBE}.py").write_text("# snakehead: dynamic\nx = 1\n", encoding="utf-8")
     env = dict(os.environ, SNAKEHEADPATH=str(file.parent))
-    r = subprocess.run([str(snakehead), "cpp", str(d / file.name), "--no-modules", "--no-ast-compare", "-o", str(d / "cpp")],
+    r = subprocess.run([str(snakehead), "emit", "cpp", str(d / file.name), "--cxx-modules=off", "-X", "no-ast-compare", "-o", str(d / "cpp")],
                        capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env=env)
     if r.returncode != 0:
-        return f"snakehead cpp: {(r.stdout + r.stderr)[-1500:]}"
+        return f"snakehead emit cpp: {(r.stdout + r.stderr)[-1500:]}"
     for cpp in sorted((d / "cpp").glob("*.cpp")):
         r = subprocess.run([clang, *FLAGS, *(THREADS if threads else []), "-fsyntax-only", "-include-pch", str(pchs[threads]), f"-I{d / 'cpp'}", str(cpp)],
                            capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
@@ -92,7 +92,7 @@ def many_classes(snakehead: Path, work: Path) -> str:
     (d / f"{PROBE}.py").write_text("# snakehead: dynamic\ndef total(xs):\n    print(sum([x.v for x in xs]))\n", encoding="utf-8")
     (d / "many.py").write_text(f"from {PROBE} import total\n\n\n" + "\n\n".join(classes) + "\n\ntotal(["
                                + ", ".join(f"C{i}({i})" for i in range(n)) + "])\n", encoding="utf-8")
-    r = subprocess.run([str(snakehead), "run", str(d / "many.py"), "-o", str(d / "build")],
+    r = subprocess.run([str(snakehead), "run", "--native", str(d / "many.py"), "--build-dir", str(d / "build")],
                        capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
     return "" if (r.returncode, r.stdout) == (0, f"{sum(range(n))}\n") else f"exit {r.returncode}: {(r.stdout + r.stderr)[-1500:]}"
 

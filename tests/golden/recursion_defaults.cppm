@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module recursion_defaults;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::recursion_defaults {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::Optional;
 
 }  // namespace snk::recursion_defaults
 
@@ -63,7 +64,8 @@ Any through(Int x, Any acc = Any());
 Any grown(Any xs, Any acc = Any::of_type(&py::dyn::omitted));
 
 // L15: def swapped(x, a=None, b=None):
-Any swapped(Int x, Any a = Any(), Any b = Any());
+bool swapped(Int x, Optional<Int> a = Optional<Int>{py::nothing},
+        Optional<Int> b = Optional<Int>{py::nothing});
 
 // L26: def main():
 void main();

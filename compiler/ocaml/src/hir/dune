@@ -1,3 +1,3 @@
 (library
  (name hir)
- (libraries syntax))
+ (libraries syntax h1))

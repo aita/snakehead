@@ -38,14 +38,12 @@ void show(Any f, tuple_of<Any> _dyn_a)
     SNK_DEF("show", 6, void);
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
-    Any r = py::dyn::unbound();
-            SNK_ROOTS(f, _dyn_a, a, r, (Any) tmp_1, (Any) tmp_2, (str) tmp_4, (str) tmp_5);
+    Any r = py::dyn::unbound();  SNK_ROOTS(f, _dyn_a, a, r, (Any) tmp_1, (str) tmp_4, (str) tmp_5);
     SNK_TRY {
         // L7: r = f(*a)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(7); SNK_GC_WITH(tmp_3);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(7);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(7); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(7);
         r = tmp_3;  SNK_KEEP(r);
     } SNK_EXCEPT(Exception, e) {
         // L8: r = type(e).__name__ + ": " + str(e)
@@ -361,13 +359,27 @@ Any lambda_closure_24::operator()(Any m)
     return py::box(str("é"));
 }
 
-Any lambda_closure_25::operator()()
+Any lambda_closure_25::operator()(Any m)
+{
+    SNK_DEF("<lambda>", 21, Any);
+
+    return py::box(str("é"));
+}
+
+Any lambda_closure_26::operator()(Any m)
+{
+    SNK_DEF("<lambda>", 21, Any);
+
+    return py::box(str("é"));
+}
+
+Any lambda_closure_27::operator()()
 {
     SNK_DEF("<lambda>", 21, Any);
 
     // L21: re.sub("a", lambda m: "é", "ñañ")
     Any pattern = py::box(str("a"));  SNK_GC_WITH(pattern);  SNK_ROOTS(pattern, (Any) tmp_1);
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_24{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_26{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"m", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>.<locals>.<lambda>", ps, 1};
@@ -379,7 +391,7 @@ Any lambda_closure_25::operator()()
     return sub_1;
 }
 
-Any lambda_closure_26::operator()()
+Any lambda_closure_28::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -392,7 +404,7 @@ Any lambda_closure_26::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_27::operator()()
+Any lambda_closure_29::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
 
@@ -403,14 +415,14 @@ Any lambda_closure_27::operator()()
     return py::box(tmp_1);
 }
 
-Any lambda_closure_28::operator()()
+Any lambda_closure_30::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
 
     static constinit const py::dyn::Site site_finditer_1{"finditer"};
     static constinit const py::dyn::Site site_span_1{"span"};
     // L22: [m.span() for m in p.finditer("a1 b")]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any m;  SNK_ROOTS(comp, m, (py::dyn::Loop) loop_1);
     // L22: [m.span() for m in p.finditer("a1 b")]
     Any tmp_1 = py::dyn::callmethod(site_finditer_1, dynamic_re_values::p, {py::box(str("a1 b"))});
@@ -425,7 +437,7 @@ Any lambda_closure_28::operator()()
     return py::box(comp);
 }
 
-Any lambda_closure_29::operator()()
+Any lambda_closure_31::operator()()
 {
     SNK_DEF("<lambda>", 23, Any);  SNK_ROOTS((Any) boolop);
 
@@ -440,7 +452,7 @@ Any lambda_closure_29::operator()()
     return boolop;
 }
 
-Any lambda_closure_30::operator()()
+Any lambda_closure_32::operator()()
 {
     SNK_DEF("<lambda>", 23, Any);
 
@@ -453,7 +465,7 @@ Any lambda_closure_30::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_31::operator()()
+Any lambda_closure_33::operator()()
 {
     SNK_DEF("<lambda>", 23, Any);
 
@@ -515,7 +527,7 @@ void snk_h_top()
     dynamic_re_values::show(tmp_2, tuple_of<Any>{py::box(py::bytes_literal<"x">())});
             SNK_CHECK_GC(11);
     Any tmp_3 = py::dyn::getattr(site_sub_1, dynamic_re_values::p);  SNK_KEEP(tmp_3); SNK_CHECK(11);
-    Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_4 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"m", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -523,7 +535,7 @@ void snk_h_top()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(11);
     dynamic_re_values::show(tmp_3, tuple_of<Any>{tmp_4, py::box(str("ab"))});  SNK_CHECK_GC(11);
     Any tmp_5 = py::dyn::getattr(site_sub_2, dynamic_re_values::p);  SNK_KEEP(tmp_5); SNK_CHECK(11);
-    Any tmp_6 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_6 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"m", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -559,13 +571,13 @@ void snk_h_top()
     Any tmp_14 = py::dyn::getattr(site_groupdict_1, dynamic_re_values::m);
             SNK_KEEP(tmp_14); SNK_CHECK(13);
     dynamic_re_values::show(tmp_14, tuple_of<Any>());  SNK_CHECK_GC(13);
-    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_15 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_15); SNK_CHECK_GC(13);
     dynamic_re_values::show(tmp_15, tuple_of<Any>());  SNK_CHECK_GC(13);
-    Any tmp_16 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_16 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -573,7 +585,7 @@ void snk_h_top()
     dynamic_re_values::show(tmp_16, tuple_of<Any>());  SNK_CHECK_GC(13);
     // L14: show(lambda: (m.pos, m.endpos, m.lastindex, m.lastgroup, m.string, m.regs, m.start("a"),
     //         m.end(2)))
-    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_17 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_4{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -604,7 +616,7 @@ void snk_h_top()
     dynamic_re_values::show(tmp_20, tuple_of<Any>{dynamic_re_values::p});  SNK_CHECK(15);
     Any tmp_21 = py::box(&py::type_type);  SNK_KEEP(tmp_21); SNK_CHECK_GC(15);
     dynamic_re_values::show(tmp_21, tuple_of<Any>{dynamic_re_values::m});  SNK_CHECK(15);
-    Any tmp_22 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
+    Any tmp_22 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_5{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -623,19 +635,19 @@ void snk_h_top()
             : py::dyn::to_int(a[1])); if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_23); SNK_CHECK_GC(16);
     dynamic_re_values::show(tmp_23, tuple_of<Any>{py::box(Int(3))});  SNK_CHECK_GC(16);
-    Any tmp_24 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
+    Any tmp_24 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_6{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_24); SNK_CHECK_GC(16);
     dynamic_re_values::show(tmp_24, tuple_of<Any>());  SNK_CHECK_GC(16);
-    Any tmp_25 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
+    Any tmp_25 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_7{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_25); SNK_CHECK_GC(16);
     dynamic_re_values::show(tmp_25, tuple_of<Any>());  SNK_CHECK_GC(16);
-    Any tmp_26 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
+    Any tmp_26 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_8{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -643,19 +655,19 @@ void snk_h_top()
     dynamic_re_values::show(tmp_26, tuple_of<Any>());  SNK_CHECK_GC(16);
     // L17: show(lambda: isinstance(p, re.Pattern)); show(lambda: isinstance(m, re.Match));
     //         show(lambda: bool(m))
-    Any tmp_27 = py::dyn::function(fn<Any()>(lambda_closure_9{}),
+    Any tmp_27 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_9{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_27); SNK_CHECK_GC(17);
     dynamic_re_values::show(tmp_27, tuple_of<Any>());  SNK_CHECK_GC(17);
-    Any tmp_28 = py::dyn::function(fn<Any()>(lambda_closure_10{}),
+    Any tmp_28 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_10{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_28); SNK_CHECK_GC(17);
     dynamic_re_values::show(tmp_28, tuple_of<Any>());  SNK_CHECK_GC(17);
-    Any tmp_29 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
+    Any tmp_29 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_11{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -674,13 +686,13 @@ void snk_h_top()
             : py::dyn::to_int(a[1])); if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_30); SNK_CHECK_GC(18);
     dynamic_re_values::show(tmp_30, tuple_of<Any>{py::box(str("("))});  SNK_CHECK_GC(18);
-    Any tmp_31 = py::dyn::function(fn<Any()>(lambda_closure_12{}),
+    Any tmp_31 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_12{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_31); SNK_CHECK_GC(18);
     dynamic_re_values::show(tmp_31, tuple_of<Any>());  SNK_CHECK_GC(18);
-    Any tmp_32 = py::dyn::function(fn<Any()>(lambda_closure_13{}),
+    Any tmp_32 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_13{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -689,19 +701,19 @@ void snk_h_top()
     // L19: show(lambda: re.compile(rb"\d+").findall(b"1 22")); show(lambda:
     //         re.compile(b"a").sub(b"x", bytearray(b"aba"))); show(lambda:
     //         re.compile(b"a").match("a"))
-    Any tmp_33 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
+    Any tmp_33 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_14{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_33); SNK_CHECK_GC(19);
     dynamic_re_values::show(tmp_33, tuple_of<Any>());  SNK_CHECK_GC(19);
-    Any tmp_34 = py::dyn::function(fn<Any()>(lambda_closure_15{}),
+    Any tmp_34 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_15{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_34); SNK_CHECK_GC(19);
     dynamic_re_values::show(tmp_34, tuple_of<Any>());  SNK_CHECK_GC(19);
-    Any tmp_35 = py::dyn::function(fn<Any()>(lambda_closure_16{}),
+    Any tmp_35 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_16{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -709,25 +721,25 @@ void snk_h_top()
     dynamic_re_values::show(tmp_35, tuple_of<Any>());  SNK_CHECK_GC(19);
     // L20: show(lambda: p.split("a1b2")); show(lambda: p.findall("a1b2c")); show(lambda:
     //         re.findall(r"\d", "a1b2")); show(lambda: re.split(",", "a,b,c", maxsplit=1))
-    Any tmp_36 = py::dyn::function(fn<Any()>(lambda_closure_17{}),
+    Any tmp_36 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_17{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_36); SNK_CHECK_GC(20);
     dynamic_re_values::show(tmp_36, tuple_of<Any>());  SNK_CHECK_GC(20);
-    Any tmp_37 = py::dyn::function(fn<Any()>(lambda_closure_18{}),
+    Any tmp_37 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_18{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_37); SNK_CHECK_GC(20);
     dynamic_re_values::show(tmp_37, tuple_of<Any>());  SNK_CHECK_GC(20);
-    Any tmp_38 = py::dyn::function(fn<Any()>(lambda_closure_19{}),
+    Any tmp_38 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_19{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_38); SNK_CHECK_GC(20);
     dynamic_re_values::show(tmp_38, tuple_of<Any>());  SNK_CHECK_GC(20);
-    Any tmp_39 = py::dyn::function(fn<Any()>(lambda_closure_20{}),
+    Any tmp_39 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_20{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -735,25 +747,25 @@ void snk_h_top()
     dynamic_re_values::show(tmp_39, tuple_of<Any>());  SNK_CHECK_GC(20);
     // L21: show(lambda: p.sub(r"\2", "a1b", count=1)); show(lambda: re.subn("a", "b", "aaa", 2));
     //         show(lambda: re.escape("a.b")); show(lambda: re.sub("a", lambda m: "é", "ñañ"))
-    Any tmp_40 = py::dyn::function(fn<Any()>(lambda_closure_21{}),
+    Any tmp_40 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_21{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_40); SNK_CHECK_GC(21);
     dynamic_re_values::show(tmp_40, tuple_of<Any>());  SNK_CHECK_GC(21);
-    Any tmp_41 = py::dyn::function(fn<Any()>(lambda_closure_22{}),
+    Any tmp_41 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_22{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_41); SNK_CHECK_GC(21);
     dynamic_re_values::show(tmp_41, tuple_of<Any>());  SNK_CHECK_GC(21);
-    Any tmp_42 = py::dyn::function(fn<Any()>(lambda_closure_23{}),
+    Any tmp_42 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_23{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_42); SNK_CHECK_GC(21);
     dynamic_re_values::show(tmp_42, tuple_of<Any>());  SNK_CHECK_GC(21);
-    Any tmp_43 = py::dyn::function(fn<Any()>(lambda_closure_25{}),
+    Any tmp_43 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_27{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -761,19 +773,19 @@ void snk_h_top()
     dynamic_re_values::show(tmp_43, tuple_of<Any>());  SNK_CHECK_GC(21);
     // L22: show(lambda: {p: 1}[re.compile(r"(?P<a>\w)(\d)?")]); show(lambda: p == re.compile("a"));
     //         show(lambda: [m.span() for m in p.finditer("a1 b")])
-    Any tmp_44 = py::dyn::function(fn<Any()>(lambda_closure_26{}),
+    Any tmp_44 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_28{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_44); SNK_CHECK_GC(22);
     dynamic_re_values::show(tmp_44, tuple_of<Any>());  SNK_CHECK_GC(22);
-    Any tmp_45 = py::dyn::function(fn<Any()>(lambda_closure_27{}),
+    Any tmp_45 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_29{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_45); SNK_CHECK_GC(22);
     dynamic_re_values::show(tmp_45, tuple_of<Any>());  SNK_CHECK_GC(22);
-    Any tmp_46 = py::dyn::function(fn<Any()>(lambda_closure_28{}),
+    Any tmp_46 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_30{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -781,19 +793,19 @@ void snk_h_top()
     dynamic_re_values::show(tmp_46, tuple_of<Any>());  SNK_CHECK_GC(22);
     // L23: show(lambda: re.match("a", "b") or "none"); show(lambda: p.match("abc", 1).span());
     //         show(lambda: p.match("abc", pos=2, endpos=3).group())
-    Any tmp_47 = py::dyn::function(fn<Any()>(lambda_closure_29{}),
+    Any tmp_47 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_31{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_47); SNK_CHECK_GC(23);
     dynamic_re_values::show(tmp_47, tuple_of<Any>());  SNK_CHECK_GC(23);
-    Any tmp_48 = py::dyn::function(fn<Any()>(lambda_closure_30{}),
+    Any tmp_48 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_32{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_48); SNK_CHECK_GC(23);
     dynamic_re_values::show(tmp_48, tuple_of<Any>());  SNK_CHECK_GC(23);
-    Any tmp_49 = py::dyn::function(fn<Any()>(lambda_closure_31{}),
+    Any tmp_49 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_33{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -913,5 +925,9 @@ void lambda_closure_29::trace_fields(py::Tracer&) const {}
 void lambda_closure_30::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_31::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_32::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_33::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_re_values

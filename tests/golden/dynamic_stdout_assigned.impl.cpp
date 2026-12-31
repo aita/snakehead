@@ -72,7 +72,7 @@ str capture(Any f, tuple_of<Any> _dyn_a)
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
             SNK_ROOTS(f, _dyn_a, a, (::snk::io::TextIOBase*) saved, (::snk::io::StringIO*) buf,
-                    (Any) tmp_1, (Any) tmp_2);
+                    (Any) tmp_1);
     ::snk::io::TextIOBase* saved = ::snk::io::_now_sys_stdout();  SNK_KEEP(saved); SNK_CHECK(14);
     ::snk::io::StringIO* buf = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, ""}, Optional<str>{py::some, "\n"});
@@ -80,12 +80,10 @@ str capture(Any f, tuple_of<Any> _dyn_a)
     ::snk::io::_set_sys_stdout(buf);  SNK_CHECK(15);
     SNK_TRY {
         // L16: f(*a)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(16);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-        py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(16);
+                SNK_CHECK(16); SNK_GC_WITH(tmp_2);
+        py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(16);
     } SNK_FINALLY {
         ::snk::io::_set_sys_stdout(saved);  SNK_CHECK(17);
     } SNK_END_TRY
@@ -170,7 +168,7 @@ void snk_h_top()
             tuple_of<Any>{py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(capture_1); SNK_CHECK_GC(19);
     Any tmp_4 = py::box(capture_1);  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });

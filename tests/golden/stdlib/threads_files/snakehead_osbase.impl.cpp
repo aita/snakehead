@@ -49,6 +49,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(cons
         std::int64_t, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_look)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
@@ -275,6 +276,16 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexc
         return {};
     }
     return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+            static_cast<std::int64_t>(a0.low_bits())));
+}
+
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept
+{
+    if (!py::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_look(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
@@ -1711,9 +1722,9 @@ SNK_SMALL std::tuple<Int, Int, Int, Int, Int, Int, Int, Int, Int, Int> stat_resu
     return {py::load(this->st_mode), py::load(this->st_ino), py::load(this->st_dev),
             py::load(this->st_nlink), py::load(this->st_uid), py::load(this->st_gid),
             py::load(this->st_size), py::floordiv(
-            py::line_arg(py::load(this->st_atime_ns)), Int(1000000000)),
-                    py::floordiv(py::load(this->st_mtime_ns), Int(1000000000)),
-                    py::floordiv(py::load(this->st_ctime_ns), Int(1000000000))};
+            py::line_arg(py::load(this->st_atime_ns)), Int(1000000000)), py::floordiv(
+            py::line_arg(py::load(this->st_mtime_ns)), Int(1000000000)), py::floordiv(
+            py::line_arg(py::load(this->st_ctime_ns)), Int(1000000000))};
 }
 
 // L65: def __eq__(self, other: object) -> bool:
@@ -1755,11 +1766,12 @@ str stat_result::repr_()
                     tmp_9);
     str value_1 = py::format("os.stat_result(st_mode=", tmp_1, ", st_ino=", tmp_2, ", st_dev=",
             tmp_3, ", st_nlink=", tmp_4, ", st_uid=",
-            py::line_arg(tmp_5), ", st_gid=", tmp_6, ", st_size=", tmp_7, ", st_atime=", tmp_8,
-                    ", st_mtime=",
-            py::line_arg(tmp_9), ", st_ctime=",
-                    py::floordiv(py::load(this->st_ctime_ns), Int(1000000000)), ")");
-            SNK_CHECK(74);
+            py::line_arg(tmp_5), ", st_gid=",
+            py::line_arg(tmp_6), ", st_size=",
+            py::line_arg(tmp_7), ", st_atime=",
+            py::line_arg(tmp_8), ", st_mtime=",
+            py::line_arg(tmp_9), ", st_ctime=", py::floordiv(
+            py::line_arg(py::load(this->st_ctime_ns)), Int(1000000000)), ")");  SNK_CHECK(72);
     return value_1;
 }
 
@@ -1911,8 +1923,8 @@ str Environ::repr_()
 
     py::Unrooted unrooted_;
     // L183: shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-    list<str> comp;
-    const bool comp_own_1 = comp.unshared();
+    list<str> comp = list<str>::to_fill();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (str) shown);
     {
@@ -2233,8 +2245,9 @@ void stat_result::trace_fields(py::Tracer& t) const
     py::trace(t, this->st_ctime_);
 }
 
-const py::GcType stat_result::gc_type{sizeof(stat_result), &py::trace_object<stat_result>, nullptr,
-        false, 0, &stat_result::descriptor};
+const py::GcType stat_result::gc_type =
+        py::by_words(py::GcType{sizeof(stat_result), &py::trace_object<stat_result>, nullptr, false,
+        0, &stat_result::descriptor});
 const py::Descriptor stat_result::descriptor{"snakehead_osbase.stat_result", nullptr,
         &stat_result::gc_type, "snakehead_osbase", py::type_id("snakehead_osbase", "stat_result"),
         py::Kind::Class, 0, py::object_offset_of<stat_result>};
@@ -2244,8 +2257,9 @@ void Environ::trace_fields(py::Tracer& t) const
     py::trace(t, this->_data);
 }
 
-const py::GcType Environ::gc_type{sizeof(Environ), &py::trace_object<Environ>, nullptr, false, 0,
-        &Environ::descriptor};
+const py::GcType Environ::gc_type =
+        py::by_words(py::GcType{sizeof(Environ), &py::trace_object<Environ>, nullptr, false, 0,
+        &Environ::descriptor});
 const py::Descriptor Environ::descriptor{"snakehead_osbase.Environ", nullptr, &Environ::gc_type,
         "snakehead_osbase", py::type_id("snakehead_osbase", "Environ"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Environ>};

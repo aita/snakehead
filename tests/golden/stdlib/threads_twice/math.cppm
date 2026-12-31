@@ -43,7 +43,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
-using py::Iterator;
+using py::Int, py::Iterator;
 
 }  // namespace snk::math
 
@@ -51,6 +51,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
@@ -85,6 +86,12 @@ inline SNK_SMALL bool isfinite(double x)
 //
 // Assumes IEEE-754 floating-point arithmetic.
 double fsum(Iterator<double>* seq);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

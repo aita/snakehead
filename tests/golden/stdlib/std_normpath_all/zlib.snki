@@ -1,0 +1,8 @@
+snakehead-interface 1
+module zlib (../../stdlib/zlib.py)
+imports 
+def _crc32(data: bytes, value: int) -> int: may allocate
+def _version(runtime: bool) -> str: may allocate
+def crc32(data: bytes, value: int) -> int: may allocate
+def $init() -> None: may allocate
+cpp-interface 60886fc7df9130292959909844e2036b

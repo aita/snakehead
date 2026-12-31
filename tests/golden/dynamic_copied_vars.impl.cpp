@@ -80,7 +80,7 @@ void snk_h_top()
                     (Any) held25, (Any) e_2, (Any) held25_2, (Any) e_3, (Any) tmp_3);
 
     ::snk::copy::snk_h_init();
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_copied_vars::c = py::stored_global<Any>(py::dyn::unbound());
 
     // L19: c = C()

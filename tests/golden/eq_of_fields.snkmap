@@ -38,41 +38,41 @@ f 113 130 49 has
 138 54 print(
 139 55 l.p == b,
 140 56 l.p == l.p,
-141 57 b == l.p,
-142 58 l.p != ob,
-143 59 ob == l.p,
-144 60 l.op == b,
-145 61 b == l.op,
-146 62 l.op == ob,
-147 63 l.op == l.p,
-148 64 l.p == l.op,
-149 66 print(l.q == l.p, l.p == l.q, l.q == l.qq, l.qq == l.q, l.qq == b)
-150 67 o = Own(1)
-152 68 print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
-f 134 162 53 go
-165 71 l = L()
-178 72 n = Node(1, Node(2, Node(1)))
-182 73 print(l.has(n))
-184 74 l.head = Node(1, Node(2, Node(1)))
-187 75 print(l.has(n), l.has(Node(1)))
-190 76 nn = n.next
-191 77 assert nn is not None
-195 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
-201 79 go(l, P(1), None)
-203 80 go(l, Q(1), P(1))
-205 81 t = (n, l.p)
-213 82 print(
-214 83 t == (l.head, l.p),
-215 82 print(
-216 83 t == (l.head, l.p),
-217 82 print(
-218 84 (l.p, 1) == (P(1), 1),
-220 82 print(
-221 85 [l.p] == [P(1)],
-222 82 print(
-223 86 {"a": l.head} == {"a": n},
-225 82 print(
-226 86 {"a": l.head} == {"a": n},
-227 82 print(
-f 166 230 1 <module>
-234 71 l = L()
+142 57 b == l.p,
+143 58 l.p != ob,
+144 59 ob == l.p,
+145 60 l.op == b,
+146 61 b == l.op,
+147 62 l.op == ob,
+148 63 l.op == l.p,
+150 64 l.p == l.op,
+152 66 print(l.q == l.p, l.p == l.q, l.q == l.qq, l.qq == l.q, l.qq == b)
+153 67 o = Own(1)
+155 68 print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
+f 134 165 53 go
+168 71 l = L()
+181 72 n = Node(1, Node(2, Node(1)))
+185 73 print(l.has(n))
+187 74 l.head = Node(1, Node(2, Node(1)))
+190 75 print(l.has(n), l.has(Node(1)))
+193 76 nn = n.next
+194 77 assert nn is not None
+198 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
+204 79 go(l, P(1), None)
+206 80 go(l, Q(1), P(1))
+208 81 t = (n, l.p)
+216 82 print(
+217 83 t == (l.head, l.p),
+218 82 print(
+219 83 t == (l.head, l.p),
+221 82 print(
+222 84 (l.p, 1) == (P(1), 1),
+224 82 print(
+225 85 [l.p] == [P(1)],
+226 82 print(
+227 86 {"a": l.head} == {"a": n},
+229 82 print(
+230 86 {"a": l.head} == {"a": n},
+231 82 print(
+f 169 234 1 <module>
+238 71 l = L()

@@ -331,7 +331,7 @@ bytes decompress(bytes data)
     SNK_LIB_FRAME(bytes);
 
     py::stack<BZ2Decompressor> bz2decompressor_obj;
-    list<bytes> results;
+    list<bytes> results = list<bytes>::to_fill();
             SNK_ROOTS_IN(py::ctx(), data, (py::stack<BZ2Decompressor>) bz2decompressor_obj, results,
                     (bytes) res);
     while (py::len(data) != 0) {

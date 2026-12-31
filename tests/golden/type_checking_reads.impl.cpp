@@ -24,7 +24,7 @@ import string;
 namespace snk::type_checking_reads {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::NameError, py::fn, py::list, py::str;
+using py::Int, py::NameError, py::list, py::str;
 
 constexpr const char* snk_file_ = "type_checking_reads.py";
 
@@ -54,7 +54,7 @@ double root()
 // L19: def is_template(o: int | Template) -> bool:
 bool is_template(std::variant<::snk::string::Template*, Int> o)
 {
-    SNK_DEF("is_template", 19, bool);
+    SNK_DEF_LEAF("is_template", 19, bool);
 
     // L20: Template
     SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'Template' is not defined"))), 20);
@@ -117,9 +117,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     py::stack<Holder> holder_obj;
-            SNK_ROOTS((py::stack<Holder>) holder_obj, (::snk::string::Template*) make_1,
-                    (list<double>) comp_2, (fn<double(double)>) snk_u,
-                    (Iterator<double>*) generator_1);
+            SNK_ROOTS((py::stack<Holder>) holder_obj, (::snk::string::Template*) make_1);
 
     SNK_TRY {
         // L37: print(root())
@@ -174,7 +172,7 @@ void snk_h_top()
 
     py::print(type_checking_reads::scale(1.5));  SNK_GC();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     {
         auto held = list<double>{1.0, 2.0};
         for (double pi : held) {  SNK_GC_WITH(comp, held); SNK_POLL(79);
@@ -183,16 +181,13 @@ void snk_h_top()
     }
     py::print(comp);  SNK_GC();
     // L80: print(list(map(lambda pi: pi + 1.0, [1.0])))
-    list<double> comp_2;  SNK_KEEP(comp_2);
-    double elt;
-    fn<double(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
-    Iterator<double>* generator_1 = py::map_iter(snk_u, py::iter_list(list<double>{1.0}));
-            SNK_KEEP(generator_1); SNK_DROP(snk_u); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_GC_POLL(80);
+    list<double> comp_2 = list<double>::to_fill();
+    list<double> from2_elt{1.0};
+    for (double now1_elt : from2_elt) {  SNK_GC_WITH(comp_2, from2_elt); SNK_POLL(80);
+        double elt = now1_elt + 1.0;
         comp_2.append(elt);
     }
-            SNK_DROP(generator_1); SNK_CHECK(80);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
 }
 
 // The module's initialisation (type_checking_reads.py's top): it runs once, at the first import of

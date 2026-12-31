@@ -9,39 +9,39 @@ g 119
 120 22 obj, count = globals()[case]
 g 153
 154 22 obj, count = globals()[case]
-l 35 217
-l 218 219
-f 29 227 22 _dyn_global
-234 11 def double(x):
-239 12 return 2 * x
-f 235 241 11 double
-244 19 def run(cases):
-250 20 out = []
-261 21 for case in cases:
-265 22 obj, count = globals()[case]
-272 23 out.append((obj, range(count)))
-279 24 return out
-f 245 280 19 run
-283 27 def ask(name):
-290 28 try:
-292 29 return globals()[name]
-l 291 296
-299 31 return "KeyError", e.args
-l 297 304
-305 28 try:
-f 284 308 27 ask
-311 0 
-330 6 EMPTY = ({}, 20)
-334 7 SMALL = ({"a": 1}, 10)
-338 8 CASES = ["EMPTY", "SMALL"]
-340 16 sides = 4
-344 34 print(run(CASES), run("EMPTY SMALL".split()))
-352 35 print(ask("double")(4), ask("Shape").sides, ask("nothing"), ask("later"))
-365 36 later = 5
-369 37 print(ask("later"), globals().get("later"), globals().get("missing"), globals().get("missing", 3))
-379 38 for name in ["later", "missing", "EMPTY"]:
-390 39 print(name in globals(), name not in globals())
-401 40 SMALL = 3
-403 41 print(ask("SMALL"), sys.maxsize > 0)
-f 312 406 1 <module>
-410 0 
+l 35 332
+l 333 334
+f 29 342 22 _dyn_global
+349 11 def double(x):
+371 12 return 2 * x
+f 350 373 11 double
+376 19 def run(cases):
+382 20 out = []
+393 21 for case in cases:
+397 22 obj, count = globals()[case]
+404 23 out.append((obj, range(count)))
+411 24 return out
+f 377 412 19 run
+415 27 def ask(name):
+422 28 try:
+424 29 return globals()[name]
+l 423 428
+431 31 return "KeyError", e.args
+l 429 436
+437 28 try:
+f 416 440 27 ask
+443 0 
+458 6 EMPTY = ({}, 20)
+466 7 SMALL = ({"a": 1}, 10)
+470 8 CASES = ["EMPTY", "SMALL"]
+472 16 sides = 4
+476 34 print(run(CASES), run("EMPTY SMALL".split()))
+484 35 print(ask("double")(4), ask("Shape").sides, ask("nothing"), ask("later"))
+497 36 later = 5
+501 37 print(ask("later"), globals().get("later"), globals().get("missing"), globals().get("missing", 3))
+511 38 for name in ["later", "missing", "EMPTY"]:
+522 39 print(name in globals(), name not in globals())
+533 40 SMALL = 3
+535 41 print(ask("SMALL"), sys.maxsize > 0)
+f 444 538 1 <module>
+542 0 

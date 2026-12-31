@@ -103,7 +103,7 @@ void snk_h_top()
                     (list<Int>) print_arg1);
 
     py::print(py::repr(""), 0, 0.0, false, bytes(), bytearray());  SNK_GC();
-    empty_constructors::xs = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    empty_constructors::xs = py::stored_global<list<Int>>(list<Int>::to_fill());
     empty_constructors::d = py::stored_global<dict<str, Int>>(dict<str, Int>());  SNK_GC();
     empty_constructors::s = py::stored_global<set<Int>>(set<Int>());  SNK_GC();
     empty_constructors::t = py::stored_global<tuple_of<Int>>(tuple_of<Int>());  SNK_GC();
@@ -113,9 +113,9 @@ void snk_h_top()
     empty_constructors::d.set("a", 0 + 1);
     py::print(empty_constructors::xs, empty_constructors::d, empty_constructors::s,
             empty_constructors::t, empty_constructors::f, py::len(""), 0);  SNK_CHECK_GC(39);
-    py::print(list<Int>(), dict<str, Int>(), set<Int>(), tuple_of<Int>(),
+    py::print(list<Int>::to_fill(), dict<str, Int>(), set<Int>(), tuple_of<Int>(),
             py::frozenset_of(set<Int>()));  SNK_CHECK_GC(40);
-    empty_constructors::ys = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    empty_constructors::ys = py::stored_global<list<Int>>(list<Int>::to_fill());
     empty_constructors::ys.append(3);
     empty_constructors::table = py::stored_global<dict<str, list<Int>>>(dict<str, list<Int>>());
             SNK_GC();
@@ -132,24 +132,25 @@ void snk_h_top()
     // L48: print(joined(["a", "b"]), repr(joined([])), mean([1.0, 2.0]), mean([]))
     str joined_1 = empty_constructors::joined(list<str>{"a", "b"});
             SNK_KEEP(joined_1); SNK_CHECK(48);
-    str joined_2 = empty_constructors::joined(list<str>());  SNK_KEEP(joined_2); SNK_CHECK_GC(48);
+    str joined_2 = empty_constructors::joined(list<str>::to_fill());
+            SNK_KEEP(joined_2); SNK_CHECK(48);
     str snk_u = py::repr(joined_2);  SNK_KEEP(snk_u); SNK_GC();
     double mean_1 = empty_constructors::mean(list<double>{1.0, 2.0});  SNK_CHECK(48);
-    double mean_2 = empty_constructors::mean(list<double>());  SNK_CHECK_GC(48);
+    double mean_2 = empty_constructors::mean(list<double>::to_fill());  SNK_CHECK(48);
     py::print(joined_1, snk_u, mean_1, mean_2);  SNK_CHECK_GC(48);
     // L49: print([str() for _ in range(2)], sum([[1], [2]], list[int]()), Totals())
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu49_6 = 0; ZuZu49_6 < 2; ZuZu49_6++) {  SNK_GC();
         comp.append("");
     }
     list<str> print_arg0 = comp;  SNK_KEEP(print_arg0);
     list<list<Int>> part_sum_items{list<Int>{1}, list<Int>{2}};  SNK_KEEP(part_sum_items);
-    list<Int> part_sum_of;  SNK_KEEP(part_sum_of);
+    list<Int> part_sum_of = list<Int>::to_fill();  SNK_KEEP(part_sum_of);
     for (list<Int> part_sum_item : part_sum_items) {  SNK_GC_WITH(part_sum_item); SNK_POLL(49);
         part_sum_of = part_sum_of + part_sum_item;  SNK_KEEP(part_sum_of);
     }
     list<Int> print_arg1 = part_sum_of;  SNK_KEEP(print_arg1, totals_obj);
-    Totals* print_arg2 = py::init(totals_obj.make(), list<str>(), 0);  SNK_GC();
+    Totals* print_arg2 = py::init(totals_obj.make(), list<str>::to_fill(), 0);  SNK_GC();
     py::print(print_arg0, print_arg1, py::text_of(print_arg2));  SNK_CHECK_GC(49);
     empty_constructors::make = py::stored_global<fn<str()>>(lambda_closure_0{});
             SNK_DROP(joined_1, joined_2, label_1, label_2, comp, part_sum_items, part_sum_of);

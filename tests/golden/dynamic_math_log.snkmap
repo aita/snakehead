@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
-102 153 def log2(x: int | float, /) -> float:
-106 155 if isinstance(x, int):
-108 156 return _log_int(x, 1)
-112 157 return _log2(x)
-118 164 def log10(x: int | float, /) -> float:
-122 166 if isinstance(x, int):
-124 167 return _log_int(x, 2)
-128 168 return _log10(x)
+103 153 def log2(x: int | float, /) -> float:
+107 155 if isinstance(x, int):
+109 156 return _log_int(x, 1)
+113 157 return _log2(x)
+119 164 def log10(x: int | float, /) -> float:
+123 166 if isinstance(x, int):
+125 167 return _log_int(x, 2)
+129 168 return _log10(x)
 file math.impl.cpp ../../stdlib/math.py
 50 87 def _log(x: float, /) -> float: ...
 62 90 def _ln(x: int | float) -> float:
@@ -32,11 +32,12 @@ file math.impl.cpp ../../stdlib/math.py
 171 144 if base is None:
 173 145 return _ln(x)
 177 146 return _ln(x) / _ln(base)
-190 726 def _bit_length(n: int) -> int:
-192 728 return n.bit_length()
+190 727 def _bit_length(n: int) -> int:
+192 729 return n.bit_length()
 200 46 inf: Final = float("inf")
 208 47 nan: Final = float("nan")
-214 46 inf: Final = float("inf")
+211 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+216 46 inf: Final = float("inf")
 file dynamic_math_log.cppm dynamic_math_log.py
 file dynamic_math_log.impl.cpp dynamic_math_log.py
 29 7 def show(f, *a):
@@ -58,18 +59,18 @@ g 86
 120 18 show(h, *args)
 g 127
 128 18 show(h, *args)
-138 19 show(two, 8)
-139 20 show(two, 8.0)
-140 21 show(ten, 10**30)
-147 22 show(ten, "1")
-149 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-g 162
-163 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-171 24 a, b = [9, 3.0]
-176 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
-f 50 347 14 main
-354 15 h, two, ten = [math.log, math.log2, math.log10]
-501 4 import math
-507 28 main()
-f 502 508 1 <module>
-512 4 import math
+136 19 show(two, 8)
+137 20 show(two, 8.0)
+138 21 show(ten, 10**30)
+145 22 show(ten, "1")
+147 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+g 160
+161 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+169 24 a, b = [9, 3.0]
+174 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
+f 50 345 14 main
+352 15 h, two, ten = [math.log, math.log2, math.log10]
+499 4 import math
+505 28 main()
+f 500 506 1 <module>
+510 4 import math

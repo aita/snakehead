@@ -245,7 +245,7 @@ template <class U> inline list<Int> snk_h_closed_mono(list<Int> xs, U y)
     SNK_DEF("closed", 43, list<Int>);
 
     fn<Int(Int)> f = lambda_closure_0<U>{};
-    list<Int> comp;  SNK_ROOTS(xs, f, comp, (Int) x);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(45);
         comp.append(f(x));
     }
@@ -257,7 +257,7 @@ template <class U> inline list<double> snk_h_closed_mono(list<double> xs, U y)
     SNK_DEF("closed", 43, list<double>);
 
     fn<double(double)> f = lambda_closure_1<U>{};
-    list<double> comp;  SNK_ROOTS(xs, f, comp);
+    list<double> comp = list<double>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, comp);
     for (double x : xs) {  SNK_GC_POLL(45);
         comp.append(f(x));
     }

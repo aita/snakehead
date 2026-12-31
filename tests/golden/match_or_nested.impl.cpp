@@ -672,7 +672,7 @@ list<Int> table(dict<str, list<Int>> d)
 {
     SNK_DEF("table", 120, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     bool matched = false;
     bool matched_alt = false;
     Int part_capture_x;
@@ -779,7 +779,8 @@ list<str> loop(list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
 {
     SNK_DEF("loop", 132, list<str>);
 
-    list<str> out_;  SNK_ROOTS(ts, out_, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t);
+    list<str> out_ = list<str>::to_fill();
+            SNK_ROOTS(ts, out_, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t);
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t : ts) {  SNK_KEEP(t); SNK_POLL(134);
         bool matched = false;
         bool matched_alt = false;
@@ -1081,7 +1082,7 @@ void main()
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 7)}};
             SNK_KEEP(ts); SNK_DROP(f, ls); SNK_GC();
     // L171: print([ints(t) for t in ts])
-    list<bool> comp;
+    list<bool> comp = list<bool>::with_room(py::room_of(ts));
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_2 : ts) {
                 SNK_GC_WITH(comp, t_2); SNK_POLL(171);
         bool ints_1 = match_or_nested::ints(t_2);  SNK_CHECK(171);
@@ -1116,13 +1117,13 @@ void main()
     py::print(loop_1, loop_2, loop_3);  SNK_DROP(loop_1, loop_2); SNK_CHECK_GC(174);
     {
         auto&& held =
-                list<Shape*>{py::init(py::make<Dot>(), "d", std::pair<Int, Int>{0, 4}, list<Int>()),
-                py::init(py::make<Shape>(), "s", std::pair<Int, Int>{0, 4}, list<Int>{1, 2, 3}),
-                py::init(py::make<Shape>(), "s", std::pair<Int, Int>{5, 0}, list<Int>()),
-                py::init(py::make<Shape>(), "any", std::pair<Int, Int>{1, 2}, list<Int>()),
-                py::init(py::make<Shape>(), "s", std::pair<Int, Int>{1, 1}, list<Int>{9}),
-                py::init(py::make<Shape>(), "s", std::pair<Int, Int>{1, 1}, list<Int>())};
-                SNK_KEEP(held); SNK_GC();
+                list<Shape*>{py::init(py::make<Dot>(), "d", std::pair<Int, Int>{0, 4},
+                list<Int>::to_fill()), py::init(py::make<Shape>(), "s", std::pair<Int, Int>{0, 4},
+                list<Int>{1, 2, 3}), py::init(py::make<Shape>(), "s", std::pair<Int, Int>{5, 0},
+                list<Int>::to_fill()), py::init(py::make<Shape>(), "any", std::pair<Int, Int>{1, 2},
+                list<Int>::to_fill()), py::init(py::make<Shape>(), "s", std::pair<Int, Int>{1, 1},
+                list<Int>{9}), py::init(py::make<Shape>(), "s", std::pair<Int, Int>{1, 1},
+                list<Int>::to_fill())};  SNK_KEEP(held);
         for (Shape* sh : held) {  SNK_KEEP(sh); SNK_GC_POLL(175);
             // L177: print(shapes(sh))
             str shapes_1 = match_or_nested::shapes(sh);  SNK_CHECK(177);
@@ -1193,12 +1194,12 @@ void main()
         }
     }
     // L185: print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
-    list<list<str>> comp_2;  SNK_KEEP(comp_2);
+    list<list<str>> comp_2 = list<list<str>>::to_fill();  SNK_KEEP(comp_2);
     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_1 = ts.slice(2, 9);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(185);
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> a : tmp_1) {
                 SNK_KEEP(a); SNK_GC_POLL(185);
-        list<str> comp_3;  SNK_KEEP(comp_3);
+        list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
         list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_2 = ts.slice(2, 9);
                 SNK_KEEP(tmp_2); SNK_CHECK(185);
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> b : tmp_2) {
@@ -1212,12 +1213,12 @@ void main()
             SNK_DROP(tmp_1);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(185);
     // L186: print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
-    list<list<Int>> comp_4;
+    list<list<Int>> comp_4 = list<list<Int>>::to_fill();
     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_3 = ts.slice(0, 8);
             SNK_CHECK(186); SNK_GC_WITH(comp_4, tmp_3);
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> a_2 : tmp_3) {
                 SNK_GC_WITH(comp_4, tmp_3, a_2); SNK_POLL(186);
-        list<Int> comp_5;
+        list<Int> comp_5 = list<Int>::to_fill();
         list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_4 = ts.slice(0, 8);
                 SNK_CHECK(186);
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> b_2 : tmp_4) {

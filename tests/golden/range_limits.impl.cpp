@@ -30,7 +30,7 @@ list<Int> forward(Int start, Int stop, Int step)
 {
     SNK_DEF("forward", 13, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int i;
     if (step == 3) {
         Int i_from_1 = start;
@@ -77,35 +77,10 @@ list<Int> forward(Int start, Int stop, Int step)
 // L30: def backward(start: int, stop: int) -> list[int]:
 list<Int> backward(Int start, Int stop)
 {
-    SNK_DEF("backward", 30, list<Int>);
+    SNK_DEF("backward", 30, list<Int>);  SNK_ROOTS(start, stop);
 
-    list<Int> comp;
-    // L31: [i for i in reversed(range(start, stop))]
-    Int i_from_1 = start;
-    Int i_to_1 = stop;
-    Int i_by_1 = Int(1);  SNK_ROOTS(comp, i_from_1, i_to_1, i_by_1);
-    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
-    if (i_past_1) {
-        py::RangeLoop<false> i_range_1 =
-                py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
-                -1);  SNK_GC_WITH(i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(31);
-            comp.append(i_big_1);
-        }
-                SNK_GC();
-    } else {
-        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
-                    SNK_GC_POLL(31);
-            std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
-            i_left_1 -= i_block_1;
-            for (; i_block_1-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-                comp.append(i);
-            }
-        }
-                SNK_GC();
-    }
+    list<Int> comp = py::range_list(py::range_last(start, stop, 1), start - 1, -1);
+            SNK_DROP(start, stop); SNK_GC_WITH(comp);
     return comp;
 }
 
@@ -114,7 +89,7 @@ list<Int> backward_by(Int start, Int stop, Int step)
 {
     SNK_DEF("backward_by", 34, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     std::int64_t i;
     if (step == 2) {
         // L37: for i in reversed(range(start, stop, 2)):
@@ -147,13 +122,13 @@ list<Int> backward_by(Int start, Int stop, Int step)
     } else if (step == -1) {
         // L40: for i in reversed(range(start, stop, -1)):
         //          out.append(i)
-        Int i_from_2 = start;
-        Int i_to_2 = stop;
-        Int i_by_2 = Int(-1);  SNK_ROOTS(out_, i_from_2, i_to_2, i_by_2);
-        const bool i_past_2 = py::range_past(i_from_2, i_to_2, i_by_2);  SNK_GC();
+        Int i_from_3 = start;
+        Int i_to_3 = stop;
+        Int i_by_2 = Int(-1);  SNK_ROOTS(out_, i_from_3, i_to_3, i_by_2);
+        const bool i_past_2 = py::range_past(i_from_3, i_to_3, i_by_2);  SNK_GC();
         if (i_past_2) {
             py::RangeLoop<true> i_range_2 =
-                    py::RangeLoop<true>(py::range_last(i_from_2, i_to_2, i_by_2), i_from_2 - i_by_2,
+                    py::RangeLoop<true>(py::range_last(i_from_3, i_to_3, i_by_2), i_from_3 - i_by_2,
                     1);  SNK_GC_WITH(i_range_2);
             Int i_big_2;
             for (; i_range_2.next(i_big_2); ) {  SNK_GC_WITH(i_range_2, i_big_2); SNK_POLL(40);
@@ -161,8 +136,8 @@ list<Int> backward_by(Int start, Int stop, Int step)
             }
                     SNK_GC();
         } else {
-            std::uint64_t i_left_2 = py::range_count(i_from_2, i_to_2, i_by_2);  SNK_GC();
-            for (std::int64_t i = py::range_last(i_from_2, i_to_2, i_by_2).value(); i_left_2 != 0;
+            std::uint64_t i_left_2 = py::range_count(i_from_3, i_to_3, i_by_2);  SNK_GC();
+            for (std::int64_t i = py::range_last(i_from_3, i_to_3, i_by_2).value(); i_left_2 != 0;
                     ) {  SNK_GC_POLL(40);
                 std::uint64_t i_block_2 = py::range_block_steps(i_left_2);
                 i_left_2 -= i_block_2;
@@ -175,23 +150,23 @@ list<Int> backward_by(Int start, Int stop, Int step)
     } else if (step > 0) {
         // L43: for i in reversed(range(start, stop, HI)):
         //          out.append(i)
-        Int i_from_3 = start;
-        Int i_to_3 = stop;
+        Int i_from_5 = start;
+        Int i_to_5 = stop;
         Int i_by_3 = py::int_constant<std::int64_t{9223372036854775807}>();
-                SNK_ROOTS(out_, i_from_3, i_to_3, i_by_3);
-        const bool i_past_3 = py::range_past(i_from_3, i_to_3, i_by_3);  SNK_GC();
+                SNK_ROOTS(out_, i_from_5, i_to_5, i_by_3);
+        const bool i_past_3 = py::range_past(i_from_5, i_to_5, i_by_3);  SNK_GC();
         if (i_past_3) {
             py::RangeLoop<false> i_range_3 =
-                    py::RangeLoop<false>(py::range_last(i_from_3, i_to_3, i_by_3),
-                    i_from_3 - i_by_3, std::int64_t{-9223372036854775807});  SNK_GC_WITH(i_range_3);
+                    py::RangeLoop<false>(py::range_last(i_from_5, i_to_5, i_by_3),
+                    i_from_5 - i_by_3, std::int64_t{-9223372036854775807});  SNK_GC_WITH(i_range_3);
             Int i_big_3;
             for (; i_range_3.next(i_big_3); ) {  SNK_GC_WITH(i_range_3, i_big_3); SNK_POLL(43);
                 out_.append(i_big_3);
             }
                     SNK_GC();
         } else {
-            std::uint64_t i_left_3 = py::range_count(i_from_3, i_to_3, i_by_3);  SNK_GC();
-            for (std::int64_t i = py::range_last(i_from_3, i_to_3, i_by_3).value(); i_left_3 != 0;
+            std::uint64_t i_left_3 = py::range_count(i_from_5, i_to_5, i_by_3);  SNK_GC();
+            for (std::int64_t i = py::range_last(i_from_5, i_to_5, i_by_3).value(); i_left_3 != 0;
                     ) {  SNK_GC_POLL(43);
                 std::uint64_t i_block_3 = py::range_block_steps(i_left_3);
                 i_left_3 -= i_block_3;
@@ -205,15 +180,15 @@ list<Int> backward_by(Int start, Int stop, Int step)
     } else {
         // L46: for i in reversed(range(start, stop, LO)):
         //          out.append(i)
-        Int i_from_4 = start;
-        Int i_to_4 = stop;
+        Int i_from_7 = start;
+        Int i_to_7 = stop;
         Int i_by_4 = py::int_constant<(-std::int64_t{9223372036854775807} - 1)>();
-                SNK_ROOTS(start, stop, step, out_, i_from_4, i_to_4, i_by_4);
-        const bool i_past_4 = py::range_past(i_from_4, i_to_4, i_by_4);  SNK_GC();
+                SNK_ROOTS(start, stop, step, out_, i_from_7, i_to_7, i_by_4);
+        const bool i_past_4 = py::range_past(i_from_7, i_to_7, i_by_4);  SNK_GC();
         if (i_past_4) {
             py::RangeLoop<false> i_range_4 =
-                    py::RangeLoop<false>(py::range_last(i_from_4, i_to_4, i_by_4),
-                    i_from_4 - i_by_4, (-std::int64_t{9223372036854775807} - 1));
+                    py::RangeLoop<false>(py::range_last(i_from_7, i_to_7, i_by_4),
+                    i_from_7 - i_by_4, (-std::int64_t{9223372036854775807} - 1));
                     SNK_GC_WITH(i_range_4);
             Int i_big_4;
             for (; i_range_4.next(i_big_4); ) {  SNK_GC_WITH(i_range_4, i_big_4); SNK_POLL(46);
@@ -221,8 +196,8 @@ list<Int> backward_by(Int start, Int stop, Int step)
             }
                     SNK_GC();
         } else {
-            std::uint64_t i_left_4 = py::range_count(i_from_4, i_to_4, i_by_4);  SNK_GC();
-            for (std::int64_t i = py::range_last(i_from_4, i_to_4, i_by_4).value(); i_left_4 != 0;
+            std::uint64_t i_left_4 = py::range_count(i_from_7, i_to_7, i_by_4);  SNK_GC();
+            for (std::int64_t i = py::range_last(i_from_7, i_to_7, i_by_4).value(); i_left_4 != 0;
                     ) {  SNK_GC_POLL(46);
                 std::uint64_t i_block_4 = py::range_block_steps(i_left_4);
                 i_left_4 -= i_block_4;
@@ -246,7 +221,7 @@ void main()
     list<Int> value_1 = list<Int>::filled(2 + py::len(py::sys::argv).value(), 0);
             SNK_CHECK(52); SNK_GC_WITH(value_1);
     list<Int> xs = value_1;
-    list<Int> big;
+    list<Int> big = list<Int>::to_fill();
     std::int64_t i;
     // L55: for i in range(1, len(xs), HI):
     //          big.append(i)
@@ -263,8 +238,8 @@ void main()
                     (list<Int>) forward_5, (list<Int>) backward_1, (list<Int>) backward_2,
                     (list<Int>) backward_3, (list<Int>) backward_by_1, (list<Int>) backward_by_3,
                     (list<Int>) backward_by_5, (list<Int>) backward_by_6, (list<Int>) backward_5,
-                    (list<Int>) backward_by_8, (Int) total, (Int) i_from_1, (Int) i_to_1,
-                    (Int) i_by_1, (Int) i_from_2, (Int) i_to_2, (Int) i_by_2);
+                    (list<Int>) backward_by_8, (Int) total, (Int) i_from_2, (Int) i_to_2,
+                    (Int) i_by_1, (Int) i_from_4, (Int) i_to_4, (Int) i_by_2);
     py::print(big);  SNK_CHECK_GC(57);
     // L58: print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
     list<Int> forward_1 = range_limits::forward(
@@ -337,11 +312,11 @@ void main()
     Int total = 0;  SNK_KEEP(total);
     // L66: for i in reversed(range(LO, LO + 5)):
     //          total += 1
-    Int i_from_1 = py::int_constant<LO>();  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::int_constant<std::int64_t{-9223372036854775803}>();  SNK_KEEP(i_to_1);
+    Int i_from_2 = py::int_constant<LO>();  SNK_KEEP(i_from_2);
+    Int i_to_2 = py::int_constant<std::int64_t{-9223372036854775803}>();  SNK_KEEP(i_to_2);
     Int i_by_1 = Int(1);  SNK_KEEP(i_by_1);
-    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
-    for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
+    std::uint64_t i_left_1 = py::range_count(i_from_2, i_to_2, i_by_1);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_2, i_to_2, i_by_1).value(); i_left_1 != 0; ) {
                 SNK_GC_POLL(66);
         std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
         i_left_1 -= i_block_1;
@@ -352,11 +327,11 @@ void main()
             SNK_GC();
     // L68: for i in reversed(range(len(xs))):
     //          total += i
-    Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-    Int i_to_2 = py::len(xs);  SNK_KEEP(i_to_2); SNK_DROP(xs);
+    Int i_from_4 = Int(0);  SNK_KEEP(i_from_4);
+    Int i_to_4 = py::len(xs);  SNK_KEEP(i_to_4); SNK_DROP(xs);
     Int i_by_2 = Int(1);  SNK_KEEP(i_by_2);
-    std::uint64_t i_left_2 = py::range_count(i_from_2, i_to_2, i_by_2);  SNK_GC();
-    for (std::int64_t i = py::range_last(i_from_2, i_to_2, i_by_2).value(); i_left_2 != 0; ) {
+    std::uint64_t i_left_2 = py::range_count(i_from_4, i_to_4, i_by_2);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_4, i_to_4, i_by_2).value(); i_left_2 != 0; ) {
                 SNK_GC_POLL(68);
         std::uint64_t i_block_2 = py::range_block_steps(i_left_2);
         i_left_2 -= i_block_2;

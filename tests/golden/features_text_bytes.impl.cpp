@@ -175,7 +175,8 @@ void bytes_ops()
     // L36: print("héllo".encode("utf-8"), "héllo".encode("utf-8").decode("utf-8"))
     bytes tmp_10 = py::encode_utf8("héllo");  SNK_KEEP(tmp_10); SNK_CHECK_GC(36);
     bytes tmp_11 = py::encode_utf8("héllo");  SNK_KEEP(tmp_11); SNK_CHECK_GC(36);
-    str tmp_12 = tmp_11.decode_utf8();  SNK_DROP(tmp_11); SNK_CHECK(36); SNK_GC_WITH(tmp_12);
+    str tmp_12 = py::own::spent(tmp_11, tmp_11.decode_utf8());
+            SNK_DROP(tmp_11); SNK_CHECK(36); SNK_GC_WITH(tmp_12);
     py::print(tmp_10, tmp_12);  SNK_DROP(tmp_10); SNK_CHECK_GC(36);
     // L37: print(b"\xff".decode("latin-1"), "abc".encode("ascii"), b"abc".decode("ascii"))
     str snk_u_15 = py::bytes_literal<"\377">().decode_latin1();  SNK_KEEP(snk_u_15); SNK_GC();

@@ -199,7 +199,7 @@ double log(std::variant<double, Int> x, std::variant<double, Int, std::monostate
 // 5.0
 double hypot(tuple_of<double> coordinates)
 {
-    list<double> vec;
+    list<double> vec = list<double>::to_fill();
     double biggest = 0.0;
     bool found_nan = false;
     for (double c : coordinates) {
@@ -226,7 +226,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     SNK_LIB_FRAME(double);
 
     // L329: ps = list(p)
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     double elt;
     Iterator<double>* generator_1 = p;
             SNK_ROOTS_IN(py::ctx(), q, comp, generator_1, (list<double>) ps, (list<double>) comp_2,
@@ -237,7 +237,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
             SNK_DROP(generator_1); SNK_CHECK(329);
     list<double> ps = comp;  SNK_KEEP(ps); SNK_DROP(comp);
     // L330: qs = list(q)
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     double elt_2;
     Iterator<double>* generator_2 = q;  SNK_KEEP(generator_2); SNK_DROP(q);
     while (generator_2->next(elt_2)) {
@@ -250,7 +250,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("both points must have the same number of dimensions"))), 332);
     }
-    list<double> vec;
+    list<double> vec = list<double>::to_fill();
     double biggest = 0.0;
     bool found_nan = false;
     // L336: for i in range(len(ps)):
@@ -418,7 +418,7 @@ double fsum(Iterator<double>* seq)
 {
     SNK_LIB_FRAME(double);
 
-    list<double> partials;
+    list<double> partials = list<double>::to_fill();
     double special_sum = 0.0;
     double inf_sum = 0.0;
     double item;
@@ -459,7 +459,8 @@ double fsum(Iterator<double>* seq)
     //                   else:
     //                       partials.append(x)
     //                   n += 1
-    //           del partials[n:]
+    //           if n < len(partials):
+    //               del partials[n:]
     Iterator<double>* generator_1 = seq;  SNK_ROOTS_IN(py::ctx(), partials, generator_1);
     while (generator_1->next(item)) {
         x = item;
@@ -504,13 +505,15 @@ double fsum(Iterator<double>* seq)
                 n += 1;
             }
         }
-        partials.erase_slice(n, nullptr);  SNK_CHECK(651);
+        if (py::small(n) < py::len(partials)) {
+            partials.erase_slice(n, nullptr);  SNK_CHECK(652);
+        }
     }
             SNK_CHECK(620);
     if (special_sum != 0.0) {
         if (py::math::isnan(inf_sum)) {
-            // L654: raise ValueError("-inf + inf in fsum")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 654);
+            // L655: raise ValueError("-inf + inf in fsum")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 655);
         }
         return special_sum;
     }
@@ -544,24 +547,24 @@ double fsum(Iterator<double>* seq)
     return hi;
 }
 
-// L685: def factorial(n: int, /) -> int:
+// L686: def factorial(n: int, /) -> int:
 // Find n!.
 Int factorial(Int n)
 {
     SNK_LIB_FRAME(Int);
 
     if (n < 0) {  SNK_ROOTS_IN(py::ctx(), n);
-        // L688: raise ValueError("factorial() not defined for negative values")
+        // L689: raise ValueError("factorial() not defined for negative values")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("factorial() not defined for negative values"))), 688);
+                py::box(str("factorial() not defined for negative values"))), 689);
     }
     if (n > std::int64_t{9223372036854775807}) {  SNK_ROOTS_IN(py::ctx(), n);
-        // L690: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+        // L691: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 690);
+                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 691);
     }
     Int r = 1;
-    // L692: for i in range(2, n + 1):
+    // L693: for i in range(2, n + 1):
     //           r *= i
     Int i_from_1 = Int(2);
     Int i_to_1 = n + 1;
@@ -587,7 +590,7 @@ Int factorial(Int n)
 
 namespace snk::math {
 
-// L698: def _gcd2(a: int, b: int, /) -> int:
+// L699: def _gcd2(a: int, b: int, /) -> int:
 SNK_SMALL Int _gcd2(Int a, Int b)
 {
     return py::math::gcd2(a, b);
@@ -597,7 +600,7 @@ SNK_SMALL Int _gcd2(Int a, Int b)
 
 namespace snk::math {
 
-// L701: def gcd(*integers: int) -> int:
+// L702: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 Int gcd(tuple_of<Int> integers)
 {
@@ -608,7 +611,7 @@ Int gcd(tuple_of<Int> integers)
     return g;
 }
 
-// L710: def lcm(*integers: int) -> int:
+// L711: def lcm(*integers: int) -> int:
 // Least Common Multiple.
 Int lcm(tuple_of<Int> integers)
 {
@@ -624,9 +627,9 @@ Int lcm(tuple_of<Int> integers)
     Int r = 1;  SNK_ROOTS_IN(py::ctx(), integers, a, r, (Int) a_item_2, (Int) floordiv_1);
     for (Int a_item_2 : integers) {  SNK_KEEP(a_item_2);
         a = a_item_2;  SNK_KEEP(a);
-        // L721: q = r // gcd(r, a)
+        // L722: q = r // gcd(r, a)
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(r, math::gcd(tuple_of<Int>{r, a}), floordiv_1), 721);
+        SNK_REQUIRE(py::floordiv(r, math::gcd(tuple_of<Int>{r, a}), floordiv_1), 722);
                 SNK_KEEP(floordiv_1);
         Int q = floordiv_1;
         r = (q < 0 ? -q : q) * py::abs_int(a);  SNK_KEEP(r);
@@ -638,7 +641,7 @@ Int lcm(tuple_of<Int> integers)
 
 namespace snk::math {
 
-// L726: def _bit_length(n: int) -> int:
+// L727: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL Int _bit_length(Int n)
 {
@@ -649,16 +652,16 @@ SNK_SMALL Int _bit_length(Int n)
 
 namespace snk::math {
 
-// L731: def isqrt(n: int, /) -> int:
+// L732: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 Int isqrt(Int n)
 {
     SNK_LIB_FRAME(Int);
 
     if (n < 0) {  SNK_ROOTS_IN(py::ctx(), n);
-        // L734: raise ValueError("isqrt() argument must be nonnegative")
+        // L735: raise ValueError("isqrt() argument must be nonnegative")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("isqrt() argument must be nonnegative"))), 734);
+                py::box(str("isqrt() argument must be nonnegative"))), 735);
     }
     if (n == 0) {
         return 0;
@@ -667,7 +670,7 @@ Int isqrt(Int n)
     Int a = 1;
     Int d = 0;
     Int prev;
-    // L740: for s in reversed(range(_bit_length(c))):
+    // L741: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
@@ -684,15 +687,15 @@ Int isqrt(Int n)
             py::replace(prev, d);
             d = Int();
             py::replace(d, py::rshift(c, s_big_1));
-            // L743: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+            // L744: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             Int lshift_1{};
-            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_1), 743);
+            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_1), 744);
             Int rshift_1{};
             SNK_REQUIRE(
                     py::rshift(n, py::own::add<1>(py::own::sub<1>(py::own::sub<1>(2 * c, prev), d),
-                    Int(1)), rshift_1), 743);
+                    Int(1)), rshift_1), 744);
             Int floordiv_1{};
-            SNK_REQUIRE(py::own::floordiv<1>(rshift_1, a, floordiv_1), 743);
+            SNK_REQUIRE(py::own::floordiv<1>(rshift_1, a, floordiv_1), 744);
             a = py::own::add<3>(lshift_1, floordiv_1);
         }
     } else {
@@ -702,25 +705,25 @@ Int isqrt(Int n)
             py::replace(prev, d);  SNK_KEEP(prev);
             d = Int();
             py::replace(d, py::rshift(c, Int(s)));  SNK_KEEP(d);
-            // L743: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+            // L744: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             Int lshift_2{};
-            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_2), 743);
+            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_2), 744);
             Int rshift_2{};
             SNK_REQUIRE(
                     py::rshift(n, py::own::add<1>(py::own::sub<1>(py::own::sub<1>(2 * c, prev), d),
-                    Int(1)), rshift_2), 743);
+                    Int(1)), rshift_2), 744);
             Int floordiv_2{};
-            SNK_REQUIRE(py::own::floordiv<1>(rshift_2, a, floordiv_2), 743);
+            SNK_REQUIRE(py::own::floordiv<1>(rshift_2, a, floordiv_2), 744);
             a = py::own::add<3>(lshift_2, floordiv_2);  SNK_KEEP(a);
         }
     }
-    // L745: return a - 1 if a > n // a else a
+    // L746: return a - 1 if a > n // a else a
     Int floordiv_3{};
-    SNK_REQUIRE(py::floordiv(n, a, floordiv_3), 745);
+    SNK_REQUIRE(py::floordiv(n, a, floordiv_3), 746);
     return a > floordiv_3 ? a - 1 : a;
 }
 
-// L748: def comb(n: int, k: int, /) -> int:
+// L753: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -737,21 +740,45 @@ Int comb(Int n, Int k)
     SNK_LIB_FRAME(Int);
 
     if (n < 0) {
-        // L762: raise ValueError("n must be a non-negative integer")
+        // L767: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
-                762);
+                767);
     }
     if (k < 0) {
-        // L764: raise ValueError("k must be a non-negative integer")
+        // L769: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
-                764);
+                769);
     }
     if (k > n) {
         return 0;
     }
     k = py::min_of<Int>(k, n - k);
-    list<Int> comp;
-    // L772: [n - k + j for j in range(1, k + 1)]
+    Int r;
+    if (n <= math::COMB_SMALL_) {
+        py::replace(r, Int(1));
+        // L775: for i in range(k):
+        //           r = r * (n - i) // (i + 1)
+        Int i_from_1 = Int(0);
+        Int i_to_1 = k;
+        std::int64_t i_a_1 = 0;
+        std::int64_t i_b_1 = 0;
+        bool i_cut_1 = false;
+        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+        if (i_cut_1) {
+            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+            Int i_big_1;
+            for (; i_range_1.next(i_big_1); ) {
+                py::replace(r, py::own::floordiv<3>(py::own::mul<2>(r, n - i_big_1), i_big_1 + 1));
+            }
+        } else {
+            for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+                py::replace(r, py::own::floordiv<3>(py::own::mul<2>(r, n - i), Int(i) + 1));
+            }
+        }
+        return r;
+    }
+    list<Int> comp = list<Int>::to_fill();
+    // L782: [n - k + j for j in range(1, k + 1)]
     Int j_from_1 = Int(1);
     Int j_to_1 = k + 1;
     std::int64_t j_a_1 = 0;
@@ -770,12 +797,12 @@ Int comb(Int n, Int k)
         }
     }
     list<Int> factors = comp;
-    // L773: composite = [False] * (k + 1)
-    list<bool> value_1 = list<bool>::filled(k + 1, false);  SNK_CHECK(773);
+    // L783: composite = [False] * (k + 1)
+    list<bool> value_1 = list<bool>::filled(k + 1, false);  SNK_CHECK(783);
     list<bool> composite = value_1;
     Int first = py::own::add<1>(n - k, Int(1));
     Int e;
-    // L775: for p in range(2, k + 1):
+    // L785: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
     //           m = 2 * p
@@ -821,14 +848,14 @@ Int comb(Int n, Int k)
                     py::small(py::mod64(p_big_1.value() - (first % p_big_1).value(),
                     p_big_1.value()));
             while (e > 0) {
-                // L789: while e > 0 and factors[j] % p == 0:
+                // L799: while e > 0 and factors[j] % p == 0:
                 //           factors[j] //= p
                 //           e -= 1
                 while (true) {
                     bool and_1 = e > 0;
                     if (and_1) {
                         Int item_1{};
-                        SNK_REQUIRE(factors.item(j, item_1), 789);
+                        SNK_REQUIRE(factors.item(j, item_1), 799);
                         and_1 = item_1 % p_big_1 == 0;
                     }
                     if (!and_1)
@@ -858,14 +885,14 @@ Int comb(Int n, Int k)
             }
             Int j = py::small(py::mod64(p - (first % py::small(p)).value(), p));
             while (e > 0) {
-                // L789: while e > 0 and factors[j] % p == 0:
+                // L799: while e > 0 and factors[j] % p == 0:
                 //           factors[j] //= p
                 //           e -= 1
                 while (true) {
                     bool and_2 = e > 0;
                     if (and_2) {
                         Int item_2{};
-                        SNK_REQUIRE(factors.item(j, item_2), 789);
+                        SNK_REQUIRE(factors.item(j, item_2), 799);
                         and_2 = item_2 % py::small(p) == 0;
                     }
                     if (!and_2)
@@ -878,14 +905,14 @@ Int comb(Int n, Int k)
             }
         }
     }
-    Int r = 1;
+    py::replace(r, Int(1));
     for (Int f : factors) {
         r = py::own::mul<1>(r, f);
     }
     return r;
 }
 
-// L799: def perm(n: int, k: int | None = None, /) -> int:
+// L809: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates
@@ -901,25 +928,25 @@ Int perm(Int n, Optional<Int> k)
     SNK_LIB_FRAME(Int);
 
     if (k == none) {
-        // L812: return factorial(n)
-        Int factorial_1 = math::factorial(n);  SNK_CHECK(812);
+        // L822: return factorial(n)
+        Int factorial_1 = math::factorial(n);  SNK_CHECK(822);
         return factorial_1;
     }
     if (n < 0) {
-        // L814: raise ValueError("n must be a non-negative integer")
+        // L824: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
-                814);
+                824);
     }
     if (*k < 0) {
-        // L816: raise ValueError("k must be a non-negative integer")
+        // L826: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
-                816);
+                826);
     }
     if (*k > n) {
         return 0;
     }
     Int r = 1;
-    // L821: for i in range(k):
+    // L831: for i in range(k):
     //           r *= n - i
     Int i_from_1 = Int(0);
     Int i_to_1 = *k;
@@ -952,6 +979,8 @@ void snk_h_top()
     // L47: nan: Final = float("nan")
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
     math::nan = tmp_2;  SNK_CHECK(47);
+
+    math::COMB_SMALL_ = py::stored_global<Int>(std::int64_t{1099511627776} > 1 ? Int(60) : Int(28));
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
@@ -963,6 +992,11 @@ void snk_h_init()
         return;
     }
     done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (py::raised()) {
         done = false;

@@ -1,0 +1,70 @@
+@@
+  | A.Comp (`List, [ x ], gs) | A.Comp (`Set, [ x ], gs) | A.Comp (`Gen, [ x ], gs) -> x :: gens gs
+  | A.Comp (`Dict, [ k; v ], gs) -> k :: v :: gens gs
+==
+  | A.Comp (_, xs, gs) -> xs @ gens gs
+@@
+  | A.Comp (`List, [ x ], gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.Comp (`List, [ x ], gs)) | _ -> e)
+  | A.Comp (`Set, [ x ], gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.Comp (`Set, [ x ], gs)) | _ -> e)
+  | A.Comp (`Gen, [ x ], gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.Comp (`Gen, [ x ], gs)) | _ -> e)
+  | A.Comp (`Dict, [ k; v ], gs) -> (match comp [ k; v ] gs with [ k; v ], gs -> mk (A.Comp (`Dict, [ k; v ], gs)) | _ -> e)
+==
+  | A.Comp (kind, xs, gs) -> let xs, gs = comp xs gs in mk (A.Comp (kind, xs, gs))
+@@
+    | x -> go x
+    | exception Diag
+==
+    | x -> SW.names_in_expr acc x
+    | exception Diag
+@@
+  | A.Comp (`List, [ x ], cs) | A.Comp (`Set, [ x ], cs) | A.Comp (`Gen, [ x ], cs) -> go x; gens cs
+  | A.Comp (`Dict, [ k; v ], cs) -> go k; go v; gens cs
+==
+  | A.Comp (_, xs, cs) -> List.iter go xs; gens cs
+@@
+  let e = names_in_expr acc and b = List.iter (names_in_stmt acc) in
+==
+  let e = names_in_expr acc and hint = SW.names_in_expr acc and b = List.iter (names_in_stmt acc) in
+@@
+List.iter (fun (x : A.arg) -> Option.iter e x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs);
+==
+List.iter (fun (x : A.arg) -> Option.iter hint x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs);
+@@ 2
+(fun (t : A.type_param) -> Option.iter e t.tbound)
+==
+(fun (t : A.type_param) -> Option.iter hint t.tbound)
+@@
+Option.iter e f.returns;
+==
+Option.iter hint f.returns;
+@@
+| A.AnnAssign (t, a, v, _) -> e t; e a; Option.iter e v
+==
+| A.AnnAssign (t, a, v, _) -> e t; hint a; Option.iter e v
+@@
+    | A.Comp (`List, [ x ], gs) -> A.Comp (`List, [ m x ], gens gs)
+    | A.Comp (`Set, [ x ], gs) -> A.Comp (`Set, [ m x ], gens gs)
+    | A.Comp (`Dict, [ k; v ], gs) -> A.Comp (`Dict, [ m k; m v ], gens gs)
+    | A.Comp (`Gen, [ x ], gs) -> A.Comp (`Gen, [ m x ], gens gs)
+==
+    | A.Comp (kind, xs, gs) -> A.Comp (kind, List.map m xs, gens gs)
+@@
+    List.iter e c.bases; List.iter e c.cdecorators; b c.cbody
+==
+    List.iter hint c.bases; List.iter e c.cdecorators; b c.cbody
+@@
+(match ann.desc with A.Name ("TypeAlias", _) -> false
+==
+(match ann.desc with S.Name "TypeAlias" -> false
+@@
+        List.iter expr (c.cdecorators @ c.bases);
+==
+        List.iter expr c.cdecorators;
+@@
+List.iter expr c.bases; List.iter expr c.cdecorators
+==
+List.iter expr (List.map Lower.of_syntax c.bases); List.iter expr c.cdecorators
+@@
+      A.ClassDef { c with bases = List.map m c.bases; cbody = b c.cbody; cdecorators
+==
+      A.ClassDef { c with cbody = b c.cbody; cdecorators

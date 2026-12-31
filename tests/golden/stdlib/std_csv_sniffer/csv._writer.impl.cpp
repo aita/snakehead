@@ -12,6 +12,7 @@
 // Changes: written in the Snakehead subset.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -52,24 +53,52 @@ Any Writer::writerow(Any row)
                     (list<bool>) quoted, (list<bool>) nulls, (Any) _dyn_value_35_8,
                     (py::dyn::Loop) loop_2, (Any) tmp_18, (str) join_row_1);
     how = py::dyn::getattr(site_quoting_1, this->_snk_dialect);  SNK_KEEP(how); SNK_CHECK(26);
-    list<str> fields;  SNK_KEEP(fields);
-    // L28: if how == 0 or how == 1 or how == 3:
-    //          # (these quotings ask nothing of a value's type)
-    //          for value in row:
-    //              fields.append(value if isinstance(value, str) else "" if value is None else
-    //         str(value))
-    //          return self._snk_file.write(join_strs(fields, self._snk_dialect))
-    bool tmp_1 = py::dyn::eq(how, py::box(Int(0)));  SNK_CHECK(28);
-    bool or_1 = tmp_1;
-    if (!or_1) {
-        bool tmp_2 = py::dyn::eq(how, py::box(Int(1)));  SNK_CHECK(28);
-        or_1 = tmp_2;
+    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(how, py::box(Int(0)), is_1))
+            break;
+        if (is_1) {
+            value_1 = true;
+            quick_1 = true;
+            break;
+        }
+        bool is_2 = false;
+        if (!py::dyn::quick_eq(how, py::box(Int(1)), is_2))
+            break;
+        if (is_2) {
+            value_1 = true;
+            quick_1 = true;
+            break;
+        }
+        bool is_3 = false;
+        if (!py::dyn::quick_eq(how, py::box(Int(3)), is_3))
+            break;
+        if (is_3) {
+            value_1 = true;
+            quick_1 = true;
+            break;
+        }
+        value_1 = false;
+        quick_1 = true;
+        break;
     }
-    if (!or_1) {
-        bool tmp_3 = py::dyn::eq(how, py::box(Int(3)));  SNK_CHECK(28);
-        or_1 = tmp_3;
+    if (!quick_1) {
+        bool tmp_1 = py::dyn::eq(how, py::box(Int(0)));  SNK_CHECK(28);
+        bool or_1 = tmp_1;
+        if (!or_1) {
+            bool tmp_2 = py::dyn::eq(how, py::box(Int(1)));  SNK_CHECK(28);
+            or_1 = tmp_2;
+        }
+        if (!or_1) {
+            bool tmp_3 = py::dyn::eq(how, py::box(Int(3)));  SNK_CHECK(28);
+            or_1 = tmp_3;
+        }
+        value_1 = or_1;
     }
-    if (or_1) {
+    if (value_1) {
         Any _dyn_value_30_12;  SNK_KEEP(_dyn_value_30_12);
         // L30: for value in row:
         //          fields.append(value if isinstance(value, str) else "" if value is None else
@@ -79,21 +108,21 @@ Any Writer::writerow(Any row)
             value = _dyn_value_30_12;  SNK_KEEP(value);
             // L31: fields.append(value if isinstance(value, str) else "" if value is None else
             //         str(value))
-            str value_1;
+            str value_2;
             if (py::any_is_str(value)) {
                 str tmp_4 = py::unbox_str(value, nullptr);  SNK_CHECK(31);
-                value_1 = tmp_4;
+                value_2 = tmp_4;
             } else {
-                str value_2;
+                str value_3;
                 if (value.is_none()) {
-                    value_2 = "";
+                    value_3 = "";
                 } else {
                     str tmp_5 = py::dyn::as_str(py::dyn::str_text(value));  SNK_CHECK(31);
-                    value_2 = tmp_5;
+                    value_3 = tmp_5;
                 }
-                value_1 = value_2;
+                value_2 = value_3;
             }
-            fields.append(value_1);
+            fields.append(value_2);
         }
                 SNK_KEEP(_dyn_value_30_12); SNK_DROP(loop_1); SNK_CHECK(30);
         // L32: return self._snk_file.write(join_strs(fields, self._snk_dialect))
@@ -108,8 +137,8 @@ Any Writer::writerow(Any row)
                 SNK_CHECK(32);
         return tmp_8;
     }
-    list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
+    list<bool> nulls = list<bool>::to_fill();  SNK_KEEP(nulls);
     Any _dyn_value_35_8;  SNK_KEEP(_dyn_value_35_8);
     // L35: for value in row:
     //          null = value is None
@@ -131,14 +160,14 @@ Any Writer::writerow(Any row)
         null = py::box(value.is_none());  SNK_KEEP(null);
         // L37: text = "" if null else str(value)
         bool tmp_9 = py::dyn::truth(null);  SNK_CHECK(37);
-        str value_3;
+        str value_5;
         if (tmp_9) {
-            value_3 = "";
+            value_5 = "";
         } else {
             str tmp_10 = py::dyn::as_str(py::dyn::str_text(value));  SNK_CHECK(37);
-            value_3 = tmp_10;
+            value_5 = tmp_10;
         }
-        text = py::box(value_3);  SNK_KEEP(text);
+        text = py::box(value_5);  SNK_KEEP(text);
         // L38: if how == 2:
         //          wrap = not isinstance(value, (int, float))
         //      elif how == 4:
@@ -218,7 +247,9 @@ void Writer::writerows(list<list<str>> rows)
         ::snk::csv::_core::Dialect* arg56 =
                 py::dyn::to_object<::snk::csv::_core::Dialect>(dialect, false);
                 SNK_KEEP(arg56); SNK_CHECK(56);
-        list<str> list56 = py::dyn::to_list_str(from56);  SNK_DROP(from56); SNK_CHECK(56);
+        list<str> list56 = py::dyn::given<py::dyn::Given::Keep>(from56,
+                [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+                SNK_DROP(from56); SNK_CHECK(56);
         str gives56 = ::snk::csv::_core::join_strs(list56, arg56);  SNK_DROP(arg56); SNK_CHECK(56);
         str gave56 = gives56;  SNK_KEEP(gave56);
         py::dyn::call(write, {py::box(gave56)});  SNK_DROP(gave56); SNK_CHECK(56);

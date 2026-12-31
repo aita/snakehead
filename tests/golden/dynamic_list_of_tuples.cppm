@@ -8,6 +8,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_list_of_tuples;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_list_of_tuples {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
 
 }  // namespace snk::dynamic_list_of_tuples
 
@@ -27,14 +28,15 @@ export namespace snk::dynamic_list_of_tuples {
 struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any items{};
+    list<std::pair<std::variant<Int, str>, std::variant<Int, str>>> items =
+            py::unfilled<list<std::pair<std::variant<Int, str>, std::variant<Int, str>>>>();
     Any dyn_attrs_{};
 
     // L60: def __init__(self, a):
     void init_(Int a);
 
     // L63: def add(self, x):
-    SNK_SMALL void add(Any x);
+    SNK_SMALL void add(str x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -52,7 +54,7 @@ inline bool snk_h_set_x{};
 Any f(Int px, Int py);
 
 // L10: def pairs(xs):
-Any pairs(str xs);
+list<std::pair<Int, str>> pairs(str xs);
 
 // L14: def lit(a):
 Any lit(Int a);
@@ -70,13 +72,13 @@ Any lol(str a);
 SNK_SMALL Any tup(Int a);
 
 // L36: def keyed(a):
-Any keyed(Int a);
+dict<Int, std::pair<Int, Int>> keyed(Int a);
 
 // L40: def dl(a):
 Any dl(Int a);
 
 // L44: def sets(a):
-Any sets(Int a);
+py::set<std::pair<Int, Int>> sets(Int a);
 
 // L48: def default():
 Any default_();
@@ -85,7 +87,7 @@ Any default_();
 Any typed(Int n);
 
 // L79: def annotated(n: int):
-Any annotated(Int n);
+list<Any> annotated(Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

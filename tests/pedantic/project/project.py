@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-# pedantic_test: --no-pedantic
-# pedantic_test: --no-pedantic --pedantic
+# pedantic_test: --pedantic=off
+# pedantic_test: --pedantic=off --pedantic
 # pedantic_test: --always-raises-warnings=off
 # build(pedantic=True) in the project file, which the command line overrides
 

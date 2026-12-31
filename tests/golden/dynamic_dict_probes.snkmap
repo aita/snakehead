@@ -21,9 +21,9 @@ f 39 57 11 __eq__
 140 26 print(LOG)
 141 27 LOG.clear()
 143 28 d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
-154 29 print(LOG)
-155 30 LOG.clear()
-156 31 d2 = {(K(i, 1), 1): i for i in range(9)}
+158 29 print(LOG)
+159 30 LOG.clear()
+160 31 d2 = {(K(i, 1), 1): i for i in range(9)}
 173 32 print(LOG)
 f 61 174 21 main
 177 18 LOG = []

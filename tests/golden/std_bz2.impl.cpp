@@ -80,7 +80,7 @@ void main()
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L17: noise = bytes([rng.randrange(256) for _ in range(30000)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu17_18 = 0; ZuZu17_18 < 30000; ) {  SNK_GC_POLL(17);
         const std::int64_t ZuZu17_18_end_1 = py::range_block_end(ZuZu17_18, 30000, 1);
         for (; ZuZu17_18 < ZuZu17_18_end_1; ZuZu17_18++) {  SNK_GC();
@@ -118,7 +118,7 @@ void main()
             // L24: out = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data),
             //         7001)]) + c.flush()
             bytes snk_u_4 = py::bytes_literal<"">();  SNK_KEEP(snk_u_4);
-            list<bytes> comp_2;  SNK_KEEP(comp_2);
+            list<bytes> comp_2 = list<bytes>::to_fill();  SNK_KEEP(comp_2);
             std::int64_t at_stop_1_2 = py::len(data).value();
             for (std::int64_t at_2 = 0; at_2 < at_stop_1_2; ) {  SNK_GC_POLL(24);
                 const std::int64_t at_end_1 = py::range_block_end(at_2, at_stop_1_2, 7001);
@@ -154,7 +154,7 @@ void main()
     packed = ::snk::_bz2::compress(text, 9);
             SNK_KEEP(packed); SNK_CHECK(30); SNK_KEEP(bz2decompressor_obj_1);
     d = py::init_rooted(bz2decompressor_obj_1.make());  SNK_KEEP(d); SNK_CHECK_GC(31);
-    list<str> steps;  SNK_KEEP(steps);
+    list<str> steps = list<str>::to_fill();  SNK_KEEP(steps);
     got = d->decompress(packed + py::bytes_literal<"after">(), 1000);
             SNK_KEEP(got); SNK_CHECK_GC(33);
     while (!d->eof) {  SNK_GC_POLL(34);

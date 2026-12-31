@@ -37,16 +37,16 @@ SNK_SMALL void Node::init_(Any op, tuple_of<Any> _dyn_args)
 }
 
 // L27: def __init__(self, op, *args):
-SNK_SMALL void Expr::init_(Any op, tuple_of<Any> _dyn_args)
+SNK_SMALL void Expr::init_(str op, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("__init__", 27, void);
 
     Any args = py::box(_dyn_args);
     this->op = py::stored<Any>(this, Any());
     this->args = py::stored<Any>(this, Any());
-    Any unpacked27 = op;
+    str unpacked27 = op;
     Any unpacked27_2 = args;
-    this->op = py::stored<Any>(this, unpacked27);
+    this->op = py::stored<Any>(this, py::box(unpacked27));
     this->args = py::stored<Any>(this, unpacked27_2);
 }
 
@@ -56,18 +56,32 @@ Any f(Any n)
     SNK_DEF("f", 11, Any);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-    static constinit const py::dyn::Site site_op_1{"op"};
     static constinit const py::dyn::Site site_args_2{"args"};
+    static constinit const py::dyn::Site site_op_1{"op"};
     static constinit const py::dyn::Site site_op_2{"op"};
     static constinit const py::dyn::Site site_args_3{"args"};
-    static constinit const py::dyn::Site site_op_3{"op"};
     static constinit const py::dyn::Site site_args_4{"args"};
+    static constinit const py::dyn::Site site_op_3{"op"};
     static constinit const py::dyn::Site site_op_4{"op"};
     static constinit const py::dyn::Site site_args_5{"args"};
+    static constinit const py::dyn::Site site_args_6{"args"};
     static constinit const py::dyn::Site site_op_5{"op"};
     static constinit const py::dyn::Site site_op_6{"op"};
+    static constinit const py::dyn::Site site_args_7{"args"};
+    static constinit const py::dyn::Site site_args_8{"args"};
     static constinit const py::dyn::Site site_op_7{"op"};
     static constinit const py::dyn::Site site_op_8{"op"};
+    static constinit const py::dyn::Site site_op_9{"op"};
+    static constinit const py::dyn::Site site_args_9{"args"};
+    static constinit const py::dyn::Site site_args_10{"args"};
+    static constinit const py::dyn::Site site_op_10{"op"};
+    static constinit const py::dyn::Site site_op_11{"op"};
+    static constinit const py::dyn::Site site_op_12{"op"};
+    static constinit const py::dyn::Site site_nope_1{"nope"};
+    static constinit const py::dyn::Site site_op_13{"op"};
+    static constinit const py::dyn::Site site_op_14{"op"};
+    static constinit const py::dyn::Site site_op_15{"op"};
+    static constinit const py::dyn::Site site_op_16{"op"};
     bool matched = false;
             SNK_ROOTS(n, (Any) part_object, (Any) tmp_1, (Any) part_args, (Int) tmp_5,
                     (Any) part_capture_y, (Any) part_object_2, (Any) tmp_6, (Any) tmp_8,
@@ -78,18 +92,18 @@ Any f(Any n)
                     (Any) part_object_5, (Any) part_object_6, (Any) tmp_37, (Any) tmp_39,
                     (Any) part_args_5, (Int) tmp_43, (Any) part_object_7, (Any) part_op,
                     (Any) part_object_8, (Int) tmp_51, (Any) part_item_2, (Any) part_object_9,
-                    (Any) tmp_52, (Any) tmp_54, (Any) part_item_3, (Any) part_object_10);
+                    (Any) tmp_54, (Any) part_item_3, (Any) part_object_10);
     if (py::any_is_object<Other>(n)) {
         Any part_object = n;  SNK_KEEP(part_object);
         // L13: Other((x, *_))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("args"))});
+        Any tmp_1 = py::box(py::dyn::hasattr_of(site_args_1, part_object));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(13);
         if (tmp_2) {
             Any part_args = py::dyn::is_exactly<Expr>(part_object)
                     ? py::dyn::as_a<Expr>(part_object)->args : py::dyn::is_a<Node>(part_object)
                     ? py::dyn::as_a<Node>(part_object)->args
-                    : py::dyn::getattr(site_args_1, part_object);
+                    : py::dyn::getattr(site_args_2, part_object);
                     SNK_KEEP(part_args); SNK_CHECK(13);
             // L13: Other((x, *_))
             bool or_1 = py::any_is_list(part_args);  SNK_GC();
@@ -123,20 +137,19 @@ Any f(Any n)
         if (py::any_is_object<Sub>(n)) {
             Any part_object_2 = n;  SNK_KEEP(part_object_2);
             // L14: Sub("s", (1, y))
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                    {part_object_2, py::box(str("op"))});  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
+            Any tmp_6 = py::box(py::dyn::hasattr_of(site_op_1, part_object_2));
+                    SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
             bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(14);
             if (tmp_7) {
                 Any tmp_8 = py::dyn::is_exactly<Expr>(part_object_2)
                         ? py::dyn::as_a<Expr>(part_object_2)->op
                         : py::dyn::is_a<Node>(part_object_2)
                         ? py::dyn::as_a<Node>(part_object_2)->op
-                        : py::dyn::getattr(site_op_1, part_object_2);
+                        : py::dyn::getattr(site_op_2, part_object_2);
                         SNK_KEEP(tmp_8); SNK_CHECK(14);
                 bool tmp_9 = py::dyn::eq(tmp_8, py::box(str("s")));  SNK_CHECK_GC(14);
                 if (tmp_9) {
-                    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                            {part_object_2, py::box(str("args"))});
+                    Any tmp_10 = py::box(py::dyn::hasattr_of(site_args_3, part_object_2));
                             SNK_KEEP(tmp_10); SNK_CHECK_GC(14);
                     bool tmp_11 = py::dyn::truth(tmp_10);  SNK_CHECK(14);
                     if (tmp_11) {
@@ -144,7 +157,7 @@ Any f(Any n)
                                 ? py::dyn::as_a<Expr>(part_object_2)->args
                                 : py::dyn::is_a<Node>(part_object_2)
                                 ? py::dyn::as_a<Node>(part_object_2)->args
-                                : py::dyn::getattr(site_args_2, part_object_2);
+                                : py::dyn::getattr(site_args_4, part_object_2);
                                 SNK_KEEP(part_args_2); SNK_CHECK(14);
                         // L14: Sub("s", (1, y))
                         bool or_2 = py::any_is_list(part_args_2);  SNK_GC();
@@ -186,20 +199,19 @@ Any f(Any n)
             if (py::any_is_object<Sub>(n)) {
                 Any part_object_3 = n;  SNK_KEEP(part_object_3);
                 // L14: Sub("t", (y,))
-                Any tmp_17 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                        {part_object_3, py::box(str("op"))});  SNK_KEEP(tmp_17); SNK_CHECK_GC(14);
+                Any tmp_17 = py::box(py::dyn::hasattr_of(site_op_3, part_object_3));
+                        SNK_KEEP(tmp_17); SNK_CHECK_GC(14);
                 bool tmp_18 = py::dyn::truth(tmp_17);  SNK_CHECK(14);
                 if (tmp_18) {
                     Any tmp_19 = py::dyn::is_exactly<Expr>(part_object_3)
                             ? py::dyn::as_a<Expr>(part_object_3)->op
                             : py::dyn::is_a<Node>(part_object_3)
                             ? py::dyn::as_a<Node>(part_object_3)->op
-                            : py::dyn::getattr(site_op_2, part_object_3);
+                            : py::dyn::getattr(site_op_4, part_object_3);
                             SNK_KEEP(tmp_19); SNK_CHECK(14);
                     bool tmp_20 = py::dyn::eq(tmp_19, py::box(str("t")));  SNK_CHECK_GC(14);
                     if (tmp_20) {
-                        Any tmp_21 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {part_object_3, py::box(str("args"))});
+                        Any tmp_21 = py::box(py::dyn::hasattr_of(site_args_5, part_object_3));
                                 SNK_KEEP(tmp_21); SNK_CHECK_GC(14);
                         bool tmp_22 = py::dyn::truth(tmp_21);  SNK_CHECK(14);
                         if (tmp_22) {
@@ -207,7 +219,7 @@ Any f(Any n)
                                     ? py::dyn::as_a<Expr>(part_object_3)->args
                                     : py::dyn::is_a<Node>(part_object_3)
                                     ? py::dyn::as_a<Node>(part_object_3)->args
-                                    : py::dyn::getattr(site_args_3, part_object_3);
+                                    : py::dyn::getattr(site_args_6, part_object_3);
                                     SNK_KEEP(part_args_3); SNK_CHECK(14);
                             // L14: Sub("t", (y,))
                             bool or_3 = py::any_is_list(part_args_3);  SNK_GC();
@@ -251,20 +263,19 @@ Any f(Any n)
             if (py::any_is_object<Node>(n)) {
                 Any part_object_4 = n;  SNK_KEEP(part_object_4);
                 // L15: Node("neg", args=(Node(op),))
-                Any tmp_26 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                        {part_object_4, py::box(str("op"))});  SNK_KEEP(tmp_26); SNK_CHECK_GC(15);
+                Any tmp_26 = py::box(py::dyn::hasattr_of(site_op_5, part_object_4));
+                        SNK_KEEP(tmp_26); SNK_CHECK_GC(15);
                 bool tmp_27 = py::dyn::truth(tmp_26);  SNK_CHECK(15);
                 if (tmp_27) {
                     Any tmp_28 = py::dyn::is_exactly<Expr>(part_object_4)
                             ? py::dyn::as_a<Expr>(part_object_4)->op
                             : py::dyn::is_a<Node>(part_object_4)
                             ? py::dyn::as_a<Node>(part_object_4)->op
-                            : py::dyn::getattr(site_op_3, part_object_4);
+                            : py::dyn::getattr(site_op_6, part_object_4);
                             SNK_KEEP(tmp_28); SNK_CHECK(15);
                     bool tmp_29 = py::dyn::eq(tmp_28, py::box(str("neg")));  SNK_CHECK_GC(15);
                     if (tmp_29) {
-                        Any tmp_30 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {part_object_4, py::box(str("args"))});
+                        Any tmp_30 = py::box(py::dyn::hasattr_of(site_args_7, part_object_4));
                                 SNK_KEEP(tmp_30); SNK_CHECK_GC(15);
                         bool tmp_31 = py::dyn::truth(tmp_30);  SNK_CHECK(15);
                         if (tmp_31) {
@@ -272,7 +283,7 @@ Any f(Any n)
                                     ? py::dyn::as_a<Expr>(part_object_4)->args
                                     : py::dyn::is_a<Node>(part_object_4)
                                     ? py::dyn::as_a<Node>(part_object_4)->args
-                                    : py::dyn::getattr(site_args_4, part_object_4);
+                                    : py::dyn::getattr(site_args_8, part_object_4);
                                     SNK_KEEP(part_args_4); SNK_CHECK(15);
                             // L15: Node("neg", args=(Node(op),))
                             bool or_4 = py::any_is_list(part_args_4);  SNK_GC();
@@ -296,8 +307,8 @@ Any f(Any n)
                                     if (py::any_is_object<Node>(part_item)) {
                                         Any part_object_5 = part_item;  SNK_KEEP(part_object_5);
                                         // L15: Node("neg", args=(Node(op),))
-                                        Any tmp_35 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                                {part_object_5, py::box(str("op"))});
+                                        Any tmp_35 = py::box(
+                                                py::dyn::hasattr_of(site_op_7, part_object_5));
                                                 SNK_CHECK(15); SNK_GC_WITH(tmp_35);
                                         bool tmp_36 = py::dyn::truth(tmp_35);  SNK_CHECK(15);
                                         if (tmp_36) {
@@ -305,7 +316,7 @@ Any f(Any n)
                                                     ? py::dyn::as_a<Expr>(part_object_5)->op
                                                     : py::dyn::is_a<Node>(part_object_5)
                                                     ? py::dyn::as_a<Node>(part_object_5)->op
-                                                    : py::dyn::getattr(site_op_4, part_object_5);
+                                                    : py::dyn::getattr(site_op_8, part_object_5);
                                                     SNK_CHECK(15);
                                             matched = true;
                                             return py::box(std::pair<Any, Any>{py::box(str("neg")),
@@ -329,13 +340,11 @@ Any f(Any n)
                 if (py::any_is_object<Node>(n)) {
                     Any part_object_6 = n;  SNK_KEEP(part_object_6);
                     // L16: Node(op, ())
-                    Any tmp_37 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                            {part_object_6, py::box(str("op"))});
+                    Any tmp_37 = py::box(py::dyn::hasattr_of(site_op_9, part_object_6));
                             SNK_KEEP(tmp_37); SNK_CHECK_GC(16);
                     bool tmp_38 = py::dyn::truth(tmp_37);  SNK_CHECK(16);
                     if (tmp_38) {
-                        Any tmp_39 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {part_object_6, py::box(str("args"))});
+                        Any tmp_39 = py::box(py::dyn::hasattr_of(site_args_9, part_object_6));
                                 SNK_KEEP(tmp_39); SNK_CHECK_GC(16);
                         bool tmp_40 = py::dyn::truth(tmp_39);  SNK_CHECK(16);
                         if (tmp_40) {
@@ -343,7 +352,7 @@ Any f(Any n)
                                     ? py::dyn::as_a<Expr>(part_object_6)->args
                                     : py::dyn::is_a<Node>(part_object_6)
                                     ? py::dyn::as_a<Node>(part_object_6)->args
-                                    : py::dyn::getattr(site_args_5, part_object_6);
+                                    : py::dyn::getattr(site_args_10, part_object_6);
                                     SNK_KEEP(part_args_5); SNK_CHECK(16);
                             // L16: Node(op, ())
                             bool or_5 = py::any_is_list(part_args_5);  SNK_GC();
@@ -366,7 +375,7 @@ Any f(Any n)
                                             ? py::dyn::as_a<Expr>(part_object_6)->op
                                             : py::dyn::is_a<Node>(part_object_6)
                                             ? py::dyn::as_a<Node>(part_object_6)->op
-                                            : py::dyn::getattr(site_op_5, part_object_6);
+                                            : py::dyn::getattr(site_op_10, part_object_6);
                                             SNK_KEEP(op); SNK_CHECK(16);
                                     // L16: Node(op, ())
                                     bool tmp_44 = py::dyn::ne(op, py::box(str("z")));
@@ -389,8 +398,7 @@ Any f(Any n)
                     if (py::any_is_object<Node>(n)) {
                         Any part_object_7 = n;  SNK_KEEP(part_object_7);
                         // L17: Node(str() as s)
-                        Any tmp_45 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {part_object_7, py::box(str("op"))});
+                        Any tmp_45 = py::box(py::dyn::hasattr_of(site_op_11, part_object_7));
                                 SNK_CHECK(17); SNK_GC_WITH(tmp_45);
                         bool tmp_46 = py::dyn::truth(tmp_45);  SNK_CHECK(17);
                         if (tmp_46) {
@@ -398,7 +406,7 @@ Any f(Any n)
                                     ? py::dyn::as_a<Expr>(part_object_7)->op
                                     : py::dyn::is_a<Node>(part_object_7)
                                     ? py::dyn::as_a<Node>(part_object_7)->op
-                                    : py::dyn::getattr(site_op_6, part_object_7);
+                                    : py::dyn::getattr(site_op_12, part_object_7);
                                     SNK_KEEP(part_op); SNK_CHECK(17);
                             if (py::any_is_str(part_op)) {
                                 str s = py::unbox_str(part_op, nullptr);
@@ -416,8 +424,7 @@ Any f(Any n)
                         if (py::any_is_object<Empty>(n)) {
                             Any part_object_8 = n;  SNK_KEEP(part_object_8);
                             // L18: Empty(_)
-                            Any tmp_47 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                    {part_object_8, py::box(str("nope"))});
+                            Any tmp_47 = py::box(py::dyn::hasattr_of(site_nope_1, part_object_8));
                                     SNK_DROP(part_object_8); SNK_CHECK(18); SNK_GC_WITH(tmp_47);
                             bool tmp_48 = py::dyn::truth(tmp_47);  SNK_CHECK(18);
                             if (tmp_48) {
@@ -447,19 +454,19 @@ Any f(Any n)
                                     if (py::any_is_object<Node>(part_item_2)) {
                                         Any part_object_9 = part_item_2;  SNK_KEEP(part_object_9);
                                         // L19: [Node("a"), Node(b)]
-                                        Any tmp_52 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                                {part_object_9, py::box(str("op"))});
-                                                SNK_KEEP(tmp_52); SNK_CHECK_GC(19);
+                                        Any tmp_52 = py::box(
+                                                py::dyn::hasattr_of(site_op_13, part_object_9));
+                                                SNK_CHECK(19); SNK_GC_WITH(tmp_52);
                                         bool tmp_53 = py::dyn::truth(tmp_52);  SNK_CHECK(19);
                                         if (tmp_53) {
                                             Any tmp_54 = py::dyn::is_exactly<Expr>(part_object_9)
                                                     ? py::dyn::as_a<Expr>(part_object_9)->op
                                                     : py::dyn::is_a<Node>(part_object_9)
                                                     ? py::dyn::as_a<Node>(part_object_9)->op
-                                                    : py::dyn::getattr(site_op_7, part_object_9);
+                                                    : py::dyn::getattr(site_op_14, part_object_9);
                                                     SNK_KEEP(tmp_54); SNK_CHECK(19);
                                             bool tmp_55 = py::dyn::eq(tmp_54, py::box(str("a")));
-                                                    SNK_CHECK_GC(19);
+                                                    SNK_DROP(tmp_54); SNK_CHECK_GC(19);
                                             if (tmp_55) {
                                                 Any part_item_3 = py::dyn::getitem(n,
                                                         py::box(Int(1)));
@@ -468,9 +475,9 @@ Any f(Any n)
                                                     Any part_object_10 = part_item_3;
                                                             SNK_KEEP(part_object_10);
                                                     // L19: [Node("a"), Node(b)]
-                                                    Any tmp_56 = py::dyn::run(py::dyn::Op(49),
-                                                            "hasattr", {part_object_10,
-                                                            py::box(str("op"))});
+                                                    Any tmp_56 = py::box(
+                                                            py::dyn::hasattr_of(site_op_15,
+                                                            part_object_10));
                                                             SNK_CHECK(19); SNK_GC_WITH(tmp_56);
                                                     bool tmp_57 = py::dyn::truth(tmp_56);
                                                             SNK_CHECK(19);
@@ -483,7 +490,7 @@ Any f(Any n)
                                                                 part_object_10)
                                                                 ? py::dyn::as_a<Node>(
                                                                 part_object_10)->op
-                                                                : py::dyn::getattr(site_op_8,
+                                                                : py::dyn::getattr(site_op_16,
                                                                 part_object_10);  SNK_CHECK(19);
                                                         matched = true;
                                                         return py::box(
@@ -494,9 +501,8 @@ Any f(Any n)
                                                 }
                                                         SNK_DROP(part_item_3); SNK_GC();
                                             }
-                                                    SNK_DROP(tmp_54);
                                         }
-                                                SNK_DROP(part_object_9, tmp_52);
+                                                SNK_DROP(part_object_9);
                                     }
                                             SNK_DROP(part_item_2); SNK_GC();
                                 }
@@ -523,12 +529,18 @@ Any ev(Any n, Any env)
     SNK_DEF_RECURSIVE("ev", 28, Any);
 
     static constinit const py::dyn::Site site_op_1{"op"};
-    static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_op_2{"op"};
-    static constinit const py::dyn::Site site_op_3{"op"};
+    static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_args_2{"args"};
+    static constinit const py::dyn::Site site_op_3{"op"};
     static constinit const py::dyn::Site site_op_4{"op"};
+    static constinit const py::dyn::Site site_op_5{"op"};
     static constinit const py::dyn::Site site_args_3{"args"};
+    static constinit const py::dyn::Site site_args_4{"args"};
+    static constinit const py::dyn::Site site_op_6{"op"};
+    static constinit const py::dyn::Site site_op_7{"op"};
+    static constinit const py::dyn::Site site_args_5{"args"};
+    static constinit const py::dyn::Site site_args_6{"args"};
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(n, env, (Any) x, (Any) part_object, (Any) tmp_4, (Any) tmp_6, (Any) tmp_8,
                     (Any) part_args, (Int) tmp_12, (Any) rest, (Any) part_object_2, (Any) tmp_14,
@@ -567,20 +579,19 @@ Any ev(Any n, Any env)
                 if (py::any_is_object<Expr>(n)) {
                     Any part_object = n;  SNK_KEEP(part_object);
                     // L33: Expr("neg", (x,))
-                    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                            {part_object, py::box(str("op"))});  SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
+                    Any tmp_4 = py::box(py::dyn::hasattr_of(site_op_1, part_object));
+                            SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
                     bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(33);
                     if (tmp_5) {
                         Any tmp_6 = py::dyn::is_exactly<Expr>(part_object)
                                 ? py::dyn::as_a<Expr>(part_object)->op
                                 : py::dyn::is_a<Node>(part_object)
                                 ? py::dyn::as_a<Node>(part_object)->op
-                                : py::dyn::getattr(site_op_1, part_object);
+                                : py::dyn::getattr(site_op_2, part_object);
                                 SNK_KEEP(tmp_6); SNK_CHECK(33);
                         bool tmp_7 = py::dyn::eq(tmp_6, py::box(str("neg")));  SNK_CHECK_GC(33);
                         if (tmp_7) {
-                            Any tmp_8 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                    {part_object, py::box(str("args"))});
+                            Any tmp_8 = py::box(py::dyn::hasattr_of(site_args_1, part_object));
                                     SNK_KEEP(tmp_8); SNK_CHECK_GC(33);
                             bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(33);
                             if (tmp_9) {
@@ -588,7 +599,7 @@ Any ev(Any n, Any env)
                                         ? py::dyn::as_a<Expr>(part_object)->args
                                         : py::dyn::is_a<Node>(part_object)
                                         ? py::dyn::as_a<Node>(part_object)->args
-                                        : py::dyn::getattr(site_args_1, part_object);
+                                        : py::dyn::getattr(site_args_2, part_object);
                                         SNK_KEEP(part_args); SNK_CHECK(33);
                                 // L33: Expr("neg", (x,))
                                 bool or_1 = py::any_is_list(part_args);  SNK_GC();
@@ -631,8 +642,7 @@ Any ev(Any n, Any env)
                     if (py::any_is_object<Expr>(n)) {
                         Any part_object_2 = n;  SNK_KEEP(part_object_2);
                         // L34: Expr("+" | "add", [a, *rest])
-                        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {part_object_2, py::box(str("op"))});
+                        Any tmp_14 = py::box(py::dyn::hasattr_of(site_op_3, part_object_2));
                                 SNK_KEEP(tmp_14); SNK_CHECK_GC(34);
                         bool tmp_15 = py::dyn::truth(tmp_14);  SNK_CHECK(34);
                         if (tmp_15) {
@@ -640,7 +650,7 @@ Any ev(Any n, Any env)
                                     ? py::dyn::as_a<Expr>(part_object_2)->op
                                     : py::dyn::is_a<Node>(part_object_2)
                                     ? py::dyn::as_a<Node>(part_object_2)->op
-                                    : py::dyn::getattr(site_op_2, part_object_2);
+                                    : py::dyn::getattr(site_op_4, part_object_2);
                                     SNK_KEEP(tmp_16); SNK_CHECK(34);
                             bool tmp_17 = py::dyn::eq(tmp_16, py::box(str("+")));  SNK_CHECK_GC(34);
                             bool or_2 = tmp_17;
@@ -649,15 +659,15 @@ Any ev(Any n, Any env)
                                         ? py::dyn::as_a<Expr>(part_object_2)->op
                                         : py::dyn::is_a<Node>(part_object_2)
                                         ? py::dyn::as_a<Node>(part_object_2)->op
-                                        : py::dyn::getattr(site_op_3, part_object_2);
+                                        : py::dyn::getattr(site_op_5, part_object_2);
                                         SNK_KEEP(tmp_18); SNK_CHECK(34);
                                 bool tmp_19 = py::dyn::eq(tmp_18, py::box(str("add")));
                                         SNK_DROP(tmp_18); SNK_CHECK_GC(34);
                                 or_2 = tmp_19;
                             }
                             if (or_2) {
-                                Any tmp_20 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                        {part_object_2, py::box(str("args"))});
+                                Any tmp_20 =
+                                        py::box(py::dyn::hasattr_of(site_args_3, part_object_2));
                                         SNK_KEEP(tmp_20); SNK_CHECK_GC(34);
                                 bool tmp_21 = py::dyn::truth(tmp_20);  SNK_CHECK(34);
                                 if (tmp_21) {
@@ -665,7 +675,7 @@ Any ev(Any n, Any env)
                                             ? py::dyn::as_a<Expr>(part_object_2)->args
                                             : py::dyn::is_a<Node>(part_object_2)
                                             ? py::dyn::as_a<Node>(part_object_2)->args
-                                            : py::dyn::getattr(site_args_2, part_object_2);
+                                            : py::dyn::getattr(site_args_4, part_object_2);
                                             SNK_KEEP(part_args_2); SNK_CHECK(34);
                                     // L34: Expr("+" | "add", [a, *rest])
                                     bool or_3 = py::any_is_list(part_args_2);  SNK_GC();
@@ -702,7 +712,7 @@ Any ev(Any n, Any env)
                                                     SNK_KEEP(part_before_1); SNK_CHECK_GC(34);
                                             Any part_before_2 = dynamic_match_args::ev(a, env);
                                                     SNK_KEEP(part_before_2); SNK_CHECK(34);
-                                            list<Any> comp;  SNK_KEEP(comp);
+                                            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                                             bool part_running = false;
                                             SNK_TRY {
                                                 Any r;  SNK_KEEP(r);
@@ -748,8 +758,7 @@ Any ev(Any n, Any env)
                         if (py::any_is_object<Expr>(n)) {
                             Any part_object_3 = n;  SNK_KEEP(part_object_3);
                             // L35: Expr(op="let", args=(str(name), v, body))
-                            Any tmp_27 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                    {part_object_3, py::box(str("op"))});
+                            Any tmp_27 = py::box(py::dyn::hasattr_of(site_op_6, part_object_3));
                                     SNK_KEEP(tmp_27); SNK_CHECK_GC(35);
                             bool tmp_28 = py::dyn::truth(tmp_27);  SNK_CHECK(35);
                             if (tmp_28) {
@@ -757,21 +766,21 @@ Any ev(Any n, Any env)
                                         ? py::dyn::as_a<Expr>(part_object_3)->op
                                         : py::dyn::is_a<Node>(part_object_3)
                                         ? py::dyn::as_a<Node>(part_object_3)->op
-                                        : py::dyn::getattr(site_op_4, part_object_3);
+                                        : py::dyn::getattr(site_op_7, part_object_3);
                                         SNK_KEEP(tmp_29); SNK_CHECK(35);
                                 bool tmp_30 = py::dyn::eq(tmp_29, py::box(str("let")));
                                         SNK_CHECK_GC(35);
                                 if (tmp_30) {
-                                    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                            {part_object_3, py::box(str("args"))});
-                                            SNK_KEEP(tmp_31); SNK_CHECK_GC(35);
+                                    Any tmp_31 =
+                                            py::box(py::dyn::hasattr_of(site_args_5,
+                                            part_object_3));  SNK_KEEP(tmp_31); SNK_CHECK_GC(35);
                                     bool tmp_32 = py::dyn::truth(tmp_31);  SNK_CHECK(35);
                                     if (tmp_32) {
                                         Any part_args_3 = py::dyn::is_exactly<Expr>(part_object_3)
                                                 ? py::dyn::as_a<Expr>(part_object_3)->args
                                                 : py::dyn::is_a<Node>(part_object_3)
                                                 ? py::dyn::as_a<Node>(part_object_3)->args
-                                                : py::dyn::getattr(site_args_3, part_object_3);
+                                                : py::dyn::getattr(site_args_6, part_object_3);
                                                 SNK_KEEP(part_args_3); SNK_CHECK(35);
                                         // L35: Expr(op="let", args=(str(name), v, body))
                                         bool or_4 = py::any_is_list(part_args_3);  SNK_GC();
@@ -852,13 +861,13 @@ Any ev(Any n, Any env)
                             if (and_2) {
                                 Any op = py::dyn::getitem(n, py::box(str("op")));
                                         SNK_KEEP(op); SNK_CHECK_GC(36);
-                                Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});
-                                        SNK_KEEP(comp_2); SNK_CHECK_GC(36);
+                                Any comp_2 = py::dyn::empty_dict();
+                                        SNK_KEEP(comp_2); SNK_CHECK(36);
                                 Any item36_13;  SNK_KEEP(item36_13);
                                 // L36: {"op": op, **rest}
                                 Any tmp_40 = py::dyn::callmethod(site_items_1, n, {});
                                         SNK_CHECK(36);
-                                py::dyn::Loop loop_2 = py::dyn::loop(tmp_40);
+                                py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_40);
                                         SNK_KEEP(loop_2); SNK_CHECK_GC(36);
                                 while (loop_2.next(item36_13)) {
                                             SNK_KEEP(item36_13); SNK_GC_POLL(36);
@@ -869,7 +878,7 @@ Any ev(Any n, Any env)
                                     bool tmp_41 = py::dyn::ne(rest_key, py::box(str("op")));
                                             SNK_CHECK(36);
                                     if (tmp_41) {
-                                        py::dyn::setitem(comp_2, rest_key, rest_value);
+                                        py::dyn::include_item(comp_2, rest_key, rest_value);
                                                 SNK_CHECK(36);
                                     }
                                 }
@@ -966,10 +975,10 @@ void snk_h_top()
                     (Node*) node_2, (Any) tmp_4, (Node*) node_3, (Any) tmp_5, (Node*) node_4,
                     (Any) tmp_6, (Any) tmp_7, (Node*) node_5, (Any) tmp_8, (Node*) node_6,
                     (Any) tmp_9, (Any) tmp_10, (Node*) node_7, (py::shadow::ErasedWide) held,
-                    (Any) n_item_1, (Any) tmp_11, (Any) op_1, (Any) tmp_12, (Expr*) expr_1,
-                    (Expr*) expr_2, (Any) held40, (Any) op_2, (Any) tmp_13, (Any) tmp_14,
-                    (Expr*) expr_3, (Expr*) expr_4, (Any) held40_2, (Any) tmp_15, (Any) held40_3,
-                    (Any) held40_4, (Any) held40_5, (Any) tmp_16, (Any) held40_6);
+                    (Any) n_item_1, (Any) tmp_11, (Any) tmp_12, (Expr*) expr_1, (Expr*) expr_2,
+                    (Any) held40, (Any) tmp_13, (Any) tmp_14, (Expr*) expr_3, (Expr*) expr_4,
+                    (Any) held40_2, (Any) tmp_15, (Any) held40_3, (Any) held40_4, (Any) held40_5,
+                    (Any) tmp_16, (Any) held40_6);
     Node* node_1 = py::init(py::make<Node>(), py::box(str("q")), tuple_of<Any>());
             SNK_KEEP(node_1); SNK_CHECK_GC(21);
     Node* node_2 = py::init(py::make<Node>(), op, tuple_of<Any>{py::box(node_1)});
@@ -1007,35 +1016,33 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("op")), py::box(str("args"))}));  SNK_GC();
     // L28: {}
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(28);
     dynamic_match_args::snk_u_Zudyndef_evZd_env = py::stored_global<Any>(tmp_11);  SNK_CHECK(28);
     // L40: print(ev(Expr("+", 1, Expr("neg", 2), 3.5)), ev(Expr("let", "x", 5, Expr("add", "x",
     //         "x"))), ev({"op": 1, "z": 2}), ev((1, 2)), ev(None), ev(set()))
-    Any op_1 = py::box(str("+"));  SNK_KEEP(op_1); SNK_GC();
     Any tmp_12 = py::box(Int(1));  SNK_KEEP(tmp_12); SNK_GC();
-    Expr* expr_1 = py::init(py::make<Expr>(), py::box(str("neg")), tuple_of<Any>{py::box(Int(2))});
+    Expr* expr_1 = py::init(py::make<Expr>(), "neg", tuple_of<Any>{py::box(Int(2))});
             SNK_KEEP(expr_1); SNK_CHECK_GC(40);
-    Expr* expr_2 = py::init(py::make<Expr>(), op_1,
+    Expr* expr_2 = py::init(py::make<Expr>(), "+",
             tuple_of<Any>{tmp_12, py::box(expr_1), py::box(3.5)});
             SNK_KEEP(expr_2); SNK_CHECK_GC(40);
     Any held40 = dynamic_match_args::ev(py::box(expr_2), py::dyn::omitted_value());
             SNK_KEEP(held40); SNK_CHECK_GC(40);
-    Any op_2 = py::box(str("let"));  SNK_KEEP(op_2); SNK_GC();
     Any tmp_13 = py::box(str("x"));  SNK_KEEP(tmp_13); SNK_GC();
     Any tmp_14 = py::box(Int(5));  SNK_KEEP(tmp_14); SNK_GC();
-    Expr* expr_3 = py::init(py::make<Expr>(), py::box(str("add")),
+    Expr* expr_3 = py::init(py::make<Expr>(), "add",
             tuple_of<Any>{py::box(str("x")), py::box(str("x"))});
             SNK_KEEP(expr_3); SNK_CHECK_GC(40);
-    Expr* expr_4 = py::init(py::make<Expr>(), op_2, tuple_of<Any>{tmp_13, tmp_14, py::box(expr_3)});
-            SNK_KEEP(expr_4); SNK_CHECK_GC(40);
+    Expr* expr_4 = py::init(py::make<Expr>(), "let",
+            tuple_of<Any>{tmp_13, tmp_14, py::box(expr_3)});  SNK_KEEP(expr_4); SNK_CHECK_GC(40);
     Any held40_2 = dynamic_match_args::ev(py::box(expr_4), py::dyn::omitted_value());
             SNK_KEEP(held40_2); SNK_CHECK_GC(40);
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("op")), py::box(Int(1)), py::box(str("z")), py::box(Int(2))});
             SNK_KEEP(tmp_15);
             SNK_DROP(expr_1, expr_2, expr_3, expr_4, node_1, node_2, node_3, node_4);
-            SNK_DROP(node_5, node_6, op, op_1, op_2, other_1, sub_1, sub_2);
-            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_8); SNK_CHECK_GC(40);
+            SNK_DROP(node_5, node_6, op, other_1, sub_1, sub_2, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_14, tmp_8); SNK_CHECK_GC(40);
     Any held40_3 = dynamic_match_args::ev(tmp_15, py::dyn::omitted_value());
             SNK_KEEP(held40_3); SNK_DROP(tmp_15); SNK_CHECK_GC(40);
     Any held40_4 = dynamic_match_args::ev(
@@ -1210,8 +1217,8 @@ static const py::dyn::Param snk_dyn_Expr_params0_[] = {{"op", 0, false}, {"_dyn_
 static const py::dyn::Method snk_dyn_Expr_methods_[] = {
     {"__init__", snk_dyn_Expr_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        static_cast<Expr*>(o)->init_(a[0], a1_); return Any(); }},
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_tuple(a[1]);
+        if (py::raised()) return Any(); static_cast<Expr*>(o)->init_(a0_, a1_); return Any(); }},
 };
 static const py::dyn::Field snk_dyn_Expr_attrs_[] = {
     {"__match_args__",
@@ -1224,9 +1231,9 @@ static const py::dyn::Param snk_dyn_Expr_init_[] = {{"op", 0, false}, {"_dyn_arg
 static const py::dyn::ClassTable snk_dyn_Expr_{&Expr::descriptor, snk_dyn_Expr_fields_, 2,
         snk_dyn_Expr_methods_, 1, snk_dyn_Expr_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Expr*>(o)->dyn_attrs_; }, snk_dyn_Expr_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Expr>(), a[0], a1_))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Expr>(), a0_, a1_))); },
         "Expr.__init__", 0, nullptr, 0, &py::dyn::clone_object<Expr>};
 static const bool snk_dyn_Expr_registered_ = py::dyn::register_class(&snk_dyn_Expr_);
 

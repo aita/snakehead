@@ -423,7 +423,7 @@ Broken* Broken::snk_u_ZuZuiter_Zu()
 // L56: def __next__(self) -> int:
 Int Broken::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 56, Int);
+    SNK_DEF_LEAF("__next__", 56, Int);
 
     // L57: raise ValueError("broken")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("broken"))), 57);
@@ -483,7 +483,7 @@ void main()
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(63);
     // L67: print([x * 10 for x in c], next(c, -1))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int x_2;  SNK_KEEP(x_2);
     Iterator<Int>* _snk_iterate_3 = c->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(67);
     Iterator<Int>* generator_2 = _snk_iterate_3;  SNK_KEEP(generator_2);
@@ -550,9 +550,9 @@ void main()
         py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_5); SNK_CHECK(74);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(74);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(74);
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_3;  SNK_KEEP(elt_3);
     Iterator<Int>* _snk_iterate_8 = py::init(py::make<Doubled>(),
             2)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(74);
@@ -566,7 +566,7 @@ void main()
         py::close_generator(generator_6);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_6); SNK_CHECK(74);
     comp_2.sort(false);  SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_4;  SNK_KEEP(elt_4);
     Iterator<Int>* _snk_iterate_9 = py::init(py::make<Count>(),
             2)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(74);
@@ -599,7 +599,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_8, line); SNK_CHECK(77); SNK_KEEP(bag_obj);
     Bag* bag = py::init(bag_obj.make(), 2);  SNK_GC();
     // L80: print([(a, b) for a in bag for b in bag])
-    list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<Int, Int>> comp_4 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_4);
     Int a;  SNK_KEEP(a);
     Count* _iter_2 = bag->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_2); SNK_CHECK(80);
     Iterator<Int>* _snk_iterate_10 = _iter_2->_snk_iterate();  SNK_DROP(_iter_2); SNK_CHECK(80);
@@ -646,7 +646,7 @@ void main()
         py::close_generator(generator_11);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_11); SNK_CHECK(81);
     // L83: print(list(itertools.islice(Count(100), 3)))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
     Iterator<Int>* _snk_iterate_13 =
             py::init(py::make<Count>(), 100)->snk_u_ZuZuiter_Zu()->_snk_iterate();  SNK_CHECK(83);
@@ -675,7 +675,7 @@ void main()
     } SNK_END_TRY
     Count* shared = py::init(py::make<Doubled>(), 2);  SNK_KEEP(shared);
     // L90: print([x for x in shared])
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int x_3;  SNK_KEEP(x_3);
     Iterator<Int>* _snk_iterate_14 = shared->snk_u_ZuZuiter_Zu()->_snk_iterate();
             SNK_DROP(shared); SNK_CHECK(90);

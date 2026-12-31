@@ -46,7 +46,7 @@ SNK_SMALL bool Guard::exit_(const py::Descriptor*, BaseException*, py::Traceback
 // L35: def __enter__(self) -> "BadEnter":
 BadEnter* BadEnter::enter_()
 {
-    SNK_DEF("__enter__", 35, BadEnter*);
+    SNK_DEF_LEAF("__enter__", 35, BadEnter*);
 
     // L36: raise RuntimeError("enter")
     SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("enter"))), 36);
@@ -191,7 +191,7 @@ list<Int> lines(py::Traceback* tb)
 {
     SNK_DEF("lines", 7, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(tb, out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(tb, out_);
     while (tb != none) {  SNK_GC_POLL(9);
         out_.append(py::traceback_lineno(tb));
         tb = py::traceback_next(tb);  SNK_KEEP(tb);

@@ -81,7 +81,7 @@ list<str> names(Pair* p)
 {
     SNK_DEF("names", 26, list<str>);
 
-    list<str> out_;  SNK_ROOTS(out_, (dict<str, Any>) tmp_1);
+    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(out_, (dict<str, Any>) tmp_1);
     // L28: for k, v in vars(p).items():
     //          out.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);

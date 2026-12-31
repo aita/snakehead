@@ -122,8 +122,9 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);
 
+    static constinit const py::dyn::Site site_a_1{"a"};
     // L46: setattr(f, "a", 9)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr", {f, py::box(str("a")), py::box(Int(9))});
+    Any tmp_1 = py::dyn::setattr_value(site_a_1, f, py::box(Int(9)));
             SNK_CHECK(46); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -290,12 +291,13 @@ void main()
     dynamic_namedtuple::t(py::in_frame(lambda_frame_3.make(lambda_closure_3{m})));
             SNK_CHECK(48); SNK_KEEP(lambda_frame_4);
     dynamic_namedtuple::t(py::in_frame(lambda_frame_4.make(lambda_closure_4{q})));  SNK_CHECK(49);
-    dynamic_namedtuple::t(lambda_closure_5{});  SNK_CHECK(50);
-    dynamic_namedtuple::t(lambda_closure_6{});  SNK_CHECK(51); SNK_KEEP(lambda_frame_5);
+    dynamic_namedtuple::t(fn<Any()>::anew(lambda_closure_5{}));  SNK_CHECK_GC(50);
+    dynamic_namedtuple::t(fn<Any()>::anew(lambda_closure_6{}));
+            SNK_CHECK_GC(51); SNK_KEEP(lambda_frame_5);
     dynamic_namedtuple::t(py::in_frame(lambda_frame_5.make(lambda_closure_7{m})));
             SNK_CHECK(52); SNK_KEEP(lambda_frame_6);
     dynamic_namedtuple::t(py::in_frame(lambda_frame_6.make(lambda_closure_8{m})));  SNK_CHECK(53);
-    dynamic_namedtuple::t(lambda_closure_9{});  SNK_CHECK(54);
+    dynamic_namedtuple::t(fn<Any()>::anew(lambda_closure_9{}));  SNK_CHECK_GC(54);
 }
 
 // dynamic_namedtuple.py's top, which the initialisation runs.

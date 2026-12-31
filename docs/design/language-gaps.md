@@ -1,0 +1,88 @@
+# Language features CPython has and Snakehead lacks
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: a list, being worked through** (first measured 2026-12-30, on the register VM; what is built since is in section "Built"). What the language
+files of CPython 3.14.6's `Lib/test` need that Snakehead does not have, in untyped programs
+(`# snakehead: dynamic`). It comes from `tests/cpython_survey.py` ([cpython-survey.md](../cpython-survey.md)), which since then also
+runs the files' doctests and the code they expect a SyntaxError of.
+
+70 files, 4390 programs, 805 of them left out (they do not run in CPython alone):
+
+| | same | part | differs | rejected |
+|---|---:|---:|---:|---:|
+| first | 2008 | 422 | 80 | 1075 |
+| with the first four rows of "Built" | 2051 | 415 | 56 | 1063 |
+
+The tables below are of the first count.
+
+"Programs" below is about how many of them the feature stops; one program can stop at several. The size is an estimate of the
+work on both engines: small is within a day, medium some days, large more.
+
+## Built
+
+For 0.4.0, only what gave another result or was wrongly accepted:
+
+| What | Where |
+|---|---|
+| a class defined again, which was silently one class; a function defined again | `syntax/redefined.ml` |
+| code that CPython refuses after parsing (typed code too) | `syntax/scope_errors.ml` |
+| an exception class in a variable, called with arguments, which was a TypeError | the runtimes |
+| a generator expression's name in its repr and in a traceback | `semantic/check.ml` |
+
+After 0.4.0: work on the small and medium rows below is on the branch `claude/04-language-compat`, not in 0.4.
+
+## Accepted, or run, with another result
+
+| What | Programs | Size |
+|---|---:|---|
+| code that is no Python: assigning `__debug__`, `return` at the module's top under an `if`, `nonlocal` or `global` after a use or of a parameter, `yield` in an annotation | 26 | small |
+| the repr of a generator expression names a function the compiler made, not `<genexpr>` | 15 | small |
+| texts: "got multiple values" and "argument after *" without the function's name, "coroutine raised StopIteration", `all()` and `any()` | 10 | small |
+| `generator.close()` gives no value (3.13), a mapping pattern with one key twice, `bool(NotImplemented)`, a comprehension's name read before it is bound | 5 | small |
+
+## Not supported, and nothing decided against it
+
+| Feature | Programs | Size |
+|---|---:|---|
+| a class in a function that reads the function's variables, computes a value in its body, has an attribute stored on it, a class inside or a decorator | 130 | large |
+| names of `types`: `GeneratorType`, `FunctionType`, `CoroutineType`, `coroutine`, `SimpleNamespace`, `MappingProxyType`, `new_class` | 140 | small each |
+| `def f` twice in a module or a block of it | 34 | small |
+| `from typing import` and `import types` inside a function; `import collections.abc`, its classes as values | 40 | small |
+| `del x` of a variable, `del o.a`, `delattr()` | 36 | medium |
+| async generators, `async` comprehensions over them | 34 | medium |
+| a nested generator that shares a variable assigned again, or has `nonlocal`; a closure that reads a nested generator defined later | 44 | medium |
+| deriving from `int`, `str`, `tuple`, `float` | 40 | large |
+| `__new__` | 25 | medium |
+| a traceback, a coroutine, as an untyped value | 30 | medium |
+| `isinstance()` with a union or a type held in a variable | 22 | small |
+| `property(f, g)` called | 16 | small |
+| `Generic`, `TypeVarTuple`, `ParamSpec`, `type` statements in functions and with parameters, `TypeAliasType` | 50 | medium |
+| slices given to a class's own `__getitem__`; `a, *b = obj` of such a class | 15 | small |
+| `super().f` as a value, `super(C, self)`, `__class__` in a method | 17 | small |
+| `...` as a value | 11 | small |
+| descriptors: `__get__`, `__set__`, `__set_name__`; `__setattr__` | 14 | medium |
+| `sys.exc_info()`, `__hash__ = None`, `operator.__lt__`, keyword arguments to a function value | 25 | small |
+| loops and `if` in a class body | 28 | medium |
+| attributes of functions and classes: `__annotations__`, `__doc__`, `__defaults__`, `__mro__`, `__bases__` | 40 | medium |
+| `dir()`, `locals()` | 29 | medium |
+| template strings (3.14) | 3 | medium |
+
+## To be supported later
+
+SPEC.md 3.4 has these as out of scope or for later. The aim is to support all of them in the end; when is not decided.
+
+| Feature | Programs | Size |
+|---|---:|---|
+| `exec`, `eval`, `compile` of a text made at run time | 240 | large |
+| `ExceptionGroup`, `except*` ("later") | 110 | medium |
+| metaclasses, `type(name, bases, dict)`, `__prepare__` | 90 | large |
+| multiple inheritance: begun for 0.5 ([multiple-inheritance.md](multiple-inheritance.md)) | 46 | large |
+| `complex` | 60 | large |
+| `weakref`, `__del__` | 13 | large |
+| `inspect`, frames, code objects | 100 | large |
+
+## Small differences reported
+
+- `csv.excel().strict` is False; CPython raises AttributeError.
+- `f = A.f` in the body of another class: the method is not bound to the object when it is called.

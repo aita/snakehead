@@ -6,6 +6,7 @@
 
 open Hir
 open Context
+module A = H1.Tree
 
 (* A question *)
 type asked =

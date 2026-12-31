@@ -58,6 +58,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(cons
         std::int64_t, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_look)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
@@ -280,6 +281,16 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexc
         return {};
     }
     return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+            static_cast<std::int64_t>(a0.low_bits())));
+}
+
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept
+{
+    if (!py::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_look(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
@@ -1824,7 +1835,7 @@ DirEntry* ScandirIterator::snk_u_ZuZunext_Zu()
 // L248: def close(self) -> None:
 void ScandirIterator::close()
 {
-    this->_entries = py::stored<list<DirEntry*>>(this, list<DirEntry*>());
+    this->_entries = py::stored<list<DirEntry*>>(this, list<DirEntry*>::to_fill());
 }
 
 // L251: def __enter__(self) -> "ScandirIterator":
@@ -2081,7 +2092,7 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     auto held = os::_entries(p);  SNK_KEEP(held);
     auto& [kinds, names] = held;  SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-    list<DirEntry*> comp;  SNK_KEEP(comp);
+    list<DirEntry*> comp = list<DirEntry*>::to_fill();  SNK_KEEP(comp);
     std::int64_t i_stop_1 = py::len(names).value();
     for (std::int64_t i = 0; i < i_stop_1; i++) {
         str name = names.unchecked(i);  SNK_KEEP(name);

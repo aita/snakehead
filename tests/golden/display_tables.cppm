@@ -33,8 +33,8 @@ export namespace snk::display_tables {
 struct Table : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> primes{};
-    dict<str, Int> names{};
+    list<Int> primes = py::unfilled<list<Int>>();
+    dict<str, Int> names = py::unfilled<dict<str, Int>>();
 
     // L63: def __init__(self) -> None:
     SNK_SMALL void init_();

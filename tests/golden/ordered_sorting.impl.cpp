@@ -211,7 +211,7 @@ void snk_h_top()
             py::line_arg(ends_1), snk_u_2,
             py::line_arg(larger_2),
             py::line_arg(larger_3));
-            SNK_DROP(ends_1, larger_3, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(105);
+            SNK_DROP(ends_1, larger_3, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(99);
     // L107: print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
     V* least_1 = ordered_sorting::least<V*>(ordered_sorting::vs.slice(0, 0),
             py::init(py::make<V>(), 9, "dflt"));  SNK_CHECK(107); SNK_GC_WITH(least_1);
@@ -225,7 +225,7 @@ void snk_h_top()
     py::print(snk_u_3, least_2, snk_u_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(107);
     ordered_sorting::down<V*>(ordered_sorting::vs);  SNK_CHECK(108);
     // L109: print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(ordered_sorting::vs));  SNK_KEEP(comp);
     {
         auto held = ordered_sorting::vs;
         for (V* v : held) {  SNK_GC_WITH(held, v); SNK_POLL(109);
@@ -258,7 +258,7 @@ void snk_h_top()
     // L116: print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
     V* low_1 = ordered_sorting::b->low();  SNK_CHECK(116);
     str snk_u_5 = low_1->tag;  SNK_KEEP(snk_u_5);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<V*> take_1 = ordered_sorting::b->take();  SNK_CHECK(116);
     for (V* v_2 : take_1) {  SNK_GC_WITH(take_1, v_2); SNK_POLL(116);
         comp_2.append(v_2->tag);
@@ -274,7 +274,7 @@ void snk_h_top()
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(120);
     } SNK_END_TRY
     SNK_TRY {
-        ordered_sorting::empty = py::stored_global<list<V*>>(list<V*>());  SNK_GC();
+        ordered_sorting::empty = py::stored_global<list<V*>>(list<V*>::to_fill());
         ordered_sorting::snk_h_set_empty = true;
         // L123: ends(empty)
         list<V*> empty_1 = ordered_sorting::empty;

@@ -13,12 +13,17 @@
 // when the function is called.
 //
 // Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
-// argument). zip_longest() takes two iterables of one type, starmap() a function of two arguments,
-// groupby() a key giving the elements' type: narrower than CPython's. Not yet (COMPILER.md, Not
-// yet): chain.from_iterable, starmap and zip_longest of other numbers or types of iterables
-// (their types depend on the number of iterables), groupby with a key of another type (generic
-// overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
-// with a function of two types, count() of floats.
+// argument); product() of two to four iterables of several types gives a tuple of theirs,
+//         zip_longest() of two too
+// (the _snk_NAME_mixed functions, which the checker takes where the types differ:
+//         Check.mixed_variant), and groupby()
+// takes a key that gives another type. zip_longest() takes two iterables, starmap() a function of
+//         two arguments:
+// narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable, starmap and
+//         zip_longest of
+// other numbers of iterables (their types depend on the number of iterables), chain() of several
+//         types,
+// filterfalse(None, ...), accumulate() with a function of two types, count() of floats.
 //
 // Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
 // groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
@@ -31,86 +36,6 @@
 // Snakehead subset, with type annotations; groupby's state in a class whose lists stand for
 // CPython's NULL pointers; tuples built with a helper, and slice assignment and for-else as plain
 // loops.
-module;
-
-#include <cstdint>
-#include <utility>
-#include <variant>
-#include "snakehead/check.hpp"
-
 module itertools;
 
 import snakehead;
-
-namespace snk::itertools {
-
-namespace py = snakehead;
-using py::Generator, py::Int;
-
-count::count(Int start, Int step) : start(start), step(step) {}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool count::snk_h_step(Int& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        n = start;
-        while (true) {
-            // L72: yield n
-            out = n;  SNK_KEEP(out);
-            state = 1;
-            return true;
-        case 1:;  SNK_LEAVE_PASS();
-            n += step;
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool count::snk_h_next(Int& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool count::next(Int& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-}  // namespace snk::itertools
-
-namespace snk::itertools {
-
-// L46: def _fits(n: int) -> bool:
-// Whether a C integer holds n (a Py_ssize_t).
-SNK_SMALL bool _fits(Int n)
-{
-    return (-std::int64_t{9223372036854775807} - 1) <= n && n <= std::int64_t{9223372036854775807};
-}
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void count::trace_fields(py::Tracer& t) const
-{
-    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->start);
-    py::trace(t, this->step);
-    py::trace(t, this->n);
-}
-
-SNK_GENERATOR_TABLES(count, "count");
-
-}  // namespace snk::itertools

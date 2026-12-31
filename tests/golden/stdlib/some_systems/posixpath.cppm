@@ -15,7 +15,6 @@
 // users (no pwd module).
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -27,7 +26,7 @@ import snakehead_files;
 namespace snk::posixpath {
 
 namespace py = snakehead;
-using py::Optional, py::str, py::tuple_of;
+using py::Int, py::Optional, py::str, py::tuple_of;
 
 }  // namespace snk::posixpath
 
@@ -42,7 +41,7 @@ inline str defpath{};
 inline Optional<str> altsep = Optional<str>{std::monostate{}};
 inline str devnull{};
 
-// L44: def join(a: StrPath, *p: StrPath) -> str:
+// L46: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -50,21 +49,22 @@ inline str devnull{};
 str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
         tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>> p);
 
-// L61: def split(p: StrPath) -> tuple[str, str]:
-// Split a pathname.  Returns tuple "(head, tail)" where "tail" is
-// everything after the final slash.  Either part may be empty.
-std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
+}  // namespace snk::posixpath
 
-// L114: def dirname(p: StrPath) -> str:
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L121: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-inline SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), p);
-
-    // L116: return split(p)[0]
-    std::pair<str, str> split_1 = posixpath::split(p);  SNK_CHECK(116);
-    return std::get<0>(split_1);
-}
+SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

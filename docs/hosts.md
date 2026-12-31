@@ -356,7 +356,7 @@ void run()
 - **A record of another version.** `p.misfit()` is empty, or says why this host cannot read the record: its version,
   or the size of one of its structs, is not the host's. Ask it first where the program is not built together with the
   host.
-- The C++ path only: `snakehead vm` refuses `register=`. A program without it is generated as before, and a host that
+- The C++ path only: the VM refuses `register=`. A program without it is generated as before, and a host that
   calls `snakehead::program()` does not link then (`snakehead_program`).
 
 ### Building it, and the CPython twin
@@ -448,7 +448,7 @@ implemented and tested.
   takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
   `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.
 - **Which build form a host allows.** A `__cpp_module__` host needs the module form
-  (`--modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
+  (`--cxx-modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
   forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
   deriving `snakehead::Object`, as `tests/vm/hosts/gauge/gauge.hpp`) needs the header form: the
   module form imports the runtime as the module `snakehead`, and the header would declare its
@@ -457,8 +457,8 @@ implemented and tested.
   the header's declarations are the same entities, which the compiler merges, and such a program
   builds in the module form. With clang 18 (which fails to merge a class with inline virtual
   members), clang 21 and later (which with libstdc++ 15 fails to merge the standard headers'
-  functions) and MSVC (not measured), `snakehead build --modules` builds it in the header form,
-  with a note, as it does for `--cc gcc`; `snakehead cpp --modules` reports it
+  functions) and MSVC (not measured), `snakehead build --cxx-modules` builds it in the header form,
+  with a note, as it does for `--cc gcc`; `snakehead emit cpp --cxx-modules` reports it
   (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). A program whose host has `main` (`runner=` or `main=`) is
   built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/arena`).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
@@ -873,16 +873,16 @@ implemented and tested.
         libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
   ```
 
-  `build(libs="system")` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
+  `build(c_libs="system")` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
   ([build.md](build.md#build-profiles)).
 
-  `build(host_threads=True)` (`--host-threads`) says that threads of the host's run the program's code, so
+  `build(host_threads=True)` (`-X host-threads`) says that threads of the host's run the program's code, so
   the compiler proves nothing of an object another thread may change (an index into a list in a field
   or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for
   the proofs only and does not make the runtime safe for threads: that takes one thread at a time
   (SPEC.md 9.3 rule 1) in a program that does not import `threading`.
 
-  `build(host_shares=True)` (`--host-shares`) says that the host shares objects of a program with threads with
+  `build(host_shares=True)` (`-X host-shares`) says that the host shares objects of a program with threads with
   threads of its own: it calls `snakehead::Handle::share()` or `snakehead::begin_sharing()` (SPEC.md 9.3 rule 1). Without it the
   compiler keeps the objects that the program itself gives to no thread out of what sharing costs, and refuses
   the two: `share()` of such an object does not compile, and `begin_sharing()` is a fatal error, each with a text that names
@@ -892,6 +892,15 @@ implemented and tested.
   build` gives them to each source that it compiles itself): one compiled for another `--threads`, for a program without `threading`, or for
   another `host_shares` does not link, and the name that the linker misses says which (`snakehead_option_threads_racy`,
   `snakehead_build_with_host_shares`).
+
+  `build(host_enters=True)` (`-X host-enters`) says that the host uses the objects of a program with threads only inside its entries
+  (`guarded_call`, `enter`) and by Handles, on its main thread too: no call of the program's functions, and no look into a list or an object, between
+  two entries. Lists that threads share then cost about as much as others, as long as their length stays (docs/design/threads-gc.md, section 17): a frame of
+  `bench/host_frames`' `tiles` takes less than half the time. Without it nothing changes, and the main thread may use the objects outside its entries as before. Two things to know:
+
+  - Another thread that changes the length of such a list waits until this one comes to a safe point or leaves its entry. So an entry is no place to wait for
+    that thread, nor for the screen.
+  - A host that breaks its word is stopped with a fatal error that names the option where the runtime notices, which is not at every use. tests/hosts/enters is an example.
 
   With threads, three rules more:
 

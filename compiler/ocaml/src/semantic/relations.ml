@@ -31,7 +31,7 @@ module TSet = Set.Make (struct type t = L.term let compare = L.compare end)
    program. *)
 let alone = ref false
 
-(* --no-relations: nothing is proven here, for the comparison of Effects with a port of it that has
+(* -X no-relations: nothing is proven here, for the comparison of Effects with a port of it that has
    no prover (tests/selfhost_test.py). Lifetime: the process. *)
 let off = ref false
 
@@ -40,7 +40,7 @@ let off = ref false
 let standard = ref true
 
 (* The host said that threads of its own run the program's code: build(host_threads=True), the
-   option --host-threads, or the program's HIR read back. Lifetime: the process. *)
+   option -X host-threads, or the program's HIR read back. Lifetime: the process. *)
 let host_threads = ref false
 
 (* A program that has a module threads are started with. The driver need not say so: importing
@@ -140,7 +140,7 @@ let aug_bounds : (int, (int option * int option) * (int option * int option)) Ha
 let narrowed : unit Phys.t = Phys.create 64
 let narrowed_aug : (int * [ `Old | `New ], unit) Hashtbl.t = Hashtbl.create 64
 
-(* For --certificates: a number for each operation answered, by which its proofs name it. Lifetime: one
+(* For -X certificates: a number for each operation answered, by which its proofs name it. Lifetime: one
    program (program), as the tables above. *)
 let nodes : int Phys.t = Phys.create 64
 let nodes_aug : (int * [ `Old | `New ], int) Hashtbl.t = Hashtbl.create 64
@@ -148,7 +148,7 @@ let next_node () = Phys.length nodes + Hashtbl.length nodes_aug
 let node (x : expr) = match Phys.find_opt nodes x with Some n -> n | None -> let n = next_node () in Phys.replace nodes x n; n
 let node_aug k = match Hashtbl.find_opt nodes_aug k with Some n -> n | None -> let n = next_node () in Hashtbl.replace nodes_aug k n; n
 
-(* one proof, for --relations: whether its answer stands (an operation asked about twice keeps
+(* one proof, for --report=relations: whether its answer stands (an operation asked about twice keeps
    the weaker one), its line, the function, the goal, the facts used, the factors *)
 type proof = { still : unit -> bool; pline : int; pcol : int; pfunc : string; pgoal : string; pfacts : string list; psteps : L.step list }
 
@@ -205,7 +205,7 @@ type fn = {
   mutable frames : frame list;
   mutable record : bool;
   mutable at : loc;  (** the statement being walked *)
-  log : C.func option;  (** the proofs, for --certificates *)
+  log : C.func option;  (** the proofs, for -X certificates *)
   mutable walked : int;
 }
 
@@ -380,7 +380,7 @@ let prove ?(wide = false) fn st (goal : L.term) : L.cert option =
       | None when List.compare_length_with few few_hyps < 0 -> None
       | None -> L.prove (hypotheses fn st ~wide [ L.neg goal ]) goal)
 
-(* -- the proofs kept for --certificates (Certificates) *)
+(* -- the proofs kept for -X certificates (Certificates) *)
 
 (* the log, where what is proven now counts: not in the rounds of a loop *)
 let logged fn = if fn.record then fn.log else None
@@ -2293,15 +2293,63 @@ let has_questions (body : stmt list) =
        | _ -> false)
       || List.exists (exists_expr wanted) (stmt_exprs s)))) body
 
+(* -- a program analysed again --------------------------------------------------------------------- *)
+
+(* The bodies walked, by their first statement's place: the program is analysed again where a rewrite changed some of them
+   (Passes.analyse_again), and one that is as it was, whose calls may change what they might, has the answers it got: they are about the same
+   nodes, and stay in the tables. An expression and a statement never change; what else a walk goes by is told by Touches, of the types' and
+   the variables' own facts, which are the checker's, and of the additions that it may make ([spent]; [cut]: it came to that bound). Lifetime: one program. *)
+type walked = { of_body : stmt list; answers_of : (string * Touches.t) list; spent : int; cut : bool; were_alone : bool }
+let walked : (loc, walked) Hashtbl.t = Hashtbl.create 256
+
+(* SNAKEHEAD_RELATIONS_AGAIN=1: every body is walked each time, the reference; =verify: too, and an answer that is not as it was is told of *)
+let again_setting = lazy (Sys.getenv_opt "SNAKEHEAD_RELATIONS_AGAIN")
+
+let as_before (body : stmt list) =
+  match body with
+  | [] -> None
+  | s :: _ ->
+    List.find_opt (fun w -> w.of_body == body && not w.cut && w.were_alone = !alone && w.spent <= min max_spent !left
+                            && List.for_all (fun (k, t) -> Touches.same (Touches.answer k) t) w.answers_of) (Hashtbl.find_all walked s.sloc)
+
+(* (the answers about the nodes of a body that is walked anew: some of them may be of the body before it) *)
+let take_back (body : stmt list) =
+  List.iter (iter_expr (fun (y : expr) ->
+      Phys.remove indexes y; Phys.remove expr_bounds y;
+      List.iter (fun t -> Phys.remove t y) [ nonzeros; counts; filled ])) (block_exprs body);
+  List.iter (iter_stmt (fun (s : stmt) -> Hashtbl.remove aug_bounds s.id)) body
+
+let walk ~again ~name ~text ~params body =
+  let anew () =
+    if again then take_back body;
+    Touches.given := [];
+    walk ~name ~text ~params body;
+    let answers_of = List.sort_uniq (fun (a, _) (b, _) -> compare a b) !Touches.given in
+    Touches.given := [];
+    match body with
+    | s :: _ -> Hashtbl.add walked s.sloc { of_body = body; answers_of; spent = !L.spent; cut = !L.spent > !budget; were_alone = !alone }
+    | [] -> () in
+  match if again && Lazy.force again_setting <> Some "1" then as_before body else None with
+  | None -> anew ()
+  | Some _ when Lazy.force again_setting = Some "verify" ->
+    let before = answers body in
+    anew ();
+    if answers body <> before then prerr_endline (Printf.sprintf "%s: internal error: what is proven of %s is not as it was" !Syntax.Diag.file name)
+  | Some w -> left := max 0 (!left - w.spent)
+
 (* The whole program: what each function may change, then each function on its own. A function
-   checked once per combination of its constrained types is its instances. *)
-let program ~(texts : (string * (loc -> string)) list) (p : program) =
+   checked once per combination of its constrained types is its instances. [again]: of a program that it ran on, some of whose bodies are others now *)
+let program ?(again = false) ~(texts : (string * (loc -> string)) list) (p : program) =
+  let again = again && Hashtbl.length walked > 0 && !C.file = None && not !keep_proofs in
+  if not again then begin
+  Hashtbl.reset walked;
   Phys.reset indexes;
   Phys.reset nonzeros;
   Phys.reset counts;
   Phys.reset filled;
   Phys.reset expr_bounds;
-  Hashtbl.reset aug_bounds;
+  Hashtbl.reset aug_bounds
+  end;
   Phys.reset narrowed;
   Hashtbl.reset narrowed_aug;
   Phys.reset nodes;
@@ -2317,7 +2365,7 @@ let program ~(texts : (string * (loc -> string)) list) (p : program) =
       let () = enter_mod m.mod_name in
       left := max_module;
       let text = List.assoc m.mod_name texts in
-      let one name params body = if has_questions body then walk ~name ~text ~params body in
+      let one name params body = if has_questions body then walk ~again ~name ~text ~params body else if again then take_back body in
       let func name (f : func) =
         if f.extern = None then
           match f.mono with
@@ -2338,7 +2386,7 @@ let program ~(texts : (string * (loc -> string)) list) (p : program) =
       | _ -> ()) p.modules
   end
 
-(* What the back ends go by, from the tables they ask, for --certificates: every check that is gone, and every range cut *)
+(* What the back ends go by, from the tables they ask, for -X certificates: every check that is gone, and every range cut *)
 let relied_on () : C.answer list =
   let out = ref [] in
   let add ?(lo = None) ?(hi = None) akind (x : expr) =
@@ -2355,7 +2403,7 @@ let relied_on () : C.answer list =
         (Hashtbl.find_opt aug_bounds id)) narrowed_aug;
   List.sort compare !out
 
-(* -- snakehead check --relations ---------------------------------------------------------------------------------------- *)
+(* -- snakehead check --report=relations ---------------------------------------------------------------------------------------- *)
 
 (* each proof of a module: the goal, the facts it takes and how they are added (each line a sum of
    earlier ones, the facts h1, h2... and the steps s1, s2...; the last is a constant below 0) *)

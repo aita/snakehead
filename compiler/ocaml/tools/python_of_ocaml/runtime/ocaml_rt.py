@@ -56,6 +56,12 @@ class SysError(Exception):
         self.a0 = a0
 
 
+def _sys_error(path: bytes, e: OSError) -> SysError:
+    """what OCaml says of a system call that failed: the path, and the system's words"""
+    why = e.strerror
+    return SysError(path + b": " + why.encode("utf-8", "surrogateescape") if why is not None else path)
+
+
 class Exit(Exception):
     pass
 
@@ -324,6 +330,13 @@ def string_iteri(s: bytes, f: Callable[[int, int], None]) -> None:
         i += 1
 
 
+def string_init(n: int, f: Callable[[int], int]) -> bytes:
+    b = bytearray(n)
+    for i in range(n):
+        b[i] = f(i)
+    return bytes(b)
+
+
 def string_map(s: bytes, f: Callable[[int], int]) -> bytes:
     b = bytearray(s)
     for i in range(len(s)):
@@ -414,6 +427,10 @@ def option_get[A](o: Some[A] | None) -> A:
 
 def option_fold[A, B](none: B, o: Some[A] | None, some: Callable[[A], B]) -> B:
     return some(o.v) if o is not None else none
+
+
+def option_some[A](x: A) -> Some[A] | None:
+    return Some(x)
 
 
 def option_to_list[A](o: Some[A] | None) -> Cons[A] | None:
@@ -693,6 +710,13 @@ def list_filter[A](l: Cons[A] | None, f: Callable[[A], bool]) -> Cons[A] | None:
             last = c
         l = l.tail
     return first
+
+
+def list_drop[A](n: int, l: Cons[A] | None) -> Cons[A] | None:
+    while n > 0 and l is not None:
+        l = l.tail
+        n -= 1
+    return l
 
 
 def list_filteri[A](l: Cons[A] | None, f: Callable[[int, A], bool]) -> Cons[A] | None:
@@ -1016,6 +1040,18 @@ def array_sub[A](a: list[A], start: int, n: int) -> list[A]:
 
 def array_append[A](a: list[A], b: list[A]) -> list[A]:
     return a + b
+
+
+def array_concat[A](l: Cons[list[A]] | None) -> list[A]:
+    r: list[A] = []
+    while l is not None:
+        r.extend(l.head)
+        l = l.tail
+    return r
+
+
+def array_make_matrix[A](n: int, m: int, x: A) -> list[list[A]]:
+    return [[x] * m for _ in range(n)]
 
 
 def array_copy[A](a: list[A]) -> list[A]:
@@ -1853,35 +1889,28 @@ def map_split[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> t
 
 
 def map_merge[K, V1, V2, V3](m1: list[tuple[K, V1]], m2: list[tuple[K, V2]], f: Callable[[K, Some[V1] | None, Some[V2] | None], Some[V3] | None], cmp: Callable[[K, K], int]) -> list[tuple[K, V3]]:
+    # (from the greatest key to the least: OCaml works out a node's right side, then its binding, then its left)
     out: list[tuple[K, V3]] = []
-    i = j = 0
-    while i < len(m1) and j < len(m2):
-        c = cmp(m1[i][0], m2[j][0])
-        if c < 0:
+    i = len(m1) - 1
+    j = len(m2) - 1
+    while i >= 0 or j >= 0:
+        c = -1 if i < 0 else 1 if j < 0 else cmp(m1[i][0], m2[j][0])
+        if c > 0:
             k = m1[i][0]
             r = f(k, Some(m1[i][1]), None)
-            i += 1
-        elif c > 0:
+            i -= 1
+        elif c < 0:
             k = m2[j][0]
             r = f(k, None, Some(m2[j][1]))
-            j += 1
+            j -= 1
         else:
             k = m1[i][0]
             r = f(k, Some(m1[i][1]), Some(m2[j][1]))
-            i += 1
-            j += 1
+            i -= 1
+            j -= 1
         if isinstance(r, Some):
             out.append((k, r.v))
-    while i < len(m1):
-        r = f(m1[i][0], Some(m1[i][1]), None)
-        if isinstance(r, Some):
-            out.append((m1[i][0], r.v))
-        i += 1
-    while j < len(m2):
-        r = f(m2[j][0], None, Some(m2[j][1]))
-        if isinstance(r, Some):
-            out.append((m2[j][0], r.v))
-        j += 1
+    out.reverse()
     return out
 
 
@@ -2561,7 +2590,7 @@ def read_file(path: bytes) -> bytes:
         with open(path.decode("utf-8", "surrogateescape"), "rb") as f:
             return f.read()
     except OSError as e:
-        raise SysError(path) from e
+        raise _sys_error(path, e) from e
 
 
 def string_fold_left[A](a: A, s: bytes, f: Callable[[A, int], A]) -> A:
@@ -3365,6 +3394,10 @@ def printexc_to_string(e: Exception) -> bytes:
     return type(e).__name__.encode()
 
 
+def sys_argv() -> list[bytes]:
+    return [a.encode("utf-8", "surrogateescape") for a in sys.argv]
+
+
 def sys_executable_name() -> bytes:
     return os.path.realpath(sys.argv[0]).encode("utf-8", "surrogateescape")
 
@@ -3378,7 +3411,7 @@ def write_file(path: bytes, data: bytes) -> None:
         with open(path.decode("utf-8", "surrogateescape"), "wb") as f:
             f.write(data)
     except OSError as e:
-        raise SysError(path) from e
+        raise _sys_error(path, e) from e
 
 
 def eprintf_bytes(s: bytes) -> None:
@@ -3547,6 +3580,60 @@ def buffer_nth(b: bytearray, i: int) -> int:
     return b[i]
 
 
+def buffer_add_buffer(b: bytearray, other: bytearray) -> None:
+    b.extend(bytes(other))
+
+
+def buffer_add_uint8(b: bytearray, n: int) -> None:
+    b.append(n & 255)
+
+
+def buffer_add_int32_be(b: bytearray, n: int) -> None:
+    for k in (24, 16, 8, 0):
+        b.append(n >> k & 255)
+
+
+def buffer_add_uint16_le(b: bytearray, n: int) -> None:
+    b.append(n & 255)
+    b.append(n >> 8 & 255)
+
+
+def buffer_add_int32_le(b: bytearray, n: int) -> None:
+    for k in (0, 8, 16, 24):
+        b.append(n >> k & 255)
+
+
+def buffer_add_int64_le(b: bytearray, n: int) -> None:
+    for k in (0, 8, 16, 24, 32, 40, 48, 56):
+        b.append(n >> k & 255)
+
+
+def buffer_to_bytes(b: bytearray) -> bytearray:
+    return bytearray(bytes(b))
+
+
+def bytes_equal(a: bytearray, b: bytearray) -> bool:
+    return a == b
+
+
+def buffer_add_bytes(b: bytearray, other: bytearray) -> None:
+    b.extend(bytes(other))
+
+
+def bytes_set_uint16_le(b: bytearray, i: int, n: int) -> None:
+    b[i] = n & 255
+    b[i + 1] = n >> 8 & 255
+
+
+def int32_of_int(n: int) -> int:
+    n = n & 0xFFFFFFFF
+    return n - 0x100000000 if n >= 0x80000000 else n
+
+
+def int32_to_int(n: int) -> int:
+    return n
+
+
 def buffer_truncate(b: bytearray, n: int) -> None:
     if n < 0 or n > len(b):
         raise InvalidArgument(b"Buffer.truncate")
@@ -3580,6 +3667,24 @@ def close_out(oc: Out_channel) -> None:
 
 def bytes_create(n: int) -> bytearray:
     return bytearray(n)
+
+
+def bytes_make(n: int, c: int) -> bytearray:
+    b = bytearray(n)
+    if c != 0:
+        bytes_fill(b, 0, n, c)
+    return b
+
+
+def bytes_fill(b: bytearray, start: int, n: int, c: int) -> None:
+    if start < 0 or n < 0 or start + n > len(b):
+        raise InvalidArgument(b"String.fill / Bytes.fill")
+    for i in range(start, start + n):
+        b[i] = c
+
+
+def bytes_of_string(s: bytes) -> bytearray:
+    return bytearray(s)
 
 
 def bytes_sub_string(b: bytearray, ofs: int, n: int) -> bytes:
@@ -4694,8 +4799,282 @@ def int_pred(a: int) -> int:
     return int_wrap(a - 1)
 
 
+def bool_of_string(s: bytes) -> bool:
+    if s == b"true":
+        return True
+    if s == b"false":
+        return False
+    raise InvalidArgument(b"bool_of_string")
+
+
+def sys_rename(a: bytes, b: bytes) -> None:
+    try:
+        os.replace(a.decode("utf-8", "surrogateescape"), b.decode("utf-8", "surrogateescape"))
+    except OSError as e:
+        raise SysError(os.strerror(e.errno or 0).encode()) from e
+
+
+def sys_rmdir(path: bytes) -> None:
+    try:
+        os.rmdir(path.decode("utf-8", "surrogateescape"))
+    except OSError as e:
+        raise _sys_error(path, e) from e
+
+
+def sys_mkdir(path: bytes, mode: int) -> None:
+    try:
+        os.mkdir(path.decode("utf-8", "surrogateescape"), mode)
+    except OSError as e:
+        raise _sys_error(path, e) from e
+
+
+def sys_getenv(name: bytes) -> bytes:
+    v = sys_getenv_opt(name)
+    if v is None:
+        raise NotFound()
+    return v.v
+
+
+def digest_file(path: bytes) -> bytes:
+    return digest_string(read_file(path))
+
+
+# (as POSIX' shells read it: within ' and ', a ' itself between them)
+def filename_quote(s: bytes) -> bytes:
+    return b"'" + s.replace(b"'", b"'\\''") + b"'"
+
+
+def filename_quote_command(cmd: bytes, args: Cons[bytes] | None) -> bytes:
+    b = bytearray(filename_quote(cmd))
+    while args is not None:
+        b.extend(b" ")
+        b.extend(filename_quote(args.head))
+        args = args.tail
+    return bytes(b)
+
+
+def filename_null() -> bytes:
+    return b"NUL" if sys_win32() else b"/dev/null"
+
+
+def sys_win32() -> bool:
+    return sys.platform == "win32"
+
+
+def filename_is_implicit(n: bytes) -> bool:
+    return not n.startswith(b"/") and not n.startswith(b"./") and not n.startswith(b"../")
+
+
+def filename_get_temp_dir_name() -> bytes:
+    v = sys_getenv_opt(b"TMPDIR")
+    return v.v if v is not None else b"/tmp"
+
+
+_temp_count: Ref[int] = Ref(0)
+
+
+def filename_temp_file(prefix: bytes, suffix: bytes) -> bytes:
+    while True:
+        _temp_count.v += 1
+        name = prefix + format(random_bits() & 0xFFFFFF, "06x").encode() + str(_temp_count.v).encode() + suffix
+        path = filename_concat(filename_get_temp_dir_name(), name)
+        try:
+            os.close(os.open(path.decode("utf-8", "surrogateescape"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+            return path
+        except FileExistsError:
+            pass
+        except OSError as e:
+            raise _sys_error(path, e) from e
+
+
+def random_bits() -> int:
+    n = 0
+    for x in os.urandom(4):
+        n = n << 8 | x
+    return n & 0x3FFFFFFF
+
+
+def print_newline() -> None:
+    print("", flush=True)
+
+
+def uchar_of_int(n: int) -> int:
+    if not uchar_is_valid(n):
+        raise InvalidArgument(b"Uchar.of_int")
+    return n
+
+
+def prerr_newline() -> None:
+    print("", file=sys.stderr, flush=True)
+
+
+def float_round(x: float) -> float:
+    r = float(math.floor(abs(x)))
+    if abs(x) - r >= 0.5:
+        r += 1.0
+    return r if x >= 0 else -r
+
+
+def float_max(a: float, b: float) -> float:
+    if a != a or b != b:
+        return float("nan")
+    return a if a > b else b
+
+
+def int64_float_of_bits(n: int) -> float:
+    return struct.unpack("<d", struct.pack("<q", n))[0]
+
+
+def option_to_result[A, E](none: E, o: Some[A] | None) -> Ok[A] | Error[E]:
+    if o is None:
+        return Error(none)
+    return Ok(o.v)
+
+
+def string_is_valid_utf_8(s: bytes) -> bool:
+    try:
+        s.decode("utf-8")
+        return True
+    except UnicodeDecodeError:
+        return False
+
+
+def uchar_is_valid(n: int) -> bool:
+    return 0 <= n <= 0xD7FF or 0xE000 <= n <= 0x10FFFF
+
+
+def string_rindex_from_opt(s: bytes, i: int, c: int) -> Some[int] | None:
+    while i >= 0:
+        if s[i] == c:
+            return Some(i)
+        i -= 1
+    return None
+
+
+def _little(s: bytes, at: int, n: int) -> int:
+    if at < 0 or at + n > len(s):
+        raise InvalidArgument(b"index out of bounds")
+    v = 0
+    for k in range(n):
+        v |= s[at + k] << (8 * k)
+    return v
+
+
+def string_get_uint16_le(s: bytes, at: int) -> int:
+    return _little(s, at, 2)
+
+
+def string_get_int32_le(s: bytes, at: int) -> int:
+    return int32_of_int(_little(s, at, 4))
+
+
+def string_get_int64_be(s: bytes, at: int) -> int:
+    v = 0
+    for k in range(8):
+        v = v << 8 | s[at + k]
+    return v - 0x10000000000000000 if v >= 0x8000000000000000 else v
+
+
+def string_get_int32_be(s: bytes, at: int) -> int:
+    return int32_of_int(s[at] << 24 | s[at + 1] << 16 | s[at + 2] << 8 | s[at + 3])
+
+
+def string_get_int64_le(s: bytes, at: int) -> int:
+    v = _little(s, at, 8)
+    return v - 0x10000000000000000 if v >= 0x8000000000000000 else v
+
+
+def bytes_get_int32_be(b: bytearray, at: int) -> int:
+    return int32_of_int(b[at] << 24 | b[at + 1] << 16 | b[at + 2] << 8 | b[at + 3])
+
+
+def bytes_set_int32_le(b: bytearray, at: int, n: int) -> None:
+    for k in range(4):
+        b[at + k] = n >> (8 * k) & 255
+
+
+def bytes_set_int64_le(b: bytearray, at: int, n: int) -> None:
+    for k in range(8):
+        b[at + k] = n >> (8 * k) & 255
+
+
+def bytes_set_int64_be(b: bytearray, at: int, n: int) -> None:
+    for k in range(8):
+        b[at + k] = n >> (56 - 8 * k) & 255
+
+
+def bytes_blit_string(s: bytes, i: int, b: bytearray, j: int, n: int) -> None:
+    for k in range(n):
+        b[j + k] = s[i + k]
+
+
+def bytes_unsafe_to_string(b: bytearray) -> bytes:
+    return bytes(b)
+
+
+def bytes_to_string(b: bytearray) -> bytes:
+    return bytes(b)
+
+
+def bytes_blit(a: bytearray, i: int, b: bytearray, j: int, n: int) -> None:
+    b[j:j + n] = a[i:i + n]
+
+
+def buffer_sub(b: bytearray, i: int, n: int) -> bytes:
+    if i < 0 or n < 0 or i > len(b) - n:
+        raise InvalidArgument(b"Buffer.sub")
+    return bytes(b[i:i + n])
+
+
+def buffer_add_utf_8_uchar(b: bytearray, n: int) -> None:
+    b.extend(chr(n).encode("utf-8"))
+
+
+def prerr_string(s: bytes) -> None:
+    eprintf_bytes(s)
+
+
+def buffer_add_subbytes(b: bytearray, s: bytearray, i: int, n: int) -> None:
+    b.extend(bytes(s[i:i + n]))
+
+
+# -- the program's end
+
+
+_at_exit: list[Callable[[], None]] = []
+
+
+def at_exit(f: Callable[[], None]) -> None:
+    _at_exit.append(f)
+
+
+def run_at_exit() -> None:
+    while len(_at_exit) > 0:
+        f = _at_exit.pop()
+        f()
+
+
+# -- the program's own input and output
+
+
+def flush_std() -> None:
+    sys.stdout.flush()
+    sys.stderr.flush()
+
+
+def stdin_all() -> bytes:
+    return sys.stdin.buffer.read()
+
+
+def stdin_line() -> Some[bytes] | None:
+    l = sys.stdin.buffer.readline()
+    if l == b"":
+        return None
+    return Some(l[:-1] if l.endswith(b"\n") else l)
+
+
 def sys_remove(path: bytes) -> None:
     try:
         os.remove(path.decode("utf-8", "surrogateescape"))
     except OSError as e:
-        raise SysError(path) from e
+        raise _sys_error(path, e) from e

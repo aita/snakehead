@@ -50,6 +50,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(cons
         std::int64_t, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_look)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
@@ -272,6 +273,16 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexc
         return {};
     }
     return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+            static_cast<std::int64_t>(a0.low_bits())));
+}
+
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept
+{
+    if (!py::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_look(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
@@ -1783,7 +1794,7 @@ bool _isreservedname(str name)
         return name != "." && name != "..";
     }
     {
-        auto&& held = name.chars();
+        auto&& held = name.each_char();
         for (str c : held) {
             if (c < " " || py::text_has("\"*:<>?|/\\", c)) {
                 return true;
@@ -1846,7 +1857,7 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
         str user = name.slice(1, i);  SNK_KEEP(user);
         Optional<str> current = ::snk::snakehead_osbase::environ_->get("USERNAME",
                 Optional<str>{py::nothing});  SNK_KEEP(current);
-        if (Optional<str>{py::some, user} != current) {
+        if (user != current) {
             if (current == none || *current !=
                     ntpath::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, profile})) {
@@ -1890,7 +1901,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     if (!name.contains("$") && !name.contains("%")) {
         return name;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     std::int64_t i = 0;
     std::int64_t n = py::len(name).value();
     while (i < n) {
@@ -1959,7 +1970,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
             SNK_KEEP(held);
     auto& [drive, root, tail] = held;
     str prefix = drive + root;  SNK_KEEP(prefix);
-    list<str> kept;  SNK_KEEP(kept);
+    list<str> kept = list<str>::to_fill();  SNK_KEEP(kept);
     // L294: for part in tail.split("\\"):
     //           if not part or part == ".":
     //               continue
@@ -2149,7 +2160,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         list<str> tmp_1 = start_tail.split("\\");  SNK_CHECK(356);
         value_1 = tmp_1;
     } else {
-        value_1 = list<str>();
+        value_1 = list<str>::to_fill();
     }
     list<str> start_parts = value_1;  SNK_KEEP(start_parts);
     // L357: path_parts = path_tail.split("\\") if path_tail else []
@@ -2158,7 +2169,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         list<str> tmp_2 = path_tail.split("\\");  SNK_CHECK(357);
         value_2 = tmp_2;
     } else {
-        value_2 = list<str>();
+        value_2 = list<str>::to_fill();
     }
     list<str> path_parts = value_2;  SNK_KEEP(path_parts);
     std::int64_t i = 0;
@@ -2185,7 +2196,7 @@ str commonpath(Iterator<str>* paths)
     SNK_LIB_FRAME(str);
 
     // L368: names = list(paths)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     Iterator<str>* generator_1 = paths;
             SNK_ROOTS_IN(py::ctx(), paths, comp, elt, generator_1, (list<str>) names,
@@ -2207,7 +2218,7 @@ str commonpath(Iterator<str>* paths)
             ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, names.unchecked(0).replace("/", "\\")});  SNK_KEEP(held);
     auto& [drive, root, tail] = held;
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     // L372: [c for c in tail.split("\\") if c and c != "."]
     list<str> tmp_1 = tail.split("\\");  SNK_CHECK(372);
     for (str c : tmp_1) {
@@ -2239,7 +2250,7 @@ str commonpath(Iterator<str>* paths)
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("Can't mix rooted and not-rooted paths"))), 380);
             }
-            list<str> comp_3;  SNK_KEEP(comp_3);
+            list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
             // L381: [c for c in t.split("\\") if c and c != "."]
             list<str> tmp_2 = t.split("\\");  SNK_CHECK(381);
             for (str c_2 : tmp_2) {
@@ -2284,17 +2295,17 @@ void snk_h_top()
     //                                   + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}"
     //         for c in "123456789\xb9\xb2\xb3"])
     list<str> tmp_1 = list<str>{"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};  SNK_KEEP(tmp_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = str("123456789¹²³").chars();  SNK_KEEP(held);
+        auto&& held = str("123456789¹²³").each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             comp.append(py::format("COM", c));
         }
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
-        auto&& held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
+        auto&& held_2 = str("123456789¹²³").each_char();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);
             comp_2.append(py::format("LPT", c_2));
         }

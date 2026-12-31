@@ -1,0 +1,55 @@
+snakehead-sourcemap 1
+file dynamic_list_unions.cppm dynamic_list_unions.py
+54 4 class T:
+89 45 print(len(p))
+file dynamic_list_unions.impl.cpp dynamic_list_unions.py
+29 5 def __init__(self, v, kids):
+31 6 self.v = v
+32 7 self.kids = kids
+36 9 def __repr__(self):
+42 10 return "T(%r)" % (self.v,)
+f 37 44 9 __repr__
+47 13 def flat(x):
+51 14 if isinstance(x, list):
+52 15 return sum(x)
+54 16 return x
+f 48 55 13 flat
+58 19 def names(x=None):
+62 20 if x is None:
+63 21 x = []
+65 22 elif isinstance(x, str):
+66 23 x = [x]
+70 24 x.append("end")
+73 25 return x
+f 59 74 19 names
+77 28 def pick(k):
+81 29 if k == 0:
+82 30 return T(1, [])
+85 31 if k == 1:
+86 32 return "text"
+88 33 return [1, 2, 3]
+f 78 89 28 pick
+91 45 print(len(p))
+f 92 98 45 <lambda>
+101 36 keep = ["a"]
+110 37 print(flat([1, 2]), flat(3), names(), names("q"), names(keep), keep)
+138 38 for i in range(3):
+144 39 p = pick(i)
+151 40 print(p, repr(p), f"{p}", isinstance(p, T), type(p).__name__)
+171 41 if isinstance(p, list):
+174 42 p.append(4)
+179 43 print(p, len(p), p[0] + 1)
+186 44 try:
+188 45 print(len(p))
+l 187 192
+194 47 print(e)
+l 193 196
+202 48 vals = [1, "a", [1, 2]]
+205 49 vals[2].append(3)
+207 50 print(vals)
+f 102 208 1 <module>
+212 36 keep = ["a"]
+g 262
+263 36 keep = ["a"]
+g 266
+267 36 keep = ["a"]

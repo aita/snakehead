@@ -258,7 +258,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L42: print(list(names()), list(pairs()), list(perms()))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
 
     str elt;
 
@@ -279,7 +279,7 @@ void snk_h_top()
         py::close_generator(names_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(names_1, elt); SNK_PASS();
 
-    list<std::pair<Color, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Color, Int>> comp_2 = list<std::pair<Color, Int>>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Color, Int> elt_2;  SNK_KEEP(elt_2);
 
     generator_over_enum::pairs* pairs_1 = py::make<generator_over_enum::pairs>();
@@ -291,7 +291,7 @@ void snk_h_top()
     }
             SNK_DROP(pairs_1, elt_2); SNK_CHECK(42);
 
-    list<Perm> comp_3;  SNK_KEEP(comp_3);
+    list<Perm> comp_3 = list<Perm>::to_fill();  SNK_KEEP(comp_3);
     Perm elt_3 = py::unset<Perm>();  SNK_KEEP(elt_3);
 
     generator_over_enum::perms* perms_1 = py::make<generator_over_enum::perms>();

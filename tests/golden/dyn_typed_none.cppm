@@ -61,25 +61,25 @@ struct Level : ::snk::_enum::IntEnum {
 struct Zoo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, Animal*> o{};
-    dict<str, Animal*> d{};
-    list<Animal*> ol{};
-    list<Animal*> l{};
-    dict<str, std::pair<Animal*, Int>> t{};
-    dict<str, dict<str, Animal*>> oo{};
-    dict<str, Optional<Int>> i{};
-    dict<str, Optional<str>> s{};
-    dict<Animal*, Int> keys{};
-    dict<str, list<Animal*>> dl{};
-    dict<str, std::pair<Animal*, Int>> dt{};
-    dict<str, dict<str, Animal*>> dd{};
+    dict<str, Animal*> o = py::unfilled<dict<str, Animal*>>();
+    dict<str, Animal*> d = py::unfilled<dict<str, Animal*>>();
+    list<Animal*> ol = py::unfilled<list<Animal*>>();
+    list<Animal*> l = py::unfilled<list<Animal*>>();
+    dict<str, std::pair<Animal*, Int>> t = py::unfilled<dict<str, std::pair<Animal*, Int>>>();
+    dict<str, dict<str, Animal*>> oo = py::unfilled<dict<str, dict<str, Animal*>>>();
+    dict<str, Optional<Int>> i = py::unfilled<dict<str, Optional<Int>>>();
+    dict<str, Optional<str>> s = py::unfilled<dict<str, Optional<str>>>();
+    dict<Animal*, Int> keys = py::unfilled<dict<Animal*, Int>>();
+    dict<str, list<Animal*>> dl = py::unfilled<dict<str, list<Animal*>>>();
+    dict<str, std::pair<Animal*, Int>> dt = py::unfilled<dict<str, std::pair<Animal*, Int>>>();
+    dict<str, dict<str, Animal*>> dd = py::unfilled<dict<str, dict<str, Animal*>>>();
     py::member<Animal> a{};
     std::pair<Animal*, Int> tu{};
-    dict<str, tuple_of<Int>> many{};
-    list<tuple_of<Int>> manys{};
-    dict<str, Int> ints{};
-    list<Int> li{};
-    dict<str, dict<str, Int>> di{};
+    dict<str, tuple_of<Int>> many = py::unfilled<dict<str, tuple_of<Int>>>();
+    list<tuple_of<Int>> manys = py::unfilled<list<tuple_of<Int>>>();
+    dict<str, Int> ints = py::unfilled<dict<str, Int>>();
+    list<Int> li = py::unfilled<list<Int>>();
+    dict<str, dict<str, Int>> di = py::unfilled<dict<str, dict<str, Int>>>();
     Any dyn_attrs_{};
 
     // L23: def __init__(self) -> None:
@@ -111,7 +111,7 @@ struct Zoo : Object {
 
 inline Any snk_u_Zudyncls_LevelZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_LevelZd_HIGH{};
+inline Level* snk_u_Zudyncls_LevelZd_HIGH{};
 inline bool snk_h_set_Zudyncls_LevelZd_HIGH{};
 inline Any CASES{};
 

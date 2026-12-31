@@ -1,0 +1,9 @@
+snakehead-interface 1
+module traceback (../../stdlib/traceback.py)
+imports 
+def _type_name(exc: BaseException) -> str: may allocate
+def _safe_str(exc: BaseException) -> str: may allocate
+def format_exception_only(exc: BaseException | None) -> list[str]: may raise ValueError; may allocate
+def _exception_only(exc: BaseException | None) -> list[str]: may raise ValueError; may allocate
+def $init() -> None: noalloc
+cpp-interface 5816645b50dee13c0b36754da4cf0617

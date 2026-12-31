@@ -538,6 +538,10 @@ SNAKEHEAD_INLINE void safe_point()
 #endif
 }
 
+// Whether a safe point here would take a step, as generated code asks it (the collector's own names are not in the
+// module `snakehead`)
+[[nodiscard]] SNAKEHEAD_INLINE bool step_due() { return snakehead::gc::step_wanted(); }
+
 // The one after an int operator (b.n -= 1) in a loop's step that allocates nothing else: a small
 // result took no memory. The stress mode collects at it all the same.
 SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
@@ -555,7 +559,7 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 template <class F, std::size_t... I, class... Ts>
 SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... live) noexcept
 {
-    (root<I>(f, live), ...);
+    (root_in<I>(f, f, live), ...);   // (of more than cleared_slots, a wide frame)
 }
 template <class... Ts>
 SNAKEHEAD_COLD void step_with(Ts... live)

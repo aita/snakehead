@@ -77,7 +77,7 @@ void main()
         };
         return py::of_rows<list<str>>(snk_rows_);
     }();  SNK_KEEP(names);
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -101,7 +101,7 @@ void main()
         for (Int size_2 : held) {  SNK_KEEP(size_2); SNK_GC_POLL(10);
             // L10: [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63,
             //         64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int ZuZu10_19_from_1 = Int(0);
             Int ZuZu10_19_to_1 = size_2;
             std::int64_t ZuZu10_19_a_1 = 0;
@@ -270,7 +270,7 @@ void main()
     //         n in names]))
     list<str> snk_u_14 = ::snk::hashlib::algorithms_guaranteed.sorted();  SNK_GC_WITH(snk_u_14);
     bool comp_3 = true;
-    list<bool> comp_4;
+    list<bool> comp_4 = list<bool>::with_room(py::room_of(names));
     for (str n : names) {  SNK_GC_WITH(snk_u_14, comp_4, n); SNK_POLL(26);
         comp_4.append(::snk::hashlib::algorithms_available.contains(n));
     }

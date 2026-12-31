@@ -57,8 +57,8 @@ f 507 526 4 show
 f 529 548 4 show
 554 36 t(lambda: {}["z"])
 562 37 t(lambda: int("x"))
-570 38 t(lambda: [][1])
-578 39 t(lambda: 1 / 0)
+586 38 t(lambda: [][1])
+594 39 t(lambda: 1 / 0)
 file dynamic_exception_texts.impl.cpp dynamic_exception_texts.py
 26 9 def __str__(self): return "mine!"
 32 13 def __init__(self, a, b): super().__init__(a, b); self.a = a
@@ -77,56 +77,60 @@ f 67 75 33 t
 f 78 86 36 <lambda>
 88 37 t(lambda: int("x"))
 f 89 95 37 <lambda>
-97 38 t(lambda: [][1])
-f 98 105 38 <lambda>
-107 39 t(lambda: 1 / 0)
-f 108 115 39 <lambda>
-118 18 show(OSError(2, "No such file", "a"))
-125 19 show(OSError(2, "x"))
-127 20 show(OSError("one"))
-129 21 show(FileNotFoundError(2, "No", "f"))
-132 22 show(KeyError("k"))
-134 23 show(KeyError("a", 1))
-136 24 show(KeyError())
-137 25 show(ValueError())
-138 26 show(ValueError("v"))
-140 27 show(ValueError(1, "b"))
-142 28 show(Mine("m"))
-145 29 show(Two(1, 2))
-147 30 show(R("q"))
-148 31 show(StopIteration(3))
-150 32 show(SystemExit(4))
-152 36 t(lambda: {}["z"])
-153 37 t(lambda: int("x"))
-154 38 t(lambda: [][1])
-155 39 t(lambda: 1 / 0)
-156 40 show(SyntaxError("bad"))
-158 41 show(AttributeError("aa"))
-160 46 show(OSError(2, Ob()))
-163 47 show(OSError(2, [1], Ob()))
-166 48 show(OSError(Ob(), 2))
-169 49 show(OSError(2, "x", "a", 2, "b"))
-172 50 show(OSError((1, 2)))
-175 51 show(OSError(1, 2, 3))
-178 52 show(PermissionError(13, "p", b"q"))
-181 60 show(MyOs(2, "x", "y"))
-184 61 show(MyOs2(2, "x", "y"))
-187 62 show(KeyError((1, 2)))
-190 63 show(KeyError(Ob()))
-192 64 show(KeyError(["a"]))
-194 65 show(ValueError(OSError(2, "in", "f")))
-198 66 show(ValueError(KeyError("z")))
-201 67 show(ValueError(Mine("d")))
-204 68 show(ValueError([Mine(1), R(2)]))
-208 72 show(K2("q"))
-210 73 show(K2(("a",)))
-f 119 212 1 <module>
-216 18 show(OSError(2, "No such file", "a"))
-g 339
-340 18 show(OSError(2, "No such file", "a"))
-g 367
-368 18 show(OSError(2, "No such file", "a"))
-g 379
-380 18 show(OSError(2, "No such file", "a"))
-g 398
-399 18 show(OSError(2, "No such file", "a"))
+f 98 104 37 <lambda>
+f 107 113 37 <lambda>
+115 38 t(lambda: [][1])
+f 116 123 38 <lambda>
+125 39 t(lambda: 1 / 0)
+f 126 133 39 <lambda>
+f 136 143 39 <lambda>
+f 146 153 39 <lambda>
+156 18 show(OSError(2, "No such file", "a"))
+163 19 show(OSError(2, "x"))
+165 20 show(OSError("one"))
+167 21 show(FileNotFoundError(2, "No", "f"))
+170 22 show(KeyError("k"))
+172 23 show(KeyError("a", 1))
+174 24 show(KeyError())
+175 25 show(ValueError())
+176 26 show(ValueError("v"))
+178 27 show(ValueError(1, "b"))
+180 28 show(Mine("m"))
+183 29 show(Two(1, 2))
+185 30 show(R("q"))
+186 31 show(StopIteration(3))
+188 32 show(SystemExit(4))
+190 36 t(lambda: {}["z"])
+191 37 t(lambda: int("x"))
+192 38 t(lambda: [][1])
+193 39 t(lambda: 1 / 0)
+195 40 show(SyntaxError("bad"))
+197 41 show(AttributeError("aa"))
+199 46 show(OSError(2, Ob()))
+202 47 show(OSError(2, [1], Ob()))
+205 48 show(OSError(Ob(), 2))
+208 49 show(OSError(2, "x", "a", 2, "b"))
+211 50 show(OSError((1, 2)))
+214 51 show(OSError(1, 2, 3))
+217 52 show(PermissionError(13, "p", b"q"))
+220 60 show(MyOs(2, "x", "y"))
+223 61 show(MyOs2(2, "x", "y"))
+226 62 show(KeyError((1, 2)))
+229 63 show(KeyError(Ob()))
+231 64 show(KeyError(["a"]))
+233 65 show(ValueError(OSError(2, "in", "f")))
+237 66 show(ValueError(KeyError("z")))
+240 67 show(ValueError(Mine("d")))
+243 68 show(ValueError([Mine(1), R(2)]))
+247 72 show(K2("q"))
+249 73 show(K2(("a",)))
+f 157 251 1 <module>
+255 18 show(OSError(2, "No such file", "a"))
+g 386
+387 18 show(OSError(2, "No such file", "a"))
+g 414
+415 18 show(OSError(2, "No such file", "a"))
+g 426
+427 18 show(OSError(2, "No such file", "a"))
+g 445
+446 18 show(OSError(2, "No such file", "a"))

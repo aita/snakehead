@@ -87,7 +87,7 @@ export namespace snk::random {
 struct Random : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<std::uint32_t> _state{};
+    list<std::uint32_t> _state = py::unfilled<list<std::uint32_t>>();
     Int _index{};
     Any gauss_next{};
 
@@ -240,7 +240,7 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
     SNK_LIB_FRAME(list<T>);
 
     // L376: pool = list(population)
-    list<T> comp;
+    list<T> comp = list<T>::to_fill();
     T elt = py::unset<T>();
     Iterator<T>* generator_1 = population;
             SNK_ROOTS_IN(py::ctx(), this, k, comp, elt, generator_1, (list<T>) pool,
@@ -250,7 +250,7 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
     }
             SNK_DROP(generator_1, elt); SNK_CHECK(376);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
-    list<T> comp_2;  SNK_KEEP(comp_2);
+    list<T> comp_2 = list<T>::to_fill();  SNK_KEEP(comp_2);
     // L377: [pool[j] for j in self._sample_indices(len(pool), k)]
     list<Int> _sample_indices_1 = _sample_indices(py::len(pool), k);  SNK_CHECK(377);
     for (Int j : _sample_indices_1) {
@@ -279,7 +279,7 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
     if (weights == none) {
         value_1 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp;  SNK_KEEP(comp);
+        list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
         double elt;
         Iterator<double>* generator_1 = weights;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {
@@ -294,7 +294,7 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
     if (cum_weights == none) {
         value_2 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp_2;  SNK_KEEP(comp_2);
+        list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
         double elt_2;
         Iterator<double>* generator_2 = cum_weights;  SNK_KEEP(generator_2);
         while (generator_2->next(elt_2)) {
@@ -305,7 +305,7 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
     }
             SNK_DROP(cum_weights);
     Optional<list<double>> c = value_2;  SNK_KEEP(c);
-    list<T> comp_3;  SNK_KEEP(comp_3);
+    list<T> comp_3 = list<T>::to_fill();  SNK_KEEP(comp_3);
     // L384: [population[j] for j in self._weighted(len(population), w, c, k)]
     list<Int> _weighted_1 = _weighted(py::len(population), w, c, k);  SNK_CHECK(384);
     for (Int j : _weighted_1) {
@@ -395,7 +395,7 @@ template <class T> list<T> choices(list<T> population, Iterator<double>* weights
     if (weights == none) {
         value_1 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp;  SNK_KEEP(comp);
+        list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
         double elt;
         Iterator<double>* generator_1 = weights;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {
@@ -410,7 +410,7 @@ template <class T> list<T> choices(list<T> population, Iterator<double>* weights
     if (cum_weights == none) {
         value_2 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp_2;  SNK_KEEP(comp_2);
+        list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
         double elt_2;
         Iterator<double>* generator_2 = cum_weights;  SNK_KEEP(generator_2);
         while (generator_2->next(elt_2)) {
@@ -421,7 +421,7 @@ template <class T> list<T> choices(list<T> population, Iterator<double>* weights
     }
             SNK_DROP(cum_weights);
     Optional<list<double>> c = value_2;  SNK_KEEP(c);
-    list<T> comp_3;  SNK_KEEP(comp_3);
+    list<T> comp_3 = list<T>::to_fill();  SNK_KEEP(comp_3);
     // L682: [population[j] for j in _inst._weighted(len(population), w, c, k)]
     list<Int> _weighted_1 = random::_inst->_weighted(py::len(population), w, c, k);  SNK_CHECK(682);
     for (Int j : _weighted_1) {

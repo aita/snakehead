@@ -21,7 +21,7 @@ import functools;
 namespace snk::functools_cache {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::str;
+using py::Int, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "functools_cache.py";
 
@@ -457,7 +457,7 @@ void snk_h_top()
     SNK_ROOTS((Int) cached_fib_1, (str) cached_small_1, (str) cached_small_2, (str) cached_small_3,
             (str) cached_small_4, (str) cached_small_5, (str) cached_small_6, (str) cached_small_7,
             (py::shadow::ErasedWide) held, (Int) i_item_1, (py::shadow::ErasedWide) held_2,
-            (Int) result_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
+            (Int) result_1, (list<Int>) comp, (list<Int>) from2_elt, (Int) now1_elt,
             (list<Int>) comp_2, (Int) cached_fib_3);
 
     functools_cache::snk_h_cache_fib =
@@ -536,7 +536,7 @@ void snk_h_top()
             py::line_arg(cached_small_4),
             py::line_arg(cached_small_5),
             py::line_arg(cached_small_6),
-            py::line_arg(cached_small_7));  SNK_CHECK_GC(47);
+            py::line_arg(cached_small_7));  SNK_CHECK_GC(40);
     py::print(functools_cache::snk_h_info_small());  SNK_CHECK_GC(49);
     {
         auto&& held = list<Int>{1, 2, 1, 3, 1, 2};  SNK_KEEP(held);
@@ -577,18 +577,16 @@ void snk_h_top()
             SNK_DROP(cached_small_5, cached_small_6, cached_small_7);
     // L67: print(g(10), list(map(fib, [5, 6])), fib.cache_info())
     Int result_1 = functools_cache::g(Int(10));  SNK_KEEP(result_1); SNK_CHECK(67);
-    list<Int> comp;  SNK_KEEP(comp);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_1 = py::map_iter(functools_cache::snk_h_value_fib,
-            py::iter_list(list<Int>{5, 6}));  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(67);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    list<Int> from2_elt{5, 6};  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(67);
+        Int elt = functools_cache::snk_h_value_fib(now1_elt);  SNK_CHECK(67);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(67);
+            SNK_DROP(from2_elt);
     py::print(result_1, comp, functools_cache::snk_h_info_fib());  SNK_DROP(comp); SNK_CHECK_GC(67);
     // L68: print([fib(i) for i in range(5)], fib(1), fib.cache_info())
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(68);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

@@ -45,7 +45,7 @@ void A::show(tuple_of<Int> xs, str sep)
     SNK_DEF("show", 13, void);
 
     // L14: print("A", sep.join([str(x) for x in xs]))
-    list<str> comp;  SNK_ROOTS(xs, sep, comp, (Int) x);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, sep, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(14);
         str tmp_1 = py::to_str(x);  SNK_CHECK(14);
         comp.append(tmp_1);
@@ -79,7 +79,7 @@ void B::show(tuple_of<Int> xs, str sep)
     SNK_DEF("show", 28, void);
 
     // L29: print("B", sep.join([str(x) for x in xs]))
-    list<str> comp;  SNK_ROOTS(xs, sep, comp, (Int) x);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, sep, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(29);
         str tmp_1 = py::to_str(x);  SNK_CHECK(29);
         comp.append(tmp_1);

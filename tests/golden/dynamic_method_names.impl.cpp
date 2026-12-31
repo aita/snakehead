@@ -79,7 +79,7 @@ void snk_h_top()
     Any tmp_4 = py::dyn::getattr(site_join_1, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(11);
     Any held11_2 = py::dyn::getattr(site_qualname_2, tmp_4);  SNK_KEEP(held11_2); SNK_CHECK(11);
 
-    Any tmp_5 = py::dyn::getattr(site_append_2, py::box(list<Any>()));
+    Any tmp_5 = py::dyn::getattr(site_append_2, py::box(list<Any>::to_fill()));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(11);
     Any held11_3 = py::dyn::getattr(site_qualname_3, tmp_5);  SNK_KEEP(held11_3); SNK_CHECK(11);
 
@@ -95,11 +95,11 @@ void snk_h_top()
     // L12: for method in [[].append, "a".join, {}.get, {1}.add, list.append, str.join, dict.items,
     //         float.from_number, dict.fromkeys, "a".__len__]:
     //          print(cut(method), method.__qualname__)
-    Any tmp_9 = py::dyn::getattr(site_append_4, py::box(list<Any>()));
+    Any tmp_9 = py::dyn::getattr(site_append_4, py::box(list<Any>::to_fill()));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(12);
     Any tmp_10 = py::dyn::getattr(site_join_3, py::box(str("a")));
             SNK_KEEP(tmp_10); SNK_CHECK_GC(12);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(12);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(12);
     Any tmp_12 = py::dyn::getattr(site_get_1, tmp_11);  SNK_KEEP(tmp_12); SNK_CHECK(12);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(12);
@@ -136,7 +136,7 @@ void snk_h_top()
         }
     }
     // L14: print({"f": [].append}["f"].__name__, cut([list.append]))
-    Any tmp_26 = py::dyn::getattr(site_append_6, py::box(list<Any>()));
+    Any tmp_26 = py::dyn::getattr(site_append_6, py::box(list<Any>::to_fill()));
             SNK_CHECK(14); SNK_GC_WITH(tmp_26);
     Any item_1{};
     SNK_REQUIRE((dict<str, Any>{{"f", tmp_26}}.item("f", item_1)), 14);

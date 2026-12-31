@@ -21,7 +21,7 @@ import io;
 namespace snk::dynamic_shadowed_builtins {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_shadowed_builtins
 
@@ -189,22 +189,22 @@ struct E2 : ::snk::_enum::IntEnum {
 
 inline Any snk_u_Zudecorated_namedZd_2{};
 inline bool snk_h_set_Zudecorated_namedZd_2{};
+inline Any named{};
 inline Any snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_OuterZpEZd_A{};
-inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
 inline Any snk_u_Zudyncls_OuterZd_P{};
 inline bool snk_h_set_Zudyncls_OuterZd_P{};
 inline Any snk_u_Zudyncls_OuterZd_E{};
 inline Any snk_u_Zudyncls_MZd_ZuZumatch_args_Zu{};
 inline Any snk_u_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_E2Zd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_E2Zd_ONE{};
-inline bool snk_h_set_Zudyncls_E2Zd_ONE{};
 inline ::snk::io::StringIO* buf{};
-inline Any named{};
-inline Generator<Any, Any, Any>* tw{};
+inline snk_u_OuterZpE* snk_u_Zudyncls_OuterZpEZd_A{};
+inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
+inline Iterator<Int>* tw{};
 inline CC* c{};
 inline bool snk_h_set_c{};
+inline E2* snk_u_Zudyncls_E2Zd_ONE{};
+inline bool snk_h_set_Zudyncls_E2Zd_ONE{};
 
 // L9: def len(x):
 SNK_SMALL Any len(Any x);
@@ -219,7 +219,7 @@ SNK_SMALL Any tuple(tuple_of<Any> _dyn_a);
 SNK_SMALL Any getattr(tuple_of<Any> _dyn_a);
 
 // L18: @w(f) def inner(*a, **k):
-struct _decorated_inner_closure_1 {
+struct _decorated_inner_closure_2 {
     Any f;
     Any operator()(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
 
@@ -230,7 +230,7 @@ struct _decorated_inner_closure_1 {
 Any deco(Any f);
 
 // L22: @ft.wraps(f) def inner(*a, **k):
-struct snk_u_Zudecorated_innerZd_2_closure_2 {
+struct snk_u_Zudecorated_innerZd_2_closure_3 {
     Any f;
     Any operator()(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
 
@@ -240,23 +240,15 @@ struct snk_u_Zudecorated_innerZd_2_closure_2 {
 // L21: def deco2(f):
 Any deco2(Any f);
 
-}  // namespace snk::dynamic_shadowed_builtins
-
-namespace snk::dynamic_shadowed_builtins {
-
 // L25: @deco @deco2 def named(a, b=2):
 // doc
 SNK_SMALL Any _decorated_named(Any a, Any b = py::box(Int(2)));
 
 // L58: nt((lambda *a, k=1: (a, k))(1, 2, k=3)) def pr(*a, **k):
-SNK_SMALL Any _snk_lambda_58_7(tuple_of<Any> _dyn_a, Any k = py::box(Int(1)));
-
-}  // namespace snk::dynamic_shadowed_builtins
-
-export namespace snk::dynamic_shadowed_builtins {
+SNK_SMALL std::pair<tuple_of<Int>, Int> _snk_lambda_58_7(tuple_of<Int> a, Int k = 1);
 
 // L59: def pr(*a, **k):
-SNK_SMALL void pr(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
+SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k);
 
 // L61: def g(n):
 void g(const py::Descriptor* n);
@@ -265,7 +257,7 @@ void g(const py::Descriptor* n);
 Any mm(Any x);
 
 // L77: def bad(x):
-Any bad(Any x);
+bool bad(Int x);
 
 // L87: def hasattr(*a):
 SNK_SMALL Any hasattr(tuple_of<Any> _dyn_a);
@@ -279,7 +271,15 @@ SNK_SMALL Any dict(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
 // L85: lambda v:
 struct lambda_closure_0 {
     static constexpr bool made_anew = true;
-    Any operator()(Any v);
+    bool operator()(Int v);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L85: lambda v:
+struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
+    bool operator()(Int v);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -288,17 +288,17 @@ struct lambda_closure_0 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudecorated_namedZd_2);
+    py::trace(tracer, named);
     py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_A);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_P);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_E);
     py::trace(tracer, snk_u_Zudyncls_MZd_ZuZumatch_args_Zu);
     py::trace(tracer, snk_u_Zudyncls_E2Zd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_E2Zd_ONE);
     py::trace(tracer, buf);
-    py::trace(tracer, named);
+    py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_A);
     py::trace(tracer, tw);
     py::trace(tracer, c);
+    py::trace(tracer, snk_u_Zudyncls_E2Zd_ONE);
 }
 
 // dynamic_shadowed_builtins.py's top, which the initialisation runs.

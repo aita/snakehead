@@ -79,57 +79,32 @@ l 306 310
 333 400 _counter_lock = Lock()
 335 401 _counter: int = 0
 340 30 TIMEOUT_MAX: float = 9223372036.0
-g 388
-389 30 TIMEOUT_MAX: float = 9223372036.0
-g 391
-392 30 TIMEOUT_MAX: float = 9223372036.0
-g 398
-399 30 TIMEOUT_MAX: float = 9223372036.0
-g 401
-402 30 TIMEOUT_MAX: float = 9223372036.0
-g 404
-405 30 TIMEOUT_MAX: float = 9223372036.0
-g 407
-408 30 TIMEOUT_MAX: float = 9223372036.0
-g 439
-440 30 TIMEOUT_MAX: float = 9223372036.0
-g 442
-443 30 TIMEOUT_MAX: float = 9223372036.0
-g 445
-446 30 TIMEOUT_MAX: float = 9223372036.0
-g 451
-452 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_list_store.cppm threads_dynamic_list_store.py
 30 8 class Cell:
 file threads_dynamic_list_store.impl.cpp threads_dynamic_list_store.py
-31 9 def __init__(self, n):
-35 10 self.n = n
-36 11 self.pad = [n, n]
-f 32 37 9 __init__
-40 14 def work(xs, k, rounds):
-48 15 for r in range(rounds):
-70 16 for i in range(len(xs)):
+30 9 def __init__(self, n):
+34 10 self.n = n
+35 11 self.pad = [n, n]
+f 31 36 9 __init__
+39 14 def work(xs, k, rounds):
+47 15 for r in range(rounds):
+62 16 for i in range(len(xs)):
+66 17 if i % 4 == k:
+68 18 xs[i] = Cell(r)
+82 16 for i in range(len(xs)):
 86 17 if i % 4 == k:
-92 18 xs[i] = Cell(r)
-104 17 if i % 4 == k:
-111 18 xs[i] = Cell(r)
-f 41 122 14 work
-125 21 def main():
-135 22 xs = [None] * 64
-136 23 ts = [threading.Thread(target=work, args=(xs, k, 300)) for k in range(4)]
-152 24 for t in ts:
-154 25 t.start()
-156 26 for t in ts:
-158 27 t.join()
-161 28 print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
-l 163 167
-l 168 171
-l 176 181
-l 182 185
-f 126 187 21 main
-190 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
-196 31 main()
-f 191 197 1 <module>
-201 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
-g 241
-242 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
+88 18 xs[i] = Cell(r)
+f 40 96 14 work
+99 21 def main():
+103 22 xs = [None] * 64
+104 23 ts = [threading.Thread(target=work, args=(xs, k, 300)) for k in range(4)]
+123 24 for t in ts:
+125 25 t.start()
+127 26 for t in ts:
+129 27 t.join()
+133 28 print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
+f 100 148 21 main
+151 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
+157 31 main()
+f 152 158 1 <module>
+162 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all

@@ -1,0 +1,80 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 178 def delegate_(it):
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+34 181 for value in it:
+36 182 given = yield value
+45 183 if given is not None:
+46 184 it.send(given)  # (CPython's AttributeError)
+68 202 given = yield value
+91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 181 for value in it:
+121 185 return None
+125 186 given = None
+126 187 thrown = None
+127 188 while True:
+128 189 try:
+129 190 if thrown is not None:
+130 191 if not hasattr(it, "throw"):
+142 192 raise thrown
+152 193 value = it.throw(thrown)
+159 194 elif given is None:
+160 195 value = next(it)
+168 197 value = it.send(given)
+l 129 176
+178 199 return stop.value
+l 177 180
+181 189 try:
+185 200 thrown = None
+188 201 try:
+197 204 if hasattr(it, "close"):
+200 205 it.close()
+203 206 raise
+207 201 try:
+211 208 thrown = e
+file dynamic_generator_sent_through.cppm dynamic_generator_sent_through.py
+33 6 def lists():
+61 13 def words():
+86 19 def whole():
+file dynamic_generator_sent_through.impl.cpp dynamic_generator_sent_through.py
+41 7 a = yield [1]
+54 8 b = yield [2, len(a)]
+73 9 yield [b, 3]
+84 10 return "z"
+c 32 90 6 lists
+130 14 x = yield "a"
+141 15 y = yield "b"
+151 16 print(x, y)
+c 120 160 13 words
+200 20 r = yield from lists()
+215 21 print(r)
+c 190 224 19 whole
+251 24 def run(x, *vs):
+258 25 s = x.send
+262 26 out = [s(None)]
+264 27 try:
+268 28 for v in vs:
+271 29 out.append(s(v))
+l 265 275
+276 31 out.append(("end", e.value))
+l 276 278
+280 33 out.append(str(e))
+l 279 282
+283 34 print(out)
+f 252 284 24 run
+287 0 
+297 37 run(lists(), "xyz", 5, 6)
+303 38 run(lists(), 7)
+308 39 run(words(), 1, 2)
+313 40 run(whole(), "xyz", 5, 6)
+318 41 w = words()
+322 42 t = w.send
+324 43 try:
+325 44 t(3)
+l 325 326
+328 46 print(e)
+l 327 330
+332 47 print(t(None), t([4]))
+f 288 338 1 <module>
+342 0 

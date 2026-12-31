@@ -17,46 +17,34 @@ c 51 80 15 gen
 128 8 return x * 10
 f 117 129 3 f
 132 11 def keep(x):
-137 12 return f(x) != 10
-f 133 139 11 keep
-142 23 def drain(it):
-146 24 for _ in range(16):
-147 25 try:
-149 26 print(next(it), end=" ")
-l 148 151
-153 28 print(repr(e), end=" ")
-l 152 155
-158 29 print()
-f 143 159 23 drain
-162 32 def main():
-172 33 drain(map(f, gen()))
-g 178
-179 33 drain(map(f, gen()))
-186 34 drain(filter(keep, gen()))
-g 192
-193 34 drain(filter(keep, gen()))
-200 35 drain(map(f, [1, 2, 3, 4, 5]))
-g 206
-207 35 drain(map(f, [1, 2, 3, 4, 5]))
-215 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-g 221
-222 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-229 37 print(list(m), list(m), list(m), next(m, -1))
-238 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-g 244
-245 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-254 39 for v in m:
-256 40 print(v)
-260 41 print(next(m, -1), next(m, -1), next(m, -1))
-268 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-g 274
-275 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-g 290
-291 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-299 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-g 305
-306 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-313 44 print(list(k), list(k), list(k))
-f 163 324 32 main
-327 47 main()
-f 328 332 1 <module>
+159 12 return f(x) != 10
+f 133 161 11 keep
+164 23 def drain(it):
+168 24 for _ in range(16):
+169 25 try:
+171 26 print(next(it), end=" ")
+l 170 173
+175 28 print(repr(e), end=" ")
+l 174 177
+180 29 print()
+f 165 181 23 drain
+184 32 def main():
+189 33 drain(map(f, gen()))
+205 34 drain(filter(keep, gen()))
+210 35 drain(map(f, [1, 2, 3, 4, 5]))
+213 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+216 37 print(list(m), list(m), list(m), next(m, -1))
+239 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+244 39 for v in m:
+246 40 print(v)
+250 41 print(next(m, -1), next(m, -1), next(m, -1))
+255 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+l 261 263
+l 264 265
+g 278
+279 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+288 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+291 44 print(list(k), list(k), list(k))
+f 185 313 32 main
+316 47 main()
+f 317 321 1 <module>

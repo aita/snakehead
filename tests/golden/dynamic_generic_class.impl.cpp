@@ -20,7 +20,7 @@ using py::Any, py::Int, py::str;
 constexpr const char* snk_file_ = "dynamic_generic_class.py";
 
 // L15: def second(box: Box[Any], y: Any) -> Any:
-SNK_SMALL Any second(Box<Any>* box, Any y)
+SNK_SMALL Int second(Box<Any>* box, Int y)
 {
     return y;
 }
@@ -40,8 +40,7 @@ void snk_h_top()
     py::stack<Box<Any>> box_obj_1;
     py::stack<Box<Int>> box_obj_2;  SNK_ROOTS(box_obj, box_obj_1, box_obj_2);
 
-    py::print(dynamic_generic_class::second(py::init(box_obj.make(), py::box(Int(1))),
-            py::box(Int(2))),
+    py::print(dynamic_generic_class::second(py::init(box_obj.make(), py::box(Int(1))), 2),
             dynamic_generic_class::inside(py::init(box_obj_1.make(), py::box(str("text")))),
             py::init(box_obj_2.make(), 3)->get() + 1);  SNK_CHECK_GC(23);
 }

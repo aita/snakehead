@@ -86,106 +86,102 @@ void write(Int rounds)
     SNK_DEF("write", 70, void);
 
     py::stack<Random> random_obj;
-    list<Int> comp;
-    const bool comp_own_1 = comp.unshared();
-    for (std::int64_t i = 0; i < 60; i++) {  SNK_GC_WITH(rounds, comp);
-        comp.append(py::small(i), py::Asked{comp_own_1});
-    }
-    list<Int> small = comp;
-    list<str> comp_2;
-    const bool comp_own_1_2 = comp_2.unshared();
-            SNK_ROOTS(rounds, (py::stack<Random>) random_obj, small, comp_2, (list<str>) names,
-                    (list<Int>) big, (list<std::pair<Int, Int>>) places, (dict<Int, Int>) numbers,
-                    (dict<Int, Int>) larger, (dict<str, str>) comp_7, (str) n,
-                    (dict<str, str>) texts, (dict<str, Node*>) nodes,
+            SNK_ROOTS(rounds, (py::stack<Random>) random_obj, (list<Int>) small, (list<str>) comp_2,
+                    (list<str>) names, (list<Int>) big, (list<std::pair<Int, Int>>) places,
+                    (dict<Int, Int>) numbers, (dict<Int, Int>) larger, (dict<str, str>) comp_7,
+                    (str) n, (dict<str, str>) texts, (dict<str, Node*>) nodes,
                     (dict<Int, std::pair<Int, Int>>) pairs, (dict<str, double>) floats,
                     (dict<std::pair<Int, Int>, Int>) by_pair, (Int) k_from_1, (Int) k_to_1,
                     (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (list<str>) comp_13);
-    for (std::int64_t i_2 = 0; i_2 < 60; ) {  SNK_GC_POLL(72);
-        const std::int64_t i_end_1 = py::range_block_end(i_2, 60, 1);
-        for (; i_2 < i_end_1; i_2++) {  SNK_GC();
+    list<Int> comp = py::range_list(0, 60, 1);  SNK_GC_WITH(comp);
+    list<Int> small = comp;  SNK_KEEP(small);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
+    py::ListNote comp_own_1 = comp_2.look();
+    for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(72);
+        const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L72: [text(i) for i in range(60)]
-            str text_1 = threads_reads_dicts::text(py::small(i_2));  SNK_CHECK(72);
-            comp_2.append(text_1, py::Asked{comp_own_1_2});
+            str text_1 = threads_reads_dicts::text(py::small(i));  SNK_CHECK(72);
+            comp_2.append(text_1, py::Asked{comp_own_1});
         }
     }
     list<str> names = comp_2;  SNK_KEEP(names); SNK_DROP(comp_2);
-    list<Int> comp_3;
-    const bool comp_own_1_3 = comp_3.unshared();
-    for (std::int64_t i_3 = 0; i_3 < 60; i_3++) {  SNK_GC_WITH(comp_3);
-        comp_3.append(py::load_global(threads_reads_dicts::BIG) + py::small(i_3),
-                py::Asked{comp_own_1_3});
+    list<Int> comp_3 = list<Int>::to_fill();
+    py::ListNote comp_own_1_2 = comp_3.look();
+    for (std::int64_t i_2 = 0; i_2 < 60; i_2++) {  SNK_GC_WITH(comp_3);
+        comp_3.append(py::load_global(threads_reads_dicts::BIG) + py::small(i_2),
+                py::Asked{comp_own_1_2});
     }
     list<Int> big = comp_3;  SNK_KEEP(big);
-    list<std::pair<Int, Int>> comp_4;
-    const bool comp_own_1_4 = comp_4.unshared();
-    for (std::int64_t i_4 = 0; i_4 < 60; i_4++) {  SNK_GC_WITH(comp_4);
-        comp_4.append(std::pair<Int, Int>{i_4, i_4 + 1}, py::Asked{comp_own_1_4});
+    list<std::pair<Int, Int>> comp_4 = list<std::pair<Int, Int>>::to_fill();
+    py::ListNote comp_own_1_3 = comp_4.look();
+    for (std::int64_t i_3 = 0; i_3 < 60; i_3++) {  SNK_GC_WITH(comp_4);
+        comp_4.append(std::pair<Int, Int>{i_3, i_3 + 1}, py::Asked{comp_own_1_3});
     }
     list<std::pair<Int, Int>> places = comp_4;  SNK_KEEP(places);
     dict<Int, Int> comp_5;
-    const bool small_own_1 = small.unshared();
-    const bool comp_own_1_5 = comp_5.unshared();
-    for (Int i_5 : small.each_asked(small_own_1)) {  SNK_GC_WITH(comp_5, i_5);
-        SNK_REQUIRE(SNK_POLLED_WITH(comp_5, i_5), 75);
-        comp_5.set(i_5, 7 * i_5, py::Asked{comp_own_1_5});
+    py::ListNote small_own_1 = small.look();
+    const bool comp_own_1_4 = comp_5.unshared();
+    for (Int i_4 : small.each_asked(small_own_1)) {  SNK_GC_WITH(comp_5, i_4);
+        SNK_REQUIRE(SNK_POLLED_WITH(comp_5, i_4), 75);
+        comp_5.set(i_4, 7 * i_4, py::Asked{comp_own_1_4});
     }
     dict<Int, Int> numbers = comp_5;  SNK_KEEP(numbers);
     dict<Int, Int> comp_6;
-    const bool big_own_1 = big.unshared();
-    const bool comp_own_1_6 = comp_6.unshared();
+    py::ListNote big_own_1 = big.look();
+    const bool comp_own_1_5 = comp_6.unshared();
     for (Int b : big.each_asked(big_own_1)) {  SNK_GC_WITH(comp_6, b);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_6, b), 76);
         comp_6.set(b, py::own::add<2>(py::load_global(threads_reads_dicts::BIG), 7 * b),
-                py::Asked{comp_own_1_6});
+                py::Asked{comp_own_1_5});
     }
     dict<Int, Int> larger = comp_6;  SNK_KEEP(larger);
     dict<str, str> comp_7;  SNK_KEEP(comp_7);
-    const bool names_own_1 = names.unshared();
-    const bool comp_own_1_7 = comp_7.unshared();
+    py::ListNote names_own_1 = names.look();
+    const bool comp_own_1_6 = comp_7.unshared();
     for (str n : names.each_asked(names_own_1)) {  SNK_KEEP(n); SNK_GC_POLL(77);
-        comp_7.set(n, py::format(n, ":", n), py::Asked{comp_own_1_7});
+        comp_7.set(n, py::format(n, ":", n), py::Asked{comp_own_1_6});
     }
     dict<str, str> texts = comp_7;  SNK_KEEP(texts); SNK_DROP(comp_7);
     dict<str, Node*> comp_8;
     std::int64_t count78_36 = 0;
     for (str counted78_36 : names) {  SNK_GC_WITH(comp_8, counted78_36);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_8, counted78_36), 78);
-        Int i_6 = py::small(count78_36);
+        Int i_5 = py::small(count78_36);
         str n_2 = counted78_36;
         count78_36 += 1;
-        comp_8.set(n_2, py::init(py::make<Node>(), i_6));
+        comp_8.set(n_2, py::init(py::make<Node>(), i_5));
     }
     dict<str, Node*> nodes = comp_8;  SNK_KEEP(nodes);
     dict<Int, std::pair<Int, Int>> comp_9;
-    const bool small_own_2 = small.unshared();
-    const bool comp_own_1_8 = comp_9.unshared();
-    for (Int i_7 : small.each_asked(small_own_2)) {  SNK_GC_WITH(comp_9, i_7);
-        SNK_REQUIRE(SNK_POLLED_WITH(comp_9, i_7), 79);
-        comp_9.set(i_7, std::pair<Int, Int>{i_7, 3 * i_7}, py::Asked{comp_own_1_8});
+    py::ListNote small_own_2 = small.look();
+    const bool comp_own_1_7 = comp_9.unshared();
+    for (Int i_6 : small.each_asked(small_own_2)) {  SNK_GC_WITH(comp_9, i_6);
+        SNK_REQUIRE(SNK_POLLED_WITH(comp_9, i_6), 79);
+        comp_9.set(i_6, std::pair<Int, Int>{i_6, 3 * i_6}, py::Asked{comp_own_1_7});
     }
     dict<Int, std::pair<Int, Int>> pairs = comp_9;  SNK_KEEP(pairs);
     dict<str, double> comp_10;
     std::int64_t count80_37 = 0;
-    const bool names_own_2 = names.unshared();
-    const bool comp_own_1_9 = comp_10.unshared();
+    py::ListNote names_own_2 = names.look();
+    const bool comp_own_1_8 = comp_10.unshared();
     for (str counted80_37 : names.each_asked(names_own_2)) {  SNK_GC_WITH(comp_10, counted80_37);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_10, counted80_37), 80);
-        Int i_8 = py::small(count80_37);
+        Int i_7 = py::small(count80_37);
         str n_3 = counted80_37;
         count80_37 += 1;
         // L80: {n: i + 0.5 for i, n in enumerate(names)}
         double value_1{};
-        SNK_REQUIRE(py::to_float(i_8, value_1), 80);
-        comp_10.set(n_3, value_1 + 0.5, py::Asked{comp_own_1_9});
+        SNK_REQUIRE(py::to_float(i_7, value_1), 80);
+        comp_10.set(n_3, value_1 + 0.5, py::Asked{comp_own_1_8});
     }
     dict<str, double> floats = comp_10;  SNK_KEEP(floats);
     dict<std::pair<Int, Int>, Int> comp_11;
-    const bool places_own_1 = places.unshared();
-    const bool comp_own_1_10 = comp_11.unshared();
+    py::ListNote places_own_1 = places.look();
+    const bool comp_own_1_9 = comp_11.unshared();
     for (std::pair<Int, Int> p : places.each_asked(places_own_1)) {  SNK_GC_WITH(comp_11, p);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_11, p), 81);
-        comp_11.set(p, 5 * std::get<0>(p), py::Asked{comp_own_1_10});
+        comp_11.set(p, 5 * std::get<0>(p), py::Asked{comp_own_1_9});
     }
     dict<std::pair<Int, Int>, Int> by_pair = comp_11;  SNK_KEEP(by_pair, random_obj);
     Random* r = py::init(random_obj.make(), 99);  SNK_GC();
@@ -241,18 +237,18 @@ void write(Int rounds)
                 Int count93_48 = 0;
                 for (str counted93_48 : names) {  SNK_GC_WITH(comp_12, count93_48, counted93_48);
                     SNK_REQUIRE(SNK_POLLED_WITH(comp_12, count93_48, counted93_48), 93);
-                    Int i_9 = count93_48;
+                    Int i_8 = count93_48;
                     str n_4 = counted93_48;
                     count93_48 += 1;
-                    comp_12.set(n_4, py::init(py::make<Node>(), i_9 + k_big_1));
+                    comp_12.set(n_4, py::init(py::make<Node>(), i_8 + k_big_1));
                 }
                 nodes = comp_12;  SNK_KEEP(nodes);
-                list<str> comp_13;  SNK_KEEP(comp_13);
-                const bool comp_own_2 = comp_13.unshared();
-                for (std::int64_t i_10 = 0; i_10 < 60; ) {  SNK_GC_POLL(94);
-                    const std::int64_t i_end_2 = py::range_block_end(i_10, 60, 1);
-                    for (; i_10 < i_end_2; i_10++) {  SNK_GC();
-                        str text_2 = threads_reads_dicts::text(py::small(i_10));  SNK_CHECK(94);
+                list<str> comp_13 = list<str>::to_fill();  SNK_KEEP(comp_13);
+                py::ListNote comp_own_2 = comp_13.look();
+                for (std::int64_t i_9 = 0; i_9 < 60; ) {  SNK_GC_POLL(94);
+                    const std::int64_t i_end_2 = py::range_block_end(i_9, 60, 1);
+                    for (; i_9 < i_end_2; i_9++) {  SNK_GC();
+                        str text_2 = threads_reads_dicts::text(py::small(i_9));  SNK_CHECK(94);
                         comp_13.append(text_2, py::Asked{comp_own_2});
                     }
                 }
@@ -286,25 +282,25 @@ void write(Int rounds)
                         py::load(py::load_global(threads_reads_dicts::ALL)->by_pair), by_pair,
                         places, r);  SNK_CHECK(90);
                 py::load(py::load_global(threads_reads_dicts::ALL)->numbers).add_or(1000, 0, 7);
-                if (Int(k) % 50 == 0) {
+                if (py::small(py::mod64(k, 50)) == 0) {
                     dict<str, Node*> comp_12;
                     Int count93_48 = 0;
                     for (str counted93_48 : names) {
                                 SNK_GC_WITH(comp_12, count93_48, counted93_48);
                         SNK_REQUIRE(SNK_POLLED_WITH(comp_12, count93_48, counted93_48), 93);
-                        Int i_9 = count93_48;
+                        Int i_8 = count93_48;
                         str n_4 = counted93_48;
                         count93_48 += 1;
-                        comp_12.set(n_4, py::init(py::make<Node>(), i_9 + k));
+                        comp_12.set(n_4, py::init(py::make<Node>(), i_8 + k));
                     }
                     nodes = comp_12;  SNK_KEEP(nodes);
-                    list<str> comp_13;  SNK_KEEP(comp_13);
-                    const bool comp_own_1_11 = comp_13.unshared();
-                    for (std::int64_t i_10 = 0; i_10 < 60; ) {  SNK_GC_POLL(94);
-                        const std::int64_t i_end_1_2 = py::range_block_end(i_10, 60, 1);
-                        for (; i_10 < i_end_1_2; i_10++) {  SNK_GC();
-                            str text_3 = threads_reads_dicts::text(py::small(i_10));  SNK_CHECK(94);
-                            comp_13.append(text_3, py::Asked{comp_own_1_11});
+                    list<str> comp_13 = list<str>::to_fill();  SNK_KEEP(comp_13);
+                    py::ListNote comp_own_1_10 = comp_13.look();
+                    for (std::int64_t i_9 = 0; i_9 < 60; ) {  SNK_GC_POLL(94);
+                        const std::int64_t i_end_1_2 = py::range_block_end(i_9, 60, 1);
+                        for (; i_9 < i_end_1_2; i_9++) {  SNK_GC();
+                            str text_3 = threads_reads_dicts::text(py::small(i_9));  SNK_CHECK(94);
+                            comp_13.append(text_3, py::Asked{comp_own_1_10});
                         }
                     }
                     names = comp_13;  SNK_KEEP(names); SNK_DROP(comp_13);
@@ -416,13 +412,13 @@ void main()
 {
     SNK_DEF("main", 137, void);
 
-    list<list<str>> comp;
-    const bool comp_own_1 = comp.unshared();
+    list<list<str>> comp = list<list<str>>::to_fill();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu138_28 = 0; ZuZu138_28 < 3; ZuZu138_28++) {  SNK_GC_WITH(comp);
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> bads = comp;
-    list<::snk::threading::Thread*> comp_2;
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
     std::int64_t count139_63 = 0;
             SNK_ROOTS(bads, comp_2, (list<str>) counted139_63, (Int) i, (list<str>) bad_2,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
@@ -459,7 +455,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(144);
     }
             SNK_DROP(t, ts);
-    const bool bads_own_1 = bads.unshared();
+    py::ListNote bads_own_1 = bads.look();
     for (list<str> bad : bads.each_asked(bads_own_1)) {  SNK_KEEP(bad); SNK_GC_POLL(145);
         py::print(py::len(bad), bad.slice(0, 3));  SNK_CHECK(146);
     }
@@ -519,7 +515,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->twice);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Dicts::trace_fields(py::Tracer& t) const
 {
@@ -532,13 +528,13 @@ void Dicts::trace_fields(py::Tracer& t) const
     py::trace(t, this->by_pair);
 }
 
-SNK_CLASS_TABLES(Dicts, "Dicts", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Dicts, "Dicts", "__main__");
 
 void Random::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
 }
 
-SNK_CLASS_TABLES(Random, "Random", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Random, "Random", "__main__");
 
 }  // namespace snk::threads_reads_dicts

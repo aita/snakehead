@@ -133,7 +133,7 @@ void comps(list<Int> xs)
     Int x = 0;
     Int n = 0;
     // L28: print([(n := v) + n for v in xs], n)
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
     for (Int v : xs) {  SNK_GC_WITH(xs, x, n, comp, v); SNK_POLL(28);
         n = v;
         comp.append(n + n);
@@ -141,7 +141,7 @@ void comps(list<Int> xs)
             SNK_ROOTS(xs, x, n, (dict<Int, Int>) comp_6, (Int) held_read32_48);
     py::print(comp, n);  SNK_CHECK_GC(28);
     // L29: print([x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     for (Int v_2 : xs) {  SNK_POLL(29);
         x = x + 1;  SNK_KEEP(x); SNK_GC_BIG_WITH(x, comp_2, v_2);
         if (x > 0) {  SNK_GC_WITH(comp_2, v_2);
@@ -152,7 +152,7 @@ void comps(list<Int> xs)
     }
     py::print(comp_2, x);  SNK_CHECK_GC(29);
     // L30: print([v for v in xs if (xs := [9]) or v], xs)
-    list<Int> comp_3;
+    list<Int> comp_3 = list<Int>::to_fill();
     {
         auto held = xs;
         for (Int v_3 : held) {  SNK_GC_WITH(comp_3, held, v_3); SNK_POLL(30);
@@ -164,11 +164,11 @@ void comps(list<Int> xs)
     }
     py::print(comp_3, xs);  SNK_CHECK_GC(30);
     // L31: print([[(x := x + a) for a in xs] + [x] for _ in range(2)], x)
-    list<list<Int>> comp_4;
+    list<list<Int>> comp_4 = list<list<Int>>::to_fill();
     for (std::int64_t ZuZu31_10 = 0; ZuZu31_10 < 2; ) {  SNK_GC_WITH(comp_4); SNK_POLL(31);
         const std::int64_t ZuZu31_10_end_1 = py::range_block_end(ZuZu31_10, 2, 1);
         for (; ZuZu31_10 < ZuZu31_10_end_1; ZuZu31_10++) {  SNK_GC_WITH(comp_4);
-            list<Int> comp_5;
+            list<Int> comp_5 = list<Int>::with_room(py::room_of(xs));
             for (Int a : xs) {  SNK_GC_WITH(comp_4, comp_5, a); SNK_POLL(31);
                 x = x + a;  SNK_KEEP(x);
                 comp_5.append(x);
@@ -315,7 +315,7 @@ void texts()
     list<Int> held_read89_32 = xs;
     list<Int> tmp_9 = held_read89_32.slice(0,
             py::int_constant<std::int64_t{9223372036854775807}>());  SNK_GC_WITH(snk_u, tmp_9);
-    xs = list<Int>();  SNK_KEEP(xs); SNK_GC_WITH(snk_u, tmp_9);
+    xs = list<Int>::to_fill();
     list<Int> snk_u_1 = tmp_9 + xs + xs;  SNK_DROP(xs); SNK_GC_WITH(snk_u, snk_u_1);
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(89);
 }
@@ -440,7 +440,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L59: print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) k, (str) t_1, (Int) value61_12);
 
     {

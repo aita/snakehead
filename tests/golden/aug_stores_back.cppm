@@ -26,7 +26,7 @@ export namespace snk::aug_stores_back {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> v{};
+    list<Int> v = py::unfilled<list<Int>>();
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -59,7 +59,7 @@ struct D : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     bytearray b{};
-    dict<str, Int> d{};
+    dict<str, Int> d = py::unfilled<dict<str, Int>>();
 
     // L118: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -178,7 +178,7 @@ template <class T> list<T> pad(list<T> xs, T fill, Int n = 3)
 {
     SNK_DEF("pad", 61, list<T>);
 
-    list<T> out_;
+    list<T> out_ = list<T>::with_room(py::room_of(xs));
     for (T x : xs) {  SNK_GC_WITH(xs, fill, n, out_, x); SNK_POLL(63);
         out_.append(x);
     }
@@ -271,7 +271,7 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
     SNK_DEF("map_with", 84, list<T>);
 
     py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>> lambda_frame;
-    list<T> out_;
+    list<T> out_ = list<T>::with_room(py::room_of(xs));
             SNK_ROOTS(xs, f, times,
                     (py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>>) lambda_frame, out_,
                     (T) x, (T) y, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,

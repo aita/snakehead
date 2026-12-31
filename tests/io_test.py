@@ -206,7 +206,7 @@ def few_descriptors(cmd: list[str]) -> tuple[bytes, int]:
 
 
 def shvm() -> str:
-    """The register VM: SNAKEHEAD_SHVM, or built as `snakehead vm --run` builds it."""
+    """The register VM: SNAKEHEAD_SHVM, or built as `snakehead run` builds it."""
     if path := os.environ.get("SNAKEHEAD_SHVM"):
         return path
     script = ROOT / "runtime" / "vm" / "build.py"
@@ -224,7 +224,7 @@ def main() -> int:
     # (a shell starts what runs in its background with SIGINT ignored; the programs here would inherit it)
     signal.signal(signal.SIGINT, signal.default_int_handler)
     BUILD.mkdir(parents=True, exist_ok=True)
-    ways: list[tuple[str, list[str]]] = [(cc, ["build", "--cc", cc, "-o", str(BUILD / cc.split("=")[0])]) for cc in args.cc or ["clang"]]
+    ways: list[tuple[str, list[str]]] = [(cc, ["build", "--cc", cc, "--build-dir", str(BUILD / cc.split("=")[0])]) for cc in args.cc or ["clang"]]
     if not args.no_vm and os.name != "nt" and shutil.which("clang++"):
         ways.append(("vm", ["vm"]))
     checks: list[tuple[str, str, Callable[[list[str]], tuple[bytes, int]]]] = [
@@ -251,7 +251,7 @@ def main() -> int:
             if program not in built:
                 if way == "vm":
                     image = str(BUILD / (source.stem + ".shbc"))
-                    r = subprocess.run([str(args.snakehead), "vm", "-o", image, str(source)], capture_output=True, text=True)
+                    r = subprocess.run([str(args.snakehead), "build", "--vm", "-o", image, str(source)], capture_output=True, text=True)
                     built[program] = [shvm(), image] if r.returncode == 0 else None
                 else:
                     r = subprocess.run([str(args.snakehead), *command, str(source)], capture_output=True, text=True)

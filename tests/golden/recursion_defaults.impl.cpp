@@ -9,8 +9,10 @@
 //         tuple that grows.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module recursion_defaults;
@@ -20,7 +22,7 @@ import snakehead;
 namespace snk::recursion_defaults {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "recursion_defaults.py";
 
@@ -91,7 +93,8 @@ Any through(Int x, Any acc)
 // L11: def grown(xs, acc=()):
 Any grown(Any xs, Any acc)
 {
-    SNK_DEF_RECURSIVE("grown", 11, Any);  SNK_ROOTS(xs, acc, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+    SNK_DEF_RECURSIVE("grown", 11, Any);
+    SNK_ROOTS(xs, acc, (Any) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
     // L11: ()
 
@@ -99,39 +102,54 @@ Any grown(Any xs, Any acc)
     if (tmp_1) {
         acc = recursion_defaults::snk_u_Zudyndef_grownZd_acc;  SNK_KEEP(acc);
     }
-    // L12: return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
-    bool tmp_2 = py::dyn::truth(xs);  SNK_CHECK(12);
     Any value_1;
-    if (!tmp_2) {
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(xs, is_1))
+            break;
+        if (is_1)
+            break;
         value_1 = acc;
-    } else {
-        Any tmp_3 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-        Any tmp_4 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-        Any tmp_5 = py::dyn::mul(tmp_4, py::box(Int(2)));
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
-        Any tmp_6 = py::dyn::add(acc, py::box(std::tuple<Any>{tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK(12); SNK_GC_WITH(tmp_6);
-        Any grown_1 = recursion_defaults::grown(tmp_3, tmp_6);  SNK_CHECK(12);
-        value_1 = grown_1;
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        bool tmp_2 = py::dyn::truth(xs);  SNK_CHECK(12);
+        Any value_2;
+        if (!tmp_2) {
+            value_2 = acc;
+        } else {
+            Any tmp_3 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
+                    SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+            Any tmp_4 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+            Any tmp_5 = py::dyn::mul(tmp_4, py::box(Int(2)));
+                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
+            Any tmp_6 = py::dyn::add(acc, py::box(std::tuple<Any>{tmp_5}));
+                    SNK_DROP(tmp_5); SNK_CHECK(12); SNK_GC_WITH(tmp_6);
+            Any grown_1 = recursion_defaults::grown(tmp_3, tmp_6);  SNK_CHECK(12);
+            value_2 = grown_1;
+        }
+        value_1 = value_2;
     }
     return value_1;
 }
 
 // L15: def swapped(x, a=None, b=None):
-Any swapped(Int x, Any a, Any b)
+bool swapped(Int x, Optional<Int> a, Optional<Int> b)
 {
-    SNK_DEF_RECURSIVE("swapped", 15, Any);
+    SNK_DEF_RECURSIVE("swapped", 15, bool);
 
-    if (!(x != 0)) {
+    if (!(x != 0)) {  SNK_ROOTS(x, a, b);
         // L17: return a is b
-        bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK_GC(17);
-        return py::box(tmp_1);
+        bool tmp_1 = py::dyn::is_same(std::visit([](const auto& v) { return py::box(v); }, a),
+                std::visit([](const auto& v) { return py::box(v); }, b));  SNK_CHECK_GC(17);
+        return tmp_1;
     }
             SNK_ROOTS(x);
     // L18: return swapped(x - 1, b, a)
-    Any swapped_1 = recursion_defaults::swapped(x - 1, b, a);
-            SNK_DROP(x); SNK_CHECK(18); SNK_GC_WITH(swapped_1);
+    bool swapped_1 = recursion_defaults::swapped(x - 1, b, a);  SNK_DROP(x); SNK_CHECK_GC(18);
     return swapped_1;
 }
 
@@ -142,7 +160,7 @@ void main()
 
     py::stack<Walk> walk_obj;
             SNK_ROOTS((py::stack<Walk>) walk_obj, (Any) held27, (Any) held27_2, (Any) held27_3,
-                    (Any) held27_4, (Any) held27_5, (Any) held27_6, (Any) held27_7);
+                    (Any) held27_4, (Any) held27_7);
     // L27: print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1),
     //         Walk().go(3))
     Any held27 = recursion_defaults::through(3, Any());  SNK_KEEP(held27); SNK_CHECK_GC(27);
@@ -153,14 +171,13 @@ void main()
             SNK_KEEP(held27_3); SNK_CHECK_GC(27);
     Any held27_4 = recursion_defaults::grown(py::box(std::tuple<>{}), py::dyn::omitted_value());
             SNK_KEEP(held27_4); SNK_CHECK_GC(27);
-    Any held27_5 = recursion_defaults::swapped(3, Any(), Any());
-            SNK_KEEP(held27_5); SNK_CHECK_GC(27);
-    Any held27_6 = recursion_defaults::swapped(3, py::box(Int(1)), Any());
-            SNK_KEEP(held27_6); SNK_CHECK_GC(27); SNK_KEEP(walk_obj);
+    bool held27_5 = recursion_defaults::swapped(3, Optional<Int>{py::nothing},
+            Optional<Int>{py::nothing});  SNK_CHECK(27);
+    bool held27_6 = recursion_defaults::swapped(3, Optional<Int>{py::some, 1},
+            Optional<Int>{py::nothing});  SNK_CHECK(27); SNK_KEEP(walk_obj);
     Any held27_7 = walk_obj.make()->go(3, Any());  SNK_KEEP(held27_7); SNK_CHECK_GC(27);
     py::print_in_turn(held27, held27_2, held27_3, held27_4, held27_5, held27_6, held27_7);
-            SNK_DROP(held27, held27_2, held27_3, held27_4, held27_5, held27_6, held27_7);
-            SNK_CHECK_GC(27);
+            SNK_DROP(held27, held27_2, held27_3, held27_4, held27_7); SNK_CHECK_GC(27);
 }
 
 // recursion_defaults.py's top, which the initialisation runs.

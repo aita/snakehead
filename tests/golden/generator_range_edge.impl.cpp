@@ -191,7 +191,7 @@ void main()
     SNK_DEF("main", 24, void);
 
     // L25: print(list(cut(2**63 - 1)))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int elt;
     generator_range_edge::cut* cut_1 =
             py::make<generator_range_edge::cut>(
@@ -206,7 +206,7 @@ void main()
             SNK_KEEP(elt); SNK_DROP(cut_1); SNK_CHECK(25);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(25);
     // L26: print(list(cut(2**70)))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     generator_range_edge::cut* cut_2 =
             py::make<generator_range_edge::cut>(

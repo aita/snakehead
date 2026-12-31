@@ -515,7 +515,7 @@ Int dict_in_a_list()
     list<Int> xs = list<Int>::filled(8, 0);  SNK_GC_WITH(xs);
     list<dict<str, list<Int>>> ds = py::load_global(threads_asked_operators::NESTED);
     Int bad = 0;
-    const bool ds_own_1 = ds.unshared();
+    py::ListNote ds_own_1 = ds.look();
     // L121: for i in range(N):
     //           if i == 1000:
     //               ds[0] |= {"k": xs}
@@ -723,7 +723,7 @@ void snk_h_top()
             py::stored_global<list<dict<str, list<Int>>>>(
             list<dict<str, list<Int>>>{dict<str, list<Int>>()}));  SNK_GC();
     py::store_global(threads_asked_operators::GIVEN,
-            py::stored_global<list<list<Int>>>(list<list<Int>>()));  SNK_GC();
+            py::stored_global<list<list<Int>>>(list<list<Int>>::to_fill()));
 
     py::store_global(threads_asked_operators::N, 6000);
 
@@ -768,7 +768,8 @@ void W::trace_fields(py::Tracer& t) const
     py::trace(t, this->how);
 }
 
-const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor};
+const py::GcType W::gc_type = py::by_words(
+        py::GcType{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor});
 const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
         py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
 

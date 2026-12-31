@@ -369,7 +369,7 @@ void held()
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_CHECK(73); SNK_GC_WITH(tmp_2);
     list<::snk::io::TextIOWrapper*> files{tmp_1, tmp_2};  SNK_KEEP(files); SNK_DROP(tmp_1);
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(files));
     for (::snk::io::TextIOWrapper* f : files) {  SNK_GC_WITH(comp, f); SNK_POLL(74);
         // L74: [f.fileno() for f in files]
         Int fileno_1 = f->fileno();  SNK_CHECK(74);
@@ -411,7 +411,7 @@ void held()
     Int fourth = value_1;  SNK_KEEP(fourth);
     io_in_scope::work();  SNK_CHECK(79);
     // L80: print("held", [os.fstat(n).st_size for n in [fd] + fds + [third, fourth]], second)
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = list<Int>{fd} + fds + list<Int>{third, fourth};  SNK_KEEP(held_2); SNK_GC();
         for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(80);
@@ -461,7 +461,7 @@ void indirect()
     str s = py::next_or_stop(steps->steps);  SNK_KEEP(s); SNK_CHECK_GC(119);
     io_in_scope::work();  SNK_CHECK(120);
     // L121: print("indirect", [os.path.isdir(x) for x in [p, q, r, s]])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<str>{p, q, r, s};  SNK_KEEP(held);
         for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(121);

@@ -1,227 +1,233 @@
 snakehead-sourcemap 1
 file dynamic_raising_operations.cppm dynamic_raising_operations.py
-29 3 class B:
+63 3 class B:
 file dynamic_raising_operations.impl.cpp dynamic_raising_operations.py
-28 4 def __bool__(self): print("b"); raise ValueError("bool")
-f 29 35 4 __bool__
-38 5 def __len__(self): raise ValueError("len")
-f 39 44 5 __len__
-47 6 def __eq__(self, o): raise ValueError("eq")
-f 48 53 6 __eq__
-56 7 def __hash__(self): return 1
-62 8 def __iter__(self): raise ValueError("iter")
-f 63 68 8 __iter__
-71 9 def __contains__(self, x): raise ValueError("contains")
-f 72 77 9 __contains__
-80 10 def __str__(self): raise ValueError("str")
-f 81 86 10 __str__
-89 11 def __repr__(self): raise ValueError("repr")
-f 90 95 11 __repr__
-98 12 def __index__(self): raise ValueError("index")
-f 99 104 12 __index__
-107 13 def __getitem__(self, i): raise ValueError("getitem")
-f 108 113 13 __getitem__
-116 14 def __neg__(self): raise ValueError("neg")
-f 117 122 14 __neg__
-125 15 def __lt__(self, o): raise ValueError("lt")
-f 126 131 15 __lt__
-134 16 def __call__(self): raise ValueError("call")
-f 135 140 16 __call__
-143 17 def __float__(self): raise ValueError("float")
-f 144 149 17 __float__
-152 18 def t(name, g, *a):
-157 19 try: r = g(*a)
-l 160 168
-170 20 except Exception as e: print(name, type(e).__name__, e)
-l 169 173
-175 21 else: print(name, "no error", type(r).__name__)
-l 174 178
-f 153 179 18 t
-182 23 def a1(x):
-187 24 if x: return 1
-192 25 raise KeyError("wrong")
-f 183 193 23 a1
-196 26 def a2(x):
-201 27 if not x: raise KeyError("wrong")
-205 28 return 1
-f 197 206 26 a2
-209 29 def a3(x, y): return x and y
-f 210 220 29 a3
-223 30 def a4(x, y): return x or y
-f 224 234 30 a4
-237 31 def a5(x): return 1 if x else 2
-f 238 244 31 a5
-247 32 def a6(x):
-252 33 while x: return 3
-259 34 raise KeyError("wrong")
-f 248 260 32 a6
-263 35 def a7(x):
-268 36 assert x, "wrong"
-f 264 272 35 a7
-275 37 def a8(x): return [i for i in [1, 2] if x]
-f 276 292 37 a8
-295 38 def a9(x): return bool(x)
-f 296 302 38 a9
-305 39 def b1(x):
-310 40 if len(x) == 0: raise KeyError("wrong")
-f 306 314 39 b1
-317 41 def b2(x, y):
-322 42 if x == y: raise KeyError("wrong")
-327 43 raise KeyError("wrong2")
-f 318 328 41 b2
-331 44 def b3(x, y):
-336 45 if y in x: raise KeyError("wrong")
-341 46 raise KeyError("wrong2")
-f 332 342 44 b3
-345 47 def b4(x):
-351 48 for i in x: raise KeyError("wrong")
-357 49 raise KeyError("wrong2")
-f 346 358 47 b4
-361 50 def b5(x): return f"{x}" + "a"
-f 362 369 50 b5
-372 51 def b6(x): return [1, 2][x]
-f 373 391 51 b6
-394 52 def b7(x): return {x: 1, B(): 2}
-f 395 405 52 b7
-408 53 def b8(x): return {x: 1}[B()]
-f 409 418 53 b8
-421 54 def b9(x):
-425 55 print("before", x)
-427 56 raise KeyError("wrong")
-f 422 428 54 b9
-431 57 def c1(x): return -x or 1
-f 432 442 57 c1
-445 58 def c2(x): return sorted([x, B()])
-f 446 454 58 c2
-457 59 def c3(x): return max(x, B())
-f 458 465 59 c3
-468 60 def c4(x): return x() or 1
-f 469 479 60 c4
-482 61 def c5(x): return float(x) + 1
-f 483 489 61 c5
-492 62 def c6(x): return [1] == [x] or 5
-f 493 505 62 c6
-508 63 def c7(x): return range(x)
-f 509 516 63 c7
-519 64 def c8(x): return "a" * x
-f 520 526 64 c8
-529 65 def c9(x): return x in [B()]
-f 530 538 65 c9
-541 66 def d1(x): return any([x]) or all([x])
-f 542 575 66 d1
-578 67 def d2(x, y):
-583 68 if (x and y) or y: raise KeyError("wrong")
-598 69 raise KeyError("wrong")
-f 579 599 67 d2
-602 70 def d3(x): return not (x or 0)
-f 603 609 70 d3
-612 71 def d4(x): return [1, 2, 3][x:]
-f 613 634 71 d4
-637 72 def d5(x):
-642 74 case 1: raise KeyError("wrong")
-648 75 raise KeyError("wrong2")
-f 638 649 72 d5
-652 76 def d6(x):
-656 77 y = 5
-659 78 y = x if y > 3 and x else 0
-666 79 return y
-f 653 667 76 d6
-670 22 b = B()
-680 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 722
-723 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 732
-733 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 742
-743 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 752
-753 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 762
-763 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 772
-773 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 782
-783 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 792
-793 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 802
-803 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 812
-813 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 822
-823 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 832
-833 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 842
-843 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 852
-853 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 862
-863 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 872
-873 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 882
-883 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 892
-893 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 902
-903 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 912
-913 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 922
-923 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 932
-933 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 942
-943 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 952
-953 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 962
-963 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 972
-973 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 982
-983 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-g 992
-993 80 for n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
-1019 81 for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
-g 1026
-1027 81 for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
-g 1036
-1037 81 for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
-g 1046
-1047 81 for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
-g 1056
-1057 81 for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
-g 1066
-1067 81 for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
-f 671 1097 1 <module>
-1101 22 b = B()
-g 1144
-1145 22 b = B()
-g 1147
-1148 22 b = B()
-g 1150
-1151 22 b = B()
-g 1153
-1154 22 b = B()
-g 1156
-1157 22 b = B()
-g 1159
-1160 22 b = B()
-g 1162
-1163 22 b = B()
-g 1165
-1166 22 b = B()
-g 1168
-1169 22 b = B()
-g 1171
-1172 22 b = B()
-g 1174
-1175 22 b = B()
-g 1177
-1178 22 b = B()
-g 1180
-1181 22 b = B()
-g 1183
-1184 22 b = B()
+27 4 def __bool__(self): print("b"); raise ValueError("bool")
+f 28 34 4 __bool__
+37 5 def __len__(self): raise ValueError("len")
+f 38 43 5 __len__
+46 6 def __eq__(self, o): raise ValueError("eq")
+f 47 52 6 __eq__
+55 7 def __hash__(self): return 1
+61 8 def __iter__(self): raise ValueError("iter")
+f 62 67 8 __iter__
+70 9 def __contains__(self, x): raise ValueError("contains")
+f 71 76 9 __contains__
+79 10 def __str__(self): raise ValueError("str")
+f 80 85 10 __str__
+88 11 def __repr__(self): raise ValueError("repr")
+f 89 94 11 __repr__
+97 12 def __index__(self): raise ValueError("index")
+f 98 103 12 __index__
+106 13 def __getitem__(self, i): raise ValueError("getitem")
+f 107 112 13 __getitem__
+115 14 def __neg__(self): raise ValueError("neg")
+f 116 121 14 __neg__
+124 15 def __lt__(self, o): raise ValueError("lt")
+f 125 130 15 __lt__
+133 16 def __call__(self): raise ValueError("call")
+f 134 139 16 __call__
+142 17 def __float__(self): raise ValueError("float")
+f 143 148 17 __float__
+151 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 190
+191 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 210
+211 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 230
+231 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 250
+251 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 270
+271 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 290
+291 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 310
+311 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 330
+331 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 350
+351 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 384
+385 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 404
+405 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 424
+425 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 444
+445 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 464
+465 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 484
+485 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 504
+505 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 524
+525 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 546
+547 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 566
+567 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 586
+587 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 606
+607 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 626
+627 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 646
+647 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 666
+667 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 686
+687 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 706
+707 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 726
+727 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 746
+747 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 766
+767 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 786
+787 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 806
+807 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 826
+827 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 846
+847 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 883
+884 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+l 158 1041
+l 1042 1043
+f 152 1051 81 _dyn_global
+1054 18 def t(name, g, *a):
+1060 19 try: r = g(*a)
+l 1061 1067
+1069 20 except Exception as e: print(name, type(e).__name__, e)
+l 1068 1072
+1074 21 else: print(name, "no error", type(r).__name__)
+l 1073 1077
+f 1055 1078 18 t
+1081 23 def a1(x):
+1099 24 if x: return 1
+1104 25 raise KeyError("wrong")
+f 1082 1105 23 a1
+1108 26 def a2(x):
+1126 27 if not x: raise KeyError("wrong")
+1130 28 return 1
+f 1109 1131 26 a2
+1134 29 def a3(x, y): return x and y
+f 1135 1145 29 a3
+1148 30 def a4(x, y): return x or y
+f 1149 1159 30 a4
+1162 31 def a5(x): return 1 if x else 2
+f 1163 1182 31 a5
+1185 32 def a6(x):
+1214 33 while x: return 3
+1221 34 raise KeyError("wrong")
+f 1186 1222 32 a6
+1225 35 def a7(x):
+1243 36 assert x, "wrong"
+f 1226 1247 35 a7
+1250 37 def a8(x): return [i for i in [1, 2] if x]
+f 1251 1267 37 a8
+1270 38 def a9(x): return bool(x)
+f 1271 1287 38 a9
+1290 39 def b1(x):
+1308 40 if len(x) == 0: raise KeyError("wrong")
+f 1291 1312 39 b1
+1315 41 def b2(x, y):
+1320 42 if x == y: raise KeyError("wrong")
+1325 43 raise KeyError("wrong2")
+f 1316 1326 41 b2
+1329 44 def b3(x, y):
+1334 45 if y in x: raise KeyError("wrong")
+1339 46 raise KeyError("wrong2")
+f 1330 1340 44 b3
+1343 47 def b4(x):
+1349 48 for i in x: raise KeyError("wrong")
+1355 49 raise KeyError("wrong2")
+f 1344 1356 47 b4
+1359 50 def b5(x): return f"{x}" + "a"
+f 1360 1367 50 b5
+1370 51 def b6(x): return [1, 2][x]
+f 1371 1389 51 b6
+1392 52 def b7(x): return {x: 1, B(): 2}
+f 1393 1403 52 b7
+1406 53 def b8(x): return {x: 1}[B()]
+f 1407 1416 53 b8
+1419 54 def b9(x):
+1423 55 print("before", x)
+1425 56 raise KeyError("wrong")
+f 1420 1426 54 b9
+1429 57 def c1(x): return -x or 1
+f 1430 1440 57 c1
+1443 58 def c2(x): return sorted([x, B()])
+f 1444 1452 58 c2
+1455 59 def c3(x): return max(x, B())
+f 1456 1463 59 c3
+1466 60 def c4(x): return x() or 1
+f 1467 1477 60 c4
+1480 61 def c5(x): return float(x) + 1
+f 1481 1487 61 c5
+1490 62 def c6(x): return [1] == [x] or 5
+f 1491 1503 62 c6
+1506 63 def c7(x): return range(x)
+f 1507 1514 63 c7
+1517 64 def c8(x): return "a" * x
+f 1518 1524 64 c8
+1527 65 def c9(x): return x in [B()]
+f 1528 1536 65 c9
+1539 66 def d1(x): return any([x]) or all([x])
+f 1540 1573 66 d1
+1576 67 def d2(x, y):
+1581 68 if (x and y) or y: raise KeyError("wrong")
+1596 69 raise KeyError("wrong")
+f 1577 1597 67 d2
+1600 70 def d3(x): return not (x or 0)
+f 1601 1623 70 d3
+1626 71 def d4(x): return [1, 2, 3][x:]
+f 1627 1648 71 d4
+1651 72 def d5(x):
+1656 74 case 1: raise KeyError("wrong")
+1662 75 raise KeyError("wrong2")
+f 1652 1663 72 d5
+1666 76 def d6(x):
+1670 77 y = 5
+1673 78 y = x if y > 3 and x else 0
+1680 79 return y
+f 1667 1681 76 d6
+1684 22 b = B()
+1691 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+1740 82 for n in ["a3", "a4", "b2", "b3", "d2"]: t(n, globals()[n], b, 1)
+f 1685 1757 1 <module>
+1761 22 b = B()
+g 1810
+1811 22 b = B()
+g 1813
+1814 22 b = B()
+g 1816
+1817 22 b = B()
+g 1819
+1820 22 b = B()
+g 1822
+1823 22 b = B()
+g 1825
+1826 22 b = B()
+g 1828
+1829 22 b = B()
+g 1831
+1832 22 b = B()
+g 1834
+1835 22 b = B()
+g 1837
+1838 22 b = B()
+g 1840
+1841 22 b = B()
+g 1843
+1844 22 b = B()
+g 1846
+1847 22 b = B()
+g 1849
+1850 22 b = B()

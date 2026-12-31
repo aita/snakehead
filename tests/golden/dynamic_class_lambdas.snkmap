@@ -167,7 +167,7 @@ f 454 529 65 g
 532 103 def other(self, a):
 534 104 return "other", a
 538 125 def k(o):
-546 126 return o.x(3), hasattr(o, "x"), callable(o.x)
+547 126 return o.x(3), hasattr(o, "x"), callable(o.x)
 f 539 554 125 k
 556 7 __eq__ = lambda self, o: True
 f 557 561 7 <lambda>
@@ -270,70 +270,69 @@ g 1043
 g 1054
 1055 53 __iadd__ = lambda self, o: "i"
 1061 54 __setitem__ = lambda self, k, v: print("set", k, v)
-g 1066
-1067 54 __setitem__ = lambda self, k, v: print("set", k, v)
-1073 55 __delitem__ = lambda self, k: print("del", k)
-g 1077
-1078 55 __delitem__ = lambda self, k: print("del", k)
-1084 56 __int__ = lambda self: 9
-g 1088
-1089 56 __int__ = lambda self: 9
-1095 57 __float__ = lambda self: 1.5
-g 1099
-1100 57 __float__ = lambda self: 1.5
-1106 58 __index__ = lambda self: 2
-g 1110
-1111 58 __index__ = lambda self: 2
-1117 59 __neg__ = lambda self: "neg"
-g 1121
-1122 59 __neg__ = lambda self: "neg"
-1128 60 __abs__ = lambda self: "abs"
-g 1132
-1133 60 __abs__ = lambda self: "abs"
-1139 61 __enter__ = lambda self: "in"
-g 1143
-1144 61 __enter__ = lambda self: "in"
-1150 62 __reversed__ = lambda self: iter("rev")
-g 1154
-1155 62 __reversed__ = lambda self: iter("rev")
-1161 87 for q in [Q()]:
-1170 88 print(g(q))
-1177 100 x = lambda self, q: q * 2
-g 1181
-1182 100 x = lambda self, q: q * 2
-1185 108 x = other
-g 1192
-1193 108 x = other
-1198 109 y = lambda self: "Ty"
-g 1202
-1203 109 y = lambda self: "Ty"
-1209 118 x = None
-1212 121 for s in [S(), P(), T(), U()]:
-1222 122 print(s.x(1), s.y())
-1233 129 print(k(S()), k(T()))
-1240 130 try:
-1241 131 k(V())
-l 1241 1242
-1244 133 print(e)
-l 1243 1246
-f 762 1247 1 <module>
-1251 0 
-g 1415
+g 1068
+1069 54 __setitem__ = lambda self, k, v: print("set", k, v)
+1075 55 __delitem__ = lambda self, k: print("del", k)
+g 1079
+1080 55 __delitem__ = lambda self, k: print("del", k)
+1086 56 __int__ = lambda self: 9
+g 1090
+1091 56 __int__ = lambda self: 9
+1097 57 __float__ = lambda self: 1.5
+g 1101
+1102 57 __float__ = lambda self: 1.5
+1108 58 __index__ = lambda self: 2
+g 1112
+1113 58 __index__ = lambda self: 2
+1119 59 __neg__ = lambda self: "neg"
+g 1123
+1124 59 __neg__ = lambda self: "neg"
+1130 60 __abs__ = lambda self: "abs"
+g 1134
+1135 60 __abs__ = lambda self: "abs"
+1141 61 __enter__ = lambda self: "in"
+g 1145
+1146 61 __enter__ = lambda self: "in"
+1152 62 __reversed__ = lambda self: iter("rev")
+g 1156
+1157 62 __reversed__ = lambda self: iter("rev")
+1163 87 for q in [Q()]:
+1172 88 print(g(q))
+1179 100 x = lambda self, q: q * 2
+g 1183
+1184 100 x = lambda self, q: q * 2
+1188 108 x = other
+g 1194
+1195 108 x = other
+1201 109 y = lambda self: "Ty"
+g 1205
+1206 109 y = lambda self: "Ty"
+1212 118 x = None
+1215 121 for s in [S(), P(), T(), U()]:
+1225 122 print(s.x(1), s.y())
+1236 129 print(k(S()), k(T()))
+1243 130 try:
+1244 131 k(V())
+l 1244 1245
+1247 133 print(e)
+l 1246 1249
+f 762 1250 1 <module>
+1254 0 
 g 1418
 g 1421
 g 1424
 g 1427
 g 1430
 g 1433
-g 1437
+g 1436
 g 1440
 g 1443
 g 1446
-g 1592
-g 1609
+g 1449
+g 1595
 g 1612
 g 1615
-g 1619
+g 1618
 g 1622
 g 1625
 g 1628
@@ -343,6 +342,7 @@ g 1637
 g 1640
 g 1643
 g 1646
-g 1818
+g 1649
 g 1821
-g 1864
+g 1824
+g 1867

@@ -18,6 +18,7 @@ from vm.vm_ops import (
     JF,
     JFGEI,
     JFLTI,
+    JFNEI,
     JT,
     LLEN,
     LOADI,
@@ -70,42 +71,47 @@ def dict_walked(x: Expr) -> tuple[Expr, int] | None:
             return None
 
 
-def dict_walk_head(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, size: int = -1) -> tuple[int, int, int]:
-    """The head of a walk over the dict in register w (w + 1 .. w + 3 its state, set here): the loop's top, the
-    jump out at its end (to patch), and the register of the step's item."""
+def dict_walk_head(
+    g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, size: int = -1, apart: bool = False
+) -> tuple[int, int, int]:
+    """The head of a walk over the dict in register w + 4, of the seven from w on: what a step says (w: whether
+    there was an entry), the walk's state, set here (w + 1 .. w + 3: the position, the entries left and the size),
+    and what it gives (w + 5 the key, w + 6 the value): the loop's top, the jump out at its end (to patch), and the
+    register of the step's item: one, or with apart the key's, the value's after it, with no tuple made."""
     if size >= 0:
         code.abc(MOV, w + 3, size, 0)  # its size when iter() made the iterator
     else:
-        code.abc(DLEN, w + 3, w, 0)
+        code.abc(DLEN, w + 3, w + 4, 0)
     code.abx(LOADI, w + 1, BIAS)
     code.abc(MOV, w + 2, w + 3, 0)
     zero = code.temp(line)
     code.abx(LOADI, zero, BIAS)
-    c = code.temps(4, line)
     top = code.here()
-    for k in range(4):
-        code.abc(MOV, c + k, w + k, 0)
-    native(g, code, c, 4, "dict.next_pos")
-    code.abc(MOV, w + 1, c, 0)
-    jf = code.jump_words(JFGEI, w + 1, zero, 0)
-    code.abc(MOV, c, w, 0)
-    code.abc(MOV, c + 1, w + 1, 0)
-    code.abx(LOADI, c + 2, mode + BIAS)
-    pair = 0
-    if mode == 2:
-        match base_ty(ty):
-            case TDict(key, value):
-                pair = type_index(g, TTuple((key, value)), line)
-            case _:
-                pass
-    code.abx(LOADI, c + 3, pair + BIAS)
-    native(g, code, c, 4, "dict.item_at")
-    walked_item(g, code, line, mode, ty, c)
+    native(g, code, w, 7, "dict.walk")
+    jf = code.jump_words(JFNEI, w, zero, 0)
+    item = w + 5
+    if mode != 1:
+        walked_item(g, code, line, 0, ty, item)
+    if mode != 0:
+        walked_item(g, code, line, 1, ty, item + 1)
+    if mode != 2:
+        return (top, jf, item + mode)
+    if apart:
+        return (top, jf, item)
+    pair = TTuple((ANY, ANY))
+    match base_ty(ty):
+        case TDict(key, value):
+            pair = TTuple((key, value))
+        case _:
+            pass
+    c = code.temp(line)
+    code.abc(NEWTUP, c, item, 2)
+    code.word(type_index(g, pair, line))
     return (top, jf, c)
 
 
 def walked_item(g: Gen, code: Code, line: int, mode: int, ty: Ty, c: int) -> None:
-    """What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type."""
+    """What a walk or dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type."""
     match ty:
         case TDict(k, v) if is_adict(ty):
             elt: Ty = TTuple((k, v))
@@ -253,13 +259,11 @@ def iter_generator(g: Gen, line: int, op: str, tys: list[Ty], owned: list[bool],
     top = code.here()
     match op:
         case "dictiter0" | "dictiter1" | "dictiter2":
-            w = code.temps(4, 0)
-            code.abc(MOV, w, 0, 0)
+            w = code.temps(7, 0)
+            code.abc(MOV, w + 4, 0, 0)
             again, out, item = dict_walk_head(g, code, line, w, int(op[8:]), tys[0], 1)
             walk.ends.append(out)
             code.abc(YIELD, item, 0, 0)
-            code.abc(ADDI, w + 1, w + 1, one)
-            code.abc(SUBI, w + 2, w + 2, one)
             code.jump_to(LOOP, 0, again)
         case "dictrev0" | "dictrev1" | "dictrev2":
             dict_backwards(g, code, walk, int(op[7:]), tys[0], line)
@@ -271,7 +275,7 @@ def iter_generator(g: Gen, line: int, op: str, tys: list[Ty], owned: list[bool],
             again = code.here()
             code.abc(LLEN, size, 0, 0)
             walk.ends.append(code.jump_words(JFLTI, i, size, 0))
-            code.abc(lget(element(tys[0])), x, 0, i)
+            lget(code, element(tys[0]), x, 0, i)
             code.abc(ADDI, i, i, one)
             code.abc(YIELD, x, 0, 0)
             code.jump_to(LOOP, 0, again)
@@ -288,7 +292,7 @@ def iter_generator(g: Gen, line: int, op: str, tys: list[Ty], owned: list[bool],
             walk.ends.append(code.jump_words(JFGEI, i, zero, 0))
             code.abc(LLEN, size, 0, 0)
             walk.ends.append(code.jump_words(JFLTI, i, size, 0))
-            code.abc(lget(element(tys[0])), x, 0, i)
+            lget(code, element(tys[0]), x, 0, i)
             code.abc(SUBI, i, i, one)
             code.abc(YIELD, x, 0, 0)
             code.jump_to(LOOP, 0, again)

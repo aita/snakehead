@@ -335,7 +335,7 @@ list<Int> in_a_loop(Int n)
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>> lambda_frame;
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>> lambda_frame_1;
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     fn<Int(Int)> last = nullptr;
     // L89: for i in range(n):
     //          node = chain(i)
@@ -586,7 +586,7 @@ void test_all()
     SNK_DEF("test_all", 164, void);
 
     // L165: print([lent(n) for n in range(5)])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(comp, (list<fn<Int(Int)>>) comp_2, (list<fn<Int(Int)>>) fs,
                     (list<Int>) comp_3, (fn<Int(Int)>) f, (list<Int>) comp_4,
                     (py::shadow::ErasedWide) held, (fn<Int(Int)>) f_2, (list<Int>) in_a_loop_1,
@@ -599,8 +599,8 @@ void test_all()
             comp.append(lent_1);
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(165);
-    list<fn<Int(Int)>> comp_2;  SNK_KEEP(comp_2);
+    py::print(comp);  SNK_CHECK_GC(165);
+    list<fn<Int(Int)>> comp_2 = list<fn<Int(Int)>>::to_fill();  SNK_KEEP(comp_2); SNK_DROP(comp);
     for (std::int64_t n_3 = 0; n_3 < 4; ) {  SNK_GC_POLL(166);
         const std::int64_t n_end_1_3 = py::range_block_end(n_3, 4, 1);
         for (; n_3 < n_end_1_3; n_3++) {  SNK_GC();
@@ -617,13 +617,14 @@ void test_all()
         }
     }
     // L169: print([f(1) for f in fs], [f(2) for f in kept])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(fs));  SNK_KEEP(comp_3);
     for (fn<Int(Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(169);
         Int result_1 = f(Int(1));  SNK_CHECK(169);
         comp_3.append(result_1);
     }
             SNK_DROP(fs);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(closures_in_frame::kept));
+            SNK_KEEP(comp_4);
     {
         auto&& held = closures_in_frame::kept;  SNK_KEEP(held);
         for (fn<Int(Int)> f_2 : held) {  SNK_KEEP(f_2); SNK_GC_POLL(169);
@@ -640,7 +641,7 @@ void test_all()
     // L171: print(counted([1, 2, 3]), list(yielding([1, 2], 3)), nested(30, lambda x: x))
     Int counted_1 = closures_in_frame::counted(list<Int>{1, 2, 3});
             SNK_KEEP(counted_1); SNK_CHECK(171);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt;  SNK_KEEP(elt);
     closures_in_frame::yielding* yielding_1 =
             py::make<closures_in_frame::yielding>(list<Int>{1, 2}, 3);  SNK_KEEP(yielding_1);
@@ -663,8 +664,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    closures_in_frame::kept = py::stored_global<list<fn<Int(Int)>>>(list<fn<Int(Int)>>());
-            SNK_GC();
+    closures_in_frame::kept = py::stored_global<list<fn<Int(Int)>>>(list<fn<Int(Int)>>::to_fill());
 }
 
 // The module's initialisation (closures_in_frame.py's top): it runs once, at the first import of

@@ -22,6 +22,11 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: type annotations; no key=; lists only; hi of None or -1.
+module;
+
+#include <variant>
+#include "snakehead/check.hpp"
+
 export module bisect;
 
 import snakehead;
@@ -29,5 +34,153 @@ import snakehead;
 namespace snk::bisect {
 
 namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::str;
+using py::operator*;
+
+}  // namespace snk::bisect
+
+export namespace snk::bisect {
+
+// L24: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// Return the index where to insert item x in list a, assuming a is sorted.
+//
+// The return value i is such that all e in a[:i] have e <= x, and all e in
+// a[i:] have e > x.  So if x already appears in the list, a.insert(i, x) will
+// insert just after the rightmost x already there.
+//
+// Optional args lo (default 0) and hi (default len(a)) bound the
+// slice of a to be searched.
+//
+// A custom key function can be supplied to customize the sort order.
+//
+// Snakehead: no key function yet, and a is a list (see the module docstring).
+template <class T> Int bisect_right(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
+{
+    SNK_LIB_FRAME(Int);
+
+    if (lo < 0) {
+        // L39: raise ValueError("lo must be non-negative")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 39);
+    }
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
+    while (lo < end) {
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));
+        // L43: if x < a[mid]:
+        //          end = mid
+        //      else:
+        //          lo = mid + 1
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 43);
+        if (py::py_lt<T>(x, item_1)) {
+            end = mid;
+        } else {
+            lo = py::small(mid.value() + 1);
+        }
+    }
+    return lo;
+}
+
+// L50: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// Return the index where to insert item x in list a, assuming a is sorted.
+//
+// The return value i is such that all e in a[:i] have e < x, and all e in
+// a[i:] have e >= x.  So if x already appears in the list, a.insert(i, x) will
+// insert just before the leftmost x already there.
+//
+// Optional args lo (default 0) and hi (default len(a)) bound the
+// slice of a to be searched.
+//
+// A custom key function can be supplied to customize the sort order.
+//
+// Snakehead: no key function yet, and a is a list (see the module docstring).
+template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
+        Optional<Int> hi = Optional<Int>{py::nothing})
+{
+    SNK_LIB_FRAME(Int);
+
+    if (lo < 0) {
+        // L65: raise ValueError("lo must be non-negative")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 65);
+    }
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
+    while (lo < end) {
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));
+        // L69: if a[mid] < x:
+        //          lo = mid + 1
+        //      else:
+        //          end = mid
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 69);
+        if (py::py_lt<T>(item_1, x)) {
+            lo = py::small(mid.value() + 1);
+        } else {
+            end = mid;
+        }
+    }
+    return lo;
+}
+
+// L138: def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
+//         Callable[[T, T], bool]) -> int:
+template <class T> Int _bisect_right_objects(list<T> a, T x, Int lo, Optional<Int> hi,
+        fn<bool(T, T)> less)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (lo < 0) {
+        // L140: raise ValueError("lo must be non-negative")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 140);
+    }
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, less, end, (Int) mid);
+    while (lo < end) {
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
+        // L144: if less(x, a[mid]):
+        //           end = mid
+        //       else:
+        //           lo = mid + 1
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 144);
+        bool result_1 = less(x, item_1);  SNK_CHECK(144);
+        if (result_1) {
+            end = mid;  SNK_KEEP(end);
+        } else {
+            lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
+        }
+    }
+    return lo;
+}
+
+// L151: def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
+//         Callable[[T, T], bool]) -> int:
+template <class T> Int _bisect_left_objects(list<T> a, T x, Int lo, Optional<Int> hi,
+        fn<bool(T, T)> less)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (lo < 0) {
+        // L153: raise ValueError("lo must be non-negative")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 153);
+    }
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, less, end, (Int) mid);
+    while (lo < end) {
+        Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
+        // L157: if less(a[mid], x):
+        //           lo = mid + 1
+        //       else:
+        //           end = mid
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 157);
+        bool result_1 = less(item_1, x);  SNK_CHECK(157);
+        if (result_1) {
+            lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
+        } else {
+            end = mid;  SNK_KEEP(end);
+        }
+    }
+    return lo;
+}
 
 }  // namespace snk::bisect

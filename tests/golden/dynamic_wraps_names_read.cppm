@@ -55,16 +55,8 @@ struct _decorated_w_closure_1 {
 // L12: def pr(f):
 Any pr(Any f);
 
-}  // namespace snk::dynamic_wraps_names_read
-
-namespace snk::dynamic_wraps_names_read {
-
 // L16: @pr def one(x):
 SNK_SMALL Any _decorated_one(Any x);
-
-}  // namespace snk::dynamic_wraps_names_read
-
-export namespace snk::dynamic_wraps_names_read {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

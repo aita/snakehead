@@ -190,6 +190,6 @@ f 466 500 191 changed
 f 504 512 205 main
 515 112 LOG = [0, 0]
 521 188 NOW: list[dict[M, int]] = []
-524 213 main()
-f 516 525 1 <module>
-529 112 LOG = [0, 0]
+523 213 main()
+f 516 524 1 <module>
+528 112 LOG = [0, 0]

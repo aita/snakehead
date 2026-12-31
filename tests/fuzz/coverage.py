@@ -3,7 +3,7 @@
 
     python tests/fuzz/coverage.py [--seeds 0:100] [--jobs 4]
 
-The programs' HIR (`snakehead hir`) gives the kinds of its nodes and the built-ins and runtime
+The programs' HIR (`snakehead emit hir`) gives the kinds of its nodes and the built-ins and runtime
 functions they call. Those that the programs of tests/cases have and the random ones have not are
 listed, the most used first, and how often the random programs have each of the others.
 """
@@ -41,7 +41,7 @@ def names(node: Any, found: Counter[str], where: str = "") -> None:
 
 def of_hir(folder: Path, file: Path) -> Counter[str]:
     out = folder / "p.json"
-    r = subprocess.run([str(SNAKEHEAD), "hir", str(file), "-o", str(out)], capture_output=True, text=True)
+    r = subprocess.run([str(SNAKEHEAD), "emit", "hir", str(file), "-o", str(out)], capture_output=True, text=True)
     found: Counter[str] = Counter()
     if r.returncode == 0:
         doc = json.loads(out.read_text())
@@ -56,7 +56,7 @@ def of_hir(folder: Path, file: Path) -> Counter[str]:
 
 def of_seed(seed: int) -> Counter[str]:
     with tempfile.TemporaryDirectory() as tmp:
-        text = accepted(gen.program(seed), Path(tmp), ["cpp", "p.py", "-o", "cpp"], Result(), "check")
+        text = accepted(gen.program(seed), Path(tmp), ["emit", "cpp", "p.py", "-o", "cpp"], Result(), "check")
         if text is None:
             return Counter()
         (Path(tmp) / "p.py").write_text(text)

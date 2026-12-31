@@ -414,9 +414,14 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
        that it stays unbound where it gets none *)
     let through n = renamed n && not (Hashtbl.mem live n) && fn.outside loop n in
     let give n = { A.s = A.Assign ([ name n ], name (own n)); sloc = at loop.sloc } in
-    let rec st (s : A.stmt) : A.stmt list =
+    let coming n = Hashtbl.mem live n in
+    (* (each, also one that is read nowhere after the loop: Opt.Bounds may stop the copy before its end, and what is left
+       is the loop itself, which goes on from these) *)
+    let ends = List.filter_map (fun n -> if renamed n && coming n && assigned n then Some (give n) else None) typed in
+    (* ([past]: in the loop's `else`, whose `break` and `continue` are the loop's around it and leave this one for good) *)
+    let rec st ~past (s : A.stmt) : A.stmt list =
       let mk s' = { A.s = s'; sloc = at s.sloc } in
-      let block b = List.concat_map st b in
+      let block b = List.concat_map (st ~past) b in
       match s.s with
       | A.Assign (ts, v) -> let v = ex v in mk (A.Assign (List.map ex ts, v)) :: List.map give (List.filter through (List.concat_map targets ts))
       | A.AugAssign (t, op, v) -> let t = ex t in [ mk (A.AugAssign (t, op, ex v)) ] @ List.map give (List.filter through (match s.s with A.AugAssign (t, _, _) -> targets t | _ -> []))
@@ -425,21 +430,19 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
       | A.Return v -> [ mk (A.Return (Option.map ex v)) ]
       | A.Raise (a, b) -> [ mk (A.Raise (Option.map ex a, Option.map ex b)) ]
       | A.Assert (a, b) -> [ mk (A.Assert (ex a, Option.map ex b)) ]
+      | A.Break | A.Continue when past -> ends @ [ mk s.s ]
       | d -> [ mk d ] in
-    let copied_body = List.map give (List.filter through bound_by_for) @ List.concat_map st body in
+    let copied_body = List.map give (List.filter through bound_by_for) @ List.concat_map (st ~past:false) body in
+    let copied_else = List.concat_map (st ~past:true) orelse in
     let again = { A.s = (match target with
-        | Some t -> A.For (ex t, ex iter, copied_body, List.concat_map st orelse)
-        | None -> A.While (ex iter, copied_body, List.concat_map st orelse)); sloc = at loop.sloc } in
+        | Some t -> A.For (ex t, ex iter, copied_body, copied_else)
+        | None -> A.While (ex iter, copied_body, copied_else)); sloc = at loop.sloc } in
     let hint k = name (match k with Int -> "int" | Float -> "float" | Bool -> "bool" | Bytes | Buffer -> "bytearray") in
     let first k = A.mk (A.Constant (match k with Int -> A.Int "0" | Float -> A.Float (0.0, "0.0") | _ -> A.Bool false)) (at loop.sloc) in
     let kind_at n = Option.get (env n) in
-    let coming n = Hashtbl.mem live n in
     let starts = List.filter_map (fun n ->
         if not (renamed n) then None
         else Some { A.s = A.AnnAssign (name (own n), hint (kind_at n), Some (if coming n then name n else first (kind_at n)), true); sloc = at loop.sloc }) typed in
-    (* (each, also one that is read nowhere after the loop: Opt.Bounds may stop the copy before its end, and what is left
-       is the loop itself, which goes on from these) *)
-    let ends = List.filter_map (fun n -> if renamed n && coming n && assigned n then Some (give n) else None) typed in
     let tests = List.filter_map (fun n ->
         if not (coming n) then None
         else

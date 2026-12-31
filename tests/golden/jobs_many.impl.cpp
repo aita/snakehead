@@ -41,7 +41,7 @@ str label(Int i)
 {
     SNK_DEF("label", 14, str);
 
-    list<str> comp;  SNK_ROOTS(i, comp, (list<str>) parts);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(i, comp, (list<str>) parts);
     for (std::int64_t k = 0; k < 4; k++) {  SNK_GC();
         // L15: [str(i * k) for k in range(4)]
         str tmp_1 = py::to_str(i * py::small(k));  SNK_CHECK(15);
@@ -67,7 +67,7 @@ list<list<str>> grid(Int n)
 {
     SNK_DEF("grid", 23, list<list<str>>);
 
-    list<list<str>> comp;
+    list<list<str>> comp = list<list<str>>::to_fill();
     // L24: [[str(i), str(i * i)] for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -162,7 +162,8 @@ void main()
     }
     py::print("ticks submitted");  SNK_GC();
 
-    list<py::Future<std::pair<str, Int>>*> comp;  SNK_KEEP(comp);
+    list<py::Future<std::pair<str, Int>>*> comp = list<py::Future<std::pair<str, Int>>*>::to_fill();
+            SNK_KEEP(comp);
 
     for (std::int64_t i_2 = 0; i_2 < 500; i_2++) {  SNK_GC();
 
@@ -191,7 +192,8 @@ void main()
     bool snk_u_1 = item_2->done();
     py::print("pairs", sum_of_comp, snk_u, snk_u_1);  SNK_CHECK_GC(50);
 
-    list<py::Future<list<list<str>>>*> comp_2;  SNK_KEEP(comp_2);
+    list<py::Future<list<list<str>>>*> comp_2 = list<py::Future<list<list<str>>>*>::to_fill();
+            SNK_KEEP(comp_2);
 
     for (std::int64_t n = 1; n < 60; n++) {  SNK_GC();
 
@@ -203,7 +205,8 @@ void main()
     }
 
     list<py::Future<list<list<str>>>*> grids = comp_2;  SNK_KEEP(grids);
-    list<list<list<str>>> comp_3;  SNK_KEEP(comp_3);
+    list<list<list<str>>> comp_3 = list<list<list<str>>>::with_room(py::room_of(grids));
+            SNK_KEEP(comp_3);
     for (py::Future<list<list<str>>>* j_3 : grids) {  SNK_KEEP(j_3); SNK_GC_POLL(53);
         // L53: [j.result() for j in grids]
         list<list<str>> tmp_7 = j_3->result();  SNK_CHECK(53);

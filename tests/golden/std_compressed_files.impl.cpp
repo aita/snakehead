@@ -1022,7 +1022,7 @@ void main()
                     SNK_KEEP(t_3);
             t = t_3;  SNK_KEEP(t);
             // L103: print([line for line in t], t.encoding)
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             str line;  SNK_KEEP(line);
             ::snk::io::TextIOWrapper_ZuZuiter_Zu* TextIOWrapper_iter_1 =
                     py::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(t);
@@ -1537,7 +1537,7 @@ void snk_h_top()
     // L13: TEXT = b"".join([f"line {i}: {'x' * (i % 90)}\n".encode() for i in range(6000)])
     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
 
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 6000; ) {  SNK_GC_POLL(13);
 

@@ -50,20 +50,21 @@ Any A::v()
 
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_2{"_snk_cached_v"};
+    static constinit const py::dyn::Site site_snk_cached_v_3{"_snk_cached_v"};
             SNK_ROOTS(this, (Any) snk_u);
     // L11: functools.cached_property
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(this), py::box(str("_snk_cached_v"))});  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_snk_cached_v_1, py::box(this)));
+            SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(11);
     if (!tmp_2) {
         // L11: functools.cached_property
         list<Any> _snk_compute_v_1 = _snk_compute_v();  SNK_CHECK(11);
         Any snk_u = py::box(_snk_compute_v_1);  SNK_KEEP(snk_u); SNK_GC();
-        py::dyn::setattr(site_snk_cached_v_1, py::box(this), snk_u);
+        py::dyn::setattr(site_snk_cached_v_2, py::box(this), snk_u);
                 SNK_DROP(snk_u); SNK_CHECK_GC(11);
     }
     // L11: functools.cached_property
-    Any tmp_3 = py::dyn::getattr(site_snk_cached_v_2, py::box(this));
+    Any tmp_3 = py::dyn::getattr(site_snk_cached_v_3, py::box(this));
             SNK_CHECK(11); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
@@ -121,7 +122,7 @@ void snk_h_top()
     SNK_ROOTS((Any) held14, (Any) v_1, (Any) held14_3, (Any) held14_4, (Any) held15,
             (Any) object_dict_1, (Any) held15_2);
 
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::box(Int(0)));
             SNK_GC();

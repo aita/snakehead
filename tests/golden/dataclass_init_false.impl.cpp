@@ -74,7 +74,7 @@ bool Range::eq_(const Range* other) const
 // L23: def __init__(self, high: int) -> None:
 void Range::init_(Int high)
 {
-    SNK_DEF("__init__", 23, void);
+    SNK_DEF_LEAF("__init__", 23, void);
 
     if (high < 0) {
         // L25: raise ValueError("negative")

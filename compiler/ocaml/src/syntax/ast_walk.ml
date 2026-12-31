@@ -163,6 +163,13 @@ let own_exprs (s : A.stmt) : A.expr list =
     x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
   | _ -> []
 
+(* Whether a body speaks, at any depth, of an attribute [n] *)
+let rec exists_attribute n (body : A.stmt list) =
+  let named (e : A.expr) = match e.desc with A.Attribute (_, x) -> x = n | _ -> false in
+  List.exists (fun (s : A.stmt) ->
+      List.exists (exists_expr named) (own_exprs s) || List.exists (exists_attribute n) (blocks s)
+      || (match s.s with A.FunctionDef f -> exists_attribute n f.body | A.ClassDef c -> exists_attribute n c.cbody | _ -> false)) body
+
 (* The same, with those of the statements in its blocks. *)
 let rec stmt_exprs (s : A.stmt) : A.expr list =
   own_exprs s @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
@@ -178,6 +185,27 @@ let rec dotted_parts (e : A.expr) =
 
 (* a.b.c as "a.b.c" *)
 let dotted_name (e : A.expr) = Option.map (String.concat ".") (dotted_parts e)
+
+(* Whether what a name is given holds nothing yet, and does not say what it is to hold: `[]`, `{}`, `set()`, `deque()`,
+   `defaultdict(int)` *)
+let empty_holder (v : A.expr) =
+  match v.desc with
+  | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) -> true
+  | A.Call (f, _, _) -> (
+    match dotted_name f with
+    | Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) [ "defaultdict"; "deque"; "Counter"; "OrderedDict"; "Queue"; "LifoQueue"; "PriorityQueue"; "SimpleQueue" ]
+    | None -> false)
+  | _ -> false
+
+(* ... or None, for a while *)
+let empty_or_none (v : A.expr) = v.desc = A.Constant A.None_ || empty_holder v
+
+(* Whether a display has a lambda in it, `{"add": lambda a, b: a + b}`: the type of what holds it says the lambda's *)
+let rec displays_lambda (e : A.expr) =
+  let holds (x : A.expr) = (match x.desc with A.Lambda _ -> true | _ -> false) || displays_lambda x in
+  match e.desc with
+  | A.List xs | A.Tuple xs | A.Dict (_, xs) -> List.exists holds xs
+  | _ -> false
 
 (* Whether [text] has the name [n] as a word *)
 let mentions_word n text =
@@ -200,13 +228,13 @@ let is_private n =
   k > 0 && n.[0] = '_' && not (k > 4 && String.sub n 0 2 = "__" && String.sub n (k - 2) 2 = "__")
 
 (* A type's text as an expression. The name of a class defined in a function, `f.<locals>.C` (Local_classes), is one name in it: read
-   under another that parses *)
-let expr_of_text s =
+   under another that parses. With [made], for the compiler's own text, so are the names with a number, `C$1` and `m.C$1` *)
+let expr_of_text ?(made = false) s =
   let kept = ref [] in
   let local = "<locals>" in
   let hidden s =
     let n = String.length s in
-    let part c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '.' | '<' | '>' | '\x80' .. '\xff' -> true | _ -> false in
+    let part c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '.' | '<' | '>' | '\x80' .. '\xff' -> true | '$' -> made | _ -> false in
     let out = Buffer.create n in
     let rec go i =
       if i < n then
@@ -215,7 +243,7 @@ let expr_of_text s =
           let j = ref i in
           while !j < n && part s.[!j] do incr j done;
           let word = String.sub s i (!j - i) in
-          if mentions_word "locals" word && String.contains word '<' then begin
+          if (mentions_word "locals" word && String.contains word '<') || String.contains word '$' then begin
             let name = Printf.sprintf "_snk_local_%d" (List.length !kept) in
             kept := (name, word) :: !kept;
             Buffer.add_string out name
@@ -225,10 +253,17 @@ let expr_of_text s =
     go 0;
     Buffer.contents out in
   let rec find i = i + String.length local <= String.length s && (String.sub s i (String.length local) = local || find (i + 1)) in
-  let s' = if find 0 then hidden s else s in
+  let s' = if find 0 || (made && String.contains s '$') then hidden s else s in
   let e = Parse.expr_of_string s' 0 (String.length s') 1 0 in
   if !kept = [] then e
-  else replace_names (fun n l -> Option.map (fun w -> { A.desc = A.Name w; loc = l }) (List.assoc_opt n !kept)) e
+  else
+    let named l w =
+      let name n = { A.desc = A.Name n; loc = l } in
+      if String.contains w '<' then name w
+      else match String.split_on_char '.' w with
+        | [] -> name w
+        | first :: rest -> List.fold_left (fun m n -> { A.desc = A.Attribute (m, n); loc = l }) (name first) rest in
+    replace_names (fun n l -> Option.map (named l) (List.assoc_opt n !kept)) e
 
 (* A string annotation ("Node"), parsed as the expression it holds. (Each text once: every str of a module is tried as one, in each
    load of the program.) *)
@@ -1045,43 +1080,6 @@ let assignments (body : A.stmt list) name =
   and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
   block body
 
-(* Whether a name may be assigned, or deleted, once the function made at [at] in the body exists: by a statement that
-   runs after the one it is in, by that one itself, or by an earlier one of a loop around it. The arms of an `if` or a
-   `match` it is not in do not count. What is not understood counts. *)
-let assigned_after (body : A.stmt list) name (at : A.loc) =
-  let inside (l : A.loc) =
-    (l.line, l.col) <= (at.line, at.col) && (at.end_line, at.end_col) <= (l.end_line, l.end_col) in
-  let rec deleted (s : A.stmt) =
-    (match s.s with A.Delete es -> List.exists (fun (e : A.expr) -> e.desc = A.Name name) es | _ -> false)
-    || List.exists (List.exists deleted) (blocks s) in
-  let has b = assignments b name > 0 || List.exists deleted b in
-  let within b = List.exists (fun (s : A.stmt) -> inside s.sloc) b in
-  let rec block = function
-    | [] -> true
-    | (s : A.stmt) :: rest when inside s.sloc -> has rest || statement s
-    | _ :: rest -> block rest
-  and statement (s : A.stmt) = match s.s with
-    | A.If (_, a, _) when within a -> block a
-    | A.If (_, _, d) when within d -> block d
-    | A.For (_, _, _, d) | A.While (_, _, d) when within d -> block d
-    | A.With (_, a) when within a -> block a
-    | A.Try (a, hs, o, f) ->
-      let handler (h : A.handler) = h.hname = Some name || has h.hbody in
-      if within a then block a || List.exists handler hs || has o || has f
-      else if within o then block o || has f
-      else if within f then block f
-      else (match List.find_opt (fun (h : A.handler) -> within h.hbody) hs with
-          | Some h -> h.hname = Some name || block h.hbody || has f
-          | None -> true)
-    | A.Match (_, cases) ->
-      (match List.find_opt (fun (c : A.match_case) -> within c.mbody) cases with
-       | Some c -> block c.mbody
-       | None -> has [ s ])
-    | A.FunctionDef f -> f.fname = name
-    | A.ClassDef _ -> true
-    | _ -> has [ s ] in
-  block body
-
 (* The statements binding a name (a loop counts once, unlike [assignments]): a nested function
    defined once, even in a loop, has one signature. *)
 let binding_sites (body : A.stmt list) name =
@@ -1118,7 +1116,7 @@ let rec global_decls (body : A.stmt list) =
 (* A function body's use or assignment of [n] written before its `global n` at [gloc] (not in a
    nested def, class or lambda): CPython's SyntaxError, with its text. A use comes first, as in
    CPython's symtable (`n += 1` is a use). *)
-let global_misuse (body : A.stmt list) n (gloc : A.loc) =
+let global_misuse ?(kind = "global") (body : A.stmt list) n (gloc : A.loc) =
   let before (l : A.loc) = (l.line, l.col) < (gloc.line, gloc.col) in
   let used = ref false and assigned = ref false in
   let rec expr (e : A.expr) =
@@ -1163,8 +1161,8 @@ let global_misuse (body : A.stmt list) n (gloc : A.loc) =
       List.iter expr own;
       List.iter (List.iter stmt) (blocks s) in
   List.iter stmt body;
-  if !used then Some (Printf.sprintf "name '%s' is used prior to global declaration" n)
-  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before global declaration" n)
+  if !used then Some (Printf.sprintf "name '%s' is used prior to %s declaration" n kind)
+  else if !assigned then Some (Printf.sprintf "name '%s' is assigned to before %s declaration" n kind)
   else None
 
 (* The names some function of a module (a method, a nested def) declares `global`: the

@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file dynamic_any_items_optional.cppm dynamic_any_items_optional.py
+30 7 class Row:
+file dynamic_any_items_optional.impl.cpp dynamic_any_items_optional.py
+29 8 def __init__(self) -> None:
+31 9 self.names: list[Any] | None = None
+32 10 self.table: dict[str, Any] | None = None
+36 12 def fill(self, n):
+41 13 self.names = list([(i, None) for i in range(n)])
+78 14 self.table = dict([("k" + str(i), None) for i in range(n)])
+117 15 return self
+f 37 118 12 fill
+121 18 r = Row().fill(3)
+132 19 print(len(r.names), r.names[0], r.names[1:])
+146 20 print(len(r.table), r.table["k1"], sorted(r.table))
+160 21 r.names.append("x")
+162 22 print(r.names)
+164 23 try:
+166 24 print(len(Row().names))
+l 165 170
+172 26 print(e)
+l 171 174
+f 122 175 1 <module>
+179 18 r = Row().fill(3)
+g 231
+232 18 r = Row().fill(3)
+g 234
+235 18 r = Row().fill(3)

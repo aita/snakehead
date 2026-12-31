@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
 #include "snakehead/check.hpp"
 
 module dynamic_abstract_made;

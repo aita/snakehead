@@ -1,30 +1,31 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
-77 399 def floor(x: int | float, /) -> int:
-81 404 if isinstance(x, int):
-82 405 return x
-85 406 return _floor(x)
-93 413 def ceil(x: int | float, /) -> int:
-97 418 if isinstance(x, int):
-98 419 return x
-101 420 return _ceil(x)
-109 427 def trunc(x: int | float, /) -> int:
-113 432 if isinstance(x, int):
-114 433 return x
-117 434 return _trunc(x)
-142 532 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
-147 540 if steps is None:
-148 541 return _nextafter(x, y)
-151 542 return _nextafter_steps(x, y, steps)
+78 399 def floor(x: int | float, /) -> int:
+82 404 if isinstance(x, int):
+83 405 return x
+86 406 return _floor(x)
+94 413 def ceil(x: int | float, /) -> int:
+98 418 if isinstance(x, int):
+99 419 return x
+102 420 return _ceil(x)
+110 427 def trunc(x: int | float, /) -> int:
+114 432 if isinstance(x, int):
+115 433 return x
+118 434 return _trunc(x)
+143 532 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
+148 540 if steps is None:
+149 541 return _nextafter(x, y)
+152 542 return _nextafter_steps(x, y, steps)
 file math.impl.cpp ../../stdlib/math.py
-49 380 def _floor(x: float, /) -> int: ...
-59 384 def _ceil(x: float, /) -> int: ...
-69 388 def _trunc(x: float, /) -> int: ...
-83 525 def _nextafter(x: float, y: float, /) -> float: ...
-89 529 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
-103 46 inf: Final = float("inf")
-111 47 nan: Final = float("nan")
-117 46 inf: Final = float("inf")
+50 380 def _floor(x: float, /) -> int: ...
+60 384 def _ceil(x: float, /) -> int: ...
+70 388 def _trunc(x: float, /) -> int: ...
+84 525 def _nextafter(x: float, y: float, /) -> float: ...
+90 529 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
+104 46 inf: Final = float("inf")
+112 47 nan: Final = float("nan")
+115 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+120 46 inf: Final = float("inf")
 file fixed_of_float.cppm fixed_of_float.py
 0 65 main()
 file fixed_of_float.impl.cpp fixed_of_float.py

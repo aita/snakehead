@@ -53,7 +53,7 @@ let elsewhere : (string, Names.modinfo * T.type_expr) Hashtbl.t Lazy.t = lazy (
   let t = Hashtbl.create 1024 in
   let here = !Names.current in
   Hashtbl.iter (fun n _ ->
-      if not (Hashtbl.mem Names.wrappers n || Hashtbl.mem Trans.given n) then begin
+      if not (Hashtbl.mem Names.wrappers n || Hashtbl.mem Names.given n) then begin
         let m = Names.load n in
         Names.current := Some m;
         let it = { Tast_iterator.default_iterator with expr = (fun self e ->

@@ -50,7 +50,7 @@ Any make()
     SNK_DEF("make", 3, Any);
 
     // L4: return lambda self: "other"
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"make.<locals>.<lambda>", ps, 1}; return &info;

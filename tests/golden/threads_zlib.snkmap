@@ -246,12 +246,12 @@ f 126 144 34 feed
 147 3 import threading
 160 4 import zlib
 162 6 results: list[bytes] = []
-164 7 kept: list[list[str]] = []
-166 8 lock = threading.Lock()
-171 30 shared = zlib.compressobj()
-175 31 pieces: list[bytes] = []
-180 44 threads = [threading.Thread(target=pack, args=(s,)) for s in (3, 5, 7)] + [threading.Thread(target=churn, args=(20000,))]
-206 45 threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
+163 7 kept: list[list[str]] = []
+165 8 lock = threading.Lock()
+170 30 shared = zlib.compressobj()
+174 31 pieces: list[bytes] = []
+178 44 threads = [threading.Thread(target=pack, args=(s,)) for s in (3, 5, 7)] + [threading.Thread(target=churn, args=(20000,))]
+205 45 threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
 224 46 for t in threads:
 233 47 t.start()
 237 48 for t in threads:

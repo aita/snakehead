@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::unpack_wide_loops {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
+using py::Generator, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "unpack_wide_loops.py";
 
@@ -135,7 +135,7 @@ list<str> with_ctx(dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, 
 {
     SNK_DEF("with_ctx", 30, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     str k;
             SNK_ROOTS(d, out_, k, (py::shadow::ErasedWide) held,
                     (
@@ -197,7 +197,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> comp;
+    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> comp =
+            list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>::to_fill();
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held,
                     (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) item40_4,
                     (list<str>) comp_2, (py::shadow::ErasedWide) held_2,
@@ -208,19 +209,17 @@ void snk_h_top()
                     (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) counted44_41,
                     (Int) n_1,
                     (
-                    std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>,
-                    str>) item46_4,
-                    (
-                    Iterator<std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>,
-                    str>>*) generator_1, (list<str>) comp_4, (str) elt,
-                    (unpack_wide_loops::gen*) gen_1,
+                    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int,
+                    Int>>) from0_1_item46_4, (list<str>) from1_1_item46_4, (list<str>) comp_4,
+                    (str) elt, (unpack_wide_loops::gen*) gen_1,
                     (
                     dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) comp_5,
                     (str) snk_u, (py::shadow::ErasedWide) held_8, (Row*) item50_4, (str) p_1,
                     (str) s_6, (py::shadow::ErasedWide) held_9, (Row*) counted52_14, (Int) m_1,
-                    (Row*) row_1, (std::tuple<str, str, str, str, str>) item54_4,
-                    (Iterator<std::tuple<str, str, str, str, str>>*) generator_2, (str) x1_1,
-                    (str) x5_1, (str) s_10, (str) snk_u_1);
+                    (Row*) row_1, (list<str>) from0_2_item54_4, (list<str>) from1_2_item54_4,
+                    (list<str>) from2_2_item54_4, (list<str>) from3_2_item54_4,
+                    (list<str>) from4_2_item54_4, (str) x1_1, (str) x5_1, (str) s_10,
+                    (str) snk_u_1);
 
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(39);
 
@@ -262,7 +261,7 @@ void snk_h_top()
         }
     }
     // L42: print([a + s(j) + b for a, b, c, d, e, f, g, h, i, j in xs])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(unpack_wide_loops::xs));  SNK_KEEP(comp_2);
     {
         auto&& held_2 = unpack_wide_loops::xs;  SNK_KEEP(held_2);
         for (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> held_3 : held_2) {
@@ -314,14 +313,23 @@ void snk_h_top()
             py::print(n_1, unpack_wide_loops::a, s_4);  SNK_CHECK(45);
         }
     }
-    std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>, str> item46_4;
-            SNK_KEEP(item46_4);
-    // L46: for (a, b, c, d, e, f, g, h, i, j), y in zip(xs, "wxyz"):
-    //          print(a, s(j), y)
-    Iterator<std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>,
-            str>>* generator_1 = py::zip_iter(py::iter_list(unpack_wide_loops::xs),
-            py::iter_list(str("wxyz").chars()));  SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(item46_4)) {  SNK_KEEP(item46_4); SNK_GC_POLL(46);
+    list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> from0_1_item46_4 =
+            unpack_wide_loops::xs;  SNK_KEEP(from0_1_item46_4);
+    list<str> from1_1_item46_4 = str("wxyz").chars();  SNK_KEEP(from1_1_item46_4); SNK_GC();
+    for (std::int64_t k1_item46_4 = 0; k1_item46_4 < std::int64_t{1152921504606846975};
+            k1_item46_4++) {  SNK_GC_POLL(46);
+        if (py::small(k1_item46_4) >= py::len(from0_1_item46_4)) {
+            break;
+        }
+        std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> now0_1_item46_4 =
+                from0_1_item46_4.unchecked(k1_item46_4);
+        if (py::small(k1_item46_4) >= py::len(from1_1_item46_4)) {
+            break;
+        }
+        str now1_1_item46_4 = from1_1_item46_4.unchecked(k1_item46_4);
+        std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>, str> item46_4 =
+                std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>, str>{
+                now0_1_item46_4, now1_1_item46_4};
         std::pair<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>, str> held_7 =
                 item46_4;
         auto& [unpacked46, unpacked46_2] = held_7;
@@ -344,9 +352,9 @@ void snk_h_top()
         str y_1 = unpack_wide_loops::y;
         py::print(unpack_wide_loops::a, s_5, y_1);  SNK_CHECK(47);
     }
-            SNK_DROP(generator_1, item46_4); SNK_CHECK(46);
+            SNK_DROP(from0_1_item46_4, from1_1_item46_4);
     // L48: print(list(gen(xs)), with_ctx({str(i): t(i) for i in range(3)}))
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt;  SNK_KEEP(elt);
     unpack_wide_loops::gen* gen_1 = py::make<unpack_wide_loops::gen>(unpack_wide_loops::xs);
             SNK_KEEP(gen_1);
@@ -412,14 +420,36 @@ void snk_h_top()
             py::print(m_1, row_1, s_7);  SNK_DROP(row_1); SNK_CHECK(53);
         }
     }
-    std::tuple<str, str, str, str, str> item54_4;  SNK_KEEP(item54_4);
-    // L54: for x1, x2, x3, x4, x5 in zip("ab", "cd", "ef", "gh", "ij"):
-    //          print(x1 + x5, s(3))
-    Iterator<std::tuple<str, str, str, str, str>>* generator_2 =
-            py::zip_iter(py::iter_list(str("ab").chars()), py::iter_list(str("cd").chars()),
-            py::iter_list(str("ef").chars()), py::iter_list(str("gh").chars()),
-            py::iter_list(str("ij").chars()));  SNK_KEEP(generator_2); SNK_GC();
-    while (generator_2->next(item54_4)) {  SNK_KEEP(item54_4); SNK_GC_POLL(54);
+    list<str> from0_2_item54_4 = str("ab").chars();  SNK_KEEP(from0_2_item54_4); SNK_GC();
+    list<str> from1_2_item54_4 = str("cd").chars();  SNK_KEEP(from1_2_item54_4); SNK_GC();
+    list<str> from2_2_item54_4 = str("ef").chars();  SNK_KEEP(from2_2_item54_4); SNK_GC();
+    list<str> from3_2_item54_4 = str("gh").chars();  SNK_KEEP(from3_2_item54_4); SNK_GC();
+    list<str> from4_2_item54_4 = str("ij").chars();  SNK_KEEP(from4_2_item54_4); SNK_GC();
+    for (std::int64_t k2_item54_4 = 0; k2_item54_4 < std::int64_t{1152921504606846975};
+            k2_item54_4++) {  SNK_GC_POLL(54);
+        if (py::small(k2_item54_4) >= py::len(from0_2_item54_4)) {
+            break;
+        }
+        str now0_2_item54_4 = from0_2_item54_4.unchecked(k2_item54_4);
+        if (py::small(k2_item54_4) >= py::len(from1_2_item54_4)) {
+            break;
+        }
+        str now1_2_item54_4 = from1_2_item54_4.unchecked(k2_item54_4);
+        if (py::small(k2_item54_4) >= py::len(from2_2_item54_4)) {
+            break;
+        }
+        str now2_2_item54_4 = from2_2_item54_4.unchecked(k2_item54_4);
+        if (py::small(k2_item54_4) >= py::len(from3_2_item54_4)) {
+            break;
+        }
+        str now3_2_item54_4 = from3_2_item54_4.unchecked(k2_item54_4);
+        if (py::small(k2_item54_4) >= py::len(from4_2_item54_4)) {
+            break;
+        }
+        str now4_2_item54_4 = from4_2_item54_4.unchecked(k2_item54_4);
+        std::tuple<str, str, str, str, str> item54_4 =
+                std::tuple<str, str, str, str, str>{now0_2_item54_4, now1_2_item54_4,
+                now2_2_item54_4, now3_2_item54_4, now4_2_item54_4};
         // L54: for x1, x2, x3, x4, x5 in zip("ab", "cd", "ef", "gh", "ij"):
         std::tuple<str, str, str, str, str> values_6 = item54_4;
         unpack_wide_loops::x1 = py::stored_global<str>(std::get<0>(values_6));
@@ -438,7 +468,8 @@ void snk_h_top()
         str s_8 = unpack_wide_loops::s(3);  SNK_CHECK(55);
         py::print(x1_1 + x5_1, s_8);  SNK_DROP(x1_1, x5_1); SNK_CHECK(55);
     }
-            SNK_DROP(generator_2, item54_4); SNK_CHECK(54);
+            SNK_DROP(from0_2_item54_4, from1_2_item54_4, from2_2_item54_4, from3_2_item54_4);
+            SNK_DROP(from4_2_item54_4);
     // L56: a, b, c, d, e, f, g, h, i, j = t(7)
     std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> values_7 = unpack_wide_loops::t(7);
             SNK_CHECK(56);

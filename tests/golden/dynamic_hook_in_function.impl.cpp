@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -27,16 +28,12 @@ SNK_SMALL str snk_u_fZpZflocalsZgZpA::hi()
 }
 
 // L28: def __init_subclass__(cls):
-void snk_u_ownZpZflocalsZgZpQ::snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ(
+SNK_SMALL void snk_u_ownZpZflocalsZgZpQ::snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ(
         )
 {
-    SNK_DEF("__init_subclass__", 28, void);
+    SNK_DEF("__init_subclass__", 28, void);  SNK_ROOTS(this);
 
-    static constinit const py::dyn::Site site_name_1{"__name__"};  SNK_ROOTS(this, (Any) held28);
-    // L28: print("Q hook", cls.__name__)
-    Any held28 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
-            SNK_KEEP(held28); SNK_CHECK_GC(28);
-    py::print_in_turn("Q hook", held28);  SNK_DROP(held28); SNK_CHECK_GC(28);
+    py::print("Q hook", py::type_attr_name(py::type_of(this)));  SNK_CHECK_GC(28);
 }
 
 // L33: def m(self, t):
@@ -50,36 +47,32 @@ SNK_SMALL const py::Descriptor* H::m(str t)
 }
 
 // L5: def __init_subclass__(cls, tag=0, **k):
-void P::_snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any> _dyn_k)
+void P::_snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any> k)
 {
     SNK_DEF("__init_subclass__", 5, void);
 
-    static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_name_2{"__name__"};
+    static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any k = py::box(_dyn_k);  SNK_GC_WITH(this, tag, _dyn_k, k);
-            SNK_ROOTS(this, tag, _dyn_k, k, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6);
+            SNK_ROOTS(this, tag, k, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4);
     // L6: super().__init_subclass__(**k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {py::box(k)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(6);
     if (tmp_2) {
         // L6: super().__init_subclass__(**k)
-        Any tmp_3 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
-        Any tmp_4 = py::dyn::add(tmp_3,
-                py::box(str(".__init_subclass__() takes no keyword arguments")));
-                SNK_DROP(tmp_3); SNK_CHECK(6); SNK_GC_WITH(tmp_4);
-        SNK_RAISE(py::exception_with<TypeError>(tmp_4), 6);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::type_attr_name(py::type_of(this)) +
+                ".__init_subclass__() takes no keyword arguments")), 6);
     }
-            SNK_DROP(_dyn_k, k, tmp_1);
+            SNK_DROP(k, tmp_1);
     // L7: P.seen.append((cls.__name__, tag))
-    Any tmp_5 = py::dyn::method_there(site_append_1,
-            dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen);  SNK_KEEP(tmp_5); SNK_CHECK(7);
-    Any tmp_6 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(7);
-    py::dyn::callmethod(site_append_2, tmp_5, {py::box(std::pair<Any, Any>{tmp_6, tag})});
-            SNK_DROP(tag, tmp_5, tmp_6); SNK_CHECK_GC(7);
+    Any tmp_3 = py::dyn::method_there(site_append_1,
+            dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen);  SNK_KEEP(tmp_3); SNK_CHECK(7);
+    Any tmp_4 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(7);
+    py::dyn::callmethod(site_append_2, tmp_3, {py::box(std::pair<Any, Any>{tmp_4, tag})});
+            SNK_DROP(tag, tmp_3, tmp_4); SNK_CHECK_GC(7);
 }
 
 // L8: def f(i):
@@ -87,13 +80,25 @@ SNK_SMALL str f(Int i)
 {
     SNK_DEF("f", 8, str);
 
-    py::stack<snk_u_fZpZflocalsZgZpA> a_obj;  SNK_ROOTS(i);
+    py::stack<snk_u_fZpZflocalsZgZpA> a_obj;
+            SNK_ROOTS(i, (py::stack<snk_u_fZpZflocalsZgZpA>) a_obj, (str) value_1);
     // L9: print("before", len(P.seen))
     Int tmp_1 = py::dyn::len(dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen);  SNK_CHECK(9);
     py::print("before", tmp_1);  SNK_CHECK_GC(9);
     py::class_object<snk_u_fZpZflocalsZgZpA>()->_snk_init_subclass_dynamic_hook_in_function_of_P(
             py::box(i * 2), dict<str, Any>());  SNK_DROP(i); SNK_CHECK_GC(10);
-    return a_obj.make()->hi();
+    str value_1 = py::unset<str>();
+    bool quick_1 = false;
+    while (!quick_1) {
+        value_1 = str("hi");
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {  SNK_KEEP(a_obj);
+        value_1 = a_obj.make()->hi();  SNK_KEEP(value_1); SNK_GC();
+    }
+    return value_1;
 }
 
 // L14: def g(yes):
@@ -132,7 +137,8 @@ fn<const py::Descriptor*(Int)> deco()
 {
     SNK_DEF("deco", 20, fn<const py::Descriptor*(Int)>);
 
-    fn<const py::Descriptor*(Int)> inner = inner_closure_0{};
+    fn<const py::Descriptor*(Int)> inner = fn<const py::Descriptor*(Int)>::anew(inner_closure_0{});
+            SNK_GC_WITH(inner);
     return inner;
 }
 
@@ -161,7 +167,7 @@ void snk_h_top()
     py::stack<H> h_obj_1;
     dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
             SNK_ROOTS((py::stack<H>) h_obj, (py::stack<H>) h_obj_1, (str) f_1, (Any) held19,
                     (Any) held19_2, (Any) held19_3, (fn<const py::Descriptor*(Int)>) deco_1,
                     (str) held25, (Any) held25_2, (Any) held31, (Any) held31_2);
@@ -332,7 +338,7 @@ SNK_CLASS_TABLES(H, "H", "__main__");
 void inner_closure_0::trace_fields(py::Tracer&) const {}
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_P_params0_[] = {{"tag", 0, true}, {"_dyn_k", 4, true}};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"tag", 0, true}, {"k", 4, true}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
     {"_snk_init_subclass_dynamic_hook_in_function_of_P", snk_dyn_P_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

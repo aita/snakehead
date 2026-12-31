@@ -1,0 +1,4 @@
+plain: may raise KeyError; may allocate: line 3 allocates a set
+pairs: may raise RuntimeError, IndexError, KeyError, StopIteration, ValueError; may allocate: line 25 allocates a dict
+$init: may raise KeyError, RuntimeError, IndexError, StopIteration, ValueError; may allocate: line 67 calls plain, which allocates a set (line 3)
+$start: may raise KeyError, RuntimeError, IndexError, StopIteration, ValueError; may allocate: line 67 calls $init, which calls plain, which allocates a set (line 3)

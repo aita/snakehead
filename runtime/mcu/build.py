@@ -7,12 +7,12 @@
 
 --vm builds the register VM (runtime/vm) instead of a program: the tethered REPL's device side on
 the board's serial line (runtime/mcu/vm_main.cpp), which `snakehead repl --device CMD` drives;
-with a PROGRAM, the program's image (`snakehead vm`) linked in as a constant, in flash, which the
+with a PROGRAM, the program's image (`snakehead build --vm`) linked in as a constant, in flash, which the
 VM runs. The VM's options are runtime/vm/profiles.py's (--profile mcu by default: the image read
 in place, no caches, the dispatch loop in SRAM; mcu-fast: the image copied into RAM and
 quickened).
 
-`snakehead cpp` writes the program's C++; this compiles it with the runtime (runtime/src,
+`snakehead emit cpp` writes the program's C++; this compiles it with the runtime (runtime/src,
 SNAKEHEAD_MCU on a microcontroller), the mini collector (src/gc/mini.cpp), FreeRTOS
 (FREERTOS_KERNEL_PATH, or --freertos DIR) and the board's files (runtime/mcu/boards/BOARD), and
 links one program. Boards:
@@ -278,11 +278,11 @@ def main() -> int:
     size = "native" if a.no_bigint else a.int
     if a.vm and size not in (None, "big"):
         raise SystemExit("build.py: --int and --no-bigint are of programs compiled to C++, not of --vm")
-    int_mode = ["--native-bits", "64" if a.board == "posix" else "32"] + (["--int", size] if size else [])
+    int_mode = ["-X", "native-bits=" + ("64" if a.board == "posix" else "32")] + (["--int", size] if size else [])
     vm_program = a.vm and a.program is not None
     if not a.vm:
         program = pathlib.Path(a.program).resolve()
-        r = subprocess.run([a.snakehead, "cpp", str(program), "-o", str(gen), *int_mode], capture_output=True, text=True)
+        r = subprocess.run([a.snakehead, "emit", "cpp", str(program), "-o", str(gen), *int_mode], capture_output=True, text=True)
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
             return 1
@@ -297,7 +297,7 @@ def main() -> int:
         # the program's image, as a constant the firmware links in (in flash): vm_main.cpp runs it
         program = pathlib.Path(a.program).resolve()
         image = gen / "program.shbc"
-        r = subprocess.run([a.snakehead, "vm", str(program), "-o", str(image), "--uses", str(gen / "vm_uses.hpp.new")], capture_output=True, text=True)
+        r = subprocess.run([a.snakehead, "build", "--vm", str(program), "-o", str(image), "-X", f"uses={gen / 'vm_uses.hpp.new'}"], capture_output=True, text=True)
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
             return 1

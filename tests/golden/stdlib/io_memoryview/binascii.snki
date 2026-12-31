@@ -8,4 +8,4 @@ def hexlify(data: bytes, sep: str, bytes_per_sep: int) -> bytes: may raise Value
 def _crc_table() -> list[int]: may allocate
 def crc32(data: bytes, value: int) -> int: may raise IndexError; may allocate
 def $init() -> None: may allocate
-cpp-interface f754bb8f04027c13f331c2bfbfb8386e
+cpp-interface 47b851ae0f92818cb04170aa441de42f

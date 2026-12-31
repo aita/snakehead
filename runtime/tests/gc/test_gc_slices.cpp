@@ -73,7 +73,7 @@ constexpr std::uint64_t MAGIC = 0x5eed5eed5eed5eedULL;
 struct Blob : Object {
     static const Type info;
     std::uint64_t magic = MAGIC;
-    unsigned char pad[1016];
+    unsigned char pad[2040];
 };
 
 const Type Blob::info{sizeof(Blob), nullptr, nullptr, false, 3};
@@ -218,7 +218,7 @@ TEST(gc_sweep_frees_large_objects_in_slices)
     snakehead::gc::set_settings(cfg);
     Blob *roots[KEPT + 1] = {};
     CHECK(snakehead::gc::add_root_tracer(&trace_blobs, roots) == Status::ok);
-    /* 4000 large objects (2 MiB: a mark is due), all but KEPT garbage, dirtied */
+    /* 4000 large objects (8 MiB: a mark is due), all but KEPT garbage, dirtied */
     constexpr int COUNT = 4000;
     std::unordered_set<std::uintptr_t> garbage;
     for (int i = 0; i < COUNT; ++i) {
@@ -294,7 +294,7 @@ TEST(gc_sweep_frees_large_objects_in_slices)
     /* the next cycle (1.3 MiB of small garbage makes one due): the spares it starts with go
      * back to the system, at most two a slice */
     const std::uint64_t untaken = snakehead::gc::stats().spare_bytes / sizeof(Blob);
-    CHECK(untaken > 1000);
+    CHECK(untaken * sizeof(Blob) > 1000 * std::uint64_t{1032});   /* (nearly the MiB that they are trimmed to) */
     for (int i = 0; i < 20000; ++i) {
         void *cell = nullptr;
         CHECK(snakehead::gc::allocate(64, &cell) == Status::ok);

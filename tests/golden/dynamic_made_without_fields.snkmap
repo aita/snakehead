@@ -1,0 +1,46 @@
+snakehead-sourcemap 1
+file dynamic_made_without_fields.cppm dynamic_made_without_fields.py
+28 6 class Shape:
+49 18 class Square(Shape):
+63 23 class Unit(Square):
+file dynamic_made_without_fields.impl.cpp dynamic_made_without_fields.py
+27 8 def make(cls):
+49 9 return cls()
+f 28 51 8 make
+54 11 def name(self):
+56 12 return "shape"
+60 14 def other(self):
+64 15 return Shape()
+f 61 65 14 other
+68 8 def make(cls):
+74 19 def name(self):
+76 20 return "square"
+80 18 class Square(Shape):
+86 24 def __init__(self):
+89 27 def other(self):
+100 28 return Unit()
+f 90 101 27 other
+104 23 class Unit(Square):
+118 31 def pick(n):
+138 32 if n > 1:
+139 33 return Unit()
+141 34 return Square() if n else Shape()
+f 119 142 31 pick
+145 37 kinds = [Shape, Square, Unit]
+158 38 print([k.make().name() for k in kinds], [type(k.make()).__name__ for k in kinds])
+192 39 print([pick(n).name() for n in range(3)], [type(pick(n).other()).__name__ for n in range(3)])
+218 40 print(Shape.make() is Shape.make())
+f 146 221 1 <module>
+225 37 kinds = [Shape, Square, Unit]
+g 286
+287 37 kinds = [Shape, Square, Unit]
+g 289
+290 37 kinds = [Shape, Square, Unit]
+g 292
+293 37 kinds = [Shape, Square, Unit]
+g 305
+306 37 kinds = [Shape, Square, Unit]
+g 317
+318 37 kinds = [Shape, Square, Unit]
+g 320
+321 37 kinds = [Shape, Square, Unit]

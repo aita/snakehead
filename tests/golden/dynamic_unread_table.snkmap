@@ -1,0 +1,66 @@
+snakehead-sourcemap 1
+file dynamic_unread_table.cppm dynamic_unread_table.py
+0 56 main()
+57 6 class Grid:
+75 16 class Named(Grid):
+file dynamic_unread_table.impl.cpp dynamic_unread_table.py
+0 56 main()
+32 7 def __init__(self, w, h):
+36 8 self.width = w
+38 9 self.cells = [0.5] * (w * h)
+f 33 42 7 __init__
+45 11 def __getitem__(self, x_y):
+51 12 x, y = x_y
+54 13 return self.cells[y * self.width + x]
+f 46 121 11 __getitem__
+124 17 def __init__(self, w, h):
+128 18 self.width = w
+130 19 self.cells = {}
+f 125 132 17 __init__
+135 21 def __getitem__(self, name):
+141 22 return self.cells.get(name, "nothing")
+f 136 144 21 __getitem__
+147 25 def total(n, make):
+155 26 g = make(n, n)
+176 27 return sum(g[i, i] for i in range(n))
+l 178 208
+l 209 212
+f 148 217 25 total
+220 30 def names(n):
+226 31 return Named(n, n)["a"]
+f 221 230 30 names
+233 34 def twice(x):
+255 35 return x * 2
+f 234 257 34 twice
+260 46 def read(k, x):
+265 47 return READ[k](x)
+f 261 270 46 read
+273 46 def read(k, x):
+278 47 return READ[k](x)
+f 274 283 46 read
+286 46 def read(k, x):
+291 47 return READ[k](x)
+f 287 297 46 read
+300 50 def main():
+307 51 print(total(4, Grid))
+311 52 print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
+f 301 319 50 main
+322 0 
+329 38 BENCHMARKS = {
+330 42 ALSO = [twice, -1, ("x", names)]
+332 43 READ = (twice, names)
+g 338
+339 43 READ = (twice, names)
+g 346
+f 323 350 1 <module>
+354 0 
+373 50 def main():
+378 56 main()
+g 428
+429 56 main()
+g 432
+433 56 main()
+g 455
+456 56 main()
+g 458
+459 56 main()

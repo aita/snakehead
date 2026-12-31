@@ -5,10 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
@@ -30,23 +30,23 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::Generator, py::Object;
 
-// L101: class _Groups:
+// L132: class _Groups:
 struct Groups_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any it{};
     Any key{};
     Any value{};
+    Any fresh{};
     Any now{};
     Any target{};
     Any same{};
     Any id{};
-    Any more{};
     Any dyn_attrs_{};
 
-    void init_(Any it, Any key);
+    SNK_SMALL void init_(Any it, Any key);
 
-    void advance();
+    Any advance();
 
     Any in_group();
 
@@ -63,7 +63,7 @@ inline Any _missing{};
 
 namespace snk::_dyn_itertools {
 
-// L126: def _grouper(g, id):
+// L158: def _grouper(g, id):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _grouper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -71,17 +71,23 @@ struct _grouper final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_id_1{"id"};
-    static inline constinit const py::dyn::Site site_in_group_1{"in_group"};
-    static inline constinit const py::dyn::Site site_value_1{"value"};
+    static inline constinit const py::dyn::Site site_fresh_1{"fresh"};
     static inline constinit const py::dyn::Site site_advance_1{"advance"};
+    static inline constinit const py::dyn::Site site_in_group_1{"in_group"};
+    static inline constinit const py::dyn::Site site_fresh_2{"fresh"};
+    static inline constinit const py::dyn::Site site_value_1{"value"};
     Any g;
     Any id;
     Any tmp_1;
     bool tmp_2;
-    bool and_1;
     Any tmp_3;
     bool tmp_4;
+    bool and_1;
     Any tmp_5;
+    bool tmp_6;
+    Any tmp_7;
+    bool tmp_8;
+    Any tmp_9;
 
     _grouper(Any g, Any id);
 
@@ -102,38 +108,44 @@ struct _grouper final : Generator<Any, Any, Any> {
 
 export namespace snk::_dyn_itertools {
 
-// L132: def groupby(iterable, key=None):
+// L169: def groupby(iterable, key=None):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct groupby final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_advance_1{"advance"};
-    static inline constinit const py::dyn::Site site_more_1{"more"};
     static inline constinit const py::dyn::Site site_id_1{"id"};
     static inline constinit const py::dyn::Site site_id_2{"id"};
     static inline constinit const py::dyn::Site site_now_1{"now"};
     static inline constinit const py::dyn::Site site_target_1{"target"};
-    static inline constinit const py::dyn::Site site_same_1{"same"};
-    static inline constinit const py::dyn::Site site_target_2{"target"};
-    static inline constinit const py::dyn::Site site_id_3{"id"};
     static inline constinit const py::dyn::Site site_in_group_1{"in_group"};
-    static inline constinit const py::dyn::Site site_advance_2{"advance"};
+    static inline constinit const py::dyn::Site site_advance_1{"advance"};
+    static inline constinit const py::dyn::Site site_now_2{"now"};
+    static inline constinit const py::dyn::Site site_target_2{"target"};
+    static inline constinit const py::dyn::Site site_same_1{"same"};
+    static inline constinit const py::dyn::Site site_target_3{"target"};
+    static inline constinit const py::dyn::Site site_id_3{"id"};
     Any iterable;
     Any key;
     Any g;
-    Any snk_h_aug_item145_8;
+    Any snk_h_aug_item181_8;
     Any tmp_1;
     Any tmp_2;
-    bool tmp_3;
+    Any tmp_3;
     Any tmp_4;
-    Any tmp_5;
+    bool tmp_5;
+    bool or_1;
     Any tmp_6;
-    Any tmp_7;
+    bool tmp_7;
+    bool and_1;
     Any tmp_8;
-    Any tmp_9;
-    bool tmp_10;
+    bool tmp_9;
+    Any tmp_10;
+    bool tmp_11;
+    Any tmp_12;
+    Any tmp_13;
+    Any tmp_14;
 
     groupby(Any iterable, Any key = Any());
 

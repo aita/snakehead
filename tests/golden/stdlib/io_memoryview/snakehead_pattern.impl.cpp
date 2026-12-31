@@ -31,14 +31,14 @@ namespace snk::snakehead_pattern {
 namespace py = snakehead;
 using py::Int, py::list, py::str;
 
-// L168: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
+// L188: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 SNK_SMALL void Segment::init_(str part, bool fold, bool recursive)
 {
     SNK_LIB_FRAME(void);
 
     this->many = recursive && part == "**";  SNK_ROOTS_IN(py::ctx(), this, part);
-    // L170: self.pattern = Pattern(part, fold)
-    Pattern* pattern_1 = py::init_rooted(py::make<Pattern>(), part, fold, "");  SNK_CHECK(170);
+    // L190: self.pattern = Pattern(part, fold)
+    Pattern* pattern_1 = py::init_rooted(py::make<Pattern>(), part, fold, "");  SNK_CHECK(190);
     this->pattern = pattern_1;
     this->some = part == "*";
 }
@@ -91,19 +91,19 @@ void Pattern::init_(str pattern, bool fold, str sep)
 
     this->_sep = py::stored<str>(this, sep);
     this->_fold = fold;
-    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>());
+    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, pattern, sep, (list<std::pair<str, str>>) none,
                     (list<Piece*>) snk_u);
     if (fold) {
         pattern = pattern.lower();  SNK_KEEP(pattern);
     }
     this->_ends = sep == "" && pattern.count("*") == 1 && !pattern.contains("?") &&
-            !pattern.contains("[");  SNK_DROP(sep);
+            !pattern.contains("[");
     auto held = pattern.partition("*");
     auto& [before, _, after] = held;  SNK_CHECK(99);
     this->_before = py::stored<str>(this, before);
     this->_after = py::stored<str>(this, after);
-    list<std::pair<str, str>> none;  SNK_KEEP(none);
+    list<std::pair<str, str>> none = list<std::pair<str, str>>::to_fill();  SNK_KEEP(none);
     std::int64_t i = 0;
     std::int64_t n = py::len(pattern).value();
     while (i < n) {
@@ -141,9 +141,28 @@ void Pattern::init_(str pattern, bool fold, str sep)
             this->_pieces.append(py::init(py::make<Piece>(), snakehead_pattern::LITERAL, c, none));
         }
     }
+    this->_star = py::stored<Int>(this, -1);
+    if (sep == "") {
+        // L132: for k in range(len(self._pieces)):
+        //           if self._pieces[k].kind == STAR:
+        //               if self._star >= 0:
+        //                   self._star = -1
+        //                   break
+        //               self._star = k
+        std::int64_t k_stop_1 = py::len(this->_pieces).value();
+        for (std::int64_t k = 0; k < k_stop_1; k++) {
+            if (this->_pieces.unchecked(k)->kind == snakehead_pattern::STAR) {
+                if (this->_star >= 0) {
+                    this->_star = py::stored<Int>(this, -1);
+                    break;
+                }
+                this->_star = py::small(k);
+            }
+        }
+    }
 }
 
-// L130: def matches(self, name: str) -> bool:
+// L139: def matches(self, name: str) -> bool:
 bool Pattern::matches(str name)
 {
     SNK_LIB_FRAME(bool);
@@ -159,8 +178,39 @@ bool Pattern::matches(str name)
     list<Piece*> pieces = this->_pieces;
     std::int64_t n = py::len(name).value();
     std::int64_t m = py::len(pieces).value();
+    Int one = this->_star;
+    Int k;
+    if (one >= 0) {
+        if (n < m - 1) {
+            return false;
+        }
+        Int k_from_1 = Int(m - 1);
+        Int k_to_1 = one;
+        py::RangeLoop<false> k_range_1 = py::RangeLoop<false>(k_from_1, k_to_1, -1);
+        for (; k_range_1.next(k); ) {
+            if (!pieces.unchecked(k.value())->takes(name.unchecked(n - m + k.value()))) {
+                return false;
+            }
+        }
+        Int k_from_2 = Int(0);
+        Int k_to_2 = one;
+        py::RangeLoop<true> k_range_2 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
+        for (; k_range_2.next(k); ) {
+            // L155: if not pieces[k].takes(name[k]):
+            //           return False
+            Piece* item_1 = nullptr;
+            SNK_REQUIRE(pieces.item(k, item_1), 155);
+            Piece* self_1 = item_1;
+            str item_2{};
+            SNK_REQUIRE(name.item(k, item_2), 155);
+            if (!self_1->takes(item_2)) {
+                return false;
+            }
+        }
+        return true;
+    }
     Int i = 0;
-    Int k = 0;
+    k = 0;
     Int star = -1;
     Int tried = 0;
     while (i < py::small(n)) {
@@ -175,7 +225,7 @@ bool Pattern::matches(str name)
             i += 1;
             k += 1;
         } else {
-            // L150: elif star >= 0 and name[tried] != self._sep:
+            // L170: elif star >= 0 and name[tried] != self._sep:
             //           tried += 1
             //           i = tried
             //           k = star + 1
@@ -183,9 +233,9 @@ bool Pattern::matches(str name)
             //           return False
             bool and_1 = star >= 0;
             if (and_1) {
-                str item_1{};
-                SNK_REQUIRE(name.item(tried, item_1), 150);
-                and_1 = item_1 != this->_sep;
+                str item_3{};
+                SNK_REQUIRE(name.item(tried, item_3), 170);
+                and_1 = item_3 != this->_sep;
             }
             if (and_1) {
                 tried += 1;
@@ -219,13 +269,13 @@ Piece* _set(str stuff)
     }
     chars_room = 0;
     str chars = "";
-    list<std::pair<str, str>> ranges;
+    list<std::pair<str, str>> ranges = list<std::pair<str, str>>::to_fill();
             SNK_ROOTS_IN(py::ctx(), stuff, chars, ranges, (list<str>) chunks, (Int) i, (Int) k);
     if (!stuff.contains("-")) {
         chars_room = 0;
         chars = stuff;
     } else {
-        list<str> chunks;  SNK_KEEP(chunks);
+        list<str> chunks = list<str>::to_fill();  SNK_KEEP(chunks);
         Int i = 0;  SNK_KEEP(i);
         std::int64_t n = py::len(stuff).value();
         Int k = stuff.find("-", 1, n);  SNK_KEEP(k);
@@ -291,16 +341,16 @@ Piece* _set(str stuff)
 
 namespace snk::snakehead_pattern {
 
-// L174: def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
+// L194: def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
 bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
     SNK_ROOTS(names, i, parts, k, (py::RangeLoop<true>) j_range_1, (Int) j, (Pattern*) self_1);
 
-    while (k < py::len(parts)) {  SNK_GC_POLL(175);
-        // L176: part = parts[k]
+    while (k < py::len(parts)) {  SNK_GC_POLL(195);
+        // L196: part = parts[k]
         Segment* item_1 = nullptr;
-        SNK_REQUIRE(parts.item(k, item_1), 176);
+        SNK_REQUIRE(parts.item(k, item_1), 196);
         Segment* part = item_1;
         if (part->many) {
             if (k == py::small(py::len(parts).value() - 1)) {
@@ -313,19 +363,19 @@ bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
             {
                 Int j;  SNK_KEEP(j);
                 for (; j_range_1.next(j); ) {
-                            SNK_KEEP(j); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(180);
-                    // L182: if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k
+                            SNK_KEEP(j); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(200);
+                    // L202: if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k
                     //         + 1):
                     //           return True
                     bool and_1 = j == i + 1;
                     if (and_1) {
                         str item_2{};
-                        SNK_REQUIRE(names.item(i, item_2), 182);
+                        SNK_REQUIRE(names.item(i, item_2), 202);
                         and_1 = py::len(item_2) == 0;
                     }
                     if (!and_1) {
                         bool match_from_1 = snakehead_pattern::match_from(names, j, parts,
-                                py::small(k.value() + 1));  SNK_CHECK(182);
+                                py::small(k.value() + 1));  SNK_CHECK(202);
                         if (match_from_1) {
                             return true;
                         }
@@ -334,7 +384,7 @@ bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
             }
             return false;
         }
-        // L185: if i >= len(names) or (part.some and not names[i]) or not
+        // L205: if i >= len(names) or (part.some and not names[i]) or not
         //         part.pattern.matches(names[i]):
         //           return False
         bool or_1 = i >= py::len(names);
@@ -342,7 +392,7 @@ bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
             bool and_2 = part->some;
             if (and_2) {
                 str item_3{};
-                SNK_REQUIRE(names.item(i, item_3), 185);
+                SNK_REQUIRE(names.item(i, item_3), 205);
                 and_2 = py::len(item_3) == 0;
             }
             or_1 = and_2;
@@ -350,8 +400,8 @@ bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
         if (!or_1) {
             Pattern* self_1 = part->pattern;  SNK_KEEP(self_1);
             str item_4{};
-            SNK_REQUIRE(names.item(i, item_4), 185);
-            bool matches_1 = self_1->matches(item_4);  SNK_DROP(self_1); SNK_CHECK(185);
+            SNK_REQUIRE(names.item(i, item_4), 205);
+            bool matches_1 = self_1->matches(item_4);  SNK_DROP(self_1); SNK_CHECK(205);
             or_1 = !matches_1;
         }
         if (or_1) {
@@ -363,7 +413,7 @@ bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
     return i == py::len(names);
 }
 
-// L192: def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
+// L212: def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
 // Whether the whole path matches, part by part.
 bool match_parts(str path, str pattern, str sep, bool fold, bool recursive)
 {
@@ -371,18 +421,18 @@ bool match_parts(str path, str pattern, str sep, bool fold, bool recursive)
     SNK_ROOTS_IN(py::ctx(), path, pattern, sep, (list<str>) tmp_1, (list<Segment*>) comp,
             (list<str>) tmp_2, (str) p);
 
-    // L194: return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in
+    // L214: return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in
     //         pattern.split(sep)], 0)
-    list<str> tmp_1 = path.split(sep);  SNK_KEEP(tmp_1); SNK_DROP(path); SNK_CHECK(194);
-    list<Segment*> comp;  SNK_KEEP(comp);
-    list<str> tmp_2 = pattern.split(sep);  SNK_KEEP(tmp_2); SNK_DROP(pattern, sep); SNK_CHECK(194);
+    list<str> tmp_1 = path.split(sep);  SNK_KEEP(tmp_1); SNK_DROP(path); SNK_CHECK(214);
+    list<Segment*> comp = list<Segment*>::to_fill();  SNK_KEEP(comp);
+    list<str> tmp_2 = pattern.split(sep);  SNK_KEEP(tmp_2); SNK_DROP(pattern, sep); SNK_CHECK(214);
     for (str p : tmp_2) {  SNK_KEEP(p);
         Segment* segment_1 = py::init_rooted(py::make<Segment>(), p, fold, recursive);
-                SNK_CHECK(194);
+                SNK_CHECK(214);
         comp.append(segment_1);
     }
             SNK_DROP(tmp_2);
-    bool match_from_1 = snakehead_pattern::match_from(tmp_1, 0, comp, 0);  SNK_CHECK(194);
+    bool match_from_1 = snakehead_pattern::match_from(tmp_1, 0, comp, 0);  SNK_CHECK(214);
     return match_from_1;
 }
 
@@ -442,6 +492,7 @@ void Pattern::trace_fields(py::Tracer& t) const
     py::trace(t, this->_ends);
     py::trace(t, this->_before);
     py::trace(t, this->_after);
+    py::trace(t, this->_star);
 }
 
 const py::GcType Pattern::gc_type{sizeof(Pattern), &py::trace_object<Pattern>, nullptr, false, 0,

@@ -62,7 +62,7 @@ template <class S>
 struct Gallery : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<S> items{};
+    list<S> items = snakehead::unfilled<snakehead::list<S>>();
 
     // L24: def __init__(self, first: S) -> None:
     SNK_SMALL void init_(S first);
@@ -116,7 +116,7 @@ template <class S> str Gallery<S>::names()
     SNK_DEF("names", 36, str);
 
     // L37: return ", ".join([s.name for s in self.items])
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(this->items));
     for (S s : this->items) {  SNK_GC_WITH(this, comp, s); SNK_POLL(37);
         comp.append(s->name);
     }

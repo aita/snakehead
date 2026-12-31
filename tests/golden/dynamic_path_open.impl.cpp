@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -59,11 +60,12 @@ void go(Any p)
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_strerror_1{"strerror"};
     Any f = py::dyn::unbound();
-            SNK_ROOTS(p, f, (Any) _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) tmp_1,
+    Any mode = py::dyn::unbound();
+            SNK_ROOTS(p, f, mode, (Any) _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) tmp_1,
                     (Any) _dyn_with_mgr_10_9, (Any) _dyn_with_got_10_9, (list<Any>) comp,
                     (Any) line_2, (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) line,
                     (py::dyn::Loop) loop_2, (Any) _dyn_with_mgr_16_9, (Any) _dyn_with_got_16_9,
-                    (Any) tmp_8, (py::shadow::ErasedWide) held, (str) mode,
+                    (Any) tmp_8, (py::shadow::ErasedWide) held, (str) _dyn_mode_18_4,
                     (Any) _dyn_with_mgr_19_13, (Any) _dyn_with_got_19_13, (Any) tmp_12,
                     (Any) held25, (Any) held25_2);
     Any _dyn_with_mgr_8_9 = py::dyn::callmethod(site_open_1, p, {py::box(str("w"))});
@@ -106,7 +108,7 @@ void go(Any p)
         SNK_TRY {
             f = _dyn_with_got_10_9;  SNK_KEEP(f);
             // L11: print([line for line in f])
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             Any line_2;  SNK_KEEP(line_2);
             py::dyn::Loop loop_1 = py::dyn::loop(f);  SNK_KEEP(loop_1); SNK_CHECK_GC(11);
             while (loop_1.next(line_2)) {  SNK_KEEP(line_2); SNK_GC_POLL(11);
@@ -183,8 +185,9 @@ void go(Any p)
     } SNK_END_TRY
     {
         auto&& held = list<str>{"r", "rb"};  SNK_KEEP(held);
-        for (str mode : held) {  SNK_KEEP(mode); SNK_GC_POLL(18);
-            Any _dyn_with_mgr_19_13 = py::dyn::callmethod(site_open_4, p, {py::box(mode)});
+        for (str _dyn_mode_18_4 : held) {  SNK_KEEP(_dyn_mode_18_4); SNK_GC_POLL(18);
+            mode = py::box(_dyn_mode_18_4);  SNK_KEEP(mode);
+            Any _dyn_with_mgr_19_13 = py::dyn::callmethod(site_open_4, p, {mode});
                     SNK_KEEP(_dyn_with_mgr_19_13); SNK_CHECK(19);
             Any _dyn_with_got_19_13 = py::dyn::callmethod(site_enter_4, _dyn_with_mgr_19_13, {});
                     SNK_KEEP(_dyn_with_got_19_13); SNK_CHECK(19);
@@ -213,8 +216,27 @@ void go(Any p)
                 } SNK_END_TRY
             } SNK_FINALLY {
                 if (!_dyn_with_left_19_13) {
-                    py::dyn::callmethod(site_exit_12, _dyn_with_mgr_19_13, {Any(), Any(), Any()});
-                            SNK_CHECK(19);
+                    bool quick_1 = false;
+                    while (!quick_1) {
+                        const py::Descriptor* type_1 = _dyn_with_mgr_19_13.type();
+                        if (type_1 == &::snk::tempfile::TemporaryDirectory::descriptor) {
+                            ::snk::tempfile::TemporaryDirectory* const object_1 =
+                                    py::dyn::as_a<::snk::tempfile::TemporaryDirectory>(
+                                    _dyn_with_mgr_19_13);
+                            if (!py::dyn::quick_plain(object_1))
+                                break;
+                            const bool _delete_1 = object_1->_delete;
+                            if (_delete_1)
+                                break;
+                            quick_1 = true;
+                            break;
+                        }
+                        break;
+                    }
+                    if (!quick_1) {
+                        py::dyn::callmethod(site_exit_12, _dyn_with_mgr_19_13,
+                                {Any(), Any(), Any()});  SNK_CHECK(19);
+                    }
                 }
             } SNK_END_TRY
         }
@@ -238,8 +260,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
+    py::stack<::snk::pathlib::Path> path_obj;
             SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-                    (str) _dyn_as_28_38, (Any) snk_u);
+                    (py::stack<::snk::pathlib::Path>) path_obj, (str) d_1,
+                    (::snk::pathlib::Path*) tmp_1);
     ::snk::pathlib::snk_h_init();  SNK_CHECK(3);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(4); SNK_KEEP(temporarydirectory_obj);
 
@@ -250,20 +274,23 @@ void snk_h_top()
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, false, true);  SNK_CHECK_GC(28);
-    SNK_WITH(temporarydirectory_1, 28, str _dyn_as_28_38) {
-                SNK_KEEP(_dyn_as_28_38);
-
-        dynamic_path_open::d = py::stored_global<str>(_dyn_as_28_38);
+    SNK_WITH(temporarydirectory_1, 28, str d_1) {
+                SNK_KEEP(d_1);
+        dynamic_path_open::d = py::stored_global<str>(d_1);  SNK_KEEP(path_obj);
         // L29: go(pathlib.Path(d) / "x.txt")
-        ::snk::pathlib::Path* path_1 = py::init_rooted(py::make<::snk::pathlib::Path>(),
+        ::snk::pathlib::Path* path_1 = py::init_rooted(path_obj.make(),
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
                 str>>{
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-                std::in_place_index<2>, dynamic_path_open::d}});  SNK_CHECK(29);
-        Any snk_u = py::box(path_1);  SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_1 = py::dyn::truediv(snk_u, py::box(str("x.txt")));
-                SNK_DROP(snk_u); SNK_CHECK(29); SNK_GC_WITH(tmp_1);
-        dynamic_path_open::go(tmp_1);  SNK_CHECK(29);
+                std::in_place_index<2>, dynamic_path_open::d}});  SNK_CHECK_GC(29);
+        ::snk::pathlib::PurePath* _truediv_1 =
+                path_1->operator/(
+                std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
+                std::in_place_index<2>, "x.txt"});  SNK_CHECK(29);
+        ::snk::pathlib::Path* tmp_1 =
+                py::narrow_object<::snk::pathlib::Path, ::snk::pathlib::PurePath>(_truediv_1);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+        dynamic_path_open::go(py::box(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK_GC(29);
     } SNK_END_WITH  SNK_PASS();
 }
 

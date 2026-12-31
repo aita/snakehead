@@ -16,6 +16,7 @@ def _find_byte(t: Any, at: i64, end: i64, b: i64) -> i64: noalloc; escapes t
 def _rfind_byte(t: Any, start: i64, at: i64, b: i64) -> i64: noalloc; escapes t
 def _has_at(t: Any, at: i64, end: i64, part: bytes) -> bool: noalloc; escapes t
 def _find_part(t: Any, at: i64, end: i64, part: bytes) -> i64: noalloc; escapes t
+def _find_heads(t: Any, at: i64, end: i64, masks: bytes, places: i64) -> i64: noalloc; escapes t
 def _same_bytes(t: Any, a: i64, b: i64, n: i64) -> bool: noalloc; escapes t
 def _in_category(category: i64, c: i64) -> bool: noalloc
 def _poll() -> None: may raise Exception; noalloc
@@ -69,6 +70,7 @@ class _Node: heap
   field high: i64
   field fold: i64
   field negated: bool
+  field whole: bool
   field words: list[int]
   field alts: list[_Node]
   def __init__(op: i64) -> None: may allocate; escapes self, op
@@ -96,6 +98,23 @@ class _First: heap
   field budget: int
   def __init__() -> None: may raise ValueError, MemoryError; may allocate
   def add(node: _Node) -> None: may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+const _HEADS: int = 8
+class _Heads: heap
+  field masks: bytearray
+  field budget: int
+  def __init__() -> None: may raise ValueError, MemoryError; may allocate
+  def one(node: _Node, at: int) -> bool: may raise ValueError, IndexError; may allocate
+  def add(node: _Node, at: int) -> int: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes at
+const _WIDE: int = 1048576
+class _Needed: heap
+  field istext: bool
+  field text: bytes
+  field before: int
+  field budget: int
+  def __init__(istext: bool) -> None: noalloc; escapes istext
+  def width(node: _Node) -> int: may allocate
+  def after(node: _Node) -> tuple[_Node | None, int]: may raise KeyboardInterrupt, KeyError, RecursionError; may allocate
+  def find(start: _Node) -> None: may raise KeyboardInterrupt, KeyError, RecursionError; may allocate
 const _SEARCH_ALL: int = 0
 const _SEARCH_BYTE: int = 1
 const _SEARCH_TEXT: int = 2
@@ -112,10 +131,16 @@ class Program: heap
   field byte: i64
   field literal: bool
   field first: bytes
+  field heads: bytes
+  field places: i64
+  field needed: bytes
+  field before: i64
   field set: _Node
   field run: _Node | None
-  def __init__(code: list[int], groups: int, istext: bool) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate; escapes code, groups, istext
+  def __init__(code: list[int], groups: int, istext: bool) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, KeyError; may allocate; escapes code, groups, istext
+  def _look_ahead() -> None: may raise KeyboardInterrupt, KeyError, RecursionError, ValueError, MemoryError, IndexError; may allocate
 def _mark_alternatives(start: _Node) -> None: may raise ValueError, MemoryError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes start
+def _mark_whole(node: _Node) -> None: may raise IndexError; may allocate
 def _follows(table: bytes, c: i64, istext: bool) -> bool: may allocate
 def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64: may allocate; escapes ptr
 def _run_of(node: _Node, istext: bool) -> _Node | None: may raise IndexError; may allocate; escapes node
@@ -194,4 +219,4 @@ def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame
 def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64: may raise IndexError; may allocate; escapes i
 def _match(st: State, node: _Node, toplevel: bool) -> bool: may raise Exception, IndexError, RuntimeError, KeyError; may allocate; escapes node, toplevel
 def _search(st: State) -> bool: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate
-cpp-interface de018131a8ba4bc1902e02fd6ea4c3ba
+cpp-interface e9f8e0b25f4f666a3e8a1b5ca2192d82

@@ -411,7 +411,7 @@ void Shown::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Shown, "Shown", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Shown, "Shown", "__main__");
 
 void Pair::trace_fields(py::Tracer& t) const
 {
@@ -419,8 +419,8 @@ void Pair::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-const py::GcType Pair::gc_type{sizeof(Pair), &py::trace_object<Pair>, nullptr, false, 0,
-        &Pair::descriptor};
+const py::GcType Pair::gc_type = py::by_words(
+        py::GcType{sizeof(Pair), &py::trace_object<Pair>, nullptr, false, 0, &Pair::descriptor});
 const py::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
         py::type_id("__main__", "Pair"), py::Kind::Class, 0, py::object_offset_of<Pair>};
 
@@ -439,7 +439,7 @@ void Swap::trace_fields(py::Tracer& t) const
     py::trace(t, this->h);
 }
 
-SNK_CLASS_TABLES(Swap, "Swap", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Swap, "Swap", "__main__");
 
 void Pop::trace_fields(py::Tracer&) const {}
 

@@ -165,26 +165,31 @@ void main()
     list<Animal*> all_{rex, dog, pug, cat, kennel_1};
             SNK_ROOTS((py::stack<Pen>) pen_obj, (py::stack<Pen>) pen_obj_1,
                     (py::stack<Pen>) pen_obj_2, (py::stack<Pen>) pen_obj_3,
-                    (py::stack<Odd>) odd_obj, rex, dog, pug, cat, kennel_1, all_, (Animal*) a,
-                    (list<bool>) comp, (Animal*) b, (list<bool>) comp_2, (Animal*) b_2,
-                    (list<Animal*>) dogs, (Int) tmp_2, (Int) tmp_3, (dict<Animal*, Int>) owners,
-                    (Optional<Int>) tmp_6, (set<Animal*>) tmp_7, (Int) tmp_8, (Draft*) none,
-                    (Draft*) other, (Draft*) one, (Int) tmp_11, (Odd*) o, (Odd*) z);
-    for (Animal* a : all_) {  SNK_KEEP(a); SNK_GC_POLL(79);
-        // L80: print([a == b for b in all_], [a != b for b in all_])
-        list<bool> comp;  SNK_KEEP(comp);
-        for (Animal* b : all_) {  SNK_KEEP(b); SNK_GC_POLL(80);
-            bool eq_1 = py::asked<false>(a, b,
-                    [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(80);
-            comp.append(eq_1);
+                    (py::stack<Odd>) odd_obj, rex, dog, pug, cat, kennel_1, all_,
+                    (py::shadow::ErasedWide) held, (Animal*) a, (list<bool>) comp, (Animal*) b,
+                    (list<bool>) comp_2, (Animal*) b_2, (list<Animal*>) dogs, (Int) tmp_2,
+                    (Int) tmp_3, (dict<Animal*, Int>) owners, (Optional<Int>) tmp_6,
+                    (set<Animal*>) tmp_7, (Int) tmp_8, (Draft*) none, (Draft*) other, (Draft*) one,
+                    (Int) tmp_11, (Odd*) o, (Odd*) z);
+    {
+        auto&& held = all_;  SNK_KEEP(held);
+        for (Animal* a : held) {  SNK_KEEP(a); SNK_GC_POLL(79);
+            // L80: print([a == b for b in all_], [a != b for b in all_])
+            list<bool> comp = list<bool>::with_room(py::room_of(all_));  SNK_KEEP(comp);
+            for (Animal* b : all_) {  SNK_KEEP(b); SNK_GC_POLL(80);
+                bool eq_1 = py::asked<false>(a, b,
+                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(80);
+                comp.append(eq_1);
+            }
+            list<bool> comp_2 = list<bool>::with_room(py::room_of(all_));  SNK_KEEP(comp_2);
+            for (Animal* b_2 : all_) {  SNK_KEEP(b_2); SNK_GC_POLL(80);
+                bool ne_1 = py::asked<true>(a, b_2,
+                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
+                        SNK_CHECK(80);
+                comp_2.append(ne_1);
+            }
+            py::print(comp, comp_2);  SNK_DROP(comp, comp_2);
         }
-        list<bool> comp_2;  SNK_KEEP(comp_2);
-        for (Animal* b_2 : all_) {  SNK_KEEP(b_2); SNK_GC_POLL(80);
-            bool ne_1 = py::asked<true>(a, b_2,
-                    [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK(80);
-            comp_2.append(ne_1);
-        }
-        py::print(comp, comp_2);  SNK_DROP(comp, comp_2);
     }
     // L81: print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
     bool eq_2 = py::asked<false>(rex, static_cast<Animal*>(dog),
@@ -267,8 +272,8 @@ void main()
             [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(92);
     bool ne_11 = py::asked<true>(o, o,
             [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-            SNK_DROP(all_, cat, dog, dogs, kennel_1, none, o, one);
-            SNK_DROP(other, owners, pug, rex, tmp_6, tmp_7, z); SNK_CHECK_GC(92);
+            SNK_DROP(cat, dog, dogs, kennel_1, none, o, one, other);
+            SNK_DROP(owners, pug, rex, tmp_6, tmp_7, z); SNK_CHECK_GC(92);
     py::print(ne_7, ne_8, ne_9, ne_10, ne_11);  SNK_GC();
 }
 

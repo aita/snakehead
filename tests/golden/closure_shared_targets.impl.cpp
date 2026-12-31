@@ -68,9 +68,9 @@ list<fn<Int()>> loop_lambdas()
 {
     SNK_DEF("loop_lambdas", 8, list<fn<Int()>>);
 
-    list<fn<Int()>> out_;
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
-    for (std::int64_t i_value = 0; i_value < 3; i_value++) {  SNK_GC_WITH(out_, i);
+    list<fn<Int()>> out_ = list<fn<Int()>>::to_fill();
+    for (std::int64_t i_value = 0; i_value < 3; i_value++) {  SNK_GC_WITH(i, out_);
         i->value = py::stored<Int>(i, i_value);
         out_.append(lambda_closure_0{i});  SNK_CHECK(11);
     }
@@ -89,9 +89,9 @@ list<fn<str()>> loop_over_list(list<str> words)
 {
     SNK_DEF("loop_over_list", 15, list<fn<str()>>);
 
-    list<fn<str()>> out_;
     py::Cell<str>* w = py::make<py::Cell<str>>();
-    for (str w_value : words) {  SNK_GC_WITH(words, out_, w, w_value); SNK_POLL(17);
+    list<fn<str()>> out_ = list<fn<str()>>::with_room(py::room_of(words));
+    for (str w_value : words) {  SNK_GC_WITH(words, w, out_, w_value); SNK_POLL(17);
         w->value = py::stored<str>(w, w_value);
         out_.append(lambda_closure_1{w});  SNK_CHECK(18);
     }
@@ -141,7 +141,7 @@ list<Int> seen_while_looping()
     SNK_DEF("seen_while_looping", 29, list<Int>);
 
     py::stack<py::fn_object<fn<Int()>, peek_closure_4>> peek_frame;
-    list<Int> got;
+    list<Int> got = list<Int>::to_fill();
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
             SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, peek_closure_4>>) peek_frame, got, i);
     for (std::int64_t i_value = 0; i_value < 4; ) {  SNK_GC_POLL(31);
@@ -279,7 +279,7 @@ list<Int> except_targets()
     SNK_DEF("except_targets", 90, list<Int>);
 
     py::stack<py::fn_object<fn<Int()>, lambda_closure_10>> lambda_frame;
-    list<Int> got;
+    list<Int> got = list<Int>::to_fill();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
     py::Cell<Oops*>* e = py::make<py::Cell<Oops*>>();
             SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, lambda_closure_10>>) lambda_frame, got,
@@ -337,7 +337,7 @@ void main()
     SNK_DEF("main", 113, void);
 
     // L114: print([f() for f in loop_lambdas()])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(comp, (list<fn<Int()>>) loop_lambdas_1, (fn<Int()>) f, (list<str>) comp_2,
                     (list<fn<str()>>) loop_over_list_1, (fn<str()>) f_2, (fn<str()>) loop_pairs_1,
                     (fn<Int()>) c, (Int) result_4, (fn<Int()>) rebound_parameter_1,
@@ -351,7 +351,7 @@ void main()
             SNK_DROP(loop_lambdas_1);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(114);
     // L115: print([f() for f in loop_over_list(["x", "y", "z"])])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<fn<str()>> loop_over_list_1 =
             closure_shared_targets::loop_over_list(list<str>{"x", "y", "z"});
             SNK_KEEP(loop_over_list_1); SNK_CHECK(115);

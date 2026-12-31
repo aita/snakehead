@@ -187,12 +187,12 @@ void snk_h_top()
     Any held20_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});
             SNK_KEEP(held20_3); SNK_CHECK_GC(20);
 
-    list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, str>> comp = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp);
 
     std::int64_t count20_124 = 9;
 
     {
-        auto held = str("x").chars();  SNK_GC_WITH(held);
+        auto held = str("x").each_char();  SNK_GC_WITH(held);
 
         for (str counted20_124 : held) {  SNK_GC_WITH(held, counted20_124); SNK_POLL(20);
 
@@ -249,38 +249,37 @@ void snk_h_top()
             {py::box(py::make<Whole>()), py::box(Int(1))});  SNK_KEEP(held23_4); SNK_CHECK_GC(23);
     Any held23_5 = py::dyn::run(py::dyn::Op(49), "pow/base,exp,mod",
             {py::box(py::make<Whole>()), py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(held23_5);
-            SNK_DROP(comp, held20_4, held20_2, held20, held20_3, held21_6, held21_2, held21_3);
-            SNK_DROP(held21_4, held21, held21_5, held22_2, held22, held22_4, tmp_1, tmp_2);
-            SNK_DROP(tmp_3); SNK_CHECK_GC(23);
-    py::print_in_turn(held23, held23_2, held23_3, held23_4, held23_5);
-            SNK_DROP(held23_5, held23_2, held23_3, held23, held23_4); SNK_CHECK_GC(23);
+            SNK_KEEP(held23_5); SNK_CHECK_GC(23);
+    py::print_in_turn(held23, held23_2, held23_3, held23_4, held23_5);  SNK_CHECK_GC(23);
     // L24: print(attempt(lambda: pow(2, base=3)), attempt(lambda: pow(exp=3)), attempt(lambda:
     //         pow(2, 3, power=4)), attempt(lambda: round(ndigits=1)), attempt(lambda: round(1,
     //         number=2)))
-    Any held24 = dynamic_named_arguments::attempt(lambda_closure_0{});
-            SNK_KEEP(held24); SNK_CHECK(24);
-    Any held24_2 = dynamic_named_arguments::attempt(lambda_closure_1{});
-            SNK_KEEP(held24_2); SNK_CHECK(24);
-    Any held24_3 = dynamic_named_arguments::attempt(lambda_closure_2{});
-            SNK_KEEP(held24_3); SNK_CHECK(24);
-    Any held24_4 = dynamic_named_arguments::attempt(lambda_closure_3{});
-            SNK_KEEP(held24_4); SNK_CHECK(24);
-    Any held24_5 = dynamic_named_arguments::attempt(lambda_closure_4{});
-            SNK_KEEP(held24_5); SNK_CHECK(24);
-    py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5);
-            SNK_DROP(held24_4, held24_5, held24_2, held24_3, held24); SNK_CHECK_GC(24);
+    Any held24 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_0{}));
+            SNK_KEEP(held24); SNK_CHECK_GC(24);
+    Any held24_2 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_1{}));
+            SNK_KEEP(held24_2); SNK_CHECK_GC(24);
+    Any held24_3 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_2{}));
+            SNK_KEEP(held24_3); SNK_CHECK_GC(24);
+    Any held24_4 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_3{}));
+            SNK_KEEP(held24_4); SNK_CHECK_GC(24);
+    Any held24_5 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_4{}));
+            SNK_KEEP(held24_5); SNK_CHECK_GC(24);
+    py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5);  SNK_CHECK_GC(24);
     // L25: print(attempt(lambda: list(enumerate(start=1))), attempt(lambda: list(enumerate([1],
     //         iterable=[2]))), attempt(lambda: list(enumerate([1], 2, start=3))), attempt(lambda:
     //         pow(1, 2, 3, 4)))
-    Any held25 = dynamic_named_arguments::attempt(lambda_closure_5{});
-            SNK_KEEP(held25); SNK_CHECK(25);
-    Any held25_2 = dynamic_named_arguments::attempt(lambda_closure_6{});
-            SNK_KEEP(held25_2); SNK_CHECK(25);
-    Any held25_3 = dynamic_named_arguments::attempt(lambda_closure_7{});
-            SNK_KEEP(held25_3); SNK_CHECK(25);
-    Any held25_4 = dynamic_named_arguments::attempt(lambda_closure_8{});
-            SNK_KEEP(held25_4); SNK_CHECK(25);
+    Any held25 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_5{}));
+            SNK_KEEP(held25); SNK_CHECK_GC(25);
+    Any held25_2 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_6{}));
+            SNK_KEEP(held25_2); SNK_CHECK_GC(25);
+    Any held25_3 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_7{}));
+            SNK_KEEP(held25_3); SNK_CHECK_GC(25);
+    Any held25_4 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_8{}));
+            SNK_KEEP(held25_4);
+            SNK_DROP(comp, held20_4, held20_2, held20, held20_3, held21_6, held21_2, held21_3);
+            SNK_DROP(held21_4, held21, held21_5, held22_2, held22, held22_4, held23_5, held23_2);
+            SNK_DROP(held23_3, held23, held23_4, held24_4, held24_5, held24_2, held24_3, held24);
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(25);
     py::print_in_turn(held25, held25_2, held25_3, held25_4);
             SNK_DROP(held25_3, held25_4, held25_2, held25); SNK_CHECK_GC(25);
 }

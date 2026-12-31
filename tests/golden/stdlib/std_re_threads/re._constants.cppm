@@ -143,10 +143,10 @@ struct PatternError : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str msg{};
-    std::variant<bytes, str, std::monostate> pattern{};
-    Optional<Int> pos{};
-    Optional<Int> lineno{};
-    Optional<Int> colno{};
+    SNK_FIELD(std::variant<bytes, str, std::monostate>) pattern{};
+    SNK_FIELD(Optional<Int>) pos{};
+    SNK_FIELD(Optional<Int>) lineno{};
+    SNK_FIELD(Optional<Int>) colno{};
 
     // L39: def __init__(self, msg: str, pattern: str | bytes | None = None, pos: int | None = None)
     //         -> None:

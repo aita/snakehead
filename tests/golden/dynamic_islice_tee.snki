@@ -1,0 +1,12 @@
+snakehead-interface 1
+module dynamic_islice_tee (dynamic_islice_tee.py)
+imports itertools _dyn_itertools
+class Place: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __index__() -> int: may raise RuntimeError; noalloc
+def show(xs: Any, _dyn_args: tuple[Any, ...]) -> None: may raise BaseException, UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes xs, _dyn_args
+def boom() -> Iterator[int]: generator; may raise ValueError, RecursionError; noalloc
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 4b84a3f10ae57aedb18fc6d878521ad2

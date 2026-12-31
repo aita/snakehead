@@ -15,6 +15,19 @@ using py::OverflowError, py::ValueError, py::fn, py::none;
 
 constexpr const char* snk_file_ = "presses.py";
 
+// L112: total print(f([1.0, 2.0], 2.0), f(4.0, 0.5)) def errors() -> None:
+struct lambda_closure_0 {
+    double operator()(std::variant<double, list<double>> snk_u_ZuZusnakehead_a0,
+            double snk_u_ZuZusnakehead_a1);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+
+}  // namespace snk::presses
+
+namespace snk::presses {
+
 // L39: def __init__(self, keys: list[str]) -> None:
 SNK_SMALL void Combo::init_(list<str> keys)
 {
@@ -236,7 +249,7 @@ void buttons()
     py::print(text_6);  SNK_CHECK_GC(66);
     // L67: print(controls.button("first", *names, "last", *[name(i) for i in range(20)]).text())
     tuple_of<str> held67 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held67); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(67);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -297,7 +310,7 @@ void buttons()
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_10));
             SNK_KEEP(text_10); SNK_CHECK_GC(71);
     py::print(text_10);  SNK_CHECK_GC(71);
-    list<str> log;  SNK_KEEP(log);
+    list<str> log = list<str>::to_fill();  SNK_KEEP(log);
     // L73: b = controls.button(logged("a", log), logged("b", log), mouse=logged("c", log),
     //         pad=[logged("d", log), logged("e", log)])
     str logged_1 = presses::logged("a", log);  SNK_KEEP(logged_1);
@@ -315,7 +328,7 @@ void buttons()
     str text_11 = str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, b));
             SNK_KEEP(text_11); SNK_CHECK_GC(74);
     py::print(text_11, log);  SNK_CHECK_GC(74);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 40; ) {  SNK_GC_POLL(75);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 40, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -376,7 +389,7 @@ void buttons()
             py::host_none<controls::Button*>());  SNK_KEEP(longest_1); SNK_CHECK_GC(79);
     py::print(value_1, longest_1 == none);  SNK_CHECK_GC(79);
     // L80: print([controls.button(k, pad=k + "!").text() for k in names])
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::with_room(py::room_of(names));  SNK_KEEP(comp_3);
     for (str k : names) {  SNK_KEEP(k); SNK_GC_POLL(80);
         controls::Button* button_15 = py::host_call_allocating(
                 [](const auto& o, auto... a) { return o->button(a...); }, controls,
@@ -448,7 +461,7 @@ void constructors()
     double hold_2 = py::host_call([](const auto& o, auto... a) { return o->hold(a...); }, combo);
             SNK_CHECK_GC(88);
     py::print(text_5, hold_2, combo->size);  SNK_CHECK_GC(88);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(89);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -502,7 +515,7 @@ void numbers()
             SNK_CHECK_GC(95);
     std::int64_t sum_2 = py::host_call(controls::sum, 1,
             py::host_array<std::int64_t, 2>{{2, 3}}.span());  SNK_CHECK_GC(95);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 30; k++) {  SNK_GC();
         comp.append(py::small(10 * k));
     }
@@ -524,7 +537,7 @@ void numbers()
     // L97: print(count(True, False, True), count(*[k % 3 == 0 for k in range(10)]))
     std::int64_t count_1 = py::host_call(controls::count,
             py::host_array<bool, 3>{{true, false, true}}.span());  SNK_CHECK_GC(97);
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t k_2 = 0; k_2 < 10; k_2++) {  SNK_GC();
         comp_2.append(py::mod64(k_2, 3) == 0);
     }
@@ -695,7 +708,7 @@ void derived()
     SNK_DEF("derived", 132, void);
 
     controls::Controls* c = py::make<controls::Controls>();
-    list<Combo*> comp;
+    list<Combo*> comp = list<Combo*>::to_fill();
     {
         auto held = list<Int>{2, 3, 1};
         for (Int n : held) {  SNK_GC_WITH(c, comp, held, n); SNK_POLL(135);
@@ -715,7 +728,7 @@ void derived()
         auto&& held_2 = list<Int>{0, 20};  SNK_KEEP(held_2);
         for (Int more : held_2) {  SNK_KEEP(more); SNK_GC_POLL(136);
             // L137: combos += [Combo(["up"]) for _ in range(more)]
-            list<Combo*> comp_2;  SNK_KEEP(comp_2);
+            list<Combo*> comp_2 = list<Combo*>::to_fill();  SNK_KEEP(comp_2);
             Int ZuZu137_18_from_1 = Int(0);
             Int ZuZu137_18_to_1 = more;
             std::int64_t ZuZu137_18_a_1 = 0;

@@ -115,7 +115,7 @@ void loops()
         }
     }
     // L43: print([m for _, m, _ in [ints(), (4, 5, 6)]])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     {
         auto held_3 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
                 std::tuple<Int, Int, Int>{4, 5, 6}};

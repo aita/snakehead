@@ -196,14 +196,13 @@ void summed(py::array<double> xs, double last_1_at, double last_at_1, double las
             const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
             for (; i_quick_1 < i_end_1; i_quick_1++) {
                 const std::int64_t n_1 = i_quick_1 - 1;
-                if (!py::quick_inside(n_1, items_len_1))
+                if (!py::quick_inside(n_1, items_len_1) ||
+                        !py::quick_inside(i_quick_1, items_len_1))
                     break;
                 double item_2 = last_2;
                 if (n_1 != last_at_2) {
                     item_2 = items_1[n_1];
                 }
-                if (!py::quick_inside(i_quick_1, items_len_1))
-                    break;
                 const double value_1 = item_2 + last_1_at + last_at_1 + last_1;
                 items_1[i_quick_1] = value_1;
                 last_2 = value_1;

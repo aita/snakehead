@@ -261,8 +261,8 @@ g 689
 g 692
 693 127 ZLIB_VERSION: str = _version(False)
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-31 69 def len_(obj, /):
-36 70 return len(obj)
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_bytes_like.cppm dynamic_bytes_like.py
 30 9 class Other:
@@ -283,40 +283,40 @@ f 49 53 17 update
 68 26 return len(o.compress(data))
 f 63 72 25 fed
 75 4 import hashlib
-108 5 import zlib
-121 29 for d in (b"abc" * 40, bytearray(b"abc" * 40), array("B", [1, 2, 3, 4] * 9)):
-137 30 for o in (zlib.compressobj(), Other()):
-149 31 n = fed(o, d)
-155 32 print(type(o).__name__ == "Other", n > 0)
-165 33 for h in (hashlib.sha256(), hashlib.md5(), Other()):
-179 34 h.update(d)
-187 35 print(h.hexdigest() if hasattr(h, "hexdigest") else type(h.got[0]).__name__)
-214 36 c = zlib.compressobj()
-221 37 whole = c.compress(d) + c.flush()
-233 38 for x in (zlib.decompressobj(), zlib.decompressobj()):
-246 39 print(x.decompress(bytearray(whole)) == bytes(d), x.eof)
-264 40 held = bytearray(b"first")
-268 41 for f in (zlib.crc32, zlib.adler32, len):
-g 274
-275 41 for f in (zlib.crc32, zlib.adler32, len):
-g 285
-286 41 for f in (zlib.crc32, zlib.adler32, len):
-g 296
-297 41 for f in (zlib.crc32, zlib.adler32, len):
-304 42 print(f(held))
-316 43 for o in (zlib.compressobj(), hashlib.sha256()):
-333 44 for bad in ("text", 5, None, [1]):
-342 45 try:
-344 46 o.compress(bad) if hasattr(o, "compress") else o.update(bad)
-l 343 367
-368 48 print(type(e).__name__)
-l 368 369
-375 49 print(strict(b"ab"))
-f 76 376 1 <module>
-380 4 import hashlib
-g 425
-426 4 import hashlib
-g 428
-429 4 import hashlib
-g 431
-432 4 import hashlib
+110 5 import zlib
+123 29 for d in (b"abc" * 40, bytearray(b"abc" * 40), array("B", [1, 2, 3, 4] * 9)):
+139 30 for o in (zlib.compressobj(), Other()):
+151 31 n = fed(o, d)
+157 32 print(type(o).__name__ == "Other", n > 0)
+167 33 for h in (hashlib.sha256(), hashlib.md5(), Other()):
+181 34 h.update(d)
+189 35 print(h.hexdigest() if hasattr(h, "hexdigest") else type(h.got[0]).__name__)
+216 36 c = zlib.compressobj()
+223 37 whole = c.compress(d) + c.flush()
+235 38 for x in (zlib.decompressobj(), zlib.decompressobj()):
+248 39 print(x.decompress(bytearray(whole)) == bytes(d), x.eof)
+266 40 held = bytearray(b"first")
+270 41 for f in (zlib.crc32, zlib.adler32, len):
+g 276
+277 41 for f in (zlib.crc32, zlib.adler32, len):
+g 287
+288 41 for f in (zlib.crc32, zlib.adler32, len):
+g 298
+299 41 for f in (zlib.crc32, zlib.adler32, len):
+306 42 print(f(held))
+318 43 for o in (zlib.compressobj(), hashlib.sha256()):
+335 44 for bad in ("text", 5, None, [1]):
+344 45 try:
+346 46 o.compress(bad) if hasattr(o, "compress") else o.update(bad)
+l 345 369
+370 48 print(type(e).__name__)
+l 370 371
+377 49 print(strict(b"ab"))
+f 76 378 1 <module>
+382 4 import hashlib
+g 427
+428 4 import hashlib
+g 430
+431 4 import hashlib
+g 433
+434 4 import hashlib

@@ -29,42 +29,42 @@ f 170 176 33 <lambda>
 289 16 print(list(zip(c(2), s(2))), list(zip(s(2), c(3), c(3))))
 l 296 299
 l 300 301
-l 310 313
-l 314 315
-318 17 print(list(enumerate(s(2))), sorted(c(3), reverse=True), sorted(c(3), key=lambda x: -x))
-346 18 print(list(map(lambda x: x + 1, c(3))), list(filter(lambda x: x > 1, c(4))))
-l 352 356
-l 357 358
-l 366 370
-l 371 372
-376 19 print(any(x > 1 for x in c(3)), all(x > 1 for x in c(3)), "".join(s(4)), tuple(c(3)), len(set(c(3))))
-424 20 print(max(c(3), key=lambda x: -x), max(c(0), default=9), dict(zip(s(2), c(2))))
-l 456 461
-l 462 463
-465 21 xs = [9]
-467 22 xs.extend(list(c(2)))
-476 23 print(xs, dict(enumerate(c(2))))
-489 24 print(next(iter(c(3))), list(iter(c(2))), 0, min(s(3)))
-516 25 a: Generator[int, None, None] = c(2)
-518 26 b: Generator[str, None, None] = s(2)
-521 27 print([x for x in zip(a, b)])
-533 28 print(list(map(lambda x: x * 2, c(2))), list(enumerate(c(2), 5)), list(filter(None, c(3))))
-l 539 543
-l 544 545
-l 561 565
-l 566 567
-569 29 d: Generator[int, None, None] = c(3)
-571 30 for i, w in enumerate(d):
-586 31 print(i, w)
-591 32 e: Generator[int, None, None] = c(3)
-594 33 print(list(map(lambda x, y: str(x) + y, e, s(5))))
-l 604 607
-l 608 609
-612 40 held: Iterator[int] = c(3)
-614 41 print(list(map(lambda x, y: x + y, held, one())), next(held, -1))
-628 42 held = c(3)
-630 43 print(list(zip(held, one(), c(2))), list(held))
-l 641 644
-l 645 646
-f 185 655 1 <module>
-659 15 print(max(c(3)), min(c(3)), sum(c(4)))
+l 311 314
+l 315 316
+319 17 print(list(enumerate(s(2))), sorted(c(3), reverse=True), sorted(c(3), key=lambda x: -x))
+347 18 print(list(map(lambda x: x + 1, c(3))), list(filter(lambda x: x > 1, c(4))))
+l 353 357
+l 358 359
+l 367 371
+l 372 373
+377 19 print(any(x > 1 for x in c(3)), all(x > 1 for x in c(3)), "".join(s(4)), tuple(c(3)), len(set(c(3))))
+425 20 print(max(c(3), key=lambda x: -x), max(c(0), default=9), dict(zip(s(2), c(2))))
+l 457 462
+l 463 464
+466 21 xs = [9]
+468 22 xs.extend(list(c(2)))
+477 23 print(xs, dict(enumerate(c(2))))
+490 24 print(next(iter(c(3))), list(iter(c(2))), 0, min(s(3)))
+518 25 a: Generator[int, None, None] = c(2)
+520 26 b: Generator[str, None, None] = s(2)
+523 27 print([x for x in zip(a, b)])
+535 28 print(list(map(lambda x: x * 2, c(2))), list(enumerate(c(2), 5)), list(filter(None, c(3))))
+l 541 545
+l 546 547
+l 563 567
+l 568 569
+571 29 d: Generator[int, None, None] = c(3)
+573 30 for i, w in enumerate(d):
+588 31 print(i, w)
+593 32 e: Generator[int, None, None] = c(3)
+596 33 print(list(map(lambda x, y: str(x) + y, e, s(5))))
+l 606 609
+l 610 611
+614 40 held: Iterator[int] = c(3)
+616 41 print(list(map(lambda x, y: x + y, held, one())), next(held, -1))
+630 42 held = c(3)
+632 43 print(list(zip(held, one(), c(2))), list(held))
+l 644 647
+l 648 649
+f 185 658 1 <module>
+662 15 print(max(c(3)), min(c(3)), sum(c(4)))

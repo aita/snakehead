@@ -1,0 +1,26 @@
+snakehead-sourcemap 1
+file infer_none_defaults.cppm infer_none_defaults.py
+29 17 class Tree:
+file infer_none_defaults.impl.cpp infer_none_defaults.py
+28 18 def __init__(self, kids=None, meta=None):
+32 19 self.kids = kids if kids is not None else []
+34 20 self.meta = meta or {}
+f 29 36 18 __init__
+39 22 def add(self, k):
+43 23 self.kids.append(k)
+44 24 self.meta[k] = len(self.kids)
+f 40 45 22 add
+48 5 def fib(n, memo=None):
+52 6 if memo is None:
+53 7 memo = {}
+55 8 if n in memo:
+57 9 return memo[n]
+62 10 memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
+72 11 return memo[n]
+f 49 75 5 fib
+78 14 print(fib(20))
+87 27 t = Tree()
+90 28 t.add("a")
+91 29 print(t.kids, t.meta)
+f 79 92 1 <module>
+96 14 print(fib(20))

@@ -310,7 +310,7 @@ struct Dog : Animal {
 struct Ints : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L32: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -330,7 +330,7 @@ struct Kennel : Object {
     static const py::Descriptor descriptor;
     py::member<Dog> dog{};
     str key{};
-    list<double> value{};
+    list<double> value = py::unfilled<list<double>>();
 
     // L45: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -27,8 +27,22 @@ constexpr const char* snk_file_ = "dynamic_type_union.py";
 // L13: def either(a, b):
 SNK_SMALL Any either(Any a, Any b)
 {
-    SNK_DEF("either", 13, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(a, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(b, n_2))
+                break;
+            const std::int64_t n_3 = n_1 | n_2;
+            return py::box(Int(n_3));
+        }
+    }
+    static constexpr py::Function fn_{"either", snk_file_, 13};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L14: return a | b
     Any tmp_1 = py::dyn::bit_or(a, b);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -40,19 +54,62 @@ SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
     SNK_DEF("of", 17, Any);
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(t, _dyn_args, args);
-            SNK_ROOTS(t, args, (Int) tmp_1);
-    // L18: return t[args if len(args) != 1 else args[0]]
-    Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(18);
     Any value_1;
-    if (tmp_1 != 1) {
-        value_1 = args;
-    } else {
-        Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(18); SNK_GC_WITH(tmp_2);
-        value_1 = tmp_2;
+    bool quick_1 = false;  SNK_ROOTS(t, args, (Any) value_1, (Int) tmp_1);
+    while (!quick_1) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(args, size_1))
+            break;
+        if (size_1 != 1) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(args, n_1))
+                break;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(t, size_2))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_2, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(t, at_1);
+            value_1 = item_1;
+            quick_1 = true;
+            break;
+        }
+        std::int64_t size_3 = 0;
+        if (!py::dyn::quick_length(args, size_3))
+            break;
+        std::int64_t at_2 = 0;
+        if (!py::quick_index(0, size_3, at_2))
+            break;
+        const Any item_2 = py::dyn::quick_part(args, at_2);
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(item_2, n_2))
+            break;
+        std::int64_t size_4 = 0;
+        if (!py::dyn::quick_length(t, size_4))
+            break;
+        std::int64_t at_3 = 0;
+        if (!py::quick_index(n_2, size_4, at_3))
+            break;
+        const Any item_3 = py::dyn::quick_part(t, at_3);
+        value_1 = item_3;
+        quick_1 = true;
+        break;
     }
-            SNK_DROP(args);
-    Any tmp_3 = py::dyn::getitem(t, value_1);  SNK_CHECK(18);
-    return tmp_3;
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(18);
+        Any value_2;
+        if (tmp_1 != 1) {
+            value_2 = args;
+        } else {
+            Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(18); SNK_GC_WITH(tmp_2);
+            value_2 = tmp_2;
+        }
+        Any tmp_3 = py::dyn::getitem(t, value_2);  SNK_CHECK(18);
+        value_1 = tmp_3;  SNK_CHECK(18);
+    }
+    return value_1;
 }
 
 // L21: def says(f, *args):
@@ -61,15 +118,13 @@ void says(Any f, tuple_of<Any> _dyn_args)
     SNK_DEF("says", 21, void);
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
-            SNK_ROOTS(f, _dyn_args, args, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(f, _dyn_args, args, (Any) tmp_1);
     SNK_TRY {
         // L23: print(f(*args))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(23);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(23); SNK_GC_WITH(tmp_3);
+                SNK_CHECK(23); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(23);
         py::print(tmp_3);  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(25);
@@ -133,8 +188,7 @@ void snk_h_top()
     Any tmp_4 = py::dyn::bit_or(snk_u, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(29);
     bool held29_2 = py::dyn::eq(dynamic_type_union::x, tmp_4);  SNK_CHECK(29);
     std::int64_t part_asked = 3;
-    bool part_asked_result = py::any_is_int(py::box(Int(part_asked))) ||
-            py::box(Int(part_asked)).is_none();  SNK_GC();
+    bool part_asked_result = true;
     bool held29_3 = part_asked_result;
     str part_asked_2 = "a";  SNK_KEEP(part_asked_2);
     bool part_asked_result_2 = py::any_is_int(py::box(part_asked_2)) ||

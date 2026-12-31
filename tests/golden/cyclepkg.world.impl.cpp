@@ -27,7 +27,7 @@ SNK_SMALL void World::init_()
     SNK_DEF("__init__", 7, void);
 
     this->units = py::stored<list<::snk::cyclepkg::units::Unit*>>(this,
-            list<::snk::cyclepkg::units::Unit*>());  SNK_GC_WITH(this);
+            list<::snk::cyclepkg::units::Unit*>::to_fill());
 }
 
 // L10: def add(self, u: Unit) -> None:
@@ -53,7 +53,7 @@ str World::names()
     SNK_DEF("names", 18, str);
 
     // L19: return ", ".join(u.name for u in self.units)
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(this->units));
     for (::snk::cyclepkg::units::Unit* u : this->units) {  SNK_GC_WITH(this, comp, u); SNK_POLL(19);
         comp.append(u->name);
     }

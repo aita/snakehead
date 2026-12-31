@@ -29,7 +29,7 @@ inline constexpr const char* snk_file_ = "protocol_two_ways.py";
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
     str unit{};
 
     // L7: def __init__(self, items: list[int]) -> None:
@@ -135,7 +135,7 @@ template <Sized2_protocol Sized2_extra> str units(list<Sized2*> xs, Sized2_extra
         x->unit = py::stored<str>(&x->unit, x->unit + "s");
     }
     // L38: return " ".join([x.unit for x in xs] + [extra.unit])
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(xs));
     for (Sized2* x_2 : xs) {  SNK_GC_WITH(xs, extra, comp, x_2); SNK_POLL(38);
         comp.append(x_2->unit);
     }

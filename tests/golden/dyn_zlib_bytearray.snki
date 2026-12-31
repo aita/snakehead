@@ -5,8 +5,8 @@ class Png: heap
   field buf: bytearray
   field parts: dict[str, bytearray]
   def __init__() -> None: may raise RecursionError; may allocate
-  def chunk(tag: bytes, data: T) -> tuple[int, int, int, int]: may raise UnicodeEncodeError, struct.error, OverflowError, TypeError, ZeroDivisionError, ValueError, MemoryError, IndexError, AttributeError, Exception, BufferError, KeyError, RecursionError; may allocate; escapes tag, data
+  def chunk(tag: bytes, data: T) -> tuple[int, int, int, int]: may raise ValueError, MemoryError, struct.error, IndexError, KeyError, RecursionError; may allocate; escapes tag, data
 def bad(x: Any) -> None: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError; may allocate; escapes x
-def $init() -> None: may raise RecursionError, UnicodeEncodeError, struct.error, OverflowError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, zlib.error, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, UnicodeEncodeError, struct.error, OverflowError, ValueError, MemoryError, IndexError, TypeError, AttributeError, Exception, BufferError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, zlib.error, KeyboardInterrupt; may allocate
-cpp-interface 4645c5ed3501ea93d43b4c9910e43af9
+def $init() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, KeyboardInterrupt, Exception, MemoryError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, KeyboardInterrupt, Exception, MemoryError; may allocate
+cpp-interface e21de59590998b05a7da4c2a254ebbed

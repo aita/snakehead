@@ -28,21 +28,21 @@ f 45 54 16 parts
 f 58 84 25 nodes
 87 36 def main() -> None:
 96 37 print(turned([1, 2, 3, 4, 5], 2), turned([1, 2, 3], 9), turned([1, 2, 3], -1), turned([], 0))
-108 38 print(turned(list(range(40)), 31)[:5], turned(list(range(40)), 32)[:5], turned(list(range(40)), 39)[-3:])
-120 39 print(turned([2**70, 1, -(2**65), 4], 2))
-131 40 for a, b, c, d in [(0, 3, 1, 4), (1, 3, 0, 5), (-2, 9, -3, 9), (3, 1, 1, 3), (0, 0, 0, 0), (0, 2, 2, 0)]:
-142 41 print(parts([1, 2, 3, 4, 5, 6], [10, 20, 30, 40, 50], a, b, c, d))
-148 42 print(nodes([Node(i) for i in range(8)], 4))
-157 43 words = ["a" + str(i) for i in range(6)]
-162 44 words[:3] = words[2::-1]
-163 45 words[1:4] = words[3:6]
-164 46 print(words)
-165 47 try:
-166 48 step = len(words) - len(words)
-167 49 words[:2] = words[::step]
-l 166 168
-170 51 print(e)
-l 169 172
-f 88 173 36 main
-176 54 main()
-f 177 181 1 <module>
+107 38 print(turned(list(range(40)), 31)[:5], turned(list(range(40)), 32)[:5], turned(list(range(40)), 39)[-3:])
+119 39 print(turned([2**70, 1, -(2**65), 4], 2))
+130 40 for a, b, c, d in [(0, 3, 1, 4), (1, 3, 0, 5), (-2, 9, -3, 9), (3, 1, 1, 3), (0, 0, 0, 0), (0, 2, 2, 0)]:
+141 41 print(parts([1, 2, 3, 4, 5, 6], [10, 20, 30, 40, 50], a, b, c, d))
+147 42 print(nodes([Node(i) for i in range(8)], 4))
+156 43 words = ["a" + str(i) for i in range(6)]
+161 44 words[:3] = words[2::-1]
+162 45 words[1:4] = words[3:6]
+163 46 print(words)
+164 47 try:
+165 48 step = len(words) - len(words)
+166 49 words[:2] = words[::step]
+l 165 167
+169 51 print(e)
+l 168 171
+f 88 172 36 main
+175 54 main()
+f 176 180 1 <module>

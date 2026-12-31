@@ -1,6 +1,7 @@
 snakehead-interface 1
 module csv._core (../../stdlib/csv/_core.py)
 imports 
+const QUOTE_MINIMAL: int = 0
 const QUOTE_ALL: int = 1
 const QUOTE_NONNUMERIC: int = 2
 const QUOTE_NONE: int = 3
@@ -49,7 +50,7 @@ def get_dialect(name: str) -> Dialect: may raise csv._core.Error, KeyError; noal
 def _one_char(name: str, c: str, nullable: str) -> str: may raise TypeError; noalloc; escapes c
 def make_dialect(dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Dialect: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None: may raise ValueError; noalloc
-def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate
+def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate; escapes row
 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise AttributeError, IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface c2f84a2c5eb4dd295b1b0917560e4caa
+cpp-interface c58dde3ce95fdba6055808f867fc6581

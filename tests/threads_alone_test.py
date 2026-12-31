@@ -3,7 +3,7 @@
 
     python tests/threads_alone_test.py [--snakehead PATH]
 
-`snakehead check --opts` of a program for each way that a second thread may come to be, seen by the compiler or not, and
+`snakehead check --report=rewrites` of a program for each way that a second thread may come to be, seen by the compiler or not, and
 of ones that have none. Then a program that starts a thread in a build made for one, which no check of the compiler
 allows (a macro asks for it here): it has to end with a fatal error, not run on. Needs the compiler, and clang++.
 """
@@ -83,7 +83,7 @@ def main() -> int:
         for name, (want, text) in CASES.items():
             file = Path(tmp) / "program.py"
             file.write_text(text, encoding="utf-8")
-            r = subprocess.run([args.snakehead, "check", "--opts", file], capture_output=True, text=True)
+            r = subprocess.run([args.snakehead, "check", "--report=rewrites", file], capture_output=True, text=True)
             said = [line for line in r.stdout.splitlines() if line.startswith("threads: ")][:1]
             if r.returncode != 0 or not said or want not in said[0] or (want != NONE and NONE in said[0]):
                 failed += 1
@@ -93,7 +93,7 @@ def main() -> int:
             text = (ROOT / "tests" / "ffi" / f).read_text(encoding="utf-8")
             (Path(tmp) / f).write_text(text.replace("\nfrom ", "\nimport threading\nfrom ", 1) if f == "crt.py" else text, encoding="utf-8")
         (Path(tmp) / "snakehead.build").write_text('cffi_modules("crt_build.py")\n', encoding="utf-8")
-        r = subprocess.run([args.snakehead, "check", "--opts", Path(tmp) / "crt.py"], capture_output=True, text=True)
+        r = subprocess.run([args.snakehead, "check", "--report=rewrites", Path(tmp) / "crt.py"], capture_output=True, text=True)
         if r.returncode != 0 or "a second thread may run: a call of the host function" not in r.stdout:
             failed += 1
             print(f"a C library: said {r.stdout.splitlines()[:2]}, {r.stderr}")
@@ -101,7 +101,7 @@ def main() -> int:
         file.write_text(STARTS, encoding="utf-8")
         out = Path(tmp) / "out"
         env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": "-DSNAKEHEAD_THREADS_ALONE"}
-        r = subprocess.run([args.snakehead, "build", file, "--cc", "clang", "-o", out], capture_output=True, text=True, env=env)
+        r = subprocess.run([args.snakehead, "build", file, "--cc", "clang", "--build-dir", out], capture_output=True, text=True, env=env)
         if r.returncode != 0:
             raise SystemExit(f"the build failed:\n{r.stderr}")
         r = subprocess.run(sorted(out.glob("*/program.exe"))[:1], capture_output=True, text=True)

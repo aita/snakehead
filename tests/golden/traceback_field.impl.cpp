@@ -90,7 +90,7 @@ Int churn(Int n)
 {
     SNK_DEF("churn", 33, Int);
 
-    list<list<Int>> kept;
+    list<list<Int>> kept = list<list<Int>>::to_fill();
     // L35: for i in range(n):
     //          kept.append([i, i + 1])
     //          if len(kept) > 100:
@@ -132,7 +132,7 @@ list<str> names(py::Traceback* tb)
 {
     SNK_DEF("names", 42, list<str>);
 
-    list<str> comp;  SNK_ROOTS(comp);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp);
     // L43: [frame.name for frame in traceback.extract_tb(tb)]
     list<::snk::traceback::FrameSummary*> extract_tb_1 =
             ::snk::traceback::extract_tb(tb, Optional<Int>{py::nothing});  SNK_CHECK(43);
@@ -148,7 +148,7 @@ void main()
 {
     SNK_DEF("main", 46, void);
 
-    list<Report*> comp;
+    list<Report*> comp = list<Report*>::to_fill();
             SNK_ROOTS(comp, (list<Report*>) reports, (set<str>) comp_2, (Report*) r_3,
                     (list<str>) names_1);
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(47);

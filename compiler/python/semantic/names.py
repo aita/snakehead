@@ -146,7 +146,7 @@ def cpp(name: str) -> str:
 
 
 def type_cpp(name: str, hidden_types: dict[str, bool]) -> str:
-    """The C++ name of a class or an Enum. `hidden_types`: the C++ names that something inside a struct or a function of
+    """The C++ name of a class or an Enum. `hidden_types`: the C++ names (those of its module) that something inside a struct or a function of
     the program has too."""
     n = cpp(name)
     return f"{HIDDEN_PREFIX}type_{spell(name)}" if n in hidden_types else n

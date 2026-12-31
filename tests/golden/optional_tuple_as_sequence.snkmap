@@ -19,19 +19,19 @@ f 91 99 24 <lambda>
 170 20 for i, b in enumerate(r.names):
 186 21 print(i, b)
 193 22 print(tuple(r.names), r.names + (9,), r.names * 2, list(zip(r.names, "abc")), list(reversed(r.names)))
-226 23 p, q, s = r.names
-237 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
-g 248
-249 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
-273 25 empty = Row()
-274 26 try:
-276 27 print(len(empty.names))
-l 275 279
-281 29 print(e)
-l 280 283
-f 103 284 1 <module>
-288 16 r = Row().fill(3)
-g 341
-342 16 r = Row().fill(3)
-g 344
-345 16 r = Row().fill(3)
+225 23 p, q, s = r.names
+254 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+g 265
+266 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+290 25 empty = Row()
+291 26 try:
+293 27 print(len(empty.names))
+l 292 296
+298 29 print(e)
+l 297 300
+f 103 301 1 <module>
+305 16 r = Row().fill(3)
+g 358
+359 16 r = Row().fill(3)
+g 361
+362 16 r = Row().fill(3)

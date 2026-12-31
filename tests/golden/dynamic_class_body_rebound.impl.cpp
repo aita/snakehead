@@ -156,7 +156,7 @@ void snk_h_top()
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_take = py::stored_global<Any>(tmp_4);
             SNK_CHECK(15);
     // L16: take = lambda self, n: [self.rate, n]
-    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Shop.<lambda>", ps, 2}; return &info; }(),

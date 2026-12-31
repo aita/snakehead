@@ -48,7 +48,7 @@ list<str> pieces(list<str> names, Int upto)
 {
     SNK_DEF("pieces", 13, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     // L15: for i in range(upto):
     //          out.append(f"{i} {two([i, 2])}")
     //          out.append(str(i) + "/" + one(i))
@@ -185,7 +185,7 @@ void main()
                             str one_2 = fstring_counter_and_call::one(i);  SNK_CHECK(29);
                             str value_3 = py::format(tmp_2, " ", one_2, " ", i);
                                     SNK_KEEP(value_3); SNK_CHECK(29);
-                            list<str> comp;  SNK_KEEP(comp);
+                            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                             for (std::int64_t k_2 = 0; k_2 < j; ) {  SNK_GC_POLL(29);
                                 const std::int64_t k_end_1 = py::range_block_end(k_2, j, 1);
                                 for (; k_2 < k_end_1; k_2++) {  SNK_GC();
@@ -207,15 +207,15 @@ void main()
     // L30: print(pieces(names, 3))
     list<str> pieces_1 = fstring_counter_and_call::pieces(names, 3);  SNK_CHECK(30);
     py::print(pieces_1);  SNK_CHECK_GC(30);
-    Int i_from_1 =
+    Int i_from_2 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }());
-    Int i_to_1 =
+    Int i_to_2 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {2u, 0u, 16u}}; return py::bigint::constant_int(k); }());
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
             SNK_KEEP(i_range_1); SNK_GC();
     for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
         // L32: print(f"{i} {one(i)}")

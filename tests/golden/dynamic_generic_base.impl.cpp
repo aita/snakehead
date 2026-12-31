@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_generic_base {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object;
 
 // L18: def v(self) -> int:
 SNK_SMALL Int C::v()
@@ -29,15 +29,16 @@ std::tuple<Int, Int, bool, Int> f(B* o)
 {
     SNK_DEF("f", 22, std::tuple<Int, Int, bool, Int>);
 
+    static constinit const py::dyn::Site site_v_1{"v"};
+    static constinit const py::dyn::Site site_zz_1{"zz"};
     // L23: return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
     Int v_1 = o->v();
-    Int w_1 = o->w();  SNK_CHECK(23);  SNK_ROOTS(o, v_1, w_1, (Any) tmp_1);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("v"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Int w_1 = o->w();  SNK_CHECK(23);  SNK_ROOTS(o, v_1, w_1);
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_v_1, py::box(o)));
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::unbox_bool(tmp_1, nullptr);  SNK_CHECK_GC(23);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(o), py::box(str("zz")), py::box(Int(1))});
-            SNK_DROP(o, tmp_1); SNK_CHECK(23); SNK_GC_WITH(tmp_3);
+    Any tmp_3 = py::dyn::getattr_or(site_zz_1, py::box(o), py::box(Int(1)));
+            SNK_DROP(o); SNK_CHECK(23); SNK_GC_WITH(tmp_3);
     Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(23); SNK_GC_WITH(tmp_4);
     return {v_1, w_1, tmp_2, tmp_4};
 }

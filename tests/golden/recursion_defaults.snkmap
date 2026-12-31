@@ -1,45 +1,45 @@
 snakehead-sourcemap 1
 file recursion_defaults.cppm recursion_defaults.py
 0 31 main()
-30 21 class Walk:
-43 34 class Steps:
+31 21 class Walk:
+44 34 class Steps:
 file recursion_defaults.impl.cpp recursion_defaults.py
 0 31 main()
-28 22 def go(self, n, seen=None):
-33 23 return seen if n == 0 else self.go(n - 1, seen)
-f 29 41 22 go
-44 37 def by_name(self, k, o=None):
-49 38 return (k, o) if k > 5 else self.by_name(k=k + 1)
-f 45 57 37 by_name
-60 40 def by_place(self, k, o=None):
-65 41 return (k, o) if k > 5 else self.by_place(k + 1)
-f 61 74 40 by_place
-77 5 def through(x, acc=None):
-81 6 if not x:
-82 7 return acc
-86 8 return through(x - 1, acc)
-f 78 89 5 through
-92 11 def grown(xs, acc=()):
-103 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
-f 93 119 11 grown
-122 15 def swapped(x, a=None, b=None):
-126 16 if not x:
-128 17 return a is b
-133 18 return swapped(x - 1, b, a)
-f 123 136 15 swapped
-139 26 def main():
-148 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
-f 140 164 26 main
-167 0 
-175 11 def grown(xs, acc=()):
-180 30 if __name__ == "__main__":
-183 44 print(Steps().by_name(1), Steps().by_place(1))
-f 168 188 1 <module>
-192 0 
-211 26 def main():
-g 237
-238 26 def main():
+30 22 def go(self, n, seen=None):
+35 23 return seen if n == 0 else self.go(n - 1, seen)
+f 31 43 22 go
+46 37 def by_name(self, k, o=None):
+51 38 return (k, o) if k > 5 else self.by_name(k=k + 1)
+f 47 59 37 by_name
+62 40 def by_place(self, k, o=None):
+67 41 return (k, o) if k > 5 else self.by_place(k + 1)
+f 63 76 40 by_place
+79 5 def through(x, acc=None):
+83 6 if not x:
+84 7 return acc
+88 8 return through(x - 1, acc)
+f 80 91 5 through
+94 11 def grown(xs, acc=()):
+105 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
+f 95 137 11 grown
+140 15 def swapped(x, a=None, b=None):
+144 16 if not x:
+146 17 return a is b
+152 18 return swapped(x - 1, b, a)
+f 141 154 15 swapped
+157 26 def main():
+166 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
+f 158 181 26 main
+184 0 
+192 11 def grown(xs, acc=()):
+197 30 if __name__ == "__main__":
+200 44 print(Steps().by_name(1), Steps().by_place(1))
+f 185 205 1 <module>
+209 0 
+228 26 def main():
 g 254
 255 26 def main():
-g 259
-260 26 def main():
+g 271
+272 26 def main():
+g 276
+277 26 def main():

@@ -118,7 +118,7 @@ template <class K, class V>
 struct Repo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, V> d{};
+    dict<K, V> d = snakehead::unfilled<snakehead::dict<K, V>>();
 
     // L47: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -198,7 +198,7 @@ template <class E>
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<E> xs{};
+    list<E> xs = snakehead::unfilled<snakehead::list<E>>();
 
     // L68: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -214,7 +214,7 @@ template <class E> SNK_SMALL void Bag<E>::init_()
 {
     SNK_DEF("__init__", 68, void);
 
-    this->xs = py::stored<list<E>>(this, list<E>());  SNK_GC_WITH(this);
+    this->xs = py::stored<list<E>>(this, list<E>::to_fill());
 }
 
 // L71: def add(self, x: E) -> int:
