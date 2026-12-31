@@ -401,6 +401,18 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
 (* [vm_flags]: what every unit of a program that holds the register VM is compiled with, its runtime too (Build) *)
 let vm_flags : string list ref = ref []
 
+(* The debug information of a unit. A release build with clang or GCC has -g1: the lines, and which call was
+   expanded where, which is all that a fatal error's report and a profiler read; the types and variables
+   of -g, of which an optimised build shows a debugger few, are a quarter of the time a release build
+   takes. -g as Emscripten's em++ has no such level, and on Windows, whose report DbgHelp makes.
+   Before SNAKEHEAD_CLANG_FLAGS, so that -g there asks for all of it. *)
+let debug_info t =
+  if not t.debug then [] else
+    match t.kind with
+    | Clang _ when Sys.win32 -> [ "-g"; "-gcodeview" ]
+    | Clang _ | Gcc _ when t.profile = Release -> [ "-g1" ]
+    | _ -> [ "-g" ]
+
 let extra_clang_flags () =
   !vm_flags @
   match Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS" with
@@ -492,8 +504,8 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   | Clang exe ->
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the error report would lose its line *)
-    let debug = (if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
-    let flags = clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () in
+    let debug = (if t.debug then no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    let flags = clang_flags @ opt_flags ~engine t @ gen_flags @ debug_info t @ extra_clang_flags () @ debug @ clang_modules () in
     (* [pch]: the runtime's headers, precompiled (the header form's; Build.runtime_pch) *)
     let pch_args = match pch with Some p -> [ "-include-pch"; p ] | None -> [] in
     if two_phase t ~interface ~modules then
@@ -504,13 +516,13 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     else [ step exe (flags @ pch_args @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
-    let debug = (if t.debug then "-g" :: gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
-    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    let debug = (if t.debug then gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ debug_info t @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
-    let debug = (if t.debug then "-g" :: no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    let debug = (if t.debug then no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     (* SNAKEHEAD_CLANG_FLAGS too: em++ is clang (the stress mode's defines, tests/corpus_test.py --stress) *)
-    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ emscripten_flags @ debug_info t @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = msvc_debug t ~modules obj @ check_define "/D" t @ int_mode_defines "/D" in
     let modules =
@@ -533,10 +545,10 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
   let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   match t.kind with
   | Clang exe ->
-    let debug = (if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    let debug = (if t.debug then no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     (* no -flto=thin: a precompiled header is no object to link, and clang 23 refuses it *)
     let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
-    [ { prog = exe; args = clang_flags @ opt @ extra_clang_flags () @ debug @ includes
+    [ { prog = exe; args = clang_flags @ opt @ debug_info t @ extra_clang_flags () @ debug @ includes
                    @ [ "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Msvc { cl; env } ->
     (* the header alone, by /FI: the source beside it is a comment *)
@@ -567,7 +579,7 @@ let c_compile_steps ?(library = false) ?(defines = []) t ~includes ~deps src obj
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   match t.kind with
   | Clang exe | Gcc exe | Emscripten exe ->
-    let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
+    let debug = debug_info t in
     let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
     [ step exe ([ "-x"; "c"; "-std=c11" ] @ (if library then [] else threads_define "-D") @ opt_flags t @ quiet_flags [ "-w" ] [] @ List.map (fun d -> "-D" ^ d) defines @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
                 @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
@@ -639,7 +651,7 @@ let cpu_key t =
    information or not, the debug checks or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
-  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
+  String.concat " " ([ t.name; compiler; "debug=" ^ String.concat "," (debug_info t); "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
                        "hash_seed=" ^ (match !hash_seed with Some n -> string_of_int n | None -> "none");
                        "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then ",host_keeps" else "") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_enters then ",host_enters" else ""); profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ cpu_key t @ extra_clang_flags ())

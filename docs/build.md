@@ -263,7 +263,10 @@ a host with a build of its own that includes a generated header needs the option
   `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
   for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
 - **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
-  `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a fatal error's report its line
+  `-gcodeview`; `/Zi` with MSVC) by default, and in a release build with clang or GCC on other systems `-g1`: the lines and
+  the calls expanded in place, without the types and the variables. A release build after an edit takes 20 to
+  33% less time with it than with `-g`, and its executable is a third as large; the instructions are the same but for
+  three functions of the runtime. `SNAKEHEAD_CLANG_FLAGS=-g` asks for all of it, for a debugger. It is what gives a fatal error's report its line
   numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
   lld what nothing refers to: `print("hello")` is 306 KB instead of 438, `tests/corpus/aobench.py` 434
