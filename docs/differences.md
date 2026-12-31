@@ -681,7 +681,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   standard library is an error that says so, but for exceptions, `Enum` and `Flag`. A class's `__dict__` has a `staticmethod`'s, a `classmethod`'s and a
   `property`'s entry as an object of its own kind, which `isinstance()` does not take for one; a value that dataclass() put there (`__dataclass_fields__`) is an error to read, and a name given
   with `setattr(type(self), ...)` is not in it. `__subclasses__()` of a built-in type is an error. `dir()` of a module and without an argument is not supported.
-- `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
+- `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`) and set by a name written out (`globals()["x"] = v`): a module, `__name__` and the like are a
   TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
   `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `wraps`, `accumulate`, `chain`, `groupby`, `starmap`,

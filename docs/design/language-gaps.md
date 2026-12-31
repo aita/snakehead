@@ -56,6 +56,8 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | in a class's body: `...`, a first parameter of any name or none (`*args`), `staticmethod(f)` and `classmethod(f)`, a function that the body calls or decorates with, `m.x = v` of a method; `s = super()` | `syntax/class_forms.ml` |
 | descriptors: `__get__`, `__set__`, `__delete__`, `__set_name__`, as a method's decorator too; attributes that a class's decorator or a `__set_name__` stores in the class; a property that `__init__` sets | `syntax/descriptors.ml`, `stdlib/_dyn_descriptors.py`, `semantic/dynamic.ml` (`note_given`) |
 | `__setattr__`, `__delattr__`, `__getattribute__`; each of them and `__getattr__` given as a dict's method, a function or a lambda; `object.__setattr__(o, n, v)`; `__post_init__` of a frozen dataclass | `syntax/attribute_hooks.ml`, `stdlib/_dyn_attributes.py` |
+| `locals()` in a function; `globals()["x"] = v`; a variable that only functions bind (`global x`) | `syntax/locals_read.ml`, `stdlib/_dyn_vars.py` |
+| a call with fewer, more or other arguments than the function takes: a TypeError where it runs | `semantic/check.ml` (`wrong_arguments`) |
 | the rest of `enum`: `Flag` and `IntFlag` as values of dynamic code with every boundary, `__new__`, `_missing_`, `_generate_next_value_`, `_ignore_`, `nonmember()`, `unique()`, `verify()`, members from any expression, `A = B = 1`, `A, B = 1, 2` | `semantic/dynamic.ml` (`enum_class`), `stdlib/_enum.py`, `stdlib/_flags.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 
@@ -91,7 +93,7 @@ Async generators wait for an event loop, without which a program can drive one o
 | `...` as a value | 11 | small |
 | `sys.exc_info()`, `__hash__ = None`, `operator.__lt__`, keyword arguments to a function value | 25 | small |
 | loops and `if` in a class body | 28 | medium |
-| `__annotations__`, `__defaults__`, `__code__` of a function; `locals()` | 45 | medium |
+| `__annotations__`, `__defaults__`, `__code__` of a function | 30 | medium |
 | template strings (3.14) | 3 | medium |
 
 ## To be supported later

@@ -34,12 +34,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_11, (Any) tmp_14,
                     (Any) tmp_19, (Any) tmp_33, (Any) tmp_34);
     SNK_TRY {
-        // L22: obj, count = globals()[case]
+        // L22:  count = globals()[case]
         bool tmp_1 = py::dyn::eq(name, py::box(str("CASES")));  SNK_CHECK_GC(22);
         if (tmp_1) {
-            // L22:   obj, count = globals()[case]
+            // L22: obj, count = globals()[case]
             bool tmp_2 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_2) {
+                // L22:   obj, count = globals()[case]
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -128,6 +129,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
         if (tmp_15) {
             bool tmp_16 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_16) {
+                SNK_REQUIRE(py::var_is_set(dynamic_globals_read::snk_h_set_later,
+                        py::FaultKind::NameError, "name 'later' is not defined"), 22);  SNK_GC();
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;

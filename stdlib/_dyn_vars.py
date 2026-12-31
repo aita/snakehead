@@ -151,3 +151,14 @@ def object_dict(of):
             f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet"
         )
     return ObjectDict(of)
+
+
+def locals_of(variables):
+    """locals(): the function's variables that have a value, each with a function that reads it"""
+    values = {}
+    for name, read in variables:
+        try:
+            values[name] = read()
+        except NameError:
+            pass
+    return values

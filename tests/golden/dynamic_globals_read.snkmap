@@ -3,45 +3,45 @@ file dynamic_globals_read.cppm dynamic_globals_read.py
 32 15 class Shape:
 file dynamic_globals_read.impl.cpp dynamic_globals_read.py
 28 22 obj, count = globals()[case]
-g 101
-102 22 obj, count = globals()[case]
-g 121
-122 22 obj, count = globals()[case]
-g 155
-156 22 obj, count = globals()[case]
-l 37 219
-l 220 221
-f 29 230 22 _dyn_global
-237 11 def double(x):
-242 12 return 2 * x
-f 238 244 11 double
-247 19 def run(cases):
-253 20 out = []
-264 21 for case in cases:
-268 22 obj, count = globals()[case]
-275 23 out.append((obj, range(count)))
-282 24 return out
-f 248 283 19 run
-286 27 def ask(name):
-293 28 try:
-295 29 return globals()[name]
-l 294 299
-302 31 return "KeyError", e.args
-l 300 307
-308 28 try:
-f 287 311 27 ask
-314 0 
-334 6 EMPTY = ({}, 20)
-338 7 SMALL = ({"a": 1}, 10)
-342 8 CASES = ["EMPTY", "SMALL"]
-344 16 sides = 4
-348 34 print(run(CASES), run("EMPTY SMALL".split()))
-357 35 print(ask("double")(4), ask("Shape").sides, ask("nothing"), ask("later"))
-371 36 later = 5
-375 37 print(ask("later"), globals().get("later"), globals().get("missing"), globals().get("missing", 3))
-385 38 for name in ["later", "missing", "EMPTY"]:
-396 39 print(name in globals(), name not in globals())
-407 40 SMALL = 3
-409 41 print(ask("SMALL"), sys.maxsize > 0)
-f 315 412 1 <module>
-416 0 
+g 102
+103 22 obj, count = globals()[case]
+g 122
+123 22 obj, count = globals()[case]
+g 158
+159 22 obj, count = globals()[case]
+l 37 222
+l 223 224
+f 29 233 22 _dyn_global
+240 11 def double(x):
+245 12 return 2 * x
+f 241 247 11 double
+250 19 def run(cases):
+256 20 out = []
+267 21 for case in cases:
+271 22 obj, count = globals()[case]
+278 23 out.append((obj, range(count)))
+285 24 return out
+f 251 286 19 run
+289 27 def ask(name):
+296 28 try:
+298 29 return globals()[name]
+l 297 302
+305 31 return "KeyError", e.args
+l 303 310
+311 28 try:
+f 290 314 27 ask
+317 0 
+337 6 EMPTY = ({}, 20)
+341 7 SMALL = ({"a": 1}, 10)
+345 8 CASES = ["EMPTY", "SMALL"]
+347 16 sides = 4
+351 34 print(run(CASES), run("EMPTY SMALL".split()))
+360 35 print(ask("double")(4), ask("Shape").sides, ask("nothing"), ask("later"))
+374 36 later = 5
+378 37 print(ask("later"), globals().get("later"), globals().get("missing"), globals().get("missing", 3))
+388 38 for name in ["later", "missing", "EMPTY"]:
+399 39 print(name in globals(), name not in globals())
+410 40 SMALL = 3
+412 41 print(ask("SMALL"), sys.maxsize > 0)
+f 318 415 1 <module>
+419 0 
