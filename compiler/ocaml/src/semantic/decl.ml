@@ -1120,6 +1120,11 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
          error loc "the generic class %s needs its type arguments here: %s[%s]" b b (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) bc.tparams));
        if Hashtbl.mem Types.dynamic_mods cls.cmod && cls.cmod <> Dynamic.enum_module && cls.cmod <> Syntax.Module_stores.re_flags && Dynamic.is_enum_base bc && not (Hashtbl.mem Dynamic.own_enums (!Syntax.Diag.file, cls.cname)) then
          error loc "an Enum derived from another module's (%s) is not supported in dynamic code yet: derive it from Enum" b;
+       (* (by the names: a method that nothing is known to call is not declared) *)
+       if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
+         List.iter (fun (h, _) -> if Syntax.Attribute_hooks.above h bc.cname then
+             error loc "a class of typed code below %s, which has a %s, is not supported yet: mark the module as dynamic code (# snakehead: dynamic)" b h)
+           Syntax.Attribute_hooks.methods;
        cls.base <- Some bc
      | _ -> error loc "unknown base class %s" b)
    | [ ({ desc = A.Subscript _; loc } as b) ] -> generic_base menv cls loc b
