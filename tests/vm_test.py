@@ -586,7 +586,7 @@ def repl_files(cmd: list[str], env: dict[str, str]) -> int:
     failures = 0
     where = ROOT / "tests" / "vm" / "repl_files"
     for name, text in AFTER_FILES.items():
-        vm = subprocess.run([*cmd, name, "a", "b"], input=text, capture_output=True, text=True, cwd=where, env=env, timeout=600)
+        vm = subprocess.run([*cmd, name, "--", "a", "b"], input=text, capture_output=True, text=True, cwd=where, env=env, timeout=600)
         py = subprocess.run([sys.executable, "-q", "-i", name, "a", "b"], input=text, capture_output=True, text=True, cwd=where, timeout=60)
         got, want = prompt_output(vm), prompt_output(py)
         # (CPython reports the SystemExit it goes on after)
