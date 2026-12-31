@@ -20,38 +20,27 @@ f 40 44 7 twice
 56 15 return "some"
 f 48 57 11 maybe
 59 30 double: Any = lambda n: n * 2
-f 60 66 30 <lambda>
-68 31 show: Any = lambda n: f"<{n}>"
-f 69 73 31 <lambda>
-75 32 say: Any = lambda s: print(s)
-f 76 80 32 <lambda>
-83 26 def main() -> None:
-94 27 t: Any = twice
-g 100
-101 27 t: Any = twice
-106 28 m: Any = maybe
-107 29 b: Any = Box
-108 30 double: Any = lambda n: n * 2
-g 112
-113 30 double: Any = lambda n: n * 2
-114 31 show: Any = lambda n: f"<{n}>"
-115 32 say: Any = lambda s: print(s)
-119 33 for r in (t(double, 5), m(None), m(say)):
-127 34 if isinstance(r, (int, str)):
-128 35 print(r)
-134 36 x: Any = b('box')
-147 37 r2: Any = x.show(show)
-148 39 print(r2)
-149 40 for bad in (3, "x"):
-152 41 try:
-153 42 t(bad, 1)
-l 153 154
-155 44 print("TypeError")
-l 155 156
-f 84 159 26 main
-162 47 main()
-f 163 167 1 <module>
-g 218
-219 47 main()
-g 222
-223 47 main()
+64 31 show: Any = lambda n: f"<{n}>"
+f 65 69 31 <lambda>
+71 32 say: Any = lambda s: print(s)
+f 72 76 32 <lambda>
+79 26 def main() -> None:
+89 27 t: Any = twice
+90 28 m: Any = maybe
+91 29 b: Any = Box
+92 30 double: Any = lambda n: n * 2
+93 31 show: Any = lambda n: f"<{n}>"
+94 32 say: Any = lambda s: print(s)
+98 33 for r in (t(double, 5), m(None), m(say)):
+107 34 if isinstance(r, (int, str)):
+108 35 print(r)
+114 36 x: Any = b('box')
+127 37 r2: Any = x.show(show)
+128 39 print(r2)
+f 80 129 26 main
+132 42 main()
+f 133 137 1 <module>
+g 188
+189 42 main()
+g 192
+193 42 main()

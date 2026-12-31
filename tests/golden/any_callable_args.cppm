@@ -45,7 +45,7 @@ SNK_SMALL str maybe(fn<void(str)> f);
 
 // L30: lambda n:
 struct lambda_closure_0 {
-    Any operator()(Any n);
+    Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -74,7 +74,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L47: main()
+// L42: main()
 void snk_h_start();
 
 }  // namespace snk::any_callable_args

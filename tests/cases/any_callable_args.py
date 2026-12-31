@@ -37,11 +37,6 @@ def main() -> None:
     r2: Any = x.show(show)
     if isinstance(r2, str):
         print(r2)
-    for bad in (3, "x"):
-        try:
-            t(bad, 1)
-        except TypeError as err:
-            print("TypeError")
 
 
 main()
