@@ -27,6 +27,16 @@ let in_loop_copy l = l.col >= loop_copies * copy_columns
    one add theirs. Which of them [l] is in, 0 for none; a loop's copy in one is in it too *)
 let first_constant_copy = 200 and constant_copies_apart = 50
 let constant_copy l = let k = (l.col / copy_columns) mod loop_copies in if k < first_constant_copy then 0 else 1 + ((k - first_constant_copy) / constant_copies_apart)
+(* ... and those of a class for what its objects hold (Semantic.Class_copies): between them there is room for the numbers of the copies
+   of a method of one, up to those of a loaded module's second forms *)
+let class_copy i = 2200 + (i * 600)
+let most_class_copies = 7
+(* [l] without the number of a function's copy, in the copy of the class that it is in *)
+let in_class_copy l =
+  let k = l.col / copy_columns mod loop_copies in
+  if k < first_constant_copy || k >= second_forms then l
+  else let own = if k < class_copy 0 then 0 else k - ((k - class_copy 0) mod 600) in
+    let back = (k - own) * copy_columns in { l with col = l.col - back; end_col = l.end_col - back }
 let written l = { l with col = l.col mod copy_columns; end_col = l.end_col mod copy_columns }
 (* ... in the copy for a constant that it is in *)
 let written_there l =

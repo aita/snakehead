@@ -606,6 +606,10 @@ let () = site_ := (fun u l x -> site ~ictx:x u l 12)
 (* The classes and functions whose objects are kept apart, by their places: found by a first solving without *)
 let split_classes : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
 let split_fns : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
+(* ... and of these the functions that are given such an object and give one back: one that a method of an object calls is the object's, as
+   its methods are. The places that call each copy so *)
+let split_passes : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
+let passed : (int * int, int) Hashtbl.t = Hashtbl.create 16
 let max_contexts = 1024 and max_of_class = 48
 
 (* The context of what the call at [at] makes, in the function looked at: the call's place and that of the
@@ -1360,7 +1364,15 @@ and call_value ?at ?way v pos kw ~star =
     Top
   end
   else joins (List.map (function
-      | Fn f -> call_fn ?way (if (fn_of f).fsplit then inst_at f (made_at (-1)) else f) pos kw ~star
+      | Fn f ->
+        let g = fn_of f and st = s () in
+        let caller = if st.cur >= 0 then st.fns.(st.cur).ictx else 0 in
+        call_fn ?way (if not g.fsplit then f
+                      else match at with
+                        | Some p when caller <> 0 && Hashtbl.mem split_passes (g.u.cname, g.loc) ->
+                          if not (List.mem p (Hashtbl.find_all passed (f, caller))) then Hashtbl.add passed (f, caller) p;
+                          inst_at f caller
+                        | _ -> inst_at f (made_at (-1))) pos kw ~star
       | Bound (c, x, f) -> call_fn ?way (inst f x) (one (Obj (c, x)) :: pos) kw ~star
       | Bound_cls (c, f) -> call_fn ?way (if (fn_of f).fsplit then inst_at f (made_at (-1)) else f) (one (Cls c) :: pos) kw ~star
       | Cls c ->
@@ -2931,7 +2943,7 @@ let type_name = function
    where that can tell: contexts are the costly part. *)
 let choose () =
   let s = s () in
-  Hashtbl.reset split_classes; Hashtbl.reset split_fns;
+  Hashtbl.reset split_classes; Hashtbl.reset split_fns; Hashtbl.reset split_passes; Hashtbl.reset passed;
   let rec wide depth v = match v with
     | Top -> true
     | Of x ->
@@ -2962,7 +2974,18 @@ let choose () =
       if Hashtbl.mem chosen c && g.id = f && (g.cls = None || g.kind = Static || g.kind = Class_method) && not (g.gen || g.ext || g.u.std)
          && (match g.body with Def d -> not (has_class d.body) | _ -> false)
          && (match (place (Ret f)).v with Of x -> S.mem (Obj (c, 0)) x | Top -> false) then
-        Hashtbl.replace split_fns (g.u.cname, g.loc) ()) s.makes
+        Hashtbl.replace split_fns (g.u.cname, g.loc) ()) s.makes;
+  (* (a function outside a class that is given such an object, or a part of one, and gives one back: `minimum(node)` of a tree's nodes) *)
+  for id = 0 to s.nfns - 1 do
+    let g = fn_of id in
+    let of_chosen v = match v with Of x -> S.exists (function Obj (c, _) -> Hashtbl.mem chosen c | _ -> false) x | Top -> false in
+    if g.orig = id && g.reached && g.cls = None && g.parent = None && not (g.gen || g.ext || g.u.std || g.as_value)
+       && (match g.body with Def d -> not (has_class d.body) | _ -> false) && of_chosen (place (Ret id)).v
+       && List.exists (fun (x : A.arg) -> of_chosen (place (Var (id, x.name))).v) (all_params (args_of g)) && not (Hashtbl.mem split_fns (g.u.cname, g.loc)) then begin
+      Hashtbl.replace split_fns (g.u.cname, g.loc) ();
+      Hashtbl.replace split_passes (g.u.cname, g.loc) ()
+    end
+  done
 
 (* The sets of a solving with contexts, by the names of the program: a function's over its copies, a field's over
    the contexts of its class, a list's items over the copies of its place *)
@@ -3003,7 +3026,7 @@ let kept_apart : (unit_in list -> unit) ref = ref ignore
 
 let solve (units : unit_in list) =
   let t0 = Sys.time () in
-  Hashtbl.reset split_classes; Hashtbl.reset split_fns; copies := 0;
+  Hashtbl.reset split_classes; Hashtbl.reset split_fns; Hashtbl.reset split_passes; Hashtbl.reset passed; copies := 0;
   solve1 units;
   plain_state := !st;
   if contexts () then begin
@@ -3015,7 +3038,7 @@ let solve (units : unit_in list) =
         copies := Hashtbl.length (s ()).insts;
         !kept_apart units;
         project ()
-      with Too_much -> Hashtbl.reset split_classes; Hashtbl.reset split_fns; copies := -1; st := !plain_state
+      with Too_much -> Hashtbl.reset split_classes; Hashtbl.reset split_fns; Hashtbl.reset split_passes; Hashtbl.reset passed; copies := -1; st := !plain_state
     end
   end;
   full_state := !st;
@@ -3638,7 +3661,7 @@ let doubted f =
       let a, b, c = states in
       st := a; plain_state := b; full_state := c;
       put split_classes classes; put split_fns fns) (fun () ->
-      Hashtbl.reset split_classes; Hashtbl.reset split_fns;
+      Hashtbl.reset split_classes; Hashtbl.reset split_fns; Hashtbl.reset split_passes; Hashtbl.reset passed;
       doubt := true;
       solve1 !solved_units;
       full_state := !st;

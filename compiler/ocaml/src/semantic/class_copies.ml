@@ -21,9 +21,8 @@ module C = Const_params
 open Flow
 
 let off = Sys.getenv_opt "SNAKEHEAD_CLASS_COPIES" = Some "0"
-let most = 4   (* (kinds of one class) *)
+let most = A.most_class_copies   (* (kinds of one class) *)
 let first_number = 901
-let columns i = 3000 + (i * A.constant_copies_apart)   (* (the places of the copy's text: apart from those of any other copy) *)
 
 (* Lifetime of these: one program. A copy: its number (0: the class itself), its name, and the bases that it derives from in place of
    those written. By the file as errors name it, and the place of the class or the def *)
@@ -38,6 +37,8 @@ let barred = ref false   (* (the program did not pass with them) *)
 let ready = ref false   (* (found, and not in the trees yet) *)
 let reset () = Hashtbl.reset copies; Hashtbl.reset calls; Hashtbl.reset imports; decided := false; ready := false
 let any () = Hashtbl.length copies > 0
+(* Whether the class at a place has copies, or is one *)
+let has_copies file (l : A.loc) = match Hashtbl.find_opt copies (file, A.written l) with Some (_ :: _ :: _) -> true | _ -> false
 
 let variant n i = if i = 0 then n else Printf.sprintf "%s$%d" n (first_number + i - 1)
 
@@ -63,7 +64,7 @@ let module_ ~file (m : A.module_) : A.module_ =
               else begin
                 Hashtbl.replace Syntax.Diag.shown_names c.name n;
                 Syntax.Ctxmgr.name_source ~file c.name s.sloc.line n;
-                List.hd (Syntax.Decorate.copy_body (columns c.index) [ s' ])
+                List.hd (Syntax.Decorate.copy_body (A.class_copy c.index) [ s' ])
               end) cs in
       match s.s with
       | A.ClassDef c ->
@@ -134,7 +135,7 @@ let used (units : unit_in list) : (string, unit) Hashtbl.t option =
 (* -- which places go together -- *)
 
 (* What a place holds, by kinds: the topmost class of the program above an object's, a built-in type, and for a container the
-   same of its items. Of an object that the one asked about has made itself, the entry of a dictionary, its fields too
+   same of its items. Of an object that the one asked about has made itself, the entry of a dictionary, or that the same object made, its fields too
    ([own], by the class and the context, where it is one) *)
 type kind = Kind of string * kind list list
 
@@ -231,7 +232,9 @@ let decide (units : unit_in list) used =
   Hashtbl.iter (fun k (p : place) ->
       if not (of_whichever k) then begin
         List.iter (fun (c, x) -> if x = 0 && (cls_of c).split then (if !Dynamic.why && not (Hashtbl.mem whole c) then prerr_endline (Printf.sprintf "class copies: %s of whichever place, in %s" (cls_of c).cdef.cname (key_text k)); Hashtbl.replace whole c ())) (objs p.v);
-        together (known (objs p.v))
+        let os = known (objs p.v) in
+        if Sys.getenv_opt "DBGK" <> None && List.length os > 1 && List.exists (fun (c,_) -> (cls_of c).cdef.cname = Sys.getenv "DBGK") os then prerr_endline ("MEET " ^ key_text k ^ " " ^ String.concat " " (List.map (fun (_, x) -> string_of_int x) os));
+        together os
       end) s.places;
   Hashtbl.iter (fun c () -> together (List.filter (fun (d, _) -> d = c) all)) whole;
   (* the fields of an object *)
@@ -241,7 +244,10 @@ let decide (units : unit_in list) used =
   Hashtbl.iter (fun (_, a) y -> Hashtbl.replace made_by y a) s.ctxs;
   let sig_of o =
     let c, x = o in
-    let own (d, y) = if d <> c && Hashtbl.mem objects (d, y) && Hashtbl.find_opt made_by y = Hashtbl.find_opt s.ctx_site x then Some (List.sort_uniq compare (Hashtbl.find_all fields (d, y))) else None in
+    let own (d, y) = if d <> c && Hashtbl.mem objects (d, y)
+                             && (match Hashtbl.find_opt made_by y with
+                                 | None | Some (-1) -> false
+                                 | by -> by = Hashtbl.find_opt s.ctx_site x || by = Hashtbl.find_opt made_by x) then Some (List.sort_uniq compare (Hashtbl.find_all fields (d, y))) else None in
     List.sort compare (List.map (fun n -> (n, kinds ~own 0 (place (Field (c, x, n))).v)) (Hashtbl.find_all fields o)) in
   let join_sigs a b =
     List.sort compare (List.map (fun (n, k) -> match List.assoc_opt n b with Some k' -> (n, joined k k') | None -> (n, k)) a @ List.filter (fun (n, _) -> not (List.mem_assoc n a)) b) in
@@ -289,6 +295,20 @@ let decide (units : unit_in list) used =
   let stands x = match Hashtbl.find_opt stands x with
     | Some r -> r
     | None -> let r = (match place_of x with (Some p, a) -> Some (p, enclosing p a) | (None, _) -> None) in Hashtbl.replace stands x r; r in
+  (* the calls: of a function that is its caller's object's, each place that calls it so (Flow.passed), by that object *)
+  let stands (t, x) = match t with
+    | `Fn f when Hashtbl.mem passed (f, x) ->
+      List.filter_map (fun at -> match Hashtbl.find_opt site_at at with
+          | None -> None
+          | Some ((m, l) as p) ->
+            let node = match List.find_opt (fun c -> let k = cls_of c in k.top && k.cu.cname = m && inside l k.cloc) (List.init s.ncls Fun.id) with
+              | Some c when copyable.(c) -> Some [ Of_class (c, x) ]
+              | Some _ -> None
+              | None -> (match List.find_opt (fun (g, y) -> y = x && (fn_of g).u.cname = m && inside l (fn_of g).loc) fn_places with
+                  | Some (g, _) when fn_ok g -> Some [ Of_fn (g, x) ]
+                  | _ -> None) in
+            Some (p, node)) (Hashtbl.find_all passed (f, x))
+    | _ -> Option.to_list (stands x) in
   let things = List.map (fun (c, x) -> (`Object c, x)) all @ List.map (fun (f, x) -> (`Fn f, x)) fn_places in
   let unite_things (a, x) (b, y) = match a, b with
     | `Object c, `Object d -> unite_objects (c, x) (d, y)
@@ -306,6 +326,13 @@ let decide (units : unit_in list) used =
             | Tup (g, n) -> List.iter (fun i -> go (depth + 1) (Printf.sprintf "%s(%d)" way i) (place (Item (g, i))).v) (List.init n Fun.id)
             | _ -> ()) x in
     go 0 "" v; !out in
+  (* the objects that the names of each copy of a function hold, and its result ("") *)
+  let locals =
+    let by_id = Hashtbl.create 64 in
+    Hashtbl.iter (fun k (p : place) ->
+        let note i n = match known (objs p.v) with [] -> () | os -> Hashtbl.add by_id i (n, os) in
+        match k with Var (i, n) -> note i n | Ret i -> note i "" | _ -> ()) s.places;
+    List.sort compare (Hashtbl.fold (fun key i acc -> (key, List.sort compare (Hashtbl.find_all by_id i)) :: acc) s.insts []) in
   let first tbl key o = match Hashtbl.find_opt tbl key with Some o' -> Some o' | None -> Hashtbl.replace tbl key o; None in
   let settle () =
     changed := true;
@@ -325,30 +352,45 @@ let decide (units : unit_in list) used =
               let key = if copyable.(b) then root (Of_class (b, x)) else Of_class (b, -1) in
               if b = c || copyable.(b) then
                 List.iter (fun n -> List.iter (fun (way, o) -> match first held (key, n, way) o with Some o' -> unite_objects o o' | None -> ()) (paths (place (Field (c, x, n))).v)) (Hashtbl.find_all fields (c, x))) (cls_of c).mro) all;
+      (* what the parameters and locals of one copy hold *)
+      let named = Hashtbl.create 64 in
+      List.iter (fun ((m, x), names) ->
+          let f = fn_of m in
+          let key = match f.cls with
+            | Some d when copyable.(d) -> root (Of_class (d, x))
+            | Some d -> Of_class (d, -1)
+            | None -> root (Of_fn (m, x)) in
+          List.iter (fun (n, os) -> List.iter (fun o -> match first named (key, m, n) o with Some o' -> unite_objects o o' | None -> ()) os) names) locals;
       (* what one call makes, in one copy of what it stands in *)
       let made = Hashtbl.create 64 in
-      List.iter (fun ((_, x) as t) -> match stands x with
-          | None -> ()
-          | Some (p, around) ->
-            let keys = match around with None | Some [] -> [ None ] | Some ns -> List.map (fun n -> Some (root n)) ns in
-            List.iter (fun k -> match first made (p, k) t with Some t' -> unite_things t t' | None -> ()) keys) things
+      List.iter (fun t -> List.iter (fun (p, around) ->
+          let keys = match around with None | Some [] -> [ None ] | Some ns -> List.map (fun n -> Some (root n)) ns in
+          List.iter (fun k -> match first made (p, k) t with Some t' -> unite_things t t' | None -> ()) keys) (stands t)) things
     done in
-  (* the functions: those places that call one together for which it makes the same *)
+  (* the functions: those places that call one together for which it makes, and is given, the same *)
   let merge_fns () =
     let inner (f, x) =
       let site = match Hashtbl.find_opt s.ctx_site x with Some g -> g | None -> -2 in
       List.sort_uniq compare (List.filter_map (fun (c, y) -> match place_of y with
           | (Some (m, l), a) when a = site && m = (fn_of f).u.cname && inside l (fn_of f).loc && copyable.(c) -> Some (l, root (Of_class (c, y)))
           | _ -> None) all) in
+    let inner ((f, x) as at) =
+      (inner at, List.concat_map (fun ((m, y), names) -> if m <> f || y <> x then [] else
+                                     List.concat_map (fun (n, os) -> List.concat_map (fun (c, y) -> List.map (fun b -> (n, b, root (Of_class (b, y)))) (family c)) os) names) locals) in
+    let as_one (i, a) (j, b) = i = j && List.for_all (fun (n, c, r) -> List.for_all (fun (m, d, q) -> n <> m || c <> d || r = q) b) a in
     ignore (List.fold_left (fun taken (f, x) ->
         let i = inner (f, x) in
-        match List.find_opt (fun (g, _, j) -> g = f && (i = j || not (fn_ok f))) taken with
+        match List.find_opt (fun (g, _, j) -> g = f && (as_one i j || not (fn_ok f))) taken with
         | Some (_, y, _) -> unite (Of_fn (f, x)) (Of_fn (f, y)); taken
         | None -> (f, x, i) :: taken) [] fn_places) in
-  settle ();
-  List.iter merge_alike classes;
+  let dbg w = if Sys.getenv_opt "DBGK" <> None then List.iter (fun c -> if (cls_of c).cdef.cname = Sys.getenv "DBGK" then
+      let rec t (Kind (n, ps)) = n ^ (if ps = [] then "" else "(" ^ String.concat "; " (List.map (fun ks -> String.concat "|" (List.map t ks)) ps) ^ ")") in
+      List.iter (fun (_, os) -> prerr_endline (w ^ " GROUP " ^ String.concat "," (List.map (fun (_, x) -> string_of_int x ^ "@" ^ (match place_of x with (Some (m, l), a) -> Printf.sprintf "%s:%d/%d" m l.A.line a | _ -> "?")) os) ^ " :: " ^ String.concat " " (List.map (fun (n, ks) -> n ^ "=" ^ String.concat "|" (List.map t ks)) (List.fold_left (fun acc o -> join_sigs acc (sig_of o)) [] os)))) (groups_of c)) classes in
+  dbg "0";
+  settle (); dbg "1";
+  List.iter merge_alike classes; dbg "2";
   merge_fns ();
-  settle ();
+  settle (); dbg "3";
   List.iter merge_alike classes;
   settle ();
   (* (too many kinds: all of them as one) *)
@@ -391,9 +433,7 @@ let decide (units : unit_in list) used =
         let g = fn_of f in
         Hashtbl.replace copies (display g.u, g.loc) (List.mapi (fun i _ -> { index = i; name = variant g.name i; bases = [] }) gs);
         List.iteri (fun i _ -> if i > 0 then Hashtbl.add imports g.name (variant g.name i)) gs) fn_copies;
-    List.iter (fun (t, x) -> match stands x with
-        | None -> ()
-        | Some ((m, l), around) ->
+    List.iter (fun (t, x) -> List.iter (fun ((m, l), around) ->
           let n, node = match t with
             | `Object c -> ((cls_of c).cdef.cname, Of_class (c, x))
             | `Fn f -> ((fn_of f).name, Of_fn (f, x)) in
@@ -403,12 +443,21 @@ let decide (units : unit_in list) used =
               | _ -> number node) in
           let file = match Hashtbl.find_opt s.by_cname m with Some u -> u.display | None -> "" in
           let ins = match around with None | Some [] -> [ 0 ] | Some ns -> List.sort_uniq compare (List.map number ns) in
-          if name <> n then List.iter (fun i -> Hashtbl.replace calls (file, l, i) name) ins) things
+          if name <> n then List.iter (fun i -> Hashtbl.replace calls (file, l, i) name) ins) (stands (t, x))) things
   end;
   if !Dynamic.why then begin
     let told (c, gs) = prerr_endline (Printf.sprintf "class copies: %s: %s" (cls_of c).cdef.cname (String.concat "; " (List.mapi (fun i (_, os) ->
         Printf.sprintf "%d made at %s" i (String.concat ", " (List.sort_uniq compare (List.map (fun (_, x) -> match place_of x with (Some (m, l), _) -> Printf.sprintf "%s:%d" m l.A.line | _ -> "?") os)))) gs))) in
-    List.iter told with_copies
+    List.iter told with_copies;
+    List.iter (fun f -> prerr_endline (Printf.sprintf "class copies: %s(): %s" (fn_of f).name
+                                         (match List.assoc_opt f fn_copies with
+                                          | Some gs -> string_of_int (List.length gs) ^ " copies"
+                                          | None -> if fn_ok f then "one kind" else "its name is used for more than calls"))) (List.sort_uniq compare (List.map fst fn_places));
+    List.iter (fun c -> let k = cls_of c in
+        if k.split && not (List.mem_assoc c with_copies) then
+          prerr_endline (Printf.sprintf "class copies: %s has none: %s" k.cdef.cname
+                           (if not copyable.(c) then "its name is used for more than calls, or its body has more than methods"
+                            else if Hashtbl.mem whole c then "an object of whichever place" else "one kind"))) (List.init s.ncls Fun.id)
   end
 
 (* Asked with the sets of the solving that keeps the objects apart, before they are put together by the program's names (Flow.solve) *)
