@@ -49,20 +49,20 @@ f 81 121 16 lam
 128 39 return str(e) + s
 f 124 132 38 g
 135 33 def direct() -> str:
-142 34 try:
-144 35 raise ValueError("d")
-l 143 145
-146 36 except ValueError as e:
-149 37 s = str(e)
-150 38 def g() -> str:
-152 40 t = g() + str(e)
-l 149 155
-156 36 except ValueError as e:
-l 156 157
-l 146 158
-159 41 return t
-f 136 160 33 direct
-163 44 g = ret_closure()
+145 34 try:
+147 35 raise ValueError("d")
+l 146 148
+149 36 except ValueError as e:
+152 37 s = str(e)
+153 38 def g() -> str:
+155 40 t = g() + str(e)
+l 152 158
+159 36 except ValueError as e:
+l 159 160
+l 149 161
+162 41 return t
+f 136 163 33 direct
+166 44 g = ret_closure()
 173 45 try:
 175 46 print(g())
 l 174 177
@@ -70,5 +70,5 @@ l 174 177
 l 178 179
 181 49 print(lam())
 184 50 print(direct())
-f 164 186 1 <module>
+f 167 186 1 <module>
 190 44 g = ret_closure()

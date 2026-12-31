@@ -32,12 +32,12 @@ SNK_SMALL void Counter::init_(Int n)
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((py::stack<Calc>) calc_obj, (py::stack<Counter>) counter_obj, (Calc*) c,
-            (str) label_1, (Int) total_1, (Counter*) k);
+    SNK_ROOTS((py::stack<Calc>) calc_obj, (py::stack<Counter>) counter_obj, (str) label_1,
+            (Int) total_1);
 
     py::stack<Calc> calc_obj;  SNK_KEEP(calc_obj);
     py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
-    Calc* c = calc_obj.make();  SNK_KEEP(c); SNK_GC();
+    Calc* c = calc_obj.make();  SNK_GC();
     py::print(c->twice<Int>(21), c->twice<double>(1.25));  SNK_CHECK_GC(38);
     // L39: print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
     double scale_1 = c->scale<Int, Int>(2, 3);  SNK_CHECK(39);
@@ -53,13 +53,13 @@ void main()
     double total_2 = c->total<double>(list<double>{0.5, 0.25});  SNK_CHECK(41);
     py::print(total_1, total_2);  SNK_CHECK_GC(41);
     // L42: print(c.last_of([1.5, 2.5]))
-    double last_of_1 = c->last_of<double>(list<double>{1.5, 2.5});  SNK_DROP(c); SNK_CHECK(42);
+    double last_of_1 = c->last_of<double>(list<double>{1.5, 2.5});  SNK_CHECK(42);
     py::print(last_of_1);  SNK_GC();
-    Counter* k = py::init(counter_obj.make(), 0);  SNK_KEEP(k); SNK_GC();
+    Counter* k = py::init(counter_obj.make(), 0);  SNK_GC();
     // L44: print(k.add(3), k.add(2.5), k.n)
     Int add_1 = k->add<Int>(3);
     double add_2 = k->add<double>(2.5);
-    py::print(add_1, add_2, k->n);  SNK_DROP(k); SNK_CHECK_GC(44);
+    py::print(add_1, add_2, k->n);  SNK_CHECK_GC(44);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

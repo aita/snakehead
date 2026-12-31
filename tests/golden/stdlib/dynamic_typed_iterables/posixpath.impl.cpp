@@ -43,19 +43,16 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
     std::uint64_t path_room = 0;
     path_room = 0;
     str path = ::snk::snakehead_files::fspath(a);
-            SNK_ROOTS_IN(py::ctx(), a, p, path,
-                    (std::variant<::snk::snakehead_files::PathLike*, str>) part, (str) b);
-    for (std::variant<::snk::snakehead_files::PathLike*, str> part : p) {  SNK_KEEP(part);
-        str b = ::snk::snakehead_files::fspath(part);  SNK_KEEP(b);
+    for (std::variant<::snk::snakehead_files::PathLike*, str> part : p) {
+        str b = ::snk::snakehead_files::fspath(part);
         if (b.startswith("/") || py::len(path) == 0) {
             path_room = 0;
-            path = b;  SNK_KEEP(path);
+            path = b;
         } else if (path.endswith("/")) {
-            path = py::own::append(path, path_room, b);  SNK_KEEP(path);
+            path = py::own::append(path, path_room, b);
         } else {
-            path = py::own::append(path, path_room, "/", b);  SNK_KEEP(path);
+            path = py::own::append(path, path_room, "/", b);
         }
-                SNK_DROP(b);
     }
     return py::own::share(path, path_room);
 }
@@ -91,8 +88,8 @@ str commonpath(Iterator<str>* paths)
     str elt;
     Iterator<str>* generator_1 = paths;
             SNK_ROOTS_IN(py::ctx(), paths, comp, elt, generator_1, (list<str>) names, (str) path,
-                    (str) path_item_1, (list<str>) comp_2, (list<str>) common,
-                    (py::shadow::ErasedWide) held, (str) path_item_2, (list<str>) comp_3);
+                    (list<str>) comp_2, (list<str>) common, (py::shadow::ErasedWide) held,
+                    (list<str>) comp_3);
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
@@ -106,7 +103,7 @@ str commonpath(Iterator<str>* paths)
             SNK_DROP(generator_1, comp, elt);
     bool absolute = names.unchecked(0).startswith("/");
     str path;  SNK_KEEP(path);
-    for (str path_item_1 : names) {  SNK_KEEP(path_item_1);
+    for (str path_item_1 : names) {
         path = path_item_1;  SNK_KEEP(path);
         if (path.startswith("/") != absolute) {
             // L302: raise ValueError("Can't mix absolute and relative paths")
@@ -126,7 +123,7 @@ str commonpath(Iterator<str>* paths)
     {
         auto&& held = names.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held);
-        for (str path_item_2 : held) {  SNK_KEEP(path_item_2);
+        for (str path_item_2 : held) {
             path = path_item_2;  SNK_KEEP(path);
             // L305: common = common[: _common(common, [c for c in path.split("/") if c and c !=
             //         "."])]
@@ -156,8 +153,7 @@ str commonprefix(Iterator<str>* m)
     str elt;
     Iterator<str>* generator_1 = m;
             SNK_ROOTS_IN(py::ctx(), m, comp, elt, generator_1, (list<str>) names, (str) s1,
-                    (str) s2, (py::shadow::ErasedWide) held, (str) counted410_16,
-                    (py::shadow::ErasedWide) held_2);
+                    (str) s2);
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
@@ -170,9 +166,9 @@ str commonprefix(Iterator<str>* m)
     str s2 = py::list_max(names);  SNK_KEEP(s2); SNK_DROP(names); SNK_CHECK(409);
     std::int64_t count410_16 = 0;
     {
-        auto&& held = s1.chars();  SNK_KEEP(held);
-        for (str counted410_16 : held) {  SNK_KEEP(counted410_16);
-            auto held_2 = std::pair<Int, str>{count410_16, counted410_16};  SNK_KEEP(held_2);
+        auto&& held = s1.chars();
+        for (str counted410_16 : held) {
+            auto held_2 = std::pair<Int, str>{count410_16, counted410_16};
             auto& [i, c] = held_2;
             count410_16 += 1;
             if (i >= py::len(s2) || c != s2.unchecked(i.value())) {

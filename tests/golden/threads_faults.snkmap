@@ -36,116 +36,116 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_faults.cppm threads_faults.py
 0 73 main()
 file threads_faults.impl.cpp threads_faults.py
 0 73 main()
 29 9 def refuse(k: int) -> None:
 33 10 big = 1 << (70 + k % 2)
-35 11 if k == 0:
-36 12 LIST.insert(big, 1)
-37 13 elif k == 1:
-38 14 LIST.pop(big)
-39 15 elif k == 2:
-40 16 LIST[big] = 1
-41 17 elif k == 3:
-43 18 print(LIST[-big])
-46 19 elif k == 4:
-47 20 del LIST[big]
-48 21 elif k == 5:
-50 22 print(LIST[:: big - big])
-53 23 elif k == 6:
-54 24 BYTES.insert(big, 1)
-55 25 elif k == 7:
-56 26 BYTES.pop(-big)
-57 27 elif k == 8:
-58 28 BYTES[big] = 1
-59 29 elif k == 9:
-61 30 print(BYTES[big])
-64 31 elif k == 10:
-65 32 del BYTES[big]
-66 33 elif k == 11:
-67 34 LIST.pop(100)
-68 35 elif k == 12:
-69 36 BYTES[0] = 300
-70 37 elif k == 13:
-71 38 LIST[::2] = [1]
-74 40 LIST.remove(1000)
-f 30 76 9 refuse
-79 43 def work(out: list[str]) -> None:
-83 44 big = 1 << 80
-87 45 for k in range(15):
-90 46 try:
-91 47 refuse(k)
-92 48 out.append(f"{k} went on")
-l 91 93
-94 50 out.append(f"{k} refused")
-l 94 95
-96 51 LIST.append(k)
-97 52 BYTES.append(k)
-98 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
-103 54 out.append("a slice")
-f 80 107 43 work
-110 57 def main() -> None:
-114 58 outs: list[list[str]] = [[] for _ in range(3)]
-126 59 ts = [Thread(target=work, args=(out,)) for out in outs]
-139 60 for t in ts:
-141 61 t.start()
-143 62 for t in ts:
-145 63 t.join()
-149 64 print(outs[0])
-157 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+34 11 if k == 0:
+35 12 LIST.insert(big, 1)
+36 13 elif k == 1:
+37 14 LIST.pop(big)
+38 15 elif k == 2:
+39 16 LIST[big] = 1
+40 17 elif k == 3:
+42 18 print(LIST[-big])
+45 19 elif k == 4:
+46 20 del LIST[big]
+47 21 elif k == 5:
+49 22 print(LIST[:: big - big])
+52 23 elif k == 6:
+53 24 BYTES.insert(big, 1)
+54 25 elif k == 7:
+55 26 BYTES.pop(-big)
+56 27 elif k == 8:
+57 28 BYTES[big] = 1
+58 29 elif k == 9:
+60 30 print(BYTES[big])
+63 31 elif k == 10:
+64 32 del BYTES[big]
+65 33 elif k == 11:
+66 34 LIST.pop(100)
+67 35 elif k == 12:
+68 36 BYTES[0] = 300
+69 37 elif k == 13:
+70 38 LIST[::2] = [1]
+73 40 LIST.remove(1000)
+f 30 75 9 refuse
+78 43 def work(out: list[str]) -> None:
+82 44 big = 1 << 80
+86 45 for k in range(15):
+89 46 try:
+90 47 refuse(k)
+91 48 out.append(f"{k} went on")
+l 90 92
+93 50 out.append(f"{k} refused")
+l 93 94
+95 51 LIST.append(k)
+96 52 BYTES.append(k)
+97 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
+102 54 out.append("a slice")
+f 79 106 43 work
+109 57 def main() -> None:
+113 58 outs: list[list[str]] = [[] for _ in range(3)]
+119 59 ts = [Thread(target=work, args=(out,)) for out in outs]
+137 60 for t in ts:
+139 61 t.start()
+141 62 for t in ts:
+143 63 t.join()
+147 64 print(outs[0])
+155 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+157 65 print(
+158 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
 159 65 print(
-160 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
-161 65 print(
-f 111 174 57 main
-177 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-183 5 LIST: list[int] = [1, 2, 3]
-184 6 BYTES = bytearray(b"abc")
-f 178 187 1 <module>
-191 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-207 57 def main() -> None:
-212 73 main()
+f 110 172 57 main
+175 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+181 5 LIST: list[int] = [1, 2, 3]
+182 6 BYTES = bytearray(b"abc")
+f 176 185 1 <module>
+189 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+205 57 def main() -> None:
+210 73 main()

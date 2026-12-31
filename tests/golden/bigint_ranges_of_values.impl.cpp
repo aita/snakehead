@@ -30,30 +30,29 @@ void show(Int what)
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
-            SNK_ROOTS(what, big, (bytes) tmp_1, (bytearray) tmp_2, (bytearray) b, (Int) tmp_3,
-                    (Int) tmp_4);
+            SNK_ROOTS(what, big, (bytearray) b);
     SNK_TRY {
         if (what == 0) {
             // L7: print(bytes([1, big]))
-            bytes tmp_1 = bytes::of_ints(list<Int>{1, big});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-            py::print(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
+            bytes tmp_1 = bytes::of_ints(list<Int>{1, big});  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+            py::print(tmp_1);  SNK_GC();
         } else if (what == 1) {
             // L9: print(bytearray([-big]))
             bytearray tmp_2 = bytearray::of_ints(list<Int>{-big});
-                    SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-            py::print(tmp_2);  SNK_DROP(tmp_2); SNK_GC();
+                    SNK_CHECK(9); SNK_GC_WITH(tmp_2);
+            py::print(tmp_2);  SNK_GC();
         } else {
-            bytearray b = py::unset<bytearray>();  SNK_KEEP(b);
+            bytearray b = py::unset<bytearray>();
             if (what == 2) {
-                b = bytearray::of_view(py::bytes_literal<"ab">());  SNK_KEEP(b);
+                b = bytearray::of_view(py::bytes_literal<"ab">());
                 SNK_REQUIRE(b.put(0, big), 12);  SNK_GC();
             } else if (what == 3) {
                 // L14: print(int("12", big))
-                Int tmp_3 = py::parse_int_base("12", big);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
+                Int tmp_3 = py::parse_int_base("12", big);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
                 py::print(tmp_3);  SNK_CHECK_GC(14);
             } else if (what == 4) {
                 // L16: print(int("12", -big))
-                Int tmp_4 = py::parse_int_base("12", -big);  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+                Int tmp_4 = py::parse_int_base("12", -big);  SNK_CHECK(16); SNK_GC_WITH(tmp_4);
                 py::print(tmp_4);  SNK_CHECK_GC(16);
             } else if (what == 5) {
                 // L18: print(big in b"ab")

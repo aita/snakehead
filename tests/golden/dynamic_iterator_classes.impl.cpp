@@ -61,10 +61,10 @@ bool M::exit_(const py::Descriptor* a, BaseException* b, py::Traceback*)
     py::Unrooted unrooted_;
     // L81: print("out", self.n, a is None, b)
     Int print_arg1 = this->n;
-    bool print_arg2 = a == none;  SNK_ROOTS(this, (str) print_text3);
+    bool print_arg2 = a == none;  SNK_ROOTS(this);
     py::print_with(" ", " ", "out", print_arg1, print_arg2);  SNK_CHECK_GC(81);
-    str print_text3 = py::exception_str_or_none(b);  SNK_KEEP(print_text3); SNK_CHECK_GC(81);
-    py::print(print_text3);  SNK_DROP(print_text3); SNK_CHECK_GC(81);
+    str print_text3 = py::exception_str_or_none(b);  SNK_CHECK(81); SNK_GC_WITH(print_text3);
+    py::print(print_text3);  SNK_CHECK_GC(81);
     this->n = 0;
     return false;
 }
@@ -80,11 +80,11 @@ bool Swallow::exit_(BaseException* value)
 {
     SNK_DEF("__exit__", 88, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) print_text1);
+    py::Unrooted unrooted_;
     // L89: print("swallows", value)
     py::print_with(" ", " ", "swallows");  SNK_GC();
-    str print_text1 = py::exception_str_or_none(value);  SNK_KEEP(print_text1); SNK_CHECK_GC(89);
-    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(89);
+    str print_text1 = py::exception_str_or_none(value);  SNK_CHECK(89); SNK_GC_WITH(print_text1);
+    py::print(print_text1);  SNK_CHECK_GC(89);
     return true;
 }
 
@@ -450,14 +450,14 @@ Int total(Int n)
     SNK_DEF("total", 50, Int);
 
     Int t = 0;
-    Int x;  SNK_ROOTS(n, t, x, (Iterator<Int>*) _snk_iterate_1, (Iterator<Int>*) generator_1);
+    Int x;  SNK_ROOTS(n, t, x, (Iterator<Int>*) generator_1);
     // L52: for x in R(n):
     //          if x == 7:
     //              break
     //          t += x
     Iterator<Int>* _snk_iterate_1 = py::init(py::make<R>(), n)->snk_u_ZuZuiter_Zu()->_snk_iterate();
-            SNK_KEEP(_snk_iterate_1); SNK_DROP(n); SNK_CHECK_GC(52);
-    Iterator<Int>* generator_1 = _snk_iterate_1;  SNK_KEEP(generator_1); SNK_DROP(_snk_iterate_1);
+            SNK_DROP(n); SNK_CHECK(52);
+    Iterator<Int>* generator_1 = _snk_iterate_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
             if (x == 7) {
@@ -480,9 +480,11 @@ Int f()
     Int result = 0;
     {
         auto&& held = py::init(py::make<M>(), 3);
+                SNK_ROOTS(result, (py::shadow::ErasedWide) held, (M*) m); SNK_KEEP(held);
         SNK_WITH(held, 98, M* m) {
+                    SNK_KEEP(m);
             Int v = m->n;
-            result = v + 1;
+            result = v + 1;  SNK_KEEP(result);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -500,10 +502,9 @@ void snk_h_top()
             (Int) k, (Iterator<Int>*) generator_1, (Int) sum_of_comp, (Int) elt,
             (Iterator<Int>*) generator_2, (list<Int>) comp_2, (Int) elt_2,
             (Iterator<Int>*) generator_3, (Int) max_of_comp, (Int) elt_3, (R*) _iter_1,
-            (Iterator<Int>*) generator_4, (Int) _next_1, (Int) _next_2, (Int) tmp_1,
-            (Iterator<Int>*) generator_5, (R*) _iter_2, (Iterator<Int>*) generator_6, (Int) tmp_2,
-            (py::shadow::ErasedWide) held, (Int) k_1, (py::shadow::ErasedWide) held_2, (M*) s_1,
-            (py::shadow::ErasedWide) held_3, (Int) z_1, (Int) grow_1, (str) name_1, (Int) grow_2,
+            (Iterator<Int>*) generator_4, (Int) _next_1, (Int) _next_2,
+            (Iterator<Int>*) generator_5, (R*) _iter_2, (Iterator<Int>*) generator_6, (Int) k_1,
+            (py::shadow::ErasedWide) held_2, (M*) s_1, (Int) z_1, (Int) grow_1,
             (py::shadow::ErasedWide) held_4, (Base*) each_item_1, (Base*) each_1);
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
@@ -513,7 +514,7 @@ void snk_h_top()
     py::stack<Base> base_obj;  SNK_KEEP(base_obj);
 
     // L59: print(total(4), total(20))
-    Int total_1 = dynamic_iterator_classes::total(4);  SNK_KEEP(total_1); SNK_CHECK_GC(59);
+    Int total_1 = dynamic_iterator_classes::total(4);  SNK_KEEP(total_1); SNK_CHECK(59);
     Int total_2 = dynamic_iterator_classes::total(20);  SNK_CHECK(59);
     py::print(total_1, total_2);  SNK_CHECK_GC(59);
     std::pair<Int, str> item60_4;  SNK_KEEP(item60_4);
@@ -605,7 +606,7 @@ void snk_h_top()
     Int _next_2 = dynamic_iterator_classes::r->snk_u_ZuZunext_Zu();
             SNK_KEEP(_next_2); SNK_CHECK(64);
     Iterator<Int>* _snk_iterate_5 = dynamic_iterator_classes::r->_snk_iterate();  SNK_CHECK(64);
-    Int tmp_1 = py::next_or(_snk_iterate_5, 9);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
+    Int tmp_1 = py::next_or(_snk_iterate_5, 9);  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
     py::print(_next_1, _next_2, tmp_1);  SNK_CHECK_GC(64);
     // L65: for x in r:
     //          print(x)
@@ -643,14 +644,14 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_6); SNK_CHECK(69);
     // L71: print(next(r, 9))
     Iterator<Int>* _snk_iterate_8 = dynamic_iterator_classes::r->_snk_iterate();  SNK_CHECK(71);
-    Int tmp_2 = py::next_or(_snk_iterate_8, 9);  SNK_KEEP(tmp_2); SNK_CHECK_GC(71);
+    Int tmp_2 = py::next_or(_snk_iterate_8, 9);  SNK_CHECK(71); SNK_GC_WITH(tmp_2);
     py::print(tmp_2);  SNK_CHECK_GC(71);
 
     // L103: print(f())
     Int f_1 = dynamic_iterator_classes::f();  SNK_CHECK(103);
     py::print(f_1);  SNK_CHECK_GC(103);
     {
-        auto&& held = swallow_obj.make();  SNK_KEEP(held); SNK_GC();
+        auto&& held = swallow_obj.make();  SNK_GC();
         SNK_WITH(held, 104, Int k_1) {
                     SNK_KEEP(k_1);
             dynamic_iterator_classes::k = py::stored_global<Int>(k_1);
@@ -666,7 +667,7 @@ void snk_h_top()
                     SNK_KEEP(s_1);
             dynamic_iterator_classes::s = py::stored_global<M*>(s_1);
             {
-                auto&& held_3 = swallow_obj_1.make();  SNK_KEEP(held_3); SNK_GC();
+                auto&& held_3 = swallow_obj_1.make();  SNK_GC();
                 SNK_WITH(held_3, 107, Int z_1) {
                             SNK_KEEP(z_1);
                     dynamic_iterator_classes::z = py::stored_global<Int>(z_1);
@@ -684,10 +685,10 @@ void snk_h_top()
     dynamic_iterator_classes::above = py::stored_global<Above*>(above_1);  SNK_CHECK(135);
     // L136: print(above.grow(3), above.name(), Base(5).grow(1), above.n)
     Int grow_1 = dynamic_iterator_classes::above->grow(3);  SNK_KEEP(grow_1); SNK_CHECK(136);
-    str name_1 = dynamic_iterator_classes::above->name();  SNK_KEEP(name_1); SNK_CHECK(136);
-    Int grow_2 = py::init(base_obj.make(), 5)->grow(1);  SNK_KEEP(grow_2); SNK_CHECK_GC(136);
-    py::print(grow_1, name_1, grow_2, dynamic_iterator_classes::above->n);
-            SNK_DROP(name_1); SNK_CHECK_GC(136);
+    str name_1 = dynamic_iterator_classes::above->name();  SNK_CHECK(136);
+    Int grow_2 = py::init(base_obj.make(), 5)->grow(1);
+            SNK_CHECK(136); SNK_GC_WITH(name_1, grow_2);
+    py::print(grow_1, name_1, grow_2, dynamic_iterator_classes::above->n);  SNK_CHECK_GC(136);
     // L137: xs = [Base(1), Above(2, 3)]
     Base* base_1 = py::init(py::make<Base>(), 1);
     Above* above_2 = py::init(py::make<Above>(), 2, 3);  SNK_CHECK(137);

@@ -36,9 +36,9 @@ SNK_SMALL str V::repr_()
 {
     SNK_DEF("__repr__", 11, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L12: return f"V({self.x})"
-    str value_1 = py::format("V(", this->x, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("V(", this->x, ")");  SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -79,9 +79,9 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 119, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L120: return str(self.x)
-    str tmp_1 = py::to_str(this->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
+    str tmp_1 = py::to_str(this->x);  SNK_CHECK(120); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -135,16 +135,16 @@ bool M::eq_(M* other)
 
     py::Unrooted unrooted_;
     std::int64_t act = this->act;
-    this->act = 0;  SNK_ROOTS(this, other, (dict<M*, Int>) item_1, (dict<M*, Int>) item_3);
+    this->act = 0;
     if (act == 1) {
         // L176: NOW[0].clear()
         dict<M*, Int> item_1 = py::unfilled<dict<M*, Int>>();
-        SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_1), 176);  SNK_KEEP(item_1);
+        SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_1), 176);  SNK_ROOTS(this, other, item_1);
         item_1.clear();  SNK_DROP(item_1); SNK_GC();
     } else if (act == 2) {
-        for (std::int64_t i = 0; i < 30; ) {  SNK_GC_POLL(178);
+        for (std::int64_t i = 0; i < 30; ) {  SNK_GC_WITH(this, other); SNK_POLL(178);
             const std::int64_t i_end_1 = py::range_block_end(i, 30, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(this, other);
                 // L179: NOW[0][M(100 + i)] = i
                 dict<M*, Int> item_2 = py::unfilled<dict<M*, Int>>();
                 SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_2), 179);
@@ -154,7 +154,7 @@ bool M::eq_(M* other)
     } else if (act == 3) {
         // L181: del NOW[0][self]
         dict<M*, Int> item_3 = py::unfilled<dict<M*, Int>>();
-        SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_3), 181);  SNK_KEEP(item_3);
+        SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_3), 181);  SNK_ROOTS(this, other, item_3);
         item_3.erase(this);  SNK_DROP(item_3); SNK_CHECK_GC(181);
     }
     return this->x == other->x;
@@ -172,10 +172,9 @@ void calls()
     SNK_DEF("calls", 27, void);
     SNK_ROOTS((py::stack<V>) v_obj, (V*) a, (V*) b, (V*) c, (dict<V*, Int>) d, (Int) item_1,
             (Int) item_2, (Int) item_3, (Int) item_4, (Optional<Int>) tmp_1, (Optional<Int>) tmp_2,
-            (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7, (dict<V*, Int>) e,
-            (dict<V*, Int>) tmp_12, (dict<V*, Int>) value_2, (dict<V*, Int>) snk_u,
-            (dict<V*, Int>) tmp_13, (dict<V*, Int>) tmp_14, (dict<V*, Int>) held47,
-            (dict<V*, Int>) comp, (py::shadow::ErasedWide) held, (V*) k, (dict<V*, Int>) held47_2);
+            (Int) tmp_3, (Int) tmp_4, (Int) tmp_6, (Int) tmp_7, (dict<V*, Int>) e,
+            (dict<V*, Int>) tmp_12, (dict<V*, Int>) snk_u, (dict<V*, Int>) held47,
+            (dict<V*, Int>) held47_2);
 
     py::stack<V> v_obj;  SNK_KEEP(v_obj);
     V* a = py::init(py::make<V>(), 1, 1);  SNK_KEEP(a);
@@ -207,7 +206,7 @@ void calls()
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(38);
     // L39: print(d.setdefault(b, 3), d.setdefault(V(5, 1), 3))
     Int tmp_4 = d.setdefault(b, 3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
-    Int tmp_5 = d.setdefault(py::init(py::make<V>(), 5, 1), 3);  SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
+    Int tmp_5 = d.setdefault(py::init(py::make<V>(), 5, 1), 3);  SNK_CHECK(39); SNK_GC_WITH(tmp_5);
     py::print(tmp_4, tmp_5);  SNK_CHECK_GC(39);
     // L40: print(d.pop(V(5, 1)), d.pop(V(6, 1), 9), a in d, V(7, 17) in d)
     Int tmp_6 = d.pop(py::init(py::make<V>(), 5, 1));  SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
@@ -227,24 +226,23 @@ void calls()
     e.update(tmp_11);  SNK_CHECK_GC(45);
     // L46: print(e | {b: 5})
     dict<V*, Int> tmp_12 = dict<V*, Int>{{b, 5}};  SNK_KEEP(tmp_12); SNK_CHECK(46);
-    dict<V*, Int> value_2 = e | tmp_12;  SNK_KEEP(value_2); SNK_DROP(tmp_12); SNK_CHECK_GC(46);
-    py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(46);
+    dict<V*, Int> value_2 = e | tmp_12;  SNK_DROP(tmp_12); SNK_CHECK(46); SNK_GC_WITH(value_2);
+    py::print(value_2);  SNK_CHECK_GC(46);
     // L47: print({**e, c: 1}, {k: 0 for k in [a, a, b]})
     dict<V*, Int> snk_u = dict<V*, Int>();  SNK_KEEP(snk_u); SNK_GC();
-    dict<V*, Int> tmp_13 = e.copy();  SNK_KEEP(tmp_13); SNK_DROP(e); SNK_CHECK_GC(47);
+    dict<V*, Int> tmp_13 = e.copy();  SNK_DROP(e); SNK_CHECK(47); SNK_GC_WITH(tmp_13);
     dict<V*, Int> tmp_14 = py::dict_merged(snk_u, tmp_13);
-            SNK_KEEP(tmp_14); SNK_DROP(snk_u, tmp_13); SNK_CHECK_GC(47);
+            SNK_DROP(snk_u); SNK_CHECK(47); SNK_GC_WITH(tmp_14);
     dict<V*, Int> tmp_15 = dict<V*, Int>{{c, 1}};  SNK_DROP(c); SNK_CHECK(47);
-    dict<V*, Int> held47 = py::dict_merged(tmp_14, tmp_15);
-            SNK_KEEP(held47); SNK_DROP(tmp_14); SNK_CHECK_GC(47);
-    dict<V*, Int> comp;  SNK_KEEP(comp);
+    dict<V*, Int> held47 = py::dict_merged(tmp_14, tmp_15);  SNK_KEEP(held47); SNK_CHECK_GC(47);
+    dict<V*, Int> comp;
     {
-        auto&& held = list<V*>{a, a, b};  SNK_KEEP(held);
-        for (V* k : held) {  SNK_KEEP(k); SNK_GC_POLL(47);
+        auto held = list<V*>{a, a, b};
+        for (V* k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(47);
             comp.set(k, 0);  SNK_CHECK(47);
         }
     }
-    dict<V*, Int> held47_2 = comp;  SNK_KEEP(held47_2); SNK_DROP(comp);
+    dict<V*, Int> held47_2 = comp;  SNK_KEEP(held47_2);
     py::print_in_turn(held47, held47_2);  SNK_DROP(held47, held47_2); SNK_CHECK_GC(47);
 }
 
@@ -253,13 +251,14 @@ void grows()
 {
     SNK_DEF("grows", 50, void);
 
-    dict<V*, Int> d;  SNK_ROOTS(d, (Int) tmp_1, (list<Int>) tmp_2);
-    for (std::int64_t i = 0; i < 12; ) {  SNK_GC_POLL(52);
+    dict<V*, Int> d;
+    for (std::int64_t i = 0; i < 12; ) {  SNK_GC_WITH(d); SNK_POLL(52);
         const std::int64_t i_end_1 = py::range_block_end(i, 12, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(d);
             d.set(py::init(py::make<V>(), py::small(100 + i), py::small(i)), i);  SNK_CHECK(53);
         }
     }
+            SNK_ROOTS(d, (Int) tmp_1, (list<Int>) tmp_2);
     py::print();  SNK_GC();
     // L55: print(len(d), sum(d.values()))
     Int tmp_1 = py::len(d);  SNK_KEEP(tmp_1); SNK_CHECK(55);
@@ -275,8 +274,7 @@ void raises()
     dict<V*, Int> d = dict<V*, Int>{{py::init(py::make<V>(), 1, 1), 1},
             {py::init(py::make<V>(), 13, 2), 2}};  SNK_CHECK(59);
             SNK_ROOTS(d, (V*) bad, (V*) late, (Int) item_1, (Optional<Int>) tmp_1, (Int) item_2,
-                    (Int) item_3, (Optional<Int>) tmp_7, (dict<V*, Int>) comp,
-                    (py::shadow::ErasedWide) held, (V*) k, (str) print_arg1);
+                    (Int) item_3, (Optional<Int>) tmp_7, (str) print_arg1);
     py::print(d);  SNK_CHECK_GC(60);
     V* bad = py::init(py::make<V>(), -1, 0);  SNK_KEEP(bad);
     V* late = py::init(py::make<V>(), 3, 2);  SNK_KEEP(late);
@@ -356,14 +354,14 @@ void raises()
                     py::print(tmp_11);  SNK_CHECK(100);
                 } else if (i == 18) {
                     // L102: print({k: 1 for k in [late, bad]})
-                    dict<V*, Int> comp;  SNK_KEEP(comp);
+                    dict<V*, Int> comp;
                     {
-                        auto&& held = list<V*>{late, bad};  SNK_KEEP(held);
-                        for (V* k : held) {  SNK_KEEP(k); SNK_GC_POLL(102);
+                        auto held = list<V*>{late, bad};
+                        for (V* k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(102);
                             comp.set(k, 1);  SNK_CHECK(102);
                         }
                     }
-                    py::print(comp);  SNK_DROP(comp); SNK_CHECK(102);
+                    py::print(comp);  SNK_CHECK(102);
                 } else if (i == 19) {
                     // L104: d.update({late: 2})
                     dict<V*, Int> tmp_12 = dict<V*, Int>{{late, 2}};  SNK_CHECK(104);
@@ -467,8 +465,7 @@ void random_calls()
 void changed()
 {
     SNK_DEF("changed", 191, void);
-    SNK_ROOTS((dict<M*, Int>) d, (M*) a, (Optional<Int>) tmp_1, (Int) tmp_2, (list<Int>) comp,
-            (M*) k);
+    SNK_ROOTS((dict<M*, Int>) d, (M*) a, (Optional<Int>) tmp_1, (Int) tmp_2, (list<Int>) comp);
 
     for (std::int64_t act = 0; act < 4; ) {  SNK_GC_POLL(192);
         const std::int64_t act_end_1 = py::range_block_end(act, 4, 1);
@@ -490,7 +487,7 @@ void changed()
             d.set(py::init(py::make<M>(), 1), 5);  SNK_CHECK(201);
             // L202: print(sorted([k.x for k in d]), list(d.values())[-1])
             list<Int> comp;  SNK_KEEP(comp);
-            for (M* k : d) {  SNK_KEEP(k); SNK_GC_POLL(202);
+            for (M* k : d) {  SNK_GC_WITH(k); SNK_POLL(202);
                 comp.append(k->x);
             }
             comp.sort(false);
@@ -507,7 +504,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 205, void);
 
-    dict_dunder_calls::calls();  SNK_CHECK_GC(206);
+    dict_dunder_calls::calls();  SNK_CHECK(206);
     dict_dunder_calls::grows();  SNK_CHECK(207);
     dict_dunder_calls::raises();  SNK_CHECK(208);
     dict_dunder_calls::random_calls();  SNK_CHECK(209);

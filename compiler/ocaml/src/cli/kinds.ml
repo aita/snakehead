@@ -3,6 +3,8 @@
    register VM (--vm); one file of the VM and the image (--vm --standalone); WebAssembly compiled from the C++
    (--target=wasm). *)
 
+module Unix = Host_unix
+
 module A = Syntax.Ast
 
 type form = Native | Image | Standalone | Wasm
@@ -141,8 +143,8 @@ let write_bundle ?runtime ~needs ~project ~build_dir ~shvm file image =
   Driver.Build.write_notices ~runtime:(Driver.Build.find_runtime ?runtime ()) ~natives ~project dir;
   out
 
-(* [src], a file or a directory (an .app), copied to [dst] with its modes: written beside and renamed, so that a program
-   that runs keeps its own *)
+(* [src], a file or a directory (an .app), copied to [dst]: what may be run may be run there too. It is written beside and renamed,
+   so that a program that runs keeps its own *)
 let rec copy src dst =
   if Sys.is_directory src then begin
     Driver.Toolchain.mkdir_p dst;
@@ -151,7 +153,8 @@ let rec copy src dst =
   else begin
     let part = dst ^ ".part" in
     (try Sys.remove part with Sys_error _ -> ());
-    Out_channel.with_open_gen [ Open_wronly; Open_creat; Open_trunc; Open_binary ] (Unix.stat src).Unix.st_perm part (fun oc -> output_string oc (read src));
+    Out_channel.with_open_bin part (fun oc -> output_string oc (read src));
+    if (match Unix.access src [ Unix.X_OK ] with () -> true | exception Unix.Unix_error _ -> false) then Unix.chmod part 0o755;
     Sys.rename part dst
   end
 

@@ -206,60 +206,56 @@ void main()
             (dict<std::variant<Bin*, Call*, Name*, Num>, str>) seen, (str) item_1,
             (Optional<str>) tmp_1, (str) tmp_2, (Int) tmp_5,
             (list<std::variant<Bin*, Call*, Name*, Num>>) comp,
-            (std::variant<Bin*, Call*, Name*, Num>) k,
             (dict<std::pair<str, std::variant<Bin*, Call*, Name*, Num>>, Int>) pairs,
             (dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>, Int>) opt, (Int) item_2,
             (Int) item_3, (Optional<Int>) tmp_7,
             (dict<tuple_of<std::variant<Bin*, Call*, Name*, Num>>, Int>) many, (Int) item_4,
-            (Int) item_5, (set<std::variant<Bin*, Call*, Name*, Num>>) s, (Int) tmp_9,
-            (set<std::variant<Bin*, Call*, Name*, Num>>) tmp_12,
-            (frozenset<std::variant<Bin*, Call*, Name*, Num>>) fs, (str) item_6,
-            (std::variant<Cell*, Row*>) r, (std::variant<Cell*, Row*>) q, (Int) tmp_14,
-            (list<std::variant<Cell*, Row*>>) rows, (Int) tmp_16, (Token*) t,
+            (Int) item_5, (set<std::variant<Bin*, Call*, Name*, Num>>) s, (Int) tmp_9, (str) item_6,
+            (std::variant<Cell*, Row*>) r, (std::variant<Cell*, Row*>) q,
+            (list<std::variant<Cell*, Row*>>) rows, (Int) tmp_16,
             (std::variant<Token*, list<Int>, str>) m, (std::variant<Token*, list<Int>, str>) n,
             (Optional<double>) o);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     py::stack<Token> token_obj;  SNK_KEEP(token_obj);
     py::stack<Token> token_obj_1;  SNK_KEEP(token_obj_1);
-    Name* x = py::init_rooted(py::make<Name>(), "x", 1);  SNK_KEEP(x); SNK_GC();
+    Name* x = py::init_fresh(py::make<Name>(), "x", 1);  SNK_KEEP(x);
     std::variant<Bin*, Call*, Name*, Num> e =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<0>,
-            py::init_rooted(py::make<Bin>(), Op::ADD,
+            py::init_fresh(py::make<Bin>(), Op::ADD,
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x},
-            std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}})};
-            SNK_KEEP(e); SNK_GC();
+            std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}})};  SNK_KEEP(e);
     std::variant<Bin*, Call*, Name*, Num> c =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
-            py::init_rooted(py::make<Call>(),
+            py::init_fresh(py::make<Call>(),
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x},
             tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{1}}, e},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>})};
-            SNK_KEEP(c); SNK_GC();
+            SNK_KEEP(c);
     std::variant<Bin*, Call*, Name*, Num> c2 =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
-            py::init_rooted(py::make<Call>(),
+            py::init_fresh(py::make<Call>(),
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>,
-            py::init_rooted(py::make<Name>(), "x", 1)},
+            py::init_fresh(py::make<Name>(), "x", 1)},
             tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{1}},
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<0>,
-            py::init_rooted(py::make<Bin>(), Op::ADD,
+            py::init_fresh(py::make<Bin>(), Op::ADD,
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>,
-            py::init_rooted(py::make<Name>(), "x", 1)},
+            py::init_fresh(py::make<Name>(), "x", 1)},
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}})}},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>})};
-            SNK_KEEP(c2); SNK_GC();
+            SNK_KEEP(c2);
     std::variant<Bin*, Call*, Name*, Num> c3 =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
-            py::init_rooted(py::make<Call>(),
+            py::init_fresh(py::make<Call>(),
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>,
-            py::init_rooted(py::make<Name>(), "x", 1)},
+            py::init_fresh(py::make<Name>(), "x", 1)},
             tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{1}}},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<3>, Num{3}})};
-            SNK_KEEP(c3); SNK_GC();
+            SNK_KEEP(c3);
     // L70: print(eq(e, e), eq(e, c), eq(c, c2), eq(c, c3), eq(c, None), ne(None, None), ne(c, c2),
     //         ne(None, c))
     bool eq_1 = union_classes::eq(e,
@@ -311,7 +307,7 @@ void main()
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, nn));  SNK_CHECK_GC(73);
     bool value_2 =
             py::py_eq(c, std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
-            py::init_rooted(py::make<Call>(),
+            py::init_fresh(py::make<Call>(),
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x},
             tuple_of<std::variant<Bin*, Call*, Name*, Num>>(),
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>})});
@@ -341,7 +337,7 @@ void main()
     seen.erase(c);  SNK_CHECK_GC(78);
     // L79: print([k for k in seen])
     list<std::variant<Bin*, Call*, Name*, Num>> comp;  SNK_KEEP(comp);
-    for (std::variant<Bin*, Call*, Name*, Num> k : seen) {  SNK_KEEP(k); SNK_GC_POLL(79);
+    for (std::variant<Bin*, Call*, Name*, Num> k : seen) {  SNK_GC_WITH(k); SNK_POLL(79);
         comp.append(k);  SNK_CHECK(79);
     }
     py::print(comp);  SNK_CHECK_GC(79);
@@ -368,10 +364,10 @@ void main()
     Int item_3{};
     SNK_REQUIRE(
             opt.item(std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>,
-            py::init_rooted(py::make<Name>(), "x", 1)}, item_3), 85);  SNK_KEEP(item_3); SNK_GC();
+            py::init_fresh(py::make<Name>(), "x", 1)}, item_3), 85);  SNK_KEEP(item_3); SNK_GC();
     Optional<Int> tmp_7 = opt.get_or_none(
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>,
-            py::init_rooted(py::make<Name>(), "x", 2)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
+            py::init_fresh(py::make<Name>(), "x", 2)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
     py::print(item_2, item_3, union_classes::union_text_(tmp_7));  SNK_CHECK_GC(85);
     dict<tuple_of<std::variant<Bin*, Call*, Name*, Num>>, Int> many =
             dict<tuple_of<std::variant<Bin*, Call*, Name*, Num>>, Int>{
@@ -384,7 +380,7 @@ void main()
     SNK_REQUIRE(
             many.item(tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>,
-            py::init_rooted(py::make<Name>(), "x", 1)}, e}, item_4), 87);
+            py::init_fresh(py::make<Name>(), "x", 1)}, e}, item_4), 87);
             SNK_KEEP(item_4); SNK_GC();
     Int item_5{};
     SNK_REQUIRE(many.item(tuple_of<std::variant<Bin*, Call*, Name*, Num>>(), item_5), 87);
@@ -409,15 +405,15 @@ void main()
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, nn)};
-            SNK_KEEP(tmp_12); SNK_DROP(c3, e, item_1, many, nn, opt, pairs, comp);
-            SNK_DROP(tmp_1, tmp_2, tmp_7, x); SNK_CHECK_GC(91);
-    bool value_3 = py::py_eq(s, tmp_12);  SNK_DROP(s, tmp_12); SNK_CHECK_GC(91);
+            SNK_DROP(c3, e, item_1, many, nn, opt, pairs, comp); SNK_DROP(tmp_1, tmp_2, tmp_7, x);
+            SNK_CHECK(91); SNK_GC_WITH(tmp_12);
+    bool value_3 = py::py_eq(s, tmp_12);  SNK_DROP(s); SNK_CHECK_GC(91);
     py::print(tmp_9, tmp_10, tmp_11, value_3);  SNK_GC();
     frozenset<std::variant<Bin*, Call*, Name*, Num>> fs =
             py::frozenset_of(list<std::variant<Bin*, Call*, Name*, Num>>{c, c2});
-            SNK_KEEP(fs); SNK_DROP(c, c2); SNK_CHECK_GC(92);
+            SNK_DROP(c, c2); SNK_CHECK(92); SNK_GC_WITH(fs);
     // L93: print(len(fs))
-    Int tmp_13 = py::len(fs);  SNK_DROP(fs); SNK_CHECK(93);
+    Int tmp_13 = py::len(fs);  SNK_CHECK(93);
     py::print(tmp_13);  SNK_GC();
     SNK_TRY {
         // L95: print(seen[Num(9)])
@@ -429,47 +425,46 @@ void main()
         py::print("missing", py::len(py::exception_args(err)));  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(seen); SNK_PASS();
     std::variant<Cell*, Row*> r = std::variant<Cell*, Row*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Row>(),
+            py::init_fresh(py::make<Row>(),
             list<std::variant<Cell*, Row*>>{
-            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_rooted(py::make<Cell>(), 1)},
+            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_fresh(py::make<Cell>(), 1)},
             std::variant<Cell*, Row*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Row>(),
+            py::init_fresh(py::make<Row>(),
             list<std::variant<Cell*, Row*>>{
             std::variant<Cell*, Row*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Cell>(), 2)}})}})};  SNK_KEEP(r); SNK_GC();
+            py::init_fresh(py::make<Cell>(), 2)}})}})};  SNK_KEEP(r);
     std::variant<Cell*, Row*> q = std::variant<Cell*, Row*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Row>(),
+            py::init_fresh(py::make<Row>(),
             list<std::variant<Cell*, Row*>>{
-            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_rooted(py::make<Cell>(), 1)},
+            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_fresh(py::make<Cell>(), 1)},
             std::variant<Cell*, Row*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Row>(),
+            py::init_fresh(py::make<Row>(),
             list<std::variant<Cell*, Row*>>{
             std::variant<Cell*, Row*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Cell>(), 2)}})}})};  SNK_KEEP(q); SNK_GC();
+            py::init_fresh(py::make<Cell>(), 2)}})}})};  SNK_KEEP(q);
     // L101: print(r == q, r != q, r == Row([]), [r].index(q))
     bool value_4 = py::py_eq(r, q);  SNK_CHECK_GC(101);
     bool value_5 = !py::py_eq(r, q);  SNK_CHECK_GC(101);
     bool value_6 =
             py::py_eq(r, std::variant<Cell*, Row*>{std::in_place_index<1>,
-            py::init_rooted(row_obj.make(), list<std::variant<Cell*, Row*>>())});
-            SNK_CHECK_GC(101);
+            py::init_fresh(row_obj.make(), list<std::variant<Cell*, Row*>>())});  SNK_CHECK_GC(101);
     Int tmp_14 = py::py_index(list<std::variant<Cell*, Row*>>{r}, q);
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(101);
+            SNK_CHECK(101); SNK_GC_WITH(tmp_14);
     py::print(value_4, value_5, value_6, tmp_14);  SNK_CHECK_GC(101);
     list<std::variant<Cell*, Row*>> rows{
-            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_rooted(py::make<Cell>(), 1)},
-            q};  SNK_KEEP(rows); SNK_DROP(q); SNK_GC();
+            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_fresh(py::make<Cell>(), 1)},
+            q};  SNK_KEEP(rows); SNK_DROP(q);
     // L103: print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
     bool tmp_15 = py::py_contains(rows, r);  SNK_CHECK_GC(103);
     Int tmp_16 = py::py_index(rows, r);  SNK_KEEP(tmp_16); SNK_DROP(r); SNK_CHECK_GC(103);
     bool tmp_17 = py::py_contains(rows,
-            std::variant<Cell*, Row*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Cell>(), 1)});  SNK_CHECK_GC(103);
+            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_fresh(py::make<Cell>(), 1)});
+            SNK_CHECK_GC(103);
     bool tmp_18 = py::py_contains(rows,
-            std::variant<Cell*, Row*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Cell>(), 2)});  SNK_DROP(rows); SNK_CHECK_GC(103);
+            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_fresh(py::make<Cell>(), 2)});
+            SNK_DROP(rows); SNK_CHECK_GC(103);
     py::print(tmp_15, tmp_16, tmp_17, tmp_18);  SNK_CHECK_GC(103);
-    Token* t = py::init(token_obj.make(), 1);  SNK_KEEP(t); SNK_GC();
+    Token* t = py::init(token_obj.make(), 1);  SNK_GC();
     std::variant<Token*, list<Int>, str> m =
             std::variant<Token*, list<Int>, str>{std::in_place_index<0>, t};  SNK_KEEP(m);
     std::variant<Token*, list<Int>, str> n =
@@ -478,7 +473,7 @@ void main()
     py::print(py::py_eq(m, n), py::py_eq(m,
             std::variant<Token*, list<Int>, str>{std::in_place_index<0>, t}),
             !py::py_eq(n, std::variant<Token*, list<Int>, str>{std::in_place_index<0>, t}));
-            SNK_DROP(t); SNK_GC();
+            SNK_GC();
     n = std::variant<Token*, list<Int>, str>{std::in_place_index<1>, list<Int>{1, 2}};  SNK_KEEP(n);
     m = std::variant<Token*, list<Int>, str>{std::in_place_index<1>, list<Int>{1, 2}};  SNK_KEEP(m);
     py::print(py::py_eq(*std::get_if<1>(&m), *std::get_if<1>(&n)));  SNK_DROP(m, n); SNK_GC();

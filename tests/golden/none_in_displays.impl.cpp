@@ -45,13 +45,7 @@ SNK_SMALL Int area(Shape* s)
 void main()
 {
     SNK_DEF("main", 22, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (list<Optional<Int>>) xs, (Int) sum_of_comp, (Optional<Int>) x,
-            (list<std::tuple<str, Optional<Int>, Optional<str>>>) rows, (list<Optional<str>>) comp,
-            (std::tuple<str, Optional<Int>, Optional<str>>) held_3,
-            (list<std::pair<str, std::pair<Optional<Int>, Optional<bytes>>>>) nested,
-            (list<std::pair<str, Shape*>>) shapes, (list<std::pair<str, Int>>) comp_2,
-            (py::shadow::ErasedWide) held_4);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
     // L23: for name, height in [("ann", 1.5), ("bob", None), ("eve", 2.25)]:
     {
@@ -66,15 +60,15 @@ void main()
         }
     }
     list<Optional<Int>> xs{Optional<Int>{py::nothing}, Optional<Int>{py::some, 3},
-            Optional<Int>{py::nothing}, Optional<Int>{py::some, 4}};  SNK_KEEP(xs);
+            Optional<Int>{py::nothing}, Optional<Int>{py::some, 4}};
     // L26: print(xs, sum([x for x in xs if x is not None]))
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Optional<Int> x : xs) {  SNK_KEEP(x); SNK_POLL(26);
-        if (x != none) {  SNK_GC();
-            sum_of_comp += *x;  SNK_KEEP(sum_of_comp);
+    Int sum_of_comp = 0;
+    for (Optional<Int> x : xs) {  SNK_POLL(26);
+        if (x != none) {
+            sum_of_comp += *x;  SNK_GC_BIG_WITH(sum_of_comp, xs, sum_of_comp);
         }
     }
-    py::print(xs, sum_of_comp);  SNK_DROP(xs); SNK_CHECK_GC(26);
+    py::print(xs, sum_of_comp);  SNK_CHECK_GC(26);
     list<Optional<str>> words{Optional<str>{py::some, "a"}, Optional<str>{py::nothing}};
     words.append(Optional<str>{py::some, "b"});
     words.append(Optional<str>{py::nothing});
@@ -84,18 +78,18 @@ void main()
             Optional<str>{py::nothing}}, std::tuple<str, Optional<Int>, Optional<str>>{"y",
             Optional<Int>{py::nothing}, Optional<str>{py::some, "s"}},
             std::tuple<str, Optional<Int>, Optional<str>>{"z", Optional<Int>{py::some, 3},
-            Optional<str>{py::some, "t"}}};  SNK_KEEP(rows);
+            Optional<str>{py::some, "t"}}};
     rows.append(std::tuple<str, Optional<Int>, Optional<str>>{"w", Optional<Int>{py::nothing},
             Optional<str>{py::nothing}});
     // L33: print(rows, [b for _, a, b in rows if a is None])
-    list<Optional<str>> comp;  SNK_KEEP(comp);
-    for (std::tuple<str, Optional<Int>, Optional<str>> held_3 : rows) {  SNK_KEEP(held_3);
+    list<Optional<str>> comp;
+    for (std::tuple<str, Optional<Int>, Optional<str>> held_3 : rows) {
         auto& [ZuZu33_16, a, b] = held_3;  SNK_POLL(33);
-        if (a == none) {  SNK_GC();
+        if (a == none) {  SNK_GC_WITH(rows, comp, held_3);
             comp.append(b);
         }
     }
-    py::print(rows, comp);  SNK_DROP(rows, comp); SNK_CHECK_GC(33);
+    py::print(rows, comp);  SNK_CHECK_GC(33);
     dict<str, std::pair<Int, Optional<str>>> d =
             dict<str, std::pair<Int, Optional<str>>>{
             {"a", std::pair<Int, Optional<str>>{1, Optional<str>{py::nothing}}},
@@ -109,8 +103,8 @@ void main()
             Optional<bytes>{py::nothing}}},
             std::pair<str, std::pair<Optional<Int>, Optional<bytes>>>{"q",
             std::pair<Optional<Int>, Optional<bytes>>{Optional<Int>{py::nothing},
-            Optional<bytes>{py::some, py::bytes_literal<"2">()}}}};  SNK_KEEP(nested); SNK_GC();
-    py::print(nested);  SNK_DROP(nested); SNK_CHECK_GC(38);
+            Optional<bytes>{py::some, py::bytes_literal<"2">()}}}};
+    py::print(nested);  SNK_CHECK_GC(38);
     list<Optional<std::pair<str, Optional<Int>>>> gaps{
             Optional<std::pair<str, Optional<Int>>>{py::some,
             std::pair<str, Optional<Int>>{"m", Optional<Int>{py::some, 1}}},
@@ -128,16 +122,14 @@ void main()
     list<std::pair<str, Shape*>> shapes{
             std::pair<str, Shape*>{"s", py::init(py::make<Square>(), 2)},
             std::pair<str, Shape*>{"none", none},
-            std::pair<str, Shape*>{"c", py::init(py::make<Circle>(), 3)}};  SNK_KEEP(shapes);
+            std::pair<str, Shape*>{"c", py::init(py::make<Circle>(), 3)}};
     // L42: print([(name, area(s)) for name, s in shapes])
     list<std::pair<str, Int>> comp_2 = list<std::pair<str, Int>>::with_room(py::room_of(shapes));
-            SNK_KEEP(comp_2);
-    for (auto held_4 : shapes) {  SNK_KEEP(held_4); SNK_GC();
+    for (auto held_4 : shapes) {  SNK_GC_WITH(shapes, comp_2, held_4);
         auto& [name_2, s] = held_4;  SNK_POLL(42);
         comp_2.append(std::pair<str, Int>{name_2, none_in_displays::area(s)});
     }
-            SNK_DROP(shapes);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(42);
+    py::print(comp_2);  SNK_CHECK_GC(42);
     list<std::pair<str, Optional<list<Int>>>> lists{
             std::pair<str, Optional<list<Int>>>{"e",
             Optional<list<Int>>{py::some, list<Int>{1, 2}}},
@@ -150,7 +142,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    none_in_displays::main();  SNK_CHECK_GC(47);
+    none_in_displays::main();  SNK_CHECK(47);
 }
 
 // The module's initialisation (none_in_displays.py's top): it runs once, at the first import of the

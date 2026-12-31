@@ -55,6 +55,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n, str s);
+    inline void init_fresh_(Int n, str s)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+        this->s = py::stored_fresh<str>(this, s);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -159,12 +164,12 @@ template <class K, class V> SNK_SMALL void Table<K, V>::init_(fn<V()> make)
 // L62: def __getitem__(self, k: K) -> V:
 template <class K, class V> SNK_SMALL V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
 {
-    SNK_DEF("__getitem__", 62, V);  SNK_ROOTS(this, k, (V) result_1, (V) item_1);
+    SNK_DEF("__getitem__", 62, V);  SNK_ROOTS(this, k, (V) item_1);
 
     if (!this->d.contains(k)) {
         // L64: self.d[k] = self.make()
-        V result_1 = this->make();  SNK_KEEP(result_1); SNK_CHECK_GC(64);
-        this->d.set(k, result_1);  SNK_DROP(result_1);
+        V result_1 = this->make();  SNK_CHECK(64); SNK_GC_WITH(result_1);
+        this->d.set(k, result_1);
     }
             SNK_GC();
     // L65: return self.d[k]
@@ -186,9 +191,9 @@ template <class K, class V> SNK_SMALL str Table<K, V>::repr_()
 {
     SNK_DEF("__repr__", 70, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L71: return f"Table({self.d!r})"
-    str value_1 = py::format("Table(", this->d, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(71);
+    str value_1 = py::format("Table(", this->d, ")");  SNK_CHECK(71); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -356,9 +361,9 @@ template <class T> str Box<T>::repr_()
 {
     SNK_DEF_RECURSIVE("__repr__", 44, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L45: return f"Box({self.xs!r})"
-    str value_1 = py::format("Box(", this->xs, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(45);
+    str value_1 = py::format("Box(", this->xs, ")");  SNK_CHECK(45); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -399,7 +404,7 @@ template <class T> T first(Box<T>* b)
     while (Box_iter_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(75);
         return x;
     }
-            SNK_DROP(Box_iter_1, x); SNK_CHECK_GC(75);
+            SNK_CHECK(75);
     // L77: raise ValueError("empty")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("empty"))), 77);
 }

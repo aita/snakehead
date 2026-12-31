@@ -42,9 +42,9 @@ void snk_h_top()
 
     // L15: print(f(UserId(3)), g(UserId(4)), type(g(UserId(1))), [UserId(2)])
     Int held15 = new_types_dynamic::f(3);
-            SNK_ROOTS(held15, (Int) g_1, (Int) held15_2, (Int) g_2, (Any) held15_3, (Any) held15_4);
+            SNK_ROOTS(held15, (Int) held15_2, (Int) g_2, (Any) held15_3, (Any) held15_4);
 
-    Int g_1 = new_types_dynamic::g(4);  SNK_KEEP(g_1); SNK_CHECK_GC(15);
+    Int g_1 = new_types_dynamic::g(4);  SNK_CHECK(15);
     Int held15_2 = g_1;  SNK_KEEP(held15_2);
 
     Int g_2 = new_types_dynamic::g(1);  SNK_KEEP(g_2); SNK_CHECK(15);

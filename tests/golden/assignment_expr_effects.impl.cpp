@@ -89,17 +89,19 @@ void late()
 
     py::Cell<Int>* value = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_value = py::make<py::Cell<bool>>();
-    fn<Int()> show = show_closure_0{value, bound_value};
-            SNK_ROOTS(value, bound_value, show, (Int) result_1, (str) tmp_1, (Int) result_2);
+            SNK_ROOTS(value, bound_value,
+                    (py::stack<py::fn_object<fn<Int()>, show_closure_0>>) show_frame);
+    py::stack<py::fn_object<fn<Int()>, show_closure_0>> show_frame;  SNK_KEEP(show_frame);
+    fn<Int()> show = py::in_frame(show_frame.make(show_closure_0{value, bound_value}));
 
     SNK_TRY {
         // L33: print(show())
-        Int result_1 = show();  SNK_KEEP(result_1); SNK_CHECK_GC(33);
+        Int result_1 = show();  SNK_CHECK(33); SNK_GC_WITH(result_1);
         py::print(result_1);  SNK_CHECK_GC(33);
     } SNK_EXCEPT(NameError, e) {
         // L35: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(35);
     } SNK_END_TRY
     value->value = 3;
     bound_value->value = true;
@@ -107,7 +109,7 @@ void late()
     std::int64_t walrus37_11 = 4;
     bound_value->value = true;  SNK_DROP(bound_value);
     value->value = py::stored<Int>(value, walrus37_11);  SNK_DROP(value);
-    Int result_2 = show();  SNK_KEEP(result_2); SNK_DROP(show); SNK_CHECK_GC(37);
+    Int result_2 = show();  SNK_CHECK(37); SNK_GC_WITH(result_2);
     py::print(walrus37_11, result_2);  SNK_CHECK_GC(37);
 }
 
@@ -115,15 +117,15 @@ void late()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Later>) later_obj, (Int) low_1, (Int) low_2, (Int) run_1);
+    SNK_ROOTS((py::stack<Later>) later_obj, (Int) low_1, (Int) low_2);
 
     py::stack<Later> later_obj;  SNK_KEEP(later_obj);
 
     // L40: print(low(6), low(3), sm(1.5), Later().run())
-    Int low_1 = assignment_expr_effects::low(6);  SNK_KEEP(low_1); SNK_CHECK_GC(40);
+    Int low_1 = assignment_expr_effects::low(6);  SNK_KEEP(low_1); SNK_CHECK(40);
     Int low_2 = assignment_expr_effects::low(3);  SNK_KEEP(low_2); SNK_CHECK(40);
     double sm_1 = assignment_expr_effects::sm(1.5);  SNK_CHECK(40);
-    Int run_1 = py::init(later_obj.make())->run();  SNK_KEEP(run_1); SNK_CHECK_GC(40);
+    Int run_1 = py::init(later_obj.make())->run();  SNK_CHECK(40); SNK_GC_WITH(run_1);
     py::print(low_1, low_2, sm_1, run_1);  SNK_CHECK_GC(40);
     assignment_expr_effects::late();  SNK_CHECK(41);
 }

@@ -190,12 +190,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     global_narrowed_calls::cur = py::stored_global<N*>(nullptr);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_item_1, (fn<Int()>) f_1);
 
     {
         auto&& held = list<fn<Int()>>{global_narrowed_calls::a1, global_narrowed_calls::a2,
                 global_narrowed_calls::a3, global_narrowed_calls::a4, global_narrowed_calls::a5,
-                global_narrowed_calls::a6, global_narrowed_calls::a7};  SNK_KEEP(held);
+                global_narrowed_calls::a6, global_narrowed_calls::a7};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_item_1, (fn<Int()>) f_1);
+                SNK_KEEP(held);
 
         for (fn<Int()> f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
             global_narrowed_calls::f = f_item_1;  SNK_POLL(100);

@@ -47,9 +47,9 @@ SNK_SMALL Int PropX::x()
 // L46: def __init__(self):
 void Late::init_()
 {
-    SNK_DEF("__init__", 46, void);  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (str) name);
+    SNK_DEF("__init__", 46, void);
 
-    {
+    {  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (str) name);
         auto&& held = str("xy").chars();  SNK_KEEP(held); SNK_GC();
         for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(47);
             py::dyn::run(py::dyn::Op(49), "setattr",
@@ -89,22 +89,22 @@ Any attempt(Any f, tuple_of<Any> _dyn_a)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(f, _dyn_a, result, (Any) a, (Any) tmp_1, (Any) tmp_2, (str) tmp_4);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, result, a);
+            SNK_ROOTS(f, _dyn_a, result, a, (Any) tmp_1);
     SNK_TRY {
         // L89: return f(*a)
         Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(89);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(89);
-        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(89);
+                SNK_CHECK(89); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(89);
         result = tmp_3;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(TypeError, e) {
         returning = false;
         // L91: return str(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(91);
-        result = py::box(tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_4); SNK_GC();
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(91); SNK_GC_WITH(tmp_4);
+        result = py::box(tmp_4);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(_dyn_a, a, f); SNK_PASS();
     if (returning)
@@ -114,12 +114,11 @@ Any attempt(Any f, tuple_of<Any> _dyn_a)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 94, Any);
 
     // L94: 1 + "a"
-
     Any tmp_1 = py::dyn::add(py::box(Int(1)), py::box(str("a")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
+            SNK_CHECK(94); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -242,7 +241,7 @@ void snk_h_top()
     py::print(held84, held84_2);  SNK_CHECK_GC(84);
 
     // L94: print(attempt(lambda: 1 + "a"))
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });

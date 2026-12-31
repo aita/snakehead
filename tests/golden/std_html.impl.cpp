@@ -56,7 +56,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::html::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::html::snk_h_init();  SNK_CHECK(4);
     ::snk::html::entities::snk_h_init();  SNK_CHECK(5);
 }
 

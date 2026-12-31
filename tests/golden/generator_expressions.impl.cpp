@@ -32,8 +32,8 @@ SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 11, void);
 
-    this->n = 0;  SNK_ROOTS(this);
-    this->items = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->n = 0;
+    this->items = py::stored<list<Int>>(this, list<Int>());  SNK_GC_WITH(this);
     this->label = py::stored<str>(this, "box");
 }
 
@@ -795,11 +795,11 @@ bool calls::next(Int& out)
 // L36: def show(a: int, b: int, c: int) -> str:
 SNK_SMALL str show(Int a, Int b, Int c)
 {
-    SNK_DEF("show", 36, str);  SNK_ROOTS(a, b, c, (str) value_1);
+    SNK_DEF("show", 36, str);  SNK_ROOTS(a, b, c);
 
     // L37: return f"show({a}, {b}, {c})"
     str value_1 = py::format("show(", a, ", ", b, ", ", c, ")");
-            SNK_KEEP(value_1); SNK_DROP(a, b, c); SNK_CHECK_GC(37);
+            SNK_DROP(a, b, c); SNK_CHECK(37); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -807,63 +807,59 @@ SNK_SMALL str show(Int a, Int b, Int c)
 void main()
 {
     SNK_DEF("main", 102, void);
-    SNK_ROOTS((Box*) box, (Generator<Int, Int, Int>*) g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
-            (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7, (Int) tmp_8, (Int) tmp_9,
-            (Int) tmp_10, (Int) tmp_11, (Int) tmp_12, (Int) tmp_13, (Int) tmp_14,
-            (Generator<Int, Int, str>*) o, (Int) tmp_15, (Int) tmp_16,
-            (Generator<str, str, py::NoneType>*) w, (str) tmp_17, (str) tmp_18, (Box*) box_1,
-            (Generator<Int, Int, py::NoneType>*) c, (Int) tmp_19, (Int) tmp_20, (Int) tmp_21);
+    SNK_ROOTS((Box*) box, (Generator<Int, Int, Int>*) g, (Generator<Int, Int, str>*) o,
+            (Generator<str, str, py::NoneType>*) w, (Generator<Int, Int, py::NoneType>*) c);
 
-    Box* box = py::init_rooted(py::make<Box>());  SNK_KEEP(box); SNK_CHECK_GC(103);
+    Box* box = py::init_rooted(py::make<Box>());  SNK_KEEP(box); SNK_CHECK(103);
     box->items.append(100);
     Generator<Int, Int, Int>* g = py::make<generator_expressions::summer>(box);  SNK_KEEP(g);
     // L106: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(106);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(106); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(106);
     // L107: print(g.send(4))
-    Int tmp_2 = py::send(g, 4);  SNK_KEEP(tmp_2); SNK_CHECK_GC(107);
+    Int tmp_2 = py::send(g, 4);  SNK_CHECK(107); SNK_GC_WITH(tmp_2);
     py::print(tmp_2);  SNK_CHECK_GC(107);
     box->n = 1;
     // L109: print(g.send(50))
-    Int tmp_3 = py::send(g, 50);  SNK_KEEP(tmp_3); SNK_CHECK_GC(109);
+    Int tmp_3 = py::send(g, 50);  SNK_CHECK(109); SNK_GC_WITH(tmp_3);
     py::print(tmp_3);  SNK_CHECK_GC(109);
     box->n = 2;
     // L111: print(g.send(60))
-    Int tmp_4 = py::send(g, 60);  SNK_KEEP(tmp_4); SNK_CHECK_GC(111);
+    Int tmp_4 = py::send(g, 60);  SNK_CHECK(111); SNK_GC_WITH(tmp_4);
     py::print(tmp_4);  SNK_CHECK_GC(111);
     box->n = 3;
     // L113: print(g.send(70))
-    Int tmp_5 = py::send(g, 70);  SNK_KEEP(tmp_5); SNK_CHECK_GC(113);
+    Int tmp_5 = py::send(g, 70);  SNK_CHECK(113); SNK_GC_WITH(tmp_5);
     py::print(tmp_5);  SNK_CHECK_GC(113);
     // L114: print(g.send(80))
-    Int tmp_6 = py::send(g, 80);  SNK_KEEP(tmp_6); SNK_CHECK_GC(114);
+    Int tmp_6 = py::send(g, 80);  SNK_CHECK(114); SNK_GC_WITH(tmp_6);
     py::print(tmp_6);  SNK_CHECK_GC(114);
     box->n = 40;
     // L116: print(g.send(5))
-    Int tmp_7 = py::send(g, 5);  SNK_KEEP(tmp_7); SNK_CHECK_GC(116);
+    Int tmp_7 = py::send(g, 5);  SNK_CHECK(116); SNK_GC_WITH(tmp_7);
     py::print(tmp_7);  SNK_CHECK_GC(116);
     box->n = 1000;
     // L118: print(g.send(3))
-    Int tmp_8 = py::send(g, 3);  SNK_KEEP(tmp_8); SNK_CHECK_GC(118);
+    Int tmp_8 = py::send(g, 3);  SNK_CHECK(118); SNK_GC_WITH(tmp_8);
     py::print(tmp_8);  SNK_CHECK(118);
     SNK_REQUIRE(box->items.put(0, 500), 119);  SNK_DROP(box); SNK_GC();
     // L120: print(g.send(9))
-    Int tmp_9 = py::send(g, 9);  SNK_KEEP(tmp_9); SNK_CHECK_GC(120);
+    Int tmp_9 = py::send(g, 9);  SNK_CHECK(120); SNK_GC_WITH(tmp_9);
     py::print(tmp_9);  SNK_CHECK_GC(120);
     // L121: print(g.send(7))
-    Int tmp_10 = py::send(g, 7);  SNK_KEEP(tmp_10); SNK_CHECK_GC(121);
+    Int tmp_10 = py::send(g, 7);  SNK_CHECK(121); SNK_GC_WITH(tmp_10);
     py::print(tmp_10);  SNK_CHECK_GC(121);
     // L122: print(g.send(2))
-    Int tmp_11 = py::send(g, 2);  SNK_KEEP(tmp_11); SNK_CHECK_GC(122);
+    Int tmp_11 = py::send(g, 2);  SNK_CHECK(122); SNK_GC_WITH(tmp_11);
     py::print(tmp_11);  SNK_CHECK_GC(122);
     // L123: print(g.send(1))
-    Int tmp_12 = py::send(g, 1);  SNK_KEEP(tmp_12); SNK_CHECK_GC(123);
+    Int tmp_12 = py::send(g, 1);  SNK_CHECK(123); SNK_GC_WITH(tmp_12);
     py::print(tmp_12);  SNK_CHECK_GC(123);
     // L124: print(g.send(0))
-    Int tmp_13 = py::send(g, 0);  SNK_KEEP(tmp_13); SNK_CHECK_GC(124);
+    Int tmp_13 = py::send(g, 0);  SNK_CHECK(124); SNK_GC_WITH(tmp_13);
     py::print(tmp_13);  SNK_CHECK_GC(124);
     // L125: print(g.send(3))
-    Int tmp_14 = py::send(g, 3);  SNK_KEEP(tmp_14); SNK_CHECK_GC(125);
+    Int tmp_14 = py::send(g, 3);  SNK_CHECK(125); SNK_GC_WITH(tmp_14);
     py::print(tmp_14);  SNK_CHECK_GC(125);
     SNK_TRY {
         py::send(g, 1);  SNK_CHECK_GC(127);
@@ -873,10 +869,10 @@ void main()
 
     Generator<Int, Int, str>* o = py::make<generator_expressions::outer>();  SNK_KEEP(o);
     // L132: print(next(o))
-    Int tmp_15 = py::next_or_stop(o);  SNK_KEEP(tmp_15); SNK_CHECK_GC(132);
+    Int tmp_15 = py::next_or_stop(o);  SNK_CHECK(132); SNK_GC_WITH(tmp_15);
     py::print(tmp_15);  SNK_CHECK_GC(132);
     // L133: print(o.send(3))
-    Int tmp_16 = py::send(o, 3);  SNK_KEEP(tmp_16); SNK_CHECK_GC(133);
+    Int tmp_16 = py::send(o, 3);  SNK_CHECK(133); SNK_GC_WITH(tmp_16);
     py::print(tmp_16);  SNK_CHECK_GC(133);
     SNK_TRY {
         py::send(o, 4);  SNK_CHECK_GC(135);
@@ -887,11 +883,11 @@ void main()
     Generator<str, str, py::NoneType>* w = py::make<generator_expressions::with_raise>();
             SNK_KEEP(w);
     // L140: print(next(w))
-    str tmp_17 = py::next_or_stop(w);  SNK_KEEP(tmp_17); SNK_CHECK_GC(140);
-    py::print(tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(140);
+    str tmp_17 = py::next_or_stop(w);  SNK_CHECK(140); SNK_GC_WITH(tmp_17);
+    py::print(tmp_17);  SNK_CHECK_GC(140);
     // L141: print(w.send("cm"))
-    str tmp_18 = py::send(w, "cm");  SNK_KEEP(tmp_18); SNK_CHECK_GC(141);
-    py::print(tmp_18);  SNK_DROP(tmp_18); SNK_CHECK_GC(141);
+    str tmp_18 = py::send(w, "cm");  SNK_CHECK(141); SNK_GC_WITH(tmp_18);
+    py::print(tmp_18);  SNK_CHECK_GC(141);
     SNK_TRY {
         py::send(w, "loud");  SNK_CHECK_GC(143);
     } SNK_EXCEPT(StopIteration) {
@@ -899,17 +895,17 @@ void main()
     } SNK_END_GUARD  SNK_DROP(w); SNK_PASS();
 
     // L147: c = calls(Box())
-    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(147);
+    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_CHECK(147);
     Generator<Int, Int, py::NoneType>* c = py::make<generator_expressions::calls>(box_1);
-            SNK_KEEP(c); SNK_DROP(box_1);
+            SNK_KEEP(c);
     // L148: print(next(c))
-    Int tmp_19 = py::next_or_stop(c);  SNK_KEEP(tmp_19); SNK_CHECK_GC(148);
+    Int tmp_19 = py::next_or_stop(c);  SNK_CHECK(148); SNK_GC_WITH(tmp_19);
     py::print(tmp_19);  SNK_CHECK_GC(148);
     // L149: print(c.send(5))
-    Int tmp_20 = py::send(c, 5);  SNK_KEEP(tmp_20); SNK_CHECK_GC(149);
+    Int tmp_20 = py::send(c, 5);  SNK_CHECK(149); SNK_GC_WITH(tmp_20);
     py::print(tmp_20);  SNK_CHECK_GC(149);
     // L150: print(c.send(6))
-    Int tmp_21 = py::send(c, 6);  SNK_KEEP(tmp_21); SNK_CHECK_GC(150);
+    Int tmp_21 = py::send(c, 6);  SNK_CHECK(150); SNK_GC_WITH(tmp_21);
     py::print(tmp_21);  SNK_CHECK_GC(150);
     SNK_TRY {
         py::send(c, 7);  SNK_CHECK_GC(152);

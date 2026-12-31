@@ -62,7 +62,7 @@ void snk_h_top()
             dict<str, std::variant<Int, str>>{
             {"x", std::variant<Int, str>{std::in_place_index<0>, 1}},
             {"y", std::variant<Int, str>{std::in_place_index<1>, "z"}}});
-    dynamic_unbound_main::main();  SNK_CHECK_GC(21);
+    dynamic_unbound_main::main();  SNK_CHECK(21);
     dynamic_unbound_main::owner = py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<0>, 1});
     py::print(dynamic_unbound_main::union_text_(a_obj.make()->who()));  SNK_CHECK_GC(23);

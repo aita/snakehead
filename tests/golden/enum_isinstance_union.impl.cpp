@@ -59,9 +59,9 @@ SNK_SMALL str k(std::variant<K, str> n)
 // L39: def m(n: bool | str) -> str:
 SNK_SMALL str m(std::variant<bool, str> n)
 {
-    SNK_DEF("m", 39, str);  SNK_ROOTS(n);
+    SNK_DEF("m", 39, str);
 
-    if (n.index() == 0) {
+    if (n.index() == 0) {  SNK_ROOTS(n);
         return py::to_str(Int(Int(*std::get_if<0>(&n)).value() + 1));
     }
     return "no";

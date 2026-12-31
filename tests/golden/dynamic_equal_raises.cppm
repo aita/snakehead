@@ -185,7 +185,7 @@ struct lambda_closure_14 {
 
 // L62: lambda:
 struct lambda_closure_15 {
-    py::Cell<Any>* deep;
+    Any deep;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -193,7 +193,7 @@ struct lambda_closure_15 {
 
 // L62: lambda:
 struct lambda_closure_16 {
-    py::Cell<Any>* deep;
+    Any deep;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

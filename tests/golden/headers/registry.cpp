@@ -47,7 +47,6 @@ void snk_h_top()
     registry::LEVELS = py::stored_global<tuple_of<Int>>(tuple_of<Int>{1, 2, 3});
     registry::items = py::stored_global<list<Int>>(list<Int>{1, 2});
     registry::HERO = py::stored_global<Player*>(py::init_rooted(py::make<Player>(), "hero"));
-            SNK_GC();
     // L20: FIRST = log("registry")
     Int log_1 = registry::log("registry");
     registry::FIRST = py::stored_global<Int>(log_1);

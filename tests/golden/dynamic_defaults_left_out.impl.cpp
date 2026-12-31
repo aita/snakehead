@@ -30,14 +30,12 @@ constexpr const char* snk_file_ = "dynamic_defaults_left_out.py";
 SNK_SMALL void Vec::init_(Int size, std::variant<Int, str, std::monostate> fill)
 {
     SNK_DEF("__init__", 6, void);
-    SNK_ROOTS(this, size, fill, (list<std::variant<Int, str, std::monostate>>) value_1,
-            (Any) tmp_1);
 
     // L7: self.items = [fill] * size
     list<std::variant<Int, str, std::monostate>> value_1 =
             list<std::variant<Int, str, std::monostate>>{fill} * size;
-            SNK_KEEP(value_1); SNK_DROP(fill, size); SNK_CHECK_GC(7);
-    Any tmp_1 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(7);
+            SNK_CHECK(7); SNK_GC_WITH(this, size, fill, value_1);  SNK_ROOTS(this);
+    Any tmp_1 = py::dyn::box_copy(value_1);  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
     this->items = py::stored<Any>(this, tmp_1);
 }
 
@@ -48,11 +46,10 @@ SNK_SMALL Int Vec::grow(Int by, Optional<str> fill)
 
     // L10: self.items = self.items + [fill] * by
     Any snk_u = this->items;
-            SNK_ROOTS(this, by, fill, snk_u, (list<Optional<str>>) value_1, (Any) tmp_1);
     list<Optional<str>> value_1 = list<Optional<str>>{fill} * by;
-            SNK_KEEP(value_1); SNK_DROP(by, fill); SNK_CHECK_GC(10);
-    Any tmp_1 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(10);
-    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(10);
+            SNK_CHECK(10); SNK_GC_WITH(this, by, fill, snk_u, value_1);  SNK_ROOTS(this, snk_u);
+    Any tmp_1 = py::dyn::box_copy(value_1);  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(10);
     this->items = py::stored<Any>(this, tmp_2);
     // L11: return len(self.items)
     Int tmp_3 = py::dyn::len(this->items);  SNK_CHECK(11);
@@ -68,7 +65,7 @@ SNK_SMALL Any make(Any n, Any label, Any flag, Any other)
 
     bool tmp_1 = py::dyn::is_omitted(other);  SNK_CHECK_GC(14);
     if (tmp_1) {
-        other = dynamic_defaults_left_out::snk_u_Zudyndef_makeZd_other;  SNK_KEEP(other);
+        other = dynamic_defaults_left_out::snk_u_Zudyndef_makeZd_other;
     }
     return py::box(list<Any>{label, n, flag, other});
 }
@@ -78,12 +75,11 @@ void main()
 {
     SNK_DEF("main", 18, void);
     SNK_ROOTS((py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1, (py::stack<Vec>) vec_obj_2,
-            (py::stack<Vec>) vec_obj_3, (Vec*) a, (Vec*) b, (Vec*) c, (Vec*) d, (Int) tmp_1,
-            (Int) tmp_2, (Any) snk_u, (Any) snk_u_1, (Int) grow_1, (Int) grow_2, (Int) grow_3,
-            (Any) held24, (Any) held24_2, (Any) held24_3, (Any) held24_4, (Any) held24_5,
-            (Any) held24_6, (Any) held24_7, (Any) tmp_3, (Any) tmp_4, (list<Any>) fs, (Any) tmp_5,
-            (Any) tmp_6, (Int) held26, (Any) tmp_7, (Any) tmp_8, (Int) held26_2, (Any) held26_3,
-            (Any) held26_4);
+            (py::stack<Vec>) vec_obj_3, (Int) tmp_1, (Int) tmp_2, (Any) snk_u, (Any) snk_u_1,
+            (Int) grow_1, (Int) grow_2, (Int) grow_3, (Any) held24, (Any) held24_2, (Any) held24_3,
+            (Any) held24_4, (Any) held24_5, (Any) held24_6, (Any) held24_7, (Any) tmp_3,
+            (Any) tmp_4, (list<Any>) fs, (Any) tmp_5, (Any) tmp_6, (Int) held26, (Any) tmp_7,
+            (Any) tmp_8, (Int) held26_2, (Any) held26_3, (Any) held26_4);
 
     py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
     py::stack<Vec> vec_obj_1;  SNK_KEEP(vec_obj_1);
@@ -92,17 +88,13 @@ void main()
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     Vec* a = py::init_rooted(vec_obj.make(), 0,
-            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(a); SNK_CHECK_GC(19);
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK_GC(19);
     Vec* b = py::init_rooted(vec_obj_1.make(), 2,
-            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(b); SNK_CHECK_GC(20);
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK_GC(20);
     Vec* c = py::init_rooted(vec_obj_2.make(), 3,
-            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});
-            SNK_KEEP(c); SNK_CHECK_GC(21);
+            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});  SNK_CHECK_GC(21);
     Vec* d = py::init_rooted(vec_obj_3.make(), 0,
-            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});
-            SNK_KEEP(d); SNK_CHECK_GC(22);
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});  SNK_CHECK_GC(22);
     // L23: print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"),
     //         c.items)
     Int tmp_1 = py::dyn::len(a->items);  SNK_KEEP(tmp_1); SNK_CHECK(23);
@@ -162,9 +154,9 @@ void main()
     Any held26_3 = py::dyn::call(fs.unchecked(1), {});  SNK_KEEP(held26_3); SNK_CHECK(26);
     Any held26_4 = py::dyn::run(py::dyn::Op(37), "/flag",
             {fs.unchecked(1), py::box(Int(7)), py::box(Int(1))});
-            SNK_KEEP(held26_4); SNK_DROP(a, b, c, d, fs, held24, held24_2, held24_3);
-            SNK_DROP(held24_4, held24_5, held24_6, held24_7, snk_u, snk_u_1, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(26);
+            SNK_KEEP(held26_4);
+            SNK_DROP(fs, held24, held24_2, held24_3, held24_4, held24_5, held24_6, held24_7);
+            SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(26);
     py::print_in_turn(held26, held26_2, held26_3, held26_4);
             SNK_DROP(held26_3, held26_4); SNK_CHECK_GC(26);
 }

@@ -345,6 +345,11 @@ struct Order : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int target, Mode mode);
+    inline void init_fresh_(Int target, Mode mode)
+    {
+        this->target = py::stored_fresh<Int>(this, target);
+        this->mode = mode;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

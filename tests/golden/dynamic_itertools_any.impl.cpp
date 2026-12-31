@@ -103,46 +103,46 @@ bool f::next(Any& out)
 
 Any lambda_closure_0::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
 
     // L4: x % 2
-    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(4);
+    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
 
     // L4: x % 2
-    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(4);
+    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
 
     // L4: x % 2
-    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(4);
+    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
 
     // L4: x % 2
-    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(4);
+    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
 
     // L4: x % 2
-    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(4);
+    Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -170,7 +170,7 @@ void snk_h_top()
                     (tuple_of<Any>) _dyn_iterables, (Any) product_1, (Any) held8_5,
                     (list<Any>) comp_4, (Any) t, (Any) iterable_3, (Any) tee_1,
                     (py::dyn::Loop) loop_1, (Any) held8_6);
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(3);
     // L4: print(list(takewhile(str.isalpha, "ab1c")), list(dropwhile(str.isalpha, "ab1c")),
     //         list(filterfalse(None, [0, 1, "", "a"])), list(filterfalse(lambda x: x % 2,
     //         range(5))))
@@ -193,7 +193,7 @@ void snk_h_top()
             py::dyn::from_generator(py::make<::snk::_dyn_itertools::filterfalse>(Any(),
             py::box(list<Any>{py::box(Int(0)), py::box(Int(1)), py::box(str("")),
             py::box(str("a"))})))});  SNK_KEEP(held4_3); SNK_CHECK_GC(4);
-    Any tmp_5 = py::dyn::function(fn<Any(Any)>(lambda_closure_4{}),
+    Any tmp_5 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_4{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),

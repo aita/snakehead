@@ -147,7 +147,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    fixed_u64_past_int64::main();  SNK_CHECK_GC(43);
+    fixed_u64_past_int64::main();  SNK_CHECK(43);
 }
 
 // The module's initialisation (fixed_u64_past_int64.py's top): it runs once, at the first import of

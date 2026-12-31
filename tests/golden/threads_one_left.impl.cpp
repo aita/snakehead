@@ -36,9 +36,10 @@ SNK_SMALL void Note::init_(Int n, Note* before)
 // L14: def __init__(self) -> None:
 SNK_SMALL void Board::init_()
 {
-    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 14, void);
 
-    py::store(this, this->items, py::stored<list<Int>>(this, list<Int>()));  SNK_GC();
+    py::store(this, this->items, py::stored<list<Int>>(this, list<Int>()));  SNK_GC_WITH(this);
+            SNK_ROOTS(this);
     py::store(this, this->seen, py::stored<dict<Int, Int>>(this, dict<Int, Int>()));  SNK_GC();
     py::store(this, this->names, py::stored<set<Int>>(this, set<Int>()));  SNK_GC();
     py::store(this, this->last, nullptr);
@@ -51,11 +52,11 @@ void change(Board* b, Int start, Int count)
     SNK_DEF("change", 25, void);
 
     Int i_from_1 = start;
-    Int i_to_1 = start + count;  SNK_ROOTS(b, (py::RangeLoop<true>) i_range_1, (Int) i);
+    Int i_to_1 = start + count;
     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_KEEP(i_range_1); SNK_GC();
+            SNK_GC_WITH(b, start, count, i_from_1, i_to_1, i_range_1);
     {
-        Int i;  SNK_KEEP(i);
+        Int i;  SNK_ROOTS(b, i_range_1, i);
         for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(26);
             py::load(b->items).append(i);
             py::load(b->seen).set(i % 97, i);
@@ -64,7 +65,7 @@ void change(Board* b, Int start, Int count)
             py::store(b, b->last, note);
             py::load(b->notes).append(note);
         }
-                SNK_GC();
+                SNK_DROP(b); SNK_GC();
     }
 }
 
@@ -80,7 +81,7 @@ void nested(Board* b, Int start, Int count)
     ::snk::threading::Thread* inner =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
             Optional<str>{py::nothing}, "change");
-            SNK_KEEP(inner); SNK_DROP(_call3_1); SNK_CHECK_GC(36);
+            SNK_KEEP(inner); SNK_DROP(_call3_1); SNK_CHECK(36);
     inner->start();  SNK_CHECK(37);
     threads_one_left::change(b, start + count, count);  SNK_CHECK(38);
     py::load_global(threads_one_left::KEPT).append(inner);
@@ -96,8 +97,7 @@ void main()
             SNK_ROOTS(b, (fn<void()>) _call3_1, (::snk::threading::Thread*) t,
                     (fn<void()>) _call3_2, (::snk::threading::Thread*) u,
                     (py::shadow::ErasedWide) held, (::snk::threading::Thread*) k, (Int) sum_of_comp,
-                    (py::shadow::ErasedWide) held_2, (Note*) n, (py::shadow::ErasedWide) held_3,
-                    (Note*) n_2, (list<Int>) tmp_1, (list<Int>) comp_2);
+                    (list<Int>) tmp_1, (list<Int>) comp_2);
     for (std::int64_t _ = 0; _ < 30; ) {  SNK_GC_POLL(49);
         const std::int64_t _end_1 = py::range_block_end(_, 30, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -141,8 +141,9 @@ void main()
             SNK_GC();
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     {
-        auto held_2 = py::load(b->notes);  SNK_KEEP(held_2);
-        for (Note* n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(72);
+        auto held_2 = py::load(b->notes);
+        for (Note* n : held_2) {  SNK_GC_WITH(held_2, n);
+            SNK_REQUIRE(SNK_POLLED_WITH(held_2, n), 72);
             sum_of_comp = py::own::add<1>(sum_of_comp, py::load(n->n));  SNK_KEEP(sum_of_comp);
         }
     }
@@ -151,10 +152,11 @@ void main()
     // L73: print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
     bool comp = true;
     {
-        auto held_3 = py::load(b->notes);  SNK_KEEP(held_3);
-        for (Note* n_2 : held_3) {  SNK_KEEP(n_2); SNK_POLL(73);
+        auto held_3 = py::load(b->notes);
+        for (Note* n_2 : held_3) {
+            SNK_REQUIRE(SNK_POLLED_WITH(held_3, n_2), 73);
             bool and_1 = py::load(n_2->before) != none;
-            if (and_1) {  SNK_GC();
+            if (and_1) {  SNK_GC_WITH(held_3, n_2);
                 Note* value_1 = py::load(n_2->before);
                 SNK_REQUIRE(py::not_none_attr_ok(value_1, "n"), 73);
                 and_1 = py::load(py::not_none(value_1)->n) == -py::load(n_2->n);
@@ -176,14 +178,14 @@ void main()
 // threads_one_left.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Board*) board_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     // L22: BOARD = Board()
-    Board* board_1 = py::init_rooted(py::make<Board>());  SNK_KEEP(board_1); SNK_CHECK_GC(22);
+    Board* board_1 = py::init_rooted(py::make<Board>());  SNK_CHECK(22);
     py::store_global(threads_one_left::BOARD, py::stored_own_global<Board*>(board_1));
-            SNK_DROP(board_1); SNK_CHECK(22);
+            SNK_CHECK(22);
 
     py::store_global(threads_one_left::KEPT,
             py::stored_global<list<::snk::threading::Thread*>>(list<::snk::threading::Thread*>()));

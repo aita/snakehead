@@ -164,10 +164,10 @@ void main()
     SNK_ROOTS((py::stack<Ne>) ne_obj, (py::stack<Deep>) deep_obj, (py::stack<Sub>) sub_obj,
             (py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
             (py::stack<Entry>) entry_obj, (py::stack<Entry>) entry_obj_1,
-            (py::stack<Right>) right_obj, (Base*) b1, (Base*) b2, (Base*) s, (Base*) n, (Base*) d,
-            (list<Base*>) xs, (Int) tmp_4, (Int) tmp_5, (set<Base*>) tmp_6, (set<Base*>) tmp_8,
+            (py::stack<Right>) right_obj, (Base*) b1, (Base*) b2, (Base*) s, (list<Base*>) xs,
+            (Int) tmp_4, (Int) tmp_5, (set<Base*>) tmp_6, (set<Base*>) tmp_8,
             (dict<Base*, Int>) tmp_10, (dict<Base*, Int>) tmp_12, (Optional<Int>) tmp_13,
-            (Entry*) e1, (Entry*) e2, (Left*) lo, (Left*) hi, (Int) tmp_16);
+            (Left*) lo, (Left*) hi);
 
     py::stack<Ne> ne_obj;  SNK_KEEP(ne_obj);
     py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
@@ -180,8 +180,8 @@ void main()
     Base* b1 = py::init(py::make<Base>(), 1);  SNK_KEEP(b1);
     Base* b2 = py::init(py::make<Base>(), 2);  SNK_KEEP(b2);
     Base* s = py::init(py::make<Sub>(), 3);  SNK_KEEP(s);
-    Base* n = py::init(ne_obj.make(), 4);  SNK_KEEP(n); SNK_GC();
-    Base* d = py::init(deep_obj.make(), 5);  SNK_KEEP(d); SNK_GC();
+    Base* n = py::init(ne_obj.make(), 4);  SNK_GC();
+    Base* d = py::init(deep_obj.make(), 5);  SNK_GC();
     py::print("b1 == s");  SNK_GC();
     // L82: print(b1 == s)
     bool eq_1 = py::reflected(b1, s,
@@ -274,14 +274,14 @@ void main()
     py::print(value_1, value_2);  SNK_GC();
     py::print("dataclass field");  SNK_GC();
     // L115: print(Holder(b1) == Holder(s))
-    bool eq_7 = py::init_rooted(holder_obj.make(),
-            b1)->eq_(py::init_rooted(holder_obj_1.make(), s));  SNK_CHECK_GC(115);
+    bool eq_7 = py::init_fresh(holder_obj.make(), b1)->eq_(py::init_fresh(holder_obj_1.make(), s));
+            SNK_CHECK_GC(115);
     py::print(eq_7);  SNK_GC();
     py::print("TypedDict field");  SNK_GC();
-    Entry* e1 = entry_obj.make(py::KeyOrder<1>{0}, b1);  SNK_KEEP(e1); SNK_GC();
-    Entry* e2 = entry_obj_1.make(py::KeyOrder<1>{0}, s);  SNK_KEEP(e2); SNK_GC();
+    Entry* e1 = entry_obj.make(py::KeyOrder<1>{0}, b1);  SNK_GC();
+    Entry* e2 = entry_obj_1.make(py::KeyOrder<1>{0}, s);  SNK_GC();
     // L119: print(e1 == e2)
-    bool eq_8 = e1->eq_(e2);  SNK_KEEP(e2); SNK_CHECK(119);
+    bool eq_8 = e1->eq_(e2);  SNK_CHECK(119);
     py::print(eq_8);  SNK_GC();
     py::print("inherited, not symmetric");  SNK_GC();
     Left* lo = py::init(py::make<Left>(), 1);  SNK_KEEP(lo);
@@ -298,14 +298,14 @@ void main()
             SNK_CHECK_GC(123);
     bool eq_11 = py::reflected(hi, py::init(right_obj.make(), 3),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
-            SNK_DROP(b1, b2, d, e1, e2, n, s, tmp_10); SNK_DROP(tmp_12, tmp_13, tmp_6, tmp_8, xs);
+            SNK_DROP(b1, b2, s, tmp_10, tmp_12, tmp_13, tmp_6, tmp_8); SNK_DROP(xs);
             SNK_CHECK_GC(123);
     py::print(eq_9, eq_10, ne_4, eq_11);  SNK_GC();
     // L124: print(hi in [lo], lo in [hi], [lo].count(hi))
     bool tmp_14 = py::py_contains(list<Left*>{lo}, hi);  SNK_CHECK_GC(124);
     bool tmp_15 = py::py_contains(list<Left*>{hi}, lo);  SNK_CHECK_GC(124);
     Int tmp_16 = py::py_count(list<Left*>{lo}, hi);
-            SNK_KEEP(tmp_16); SNK_DROP(hi, lo); SNK_CHECK_GC(124);
+            SNK_DROP(hi, lo); SNK_CHECK(124); SNK_GC_WITH(tmp_16);
     py::print(tmp_14, tmp_15, tmp_16);  SNK_CHECK_GC(124);
 }
 
@@ -314,7 +314,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_reflected::main();  SNK_CHECK_GC(127);
+    eq_reflected::main();  SNK_CHECK(127);
 }
 
 // The module's initialisation (eq_reflected.py's top): it runs once, at the first import of the

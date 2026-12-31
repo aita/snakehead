@@ -125,9 +125,7 @@ void main()
     SNK_DEF("main", 51, void);
 
     list<N*> got;
-    Int total = 0;
-            SNK_ROOTS(got, total, (Int) handed_1, (list<Int>) comp, (py::shadow::ErasedWide) held,
-                    (N*) o, (list<Int>) comp_2, (N*) o_2);
+    Int total = 0;  SNK_ROOTS(got, total, (Int) handed_1);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -146,19 +144,18 @@ void main()
     }
     // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
     list<Int> comp = list<Int>::with_room(py::room_of(dynamic_typed_place_keeps::KEPT));
-            SNK_KEEP(comp);
     {
-        auto&& held = dynamic_typed_place_keeps::KEPT;  SNK_KEEP(held);
-        for (N* o : held) {  SNK_KEEP(o); SNK_GC_POLL(58);
+        auto held = dynamic_typed_place_keeps::KEPT;
+        for (N* o : held) {  SNK_GC_WITH(comp, held, o); SNK_POLL(58);
             comp.append(o->n);
         }
     }
-    list<Int> comp_2 = list<Int>::with_room(py::room_of(got));  SNK_KEEP(comp_2);
-    for (N* o_2 : got) {  SNK_KEEP(o_2); SNK_GC_POLL(58);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(got));
+    for (N* o_2 : got) {  SNK_GC_WITH(comp, comp_2, o_2); SNK_POLL(58);
         comp_2.append(o_2->n);
     }
             SNK_DROP(got);
-    py::print(total, comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(58);
+    py::print(total, comp, comp_2);  SNK_CHECK_GC(58);
 }
 
 // dynamic_typed_place_keeps.py's top, which the initialisation runs.

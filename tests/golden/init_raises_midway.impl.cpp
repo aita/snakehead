@@ -43,14 +43,14 @@ SNK_SMALL void Part::init_(str name, Int size, list<Part*> seen)
     SNK_DEF("__init__", 16, void);
 
     this->name = py::stored<str>(this, name);
-    this->size = 0;  SNK_ROOTS(this, name, size, seen);
-    this->parts = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
-    seen.append(this);  SNK_DROP(seen);
+    this->size = 0;
+    this->parts = py::stored<list<Int>>(this, list<Int>());  SNK_GC_WITH(this, name, size, seen);
+    seen.append(this);
     this->parts.append(size);
     // L22: self.size = self.check(size)
-    Int check_1 = check(size);  SNK_DROP(size); SNK_CHECK(22);
+    Int check_1 = check(size);  SNK_CHECK(22);
     this->size = py::stored<Int>(this, check_1);
-    this->name = py::stored<str>(this, name + "!");  SNK_DROP(name); SNK_GC();
+    this->name = py::stored<str>(this, name + "!");  SNK_GC_WITH(this);
 }
 
 // L25: def check(self, size: int) -> int:
@@ -93,18 +93,16 @@ Int Strict::check(Int size)
 // L43: def build(name: str, size: int, seen: list[Part]) -> Part:
 SNK_SMALL Part* build(str name, Int size, list<Part*> seen)
 {
-    SNK_DEF("build", 43, Part*);  SNK_ROOTS(name, size, seen, (Strict*) strict_1, (Part*) part_1);
+    SNK_DEF("build", 43, Part*);
 
-    if (name.startswith("s")) {
+    if (name.startswith("s")) {  SNK_ROOTS(name, size, seen);
         // L45: return Strict(name, size, seen)
-        Strict* strict_1 = py::init_rooted(py::make<Strict>(), name, size, seen);
-                SNK_KEEP(strict_1); SNK_CHECK_GC(45);
+        Strict* strict_1 = py::init_rooted(py::make<Strict>(), name, size, seen);  SNK_CHECK(45);
         return strict_1;
     }
-            SNK_GC();
+            SNK_GC_WITH(name, size, seen);  SNK_ROOTS(name, size, seen);
     // L46: return Part(name, size, seen)
-    Part* part_1 = py::init_rooted(py::make<Part>(), name, size, seen);
-            SNK_KEEP(part_1); SNK_DROP(name, seen, size); SNK_CHECK_GC(46);
+    Part* part_1 = py::init_rooted(py::make<Part>(), name, size, seen);  SNK_CHECK(46);
     return part_1;
 }
 
@@ -114,11 +112,9 @@ void main()
     SNK_DEF("main", 49, void);
 
     list<Part*> seen;
-            SNK_ROOTS(seen, (Part*) p, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Part*) p_item_1, (list<Strict*>) comp,
-                    (Part*) p_2, (list<Strict*>) strict, (list<Int>) comp_2, (Strict*) s,
-                    (Int) snk_u, (Int) sum_of_comp, (Part*) p_3, (Int) sum_of_comp_2, (Part*) p_4);
-    Part* p;
+    Part* p = nullptr;
+            SNK_ROOTS(seen, p, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (Part*) p_item_1);
     // L51: for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
     {
         auto&& held = list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
@@ -141,20 +137,19 @@ void main()
         py::print(p->name, p->size, p->parts);  SNK_CHECK(58);
     }
             SNK_DROP(p);
-    list<Strict*> comp;  SNK_KEEP(comp);
-    for (Part* p_2 : seen) {  SNK_KEEP(p_2); SNK_POLL(59);
-        if (py::is<Strict>(p_2)) {  SNK_GC();
+    list<Strict*> comp;
+    for (Part* p_2 : seen) {  SNK_POLL(59);
+        if (py::is<Strict>(p_2)) {  SNK_GC_WITH(comp, p_2);
             comp.append(static_cast<Strict*>(p_2));
         }
     }
-    list<Strict*> strict = comp;  SNK_KEEP(strict); SNK_DROP(comp);
+    list<Strict*> strict = comp;
     // L60: print([s.limit for s in strict])
-    list<Int> comp_2 = list<Int>::with_room(py::room_of(strict));  SNK_KEEP(comp_2);
-    for (Strict* s : strict) {  SNK_KEEP(s); SNK_GC_POLL(60);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(strict));
+    for (Strict* s : strict) {  SNK_GC_WITH(strict, comp_2, s); SNK_POLL(60);
         comp_2.append(py::small(s->limit));
     }
-            SNK_DROP(strict);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(60);
+    py::print(comp_2);  SNK_CHECK_GC(60);
     seen.clear();  SNK_GC();
     std::int64_t refused = 0;
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(63);
@@ -172,14 +167,15 @@ void main()
         }
     }
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-    Int snk_u = py::len(seen);  SNK_KEEP(snk_u);
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Part* p_3 : seen) {  SNK_KEEP(p_3); SNK_POLL(70);
-        sum_of_comp += p_3->size;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+    Int snk_u = py::len(seen);
+    Int sum_of_comp = 0;
+    for (Part* p_3 : seen) {  SNK_POLL(70);
+        sum_of_comp += p_3->size;  SNK_GC_BIG_WITH(sum_of_comp, snk_u, sum_of_comp);
     }
-    Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-    for (Part* p_4 : seen) {  SNK_KEEP(p_4); SNK_POLL(70);
-        sum_of_comp_2 += py::len(p_4->parts);  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
+    Int sum_of_comp_2 = 0;
+    for (Part* p_4 : seen) {  SNK_POLL(70);
+        sum_of_comp_2 += py::len(p_4->parts);
+                SNK_GC_BIG_WITH(sum_of_comp_2, snk_u, sum_of_comp, sum_of_comp_2);
     }
             SNK_DROP(seen);
     py::print(snk_u, refused, sum_of_comp, sum_of_comp_2);  SNK_CHECK_GC(70);

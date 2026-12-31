@@ -27,13 +27,12 @@ Int K::m(Int k)
 {
     SNK_DEF("m", 20, Int);
 
-    fn<Int(Int)> _decorated_local = _decorated_local_closure_0{k};
-            SNK_ROOTS((fn<Int(Int)>) local, (Int) result_1);
+    fn<Int(Int)> _decorated_local = _decorated_local_closure_0{k};  SNK_ROOTS((fn<Int(Int)>) local);
     fn<Int(Int)> local = ::snk::decolib::twice(_decorated_local);
             SNK_KEEP(local); SNK_CHECK_GC(21);
 
     // L25: return local(0)
-    Int result_1 = local(Int(0));  SNK_KEEP(result_1); SNK_DROP(local); SNK_CHECK_GC(25);
+    Int result_1 = local(Int(0));  SNK_DROP(local); SNK_CHECK(25); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -67,16 +66,15 @@ namespace snk::decorated {
 SNK_SMALL void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((py::stack<K>) k_obj, (Int) result_1, (Int) result_2, (Int) result_3, (Int) result_4,
-            (Int) m_1);
+    SNK_ROOTS((py::stack<K>) k_obj, (Int) result_1, (Int) result_2, (Int) result_3, (Int) result_4);
 
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
     // L29: print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
-    Int result_1 = decorated::a(Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(29);
+    Int result_1 = decorated::a(Int(1));  SNK_KEEP(result_1); SNK_CHECK(29);
     Int result_2 = decorated::b(Int(1));  SNK_KEEP(result_2); SNK_CHECK(29);
     Int result_3 = ::snk::decolib::inc(Int(1));  SNK_KEEP(result_3); SNK_CHECK(29);
     Int result_4 = ::snk::decolib::inc(Int(5));  SNK_KEEP(result_4); SNK_CHECK(29);
-    Int m_1 = k_obj.make()->m(4);  SNK_KEEP(m_1); SNK_CHECK_GC(29);
+    Int m_1 = k_obj.make()->m(4);  SNK_CHECK(29); SNK_GC_WITH(m_1);
     py::print(::snk::classreg::names, result_1, result_2, result_3, result_4, ::snk::decolib::log,
             m_1);  SNK_CHECK_GC(29);
 }
@@ -86,7 +84,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<Int(Int)>) twice_1);
 
-    ::snk::decolib::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::decolib::snk_h_init();  SNK_CHECK(3);
     ::snk::classreg::snk_h_init();  SNK_CHECK(4);
 
     // L8: twice

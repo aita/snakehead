@@ -34,7 +34,7 @@ void main()
                     (list<Int>) empty, (list<str>) words, (list<double>) fs,
                     (list<std::pair<Int, str>>) tasks, (py::shadow::ErasedWide) held,
                     (std::pair<Int, str>) t, (list<std::pair<Int, str>>) comp);
-    ::snk::heapq::heapify_max<Int>(h);  SNK_CHECK_GC(10);
+    ::snk::heapq::heapify_max<Int>(h);  SNK_CHECK(10);
     py::print(h);  SNK_CHECK_GC(11);
     ::snk::heapq::heappush_max<Int>(h, 6);  SNK_CHECK(12);
     ::snk::heapq::heappush_max<Int>(h, 10);  SNK_CHECK(13);

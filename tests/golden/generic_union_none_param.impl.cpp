@@ -82,9 +82,9 @@ SNK_SMALL str node_text(Node* n)
     if (n == none) {
         return "none";
     }
-            SNK_ROOTS(n, (str) value_1);
+            SNK_ROOTS(n);
     // L64: return "node " + str(n.v)
-    str value_1 = py::format("node ", n->v);  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(64);
+    str value_1 = py::format("node ", n->v);  SNK_DROP(n); SNK_CHECK(64); SNK_GC_WITH(value_1);
     return value_1;
 }
 

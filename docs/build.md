@@ -380,6 +380,9 @@ from the module's C++ tree:
   out), the member functions of the classes that are not templates (out of line, as in the
   module form's implementation unit: "The build cache"), and the heap classes' `gc_type`s and
   `descriptor`s.
+  A module whose C++ is long (some 2.5 million characters, its names in full: about 4,000 lines of Python that uses long unions) is several
+  sources, `m.cpp`, `m.2.cpp` and so on, each compiled by itself: a compiler holds a whole source in memory. There a union of
+  more than 8 classes of other modules also has a name, `snk_union_1`, in place of its members at every use.
 - **A release build without link-time optimisation** (GCC, Emscripten, clang without lld:
   `Toolchain.lto` false) keeps the member functions inside their classes, in the header,
   implicitly inline, as before B4b: there no link inlines a method into another module, and
@@ -774,7 +777,7 @@ runs, and `Driver.Timings` reports them at the end of the build:
     reads through a value's type (`fn-raises`, `generator-raises`, `job-raises`), `Unset`'s
     `init`, `class-attribute-only`, and `unset-` with `fields`, `complete`, `chain`,
     `order-root`, `order-cap`, `order-index`, `layout-index` and `above-root-order`,
-    `Escape`'s `escape-frame`, `small`, the lowering's `relations` and `carries`, and of threads
+    `Escape`'s `escape-frame`, `Closure_frames`' `closure-frame`, `small`, the lowering's `relations` and `carries`, and of threads
     `publishes-nothing`, `own-variable` and `unshared-class`. The notes are calls inside
     those accessors, so a fact read by a path nobody
     enumerated is still recorded if it goes through one of them.

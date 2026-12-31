@@ -22,14 +22,14 @@ f 106 173 11 moved
 226 18 xs[i] = xs[i - 1] + last_1_at + last_at_1 + last_1
 f 178 242 16 summed
 245 30 xs = array("d", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
-255 31 scaled(xs, 0.5, 0.25, 6)
-256 32 print(list(xs))
-257 33 moved(xs, 4, 3, 6)
-258 34 print(list(xs))
-259 35 summed(xs, 0.5, 0.25, 0.125, 6)
-260 36 print(list(xs))
-262 37 h = Held()
-264 38 h.add(0.5, 3.0)
-265 39 print(list(h.data))
-f 246 266 1 <module>
-270 30 xs = array("d", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+253 31 scaled(xs, 0.5, 0.25, 6)
+254 32 print(list(xs))
+255 33 moved(xs, 4, 3, 6)
+256 34 print(list(xs))
+257 35 summed(xs, 0.5, 0.25, 0.125, 6)
+258 36 print(list(xs))
+260 37 h = Held()
+262 38 h.add(0.5, 3.0)
+263 39 print(list(h.data))
+f 246 264 1 <module>
+268 30 xs = array("d", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])

@@ -23,14 +23,14 @@ f 48 55 18 __init__
 64 29 x = [1, "a", None]
 79 30 b = Block(None, State(), x[0])
 85 31 c = Block(b, State().with_pending(), x[1])
-94 32 print(b.pending, c.pending, c.link is b, check(3))
-f 65 97 1 <module>
-101 29 x = [1, "a", None]
-g 156
-157 29 x = [1, "a", None]
-g 159
-160 29 x = [1, "a", None]
-g 162
-163 29 x = [1, "a", None]
-g 183
-184 29 x = [1, "a", None]
+92 32 print(b.pending, c.pending, c.link is b, check(3))
+f 65 95 1 <module>
+99 29 x = [1, "a", None]
+g 154
+155 29 x = [1, "a", None]
+g 157
+158 29 x = [1, "a", None]
+g 160
+161 29 x = [1, "a", None]
+g 181
+182 29 x = [1, "a", None]

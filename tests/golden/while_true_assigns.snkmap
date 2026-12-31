@@ -24,45 +24,45 @@ f 28 40 4 halve
 64 25 return x
 f 44 65 13 first_big
 68 28 def nested(n: int) -> str:
-75 29 while True:
-79 30 for i in range(n):
-92 31 if i == 3:
-93 32 break
-98 31 if i == 3:
-99 32 break
-104 33 text = f"{n} rounds"
-106 34 while n > 0:
-107 35 n -= 2
-108 36 if n == 4:
-109 37 break
-112 38 if n <= 0:
-113 39 break
-116 40 return text
-f 69 117 28 nested
-120 43 def guarded(xs: list[int]) -> str:
-124 44 i = 0
-126 45 while True:
-128 46 try:
-130 47 v = 10 // xs[i]
-135 48 break
-l 129 136
-139 50 print(e)
-141 51 i += 1
-l 137 142
-144 53 v = -1
-145 54 break
-l 143 146
-147 56 print("tried", i)
-l 147 148
-149 46 try:
-153 57 return str(v)
-f 121 154 43 guarded
-157 60 while True:
-166 61 top = halve(40)
-168 62 if top < 5:
-169 63 break
-174 65 print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
-185 66 print(nested(9), "/", nested(1))
-189 67 print(guarded([0, 0, 5]), guarded([0]))
-f 158 193 1 <module>
-197 60 while True:
+73 29 while True:
+77 30 for i in range(n):
+87 31 if i == 3:
+88 32 break
+93 31 if i == 3:
+94 32 break
+99 33 text = f"{n} rounds"
+101 34 while n > 0:
+102 35 n -= 2
+103 36 if n == 4:
+104 37 break
+107 38 if n <= 0:
+108 39 break
+111 40 return text
+f 69 112 28 nested
+115 43 def guarded(xs: list[int]) -> str:
+119 44 i = 0
+121 45 while True:
+123 46 try:
+125 47 v = 10 // xs[i]
+130 48 break
+l 124 131
+134 50 print(e)
+136 51 i += 1
+l 132 137
+139 53 v = -1
+140 54 break
+l 138 141
+142 56 print("tried", i)
+l 142 143
+144 46 try:
+148 57 return str(v)
+f 116 149 43 guarded
+152 60 while True:
+161 61 top = halve(40)
+163 62 if top < 5:
+164 63 break
+169 65 print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
+180 66 print(nested(9), "/", nested(1))
+184 67 print(guarded([0, 0, 5]), guarded([0]))
+f 153 188 1 <module>
+192 60 while True:

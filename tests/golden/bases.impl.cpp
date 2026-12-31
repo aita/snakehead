@@ -43,9 +43,9 @@ SNK_SMALL str Item::repr_()
 {
     SNK_DEF("__repr__", 13, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L14: return f"Item({self.n})"
-    str value_1 = py::format("Item(", this->n, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("Item(", this->n, ")");  SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -194,7 +194,7 @@ void run(Base* b)
     //          b.size,
     //      )
     Item* print_arg0 = b->ident(py::init(py::make<Item>(), 1));
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(40);
+            SNK_KEEP(print_arg0); SNK_CHECK(40);
     Int print_arg1 = b->count(2, 1);  SNK_KEEP(print_arg1); SNK_CHECK(41);
     Int print_arg2 = b->count(2, 5);  SNK_KEEP(print_arg2); SNK_CHECK(42);
     Int print_arg3 = b->count(2, 7);  SNK_KEEP(print_arg3); SNK_CHECK(43);
@@ -214,19 +214,19 @@ str named(Base* b)
 {
     SNK_DEF("named", 51, str);
 
-    str result = {};  SNK_ROOTS(b, result, (str) name_1, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(b, result);
     SNK_TRY {
         // L53: return b.name(Item(4))
-        str name_1 = b->name(py::init(py::make<Item>(), 4));  SNK_KEEP(name_1); SNK_CHECK_GC(53);
+        str name_1 = b->name(py::init(py::make<Item>(), 4));  SNK_CHECK(53);
         result = name_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L55: return f"TypeError {e}"
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
-        result = py::format("TypeError ", tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
+        result = py::format("TypeError ", tmp_1);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L57: return f"ValueError {e}"
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-        result = py::format("ValueError ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(57); SNK_GC_WITH(tmp_2);
+        result = py::format("ValueError ", tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -239,7 +239,7 @@ SNK_SMALL void show(T* t)
             (list<str>) names_1);
 
     // L95: print(t.off(), t.f(2) is None, t.pair(3), t.names())
-    Optional<Int> off_1 = t->off();  SNK_KEEP(off_1); SNK_CHECK_GC(95);
+    Optional<Int> off_1 = t->off();  SNK_KEEP(off_1); SNK_CHECK(95);
     Any f_1 = t->f(2);  SNK_KEEP(f_1); SNK_CHECK(95);
     bool snk_u = f_1.is_none();  SNK_DROP(f_1); SNK_GC();
     std::pair<Int, str> pair_1 = t->pair(3);  SNK_KEEP(pair_1); SNK_CHECK(95);

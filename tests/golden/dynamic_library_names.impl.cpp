@@ -36,11 +36,10 @@ list<Int> first(Int n)
     list<Int> comp;
     Int elt;
     Iterator<Int>* iterable = py::make<::snk::itertools::count>(3, 1);
-            SNK_ROOTS(n, comp, elt, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1);
+            SNK_ROOTS(n, comp, elt, (Iterator<Int>*) generator_1);
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(iterable,
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});
-            SNK_KEEP(islice_1); SNK_DROP(n); SNK_CHECK_GC(15);
-    Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1); SNK_DROP(islice_1);
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});  SNK_DROP(n); SNK_CHECK(15);
+    Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(15);
             comp.append(elt);
@@ -68,7 +67,7 @@ void snk_h_top()
             (fn<Int(Int, Int)>) function, (Int) held19_3, (list<Int>) comp_3, (Int) elt_3,
             (Iterator<Int>*) generator_3);
 
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(10);
     dynamic_library_names::root = py::stored_global<Any>(py::dyn::unbound());
@@ -129,12 +128,13 @@ void snk_h_top()
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1))}), py::box(str("ab"))});
             SNK_KEEP(chain_1); SNK_CHECK_GC(19);
     Any held19 = py::dyn::run(py::dyn::Op(49), "list", {py::box(chain_1)});
-            SNK_KEEP(held19);
-            SNK_DROP(chain_1, first_1, generator_1, generator_2, islice_1, islice_2, comp, comp_2);
-            SNK_DROP(elt_2, tmp_1); SNK_CHECK_GC(19);
+            SNK_KEEP(held19); SNK_CHECK_GC(19);
     Any held19_2 = py::dyn::call(dynamic_library_names::root, {py::box(Int(9))});
             SNK_KEEP(held19_2); SNK_CHECK_GC(19);
-    fn<Int(Int, Int)> function = lambda_closure_0{};  SNK_KEEP(function);
+    fn<Int(Int, Int)> function = fn<Int(Int, Int)>::anew(lambda_closure_0{});
+            SNK_KEEP(function);
+            SNK_DROP(chain_1, first_1, generator_1, generator_2, islice_1, islice_2, comp, comp_2);
+            SNK_DROP(elt_2, tmp_1); SNK_GC();
     Int held19_3 = ::snk::functools::reduce<Int>(function, py::iter_list(list<Int>{1, 2, 3}),
             tuple_of<Int>());  SNK_KEEP(held19_3); SNK_DROP(function); SNK_CHECK_GC(19);
     py::print_in_turn(held19, held19_2, held19_3);  SNK_DROP(held19_2, held19); SNK_CHECK_GC(19);

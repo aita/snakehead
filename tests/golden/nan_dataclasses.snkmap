@@ -3,9 +3,9 @@ file nan_dataclasses.cppm nan_dataclasses.py
 33 9 class K:
 52 14 class Pair:
 73 21 class Opt:
-90 27 class Ref:
-105 31 class Vec(NamedTuple):
-118 36 class Point(TypedDict):
+95 27 class Ref:
+114 31 class Vec(NamedTuple):
+127 36 class Point(TypedDict):
 file nan_dataclasses.impl.cpp nan_dataclasses.py
 g 30
 g 36

@@ -50,10 +50,10 @@ SNK_SMALL void go(Base<list<Int>>* b)
 // L49: def go2(b: Base[Callable[[C], int]]) -> None:
 SNK_SMALL void go2(Base<fn<Int(C*)>>* b)
 {
-    SNK_DEF("go2", 49, void);  SNK_ROOTS(b, (Int) look_1);
+    SNK_DEF("go2", 49, void);  SNK_ROOTS(b);
 
     // L50: print(b.look())
-    Int look_1 = b->look();  SNK_KEEP(look_1); SNK_DROP(b); SNK_CHECK_GC(50);
+    Int look_1 = b->look();  SNK_DROP(b); SNK_CHECK(50); SNK_GC_WITH(look_1);
     py::print(look_1);  SNK_CHECK_GC(50);
 }
 
@@ -63,12 +63,11 @@ void main()
     SNK_DEF("main", 53, void);
     SNK_ROOTS((py::stack<Free>) free_obj, (Base<list<Int>>*) p, (Base<fn<Int(C*)>>*) f,
             (fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1, (fn<void()>) _call1_2,
-            (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) ts,
-            (::snk::threading::Thread*) t);
+            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t);
 
     py::stack<Free> free_obj;  SNK_KEEP(free_obj);
     py::print(py::load(py::init(free_obj.make(), 1)->n));  SNK_CHECK_GC(54);
-    Base<list<Int>>* p = py::init_rooted(py::make<Pair<Int>>(), 3);  SNK_KEEP(p); SNK_CHECK_GC(55);
+    Base<list<Int>>* p = py::init_rooted(py::make<Pair<Int>>(), 3);  SNK_KEEP(p); SNK_CHECK(55);
     Base<fn<Int(C*)>>* f = py::init(py::make<Fn<C*>>(), threads_unshared_function::num,
             py::init(py::make<C>(), 4));  SNK_KEEP(f); SNK_CHECK(56);
     // L57: ts = [Thread(target=go, args=(p,)), Thread(target=go2, args=(f,))]
@@ -76,15 +75,13 @@ void main()
             p);  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "go");  SNK_KEEP(thread_1); SNK_CHECK_GC(57);
+            Optional<str>{py::nothing}, "go");  SNK_KEEP(thread_1); SNK_CHECK(57);
     fn<void()> _call1_2 = ::snk::threading::_call1<Base<fn<Int(C*)>>*>(
             threads_unshared_function::go2, f);  SNK_KEEP(_call1_2); SNK_DROP(_call1_1, f, p);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
-            Optional<str>{py::nothing}, "go2");
-            SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK_GC(57);
-    list<::snk::threading::Thread*> ts{thread_1, thread_2};
-            SNK_KEEP(ts); SNK_DROP(thread_1, thread_2);
+            Optional<str>{py::nothing}, "go2");  SNK_DROP(_call1_2); SNK_CHECK(57);
+    list<::snk::threading::Thread*> ts{thread_1, thread_2};  SNK_KEEP(ts); SNK_DROP(thread_1);
     for (::snk::threading::Thread* t : ts) {  SNK_KEEP(t); SNK_GC_POLL(58);
         t->start();  SNK_CHECK(59);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(60);
@@ -96,7 +93,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     threads_unshared_function::main();  SNK_CHECK(63);
 }

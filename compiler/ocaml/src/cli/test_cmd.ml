@@ -1,6 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
 (* snakehead test PROGRAM [TESTS...]: the test files on the register VM, and what they test on it too, or with --native the
    release build's compiled C++ (docs/design/test-native.md; Driver.Tests). *)
+
+module Unix = Host_unix
+
 module Tests = Driver.Tests
 
 (* A file compiled to a module that is loaded, into the directory [out]; whether it compiled (what does not is said on stderr) *)
@@ -52,7 +55,7 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
   let plan = Filename.concat dir "plan.txt" and running = Filename.concat dir "running.txt" in
   let go files =
     Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan options ~runs:t.runs files));
-    Out_channel.with_open_bin running ignore;
+    Out_channel.with_open_bin running (fun oc -> output_string oc "");
     let exe, args = command in
     let n = Driver.Toolchain.run ~program:true exe (args @ [ plan; running; pytest ]) in
     if n = 130 then exit 130;

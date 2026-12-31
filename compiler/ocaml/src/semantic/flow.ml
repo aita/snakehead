@@ -2701,7 +2701,7 @@ let doubt_names ctx (body : A.stmt list) =
   let rec test (c : A.expr) = match c.desc with
     | A.UnaryOp (A.Not, x) -> test x
     | A.BoolOp (_, xs) -> List.iter test xs
-    | (A.Compare (_, [ (A.Is | A.IsNot) ], [ { desc = A.Constant A.None_; _ } ]) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _)) when cond ctx c <> ([], []) -> ()
+    | (A.Compare (_, [ (A.Is | A.IsNot) ], [ { desc = A.Constant A.None_; _ } ]) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _)) when (match cond ctx c with [], [] -> false | _ -> true) -> ()
     | _ -> mark c in
   let rec expr (e : A.expr) =
     (match e.desc with
@@ -3467,25 +3467,24 @@ let proves ~contents = (fun cname loc t ->
             let is_a (c : Hir.cls) = function
               | Obj (k, _) -> List.exists (fun b -> let b = s.classes.(b) in b.top && b.cu.cname = c.cmod && b.cdef.cname = c.cname) s.classes.(k).mro
               | _ -> false in
-            let rec of_type t = match t with
-              | Hir.TInt -> (fun a -> a = Int) | TFloat -> (fun a -> a = Float) | TBool -> (fun a -> a = Bool) | TStr -> (fun a -> a = Str) | TBytes -> (fun a -> a = Bytes)
-              | TArray TFloat -> (fun a -> a = Arr true) | TArray TInt -> (fun a -> a = Arr false)
-              | TNone -> (fun a -> a = None_)
-              | TTuple ts when List.for_all Types.num_union ts -> (function
+            let rec of_type t a = match t with
+              | Hir.TInt -> a = Int | TFloat -> a = Float | TBool -> a = Bool | TStr -> a = Str | TBytes -> a = Bytes
+              | TArray TFloat -> a = Arr true | TArray TInt -> a = Arr false
+              | TNone -> a = None_
+              | TTuple ts when List.for_all Types.num_union ts -> (match a with
                   | Tup (g, n) -> n = List.length ts && List.for_all (fun i -> match Hashtbl.find_opt s.places (Item (g, i)) with
                       | Some { v = Of x; _ } -> S.for_all (fun a -> a = Int || a = Float) x | _ -> false) (List.init n Fun.id)
                   | _ -> false)
-              | TUnion ts -> let ts = List.map of_type ts in (fun a -> List.exists (fun f -> f a) ts)
-              | TClass c -> is_a c | TOptional (TClass c) -> (fun a -> a = None_ || is_a c a)
+              | TUnion ts -> List.exists (fun t -> of_type t a) ts
+              | TClass c -> is_a c a | TOptional (TClass c) -> a = None_ || is_a c a
               | TTuple ts when contents && Types.plain_tuple t && not !Types.identity_asked ->
                 (* (a tuple in a list that an Any holds: each read of it there makes one anew, which nothing asks of) *)
-                let fs = List.map of_type ts in
-                (function
-                  | Tup (g, n) -> n = List.length ts && List.for_all Fun.id (List.mapi (fun i f -> match Hashtbl.find_opt s.places (Item (g, i)) with
-                      | Some { v = Of x; _ } -> S.for_all f x | _ -> false) fs) && (Types.tuples_made := true; true)
+                (match a with
+                  | Tup (g, n) -> n = List.length ts && List.for_all Fun.id (List.mapi (fun i t -> match Hashtbl.find_opt s.places (Item (g, i)) with
+                      | Some { v = Of x; _ } -> S.for_all (of_type t) x | _ -> false) ts) && (Types.tuples_made := true; true)
                   | _ -> false)
-              | TOptional t when contents -> let f = of_type t in (fun a -> a = None_ || f a)
-              | TList e when contents -> (function
+              | TOptional t when contents -> a = None_ || of_type t a
+              | TList e when contents -> (match a with
                   | Lst g ->
                     (* (the sets are merged by the places of the source: project; a value may still name a copy's) *)
                     let g = Option.value (Hashtbl.find_opt s.site_orig g) ~default:g in
@@ -3502,11 +3501,11 @@ let proves ~contents = (fun cname loc t ->
                   | Some { v = Of x; _ } -> S.for_all (of_type t) x in
                 let whole g = Option.value (Hashtbl.find_opt s.site_orig g) ~default:g in
                 let seen g = made_as g = None && not (Hashtbl.mem s.leaky (Sites g)) && not (Hashtbl.mem s.spread g) in
-                (function
+                (match a with
                   | Dct g -> let g = whole g in seen g && (match t with TDict (k, v) -> holds (Dkey g) k && holds (Elem g) v | _ -> false)
                   | St g -> let g = whole g in seen g && (match t with TSet e | TFrozenSet e -> holds (Elem g) e | _ -> false)
                   | _ -> false)
-              | _ -> (fun _ -> false) in
+              | _ -> false in
             not (S.is_empty x) && S.for_all (of_type t) x))
 
 let () = Types.other_keys := (fun cname loc ->

@@ -41,7 +41,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    optional_subclass::main();  SNK_CHECK_GC(21);
+    optional_subclass::main();  SNK_CHECK(21);
 }
 
 // The module's initialisation (optional_subclass.py's top): it runs once, at the first import of

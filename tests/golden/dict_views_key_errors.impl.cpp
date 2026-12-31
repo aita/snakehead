@@ -56,12 +56,10 @@ Int f(dict<K1*, Int> m)
     SNK_DEF("f", 17, Int);
 
     Int t = 0;
-            SNK_ROOTS(m, t, (K1*) k, (py::shadow::ErasedWide) held, (std::pair<K1*, Int>) item19_8,
-                    (K1*) k_item_1, (py::shadow::ErasedWide) held_2, (Int) w);
-    K1* k;
+    K1* k = nullptr;  SNK_ROOTS(m, t, k);
     {
-        auto&& held = m.items();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<K1*, Int> item19_8 : held) {  SNK_KEEP(item19_8); SNK_GC_POLL(19);
+        auto held = m.items();  SNK_GC_WITH(held);
+        for (std::pair<K1*, Int> item19_8 : held) {  SNK_GC_WITH(held, item19_8); SNK_POLL(19);
             // L19: for k, v in m.items():
             std::pair<K1*, Int> values_1 = item19_8;
             k = values_1.first;  SNK_KEEP(k);
@@ -70,14 +68,14 @@ Int f(dict<K1*, Int> m)
         }
     }
             SNK_CHECK(19);
-    for (K1* k_item_1 : m) {  SNK_KEEP(k_item_1); SNK_GC();
+    for (K1* k_item_1 : m) {  SNK_GC_WITH(k_item_1);
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
         t = py::own::add<1>(t, k->n);  SNK_KEEP(t);
     }
             SNK_DROP(k);
     {
-        auto&& held_2 = m.values();  SNK_KEEP(held_2); SNK_GC();
-        for (Int w : held_2) {  SNK_KEEP(w); SNK_GC_POLL(23);
+        auto held_2 = m.values();  SNK_GC_WITH(held_2);
+        for (Int w : held_2) {  SNK_GC_WITH(held_2, w); SNK_POLL(23);
             t = py::own::add<1>(t, w);  SNK_KEEP(t);
         }
     }
@@ -87,14 +85,14 @@ Int f(dict<K1*, Int> m)
 // dict_views_key_errors.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<K1>) k1_obj, (Int) f_1, (Int) item_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<K1>) k1_obj, (Int) item_1);
 
     py::stack<K1> k1_obj;  SNK_KEEP(k1_obj);
 
     // L28: print(f({K1(1): 2, K1(3): 4}))
     dict<K1*, Int> tmp_1 = dict<K1*, Int>{{py::init(py::make<K1>(), 1), 2},
             {py::init(py::make<K1>(), 3), 4}};  SNK_CHECK(28);
-    Int f_1 = dict_views_key_errors::f(tmp_1);  SNK_KEEP(f_1); SNK_CHECK_GC(28);
+    Int f_1 = dict_views_key_errors::f(tmp_1);  SNK_CHECK(28);
     py::print(f_1);  SNK_CHECK_GC(28);
 
     // L30: d = {K1(1): 2}

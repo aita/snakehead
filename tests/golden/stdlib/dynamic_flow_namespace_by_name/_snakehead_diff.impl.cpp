@@ -35,14 +35,14 @@ void Places::init_(list<Int> b, list<bool> junk, list<bool> sought)
     SNK_LIB_FRAME(void);
 
     this->b = py::stored<list<Int>>(this, b);
-    this->sought = py::stored<list<bool>>(this, sought);  SNK_ROOTS_IN(py::ctx(), this, b, junk);
-    this->names = py::stored<list<str>>(this, list<str>());
+    this->sought = py::stored<list<bool>>(this, sought);
+    this->names = py::stored<list<str>>(this, list<str>());  SNK_ROOTS_IN(py::ctx(), this, b, junk);
     this->_numbers = py::stored<dict<str, Int>>(this, dict<str, Int>());
     this->_junk = py::stored<list<bool>>(this, junk);
     this->_count = py::stored<list<Int>>(this, list<Int>());
     this->_a = py::stored<list<Int>>(this, list<Int>());
     // L25: self._first = [-1] * len(junk)
-    list<Int> value_1 = list<Int>::filled(py::len(junk), -1);  SNK_DROP(junk); SNK_CHECK(25);
+    list<Int> value_1 = list<Int>::filled(py::len(junk), -1);  SNK_CHECK(25);
     this->_first = py::stored<list<Int>>(this, value_1);
     // L26: self._next = [-1] * len(b)
     list<Int> value_2 = list<Int>::filled(py::len(b), -1);  SNK_CHECK(26);
@@ -76,8 +76,7 @@ void Places::set_text(str a)
 {
     dict<str, Int> numbers = this->_numbers;
     list<Int> comp;
-            SNK_ROOTS_IN(py::ctx(), this, a, numbers, comp, (py::shadow::ErasedWide) held, (str) c);
-    {
+    {  SNK_ROOTS_IN(py::ctx(), this, a, numbers, comp, (py::shadow::ErasedWide) held, (str) c);
         auto&& held = a.chars();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             comp.append(numbers.get(c, -1));
@@ -92,13 +91,13 @@ Int Places::in_both()
 {
     SNK_LIB_FRAME(Int);
 
-    Int x;  SNK_ROOTS_IN(py::ctx(), this, x);
+    Int x;
     if (py::len(this->_count) == 0) {
         // L47: self._count = [0] * len(self._junk)
         list<Int> value_1 = list<Int>::filled(py::len(this->_junk), 0);  SNK_CHECK(47);
         this->_count = py::stored<list<Int>>(this, value_1);
         for (Int x_item_1 : this->b) {
-            x = x_item_1;  SNK_KEEP(x);
+            x = x_item_1;
             // L49: self._count[x] += 1
             list<Int> target_1 = this->_count;
             Int item_1{};
@@ -109,7 +108,7 @@ Int Places::in_both()
     list<Int> left = this->_count.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
     std::int64_t matches = 0;
     for (Int x_item_2 : this->_a) {
-        x = x_item_2;  SNK_KEEP(x);
+        x = x_item_2;
         if (x >= 0) {
             // L54: if left[x] > 0:
             //          matches += 1
@@ -131,11 +130,11 @@ Int Places::matched()
     SNK_LIB_FRAME(Int);
 
     // L61: return sum([k for _, _, k in self.blocks()])
-    Int sum_of_comp = 0;  SNK_ROOTS_IN(py::ctx(), this, sum_of_comp, (py::shadow::ErasedWide) held);
+    Int sum_of_comp = 0;  SNK_ROOTS_IN(py::ctx(), this, sum_of_comp);
     list<std::tuple<Int, Int, Int>> blocks_1 = blocks();  SNK_CHECK(61);
-    for (auto held : blocks_1) {  SNK_KEEP(held);
+    for (auto held : blocks_1) {
         auto& [unpacked61_26_0, ZuZu61_19, k] = held;
-        sum_of_comp += k;  SNK_KEEP(sum_of_comp);
+        sum_of_comp += k;
     }
     return sum_of_comp;
 }
@@ -150,14 +149,11 @@ list<std::tuple<Int, Int, Int>> Places::blocks()
     list<std::tuple<Int, Int, Int>> found;
     list<std::tuple<Int, Int, Int, Int>> queue{
             std::tuple<Int, Int, Int, Int>{0, py::len(this->_a), 0, py::len(this->b)}};
-            SNK_ROOTS_IN(py::ctx(), this, found, queue, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Int) i1, (Int) j1, (Int) k1,
-                    (list<std::tuple<Int, Int, Int>>) out_, (py::shadow::ErasedWide) held_3,
-                    (std::tuple<Int, Int, Int>) values_1);
+            SNK_ROOTS_IN(py::ctx(), this, found, queue, (py::shadow::ErasedWide) held);
     while (py::len(queue) != 0) {
         auto held = queue.pop();  SNK_KEEP(held);
         auto& [alo, ahi, blo, bhi] = held;
-        auto held_2 = longest(alo, ahi, blo, bhi);  SNK_KEEP(held_2);
+        auto held_2 = longest(alo, ahi, blo, bhi);
         auto& [i, j, k] = held_2;  SNK_CHECK(69);
         if (k != 0) {
             found.append(std::tuple<Int, Int, Int>{i, j, k});
@@ -171,25 +167,24 @@ list<std::tuple<Int, Int, Int>> Places::blocks()
     }
             SNK_DROP(queue);
     found.sort(false);
-    Int i1 = 0;  SNK_KEEP(i1);
-    Int j1 = 0;  SNK_KEEP(j1);
-    Int k1 = 0;  SNK_KEEP(k1);
-    list<std::tuple<Int, Int, Int>> out_;  SNK_KEEP(out_);
+    Int i1 = 0;
+    Int j1 = 0;
+    Int k1 = 0;
+    list<std::tuple<Int, Int, Int>> out_;
     // L79: for i2, j2, k2 in found:
-    for (auto held_3 : found) {  SNK_KEEP(held_3);
+    for (auto held_3 : found) {
         auto& [i2, j2, k2] = held_3;
         if (i1 + k1 == i2 && j1 + k1 == j2) {
-            k1 += k2;  SNK_KEEP(k1);
+            k1 += k2;
         } else {
             if (k1 != 0) {
                 out_.append(std::tuple<Int, Int, Int>{i1, j1, k1});
             }
             // L85: i1, j1, k1 = i2, j2, k2
             std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{i2, j2, k2};
-                    SNK_KEEP(values_1);
-            i1 = std::get<0>(values_1);  SNK_KEEP(i1);
-            j1 = std::get<1>(values_1);  SNK_KEEP(j1);
-            k1 = std::get<2>(values_1);  SNK_KEEP(k1); SNK_DROP(values_1);
+            i1 = std::get<0>(values_1);
+            j1 = std::get<1>(values_1);
+            k1 = std::get<2>(values_1);
         }
     }
     if (k1 != 0) {
@@ -204,32 +199,23 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
 {
     SNK_LIB_FRAME(std::tuple<Int, Int, Int>);
 
-    auto held = std::tuple<list<Int>, list<Int>, list<bool>, list<bool>, list<Int>>{this->_a,
-            this->b, this->_junk, this->sought, this->_next};
-    auto& [a, b, junk, sought, following] = held;
-    auto held_2 = std::pair<list<Int>, list<Int>>{this->_was, this->_now};
-    auto& [was, now] = held_2;
-    auto held_3 = std::tuple<Int, Int, Int>{alo, blo, 0};
-    auto& [besti, bestj, bestsize] = held_3;
+    auto [a, b, junk, sought, following] =
+            std::tuple<list<Int>, list<Int>, list<bool>, list<bool>, list<Int>>{this->_a, this->b,
+            this->_junk, this->sought, this->_next};
+    auto [was, now] = std::pair<list<Int>, list<Int>>{this->_was, this->_now};
+    auto [besti, bestj, bestsize] = std::tuple<Int, Int, Int>{alo, blo, 0};
     Int before = -1;
     Int i_from_1 = alo;
     Int i_to_1 = ahi;
-            SNK_ROOTS_IN(py::ctx(), this, alo, ahi, blo, bhi, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) before,
-                    (py::RangeLoop<true>) i_range_1, (Int) i, (Int) x, (Int) started, (Int) j,
-                    (Int) bestsize_2, (Int) j_2, (Int) new_k, (std::tuple<Int, Int, Int>) values_1,
-                    (Int) besti_2, (Int) bestj_2, (Int) k, (std::tuple<Int, Int, Int>) values_2,
-                    (py::shadow::ErasedWide) held_4, (std::tuple<Int, Int, Int>) values_4);
-            SNK_KEEP(held, held_2, held_3, before);
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_KEEP(i_range_1);
+    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
     {
-        Int i;  SNK_KEEP(i);
-        for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1);
+        Int i;
+        for (; i_range_1.next(i); ) {
             // L97: x = a[i]
             Int item_1{};
             SNK_REQUIRE(a.item(i, item_1), 97);
-            Int x = item_1;  SNK_KEEP(x);
-            Int started = -1;  SNK_KEEP(started);
+            Int x = item_1;
+            Int started = -1;
             // L99: if x >= 0 and sought[x]:
             //          j = self._first[x]
             //          while j >= 0 and j < blo:
@@ -248,14 +234,14 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                     // L100: j = self._first[x]
                     Int item_3{};
                     SNK_REQUIRE(this->_first.item(x, item_3), 100);
-                    Int j = item_3;  SNK_KEEP(j);
+                    Int j = item_3;
                     while (j >= 0 && j < blo) {
                         // L102: j = following[j]
                         Int item_4{};
                         SNK_REQUIRE(following.item(j, item_4), 102);
-                        j = item_4;  SNK_KEEP(j);
+                        j = item_4;
                     }
-                    started = j < bhi ? j : Int(-1);  SNK_KEEP(started);
+                    started = j < bhi ? j : Int(-1);
                     bool rest = true;
                     // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the
                     //         loop below
@@ -264,13 +250,13 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                         rest = false;
                         std::int64_t bhi_2 = bhi.value();
                         std::int64_t i_2 = i.value();
-                        Int bestsize_2 = bestsize;  SNK_KEEP(bestsize_2);
-                        Int j_2 = j;  SNK_KEEP(j_2);
+                        Int bestsize_2 = bestsize;
+                        Int j_2 = j;
                         while (j_2 >= 0 && j_2 < py::small(bhi_2)) {
                             // L105: k = was[j] + 1
                             Int item_5{};
                             SNK_REQUIRE(was.item(j_2, item_5), 105);
-                            Int new_k = item_5 + 1;  SNK_KEEP(new_k);
+                            Int new_k = item_5 + 1;
                             if (!py::within<61>(new_k)) {
                                 rest = true;
                                 break;
@@ -282,43 +268,40 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                                 std::tuple<Int, Int, Int> values_1 =
                                         std::tuple<Int, Int, Int>{i_2 - new_k.value() + 1,
                                         j_2.value() - new_k.value() + 1, new_k};
-                                        SNK_KEEP(values_1);
-                                Int besti_2 = std::get<0>(values_1);  SNK_KEEP(besti_2);
-                                Int bestj_2 = std::get<1>(values_1);  SNK_KEEP(bestj_2);
+                                Int besti_2 = std::get<0>(values_1);
+                                Int bestj_2 = std::get<1>(values_1);
                                 bestsize_2 = std::get<2>(values_1);
-                                        SNK_KEEP(bestsize_2); SNK_DROP(values_1);
-                                besti = besti_2;  SNK_KEEP(held_3);
-                                bestj = bestj_2;  SNK_KEEP(held_3);
+                                besti = besti_2;
+                                bestj = bestj_2;
                             }
                             // L109: j = following[j]
                             Int item_6{};
                             SNK_REQUIRE(following.item(j_2, item_6), 109);
-                            j_2 = item_6;  SNK_KEEP(j_2);
+                            j_2 = item_6;
                         }
-                        bestsize = bestsize_2;  SNK_KEEP(held_3);
-                        j = j_2;  SNK_KEEP(j);
+                        bestsize = bestsize_2;
+                        j = j_2;
                     }
                     if (rest) {
                         while (j >= 0 && j < bhi) {
                             // L105: k = was[j] + 1
                             Int item_7{};
                             SNK_REQUIRE(was.item(j, item_7), 105);
-                            Int k = item_7 + 1;  SNK_KEEP(k);
+                            Int k = item_7 + 1;
                             SNK_REQUIRE(now.put(j.value() + 1, k), 106);
                             if (k > bestsize) {
                                 // L108: besti, bestj, bestsize = i - k + 1, j - k + 1, k
                                 std::tuple<Int, Int, Int> values_2 =
                                         std::tuple<Int, Int, Int>{py::own::add<1>(i - k, Int(1)),
-                                        py::own::add<1>(j - k, Int(1)), k};  SNK_KEEP(values_2);
-                                besti = std::get<0>(values_2);  SNK_KEEP(held_3);
-                                bestj = std::get<1>(values_2);  SNK_KEEP(held_3);
+                                        py::own::add<1>(j - k, Int(1)), k};
+                                besti = std::get<0>(values_2);
+                                bestj = std::get<1>(values_2);
                                 bestsize = std::get<2>(values_2);
-                                        SNK_KEEP(held_3); SNK_DROP(values_2);
                             }
                             // L109: j = following[j]
                             Int item_8{};
                             SNK_REQUIRE(following.item(j, item_8), 109);
-                            j = item_8;  SNK_KEEP(j);
+                            j = item_8;
                         }
                     }
                 }
@@ -328,13 +311,13 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
                 // L112: before = following[before]
                 Int item_9{};
                 SNK_REQUIRE(following.item(before, item_9), 112);
-                before = item_9;  SNK_KEEP(before);
+                before = item_9;
             }
-            before = started;  SNK_KEEP(before);
+            before = started;
             // L114: was, now = now, was
             std::pair<list<Int>, list<Int>> values_3 = std::pair<list<Int>, list<Int>>{now, was};
-            was = values_3.first;  SNK_KEEP(held_2);
-            now = values_3.second;  SNK_KEEP(held_2);
+            was = values_3.first;
+            now = values_3.second;
         }
     }
     while (before >= 0 && before < bhi) {
@@ -342,113 +325,107 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
         // L117: before = following[before]
         Int item_10{};
         SNK_REQUIRE(following.item(before, item_10), 117);
-        before = item_10;  SNK_KEEP(before);
+        before = item_10;
     }
 
-    {
-        auto&& held_4 = list<bool>{false, true};  SNK_KEEP(held_4);
-
-        for (bool of_junk : held_4) {
-            // L122: while besti > alo and bestj > blo and junk[b[bestj - 1]] == of_junk and a[besti
-            //         - 1] == b[bestj - 1]:
-            //           besti, bestj, bestsize = besti - 1, bestj - 1, bestsize + 1
+    for (bool of_junk : list<bool>{false, true}) {
+        // L122: while besti > alo and bestj > blo and junk[b[bestj - 1]] == of_junk and a[besti -
+        //         1] == b[bestj - 1]:
+        //           besti, bestj, bestsize = besti - 1, bestj - 1, bestsize + 1
+        while (true) {
+            bool and_1 = besti > alo;
+            if (and_1) {
+                and_1 = bestj > blo;
+            }
+            if (and_1) {
+                Int item_11{};
+                SNK_REQUIRE(b.item(bestj - 1, item_11), 122);
+                bool item_12{};
+                SNK_REQUIRE(junk.item(item_11, item_12), 122);
+                and_1 = item_12 == of_junk;
+            }
+            if (and_1) {
+                Int item_13{};
+                SNK_REQUIRE(a.item(besti - 1, item_13), 122);
+                and_1 = item_13 == b[bestj.value() - 1];
+            }
+            if (!and_1)
+                break;
+            // L123: besti, bestj, bestsize = besti - 1, bestj - 1, bestsize + 1
+            std::tuple<Int, Int, Int> values_4 =
+                    std::tuple<Int, Int, Int>{besti.value() - 1, bestj.value() - 1, bestsize + 1};
+            besti = std::get<0>(values_4);
+            bestj = std::get<1>(values_4);
+            bestsize = std::get<2>(values_4);
+        }
+        bool rest_2 = true;
+        // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the loop below
+        if (py::within<61>(ahi) && py::within<61>(bhi) && py::within<61>(besti) &&
+                py::within<61>(bestj) && py::within<61>(bestsize)) {
+            rest_2 = false;
+            std::int64_t ahi_2 = ahi.value();
+            std::int64_t bhi_3 = bhi.value();
+            std::int64_t besti_3 = besti.value();
+            std::int64_t bestj_3 = bestj.value();
+            std::int64_t bestsize_3 = bestsize.value();
+            // L124: while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj +
+            //         bestsize]] == of_junk
+            //              and a[besti + bestsize] == b[bestj + bestsize]):
+            //           bestsize += 1
             while (true) {
-                bool and_1 = besti > alo;
-                if (and_1) {
-                    and_1 = bestj > blo;
+                bool and_2 = besti_3 + bestsize_3 < ahi_2;
+                if (and_2) {
+                    and_2 = bestj_3 + bestsize_3 < bhi_3;
                 }
-                if (and_1) {
-                    Int item_11{};
-                    SNK_REQUIRE(b.item(bestj - 1, item_11), 122);
-                    bool item_12{};
-                    SNK_REQUIRE(junk.item(item_11, item_12), 122);
-                    and_1 = item_12 == of_junk;
+                if (and_2) {
+                    Int item_14{};
+                    SNK_REQUIRE(b.item(bestj_3 + bestsize_3, item_14), 124);
+                    bool item_15{};
+                    SNK_REQUIRE(junk.item(item_14, item_15), 124);
+                    and_2 = item_15 == of_junk;
                 }
-                if (and_1) {
-                    Int item_13{};
-                    SNK_REQUIRE(a.item(besti - 1, item_13), 122);
-                    and_1 = item_13 == b[bestj.value() - 1];
+                if (and_2) {
+                    Int item_16{};
+                    SNK_REQUIRE(a.item(besti_3 + bestsize_3, item_16), 125);
+                    and_2 =
+                            item_16 == b[bestj_3 + bestsize_3];
                 }
-                if (!and_1)
+                if (!and_2)
                     break;
-                // L123: besti, bestj, bestsize = besti - 1, bestj - 1, bestsize + 1
-                std::tuple<Int, Int, Int> values_4 =
-                        std::tuple<Int, Int, Int>{besti.value() - 1, bestj.value() - 1,
-                        bestsize + 1};  SNK_KEEP(values_4);
-                besti = std::get<0>(values_4);  SNK_KEEP(held_3);
-                bestj = std::get<1>(values_4);  SNK_KEEP(held_3);
-                bestsize = std::get<2>(values_4);  SNK_KEEP(held_3); SNK_DROP(values_4);
-            }
-            bool rest_2 = true;
-            // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the loop
-            //         below
-            if (py::within<61>(ahi) && py::within<61>(bhi) && py::within<61>(besti) &&
-                    py::within<61>(bestj) && py::within<61>(bestsize)) {
-                rest_2 = false;
-                std::int64_t ahi_2 = ahi.value();
-                std::int64_t bhi_3 = bhi.value();
-                std::int64_t besti_3 = besti.value();
-                std::int64_t bestj_3 = bestj.value();
-                std::int64_t bestsize_3 = bestsize.value();
-                // L124: while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj +
-                //         bestsize]] == of_junk
-                //              and a[besti + bestsize] == b[bestj + bestsize]):
-                //           bestsize += 1
-                while (true) {
-                    bool and_2 = besti_3 + bestsize_3 < ahi_2;
-                    if (and_2) {
-                        and_2 = bestj_3 + bestsize_3 < bhi_3;
-                    }
-                    if (and_2) {
-                        Int item_14{};
-                        SNK_REQUIRE(b.item(bestj_3 + bestsize_3, item_14), 124);
-                        bool item_15{};
-                        SNK_REQUIRE(junk.item(item_14, item_15), 124);
-                        and_2 = item_15 == of_junk;
-                    }
-                    if (and_2) {
-                        Int item_16{};
-                        SNK_REQUIRE(a.item(besti_3 + bestsize_3, item_16), 125);
-                        and_2 =
-                                item_16 == b[bestj_3 + bestsize_3];
-                    }
-                    if (!and_2)
-                        break;
-                    if (!py::within<61>(bestsize_3)) {
-                        rest_2 = true;
-                        break;
-                    }
-                    bestsize_3 += 1;
+                if (!py::within<61>(bestsize_3)) {
+                    rest_2 = true;
+                    break;
                 }
-                bestsize = py::small(bestsize_3);  SNK_KEEP(held_3);
+                bestsize_3 += 1;
             }
-            if (rest_2) {
-                // L124: while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj +
-                //         bestsize]] == of_junk
-                //              and a[besti + bestsize] == b[bestj + bestsize]):
-                //           bestsize += 1
-                while (true) {
-                    bool and_3 = besti + bestsize < ahi;
-                    if (and_3) {
-                        and_3 = bestj + bestsize < bhi;
-                    }
-                    if (and_3) {
-                        Int item_17{};
-                        SNK_REQUIRE(b.item(bestj + bestsize, item_17), 124);
-                        bool item_18{};
-                        SNK_REQUIRE(junk.item(item_17, item_18), 124);
-                        and_3 = item_18 == of_junk;
-                    }
-                    if (and_3) {
-                        Int item_19{};
-                        SNK_REQUIRE(a.item(besti + bestsize, item_19), 125);
-                        and_3 =
-                                item_19 == b[bestj + bestsize];
-                    }
-                    if (!and_3)
-                        break;
-                    bestsize += 1;  SNK_KEEP(held_3);
+            bestsize = py::small(bestsize_3);
+        }
+        if (rest_2) {
+            // L124: while (besti + bestsize < ahi and bestj + bestsize < bhi and junk[b[bestj +
+            //         bestsize]] == of_junk
+            //              and a[besti + bestsize] == b[bestj + bestsize]):
+            //           bestsize += 1
+            while (true) {
+                bool and_3 = besti + bestsize < ahi;
+                if (and_3) {
+                    and_3 = bestj + bestsize < bhi;
                 }
+                if (and_3) {
+                    Int item_17{};
+                    SNK_REQUIRE(b.item(bestj + bestsize, item_17), 124);
+                    bool item_18{};
+                    SNK_REQUIRE(junk.item(item_17, item_18), 124);
+                    and_3 = item_18 == of_junk;
+                }
+                if (and_3) {
+                    Int item_19{};
+                    SNK_REQUIRE(a.item(besti + bestsize, item_19), 125);
+                    and_3 =
+                            item_19 == b[bestj + bestsize];
+                }
+                if (!and_3)
+                    break;
+                bestsize += 1;
             }
         }
     }

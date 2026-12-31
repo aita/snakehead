@@ -28,11 +28,10 @@ constexpr const char* snk_file_ = "alias_beside_module_var.py";
 // L14: def grow(v: Vec) -> Vec:
 SNK_SMALL std::pair<double, double> grow(std::pair<double, double> v)
 {
-    SNK_DEF("grow", 14, std::pair<double, double>);  SNK_ROOTS((std::pair<double, double>) g);
+    SNK_DEF("grow", 14, std::pair<double, double>);
 
     std::pair<double, double> g = std::pair<double, double>{std::get<0>(v) *
             alias_beside_module_var::scale, std::get<1>(v) * alias_beside_module_var::scale};
-            SNK_KEEP(g); SNK_GC();
     alias_beside_module_var::history.append(g);
     return g;
 }
@@ -51,7 +50,7 @@ void main()
     // L25: print(grow((1.0, 2.0)), grow((0.5, 0.5)))
     std::pair<double, double> grow_1 =
             alias_beside_module_var::grow(std::pair<double, double>{1.0, 2.0});
-            SNK_KEEP(grow_1); SNK_CHECK_GC(25);
+            SNK_KEEP(grow_1); SNK_CHECK(25);
     std::pair<double, double> grow_2 =
             alias_beside_module_var::grow(std::pair<double, double>{0.5, 0.5});  SNK_CHECK(25);
     py::print(grow_1, grow_2);  SNK_DROP(grow_1); SNK_GC();

@@ -29,19 +29,19 @@ f 73 86 35 shade
 89 46 def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
 93 47 if d in (1, 2, 3):
 94 48 return "low " + str(d)
-96 49 return "high " + str(d + 0)
-f 90 97 46 dice
-100 52 def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
-102 53 return c == Color.RED
-106 56 def flag(on: Literal[True]) -> str:
-108 57 return "on" if on else "off"
-112 60 def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
-114 61 if w not in ("a", "b"):
-115 62 return "a"
-117 64 return w
-122 73 def main() -> None:
-126 74 m: Mode = "fast"
-128 75 print(m, speed(m), speed("slow"))
+97 49 return "high " + str(d + 0)
+f 90 98 46 dice
+101 52 def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
+103 53 return c == Color.RED
+107 56 def flag(on: Literal[True]) -> str:
+109 57 return "on" if on else "off"
+113 60 def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
+115 61 if w not in ("a", "b"):
+116 62 return "a"
+118 64 return w
+123 73 def main() -> None:
+127 74 m: Mode = "fast"
+129 75 print(m, speed(m), speed("slow"))
 134 76 x = pick(5)
 136 77 print(x, speed(x))
 138 78 x = pick(1)
@@ -66,4 +66,4 @@ f 90 97 46 dice
 186 97 print(level * 10, level == 2)
 187 98 choice = "slow" if level > 1 else "fast"
 188 99 print(choice)
-f 123 189 73 main
+f 124 189 73 main

@@ -27,14 +27,13 @@ SNK_SMALL str S::str_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
     // L5: class S(str, Enum):
     //         A = auto()
     //         B = 1
     //         C = "c"
-    Any snk_u = py::box(str("S."));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(5);
+    Any snk_u = py::box(str("S."));  SNK_GC_WITH(this, snk_u);
+    Any tmp_1 = py::box(this);  SNK_CHECK(5); SNK_GC_WITH(this, snk_u, tmp_1);  SNK_ROOTS(snk_u);
+    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_CHECK(5);
     Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(5);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(5);
     return tmp_4;
@@ -46,16 +45,16 @@ SNK_SMALL str S::format_(str spec)
     SNK_DEF("__format__", 5, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, spec, (Any) tmp_1, (str) tmp_2, (Any) snk_u, (Any) tmp_3);
     // L5: class S(str, Enum):
     //         A = auto()
     //         B = 1
     //         C = "c"
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    Any tmp_1 = py::box(this);  SNK_CHECK(5); SNK_GC_WITH(this, spec, tmp_1);
+            SNK_ROOTS(this, spec, tmp_1, (str) tmp_2, (Any) snk_u);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(5);
     Any snk_u = py::box(tmp_2);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "format", {snk_u, py::box(spec)});
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK_GC(5);
+            SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK(5); SNK_GC_WITH(tmp_3);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(5);
     return tmp_4;
 }
@@ -67,16 +66,15 @@ SNK_SMALL str N::str_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
     // L9: class N(int, Enum):
     //         A = 7
     //         B = auto()
     //         C = "3"
     //         D = 2.5
     //         E = True
-    Any snk_u = py::box(str("N."));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(9);
+    Any snk_u = py::box(str("N."));  SNK_GC_WITH(this, snk_u);
+    Any tmp_1 = py::box(this);  SNK_CHECK(9); SNK_GC_WITH(this, snk_u, tmp_1);  SNK_ROOTS(snk_u);
+    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_CHECK(9);
     Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(9);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(9);
     return tmp_4;
@@ -88,18 +86,18 @@ SNK_SMALL str N::format_(str spec)
     SNK_DEF("__format__", 9, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, spec, (Any) tmp_1, (str) tmp_2, (Any) snk_u, (Any) tmp_3);
     // L9: class N(int, Enum):
     //         A = 7
     //         B = auto()
     //         C = "3"
     //         D = 2.5
     //         E = True
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::box(this);  SNK_CHECK(9); SNK_GC_WITH(this, spec, tmp_1);
+            SNK_ROOTS(this, spec, tmp_1, (str) tmp_2, (Any) snk_u);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(9);
     Any snk_u = py::box(tmp_2);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "format", {snk_u, py::box(spec)});
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK_GC(9);
+            SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK(9); SNK_GC_WITH(tmp_3);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(9);
     return tmp_4;
 }
@@ -110,13 +108,11 @@ SNK_SMALL Any T::_snk_plain_dynamic_enum_mixed_values_T_snk_as_text()
     SNK_DEF("text", 27, Any);
 
     static constinit const py::dyn::Site site_value_1{"value"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L27: return self.value + "!"
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    Any tmp_2 = py::dyn::getattr(site_value_1, tmp_1);
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(27);
+    Any tmp_1 = py::box(this);  SNK_CHECK(27); SNK_GC_WITH(this, tmp_1);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::getattr(site_value_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(27);
     Any tmp_3 = py::dyn::add(tmp_2, py::box(str("!")));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(27);
+            SNK_DROP(tmp_2); SNK_CHECK(27); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -127,7 +123,6 @@ SNK_SMALL str T::str_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
     // L21: class T(str, enum.Enum):
     //          LOW = K
     //          NEG = -3
@@ -135,9 +130,9 @@ SNK_SMALL str T::str_()
     //          Q = enum.auto() if False else "q"
     //          @loud
     //          def text(self): return self.value + "!"
-    Any snk_u = py::box(str("T."));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(21);
+    Any snk_u = py::box(str("T."));  SNK_GC_WITH(this, snk_u);
+    Any tmp_1 = py::box(this);  SNK_CHECK(21); SNK_GC_WITH(this, snk_u, tmp_1);  SNK_ROOTS(snk_u);
+    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_CHECK(21);
     Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(21);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(21);
     return tmp_4;
@@ -149,7 +144,6 @@ SNK_SMALL str T::format_(str spec)
     SNK_DEF("__format__", 21, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, spec, (Any) tmp_1, (str) tmp_2, (Any) snk_u, (Any) tmp_3);
     // L21: class T(str, enum.Enum):
     //          LOW = K
     //          NEG = -3
@@ -157,11 +151,12 @@ SNK_SMALL str T::format_(str spec)
     //          Q = enum.auto() if False else "q"
     //          @loud
     //          def text(self): return self.value + "!"
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    Any tmp_1 = py::box(this);  SNK_CHECK(21); SNK_GC_WITH(this, spec, tmp_1);
+            SNK_ROOTS(this, spec, tmp_1, (str) tmp_2, (Any) snk_u);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(21);
     Any snk_u = py::box(tmp_2);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "format", {snk_u, py::box(spec)});
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK_GC(21);
+            SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK(21); SNK_GC_WITH(tmp_3);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(21);
     return tmp_4;
 }
@@ -173,12 +168,11 @@ SNK_SMALL str A2::str_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
     // L29: class A2(int, enum.Enum):
     //          X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
-    Any snk_u = py::box(str("A2."));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(29);
+    Any snk_u = py::box(str("A2."));  SNK_GC_WITH(this, snk_u);
+    Any tmp_1 = py::box(this);  SNK_CHECK(29); SNK_GC_WITH(this, snk_u, tmp_1);  SNK_ROOTS(snk_u);
+    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_CHECK(29);
     Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(29);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(29);
     return tmp_4;
@@ -190,14 +184,14 @@ SNK_SMALL str A2::format_(str spec)
     SNK_DEF("__format__", 29, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, spec, (Any) tmp_1, (str) tmp_2, (Any) snk_u, (Any) tmp_3);
     // L29: class A2(int, enum.Enum):
     //          X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    Any tmp_1 = py::box(this);  SNK_CHECK(29); SNK_GC_WITH(this, spec, tmp_1);
+            SNK_ROOTS(this, spec, tmp_1, (str) tmp_2, (Any) snk_u);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(29);
     Any snk_u = py::box(tmp_2);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "format", {snk_u, py::box(spec)});
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK_GC(29);
+            SNK_DROP(snk_u, spec, tmp_1, tmp_2); SNK_CHECK(29); SNK_GC_WITH(tmp_3);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(29);
     return tmp_4;
 }
@@ -206,9 +200,9 @@ Any g_closure_0::operator()(Any self)
 {
     SNK_DEF("g", 18, Any);
 
-    static constinit const py::dyn::Site site_upper_1{"upper"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_upper_1{"upper"};
     // L18: return f(self).upper()
-    Any tmp_1 = py::dyn::call(f, {self});  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    Any tmp_1 = py::dyn::call(f, {self});  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_upper_1, tmp_1, {});  SNK_CHECK(18);
     return tmp_2;
 }
@@ -218,14 +212,14 @@ Any loud(Any f)
 {
     SNK_DEF("loud", 17, Any);
 
-    fn<Any(Any)> g = g_closure_0{f};  SNK_ROOTS(f, g, (Any) tmp_1);
+    fn<Any(Any)> g = g_closure_0{f};  SNK_ROOTS(f, g);
     // L19: return g
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(g),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"loud.<locals>.g", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_DROP(f, g); SNK_CHECK_GC(19);
+            SNK_DROP(f, g); SNK_CHECK(19); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -239,9 +233,9 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_enum_mixed_values_T_snk_as_text_1{
             "_snk_plain_dynamic_enum_mixed_values_T_snk_as_text"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
     // L26: loud
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_enum_mixed_values_T_snk_as_text_1,
             py::box(&T::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
@@ -255,10 +249,11 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 // L26: loud def text(self):
 Any _snk_function_dynamic_enum_mixed_values_T_snk_as_text()
 {
-    SNK_DEF("<class>T", 26, Any);
+    SNK_DEF("<class>T", 26, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) text);
 
-    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> text = text_closure_1{};
-            SNK_ROOTS(text, (Any) tmp_1);
+    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> text =
+            fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(text_closure_1{});
+            SNK_KEEP(text); SNK_GC();
     // L26: loud
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(text),
             []() -> const py::dyn::FuncInfo* {
@@ -270,7 +265,7 @@ Any _snk_function_dynamic_enum_mixed_values_T_snk_as_text()
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_1); SNK_DROP(text); SNK_CHECK_GC(26);
+            SNK_DROP(text); SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -315,77 +310,60 @@ void snk_h_top()
     dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(5);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = true;
-            SNK_ROOTS_GROUPS(((Any) _dyncls_S_members_1, (S*) s_1, (Any) tmp_2, (S*) tmp_3,
-                    (Any) _dyncls_S_members_2, (S*) s_2, (Any) tmp_4, (S*) tmp_5,
-                    (Any) _dyncls_S_members_3, (S*) s_3, (Any) tmp_6, (S*) tmp_7,
-                    (Any) _dyncls_N_members_1, (N*) n_1, (Any) tmp_9, (N*) tmp_10,
-                    (Any) _dyncls_N_members_2, (Any) member_name, (N*) self_6,
-                    (Any) _dyncls_N_members_3, (Any) _auto_1, (N*) n_2, (Any) tmp_11, (N*) tmp_12,
-                    (Any) _dyncls_N_members_4, (N*) n_3, (Any) tmp_13, (N*) tmp_14,
-                    (Any) _dyncls_N_members_5, (Any) member_name_1, (Int) tmp_15, (N*) n_4,
-                    (Any) tmp_16, (N*) tmp_17, (Any) _dyncls_N_members_6, (N*) n_5, (Any) tmp_18,
-                    (N*) tmp_19, (Any) tmp_20, (Any) tmp_21, (str) held15, (Any) tmp_22,
-                    (Any) tmp_23, (str) held15_2, (Any) held15_3, (Any) tmp_24, (Any) tmp_25,
-                    (Int) held15_5, (Any) tmp_26, (str) held15_6, (Any) held15_7, (Any) tmp_27,
-                    (Any) tmp_28, (str) held16, (Any) tmp_29, (Any) tmp_30, (str) held16_2,
-                    (Any) tmp_31, (Any) held16_3, (Any) tmp_32, (str) held16_4, (Any) tmp_33,
-                    (Any) held16_5, (Any) tmp_34),
-                    ((str) held16_6, (Any) held16_7, (Int) held16_8, (Any) tmp_35, (Any) held16_9,
-                    (Any) _dyncls_T_members_1, (Any) member_name_2, (Any) member_value, (T*) t_1,
-                    (Any) tmp_38, (T*) tmp_39, (Any) _dyncls_T_members_2, (T*) t_2, (Any) tmp_40,
-                    (T*) tmp_41, (Any) _dyncls_T_members_3, (Any) member_name_3, (str) tmp_42,
-                    (Any) member_value_1, (T*) t_3, (Any) tmp_43, (T*) tmp_44,
-                    (Any) _dyncls_T_members_4, (Any) member_name_4, (str) tmp_45,
-                    (Any) member_value_2, (T*) t_4, (Any) tmp_46, (T*) tmp_47, (list<Any>) comp,
-                    (Any) m, (py::dyn::Loop) loop_1, (Any) held28, (Any) tmp_49, (Any) held28_2,
-                    (Any) tmp_50, (Any) held28_3, (Any) tmp_51, (Any) tmp_52, (Any) held28_5,
-                    (Any) _dyncls_A2_members_1, (Any) member_name_5, (A2*) self_15,
-                    (Any) _dyncls_A2_members_2, (Any) _auto_2, (A2*) a2_1, (Any) tmp_54,
-                    (A2*) tmp_55, (Any) _dyncls_A2_members_3, (Any) member_name_6, (A2*) self_17,
-                    (Any) _dyncls_A2_members_4, (Any) _auto_3, (A2*) a2_2, (Any) tmp_56,
-                    (A2*) tmp_57, (Any) _dyncls_A2_members_5, (A2*) a2_3, (Any) tmp_58,
-                    (A2*) tmp_59, (Any) _dyncls_A2_members_6, (Any) member_name_7, (A2*) self_20,
-                    (Any) _dyncls_A2_members_7),
-                    ((Any) _auto_4, (A2*) a2_4, (Any) tmp_60, (A2*) tmp_61, (list<Any>) comp_2,
-                    (Any) m_2, (py::dyn::Loop) loop_2, (Any) snk_u, (Any) tmp_63, (Any) tmp_64));
+            SNK_ROOTS_GROUPS(((Any) _dyncls_S_members_1, (Any) _dyncls_S_members_2,
+                    (Any) _dyncls_S_members_3, (Any) _dyncls_N_members_1, (Any) _dyncls_N_members_2,
+                    (Any) member_name, (N*) self_6, (Any) _dyncls_N_members_3, (Any) _auto_1,
+                    (Any) _dyncls_N_members_4, (Any) _dyncls_N_members_5, (Any) member_name_1,
+                    (Int) tmp_15, (Any) _dyncls_N_members_6, (Any) tmp_21, (str) held15,
+                    (Any) tmp_23, (str) held15_2, (Any) held15_3, (Any) tmp_24, (Int) held15_5,
+                    (Any) tmp_26, (str) held15_6, (Any) held15_7, (Any) tmp_28, (str) held16,
+                    (Any) tmp_30, (str) held16_2, (Any) tmp_31, (Any) held16_3, (Any) tmp_32,
+                    (str) held16_4, (Any) tmp_33, (Any) held16_5, (Any) tmp_34, (str) held16_6,
+                    (Any) held16_7, (Int) held16_8, (Any) held16_9, (Any) _dyncls_T_members_1,
+                    (Any) member_name_2, (Any) member_value, (Any) _dyncls_T_members_2,
+                    (Any) _dyncls_T_members_3, (Any) member_name_3, (str) tmp_42,
+                    (Any) member_value_1, (Any) _dyncls_T_members_4, (Any) member_name_4,
+                    (Any) member_value_2, (list<Any>) comp, (Any) m, (py::dyn::Loop) loop_1,
+                    (Any) held28, (Any) held28_2, (Any) held28_3, (Any) tmp_51, (Any) tmp_52,
+                    (Any) held28_5, (Any) _dyncls_A2_members_1, (Any) member_name_5, (A2*) self_15,
+                    (Any) _dyncls_A2_members_2, (Any) _auto_2),
+                    ((Any) _dyncls_A2_members_3, (Any) member_name_6, (A2*) self_17,
+                    (Any) _dyncls_A2_members_4, (Any) _auto_3, (Any) _dyncls_A2_members_5,
+                    (Any) _dyncls_A2_members_6, (Any) member_name_7, (A2*) self_20,
+                    (Any) _dyncls_A2_members_7, (Any) _auto_4, (list<Any>) comp_2, (Any) m_2,
+                    (py::dyn::Loop) loop_2, (Any) snk_u));
     // L6: A = auto()
     S* self_1 = py::class_object<S>();  SNK_GC();
     Any _dyncls_S_members_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_S_members_1);
     S* s_1 = py::init_rooted(py::make<S>(), py::box(str("A")), py::box(str("1")));
-            SNK_KEEP(s_1); SNK_CHECK_GC(6);
-    Any tmp_2 = py::box(s_1);  SNK_KEEP(tmp_2); SNK_DROP(s_1); SNK_CHECK_GC(6);
-    Any _add_1 = S::_add_(_dyncls_S_members_1, tmp_2);
-            SNK_DROP(_dyncls_S_members_1, tmp_2); SNK_CHECK(6);
-    S* tmp_3 = py::dyn::to_object<S>(_add_1, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_A = py::stored_global<S*>(tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(6);
+            SNK_CHECK(6); SNK_GC_WITH(s_1);
+    Any tmp_2 = py::box(s_1);  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+    Any _add_1 = S::_add_(_dyncls_S_members_1, tmp_2);  SNK_DROP(_dyncls_S_members_1); SNK_CHECK(6);
+    S* tmp_3 = py::dyn::to_object<S>(_add_1, false);  SNK_CHECK(6); SNK_GC_WITH(tmp_3);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_A = py::stored_global<S*>(tmp_3);  SNK_CHECK(6);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_SZd_A = true;
     // L7: B = 1
     S* self_2 = py::class_object<S>();  SNK_GC();
     Any _dyncls_S_members_2 = dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_S_members_2);
     S* s_2 = py::init_rooted(py::make<S>(), py::box(str("B")), py::box(str("1")));
-            SNK_KEEP(s_2); SNK_CHECK_GC(7);
-    Any tmp_4 = py::box(s_2);  SNK_KEEP(tmp_4); SNK_DROP(s_2); SNK_CHECK_GC(7);
-    Any _add_2 = S::_add_(_dyncls_S_members_2, tmp_4);
-            SNK_DROP(_dyncls_S_members_2, tmp_4); SNK_CHECK(7);
-    S* tmp_5 = py::dyn::to_object<S>(_add_2, false);  SNK_KEEP(tmp_5); SNK_CHECK_GC(7);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_B = py::stored_global<S*>(tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK(7);
+            SNK_CHECK(7); SNK_GC_WITH(s_2);
+    Any tmp_4 = py::box(s_2);  SNK_CHECK(7); SNK_GC_WITH(tmp_4);
+    Any _add_2 = S::_add_(_dyncls_S_members_2, tmp_4);  SNK_DROP(_dyncls_S_members_2); SNK_CHECK(7);
+    S* tmp_5 = py::dyn::to_object<S>(_add_2, false);  SNK_CHECK(7); SNK_GC_WITH(tmp_5);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_B = py::stored_global<S*>(tmp_5);  SNK_CHECK(7);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_SZd_B = true;
     // L8: C = "c"
     S* self_3 = py::class_object<S>();  SNK_GC();
     Any _dyncls_S_members_3 = dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_S_members_3);
     S* s_3 = py::init_rooted(py::make<S>(), py::box(str("C")), py::box(str("c")));
-            SNK_KEEP(s_3); SNK_CHECK_GC(8);
-    Any tmp_6 = py::box(s_3);  SNK_KEEP(tmp_6); SNK_DROP(s_3); SNK_CHECK_GC(8);
-    Any _add_3 = S::_add_(_dyncls_S_members_3, tmp_6);
-            SNK_DROP(_dyncls_S_members_3, tmp_6); SNK_CHECK(8);
-    S* tmp_7 = py::dyn::to_object<S>(_add_3, false);  SNK_KEEP(tmp_7); SNK_CHECK_GC(8);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_C = py::stored_global<S*>(tmp_7);
-            SNK_DROP(tmp_7); SNK_CHECK(8);
+            SNK_CHECK(8); SNK_GC_WITH(s_3);
+    Any tmp_6 = py::box(s_3);  SNK_CHECK(8); SNK_GC_WITH(tmp_6);
+    Any _add_3 = S::_add_(_dyncls_S_members_3, tmp_6);  SNK_DROP(_dyncls_S_members_3); SNK_CHECK(8);
+    S* tmp_7 = py::dyn::to_object<S>(_add_3, false);  SNK_CHECK(8); SNK_GC_WITH(tmp_7);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_C = py::stored_global<S*>(tmp_7);  SNK_CHECK(8);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_SZd_C = true;
     // L9: class N(int, Enum):
     //         A = 7
@@ -402,13 +380,12 @@ void snk_h_top()
     Any _dyncls_N_members_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_N_members_1);
     N* n_1 = py::init_rooted(py::make<N>(), py::box(str("A")), py::box(Int(7)));
-            SNK_KEEP(n_1); SNK_CHECK_GC(10);
-    Any tmp_9 = py::box(n_1);  SNK_KEEP(tmp_9); SNK_DROP(n_1); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(n_1);
+    Any tmp_9 = py::box(n_1);  SNK_CHECK(10); SNK_GC_WITH(tmp_9);
     Any _add_4 = N::_add_(_dyncls_N_members_1, tmp_9);
-            SNK_DROP(_dyncls_N_members_1, tmp_9); SNK_CHECK(10);
-    N* tmp_10 = py::dyn::to_object<N>(_add_4, false);  SNK_KEEP(tmp_10); SNK_CHECK_GC(10);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_A = py::stored_global<N*>(tmp_10);
-            SNK_DROP(tmp_10); SNK_CHECK(10);
+            SNK_DROP(_dyncls_N_members_1); SNK_CHECK(10);
+    N* tmp_10 = py::dyn::to_object<N>(_add_4, false);  SNK_CHECK(10); SNK_GC_WITH(tmp_10);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_A = py::stored_global<N*>(tmp_10);  SNK_CHECK(10);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_NZd_A = true;
     // L11: B = auto()
     N* self_5 = py::class_object<N>();  SNK_GC();
@@ -421,26 +398,24 @@ void snk_h_top()
     Any _auto_1 = self_6->_auto_(_dyncls_N_members_3, py::box(str("B")), py::box(Int(1)));
             SNK_KEEP(_auto_1); SNK_DROP(_dyncls_N_members_3, self_6); SNK_CHECK_GC(11);
     N* n_2 = py::init_rooted(py::make<N>(), member_name, _auto_1);
-            SNK_KEEP(n_2); SNK_DROP(_auto_1, member_name); SNK_CHECK_GC(11);
-    Any tmp_11 = py::box(n_2);  SNK_KEEP(tmp_11); SNK_DROP(n_2); SNK_CHECK_GC(11);
+            SNK_DROP(_auto_1, member_name); SNK_CHECK(11);
+    Any tmp_11 = py::box(n_2);  SNK_CHECK(11); SNK_GC_WITH(tmp_11);
     Any _add_5 = N::_add_(_dyncls_N_members_2, tmp_11);
-            SNK_DROP(_dyncls_N_members_2, tmp_11); SNK_CHECK(11);
-    N* tmp_12 = py::dyn::to_object<N>(_add_5, false);  SNK_KEEP(tmp_12); SNK_CHECK_GC(11);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_B = py::stored_global<N*>(tmp_12);
-            SNK_DROP(tmp_12); SNK_CHECK(11);
+            SNK_DROP(_dyncls_N_members_2); SNK_CHECK(11);
+    N* tmp_12 = py::dyn::to_object<N>(_add_5, false);  SNK_CHECK(11); SNK_GC_WITH(tmp_12);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_B = py::stored_global<N*>(tmp_12);  SNK_CHECK(11);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_NZd_B = true;
     // L12: C = "3"
     N* self_7 = py::class_object<N>();  SNK_GC();
     Any _dyncls_N_members_4 = dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_N_members_4);
     N* n_3 = py::init_rooted(py::make<N>(), py::box(str("C")), py::box(Int(3)));
-            SNK_KEEP(n_3); SNK_CHECK_GC(12);
-    Any tmp_13 = py::box(n_3);  SNK_KEEP(tmp_13); SNK_DROP(n_3); SNK_CHECK_GC(12);
+            SNK_CHECK(12); SNK_GC_WITH(n_3);
+    Any tmp_13 = py::box(n_3);  SNK_CHECK(12); SNK_GC_WITH(tmp_13);
     Any _add_6 = N::_add_(_dyncls_N_members_4, tmp_13);
-            SNK_DROP(_dyncls_N_members_4, tmp_13); SNK_CHECK(12);
-    N* tmp_14 = py::dyn::to_object<N>(_add_6, false);  SNK_KEEP(tmp_14); SNK_CHECK_GC(12);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_C = py::stored_global<N*>(tmp_14);
-            SNK_DROP(tmp_14); SNK_CHECK(12);
+            SNK_DROP(_dyncls_N_members_4); SNK_CHECK(12);
+    N* tmp_14 = py::dyn::to_object<N>(_add_6, false);  SNK_CHECK(12); SNK_GC_WITH(tmp_14);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_C = py::stored_global<N*>(tmp_14);  SNK_CHECK(12);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_NZd_C = true;
     // L13: D = 2.5
     N* self_8 = py::class_object<N>();  SNK_GC();
@@ -449,38 +424,34 @@ void snk_h_top()
     Any member_name_1 = py::box(str("D"));  SNK_KEEP(member_name_1); SNK_GC();
     Int tmp_15 = py::to_int(2.5);  SNK_KEEP(tmp_15); SNK_CHECK(13);
     N* n_4 = py::init_rooted(py::make<N>(), member_name_1, py::box(tmp_15));
-            SNK_KEEP(n_4); SNK_DROP(member_name_1); SNK_CHECK_GC(13);
-    Any tmp_16 = py::box(n_4);  SNK_KEEP(tmp_16); SNK_DROP(n_4); SNK_CHECK_GC(13);
+            SNK_DROP(member_name_1); SNK_CHECK(13); SNK_GC_WITH(n_4);
+    Any tmp_16 = py::box(n_4);  SNK_CHECK(13); SNK_GC_WITH(tmp_16);
     Any _add_7 = N::_add_(_dyncls_N_members_5, tmp_16);
-            SNK_DROP(_dyncls_N_members_5, tmp_16); SNK_CHECK(13);
-    N* tmp_17 = py::dyn::to_object<N>(_add_7, false);  SNK_KEEP(tmp_17); SNK_CHECK_GC(13);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_D = py::stored_global<N*>(tmp_17);
-            SNK_DROP(tmp_17); SNK_CHECK(13);
+            SNK_DROP(_dyncls_N_members_5); SNK_CHECK(13);
+    N* tmp_17 = py::dyn::to_object<N>(_add_7, false);  SNK_CHECK(13); SNK_GC_WITH(tmp_17);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_D = py::stored_global<N*>(tmp_17);  SNK_CHECK(13);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_NZd_D = true;
     // L14: E = True
     N* self_9 = py::class_object<N>();  SNK_GC();
     Any _dyncls_N_members_6 = dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_N_members_6);
     N* n_5 = py::init_rooted(py::make<N>(), py::box(str("E")), py::box(Int(1)));
-            SNK_KEEP(n_5); SNK_CHECK_GC(14);
-    Any tmp_18 = py::box(n_5);  SNK_KEEP(tmp_18); SNK_DROP(n_5); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(n_5);
+    Any tmp_18 = py::box(n_5);  SNK_CHECK(14); SNK_GC_WITH(tmp_18);
     Any _add_8 = N::_add_(_dyncls_N_members_6, tmp_18);
-            SNK_DROP(_dyncls_N_members_6, tmp_18); SNK_CHECK(14);
-    N* tmp_19 = py::dyn::to_object<N>(_add_8, false);  SNK_KEEP(tmp_19); SNK_CHECK_GC(14);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_E = py::stored_global<N*>(tmp_19);
-            SNK_DROP(tmp_19); SNK_CHECK(14);
+            SNK_DROP(_dyncls_N_members_6); SNK_CHECK(14);
+    N* tmp_19 = py::dyn::to_object<N>(_add_8, false);  SNK_CHECK(14); SNK_GC_WITH(tmp_19);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_E = py::stored_global<N*>(tmp_19);  SNK_CHECK(14);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_NZd_E = true;
     // L15: print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
     S* _dyncls_S_A_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_A;
-    Any tmp_20 = py::box(_dyncls_S_A_1);  SNK_KEEP(tmp_20); SNK_CHECK_GC(15);
-    Any tmp_21 = py::dyn::getattr(site_value_1, tmp_20);
-            SNK_KEEP(tmp_21); SNK_DROP(tmp_20); SNK_CHECK(15);
+    Any tmp_20 = py::box(_dyncls_S_A_1);  SNK_CHECK(15); SNK_GC_WITH(tmp_20);
+    Any tmp_21 = py::dyn::getattr(site_value_1, tmp_20);  SNK_KEEP(tmp_21); SNK_CHECK(15);
     str held15 = py::dyn::as_str(py::dyn::repr_text(tmp_21));
             SNK_KEEP(held15); SNK_DROP(tmp_21); SNK_CHECK(15);
     S* _dyncls_S_B_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_B;
-    Any tmp_22 = py::box(_dyncls_S_B_1);  SNK_KEEP(tmp_22); SNK_CHECK_GC(15);
-    Any tmp_23 = py::dyn::getattr(site_value_2, tmp_22);
-            SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK(15);
+    Any tmp_22 = py::box(_dyncls_S_B_1);  SNK_CHECK(15); SNK_GC_WITH(tmp_22);
+    Any tmp_23 = py::dyn::getattr(site_value_2, tmp_22);  SNK_KEEP(tmp_23); SNK_CHECK(15);
     str held15_2 = py::dyn::as_str(py::dyn::repr_text(tmp_23));
             SNK_KEEP(held15_2); SNK_DROP(tmp_23); SNK_CHECK(15);
     S* _dyncls_S_C_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_C;
@@ -489,8 +460,8 @@ void snk_h_top()
     Any tmp_24 = py::box(_dyncls_S_A_2);  SNK_KEEP(tmp_24); SNK_CHECK_GC(15);
     bool held15_4 = py::dyn::eq(tmp_24, py::box(str("1")));  SNK_DROP(tmp_24); SNK_CHECK_GC(15);
     S* _dyncls_S_B_2 = dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_B;
-    Any tmp_25 = py::box(_dyncls_S_B_2);  SNK_KEEP(tmp_25); SNK_CHECK_GC(15);
-    Int held15_5 = py::dyn::len(tmp_25);  SNK_KEEP(held15_5); SNK_DROP(tmp_25); SNK_CHECK(15);
+    Any tmp_25 = py::box(_dyncls_S_B_2);  SNK_CHECK(15); SNK_GC_WITH(tmp_25);
+    Int held15_5 = py::dyn::len(tmp_25);  SNK_KEEP(held15_5); SNK_CHECK(15);
     S* _dyncls_S_A_3 = dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_A;
     Any tmp_26 = py::box(_dyncls_S_A_3);  SNK_KEEP(tmp_26); SNK_CHECK_GC(15);
     str held15_6 = py::dyn::as_str(py::dyn::repr_text(tmp_26));
@@ -502,15 +473,13 @@ void snk_h_top()
     // L16: print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8),
     //         len(N), N.E.name)
     N* _dyncls_N_A_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_A;
-    Any tmp_27 = py::box(_dyncls_N_A_1);  SNK_KEEP(tmp_27); SNK_CHECK_GC(16);
-    Any tmp_28 = py::dyn::getattr(site_value_3, tmp_27);
-            SNK_KEEP(tmp_28); SNK_DROP(tmp_27); SNK_CHECK(16);
+    Any tmp_27 = py::box(_dyncls_N_A_1);  SNK_CHECK(16); SNK_GC_WITH(tmp_27);
+    Any tmp_28 = py::dyn::getattr(site_value_3, tmp_27);  SNK_KEEP(tmp_28); SNK_CHECK(16);
     str held16 = py::dyn::as_str(py::dyn::repr_text(tmp_28));
             SNK_KEEP(held16); SNK_DROP(tmp_28); SNK_CHECK(16);
     N* _dyncls_N_B_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_B;
-    Any tmp_29 = py::box(_dyncls_N_B_1);  SNK_KEEP(tmp_29); SNK_CHECK_GC(16);
-    Any tmp_30 = py::dyn::getattr(site_value_4, tmp_29);
-            SNK_KEEP(tmp_30); SNK_DROP(tmp_29); SNK_CHECK(16);
+    Any tmp_29 = py::box(_dyncls_N_B_1);  SNK_CHECK(16); SNK_GC_WITH(tmp_29);
+    Any tmp_30 = py::dyn::getattr(site_value_4, tmp_29);  SNK_KEEP(tmp_30); SNK_CHECK(16);
     str held16_2 = py::dyn::as_str(py::dyn::repr_text(tmp_30));
             SNK_KEEP(held16_2); SNK_DROP(tmp_30); SNK_CHECK(16);
     N* _dyncls_N_A_2 = dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_A;
@@ -533,9 +502,8 @@ void snk_h_top()
             SNK_KEEP(held16_7); SNK_CHECK_GC(16);
     Int held16_8 = py::dyn::len(py::box(&N::descriptor));  SNK_KEEP(held16_8); SNK_CHECK_GC(16);
     N* _dyncls_N_E_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_E;
-    Any tmp_35 = py::box(_dyncls_N_E_1);  SNK_KEEP(tmp_35); SNK_CHECK_GC(16);
-    Any held16_9 = py::dyn::getattr(site_name_1, tmp_35);
-            SNK_KEEP(held16_9); SNK_DROP(tmp_35); SNK_CHECK(16);
+    Any tmp_35 = py::box(_dyncls_N_E_1);  SNK_CHECK(16); SNK_GC_WITH(tmp_35);
+    Any held16_9 = py::dyn::getattr(site_name_1, tmp_35);  SNK_KEEP(held16_9); SNK_CHECK(16);
     py::print_in_turn(held16, held16_2, held16_3, held16_4, held16_5, held16_6, held16_7, held16_8,
             held16_9);
             SNK_DROP(held16_2, held16_3, held16_4, held16_5, held16_6, held16, held16_7, held16_9);
@@ -568,26 +536,26 @@ void snk_h_top()
     str tmp_37 = py::dyn::as_str(py::dyn::str_text(dynamic_enum_mixed_values::K));  SNK_CHECK(22);
     Any member_value = py::box(tmp_37);  SNK_KEEP(member_value); SNK_GC();
     T* t_1 = py::init_rooted(py::make<T>(), member_name_2, member_value);
-            SNK_KEEP(t_1); SNK_DROP(member_name_2, member_value); SNK_CHECK_GC(22);
-    Any tmp_38 = py::box(t_1);  SNK_KEEP(tmp_38); SNK_DROP(t_1); SNK_CHECK_GC(22);
+            SNK_DROP(member_name_2, member_value); SNK_CHECK(22);
+    Any tmp_38 = py::box(t_1);  SNK_CHECK(22); SNK_GC_WITH(tmp_38);
     Any _add_9 = T::_add_(_dyncls_T_members_1, tmp_38);
-            SNK_DROP(_dyncls_T_members_1, tmp_38); SNK_CHECK(22);
-    T* tmp_39 = py::dyn::to_object<T>(_add_9, false);  SNK_KEEP(tmp_39); SNK_CHECK_GC(22);
+            SNK_DROP(_dyncls_T_members_1); SNK_CHECK(22);
+    T* tmp_39 = py::dyn::to_object<T>(_add_9, false);  SNK_CHECK(22); SNK_GC_WITH(tmp_39);
     dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_LOW = py::stored_global<T*>(tmp_39);
-            SNK_DROP(tmp_39); SNK_CHECK(22);
+            SNK_CHECK(22);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_TZd_LOW = true;
     // L23: NEG = -3
     T* self_11 = py::class_object<T>();  SNK_GC();
     Any _dyncls_T_members_2 = dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_T_members_2);
     T* t_2 = py::init_rooted(py::make<T>(), py::box(str("NEG")), py::box(str("-3")));
-            SNK_KEEP(t_2); SNK_CHECK_GC(23);
-    Any tmp_40 = py::box(t_2);  SNK_KEEP(tmp_40); SNK_DROP(t_2); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(t_2);
+    Any tmp_40 = py::box(t_2);  SNK_CHECK(23); SNK_GC_WITH(tmp_40);
     Any _add_10 = T::_add_(_dyncls_T_members_2, tmp_40);
-            SNK_DROP(_dyncls_T_members_2, tmp_40); SNK_CHECK(23);
-    T* tmp_41 = py::dyn::to_object<T>(_add_10, false);  SNK_KEEP(tmp_41); SNK_CHECK_GC(23);
+            SNK_DROP(_dyncls_T_members_2); SNK_CHECK(23);
+    T* tmp_41 = py::dyn::to_object<T>(_add_10, false);  SNK_CHECK(23); SNK_GC_WITH(tmp_41);
     dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_NEG = py::stored_global<T*>(tmp_41);
-            SNK_DROP(tmp_41); SNK_CHECK(23);
+            SNK_CHECK(23);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_TZd_NEG = true;
     // L24: P = f"x{K}"
     T* self_12 = py::class_object<T>();  SNK_GC();
@@ -599,13 +567,12 @@ void snk_h_top()
     Any member_value_1 = py::box(py::format("x", tmp_42));
             SNK_KEEP(member_value_1); SNK_DROP(tmp_42); SNK_GC();
     T* t_3 = py::init_rooted(py::make<T>(), member_name_3, member_value_1);
-            SNK_KEEP(t_3); SNK_DROP(member_name_3, member_value_1); SNK_CHECK_GC(24);
-    Any tmp_43 = py::box(t_3);  SNK_KEEP(tmp_43); SNK_DROP(t_3); SNK_CHECK_GC(24);
+            SNK_DROP(member_name_3, member_value_1); SNK_CHECK(24);
+    Any tmp_43 = py::box(t_3);  SNK_CHECK(24); SNK_GC_WITH(tmp_43);
     Any _add_11 = T::_add_(_dyncls_T_members_3, tmp_43);
-            SNK_DROP(_dyncls_T_members_3, tmp_43); SNK_CHECK(24);
-    T* tmp_44 = py::dyn::to_object<T>(_add_11, false);  SNK_KEEP(tmp_44); SNK_CHECK_GC(24);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_P = py::stored_global<T*>(tmp_44);
-            SNK_DROP(tmp_44); SNK_CHECK(24);
+            SNK_DROP(_dyncls_T_members_3); SNK_CHECK(24);
+    T* tmp_44 = py::dyn::to_object<T>(_add_11, false);  SNK_CHECK(24); SNK_GC_WITH(tmp_44);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_P = py::stored_global<T*>(tmp_44);  SNK_CHECK(24);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_TZd_P = true;
     // L25: Q = enum.auto() if False else "q"
     T* self_13 = py::class_object<T>();  SNK_GC();
@@ -613,16 +580,15 @@ void snk_h_top()
             SNK_KEEP(_dyncls_T_members_4);
     Any member_name_4 = py::box(str("Q"));  SNK_KEEP(member_name_4); SNK_GC();
     str tmp_45 = py::dyn::as_str(py::dyn::str_text(py::box(str("q"))));
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(25);
-    Any member_value_2 = py::box(tmp_45);  SNK_KEEP(member_value_2); SNK_DROP(tmp_45); SNK_GC();
+            SNK_CHECK(25); SNK_GC_WITH(tmp_45);
+    Any member_value_2 = py::box(tmp_45);  SNK_KEEP(member_value_2); SNK_GC();
     T* t_4 = py::init_rooted(py::make<T>(), member_name_4, member_value_2);
-            SNK_KEEP(t_4); SNK_DROP(member_name_4, member_value_2); SNK_CHECK_GC(25);
-    Any tmp_46 = py::box(t_4);  SNK_KEEP(tmp_46); SNK_DROP(t_4); SNK_CHECK_GC(25);
+            SNK_DROP(member_name_4, member_value_2); SNK_CHECK(25);
+    Any tmp_46 = py::box(t_4);  SNK_CHECK(25); SNK_GC_WITH(tmp_46);
     Any _add_12 = T::_add_(_dyncls_T_members_4, tmp_46);
-            SNK_DROP(_dyncls_T_members_4, tmp_46); SNK_CHECK(25);
-    T* tmp_47 = py::dyn::to_object<T>(_add_12, false);  SNK_KEEP(tmp_47); SNK_CHECK_GC(25);
-    dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_Q = py::stored_global<T*>(tmp_47);
-            SNK_DROP(tmp_47); SNK_CHECK(25);
+            SNK_DROP(_dyncls_T_members_4); SNK_CHECK(25);
+    T* tmp_47 = py::dyn::to_object<T>(_add_12, false);  SNK_CHECK(25); SNK_GC_WITH(tmp_47);
+    dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_Q = py::stored_global<T*>(tmp_47);  SNK_CHECK(25);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_TZd_Q = true;
     // L28: print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk",
     //         T.NEG.startswith("-"))
@@ -637,13 +603,11 @@ void snk_h_top()
             SNK_DROP(loop_1, m); SNK_CHECK_GC(28);
     Any held28 = py::box(comp);  SNK_KEEP(held28); SNK_DROP(comp); SNK_GC();
     T* _dyncls_T_LOW_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_LOW;
-    Any tmp_49 = py::box(_dyncls_T_LOW_1);  SNK_KEEP(tmp_49); SNK_CHECK_GC(28);
-    Any held28_2 = py::dyn::callmethod(site_text_1, tmp_49, {});
-            SNK_KEEP(held28_2); SNK_DROP(tmp_49); SNK_CHECK(28);
+    Any tmp_49 = py::box(_dyncls_T_LOW_1);  SNK_CHECK(28); SNK_GC_WITH(tmp_49);
+    Any held28_2 = py::dyn::callmethod(site_text_1, tmp_49, {});  SNK_KEEP(held28_2); SNK_CHECK(28);
     Any tmp_50 = py::dyn::call(py::box(&T::descriptor), {py::box(str("-3"))});
-            SNK_KEEP(tmp_50); SNK_CHECK_GC(28);
-    Any held28_3 = py::dyn::getattr(site_name_2, tmp_50);
-            SNK_KEEP(held28_3); SNK_DROP(tmp_50); SNK_CHECK(28);
+            SNK_CHECK(28); SNK_GC_WITH(tmp_50);
+    Any held28_3 = py::dyn::getattr(site_name_2, tmp_50);  SNK_KEEP(held28_3); SNK_CHECK(28);
     T* _dyncls_T_P_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_P;
     Any tmp_51 = py::box(_dyncls_T_P_1);  SNK_KEEP(tmp_51); SNK_CHECK_GC(28);
     bool held28_4 = py::dyn::eq(tmp_51, py::box(str("xk")));  SNK_DROP(tmp_51); SNK_CHECK_GC(28);
@@ -670,13 +634,13 @@ void snk_h_top()
     Any _auto_2 = self_15->_auto_(_dyncls_A2_members_2, py::box(str("X")), py::box(Int(1)));
             SNK_KEEP(_auto_2); SNK_DROP(_dyncls_A2_members_2, self_15); SNK_CHECK_GC(30);
     A2* a2_1 = py::init_rooted(py::make<A2>(), member_name_5, _auto_2);
-            SNK_KEEP(a2_1); SNK_DROP(_auto_2, member_name_5); SNK_CHECK_GC(30);
-    Any tmp_54 = py::box(a2_1);  SNK_KEEP(tmp_54); SNK_DROP(a2_1); SNK_CHECK_GC(30);
+            SNK_DROP(_auto_2, member_name_5); SNK_CHECK(30);
+    Any tmp_54 = py::box(a2_1);  SNK_CHECK(30); SNK_GC_WITH(tmp_54);
     Any _add_13 = A2::_add_(_dyncls_A2_members_1, tmp_54);
-            SNK_DROP(_dyncls_A2_members_1, tmp_54); SNK_CHECK(30);
-    A2* tmp_55 = py::dyn::to_object<A2>(_add_13, false);  SNK_KEEP(tmp_55); SNK_CHECK_GC(30);
+            SNK_DROP(_dyncls_A2_members_1); SNK_CHECK(30);
+    A2* tmp_55 = py::dyn::to_object<A2>(_add_13, false);  SNK_CHECK(30); SNK_GC_WITH(tmp_55);
     dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_X = py::stored_global<A2*>(tmp_55);
-            SNK_DROP(tmp_55); SNK_CHECK(30);
+            SNK_CHECK(30);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_A2Zd_X = true;
     A2* self_16 = py::class_object<A2>();  SNK_GC();
     Any _dyncls_A2_members_3 = dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_ZuZumembers_Zu;
@@ -688,25 +652,25 @@ void snk_h_top()
     Any _auto_3 = self_17->_auto_(_dyncls_A2_members_4, py::box(str("Y")), py::box(Int(1)));
             SNK_KEEP(_auto_3); SNK_DROP(_dyncls_A2_members_4, self_17); SNK_CHECK_GC(30);
     A2* a2_2 = py::init_rooted(py::make<A2>(), member_name_6, _auto_3);
-            SNK_KEEP(a2_2); SNK_DROP(_auto_3, member_name_6); SNK_CHECK_GC(30);
-    Any tmp_56 = py::box(a2_2);  SNK_KEEP(tmp_56); SNK_DROP(a2_2); SNK_CHECK_GC(30);
+            SNK_DROP(_auto_3, member_name_6); SNK_CHECK(30);
+    Any tmp_56 = py::box(a2_2);  SNK_CHECK(30); SNK_GC_WITH(tmp_56);
     Any _add_14 = A2::_add_(_dyncls_A2_members_3, tmp_56);
-            SNK_DROP(_dyncls_A2_members_3, tmp_56); SNK_CHECK(30);
-    A2* tmp_57 = py::dyn::to_object<A2>(_add_14, false);  SNK_KEEP(tmp_57); SNK_CHECK_GC(30);
+            SNK_DROP(_dyncls_A2_members_3); SNK_CHECK(30);
+    A2* tmp_57 = py::dyn::to_object<A2>(_add_14, false);  SNK_CHECK(30); SNK_GC_WITH(tmp_57);
     dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_Y = py::stored_global<A2*>(tmp_57);
-            SNK_DROP(tmp_57); SNK_CHECK(30);
+            SNK_CHECK(30);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_A2Zd_Y = true;
     A2* self_18 = py::class_object<A2>();  SNK_GC();
     Any _dyncls_A2_members_5 = dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_A2_members_5);
     A2* a2_3 = py::init_rooted(py::make<A2>(), py::box(str("Z")), py::box(Int(10)));
-            SNK_KEEP(a2_3); SNK_CHECK_GC(30);
-    Any tmp_58 = py::box(a2_3);  SNK_KEEP(tmp_58); SNK_DROP(a2_3); SNK_CHECK_GC(30);
+            SNK_CHECK(30); SNK_GC_WITH(a2_3);
+    Any tmp_58 = py::box(a2_3);  SNK_CHECK(30); SNK_GC_WITH(tmp_58);
     Any _add_15 = A2::_add_(_dyncls_A2_members_5, tmp_58);
-            SNK_DROP(_dyncls_A2_members_5, tmp_58); SNK_CHECK(30);
-    A2* tmp_59 = py::dyn::to_object<A2>(_add_15, false);  SNK_KEEP(tmp_59); SNK_CHECK_GC(30);
+            SNK_DROP(_dyncls_A2_members_5); SNK_CHECK(30);
+    A2* tmp_59 = py::dyn::to_object<A2>(_add_15, false);  SNK_CHECK(30); SNK_GC_WITH(tmp_59);
     dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_ZZ = py::stored_global<A2*>(tmp_59);
-            SNK_DROP(tmp_59); SNK_CHECK(30);
+            SNK_CHECK(30);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_A2Zd_ZZ = true;
     A2* self_19 = py::class_object<A2>();  SNK_GC();
     Any _dyncls_A2_members_6 = dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_ZuZumembers_Zu;
@@ -718,13 +682,13 @@ void snk_h_top()
     Any _auto_4 = self_20->_auto_(_dyncls_A2_members_7, py::box(str("W")), py::box(Int(1)));
             SNK_KEEP(_auto_4); SNK_DROP(_dyncls_A2_members_7, self_20); SNK_CHECK_GC(30);
     A2* a2_4 = py::init_rooted(py::make<A2>(), member_name_7, _auto_4);
-            SNK_KEEP(a2_4); SNK_DROP(_auto_4, member_name_7); SNK_CHECK_GC(30);
-    Any tmp_60 = py::box(a2_4);  SNK_KEEP(tmp_60); SNK_DROP(a2_4); SNK_CHECK_GC(30);
+            SNK_DROP(_auto_4, member_name_7); SNK_CHECK(30);
+    Any tmp_60 = py::box(a2_4);  SNK_CHECK(30); SNK_GC_WITH(tmp_60);
     Any _add_16 = A2::_add_(_dyncls_A2_members_6, tmp_60);
-            SNK_DROP(_dyncls_A2_members_6, tmp_60); SNK_CHECK(30);
-    A2* tmp_61 = py::dyn::to_object<A2>(_add_16, false);  SNK_KEEP(tmp_61); SNK_CHECK_GC(30);
+            SNK_DROP(_dyncls_A2_members_6); SNK_CHECK(30);
+    A2* tmp_61 = py::dyn::to_object<A2>(_add_16, false);  SNK_CHECK(30); SNK_GC_WITH(tmp_61);
     dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_W = py::stored_global<A2*>(tmp_61);
-            SNK_DROP(tmp_61); SNK_CHECK(30);
+            SNK_CHECK(30);
     dynamic_enum_mixed_values::snk_h_set_Zudyncls_A2Zd_W = true;
     // L31: print([m.value for m in A2], A2.W > A2.Z)
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
@@ -738,10 +702,10 @@ void snk_h_top()
             SNK_DROP(loop_2, m_2); SNK_CHECK_GC(31);
     Any snk_u = py::box(comp_2);  SNK_KEEP(snk_u); SNK_DROP(comp_2); SNK_GC();
     A2* _dyncls_A2_W_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_W;
-    Any tmp_63 = py::box(_dyncls_A2_W_1);  SNK_KEEP(tmp_63); SNK_CHECK_GC(31);
+    Any tmp_63 = py::box(_dyncls_A2_W_1);  SNK_CHECK(31); SNK_GC_WITH(tmp_63);
     A2* _dyncls_A2_Z_1 = dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_ZZ;
-    Any tmp_64 = py::box(_dyncls_A2_Z_1);  SNK_KEEP(tmp_64); SNK_CHECK_GC(31);
-    bool tmp_65 = py::dyn::gt(tmp_63, tmp_64);  SNK_DROP(tmp_63, tmp_64); SNK_CHECK(31);
+    Any tmp_64 = py::box(_dyncls_A2_Z_1);  SNK_CHECK(31); SNK_GC_WITH(tmp_63, tmp_64);
+    bool tmp_65 = py::dyn::gt(tmp_63, tmp_64);  SNK_CHECK(31);
     py::print(snk_u, tmp_65);  SNK_DROP(snk_u); SNK_CHECK_GC(31);
 }
 

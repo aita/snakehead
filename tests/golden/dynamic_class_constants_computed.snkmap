@@ -38,34 +38,36 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 224 79 return self._snk_d.items()
 231 81 def get(self, key, default=None):
 238 82 return self._snk_d.get(key, default)
-246 84 def setdefault(self, key, default=None):
-253 85 return self._snk_d.setdefault(key, default)
-261 87 def pop(self, key, *default):
-272 88 if default:
-275 89 return self._snk_d.pop(key, default[0])
-284 90 return self._snk_d.pop(key)
-289 92 def popitem(self):
-295 93 return self._snk_d.popitem()
-302 95 def clear(self):
-307 96 self._snk_d.clear()
-313 98 def update(self, /, *args, **kwds):
-320 99 self._snk_merge(self._snk_d, "update", args, kwds)
-324 101 def _snk_merge(self, d, what, args, kwds):
-328 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-335 103 if len(args) > 1:
-338 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-348 105 for other in args:
-351 106 _fill(d, other)
-357 107 for key in kwds:
-361 108 d[key] = kwds[key]
-373 111 def _fill(d, other):
-380 113 if isinstance(other, DictBase):
-382 114 d.update(other._snk_held())
-390 116 d.update(other)
-399 0 
-405 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-407 826 def update(self, other=(), /, **kwds):
-413 0 
+245 84 def setdefault(self, key, default=None):
+252 85 return self._snk_d.setdefault(key, default)
+259 87 def pop(self, key, *default):
+270 88 if default:
+273 89 return self._snk_d.pop(key, default[0])
+281 90 return self._snk_d.pop(key)
+286 92 def popitem(self):
+292 93 return self._snk_d.popitem()
+299 95 def clear(self):
+304 96 self._snk_d.clear()
+310 98 def update(self, /, *args, **kwds):
+317 99 self._snk_merge(self._snk_d, "update", args, kwds)
+321 101 def _snk_merge(self, d, what, args, kwds):
+325 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+332 103 if len(args) > 1:
+335 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+345 105 for other in args:
+348 106 _fill(d, other)
+354 107 for key in kwds:
+358 108 d[key] = kwds[key]
+361 107 for key in kwds:
+370 111 def _fill(d, other):
+377 113 if isinstance(other, DictBase):
+379 114 d.update(other._snk_held())
+387 116 d.update(other)
+396 0 
+402 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+404 826 def update(self, other=(), /, **kwds):
+410 0 
+g 485
 g 488
 g 491
 g 494
@@ -80,13 +82,12 @@ g 518
 g 521
 g 524
 g 527
-g 530
-g 535
-g 540
+g 532
+g 537
+g 541
 g 544
 g 547
-g 550
-g 555
+g 552
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 40 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -116,89 +117,93 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 140 73 def __eq__(self, other):
 147 74 if isinstance(other, ObjectDict):
 149 75 return self._snk_named() == other._snk_named()
-159 76 if type(other) is dict:
-164 77 return self._snk_named() == other
-170 78 return self._snk_held() == (other._snk_held() if isinstance(other, DictBase) else other)   # (its own == may show the order)
-187 80 def keys(self):
-194 81 return self._snk_held().keys()
-202 83 def values(self):
-209 84 return self._snk_held().values()
-217 86 def items(self):
-224 87 return self._snk_held().items()
-232 89 def get(self, key, default=None):
-239 90 return self._snk_named().get(key, default)
-248 92 def __setitem__(self, key, value):
-252 93 setattr(self._snk_of, key, value)
-256 95 def __delitem__(self, key):
-262 96 if key not in self._snk_named():
-266 97 raise KeyError(key)
-271 98 raise TypeError("removing an attribute through __dict__ is not supported by Snakehead yet: del x.name")
-279 100 def __getitem__(self, key):
-284 101 return self._snk_named()[key]
-290 103 def __repr__(self):
-296 104 return repr(self._snk_held())
-302 106 def __or__(self, other):
-309 107 return self._snk_held() | (other._snk_held() if isinstance(other, DictBase) else other)
-326 109 def __ror__(self, other):
-331 110 return other | self._snk_held()
-337 112 def __ior__(self, other):
-344 113 self.update(other)
-347 114 return self
-352 116 def copy(self):
-357 117 return self._snk_held()
-362 119 def setdefault(self, key, default=None):
-366 120 d = self._snk_named()
-371 121 if key not in d:
-373 122 self[key] = default
-374 123 return default
-378 124 return d[key]
-383 126 def pop(self, key, *default):
-388 127 d = self._snk_named()
-394 128 if key not in d:
-398 129 if default:
-401 130 return default[0]
-405 131 raise KeyError(key)
-408 132 del self[key]
-410 133 return d[key]
-415 135 def popitem(self):
-420 136 d = self._snk_held()
-425 137 key, value = d.popitem()
-433 138 del self[key]
-434 139 return key, value
-438 141 def clear(self):
-442 142 for key in self._snk_named():
-450 143 del self[key]
-456 145 def update(self, /, *args, **kwds):
-465 146 if len(args) == 1 and not kwds and type(args[0]) is dict and _set_vars(self._snk_of, args[0]):
-512 147 return
-514 148 d = {}
-515 149 self._snk_merge(d, "update", args, kwds)
-519 150 for key in d:
-523 151 self[key] = d[key]
-534 15 def _has_vars(of: Any, /) -> bool: ...
-540 17 def _note_vars(of: Any, /) -> None: ...
-546 22 def _known_vars(of: Any, /) -> Any: ...
-556 24 def _note_ordered(of: Any, /) -> None: ...
-562 29 def _set_vars(of: Any, d: Any, /) -> bool: ...
-572 34 def _own_names(d: Any, /) -> bool: ...
-582 154 def attributes_to_sort(of):
-587 155 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
-590 156 d = _vars_in_any_order(of)
-593 157 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-607 160 def object_dict(of):
-611 161 if _has_vars(of):
-613 162 return ObjectDict(of)
-618 163 if isinstance(of, type):
-623 164 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-626 165 _vars_in_any_order(of)   # (or its TypeError)
-630 166 if hasattr(type(of), "__slots__"):
-637 167 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-645 168 _note_vars(of)
-647 169 return ObjectDict(of)
-652 9 from _dyn_collections import DictBase
-657 0 
-660 37 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
-666 9 from _dyn_collections import DictBase
+158 76 if type(other) is dict:
+163 77 return self._snk_named() == other
+169 78 return self._snk_held() == (other._snk_held() if isinstance(other, DictBase) else other)   # (its own == may show the order)
+186 80 def keys(self):
+193 81 return self._snk_held().keys()
+201 83 def values(self):
+208 84 return self._snk_held().values()
+216 86 def items(self):
+223 87 return self._snk_held().items()
+231 89 def get(self, key, default=None):
+238 90 return self._snk_named().get(key, default)
+246 92 def __setitem__(self, key, value):
+250 93 setattr(self._snk_of, key, value)
+254 95 def __delitem__(self, key):
+260 96 if key not in self._snk_named():
+264 97 raise KeyError(key)
+268 98 raise TypeError("removing an attribute through __dict__ is not supported by Snakehead yet: del x.name")
+276 100 def __getitem__(self, key):
+281 101 return self._snk_named()[key]
+287 103 def __repr__(self):
+293 104 return repr(self._snk_held())
+299 106 def __or__(self, other):
+306 107 return self._snk_held() | (other._snk_held() if isinstance(other, DictBase) else other)
+323 109 def __ror__(self, other):
+328 110 return other | self._snk_held()
+334 112 def __ior__(self, other):
+340 113 self.update(other)
+343 114 return self
+348 116 def copy(self):
+353 117 return self._snk_held()
+358 119 def setdefault(self, key, default=None):
+362 120 d = self._snk_named()
+367 121 if key not in d:
+369 122 self[key] = default
+370 123 return default
+374 124 return d[key]
+379 126 def pop(self, key, *default):
+384 127 d = self._snk_named()
+390 128 if key not in d:
+394 129 if default:
+397 130 return default[0]
+401 131 raise KeyError(key)
+404 132 del self[key]
+406 133 return d[key]
+411 135 def popitem(self):
+416 136 d = self._snk_held()
+422 137 key, value = d.popitem()
+430 138 del self[key]
+431 139 return key, value
+435 141 def clear(self):
+439 142 for key in self._snk_named():
+447 143 del self[key]
+449 142 for key in self._snk_named():
+453 145 def update(self, /, *args, **kwds):
+460 146 if len(args) == 1 and not kwds and type(args[0]) is dict and _set_vars(self._snk_of, args[0]):
+509 147 return
+511 148 d = {}
+512 149 self._snk_merge(d, "update", args, kwds)
+516 150 for key in d:
+520 151 self[key] = d[key]
+523 150 for key in d:
+531 15 def _has_vars(of: Any, /) -> bool: ...
+537 17 def _note_vars(of: Any, /) -> None: ...
+543 22 def _known_vars(of: Any, /) -> Any: ...
+553 24 def _note_ordered(of: Any, /) -> None: ...
+559 29 def _set_vars(of: Any, d: Any, /) -> bool: ...
+569 34 def _own_names(d: Any, /) -> bool: ...
+579 154 def attributes_to_sort(of):
+584 155 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
+587 156 d = _vars_in_any_order(of)
+590 157 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
+604 160 def object_dict(of):
+608 161 if _has_vars(of):
+610 162 return ObjectDict(of)
+615 163 if isinstance(of, type):
+620 164 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+623 165 _vars_in_any_order(of)   # (or its TypeError)
+627 166 if hasattr(type(of), "__slots__"):
+634 167 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+642 168 _note_vars(of)
+644 169 return ObjectDict(of)
+649 9 from _dyn_collections import DictBase
+654 0 
+657 37 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
+663 9 from _dyn_collections import DictBase
+g 724
+725 9 from _dyn_collections import DictBase
 g 727
 728 9 from _dyn_collections import DictBase
 g 730
@@ -221,8 +226,8 @@ g 754
 755 9 from _dyn_collections import DictBase
 g 757
 758 9 from _dyn_collections import DictBase
-g 760
-761 9 from _dyn_collections import DictBase
+g 761
+762 9 from _dyn_collections import DictBase
 g 764
 765 9 from _dyn_collections import DictBase
 g 767
@@ -239,16 +244,14 @@ g 782
 783 9 from _dyn_collections import DictBase
 g 785
 786 9 from _dyn_collections import DictBase
-g 788
-789 9 from _dyn_collections import DictBase
-g 793
-794 9 from _dyn_collections import DictBase
+g 790
+791 9 from _dyn_collections import DictBase
+g 794
+795 9 from _dyn_collections import DictBase
 g 797
 798 9 from _dyn_collections import DictBase
 g 800
 801 9 from _dyn_collections import DictBase
-g 803
-804 9 from _dyn_collections import DictBase
 file dynamic_class_constants_computed.cppm dynamic_class_constants_computed.py
 31 6 class Knobs(object):
 56 20 class Panel(object):
@@ -257,20 +260,20 @@ file dynamic_class_constants_computed.impl.cpp dynamic_class_constants_computed.
 33 10 return x * self.gain
 f 28 36 9 out
 39 23 def out(self):
-46 24 return self.depth + 0.5
-f 40 50 23 out
-53 0 
-72 7 gain = 2
-75 13 k = Knobs()
-77 14 print(k.out(5))
-82 15 for n, v in [("ga" + "in", 3), ("other", 4)]:
-93 16 setattr(k, n, v)
-103 17 print(k.out(5), Knobs().out(5))
-110 21 depth = 8
-114 27 p = Panel()
-118 28 p.__dict__["depth"] = 1
-125 29 print(p.out(), Panel().out())
-f 54 132 1 <module>
-136 0 
-g 191
-g 212
+45 24 return self.depth + 0.5
+f 40 49 23 out
+52 0 
+71 7 gain = 2
+74 13 k = Knobs()
+76 14 print(k.out(5))
+81 15 for n, v in [("ga" + "in", 3), ("other", 4)]:
+92 16 setattr(k, n, v)
+102 17 print(k.out(5), Knobs().out(5))
+109 21 depth = 8
+113 27 p = Panel()
+117 28 p.__dict__["depth"] = 1
+124 29 print(p.out(), Panel().out())
+f 53 131 1 <module>
+135 0 
+g 190
+g 211

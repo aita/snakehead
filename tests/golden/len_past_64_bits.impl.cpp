@@ -37,12 +37,11 @@ SNK_SMALL Int Sized::snk_u_ZuZulen_Zu()
 // L15: def show(x: Sized) -> None:
 void show(Sized* x)
 {
-    SNK_DEF("show", 15, void);
-    SNK_ROOTS(x, (Int) tmp_1, (str) print_arg0, (Int) tmp_2, (str) print_arg0_2);
+    SNK_DEF("show", 15, void);  SNK_ROOTS(x, (str) print_arg0, (Int) tmp_2, (str) print_arg0_2);
 
     SNK_TRY {
         // L17: print(len(x))
-        Int tmp_1 = py::len_result(x->snk_u_ZuZulen_Zu());  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+        Int tmp_1 = py::len_result(x->snk_u_ZuZulen_Zu());  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(17);
     } SNK_EXCEPT_OF(Exception, (OverflowError, ValueError), e) {
         // L19: print(type(e).__name__, e)

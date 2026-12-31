@@ -5,7 +5,7 @@ file gc.impl.cpp ../../stdlib/gc.py
 45 57 def collect(generation: int = 2) -> None:
 49 59 if generation < 0 or generation > 2:
 51 60 raise ValueError("invalid generation")
-54 61 _collect()
+53 61 _collect()
 file init_containers_unmade.cppm init_containers_unmade.py
 30 3 class A:
 43 13 class B:
@@ -49,13 +49,13 @@ l 101 102
 l 103 104
 f 96 105 29 make
 108 34 def main() -> None:
-115 35 make(1)
-116 36 make(-1)
-117 37 gc.collect()
-119 38 C(2).show()
-122 39 C(1).show()
-f 109 124 34 main
-127 2 import gc
-131 40 main()
-f 128 132 1 <module>
-136 2 import gc
+114 35 make(1)
+115 36 make(-1)
+116 37 gc.collect()
+118 38 C(2).show()
+121 39 C(1).show()
+f 109 123 34 main
+126 2 import gc
+130 40 main()
+f 127 131 1 <module>
+135 2 import gc

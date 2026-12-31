@@ -78,9 +78,9 @@ file string.impl.cpp ../../stdlib/string.py
 67 48 return joiner.join([w.capitalize() for w in words])
 file functools.cppm ../../stdlib/functools.py
 53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-59 47 if len(args) > 1:
-61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-65 49 it = iter(iterable)
+57 47 if len(args) > 1:
+59 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+63 49 it = iter(iterable)
 67 50 if len(args) == 1:
 68 51 value = args[0]
 70 53 first = _take(it)
@@ -89,10 +89,12 @@ file functools.cppm ../../stdlib/functools.py
 76 56 value = first[0]
 82 57 for element in it:
 84 58 value = function(value, element)
+86 57 for element in it:
 87 59 return value
 95 62 def _take[T](it: Iterable[T]) -> list[T]:
 102 63 for x in it:
 104 64 return [x]
+106 63 for x in it:
 107 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
@@ -111,6 +113,7 @@ file itertools.cppm ../../stdlib/itertools.py
 233 458 def _take[T](it: Iterator[T]) -> list[T]:
 240 459 for x in it:
 242 460 return [x]
+244 459 for x in it:
 245 461 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py

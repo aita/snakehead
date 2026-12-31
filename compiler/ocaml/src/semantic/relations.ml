@@ -283,6 +283,7 @@ let exact_bounds (t : ty) : (int * int) option =
 let place (l : loc) : C.place = { line = l.line; col = l.col }
 
 let with_cur fn st k = let saved = fn.cur in fn.cur <- st; let r = k () in let after = fn.cur in fn.cur <- saved; (r, after)
+let state_after fn st k = snd (with_cur fn st (fun () -> k (); true))
 
 let add_fact fn (st : state) (t : L.term) =
   let same = match t.cs with
@@ -1719,7 +1720,7 @@ and stmt fn (s : stmt) =
     block fn body;
     let after = if fn.live then begin leave (); Some fn.cur end else None in
     fn.frames <- outer;
-    let through st = snd (with_cur fn st leave) in
+    let through st = state_after fn st leave in
     (match outer with
      | f :: _ ->
        f.breaks <- List.map through inner.breaks @ f.breaks;
@@ -1740,7 +1741,7 @@ and stmt fn (s : stmt) =
 (* [st] with every binding ended that these statements may end *)
 and ended_by fn st (b : stmt list) : state =
   let t = Touches.of_block b in
-  let _, st = with_cur fn (ended fn st t ~own:true ~since:"a statement that may have run changes it") (fun () ->
+  let st = state_after fn (ended fn st t ~own:true ~since:"a statement that may have run changes it") (fun () ->
       List.iter (fun (v : var) -> fn.cur <- { fn.cur with vars = IMap.add v.vid (any_value fn v.vty v.vname) fn.cur.vars }) (List.concat_map defined b);
       if t.all || t.globals then end_globals fn ~every:t.all !globals) in
   st
@@ -1782,7 +1783,7 @@ and for_range fn (s : stmt) (v : var) start stop k body =
         let exit =
           match (if exact then assume fn fn.cur (fun () -> L.plus (L.neg (inside (at t))) (-1)) else Some fn.cur) with
           | Some st ->
-            let _, st = with_cur fn st (fun () ->
+            let st = state_after fn st (fun () ->
                 (* the last value, where there was a pass and the body assigns no other *)
                 bind fn v (match at (L.plus t (-1)) with x when runs && exact && not assigned -> Num x | _ | exception L.Big -> any_value fn v.vty v.vname)) in
             Some st
@@ -2294,7 +2295,7 @@ let has_questions (body : stmt list) =
 
 (* The whole program: what each function may change, then each function on its own. A function
    checked once per combination of its constrained types is its instances. *)
-let program ~(text : string -> loc -> string) (p : program) =
+let program ~(texts : (string * (loc -> string)) list) (p : program) =
   Phys.reset indexes;
   Phys.reset nonzeros;
   Phys.reset counts;
@@ -2315,7 +2316,7 @@ let program ~(text : string -> loc -> string) (p : program) =
       if !standard || not (Stdmods.is_std_module m.mod_name) then
       let () = enter_mod m.mod_name in
       left := max_module;
-      let text = text m.source in
+      let text = List.assoc m.mod_name texts in
       let one name params body = if has_questions body then walk ~name ~text ~params body in
       let func name (f : func) =
         if f.extern = None then

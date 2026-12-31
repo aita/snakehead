@@ -2,13 +2,13 @@ snakehead-sourcemap 1
 file maybe_none_places.cppm maybe_none_places.py
 0 72 main()
 67 8 class K:
-92 13 class N(NamedTuple):
-112 18 class D(TypedDict):
-132 35 class Base:
-143 40 class Sub(Base):
-156 23 def give[T](x: T | Any, d: T) -> T:
-160 24 return x if x is not None else d
-f 157 161 23 give
+97 13 class N(NamedTuple):
+122 18 class D(TypedDict):
+142 35 class Base:
+153 40 class Sub(Base):
+166 23 def give[T](x: T | Any, d: T) -> T:
+170 24 return x if x is not None else d
+f 167 171 23 give
 file maybe_none_places.impl.cpp maybe_none_places.py
 0 72 main()
 g 36
@@ -26,31 +26,31 @@ f 110 114 41 get
 f 118 122 30 setname
 125 45 def main() -> None:
 135 46 d = {K(1, None): "none", K(1, "a"): "a"}
-140 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
-148 48 n = N(1, None)
-150 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
-157 50 t: D = {"t": None, "n": 1}
-158 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
-162 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
-171 53 print(NAME)
-172 54 setname("x")
-174 55 print(NAME.upper(), len(NAME))
-182 56 b: Base = Sub()
-184 57 print(b.get().upper())
-187 58 try:
-189 59 print(Base().get().upper())
-l 188 192
-194 61 print(e)
-l 193 196
-197 62 if NAME is not None:
-199 63 print(NAME + "!")
-203 64 x: str | Any = "q"
-204 65 x = None
-205 66 if x is None:
-206 67 x = "w"
-208 68 print(x.upper())
-f 126 209 45 main
-212 27 NAME: str | Any = None
-f 213 217 1 <module>
-240 45 def main() -> None:
-245 72 main()
+139 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
+147 48 n = N(1, None)
+149 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
+156 50 t: D = {"t": None, "n": 1}
+157 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
+161 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
+170 53 print(NAME)
+171 54 setname("x")
+173 55 print(NAME.upper(), len(NAME))
+181 56 b: Base = Sub()
+183 57 print(b.get().upper())
+186 58 try:
+188 59 print(Base().get().upper())
+l 187 191
+193 61 print(e)
+l 192 195
+196 62 if NAME is not None:
+198 63 print(NAME + "!")
+202 64 x: str | Any = "q"
+203 65 x = None
+204 66 if x is None:
+205 67 x = "w"
+207 68 print(x.upper())
+f 126 208 45 main
+211 27 NAME: str | Any = None
+f 212 216 1 <module>
+239 45 def main() -> None:
+244 72 main()

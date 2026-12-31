@@ -111,12 +111,12 @@ std::pair<Int, bool> Piles::go()
             "list|NoneType"), 23);
     D* item_1 = nullptr;
     SNK_REQUIRE((*this->piles).item(1, item_1), 23);
-    SNK_REQUIRE(py::not_none_attr_ok(item_1, "n"), 23);  SNK_GC_WITH(this, item_1);
+    SNK_REQUIRE(py::not_none_attr_ok(item_1, "n"), 23);
     Int tmp_1 = py::not_none(item_1)->n;
     SNK_REQUIRE(py::holds_member<0>(this->piles, "field 'piles' of 'Piles'", "list",
             "list|NoneType"), 23);
     D* item_2 = nullptr;
-    SNK_REQUIRE((*this->piles).item(2, item_2), 23);  SNK_GC_WITH(this, tmp_1, item_2);
+    SNK_REQUIRE((*this->piles).item(2, item_2), 23);
     return {tmp_1, item_2 == none};
 }
 
@@ -129,13 +129,13 @@ SNK_SMALL void Late::init_()
 // L27: def go(self):
 SNK_SMALL Int Late::go()
 {
-    SNK_DEF("go", 27, Int);  SNK_ROOTS(this);
+    SNK_DEF("go", 27, Int);
 
     this->v = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::some, list<Int>()});
-            SNK_GC();
+            SNK_GC_WITH(this);
     // L29: self.v.append(3)
     SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Late'", "list", "list|NoneType"), 29);
-    (*this->v).append(3);  SNK_GC();
+    (*this->v).append(3);
     // L30: return len(self.v)
     SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Late'", "list", "list|NoneType"), 30);
     return py::len(*this->v);
@@ -191,35 +191,35 @@ std::pair<Int, Int> Cells::fill()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(this, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Int>) snk_u, (Int) tmp_1, (Optional<Int>) item_1,
-                    (Optional<Int>) part_none_left, (Optional<Int>) item_2,
-                    (Optional<Int>) part_none_right, (Int) value_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(this, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(37);
+                    SNK_GC_WITH(this, i_from_1, i_to_1, i_range_1, i_big_1); SNK_POLL(37);
             this->cells.set_unchecked(i_big_1.value(),
                     Optional<Int>{py::some, i_big_1.value() * 2});
         }
-                SNK_GC();
+                SNK_GC_WITH(this, i_from_1, i_to_1);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(37);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+                    SNK_GC_WITH(this, i_from_1, i_to_1); SNK_POLL(37);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(this, i_from_1, i_to_1);
                 this->cells.set_unchecked(i, Optional<Int>{py::some, i * 2});
             }
         }
     }
+            SNK_ROOTS(this, i_from_1, i_to_1, (list<Int>) snk_u, (Int) tmp_1,
+                    (Optional<Int>) item_1, (Optional<Int>) part_none_left, (Optional<Int>) item_2,
+                    (Optional<Int>) part_none_right, (Int) value_1);
     this->rows = py::stored<Optional<dict<str, list<Int>>>>(this,
             Optional<dict<str, list<Int>>>{py::some, dict<str, list<Int>>()});  SNK_GC();
     // L39: self.rows["a"] = [1]
     list<Int> snk_u = list<Int>{1};  SNK_KEEP(snk_u);
     SNK_REQUIRE(py::holds_member<0>(this->rows, "field 'rows' of 'Cells'", "dict", "dict|NoneType"),
             39);
-    (*this->rows).set("a", snk_u);  SNK_GC();
+    (*this->rows).set("a", snk_u);
     // L40: return len(self.cells), self.cells[1] + self.cells[2]
     Int tmp_1 = py::len(this->cells);  SNK_KEEP(tmp_1);
     Optional<Int> item_1{};
@@ -260,48 +260,48 @@ list<Optional<str>> table(Int n)
     bool ZuZu42_8_cut_1 = false;
     py::range_bounds(ZuZu42_8_from_1, ZuZu42_8_to_1, 1, ZuZu42_8_a_1, ZuZu42_8_b_1, nullptr,
             &ZuZu42_8_cut_1);
-            SNK_ROOTS(n, comp, ZuZu42_8_from_1, ZuZu42_8_to_1,
-                    (py::RangeLoop<true>) ZuZu42_8_range_1, (Int) ZuZu42_8_big_1,
-                    (list<Optional<str>>) t, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (ZuZu42_8_cut_1) {
         py::RangeLoop<true> ZuZu42_8_range_1 =
                 py::RangeLoop<true>(ZuZu42_8_from_1, ZuZu42_8_to_1, 1);
-                SNK_KEEP(ZuZu42_8_range_1); SNK_GC();
-        Int ZuZu42_8_big_1;  SNK_KEEP(ZuZu42_8_big_1);
+                SNK_GC_WITH(n, comp, ZuZu42_8_from_1, ZuZu42_8_to_1, ZuZu42_8_range_1);
+        Int ZuZu42_8_big_1;
         for (; ZuZu42_8_range_1.next(ZuZu42_8_big_1); ) {
-                    SNK_KEEP(ZuZu42_8_big_1); SNK_KEEP_MOVED(ZuZu42_8_range_1); SNK_GC_POLL(42);
+                    SNK_GC_WITH(n, comp, ZuZu42_8_from_1, ZuZu42_8_to_1, ZuZu42_8_range_1,
+                            ZuZu42_8_big_1);
+                    SNK_POLL(42);
             comp.append(Optional<str>{py::nothing});
         }
-                SNK_GC();
+                SNK_GC_WITH(n, comp, ZuZu42_8_from_1, ZuZu42_8_to_1);
     } else {
-        for (std::int64_t ZuZu42_8 = ZuZu42_8_a_1; ZuZu42_8 < ZuZu42_8_b_1; ) {  SNK_GC_POLL(42);
+        for (std::int64_t ZuZu42_8 = ZuZu42_8_a_1; ZuZu42_8 < ZuZu42_8_b_1; ) {
+                    SNK_GC_WITH(n, comp, ZuZu42_8_from_1, ZuZu42_8_to_1); SNK_POLL(42);
             const std::int64_t ZuZu42_8_end_1 = py::range_block_end(ZuZu42_8, ZuZu42_8_b_1, 1);
-            for (; ZuZu42_8 < ZuZu42_8_end_1; ZuZu42_8++) {  SNK_GC();
+            for (; ZuZu42_8 < ZuZu42_8_end_1; ZuZu42_8++) {
+                        SNK_GC_WITH(n, comp, ZuZu42_8_from_1, ZuZu42_8_to_1);
                 comp.append(Optional<str>{py::nothing});
             }
         }
     }
-    list<Optional<str>> t = comp;  SNK_KEEP(t); SNK_DROP(comp);
+    list<Optional<str>> t = comp;
     // L43: for i in range(n): t[i] = str(i)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, comp, ZuZu42_8_from_1, ZuZu42_8_to_1, t, i_from_1, i_to_1,
+                        i_range_1);
+        Int i_big_1;  SNK_ROOTS(t, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(43);
             str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(43);
             t.set_unchecked(i_big_1.value(), Optional<str>{py::some, tmp_1});
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(t);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(43);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -316,13 +316,12 @@ list<Optional<str>> table(Int n)
 void early(Int n)
 {
     SNK_DEF("early", 45, void);
-    SNK_ROOTS(n, (list<Optional<Int>>) value_1, (list<Optional<Int>>) xs, (Optional<Int>) item_1,
-            (str) tmp_1, (Optional<Int>) value_2);
 
     // L46: xs = [None] * n
     list<Optional<Int>> value_1 = list<Optional<Int>>{Optional<Int>{py::nothing}} * n;
-            SNK_KEEP(value_1); SNK_CHECK_GC(46);
-    list<Optional<Int>> xs = value_1;  SNK_KEEP(xs);
+            SNK_CHECK(46); SNK_GC_WITH(n, value_1);
+    list<Optional<Int>> xs = value_1;
+            SNK_ROOTS(n, value_1, xs, (Optional<Int>) item_1, (Optional<Int>) value_2);
     SNK_TRY {
         // L47: print(xs[0] + 1)
         Optional<Int> item_1{};
@@ -332,8 +331,8 @@ void early(Int n)
         py::print(py::not_none(item_1) + 1);  SNK_DROP(item_1); SNK_CHECK_GC(47);
     } SNK_EXCEPT(TypeError, e) {
         // L48: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(48);
     } SNK_END_TRY
     SNK_REQUIRE(xs.put(0, Optional<Int>{py::some, 1}), 49);
     // L50: print(xs[0] + 1, xs)
@@ -346,11 +345,11 @@ void early(Int n)
 // L51: def leaf(n):
 SNK_SMALL list<Any> leaf(Int n)
 {
-    SNK_DEF("leaf", 51, list<Any>);  SNK_ROOTS(n, (list<Any>) value_1);
+    SNK_DEF("leaf", 51, list<Any>);  SNK_ROOTS(n);
 
     // L51: return [None] * n
     list<Any> value_1 = list<Any>::filled(n, Any());
-            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(51);
+            SNK_DROP(n); SNK_CHECK(51); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -358,19 +357,18 @@ SNK_SMALL list<Any> leaf(Int n)
 list<Any> build(Int depth)
 {
     SNK_DEF_RECURSIVE("build", 62, list<Any>);
-    SNK_ROOTS(depth, (list<Any>) arr, (list<Any>) build_1);
 
     if (depth == 1) {
         return list<Any>::filled(3, Any());
     }
+            SNK_ROOTS(depth, (list<Any>) arr);
     list<Any> arr = list<Any>::filled(4, Any());  SNK_KEEP(arr); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(66);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L67: arr[i] = build(depth - 1)
-            list<Any> build_1 = dynamic_none_lists::build(depth - 1);
-                    SNK_KEEP(build_1); SNK_CHECK(67);
-            arr.set_unchecked(i, py::box(build_1));  SNK_DROP(build_1); SNK_CHECK(66);
+            list<Any> build_1 = dynamic_none_lists::build(depth - 1);  SNK_CHECK(67);
+            arr.set_unchecked(i, py::box(build_1));  SNK_CHECK(66);
         }
     }
     return arr;
@@ -380,21 +378,19 @@ list<Any> build(Int depth)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((std::pair<Int, bool>) go_1, (Cells*) cells_1, (std::pair<Int, Int>) fill_1,
-            (list<Optional<Int>>) snk_u, (Optional<dict<str, list<Int>>>) snk_u_1,
-            (list<Optional<str>>) table_1, (Int) snk_u_2, (list<Any>) leaf_2, (Cells*) cells_2,
-            (str) tmp_1, (Any) snk_u_3, (Int) tmp_2, (Any) item_3, (Any) tmp_3);
+    SNK_ROOTS((std::pair<Int, Int>) fill_1, (list<Optional<Int>>) snk_u,
+            (Optional<dict<str, list<Int>>>) snk_u_1, (list<Optional<str>>) table_1, (Int) snk_u_2,
+            (list<Any>) leaf_2, (Any) snk_u_3, (Int) tmp_2, (Any) item_3, (Any) tmp_3);
 
     // L24: print(Piles().go())
-    std::pair<Int, bool> go_1 = py::init(py::make<Piles>())->go();
-            SNK_KEEP(go_1); SNK_CHECK_GC(24);
-    py::print(go_1);  SNK_DROP(go_1); SNK_CHECK_GC(24);
+    std::pair<Int, bool> go_1 = py::init(py::make<Piles>())->go();  SNK_CHECK(24);
+    py::print(go_1);  SNK_CHECK_GC(24);
     // L31: print(Late().go())
     Int go_2 = py::init(py::make<Late>())->go();  SNK_CHECK(31);
     py::print(go_2);  SNK_CHECK_GC(31);
     // L52: c = Cells(4)
-    Cells* cells_1 = py::init_rooted(py::make<Cells>(), 4);  SNK_KEEP(cells_1); SNK_CHECK_GC(52);
-    dynamic_none_lists::c = py::stored_global<Cells*>(cells_1);  SNK_DROP(cells_1); SNK_CHECK(52);
+    Cells* cells_1 = py::init_rooted(py::make<Cells>(), 4);  SNK_CHECK(52);
+    dynamic_none_lists::c = py::stored_global<Cells*>(cells_1);  SNK_CHECK(52);
     // L53: print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
     std::pair<Int, Int> fill_1 = dynamic_none_lists::c->fill();  SNK_KEEP(fill_1); SNK_CHECK(53);
     list<Optional<Int>> snk_u = dynamic_none_lists::c->cells;  SNK_KEEP(snk_u);
@@ -406,8 +402,8 @@ void snk_h_top()
     py::print(fill_1, snk_u, dynamic_none_lists::union_text_(snk_u_1), table_1, snk_u_2,
             py::box(leaf_2));  SNK_DROP(fill_1, leaf_2, snk_u, snk_u_1, table_1); SNK_CHECK_GC(53);
     // L54: g = Cells(2)
-    Cells* cells_2 = py::init_rooted(py::make<Cells>(), 2);  SNK_KEEP(cells_2); SNK_CHECK_GC(54);
-    dynamic_none_lists::g = py::stored_global<Cells*>(cells_2);  SNK_DROP(cells_2); SNK_CHECK(54);
+    Cells* cells_2 = py::init_rooted(py::make<Cells>(), 2);  SNK_CHECK(54);
+    dynamic_none_lists::g = py::stored_global<Cells*>(cells_2);  SNK_CHECK(54);
     py::print(dynamic_none_lists::g->cells,
             dynamic_none_lists::union_text_(dynamic_none_lists::g->rows));  SNK_CHECK_GC(55);
     SNK_TRY {
@@ -418,8 +414,8 @@ void snk_h_top()
         SNK_REQUIRE(py::not_none(dynamic_none_lists::g->rows).item("x", item_1), 56);
     } SNK_EXCEPT(TypeError, e) {
         // L57: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(57);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(57);
     } SNK_END_TRY
     dynamic_none_lists::early(2);  SNK_CHECK(58);
 

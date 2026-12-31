@@ -45,9 +45,9 @@ SNK_SMALL str Delta::repr_()
 {
     SNK_DEF("__repr__", 13, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L14: return f"Delta({self.days})"
-    str value_1 = py::format("Delta(", this->days, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("Delta(", this->days, ")");  SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -73,22 +73,22 @@ SNK_SMALL Delta* Delta::snk_u_ZuZurmul_Zu(Int k)
 // L24: def __radd__(self, other: int) -> "Delta":
 SNK_SMALL Delta* Delta::snk_u_ZuZuradd_Zu(Int other)
 {
-    SNK_DEF("__radd__", 24, Delta*);  SNK_ROOTS(this, other, (Delta*) _add_1);
+    SNK_DEF("__radd__", 24, Delta*);  SNK_ROOTS(this, other);
 
     // L26: return self + other
     Delta* _add_1 = operator+(std::variant<Delta*, Int>{std::in_place_index<1>, other});
-            SNK_KEEP(_add_1); SNK_DROP(other); SNK_CHECK_GC(26);
+            SNK_DROP(other); SNK_CHECK(26); SNK_GC_WITH(_add_1);
     return _add_1;
 }
 
 // L29: def __rsub__(self, other: "int | str") -> str:
 SNK_SMALL str Delta::snk_u_ZuZursub_Zu(std::variant<Int, str> other)
 {
-    SNK_DEF("__rsub__", 29, str);  SNK_ROOTS(this, other, (str) value_1);
+    SNK_DEF("__rsub__", 29, str);  SNK_ROOTS(this, other);
 
     // L30: return f"{other} - {self.days}"
     str value_1 = py::format(operators_reflected::union_text_(other), " - ", this->days);
-            SNK_KEEP(value_1); SNK_DROP(other); SNK_CHECK_GC(30);
+            SNK_DROP(other); SNK_CHECK(30); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -97,16 +97,16 @@ Delta* Delta::operator+(std::variant<Delta*, Int> other)
 {
     SNK_DEF("__add__", 32, Delta*);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1);
+    py::Unrooted unrooted_;
     if (other.index() == 0) {
         return py::init(py::make<Delta>(), this->days + (*std::get_if<0>(&other))->days);
     }
     if (*std::get_if<1>(&other) > 0) {
         return py::init(py::make<Delta>(), this->days + *std::get_if<1>(&other));
     }
-            SNK_GC();
+            SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1);
     str part_operand_0 = py::type_attr_name(py::type_of(this));  SNK_KEEP(part_operand_0); SNK_GC();
-    str part_operand_1;  SNK_KEEP(part_operand_1);
+    str part_operand_1;
     if (other.index() == 0) {
         part_operand_1 = py::type_attr_name(py::type_of(*std::get_if<0>(&other)));
                 SNK_KEEP(part_operand_1); SNK_GC();
@@ -123,18 +123,16 @@ Delta* Delta::operator+(std::variant<Delta*, Int> other)
 Int Delta::snk_u_ZuZufloordiv_Zu(std::variant<Delta*, Int, std::monostate> other)
 {
     SNK_DEF("__floordiv__", 39, Int);
-    SNK_ROOTS(this, other, (Int) floordiv_1, (str) part_operand_0, (str) part_operand_1);
 
     if (other.index() == 0 && (*std::get_if<0>(&other))->days != 0) {
         // L41: return self.days // other.days
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(this->days, (*std::get_if<0>(&other))->days, floordiv_1), 41);
-                SNK_KEEP(floordiv_1); SNK_GC();
         return floordiv_1;
     }
-            SNK_GC();
+            SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1);
     str part_operand_0 = py::type_attr_name(py::type_of(this));  SNK_KEEP(part_operand_0); SNK_GC();
-    str part_operand_1;  SNK_KEEP(part_operand_1);
+    str part_operand_1;
     if (other.index() == 0) {
         part_operand_1 = py::type_attr_name(py::type_of(*std::get_if<0>(&other)));
                 SNK_KEEP(part_operand_1); SNK_GC();
@@ -166,9 +164,9 @@ SNK_SMALL str Date::repr_()
 {
     SNK_DEF("__repr__", 49, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L50: return f"Date({self.day})"
-    str value_1 = py::format("Date(", this->day, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(50);
+    str value_1 = py::format("Date(", this->day, ")");  SNK_CHECK(50); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -203,14 +201,14 @@ SNK_SMALL str Scale::snk_u_ZuZuradd_Zu(std::variant<Date*, double> d)
     SNK_DEF("__radd__", 67, str);
 
     // L68: return "scaled " + (repr(d) if isinstance(d, Date) else str(d))
-    str value_1;  SNK_ROOTS(d, value_1, (str) tmp_1);
-    if (d.index() == 0) {
-        str tmp_1 = str(repr_text(*std::get_if<0>(&d)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
-        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
-    } else {
-        value_1 = py::to_str(*std::get_if<1>(&d));  SNK_KEEP(value_1); SNK_GC();
+    str value_1;
+    if (d.index() == 0) {  SNK_ROOTS(d);
+        str tmp_1 = str(repr_text(*std::get_if<0>(&d)));
+                SNK_DROP(d); SNK_CHECK(68); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS(d, (str) value_1);
+        value_1 = py::to_str(*std::get_if<1>(&d));  SNK_KEEP(value_1); SNK_DROP(d); SNK_GC();
     }
-            SNK_DROP(d);
     return "scaled " + value_1;
 }
 
@@ -281,12 +279,10 @@ void snk_h_top()
             (py::stack<Delta>) delta_obj_7, (py::stack<Delta>) delta_obj_8,
             (py::stack<Delta>) delta_obj_9, (py::stack<Delta>) delta_obj_10,
             (py::stack<Delta>) delta_obj_11, (Int) num_1, (Delta*) delta_1, (Delta*) self_1,
-            (Delta*) print_arg0, (str) print_arg1, (str) print_arg2, (Date*) _add_1, (Int) snk_u,
-            (str) _radd_1, (str) _radd_2, (Delta*) _rmul_2, (Delta*) print_arg0_2,
-            (Delta*) print_arg1_2, (Delta*) print_arg2_2, (py::shadow::ErasedWide) held,
-            (Int) bad_item_1, (Delta*) self_2, (Int) bad_1, (py::shadow::ErasedWide) held_2,
-            (Delta*) d_item_1, (Delta*) self_3, (Delta*) d_1, (Int) _floordiv_2, (str) tmp_3,
-            (Int) _floordiv_3, (str) tmp_4);
+            (Delta*) print_arg0, (str) print_arg1, (str) print_arg2, (Int) snk_u, (str) _radd_1,
+            (Delta*) print_arg0_2, (Delta*) print_arg1_2, (Delta*) print_arg2_2,
+            (py::shadow::ErasedWide) held, (Int) bad_item_1, (Int) bad_1,
+            (py::shadow::ErasedWide) held_2, (Delta*) d_item_1, (Delta*) d_1);
 
     py::stack<Delta> delta_obj;  SNK_KEEP(delta_obj);
     py::stack<Delta> delta_obj_1;  SNK_KEEP(delta_obj_1);
@@ -309,7 +305,7 @@ void snk_h_top()
 
     // L96: print(num(2) * delta(3))
     Int num_1 = operators_reflected::num(2);  SNK_KEEP(num_1); SNK_CHECK(96);
-    Delta* delta_1 = operators_reflected::delta(3);  SNK_KEEP(delta_1); SNK_CHECK_GC(96);
+    Delta* delta_1 = operators_reflected::delta(3);  SNK_KEEP(delta_1); SNK_CHECK(96);
     Delta* _rmul_1 = delta_1->snk_u_ZuZurmul_Zu(num_1);  SNK_DROP(delta_1); SNK_CHECK(96);
     str _str_1 = _rmul_1->str_();  SNK_CHECK(96);
     py::print(_str_1);  SNK_CHECK_GC(96);
@@ -333,8 +329,8 @@ void snk_h_top()
             SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(98);
     // L99: print(Date(1) + Delta(2))
     Date* _add_1 = py::init(date_obj.make(), 1)->operator+(py::init(delta_obj_3.make(), 2));
-            SNK_KEEP(_add_1); SNK_CHECK_GC(99);
-    str _str_3 = _add_1->str_();  SNK_DROP(_add_1); SNK_CHECK(99);
+            SNK_CHECK(99); SNK_GC_WITH(_add_1);
+    str _str_3 = _add_1->str_();  SNK_CHECK(99);
     py::print(_str_3);  SNK_CHECK_GC(99);
     // L100: print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
     Int snk_u = scale_obj.make()->snk_u_ZuZurmul_Zu(py::init(date_obj_1.make(), 4));
@@ -344,8 +340,8 @@ void snk_h_top()
             SNK_KEEP(_radd_1); SNK_CHECK_GC(100);
     str _radd_2 = scale_obj_2.make()->snk_u_ZuZuradd_Zu(
             std::variant<Date*, double>{std::in_place_index<1>, 1.5});
-            SNK_KEEP(_radd_2); SNK_CHECK_GC(100);
-    py::print(snk_u, _radd_1, _radd_2);  SNK_DROP(_radd_1, _radd_2); SNK_CHECK_GC(100);
+            SNK_CHECK(100); SNK_GC_WITH(_radd_2);
+    py::print(snk_u, _radd_1, _radd_2);  SNK_DROP(_radd_1); SNK_CHECK_GC(100);
     // L101: print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
     double _rmatmul_1 = Vec{3.0, 4.0}.snk_u_ZuZurmatmul_Zu(list<Int>{1, 2});  SNK_CHECK(101);
     py::print(Vec{1.0, 2.0}.snk_u_ZuZurmul_Zu(2.0), Vec{1.0, 2.0}.operator*(3.0), _rmatmul_1);
@@ -353,9 +349,8 @@ void snk_h_top()
     operators_reflected::n = 7;
     // L103: n2 = n * Delta(2)
     Delta* _rmul_2 = py::init(delta_obj_4.make(), 2)->snk_u_ZuZurmul_Zu(operators_reflected::n);
-            SNK_KEEP(_rmul_2); SNK_CHECK_GC(103);
-    operators_reflected::n2 = py::stored_global<Delta*>(_rmul_2);
-            SNK_DROP(_rmul_2); SNK_CHECK(103);
+            SNK_CHECK(103); SNK_GC_WITH(_rmul_2);
+    operators_reflected::n2 = py::stored_global<Delta*>(_rmul_2);  SNK_CHECK(103);
     // L104: print(n2, Delta(1) + Delta(2), Delta(1) + 4)
     Delta* print_arg0_2 = operators_reflected::n2;  SNK_KEEP(print_arg0_2);
     Delta* print_arg1_2 = py::init(delta_obj_6.make(),
@@ -373,11 +368,11 @@ void snk_h_top()
             operators_reflected::snk_h_set_bad = true;
             SNK_TRY {
                 // L107: print(Delta(1) + (bad - 1))
-                Delta* self_2 = py::init(delta_obj_8.make(), 1);  SNK_KEEP(self_2);
+                Delta* self_2 = py::init(delta_obj_8.make(), 1);
                 Int bad_1 = operators_reflected::bad;  SNK_KEEP(bad_1);
                 Delta* _add_2 = self_2->operator+(
                         std::variant<Delta*, Int>{std::in_place_index<1>, bad_1 - 1});
-                        SNK_DROP(self_2); SNK_CHECK(107);
+                        SNK_CHECK(107);
                 str _str_4 = _add_2->str_();  SNK_CHECK(107);
                 py::print(_str_4);  SNK_CHECK(107);
             } SNK_EXCEPT(TypeError, e) {
@@ -395,11 +390,11 @@ void snk_h_top()
             operators_reflected::snk_h_set_d = true;
             SNK_TRY {
                 // L112: print(Delta(4) // d)
-                Delta* self_3 = py::init(delta_obj_9.make(), 4);  SNK_KEEP(self_3);
+                Delta* self_3 = py::init(delta_obj_9.make(), 4);
                 Delta* d_1 = operators_reflected::d;  SNK_KEEP(d_1);
                 Int _floordiv_1 = self_3->snk_u_ZuZufloordiv_Zu(
                         std::variant<Delta*, Int, std::monostate>{std::in_place_index<0>, d_1});
-                        SNK_DROP(d_1, self_3); SNK_CHECK(112);
+                        SNK_DROP(d_1); SNK_CHECK(112);
                 py::print(_floordiv_1);  SNK_CHECK(112);
             } SNK_EXCEPT(TypeError, e) {
                 // L114: print(e)
@@ -412,23 +407,23 @@ void snk_h_top()
         // L116: print(Delta(4) // None)
         Int _floordiv_2 = py::init(delta_obj_10.make(),
                 4)->snk_u_ZuZufloordiv_Zu(std::variant<Delta*, Int, std::monostate>{
-                std::in_place_index<2>});  SNK_KEEP(_floordiv_2); SNK_CHECK_GC(116);
+                std::in_place_index<2>});  SNK_CHECK(116); SNK_GC_WITH(_floordiv_2);
         py::print(_floordiv_2);  SNK_CHECK_GC(116);
     } SNK_EXCEPT(TypeError, e) {
         // L118: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(118);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(118);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(118); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(118);
     } SNK_END_TRY
     SNK_TRY {
         // L120: print(Delta(4) // 2)
         Int _floordiv_3 = py::init(delta_obj_11.make(),
                 4)->snk_u_ZuZufloordiv_Zu(std::variant<Delta*, Int, std::monostate>{
-                std::in_place_index<1>, 2});  SNK_KEEP(_floordiv_3); SNK_CHECK_GC(120);
+                std::in_place_index<1>, 2});  SNK_CHECK(120); SNK_GC_WITH(_floordiv_3);
         py::print(_floordiv_3);  SNK_CHECK_GC(120);
     } SNK_EXCEPT(TypeError, e) {
         // L122: print(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(122);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(122);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(122); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(122);
     } SNK_END_TRY
 }
 

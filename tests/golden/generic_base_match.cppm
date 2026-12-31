@@ -33,6 +33,10 @@ struct Box : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T x);
+    inline void init_fresh_(T x)
+    {
+        this->x = py::stored_fresh<T>(this, x);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

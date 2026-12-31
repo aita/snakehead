@@ -79,6 +79,10 @@ struct N : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a);
+    inline void init_fresh_(Int a)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

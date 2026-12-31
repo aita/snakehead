@@ -36,49 +36,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_given_iterator.cppm threads_given_iterator.py
 file threads_given_iterator.impl.cpp threads_given_iterator.py
 31 14 def add(x: int) -> int:
@@ -91,7 +91,7 @@ file threads_given_iterator.impl.cpp threads_given_iterator.py
 54 27 OUT.append(sum(it))
 f 50 62 26 total
 65 30 def totals(its: dict[str, Iterator[int]]) -> None:
-71 31 for it in its.values():
+69 31 for it in its.values():
 75 32 OUT.append(sum(it))
 85 31 for it in its.values():
 f 66 86 30 totals
@@ -99,27 +99,27 @@ f 66 86 30 totals
 94 36 OUT.append(sum(a * b for a, b in it))
 f 90 105 35 pairs
 108 39 def main() -> None:
-118 40 mapped = map(add, [1, 2])
-120 41 kept: dict[str, Iterator[int]] = {}
-121 42 kept["a"] = filter(keep, [1, 2, 3, 4])
-123 43 numbered = enumerate(map(scale, [1, 2]))
-133 45 Thread(target=total, args=(mapped,)),
-139 46 Thread(target=totals, args=(kept,)),
-145 47 Thread(target=pairs, args=(numbered,)),
-151 44 for t in [
-153 45 Thread(target=total, args=(mapped,)),
-154 46 Thread(target=totals, args=(kept,)),
-155 47 Thread(target=pairs, args=(numbered,)),
-156 44 for t in [
-157 49 t.start()
-158 50 t.join()
-162 51 print(OUT, len(ADD), len(KEEP), len(SCALE))
-f 109 166 39 main
-169 2 """Iterators given to a thread by way of a variable, a dict and another iterator: the functions they call run on that
-175 8 ADD: list[int] = [1, 2]
-176 9 KEEP: list[int] = [1, 2, 3]
-178 10 SCALE: list[int] = [1, 2, 3, 4]
-180 11 OUT: list[int] = []
-183 54 main()
-f 170 184 1 <module>
-188 2 """Iterators given to a thread by way of a variable, a dict and another iterator: the functions they call run on that
+117 40 mapped = map(add, [1, 2])
+119 41 kept: dict[str, Iterator[int]] = {}
+120 42 kept["a"] = filter(keep, [1, 2, 3, 4])
+122 43 numbered = enumerate(map(scale, [1, 2]))
+132 45 Thread(target=total, args=(mapped,)),
+138 46 Thread(target=totals, args=(kept,)),
+144 47 Thread(target=pairs, args=(numbered,)),
+149 44 for t in [
+151 45 Thread(target=total, args=(mapped,)),
+152 46 Thread(target=totals, args=(kept,)),
+153 47 Thread(target=pairs, args=(numbered,)),
+154 44 for t in [
+155 49 t.start()
+156 50 t.join()
+160 51 print(OUT, len(ADD), len(KEEP), len(SCALE))
+f 109 164 39 main
+167 2 """Iterators given to a thread by way of a variable, a dict and another iterator: the functions they call run on that
+173 8 ADD: list[int] = [1, 2]
+174 9 KEEP: list[int] = [1, 2, 3]
+176 10 SCALE: list[int] = [1, 2, 3, 4]
+178 11 OUT: list[int] = []
+181 54 main()
+f 168 182 1 <module>
+186 2 """Iterators given to a thread by way of a variable, a dict and another iterator: the functions they call run on that

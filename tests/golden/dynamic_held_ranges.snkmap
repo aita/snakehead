@@ -8,68 +8,68 @@ file dynamic_held_ranges.cppm dynamic_held_ranges.py
 file dynamic_held_ranges.impl.cpp dynamic_held_ranges.py
 30 27 def __index__(self): return 3
 36 5 def a(n):
-43 6 r = range(n)
-45 7 t = time.perf_counter()
-46 8 k = 0
-49 9 for i in r:
-62 10 k += i
-73 11 return k
-f 37 74 5 a
-77 12 def b(n):
-82 13 r = range(0, n)
-84 14 k = []
-88 15 for i in r:
-91 16 k.append(i)
-96 17 return k, list(r)
-f 78 100 12 b
-103 18 def c(n):
-107 19 t = 0
-110 20 for j in range(2):
-114 21 r = range(n)
-118 22 n = "x" if j else 5
-122 23 for i in r:
-135 24 t += i
-147 25 return t
-f 104 148 18 c
-151 35 def shown(n):
-155 36 r = range(n)
-162 37 for i in r:
-168 39 return r, i
-f 152 170 35 shown
-173 42 def twice(n):
-179 43 r = range(n)
-182 44 return [i for i in r], [i * 2 for i in r]
-f 174 200 42 twice
-202 50 def inner():
-207 51 return len(r)
-f 203 209 50 inner
-212 47 def closed(n):
-217 48 r = range(n)
-220 50 def inner():
-224 52 for i in r:
-229 54 return inner()
-f 213 231 47 closed
-234 57 def later(n):
-238 58 r = range(n)
-239 59 n = 0
-240 60 out = []
-244 61 for i in r:
-255 62 out.append((i, n))
-256 63 n -= 1
-263 62 out.append((i, n))
-264 63 n -= 1
-268 64 return out
-f 235 269 57 later
-272 4 import time
-281 28 print(a(5), b(3), c(4), a(I()), a(True), a(-2))
-291 29 for x in ("a", None, 1.5):
-296 30 try: a(x)
-l 297 300
-302 31 except TypeError as e: print(e, e.__traceback__.tb_next.tb_lineno)
-l 301 308
-312 32 print(a(10**6))
-316 67 print(shown(3), twice(3), closed(4), later(3), a(2 ** 3))
-f 273 325 1 <module>
-329 4 import time
-g 372
-373 4 import time
+41 6 r = range(n)
+43 7 t = time.perf_counter()
+44 8 k = 0
+47 9 for i in r:
+58 10 k += i
+69 11 return k
+f 37 70 5 a
+73 12 def b(n):
+78 13 r = range(0, n)
+80 14 k = []
+84 15 for i in r:
+87 16 k.append(i)
+92 17 return k, list(r)
+f 74 96 12 b
+99 18 def c(n):
+103 19 t = 0
+104 20 for j in range(2):
+108 21 r = range(n)
+112 22 n = "x" if j else 5
+116 23 for i in r:
+126 24 t += i
+138 25 return t
+f 100 139 18 c
+142 35 def shown(n):
+146 36 r = range(n)
+153 37 for i in r:
+159 39 return r, i
+f 143 161 35 shown
+164 42 def twice(n):
+170 43 r = range(n)
+173 44 return [i for i in r], [i * 2 for i in r]
+f 165 191 42 twice
+193 50 def inner():
+198 51 return len(r)
+f 194 200 50 inner
+203 47 def closed(n):
+210 48 r = range(n)
+213 50 def inner():
+217 52 for i in r:
+222 54 return inner()
+f 204 224 47 closed
+227 57 def later(n):
+231 58 r = range(n)
+232 59 n = 0
+233 60 out = []
+237 61 for i in r:
+248 62 out.append((i, n))
+249 63 n -= 1
+256 62 out.append((i, n))
+257 63 n -= 1
+261 64 return out
+f 228 262 57 later
+265 4 import time
+274 28 print(a(5), b(3), c(4), a(I()), a(True), a(-2))
+284 29 for x in ("a", None, 1.5):
+289 30 try: a(x)
+l 290 293
+295 31 except TypeError as e: print(e, e.__traceback__.tb_next.tb_lineno)
+l 294 301
+305 32 print(a(10**6))
+309 67 print(shown(3), twice(3), closed(4), later(3), a(2 ** 3))
+f 266 318 1 <module>
+322 4 import time
+g 365
+366 4 import time

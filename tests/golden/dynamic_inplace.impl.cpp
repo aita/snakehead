@@ -70,7 +70,7 @@ void main()
     SNK_DEF("main", 3, void);
     SNK_ROOTS((py::stack<Holder>) holder_obj, (Any) d, (Any) e, (Any) t, (py::set<Int>) s,
             (py::set<Int>) a, (Any) tmp_1, (list<Int>) xs, (list<Int>) ys, (list<py::set<Int>>) q,
-            (py::set<Int>) r, (py::set<Int>) old_1, (Holder*) h, (Int) pick_1, (Int) target_1,
+            (py::set<Int>) r, (py::set<Int>) old_1, (Int) pick_1, (Int) target_1,
             (py::set<Int>) item_1, (py::set<Int>) old_2, (V*) v, (V*) w,
             (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_2);
 
@@ -106,7 +106,7 @@ void main()
     old_1 |= py::set<Int>{5};  SNK_KEEP(old_1); SNK_GC();
     q.set_unchecked(0, old_1);
     py::print(q, r);  SNK_CHECK_GC(23);
-    Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
+    Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(24);
     h->s |= py::set<Int>{4};  SNK_GC();
     h->xs += list<Int>{2};  SNK_GC();
     py::print(h->s, h->xs, py::py_eq(h->first, h->xs));  SNK_CHECK_GC(27);
@@ -125,7 +125,7 @@ void main()
     n ^= 1;
     n &= 13;
     py::print(q, n);  SNK_CHECK_GC(35);
-    V* v = py::init(py::make<V>(), 1);  SNK_KEEP(v);
+    V* v = py::init(py::make<V>(), 1);
     V* w = v;  SNK_KEEP(w);
     v = v->snk_u_ZuZuisub_Zu(2);  SNK_KEEP(v);
     v = v->snk_u_ZuZuor_Zu(7);  SNK_KEEP(v); SNK_CHECK(39);
@@ -170,7 +170,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_inplace::main();  SNK_CHECK_GC(74);
+    dynamic_inplace::main();  SNK_CHECK(74);
 }
 
 // The module's initialisation (dynamic_inplace.py's top): it runs once, at the first import of the

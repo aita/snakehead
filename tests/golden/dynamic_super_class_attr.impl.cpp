@@ -28,12 +28,12 @@ str A::run()
 // L20: def run(self):
 str C::run()
 {
-    SNK_DEF("run", 20, str);  SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2);
+    SNK_DEF("run", 20, str);  SNK_ROOTS(this);
 
     // L21: return super().run()
     Any tmp_1 = py::dyn::call(dynamic_super_class_attr::snk_u_Zudyncls_BZd_run, {py::box(this)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -47,15 +47,15 @@ Any lambda_closure_0::operator()(Any self)
 // L3: def make():
 Any make()
 {
-    SNK_DEF("make", 3, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("make", 3, Any);
 
     // L4: return lambda self: "other"
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"make.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+            });  SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -67,19 +67,17 @@ void snk_h_top()
     static constinit const py::dyn::Site site_run_1{"run"};
     dynamic_super_class_attr::other = py::stored_global<Any>(py::dyn::unbound());
     dynamic_super_class_attr::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) make_1, (Any) tmp_1);
-    // L7: other = make()
 
-    Any make_1 = dynamic_super_class_attr::make();  SNK_KEEP(make_1); SNK_CHECK_GC(7);
-    dynamic_super_class_attr::other = py::stored_global<Any>(make_1);
-            SNK_DROP(make_1); SNK_CHECK(7);
+    // L7: other = make()
+    Any make_1 = dynamic_super_class_attr::make();  SNK_CHECK(7);
+    dynamic_super_class_attr::other = py::stored_global<Any>(make_1);  SNK_CHECK(7);
     dynamic_super_class_attr::snk_u_Zudyncls_BZd_run =
             py::stored_global<Any>(dynamic_super_class_attr::other);
 
     // L24: print(C().run())
     Any tmp_1 = py::dyn::callmethod(site_run_1, py::box(py::make<C>()), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(24);
 }
 
 // The module's initialisation (dynamic_super_class_attr.py's top): it runs once, at the first

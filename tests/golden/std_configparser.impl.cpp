@@ -45,7 +45,7 @@ void basics()
             (::snk::configparser::SectionProxy*) s, (str) print_arg1, (str) print_arg2,
             (str) print_arg3, (str) print_arg4, (str) print_arg5, (str) print_arg6, (str) tmp_1,
             (Int) tmp_2, (Optional<Int>) getint_2, (Int) tmp_3, (Optional<str>) get_2, (str) tmp_4,
-            (str) tmp_5, (str) tmp_6, (Int) tmp_7, (str) tmp_8, (str) tmp_9, (list<str>) options_1,
+            (str) tmp_5, (str) tmp_6, (Int) tmp_7, (str) tmp_8, (list<str>) options_1,
             (std::pair<str, str>) item46_8,
             (::snk::configparser::SectionProxy_items*) SectionProxy_items_1,
             (py::shadow::ErasedWide) held, (list<str>) comp_2, (str) k_2,
@@ -147,9 +147,9 @@ void basics()
             Optional<dict<str, str>>{py::some, dict<str, str>{{"host", "other"}}},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(43);
     str tmp_9 = py::overload_member<0>(get_7, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(tmp_9);
     py::print(tmp_5, tmp_6, tmp_7,
-            py::line_arg(tmp_8), tmp_9);  SNK_DROP(tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(43);
+            py::line_arg(tmp_8), tmp_9);  SNK_DROP(tmp_5, tmp_6, tmp_8); SNK_CHECK_GC(43);
     // L44: print(c.options("server"), c.has_option("server", "base"), c.has_option("zz", "base"),
     //         c.has_section("paths"))
     list<str> options_1 = c->options("server");  SNK_KEEP(options_1); SNK_CHECK(44);
@@ -247,8 +247,7 @@ void edit()
             (::snk::configparser::SectionProxy*) _getitem_1, (list<str>) snk_u,
             (list<std::pair<str, str>>) items_1, (::snk::configparser::SectionProxy*) _getitem_2,
             (::snk::configparser::SectionProxy*) _getitem_4, (list<str>) held80,
-            (std::pair<str, ::snk::configparser::SectionProxy*>) held80_2, (list<str>) held80_3,
-            (str) value_1);
+            (std::pair<str, ::snk::configparser::SectionProxy*>) held80_2, (list<str>) held80_3);
 
     ::snk::configparser::ConfigParser* c =
             py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
@@ -319,18 +318,17 @@ void edit()
                 str print_arg0 = py::type_attr_name(py::type_of(e));
                 py::print_with(" ", " ", print_arg0);  SNK_CHECK(93);
                 // L93: print(type(e).__name__, e)
-                str value_1;  SNK_KEEP(value_1);
+                str value_1;
                 if (py::is<::snk::configparser::Error>(e)) {
                     SNK_REQUIRE(
                             (py::narrowed_ok<::snk::configparser::Error, Exception>(e, nullptr)),
                             93);
                     value_1 = py::narrowed_cast<::snk::configparser::Error, Exception>(e)->str_();
-                            SNK_KEEP(value_1);
                 } else {
                     str tmp_1 = py::exception_own_str(e);  SNK_CHECK(93);
-                    value_1 = tmp_1;  SNK_KEEP(value_1);
+                    value_1 = tmp_1;
                 }
-                str print_text1 = value_1;  SNK_DROP(value_1);
+                str print_text1 = value_1;
                 py::print(print_text1);  SNK_CHECK(93);
             } SNK_END_TRY
         }
@@ -341,8 +339,6 @@ void edit()
 void errors()
 {
     SNK_DEF("errors", 96, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) text, (::snk::configparser::ConfigParser*) c,
-            (::snk::configparser::SectionProxy*) _getitem_1, (str) print_arg0);
 
     {
         auto&& held = [] {
@@ -358,7 +354,11 @@ void errors()
                 "[a]\nx = %(y\n",
             };
             return py::of_rows<list<str>>(snk_rows_);
-        }();  SNK_KEEP(held);
+        }();
+                SNK_ROOTS((py::shadow::ErasedWide) held, (str) text,
+                        (::snk::configparser::ConfigParser*) c,
+                        (::snk::configparser::SectionProxy*) _getitem_1, (str) print_arg0);
+                SNK_KEEP(held);
         for (str text : held) {  SNK_KEEP(text); SNK_GC_POLL(97);
             ::snk::configparser::ConfigParser* c =
                     py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
@@ -439,7 +439,7 @@ void options()
             tuple_of<str>{"#", ";"}, tuple_of<str>{"#"}, false, false,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
-            SNK_KEEP(r); SNK_CHECK_GC(120);
+            SNK_KEEP(r); SNK_CHECK(120);
     r->read_string("[a]\nflag\nk: v = 1 # note\nx=%(k)s\nx=2\n\n  not a continuation\n",
             "<string>");  SNK_CHECK_GC(122);
     // L123: print(r.options("a"), r["a"]["x"], r.get("a", "k: v"), r.has_option("a", "flag"),
@@ -526,30 +526,26 @@ void options()
 void files()
 {
     SNK_DEF("files", 136, void);
-    SNK_ROOTS((::snk::io::TextIOWrapper*) f,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f_1,
-            (::snk::configparser::ConfigParser*) c, (list<str>) read_1,
-            (::snk::configparser::SectionProxy*) _getitem_1, (::snk::configparser::ConfigParser*) d,
-            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f_2,
-            (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) f_3,
-            (::snk::io::TextIOWrapper*) tmp_4, (::snk::io::TextIOWrapper*) f_4, (str) read_2);
 
-    ::snk::io::TextIOWrapper* f;
+    ::snk::io::TextIOWrapper* f = nullptr;
+            SNK_ROOTS(f, (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f_1,
+                    (::snk::configparser::ConfigParser*) c, (list<str>) read_1,
+                    (::snk::configparser::SectionProxy*) _getitem_1,
+                    (::snk::configparser::ConfigParser*) d, (::snk::io::TextIOWrapper*) tmp_2,
+                    (::snk::io::TextIOWrapper*) f_2, (::snk::io::TextIOWrapper*) tmp_3,
+                    (::snk::io::TextIOWrapper*) f_3, (::snk::io::TextIOWrapper*) tmp_4,
+                    (::snk::io::TextIOWrapper*) f_4, (str) read_2);
     // L137: with open(INI, "w") as f:
     //           f.write("[f]\nk = v\n")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, std_configparser::INI}, "w", -1, Optional<str>{py::nothing},
-            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_CHECK_GC(137);
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(137);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(137);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(137);
     SNK_WITH(tmp_1, 137, ::snk::io::TextIOWrapper* f_1) {
                 SNK_KEEP(f_1);
         f = f_1;  SNK_KEEP(f);
@@ -638,7 +634,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-    ::snk::configparser::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::configparser::snk_h_init();  SNK_CHECK(2);
     ::snk::os::snk_h_init();  SNK_CHECK(3);
 
     std_configparser::TEXT_ = py::stored_global<str>(

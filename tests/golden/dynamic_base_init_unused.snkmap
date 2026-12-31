@@ -18,99 +18,99 @@ f 27 40 8 __init__
 70 16 raise IndexError
 f 44 71 13 at
 74 18 def __getitem__(self, xy):
-80 19 (x, y) = xy
-83 20 return self.data[self.at(x, y)]
-f 75 92 18 __getitem__
-95 22 def __setitem__(self, xy, v):
-99 23 (x, y) = xy
-101 24 self.data[self.at(x, y)] = v
-f 96 106 22 __setitem__
-109 26 def size(self):
-114 27 return self.w * self.h
-f 110 118 26 size
-121 31 def __init__(self, w, h):
-125 32 self.w = w
-126 33 self.h = h
-127 34 self.data = [array("d", [0]) * w for _ in range(h)]
-167 35 self.fill(0.25)
-f 122 168 31 __init__
-171 37 def fill(self, v):
-175 38 for r in self.data:
-178 39 for i in range(self.w):
-210 40 r[i] = v
-f 172 221 37 fill
-224 42 def __getitem__(self, y):
-229 43 return self.data[y]
-f 225 244 42 __getitem__
-247 58 def __init__(self, n):
-249 59 self.n = n
-250 60 self.name = "shape"
-254 62 def show(self):
-259 63 return "%s %s" % (self.name, self.n)
-f 255 267 62 show
-270 67 def __init__(self, n):
-272 68 self.n = n
-276 72 def __init__(self, n):
-280 73 self.n = n
-283 74 self.seen = self.look()
-285 75 self.name = "early"
-f 277 286 72 __init__
-289 77 def look(self):
-294 78 try:
-296 79 return self.show()
+79 19 (x, y) = xy
+82 20 return self.data[self.at(x, y)]
+f 75 91 18 __getitem__
+94 22 def __setitem__(self, xy, v):
+98 23 (x, y) = xy
+100 24 self.data[self.at(x, y)] = v
+f 95 105 22 __setitem__
+108 26 def size(self):
+113 27 return self.w * self.h
+f 109 117 26 size
+120 31 def __init__(self, w, h):
+124 32 self.w = w
+125 33 self.h = h
+126 34 self.data = [array("d", [0]) * w for _ in range(h)]
+165 35 self.fill(0.25)
+f 121 166 31 __init__
+169 37 def fill(self, v):
+173 38 for r in self.data:
+176 39 for i in range(self.w):
+208 40 r[i] = v
+f 170 219 37 fill
+222 42 def __getitem__(self, y):
+227 43 return self.data[y]
+f 223 241 42 __getitem__
+244 58 def __init__(self, n):
+246 59 self.n = n
+247 60 self.name = "shape"
+251 62 def show(self):
+256 63 return "%s %s" % (self.name, self.n)
+f 252 263 62 show
+266 67 def __init__(self, n):
+268 68 self.n = n
+272 72 def __init__(self, n):
+276 73 self.n = n
+279 74 self.seen = self.look()
+281 75 self.name = "early"
+f 273 282 72 __init__
+285 77 def look(self):
+290 78 try:
+292 79 return self.show()
+l 291 294
+296 81 return str(e)
 l 295 298
-300 81 return str(e)
-l 299 302
-303 78 try:
-f 290 304 77 look
-307 85 def __init__(self, n):
-309 86 self.n = n
-310 87 if n:
-311 88 self.name = "some"
-316 46 g = Grid(3, 2)
-341 47 g[2, 1] = 1.5
-343 48 g[0, 0] = 2
-346 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
-365 50 for xy in ((3, 0), (0, 2), (-1, 0)):
-371 51 try:
-373 52 g[xy]
-l 372 376
-378 54 print("IndexError", repr(e))
-l 377 380
-385 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
-395 92 for s in (Half(3), Some(0)):
-401 93 try:
-403 94 print(s.show())
-l 402 409
-410 96 print("AttributeError", e)
-l 410 411
-f 317 414 1 <module>
-418 46 g = Grid(3, 2)
+299 78 try:
+f 286 300 77 look
+303 85 def __init__(self, n):
+305 86 self.n = n
+306 87 if n:
+307 88 self.name = "some"
+312 46 g = Grid(3, 2)
+334 47 g[2, 1] = 1.5
+336 48 g[0, 0] = 2
+339 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
+358 50 for xy in ((3, 0), (0, 2), (-1, 0)):
+364 51 try:
+366 52 g[xy]
+l 365 369
+371 54 print("IndexError", repr(e))
+l 370 373
+378 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
+387 92 for s in (Half(3), Some(0)):
+393 93 try:
+395 94 print(s.show())
+l 394 401
+402 96 print("AttributeError", e)
+l 402 403
+f 313 406 1 <module>
+410 46 g = Grid(3, 2)
+g 530
+531 46 g = Grid(3, 2)
+g 534
+535 46 g = Grid(3, 2)
 g 538
 539 46 g = Grid(3, 2)
-g 542
-543 46 g = Grid(3, 2)
-g 546
-547 46 g = Grid(3, 2)
+g 541
+542 46 g = Grid(3, 2)
 g 549
 550 46 g = Grid(3, 2)
-g 557
-558 46 g = Grid(3, 2)
+g 580
+581 46 g = Grid(3, 2)
+g 584
+585 46 g = Grid(3, 2)
 g 588
 589 46 g = Grid(3, 2)
-g 592
-593 46 g = Grid(3, 2)
-g 596
-597 46 g = Grid(3, 2)
-g 625
-626 46 g = Grid(3, 2)
-g 629
-630 46 g = Grid(3, 2)
-g 645
-646 46 g = Grid(3, 2)
-g 669
-670 46 g = Grid(3, 2)
-g 673
-674 46 g = Grid(3, 2)
-g 688
-689 46 g = Grid(3, 2)
+g 617
+618 46 g = Grid(3, 2)
+g 621
+622 46 g = Grid(3, 2)
+g 637
+638 46 g = Grid(3, 2)
+g 661
+662 46 g = Grid(3, 2)
+g 665
+666 46 g = Grid(3, 2)
+g 680
+681 46 g = Grid(3, 2)

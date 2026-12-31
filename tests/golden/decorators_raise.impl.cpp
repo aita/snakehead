@@ -67,7 +67,7 @@ void snk_h_top()
     // L15: bad(1)
 
     fn<fn<Int(Int)>(fn<Int(Int)>)> bad_1 = decorators_raise::bad(1);
-            SNK_KEEP(bad_1); SNK_CHECK_GC(15);
+            SNK_KEEP(bad_1); SNK_CHECK(15);
     decorators_raise::snk_u_Zudecorated_fZd_2 =
             py::stored_global<fn<fn<Int(Int)>(fn<Int(Int)>)>>(bad_1);  SNK_CHECK(15);
     // L16: bad(2)

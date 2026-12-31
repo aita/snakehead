@@ -68,26 +68,26 @@ file generic_optional_none.impl.cpp generic_optional_none.py
 38 60 return "none" if a is None else str(a)
 f 34 46 59 told
 49 92 def read_back(n: int | None, c: C | None) -> None:
-58 93 print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()), Lazy(C(3)).get().n)
-69 94 print(handed_on(n), handed_on(c))
-f 50 73 92 read_back
-76 96 def main() -> None:
-85 97 n: int | None = None
-86 98 s: list[int | None] = [None, 1]
-88 99 print(f(n), g(n), h(s), f(1), g("a"), h([1, 2]))
-95 100 c: Cell[int | None] = Cell()
-97 101 print(c.put(None), c.put(4), c.get(), c.swap(None), c.swap(3), c.get_or(9), c.walrus())
-109 102 c.put(None)
-111 103 print(c.get_or(9), c.walrus())
-116 104 a: Cell[Any] = Cell()
-119 105 print(a.put(None), a.put("q"), a.swap(None) is None, a.swap(3) is None, a.get_or(9) is None, a.walrus(), f(a.v), f(a.get()))
-133 106 try:
-134 107 c.get()
-l 134 135
-136 109 print("assert", e)
-l 136 137
-138 110 read_back(None, None)
-139 111 read_back(7, C(1))
-f 77 141 96 main
-144 114 main()
-f 145 149 1 <module>
+57 93 print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()), Lazy(C(3)).get().n)
+68 94 print(handed_on(n), handed_on(c))
+f 50 72 92 read_back
+75 96 def main() -> None:
+84 97 n: int | None = None
+85 98 s: list[int | None] = [None, 1]
+87 99 print(f(n), g(n), h(s), f(1), g("a"), h([1, 2]))
+94 100 c: Cell[int | None] = Cell()
+96 101 print(c.put(None), c.put(4), c.get(), c.swap(None), c.swap(3), c.get_or(9), c.walrus())
+108 102 c.put(None)
+110 103 print(c.get_or(9), c.walrus())
+115 104 a: Cell[Any] = Cell()
+118 105 print(a.put(None), a.put("q"), a.swap(None) is None, a.swap(3) is None, a.get_or(9) is None, a.walrus(), f(a.v), f(a.get()))
+132 106 try:
+133 107 c.get()
+l 133 134
+135 109 print("assert", e)
+l 135 136
+137 110 read_back(None, None)
+138 111 read_back(7, C(1))
+f 76 140 96 main
+143 114 main()
+f 144 148 1 <module>

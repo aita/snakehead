@@ -126,7 +126,7 @@ void Held::step(list<str> bad)
             bad.append(w);
         }
     }
-            SNK_KEEP(w); SNK_CHECK(34);
+            SNK_CHECK(34);
 }
 
 // L18: len
@@ -168,7 +168,7 @@ void walk(list<str> bad)
             bad.append(w);
         }
     }
-            SNK_KEEP(w); SNK_CHECK(43);
+            SNK_CHECK(43);
 }
 
 void rest_closure_0::operator()()
@@ -203,7 +203,7 @@ void main()
             (Iterator<str>*) generator_3);
 
     Held* held = py::init_rooted(py::make<Held>(),
-            py::load_global(threads_iterators_shared::WORDS));  SNK_KEEP(held); SNK_CHECK_GC(49);
+            py::load_global(threads_iterators_shared::WORDS));  SNK_KEEP(held); SNK_CHECK(49);
     Iterator<str>* last = py::reversed_view(
             py::load_global(threads_iterators_shared::TABLE).keys_view());
             SNK_KEEP(last); SNK_GC();
@@ -297,11 +297,9 @@ void main()
 // threads_iterators_shared.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<str>) comp, (dict<str, Int>) comp_2, (py::shadow::ErasedWide) held,
-            (str) counted8_26, (py::shadow::ErasedWide) held_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<str>) comp);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     list<str> comp;  SNK_KEEP(comp);
 
@@ -313,26 +311,26 @@ void snk_h_top()
 
     py::store_global(threads_iterators_shared::WORDS, py::stored_global<list<str>>(comp));
             SNK_DROP(comp);
-    dict<str, Int> comp_2;  SNK_KEEP(comp_2);
+    dict<str, Int> comp_2;
     std::int64_t count8_26 = 0;
     const bool comp_own_1_2 = comp_2.unshared();
     {
-        auto held = py::load_global(threads_iterators_shared::WORDS);  SNK_KEEP(held);
-        for (str counted8_26 : held) {  SNK_KEEP(counted8_26); SNK_GC_POLL(8);
-            auto held_2 = std::pair<Int, str>{count8_26, counted8_26};  SNK_KEEP(held_2);
+        auto held = py::load_global(threads_iterators_shared::WORDS);
+        for (str counted8_26 : held) {  SNK_GC_WITH(comp_2, held, counted8_26);
+            SNK_REQUIRE(SNK_POLLED_WITH(comp_2, held, counted8_26), 8);
+            auto held_2 = std::pair<Int, str>{count8_26, counted8_26};
             auto& [i_2, w] = held_2;
             count8_26 += 1;
             comp_2.set(w, i_2, py::Asked{comp_own_1_2});
         }
     }
     py::store_global(threads_iterators_shared::TABLE, py::stored_global<dict<str, Int>>(comp_2));
-            SNK_DROP(comp_2);
     py::store_global(threads_iterators_shared::FORWARD,
             py::stored_global<Iterator<str>*>(
             py::iter_list(py::load_global(threads_iterators_shared::WORDS))));  SNK_GC();
     py::store_global(threads_iterators_shared::BACK,
             py::stored_global<Iterator<str>*>(
-            py::reversed_list(py::load_global(threads_iterators_shared::WORDS))));  SNK_GC();
+            py::reversed_list(py::load_global(threads_iterators_shared::WORDS))));
 
     threads_iterators_shared::main();  SNK_CHECK(68);
 }

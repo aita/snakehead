@@ -35,21 +35,18 @@ SNK_SMALL str f()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::random::Random*) random_1, (str) choice_1, (Int) choice_2,
-            (list<str>) choices_1, (str) choice_3, (str) choice_4, (list<Int>) choices_2, (str) f_1,
-            (str) choice_5, (Int) _snk_choice_of_range_1, (Int) _snk_choice_of_range_2,
-            (Int) _snk_choice_of_range_3, (list<Int>) _snk_choices_of_range_1,
-            (list<Int>) _choices_of_range_2, (str) tmp_1);
+    SNK_ROOTS((str) choice_1, (Int) choice_2, (list<str>) choices_1, (str) choice_3, (str) choice_4,
+            (str) f_1, (str) choice_5, (Int) _snk_choice_of_range_1, (Int) _snk_choice_of_range_2,
+            (Int) _snk_choice_of_range_3, (list<Int>) _snk_choices_of_range_1);
 
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::random::snk_h_init();  SNK_CHECK(2);
 
     ::snk::random::seed(Optional<Int>{py::some, 3});
     // L5: r = random.Random(4)
     ::snk::random::Random* random_1 =
             py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::some, 4});
-            SNK_KEEP(random_1); SNK_CHECK_GC(5);
-    random_choice_sequences::r = py::stored_global<::snk::random::Random*>(random_1);
-            SNK_DROP(random_1); SNK_CHECK(5);
+            SNK_CHECK(5);
+    random_choice_sequences::r = py::stored_global<::snk::random::Random*>(random_1);  SNK_CHECK(5);
     // L6: print(random.choice("abc"), random.choice((1, 2, 3)), random.choices("xyz", k=2),
     //         r.choice("ab"), r.choice(("a", "b")), r.choices((1, 2), weights=[1, 3], k=4))
     str choice_1 = ::snk::random::choice<str>(str("abc").chars());
@@ -64,9 +61,9 @@ void snk_h_top()
             SNK_KEEP(choice_4); SNK_CHECK_GC(6);
     list<Int> choices_2 = random_choice_sequences::r->choices<Int>(list<Int>{1, 2}.copy(),
             py::iter_list(py::list_as_floats(list<Int>{1, 3})), nullptr, 4);
-            SNK_KEEP(choices_2); SNK_CHECK_GC(6);
+            SNK_CHECK(6); SNK_GC_WITH(choices_2);
     py::print(choice_1, choice_2, choices_1, choice_3, choice_4, choices_2);
-            SNK_DROP(choice_1, choice_3, choice_4, choices_1, choices_2); SNK_CHECK_GC(6);
+            SNK_DROP(choice_1, choice_3, choice_4, choices_1); SNK_CHECK_GC(6);
 
     // L14: print(random.choice(f()), random.choice(range(5)), r.choices(range(3, 9), k=2))
     str f_1 = random_choice_sequences::f();  SNK_KEEP(f_1); SNK_CHECK(14);
@@ -89,18 +86,17 @@ void snk_h_top()
             nullptr, 2);  SNK_KEEP(_snk_choices_of_range_1); SNK_CHECK(15);
     list<Int> _choices_of_range_2 = random_choice_sequences::r->_choices_of_range(0, 50, 5,
             py::iter_list(py::list_as_floats(list<Int>::filled(10, 1))), nullptr, 3);
-            SNK_KEEP(_choices_of_range_2); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(_choices_of_range_2);
     py::print(_snk_choice_of_range_2, _snk_choice_of_range_3, _snk_choices_of_range_1,
-            _choices_of_range_2);
-            SNK_DROP(_choices_of_range_2, _snk_choices_of_range_1); SNK_CHECK_GC(15);
+            _choices_of_range_2);  SNK_DROP(_snk_choices_of_range_1); SNK_CHECK_GC(15);
     SNK_TRY {
         // L17: print(random.choice(range(0)))
         Int _snk_choice_of_range_4 = ::snk::random::_snk_choice_of_range(0, 0, 1);  SNK_CHECK(17);
         py::print(_snk_choice_of_range_4);  SNK_CHECK_GC(17);
     } SNK_EXCEPT(IndexError, e) {
         // L19: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(19);
     } SNK_END_TRY
 }
 

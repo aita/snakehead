@@ -61,9 +61,9 @@ SNK_SMALL V* V::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 15};
     SNK_FRAME(V*);
     SNK_ENTER();
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L16: return V(self.x + o)
-    Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return py::init(py::make<V>(), tmp_1);
 }
 
@@ -81,16 +81,15 @@ SNK_SMALL S* S::operator+(Any o)
     py::Unrooted unrooted_;
     // L24: return S(self.x + (o if isinstance(o, int) else len(o)))
     Any snk_u = this->x;
-    Int value_2;  SNK_ROOTS(o, snk_u, value_2, (Int) tmp_1, (Int) tmp_2, (Any) snk_u_1);
+    Int value_2;  SNK_ROOTS(snk_u, value_2);
     if (py::any_is_int(o)) {
-        Int tmp_1 = py::unbox_int(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+        Int tmp_1 = py::unbox_int(o, nullptr);  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
         value_2 = tmp_1;  SNK_KEEP(value_2);
     } else {
-        Int tmp_2 = py::dyn::len(o);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+        Int tmp_2 = py::dyn::len(o);  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
         value_2 = tmp_2;  SNK_KEEP(value_2);
     }
-            SNK_DROP(o); SNK_GC();
-    Any snk_u_1 = py::box(value_2);  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_1 = py::box(value_2);  SNK_GC_WITH(snk_u_1);
     Any tmp_3 = py::dyn::add(snk_u, snk_u_1);  SNK_CHECK(24);
     return py::init(py::make<S>(), tmp_3);
 }
@@ -182,9 +181,9 @@ SNK_SMALL snk_h_type_T* snk_h_type_T::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 50};
     SNK_FRAME(snk_h_type_T*);
     SNK_ENTER();
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L51: return T(self.x + o)
-    Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return py::init(py::make<snk_h_type_T>(), tmp_1);
 }
 
@@ -219,9 +218,9 @@ SNK_SMALL D* D::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 58};
     SNK_FRAME(D*);
     SNK_ENTER();
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L59: return D(self.x + o)
-    Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+    Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     return py::init(py::make<D>(), tmp_1);
 }
 
@@ -256,9 +255,9 @@ SNK_SMALL L* L::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 66};
     SNK_FRAME(L*);
     SNK_ENTER();
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L67: return L(self.x + o)
-    Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return py::init(py::make<L>(), tmp_1);
 }
 
@@ -293,9 +292,9 @@ SNK_SMALL snk_h_type_A* snk_h_type_A::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 74};
     SNK_FRAME(snk_h_type_A*);
     SNK_ENTER();
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L75: return A(self.x + o)
-    Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
     return py::init(py::make<snk_h_type_A>(), tmp_1);
 }
 
@@ -336,9 +335,9 @@ SNK_SMALL Kept* Kept::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 116};
     SNK_FRAME(Kept*);
     SNK_ENTER();
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L117: return Kept(self.x + o)
-    Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(117);
+    Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(117); SNK_GC_WITH(tmp_1);
     return py::init(py::make<Kept>(), tmp_1);
 }
 
@@ -347,11 +346,11 @@ SNK_SMALL void Dropper::snk_u_ZuZudelitem_Zu(Any k)
 {
     SNK_DEF("__delitem__", 121, void);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(k, (Any) add_1);
+    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(k);
     // L122: print(operator.add(k, 2).x)
     Any add_1 = ::snk::_dyn_operator::add(k, py::box(Int(2)));
-            SNK_KEEP(add_1); SNK_DROP(k); SNK_CHECK_GC(122);
-    Any tmp_1 = py::dyn::getattr(site_x_1, add_1);  SNK_DROP(add_1); SNK_CHECK(122);
+            SNK_DROP(k); SNK_CHECK(122); SNK_GC_WITH(add_1);
+    Any tmp_1 = py::dyn::getattr(site_x_1, add_1);  SNK_CHECK(122);
     py::print(tmp_1);  SNK_CHECK_GC(122);
 }
 
@@ -364,13 +363,13 @@ SNK_SMALL void Own::init_(Kept* v)
 // L83: def show(x):
 SNK_SMALL void show(Any x)
 {
-    SNK_DEF("show", 83, void);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("show", 83, void);  SNK_ROOTS(x, (str) tmp_1);
 
     // L84: print(repr(x), type(x).__name__)
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_1); SNK_CHECK(84);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
-            SNK_KEEP(tmp_2); SNK_DROP(x); SNK_CHECK_GC(84);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(84);
+            SNK_DROP(x); SNK_CHECK(84); SNK_GC_WITH(tmp_2);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(84);
 }
 
 // dynamic_flow_containers_leave.py's top, which the initialisation runs.
@@ -389,7 +388,7 @@ void snk_h_top()
             (L*) _add_5, (Any) tmp_12, (Any) reduce_5, (Any) tmp_13, (snk_h_type_A*) _add_6,
             (Int) tmp_14, (list<Any>) comp_2, (Any) q_2, (Any) tmp_15,
             (::snk::_dyn_itertools::accumulate*) accumulate_1, (Kept*) _add_7, (Kept*) arg_1,
-            (Int) held136, (Any) tmp_17, (Any) tmp_18, (Any) add_1, (Any) held136_2);
+            (Int) held136, (Any) tmp_17, (Any) tmp_18, (Any) held136_2);
 
     py::stack<V> v_obj;  SNK_KEEP(v_obj);
     static constinit const py::dyn::Site site_x_1{"x"};
@@ -413,7 +412,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_x_9{"x"};
     ::snk::math::snk_h_init();  SNK_CHECK(0);
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(6);
     dynamic_flow_containers_leave::mixed = py::stored_global<Any>(py::dyn::unbound());
 
@@ -599,7 +598,7 @@ void snk_h_top()
             Any tmp_16 = py::dyn::getattr_or(site_x_8, q_2, q_2);  SNK_CHECK(108);
             comp_2.append(tmp_16);  SNK_CHECK(108);
         }
-                SNK_KEEP(q_2); SNK_CHECK(108);
+                SNK_CHECK(108);
     } SNK_FINALLY {
         py::close_generator(accumulate_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(accumulate_1, q_2); SNK_PASS();
@@ -624,9 +623,8 @@ void snk_h_top()
         Any tmp_18 = py::dyn::getitem(tmp_17, py::box(Int(0)));
                 SNK_KEEP(tmp_18); SNK_DROP(tmp_17); SNK_CHECK_GC(136);
         Any add_1 = ::snk::_dyn_operator::add(tmp_18, py::box(Int(2)));
-                SNK_KEEP(add_1); SNK_DROP(tmp_18); SNK_CHECK_GC(136);
-        Any held136_2 = py::dyn::getattr(site_x_9, add_1);
-                SNK_KEEP(held136_2); SNK_DROP(add_1); SNK_CHECK(136);
+                SNK_DROP(tmp_18); SNK_CHECK(136); SNK_GC_WITH(add_1);
+        Any held136_2 = py::dyn::getattr(site_x_9, add_1);  SNK_KEEP(held136_2); SNK_CHECK(136);
         py::print_in_turn(held136, held136_2);  SNK_DROP(held136_2); SNK_CHECK_GC(136);
     } SNK_END_TRY
 }

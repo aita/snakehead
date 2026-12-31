@@ -125,13 +125,13 @@ void main()
 {
     SNK_DEF("main", 104, void);
     SNK_ROOTS((py::stack<Scene>) scene_obj, (py::stack<Fragile>) fragile_obj, (Square*) sq,
-            (Circle*) c, (str) describe_1, (str) describe_2, (str) label_1, (Scene*) scene,
-            (Shape*) first, (str) label_3, (list<Shape*>) shapes);
+            (Circle*) c, (str) describe_1, (str) describe_2, (str) label_1, (Shape*) first,
+            (str) label_3, (list<Shape*>) shapes);
 
     py::stack<Scene> scene_obj;  SNK_KEEP(scene_obj);
     py::stack<Fragile> fragile_obj;  SNK_KEEP(fragile_obj);
     Square* sq = py::init(py::make<Square>(), 2.0);  SNK_KEEP(sq);
-    Circle* c = py::init_rooted(py::make<Circle>(), "circle", 1.0);  SNK_KEEP(c); SNK_GC();
+    Circle* c = py::init_fresh(py::make<Circle>(), "circle", 1.0);  SNK_KEEP(c);
     // L107: print(describe(sq), describe(c), label(sq), label(c))
     str describe_1 = protocols::describe<Square*>(sq);  SNK_KEEP(describe_1); SNK_CHECK(107);
     str describe_2 = protocols::describe<Circle*>(c);  SNK_KEEP(describe_2); SNK_CHECK(107);
@@ -140,7 +140,7 @@ void main()
     py::print(describe_1, describe_2, label_1, label_2);
             SNK_DROP(describe_1, describe_2, label_1); SNK_CHECK_GC(107);
     Scene* scene = py::init_rooted(scene_obj.make(), py::make<Shape_of<Square*>>(sq));
-            SNK_KEEP(scene); SNK_CHECK_GC(108);
+            SNK_CHECK_GC(108);
     scene->add(py::make<Shape_of<Circle*>>(c));
     scene->add(py::make<Shape_of<Ring*>>(py::init(py::make<Ring>(), 5.0)));
     // L111: print(total(scene.all), describe(scene.main))
@@ -156,7 +156,7 @@ void main()
     py::print(snk_u, snk_u_1, snk_u_2, area_1);  SNK_CHECK_GC(113);
     // L114: first: Shape = scene.all[0]
     Shape* item_1 = nullptr;
-    SNK_REQUIRE(scene->all.item(0, item_1), 114);  SNK_DROP(scene);
+    SNK_REQUIRE(scene->all.item(0, item_1), 114);
     Shape* first = item_1;  SNK_KEEP(first);
     // L115: print(label(first), describe(first))
     str label_3 = protocols::label<Shape*>(first);  SNK_KEEP(label_3); SNK_CHECK(115);

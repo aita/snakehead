@@ -15,12 +15,12 @@ f 33 44 10 __str__
 54 20 return V(n)
 f 48 55 17 pick
 58 24 for i in (-1, 2, 9):
-73 25 x = pick(i)
-77 26 try:
-79 27 print(x)
-82 28 print(f"{x}!", str(x), "%s" % x)
-l 78 90
-91 30 print("raised", e)
-l 91 92
-f 59 95 1 <module>
-99 24 for i in (-1, 2, 9):
+74 25 x = pick(i)
+78 26 try:
+80 27 print(x)
+83 28 print(f"{x}!", str(x), "%s" % x)
+l 79 91
+92 30 print("raised", e)
+l 92 93
+f 59 96 1 <module>
+100 24 for i in (-1, 2, 9):

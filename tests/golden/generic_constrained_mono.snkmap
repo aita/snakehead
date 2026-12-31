@@ -45,8 +45,8 @@ f 143 154 34 countdown
 156 34 def countdown[T: (int, float)](x: T) -> int:
 160 35 if x <= 0:
 161 36 return 0
-165 37 return 1 + countdown(x - 1)
-f 157 168 34 countdown
+164 37 return 1 + countdown(x - 1)
+f 157 167 34 countdown
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 0 53 main()
 24 40 def main() -> None:

@@ -16,11 +16,11 @@ f 90 94 28 __init__
 163 59 print(self.tag, self.x)
 f 160 164 58 show
 180 63 class Pair[T: (int, float)]:
-g 212
-g 225
-231 67 def total(self) -> T:
-235 68 return self.a + self.b
-f 232 236 67 total
+g 217
+g 230
+236 67 def total(self) -> T:
+240 68 return self.a + self.b
+f 237 241 67 total
 file generic_class_constrained.impl.cpp generic_class_constrained.py
 0 104 main()
 28 11 def __init__(self, x: T) -> None:
@@ -95,30 +95,30 @@ f 221 227 70 twice
 235 71 return self.total() * 2
 f 231 237 70 twice
 240 74 def main() -> None:
-263 75 b = Box(3)
-264 76 b.bump()
-266 77 print(b.x, b.twice(), b.show(), b.label())
-270 78 f: Box[float] = Box(1.5)
-271 79 f.bump()
-273 80 print(f.x, f.twice(), f.show(), f.label())
-277 81 a = Acc(4)
-278 82 a.add(5)
-280 83 print(a.sum2())
-282 84 c: Acc[float] = Acc(0.5)
-283 85 c.add(1.25)
-285 86 print(c.sum2())
-287 87 g = Grid(2, 3)
-289 88 print(g.x, g.y, g.total())
-293 89 h: Grid[float, int] = Grid(0.5, 4)
-295 90 print(h.x, h.y, h.total())
-299 91 p = Pair(2, 3)
-301 92 print(p, p.total(), p.twice())
-304 93 q: Pair[float] = Pair(1.5, 2.5)
-306 94 print(q, q.total(), q.twice())
-309 95 s = Show(-3)
-310 96 s.show()
-311 97 print(s.doubled())
-312 98 t: Show[float] = Show(-1.5)
-313 99 t.show()
-314 100 print(t.doubled())
-f 241 315 74 main
+261 75 b = Box(3)
+262 76 b.bump()
+264 77 print(b.x, b.twice(), b.show(), b.label())
+268 78 f: Box[float] = Box(1.5)
+269 79 f.bump()
+271 80 print(f.x, f.twice(), f.show(), f.label())
+275 81 a = Acc(4)
+276 82 a.add(5)
+278 83 print(a.sum2())
+280 84 c: Acc[float] = Acc(0.5)
+281 85 c.add(1.25)
+283 86 print(c.sum2())
+285 87 g = Grid(2, 3)
+287 88 print(g.x, g.y, g.total())
+291 89 h: Grid[float, int] = Grid(0.5, 4)
+293 90 print(h.x, h.y, h.total())
+297 91 p = Pair(2, 3)
+299 92 print(p, p.total(), p.twice())
+302 93 q: Pair[float] = Pair(1.5, 2.5)
+304 94 print(q, q.total(), q.twice())
+307 95 s = Show(-3)
+308 96 s.show()
+309 97 print(s.doubled())
+310 98 t: Show[float] = Show(-1.5)
+311 99 t.show()
+312 100 print(t.doubled())
+f 241 313 74 main

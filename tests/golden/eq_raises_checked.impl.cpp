@@ -83,7 +83,7 @@ void main()
     SNK_ROOTS((py::stack<Strict>) strict_obj, (py::stack<Strict>) strict_obj_1,
             (py::stack<Strict>) strict_obj_2, (py::stack<Strict>) strict_obj_3,
             (py::stack<Strict>) strict_obj_4, (py::stack<Strict>) strict_obj_5,
-            (py::stack<Strict>) strict_obj_6, (py::stack<Strict>) strict_obj_7, (Strict*) a);
+            (py::stack<Strict>) strict_obj_6, (py::stack<Strict>) strict_obj_7);
 
     py::stack<Strict> strict_obj;  SNK_KEEP(strict_obj);
     py::stack<Strict> strict_obj_1;  SNK_KEEP(strict_obj_1);
@@ -93,7 +93,7 @@ void main()
     py::stack<Strict> strict_obj_5;  SNK_KEEP(strict_obj_5);
     py::stack<Strict> strict_obj_6;  SNK_KEEP(strict_obj_6);
     py::stack<Strict> strict_obj_7;  SNK_KEEP(strict_obj_7);
-    Strict* a = py::init(strict_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
+    Strict* a = py::init(strict_obj.make(), 1);  SNK_GC();
     SNK_TRY {
         // L31: print(a == Strict(-1))
         bool eq_1 = a->eq_(py::init(strict_obj_1.make(), -1));  SNK_CHECK_GC(31);
@@ -124,7 +124,7 @@ void main()
         py::print("caught in call", py::text_of_exception(e));  SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: print(a == Strict(-2) or True)
-    bool eq_3 = a->eq_(py::init(strict_obj_7.make(), -2));  SNK_DROP(a); SNK_CHECK_GC(44);
+    bool eq_3 = a->eq_(py::init(strict_obj_7.make(), -2));  SNK_CHECK_GC(44);
     py::print(eq_3 || true);  SNK_GC();
 }
 
@@ -133,7 +133,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_raises_checked::main();  SNK_CHECK_GC(47);
+    eq_raises_checked::main();  SNK_CHECK(47);
 }
 
 // The module's initialisation (eq_raises_checked.py's top): it runs once, at the first import of

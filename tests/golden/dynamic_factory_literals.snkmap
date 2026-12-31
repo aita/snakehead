@@ -27,12 +27,12 @@ f 105 109 7 <lambda>
 f 113 117 21 <lambda>
 124 19 def nested():
 128 22 m = V; return m(), V(**{})
-f 125 156 19 nested
-159 0 
-181 15 k = T; t = k(); t.z.append(5)
-194 16 print(T(**{}), k(), t, T())
-210 17 u = U(**{}); u.b[2] = None; u.a.append("s")
-231 18 print(u, U())
-252 23 r = nested(); print(r[0].z, r[1].z)
-f 160 260 1 <module>
-264 0 
+f 125 153 19 nested
+156 0 
+176 15 k = T; t = k(); t.z.append(5)
+189 16 print(T(**{}), k(), t, T())
+204 17 u = U(**{}); u.b[2] = None; u.a.append("s")
+225 18 print(u, U())
+245 23 r = nested(); print(r[0].z, r[1].z)
+f 157 253 1 <module>
+257 0 

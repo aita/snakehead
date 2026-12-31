@@ -16,6 +16,8 @@
  *   they come back (up to page_cache of them; past that they are given back to
  *   the system): what takes them clears what it uses (the header, each cell as
  *   it is allocated).
+ *   Past the heap's first 4 MiB the range is committed in pieces of 2 MiB,
+ *   for which Linux is asked for large pages (MADV_HUGEPAGE).
  * - **Runs** (several pages for one large object) are handed out zeroed. A
  *   released run stays committed while the runs' cache has room (run_cache
  *   pages), for the next run of its length, which clears what it uses; past
@@ -266,6 +268,17 @@ bool take_free(Space &s, std::uint32_t n, std::uint32_t *start) noexcept
     return true;
 }
 
+#if defined(MADV_HUGEPAGE)
+inline constexpr std::size_t huge_page = std::size_t{1} << 21;
+inline constexpr std::size_t small_heap_pages = (std::size_t{4} << 20) / page_size;
+/* The first page at or after `to` that begins a large one. */
+std::size_t huge_end(const Space &s, std::size_t to) noexcept
+{
+    const auto base = reinterpret_cast<std::uintptr_t>(s.base);
+    return (((base + to * page_size + huge_page - 1) & ~(huge_page - 1)) - base) / page_size;
+}
+#endif
+
 /* The n pages at the frontier committed, `bytes` of them on Windows. On POSIX a commit takes no
  * memory, only a system call (and, page by page, a change of the mapping), so it goes on for
  * ready_chunk pages at least: a program that makes many large objects made a call for each. */
@@ -280,6 +293,13 @@ bool commit_frontier(Space &s, std::size_t n, std::size_t bytes) noexcept
         return true;
     const std::size_t from = s.readied > s.frontier ? s.readied : s.frontier;
     std::size_t to = end - from < ready_chunk ? from + ready_chunk : end;
+#if defined(MADV_HUGEPAGE)
+    /* Past the first pages, whole 2 MiB pieces, each of one large page where the system has one: the marks and
+     * the program read objects all over the heap, and find the address of each in fewer steps. A small heap keeps
+     * to small pages, which take memory only as they are used. */
+    if (from >= small_heap_pages)
+        to = huge_end(s, to);
+#endif
     if (to > s.limit)
         to = s.limit;
     /* (refused, as where the system counts what is writable: what is needed alone) */
@@ -288,6 +308,10 @@ bool commit_frontier(Space &s, std::size_t n, std::size_t bytes) noexcept
         if (!os_commit(s.base + from * page_size, (to - from) * page_size))
             return false;
     }
+#if defined(MADV_HUGEPAGE)
+    if (from >= small_heap_pages)
+        madvise(s.base + from * page_size, (to - from) * page_size, MADV_HUGEPAGE);
+#endif
     s.readied = to;
     return true;
 #endif

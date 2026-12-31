@@ -70,11 +70,11 @@ SNK_SMALL void Tape::close()
 // L43: def greet(self, name: str = "you", times: int = 1) -> str:
 SNK_SMALL str Loud::greet(str name, Int times)
 {
-    SNK_DEF("greet", 43, str);  SNK_ROOTS(name, times, (str) value_1);
+    SNK_DEF("greet", 43, str);  SNK_ROOTS(name, times);
 
     // L44: return ("HI " + name.upper() + " ") * times
     str value_1 = py::format("HI ", name.upper(), " ") * times;
-            SNK_KEEP(value_1); SNK_DROP(name, times); SNK_CHECK_GC(44);
+            SNK_DROP(name, times); SNK_CHECK(44); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -101,16 +101,16 @@ void main()
     SNK_ROOTS((py::stack<Owner>) owner_obj, (py::stack<Greeter_of<Loud*>>) greeter_of_obj,
             (::snk::io::StringIO*) s, (::snk::io::BytesIO*) b, (Int) size_1, (Int) size_2,
             (str) read_1, (::snk::io::StringIO*) rewound_1, (str) read_2,
-            (::snk::io::BytesIO*) rewound_2, (Tape*) t, (Tape*) rewound_3, (Door*) d, (Greeter*) g,
-            (str) greet_1, (str) greet_2);
+            (::snk::io::BytesIO*) rewound_2, (Tape*) t, (Tape*) rewound_3, (Door*) d, (str) greet_1,
+            (str) greet_2);
 
     py::stack<Owner> owner_obj;  SNK_KEEP(owner_obj);
     py::stack<Greeter_of<Loud*>> greeter_of_obj;  SNK_KEEP(greeter_of_obj);
     ::snk::io::StringIO* s = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, "some text"}, Optional<str>{py::some, "\n"});
-            SNK_KEEP(s); SNK_CHECK_GC(76);
+            SNK_KEEP(s); SNK_CHECK(76);
     ::snk::io::BytesIO* b = py::init_rooted(py::make<::snk::io::BytesIO>(),
-            py::bytes_literal<"bytes">());  SNK_KEEP(b); SNK_GC();
+            py::bytes_literal<"bytes">());  SNK_KEEP(b);
     // L78: print(size(s), size(b), s.tell())
     Int size_1 = types_closable::size<::snk::io::StringIO*>(s);  SNK_KEEP(size_1); SNK_CHECK(78);
     Int size_2 = types_closable::size<::snk::io::BytesIO*>(b);  SNK_KEEP(size_2); SNK_CHECK(78);
@@ -148,7 +148,7 @@ void main()
     py::init(owner_obj.make(),
             py::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d))->held->close();
             SNK_DROP(d); SNK_CHECK_GC(86);
-    Greeter* g = greeter_of_obj.make(py::make<Loud>());  SNK_KEEP(g); SNK_GC();
+    Greeter* g = greeter_of_obj.make(py::make<Loud>());  SNK_GC();
     // L88: print(g.greet(), g.greet("me"), g.greet(times=2))
     str greet_1 = g->greet("you", 1);  SNK_KEEP(greet_1); SNK_CHECK(88);
     str greet_2 = g->greet("me", 1);  SNK_KEEP(greet_2); SNK_CHECK(88);
@@ -163,7 +163,7 @@ void snk_h_top()
 
     ::snk::io::snk_h_init();
 
-    types_closable::main();  SNK_CHECK_GC(91);
+    types_closable::main();  SNK_CHECK(91);
 }
 
 // The module's initialisation (types_closable.py's top): it runs once, at the first import of the

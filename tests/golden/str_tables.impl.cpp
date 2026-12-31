@@ -36,11 +36,11 @@ void Point::init_(Int x, double y, str name)
 // L13: def label(n: int) -> str:
 SNK_SMALL str label(Int n)
 {
-    SNK_DEF("label", 13, str);  SNK_ROOTS(n, (str) value_1);
+    SNK_DEF("label", 13, str);  SNK_ROOTS(n);
 
     py::print("label", n);  SNK_CHECK_GC(14);
     // L15: return f"#{n}"
-    str value_1 = py::format("#", n);  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(15);
+    str value_1 = py::format("#", n);  SNK_DROP(n); SNK_CHECK(15); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -59,21 +59,19 @@ SNK_SMALL std::pair<Int, str> pair(Int a)
 void translating()
 {
     SNK_DEF("translating", 23, void);
-    SNK_ROOTS((dict<Int, Int>) t, (str) tmp_1, (dict<Int, Optional<Int>>) drop, (str) tmp_2,
-            (Int) snk_u, (Optional<Int>) item_1, (dict<Int, str>) w, (str) tmp_4, (str) tmp_8,
-            (str) tmp_9, (dict<Int, std::variant<Int, str, std::monostate>>) mixed, (str) tmp_13,
-            (dict<Int, std::variant<Int, str, std::monostate>>) tmp_14, (str) tmp_15, (str) tmp_16);
+    SNK_ROOTS((dict<Int, Int>) t, (dict<Int, Optional<Int>>) drop, (Int) snk_u,
+            (Optional<Int>) item_1, (dict<Int, std::variant<Int, str, std::monostate>>) mixed);
 
     dict<Int, Int> t = py::str_maketrans("abc", "xyz");  SNK_KEEP(t); SNK_CHECK_GC(24);
     // L25: print("aabbcc-d".translate(t))
-    str tmp_1 = py::str_translate("aabbcc-d", t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+    str tmp_1 = py::str_translate("aabbcc-d", t);  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(25);
     py::print(t);  SNK_DROP(t); SNK_CHECK_GC(26);
     dict<Int, Optional<Int>> drop = py::str_maketrans("ab", "AB", "c ");
             SNK_KEEP(drop); SNK_CHECK_GC(27);
     // L28: print("a b c abc".translate(drop))
-    str tmp_2 = py::str_translate("a b c abc", drop);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(28);
+    str tmp_2 = py::str_translate("a b c abc", drop);  SNK_CHECK(28); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(28);
     // L29: print(len(drop), drop[ord("c")] is None)
     Int snk_u = py::len(drop);  SNK_KEEP(snk_u);
     Int tmp_3 = py::ord("c");  SNK_CHECK(29);
@@ -81,10 +79,10 @@ void translating()
     SNK_REQUIRE(drop.item(tmp_3, item_1), 29);  SNK_KEEP(item_1); SNK_DROP(drop);
     py::print(snk_u, item_1 == none);  SNK_DROP(item_1); SNK_GC();
     dict<str, str> words = dict<str, str>{{"é", "e"}, {"ß", "ss"}, {"x", ""}};
-    dict<Int, str> w = py::str_maketrans(words);  SNK_KEEP(w); SNK_CHECK_GC(31);
+    dict<Int, str> w = py::str_maketrans(words);  SNK_CHECK(31); SNK_GC_WITH(w);
     // L32: print("ßéxé!".translate(w))
-    str tmp_4 = py::str_translate("ßéxé!", w);  SNK_KEEP(tmp_4); SNK_DROP(w); SNK_CHECK_GC(32);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(32);
+    str tmp_4 = py::str_translate("ßéxé!", w);  SNK_CHECK(32); SNK_GC_WITH(tmp_4);
+    py::print(tmp_4);  SNK_CHECK_GC(32);
     // L33: codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
     Int tmp_5 = py::ord("1");  SNK_CHECK(33);
     Int tmp_6 = py::ord("一");  SNK_CHECK(33);
@@ -93,12 +91,12 @@ void translating()
     dict<Int, Optional<Int>> codes =
             dict<Int, Optional<Int>>{{tmp_5, snk_u_1}, {tmp_7, Optional<Int>{py::nothing}}};
     // L34: print("1212-3".translate(codes))
-    str tmp_8 = py::str_translate("1212-3", codes);  SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
-    py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(34);
+    str tmp_8 = py::str_translate("1212-3", codes);  SNK_CHECK(34); SNK_GC_WITH(tmp_8);
+    py::print(tmp_8);  SNK_CHECK_GC(34);
     dict<Int, str> shout = dict<Int, str>{{32, "_"}, {33, "!!"}};
     // L36: print("hi there!".translate(shout))
-    str tmp_9 = py::str_translate("hi there!", shout);  SNK_KEEP(tmp_9); SNK_CHECK_GC(36);
-    py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(36);
+    str tmp_9 = py::str_translate("hi there!", shout);  SNK_CHECK(36); SNK_GC_WITH(tmp_9);
+    py::print(tmp_9);  SNK_CHECK_GC(36);
     // L37: mixed: dict[int, int | str | None] = {ord("a"): "AA", ord("b"): 66, ord("c"): None}
     Int tmp_10 = py::ord("a");  SNK_CHECK(37);
     Int tmp_11 = py::ord("b");  SNK_CHECK(37);
@@ -110,18 +108,17 @@ void translating()
             {tmp_12, std::variant<Int, str, std::monostate>{std::in_place_index<2>}}};
             SNK_KEEP(mixed);
     // L38: print("abcabc".translate(mixed))
-    str tmp_13 = py::str_translate("abcabc", mixed);  SNK_KEEP(tmp_13); SNK_CHECK_GC(38);
-    py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(38);
+    str tmp_13 = py::str_translate("abcabc", mixed);  SNK_CHECK(38); SNK_GC_WITH(tmp_13);
+    py::print(tmp_13);  SNK_CHECK_GC(38);
     // L39: print("cab".translate(str.maketrans(mixed)))
     dict<Int, std::variant<Int, str, std::monostate>> tmp_14 = py::str_maketrans(mixed);
-            SNK_KEEP(tmp_14); SNK_DROP(mixed); SNK_CHECK_GC(39);
-    str tmp_15 = py::str_translate("cab", tmp_14);
-            SNK_KEEP(tmp_15); SNK_DROP(tmp_14); SNK_CHECK_GC(39);
-    py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(39);
+            SNK_DROP(mixed); SNK_CHECK(39); SNK_GC_WITH(tmp_14);
+    str tmp_15 = py::str_translate("cab", tmp_14);  SNK_CHECK(39); SNK_GC_WITH(tmp_15);
+    py::print(tmp_15);  SNK_CHECK_GC(39);
     dict<Int, str> empty;
     // L41: print("unchanged".translate(empty))
-    str tmp_16 = py::str_translate("unchanged", empty);  SNK_KEEP(tmp_16); SNK_CHECK_GC(41);
-    py::print(tmp_16);  SNK_DROP(tmp_16); SNK_CHECK_GC(41);
+    str tmp_16 = py::str_translate("unchanged", empty);  SNK_CHECK(41); SNK_GC_WITH(tmp_16);
+    py::print(tmp_16);  SNK_CHECK_GC(41);
 }
 
 // L44: def mapping() -> None:
@@ -137,13 +134,12 @@ void mapping()
     SNK_REQUIRE(d.item("b", item_2), 46);
     Int item_3{};
     SNK_REQUIRE(d.item("a", item_3), 46);
-            SNK_ROOTS(item_1, item_2, (str) tmp_1, (str) value_1, (str) item_4, (str) item_5,
-                    (dict<str, Point*>) pts, (Int) tmp_2, (Point*) item_8, (str) value_2,
-                    (str) tmp_4, (str) tmp_5, (str) tmp_6);
+            SNK_ROOTS(item_1, item_2, (str) tmp_1, (str) item_4, (str) item_5, (Int) tmp_2,
+                    (Point*) item_8, (str) tmp_4, (str) tmp_5, (str) tmp_6);
     str tmp_1 = py::to_str(item_3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     str value_1 = py::format(item_1, "+", item_2, "=", py::format_str(tmp_1, ">4"));
-            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(46);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(46);
+            SNK_DROP(tmp_1); SNK_CHECK(46); SNK_GC_WITH(value_1);
+    py::print(value_1);  SNK_CHECK_GC(46);
     dict<str, str> names = dict<str, str>{{"who", "world"}};
     // L48: print("hello {who}! {who:^9}|".format_map(names))
     str item_4{};
@@ -153,7 +149,7 @@ void mapping()
     py::print(py::format("hello ", item_4, "! ", py::format_str(item_5, "^9"), "|"));
             SNK_DROP(item_4, item_5); SNK_CHECK_GC(48);
     dict<str, Point*> pts = dict<str, Point*>{
-            {"p", py::init_rooted(py::make<Point>(), 3, 1.5, "pt")}};  SNK_KEEP(pts); SNK_GC();
+            {"p", py::init_fresh(py::make<Point>(), 3, 1.5, "pt")}};
     // L50: print("{p.x} {p.y:.2f} {p.name!r}".format_map(pts))
     Point* item_6 = nullptr;
     SNK_REQUIRE(pts.item("p", item_6), 50);
@@ -162,10 +158,10 @@ void mapping()
     SNK_REQUIRE(pts.item("p", item_7), 50);
     double tmp_3 = item_7->y;
     Point* item_8 = nullptr;
-    SNK_REQUIRE(pts.item("p", item_8), 50);  SNK_KEEP(item_8); SNK_DROP(pts);
+    SNK_REQUIRE(pts.item("p", item_8), 50);  SNK_KEEP(item_8);
     str value_2 = py::format(tmp_2, " ", py::fixed(tmp_3, 2), " ", py::repr(item_8->name));
-            SNK_KEEP(value_2); SNK_DROP(item_8); SNK_CHECK_GC(50);
-    py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(50);
+            SNK_DROP(item_8); SNK_CHECK(50); SNK_GC_WITH(value_2);
+    py::print(value_2);  SNK_CHECK_GC(50);
     std::int64_t w = 3;
     // L53: print(f"[{7:{'>':^1}{w}}]")
     str tmp_4 = py::format_int(7, py::format(py::format_str(">", "^1"), w));
@@ -183,47 +179,46 @@ void lookups()
 {
     SNK_DEF("lookups", 57, void);
     SNK_ROOTS((py::stack<Point>) point_obj, (Point*) p, (list<Int>) xs, (std::pair<Int, str>) t,
-            (dict<str, Int>) d, (dict<Int, str>) n, (Int) tmp_1, (str) tmp_2, (Int) tmp_3,
-            (str) tmp_4, (str) value_1, (Int) tmp_5, (str) tmp_6, (str) value_2, (str) item_3,
-            (str) item_4, (list<Point*>) pts, (str) value_3);
+            (dict<str, Int>) d, (dict<Int, str>) n, (Int) tmp_1, (Int) tmp_5, (str) item_3,
+            (str) item_4, (list<Point*>) pts);
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    Point* p = py::init_rooted(point_obj.make(), 3, 2.5, "q");  SNK_KEEP(p); SNK_GC();
+    Point* p = py::init_fresh(point_obj.make(), 3, 2.5, "q");  SNK_KEEP(p); SNK_GC();
     list<Int> xs{10, 20, 30};  SNK_KEEP(xs);
     std::pair<Int, str> t = std::pair<Int, str>{7, "seven"};  SNK_KEEP(t);
     dict<str, Int> d = dict<str, Int>{{"k", 5}};  SNK_KEEP(d);
     dict<Int, str> n = dict<Int, str>{{1, "one"}};  SNK_KEEP(n);
     // L63: print("{0.x} {0.y:6.2f} {1[2]} {1[0]:>4}".format(p, xs))
     Int tmp_1 = p->x;  SNK_KEEP(tmp_1);
-    str tmp_2 = py::format_float(p->y, "6.2f");  SNK_KEEP(tmp_2); SNK_GC();
-    Int tmp_3 = xs.unchecked(2);  SNK_KEEP(tmp_3);
+    str tmp_2 = py::format_float(p->y, "6.2f");  SNK_GC_WITH(tmp_2);
+    Int tmp_3 = xs.unchecked(2);
     str tmp_4 = py::format_int(xs.unchecked(0), ">4");
-            SNK_KEEP(tmp_4); SNK_DROP(xs); SNK_CHECK_GC(63);
+            SNK_DROP(xs); SNK_CHECK(63); SNK_GC_WITH(tmp_2, tmp_3, tmp_4);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4);
-            SNK_KEEP(value_1); SNK_DROP(tmp_2, tmp_4); SNK_CHECK_GC(63);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(63);
+            SNK_CHECK(63); SNK_GC_WITH(value_1);
+    py::print(value_1);  SNK_CHECK_GC(63);
     // L64: print("{t[0]} {t[1]!r} {d[k]} {n[1]}".format(t=t, d=d, n=n))
-    Int tmp_5 = std::get<0>(t);  SNK_KEEP(tmp_5); SNK_GC();
-    str tmp_6 = py::repr(std::get<1>(t));  SNK_KEEP(tmp_6); SNK_GC();
+    Int tmp_5 = std::get<0>(t);  SNK_KEEP(tmp_5);
+    str tmp_6 = py::repr(std::get<1>(t));  SNK_GC_WITH(tmp_6);
     Int item_1{};
     SNK_REQUIRE(d.item("k", item_1), 64);  SNK_DROP(d);
     str item_2{};
     SNK_REQUIRE(n.item(1, item_2), 64);  SNK_DROP(n);
     str value_2 = py::format(tmp_5, " ", tmp_6, " ", item_1, " ", item_2);
-            SNK_KEEP(value_2); SNK_DROP(tmp_6); SNK_CHECK_GC(64);
-    py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(64);
+            SNK_CHECK(64); SNK_GC_WITH(value_2);
+    py::print(value_2);  SNK_CHECK_GC(64);
     // L65: print("{0.name[0]} {1[1][2]}".format(p, t))
     str item_3{};
     SNK_REQUIRE(p->name.item(0, item_3), 65);  SNK_KEEP(item_3); SNK_DROP(p);
     str item_4{};
-    SNK_REQUIRE(std::get<1>(t).item(2, item_4), 65);  SNK_KEEP(item_4); SNK_DROP(t); SNK_GC();
+    SNK_REQUIRE(std::get<1>(t).item(2, item_4), 65);  SNK_KEEP(item_4); SNK_DROP(t);
     py::print(py::format(item_3, " ", item_4));  SNK_DROP(item_3, item_4); SNK_CHECK_GC(65);
-    list<Point*> pts{py::init_rooted(py::make<Point>(), 1, 0.5, "a"),
-            py::init_rooted(py::make<Point>(), 2, 1.5, "b")};  SNK_KEEP(pts); SNK_GC();
+    list<Point*> pts{py::init_fresh(py::make<Point>(), 1, 0.5, "a"),
+            py::init_fresh(py::make<Point>(), 2, 1.5, "b")};  SNK_KEEP(pts);
     // L67: print("{0[1].name} {0[0].x}".format(pts))
     str value_3 = py::format(pts.unchecked(1)->name, " ", pts.unchecked(0)->x);
-            SNK_KEEP(value_3); SNK_DROP(pts); SNK_CHECK_GC(67);
-    py::print(value_3);  SNK_DROP(value_3); SNK_CHECK_GC(67);
+            SNK_DROP(pts); SNK_CHECK(67); SNK_GC_WITH(value_3);
+    py::print(value_3);  SNK_CHECK_GC(67);
 }
 
 // L70: def percent() -> None:
@@ -237,12 +232,9 @@ void percent()
     SNK_REQUIRE(d.item("w", item_1), 72);
     double item_2{};
     SNK_REQUIRE(d.item("h", item_2), 72);
-            SNK_ROOTS(d, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) formatted, (str) tmp_4,
-                    (str) formatted_2, (str) tmp_5, (str) tmp_6, (str) tmp_7, (str) formatted_3,
-                    (str) tmp_8, (str) tmp_9, (str) tmp_10, (str) arg2, (str) tmp_11,
-                    (str) formatted_4, (std::pair<Int, double>) t, (str) tmp_12,
-                    (std::tuple<str, str, str>) names, (std::pair<Int, str>) arg0, (str) tmp_13,
-                    (str) formatted_5);
+            SNK_ROOTS(d, (str) tmp_1, (str) tmp_2, (str) tmp_5, (str) tmp_6, (str) tmp_8,
+                    (str) tmp_9, (str) tmp_10, (str) arg2, (std::pair<Int, double>) t, (str) tmp_12,
+                    (std::tuple<str, str, str>) names, (std::pair<Int, str>) arg0, (str) tmp_13);
     py::print(py::format(item_1, " x ", py::format_float(item_2, "6.2f")));  SNK_CHECK_GC(72);
     // L73: print("%(w)r|%(w)-6s|" % d)
     double item_3{};
@@ -258,16 +250,16 @@ void percent()
     str tmp_2 = py::format_int(7, py::format(py::percent_spec("-", "d", "d", 4, false, 0)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(74);
     str tmp_3 = py::format_int(arg6, py::format(py::percent_spec("0", "d", "d", 6, false, 0)));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(74);
+            SNK_CHECK(74); SNK_GC_WITH(tmp_3);
     str formatted = py::format(tmp_1, "|", tmp_2, "|", tmp_3, "|");
-            SNK_KEEP(formatted); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_GC();
-    py::print(formatted);  SNK_DROP(formatted); SNK_CHECK_GC(74);
+            SNK_DROP(tmp_1, tmp_2); SNK_GC_WITH(formatted);
+    py::print(formatted);  SNK_CHECK_GC(74);
     // L75: print("%*d|" % (-5, 3))
     std::int64_t arg1 = -5;
     str tmp_4 = py::format_int(3, py::format(py::percent_spec("", "d", "d", arg1, false, 0)));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(75);
-    str formatted_2 = py::format(tmp_4, "|");  SNK_KEEP(formatted_2); SNK_DROP(tmp_4); SNK_GC();
-    py::print(formatted_2);  SNK_DROP(formatted_2); SNK_CHECK_GC(75);
+            SNK_CHECK(75); SNK_GC_WITH(tmp_4);
+    str formatted_2 = py::format(tmp_4, "|");  SNK_GC_WITH(formatted_2);
+    py::print(formatted_2);  SNK_CHECK_GC(75);
     // L76: print("%.*f|%*.*f|" % (2, 3.14159, 8, 3, 2.71828))
     str tmp_5 = py::format_float(3.14159, py::format(py::percent_spec("", "f", "f", 0, true, 2)));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(76);
@@ -277,9 +269,9 @@ void percent()
     // L77: print("%.*f|" % (-1, 1.5))
     std::int64_t arg1_2 = -1;
     str tmp_7 = py::format_float(1.5, py::format(py::percent_spec("", "f", "f", 0, true, arg1_2)));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(77);
-    str formatted_3 = py::format(tmp_7, "|");  SNK_KEEP(formatted_3); SNK_DROP(tmp_7); SNK_GC();
-    py::print(formatted_3);  SNK_DROP(formatted_3); SNK_CHECK_GC(77);
+            SNK_CHECK(77); SNK_GC_WITH(tmp_7);
+    str formatted_3 = py::format(tmp_7, "|");  SNK_GC_WITH(formatted_3);
+    py::print(formatted_3);  SNK_CHECK_GC(77);
     // L78: print("%*s|%.*s|%-*s|" % (6, "ab", 2, "abcdef", 4, "x"))
     str tmp_8 = py::format_str("ab", py::format(py::percent_spec("", "s", "", 6, false, 0)));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(78);
@@ -293,10 +285,9 @@ void percent()
     // L80: print("[%*s]" % (width, label(1)))
     str arg2 = str_tables::label(1);  SNK_KEEP(arg2); SNK_CHECK(80);
     str tmp_11 = py::format_str(arg2, py::format(py::percent_spec("", "s", "", width, false, 0)));
-            SNK_KEEP(tmp_11); SNK_DROP(arg2); SNK_CHECK_GC(80);
-    str formatted_4 = py::format("[", tmp_11, "]");
-            SNK_KEEP(formatted_4); SNK_DROP(tmp_11); SNK_GC();
-    py::print(formatted_4);  SNK_DROP(formatted_4); SNK_CHECK_GC(80);
+            SNK_DROP(arg2); SNK_CHECK(80); SNK_GC_WITH(tmp_11);
+    str formatted_4 = py::format("[", tmp_11, "]");  SNK_GC_WITH(formatted_4);
+    py::print(formatted_4);  SNK_CHECK_GC(80);
     std::pair<Int, double> t = std::pair<Int, double>{1, 2.5};  SNK_KEEP(t);
     // L82: print("%d and %.1f" % t)
     str tmp_12 = py::format_int(std::get<0>(t), "d");  SNK_KEEP(tmp_12); SNK_CHECK_GC(82);
@@ -311,8 +302,8 @@ void percent()
     str tmp_13 = py::format_int(std::get<0>(arg0), "d");
             SNK_KEEP(tmp_13); SNK_DROP(d); SNK_CHECK_GC(85);
     str formatted_5 = py::format(tmp_13, ":", std::get<1>(arg0));
-            SNK_KEEP(formatted_5); SNK_DROP(arg0, tmp_13); SNK_GC();
-    py::print(formatted_5);  SNK_DROP(formatted_5); SNK_CHECK_GC(85);
+            SNK_DROP(arg0, tmp_13); SNK_GC_WITH(formatted_5);
+    py::print(formatted_5);  SNK_CHECK_GC(85);
 }
 
 std::pair<double, Int> lambda_closure_0::operator()(std::pair<double, Int> q)
@@ -347,9 +338,8 @@ void indexing()
 
     std::tuple<Int, str, double> t = std::tuple<Int, str, double>{1, "a", 2.5};
             SNK_ROOTS(t, (std::tuple<Int, Int, Int>) u, (list<std::pair<double, Int>>) ps,
-                    (list<std::pair<double, Int>>) tmp_2, (list<std::pair<double, Int>>) snk_u,
-                    (std::pair<double, Int>) tmp_3, (std::pair<double, Int>) tmp_4,
-                    (std::pair<double, Int>) best, (Int) tmp_6, (Int) tmp_7);
+                    (list<std::pair<double, Int>>) snk_u, (std::pair<double, Int>) tmp_3,
+                    (Int) tmp_6, (Int) tmp_7);
     py::print(std::get<0>(t), std::get<1>(t), std::get<2>(t), std::get<2>(t), std::get<0>(t));
             SNK_DROP(t); SNK_CHECK_GC(90);
     std::tuple<Int, Int, Int> u = std::tuple<Int, Int, Int>{10, 20, 30};  SNK_KEEP(u);
@@ -364,23 +354,23 @@ void indexing()
     py::print(ps);  SNK_CHECK_GC(96);
     // L97: print(sorted(ps, key=lambda q: -q[1]))
     list<std::pair<double, Int>> tmp_2 = py::sorted_by(ps, lambda_closure_1{}, false);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(97);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(97);
+            SNK_CHECK(97); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(97);
     // L98: print(sorted(ps), min(ps), max(ps))
     list<std::pair<double, Int>> snk_u = py::sorted(ps, false);  SNK_KEEP(snk_u); SNK_GC();
     std::pair<double, Int> tmp_3 = py::list_min(ps);  SNK_KEEP(tmp_3); SNK_CHECK_GC(98);
-    std::pair<double, Int> tmp_4 = py::list_max(ps);  SNK_KEEP(tmp_4); SNK_CHECK_GC(98);
-    py::print(snk_u, tmp_3, tmp_4);  SNK_DROP(snk_u, tmp_3, tmp_4); SNK_CHECK_GC(98);
+    std::pair<double, Int> tmp_4 = py::list_max(ps);  SNK_CHECK(98); SNK_GC_WITH(tmp_4);
+    py::print(snk_u, tmp_3, tmp_4);  SNK_DROP(snk_u, tmp_3); SNK_CHECK_GC(98);
     py::print(
             py::sorted(list<std::pair<double, str>>{std::pair<double, str>{-0.0, "b"},
             std::pair<double, str>{0.0, "a"}, std::pair<double, str>{-1.5, "z"}}, false));
             SNK_CHECK_GC(99);
     std::pair<double, Int> best = py::list_max_by(ps, lambda_closure_2{});
-            SNK_KEEP(best); SNK_DROP(ps); SNK_CHECK_GC(100);
+            SNK_DROP(ps); SNK_CHECK(100); SNK_GC_WITH(best);
     // L101: print(best[0] + best[1])
-    double tmp_5 = std::get<0>(best);  SNK_GC();
+    double tmp_5 = std::get<0>(best);
     double value_1{};
-    SNK_REQUIRE(py::to_float(std::get<1>(best), value_1), 101);  SNK_DROP(best); SNK_GC();
+    SNK_REQUIRE(py::to_float(std::get<1>(best), value_1), 101);
     py::print(tmp_5 + value_1);  SNK_GC();
     std::int64_t k = 2;
     // L103: print(u[k] + u[k - 3])
@@ -394,7 +384,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 106, void);
 
-    str_tables::translating();  SNK_CHECK_GC(107);
+    str_tables::translating();  SNK_CHECK(107);
     str_tables::mapping();  SNK_CHECK(108);
     str_tables::lookups();  SNK_CHECK(109);
     str_tables::percent();  SNK_CHECK(110);

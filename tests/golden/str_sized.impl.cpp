@@ -31,31 +31,29 @@ SNK_SMALL void show(list<str> xs)
 void one(str s, str t, Int n, Int k)
 {
     SNK_DEF("one", 9, void);
-    SNK_ROOTS(s, t, n, k, (list<str>) tmp_1, (list<str>) tmp_2, (list<str>) tmp_3,
-            (list<str>) tmp_4, (list<str>) tmp_5, (str) tmp_6, (str) tmp_7, (str) tmp_8,
-            (str) tmp_9, (str) tmp_10, (str) tmp_11, (str) tmp_12, (str) tmp_13, (str) tmp_14,
-            (str) value_1, (str) value_2, (py::shadow::ErasedWide) held, (Int) step, (str) part,
-            (str) whole);
+    SNK_ROOTS(s, t, n, k, (str) tmp_6, (str) tmp_7, (str) tmp_8, (str) tmp_9, (str) tmp_10,
+            (str) tmp_11, (str) tmp_12, (str) tmp_13, (str) tmp_14, (str) value_1, (str) value_2,
+            (py::shadow::ErasedWide) held, (Int) step, (str) part, (str) whole);
 
     str_sized::show(s.split());  SNK_CHECK_GC(10);
     // L11: show(s.split(None, n))
-    list<str> tmp_1 = s.split_whitespace(n, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    str_sized::show(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(11);
+    list<str> tmp_1 = s.split_whitespace(n, false);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+    str_sized::show(tmp_1);  SNK_CHECK(11);
     // L12: show(s.rsplit(None, n))
-    list<str> tmp_2 = s.split_whitespace(n, true);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    str_sized::show(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(12);
+    list<str> tmp_2 = s.split_whitespace(n, true);  SNK_CHECK(12); SNK_GC_WITH(tmp_2);
+    str_sized::show(tmp_2);  SNK_CHECK(12);
     str_sized::show(s.splitlines());  SNK_CHECK_GC(13);
     str_sized::show(s.splitlines(true));  SNK_CHECK_GC(14);
     if (py::len(t) != 0) {
         // L16: show(s.split(t))
-        list<str> tmp_3 = s.split(t);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        str_sized::show(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(16);
+        list<str> tmp_3 = s.split(t);  SNK_CHECK(16); SNK_GC_WITH(tmp_3);
+        str_sized::show(tmp_3);  SNK_CHECK(16);
         // L17: show(s.split(t, n))
-        list<str> tmp_4 = s.split(t, n);  SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
-        str_sized::show(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(17);
+        list<str> tmp_4 = s.split(t, n);  SNK_CHECK(17); SNK_GC_WITH(tmp_4);
+        str_sized::show(tmp_4);  SNK_CHECK(17);
         // L18: show(s.rsplit(t, n))
-        list<str> tmp_5 = s.rsplit(t, n);  SNK_KEEP(tmp_5); SNK_CHECK_GC(18);
-        str_sized::show(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(18);
+        list<str> tmp_5 = s.rsplit(t, n);  SNK_CHECK(18); SNK_GC_WITH(tmp_5);
+        str_sized::show(tmp_5);  SNK_CHECK(18);
     }
     // L19: show([s.replace("", t), s.replace("", t, n), s.replace(t, "é-", n), s.strip(t),
     //         s.lstrip(t), s.rstrip(t)])
@@ -163,7 +161,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    str_sized::main();  SNK_CHECK_GC(43);
+    str_sized::main();  SNK_CHECK(43);
 }
 
 // The module's initialisation (str_sized.py's top): it runs once, at the first import of the module

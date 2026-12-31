@@ -96,7 +96,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+    ::snk::snakehead_sys::snk_h_init();
 
     ::snk::math::snk_h_init();  SNK_CHECK(6);
 

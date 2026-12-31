@@ -66,7 +66,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    infer_empty_for_optional::main();  SNK_CHECK_GC(32);
+    infer_empty_for_optional::main();  SNK_CHECK(32);
 }
 
 // The module's initialisation (infer_empty_for_optional.py's top): it runs once, at the first

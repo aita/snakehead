@@ -139,10 +139,10 @@ struct Table : Object {
 // L19: def __init__(self) -> None:
 template <class T> SNK_SMALL void Table<T>::init_()
 {
-    SNK_DEF("__init__", 19, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 19, void);
 
-    this->nodes = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC();
-    this->values = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->nodes = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC_WITH(this);
+    this->values = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
 }
 
 // L23: def _find(self, n: int, value: T) -> "Found[T]":
@@ -201,9 +201,9 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T
 // L34: def put(self, n: int, value: T) -> T | None:
 template <class T> SNK_SMALL Optional<T> Table<T>::put(Int n, T value)
 {
-    SNK_DEF("put", 34, Optional<T>);  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) node);
+    SNK_DEF("put", 34, Optional<T>);  SNK_ROOTS(this, (Node*) node);
 
-    auto held = _find(n, value);  SNK_KEEP(held); SNK_GC();
+    auto held = _find(n, value);  SNK_GC_WITH(held);
     auto& [snk_u_foundZdnew, snk_u_foundZdnode, snk_u_foundZdold] = held;  SNK_CHECK(35);
     if (!snk_u_foundZdnew) {
         return snk_u_foundZdold;
@@ -250,6 +250,12 @@ struct Split : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str head, list<str> rest, double weight = 0.5);
+    inline void init_fresh_(str head, list<str> rest, double weight = 0.5)
+    {
+        this->head = py::stored_fresh<str>(this, head);
+        this->rest = py::stored_fresh<list<str>>(this, rest);
+        this->weight = weight;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

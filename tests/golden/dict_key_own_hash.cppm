@@ -63,6 +63,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n, str s);
+    inline void init_fresh_(Int n, str s)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+        this->s = py::stored_fresh<str>(this, s);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -108,6 +113,10 @@ struct M : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<Int> xs);
+    inline void init_fresh_(list<Int> xs)
+    {
+        this->xs = py::stored_fresh<list<Int>>(this, xs);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

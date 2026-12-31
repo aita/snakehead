@@ -56,27 +56,28 @@ Int Y::go()
 
     std::variant<A*, B*> subject = this->x->e;
     // L88: A()
-    bool and_1 = subject.index() == 0;  SNK_ROOTS(this, subject);
+    bool and_1 = subject.index() == 0;
     if (and_1) {
         SNK_REQUIRE(py::holds_member<0>(this->x->e, "field 'e' of 'X'", "A", "A|B"), 88);
-        and_1 = (*std::get_if<0>(&this->x->e))->n > 100;  SNK_GC();
+        and_1 = (*std::get_if<0>(&this->x->e))->n > 100;
     }
     if (and_1) {
         return -1;
     } else if (subject.index() == 0) {
         this->x->e = py::stored<std::variant<A*, B*>>(this->x,
                 std::variant<A*, B*>{std::in_place_index<1>,
-                py::init_rooted(py::make<B>(), "changed")});  SNK_GC();
+                py::init_fresh(py::make<B>(), "changed")});
         // L92: return len(self.x.e.s)
         SNK_REQUIRE(py::holds_member<1>(this->x->e, "field 'e' of 'X'", "B", "A|B"), 92);
         return py::len((*std::get_if<1>(&this->x->e))->s);
     } else {
         // L94: print(self.x.e.s)
         SNK_REQUIRE(py::holds_member<1>(this->x->e, "field 'e' of 'X'", "B", "A|B"), 94);
+                SNK_ROOTS(this);
         py::print((*std::get_if<1>(&this->x->e))->s);  SNK_CHECK_GC(94);
-        this->x = py::init_rooted(py::make<X>(),
-                std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), 1)},
-                nullptr, std::variant<Int, str>{std::in_place_index<0>, 1});  SNK_GC();
+        this->x = py::init_fresh(py::make<X>(),
+                std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(py::make<A>(), 1)},
+                nullptr, std::variant<Int, str>{std::in_place_index<0>, 1});
         return 0;
     }
 }
@@ -201,20 +202,19 @@ Int pair(X* x, X* y)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Y>) y_obj, (py::stack<Y>) y_obj_1, (Int) go_1, (Int) go_2);
+    SNK_ROOTS((py::stack<Y>) y_obj, (py::stack<Y>) y_obj_1, (Int) go_1);
 
     py::stack<Y> y_obj;  SNK_KEEP(y_obj);
     py::stack<Y> y_obj_1;  SNK_KEEP(y_obj_1);
 
     match_subject_field::a = py::stored_global<X*>(
-            py::init_rooted(py::make<X>(),
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), 3)},
-            nullptr, std::variant<Int, str>{std::in_place_index<0>, 4}));  SNK_GC();
+            py::init_fresh(py::make<X>(), std::variant<A*, B*>{std::in_place_index<0>,
+            py::init_fresh(py::make<A>(), 3)}, nullptr,
+            std::variant<Int, str>{std::in_place_index<0>, 4}));
     match_subject_field::b = py::stored_global<X*>(
-            py::init_rooted(py::make<X>(),
-            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "xy")},
-            py::init_rooted(py::make<A>(), 6),
-            std::variant<Int, str>{std::in_place_index<1>, "abc"}));  SNK_GC();
+            py::init_fresh(py::make<X>(), std::variant<A*, B*>{std::in_place_index<1>,
+            py::init_fresh(py::make<B>(), "xy")}, py::init_fresh(py::make<A>(), 6),
+            std::variant<Int, str>{std::in_place_index<1>, "abc"}));
     // L67: print(f(a), f(b), g(a), g(b), k(a), k(b), r(a, True), r(a, False), r(b, True))
     Int f_1 = match_subject_field::f(match_subject_field::a);  SNK_CHECK(67);
     Int f_2 = match_subject_field::f(match_subject_field::b);  SNK_CHECK(67);
@@ -239,7 +239,7 @@ void snk_h_top()
     Int go_1 = py::init(y_obj.make(), match_subject_field::a)->go();
             SNK_KEEP(go_1); SNK_CHECK_GC(100);
     Int go_2 = py::init(y_obj_1.make(), match_subject_field::b)->go();
-            SNK_KEEP(go_2); SNK_CHECK_GC(100);
+            SNK_CHECK(100); SNK_GC_WITH(go_2);
     py::print(go_1, go_2);  SNK_CHECK_GC(100);
 }
 

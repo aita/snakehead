@@ -29,11 +29,11 @@ file protocol_two_ways.impl.cpp protocol_two_ways.py
 44 21 def size(self) -> int:
 46 22 return len(self.text) * 2
 53 49 def main() -> None:
-65 50 b = Bag([1, 2])
-68 51 print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b, Rope("abc")], Rope("")))
-81 52 print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
-91 53 print(first([Rope("abc")], b), first([b], Rope("abc")))
-99 54 print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
-f 54 105 49 main
-108 57 main()
-f 109 113 1 <module>
+64 50 b = Bag([1, 2])
+67 51 print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b, Rope("abc")], Rope("")))
+80 52 print(units([b, Rope("abc")], b), units([Rope("abc"), b], Rope("")))
+90 53 print(first([Rope("abc")], b), first([b], Rope("abc")))
+98 54 print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
+f 54 104 49 main
+107 57 main()
+f 108 112 1 <module>

@@ -2,10 +2,10 @@ snakehead-sourcemap 1
 file match_flow.cppm match_flow.py
 0 156 main()
 154 22 class Move:
-168 28 class Say:
-181 33 class Quit:
-193 42 class Machine:
-210 102 def tokens(words: list[str]) -> Iterator[str]:
+173 28 class Say:
+190 33 class Quit:
+206 42 class Machine:
+223 102 def tokens(words: list[str]) -> Iterator[str]:
 file match_flow.impl.cpp match_flow.py
 0 156 main()
 52 43 def __init__(self) -> None:
@@ -55,53 +55,53 @@ f 176 190 72 evaluated_once
 197 83 x = 0
 198 84 y = 0
 199 85 code = 0
-202 86 for c in commands:
-203 87 match c:
-204 88 case Move(dx=0, dy=0):
-205 89 continue
-206 90 case Move(dx, dy):
-209 91 x += dx
-210 92 y += dy
-213 93 case Say(text) if text == "":
-217 94 print("(silence)")
-220 93 case Say(text) if text == "":
-221 95 case Say(text):
-223 96 print("say", text)
-225 97 case Quit(code=code):
-226 98 break
-232 99 return (x, y, code)
-f 194 233 82 run
-236 115 def nested(v: int | str | None, w: int | None) -> str:
-240 116 match v:
-241 117 case int(n) if n > 0:
-245 119 case None:
-247 120 return f"positive {n}, no w"
-251 121 case m:
-253 122 return f"positive {n}, w {m}"
-260 117 case int(n) if n > 0:
-261 123 case int():
-262 124 return "not positive"
-263 125 case str(s):
-265 126 return "text " + s
-267 128 return "none"
-271 116 match v:
-f 237 272 115 nested
-275 131 def level(lv: Level) -> str:
-277 133 case Level.LOW:
-278 134 return "low"
-280 136 return "high"
-285 139 def main() -> None:
-295 140 m = Machine()
-296 141 for _ in range(6):
-300 142 print(m.step())
-304 143 print(guard_binds(7), guard_binds(700))
-306 144 print(evaluated_once(1), evaluated_once(2), evaluated_once(3))
-315 145 print(run([Move(1, 2), Move(0, 0), Say(""), Say("hi"), Move(3, 3), Quit(4), Move(100, 100)]))
-333 146 print(run([Move(1, 1)]))
-338 147 out: list[str] = []
-340 148 for t in tokens(["(", "a", "+", "12", ")", "-"]):
-346 149 out.append(t)
-349 150 print(out)
-352 151 print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
-369 152 print(level(Level.LOW), level(Level.HIGH))
-f 286 370 139 main
+201 86 for c in commands:
+202 87 match c:
+203 88 case Move(dx=0, dy=0):
+204 89 continue
+205 90 case Move(dx, dy):
+208 91 x += dx
+209 92 y += dy
+212 93 case Say(text) if text == "":
+216 94 print("(silence)")
+219 93 case Say(text) if text == "":
+220 95 case Say(text):
+222 96 print("say", text)
+224 97 case Quit(code=code):
+225 98 break
+231 99 return (x, y, code)
+f 194 232 82 run
+235 115 def nested(v: int | str | None, w: int | None) -> str:
+239 116 match v:
+240 117 case int(n) if n > 0:
+244 119 case None:
+246 120 return f"positive {n}, no w"
+250 121 case m:
+252 122 return f"positive {n}, w {m}"
+258 117 case int(n) if n > 0:
+259 123 case int():
+260 124 return "not positive"
+261 125 case str(s):
+263 126 return "text " + s
+265 128 return "none"
+268 116 match v:
+f 236 269 115 nested
+272 131 def level(lv: Level) -> str:
+274 133 case Level.LOW:
+275 134 return "low"
+277 136 return "high"
+282 139 def main() -> None:
+292 140 m = Machine()
+293 141 for _ in range(6):
+297 142 print(m.step())
+301 143 print(guard_binds(7), guard_binds(700))
+303 144 print(evaluated_once(1), evaluated_once(2), evaluated_once(3))
+312 145 print(run([Move(1, 2), Move(0, 0), Say(""), Say("hi"), Move(3, 3), Quit(4), Move(100, 100)]))
+330 146 print(run([Move(1, 1)]))
+335 147 out: list[str] = []
+337 148 for t in tokens(["(", "a", "+", "12", ")", "-"]):
+342 149 out.append(t)
+345 150 print(out)
+348 151 print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
+365 152 print(level(Level.LOW), level(Level.HIGH))
+f 283 366 139 main

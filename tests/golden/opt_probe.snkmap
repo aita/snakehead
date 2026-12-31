@@ -49,11 +49,11 @@ f 105 127 44 paired
 134 64 return k
 f 130 135 62 turn
 138 59 def stepped() -> None:
-142 60 d: dict[int, int] = {}
-144 62 def turn(k: int) -> int:
-149 66 for k in range(3):
-155 67 d[k] = d.get(k, 0) + turn(k)
-159 68 d[turn(k)] = d.get(k, 0) + 1
+145 60 d: dict[int, int] = {}
+147 62 def turn(k: int) -> int:
+150 66 for k in range(3):
+156 67 d[k] = d.get(k, 0) + turn(k)
+160 68 d[turn(k)] = d.get(k, 0) + 1
 165 69 print(d)
 166 70 for k in d:
 168 71 d[k] = d.get(k, 0) + 1
@@ -70,20 +70,20 @@ f 139 183 59 stepped
 187 80 def named(k: int) -> dict[int, int]:
 191 82 d = {1: 10, 2: 20}
 193 83 d[k] = d.get(k, 0) + (k := 2)
-200 84 d[k] = (k := 1) + d.get(k, 0)
-204 85 d[(k := 2)] = d.get(k, 0) + 5
-209 86 n = 0
-211 87 d[k] = d.get(k, 0) + (n := 7)
-214 88 d[n] = d.get(n, 1) + n
-215 89 return d
-f 188 216 80 named
-219 92 def main() -> None:
-227 93 print(named(1), named(2), named(3))
-231 94 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
-232 95 tally = Tally()
-235 96 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
-241 97 tally.add(w, x)
-245 98 print(tally)
-247 99 paired(["a", "b", "a", "a", "b"])
-248 100 stepped()
-f 220 249 92 main
+199 84 d[k] = (k := 1) + d.get(k, 0)
+203 85 d[(k := 2)] = d.get(k, 0) + 5
+208 86 n = 0
+210 87 d[k] = d.get(k, 0) + (n := 7)
+213 88 d[n] = d.get(n, 1) + n
+214 89 return d
+f 188 215 80 named
+218 92 def main() -> None:
+226 93 print(named(1), named(2), named(3))
+230 94 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
+231 95 tally = Tally()
+234 96 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
+240 97 tally.add(w, x)
+244 98 print(tally)
+246 99 paired(["a", "b", "a", "a", "b"])
+247 100 stepped()
+f 219 248 92 main

@@ -359,20 +359,20 @@ Int step(Int k);
 // L86: def by_type[T: Op](o: T) -> int:
 template <class T> SNK_SMALL Int by_type(T o)
 {
-    SNK_DEF("by_type", 86, Int);  SNK_ROOTS(o, (Int) go_1);
+    SNK_DEF("by_type", 86, Int);  SNK_ROOTS(o);
 
     // L87: return o.go()
-    Int go_1 = o->go();  SNK_KEEP(go_1); SNK_DROP(o); SNK_CHECK_GC(87);
+    Int go_1 = o->go();  SNK_CHECK(87);
     return go_1;
 }
 
 // L90: def by_protocol[T: Goes](o: T) -> int:
 template <class T> SNK_SMALL Int by_protocol(T o)
 {
-    SNK_DEF("by_protocol", 90, Int);  SNK_ROOTS(o, (Int) go_1);
+    SNK_DEF("by_protocol", 90, Int);  SNK_ROOTS(o);
 
     // L91: return o.go()
-    Int go_1 = o->go();  SNK_KEEP(go_1); SNK_DROP(o); SNK_CHECK_GC(91);
+    Int go_1 = o->go();  SNK_CHECK(91);
     return go_1;
 }
 

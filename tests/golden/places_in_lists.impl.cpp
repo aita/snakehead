@@ -29,17 +29,17 @@ str at(list<Int> xs, Int i)
 {
     SNK_DEF("at", 5, str);
 
-    str result = {};  SNK_ROOTS(xs, i, result, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L7: return str(xs[i])
         Int item_1{};
         SNK_REQUIRE(xs.item(i, item_1), 7);
-        str tmp_1 = py::to_str(item_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+        str tmp_1 = py::to_str(item_1);  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L9: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-        result = tmp_2;  SNK_KEEP(result);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(9); SNK_GC_WITH(tmp_2);
+        result = tmp_2;
     } SNK_END_TRY
     return result;
 }
@@ -49,16 +49,16 @@ str put(list<Int> xs, Int i)
 {
     SNK_DEF("put", 12, str);
 
-    str result = {};  SNK_ROOTS(xs, i, result, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(xs, result);
     SNK_TRY {
         SNK_REQUIRE(xs.put(i, i), 14);
         // L15: return str(xs)
-        str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = str(repr_text(xs));  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L17: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-        result = tmp_2;  SNK_KEEP(result);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+        result = tmp_2;
     } SNK_END_TRY
     return result;
 }
@@ -68,7 +68,7 @@ str part(list<std::pair<Int, str>> xs, Int i)
 {
     SNK_DEF("part", 20, str);
 
-    str result = {};  SNK_ROOTS(xs, i, result, (str) tmp_1);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L22: return xs[i][1]
         str item_1{};
@@ -76,8 +76,8 @@ str part(list<std::pair<Int, str>> xs, Int i)
         result = item_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L24: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-        result = tmp_1;  SNK_KEEP(result);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
     } SNK_END_TRY
     return result;
 }
@@ -97,12 +97,11 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
             n += 1;
         }
     }
-            SNK_ROOTS(xs, i, d, (Int) item_2);
     // L31: if i < len(xs) - 1 and xs[i + 1] == 0 and i in d and d[i] > 1:
     //          n += 10
     if (i < py::small(py::len(xs).value() - 1)) {
         Int item_2{};
-        SNK_REQUIRE(xs.item(i + 1, item_2), 31);  SNK_KEEP(item_2);
+        SNK_REQUIRE(xs.item(i + 1, item_2), 31);  SNK_ROOTS(xs, i, d, item_2);
         if (item_2 == 0 && d.contains(i)) {
             Int item_3{};
             SNK_REQUIRE(d.item(i, item_3), 31);
@@ -110,7 +109,7 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
                 n += 10;
             }
         }
-                SNK_GC();
+                SNK_DROP(d); SNK_GC();
     }
     // L33: if xs[i] == 0 and i >= 0 and xs[-i] == 0:
     //          n += 100
@@ -137,12 +136,11 @@ void main()
     SNK_DEF("main", 40, void);
 
     std::int64_t far_ = std::int64_t{9223372036854775807};
-            SNK_ROOTS((list<list<Int>>) lists, (list<Int>) xs, (py::shadow::ErasedWide) held,
-                    (Int) i, (str) at_1, (str) put_1, (list<std::pair<Int, str>>) comp, (Int) x,
-                    (list<Int>) ys, (list<Int>) comp_2, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1);
-    list<list<Int>> lists{list<Int>(), list<Int>{5}, list<Int>{5, 6, 7}};
-            SNK_KEEP(lists); SNK_GC();
+    list<list<Int>> lists{list<Int>(), list<Int>{5}, list<Int>{5, 6, 7}};  SNK_GC_WITH(lists);
+            SNK_ROOTS(lists, (list<Int>) xs, (py::shadow::ErasedWide) held, (Int) i, (str) at_1,
+                    (str) put_1, (list<std::pair<Int, str>>) comp, (Int) x, (list<Int>) ys,
+                    (list<Int>) comp_2, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(43);
         {
             auto&& held = list<Int>{0, 1, 2, 3, -1, -2, -3, -4, far_, -far_, -far_ - 1,
@@ -183,8 +181,8 @@ void main()
     list<Int> ys{0, 1, 0, 0, 3, 0};  SNK_KEEP(ys);
     // L50: print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(ys);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(ys);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -216,8 +214,8 @@ void main()
         places_in_lists::near_(ys, 6, dict<Int, Int>());  SNK_CHECK_GC(52);
     } SNK_EXCEPT(IndexError, e) {
         // L54: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(54);
     } SNK_END_TRY
 }
 

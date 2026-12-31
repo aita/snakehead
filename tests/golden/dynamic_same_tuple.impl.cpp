@@ -50,10 +50,10 @@ Any same(Any a, Any n, Any lo, Any hi, Any step, Any b)
 {
     SNK_DEF("same", 6, Any);
     SNK_ROOTS(a, n, lo, hi, step, b, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (Any) tmp_12, (Any) tmp_15, (Any) tmp_18);
+            (Any) tmp_7, (Any) tmp_9, (Any) tmp_12, (Any) tmp_15);
 
     // L7: return a * n is a, n * a is a, a[lo:hi:step] is a, tuple(a) is a, a + b is a, b + a is a
-    Any tmp_1 = py::dyn::mul(a, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+    Any tmp_1 = py::dyn::mul(a, n);  SNK_KEEP(tmp_1); SNK_CHECK(7);
     bool tmp_2 = py::dyn::is_same(tmp_1, a);  SNK_CHECK_GC(7);
     Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::mul(n, a);  SNK_KEEP(tmp_4); SNK_CHECK(7);
@@ -63,15 +63,15 @@ Any same(Any a, Any n, Any lo, Any hi, Any step, Any b)
     bool tmp_8 = py::dyn::is_same(tmp_7, a);  SNK_CHECK_GC(7);
     Any tmp_9 = py::box(tmp_8);  SNK_KEEP(tmp_9); SNK_GC();
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "tuple", {a});
-            SNK_KEEP(tmp_10); SNK_DROP(hi, lo, n, step, tmp_1, tmp_4, tmp_7); SNK_CHECK_GC(7);
-    bool tmp_11 = py::dyn::is_same(tmp_10, a);  SNK_DROP(tmp_10); SNK_CHECK_GC(7);
+            SNK_DROP(hi, lo, n, step, tmp_1, tmp_4, tmp_7); SNK_CHECK(7); SNK_GC_WITH(tmp_10);
+    bool tmp_11 = py::dyn::is_same(tmp_10, a);  SNK_CHECK_GC(7);
     Any tmp_12 = py::box(tmp_11);  SNK_KEEP(tmp_12); SNK_GC();
     Any tmp_13 = py::dyn::add(a, b);  SNK_CHECK(7);
     bool tmp_14 = py::dyn::is_same(tmp_13, a);  SNK_CHECK_GC(7);
     Any tmp_15 = py::box(tmp_14);  SNK_KEEP(tmp_15); SNK_GC();
     Any tmp_16 = py::dyn::add(b, a);  SNK_DROP(b); SNK_CHECK(7);
     bool tmp_17 = py::dyn::is_same(tmp_16, a);  SNK_DROP(a); SNK_CHECK_GC(7);
-    Any tmp_18 = py::box(tmp_17);  SNK_KEEP(tmp_18); SNK_GC();
+    Any tmp_18 = py::box(tmp_17);  SNK_GC_WITH(tmp_18);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_3, tmp_6, tmp_9, tmp_12, tmp_15,
             tmp_18});
 }
@@ -85,6 +85,11 @@ void snk_h_top()
     dynamic_same_tuple::z = py::stored_global<Any>(py::dyn::unbound());
     dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dynamic_same_tuple::p = py::stored_global<Any>(py::dyn::unbound());
+
+    dynamic_same_tuple::a = py::stored_global<Any>(
+            py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
+            SNK_GC();
+    dynamic_same_tuple::e = std::tuple<>{};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6, (Any) tmp_8, (Any) tmp_10,
                     (Any) tmp_12, (Any) tmp_14, (Any) tmp_16, (Any) tmp_18, (Any) tmp_20,
                     (Any) tmp_22, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
@@ -93,11 +98,6 @@ void snk_h_top()
                     (Any) tmp_29, (Any) tmp_30, (Any) held18_4, (Any) held18_5, (Any) tmp_31,
                     (str) held18_6, (Any) tmp_32, (str) held18_7, (Any) tmp_33, (str) held18_8,
                     (Any) tmp_34, (str) held18_9);
-
-    dynamic_same_tuple::a = py::stored_global<Any>(
-            py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
-            SNK_GC();
-    dynamic_same_tuple::e = std::tuple<>{};
     // L12: z = a[3:]
     Any tmp_1 = py::dyn::getslice(dynamic_same_tuple::a, py::box(Int(3)), Any(), Any());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
@@ -185,7 +185,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
     dynamic_same_tuple::p = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
+            py::box(py::init_fresh(py::make<P>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
     // L18: print(p*1 is p, p[:] is p, p+() is p, p*1, p[:], type(p*1).__name__,
     //         type(p[:]).__name__, type(p+()).__name__, type(()+p).__name__)
     Any tmp_28 = py::dyn::mul(dynamic_same_tuple::p, py::box(Int(1)));

@@ -488,10 +488,10 @@ list<::snk::os::DirEntry*> _entries(str path)
         while (ScandirIterator_snk_iterate_1->snk_h_next(elt)) {  SNK_KEEP(elt);
             comp.append(elt);
         }
-                SNK_KEEP(elt); SNK_CHECK(97);
-        result = comp;  SNK_KEEP(result);
+                SNK_CHECK(97);
+        result = comp;
     } SNK_EXCEPT(OSError) {
-        result = list<::snk::os::DirEntry*>();  SNK_KEEP(result);
+        result = list<::snk::os::DirEntry*>();
     } SNK_END_TRY
     return result;
 }

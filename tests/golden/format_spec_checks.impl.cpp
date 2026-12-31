@@ -26,39 +26,37 @@ str one(Int k, str spec)
 {
     SNK_DEF("one", 4, str);
 
-    str result = {};
-            SNK_ROOTS(k, spec, result, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
-                    (str) tmp_5, (str) tmp_6);
+    str result = {};  SNK_ROOTS(spec, result);
     SNK_TRY {
         if (k == 0) {
             // L7: return f"{65:{spec}}"
-            str tmp_1 = py::format_int(65, py::format(spec));  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-            result = py::format(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+            str tmp_1 = py::format_int(65, py::format(spec));  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+            result = py::format(tmp_1);  SNK_KEEP(result); SNK_GC();
             return;
         }
         if (k == 1) {
             // L9: return f"{1.5:{spec}}"
-            str tmp_2 = py::format_float(1.5, py::format(spec));  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-            result = py::format(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+            str tmp_2 = py::format_float(1.5, py::format(spec));  SNK_CHECK(9); SNK_GC_WITH(tmp_2);
+            result = py::format(tmp_2);  SNK_KEEP(result); SNK_GC();
             return;
         }
         if (k == 2) {
             // L11: return f"{'ab':{spec}}"
-            str tmp_3 = py::format_str("ab", py::format(spec));  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-            result = py::format(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
+            str tmp_3 = py::format_str("ab", py::format(spec));  SNK_CHECK(11); SNK_GC_WITH(tmp_3);
+            result = py::format(tmp_3);  SNK_KEEP(result); SNK_GC();
             return;
         }
         // L12: return f"{True:{spec}}"
-        str tmp_4 = py::format_bool(true, py::format(spec));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-        result = py::format(tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_4); SNK_GC();
+        str tmp_4 = py::format_bool(true, py::format(spec));  SNK_CHECK(12); SNK_GC_WITH(tmp_4);
+        result = py::format(tmp_4);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L14: return str(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
-        result = tmp_5;  SNK_KEEP(result);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(14); SNK_GC_WITH(tmp_5);
+        result = tmp_5;
     } SNK_EXCEPT(OverflowError, e) {
         // L16: return str(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
-        result = tmp_6;  SNK_KEEP(result);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(16); SNK_GC_WITH(tmp_6);
+        result = tmp_6;
     } SNK_END_TRY
     return result;
 }
@@ -71,12 +69,10 @@ Int mix(Int h, str r)
     // L20: return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
     Int sum_of_comp = 0;
     std::int64_t count20_55 = 0;
-            SNK_ROOTS(h, r, sum_of_comp, (py::shadow::ErasedWide) held, (str) counted20_55,
-                    (py::shadow::ErasedWide) held_2);
-    {
-        auto&& held = r.chars();  SNK_KEEP(held); SNK_GC();
-        for (str counted20_55 : held) {  SNK_KEEP(counted20_55); SNK_GC_POLL(20);
-            auto held_2 = std::pair<Int, str>{count20_55, counted20_55};  SNK_KEEP(held_2);
+    {  SNK_ROOTS(h, r, sum_of_comp);
+        auto held = r.chars();  SNK_GC_WITH(held);
+        for (str counted20_55 : held) {  SNK_GC_WITH(held, counted20_55); SNK_POLL(20);
+            auto held_2 = std::pair<Int, str>{count20_55, counted20_55};
             auto& [j, c] = held_2;
             count20_55 += 1;
             Int tmp_1 = py::ord(c);  SNK_CHECK(20);
@@ -222,7 +218,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    format_spec_checks::main();  SNK_CHECK_GC(43);
+    format_spec_checks::main();  SNK_CHECK(43);
 }
 
 // The module's initialisation (format_spec_checks.py's top): it runs once, at the first import of

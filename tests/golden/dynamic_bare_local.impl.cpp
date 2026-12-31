@@ -33,15 +33,15 @@ void never()
 {
     SNK_DEF("never", 12, void);
 
-    Any a = py::dyn::unbound();  SNK_ROOTS(a, (str) tmp_2);
+    Any a = py::dyn::unbound();
     SNK_TRY {
         // L15: print(a)
         Any tmp_1 = py::dyn::bound(a, "a");  SNK_CHECK(15);
         py::print(tmp_1);  SNK_CHECK_GC(15);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L17: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 
@@ -61,10 +61,10 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 28, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 28, Any);
 
     // L28: l
-    Any tmp_1 = py::dyn::box_list(l, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    Any tmp_1 = py::dyn::box_list(l, "list[int]");  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -104,7 +104,7 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 28, Any);  SNK_ROOTS((list<Int>) read28, (Any) tmp_1);
+    SNK_DEF("<lambda>", 28, Any);
 
     // L28: l
     if (!snk_h_is_set_l) {
@@ -115,9 +115,9 @@ Any lambda_closure_5::operator()()
                 "cannot access free variable 'l' where it is not associated with a value in enclosing scope"))),
                 28);
     }
-    list<Int> read28 = l;  SNK_KEEP(read28);
+    list<Int> read28 = l;  SNK_ROOTS(read28);
     Any tmp_1 = py::dyn::box_list(read28, "list[int]");
-            SNK_KEEP(tmp_1); SNK_DROP(read28); SNK_CHECK_GC(28);
+            SNK_DROP(read28); SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -141,7 +141,7 @@ void sometimes(bool c)
         is_set_l = true;
     }
             SNK_ROOTS(l, s, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
-                    (Any) read, (str) read34_2, (str) tmp_5);
+                    (Any) read);
     // L28: for read in [lambda: n, lambda: s, lambda: l]:
     //          try:
     //              print(read())
@@ -194,7 +194,7 @@ void sometimes(bool c)
                     "cannot access local variable 's' where it is not associated with a value"))),
                     34);
         }
-        str read34_2 = s;  SNK_KEEP(read34_2);
+        str read34_2 = s;
         if (!is_set_l) {
             SNK_RAISE(py::exception_with<UnboundLocalError>(
                     py::box(
@@ -203,11 +203,11 @@ void sometimes(bool c)
                     34);
         }
         list<Int> read34_3 = l;
-        py::print(read34, read34_2, read34_3);  SNK_DROP(read34_2); SNK_CHECK_GC(34);
+        py::print(read34, read34_2, read34_3);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L36: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(36);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(36); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 

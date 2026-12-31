@@ -40,9 +40,9 @@ SNK_SMALL str Node::repr_()
 {
     SNK_DEF("__repr__", 10, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L11: return f"Node({self.n})"
-    str value_1 = py::format("Node(", this->n, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(11);
+    str value_1 = py::format("Node(", this->n, ")");  SNK_CHECK(11); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -288,7 +288,7 @@ bool snk_u_returned::snk_h_step(Int& out)
         }
         py::take_sent<true>(got, sent, "int | None");  SNK_GC();
         // L50: return n if got is None else got
-        returned = got == none ? n : *got;  SNK_GC();
+        returned = got == none ? n : *got;
         state = -1;
         return false;
     }
@@ -393,24 +393,23 @@ void snk_h_top()
 
     // L36: print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
     list<Node*> comp;
-            SNK_ROOTS(comp, (Node*) elt, (none_yielded::nodes*) nodes_1, (list<Node*>) held36,
-                    (list<Node*>) comp_2, (Node*) n, (none_yielded::nodes*) nodes_2,
-                    (list<Node*>) held36_2, (Node*) tmp_1, (Node*) held38, (Node*) held38_2,
-                    (none_yielded::beats*) beats_1, (list<Int>) comp_3, (py::NoneType) ZuZu42_13,
-                    (none_yielded::beats*) beats_2, (Int) sum_of_comp, (py::NoneType) ZuZu42_38,
-                    (none_yielded::beats*) beats_3, (py::NoneType) ZuZu42_60,
-                    (none_yielded::beats*) beats_4, (list<Int>) comp_5, (Int) elt_2,
-                    (none_yielded::outer*) outer_1);
 
     Node* elt = nullptr;
 
-    none_yielded::nodes* nodes_1 = py::make<none_yielded::nodes>();  SNK_KEEP(nodes_1);
+    none_yielded::nodes* nodes_1 = py::make<none_yielded::nodes>();
+            SNK_ROOTS(comp, elt, nodes_1, (list<Node*>) held36, (list<Node*>) comp_2, (Node*) n,
+                    (none_yielded::nodes*) nodes_2, (list<Node*>) held36_2, (Node*) held38,
+                    (Node*) held38_2, (none_yielded::beats*) beats_1, (list<Int>) comp_3,
+                    (py::NoneType) ZuZu42_13, (none_yielded::beats*) beats_2, (Int) sum_of_comp,
+                    (py::NoneType) ZuZu42_38, (none_yielded::beats*) beats_3,
+                    (py::NoneType) ZuZu42_60, (none_yielded::beats*) beats_4, (list<Int>) comp_5,
+                    (Int) elt_2, (none_yielded::outer*) outer_1);
     while (nodes_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(36);
 
 
         comp.append(elt);
     }
-            SNK_DROP(nodes_1, elt); SNK_CHECK_GC(36);
+            SNK_DROP(nodes_1, elt); SNK_CHECK(36);
     list<Node*> held36 = comp;  SNK_KEEP(held36); SNK_DROP(comp);
 
     list<Node*> comp_2;  SNK_KEEP(comp_2);
@@ -429,8 +428,8 @@ void snk_h_top()
     list<Node*> held36_2 = comp_2;  SNK_KEEP(held36_2); SNK_DROP(comp_2);
 
     Node* tmp_1 = py::next_or_stop(py::make<none_yielded::nodes>());
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    bool held36_3 = tmp_1 == none;  SNK_DROP(tmp_1);
+            SNK_CHECK(36); SNK_GC_WITH(tmp_1);
+    bool held36_3 = tmp_1 == none;
 
     py::print_in_turn(held36, held36_2, held36_3);  SNK_DROP(held36, held36_2); SNK_CHECK_GC(36);
     none_yielded::g = py::stored_global<Generator<Node*, Node*, Node*>*>(
@@ -466,7 +465,7 @@ void snk_h_top()
     bool comp_4 = false;
     py::NoneType ZuZu42_60;  SNK_KEEP(ZuZu42_60);
     none_yielded::beats* beats_4 = py::make<none_yielded::beats>();  SNK_KEEP(beats_4);
-    while (beats_4->snk_h_next(ZuZu42_60)) {  SNK_KEEP(ZuZu42_60); SNK_GC_POLL(42);
+    while (beats_4->snk_h_next(ZuZu42_60)) {  SNK_GC_POLL(42);
         comp_4 = true;
         break;
     }

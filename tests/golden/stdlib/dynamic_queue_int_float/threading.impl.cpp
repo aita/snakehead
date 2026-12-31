@@ -216,15 +216,14 @@ SNK_SMALL bool RLock::_is_owned()
 SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock)
 {
     py::store(this, this->_lock, nullptr);
-    py::store(this, this->_rlock, nullptr);  SNK_ROOTS_IN(py::ctx(), this, lock);
-    if (lock == none) {
+    py::store(this, this->_rlock, nullptr);
+    if (lock == none) {  SNK_ROOTS_IN(py::ctx(), this);
         py::store(this, this->_rlock, py::init_rooted(py::make<RLock>()));
     } else if (lock.index() == 0) {
         py::store(this, this->_lock, *std::get_if<0>(&lock));
     } else {
         py::store(this, this->_rlock, *std::get_if<1>(&lock));
     }
-            SNK_DROP(lock);
     py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>()));
 }
 
@@ -234,14 +233,13 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
-    if (lock != none) {
+    Lock* lock = py::load(this->_lock);
+    if (lock != none) {  SNK_ROOTS_IN(py::ctx(), lock);
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
         return acquire_1;
     }
-            SNK_DROP(lock);
-    RLock* rlock = py::load(this->_rlock);  SNK_KEEP(rlock);
+    RLock* rlock = py::load(this->_rlock);  SNK_ROOTS_IN(py::ctx(), rlock);
     if (!(rlock != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(221);
     }
@@ -310,8 +308,8 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
-    if (lock != none) {
+    Lock* lock = py::load(this->_lock);
+    if (lock != none) {  SNK_ROOTS_IN(py::ctx(), lock);
         // L253: if lock.acquire(False):
         //           lock.release()
         //           return False
@@ -322,9 +320,8 @@ bool Condition::_is_owned()
         }
         return true;
     }
-            SNK_DROP(lock);
-    RLock* rlock = py::load(this->_rlock);  SNK_KEEP(rlock);
-    if (!(rlock != none)) {
+    RLock* rlock = py::load(this->_rlock);
+    if (!(rlock != none)) {  SNK_ROOTS_IN(py::ctx(), rlock);
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(258);
     }
     return rlock->_is_owned();

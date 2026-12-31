@@ -33,6 +33,10 @@ struct Circle : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double r);
+    inline void init_fresh_(double r)
+    {
+        this->r = r;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -50,6 +54,11 @@ struct Rect : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double w, double h);
+    inline void init_fresh_(double w, double h)
+    {
+        this->w = w;
+        this->h = h;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

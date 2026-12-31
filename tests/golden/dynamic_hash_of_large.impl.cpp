@@ -156,7 +156,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_hash_of_large::main();  SNK_CHECK_GC(29);
+    dynamic_hash_of_large::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (dynamic_hash_of_large.py's top): it runs once, at the first import

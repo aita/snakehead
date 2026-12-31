@@ -36,9 +36,9 @@ SNK_SMALL str R::repr_()
 {
     SNK_DEF("__repr__", 7, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L8: return f"R{self.n}"
-    str value_1 = py::format("R", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(8);
+    str value_1 = py::format("R", this->n);  SNK_CHECK(8); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -64,7 +64,7 @@ void snk_h_top()
     //          bad(1),
     //          bad(2),
     //      )
-    R* print_arg0 = print_argument_line::bad(0);  SNK_KEEP(print_arg0); SNK_CHECK_GC(18);
+    R* print_arg0 = print_argument_line::bad(0);  SNK_KEEP(print_arg0); SNK_CHECK(18);
     R* print_arg1 = print_argument_line::bad(1);  SNK_KEEP(print_arg1); SNK_CHECK(19);
     R* print_arg2 = print_argument_line::bad(2);  SNK_KEEP(print_arg2); SNK_CHECK(20);
 

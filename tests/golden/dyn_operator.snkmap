@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-59 47 if len(args) > 1:
-61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-65 49 it = iter(iterable)
+57 47 if len(args) > 1:
+59 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+63 49 it = iter(iterable)
 67 50 if len(args) == 1:
 68 51 value = args[0]
 70 53 first = _take(it)
@@ -12,10 +12,12 @@ file functools.cppm ../../stdlib/functools.py
 76 56 value = first[0]
 82 57 for element in it:
 85 58 value = function(value, element)
+88 57 for element in it:
 89 59 return value
 97 62 def _take[T](it: Iterable[T]) -> list[T]:
 104 63 for x in it:
 106 64 return [x]
+108 63 for x in it:
 109 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file operator_.cppm ../../stdlib/operator.py
@@ -82,12 +84,13 @@ l 57 61
 81 29 value = initial
 87 30 for element in it:
 90 31 value = function(value, element)
+92 30 for element in it:
 93 32 return value
 97 0 
 107 15 _missing = object()
 110 18 def reduce(function, iterable, initial=_missing, /):
 114 35 _kwd_mark = (object(),)
-121 0 
+120 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 29 11 def abs_(x, /):
@@ -114,7 +117,7 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 101 307 def __repr__(self):
 107 308 return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
 119 326 def __init__(self, attr, /, *attrs):
-126 327 self._snk_attrs = (attr,) + attrs
+124 327 self._snk_attrs = (attr,) + attrs
 134 328 for name in self._snk_attrs:
 137 329 if not isinstance(name, str):
 139 330 raise TypeError("attribute name must be a string")
@@ -167,8 +170,8 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 522 131 def invert(a, /):
 527 133 return ~a
 533 141 def index(a, /):
-539 143 if isinstance(a, int):
-541 144 return +a
+538 143 if isinstance(a, int):
+540 144 return +a
 546 145 if not hasattr(a, "__index__"):
 551 146 raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
 559 147 return a.__index__()
@@ -182,53 +185,55 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 641 177 return b in a
 646 180 def countOf(a, b, /):
 650 181 "Return the number of items in a which are, or which equal, b."
-653 182 count = 0
-658 183 for i in a:
-663 184 if i is b or i == b:
-670 185 count += 1
-674 186 return count
-678 189 def indexOf(a, b, /):
-682 190 "Return the first index of b in a."
-684 191 for i, j in enumerate(a):
-700 192 if j is b or j == b:
-707 193 return i
-712 194 raise ValueError("sequence.index(x): x not in sequence")
-718 197 def getitem(a, b, /):
-736 199 return a[b]
-742 202 def setitem(a, b, c, /):
-746 204 a[b] = c
-751 207 def delitem(a, b, /):
-755 209 del a[b]
-760 212 def iadd(a, b, /):
-778 214 a += b
-779 215 return a
-784 284 def iconcat(a, b, /):
-790 286 if not hasattr(a, "__getitem__"):
-795 287 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
-801 288 a += b
-802 289 return a
-810 311 def _resolve(obj, attr):
-815 312 for name in attr.split("."):
-826 313 obj = getattr(obj, name)
-829 314 return obj
-g 886
-887 314 return obj
-g 890
-891 314 return obj
-g 893
-894 314 return obj
-g 920
-921 314 return obj
-g 924
-925 314 return obj
-g 927
-928 314 return obj
-g 956
-957 314 return obj
-g 961
-962 314 return obj
-g 964
-965 314 return obj
+652 182 count = 0
+657 183 for i in a:
+662 184 if i is b or i == b:
+669 185 count += 1
+672 183 for i in a:
+673 186 return count
+677 189 def indexOf(a, b, /):
+681 190 "Return the first index of b in a."
+683 191 for i, j in enumerate(a):
+698 192 if j is b or j == b:
+705 193 return i
+710 194 raise ValueError("sequence.index(x): x not in sequence")
+716 197 def getitem(a, b, /):
+734 199 return a[b]
+740 202 def setitem(a, b, c, /):
+744 204 a[b] = c
+749 207 def delitem(a, b, /):
+753 209 del a[b]
+758 212 def iadd(a, b, /):
+776 214 a += b
+777 215 return a
+782 284 def iconcat(a, b, /):
+788 286 if not hasattr(a, "__getitem__"):
+793 287 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+799 288 a += b
+800 289 return a
+808 311 def _resolve(obj, attr):
+813 312 for name in attr.split("."):
+824 313 obj = getattr(obj, name)
+826 312 for name in attr.split("."):
+827 314 return obj
+g 884
+885 314 return obj
+g 888
+889 314 return obj
+g 891
+892 314 return obj
+g 918
+919 314 return obj
+g 922
+923 314 return obj
+g 925
+926 314 return obj
+g 954
+955 314 return obj
+g 959
+960 314 return obj
+g 962
+963 314 return obj
 file dyn_operator.cppm dyn_operator.py
 25 10 class V:
 74 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),

@@ -142,9 +142,9 @@ Any M::_snk_plain_dynamic_decorated_methods_M_snk_as_go(Any x, Any y)
     }
     static constexpr py::Function fn_{"go", snk_file_, 31};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L33: return x + y + self.x
-    Any tmp_1 = py::dyn::add(x, y);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+    Any tmp_1 = py::dyn::add(x, y);  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, this->x);  SNK_CHECK(33);
     return tmp_2;
 }
@@ -170,9 +170,9 @@ Any M::_snk_plain_dynamic_decorated_methods_M_snk_as_twice(Any x)
     }
     static constexpr py::Function fn_{"twice", snk_file_, 37};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, x, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this, x);
     // L38: return x * 2
-    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(38);
+    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(38); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -209,21 +209,21 @@ Any M::snk_u_Zusnk_plain_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu(Any o)
     }
     static constexpr py::Function fn_{"__add__", snk_file_, 46};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L47: return self.x + o
-    Any tmp_1 = py::dyn::add(this->x, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(47); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L50: def make(cls, d):
 Any M::make(Any d)
 {
-    SNK_DEF("make", 50, Any);  SNK_ROOTS(this, d, (Any) snk_u, (Any) tmp_1);
+    SNK_DEF("make", 50, Any);
 
     // L51: return cls(**d)
-    Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::no_arguments();  SNK_KEEP(tmp_1); SNK_CHECK(51);
-    Any tmp_2 = py::dyn::keywords_of(d);  SNK_DROP(d); SNK_CHECK(51);
+    Any snk_u = py::box(py::type_of(this));  SNK_GC_WITH(this, d, snk_u);
+    Any tmp_1 = py::dyn::no_arguments();  SNK_CHECK(51);  SNK_ROOTS(snk_u, tmp_1);
+    Any tmp_2 = py::dyn::keywords_of(d);  SNK_CHECK(51);
     Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(51);
     return tmp_3;
 }
@@ -232,14 +232,14 @@ Any M::make(Any d)
 Any M::made(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("made", 54, Any);
-    SNK_ROOTS(this, _dyn_a, (Any) a, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);
     // L55: return cls(*a, z=1)
-    Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(py::type_of(this));  SNK_GC_WITH(this, _dyn_a, a, snk_u);
+            SNK_ROOTS(this, _dyn_a, a, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(55);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("z")), py::box(Int(1))});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(55);
+            SNK_DROP(_dyn_a, a); SNK_CHECK(55); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(55);
     return tmp_3;
 }
@@ -251,26 +251,26 @@ Any M::operator+(Any a0)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_add_1{"_snk_special___add__"};
-            SNK_ROOTS(this, a0, (Any) tmp_1);
+            SNK_ROOTS(this, a0);
     // L45:
 
     Any tmp_1 = py::dyn::callmethod(site_snk_special_add_1, py::box(this), {a0});
-            SNK_KEEP(tmp_1); SNK_DROP(a0); SNK_CHECK_GC(45);
+            SNK_DROP(a0); SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L60: def go(self, x, y=3):
 Any N::_snk_plain_dynamic_decorated_methods_N_snk_as_go(Any x, Any y)
 {
-    SNK_DEF("go", 60, Any);  SNK_ROOTS(this, x, y, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("go", 60, Any);
 
     // L61: return ("N", super().go(x, y))
-    Any tmp_1 = py::box(str("N"));  SNK_KEEP(tmp_1);
+    Any tmp_1 = py::box(str("N"));  SNK_ROOTS(this, x, y, tmp_1);
     SNK_REQUIRE(py::var_is_set(dynamic_decorated_methods::snk_h_set_Zudyncls_MZd_go,
             py::FaultKind::NameError, "name '_dyncls_M$_go' is not defined"), 61);
             SNK_GC(); SNK_GC();
     Any tmp_2 = py::dyn::call(dynamic_decorated_methods::snk_u_Zudyncls_MZd_go,
-            {py::box(this), x, y});  SNK_KEEP(tmp_2); SNK_DROP(x, y); SNK_CHECK_GC(61);
+            {py::box(this), x, y});  SNK_DROP(x, y); SNK_CHECK(61); SNK_GC_WITH(tmp_2);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
 }
 
@@ -287,9 +287,9 @@ Any _decorated_w_closure_0::operator()(Any self, tuple_of<Any> _dyn_a, dict<str,
     SNK_DEF("w", 7, Any);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) held9, (Any) tmp_1);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) held9, (Any) tmp_1);
     // L9: print("call", f.__name__, a, k)
     Any held9 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(held9); SNK_CHECK(9);
     py::print_in_turn("call", held9, a, k);  SNK_CHECK_GC(9);
@@ -308,7 +308,7 @@ Any log(Any f)
 
     Any w = py::dyn::unbound();
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> _decorated_w = _decorated_w_closure_0{f};
-            SNK_ROOTS(f, w, _decorated_w, (Any) wraps_1, (Any) tmp_1);
+            SNK_ROOTS(f, w, _decorated_w, (Any) wraps_1);
     // L7: functools.wraps(f)
     Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
             SNK_KEEP(wraps_1); SNK_CHECK_GC(7);
@@ -322,8 +322,8 @@ Any log(Any f)
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_1); SNK_DROP(_decorated_w, f); SNK_CHECK_GC(7);
-    w = py::dyn::call(wraps_1, {tmp_1});  SNK_KEEP(w); SNK_CHECK(7);
+            SNK_DROP(_decorated_w, f); SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+    w = py::dyn::call(wraps_1, {tmp_1});  SNK_CHECK(7);
 
     return w;
 }
@@ -331,17 +331,17 @@ Any log(Any f)
 Any w_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("w", 17, Any);
-    SNK_ROOTS(_dyn_k, (Any) a, (Any) k, (list<Any>) comp, (Int) i_from_1, (Any) tmp_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
-    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
+    list<Any> comp = list<Any>::to_fill();
     // L18: [f(*a, **k) for i in range(n)]
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(18);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+            SNK_ROOTS(a, k, comp, i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
+    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(18);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -370,7 +370,6 @@ Any w_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             }
         }
     }
-            SNK_DROP(a, k);
     return py::box(comp);
 }
 
@@ -378,7 +377,7 @@ Any deco_closure_2::operator()(Any f)
 {
     SNK_DEF("deco", 16, Any);
 
-    fn<Any(tuple_of<Any>, dict<str, Any>)> w = w_closure_1{n, f};  SNK_ROOTS(f, w, (Any) tmp_1);
+    fn<Any(tuple_of<Any>, dict<str, Any>)> w = w_closure_1{n, f};  SNK_ROOTS(f, w);
     // L20: return w
 
     Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>, dict<str, Any>)>(w),
@@ -390,7 +389,7 @@ Any deco_closure_2::operator()(Any f)
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_1); SNK_DROP(f, w); SNK_CHECK_GC(20);
+            SNK_DROP(f, w); SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -399,7 +398,7 @@ Any times(Any n)
 {
     SNK_DEF("times", 15, Any);
 
-    fn<Any(Any)> deco = deco_closure_2{n};  SNK_ROOTS(n, deco, (Any) tmp_1);
+    fn<Any(Any)> deco = deco_closure_2{n};  SNK_ROOTS(n, deco);
     // L22: return deco
 
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(deco),
@@ -407,7 +406,7 @@ Any times(Any n)
              static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
             static constexpr py::dyn::FuncInfo info{"times.<locals>.deco", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_1); SNK_DROP(deco, n); SNK_CHECK_GC(22);
+            });  SNK_DROP(deco, n); SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -421,13 +420,13 @@ Any go_closure_3::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_M_snk_as_go_1{
             "_snk_plain_dynamic_decorated_methods_M_snk_as_go"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
-
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
     // L30: log
+
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_M_snk_as_go_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
@@ -440,11 +439,13 @@ Any go_closure_3::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 // L30: log def go(self, x, y=2):
 Any _snk_function_dynamic_decorated_methods_M_snk_as_go()
 {
-    SNK_DEF("<class>M", 30, Any);
+    SNK_DEF("<class>M", 30, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) go);
 
-    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go = go_closure_3{};  SNK_ROOTS(go, (Any) tmp_1);
+    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go =
+            fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(go_closure_3{});
+            SNK_KEEP(go); SNK_GC();
+
     // L30: log
-
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(go),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
@@ -455,7 +456,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_go()
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_1); SNK_DROP(go); SNK_CHECK_GC(30);
+            SNK_DROP(go); SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -465,13 +466,13 @@ Any twice_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_M_snk_as_twice_1{
             "_snk_plain_dynamic_decorated_methods_M_snk_as_twice"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
-
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
     // L35: times(2)
+
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_M_snk_as_twice_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
@@ -484,12 +485,13 @@ Any twice_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _
 // L35: times(2) @log def twice(self, x):
 Any _snk_function_dynamic_decorated_methods_M_snk_as_twice()
 {
-    SNK_DEF("<class>M", 35, Any);
+    SNK_DEF("<class>M", 35, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) twice);
 
-    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> twice = twice_closure_4{};
-            SNK_ROOTS(twice, (Any) tmp_1);
+    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> twice =
+            fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(twice_closure_4{});
+            SNK_KEEP(twice); SNK_GC();
+
     // L35: times(2)
-
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(twice),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
@@ -500,7 +502,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_twice()
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_1); SNK_DROP(twice); SNK_CHECK_GC(35);
+            SNK_DROP(twice); SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -510,13 +512,13 @@ Any gen_closure_5::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dy
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_M_snk_as_gen_1{
             "_snk_plain_dynamic_decorated_methods_M_snk_as_gen"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
-
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
     // L40: log
+
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_M_snk_as_gen_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
@@ -529,11 +531,13 @@ Any gen_closure_5::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dy
 // L40: log def gen(self, n):
 Any _snk_function_dynamic_decorated_methods_M_snk_as_gen()
 {
-    SNK_DEF("<class>M", 40, Any);
+    SNK_DEF("<class>M", 40, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) gen);
 
-    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> gen = gen_closure_5{};  SNK_ROOTS(gen, (Any) tmp_1);
+    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> gen =
+            fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(gen_closure_5{});
+            SNK_KEEP(gen); SNK_GC();
+
     // L40: log
-
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(gen),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
@@ -544,7 +548,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_gen()
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_1); SNK_DROP(gen); SNK_CHECK_GC(40);
+            SNK_DROP(gen); SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -554,13 +558,13 @@ Any snk_u_ZuZuadd_Zu_closure_6::operator()(Any self, tuple_of<Any> _dyn_a, dict<
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_M_snk_as_add_1{
             "_snk_plain_dynamic_decorated_methods_M_snk_as___add__"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
-
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
     // L45: log
+
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_M_snk_as_add_1,
             py::box(&M::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
@@ -574,11 +578,13 @@ Any snk_u_ZuZuadd_Zu_closure_6::operator()(Any self, tuple_of<Any> _dyn_a, dict<
 Any snk_u_Zusnk_function_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu()
 {
     SNK_DEF("<class>M", 45, Any);
+    SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) snk_u_ZuZuadd_Zu);
 
-    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> snk_u_ZuZuadd_Zu = snk_u_ZuZuadd_Zu_closure_6{};
-            SNK_ROOTS(snk_u_ZuZuadd_Zu, (Any) tmp_1);
+    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> snk_u_ZuZuadd_Zu =
+            fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(snk_u_ZuZuadd_Zu_closure_6{});
+            SNK_KEEP(snk_u_ZuZuadd_Zu); SNK_GC();
+
     // L45: log
-
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(snk_u_ZuZuadd_Zu),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
@@ -589,7 +595,7 @@ Any snk_u_Zusnk_function_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu()
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u_ZuZuadd_Zu); SNK_CHECK_GC(45);
+            SNK_DROP(snk_u_ZuZuadd_Zu); SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -599,9 +605,9 @@ Any go_closure_7::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_decorated_methods_N_snk_as_go_1{
             "_snk_plain_dynamic_decorated_methods_N_snk_as_go"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
     // L59: log
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_decorated_methods_N_snk_as_go_1,
             py::box(&N::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
@@ -615,9 +621,11 @@ Any go_closure_7::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 // L59: log def go(self, x, y=3):
 Any _snk_function_dynamic_decorated_methods_N_snk_as_go()
 {
-    SNK_DEF("<class>N", 59, Any);
+    SNK_DEF("<class>N", 59, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) go);
 
-    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go = go_closure_7{};  SNK_ROOTS(go, (Any) tmp_1);
+    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go =
+            fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(go_closure_7{});
+            SNK_KEEP(go); SNK_GC();
     // L59: log
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(go),
             []() -> const py::dyn::FuncInfo* {
@@ -629,7 +637,7 @@ Any _snk_function_dynamic_decorated_methods_N_snk_as_go()
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_1); SNK_DROP(go); SNK_CHECK_GC(59);
+            SNK_DROP(go); SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -645,8 +653,7 @@ Any f(Any o)
     static constinit const py::dyn::Site site_go_1{"go"};
     static constinit const py::dyn::Site site_twice_1{"twice"};
     static constinit const py::dyn::Site site_gen_1{"gen"};
-            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6);
+            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L68: return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
     Any tmp_1 = py::dyn::callmethod(site_go_1, o, {py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
@@ -658,7 +665,7 @@ Any f(Any o)
             SNK_KEEP(tmp_4); SNK_CHECK_GC(68);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_4});
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(68);
-    Any tmp_6 = py::dyn::add(o, py::box(Int(1)));  SNK_KEEP(tmp_6); SNK_DROP(o); SNK_CHECK_GC(68);
+    Any tmp_6 = py::dyn::add(o, py::box(Int(1)));  SNK_DROP(o); SNK_CHECK(68); SNK_GC_WITH(tmp_6);
     return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_1, tmp_2, tmp_3, tmp_5, tmp_6});
 }
 
@@ -680,8 +687,8 @@ SNK_SMALL Any swap(Any s)
     }
     static constexpr py::Function fn_{"swap", snk_file_, 83};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(s, (py::shadow::ErasedWide) held);
-    auto held = py::dyn::as_pair(py::dyn::unpacked(s, 2));  SNK_KEEP(held); SNK_DROP(s); SNK_GC();
+    SNK_ENTER();  SNK_ROOTS(s);
+    auto held = py::dyn::as_pair(py::dyn::unpacked(s, 2));  SNK_DROP(s); SNK_GC_WITH(held);
     auto& [x, y] = held;  SNK_CHECK(84);
     return py::box(std::pair<Any, Any>{y, x});
 }
@@ -711,9 +718,8 @@ void snk_h_top()
                     (Any) held76, (Any) held76_2, (M*) self_1, (Any) tmp_4, (Any) make_1,
                     (Any) held76_3, (N*) self_2, (Any) tmp_5, (Any) make_2, (str) held76_4,
                     (Any) made_1, (Any) held76_5, (Any) made_2, (Any) held76_6, (str) unpacked77_0,
-                    (std::pair<Any, Any>) items77_0, (py::shadow::ErasedWide) held, (str) item79_4,
-                    (Any) held88, (Any) held88_2, (std::pair<Any, Any>) values_2, (str) tmp_6);
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
+                    (py::shadow::ErasedWide) held, (str) item79_4, (Any) held88, (Any) held88_2);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     dynamic_decorated_methods::snk_u_Zudyncls_MZd_go = py::stored_global<Any>(py::dyn::unbound());
     dynamic_decorated_methods::snk_h_set_Zudyncls_MZd_go = false;
     dynamic_decorated_methods::snk_u_Zudyncls_MZd_twice =
@@ -861,7 +867,6 @@ void snk_h_top()
     str unpacked77_0 = "abc";  SNK_KEEP(unpacked77_0);
     std::pair<Any, Any> items77_0 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {py::box(unpacked77_0)}));
-            SNK_KEEP(items77_0);
             SNK_DROP(_dyncls_M_add_1, _snk_function_dynamic_decorated_methods_M_snk_as_add_1);
             SNK_DROP(_snk_function_dynamic_decorated_methods_M_snk_as_gen_1);
             SNK_DROP(_snk_function_dynamic_decorated_methods_M_snk_as_go_1);
@@ -870,11 +875,11 @@ void snk_h_top()
             SNK_DROP(log_3, log_4, log_5, m_1, made_1, made_2, make_1, make_2);
             SNK_DROP(n_1, self_1, self_2, held72_2, held72_3, held72_4, held72_5, held72);
             SNK_DROP(held76_2, held76_3, held76_4, held76, held76_5, held76_6, unpacked77_0);
-            SNK_DROP(times_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(77);
-    dynamic_decorated_methods::a = py::stored_global<Any>(std::get<0>(items77_0));  SNK_GC();
+            SNK_DROP(times_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK(77);
+            SNK_GC_WITH(items77_0);
+    dynamic_decorated_methods::a = py::stored_global<Any>(std::get<0>(items77_0));
     dynamic_decorated_methods::snk_h_set_a = true;
     dynamic_decorated_methods::b = py::stored_global<Any>(std::get<1>(items77_0));
-            SNK_DROP(items77_0); SNK_GC();
     // L78: print(a, b)
     Any a_1 = dynamic_decorated_methods::a;
     py::print(a_1, dynamic_decorated_methods::b);  SNK_CHECK_GC(78);
@@ -907,14 +912,14 @@ void snk_h_top()
     SNK_TRY {
         // L90: a, b = "abc"
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(py::box(str("abc")), 2));
-                SNK_KEEP(values_2); SNK_CHECK_GC(90);
+                SNK_CHECK(90); SNK_GC_WITH(values_2);
         dynamic_decorated_methods::a = py::stored_global<Any>(values_2.first);
         dynamic_decorated_methods::b = py::stored_global<Any>(values_2.second);
         dynamic_decorated_methods::snk_h_set_a = true;
     } SNK_EXCEPT(ValueError, e) {
         // L92: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(92);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(92);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(92); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(92);
     } SNK_END_TRY
 }
 

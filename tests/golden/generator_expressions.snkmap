@@ -76,57 +76,57 @@ c 700 769 95 calls
 801 37 return f"show({a}, {b}, {c})"
 f 797 804 36 show
 807 102 def main() -> None:
-817 103 box = Box()
-818 104 box.items.append(100)
-819 105 g = summer(box)
-821 106 print(next(g))
-824 107 print(g.send(4))
-826 108 box.n = 1
-828 109 print(g.send(50))
-830 110 box.n = 2
-832 111 print(g.send(60))
-834 112 box.n = 3
-836 113 print(g.send(70))
-839 114 print(g.send(80))
-841 115 box.n = 40
-843 116 print(g.send(5))
-845 117 box.n = 1000
-847 118 print(g.send(3))
-849 119 box.items[0] = 500
-851 120 print(g.send(9))
-854 121 print(g.send(7))
-857 122 print(g.send(2))
-860 123 print(g.send(1))
-863 124 print(g.send(0))
-866 125 print(g.send(3))
-868 126 try:
-869 127 g.send(1)
-l 869 870
-871 129 print("done")
-l 871 872
-874 131 o = outer()
-876 132 print(next(o))
-879 133 print(o.send(3))
-881 134 try:
-882 135 o.send(4)
-l 882 883
-884 137 print("outer done")
-l 884 885
-887 139 w = with_raise()
-890 140 print(next(w))
-893 141 print(w.send("cm"))
-895 142 try:
-896 143 w.send("loud")
-l 896 897
-898 145 print("with done")
-l 898 899
-902 147 c = calls(Box())
-906 148 print(next(c))
-909 149 print(c.send(5))
-912 150 print(c.send(6))
-914 151 try:
-915 152 c.send(7)
-l 915 916
-917 154 print("calls done")
-l 917 918
-f 808 919 102 main
+813 103 box = Box()
+814 104 box.items.append(100)
+815 105 g = summer(box)
+817 106 print(next(g))
+820 107 print(g.send(4))
+822 108 box.n = 1
+824 109 print(g.send(50))
+826 110 box.n = 2
+828 111 print(g.send(60))
+830 112 box.n = 3
+832 113 print(g.send(70))
+835 114 print(g.send(80))
+837 115 box.n = 40
+839 116 print(g.send(5))
+841 117 box.n = 1000
+843 118 print(g.send(3))
+845 119 box.items[0] = 500
+847 120 print(g.send(9))
+850 121 print(g.send(7))
+853 122 print(g.send(2))
+856 123 print(g.send(1))
+859 124 print(g.send(0))
+862 125 print(g.send(3))
+864 126 try:
+865 127 g.send(1)
+l 865 866
+867 129 print("done")
+l 867 868
+870 131 o = outer()
+872 132 print(next(o))
+875 133 print(o.send(3))
+877 134 try:
+878 135 o.send(4)
+l 878 879
+880 137 print("outer done")
+l 880 881
+883 139 w = with_raise()
+886 140 print(next(w))
+889 141 print(w.send("cm"))
+891 142 try:
+892 143 w.send("loud")
+l 892 893
+894 145 print("with done")
+l 894 895
+898 147 c = calls(Box())
+902 148 print(next(c))
+905 149 print(c.send(5))
+908 150 print(c.send(6))
+910 151 try:
+911 152 c.send(7)
+l 911 912
+913 154 print("calls done")
+l 913 914
+f 808 915 102 main

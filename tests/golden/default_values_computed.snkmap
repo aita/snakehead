@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file default_values_computed.cppm default_values_computed.py
 29 15 class P:
 43 23 class Item:
-62 49 class C:
-76 61 class D(C):
-131 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+67 49 class C:
+81 61 class D(C):
+136 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
 file default_values_computed.impl.cpp default_values_computed.py
 27 18 def __init__(self, n: int = W) -> None:
 29 19 self.n = n
@@ -48,10 +48,10 @@ f 168 175 70 late
 182 86 if n > 0:
 183 87 acc.append(n)
 184 88 recursive(n - 1)
-187 89 return acc
-f 179 188 85 recursive
-190 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-196 6 W = 3
+188 89 return acc
+f 179 189 85 recursive
+191 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+197 6 W = 3
 212 7 H: int = W * 2
 214 18 def __init__(self, n: int = W) -> None:
 217 28 ORIGIN = P(1)
@@ -75,5 +75,5 @@ f 179 188 85 recursive
 338 82 print(late(), late(1), late())
 348 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
 352 92 print(recursive(3), recursive(2), recursive(1, []))
-f 197 362 1 <module>
+f 198 362 1 <module>
 366 6 W = 3

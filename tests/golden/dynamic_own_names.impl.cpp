@@ -96,7 +96,7 @@ void run(fn<Any()> f, const py::Descriptor* exc)
     SNK_DEF("run", 6, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-    Any e = py::dyn::unbound();  SNK_ROOTS(f, e, (py::str) tmp_2, (Any) held10);
+    Any e = py::dyn::unbound();  SNK_ROOTS(f, e, (Any) held10);
     SNK_TRY {
         f();  SNK_CHECK_GC(7);
     } SNK_EXCEPT(py::BaseException, _snk_caught_8_4) {
@@ -108,10 +108,10 @@ void run(fn<Any()> f, const py::Descriptor* exc)
             e = py::box(_snk_caught_8_4);  SNK_KEEP(e); SNK_GC();
             SNK_TRY {
                 py::str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {e}));
-                        SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-                py::print("caught", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(8);
+                        SNK_CHECK(8); SNK_GC_WITH(tmp_2);
+                py::print("caught", tmp_2);  SNK_CHECK_GC(8);
             } SNK_FINALLY {
-                e = py::dyn::unbound();  SNK_KEEP(e);
+                e = py::dyn::unbound();
             } SNK_END_TRY
         } else {
             // L9: except (OSError, exc): print("never")
@@ -131,7 +131,7 @@ void run(fn<Any()> f, const py::Descriptor* exc)
                     Any held10 = py::dyn::getattr(site_args_1, e);  SNK_KEEP(held10); SNK_CHECK(10);
                     py::print_in_turn("val", held10);  SNK_DROP(held10); SNK_CHECK_GC(10);
                 } SNK_FINALLY {
-                    e = py::dyn::unbound();  SNK_KEEP(e);
+                    e = py::dyn::unbound();
                 } SNK_END_TRY
             } else {
                 // L8: except exc as e: print("caught", type(e).__name__)
@@ -144,8 +144,7 @@ void run(fn<Any()> f, const py::Descriptor* exc)
 // L14: def p(*a, sep=None, end=None):
 void p(tuple_of<Int> a, Optional<py::str> sep, Optional<py::str> end)
 {
-    SNK_DEF("p", 14, void);
-    SNK_ROOTS(a, sep, end, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("p", 14, void);  SNK_ROOTS(a, sep, end, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L14: print(*a, sep=sep, end=end)
     Any tmp_1 =
@@ -172,7 +171,7 @@ void p(tuple_of<Int> a, Optional<py::str> sep, Optional<py::str> end)
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
             {py::box(py::str("sep")), std::visit([](const auto& v) { return py::box(v); }, sep),
             py::box(py::str("end")), std::visit([](const auto& v) { return py::box(v); }, end)});
-            SNK_KEEP(tmp_4); SNK_DROP(a, end, sep, tmp_2); SNK_CHECK_GC(14);
+            SNK_DROP(a, end, sep, tmp_2); SNK_CHECK(14); SNK_GC_WITH(tmp_4);
     py::dyn::call_spread(tmp_1, tmp_3, tmp_4);  SNK_CHECK(14);
 }
 
@@ -197,18 +196,16 @@ Any m(Any v)
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
     static constinit const py::dyn::Site site_x_4{"x"};
-    bool matched = false;
-            SNK_ROOTS(v, (Any) part_object, (Any) tmp_1, (Int) tmp_3, (Any) part_object_2,
-                    (Any) tmp_4);
+    bool matched = false;  SNK_ROOTS(v, (Any) part_object, (Any) part_object_2);
     if (py::any_is_object<Pt>(v)) {
         Any part_object = v;  SNK_KEEP(part_object);
         // L38: Pt(1)
         Any tmp_1 = py::box(py::dyn::hasattr_of(site_x_1, part_object));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(38);
+                SNK_CHECK(38); SNK_GC_WITH(tmp_1);
+        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(38);
         if (tmp_2) {
             Int tmp_3 = py::dyn::is_exactly<Pt>(part_object) ? py::dyn::as_a<Pt>(part_object)->x
-                    : py::dyn::attr_as<Int>(site_x_2, part_object);  SNK_KEEP(tmp_3); SNK_CHECK(38);
+                    : py::dyn::attr_as<Int>(site_x_2, part_object);  SNK_CHECK(38);
             if (tmp_3 == 1) {
                 matched = true;
                 return py::box(py::str("one"));
@@ -222,8 +219,8 @@ Any m(Any v)
             Any part_object_2 = v;  SNK_KEEP(part_object_2);
             // L39: Pt(x=y)
             Any tmp_4 = py::box(py::dyn::hasattr_of(site_x_3, part_object_2));
-                    SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
-            bool tmp_5 = py::dyn::truth(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(39);
+                    SNK_CHECK(39); SNK_GC_WITH(tmp_4);
+            bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(39);
             if (tmp_5) {
                 Int y = py::dyn::is_exactly<Pt>(part_object_2) ? py::dyn::as_a<Pt>(part_object_2)->x
                         : py::dyn::attr_as<Int>(site_x_4, part_object_2);  SNK_CHECK(39);
@@ -238,7 +235,7 @@ Any m(Any v)
         }
     }
             SNK_DROP(v);
-    py::unreachable();  SNK_GC();
+    py::unreachable();
     return Any();
 }
 
@@ -247,9 +244,9 @@ Any lambda_closure_0::operator()()
     SNK_DEF("<lambda>", 11, Any);
 
     // L11: {}["a"]
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);  SNK_ROOTS(tmp_1);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(py::str("a")));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+            SNK_DROP(tmp_1); SNK_CHECK(11); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -288,10 +285,12 @@ void snk_h_top()
     dynamic_own_names::snk_u_Zudyncls_PtZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((tuple_of<Any>) _dyn_args, (Any) end, (Any) sep, (list<Any>) log_1,
-                    (list<Any>) log_2, (list<Any>) log_3, (py::str) tmp_1, (Any) held41,
-                    (Any) held41_2, (Any) held41_3);
-    dynamic_own_names::run(lambda_closure_0{}, &KeyError::descriptor);  SNK_CHECK_GC(11);
-    dynamic_own_names::run(lambda_closure_3{}, &KeyError::descriptor);  SNK_CHECK(12);
+                    (list<Any>) log_2, (list<Any>) log_3, (Any) held41, (Any) held41_2,
+                    (Any) held41_3);
+    dynamic_own_names::run(fn<Any()>::anew(lambda_closure_0{}), &KeyError::descriptor);
+            SNK_CHECK_GC(11);
+    dynamic_own_names::run(fn<Any()>::anew(lambda_closure_3{}), &KeyError::descriptor);
+            SNK_CHECK_GC(12);
     ::snk::_dyn_builtins::print_(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))},
             py::box(py::str("-")), py::box(py::str("\n")), Any(), py::box(false));
             SNK_CHECK_GC(13);
@@ -336,8 +335,8 @@ void snk_h_top()
                 py::box(py::str("\n")), Any(), py::box(false));  SNK_CHECK_GC(31);
     } SNK_EXCEPT(TypeError, e) {
         // L32: print(e)
-        py::str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+        py::str tmp_1 = py::exception_str(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(32);
     } SNK_END_TRY
     dynamic_own_names::snk_u_Zudyncls_PtZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(py::str("x"))}));  SNK_GC();

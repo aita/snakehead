@@ -36,6 +36,10 @@ struct Never : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // L13: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Never* other);
@@ -57,6 +61,10 @@ struct Signed : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double v);
+    inline void init_fresh_(double v)
+    {
+        this->v = v;
+    }
 
     // L24: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Signed* other);

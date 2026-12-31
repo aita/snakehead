@@ -5,7 +5,7 @@ file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 44 128 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 38 133 def __init__(self, func, /, *args, **keywords):
-52 134 if not callable(func):
+50 134 if not callable(func):
 59 135 raise TypeError("the first argument must be callable")
 62 136 if isinstance(func, partial):
 64 137 args = func.args + args
@@ -17,28 +17,28 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 78 143 self.args = args
 79 144 self.keywords = keywords
 83 146 def __call__(self, /, *args, **keywords):
-96 147 if not self.keywords:
-106 148 func = self.func
-108 149 given = self.args + args if args else self.args
-119 150 if not keywords:
-122 151 return func(*given)
-129 152 return func(*given, **keywords)
-133 153 given = dict(self.keywords)
-135 154 given.update(keywords)
-137 155 return self.func(*self.args, *args, **given)
-147 157 def __repr__(self):
-158 158 args = [repr(self.func)]
-167 159 args.extend([repr(x) for x in self.args])
-178 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-195 161 return f"functools.partial({', '.join(args)})"
-201 0 
-211 15 _missing = object()
-214 18 def reduce(function, iterable, initial=_missing, /):
-218 35 _kwd_mark = (object(),)
-225 0 
-g 271
-g 276
-g 281
+93 147 if not self.keywords:
+105 148 func = self.func
+107 149 given = self.args + args if args else self.args
+118 150 if not keywords:
+121 151 return func(*given)
+128 152 return func(*given, **keywords)
+132 153 given = dict(self.keywords)
+134 154 given.update(keywords)
+136 155 return self.func(*self.args, *args, **given)
+146 157 def __repr__(self):
+157 158 args = [repr(self.func)]
+166 159 args.extend([repr(x) for x in self.args])
+177 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+194 161 return f"functools.partial({', '.join(args)})"
+200 0 
+210 15 _missing = object()
+213 18 def reduce(function, iterable, initial=_missing, /):
+217 35 _kwd_mark = (object(),)
+223 0 
+g 269
+g 274
+g 279
 file dynamic_int_base_value.cppm dynamic_int_base_value.py
 38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py
@@ -58,5 +58,5 @@ f 87 96 9 <lambda>
 99 3 import functools
 108 8 b = functools.partial(int, base=2)
 118 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
-f 100 150 1 <module>
-154 3 import functools
+f 100 153 1 <module>
+157 3 import functools

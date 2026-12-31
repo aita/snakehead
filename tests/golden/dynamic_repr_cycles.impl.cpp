@@ -39,11 +39,11 @@ ValueError* f(Int n)
     Any xs = py::dyn::unbound();
     Any d = py::dyn::unbound();
     Any t = py::dyn::unbound();
-            SNK_ROOTS(n, xs, d, t, (ValueError*) b, (str) tmp_1, (str) tmp_2, (Any) print_arg1,
-                    (ValueError*) print_arg1_2, (str) tmp_3, (str) tmp_4);
-    xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>{py::box(Int(1))});  SNK_GC_WITH(n, xs, d, t);
     ValueError* b = n == 1 ? py::exception_with<ValueError>(xs)
-            : py::exception_with<ValueError>(xs, py::box(Int(2)));  SNK_KEEP(b); SNK_GC();
+            : py::exception_with<ValueError>(xs, py::box(Int(2)));  SNK_GC_WITH(n, xs, d, t, b);
+            SNK_ROOTS(n, xs, d, t, b, (str) tmp_1, (str) tmp_2, (Any) print_arg1,
+                    (ValueError*) print_arg1_2);
     py::dyn::callmethod(site_append_1, xs, {py::box(b)});  SNK_CHECK_GC(10);
     py::dyn::callmethod(site_append_2, xs, {py::box(b)});  SNK_CHECK_GC(11);
     // L12: print(repr(b))
@@ -68,22 +68,22 @@ ValueError* f(Int n)
     py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(21);
     // L22: print(repr(ValueError(t)))
     str tmp_3 = py::exception_own_repr(py::exception_with<ValueError>(t));
-            SNK_KEEP(tmp_3); SNK_DROP(t); SNK_CHECK_GC(22);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(22);
+            SNK_DROP(t); SNK_CHECK(22); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(22);
     // L23: print(str(ValueError(X("a"))))
     str tmp_4 = py::exception_own_str(
             py::exception_with<ValueError>(py::box(py::exception_with<X>(py::box(str("a"))))));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_4);
+    py::print(tmp_4);  SNK_CHECK_GC(23);
     return b;
 }
 
 // dynamic_repr_cycles.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
 
-    dynamic_repr_cycles::f(1);  SNK_CHECK_GC(27);
+    dynamic_repr_cycles::f(1);  SNK_CHECK(27);
     // L28: e = f(2)
     ValueError* f_1 = dynamic_repr_cycles::f(2);  SNK_CHECK(28);
     dynamic_repr_cycles::e = py::stored_global<ValueError*>(f_1);  SNK_CHECK(28);
@@ -97,8 +97,8 @@ void snk_h_top()
     }
     // L32: print(repr(c), str(c))
     str tmp_1 = py::exception_own_repr(dynamic_repr_cycles::c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    str tmp_2 = py::exception_own_str(dynamic_repr_cycles::c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(32);
+    str tmp_2 = py::exception_own_str(dynamic_repr_cycles::c);  SNK_CHECK(32); SNK_GC_WITH(tmp_2);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(32);
 }
 
 // The module's initialisation (dynamic_repr_cycles.py's top): it runs once, at the first import of

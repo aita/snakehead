@@ -73,10 +73,10 @@ Int hashing(str s)
 {
     SNK_DEF("hashing", 28, Int);
 
-    std::int64_t h = 0;  SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) c);
-    {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(31);
+    std::int64_t h = 0;
+    {  SNK_ROOTS(s);
+        auto held = s.chars();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(31);
             // L32: h = (h * 31 + ord(c)) % 4294967291
             Int tmp_1 = py::ord(c);  SNK_CHECK(32);
             h = py::mod64(h * 31 + tmp_1.value(), std::int64_t{4294967291});
@@ -156,8 +156,8 @@ str zero(Int n)
             //              out += str(a // b) + str(a % b) + ","
             //          except ZeroDivisionError:
             //              out += "z,"
-            Int a_from_1 = Int(0);  SNK_KEEP(a_from_1);
-            Int a_to_1 = n;  SNK_KEEP(a_to_1);
+            Int a_from_1 = Int(0);
+            Int a_to_1 = n;
             std::int64_t a_a_1 = 0;
             std::int64_t a_b_1 = 0;
             bool a_cut_1 = false;
@@ -224,8 +224,8 @@ str negative_count(Int n)
             //              out += str(a << c) + str(a >> c) + ","
             //          except ValueError:
             //              out += "v,"
-            Int a_from_1 = Int(0);  SNK_KEEP(a_from_1);
-            Int a_to_1 = n;  SNK_KEEP(a_to_1);
+            Int a_from_1 = Int(0);
+            Int a_to_1 = n;
             std::int64_t a_a_1 = 0;
             std::int64_t a_b_1 = 0;
             bool a_cut_1 = false;
@@ -283,7 +283,7 @@ str updates(Int n)
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "";  SNK_ROOTS(n, out_, (Int) m, (str) tmp_1, (Int) g);
+    str out_ = "";  SNK_ROOTS(n, out_, (Int) m, (Int) g);
     for (std::int64_t a = 1; a < 40; a++) {  SNK_GC();
         std::int64_t h = a * 1000;
         h = py::floordiv64(h, 7);
@@ -303,15 +303,15 @@ str updates(Int n)
     std::int64_t q = 3;
     q = py::lshift64(q, (n % 60).value());
     out_ = py::own::append(out_, out_room, py::to_str(Int(q)), " ");  SNK_KEEP(out_); SNK_GC();
-    Int m = 12345;  SNK_KEEP(m);
+    Int m = 12345;
     Int r_2{};
     SNK_REQUIRE(py::mod(m, n, r_2), 106);  SNK_DROP(n);
     m = r_2;  SNK_KEEP(m);
     // L107: out += str(m) + " "
-    str tmp_1 = py::to_str(m);  SNK_KEEP(tmp_1); SNK_CHECK_GC(107);
-    out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::to_str(m);  SNK_CHECK(107); SNK_GC_WITH(tmp_1);
+    out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_); SNK_GC();
     for (std::int64_t b = -1; b < 1; b++) {  SNK_GC();
-        Int g = 100;  SNK_KEEP(g);
+        Int g = 100;
         g = py::rshift(g, Int(0));  SNK_KEEP(g);
         SNK_TRY {
             Int r_3{};
@@ -340,17 +340,17 @@ str updates(Int n)
 // L124: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 124, void);  SNK_ROOTS((Int) floors_1, (Int) hashing_1);
+    SNK_DEF("main", 124, void);
 
     // L125: print(floors())
-    Int floors_1 = int_machine_ops::floors();  SNK_KEEP(floors_1); SNK_CHECK_GC(125);
+    Int floors_1 = int_machine_ops::floors();  SNK_CHECK(125);
     py::print(floors_1);  SNK_CHECK_GC(125);
     // L126: print(by_constant())
     Int by_constant_1 = int_machine_ops::by_constant();  SNK_CHECK(126);
     py::print(by_constant_1);  SNK_CHECK_GC(126);
     // L127: print(hashing("the quick brown fox jumps over the lazy dog" * 3))
     Int hashing_1 = int_machine_ops::hashing(str("the quick brown fox jumps over the lazy dog") *
-            3);  SNK_KEEP(hashing_1); SNK_CHECK_GC(127);
+            3);  SNK_CHECK(127); SNK_GC_WITH(hashing_1);
     py::print(hashing_1);  SNK_CHECK_GC(127);
     // L128: print(shifts())
     Int shifts_1 = int_machine_ops::shifts();  SNK_CHECK(128);
@@ -392,7 +392,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    int_machine_ops::main();  SNK_CHECK_GC(137);
+    int_machine_ops::main();  SNK_CHECK(137);
 }
 
 // The module's initialisation (int_machine_ops.py's top): it runs once, at the first import of the

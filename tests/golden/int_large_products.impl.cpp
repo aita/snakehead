@@ -63,7 +63,7 @@ Int products()
 {
     SNK_DEF("products", 19, Int);
 
-    Int total = 0;  SNK_ROOTS(total, (Int) z, (Int) spread_1, (py::shadow::ErasedWide) held);
+    Int total = 0;  SNK_ROOTS(total, (Int) z, (Int) spread_1);
     for (std::int64_t a = 20; a < 400; ) {  SNK_GC_POLL(21);
         const std::int64_t a_end_1 = py::range_block_end(a, 400, 17);
         for (; a < a_end_1; a += 17) {  SNK_GC();
@@ -76,7 +76,7 @@ Int products()
                             SNK_KEEP(spread_1); SNK_CHECK(23);
                     Int spread_2 = int_large_products::spread(py::small(b), py::small(a * b));
                             SNK_CHECK(23);
-                    auto held = std::pair<Int, Int>{spread_1, spread_2};  SNK_KEEP(held);
+                    auto held = std::pair<Int, Int>{spread_1, spread_2};
                     auto& [x, y] = held;
                     py::replace(z, x * y);  SNK_KEEP(z);
                     total = int_large_products::folded(py::own::add<1>(total * 31, z));
@@ -148,13 +148,14 @@ Int quotients()
     SNK_DEF("quotients", 39, Int);
 
     Int total = 0;
-            SNK_ROOTS(total, (py::shadow::ErasedWide) held, (Int) bits, (Int) b,
-                    (py::shadow::ErasedWide) held_2, (Int) q, (py::shadow::ErasedWide) held_3,
-                    (Int) r, (Int) a, (py::shadow::ErasedWide) held_4,
-                    (py::shadow::ErasedWide) held_5, (Int) floordiv_2, (Int) mod_1,
-                    (Int) floordiv_3);
     {
-        auto&& held = list<Int>{70, 90, 91, 150, 330, 1000, 1801};  SNK_KEEP(held);
+        auto&& held = list<Int>{70, 90, 91, 150, 330, 1000, 1801};
+                SNK_ROOTS(total, (py::shadow::ErasedWide) held, (Int) bits, (Int) b,
+                        (py::shadow::ErasedWide) held_2, (Int) q, (py::shadow::ErasedWide) held_3,
+                        (Int) r, (Int) a, (py::shadow::ErasedWide) held_4,
+                        (py::shadow::ErasedWide) held_5, (Int) floordiv_2, (Int) mod_1,
+                        (Int) floordiv_3);
+                SNK_KEEP(held);
         for (Int bits : held) {  SNK_KEEP(bits); SNK_GC_POLL(41);
             for (std::int64_t seed = 0; seed < 40; ) {  SNK_GC_POLL(42);
                 const std::int64_t seed_end_1 = py::range_block_end(seed, 40, 1);
@@ -234,11 +235,10 @@ Int sums()
     SNK_DEF("sums", 56, Int);
 
     Int total = 0;
-            SNK_ROOTS(total, (Int) spread_1, (py::shadow::ErasedWide) held,
-                    (std::pair<Int, Int>) tmp_1, (Int) ipow_1, (Int) ipow_2,
-                    (std::pair<Int, Int>) tmp_2, (Int) ipow_3, (std::pair<Int, Int>) tmp_3,
-                    (Int) ipow_4, (std::pair<Int, Int>) tmp_4, (Int) ipow_5,
-                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
+            SNK_ROOTS(total, (Int) spread_1, (std::pair<Int, Int>) tmp_1,
+                    (std::pair<Int, Int>) tmp_2, (std::pair<Int, Int>) tmp_3,
+                    (std::pair<Int, Int>) tmp_4, (Int) ipow_5, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3);
     for (std::int64_t a = 60; a < 400; ) {  SNK_GC_POLL(58);
         const std::int64_t a_end_1 = py::range_block_end(a, 400, 13);
         for (; a < a_end_1; a += 13) {  SNK_GC();
@@ -250,7 +250,7 @@ Int sums()
                             SNK_KEEP(spread_1); SNK_CHECK(60);
                     Int spread_2 = int_large_products::spread(py::small(b), py::small(a));
                             SNK_CHECK(60);
-                    auto held = std::pair<Int, Int>{spread_1, spread_2};  SNK_KEEP(held);
+                    auto held = std::pair<Int, Int>{spread_1, spread_2};
                     auto& [x, y] = held;
                     // L61: for u, v in ((x, y), (2**a - 1, 2**b - 1), (2**a, 1), (2**a, y), (2**a -
                     //         1, 1)):
@@ -259,17 +259,17 @@ Int sums()
                     //          total = folded(total * 31 + (u + v) * 7 + (u - v))
                     std::pair<Int, Int> tmp_1 = std::pair<Int, Int>{x, y};  SNK_KEEP(tmp_1);
                     Int ipow_1{};
-                    SNK_REQUIRE(py::ipow(Int(2), py::small(a), ipow_1), 61);  SNK_KEEP(ipow_1);
+                    SNK_REQUIRE(py::ipow(Int(2), py::small(a), ipow_1), 61);
                     Int ipow_2{};
-                    SNK_REQUIRE(py::ipow(Int(2), py::small(b), ipow_2), 61);  SNK_KEEP(ipow_2);
+                    SNK_REQUIRE(py::ipow(Int(2), py::small(b), ipow_2), 61);
                     std::pair<Int, Int> tmp_2 =
                             std::pair<Int, Int>{py::own::sub<1>(ipow_1, Int(1)),
                             py::own::sub<1>(ipow_2, Int(1))};  SNK_KEEP(tmp_2);
                     Int ipow_3{};
-                    SNK_REQUIRE(py::ipow(Int(2), py::small(a), ipow_3), 61);  SNK_KEEP(ipow_3);
+                    SNK_REQUIRE(py::ipow(Int(2), py::small(a), ipow_3), 61);
                     std::pair<Int, Int> tmp_3 = std::pair<Int, Int>{ipow_3, 1};  SNK_KEEP(tmp_3);
                     Int ipow_4{};
-                    SNK_REQUIRE(py::ipow(Int(2), py::small(a), ipow_4), 61);  SNK_KEEP(ipow_4);
+                    SNK_REQUIRE(py::ipow(Int(2), py::small(a), ipow_4), 61);
                     std::pair<Int, Int> tmp_4 = std::pair<Int, Int>{ipow_4, y};  SNK_KEEP(tmp_4);
                     Int ipow_5{};
                     SNK_REQUIRE(py::ipow(Int(2), py::small(a), ipow_5), 61);  SNK_KEEP(ipow_5);
@@ -301,7 +301,7 @@ void main()
     SNK_DEF("main", 68, void);  SNK_ROOTS((Int) products_1, (Int) filled_1, (Int) quotients_1);
 
     // L69: print(products(), filled(), quotients(), sums())
-    Int products_1 = int_large_products::products();  SNK_KEEP(products_1); SNK_CHECK_GC(69);
+    Int products_1 = int_large_products::products();  SNK_KEEP(products_1); SNK_CHECK(69);
     Int filled_1 = int_large_products::filled();  SNK_KEEP(filled_1); SNK_CHECK(69);
     Int quotients_1 = int_large_products::quotients();  SNK_KEEP(quotients_1); SNK_CHECK(69);
     Int sums_1 = int_large_products::sums();  SNK_CHECK(69);
@@ -315,7 +315,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    int_large_products::main();  SNK_CHECK_GC(74);
+    int_large_products::main();  SNK_CHECK(74);
 }
 
 // The module's initialisation (int_large_products.py's top): it runs once, at the first import of

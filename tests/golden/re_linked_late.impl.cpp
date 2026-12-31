@@ -117,10 +117,10 @@ void first_uses()
     ::snk::re::Pattern<bytes>* compile_9 =
             ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
             std::in_place_index<1>, py::bytes_literal<"[\\x80-\\xff]+">()}, 0);
-            SNK_KEEP(compile_9); SNK_CHECK_GC(14);
+            SNK_KEEP(compile_9); SNK_CHECK(14);
     list<bytes> _findall_texts_2 = compile_9->_findall_texts(py::bytes_literal<"a\351\377b">(), 0,
             std::int64_t{4611686018427387903});
-            SNK_KEEP(_findall_texts_2); SNK_DROP(compile_9); SNK_CHECK_GC(14);
+            SNK_KEEP(_findall_texts_2); SNK_DROP(compile_9); SNK_CHECK(14);
     ::snk::re::Pattern<str>* compile_10 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "[一-鿿]+"}, 0);  SNK_KEEP(compile_10); SNK_CHECK(14);
@@ -134,7 +134,7 @@ void look(::snk::re::Pattern<str>* fresh, str text, list<str> found, ::snk::thre
 {
     SNK_DEF("look", 22, void);
     SNK_ROOTS(fresh, text, found, lock, (::snk::re::Match<str>*) m, (str) value_1,
-            (Optional<str>) group_1, (str) tmp_1, (Optional<str>) group_2, (str) tmp_2);
+            (Optional<str>) group_1, (str) tmp_1, (Optional<str>) group_2);
 
     ::snk::re::Match<str>* m = fresh->search(text, 0, std::int64_t{4611686018427387903});
             SNK_KEEP(m); SNK_CHECK_GC(23);
@@ -152,10 +152,10 @@ void look(::snk::re::Pattern<str>* fresh, str text, list<str> found, ::snk::thre
             SNK_REQUIRE(py::not_none_or(group_2,
                     "can only concatenate str (not \"NoneType\") to str"), 25);
                     SNK_DROP(group_1); SNK_GC();
-            str tmp_2 = py::not_none(group_2);  SNK_KEEP(tmp_2); SNK_DROP(group_2);
-            value_1 = tmp_1 + tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+            str tmp_2 = py::not_none(group_2);  SNK_DROP(group_2);
+            value_1 = tmp_1 + tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_GC();
         } else {
-            value_1 = "none";  SNK_KEEP(value_1);
+            value_1 = "none";
         }
         found.append(value_1);
     } SNK_END_WITH  SNK_PASS();
@@ -176,7 +176,7 @@ void snk_h_top()
             (list<::snk::threading::Thread*>) threads_2, (::snk::threading::Thread*) t_value_item_2,
             (::snk::threading::Thread*) t_2, (list<str>) found_2);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::re::snk_h_init();
 
     // L17: p = re.compile(r"(?P<w>[a-z]+)(?P<n>\d+)?", re.IGNORECASE)

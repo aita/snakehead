@@ -44,48 +44,48 @@ c 58 85 64 chunks
 120 61 return "a" if k else "b"
 124 71 def matcher(v: int) -> str:
 130 73 case 1 if (w := v + 10) > 5:
-138 74 return f"one {w}"
-142 75 case _ if (w := v) > 3:
-145 76 return f"big {w}"
-149 78 return f"small {w}"
-f 125 153 71 matcher
-156 81 def early(xs: list[int]) -> int:
-163 82 if (n := len(xs)) == 0:
-165 83 return n
-167 84 i = 0
-169 85 try:
-171 86 q = xs[(i := n + 1)]
-l 170 175
-177 88 print(e, i)
-179 89 q = -1
-l 176 180
-181 91 q = 0
-l 181 182
-184 93 print("fin", (n := n + 1))
-l 183 186
-189 94 assert (r := q) == -1, f"bad {r}"
-195 95 return n + r
-f 157 196 81 early
-199 98 def loop_else(xs: list[int], want: int) -> str:
-203 99 it, got = 0, 0
-205 100 while (it := it + 1) < len(xs):
-217 101 if (got := xs[it]) == want:
-219 102 break
-224 100 while (it := it + 1) < len(xs):
-226 104 return f"no {it}"
-230 105 return f"yes {it} {got}"
-f 200 232 98 loop_else
-234 111 def show() -> None:
-238 112 print("n", n)
-f 235 239 111 show
-242 108 def fwd() -> None:
-246 109 n: int = 0
-248 111 def show() -> None:
-250 114 show()
-f 243 251 108 fwd
-253 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
-f 254 265 146 <lambda>
-268 117 def main() -> None:
+137 74 return f"one {w}"
+141 75 case _ if (w := v) > 3:
+144 76 return f"big {w}"
+148 78 return f"small {w}"
+f 125 152 71 matcher
+155 81 def early(xs: list[int]) -> int:
+162 82 if (n := len(xs)) == 0:
+164 83 return n
+166 84 i = 0
+168 85 try:
+170 86 q = xs[(i := n + 1)]
+l 169 174
+176 88 print(e, i)
+178 89 q = -1
+l 175 179
+180 91 q = 0
+l 180 181
+183 93 print("fin", (n := n + 1))
+l 182 185
+188 94 assert (r := q) == -1, f"bad {r}"
+194 95 return n + r
+f 156 195 81 early
+198 98 def loop_else(xs: list[int], want: int) -> str:
+202 99 it, got = 0, 0
+204 100 while (it := it + 1) < len(xs):
+216 101 if (got := xs[it]) == want:
+218 102 break
+222 100 while (it := it + 1) < len(xs):
+224 104 return f"no {it}"
+229 105 return f"yes {it} {got}"
+f 199 231 98 loop_else
+233 111 def show() -> None:
+237 112 print("n", n)
+f 234 238 111 show
+241 108 def fwd() -> None:
+247 109 n: int = 0
+249 111 def show() -> None:
+251 114 show()
+f 242 252 108 fwd
+254 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+f 255 266 146 <lambda>
+269 117 def main() -> None:
 285 118 b: Box[int] = Box((k := 3))
 288 119 print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
 296 120 if (m := b.mode) == Mode.A:
@@ -106,28 +106,28 @@ f 254 265 146 <lambda>
 361 135 print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))
 368 136 if (t := lit(1)) == "a":
 370 137 print(t)
-373 138 u: int | str = "x"
-375 139 print((u := 5) + 1, u)
-378 140 if isinstance(u, int):
-379 141 print(u + 1)
-385 142 tup = (p := 1, q := 2)
-390 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
-394 144 c, d = (e := 3), e + 1
-397 145 print(c, d, e)
-398 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
-400 147 print(f(2))
-402 148 fwd()
-403 149 fl: float = 0.5
-405 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
-412 151 by = b"ab"
-414 152 print(by + (by := b"c") + by)
-417 153 st = {1, 2}
-419 154 print(sorted(st | (st := {5}) | st))
-423 155 dd = {"a": 1}
-425 156 dd["b"] = (dd := {"z": 0})["z"]
-430 157 print(dd)
-433 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
-448 159 print(not (g := False), g, (g := True) and g)
-458 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
-463 161 print(en == "!\n")
-f 269 464 117 main
+372 138 u: int | str = "x"
+374 139 print((u := 5) + 1, u)
+377 140 if isinstance(u, int):
+378 141 print(u + 1)
+384 142 tup = (p := 1, q := 2)
+389 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
+393 144 c, d = (e := 3), e + 1
+396 145 print(c, d, e)
+397 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+399 147 print(f(2))
+401 148 fwd()
+402 149 fl: float = 0.5
+404 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
+411 151 by = b"ab"
+413 152 print(by + (by := b"c") + by)
+416 153 st = {1, 2}
+418 154 print(sorted(st | (st := {5}) | st))
+422 155 dd = {"a": 1}
+424 156 dd["b"] = (dd := {"z": 0})["z"]
+429 157 print(dd)
+432 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
+445 159 print(not (g := False), g, (g := True) and g)
+455 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
+460 161 print(en == "!\n")
+f 270 461 117 main

@@ -279,9 +279,9 @@ template <class T> const py::Descriptor Box_walk<T>::descriptor{"Box_walk", null
 // L10: def __init__(self) -> None:
 template <class T> void Box<T>::init_()
 {
-    SNK_DEF("__init__", 10, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 10, void);
 
-    this->items = py::stored<list<Optional<T>>>(this, list<Optional<T>>());  SNK_GC();
+    this->items = py::stored<list<Optional<T>>>(this, list<Optional<T>>());  SNK_GC_WITH(this);
 }
 
 // L13: def walk(self) -> Iterator[T | None]:

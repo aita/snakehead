@@ -46,11 +46,11 @@ str Totals::str_()
 // L13: def label(name: str = str(), n: int = int(), on: bool = bool()) -> str:
 SNK_SMALL str label(str name, Int n, bool on)
 {
-    SNK_DEF("label", 13, str);  SNK_ROOTS(name, n, (str) value_1);
+    SNK_DEF("label", 13, str);  SNK_ROOTS(name, n);
 
     // L14: return f"{name!r} {n} {on}"
     str value_1 = py::format(py::repr(name), " ", n, " ", on);
-            SNK_KEEP(value_1); SNK_DROP(n, name); SNK_CHECK_GC(14);
+            SNK_DROP(n, name); SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -61,9 +61,9 @@ str joined(list<str> parts)
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "";  SNK_ROOTS(parts, out_, (str) p);
-    for (str p : parts) {  SNK_KEEP(p); SNK_GC_POLL(19);
-        out_ = py::own::append(out_, out_room, p);  SNK_KEEP(out_);
+    str out_ = "";
+    for (str p : parts) {  SNK_GC_WITH(parts, out_, p); SNK_POLL(19);
+        out_ = py::own::append(out_, out_room, p);
     }
     return py::own::share(out_, out_room);
 }
@@ -91,8 +91,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Totals>) totals_obj, (str) label_1, (str) label_2, (str) joined_1,
             (str) joined_2, (str) snk_u, (list<str>) comp, (list<str>) print_arg0,
-            (list<list<Int>>) part_sum_items, (list<Int>) part_sum_of, (list<Int>) part_sum_item,
-            (list<Int>) print_arg1, (Totals*) print_arg2);
+            (list<list<Int>>) part_sum_items, (list<Int>) part_sum_of, (list<Int>) print_arg1);
 
     py::stack<Totals> totals_obj;  SNK_KEEP(totals_obj);
 
@@ -145,16 +144,15 @@ void snk_h_top()
     list<str> print_arg0 = comp;  SNK_KEEP(print_arg0);
     list<list<Int>> part_sum_items{list<Int>{1}, list<Int>{2}};  SNK_KEEP(part_sum_items);
     list<Int> part_sum_of;  SNK_KEEP(part_sum_of);
-    for (list<Int> part_sum_item : part_sum_items) {  SNK_KEEP(part_sum_item); SNK_GC_POLL(49);
+    for (list<Int> part_sum_item : part_sum_items) {  SNK_GC_WITH(part_sum_item); SNK_POLL(49);
         part_sum_of = part_sum_of + part_sum_item;  SNK_KEEP(part_sum_of);
     }
     list<Int> print_arg1 = part_sum_of;  SNK_KEEP(print_arg1);
-    Totals* print_arg2 = py::init_rooted(totals_obj.make(), list<str>(), 0);
-            SNK_KEEP(print_arg2); SNK_GC();
+    Totals* print_arg2 = py::init(totals_obj.make(), list<str>(), 0);  SNK_GC();
     py::print(print_arg0, print_arg1, py::text_of(print_arg2));  SNK_CHECK_GC(49);
     empty_constructors::make = py::stored_global<fn<str()>>(lambda_closure_0{});
             SNK_DROP(joined_1, joined_2, label_1, label_2, comp, part_sum_items, part_sum_of);
-            SNK_DROP(print_arg0, print_arg1, print_arg2, snk_u);
+            SNK_DROP(print_arg0, print_arg1, snk_u);
     py::print(py::repr(empty_constructors::make()), true);  SNK_CHECK_GC(51);
 }
 

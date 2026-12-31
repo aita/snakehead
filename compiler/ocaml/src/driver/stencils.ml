@@ -4,6 +4,8 @@
    so that such a program is built without Python: that file explains each step, and the two make the same header
    (tests/loading_test.py compares them). *)
 
+module Unix = Host_unix
+
 let failf fmt = Printf.ksprintf failwith fmt
 
 let flags = [ "--target=x86_64-unknown-linux-gnu"; "-std=c++20"; "-O2"; "-fno-pic"; "-mcmodel=small"; "-fno-exceptions"; "-fno-rtti"; "-fno-asynchronous-unwind-tables";

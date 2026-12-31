@@ -122,10 +122,10 @@ template <class T, class U> SNK_SMALL void Sub<T, U>::init_(T t, U u, fn<Int(U)>
 // L33: def look(self) -> int:
 template <class T, class U> SNK_SMALL Int Sub<T, U>::look()
 {
-    SNK_DEF("look", 33, Int);  SNK_ROOTS(this, (Int) result_1);
+    SNK_DEF("look", 33, Int);  SNK_ROOTS(this);
 
     // L34: return self.f(self.u)
-    Int result_1 = py::load(this->f)(py::load(this->u));  SNK_KEEP(result_1); SNK_CHECK_GC(34);
+    Int result_1 = py::load(this->f)(py::load(this->u));  SNK_CHECK(34); SNK_GC_WITH(result_1);
     return result_1;
 }
 

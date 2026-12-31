@@ -8,66 +8,66 @@ file dynamic_except_as_closures.impl.cpp dynamic_except_as_closures.py
 28 6 return s
 f 24 30 5 rd
 33 2 def f():
-38 3 s = 5
-42 5 def rd():
-44 8 try:
-46 9 raise ValueError("s")
-l 45 47
-48 10 except ValueError as s:
-51 11 print(s, rd())
-l 49 54
-55 10 except ValueError as s:
-l 55 56
-l 48 57
-58 12 try:
-60 13 print(rd())
-l 59 62
-64 15 print(e)
-l 63 66
-f 34 67 2 f
-69 21 def up():
-73 23 s = 7
-f 70 74 21 up
-77 18 def k():
-82 19 s = 1
-85 21 def up():
-87 25 try:
-89 26 raise ValueError("s")
-l 88 90
-91 27 except ValueError as s:
-93 28 up()
-94 29 print(s)
-l 92 95
-96 27 except ValueError as s:
-l 96 97
-l 91 98
-99 30 try:
-101 31 print(s)
-l 100 103
-105 33 print(x)
+41 3 s = 5
+44 5 def rd():
+46 8 try:
+48 9 raise ValueError("s")
+l 47 49
+50 10 except ValueError as s:
+53 11 print(s, rd())
+l 51 56
+57 10 except ValueError as s:
+l 57 58
+l 50 59
+60 12 try:
+62 13 print(rd())
+l 61 64
+66 15 print(e)
+l 65 68
+f 34 69 2 f
+71 21 def up():
+75 23 s = 7
+f 72 76 21 up
+79 18 def k():
+86 19 s = 1
+89 21 def up():
+91 25 try:
+93 26 raise ValueError("s")
+l 92 94
+95 27 except ValueError as s:
+97 28 up()
+98 29 print(s)
+l 96 99
+100 27 except ValueError as s:
+l 100 101
+l 95 102
+103 30 try:
+105 31 print(s)
 l 104 107
-f 78 108 18 k
-110 43 def rd():
-115 44 return repr(s)
-f 111 119 43 rd
-122 40 def m():
-127 41 s = 0
-130 43 def rd():
-132 46 for i in range(2):
-136 47 s = 10 + i
-138 48 print(rd())
-140 49 try:
-142 50 raise ValueError(i)
-l 141 143
-144 51 except ValueError as s:
-147 52 print(rd())
-l 145 149
+109 33 print(x)
+l 108 111
+f 80 112 18 k
+114 43 def rd():
+119 44 return repr(s)
+f 115 123 43 rd
+126 40 def m():
+133 41 s = 0
+136 43 def rd():
+138 46 for i in range(2):
+142 47 s = 10 + i
+144 48 print(rd())
+146 49 try:
+148 50 raise ValueError(i)
+l 147 149
 150 51 except ValueError as s:
-l 150 151
-l 144 152
-f 123 155 40 m
-158 36 f()
-163 37 k()
-165 55 m()
-f 159 166 1 <module>
-170 36 f()
+153 52 print(rd())
+l 151 155
+156 51 except ValueError as s:
+l 156 157
+l 150 158
+f 127 161 40 m
+164 36 f()
+169 37 k()
+171 55 m()
+f 165 172 1 <module>
+176 36 f()

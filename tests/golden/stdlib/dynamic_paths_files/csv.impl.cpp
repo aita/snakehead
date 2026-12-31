@@ -42,9 +42,6 @@ using py::Int;
 // ../../stdlib/csv/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_ROOTS_IN(py::ctx(), (std::tuple<Int, Int, Int, Int>) values_1,
-            (std::tuple<Int, Int, Int, Int>) values_2);
-
     ::snk::re::snk_h_init();
     ::snk::io::snk_h_init();
 
@@ -53,15 +50,13 @@ void snk_h_top()
 
     // L40: _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
     std::tuple<Int, Int, Int, Int> values_1 = std::tuple<Int, Int, Int, Int>{0, 1, 2, 3};
-            SNK_KEEP(values_1);
     csv::START_RECORD_ = py::stored_global<Int>(std::get<0>(values_1));
     csv::START_FIELD_ = py::stored_global<Int>(std::get<1>(values_1));
     csv::ESCAPED_CHAR_ = py::stored_global<Int>(std::get<2>(values_1));
-    csv::IN_FIELD_ = py::stored_global<Int>(std::get<3>(values_1));  SNK_DROP(values_1);
+    csv::IN_FIELD_ = py::stored_global<Int>(std::get<3>(values_1));
     // L41: _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6,
     //         7
     std::tuple<Int, Int, Int, Int> values_2 = std::tuple<Int, Int, Int, Int>{4, 5, 6, 7};
-            SNK_KEEP(values_2);
     csv::IN_QUOTED_FIELD_ = py::stored_global<Int>(std::get<0>(values_2));
     csv::ESCAPE_IN_QUOTED_FIELD_ = py::stored_global<Int>(std::get<1>(values_2));
     csv::QUOTE_IN_QUOTED_FIELD_ = py::stored_global<Int>(std::get<2>(values_2));

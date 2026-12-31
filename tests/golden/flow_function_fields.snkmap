@@ -24,43 +24,43 @@ f 42 50 18 run
 53 21 def fn_of(self):
 55 22 return self.fn
 58 26 def add(record, step):
-67 27 record.count = record.count + step
-72 28 return record.count
-f 59 76 26 add
-78 30 def double(record, step):
-87 31 record.count = record.count * 2 + step
-94 32 return record.count
-f 79 98 30 double
-101 25 def chain():
-105 26 def add(record, step):
-108 30 def double(record, step):
-111 34 t = Task(None, Record(), add)
-g 118
-119 34 t = Task(None, Record(), add)
-122 35 t = Task(t, Record(), double)
-g 129
-130 35 t = Task(t, Record(), double)
-134 36 return t
-f 102 135 25 chain
-137 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-148 46 def main():
-158 47 t = chain()
-162 48 total = 0
-163 49 while t is not None:
-164 50 for i in range(3):
-166 51 total += t.run(i + 1)
-174 52 print(t.record.count, t.fn_of() is t.fn)
-185 53 t = t.link
-191 54 print(total)
-193 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 149 200 46 main
-203 58 main()
-f 204 208 1 <module>
-g 269
-270 58 main()
-g 295
-296 58 main()
-g 300
-301 58 main()
-g 304
-305 58 main()
+66 27 record.count = record.count + step
+71 28 return record.count
+f 59 75 26 add
+77 30 def double(record, step):
+86 31 record.count = record.count * 2 + step
+93 32 return record.count
+f 78 97 30 double
+100 25 def chain():
+104 26 def add(record, step):
+110 30 def double(record, step):
+114 34 t = Task(None, Record(), add)
+g 119
+120 34 t = Task(None, Record(), add)
+123 35 t = Task(t, Record(), double)
+g 130
+131 35 t = Task(t, Record(), double)
+135 36 return t
+f 101 136 25 chain
+138 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+149 46 def main():
+159 47 t = chain()
+164 48 total = 0
+165 49 while t is not None:
+166 50 for i in range(3):
+168 51 total += t.run(i + 1)
+176 52 print(t.record.count, t.fn_of() is t.fn)
+187 53 t = t.link
+193 54 print(total)
+195 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 150 203 46 main
+206 58 main()
+f 207 211 1 <module>
+g 272
+273 58 main()
+g 298
+299 58 main()
+g 303
+304 58 main()
+g 307
+308 58 main()

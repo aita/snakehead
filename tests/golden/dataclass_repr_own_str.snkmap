@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dataclass_repr_own_str.cppm dataclass_repr_own_str.py
 26 7 class A:
-45 15 class B:
-64 23 class C:
+49 15 class B:
+72 23 class C:
 file dataclass_repr_own_str.impl.cpp dataclass_repr_own_str.py
 g 29
 35 10 def __str__(self) -> str:

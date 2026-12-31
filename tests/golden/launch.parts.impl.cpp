@@ -23,10 +23,10 @@ constexpr const char* snk_file_ = "launch/parts.py";
 // L5: def describe(n: int) -> str:
 SNK_SMALL str describe(Int n)
 {
-    SNK_DEF("describe", 5, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("describe", 5, str);
 
     // L6: return "part " + str(n)
-    str value_1 = py::format("part ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
+    str value_1 = py::format("part ", n);  SNK_CHECK(6); SNK_GC_WITH(value_1);
     return value_1;
 }
 

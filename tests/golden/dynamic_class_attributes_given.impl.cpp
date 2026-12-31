@@ -29,7 +29,7 @@ Any P_0::inc()
     static constinit const py::dyn::Site site_count_2{"count"};
     static constinit const py::dyn::Site site_count_3{"count"};
     const py::Descriptor* object6_18 = py::type_of(this);
-            SNK_ROOTS(this, object6_18, (Any) aug_item6_18, (Any) tmp_1);
+            SNK_ROOTS(this, object6_18, (Any) aug_item6_18);
     Any aug_item6_18 = py::dyn::getattr(site_count_1, py::box(object6_18));
             SNK_KEEP(aug_item6_18); SNK_CHECK_GC(6);
     aug_item6_18 = py::dyn::iadd(aug_item6_18, py::box(Int(1)));
@@ -38,7 +38,7 @@ Any P_0::inc()
             SNK_DROP(aug_item6_18, object6_18); SNK_CHECK_GC(6);
     // L6: return cls.count
     Any tmp_1 = py::dyn::getattr(site_count_3, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+            SNK_CHECK(6); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -58,10 +58,10 @@ SNK_SMALL Any M_2::go()
     SNK_DEF("go", 25, Any);
 
     static constinit const py::dyn::Site site_seen_1{"seen"};
-    static constinit const py::dyn::Site site_seen_2{"seen"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_seen_2{"seen"};  SNK_ROOTS(this);
     py::dyn::setattr(site_seen_1, py::box(py::type_of(this)), py::box(Int(1)));  SNK_CHECK_GC(25);
     // L25: return self.seen
-    Any tmp_1 = py::dyn::getattr(site_seen_2, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_1 = py::dyn::getattr(site_seen_2, py::box(this));  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -134,7 +134,7 @@ const py::Descriptor* Model_4::build()
     }
     py::dyn::setattr(site_fields_1, py::box(py::type_of(this)), py::box(comp));  SNK_CHECK_GC(52);
     // L53: cls.make = lambda self, x: (type(self).__name__, x)
-    Any tmp_3 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_3 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Model_4.build.<locals>.<lambda>", ps, 2};
@@ -155,7 +155,7 @@ Any P_5::inc()
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_n_3{"n"};
     const py::Descriptor* object63_18 = py::type_of(this);
-            SNK_ROOTS(this, object63_18, (Any) aug_item63_18, (Any) tmp_1);
+            SNK_ROOTS(this, object63_18, (Any) aug_item63_18);
     Any aug_item63_18 = py::dyn::getattr(site_n_1, py::box(object63_18));
             SNK_KEEP(aug_item63_18); SNK_CHECK_GC(63);
     aug_item63_18 = py::dyn::iadd(aug_item63_18, py::box(Int(1)));
@@ -164,7 +164,7 @@ Any P_5::inc()
             SNK_DROP(aug_item63_18, object63_18); SNK_CHECK_GC(63);
     // L63: return cls.n
     Any tmp_1 = py::dyn::getattr(site_n_3, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
+            SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -206,11 +206,11 @@ void P_8::init_()
 // L53: lambda self, x:
 Any lambda_closure_0::operator()(Any self, Any x)
 {
-    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS(self, x, (str) tmp_1);
+    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS(self, x);
 
     // L53: (type(self).__name__, x)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {self}));
-            SNK_KEEP(tmp_1); SNK_DROP(self); SNK_CHECK_GC(53);
+            SNK_DROP(self); SNK_CHECK(53); SNK_GC_WITH(tmp_1);
     return py::box(std::pair<Any, Any>{py::box(tmp_1), x});
 }
 
@@ -301,8 +301,8 @@ void snk_h_top()
                     (Any) held64_3, (Any) held64_4, (Any) held64_5, (Any) held71, (Any) held71_2,
                     (Any) held71_3, (Any) held71_4, (Any) held71_5, (Any) held71_6,
                     (const py::Descriptor*) object76_0, (Any) aug_item76_0, (Any) held76,
-                    (Any) held76_2, (Any) held76_3, (Any) tmp_2),
-                    ((Any) tmp_3, (Any) held89, (Any) held89_2, (Any) held89_3));
+                    (Any) held76_2, (Any) held76_3, (Any) held89),
+                    ((Any) held89_2, (Any) held89_3));
     py::stack<P_5> p_5_obj;  SNK_KEEP(p_5_obj);
     static constinit const py::dyn::Site site_n_3{"n"};
     static constinit const py::dyn::Site site_n_4{"n"};
@@ -612,16 +612,16 @@ void snk_h_top()
     dynamic_class_attributes_given::f(&P_7::descriptor);  SNK_CHECK(78);
     // L78: print(P_7.n)
     Any tmp_2 = py::dyn::getattr(site_n_14, py::box(&P_7::descriptor));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(78);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(78);
+            SNK_CHECK(78); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(78);
     dynamic_class_attributes_given::snk_u_Zudyncls_P_8Zd_n =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
     dynamic_class_attributes_given::snk_h_set_Zudyncls_P_8Zd_n = true;
-    py::init_rooted(py::make<P_8>());  SNK_CHECK_GC(84);
+    py::init_rooted(py::make<P_8>());  SNK_CHECK(84);
     // L84: print(P_8.n)
     Any tmp_3 = py::dyn::getattr(site_n_15, py::box(&P_8::descriptor));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(84);
+            SNK_CHECK(84); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(84);
     dynamic_class_attributes_given::snk_u_Zudyncls_P_9Zd_z =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_h_set_Zudyncls_P_9Zd_z = false;

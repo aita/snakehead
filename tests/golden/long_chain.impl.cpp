@@ -1417,7 +1417,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(1627);
-            SNK_ROOTS((str) strs_1, (Int) big, (Int) total);
+            SNK_ROOTS((str) strs_1);
     py::print(ints_1, ints_2, mixed_1, mixed_2);  SNK_CHECK_GC(1627);
     // L1628: print(floats(0.5), len(strs("ab")))
     double floats_1 = long_chain::floats(0.5);  SNK_CHECK(1628);
@@ -1426,14 +1426,14 @@ void main()
     Int big =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }());  SNK_KEEP(big);
-    Int total = 0;  SNK_KEEP(total);
-    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(1631);
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }());
+    Int total = 0;
+    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(big, total); SNK_POLL(1631);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(big, total);
             // L1632: total += ints(big + i, i)
             Int ints_3 = long_chain::ints(big + py::small(i), py::small(i));  SNK_CHECK(1632);
-            total += ints_3;  SNK_KEEP(total);
+            total += ints_3;
         }
     }
     py::print(total);  SNK_CHECK_GC(1633);

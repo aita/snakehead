@@ -56,12 +56,12 @@ SNK_SMALL Any C::m(Any a, Any b)
 
 Any w_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("w", 7, Any);  SNK_ROOTS(_dyn_k, (Any) a, (Any) k);
+    SNK_DEF("w", 7, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(a);
     // L8: return f(*a, **k)
-    Any tmp_1 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(8);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(8);
     Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(8);
     return tmp_2;
 }
@@ -71,7 +71,7 @@ Any deco(Any f)
 {
     SNK_DEF("deco", 6, Any);
 
-    fn<Any(tuple_of<Any>, dict<str, Any>)> w = w_closure_0{f};  SNK_ROOTS(f, w, (Any) tmp_1);
+    fn<Any(tuple_of<Any>, dict<str, Any>)> w = w_closure_0{f};  SNK_ROOTS(f, w);
     // L10: return w
 
     Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>, dict<str, Any>)>(w),
@@ -82,7 +82,7 @@ Any deco(Any f)
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_1); SNK_DROP(f, w); SNK_CHECK_GC(10);
+            SNK_DROP(f, w); SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -132,11 +132,11 @@ SNK_SMALL Any posonly(Any a, dict<str, Any> _dyn_k)
 // L43: def show(f, *a, **k):
 void show(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("show", 43, void);  SNK_ROOTS(f, _dyn_k, (Any) a, (Any) k);
+    SNK_DEF("show", 43, void);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);  SNK_ROOTS(f, a);
     SNK_TRY {
         // L45: print(f(*a, **k))
         Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(45);
@@ -175,11 +175,11 @@ void bad(Any m)
 // L92: def grow(*a, **k):
 SNK_SMALL Any grow(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("grow", 92, Any);  SNK_ROOTS(_dyn_k, (Any) k);
+    SNK_DEF("grow", 92, Any);
 
-    Any a = py::box(_dyn_a);  SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(k);
     py::dyn::setitem(k, py::box(str("n")), py::box(Int(1)));  SNK_CHECK_GC(93);
     return k;
 }
@@ -227,7 +227,7 @@ void snk_h_top()
                     (Any) held107_2, (Any) tmp_46),
                     ((Any) tmp_47, (Any) tmp_48, (Any) snk_u_1, (Any) tmp_49, (Any) tmp_50,
                     (Any) held109, (Any) tmp_51, (Any) tmp_52, (Any) snk_u_2, (Any) tmp_53,
-                    (Any) tmp_54, (Any) tmp_55, (Any) held109_2, (Any) held109_3));
+                    (Any) tmp_54, (Any) held109_2, (Any) held109_3));
     // L13: deco
 
     Any tmp_1 =
@@ -577,7 +577,7 @@ void snk_h_top()
     Any tmp_54 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_2, tmp_53});
             SNK_KEEP(tmp_54); SNK_CHECK_GC(109);
     Any tmp_55 = py::dyn::run(py::dyn::Op(49), "kwargs*11", {tmp_52, tmp_54});
-            SNK_KEEP(tmp_55); SNK_DROP(deco_1, deco_2, k_1, k_2, loop_1, comp, comp_2, comp_3);
+            SNK_DROP(deco_1, deco_2, k_1, k_2, loop_1, comp, comp_2, comp_3);
             SNK_DROP(held107_2, held107, held72_2, held72, held74_2, held74_3, held74, held98);
             SNK_DROP(i, snk_u, snk_u_1, snk_u_2, tmp_1, tmp_10, tmp_11, tmp_12);
             SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
@@ -585,9 +585,10 @@ void snk_h_top()
             SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35);
             SNK_DROP(tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42);
             SNK_DROP(tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5);
-            SNK_DROP(tmp_50, tmp_52, tmp_53, tmp_54, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(109);
+            SNK_DROP(tmp_50, tmp_52, tmp_53, tmp_54, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(109);
+            SNK_GC_WITH(tmp_55);
     Any held109_2 = py::dyn::call_spread(dynamic_calls_handed_on::many, tmp_51, tmp_55);
-            SNK_KEEP(held109_2); SNK_DROP(tmp_51, tmp_55); SNK_CHECK(109);
+            SNK_KEEP(held109_2); SNK_DROP(tmp_51); SNK_CHECK(109);
     Any held109_3 = dynamic_calls_handed_on::grown;  SNK_KEEP(held109_3);
     py::print_in_turn(held109, held109_2, held109_3);
             SNK_DROP(held109_2, held109, held109_3); SNK_CHECK_GC(109);

@@ -207,6 +207,7 @@ inline constexpr bool Lendable = std::is_same_v<T, Any>;
 
 template <class T>
 struct ListObject : ContainerObject {
+    static constexpr bool made_plainly = true;
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type, true> items;
@@ -1198,7 +1199,8 @@ public:
                 i = std::max<std::int64_t>(i + n, 0);
             return std::min(i, n);
         };
-        const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
+        // (xs[a:] has the largest index for its stop, an int past the small ones: past any list too)
+        const std::int64_t a = clamp(start.clamped()), b = stop.is_small() ? clamp(stop.clamped()) : stop.sign() < 0 ? 0 : n;
         if (a < b)
             out.o_->items.assign(o_->items.begin() + a, o_->items.begin() + b);
         return out;
@@ -1389,6 +1391,22 @@ public:
 
     // del xs[start:stop] and del xs[start:stop:step]
     void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
+    // del xs[start:]: the end cut off
+    void erase_slice(Bound start, std::nullptr_t) const
+    {
+        if (!changing()) [[unlikely]]
+            return;
+        const Locked hold(o_);
+        const std::size_t size = o_->items.size();
+        const std::int64_t n = static_cast<std::int64_t>(size);
+        const std::int64_t from = !start.given ? 0 : start.value < 0 ? std::max<std::int64_t>(start.value + n, 0) : start.value;
+        if (from >= n)
+            return;
+        const auto lo = static_cast<std::size_t>(from);
+        moving_down(lo, size - lo);
+        dropping_all(lo, size - lo);
+        o_->items.erase(lo, size - lo);
+    }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
     {
         if (step_ok(step)) [[likely]]

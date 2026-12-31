@@ -32,7 +32,7 @@ SNK_SMALL Int Two::snk_u_ZuZuindex_Zu()
 // L3: def number(s, b):
 SNK_SMALL Int number(std::variant<Int, str, std::monostate> s, std::variant<Int, str> b)
 {
-    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Int) tmp_5);
+    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2);
 
     // L4: return int(s, b)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "digits_of",
@@ -41,10 +41,10 @@ SNK_SMALL Int number(std::variant<Int, str, std::monostate> s, std::variant<Int,
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(4);
     Any tmp_3 =
             py::box(py::dyn::index_value(std::visit([](const auto& v) { return py::box(v); }, b)));
-            SNK_KEEP(tmp_3); SNK_DROP(b, s, tmp_1); SNK_CHECK_GC(4);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(4);
+            SNK_DROP(b, s, tmp_1); SNK_CHECK(4); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(4);
     Int tmp_5 = py::parse_int_base(tmp_2, tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_2); SNK_CHECK_GC(4);
+            SNK_DROP(tmp_2); SNK_CHECK(4); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -61,28 +61,28 @@ Int snk_h_ov200_number(str s, Int b)
 // L3: def number(s, b):
 Any snk_h_ov250_number(Any s, Any b)
 {
-    SNK_DEF("number", 3, Any);  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Int) tmp_5);
+    SNK_DEF("number", 3, Any);  SNK_ROOTS(s, b, (str) tmp_2);
 
     // L4: return int(s, b)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "digits_of", {s});
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(4);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(4);
-    Any tmp_3 = py::box(py::dyn::index_value(b));  SNK_KEEP(tmp_3); SNK_DROP(b); SNK_CHECK_GC(4);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(4);
+            SNK_DROP(s); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(4);
+    Any tmp_3 = py::box(py::dyn::index_value(b));  SNK_DROP(b); SNK_CHECK(4); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(4);
     Int tmp_5 = py::parse_int_base(tmp_2, tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_2); SNK_CHECK_GC(4);
+            SNK_DROP(tmp_2); SNK_CHECK(4); SNK_GC_WITH(tmp_5);
     return py::box(tmp_5);
 }
 
 // L3: def number(s, b):
 Int snk_h_ov300_number(str s, Any b)
 {
-    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b, (Any) tmp_1, (Int) tmp_3);
+    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b);
 
     // L4: return int(s, b)
-    Any tmp_1 = py::box(py::dyn::index_value(b));  SNK_KEEP(tmp_1); SNK_DROP(b); SNK_CHECK_GC(4);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(4);
-    Int tmp_3 = py::parse_int_base(s, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(s); SNK_CHECK_GC(4);
+    Any tmp_1 = py::box(py::dyn::index_value(b));  SNK_DROP(b); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(4);
+    Int tmp_3 = py::parse_int_base(s, tmp_2);  SNK_DROP(s); SNK_CHECK(4); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -100,7 +100,7 @@ void snk_h_top()
     Int held7_3 = dynamic_int_base::snk_h_ov200_number("7", 8);  SNK_CHECK(7);
             SNK_ROOTS(held7, held7_2, held7_3, (Any) held7_4, (Int) held7_5, (Int) ov200_number_1,
                     (py::shadow::ErasedWide) held, (Any) a_item_1, (Any) tmp_1, (Any) a_1,
-                    (Any) tmp_2, (str) print_arg0, (Int) ov300_number_1);
+                    (Any) tmp_2, (str) print_arg0);
 
     Any held7_4 = dynamic_int_base::snk_h_ov250_number(py::box(py::bytes_literal<"12">()),
             py::box(Int(5)));  SNK_KEEP(held7_4); SNK_CHECK_GC(7);
@@ -156,7 +156,7 @@ void snk_h_top()
 
     // L21: print(number("101", Two()))
     Int ov300_number_1 = dynamic_int_base::snk_h_ov300_number("101", py::box(py::make<Two>()));
-            SNK_KEEP(ov300_number_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(ov300_number_1);
     py::print(ov300_number_1);  SNK_CHECK_GC(21);
 }
 

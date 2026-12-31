@@ -28,12 +28,12 @@ SNK_SMALL std::tuple<str, str, str> f(bool c)
     SNK_DEF("f", 4, std::tuple<str, str, str>);
 
     // L4: return "no yes".split()[c], ".#"[c], ("f", "t")[c]
-    str item_1{};  SNK_ROOTS(item_1, (str) item_2, (str) tmp_1);
+    str item_1{};  SNK_ROOTS(item_1, (str) item_2);
     SNK_REQUIRE(str("no yes").split().item(Int(c), item_1), 4);  SNK_KEEP(item_1); SNK_GC();
     str item_2{};
     SNK_REQUIRE(str(".#").item(Int(c), item_2), 4);  SNK_KEEP(item_2); SNK_GC();
     str tmp_1 = py::tuple_index(std::pair<str, str>{"f", "t"}, Int(c));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+            SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return {item_1, item_2, tmp_1};
 }
 
@@ -44,14 +44,13 @@ void snk_h_top()
 
     // L3: print("ab"[True], [1, 2][1 > 0], (3, 4)["x" == "y"], b"ab"[True])
     str item_1{};
-            SNK_ROOTS(item_1, (Int) snk_u, (Int) tmp_1, (Int) item_2,
-                    (std::tuple<str, str, str>) f_1);
-    SNK_REQUIRE(str("ab").item(Int(true), item_1), 3);  SNK_KEEP(item_1); SNK_GC();
-    Int snk_u = list<Int>{1, 2}.unchecked(Int(1 > 0).value());  SNK_KEEP(snk_u);
+    SNK_REQUIRE(str("ab").item(Int(true), item_1), 3);  SNK_GC_WITH(item_1);
+    Int snk_u = list<Int>{1, 2}.unchecked(Int(1 > 0).value());
+            SNK_ROOTS(item_1, snk_u, (std::tuple<str, str, str>) f_1);
     Int tmp_1 = py::tuple_index(std::pair<Int, Int>{3, 4}, Int(str("x") == "y"));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
+            SNK_CHECK(3); SNK_GC_WITH(tmp_1);
     Int item_2{};
-    SNK_REQUIRE(py::bytes_literal<"ab">().item(Int(true), item_2), 3);  SNK_KEEP(item_2); SNK_GC();
+    SNK_REQUIRE(py::bytes_literal<"ab">().item(Int(true), item_2), 3);
     py::print(item_1, snk_u, tmp_1, item_2);  SNK_DROP(item_1); SNK_CHECK_GC(3);
     // L5: print(f(True), f(1 == 2))
     std::tuple<str, str, str> f_1 = dynamic_index_bool::f(true);  SNK_KEEP(f_1); SNK_CHECK(5);

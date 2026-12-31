@@ -253,15 +253,14 @@ void run(Any x, tuple_of<Any> _dyn_vs)
     SNK_DEF("run", 24, void);
 
     static constinit const py::dyn::Site site_send_1{"send"};
-            SNK_ROOTS(x, (Any) vs, (Any) s, (Any) tmp_1, (list<Any>) out_, (Any) v,
-                    (py::dyn::Loop) loop_1, (str) tmp_3);
 
-    Any vs = py::box(_dyn_vs);  SNK_KEEP(vs); SNK_GC();
-    Any s = py::dyn::unbound();  SNK_KEEP(s);
-    s = py::dyn::getattr(site_send_1, x);  SNK_KEEP(s); SNK_DROP(x); SNK_CHECK(25);
+    Any vs = py::box(_dyn_vs);  SNK_GC_WITH(x, _dyn_vs, vs);
+    Any s = py::dyn::unbound();
+            SNK_ROOTS(vs, (Any) s, (list<Any>) out_, (Any) v, (py::dyn::Loop) loop_1);
+    s = py::dyn::getattr(site_send_1, x);  SNK_KEEP(s); SNK_CHECK(25);
     // L26: out = [s(None)]
-    Any tmp_1 = py::dyn::call(s, {Any()});  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    list<Any> out_{tmp_1};  SNK_KEEP(out_); SNK_DROP(tmp_1);
+    Any tmp_1 = py::dyn::call(s, {Any()});  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+    list<Any> out_{tmp_1};  SNK_KEEP(out_);
     SNK_TRY {
         Any v;  SNK_KEEP(v);
         // L28: for v in vs:
@@ -278,8 +277,8 @@ void run(Any x, tuple_of<Any> _dyn_vs)
                 SNK_CHECK_GC(31);
     } SNK_EXCEPT(TypeError, e) {
         // L33: out.append(str(e))
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
-        out_.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK_GC(33);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(33); SNK_GC_WITH(tmp_3);
+        out_.append(py::box(tmp_3));  SNK_CHECK_GC(33);
     } SNK_END_GUARD  SNK_DROP(s, vs); SNK_PASS();
     py::print(py::box(out_));  SNK_DROP(out_); SNK_CHECK_GC(34);
 }
@@ -292,8 +291,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_send_1{"send"};
     dynamic_generator_sent_through::w = py::stored_global<Any>(py::dyn::unbound());
     dynamic_generator_sent_through::t = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) x, (Any) x_1, (Any) x_2, (Any) x_3, (str) tmp_2, (Any) held47,
-                    (Any) tmp_3, (Any) held47_2);
+            SNK_ROOTS((Any) x, (Any) x_1, (Any) x_2, (Any) x_3, (Any) held47, (Any) held47_2);
     // L37: run(lists(), "xyz", 5, 6)
 
     Any x = py::dyn::from_generator(py::make<dynamic_generator_sent_through::lists>());
@@ -327,15 +325,15 @@ void snk_h_top()
         py::dyn::call(dynamic_generator_sent_through::t, {py::box(Int(3))});  SNK_CHECK_GC(44);
     } SNK_EXCEPT(TypeError, e) {
         // L46: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(46);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(46); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(46);
     } SNK_END_TRY
     // L47: print(t(None), t([4]))
     Any held47 = py::dyn::call(dynamic_generator_sent_through::t, {Any()});
             SNK_KEEP(held47); SNK_CHECK_GC(47);
-    Any tmp_3 = py::dyn::box_copy(list<Int>{4});  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
+    Any tmp_3 = py::dyn::box_copy(list<Int>{4});  SNK_CHECK(47); SNK_GC_WITH(tmp_3);
     Any held47_2 = py::dyn::call(dynamic_generator_sent_through::t, {tmp_3});
-            SNK_KEEP(held47_2); SNK_DROP(tmp_3); SNK_CHECK(47);
+            SNK_KEEP(held47_2); SNK_CHECK(47);
     py::print_in_turn(held47, held47_2);  SNK_DROP(held47_2, held47); SNK_CHECK_GC(47);
 }
 

@@ -4,41 +4,41 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file local_classes.cppm local_classes.py
 35 9 class Sum:
-50 23 class Book:
-65 21 class Shelf:
-76 35 class Square:
+54 23 class Book:
+69 21 class Shelf:
+80 35 class Square:
 file local_classes.impl.cpp local_classes.py
 34 12 def add(self, other: "Sum") -> "Sum":
-39 13 return Sum(self.n + other.n)
-43 24 def __init__(self, name: str) -> None:
-45 25 self.name = name
-49 27 def __repr__(self) -> str:
-54 28 return f"<{self.name}>"
-f 50 55 27 __repr__
-58 22 def sizes(self, names: list[str]) -> list[str]:
-62 30 books: list[Book] = [Book(n) for n in names]
-77 31 return [repr(b) for b in books] + [type(books[0]).__name__]
-f 59 85 22 sizes
-88 36 @cache
-93 38 print("of", x)
-94 39 return x * x
-f 90 95 36 of
-98 36 @cache
-f 99 107 36 of
-110 7 def total(xs: list[int]) -> int:
-120 15 out: Sum = Sum()
-122 16 for x in xs:
-123 17 out = out.add(Sum(x))
-125 18 return out.n
-f 111 126 7 total
-129 36 @cache
-187 34 def squares(n: int) -> int:
-191 41 s = Square()
-194 42 return s.of(n) + s.of(n)
-f 188 200 34 squares
-203 1 """Classes defined in the functions of typed code."""
-209 36 @cache
-216 45 print(total([1, 2, 3]), squares(3))
-220 46 print(Shelf().sizes(["a", "bc"]))
-f 204 223 1 <module>
-227 1 """Classes defined in the functions of typed code."""
+37 13 return Sum(self.n + other.n)
+41 24 def __init__(self, name: str) -> None:
+43 25 self.name = name
+47 27 def __repr__(self) -> str:
+52 28 return f"<{self.name}>"
+f 48 53 27 __repr__
+56 22 def sizes(self, names: list[str]) -> list[str]:
+60 30 books: list[Book] = [Book(n) for n in names]
+71 31 return [repr(b) for b in books] + [type(books[0]).__name__]
+f 57 81 22 sizes
+84 36 @cache
+89 38 print("of", x)
+90 39 return x * x
+f 86 91 36 of
+94 36 @cache
+f 95 103 36 of
+106 7 def total(xs: list[int]) -> int:
+116 15 out: Sum = Sum()
+118 16 for x in xs:
+119 17 out = out.add(Sum(x))
+121 18 return out.n
+f 107 122 7 total
+125 36 @cache
+183 34 def squares(n: int) -> int:
+187 41 s = Square()
+190 42 return s.of(n) + s.of(n)
+f 184 196 34 squares
+199 1 """Classes defined in the functions of typed code."""
+204 36 @cache
+211 45 print(total([1, 2, 3]), squares(3))
+215 46 print(Shelf().sizes(["a", "bc"]))
+f 200 218 1 <module>
+222 1 """Classes defined in the functions of typed code."""

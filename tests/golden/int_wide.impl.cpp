@@ -138,32 +138,31 @@ Int held(Int x, Box* box)
     std::int64_t a = static_cast<std::int64_t>(x.low_bits() & 9223372036854775807ULL);
     Int total = 0;
     list<Int> kept;
-            SNK_ROOTS(box, total, kept, (Int) total_2, (Int) snk_u, (Int) item_1, (Int) item_2);
     // ints within these bounds: the loop in 64 bits; any other: the loop as written
     if (py::within<27>(a) && py::within<61>(total)) {
         std::int64_t a_2 = a;
-        Int total_2 = total;  SNK_KEEP(total_2);
-        for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC();
+        Int total_2 = total;
+        for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC_WITH(x, box, total, kept, total_2);
             kept.append(py::small(a_2 * a_2 + i_2));
             box->n = py::small(a_2 * i_2 - a_2 * a_2 - i_2);
             total_2 += py::mod64(i_2, 3) != 0 ? Int(a_2 * a_2 * i_2 + 1)
-                    : py::small(py::floordiv64(a_2 * i_2 * 2, 5));  SNK_KEEP(total_2);
+                    : py::small(py::floordiv64(a_2 * i_2 * 2, 5));
         }
-        total = total_2;  SNK_KEEP(total);
+        total = total_2;
     } else {
-        for (std::int64_t i = 0; i < 300; i++) {  SNK_GC();
+        for (std::int64_t i = 0; i < 300; i++) {  SNK_GC_WITH(x, box, total, kept);
             kept.append(Int(py::Wide(a) * a + i));
             box->n = py::stored<Int>(box, Int(py::Wide(a) * i - py::Wide(a) * a - i));
             total += py::mod64(i, 3) != 0 ? Int(py::Wide(a) * a * i + 1)
-                    : Int(py::floordiv(py::Wide(a) * i * 2, 5));  SNK_KEEP(total);
+                    : Int(py::floordiv(py::Wide(a) * i * 2, 5));
         }
     }
     // L59: print(len(kept), kept[0], kept[299], box.n, sum(kept) % 1000000007)
-    Int snk_u = py::len(kept);  SNK_KEEP(snk_u);
+    Int snk_u = py::len(kept);
     Int item_1{};
-    SNK_REQUIRE(kept.item(0, item_1), 59);  SNK_KEEP(item_1);
+    SNK_REQUIRE(kept.item(0, item_1), 59);
     Int item_2{};
-    SNK_REQUIRE(kept.item(299, item_2), 59);  SNK_KEEP(item_2);
+    SNK_REQUIRE(kept.item(299, item_2), 59);  SNK_ROOTS(box, total, kept, snk_u, item_1, item_2);
     py::print(snk_u, item_1, item_2, box->n, py::list_sum(kept) % 1000000007);
             SNK_DROP(box, kept); SNK_CHECK_GC(59);
     return total;
@@ -280,8 +279,7 @@ void huge(Int x)
 // L79: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 79, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (list<Int>) values, (Int) x, (Int) y);
+    SNK_DEF("main", 79, void);  SNK_ROOTS((py::stack<Box>) box_obj, (list<Int>) values, (Int) x);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     list<Int> values{0, 1, 2, 3, 97, 2147483647, std::int64_t{2147483648}, std::int64_t{4294967297},
@@ -296,7 +294,7 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};  SNK_KEEP(values);
     for (Int x : values) {  SNK_KEEP(x); SNK_GC_POLL(82);
-        for (Int y : values) {  SNK_KEEP(y); SNK_GC_POLL(83);
+        for (Int y : values) {  SNK_GC_WITH(y); SNK_POLL(83);
             int_wide::one(x, y);  SNK_CHECK(84);
             int_wide::several(x, y);  SNK_CHECK(85);
             int_wide::small(x, y);  SNK_CHECK(86);
@@ -319,7 +317,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    int_wide::main();  SNK_CHECK_GC(94);
+    int_wide::main();  SNK_CHECK(94);
 }
 
 // The module's initialisation (int_wide.py's top): it runs once, at the first import of the module

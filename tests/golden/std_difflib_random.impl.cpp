@@ -90,8 +90,7 @@ Any look(Any s)
     static constinit const py::dyn::Site site_real_quick_ratio_1{"real_quick_ratio"};
             SNK_ROOTS(s, (Any) tmp_1, (Int) tmp_2, (Int) lo, (Any) tmp_3, (Int) tmp_4, (Int) blo,
                     (Any) m, (Any) tmp_5, (list<Any>) comp, (Any) x, (Any) tmp_6,
-                    (py::dyn::Loop) loop_1, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_13,
-                    (Any) tmp_14, (Any) tmp_17, (Any) tmp_18, (Any) tmp_21);
+                    (py::dyn::Loop) loop_1, (Any) tmp_8, (Any) tmp_9, (Any) tmp_13, (Any) tmp_17);
     // L17: lo = r.randrange(len(s.a) + 1)
     Any tmp_1 = py::dyn::is_exactly<::snk::difflib::Match>(s)
             ? py::box(py::dyn::as_a<::snk::difflib::Match>(s)->a)
@@ -135,26 +134,26 @@ Any look(Any s)
     Any tmp_9 = py::dyn::callmethod(site_get_opcodes_1, s, {});  SNK_KEEP(tmp_9); SNK_CHECK(23);
     Any tmp_10 = py::dyn::is_exactly_plainly<::snk::difflib::SequenceMatcher>(s)
             ? py::box(py::dyn::as_a<::snk::difflib::SequenceMatcher>(s)->ratio())
-            : py::dyn::callmethod(site_ratio_1, s, {});  SNK_KEEP(tmp_10); SNK_CHECK_GC(24);
-    double tmp_11 = py::dyn::to_float(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(24);
+            : py::dyn::callmethod(site_ratio_1, s, {});  SNK_CHECK(24); SNK_GC_WITH(tmp_10);
+    double tmp_11 = py::dyn::to_float(tmp_10);  SNK_CHECK(24);
     double tmp_12 = py::round_float_digits(tmp_11, 6);  SNK_CHECK_GC(24);
     Any tmp_13 = py::box(
             py::line_arg(tmp_12));  SNK_KEEP(tmp_13); SNK_GC();
     Any tmp_14 = py::dyn::is_exactly_plainly<::snk::difflib::SequenceMatcher>(s)
             ? py::box(py::dyn::as_a<::snk::difflib::SequenceMatcher>(s)->quick_ratio())
-            : py::dyn::callmethod(site_quick_ratio_1, s, {});  SNK_KEEP(tmp_14); SNK_CHECK_GC(25);
-    double tmp_15 = py::dyn::to_float(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK(25);
+            : py::dyn::callmethod(site_quick_ratio_1, s, {});  SNK_CHECK(25); SNK_GC_WITH(tmp_14);
+    double tmp_15 = py::dyn::to_float(tmp_14);  SNK_CHECK(25);
     double tmp_16 = py::round_float_digits(tmp_15, 6);  SNK_CHECK_GC(25);
     Any tmp_17 = py::box(
             py::line_arg(tmp_16));  SNK_KEEP(tmp_17); SNK_GC();
     Any tmp_18 = py::dyn::is_exactly_plainly<::snk::difflib::SequenceMatcher>(s)
             ? py::box(py::dyn::as_a<::snk::difflib::SequenceMatcher>(s)->real_quick_ratio())
             : py::dyn::callmethod(site_real_quick_ratio_1, s, {});
-            SNK_KEEP(tmp_18); SNK_DROP(s); SNK_CHECK_GC(26);
-    double tmp_19 = py::dyn::to_float(tmp_18);  SNK_DROP(tmp_18); SNK_CHECK(26);
+            SNK_DROP(s); SNK_CHECK(26); SNK_GC_WITH(tmp_18);
+    double tmp_19 = py::dyn::to_float(tmp_18);  SNK_CHECK(26);
     double tmp_20 = py::round_float_digits(tmp_19, 6);  SNK_CHECK_GC(26);
     Any tmp_21 = py::box(
-            py::line_arg(tmp_20));  SNK_KEEP(tmp_21); SNK_GC();
+            py::line_arg(tmp_20));  SNK_GC_WITH(tmp_21);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{
             tmp_5, tmp_8,
             tmp_9, tmp_13, tmp_17, tmp_21});
@@ -163,16 +162,15 @@ Any look(Any s)
 // L30: def note(value):
 void note(Any value)
 {
-    SNK_DEF("note", 30, void);
-    SNK_ROOTS(value, (str) tmp_1, (py::shadow::ErasedWide) held, (str) c);
+    SNK_DEF("note", 30, void);  SNK_ROOTS(value, (str) tmp_1);
 
     // L32: for c in repr(value):
     //          total = (total * 131 + ord(c)) % 1000000007
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(value));
-            SNK_KEEP(tmp_1); SNK_DROP(value); SNK_CHECK_GC(32);
+            SNK_KEEP(tmp_1); SNK_DROP(value); SNK_CHECK(32);
     {
-        auto&& held = tmp_1.chars();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(32);
+        auto held = tmp_1.chars();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(32);
             // L33: total = (total * 131 + ord(c)) % 1000000007
             Int tmp_2 = std_difflib_random::total * 131;
             Int tmp_3 = py::ord(c);  SNK_CHECK(33);
@@ -223,26 +221,23 @@ void snk_h_top()
                     (Any) isjunk_1, (str) a_4, (Any) tmp_2, (str) b_3,
                     (::snk::difflib::SequenceMatcher*) sequencematcher_3, (Any) isjunk_2, (Any) a_6,
                     (str) b_4, (Any) tmp_3, (::snk::difflib::SequenceMatcher*) sequencematcher_4,
-                    (Any) isjunk_3, (list<Any>) comp, (str) a_7, (py::shadow::ErasedWide) held,
-                    (str) c, (Int) tmp_4, (Any) a_8, (list<Any>) comp_2, (str) b_5,
-                    (py::shadow::ErasedWide) held_2, (str) c_2, (Int) tmp_5, (Any) b,
-                    (::snk::difflib::SequenceMatcher*) sequencematcher_5, (Int) i_1,
-                    (py::shadow::ErasedWide) held_3, (Any) isjunk_4, (str) text_3, (Any) a_9,
-                    (str) text_4, (Any) b_6, (::snk::difflib::SequenceMatcher*) sequencematcher_6,
-                    (Any) s_1, (Any) tmp_6, (Any) held52, (Any) s_2, (Any) tmp_7, (Int) held52_2,
-                    (Any) s_3, (Any) look_6, (Any) held52_3, (Any) s_4, (Any) tmp_8, (str) text_5,
-                    (Any) look_7, (::snk::difflib::SequenceMatcher*) sequencematcher_7,
-                    (list<Any>) comp_3, (Any) m),
-                    ((Any) s_6, (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) s_7,
-                    (Any) tmp_13, (Any) tmp_15,
+                    (Any) isjunk_3, (list<Any>) comp, (str) a_7, (Any) a_8, (list<Any>) comp_2,
+                    (str) b_5, (Any) b, (::snk::difflib::SequenceMatcher*) sequencematcher_5,
+                    (Int) i_1, (py::shadow::ErasedWide) held_3, (Any) isjunk_4, (str) text_3,
+                    (Any) a_9, (str) text_4, (Any) b_6,
+                    (::snk::difflib::SequenceMatcher*) sequencematcher_6, (Any) s_1, (Any) tmp_6,
+                    (Any) held52, (Any) s_2, (Any) tmp_7, (Int) held52_2, (Any) s_3, (Any) look_6,
+                    (Any) held52_3, (Any) s_4, (Any) tmp_8, (str) text_5, (Any) look_7,
+                    (::snk::difflib::SequenceMatcher*) sequencematcher_7, (list<Any>) comp_3,
+                    (Any) m, (Any) s_6, (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) snk_u,
+                    (Any) s_7, (Any) tmp_13), ((Any) tmp_15,
                     (::snk::difflib::SequenceMatcher*) sequencematcher_8, (Any) s_8, (Any) held59,
                     (Any) s_9, (Any) held59_2, (Any) s_10, (Any) held59_3, (Any) s_11, (Any) tmp_16,
-                    (Any) held59_4, (list<str>) get_close_matches_1, (Int) sum_of_comp,
-                    (str) ZuZu62_7, (list<Any>) comp_4, (str) text_6, (Any) a_10,
-                    (list<Any>) comp_5, (str) text_7, (Any) b_7,
+                    (Any) held59_4, (Int) sum_of_comp, (str) ZuZu62_7, (list<Any>) comp_4,
+                    (Any) a_10, (list<Any>) comp_5,
                     (::snk::difflib::unified_diff*) unified_diff_1));
 
-    ::snk::difflib::snk_h_init();  SNK_GC();
+    ::snk::difflib::snk_h_init();
     ::snk::random::snk_h_init();  SNK_CHECK(6);
     std_difflib_random::s = py::stored_global<Any>(py::dyn::unbound());
     std_difflib_random::snk_h_set_s = false;
@@ -250,7 +245,7 @@ void snk_h_top()
     // L8: r = random.Random(5)
     ::snk::random::Random* random_1 =
             py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::some, 5});
-            SNK_KEEP(random_1); SNK_CHECK_GC(8);
+            SNK_KEEP(random_1); SNK_CHECK(8);
     std_difflib_random::r = py::stored_global<::snk::random::Random*>(random_1);  SNK_CHECK(8);
     std_difflib_random::total = 0;
 
@@ -287,7 +282,7 @@ void snk_h_top()
                     SNK_KEEP(look_1); SNK_CHECK(38);
             std_difflib_random::note(look_1);  SNK_CHECK(38);
             // L39: note(look(difflib.SequenceMatcher(lambda c: c == "a", a, b)))
-            Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+            Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] = {{"c", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -339,9 +334,9 @@ void snk_h_top()
             list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             str a_7 = std_difflib_random::a;  SNK_KEEP(a_7); SNK_DROP(a);
             {
-                auto&& held = a_7.chars();  SNK_KEEP(held);
-                for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(42);
-                    Int tmp_4 = py::ord(c);  SNK_KEEP(tmp_4); SNK_CHECK(42);
+                auto held = a_7.chars();
+                for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(42);
+                    Int tmp_4 = py::ord(c);  SNK_CHECK(42);
                     comp.append(py::box(tmp_4));  SNK_CHECK(42);
                 }
             }
@@ -349,9 +344,9 @@ void snk_h_top()
             list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             str b_5 = std_difflib_random::b;  SNK_KEEP(b_5);
             {
-                auto&& held_2 = b_5.chars();  SNK_KEEP(held_2);
-                for (str c_2 : held_2) {  SNK_KEEP(c_2); SNK_GC_POLL(42);
-                    Int tmp_5 = py::ord(c_2);  SNK_KEEP(tmp_5); SNK_CHECK(42);
+                auto held_2 = b_5.chars();
+                for (str c_2 : held_2) {  SNK_GC_WITH(held_2, c_2); SNK_POLL(42);
+                    Int tmp_5 = py::ord(c_2);  SNK_CHECK(42);
                     comp_2.append(py::box(tmp_5));  SNK_CHECK(42);
                 }
             }
@@ -463,7 +458,7 @@ void snk_h_top()
     double tmp_14 = py::dyn::to_float(tmp_13);  SNK_CHECK(57);
     py::print(snk_u, tmp_14);  SNK_CHECK_GC(57);
     // L58: s = difflib.SequenceMatcher(lambda x: x == " ", " abcd", "abcd abcd")
-    Any tmp_15 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_15 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -496,8 +491,8 @@ void snk_h_top()
     list<str> get_close_matches_1 = ::snk::difflib::get_close_matches("appel",
             py::box(list<Any>{py::box(str("ape")), py::box(str("apple")), py::box(str("peach")),
             py::box(str("puppy")), py::box(str("appeal"))}), 3, 0.6);
-            SNK_KEEP(get_close_matches_1); SNK_CHECK_GC(60);
-    py::print(get_close_matches_1);  SNK_DROP(get_close_matches_1); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(get_close_matches_1);
+    py::print(get_close_matches_1);  SNK_CHECK_GC(60);
     // L61: print(
     //          sum(
     //              1
@@ -518,8 +513,8 @@ void snk_h_top()
     for (std::int64_t ZuZu65_12 = 0; ZuZu65_12 < 300; ) {  SNK_GC_POLL(65);
         const std::int64_t ZuZu65_12_end_1 = py::range_block_end(ZuZu65_12, 300, 1);
         for (; ZuZu65_12 < ZuZu65_12_end_1; ZuZu65_12++) {  SNK_GC();
-            str text_6 = std_difflib_random::text(3, "abcd");  SNK_KEEP(text_6); SNK_CHECK(65);
-            comp_4.append(py::box(text_6));  SNK_DROP(text_6); SNK_CHECK(65);
+            str text_6 = std_difflib_random::text(3, "abcd");  SNK_CHECK(65);
+            comp_4.append(py::box(text_6));  SNK_CHECK(65);
         }
     }
     Any a_10 = py::box(comp_4);  SNK_KEEP(a_10); SNK_DROP(comp_4); SNK_GC();
@@ -527,19 +522,19 @@ void snk_h_top()
     for (std::int64_t ZuZu65_43 = 0; ZuZu65_43 < 300; ) {  SNK_GC_POLL(65);
         const std::int64_t ZuZu65_43_end_1 = py::range_block_end(ZuZu65_43, 300, 1);
         for (; ZuZu65_43 < ZuZu65_43_end_1; ZuZu65_43++) {  SNK_GC();
-            str text_7 = std_difflib_random::text(3, "abcd");  SNK_KEEP(text_7); SNK_CHECK(65);
-            comp_5.append(py::box(text_7));  SNK_DROP(text_7); SNK_CHECK(65);
+            str text_7 = std_difflib_random::text(3, "abcd");  SNK_CHECK(65);
+            comp_5.append(py::box(text_7));  SNK_CHECK(65);
         }
     }
-    Any b_7 = py::box(comp_5);  SNK_KEEP(b_7); SNK_DROP(comp_5); SNK_GC();
+    Any b_7 = py::box(comp_5);  SNK_DROP(comp_5); SNK_GC_WITH(b_7);
     ::snk::difflib::unified_diff* unified_diff_1 =
             py::make<::snk::difflib::unified_diff>(a_10, b_7, "", "", "", "", 3, "\n");
-            SNK_KEEP(unified_diff_1); SNK_DROP(a_10, b_7);
+            SNK_KEEP(unified_diff_1); SNK_DROP(a_10);
     SNK_TRY {
         while (unified_diff_1->snk_h_next(ZuZu62_7)) {  SNK_KEEP(ZuZu62_7); SNK_GC_POLL(62);
             sum_of_comp += 1;  SNK_KEEP(sum_of_comp);
         }
-                SNK_KEEP(ZuZu62_7); SNK_CHECK(62);
+                SNK_CHECK(62);
     } SNK_FINALLY {
         py::close_generator(unified_diff_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(ZuZu62_7, unified_diff_1); SNK_PASS();

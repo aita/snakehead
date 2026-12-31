@@ -35,12 +35,12 @@ file dynamic_copies_by_name.impl.cpp dynamic_copies_by_name.py
 67 13 return self.v * k
 f 36 69 11 scaled
 72 4 import operator
-81 16 b = Box(3)
-84 17 print(b.scaled(2), b.scaled(0.5))
-90 18 print(operator.methodcaller("scaled", 2)(b), getattr(b, "scaled")(1.5))
-f 73 102 1 <module>
-106 4 import operator
-g 149
-150 4 import operator
-g 152
-153 4 import operator
+78 16 b = Box(3)
+83 17 print(b.scaled(2), b.scaled(0.5))
+89 18 print(operator.methodcaller("scaled", 2)(b), getattr(b, "scaled")(1.5))
+f 73 101 1 <module>
+105 4 import operator
+g 148
+149 4 import operator
+g 151
+152 4 import operator

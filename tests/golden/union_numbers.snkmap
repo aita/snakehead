@@ -5,59 +5,59 @@ file union_numbers.impl.cpp union_numbers.py
 g 34
 g 46
 52 12 def __add__(self, o: "Vec") -> "Vec":
-60 13 return Vec(self.x + o.x, self.y + o.y)
-f 53 65 12 __add__
-68 15 def scale(self, k: int | float) -> "Vec":
-74 16 return Vec(self.x * k, k * self.y)
-f 69 78 15 scale
-81 18 def grow(self) -> None:
-121 19 self.x += 1
-124 20 self.y *= 0.5
-f 82 127 18 grow
-130 23 def ops(a: int | float, b: int | float) -> list[int | float]:
-140 24 return [a + b, a - b, a * b, a / b, a // b, a % b, -a, +a, a**2, abs(a), 1 - a, a * 2.0]
-f 131 167 23 ops
-170 27 def tests(a: int | float, b: int | float) -> list[bool]:
-175 28 return [a < b, a <= b, a == b, a != b, a > b, a >= b, a < 1, 0 < a < 10, bool(a), not a]
-f 171 221 27 tests
-224 31 def total(xs: list[int | float]) -> int | float:
-228 32 t: int | float = 0
-230 33 for x in xs:
-231 34 t += x
-236 35 while t > 100:
-241 36 t = t / 2
-244 37 return t
-f 225 245 31 total
-248 40 def main() -> None:
-265 41 v = Vec(1, 2.5) + Vec(2, 1)
-269 42 v.grow()
-271 43 print(v, v.scale(2), v.scale(0.5))
-276 44 pairs: list[tuple[int | float, int | float]] = [(7, 2), (7, 2.0), (-7.5, 2), (2**80, 3), (2**80, 0.5), (0.5, 0.25)]
-302 45 for a, b in pairs:
-305 46 print(ops(a, b), tests(a, b))
-311 47 print([a ** b for a, b in pairs[:3]])
-324 48 print([(int(a), float(b)) for a, b in pairs])
-338 49 print(total([1, 2, 3]), total([1, 2.5]), total([500, 1]), total([]))
-359 50 try:
-361 51 print(ops(1, 0))
-l 360 365
-367 53 print(e)
-l 366 369
-370 54 try:
-372 55 print(ops(2**2000, 0.5))
-l 371 383
-385 57 print(e)
-l 384 387
-391 59 print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a, 1) for a, b in pairs])
-436 60 print([divmod(a, b) for a, b in pairs[:3]], sum([a for a, b in pairs]), [half(a) for a, b in pairs])
-f 249 467 40 main
-470 63 def half(x: float) -> float:
-472 64 return x / 2
-476 67 main()
-f 477 481 1 <module>
-g 534
-535 67 main()
-g 538
-539 67 main()
-g 542
-543 67 main()
+58 13 return Vec(self.x + o.x, self.y + o.y)
+f 53 62 12 __add__
+65 15 def scale(self, k: int | float) -> "Vec":
+70 16 return Vec(self.x * k, k * self.y)
+f 66 73 15 scale
+76 18 def grow(self) -> None:
+116 19 self.x += 1
+119 20 self.y *= 0.5
+f 77 122 18 grow
+125 23 def ops(a: int | float, b: int | float) -> list[int | float]:
+135 24 return [a + b, a - b, a * b, a / b, a // b, a % b, -a, +a, a**2, abs(a), 1 - a, a * 2.0]
+f 126 162 23 ops
+165 27 def tests(a: int | float, b: int | float) -> list[bool]:
+170 28 return [a < b, a <= b, a == b, a != b, a > b, a >= b, a < 1, 0 < a < 10, bool(a), not a]
+f 166 216 27 tests
+219 31 def total(xs: list[int | float]) -> int | float:
+223 32 t: int | float = 0
+225 33 for x in xs:
+226 34 t += x
+231 35 while t > 100:
+236 36 t = t / 2
+239 37 return t
+f 220 240 31 total
+243 40 def main() -> None:
+260 41 v = Vec(1, 2.5) + Vec(2, 1)
+264 42 v.grow()
+266 43 print(v, v.scale(2), v.scale(0.5))
+271 44 pairs: list[tuple[int | float, int | float]] = [(7, 2), (7, 2.0), (-7.5, 2), (2**80, 3), (2**80, 0.5), (0.5, 0.25)]
+297 45 for a, b in pairs:
+300 46 print(ops(a, b), tests(a, b))
+306 47 print([a ** b for a, b in pairs[:3]])
+319 48 print([(int(a), float(b)) for a, b in pairs])
+332 49 print(total([1, 2, 3]), total([1, 2.5]), total([500, 1]), total([]))
+353 50 try:
+355 51 print(ops(1, 0))
+l 354 359
+361 53 print(e)
+l 360 363
+364 54 try:
+366 55 print(ops(2**2000, 0.5))
+l 365 377
+379 57 print(e)
+l 378 381
+385 59 print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a, 1) for a, b in pairs])
+430 60 print([divmod(a, b) for a, b in pairs[:3]], sum([a for a, b in pairs]), [half(a) for a, b in pairs])
+f 244 461 40 main
+464 63 def half(x: float) -> float:
+466 64 return x / 2
+470 67 main()
+f 471 475 1 <module>
+g 528
+529 67 main()
+g 532
+533 67 main()
+g 536
+537 67 main()

@@ -35,19 +35,19 @@ std::pair<Int, Int> through(list<Int> xs, Int n)
     bool returning = false;
     std::int64_t i = 0;
     Int last = -1;
-    Int t = 0;  SNK_ROOTS(xs, n, result, last, t);
+    Int t = 0;
     SNK_TRY {
-        while (py::small(i) < n) {  SNK_GC_POLL(15);
+        while (py::small(i) < n) {  SNK_GC_WITH(xs, n, result, last, t); SNK_POLL(15);
             // L16: last = xs[i] * 3 + 1
             Int item_1{};
             SNK_REQUIRE(xs.item(i, item_1), 16);
-            last = py::own::add<1>(item_1 * 3, Int(1));  SNK_KEEP(last);
+            last = py::own::add<1>(item_1 * 3, Int(1));
             t += py::own::sub<1>(last * py::small(i),
-                    py::small(static_cast<std::int64_t>(last.low_bits() & 7ULL)));  SNK_KEEP(t);
+                    py::small(static_cast<std::int64_t>(last.low_bits() & 7ULL)));
             i += 1;
         }
     } SNK_EXCEPT(IndexError) {
-        result = std::pair<Int, Int>{i, last};  SNK_KEEP(result);
+        result = std::pair<Int, Int>{i, last};
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -273,7 +273,7 @@ std::pair<Int, Int> drain(list<Int> xs, Int k)
         if (!(tmp_1 > 0))
             break;  SNK_POLL(71);
         py::replace(y, py::own::add<1>(t * k, Int(7)));  SNK_KEEP(y);
-        t += py::own::add<3>(py::own::sub<3>(y * 3, py::rshift(y, Int(2))), k * 5);  SNK_KEEP(t);
+        t += py::own::add<3>(py::own::sub<3>(y * 3, py::rshift(y, Int(2))), k * 5);
         t -= static_cast<std::int64_t>(y.low_bits() & 63ULL) * 9;  SNK_KEEP(t);
     }
     return {t, py::len(xs)};
@@ -393,18 +393,15 @@ void snk_h_top()
 
     dynamic_loops_within_bounds::total = 0;
             SNK_ROOTS((std::pair<Int, Int>) made_1, (std::pair<Int, Int>) made_2,
-                    (std::pair<Int, Int>) made_3, (bytearray) tmp_1, (list<Int>) comp,
-                    (bytes) tmp_2, (Int) pixels_1, (list<Int>) comp_2, (bytes) tmp_3,
-                    (Int) pixels_2, (py::shadow::ErasedWide) held, (Int) a_item_1,
-                    (py::shadow::ErasedWide) held_2, (Int) b_item_1, (Int) a_1, (Int) b_1,
-                    (std::tuple<Int, Int, Int>) after_1, (Int) steps_1,
-                    (std::pair<Int, Int>) through_1, (std::pair<Int, Int>) through_2,
-                    (std::pair<Int, Int>) through_3, (py::shadow::ErasedWide) held_3,
-                    (Int) k_item_1);
+                    (std::pair<Int, Int>) made_3, (Int) pixels_1, (Int) pixels_2,
+                    (py::shadow::ErasedWide) held, (Int) a_item_1, (py::shadow::ErasedWide) held_2,
+                    (Int) b_item_1, (Int) a_1, (Int) b_1, (std::tuple<Int, Int, Int>) after_1,
+                    (Int) steps_1, (std::pair<Int, Int>) through_1, (std::pair<Int, Int>) through_2,
+                    (py::shadow::ErasedWide) held_3, (Int) k_item_1);
     // L99: print(made(5, 1.5), made(5, 2.0**60), made(4, 1e300), made(0, 2.0))
 
     std::pair<Int, Int> made_1 = dynamic_loops_within_bounds::made(5, 1.5);
-            SNK_KEEP(made_1); SNK_CHECK_GC(99);
+            SNK_KEEP(made_1); SNK_CHECK(99);
     double fpow_1{};
     SNK_REQUIRE(py::fpow(2.0, 60.0, fpow_1), 99);  SNK_GC();
     std::pair<Int, Int> made_2 = dynamic_loops_within_bounds::made(5, fpow_1);
@@ -414,25 +411,23 @@ void snk_h_top()
     std::pair<Int, Int> made_4 = dynamic_loops_within_bounds::made(0, 2.0);  SNK_CHECK(99);
     py::print(made_1, made_2, made_3, made_4);  SNK_DROP(made_1, made_2, made_3); SNK_CHECK_GC(99);
     // L100: screen = bytearray(64)
-    bytearray tmp_1 = bytearray::of_count(64);  SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
-    dynamic_loops_within_bounds::screen = py::stored_global<bytearray>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(100);
+    bytearray tmp_1 = bytearray::of_count(64);  SNK_CHECK(100); SNK_GC_WITH(tmp_1);
+    dynamic_loops_within_bounds::screen = py::stored_global<bytearray>(tmp_1);  SNK_CHECK(100);
     // L101: print(pixels(screen, bytes(range(64)), -2, 8, 3 << 16, 70000, 8, 1, 300), screen.hex())
-    list<Int> comp = py::range_list(0, 64, 1);  SNK_KEEP(comp); SNK_GC();
-    bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(101);
+    list<Int> comp = py::range_list(0, 64, 1);  SNK_GC_WITH(comp);
+    bytes tmp_2 = bytes::of_ints(comp);  SNK_CHECK(101); SNK_GC_WITH(tmp_2);
     Int pixels_1 = dynamic_loops_within_bounds::pixels(dynamic_loops_within_bounds::screen, tmp_2,
-            -2, 8, 196608, 70000, 8, 1, 300);  SNK_KEEP(pixels_1); SNK_DROP(tmp_2); SNK_CHECK(101);
+            -2, 8, 196608, 70000, 8, 1, 300);  SNK_KEEP(pixels_1); SNK_CHECK(101);
     py::print(pixels_1, dynamic_loops_within_bounds::screen.hex());  SNK_CHECK_GC(101);
     // L102: print(
     //           pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61),
     //         screen.hex()
     //       )
-    list<Int> comp_2 = py::range_list(0, 64, 1);  SNK_KEEP(comp_2); SNK_GC();
-    bytes tmp_3 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_3); SNK_DROP(comp_2); SNK_CHECK_GC(103);
+    list<Int> comp_2 = py::range_list(0, 64, 1);  SNK_GC_WITH(comp_2);
+    bytes tmp_3 = bytes::of_ints(comp_2);  SNK_CHECK(103); SNK_GC_WITH(tmp_3);
     Int pixels_2 = dynamic_loops_within_bounds::pixels(dynamic_loops_within_bounds::screen, tmp_3,
             -2, 8, std::int64_t{4611686018427387895}, std::int64_t{576460752303423488}, 8, 1,
-            std::int64_t{2305843009213693952});
-            SNK_KEEP(pixels_2); SNK_DROP(tmp_3); SNK_CHECK(103);
+            std::int64_t{2305843009213693952});  SNK_KEEP(pixels_2); SNK_CHECK(103);
     py::print(
             py::line_arg(pixels_2), dynamic_loops_within_bounds::screen.hex());  SNK_CHECK_GC(103);
     {
@@ -487,9 +482,8 @@ void snk_h_top()
             3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }())}, 5);
             SNK_KEEP(through_2); SNK_CHECK(110);
     std::pair<Int, Int> through_3 = dynamic_loops_within_bounds::through(list<Int>(), 1);
-            SNK_KEEP(through_3); SNK_CHECK_GC(110);
-    py::print(through_1, through_2, through_3);
-            SNK_DROP(through_1, through_2, through_3); SNK_CHECK_GC(110);
+            SNK_CHECK(110); SNK_GC_WITH(through_3);
+    py::print(through_1, through_2, through_3);  SNK_DROP(through_1, through_2); SNK_CHECK_GC(110);
     {
         auto&& held_3 = list<Int>{3, std::int64_t{2147483648}, std::int64_t{35184372088832},
                 std::int64_t{2305843009213693952}};  SNK_KEEP(held_3);

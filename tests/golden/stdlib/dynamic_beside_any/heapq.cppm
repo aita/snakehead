@@ -71,12 +71,12 @@ template <class T> T heappop(list<T> heap)
     // L40: if len(heap) == 0:
     //          raise IndexError("index out of range")  # CPython's _heapq message
     Int tmp_1 = py::len(heap);  SNK_CHECK(40);
-            SNK_ROOTS_IN(py::ctx(), heap, tmp_1, (T) lastelt, (T) returnitem);
     if (tmp_1 == 0) {
         // L41: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 41);
     }
-    T lastelt = heap.pop();  SNK_KEEP(lastelt); SNK_CHECK(42);
+            SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
+    T lastelt = heap.pop();  SNK_CHECK(42);
     if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);  SNK_CHECK(43);
@@ -197,12 +197,12 @@ template <class T> T _heappop_objects(list<T> heap, fn<bool(T, T)> less)
     // L402: if len(heap) == 0:
     //           raise IndexError("index out of range")  # CPython's _heapq message
     Int tmp_1 = py::len(heap);  SNK_CHECK(402);
-            SNK_ROOTS_IN(py::ctx(), heap, less, tmp_1, (T) lastelt, (T) returnitem);
     if (tmp_1 == 0) {
         // L403: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 403);
     }
-    T lastelt = heap.pop();  SNK_KEEP(lastelt); SNK_CHECK(404);
+            SNK_ROOTS_IN(py::ctx(), heap, less, (T) returnitem);
+    T lastelt = heap.pop();  SNK_CHECK(404);
     if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);  SNK_CHECK(405);
@@ -241,11 +241,11 @@ template <class T> void _siftdown_objects(list<T> heap, Int startpos, Int pos, f
     // L444: size = len(heap)
     Int tmp_1 = py::len(heap);  SNK_CHECK(444);
     std::int64_t size = tmp_1.value();
-            SNK_ROOTS_IN(py::ctx(), heap, startpos, pos, less, (Int) parentpos, (Int) tmp_2);
     if (pos >= py::small(size)) {
         // L446: raise IndexError("index out of range")
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 446);
     }
+            SNK_ROOTS_IN(py::ctx(), heap, startpos, pos, less, (Int) parentpos);
     while (pos > startpos) {
         Int parentpos = py::rshift(pos - 1, Int(1));  SNK_KEEP(parentpos);
         // L449: before = less(heap[pos], heap[parentpos])
@@ -255,7 +255,7 @@ template <class T> void _siftdown_objects(list<T> heap, Int startpos, Int pos, f
         bool before = result_1;
         // L450: if len(heap) != size:
         //           raise RuntimeError("list changed size during iteration")
-        Int tmp_2 = py::len(heap);  SNK_KEEP(tmp_2); SNK_CHECK(450);
+        Int tmp_2 = py::len(heap);  SNK_CHECK(450);
         if (tmp_2 != py::small(size)) {
             // L451: raise RuntimeError("list changed size during iteration")
             SNK_RAISE(py::exception_with<RuntimeError>(
@@ -280,12 +280,11 @@ template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> le
     Int tmp_1 = py::len(heap);  SNK_CHECK(461);
     std::int64_t endpos = tmp_1.value();
     Int startpos = pos;
-            SNK_ROOTS_IN(py::ctx(), heap, pos, less, startpos, (Int) childpos, (T) item_1,
-                    (Int) tmp_2);
     if (pos >= py::small(endpos)) {
         // L464: raise IndexError("index out of range")
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 464);
     }
+            SNK_ROOTS_IN(py::ctx(), heap, pos, less, startpos, (Int) childpos, (T) item_1);
     while (pos < py::small(py::rshift64(endpos, 1))) {
         Int childpos = py::own::add<1>(2 * pos, Int(1));  SNK_KEEP(childpos);
         if (childpos + 1 < py::small(endpos)) {
@@ -300,7 +299,7 @@ template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> le
             }
             // L470: if len(heap) != endpos:
             //           raise RuntimeError("list changed size during iteration")
-            Int tmp_2 = py::len(heap);  SNK_KEEP(tmp_2); SNK_CHECK(470);
+            Int tmp_2 = py::len(heap);  SNK_CHECK(470);
             if (tmp_2 != py::small(endpos)) {
                 // L471: raise RuntimeError("list changed size during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(

@@ -121,7 +121,7 @@ void snk_h_top()
         }
     }
 
-    module_var_augmented_unassigned::inner();  SNK_CHECK_GC(42);
+    module_var_augmented_unassigned::inner();  SNK_CHECK(42);
     module_var_augmented_unassigned::g();  SNK_CHECK(43);
 }
 

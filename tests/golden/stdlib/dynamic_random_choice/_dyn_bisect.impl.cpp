@@ -32,8 +32,7 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
     SNK_LIB_FRAME(Any);
 
     Any mid = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, key, mid, (Any) value_1, (Any) tmp_5,
-                    (Any) value_3, (Any) tmp_10);
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, key, mid, (Any) tmp_5, (Any) tmp_10);
     // L42: if lo < 0:
     //          raise ValueError('lo must be non-negative')
 
@@ -65,7 +64,7 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
             bool tmp_4 = py::dyn::lt(lo, hi);  SNK_CHECK(49);
             if (!tmp_4)
                 break;
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             bool quick_1 = false;
             while (!quick_1) {
                 Any sum_1 = {};
@@ -81,14 +80,13 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
                 quick_1 = true;
                 break;
             }
-                    SNK_KEEP(value_1);
             if (!quick_1) {
                 Any tmp_5 = py::dyn::add(lo, hi);  SNK_KEEP(tmp_5); SNK_CHECK(50);
                 Any tmp_6 = py::dyn::floordiv(tmp_5, py::box(Int(2)));
                         SNK_DROP(tmp_5); SNK_CHECK(50);
-                value_1 = tmp_6;  SNK_KEEP(value_1); SNK_CHECK(50);
+                value_1 = tmp_6;  SNK_CHECK(50);
             }
-            mid = value_1;  SNK_KEEP(mid); SNK_DROP(value_1);
+            mid = value_1;  SNK_KEEP(mid);
             bool value_2;
             bool quick_2 = false;
             while (!quick_2) {
@@ -131,7 +129,7 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
             bool tmp_9 = py::dyn::lt(lo, hi);  SNK_CHECK(56);
             if (!tmp_9)
                 break;
-            Any value_3;  SNK_KEEP(value_3);
+            Any value_3;
             bool quick_3 = false;
             while (!quick_3) {
                 Any sum_2 = {};
@@ -147,14 +145,13 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
                 quick_3 = true;
                 break;
             }
-                    SNK_KEEP(value_3);
             if (!quick_3) {
                 Any tmp_10 = py::dyn::add(lo, hi);  SNK_KEEP(tmp_10); SNK_CHECK(57);
                 Any tmp_11 = py::dyn::floordiv(tmp_10, py::box(Int(2)));
                         SNK_DROP(tmp_10); SNK_CHECK(57);
-                value_3 = tmp_11;  SNK_KEEP(value_3); SNK_CHECK(57);
+                value_3 = tmp_11;  SNK_CHECK(57);
             }
-            mid = value_3;  SNK_KEEP(mid); SNK_DROP(value_3);
+            mid = value_3;  SNK_KEEP(mid);
             // L58: if x < key(a[mid]):
             //          hi = mid
             //      else:

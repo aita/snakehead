@@ -38,9 +38,9 @@ list<Int> again()
 {
     SNK_DEF("again", 13, list<Int>);
 
-    list<Int> g{1};  SNK_ROOTS(g, (Int) x);
-    g = list<Int>();  SNK_KEEP(g); SNK_GC();
-    for (Int x : g) {  SNK_KEEP(x); SNK_GC_POLL(16);
+    list<Int> g{1};
+    g = list<Int>();  SNK_GC_WITH(g);
+    for (Int x : g) {  SNK_GC_WITH(g, x); SNK_POLL(16);
         g.append(x);
     }
     return g;
@@ -53,7 +53,7 @@ void snk_h_top()
 
     // L21: print(none(), again())
 
-    list<Int> none_1 = dynamic_list_over_itself::none();  SNK_KEEP(none_1); SNK_CHECK_GC(21);
+    list<Int> none_1 = dynamic_list_over_itself::none();  SNK_KEEP(none_1); SNK_CHECK(21);
     list<Int> again_1 = dynamic_list_over_itself::again();  SNK_CHECK(21);
     py::print(none_1, again_1);  SNK_DROP(none_1); SNK_CHECK_GC(21);
 }

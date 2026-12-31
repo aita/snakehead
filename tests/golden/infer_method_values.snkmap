@@ -20,13 +20,14 @@ file itertools.cppm ../../stdlib/itertools.py
 385 458 def _take[T](it: Iterator[T]) -> list[T]:
 392 459 for x in it:
 394 460 return [x]
+396 459 for x in it:
 397 461 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file functools.cppm ../../stdlib/functools.py
 53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-59 47 if len(args) > 1:
-61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-65 49 it = iter(iterable)
+57 47 if len(args) > 1:
+59 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+63 49 it = iter(iterable)
 67 50 if len(args) == 1:
 68 51 value = args[0]
 70 53 first = _take(it)
@@ -35,10 +36,12 @@ file functools.cppm ../../stdlib/functools.py
 76 56 value = first[0]
 82 57 for element in it:
 84 58 value = function(value, element)
+86 57 for element in it:
 87 59 return value
 95 62 def _take[T](it: Iterable[T]) -> list[T]:
 102 63 for x in it:
 104 64 return [x]
+106 63 for x in it:
 107 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file infer_method_values.cppm infer_method_values.py
@@ -68,36 +71,36 @@ f 43 50 14 even
 73 31 return n * self.k
 77 60 def __init__(self):
 81 61 self.listeners = []
-f 78 82 60 __init__
-85 63 def on(self, listener):
-89 64 self.listeners.append(listener)
-f 86 90 63 on
-93 66 def emit(self, text):
-97 67 for listener in self.listeners:
-98 68 listener(text)
-f 94 100 66 emit
-103 72 def __init__(self, tag):
-107 73 self.tag = tag
-108 74 self.lines = []
-f 104 109 72 __init__
-112 76 def write(self, line):
-114 77 self.lines.append(self.tag + line)
-118 96 def __init__(self, clicked=None):
-120 97 self.clicked = clicked
-121 98 self.hook = None
-125 100 def click(self, v):
-129 101 if self.clicked is not None:
-131 102 self.clicked(v)
-135 103 if self.hook is not None:
-137 104 self.hook(v)
-f 126 141 100 click
-144 125 def on(self, name, f):
-148 126 self.handlers.setdefault(name, []).append(f)
-f 145 150 125 on
-153 128 def emit(self, name, x):
+f 78 83 60 __init__
+86 63 def on(self, listener):
+90 64 self.listeners.append(listener)
+f 87 91 63 on
+94 66 def emit(self, text):
+98 67 for listener in self.listeners:
+99 68 listener(text)
+f 95 101 66 emit
+104 72 def __init__(self, tag):
+108 73 self.tag = tag
+109 74 self.lines = []
+f 105 110 72 __init__
+113 76 def write(self, line):
+115 77 self.lines.append(self.tag + line)
+119 96 def __init__(self, clicked=None):
+121 97 self.clicked = clicked
+122 98 self.hook = None
+126 100 def click(self, v):
+130 101 if self.clicked is not None:
+132 102 self.clicked(v)
+136 103 if self.hook is not None:
+138 104 self.hook(v)
+f 127 142 100 click
+145 125 def on(self, name, f):
+149 126 self.handlers.setdefault(name, []).append(f)
+f 146 151 125 on
+154 128 def emit(self, name, x):
 158 129 for f in self.handlers.get(name, []):
 162 130 f(x)
-f 154 165 128 emit
+f 155 165 128 emit
 168 34 def apply(g, v):
 172 35 return g(v)
 f 169 173 34 apply

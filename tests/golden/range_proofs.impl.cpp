@@ -714,11 +714,10 @@ void main()
     SNK_DEF("main", 236, void);
     SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1, (py::stack<Bag>) bag_obj_2,
             (Int) steps_1, (Int) steps_2, (Int) from_one_1, (Int) from_one_2, (Int) backwards_1,
-            (Int) backwards_2, (Int) reversed_ranges_1, (Int) reversed_ranges_2, (list<Int>) ys,
-            (Int) rounds_1, (Int) rounds_2, (Int) negative_start_1, (Int) other_list_1,
-            (Int) alias_reassigned_1, (Int) alias_reassigned_2, (Int) first_1, (Bag*) bag,
-            (Int) total_1, (Int) neighbours_1, (Int) aliased_1, (Int) backwards_3, (Int) total_2,
-            (Int) field_of_local_1, (Int) offsets_1, (Int) may_reach_end_1);
+            (Int) reversed_ranges_1, (Int) reversed_ranges_2, (list<Int>) ys, (Int) rounds_1,
+            (Int) negative_start_1, (Int) other_list_1, (Int) alias_reassigned_1,
+            (Int) alias_reassigned_2, (Int) first_1, (Int) total_1, (Int) neighbours_1,
+            (Int) aliased_1, (Int) backwards_3, (Int) offsets_1, (Int) may_reach_end_1);
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
@@ -740,7 +739,7 @@ void main()
     Int backwards_1 = range_proofs::backwards(list<Int>{1, 2, 3});
             SNK_KEEP(backwards_1); SNK_CHECK(239);
     Int backwards_2 = range_proofs::backwards(list<Int>());
-            SNK_KEEP(backwards_2); SNK_CHECK_GC(239);
+            SNK_CHECK(239); SNK_GC_WITH(backwards_2);
     py::print(from_one_1, from_one_2, backwards_1, backwards_2);  SNK_CHECK_GC(239);
     // L240: print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
     Int reversed_ranges_1 = range_proofs::reversed_ranges(list<Int>{1, 2, 3});
@@ -753,7 +752,7 @@ void main()
     range_proofs::smooth(ys);  SNK_CHECK(242);
     // L243: print(ys, rounds([1, 2, 3]), rounds([]))
     Int rounds_1 = range_proofs::rounds(list<Int>{1, 2, 3});  SNK_KEEP(rounds_1); SNK_CHECK(243);
-    Int rounds_2 = range_proofs::rounds(list<Int>());  SNK_KEEP(rounds_2); SNK_CHECK_GC(243);
+    Int rounds_2 = range_proofs::rounds(list<Int>());  SNK_CHECK(243); SNK_GC_WITH(rounds_2);
     py::print(ys, rounds_1, rounds_2);  SNK_DROP(ys); SNK_CHECK_GC(243);
     // L244: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
     Int negative_start_1 = range_proofs::negative_start(list<Int>{1, 2, 3});
@@ -775,19 +774,19 @@ void main()
     Int doubled_then_summed_1 = range_proofs::doubled_then_summed(list<Int>{1, 2, 3});
             SNK_CHECK(246);
     py::print(first_1, doubled_then_summed_1);  SNK_CHECK_GC(246);
-    Bag* bag = py::init(bag_obj.make(), list<Int>{3, 1, 4, 1, 5});  SNK_KEEP(bag); SNK_GC();
+    Bag* bag = py::init(bag_obj.make(), list<Int>{3, 1, 4, 1, 5});  SNK_GC();
     // L248: print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
     Int total_1 = bag->total();  SNK_KEEP(total_1); SNK_CHECK(248);
     Int neighbours_1 = bag->neighbours();  SNK_KEEP(neighbours_1); SNK_CHECK(248);
     Int aliased_1 = bag->aliased();  SNK_KEEP(aliased_1); SNK_CHECK(248);
-    Int backwards_3 = bag->backwards();  SNK_KEEP(backwards_3); SNK_DROP(bag); SNK_CHECK(248);
+    Int backwards_3 = bag->backwards();  SNK_KEEP(backwards_3); SNK_CHECK(248);
     Int total_2 = py::init(bag_obj_1.make(), list<Int>())->total();
-            SNK_KEEP(total_2); SNK_CHECK_GC(248);
+            SNK_CHECK(248); SNK_GC_WITH(total_2);
     py::print(total_1, neighbours_1, aliased_1, backwards_3, total_2);  SNK_CHECK_GC(248);
     // L249: print(field_of_local(Bag([2, 7, 1])))
     Int field_of_local_1 = range_proofs::field_of_local(
             py::init(bag_obj_2.make(), list<Int>{2, 7, 1}));
-            SNK_KEEP(field_of_local_1); SNK_CHECK_GC(249);
+            SNK_CHECK(249); SNK_GC_WITH(field_of_local_1);
     py::print(field_of_local_1);  SNK_CHECK_GC(249);
     // L250: print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
     Int offsets_1 = range_proofs::offsets(list<Int>{1, 4, 9, 16});

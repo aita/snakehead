@@ -26,28 +26,27 @@ constexpr const char* snk_file_ = "str_translate_typed.py";
 // str_translate_typed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) tmp_1, (dict<Int, Optional<Int>>) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_3, (str) tmp_4);
 
     str_translate_typed::text = py::stored_global<str>(
             str(std::string_view("abcabcabc é€a\000b", 18)));  SNK_GC();
     // L6: print(text.translate({97: "X", 98: "", 99: "long", 233: "e", 0: "0"}))
     str tmp_1 = py::str_translate(str_translate_typed::text,
             dict<Int, str>{{97, "X"}, {98, ""}, {99, "long"}, {233, "e"}, {0, "0"}});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(6);
+            SNK_CHECK(6); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(6);
     // L7: print(repr(text.translate(str.maketrans("ab", "ba", "c"))))
     dict<Int, Optional<Int>> tmp_2 = py::str_maketrans("ab", "ba", "c");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
+            SNK_CHECK(7); SNK_GC_WITH(tmp_2);
     str tmp_3 = py::str_translate(str_translate_typed::text, tmp_2);
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(7);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
     py::print(py::repr(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK_GC(7);
     // L8: print("aaa".translate({97: ""}) == "", "abab".translate({97: 98, 98: 97}))
     str tmp_4 = py::str_translate("aaa", dict<Int, str>{{97, ""}});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(8);
     str tmp_5 = py::str_translate("abab", dict<Int, Int>{{97, 98}, {98, 97}});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(8);
-    py::print(tmp_4 == "", tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(8);
+            SNK_CHECK(8); SNK_GC_WITH(tmp_5);
+    py::print(tmp_4 == "", tmp_5);  SNK_DROP(tmp_4); SNK_CHECK_GC(8);
 }
 
 // The module's initialisation (str_translate_typed.py's top): it runs once, at the first import of

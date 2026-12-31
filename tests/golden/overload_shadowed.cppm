@@ -52,27 +52,22 @@ template <class T> Int count(list<T> x, Int y)
             std::variant<Int, str>{std::in_place_index<1>, "b"},
             std::variant<Int, str>{std::in_place_index<1>, "c"}};
     list<Int> comp;
-            SNK_ROOTS(x, y, mixed, comp, (std::variant<Int, str>) y_2, (list<Int>) texts,
-                    (dict<Int, bool>) comp_2, (std::variant<Int, str>) counted14_49,
-                    (py::shadow::ErasedWide) held, (dict<Int, bool>) is_text,
-                    (fn<bool(std::variant<Int, str>)>) told, (Int) tmp_1,
-                    (py::shadow::ErasedWide) held_2, (Int) tmp_3, (Int) tmp_4);
-    for (std::variant<Int, str> y_2 : mixed) {  SNK_KEEP(y_2); SNK_POLL(13);
-        if (y_2.index() == 1) {  SNK_GC();
+    for (std::variant<Int, str> y_2 : mixed) {  SNK_POLL(13);
+        if (y_2.index() == 1) {  SNK_GC_WITH(x, y, mixed, comp);
             comp.append(1);
         }
     }
-    list<Int> texts = comp;  SNK_KEEP(texts); SNK_DROP(comp);
-    dict<Int, bool> comp_2;  SNK_KEEP(comp_2);
+    list<Int> texts = comp;
+    dict<Int, bool> comp_2;
     std::int64_t count14_49 = 0;
-    for (std::variant<Int, str> counted14_49 : mixed) {  SNK_KEEP(counted14_49); SNK_GC_POLL(14);
+    for (std::variant<Int, str> counted14_49 : mixed) {
+                SNK_GC_WITH(x, y, mixed, comp, texts, comp_2, counted14_49); SNK_POLL(14);
         auto held = std::pair<Int, std::variant<Int, str>>{count14_49, counted14_49};
-                SNK_KEEP(held);
         auto& [i, y_3] = held;
         count14_49 += 1;
         comp_2.set(i, y_3.index() == 1);
     }
-    dict<Int, bool> is_text = comp_2;  SNK_KEEP(is_text); SNK_DROP(comp_2);
+    dict<Int, bool> is_text = comp_2;
     // L15: any_int = any(isinstance(y, int) for y in mixed)
     bool comp_3 = false;
     for (std::variant<Int, str> y_4 : mixed) {  SNK_POLL(15);
@@ -81,20 +76,18 @@ template <class T> Int count(list<T> x, Int y)
             break;
         }
     }
-            SNK_DROP(mixed);
     bool any_int = comp_3;
 
-    fn<bool(std::variant<Int, str>)> told = told_closure_0<T>{};  SNK_KEEP(told);
+    fn<bool(std::variant<Int, str>)> told = told_closure_0<T>{};
 
     // L20: return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if
     //         any_int else 0) + (5 if told("a") else 0) + len(x)
     Int tmp_1 = py::own::add<1>(y * 1000, py::small(py::len(texts).value() * 100));
-            SNK_KEEP(tmp_1); SNK_DROP(texts, y);
 
-    std::int64_t sum_of_comp = 0;
+    std::int64_t sum_of_comp = 0;  SNK_ROOTS(x, is_text, told, tmp_1, (Int) tmp_3);
 
     {
-        auto&& held_2 = is_text.values();  SNK_KEEP(held_2); SNK_GC();
+        auto held_2 = is_text.values();  SNK_GC_WITH(held_2);
 
         for (bool v : held_2) {  SNK_POLL(20);
 
@@ -107,7 +100,7 @@ template <class T> Int count(list<T> x, Int y)
     Int tmp_3 = py::own::add<1>(py::own::add<1>(tmp_1, py::small(tmp_2)),
             any_int ? Int(1) : Int(0));  SNK_KEEP(tmp_3);
     Int tmp_4 = told(std::variant<Int, str>{std::in_place_index<1>, "a"}) ? Int(5) : Int(0);
-            SNK_KEEP(tmp_4); SNK_DROP(told); SNK_GC();
+            SNK_DROP(told); SNK_GC_WITH(tmp_4);
     Int tmp_5 = py::own::add<1>(tmp_3, tmp_4);
     return py::own::add<1>(tmp_5, py::len(x));
 }
@@ -138,28 +131,22 @@ template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
             std::variant<Int, str>{std::in_place_index<1>, "b"},
             std::variant<Int, str>{std::in_place_index<1>, "c"}};
     list<Int> comp;
-            SNK_ROOTS(x, y, mixed, comp, (std::variant<Int, str>) y_2, (list<Int>) texts,
-                    (dict<Int, bool>) comp_2, (std::variant<Int, str>) counted14_4100049,
-                    (py::shadow::ErasedWide) held, (dict<Int, bool>) is_text,
-                    (fn<bool(std::variant<Int, str>)>) told, (Int) tmp_1,
-                    (py::shadow::ErasedWide) held_2, (Int) tmp_3, (Int) tmp_4);
-    for (std::variant<Int, str> y_2 : mixed) {  SNK_KEEP(y_2); SNK_POLL(13);
-        if (y_2.index() == 1) {  SNK_GC();
+    for (std::variant<Int, str> y_2 : mixed) {  SNK_POLL(13);
+        if (y_2.index() == 1) {  SNK_GC_WITH(x, y, mixed, comp);
             comp.append(1);
         }
     }
-    list<Int> texts = comp;  SNK_KEEP(texts); SNK_DROP(comp);
-    dict<Int, bool> comp_2;  SNK_KEEP(comp_2);
+    list<Int> texts = comp;
+    dict<Int, bool> comp_2;
     std::int64_t count14_4100049 = 0;
     for (std::variant<Int, str> counted14_4100049 : mixed) {
-                SNK_KEEP(counted14_4100049); SNK_GC_POLL(14);
+                SNK_GC_WITH(x, y, mixed, comp, texts, comp_2, counted14_4100049); SNK_POLL(14);
         auto held = std::pair<Int, std::variant<Int, str>>{count14_4100049, counted14_4100049};
-                SNK_KEEP(held);
         auto& [i, y_3] = held;
         count14_4100049 += 1;
         comp_2.set(i, y_3.index() == 1);
     }
-    dict<Int, bool> is_text = comp_2;  SNK_KEEP(is_text); SNK_DROP(comp_2);
+    dict<Int, bool> is_text = comp_2;
     // L15: any_int = any(isinstance(y, int) for y in mixed)
     bool comp_3 = false;
     for (std::variant<Int, str> y_4 : mixed) {  SNK_POLL(15);
@@ -168,20 +155,18 @@ template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
             break;
         }
     }
-            SNK_DROP(mixed);
     bool any_int = comp_3;
 
-    fn<bool(std::variant<Int, str>)> told = told_closure_1<T>{};  SNK_KEEP(told);
+    fn<bool(std::variant<Int, str>)> told = told_closure_1<T>{};
 
     // L20: return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if
     //         any_int else 0) + (5 if told("a") else 0) + len(x)
     Int tmp_1 = py::own::add<1>(y * 1000, py::small(py::len(texts).value() * 100));
-            SNK_KEEP(tmp_1); SNK_DROP(texts, y);
 
-    std::int64_t sum_of_comp = 0;
+    std::int64_t sum_of_comp = 0;  SNK_ROOTS(x, is_text, told, tmp_1, (Int) tmp_3);
 
     {
-        auto&& held_2 = is_text.values();  SNK_KEEP(held_2); SNK_GC();
+        auto held_2 = is_text.values();  SNK_GC_WITH(held_2);
 
         for (bool v : held_2) {  SNK_POLL(20);
 
@@ -194,7 +179,7 @@ template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
     Int tmp_3 = py::own::add<1>(py::own::add<1>(tmp_1, py::small(tmp_2)),
             any_int ? Int(1) : Int(0));  SNK_KEEP(tmp_3);
     Int tmp_4 = told(std::variant<Int, str>{std::in_place_index<1>, "a"}) ? Int(5) : Int(0);
-            SNK_KEEP(tmp_4); SNK_DROP(told); SNK_GC();
+            SNK_DROP(told); SNK_GC_WITH(tmp_4);
     Int tmp_5 = py::own::add<1>(tmp_3, tmp_4);
     return py::own::add<1>(tmp_5, py::len(x));
 }

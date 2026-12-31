@@ -119,7 +119,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(gc_threads::shared, py::stored_global<list<Node*>>(list<Node*>()));  SNK_GC();
     py::store_global(gc_threads::lock,

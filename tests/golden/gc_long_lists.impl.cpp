@@ -142,10 +142,9 @@ void main()
 {
     SNK_DEF("main", 29, void);
     SNK_ROOTS((list<Item*>) deep, (list<list<str>>) comp, (list<str>) comp_2,
-            (list<list<str>>) texts, (list<Item*>) comp_3, (Int) snk_u, (Int) total_1,
-            (Int) sum_of_comp, (list<str>) row, (str) t);
+            (list<list<str>>) texts, (Int) snk_u);
 
-    list<Item*> deep = gc_long_lists::nest(7, 520);  SNK_KEEP(deep); SNK_CHECK_GC(30);
+    list<Item*> deep = gc_long_lists::nest(7, 520);  SNK_KEEP(deep); SNK_CHECK(30);
     list<list<str>> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
@@ -162,21 +161,22 @@ void main()
         const std::int64_t turn_end_1 = py::range_block_end(turn, 3, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             ::snk::gc::collect(2);  SNK_CHECK(33);
-            list<Item*> comp_3;  SNK_KEEP(comp_3);
-            for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_POLL(34);
+            list<Item*> comp_3;
+            for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_WITH(comp_3); SNK_POLL(34);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 300, 1);
-                for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+                for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp_3);
                     comp_3.append(py::init(py::make<Item>(), py::small(i_2), gc_long_lists::NONE));
                 }
             }
-            list<Item*> junk = comp_3;  SNK_DROP(comp_3);
+            list<Item*> junk = comp_3;
             // L35: print(turn, len(junk), total(deep), sum(len(t) for row in texts for t in row))
             Int snk_u = py::len(junk);  SNK_KEEP(snk_u);
-            Int total_1 = gc_long_lists::total(deep);  SNK_KEEP(total_1); SNK_CHECK(35);
-            Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-            for (list<str> row : texts) {  SNK_KEEP(row); SNK_GC_POLL(35);
-                for (str t : row) {  SNK_KEEP(t); SNK_POLL(35);
-                    sum_of_comp += py::len(t);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+            Int total_1 = gc_long_lists::total(deep);  SNK_CHECK(35);
+            Int sum_of_comp = 0;
+            for (list<str> row : texts) {  SNK_GC_WITH(total_1, sum_of_comp, row); SNK_POLL(35);
+                for (str t : row) {  SNK_POLL(35);
+                    sum_of_comp += py::len(t);
+                            SNK_GC_BIG_WITH(sum_of_comp, total_1, sum_of_comp, row);
                 }
             }
             py::print(turn, snk_u, total_1, sum_of_comp);  SNK_CHECK(35);

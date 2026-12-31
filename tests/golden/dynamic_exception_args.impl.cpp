@@ -115,13 +115,15 @@ void snk_h_top()
     static constinit const py::dyn::Site site_args_4{"args"};
     static constinit const py::dyn::Site site_args_5{"args"};
     static constinit const py::dyn::Site site_args_6{"args"};
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) v_item_1, (Int) f_1, (Any) held23,
-                    (Any) tmp_2, (Any) held23_2, (Int) held23_3, (Any) a_1, (str) held25,
-                    (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held25_2, (Any) tmp_6);
 
     {
-        auto&& held = list<Any>{py::box(Int(0)), py::box(Int(1)), py::box(str("s"))};
-                SNK_KEEP(held); SNK_GC();
+        auto held = list<Any>{py::box(Int(0)), py::box(Int(1)), py::box(str("s"))};
+                SNK_GC_WITH(held);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Any) v_item_1, (Int) f_1, (Any) held23,
+                        (Any) tmp_2, (Any) held23_2, (Int) held23_3, (Any) a_1, (str) held25,
+                        (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held25_2,
+                        (Any) tmp_6);
+                SNK_KEEP(held);
 
         for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
             dynamic_exception_args::v = v_item_1;  SNK_POLL(19);

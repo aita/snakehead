@@ -36,49 +36,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_first_start.cppm threads_first_start.py
 36 9 class Node:
 64 36 def counting(node: Node) -> Iterator[int]:
@@ -96,91 +96,91 @@ c 48 68 36 counting
 98 18 def chain(n: int) -> Node | None:
 102 19 top: Node | None = None
 105 20 for i in range(n):
-118 21 top = Node(i, top)
-129 22 return top
-f 99 130 18 chain
-132 28 def add(n: int) -> int:
-137 29 seen[0] += n
-140 30 start.n += 1
-142 31 return seen[0] + start.n
-f 133 145 28 add
-148 25 def adder(start: Node) -> Callable[[int], int]:
-152 26 seen = [0]
-154 28 def add(n: int) -> int:
-156 33 return add
-f 149 157 25 adder
-160 54 def listed(value: Node | list[Node] | int) -> list[Node]:
-164 55 return value if isinstance(value, list) else []
-f 161 165 54 listed
-168 58 def length() -> int:
-172 59 n = 0
-173 60 node = TOP
-174 61 while node is not None:
+117 21 top = Node(i, top)
+128 22 return top
+f 99 129 18 chain
+131 28 def add(n: int) -> int:
+136 29 seen[0] += n
+139 30 start.n += 1
+141 31 return seen[0] + start.n
+f 132 144 28 add
+147 25 def adder(start: Node) -> Callable[[int], int]:
+151 26 seen = [0]
+153 28 def add(n: int) -> int:
+155 33 return add
+f 148 156 25 adder
+159 54 def listed(value: Node | list[Node] | int) -> list[Node]:
+163 55 return value if isinstance(value, list) else []
+f 160 164 54 listed
+167 58 def length() -> int:
+171 59 n = 0
+172 60 node = TOP
+173 61 while node is not None:
 175 62 n += 1
 176 63 node = node.below
 178 64 return n
-f 169 179 58 length
+f 168 179 58 length
 182 67 def work(k: int) -> None:
-189 69 for i in range(300):
-192 70 with LOCK:
-196 71 LATER.append(Node(i, TOP))
-200 72 TABLE[(i, str(i))].add(1000 + k)
-205 73 ADD(1)
-206 74 BIG += 1
-208 75 if i % 100 == 0:
-210 76 EITHER = [Node(k), *listed(EITHER)]
-229 77 PAIR[1].more["b"].append(i)
-l 194 235
-237 70 with LOCK:
-238 78 if len(LATER) > 50:
-239 79 with LOCK:
-242 80 LATER.clear()
-l 241 243
-245 79 with LOCK:
-f 183 249 67 work
-253 83 def garbage() -> int:
-258 85 return sum(len([Node(i), Node(i + 1)]) for i in range(20000))
-f 254 270 83 garbage
-273 88 def run(threads: int) -> None:
-277 89 started = [Thread(target=work, args=(k,)) for k in range(threads)]
-320 90 for t in started:
-322 91 t.start()
-324 92 for t in started:
-326 93 t.join()
-f 274 328 88 run
-331 96 def main() -> None:
-335 98 kept = TOP
-337 99 held = PAIR[1].more["b"]
-346 100 print(length(), ADD(1), next(COUNT), len(TABLE), TEXT, BIG % 1000)
-354 101 run(4)
-356 102 print(garbage())
-365 104 length(),
-366 103 print(
-368 106 next(COUNT),
-370 107 sum(len(s) for s in TABLE.values()),
-379 103 print(
-380 104 length(),
-381 106 next(COUNT),
-388 110 print(len(held), sum(held), len(listed(EITHER)))
-394 112 TOP = chain(500)
-396 113 run(2)
-398 114 print(garbage())
+188 69 for i in range(300):
+191 70 with LOCK:
+195 71 LATER.append(Node(i, TOP))
+199 72 TABLE[(i, str(i))].add(1000 + k)
+204 73 ADD(1)
+205 74 BIG += 1
+207 75 if i % 100 == 0:
+209 76 EITHER = [Node(k), *listed(EITHER)]
+227 77 PAIR[1].more["b"].append(i)
+l 193 233
+235 70 with LOCK:
+236 78 if len(LATER) > 50:
+237 79 with LOCK:
+240 80 LATER.clear()
+l 239 241
+243 79 with LOCK:
+f 183 247 67 work
+251 83 def garbage() -> int:
+256 85 return sum(len([Node(i), Node(i + 1)]) for i in range(20000))
+f 252 268 83 garbage
+271 88 def run(threads: int) -> None:
+275 89 started = [Thread(target=work, args=(k,)) for k in range(threads)]
+318 90 for t in started:
+320 91 t.start()
+322 92 for t in started:
+324 93 t.join()
+f 272 326 88 run
+329 96 def main() -> None:
+333 98 kept = TOP
+335 99 held = PAIR[1].more["b"]
+344 100 print(length(), ADD(1), next(COUNT), len(TABLE), TEXT, BIG % 1000)
+352 101 run(4)
+354 102 print(garbage())
+363 104 length(),
+364 103 print(
+366 106 next(COUNT),
+368 107 sum(len(s) for s in TABLE.values()),
+377 103 print(
+378 104 length(),
+379 106 next(COUNT),
+386 110 print(len(held), sum(held), len(listed(EITHER)))
+392 112 TOP = chain(500)
+394 113 run(2)
+396 114 print(garbage())
+403 116 length(),
+404 115 print(
 405 116 length(),
-406 115 print(
-407 116 length(),
-408 118 kept.n if kept is not None else -1,
-f 332 409 96 main
-412 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
-420 42 LOCK = Lock()
-424 43 TOP = chain(2000)
-427 44 PAIR: tuple[int, Node] = (1, Node(10))
-432 45 EITHER: Node | list[Node] | int = [Node(20), Node(21)]
-440 46 TABLE: dict[tuple[int, str], set[int]] = {(i, str(i)): {i, i + 1} for i in range(300)}
-449 47 ADD = adder(Node(30))
-455 48 COUNT = counting(Node(40))
-460 49 TEXT = "text " * 3
-462 50 BIG = 1 << 200
-467 51 LATER: list[Node] = []
-470 122 main()
-f 413 471 1 <module>
-475 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
+406 118 kept.n if kept is not None else -1,
+f 330 407 96 main
+410 1 """What the module variables reach before the first thread is started is one thread's own; the first start()
+418 42 LOCK = Lock()
+422 43 TOP = chain(2000)
+425 44 PAIR: tuple[int, Node] = (1, Node(10))
+429 45 EITHER: Node | list[Node] | int = [Node(20), Node(21)]
+435 46 TABLE: dict[tuple[int, str], set[int]] = {(i, str(i)): {i, i + 1} for i in range(300)}
+444 47 ADD = adder(Node(30))
+449 48 COUNT = counting(Node(40))
+452 49 TEXT = "text " * 3
+454 50 BIG = 1 << 200
+459 51 LATER: list[Node] = []
+462 122 main()
+f 411 463 1 <module>
+467 1 """What the module variables reach before the first thread is started is one thread's own; the first start()

@@ -60,17 +60,18 @@ SNK_SMALL Any Money::snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<s
     SNK_DEF("__truediv__", 20, Any);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, o, _dyn_rest, _dyn_named, (Any) rest, (Any) named, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3);
 
-    Any rest = py::box(_dyn_rest);  SNK_KEEP(rest); SNK_GC();
+    Any rest = py::box(_dyn_rest);  SNK_GC_WITH(this, o, _dyn_rest, _dyn_named, rest);
 
-    Any named = py::box(_dyn_named);  SNK_KEEP(named); SNK_GC();
+    Any named = py::box(_dyn_named);  SNK_GC_WITH(this, o, _dyn_rest, _dyn_named, rest, named);
     // L21: return ("div", self.n, o, rest, sorted(named))
-    Any tmp_1 = py::box(str("div"));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(this->n);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_1 = py::box(str("div"));
+            SNK_GC_WITH(this, o, _dyn_rest, _dyn_named, rest, named, tmp_1);
+    Any tmp_2 = py::box(this->n);
+            SNK_GC_WITH(this, o, _dyn_rest, _dyn_named, rest, named, tmp_1, tmp_2);
+            SNK_ROOTS(this, o, _dyn_rest, _dyn_named, rest, named, tmp_1, tmp_2);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {named});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_named, _dyn_rest, named); SNK_CHECK_GC(21);
+            SNK_DROP(_dyn_named, _dyn_rest, named); SNK_CHECK(21); SNK_GC_WITH(tmp_3);
     return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_1, tmp_2, o, rest, tmp_3});
 }
 
@@ -125,23 +126,23 @@ Any Money::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
         }
     }
     SNK_LIB_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, mask, o, more, (Any) _add_1);
-
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
+    SNK_ENTER();
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {  SNK_ROOTS(this, mask, o, more);
         // L11: def __add__(self, o, more=7):
         //          return ("add", self.n, o, more)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Money.__add__() missing 1 required positional argument: 'o'"))), 11);
     }
 
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
-        more = py::box(Int(7));  SNK_KEEP(more); SNK_GC();
+        more = py::box(Int(7));  SNK_GC_WITH(this, mask, o, more);
     }
-            SNK_DROP(mask);
-
+            SNK_ROOTS(this);
     // L11: def __add__(self, o, more=7):
     //          return ("add", self.n, o, more)
-    Any _add_1 = snk_u_ZuZuadd_Zu(o, more);  SNK_KEEP(_add_1); SNK_DROP(more, o); SNK_CHECK_GC(11);
+
+    Any _add_1 = snk_u_ZuZuadd_Zu(o, more);  SNK_CHECK(11); SNK_GC_WITH(_add_1);
     return _add_1;
 }
 
@@ -192,16 +193,15 @@ Any Money::snk_h_dflt_ZuZusub_Zu(Int mask, Any o)
         }
     }
     SNK_LIB_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, mask, o, (Any) _sub_1);
-
+    SNK_ENTER();
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
-        o = py::box(Int(1));  SNK_KEEP(o); SNK_GC();
+        o = py::box(Int(1));  SNK_GC_WITH(this, mask, o);
     }
-            SNK_DROP(mask);
-
+            SNK_ROOTS(this);
     // L14: def __sub__(self, o=1):
     //          return ("sub", self.n, o)
-    Any _sub_1 = snk_u_ZuZusub_Zu(o);  SNK_KEEP(_sub_1); SNK_DROP(o); SNK_CHECK_GC(14);
+
+    Any _sub_1 = snk_u_ZuZusub_Zu(o);  SNK_CHECK(14); SNK_GC_WITH(_sub_1);
     return _sub_1;
 }
 
@@ -252,20 +252,20 @@ Any Coin::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
         }
     }
     SNK_LIB_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, mask, o, more, (Any) _add_1);
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
+    SNK_ENTER();
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {  SNK_ROOTS(this, mask, o, more);
         // L25: def __add__(self, o, more=8):
         //          return ("coin", self.n, o, more)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Coin.__add__() missing 1 required positional argument: 'o'"))), 25);
     }
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
-        more = py::box(Int(8));  SNK_KEEP(more); SNK_GC();
+        more = py::box(Int(8));  SNK_GC_WITH(this, mask, o, more);
     }
-            SNK_DROP(mask);
+            SNK_ROOTS(this);
     // L25: def __add__(self, o, more=8):
     //          return ("coin", self.n, o, more)
-    Any _add_1 = snk_u_ZuZuadd_Zu(o, more);  SNK_KEEP(_add_1); SNK_DROP(more, o); SNK_CHECK_GC(25);
+    Any _add_1 = snk_u_ZuZuadd_Zu(o, more);  SNK_CHECK(25); SNK_GC_WITH(_add_1);
     return _add_1;
 }
 
@@ -294,16 +294,15 @@ SNK_SMALL Any Coin::snk_h_dflt_ZuZusub_Zu(Int mask, Any o)
         }
     }
     SNK_LIB_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, mask, o, (Any) _sub_1);
-
+    SNK_ENTER();
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
-        o = py::box(Int(2));  SNK_KEEP(o); SNK_GC();
+        o = py::box(Int(2));  SNK_GC_WITH(this, mask, o);
     }
-            SNK_DROP(mask);
-
+            SNK_ROOTS(this);
     // L28: def __sub__(self, o=2):
     //          return ("coin sub", self.n, o)
-    Any _sub_1 = snk_u_ZuZusub_Zu(o);  SNK_KEEP(_sub_1); SNK_DROP(o); SNK_CHECK_GC(28);
+
+    Any _sub_1 = snk_u_ZuZusub_Zu(o);  SNK_CHECK(28); SNK_GC_WITH(_sub_1);
     return _sub_1;
 }
 
@@ -366,7 +365,7 @@ void main()
     }
             SNK_DROP(o);
     {
-        auto&& held_2 = list<Any>{py::box(py::init_rooted(py::make<Point>(), 1)),
+        auto&& held_2 = list<Any>{py::box(py::init_fresh(py::make<Point>(), 1)),
                 py::box(py::init(py::make<Money>(), 3))};  SNK_KEEP(held_2); SNK_GC();
         for (Any p : held_2) {  SNK_KEEP(p); SNK_GC_POLL(44);
             // L45: print(p + 2)
@@ -381,7 +380,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_operator_defaults::main();  SNK_CHECK_GC(48);
+    dynamic_operator_defaults::main();  SNK_CHECK(48);
 }
 
 // The module's initialisation (dynamic_operator_defaults.py's top): it runs once, at the first

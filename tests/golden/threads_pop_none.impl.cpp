@@ -35,18 +35,17 @@ SNK_SMALL void Node::init_(Int v)
 // L16: def take(start: Event, out: list[int]) -> None:
 void take(::snk::threading::Event* start, list<Int> out_)
 {
-    SNK_DEF("take", 16, void);  SNK_ROOTS(start, out_, (Int) s, (Optional<Int>) n);
+    SNK_DEF("take", 16, void);  SNK_ROOTS(start, out_, (Int) s);
 
     start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(17);
     std::int64_t got = 0;
     Int s = 0;  SNK_KEEP(s);
     for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();
-        Optional<Int> n = py::load_global(threads_pop_none::NUMBERS).pop_or_none(i);  SNK_KEEP(n);
+        Optional<Int> n = py::load_global(threads_pop_none::NUMBERS).pop_or_none(i);
         if (n != none) {
             got += 1;
             s += *n;  SNK_KEEP(s);
         }
-                SNK_DROP(n);
         Node* node = py::load_global(threads_pop_none::NODES).pop_or_none(py::format("k", i));
         if (node != none) {
             got += 1;
@@ -62,7 +61,7 @@ void take(::snk::threading::Event* start, list<Int> out_)
 void main()
 {
     SNK_DEF("main", 34, void);
-    SNK_ROOTS((::snk::threading::Event*) start, (list<list<Int>>) comp, (list<list<Int>>) outs,
+    SNK_ROOTS((::snk::threading::Event*) start, (list<list<Int>>) outs,
             (list<::snk::threading::Thread*>) comp_2, (list<Int>) out_Zu40_9, (fn<void()>) _call2_1,
             (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
@@ -78,13 +77,13 @@ void main()
         }
     }
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(start); SNK_GC();
-    list<list<Int>> comp;  SNK_KEEP(comp);
+            SNK_KEEP(start);
+    list<list<Int>> comp;
     py::ListNote comp_own_1 = comp.look();
-    for (std::int64_t ZuZu39_28 = 0; ZuZu39_28 < 4; ZuZu39_28++) {  SNK_GC();
+    for (std::int64_t ZuZu39_28 = 0; ZuZu39_28 < 4; ZuZu39_28++) {  SNK_GC_WITH(comp);
         comp.append(list<Int>(), py::Asked{comp_own_1});
     }
-    list<list<Int>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
+    list<list<Int>> outs = comp;  SNK_KEEP(outs);
     list<::snk::threading::Thread*> comp_2 =
             list<::snk::threading::Thread*>::with_room(py::room_of(outs));  SNK_KEEP(comp_2);
     for (list<Int> out_Zu40_9 : outs) {  SNK_KEEP(out_Zu40_9); SNK_GC_POLL(40);
@@ -142,7 +141,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_pop_none::NUMBERS,
             py::stored_global<dict<Int, Int>>(dict<Int, Int>()));  SNK_GC();

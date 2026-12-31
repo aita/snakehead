@@ -15,7 +15,7 @@ f 35 43 11 __eq__
 55 17 return 6
 f 47 56 14 __truediv__
 59 19 def __add__(self, o) -> bool:
-66 20 me: Any = self
+65 20 me: Any = self
 68 21 print(me == o, me.__eq__(o) is NotImplemented)
 74 22 return False
 f 60 75 19 __add__
@@ -39,44 +39,44 @@ f 111 146 59 __eq__
 f 150 164 64 __lt__
 167 67 def __ne__(self, o):
 172 68 me: Any = self
-174 69 r = me.__eq__(o)
-177 70 if r is NotImplemented:
-182 71 return NotImplemented
-188 72 return not r
-f 168 190 67 __ne__
-193 74 def __le__(self, o) -> bool:
-198 75 me: Any = self
-200 76 r = me.__eq__(o)
-203 77 if r is NotImplemented:
-207 78 return False
-209 79 return True
-f 194 210 74 __le__
-213 35 def div(a, b):
-218 36 return a / b
-f 214 221 35 div
-224 35 def div(a, b):
-229 36 return a / b
-f 225 232 35 div
-235 39 def add(a, b):
-240 40 return a + b
-f 236 245 39 add
-248 43 def less(a, b):
-253 44 return a < b
-f 249 256 43 less
-259 82 def eq(a, b):
-267 83 return a == b, a != b, a.__eq__(b), a.__ne__(b)
-f 260 275 82 eq
-278 90 def le(a, b):
-284 91 return a.__le__(b)
-f 279 286 90 le
-289 94 def lt(a, b):
+175 69 r = me.__eq__(o)
+178 70 if r is NotImplemented:
+183 71 return NotImplemented
+189 72 return not r
+f 168 191 67 __ne__
+194 74 def __le__(self, o) -> bool:
+199 75 me: Any = self
+202 76 r = me.__eq__(o)
+205 77 if r is NotImplemented:
+209 78 return False
+211 79 return True
+f 195 212 74 __le__
+215 35 def div(a, b):
+220 36 return a / b
+f 216 223 35 div
+226 35 def div(a, b):
+231 36 return a / b
+f 227 234 35 div
+237 39 def add(a, b):
+242 40 return a + b
+f 238 247 39 add
+250 43 def less(a, b):
+255 44 return a < b
+f 251 258 43 less
+261 82 def eq(a, b):
+269 83 return a == b, a != b, a.__eq__(b), a.__ne__(b)
+f 262 276 82 eq
+279 90 def le(a, b):
+285 91 return a.__le__(b)
+f 280 287 90 le
+290 94 def lt(a, b):
 295 95 try:
 297 96 return a < b
 l 296 301
 303 98 return str(e)
 l 302 305
 306 95 try:
-f 290 307 94 lt
+f 291 307 94 lt
 310 104 def taken(o):
 316 105 return o.__eq__
 f 311 318 104 taken
@@ -91,16 +91,16 @@ f 311 318 104 taken
 414 108 for o in [M(1)]:
 423 109 f = taken(o)
 429 110 print(f(3), f(M(1)))
-f 322 439 1 <module>
-443 0 
-g 511
-g 515
-g 518
-g 521
-g 538
-g 541
-g 563
-g 567
-g 570
-g 574
-g 577
+f 322 438 1 <module>
+442 0 
+g 510
+g 514
+g 517
+g 520
+g 537
+g 540
+g 562
+g 566
+g 569
+g 573
+g 576

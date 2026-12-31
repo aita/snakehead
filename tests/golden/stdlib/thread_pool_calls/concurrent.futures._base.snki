@@ -57,4 +57,4 @@ class DoneAndNotDoneFutures: heap
 def wait[T](fs: Iterator[Future[T]], timeout: float | None, return_when: str) -> DoneAndNotDoneFutures[T]: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError; may allocate
 def DoneAndNotDoneFutures___iter__[T](self: DoneAndNotDoneFutures[T]) -> Iterator[set[Future[T]]]: generator; noalloc; escapes self
 def $init() -> None: may allocate
-cpp-interface fa4f263beeb77cd65f4f221f22e72088
+cpp-interface 5a1a5b64455255182c57e0593faff747

@@ -28,10 +28,10 @@ str same(str s)
     SNK_DEF("same", 6, str);
 
     // L7: return "".join([c for c in s])   # an object of its own
-    list<str> comp;  SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c);
+    list<str> comp;  SNK_ROOTS(s, comp);
     {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(7);
+        auto held = s.chars();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(7);
             comp.append(c);
         }
     }
@@ -75,11 +75,11 @@ SNK_SMALL list<bool> optionals(Optional<str> x, Optional<str> y)
 // L26: def text(n: int) -> str:
 SNK_SMALL str text(Int n)
 {
-    SNK_DEF("text", 26, str);  SNK_ROOTS(n, (str) value_1);
+    SNK_DEF("text", 26, str);  SNK_ROOTS(n);
 
     py::print("text", n);  SNK_CHECK_GC(27);
     // L28: return "a" * n
-    str value_1 = str("a") * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(28);
+    str value_1 = str("a") * n;  SNK_DROP(n); SNK_CHECK(28); SNK_GC_WITH(value_1);
     return value_1;
 }
 

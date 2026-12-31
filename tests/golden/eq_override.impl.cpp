@@ -103,8 +103,8 @@ void run()
 {
     SNK_DEF("run", 33, void);
     SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<B>) b_obj_1,
-            (py::stack<B>) b_obj_2, (py::stack<A>) a_obj_1, (A*) a, (B*) b, (B*) b_1, (B*) b_2,
-            (B*) b_3, (C*) c, (list<A*>) xs, (list<bool>) comp, (A*) x);
+            (py::stack<B>) b_obj_2, (py::stack<A>) a_obj_1, (A*) a, (B*) b, (C*) c, (list<A*>) xs,
+            (list<bool>) comp, (A*) x);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
@@ -120,13 +120,13 @@ void run()
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_GC();
     bool snk_u_2 = py::reflected(static_cast<A*>(b), a,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_GC();
-    B* b_1 = py::init(b_obj.make(), 1, 2);  SNK_KEEP(b_1); SNK_CHECK_GC(36);
+    B* b_1 = py::init(b_obj.make(), 1, 2);  SNK_CHECK_GC(36);
     bool snk_u_3 = py::reflected(b, b_1,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_GC();
-    B* b_2 = py::init(b_obj_1.make(), 1, 3);  SNK_KEEP(b_2); SNK_CHECK_GC(36);
+    B* b_2 = py::init(b_obj_1.make(), 1, 3);  SNK_CHECK_GC(36);
     bool snk_u_4 = py::reflected(b, b_2,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_GC();
-    B* b_3 = py::init(b_obj_2.make(), 1, 3);  SNK_KEEP(b_3); SNK_CHECK_GC(36);
+    B* b_3 = py::init(b_obj_2.make(), 1, 3);  SNK_CHECK_GC(36);
     bool ne_1 = py::reflected(b, b_3,
             [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(36);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, ne_1);  SNK_GC();
@@ -148,7 +148,7 @@ void run()
         comp.append(py::reflected(x, py::init(a_obj_1.make(), 1),
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }));
     }
-            SNK_DROP(a, b, b_1, b_2, b_3, c, xs);
+            SNK_DROP(a, b, c, xs);
     py::print(comp);  SNK_DROP(comp); SNK_GC();
 }
 
@@ -164,7 +164,7 @@ void snk_h_top()
     py::stack<B2> b2_obj_1;  SNK_KEEP(b2_obj_1);
     py::stack<B2> b2_obj_2;  SNK_KEEP(b2_obj_2);
 
-    eq_override::run();  SNK_CHECK_GC(53);
+    eq_override::run();  SNK_CHECK(53);
     // L54: print(A2() == B2(), B2() == B2())
     bool snk_u = py::reflected(a2_obj.make(), b2_obj.make(),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_GC();

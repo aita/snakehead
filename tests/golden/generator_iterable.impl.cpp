@@ -379,7 +379,7 @@ Int snk_h_ov2_total(Iterator<Int>* xs)
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(38);
         n = py::own::add<1>(n, x);  SNK_KEEP(n);
     }
-            SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK_GC(38);
+            SNK_CHECK(38);
     return n;
 }
 
@@ -387,25 +387,25 @@ Int snk_h_ov2_total(Iterator<Int>* xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1, (Int) sum_of_comp,
-            (Int) elt_2, (Iterator<Int>*) generator_2, (Int) ov2_total_1, (Int) max_of_comp,
-            (Int) elt_3, (Iterator<Int>*) generator_3, (std::pair<Int, str>) item50_4,
-            (generator_iterable::lines*) lines_1, (dict<Int, str>) comp_2,
-            (std::pair<Int, str>) item52_11, (generator_iterable::lines*) lines_2,
-            (py::shadow::ErasedWide) held, (list<Int>) comp_3, (std::pair<Int, Int>) item52_38,
-            (generator_iterable::pairs<Int>*) pairs_1, (py::shadow::ErasedWide) held_2,
-            (list<str>) comp_4, (str) elt_4, (generator_iterable::none*) none_1, (list<Int>) comp_5,
-            (Int) elt_5, (Iterator<Int>*) generator_4, (list<Int>) comp_6, (Int) n,
-            (Iterator<Int>*) generator_5, (list<str>) comp_7, (std::pair<Int, str>) item54_47,
-            (generator_iterable::lines*) lines_3, (py::shadow::ErasedWide) held_3);
 
     generator_iterable::tree = py::stored_global<Tree*>(
             py::init(py::make<Tree>(), 1, list<Tree*>{py::init(py::make<Tree>(), 2, list<Tree*>()),
             py::init(py::make<Odd>(), 3, list<Tree*>{py::init(py::make<Tree>(), 4, list<Tree*>()),
             py::init(py::make<Tree>(), 5, list<Tree*>())})}));  SNK_GC();
     // L49: print(list(tree.walk()), sum(tree.walk()), total(tree.walk()), max(tree.walk()))
-    list<Int> comp;  SNK_KEEP(comp);
-    Int elt;  SNK_KEEP(elt);
+    list<Int> comp;
+    Int elt;
+            SNK_ROOTS(comp, elt, (Iterator<Int>*) generator_1, (Int) sum_of_comp, (Int) elt_2,
+                    (Iterator<Int>*) generator_2, (Int) ov2_total_1, (Int) max_of_comp, (Int) elt_3,
+                    (Iterator<Int>*) generator_3, (std::pair<Int, str>) item50_4,
+                    (generator_iterable::lines*) lines_1, (dict<Int, str>) comp_2,
+                    (std::pair<Int, str>) item52_11, (generator_iterable::lines*) lines_2,
+                    (list<Int>) comp_3, (std::pair<Int, Int>) item52_38,
+                    (generator_iterable::pairs<Int>*) pairs_1, (list<str>) comp_4, (str) elt_4,
+                    (generator_iterable::none*) none_1, (list<Int>) comp_5, (Int) elt_5,
+                    (Iterator<Int>*) generator_4, (list<Int>) comp_6, (Int) n,
+                    (Iterator<Int>*) generator_5, (list<str>) comp_7,
+                    (std::pair<Int, str>) item54_47, (generator_iterable::lines*) lines_3);
     Iterator<Int>* walk_1 = generator_iterable::tree->walk();  SNK_CHECK(49);
     Iterator<Int>* generator_1 = walk_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -476,7 +476,7 @@ void snk_h_top()
     generator_iterable::lines* lines_2 = py::make<generator_iterable::lines>("x\ny");
             SNK_KEEP(lines_2);
     while (lines_2->snk_h_next(item52_11)) {  SNK_KEEP(item52_11); SNK_GC_POLL(52);
-        auto held = item52_11;  SNK_KEEP(held);
+        auto held = item52_11;
         auto& [key_of, value_of] = held;
         comp_2.set(key_of, value_of);
     }
@@ -486,7 +486,7 @@ void snk_h_top()
     generator_iterable::pairs<Int>* pairs_1 =
             py::make<generator_iterable::pairs<Int>>(list<Int>{1, 2, 3, 4, 5});  SNK_KEEP(pairs_1);
     while (pairs_1->snk_h_next(item52_38)) {  SNK_KEEP(item52_38); SNK_GC_POLL(52);
-        auto held_2 = item52_38;  SNK_KEEP(held_2);
+        auto held_2 = item52_38;
         auto& [a, b] = held_2;
         comp_3.append(a + b);
     }
@@ -529,7 +529,7 @@ void snk_h_top()
     generator_iterable::lines* lines_3 = py::make<generator_iterable::lines>("p\nq");
             SNK_KEEP(lines_3);
     while (lines_3->snk_h_next(item54_47)) {  SNK_KEEP(item54_47); SNK_GC_POLL(54);
-        auto held_3 = item54_47;  SNK_KEEP(held_3);
+        auto held_3 = item54_47;
         auto& [ZuZu54_37, line] = held_3;
         comp_7.append(line);
     }

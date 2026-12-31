@@ -58,12 +58,14 @@ void main()
     SNK_DEF("main", 26, void);
 
     py::Cell<T*>* local = py::make<py::Cell<T*>>();
-            SNK_ROOTS(local, (py::stack<T>) t_obj, (T*) other, (T*) part_operand, (T*) part_chosen,
-                    (T*) part_operand_2, (T*) part_chosen_2, (T*) part_operand_3,
-                    (T*) part_chosen_3, (T*) part_operand_4, (T*) part_chosen_4,
-                    (fn<bool()>) change, (T*) part_operand_5, (str) snk_u, (T*) part_operand_6);
+            SNK_ROOTS(local, (py::stack<T>) t_obj,
+                    (py::stack<py::fn_object<fn<bool()>, change_closure_0>>) change_frame,
+                    (T*) part_operand, (T*) part_chosen, (T*) part_operand_2, (T*) part_chosen_2,
+                    (T*) part_operand_3, (T*) part_chosen_3, (T*) part_operand_4,
+                    (T*) part_chosen_4, (T*) part_operand_5, (str) snk_u, (T*) part_operand_6);
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    T* other = py::init(t_obj.make(), "other", true);  SNK_KEEP(other); SNK_GC();
+    py::stack<py::fn_object<fn<bool()>, change_closure_0>> change_frame;  SNK_KEEP(change_frame);
+    T* other = py::init(t_obj.make(), "other", true);  SNK_GC();
     // L29: print((holder.t or other).name)
     T* part_operand = or_operand_read_once::holder->t;  SNK_KEEP(part_operand);
     bool _bool_1 = part_operand->snk_u_ZuZubool_Zu();  SNK_CHECK(29);
@@ -92,7 +94,7 @@ void main()
     py::print(part_chosen_4->name);  SNK_DROP(part_chosen_4); SNK_CHECK_GC(35);
     local->value = py::stored<T*>(local, py::init(py::make<T>(), "local", true));
 
-    fn<bool()> change = change_closure_0{local};  SNK_KEEP(change);
+    fn<bool()> change = py::in_frame(change_frame.make(change_closure_0{local}));
 
     // L43: print((local and other).name, change(), (local or other).name)
     T* part_operand_5 = local->value;  SNK_KEEP(part_operand_5);
@@ -101,12 +103,12 @@ void main()
     T* part_chosen_5 = _bool_5 ? other : part_operand_5;  SNK_DROP(part_operand_5);
 
     str snk_u = part_chosen_5->name;  SNK_KEEP(snk_u);
-    bool result_1 = change();  SNK_DROP(change); SNK_CHECK_GC(43);
+    bool result_1 = change();  SNK_CHECK_GC(43);
 
     T* part_operand_6 = local->value;  SNK_KEEP(part_operand_6); SNK_DROP(local);
 
     bool _bool_6 = part_operand_6->snk_u_ZuZubool_Zu();  SNK_CHECK(43);
-    T* part_chosen_6 = _bool_6 ? part_operand_6 : other;  SNK_DROP(other, part_operand_6);
+    T* part_chosen_6 = _bool_6 ? part_operand_6 : other;  SNK_DROP(part_operand_6);
     str snk_u_1 = part_chosen_6->name;
     py::print(snk_u, result_1, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(43);
 }
@@ -121,7 +123,7 @@ void snk_h_top()
     or_operand_read_once::current = py::stored_global<T*>(py::init(py::make<T>(), "global", true));
             SNK_ROOTS((T*) part_operand, (str) snk_u, (T*) part_operand_2);
 
-    or_operand_read_once::main();  SNK_CHECK_GC(46);
+    or_operand_read_once::main();  SNK_CHECK(46);
     or_operand_read_once::top = py::stored_global<T*>(py::init(py::make<T>(), "top", true));
     // L48: print((current or top).name, (top or current).name)
     T* part_operand = or_operand_read_once::current;  SNK_KEEP(part_operand);

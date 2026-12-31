@@ -16,29 +16,29 @@ f 31 40 7 __init__
 47 42 data += b"e"
 f 43 48 39 grow
 51 20 def main() -> None:
-60 21 box = Box()
-61 22 ba, l = box.ba, box.l
-63 23 box.s += "b" * 2
-64 24 box.b += b"y"
-65 25 box.t += (2, 3)
-66 26 box.fs |= frozenset({2})
-67 27 box.ba += b"r"
-68 28 box.l += [2]
-69 29 print(box.s, box.b, box.t, sorted(box.fs))
-70 30 print(ba, l)
-71 32 name += "n"
-73 33 parts.append(name)
-74 34 print(name, parts)
-75 35 text = "c"
-76 36 data = bytearray(b"d")
-78 37 alias = data
-80 39 def grow() -> None:
-82 44 grow()
-83 45 grow()
-84 46 print(text, data, alias)
-f 52 85 20 main
-88 16 name = "m"
-93 17 parts: list[str] = []
-95 49 main()
-f 89 96 1 <module>
-100 16 name = "m"
+62 21 box = Box()
+63 22 ba, l = box.ba, box.l
+65 23 box.s += "b" * 2
+66 24 box.b += b"y"
+67 25 box.t += (2, 3)
+68 26 box.fs |= frozenset({2})
+69 27 box.ba += b"r"
+70 28 box.l += [2]
+71 29 print(box.s, box.b, box.t, sorted(box.fs))
+72 30 print(ba, l)
+73 32 name += "n"
+75 33 parts.append(name)
+76 34 print(name, parts)
+77 35 text = "c"
+78 36 data = bytearray(b"d")
+80 37 alias = data
+82 39 def grow() -> None:
+84 44 grow()
+85 45 grow()
+86 46 print(text, data, alias)
+f 52 87 20 main
+90 16 name = "m"
+95 17 parts: list[str] = []
+97 49 main()
+f 91 98 1 <module>
+102 16 name = "m"

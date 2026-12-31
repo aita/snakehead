@@ -53,11 +53,11 @@ Any shown(fn<Any()> call)
     SNK_DEF("shown", 9, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(call, result, (Any) result_1, (str) tmp_1, (str) tmp_2);
+    bool returning = false;  SNK_ROOTS(call, result, (str) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L11: return call()
-        Any result_1 = call();  SNK_KEEP(result_1); SNK_CHECK_GC(11);
-        result = result_1;  SNK_KEEP(result); SNK_DROP(result_1);
+        Any result_1 = call();  SNK_CHECK(11); SNK_GC_WITH(result_1);
+        result = result_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(Exception, x) {
         returning = false;
@@ -87,16 +87,14 @@ Any edited(Any e, str what)
     static constinit const py::dyn::Site site_extend_3{"extend"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_tag_1{"tag"};
-            SNK_ROOTS(e, what, (::snk::xml::etree::ElementTree::Element*) element_1, (Any) snk_u,
-                    (::snk::xml::etree::ElementTree::Element*) element_2, (Any) tmp_1,
-                    (::snk::xml::etree::ElementTree::Element*) element_3, (Any) tmp_2,
+            SNK_ROOTS(e, what, (Any) snk_u, (::snk::xml::etree::ElementTree::Element*) element_2,
+                    (Any) tmp_1, (::snk::xml::etree::ElementTree::Element*) element_3, (Any) tmp_2,
                     (Any) snk_u_1, (Any) tmp_3,
                     (::snk::xml::etree::ElementTree::Element*) element_4, (Any) tmp_4,
-                    (::snk::xml::etree::ElementTree::Element*) element_5, (Any) tmp_5, (Any) tmp_6,
+                    (::snk::xml::etree::ElementTree::Element*) element_5, (Any) tmp_6,
                     (::snk::xml::etree::ElementTree::Element*) element_6, (Any) tmp_7,
-                    (::snk::xml::etree::ElementTree::Element*) element_7, (Any) tmp_8, (Int) tmp_9,
-                    (Any) tmp_10, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_1, (Any) tmp_12,
-                    (Any) tostring_1);
+                    (::snk::xml::etree::ElementTree::Element*) element_7, (Any) tmp_8, (Any) tmp_10,
+                    (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_1, (Any) tmp_12);
     if (what == "del") {
         py::dyn::delitem(e, py::box(Int(0)));  SNK_CHECK_GC(18);
     } else if (what == "del slice") {
@@ -108,8 +106,8 @@ Any edited(Any e, str what)
         ::snk::xml::etree::ElementTree::Element* element_1 =
                 py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
                 py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
-                SNK_KEEP(element_1); SNK_CHECK_GC(22);
-        Any snk_u = py::box(element_1);  SNK_KEEP(snk_u); SNK_DROP(element_1); SNK_GC();
+                SNK_CHECK(22); SNK_GC_WITH(element_1);
+        Any snk_u = py::box(element_1);  SNK_KEEP(snk_u); SNK_GC();
         py::dyn::setitem(e, py::box(Int(0)), snk_u);  SNK_DROP(snk_u); SNK_CHECK_GC(22);
     } else if (what == "set slice") {
         // L24: e[:] = [ET.Element("x"), ET.Element("y")]
@@ -129,7 +127,7 @@ Any edited(Any e, str what)
                 SNK_DROP(element_2, element_3, snk_u_1, tmp_1, tmp_2); SNK_CHECK_GC(24);
     } else if (what == "insert") {
         // L26: e.insert(3, ET.Element("x"))
-        Any tmp_3 = py::dyn::method_there(site_insert_1, e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
+        Any tmp_3 = py::dyn::method_there(site_insert_1, e);  SNK_KEEP(tmp_3); SNK_CHECK(26);
         ::snk::xml::etree::ElementTree::Element* element_4 =
                 py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
                 py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
@@ -141,7 +139,7 @@ Any edited(Any e, str what)
                 SNK_DROP(element_4, tmp_3); SNK_CHECK_GC(26);
     } else if (what == "remove") {
         // L28: e.remove(ET.Element("x"))
-        Any tmp_4 = py::dyn::method_there(site_remove_1, e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+        Any tmp_4 = py::dyn::method_there(site_remove_1, e);  SNK_KEEP(tmp_4); SNK_CHECK(28);
         ::snk::xml::etree::ElementTree::Element* element_5 =
                 py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
                 py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
@@ -158,11 +156,11 @@ Any edited(Any e, str what)
                 py::dyn::hand(py::box(list<Any>::to_fill()), -99)) , Any())
                 : py::dyn::callmethod(site_extend_1, e,
                 {py::dyn::hand(py::box(list<Any>::to_fill()), -99)});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(30);
-        py::dyn::handed_over(tmp_5);  SNK_DROP(tmp_5); SNK_GC();
+                SNK_CHECK(30); SNK_GC_WITH(tmp_5);
+        py::dyn::handed_over(tmp_5);  SNK_GC();
     } else if (what == "extend") {
         // L32: e.extend([ET.Element("x"), ET.Element("y")])
-        Any tmp_6 = py::dyn::method_there(site_extend_2, e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
+        Any tmp_6 = py::dyn::method_there(site_extend_2, e);  SNK_KEEP(tmp_6); SNK_CHECK(32);
         ::snk::xml::etree::ElementTree::Element* element_6 =
                 py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
                 py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
@@ -185,7 +183,7 @@ Any edited(Any e, str what)
     }
             SNK_DROP(what);
     // L35: return len(e), [c.tag for c in e], ET.tostring(e)
-    Int tmp_9 = py::dyn::len(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
+    Int tmp_9 = py::dyn::len(e);  SNK_CHECK(35);
     Any tmp_10 = py::box(tmp_9);  SNK_KEEP(tmp_10); SNK_GC();
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any c;  SNK_KEEP(c);
@@ -199,20 +197,19 @@ Any edited(Any e, str what)
             SNK_DROP(loop_1, c); SNK_CHECK_GC(35);
     Any tmp_12 = py::box(comp);  SNK_KEEP(tmp_12); SNK_DROP(comp); SNK_GC();
     Any tostring_1 = ::snk::xml::etree::ElementTree::tostring(e, Any(), Any(), Any(), Any(),
-            py::box(true));  SNK_KEEP(tostring_1); SNK_CHECK_GC(35);
+            py::box(true));  SNK_CHECK(35); SNK_GC_WITH(tostring_1);
     return py::box(std::tuple<Any, Any, Any>{tmp_10, tmp_12, tostring_1});
 }
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);
-    SNK_ROOTS((::snk::xml::etree::ElementTree::Element*) element_1, (Any) e);
+    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) e);
 
     // L40: edited(ET.Element("a"), what)
     ::snk::xml::etree::ElementTree::Element* element_1 =
             py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(), py::box(str("a")),
-            py::dyn::omitted_value(), dict<str, Any>());  SNK_KEEP(element_1); SNK_CHECK_GC(40);
-    Any e = py::box(element_1);  SNK_KEEP(e); SNK_DROP(element_1);
+            py::dyn::omitted_value(), dict<str, Any>());  SNK_CHECK(40); SNK_GC_WITH(element_1);
+    Any e = py::box(element_1);  SNK_KEEP(e);
     SNK_REQUIRE(py::var_is_set(dynamic_xml_children::snk_h_set_what, py::FaultKind::NameError,
             "name 'what' is not defined"), 40);  SNK_GC(); SNK_GC();
     str what = dynamic_xml_children::what;
@@ -222,15 +219,14 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);
-    SNK_ROOTS((::snk::xml::etree::ElementTree::Element*) element_1, (Any) x, (Any) deepcopy_1);
+    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Any) x, (Any) deepcopy_1);
 
     // L41: edited(copy.deepcopy(ET.Element("a", k="v")), what)
     ::snk::xml::etree::ElementTree::Element* element_1 =
             py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(), py::box(str("a")),
             py::dyn::omitted_value(), dict<str, Any>{{"k", py::box(str("v"))}});
-            SNK_KEEP(element_1); SNK_CHECK_GC(41);
-    Any x = py::box(element_1);  SNK_KEEP(x); SNK_DROP(element_1); SNK_GC();
+            SNK_CHECK(41); SNK_GC_WITH(element_1);
+    Any x = py::box(element_1);  SNK_KEEP(x); SNK_GC();
     Any deepcopy_1 = ::snk::copy::deepcopy(x, Any());
             SNK_KEEP(deepcopy_1); SNK_DROP(x); SNK_CHECK(41);
     SNK_REQUIRE(py::var_is_set(dynamic_xml_children::snk_h_set_what, py::FaultKind::NameError,
@@ -242,56 +238,56 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: a[0]
     SNK_REQUIRE(py::var_is_set(dynamic_xml_children::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 43);  SNK_GC();
     Any _getitem_1 = dynamic_xml_children::a->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: a[-1]
     SNK_REQUIRE(py::var_is_set(dynamic_xml_children::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 43);  SNK_GC();
     Any _getitem_1 = dynamic_xml_children::a->snk_u_ZuZugetitem_Zu(py::box(Int(-1)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 75, Any);  SNK_ROOTS((Any) tostring_1);
+    SNK_DEF("<lambda>", 75, Any);
 
     // L75: ET.tostring(rows, default_namespace="http://a.example/ns")
     Any tostring_1 = ::snk::xml::etree::ElementTree::tostring(py::box(dynamic_xml_children::rows),
             Any(), Any(), Any(), py::box(str("http://a.example/ns")), py::box(true));
-            SNK_KEEP(tostring_1); SNK_CHECK_GC(75);
+            SNK_CHECK(75); SNK_GC_WITH(tostring_1);
     return tostring_1;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 90, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 90, Any);
 
     // L90: low[0]
     Any _getitem_1 = dynamic_xml_children::low->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(90);
+            SNK_CHECK(90); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 96, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 96, Any);
 
     // L96: low[1]
     Any _getitem_1 = dynamic_xml_children::low->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(96);
+            SNK_CHECK(96); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
@@ -313,8 +309,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_tag_3{"tag"};
     static constinit const py::dyn::Site site_iter_1{"iter"};
     static constinit const py::dyn::Site site_tag_4{"tag"};
-            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (str) what_value, (str) held40,
-                    (Any) held40_2, (str) held41, (Any) held41_2,
+            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (str) what_value, (str) what_1,
+                    (str) held40, (Any) held40_2, (str) what_2, (str) held41, (Any) held41_2,
                     (::snk::xml::etree::ElementTree::Element*) element_1,
                     (::snk::xml::etree::ElementTree::Element*) a_1, (Int) held43,
                     (::snk::xml::etree::ElementTree::Element*) a_2,
@@ -339,17 +335,16 @@ void snk_h_top()
                     (Any) tmp_5, (::snk::xml::etree::ElementTree::Element*) element_3, (Int) held57,
                     (::snk::xml::etree::ElementTree::Element*) a_14, (Any) held57_2, (Int) held59,
                     (::snk::xml::etree::ElementTree::Element*) a_15, (Any) held59_2,
-                    (::snk::xml::etree::ElementTree::Element*) element_4, (Int) i_1, (Any) value_1,
-                    (Any) parent, (Any) tag, (str) tmp_6),
-                    ((Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (py::shadow::ErasedWide) held_2, (Any) tag_item_1,
-                    (Any) row_1, (Any) tag_1, (Int) i_3, (Any) snk_u, (Any) tag_2, (Int) i_4,
-                    (Int) i_5, (Any) cell_2, (Int) i_6, (Any) cell_3, (Any) cell_4, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (py::shadow::ErasedWide) held_3,
-                    (Any) kw_item_1, (Any) tmp_19, (Any) tmp_20, (Any) shown_1,
-                    (::snk::xml::etree::ElementTree::Element*) element_5, (Any) parent_1,
-                    (Any) tag_3, (Any) tmp_23, (Any) tostring_1, (Longer*) longer_1, (Int) held90,
-                    (Any) held90_2, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_24,
+                    (::snk::xml::etree::ElementTree::Element*) element_4, (Int) i_1, (Any) parent,
+                    (Any) tag), ((str) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (py::shadow::ErasedWide) held_2,
+                    (Any) tag_item_1, (Any) row_1, (Any) tag_1, (Int) i_3, (Any) snk_u, (Any) tag_2,
+                    (Int) i_4, (Int) i_5, (Any) cell_2, (Int) i_6, (Any) cell_3, (Any) cell_4,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
+                    (py::shadow::ErasedWide) held_3, (Any) kw_item_1, (Any) tmp_19, (Any) tmp_20,
+                    (Any) shown_1, (::snk::xml::etree::ElementTree::Element*) element_5,
+                    (Any) parent_1, (Any) tag_3, (Any) tmp_23, (Any) tostring_1, (Longer*) longer_1,
+                    (Int) held90, (Any) held90_2, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_24,
                     (Any) held90_3, (Any) held90_4, (Any) SubElement_5,
                     (::snk::xml::etree::ElementTree::Element*) element_6,
                     (::snk::xml::etree::ElementTree::Element*) element_7,
@@ -357,7 +352,7 @@ void snk_h_top()
                     (Any) _getitem_1, (Any) held96_2, (Any) held96_3, (list<Any>) comp_2, (Any) e_3,
                     (Any) fromstring_1, (Any) tmp_25, (py::dyn::Loop) loop_1, (Any) held97,
                     (Any) fromstring_2, (Int) held97_2, (Any) fromstring_3, (Any) held97_3));
-    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
     ::snk::copy::snk_h_init();
     ::snk::xml::etree::ElementTree::snk_h_init();  SNK_CHECK(6);
 
@@ -385,16 +380,16 @@ void snk_h_top()
 
             dynamic_xml_children::snk_h_set_what = true;
             // L40: print(what, shown(lambda: edited(ET.Element("a"), what)))
-            str what_1 = dynamic_xml_children::what;
+            str what_1 = dynamic_xml_children::what;  SNK_KEEP(what_1);
             str held40 = what_1;  SNK_KEEP(held40);
-            Any held40_2 = dynamic_xml_children::shown(lambda_closure_0{});
+            Any held40_2 = dynamic_xml_children::shown(fn<Any()>::anew(lambda_closure_0{}));
                     SNK_KEEP(held40_2); SNK_CHECK(40);
-            py::print_in_turn(held40, held40_2);  SNK_DROP(held40, held40_2); SNK_CHECK(40);
+            py::print_in_turn(held40, held40_2);  SNK_CHECK(40);
             // L41: print(what, shown(lambda: edited(copy.deepcopy(ET.Element("a", k="v")), what)))
-            str what_2 = dynamic_xml_children::what;
+            str what_2 = dynamic_xml_children::what;  SNK_KEEP(what_2);
             str held41 = what_2;  SNK_KEEP(held41);
-            Any held41_2 = dynamic_xml_children::shown(lambda_closure_1{});
-                    SNK_KEEP(held41_2); SNK_CHECK(41);
+            Any held41_2 = dynamic_xml_children::shown(fn<Any()>::anew(lambda_closure_1{}));
+                    SNK_KEEP(held41_2); SNK_DROP(held40, held40_2, what_1, what_2); SNK_CHECK(41);
             py::print_in_turn(held41, held41_2);  SNK_DROP(held41, held41_2); SNK_CHECK(41);
         }
     }
@@ -417,10 +412,10 @@ void snk_h_top()
             tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(43);
     Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     Any held43_2 = a_2->snk_u_ZuZugetitem_Zu(tmp_1);  SNK_KEEP(held43_2); SNK_CHECK(43);
-    Any held43_3 = dynamic_xml_children::shown(lambda_closure_2{});
-            SNK_KEEP(held43_3); SNK_CHECK(43);
-    Any held43_4 = dynamic_xml_children::shown(lambda_closure_3{});
-            SNK_KEEP(held43_4); SNK_CHECK(43);
+    Any held43_3 = dynamic_xml_children::shown(fn<Any()>::anew(lambda_closure_2{}));
+            SNK_KEEP(held43_3); SNK_CHECK_GC(43);
+    Any held43_4 = dynamic_xml_children::shown(fn<Any()>::anew(lambda_closure_3{}));
+            SNK_KEEP(held43_4); SNK_CHECK_GC(43);
     ::snk::xml::etree::ElementTree::Element* a_3 = dynamic_xml_children::a;  SNK_KEEP(a_3);
     Any held43_5 = a_3->find(py::box(str("b")), Any());  SNK_KEEP(held43_5); SNK_CHECK_GC(43);
     ::snk::xml::etree::ElementTree::Element* a_4 = dynamic_xml_children::a;  SNK_KEEP(a_4);
@@ -549,7 +544,7 @@ void snk_h_top()
             // L64: row = ET.SubElement(rows, "row", n=str(i)) if i % 2 else ET.SubElement(rows,
             //         "row")
             Int i_1 = dynamic_xml_children::i;  SNK_KEEP(i_1);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (static_cast<std::int64_t>(i_1.low_bits() & 1ULL) != 0) {
                 Any parent = py::box(dynamic_xml_children::rows);  SNK_KEEP(parent);
                 Any tag = py::box(str("row"));  SNK_KEEP(tag);
@@ -558,14 +553,14 @@ void snk_h_top()
                 Any SubElement_2 = ::snk::xml::etree::ElementTree::SubElement(parent, tag,
                         py::dyn::omitted_value(), dict<str, Any>{{"n", py::box(tmp_6)}});
                         SNK_DROP(parent, tag, tmp_6); SNK_CHECK(64);
-                value_1 = SubElement_2;  SNK_KEEP(value_1);
+                value_1 = SubElement_2;
             } else {
                 Any SubElement_3 = ::snk::xml::etree::ElementTree::SubElement(
                         py::box(dynamic_xml_children::rows), py::box(str("row")),
                         py::dyn::omitted_value(), dict<str, Any>());  SNK_CHECK(64);
-                value_1 = SubElement_3;  SNK_KEEP(value_1);
+                value_1 = SubElement_3;
             }
-            dynamic_xml_children::row = py::stored_global<Any>(value_1);  SNK_DROP(value_1);
+            dynamic_xml_children::row = py::stored_global<Any>(value_1);
             dynamic_xml_children::snk_h_set_row = true;
             // L65: for tag in ("a", "b", "a", "a", "{http://a.example/ns}a", ET.QName("a"),
             //         ET.QName("http://a.example/ns", "a"), "row"):
@@ -705,8 +700,8 @@ void snk_h_top()
         }
     }
     // L75: print(shown(lambda: ET.tostring(rows, default_namespace="http://a.example/ns")))
-    Any shown_1 = dynamic_xml_children::shown(lambda_closure_4{});
-            SNK_KEEP(shown_1); SNK_CHECK(75);
+    Any shown_1 = dynamic_xml_children::shown(fn<Any()>::anew(lambda_closure_4{}));
+            SNK_KEEP(shown_1); SNK_CHECK_GC(75);
     py::print(shown_1);  SNK_CHECK_GC(75);
     // L76: own = ET.Element("{http://a.example/ns}r")
     ::snk::xml::etree::ElementTree::Element* element_5 =
@@ -736,8 +731,8 @@ void snk_h_top()
     // L90: print(len(low), shown(lambda: low[0]), low[:], ET.tostring(low))
     Int held90 = py::dyn::len(py::box(dynamic_xml_children::low));
             SNK_KEEP(held90); SNK_CHECK_GC(90);
-    Any held90_2 = dynamic_xml_children::shown(lambda_closure_5{});
-            SNK_KEEP(held90_2); SNK_CHECK(90);
+    Any held90_2 = dynamic_xml_children::shown(fn<Any()>::anew(lambda_closure_5{}));
+            SNK_KEEP(held90_2); SNK_CHECK_GC(90);
     ::snk::_dyn_slice::slice* slice_2 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), Any(),
             tuple_of<Any>());  SNK_KEEP(slice_2); SNK_CHECK_GC(90);
@@ -773,7 +768,8 @@ void snk_h_top()
             SNK_KEEP(element_8); SNK_CHECK_GC(95);
     dynamic_xml_children::top->append(py::box(element_8));  SNK_CHECK_GC(95);
     // L96: print(shown(lambda: low[1]), low[0].tag, ET.tostring(top))
-    Any held96 = dynamic_xml_children::shown(lambda_closure_6{});  SNK_KEEP(held96); SNK_CHECK(96);
+    Any held96 = dynamic_xml_children::shown(fn<Any()>::anew(lambda_closure_6{}));
+            SNK_KEEP(held96); SNK_CHECK_GC(96);
     Any _getitem_1 = dynamic_xml_children::low->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(96);
     Any held96_2 = py::dyn::is_a<::snk::xml::etree::ElementTree::Element>(_getitem_1)

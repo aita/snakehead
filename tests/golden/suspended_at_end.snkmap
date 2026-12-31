@@ -30,17 +30,17 @@ f 143 172 22 chain
 f 177 189 29 begin_mark
 192 37 def work() -> int:
 197 38 a, b = gen("local a"), gen("local b")   # (roots, which the mark takes first)
-204 39 t = next(a) + next(b)
-207 40 begin_mark()
-208 41 return t
-f 193 209 37 work
-212 5 from snakehead import collect_for
-216 44 first = gen("global first")
-218 45 next(first)
-219 46 last = gen("global last")
-221 47 next(last)
-223 48 held = chain(100000)
-225 49 print("end")
-226 50 work()
-f 213 227 1 <module>
-231 5 from snakehead import collect_for
+203 39 t = next(a) + next(b)
+206 40 begin_mark()
+207 41 return t
+f 193 208 37 work
+211 5 from snakehead import collect_for
+215 44 first = gen("global first")
+217 45 next(first)
+218 46 last = gen("global last")
+220 47 next(last)
+222 48 held = chain(100000)
+224 49 print("end")
+225 50 work()
+f 212 226 1 <module>
+230 5 from snakehead import collect_for

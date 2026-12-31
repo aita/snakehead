@@ -29,12 +29,7 @@ constexpr const char* snk_file_ = "io_dynamic.py";
 // L7: def write(p, text):
 Int write(str p, str text)
 {
-    SNK_DEF("write", 7, Int);
-    SNK_ROOTS(p, text,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_1);
+    SNK_DEF("write", 7, Int);  SNK_ROOTS(p, text, (::snk::io::TextIOWrapper*) tmp_1);
 
     // L8: return open(p, "w").write(text)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -42,11 +37,11 @@ Int write(str p, str text)
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, p}, "w", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_DROP(p); SNK_CHECK_GC(8);
+            SNK_DROP(p); SNK_CHECK(8);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(8);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Int _snk_then_close_write_1 = tmp_1->_snk_then_close_write(text);  SNK_CHECK(8);
     return _snk_then_close_write_1;
 }
@@ -54,12 +49,7 @@ Int write(str p, str text)
 // L11: def read(p):
 str read(str p)
 {
-    SNK_DEF("read", 11, str);
-    SNK_ROOTS(p,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_1);
+    SNK_DEF("read", 11, str);  SNK_ROOTS(p, (::snk::io::TextIOWrapper*) tmp_1);
 
     // L12: return open(p).read()
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -67,11 +57,11 @@ str read(str p)
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, p}, "r", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_DROP(p); SNK_CHECK_GC(12);
+            SNK_DROP(p); SNK_CHECK(12);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(12);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     str _snk_then_close_read_1 = tmp_1->_snk_then_close_read(Optional<Int>{py::some, -1});
             SNK_CHECK(12);
     return _snk_then_close_read_1;
@@ -88,7 +78,7 @@ str attempt(str p, str mode)
                     (
                     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_dynamic_1, (str) tmp_1);
+                    ::snk::io::TextIOWrapper*>) open_dynamic_1);
     SNK_TRY {
         // L17: open(p, mode)
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
@@ -96,13 +86,13 @@ str attempt(str p, str mode)
                 ::snk::io::TextIOWrapper*> open_dynamic_1 =
                 ::snk::io::open_dynamic(p, mode, -1, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing});
-                SNK_KEEP(open_dynamic_1); SNK_CHECK_GC(17);
+                SNK_KEEP(open_dynamic_1); SNK_CHECK(17);
         std::visit([](const auto& v) { return py::box(v); }, open_dynamic_1);
                 SNK_DROP(open_dynamic_1); SNK_GC();
     } SNK_EXCEPT_OF(Exception, (ValueError, OSError), e) {
         // L19: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-        result = tmp_1;  SNK_KEEP(result);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -118,9 +108,9 @@ void snk_h_top()
     ::snk::io::snk_h_init();
             SNK_ROOTS((Int) write_1, (str) read_1, (Int) getsize_1, (list<str>) comp,
                     (py::shadow::ErasedWide) held, (str) m, (str) attempt_2, (str) attempt_3,
-                    (str) attempt_4, (str) attempt_5);
+                    (str) attempt_4);
 
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::os::snk_h_init();  SNK_CHECK(4);
 
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build"}, 511, true);  SNK_CHECK(23);
@@ -155,9 +145,9 @@ void snk_h_top()
     str attempt_4 = io_dynamic::attempt(io_dynamic::place, "x");
             SNK_KEEP(attempt_4); SNK_CHECK(27);
     str attempt_5 = io_dynamic::attempt(io_dynamic::place + ".none", "r");
-            SNK_KEEP(attempt_5); SNK_CHECK_GC(27);
+            SNK_CHECK(27); SNK_GC_WITH(attempt_5);
     py::print(attempt_2, attempt_3, attempt_4, attempt_5);
-            SNK_DROP(attempt_2, attempt_3, attempt_4, attempt_5); SNK_CHECK_GC(27);
+            SNK_DROP(attempt_2, attempt_3, attempt_4); SNK_CHECK_GC(27);
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             io_dynamic::place});  SNK_CHECK(28);
     // L29: print(os.path.exists(place))

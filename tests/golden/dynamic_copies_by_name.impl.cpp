@@ -74,12 +74,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_scaled_1{"scaled"};
-            SNK_ROOTS((Any) held17, (Any) held17_2,
-                    (::snk::_dyn_operator::methodcaller*) methodcaller_1, (Any) snk_u, (Any) held18,
-                    (Any) tmp_1, (Any) held18_2);
 
     dynamic_copies_by_name::b = py::stored_global<Box*>(py::init(py::make<Box>(), py::box(Int(3))));
             SNK_GC();
+            SNK_ROOTS((Any) held17, (Any) held17_2, (Any) snk_u, (Any) held18, (Any) tmp_1,
+                    (Any) held18_2);
     // L17: print(b.scaled(2), b.scaled(0.5))
     Any held17 = dynamic_copies_by_name::b->scaled(py::box(Int(2)));
             SNK_KEEP(held17); SNK_CHECK_GC(17);
@@ -90,8 +89,8 @@ void snk_h_top()
     ::snk::_dyn_operator::methodcaller* methodcaller_1 =
             py::init(py::make<::snk::_dyn_operator::methodcaller>(), py::box(str("scaled")),
             tuple_of<Any>{py::box(Int(2))}, dict<str, Any>());
-            SNK_KEEP(methodcaller_1); SNK_CHECK_GC(18);
-    Any snk_u = py::box(methodcaller_1);  SNK_KEEP(snk_u); SNK_DROP(methodcaller_1); SNK_GC();
+            SNK_CHECK(18); SNK_GC_WITH(methodcaller_1);
+    Any snk_u = py::box(methodcaller_1);  SNK_KEEP(snk_u); SNK_GC();
     Any held18 = py::dyn::call(snk_u, {py::box(dynamic_copies_by_name::b)});
             SNK_KEEP(held18); SNK_DROP(snk_u); SNK_CHECK_GC(18);
     Any tmp_1 = py::dyn::getattr(site_scaled_1, py::box(dynamic_copies_by_name::b));

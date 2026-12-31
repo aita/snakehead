@@ -104,6 +104,11 @@ struct Span : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str label, list<Int> parts);
+    inline void init_fresh_(str label, list<Int> parts)
+    {
+        this->label = py::stored_fresh<str>(this, label);
+        this->parts = py::stored_fresh<list<Int>>(this, parts);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -30,11 +30,11 @@ using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str, py::tuple_
 void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, attr, (Any) attrs, (Any) name, (Any) _dyn_name_328_8,
-            (py::dyn::Loop) loop_1);
 
-    Any attrs = py::box(_dyn_attrs);  SNK_KEEP(attrs);
-    Any name = py::dyn::unbound();  SNK_KEEP(name);
+    Any attrs = py::box(_dyn_attrs);
+    Any name = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, attr, attrs, name, (Any) _dyn_name_328_8,
+                    (py::dyn::Loop) loop_1);
     // L327: self._snk_attrs = (attr,) + attrs
     Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);  SNK_CHECK(327);
     this->_snk_attrs = py::stored<Any>(this, tmp_1);
@@ -139,7 +139,7 @@ Any _resolve(Any obj, Any attr)
         name = _dyn_name_312_4;  SNK_KEEP(name);
         obj = py::dyn::run(py::dyn::Op(49), "getattr", {obj, name});  SNK_KEEP(obj); SNK_CHECK(313);
     }
-            SNK_KEEP(_dyn_name_312_4); SNK_CHECK(312);
+            SNK_CHECK(312);
     return obj;
 }
 

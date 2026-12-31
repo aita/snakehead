@@ -40,11 +40,11 @@ SNK_SMALL Int Level::n()
 // L15: def n(self, value: int) -> None:
 void Level::snk_h_set_n(Int value)
 {
-    SNK_DEF("n", 15, void);  SNK_ROOTS(this, value, (str) text_1);
+    SNK_DEF("n", 15, void);
 
-    if (value > 9) {
+    if (value > 9) {  SNK_ROOTS(this);
         // L17: raise ValueError(self.text(value))
-        str text_1 = text(value);  SNK_KEEP(text_1); SNK_CHECK_GC(17);
+        str text_1 = text(value);  SNK_CHECK(17); SNK_GC_WITH(text_1);
         SNK_RAISE(py::exception_with<ValueError>(py::box(text_1)), 17);
     }
     this->_n = py::stored<Int>(this, value);
@@ -53,20 +53,20 @@ void Level::snk_h_set_n(Int value)
 // L21: def text(value: int) -> str:
 SNK_SMALL str Level::text(Int value)
 {
-    SNK_DEF("text", 21, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("text", 21, str);
 
     // L22: return "level " + str(value)
-    str value_1 = py::format("level ", value);  SNK_KEEP(value_1); SNK_CHECK_GC(22);
+    str value_1 = py::format("level ", value);  SNK_CHECK(22); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L25: def parse(cls, s: str) -> "Level":
 SNK_SMALL Level* Level::parse(str s)
 {
-    SNK_DEF("parse", 25, Level*);  SNK_ROOTS(this, (Int) tmp_1);
+    SNK_DEF("parse", 25, Level*);
 
     // L26: return cls(int(s))
-    Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    Int tmp_1 = py::parse_int(s);  SNK_CHECK(26); SNK_GC_WITH(this, s, tmp_1);  SNK_ROOTS(this);
     Level* new_0_Level = snk_h_new_0_Level_1(tmp_1);  SNK_CHECK(26);
     return new_0_Level;
 }
@@ -74,32 +74,32 @@ SNK_SMALL Level* Level::parse(str s)
 // L25: def parse(cls, s: str) -> "Level":
 Level* Level::snk_h_new_0_Level_1(Int maker_arg0)
 {
-    SNK_LIB_DEF(Level*);  SNK_ROOTS(maker_arg0, (Level*) level_1);
+    SNK_LIB_DEF(Level*);  SNK_ROOTS(maker_arg0);
 
     // L25: def parse(cls, s: str) -> "Level":
     //          return cls(int(s))
     Level* level_1 = py::init_rooted(py::make<Level>(), maker_arg0);
-            SNK_KEEP(level_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(25);
+            SNK_DROP(maker_arg0); SNK_CHECK(25); SNK_GC_WITH(level_1);
     return level_1;
 }
 
 // L29: class Deep(Level):
 SNK_SMALL Level* Deep::snk_h_new_0_Level_1(Int maker_arg0)
 {
-    SNK_LIB_DEF(Level*);  SNK_ROOTS(maker_arg0, (Deep*) deep_1);
+    SNK_LIB_DEF(Level*);  SNK_ROOTS(maker_arg0);
 
     // L29: class Deep(Level):
     //          pass
 
     Deep* deep_1 = py::init_rooted(py::make<Deep>(), maker_arg0);
-            SNK_KEEP(deep_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(29);
+            SNK_DROP(maker_arg0); SNK_CHECK(29); SNK_GC_WITH(deep_1);
     return deep_1;
 }
 
 // L33: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 33, void);  SNK_ROOTS((Level*) parse_1, (str) tmp_1, (Level*) parse_2);
+    SNK_DEF("main", 33, void);  SNK_ROOTS((Level*) parse_1, (Level*) parse_2);
 
     // L34: print(Deep.parse("4").n)
     Level* parse_1 = py::class_object<Deep>()->parse("4");  SNK_KEEP(parse_1); SNK_CHECK_GC(34);
@@ -108,8 +108,8 @@ void main()
         py::class_object<Level>()->parse("x");  SNK_CHECK_GC(36);
     } SNK_EXCEPT(ValueError, e) {
         // L38: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(38);
     } SNK_END_TRY
     // L39: print(Deep.parse("12").n)
     Level* parse_2 = py::class_object<Deep>()->parse("12");  SNK_KEEP(parse_2); SNK_CHECK_GC(39);

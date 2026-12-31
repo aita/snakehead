@@ -60,8 +60,8 @@ SNK_SMALL Int G::hash_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<E>) e_obj, (Int) _hash_1, (str) tmp_3, (py::shadow::ErasedWide) held,
-            (H*) h_item_1, (Int) _hash_2);
+    SNK_ROOTS((py::stack<E>) e_obj, (Int) _hash_1, (py::shadow::ErasedWide) held, (H*) h_item_1,
+            (Int) _hash_2);
 
     py::stack<E> e_obj;  SNK_KEEP(e_obj);
 
@@ -79,8 +79,8 @@ void snk_h_top()
         py::print(py::hash_result(_hash_1));  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         // L25: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(25);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(25);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(25); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(25);
     } SNK_END_TRY
 
     unhashable_below_hashed::hs = py::stored_global<list<H*>>(

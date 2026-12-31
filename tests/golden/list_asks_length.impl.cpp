@@ -54,24 +54,28 @@ SNK_SMALL Iterator<Int>* L::snk_u_ZuZuiter_Zu()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_1, (Int) n_2, (Int) k_1,
-            (Int) k_2, (list<Int>) comp, (Int) elt, (L*) part_sized,
-            (Iterator<Int>*) part_sized_iter, (Iterator<Int>*) generator_1, (Int) k_3,
-            (list<Int>) comp_2, (Int) elt_2, (L*) part_sized_2, (Iterator<Int>*) part_sized_iter_2,
-            (Iterator<Int>*) generator_2, (Int) k_4, (list<Int>) comp_3, (Int) elt_3, (L*) x_3,
-            (Iterator<Int>*) generator_3, (Int) k_5, (set<Int>) comp_4, (Int) elt_4, (L*) x_4,
-            (Iterator<Int>*) generator_4, (Int) k_6, (list<Int>) ys_1, (list<Int>) comp_5,
-            (Int) elt_5, (L*) part_sized_3, (Iterator<Int>*) part_sized_iter_3,
-            (Iterator<Int>*) generator_5, (Int) k_7, (L*) x_6, (L*) unpacked39_16,
-            (list<Int>) comp_6, (Int) elt_6, (Iterator<Int>*) _iter_3, (Iterator<Int>*) generator_6,
-            (list<Int>) items39_16, (Int) k_8, (list<Int>) comp_7, (Int) elt_7, (L*) part_sized_4,
-            (Iterator<Int>*) part_sized_iter_4, (Iterator<Int>*) generator_7, (Int) k_9,
-            (Int) sum_of_comp, (Int) elt_8, (L*) x_8, (Iterator<Int>*) generator_8,
-            (Int) max_of_comp, (Int) elt_9, (L*) x_9, (Iterator<Int>*) generator_9,
-            (list<str>) comp_8, (Int) i, (L*) x_10, (Iterator<Int>*) generator_10, (str) snk_u);
 
     {
-        auto&& held = list<Int>{2, -1};  SNK_KEEP(held);
+        auto&& held = list<Int>{2, -1};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_1, (Int) n_2,
+                        (Int) k_1, (Int) k_2, (list<Int>) comp, (Int) elt, (L*) part_sized,
+                        (Iterator<Int>*) part_sized_iter, (Iterator<Int>*) generator_1, (Int) k_3,
+                        (list<Int>) comp_2, (Int) elt_2, (L*) part_sized_2,
+                        (Iterator<Int>*) part_sized_iter_2, (Iterator<Int>*) generator_2, (Int) k_4,
+                        (list<Int>) comp_3, (Int) elt_3, (L*) x_3, (Iterator<Int>*) generator_3,
+                        (Int) k_5, (set<Int>) comp_4, (Int) elt_4, (L*) x_4,
+                        (Iterator<Int>*) generator_4, (Int) k_6, (list<Int>) ys_1,
+                        (list<Int>) comp_5, (Int) elt_5, (L*) part_sized_3,
+                        (Iterator<Int>*) part_sized_iter_3, (Iterator<Int>*) generator_5, (Int) k_7,
+                        (L*) x_6, (L*) unpacked39_16, (list<Int>) comp_6, (Int) elt_6,
+                        (Iterator<Int>*) _iter_3, (Iterator<Int>*) generator_6,
+                        (list<Int>) items39_16, (Int) k_8, (list<Int>) comp_7, (Int) elt_7,
+                        (L*) part_sized_4, (Iterator<Int>*) part_sized_iter_4,
+                        (Iterator<Int>*) generator_7, (Int) k_9, (Int) sum_of_comp, (Int) elt_8,
+                        (L*) x_8, (Iterator<Int>*) generator_8, (Int) max_of_comp, (Int) elt_9,
+                        (L*) x_9, (Iterator<Int>*) generator_9, (list<str>) comp_8, (Int) i,
+                        (L*) x_10, (Iterator<Int>*) generator_10, (str) snk_u);
+                SNK_KEEP(held);
 
         for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
             list_asks_length::n = n_item_1;  SNK_POLL(21);

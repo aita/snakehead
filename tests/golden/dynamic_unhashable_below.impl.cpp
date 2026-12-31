@@ -100,15 +100,13 @@ Any f(Any h)
 
     Any result = {};
     bool returning = false;
-    str r;
-            SNK_ROOTS(h, result, r, (str) tmp_1, (Any) tmp_2, (Any) tmp_3, (Int) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7);
+    str r;  SNK_ROOTS(h, result, r, (Any) tmp_2, (Any) tmp_3, (Int) tmp_4, (Any) tmp_5);
     SNK_TRY {
         py::dyn::run(py::dyn::Op(49), "hash", {h});  SNK_CHECK_GC(34);
     } SNK_EXCEPT(TypeError, e) {
         // L35: r = str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        r = tmp_1;  SNK_KEEP(r); SNK_DROP(tmp_1);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
+        r = tmp_1;  SNK_KEEP(r);
     } SNK_ELSE {
         r = "hashed";  SNK_KEEP(r);
     } SNK_END_TRY
@@ -120,10 +118,10 @@ Any f(Any h)
         Int tmp_4 = py::dyn::len(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(37);
         Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5); SNK_GC();
         Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {h, py::box(Int(1))});
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_3); SNK_CHECK_GC(37);
-        Any tmp_7 = py::dyn::getitem(tmp_6, h);  SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(37);
+                SNK_DROP(tmp_3); SNK_CHECK(37); SNK_GC_WITH(tmp_6);
+        Any tmp_7 = py::dyn::getitem(tmp_6, h);  SNK_CHECK(37);
         result = py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_5, tmp_7});
-                SNK_KEEP(result); SNK_DROP(tmp_2, tmp_5, tmp_7); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_2, tmp_5); SNK_GC();
         returning = true;
     } SNK_EXCEPT(TypeError, e) {
         returning = false;
@@ -140,24 +138,25 @@ Any f(Any h)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (py::shadow::ErasedWide) held, (Any) h_item_1, (Any) h_1, (str) held39, (Any) held39_2);
 
     // L39: for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]:
     //         print(type(h).__name__, f(h))
-    Any tmp_1 = py::box(py::init(py::make<H>(), py::box(Int(1))));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(py::init(py::make<E>(), py::box(str("a"))));  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_1 = py::box(py::init(py::make<H>(), py::box(Int(1))));  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(py::init(py::make<E>(), py::box(str("a"))));  SNK_GC_WITH(tmp_1, tmp_2);
+            SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (py::shadow::ErasedWide) held, (Any) h_item_1, (Any) h_1, (str) held39,
+                    (Any) held39_2);
     Any tmp_3 = py::box(py::init(py::make<F>(), Any()));  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(py::init(py::make<G>(), py::box(Int(2))));  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(py::init(py::make<K>(), py::box(Int(3))));  SNK_KEEP(tmp_5); SNK_GC();
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
-                py::box(py::init_rooted(py::make<D1>(), py::box(Int(1)))),
-                py::box(py::init_rooted(py::make<D2>(), py::box(Int(1)))),
-                py::box(py::init_rooted(py::make<D5>(), py::box(Int(3)))),
-                py::box(py::init_rooted(py::make<D6>(), py::box(Int(3)))),
-                py::box(py::init_rooted(py::make<D7>(), py::box(Int(3)), py::box(Int(2)))),
-                py::box(py::init_rooted(py::make<D8>(), py::box(Int(1))))};
+                py::box(py::init_fresh(py::make<D1>(), py::box(Int(1)))),
+                py::box(py::init_fresh(py::make<D2>(), py::box(Int(1)))),
+                py::box(py::init_fresh(py::make<D5>(), py::box(Int(3)))),
+                py::box(py::init_fresh(py::make<D6>(), py::box(Int(3)))),
+                py::box(py::init_fresh(py::make<D7>(), py::box(Int(3)), py::box(Int(2)))),
+                py::box(py::init_fresh(py::make<D8>(), py::box(Int(1))))};
                 SNK_KEEP(held); SNK_GC();
         for (Any h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
             dynamic_unhashable_below::h = h_item_1;  SNK_POLL(39);

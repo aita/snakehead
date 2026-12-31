@@ -212,7 +212,7 @@ void main()
                     (list<Int>) comp, (Int) elt, (int_range_edge::gen*) gen_1, (list<Int>) comp_2,
                     (Int) elt_2, (int_range_edge::gen*) gen_2, (Int) early_1);
     // L48: print(walk(edge - 5, edge + 5), walk(0, 10), walk(edge + 1, edge + 4))
-    Int walk_1 = int_range_edge::walk(edge - 5, edge + 5);  SNK_KEEP(walk_1); SNK_CHECK_GC(48);
+    Int walk_1 = int_range_edge::walk(edge - 5, edge + 5);  SNK_KEEP(walk_1); SNK_CHECK(48);
     Int walk_2 = int_range_edge::walk(0, 10);  SNK_KEEP(walk_2); SNK_CHECK(48);
     Int walk_3 = int_range_edge::walk(edge + 1, edge + 4);  SNK_CHECK(48);
     py::print(walk_1, walk_2, walk_3);  SNK_CHECK_GC(48);
@@ -263,7 +263,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    int_range_edge::main();  SNK_CHECK_GC(56);
+    int_range_edge::main();  SNK_CHECK(56);
 }
 
 // The module's initialisation (int_range_edge.py's top): it runs once, at the first import of the

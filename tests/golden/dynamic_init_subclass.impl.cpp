@@ -38,13 +38,13 @@ SNK_SMALL void Shape::_snk_init_subclass_dynamic_init_subclass_of_Shape()
 
     static constinit const py::dyn::Site site_kinds_1{"kinds"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L19: cls.kinds[cls.kind] = cls
-    Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(py::type_of(this));  SNK_GC_WITH(this, snk_u);
+            SNK_ROOTS(this, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::getattr(site_kinds_1, py::box(py::type_of(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     Any tmp_2 = py::dyn::getattr(site_kind_1, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
+            SNK_CHECK(19); SNK_GC_WITH(tmp_2);
     py::dyn::setitem(tmp_1, tmp_2, snk_u);  SNK_CHECK(19);
 }
 
@@ -79,10 +79,10 @@ SNK_SMALL Any Sq::area()
     }
     static constexpr py::Function fn_{"area", snk_file_, 23};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L23: return self.s ** 2
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->s, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -115,9 +115,9 @@ SNK_SMALL Any Ci::area()
     }
     static constexpr py::Function fn_{"area", snk_file_, 27};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L27: return 3 * self.r
-    Any tmp_1 = py::dyn::mul(py::box(Int(3)), this->r);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    Any tmp_1 = py::dyn::mul(py::box(Int(3)), this->r);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -127,19 +127,18 @@ void T2::_snk_init_subclass_dynamic_init_subclass_of_T2(dict<str, Any> _dyn_kw)
     SNK_DEF("__init_subclass__", 46, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(this, _dyn_kw, (Any) kw, (Any) name, (Any) names, (Any) kinds, (Any) given,
-                    (Any) defaults, (Any) args, (Any) tmp_1, (Any) keywords, (Any) _super_args_47_8,
-                    (Any) tmp_2, (Any) tmp_3, (dict<str, Any>) tmp_4, (Any) part_none, (Any) held48,
-                    (Any) held48_2);
-    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
+    Any kw = py::box(_dyn_kw);  SNK_GC_WITH(this, _dyn_kw, kw);
     // L47: super().__init_subclass__(**kw)
     // L47: super().__init_subclass__(**kw)
     Any name = py::box(str("Tagged._snk_init_subclass_dynamic_init_subclass_of_Tagged"));
-            SNK_KEEP(name); SNK_GC();
+            SNK_GC_WITH(this, _dyn_kw, kw, name);
     Any names = py::box(list<Any>{py::box(str("tag")), py::box(str("_dyn_kw"))});
-            SNK_KEEP(names); SNK_GC();
-    Any kinds = py::box(str("nK"));  SNK_KEEP(kinds); SNK_GC();
-    Any given = py::box(str("10"));  SNK_KEEP(given); SNK_GC();
+            SNK_GC_WITH(this, _dyn_kw, kw, name, names);
+    Any kinds = py::box(str("nK"));  SNK_GC_WITH(this, _dyn_kw, kw, name, names, kinds);
+    Any given = py::box(str("10"));  SNK_GC_WITH(this, _dyn_kw, kw, name, names, kinds, given);
+            SNK_ROOTS(this, _dyn_kw, kw, name, names, kinds, given, (Any) defaults, (Any) args,
+                    (Any) tmp_1, (Any) keywords, (Any) _super_args_47_8, (Any) tmp_2, (Any) tmp_3,
+                    (dict<str, Any>) tmp_4, (Any) part_none, (Any) held48, (Any) held48_2);
     Any defaults = py::box(list<Any>{Any(), Any()});  SNK_KEEP(defaults); SNK_GC();
     Any args = py::box(list<Any>::to_fill());  SNK_KEEP(args); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {kw});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
@@ -171,9 +170,8 @@ void Runner::_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any> _
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-            SNK_ROOTS(this, _dyn_kwargs, (Any) kwargs, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4,
-                    (Any) snk_u, (Any) tmp_5);
-    Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs); SNK_GC();
+    Any kwargs = py::box(_dyn_kwargs);  SNK_GC_WITH(this, _dyn_kwargs, kwargs);
+            SNK_ROOTS(this, _dyn_kwargs, kwargs, (Any) tmp_1, (Any) tmp_3, (Any) snk_u);
     // L6: super().__init_subclass__(**kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {kwargs});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -184,14 +182,14 @@ void Runner::_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any> _
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
         Any tmp_4 = py::dyn::add(tmp_3,
                 py::box(str(".__init_subclass__() takes no keyword arguments")));
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(6);
+                SNK_DROP(tmp_3); SNK_CHECK(6); SNK_GC_WITH(tmp_4);
         SNK_RAISE(py::exception_with<TypeError>(tmp_4), 6);
     }
             SNK_DROP(_dyn_kwargs, kwargs, tmp_1);
     // L7: registry[cls.__name__] = cls
     Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_5 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(7);
+            SNK_CHECK(7); SNK_GC_WITH(tmp_5);
     py::dyn::setitem(dynamic_init_subclass::registry, tmp_5, snk_u);  SNK_CHECK(7);
 }
 
@@ -212,10 +210,9 @@ void Tagged::_snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<st
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(this, tag, _dyn_kw, (Any) kw, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6);
 
-    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
+    Any kw = py::box(_dyn_kw);  SNK_GC_WITH(this, tag, _dyn_kw, kw);
+            SNK_ROOTS(this, tag, _dyn_kw, kw, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6);
     // L37: super().__init_subclass__(**kw)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {kw});  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(37);
@@ -225,7 +222,7 @@ void Tagged::_snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<st
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
         Any tmp_4 = py::dyn::add(tmp_3,
                 py::box(str(".__init_subclass__() takes no keyword arguments")));
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(37);
+                SNK_DROP(tmp_3); SNK_CHECK(37); SNK_GC_WITH(tmp_4);
         SNK_RAISE(py::exception_with<TypeError>(tmp_4), 37);
     }
             SNK_DROP(_dyn_kw, kw, tmp_1);
@@ -241,15 +238,16 @@ void Tagged::_snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<st
 // L28: def make(k, *a):
 SNK_SMALL Any make(Any k, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("make", 28, Any);  SNK_ROOTS(k, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("make", 28, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(k, _dyn_a, a);
+            SNK_ROOTS(k, _dyn_a, a, (Any) tmp_1, (Any) tmp_2);
     // L28: return Shape.kinds[k](*a)
     Any tmp_1 = py::dyn::getitem(dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds, k);
             SNK_KEEP(tmp_1); SNK_CHECK(28);
     Any tmp_2 = py::dyn::positional_of(a);  SNK_KEEP(tmp_2); SNK_CHECK(28);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, k); SNK_CHECK_GC(28);
+            SNK_DROP(_dyn_a, a, k); SNK_CHECK(28); SNK_GC_WITH(tmp_3);
     Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(28);
     return tmp_4;
 }

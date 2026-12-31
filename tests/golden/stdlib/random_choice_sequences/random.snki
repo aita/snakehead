@@ -56,4 +56,4 @@ def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterator[fl
 def choice[T](seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError, MemoryError; may allocate
 def choices[T](population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise ValueError, OverflowError, IndexError, TypeError; may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface b79fd6a7f9c786c74940bfe7aded5461
+cpp-interface 8719e63eb7018c9dcdf56f4ff1c1ed2f

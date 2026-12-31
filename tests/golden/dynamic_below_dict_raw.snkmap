@@ -44,13 +44,13 @@ g 35
 328 87 def pop(self, key, *default):
 340 88 if default:
 343 89 return self._snk_d.pop(key, default[0])
-354 90 return self._snk_d.pop(key)
-362 92 def popitem(self):
-368 93 return self._snk_d.popitem()
-377 95 def clear(self):
-383 96 self._snk_d.clear()
-391 98 def update(self, /, *args, **kwds):
-399 99 self._snk_merge(self._snk_d, "update", args, kwds)
+353 90 return self._snk_d.pop(key)
+361 92 def popitem(self):
+367 93 return self._snk_d.popitem()
+376 95 def clear(self):
+382 96 self._snk_d.clear()
+390 98 def update(self, /, *args, **kwds):
+398 99 self._snk_merge(self._snk_d, "update", args, kwds)
 405 101 def _snk_merge(self, d, what, args, kwds):
 409 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
 416 103 if len(args) > 1:
@@ -59,6 +59,7 @@ g 35
 432 106 _fill(d, other)
 438 107 for key in kwds:
 442 108 d[key] = kwds[key]
+445 107 for key in kwds:
 454 111 def _fill(d, other):
 462 113 if isinstance(other, DictBase):
 464 114 d.update(other._snk_held())
@@ -111,6 +112,7 @@ file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 147 43 made = cls()
 152 44 for key in iterable:
 156 45 made[key] = value
+158 44 for key in iterable:
 159 46 return made
 163 48 def __or__(self, other):
 168 49 if not isinstance(other, dict):
@@ -126,43 +128,43 @@ file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 225 60 return made
 229 62 def __ior__(self, other):
 234 63 self._snk_merge(self._snk_d, "update", (other,), {})
-244 64 return self
-249 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-272 67 if isinstance(other, DictBase):
-274 68 return self._snk_d != other._snk_held()
-286 69 if isinstance(other, dict):
-295 70 return self._snk_d != other
-304 71 return NotImplemented
-309 41 def fromkeys(cls, iterable, value=None, /):
-325 10 from _dyn_collections import DictBase
-328 0 
-332 81 _EMPTY = ()   # (what list() is given where nothing is)
-333 95 def __init__(self, iterable=_EMPTY, /):
-339 10 from _dyn_collections import DictBase
-g 384
-385 10 from _dyn_collections import DictBase
-g 389
-390 10 from _dyn_collections import DictBase
-g 392
-393 10 from _dyn_collections import DictBase
-g 395
-396 10 from _dyn_collections import DictBase
-g 398
-399 10 from _dyn_collections import DictBase
-g 401
-402 10 from _dyn_collections import DictBase
-g 404
-405 10 from _dyn_collections import DictBase
-g 407
-408 10 from _dyn_collections import DictBase
-g 412
-413 10 from _dyn_collections import DictBase
-g 415
-416 10 from _dyn_collections import DictBase
-g 418
-419 10 from _dyn_collections import DictBase
-g 421
-422 10 from _dyn_collections import DictBase
+243 64 return self
+248 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+271 67 if isinstance(other, DictBase):
+273 68 return self._snk_d != other._snk_held()
+285 69 if isinstance(other, dict):
+294 70 return self._snk_d != other
+303 71 return NotImplemented
+308 41 def fromkeys(cls, iterable, value=None, /):
+324 10 from _dyn_collections import DictBase
+327 0 
+331 81 _EMPTY = ()   # (what list() is given where nothing is)
+332 95 def __init__(self, iterable=_EMPTY, /):
+338 10 from _dyn_collections import DictBase
+g 383
+384 10 from _dyn_collections import DictBase
+g 388
+389 10 from _dyn_collections import DictBase
+g 391
+392 10 from _dyn_collections import DictBase
+g 394
+395 10 from _dyn_collections import DictBase
+g 397
+398 10 from _dyn_collections import DictBase
+g 400
+401 10 from _dyn_collections import DictBase
+g 403
+404 10 from _dyn_collections import DictBase
+g 406
+407 10 from _dyn_collections import DictBase
+g 411
+412 10 from _dyn_collections import DictBase
+g 414
+415 10 from _dyn_collections import DictBase
+g 417
+418 10 from _dyn_collections import DictBase
+g 420
+421 10 from _dyn_collections import DictBase
 file dynamic_below_dict_raw.cppm dynamic_below_dict_raw.py
 30 4 class D(dict):
 44 6 class Ks(dict):

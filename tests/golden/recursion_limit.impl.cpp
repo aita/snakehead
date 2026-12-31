@@ -29,12 +29,12 @@ Int down(Int n)
     SNK_DEF_RECURSIVE("down", 7, Int);
 
     // L8: return 0 if n == 0 else 1 + down(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
+    Int value_1;
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
-    } else {
-        Int down_1 = recursion_limit::down(n - 1);  SNK_KEEP(down_1); SNK_CHECK_GC(8);
-        value_1 = 1 + down_1;  SNK_KEEP(value_1);
+        value_1 = Int(0);
+    } else {  SNK_ROOTS(n, value_1);
+        Int down_1 = recursion_limit::down(n - 1);  SNK_DROP(n); SNK_CHECK(8); SNK_GC_WITH(down_1);
+        value_1 = 1 + down_1;
     }
     return value_1;
 }
@@ -42,13 +42,12 @@ Int down(Int n)
 // L11: def lowered(n: int) -> None:
 void lowered(Int n)
 {
-    SNK_DEF_RECURSIVE("lowered", 11, void);  SNK_ROOTS(n);
+    SNK_DEF_RECURSIVE("lowered", 11, void);
 
-    if (n > 0) {
-        recursion_limit::lowered(n - 1);  SNK_CHECK_GC(13);
+    if (n > 0) {  SNK_ROOTS(n);
+        recursion_limit::lowered(n - 1);  SNK_DROP(n); SNK_CHECK_GC(13);
         return;
     }
-            SNK_DROP(n);
     SNK_TRY {
         py::sys::setrecursionlimit(20);  SNK_CHECK_GC(16);
     } SNK_EXCEPT(RecursionError) {

@@ -7,11 +7,11 @@ file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
 68 28 class E:
 77 32 class F(E):
 86 38 class G:
-101 44 class H(G):
-113 48 class I(H):
-121 52 class N(NamedTuple):
-139 57 class X(ValueError):
-152 63 class Y(X):
+106 44 class H(G):
+124 48 class I(H):
+132 52 class N(NamedTuple):
+155 57 class X(ValueError):
+168 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
 27 10 def __init__(self, x, *, k=1):
 29 11 self.x = x
@@ -26,22 +26,22 @@ f 74 86 52 __repr__
 94 60 self.b = b
 f 90 95 58 __init__
 98 67 def main():
-107 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
-114 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
-125 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
-138 71 try:
-140 72 c(*args, **kw)
-143 73 print(c.__name__, args, kw, "ok")
-l 139 147
-149 75 print(c.__name__, args, kw, e)
-l 148 154
-f 99 161 67 main
-164 0 
-171 25 z = 1
-174 52 class N(NamedTuple):
-178 78 main()
-f 165 179 1 <module>
-183 0 
-g 347
-g 378
-g 492
+104 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+115 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+126 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+139 71 try:
+141 72 c(*args, **kw)
+144 73 print(c.__name__, args, kw, "ok")
+l 140 148
+150 75 print(c.__name__, args, kw, e)
+l 149 155
+f 99 162 67 main
+165 0 
+172 25 z = 1
+175 52 class N(NamedTuple):
+179 78 main()
+f 166 180 1 <module>
+184 0 
+g 348
+g 379
+g 493

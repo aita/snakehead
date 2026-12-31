@@ -376,10 +376,10 @@ bool counting::next(Int& out)
 // L20: def helper(it: Iterator[int]) -> int:
 Int helper(Iterator<Int>* it)
 {
-    SNK_DEF_RECURSIVE("helper", 20, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF_RECURSIVE("helper", 20, Int);
 
     // L21: return next(it)
-    Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    Int tmp_1 = py::next_or_stop(it);  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -390,9 +390,9 @@ void main()
     SNK_ROOTS((py::stack<Counter>) counter_obj, (Int) x,
             (generator_stop_iteration::through_a_call*) through_a_call_1, (str) print_arg3,
             (generator_stop_iteration::explicit_*) explicit_1, (str) print_arg3_2,
-            (Generator<Int, py::NoneType, py::NoneType>*) t, (Int) tmp_1, (str) print_arg3_3,
-            (generator_stop_iteration::kept*) kept_1, (Counter*) c, (list<Int>) comp, (Int) elt,
-            (generator_stop_iteration::counting*) counting_1, (Iterator<Int>*) it, (str) tmp_2);
+            (Generator<Int, py::NoneType, py::NoneType>*) t, (str) print_arg3_3,
+            (generator_stop_iteration::kept*) kept_1, (list<Int>) comp, (Int) elt,
+            (generator_stop_iteration::counting*) counting_1, (Iterator<Int>*) it);
 
     py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
     Int x;  SNK_KEEP(x);
@@ -402,7 +402,7 @@ void main()
         while (through_a_call_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(62);
             py::print(x);  SNK_CHECK(63);
         }
-                SNK_KEEP(x); SNK_DROP(through_a_call_1); SNK_CHECK_GC(62);
+                SNK_KEEP(x); SNK_DROP(through_a_call_1); SNK_CHECK(62);
     } SNK_EXCEPT(RuntimeError, e) {
         // L65: print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
         //            e.__context__ is e.__cause__, e.__suppress_context__)
@@ -421,7 +421,7 @@ void main()
         while (explicit_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(69);
             py::print(x);  SNK_CHECK(70);
         }
-                SNK_KEEP(x); SNK_DROP(explicit_1); SNK_CHECK_GC(69);
+                SNK_KEEP(x); SNK_DROP(explicit_1); SNK_CHECK(69);
     } SNK_EXCEPT(RuntimeError, e) {
         // L72: print("RuntimeError:", e, "| cause", repr(e.__cause__))
         str print_arg3_2 = py::exception_repr_or_none(py::exception_cause(e));
@@ -433,7 +433,7 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* t = py::make<generator_stop_iteration::thrown>();
             SNK_KEEP(t);
     // L75: print(next(t))
-    Int tmp_1 = py::next_or_stop(t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    Int tmp_1 = py::next_or_stop(t);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(75);
     SNK_TRY {
         py::throw_into(t, py::exception_with<StopIteration>(py::box(str("in"))));  SNK_CHECK_GC(77);
@@ -458,7 +458,7 @@ void main()
     }
             SNK_KEEP(x); SNK_DROP(kept_1); SNK_CHECK(85);
 
-    Counter* c = py::init(counter_obj.make(), 2);  SNK_KEEP(c); SNK_GC();
+    Counter* c = py::init(counter_obj.make(), 2);  SNK_GC();
     // L89: print(c.step(), c.step())
     Int step_1 = c->step();  SNK_CHECK(89);
     Int step_2 = c->step();  SNK_CHECK(89);
@@ -467,7 +467,7 @@ void main()
         c->step();  SNK_CHECK(91);
     } SNK_EXCEPT(StopIteration) {
         py::print("the counter is done");  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(c); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     // L94: print(list(counting(Counter(3))))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -486,8 +486,8 @@ void main()
         py::next_or_stop(it);  SNK_CHECK_GC(99);
     } SNK_EXCEPT(StopIteration, s) {
         // L101: print("StopIteration", repr(s))
-        str tmp_2 = py::exception_repr(s);  SNK_KEEP(tmp_2); SNK_CHECK_GC(101);
-        py::print("StopIteration", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(101);
+        str tmp_2 = py::exception_repr(s);  SNK_CHECK(101); SNK_GC_WITH(tmp_2);
+        py::print("StopIteration", tmp_2);  SNK_CHECK_GC(101);
     } SNK_END_TRY
 }
 

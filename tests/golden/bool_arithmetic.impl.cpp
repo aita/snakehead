@@ -28,7 +28,7 @@ void main()
     SNK_DEF("main", 5, void);
 
     std::int64_t three = 3;
-    std::int64_t one = 1;  SNK_ROOTS((list<bool>) flags, (list<Int>) comp);
+    std::int64_t one = 1;
     py::print(Int(true).value() + Int(true).value(), -Int(true).value(), Int(true), Int(true),
             5 > three && three == Int(true), 5 > one && one == Int(true));  SNK_GC();
     bool t = true;
@@ -57,18 +57,17 @@ void main()
     n -= Int(f).value();
     py::print(n, py::list_sum(list<Int>{Int(t), Int(f), Int(t)}),
             2.0 == static_cast<double>(Int(t).value() + Int(t).value()));  SNK_CHECK_GC(16);
-    list<bool> flags{true, false, true};  SNK_KEEP(flags);
+    list<bool> flags{true, false, true};
     // L18: print(sum(int(x) for x in flags), [x * 10 for x in flags])
     std::int64_t sum_of_comp = 0;
-    for (bool x : flags) {  SNK_GC_POLL(18);
+    for (bool x : flags) {  SNK_GC_WITH(flags); SNK_POLL(18);
         sum_of_comp += Int(x).value();
     }
-    list<Int> comp = list<Int>::with_room(py::room_of(flags));  SNK_KEEP(comp);
-    for (bool x_2 : flags) {  SNK_GC_POLL(18);
+    list<Int> comp = list<Int>::with_room(py::room_of(flags));
+    for (bool x_2 : flags) {  SNK_GC_WITH(flags, comp); SNK_POLL(18);
         comp.append(py::small(Int(x_2).value() * 10));
     }
-            SNK_DROP(flags);
-    py::print(sum_of_comp, comp);  SNK_DROP(comp); SNK_CHECK_GC(18);
+    py::print(sum_of_comp, comp);  SNK_CHECK_GC(18);
 }
 
 // bool_arithmetic.py's top, which the initialisation runs.
@@ -76,7 +75,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    bool_arithmetic::main();  SNK_CHECK_GC(21);
+    bool_arithmetic::main();  SNK_CHECK(21);
 }
 
 // The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the

@@ -103,10 +103,10 @@ SNK_SMALL Int ByBoth::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at)
 // L33: def __getitem__(self, at):
 SNK_SMALL str ByBoth::snk_h_ov240_ZuZugetitem_Zu(Int at)
 {
-    SNK_DEF("__getitem__", 33, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("__getitem__", 33, str);
 
     // L36: return str(at)
-    str tmp_1 = py::to_str(at);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    str tmp_1 = py::to_str(at);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -141,17 +141,16 @@ SNK_SMALL Int Spread::snk_u_ZuZugetitem_Zu(Any at)
 
     // L54: return [7, 8][at]
     list<Int> tmp_1 = list<Int>{7, 8};
-    Int value_1;  SNK_ROOTS(this, at, tmp_1, value_1, (Any) tmp_3);
+    Int value_1;
     if (py::any_is_int(at)) {
         Int tmp_2 = py::dyn::to_int(at);  SNK_CHECK(54);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_2;
+    } else {  SNK_ROOTS(this, at, tmp_1, value_1);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "seq_index", {at, py::box(str("list"))});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
-        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(54);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+                SNK_DROP(at); SNK_CHECK(54); SNK_GC_WITH(tmp_3);
+        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(54);
+        value_1 = tmp_4;
     }
-            SNK_DROP(at); SNK_GC();
     Int item_1{};
     SNK_REQUIRE(tmp_1.item(value_1, item_1), 54);
     return item_1;
@@ -171,10 +170,10 @@ SNK_SMALL Int Unpacked::snk_u_ZuZugetitem_Zu(Int at)
 // L63: def __getitem__(self, at):
 SNK_SMALL str Hidden::snk_u_ZuZugetitem_Zu(std::pair<Int, str> at)
 {
-    SNK_DEF("__getitem__", 63, str);  SNK_ROOTS(at, (str) tmp_1);
+    SNK_DEF("__getitem__", 63, str);  SNK_ROOTS(at);
 
     // L64: return repr(at)
-    str tmp_1 = str(py::repr_text(at));  SNK_KEEP(tmp_1); SNK_DROP(at); SNK_CHECK_GC(64);
+    str tmp_1 = str(py::repr_text(at));  SNK_DROP(at); SNK_CHECK(64); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -199,11 +198,11 @@ SNK_SMALL list<str> Keyed::keys()
 // L75: def __getitem__(self, at):
 SNK_SMALL Any Keyed::snk_u_ZuZugetitem_Zu(Any at)
 {
-    SNK_DEF("__getitem__", 75, Any);  SNK_ROOTS(at, (Any) tmp_1);
+    SNK_DEF("__getitem__", 75, Any);  SNK_ROOTS(at);
 
     // L76: return at + "!"
     Any tmp_1 = py::dyn::add(at, py::box(str("!")));
-            SNK_KEEP(tmp_1); SNK_DROP(at); SNK_CHECK_GC(76);
+            SNK_DROP(at); SNK_CHECK(76); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -243,9 +242,9 @@ SNK_SMALL Any Library::snk_u_ZuZugetitem_Zu(Any at)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 88};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(at, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(at);
     // L89: return at * 2
-    Any tmp_1 = py::dyn::mul(at, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(at); SNK_CHECK_GC(89);
+    Any tmp_1 = py::dyn::mul(at, py::box(Int(2)));  SNK_DROP(at); SNK_CHECK(89); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -286,36 +285,34 @@ SNK_SMALL void Added::snk_u_ZuZusetitem_Zu(std::variant<Int, str> at, std::varia
 // L106: def anything(x):
 std::variant<double, Int, str, std::monostate> snk_h_ov200_anything(Int x)
 {
-    SNK_DEF("anything", 106, std::variant<double, Int, str, std::monostate>);
-    SNK_ROOTS(x, (Any) tmp_1, (std::variant<double, Int, str, std::monostate>) tmp_2);
+    SNK_DEF("anything", 106, std::variant<double, Int, str, std::monostate>);  SNK_ROOTS(x);
 
     // L107: return [x, "s", 2.5, None][0]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {list<Any>{py::box(x), py::box(str("s")), py::box(2.5), Any()}.unchecked(0),
             py::box(str("float | int | str | None")), py::box(&py::float_type),
             py::box(&py::int_type), py::box(&py::StrObject::descriptor), py::box(&py::none_type)});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(107);
+            SNK_DROP(x); SNK_CHECK(107); SNK_GC_WITH(tmp_1);
     std::variant<double, Int, str, std::monostate> tmp_2 =
             py::dyn::to_union<std::variant<double, Int, str, std::monostate>>(tmp_1,
-            "float | int | str | None");  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(107);
+            "float | int | str | None");  SNK_CHECK(107); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L106: def anything(x):
 std::variant<double, str, std::monostate> snk_h_ov250_anything(str x)
 {
-    SNK_DEF("anything", 106, std::variant<double, str, std::monostate>);
-    SNK_ROOTS(x, (Any) tmp_1, (std::variant<double, str, std::monostate>) tmp_2);
+    SNK_DEF("anything", 106, std::variant<double, str, std::monostate>);  SNK_ROOTS(x);
 
     // L107: return [x, "s", 2.5, None][0]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {list<Any>{py::box(x), py::box(str("s")), py::box(2.5), Any()}.unchecked(0),
             py::box(str("float | str | None")), py::box(&py::float_type),
             py::box(&py::StrObject::descriptor), py::box(&py::none_type)});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(107);
+            SNK_DROP(x); SNK_CHECK(107); SNK_GC_WITH(tmp_1);
     std::variant<double, str, std::monostate> tmp_2 =
             py::dyn::to_union<std::variant<double, str, std::monostate>>(tmp_1,
-            "float | str | None");  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(107);
+            "float | str | None");  SNK_CHECK(107); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -330,12 +327,11 @@ str index_any(Hidden* box, std::pair<Int, str> k)
             box}}};
             SNK_ROOTS(box, k, held,
                     (std::variant<double, Int, str, std::monostate>) ov200_anything_1,
-                    (std::variant<Hidden*, double, Int, str, std::monostate>) item_1, (Any) tmp_1,
-                    (str) tmp_2);
+                    (std::variant<Hidden*, double, Int, str, std::monostate>) item_1);
     // L112: held["n"] = anything(1)
     std::variant<double, Int, str, std::monostate> ov200_anything_1 =
             dynamic_index_methods::snk_h_ov200_anything(1);
-            SNK_KEEP(ov200_anything_1); SNK_CHECK_GC(112);
+            SNK_KEEP(ov200_anything_1); SNK_CHECK(112);
     held.set("n",
             std::visit([](const auto& x) {
              return std::variant<Hidden*, double, Int, str, std::monostate>{
@@ -345,8 +341,8 @@ str index_any(Hidden* box, std::pair<Int, str> k)
     SNK_REQUIRE(held.item("it", item_1), 113);  SNK_KEEP(item_1);
     Any tmp_1 = py::dyn::getitem(std::visit([](const auto& v) { return py::box(v); }, item_1),
             py::box(k));
-            SNK_KEEP(tmp_1); SNK_DROP(box, held, item_1, k, ov200_anything_1); SNK_CHECK_GC(113);
-    str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(113);
+            SNK_DROP(box, held, item_1, k, ov200_anything_1); SNK_CHECK(113); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_CHECK(113); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -360,7 +356,7 @@ SNK_SMALL void store_any(Hidden* box, str k, double v)
     // L117: held = [box, anything("s")]
     std::variant<double, str, std::monostate> ov250_anything_1 =
             dynamic_index_methods::snk_h_ov250_anything("s");
-            SNK_KEEP(ov250_anything_1); SNK_CHECK_GC(117);
+            SNK_KEEP(ov250_anything_1); SNK_CHECK(117);
     list<std::variant<Hidden*, double, str, std::monostate>> held{
             std::variant<Hidden*, double, str, std::monostate>{std::in_place_index<0>, box},
             std::visit([](const auto& x) {
@@ -393,9 +389,9 @@ SNK_SMALL Any takes(Any a, Any b)
     }
     static constexpr py::Function fn_{"takes", snk_file_, 121};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L122: return a + b
-    Any tmp_1 = py::dyn::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(122);
+    Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(122); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -449,19 +445,19 @@ void snk_h_top()
     ::snk::_dyn_operator::setitem(py::box(dynamic_index_methods::library), py::box(3.5),
             py::box(Int(1)));  SNK_CHECK_GC(135);
     // L136: added = Added()
-    Added* added_1 = py::init_rooted(py::make<Added>());  SNK_KEEP(added_1); SNK_CHECK_GC(136);
+    Added* added_1 = py::init_rooted(py::make<Added>());  SNK_KEEP(added_1); SNK_CHECK(136);
     dynamic_index_methods::added = py::stored_global<Added*>(added_1);  SNK_CHECK(136);
     Added* object137_0 = dynamic_index_methods::added;  SNK_KEEP(object137_0);
     std::variant<double, Int> aug_item137_0 =
             object137_0->snk_u_ZuZugetitem_Zu(std::variant<Int, str>{std::in_place_index<1>, "n"});
-            SNK_KEEP(aug_item137_0); SNK_CHECK(137);
+            SNK_CHECK(137);
     aug_item137_0 = py::num::add(aug_item137_0, 1);  SNK_KEEP(aug_item137_0); SNK_CHECK(137);
     object137_0->snk_u_ZuZusetitem_Zu(std::variant<Int, str>{std::in_place_index<1>, "n"},
             aug_item137_0);  SNK_CHECK(137);
     Added* object138_0 = dynamic_index_methods::added;  SNK_KEEP(object138_0);
     std::variant<double, Int> aug_item138_0 =
             object138_0->snk_u_ZuZugetitem_Zu(std::variant<Int, str>{std::in_place_index<0>, 4});
-            SNK_KEEP(aug_item138_0); SNK_CHECK(138);
+            SNK_CHECK(138);
     // L138: added[4] += 2.5
     double tmp_1 = py::num::to_float(aug_item138_0);  SNK_CHECK(138);
     aug_item138_0 = std::variant<double, Int>{std::in_place_index<0>, tmp_1 + 2.5};
@@ -574,7 +570,7 @@ void snk_h_top()
             SNK_KEEP(held145_4); SNK_CHECK_GC(145);
     py::print_in_turn(held145, held145_2, held145_3, held145_4);  SNK_CHECK_GC(145);
     // L146: seen = Seen()
-    Seen* seen_1 = py::init_rooted(py::make<Seen>());  SNK_KEEP(seen_1); SNK_CHECK_GC(146);
+    Seen* seen_1 = py::init_rooted(py::make<Seen>());  SNK_KEEP(seen_1); SNK_CHECK(146);
     dynamic_index_methods::seen = py::stored_global<Any>(py::box(seen_1));  SNK_GC();
     py::dyn::setitem(dynamic_index_methods::seen, py::box(str("A")), py::box(Int(1)));
             SNK_CHECK_GC(147);

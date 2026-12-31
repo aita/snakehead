@@ -42,55 +42,56 @@ f 279 286 24 mapped
 289 38 def first(xs: Iterator[int]) -> int:
 296 39 for x in xs:
 298 40 return x
+300 39 for x in xs:
 301 41 return -1
 f 290 302 38 first
 304 59 def local() -> Iterator[int]:
 f 305 309 59 local
 312 44 def leave(which: int) -> None:
-323 45 if which == 0:
-326 46 for x in plain(5):
-331 47 break
-l 330 334
-l 335 336
-337 48 elif which == 1:
-340 49 for x in primed(5):
-345 50 break
-l 344 348
-l 349 350
-351 51 elif which == 2:
-354 52 for x in mapped(5):
-359 53 break
-l 358 362
-l 363 364
-365 54 elif which == 3:
-366 55 a: A = B()
-369 56 for x in a.items():
-373 57 break
-l 372 376
-l 377 378
-379 58 elif which == 4:
-380 59 def local() -> Iterator[int]:
-383 65 for x in local():
-387 66 break
-l 386 390
-l 391 392
-393 67 elif which == 5:
-396 68 for x in (gen(2) if which == 5 else gen(3)):
-400 69 break
-l 399 403
-l 404 405
-407 70 print("left", which)
-f 313 408 44 leave
-411 3 from functools import cache
-418 73 for i in range(6):
-426 74 leave(i)
-432 76 held = [gen(6), gen(7)]
-438 77 for x in held[0]:
-441 78 break
-445 79 print(list(held[0]))
-455 80 d = {"a": gen(8)}
-459 81 for x in d["a"]:
-464 82 break
-468 83 print(list(d["a"]))
-f 412 478 1 <module>
-482 3 from functools import cache
+322 45 if which == 0:
+325 46 for x in plain(5):
+329 47 break
+l 328 332
+l 333 334
+335 48 elif which == 1:
+338 49 for x in primed(5):
+342 50 break
+l 341 345
+l 346 347
+348 51 elif which == 2:
+351 52 for x in mapped(5):
+355 53 break
+l 354 358
+l 359 360
+361 54 elif which == 3:
+362 55 a: A = B()
+365 56 for x in a.items():
+369 57 break
+l 368 372
+l 373 374
+375 58 elif which == 4:
+376 59 def local() -> Iterator[int]:
+379 65 for x in local():
+383 66 break
+l 382 386
+l 387 388
+389 67 elif which == 5:
+392 68 for x in (gen(2) if which == 5 else gen(3)):
+396 69 break
+l 395 399
+l 400 401
+403 70 print("left", which)
+f 313 404 44 leave
+407 3 from functools import cache
+414 73 for i in range(6):
+422 74 leave(i)
+428 76 held = [gen(6), gen(7)]
+434 77 for x in held[0]:
+437 78 break
+441 79 print(list(held[0]))
+451 80 d = {"a": gen(8)}
+455 81 for x in d["a"]:
+460 82 break
+464 83 print(list(d["a"]))
+f 408 474 1 <module>
+478 3 from functools import cache

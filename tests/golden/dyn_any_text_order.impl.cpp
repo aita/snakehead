@@ -40,9 +40,9 @@ str A::repr_()
 
     py::Unrooted unrooted_;
     dyn_any_text_order::g = py::stored_global<A*>(py::init(py::make<A>(), this->n + 1));
-            SNK_ROOTS(this, (str) value_1);
+            SNK_ROOTS(this);
     // L15: return f"A{self.n}"
-    str value_1 = py::format("A", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    str value_1 = py::format("A", this->n);  SNK_CHECK(15); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -50,13 +50,12 @@ str A::repr_()
 void show(Any x, A* y)
 {
     SNK_DEF("show", 18, void);
-    SNK_ROOTS(x, y, (Any) held19, (Any) held19_2, (Any) held20, (Any) held20_2, (str) tmp_1,
-            (str) tmp_2, (str) tmp_3, (str) held21, (Any) held21_2, (A*) arg1, (str) value_1,
-            (str) held21_3);
 
     // L19: print(x, g, y)
-    Any held19 = py::box(dyn_any_text_order::g);  SNK_KEEP(held19); SNK_GC();
-    Any held19_2 = py::box(y);  SNK_KEEP(held19_2); SNK_GC();
+    Any held19 = py::box(dyn_any_text_order::g);  SNK_GC_WITH(x, y, held19);
+    Any held19_2 = py::box(y);  SNK_GC_WITH(x, y, held19, held19_2);
+            SNK_ROOTS(x, y, held19, held19_2, (Any) held20, (Any) held20_2, (str) tmp_1,
+                    (str) tmp_2, (str) held21, (Any) held21_2, (A*) arg1, (str) held21_3);
     py::print_in_turn(x, held19, held19_2);  SNK_DROP(held19, held19_2); SNK_CHECK_GC(19);
     // L20: print([x], g, sep="-")
     Any held20 = py::box(list<Any>{x});  SNK_KEEP(held20); SNK_GC();
@@ -68,17 +67,17 @@ void show(Any x, A* y)
     str tmp_2 = py::dyn::as_str(py::dyn::plain_text(py::box(dyn_any_text_order::g)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
     str tmp_3 = py::dyn::as_str(py::dyn::plain_text(py::box(y)));
-            SNK_KEEP(tmp_3); SNK_DROP(y); SNK_CHECK_GC(21);
+            SNK_DROP(y); SNK_CHECK(21); SNK_GC_WITH(tmp_3);
     str held21 = py::format(tmp_1, " ", tmp_2, " ", tmp_3);
-            SNK_KEEP(held21); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_GC();
+            SNK_KEEP(held21); SNK_DROP(tmp_1, tmp_2); SNK_GC();
     Any held21_2 = py::dyn::mod(py::box(str("%s %d %s")),
             py::box(std::tuple<Any, Int, A*>{x, 1, dyn_any_text_order::g}));
             SNK_KEEP(held21_2); SNK_CHECK_GC(21);
     A* arg1 = dyn_any_text_order::g;  SNK_KEEP(arg1);
     str tmp_4 = py::dyn::as_str(py::dyn::plain_text(x));  SNK_DROP(x); SNK_CHECK(21);
     str value_1 = py::format(tmp_4, " ", arg1);
-            SNK_KEEP(value_1); SNK_DROP(arg1); SNK_CHECK_GC(21);
-    str formatted = value_1;  SNK_DROP(value_1);
+            SNK_DROP(arg1); SNK_CHECK(21); SNK_GC_WITH(value_1);
+    str formatted = value_1;
     str held21_3 = formatted;  SNK_KEEP(held21_3);
     py::print_in_turn(held21, held21_2, held21_3);
             SNK_DROP(held21, held21_2, held21_3); SNK_CHECK_GC(21);
@@ -91,18 +90,18 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     dyn_any_text_order::g = py::stored_global<A*>(nullptr);
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (py::shadow::ErasedWide) held, (Any) v_item_1, (Any) tmp_5, (Any) held29,
-                    (Any) held29_2, (std::variant<A*, str, std::monostate>) item_1, (Any) held29_3);
     dyn_any_text_order::seen = py::stored_global<list<std::variant<A*, str, std::monostate>>>(
             list<std::variant<A*, str, std::monostate>>());  SNK_GC();
 
     dyn_any_text_order::g = py::stored_global<A*>(py::init(py::make<A>(), 1));
     // L25: for v in (A(5), 3, "s", [A(7)], None, 2.5):
     //          show(v, g)
-    Any tmp_1 = py::box(py::init(py::make<A>(), 5));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(Int(3));  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(str("s"));  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_1 = py::box(py::init(py::make<A>(), 5));  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(Int(3));  SNK_GC_WITH(tmp_1, tmp_2);
+    Any tmp_3 = py::box(str("s"));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
+                    (Any) v_item_1, (Any) tmp_5, (Any) held29, (Any) held29_2,
+                    (std::variant<A*, str, std::monostate>) item_1, (Any) held29_3);
     Any tmp_4 = py::dyn::box_copy(list<A*>{py::init(py::make<A>(), 7)});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
     {

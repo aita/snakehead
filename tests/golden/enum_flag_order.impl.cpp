@@ -229,7 +229,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 68, void);
 
-    enum_flag_order::down();  SNK_CHECK_GC(69);
+    enum_flag_order::down();  SNK_CHECK(69);
     enum_flag_order::mixed();  SNK_CHECK(70);
     enum_flag_order::up();  SNK_CHECK(71);
     enum_flag_order::bits();  SNK_CHECK(72);
@@ -240,7 +240,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    enum_flag_order::main();  SNK_CHECK_GC(75);
+    enum_flag_order::main();  SNK_CHECK(75);
 }
 
 // The module's initialisation (enum_flag_order.py's top): it runs once, at the first import of the

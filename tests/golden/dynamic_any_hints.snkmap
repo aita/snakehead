@@ -26,7 +26,7 @@ f 141 149 8 __repr__
 174 34 return t
 f 159 175 30 total
 178 40 def main() -> None:
-186 41 v = Vec(1, 2.5)
+182 41 v = Vec(1, 2.5)
 189 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
 251 43 v.x = "text"
 252 44 v.tag = [1, "a"]

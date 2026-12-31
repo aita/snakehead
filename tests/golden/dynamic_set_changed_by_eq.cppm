@@ -47,7 +47,7 @@ inline Any ACT{};
 
 // L25: lambda:
 struct lambda_closure_0 {
-    py::Cell<Any>* big;
+    Any big;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

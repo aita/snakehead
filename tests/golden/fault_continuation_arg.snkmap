@@ -22,5 +22,5 @@ l 55 61
 62 25 print("caught", e)
 l 62 63
 66 26 print(pick(["a", "b"],
-70 28 print(pick(["a", "b"], 7))
-f 51 72 20 main
+69 28 print(pick(["a", "b"], 7))
+f 51 71 20 main

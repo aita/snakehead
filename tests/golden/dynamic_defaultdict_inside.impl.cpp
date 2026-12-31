@@ -48,8 +48,8 @@ void snk_h_top()
                     (Any) held17, (Any) held17_2, (Any) tmp_5, (Any) held17_3, (Any) tmp_6,
                     (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) make_item_1,
                     (py::shadow::ErasedWide) held_2, (Any) args_item_1, (Any) make_1, (Any) args_1,
-                    (Any) tmp_8, (Any) tmp_12, (str) tmp_13);
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+                    (Any) tmp_8);
+    ::snk::_dyn_collections::snk_h_init();
 
     // L5: d = defaultdict()
     ::snk::_dyn_collections::defaultdict* defaultdict_1 =
@@ -147,12 +147,12 @@ void snk_h_top()
         // L25: print(frozenset([1], [2]))
         Any tmp_12 = py::dyn::run(py::dyn::Op(49), "frozenset",
                 {py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))})});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(25);
-        py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(25);
+                SNK_CHECK(25); SNK_GC_WITH(tmp_12);
+        py::print(tmp_12);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(TypeError, err) {
         // L27: print(err)
-        str tmp_13 = py::exception_own_str(err);  SNK_KEEP(tmp_13); SNK_CHECK_GC(27);
-        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(27);
+        str tmp_13 = py::exception_own_str(err);  SNK_CHECK(27); SNK_GC_WITH(tmp_13);
+        py::print(tmp_13);  SNK_CHECK_GC(27);
     } SNK_END_TRY
 }
 

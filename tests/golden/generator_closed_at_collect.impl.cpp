@@ -464,26 +464,25 @@ void use(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Iterator<Int>*>) its, (Iterator<Int>*) it);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(k, comp, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(51);
+                    SNK_GC_WITH(k, comp, i_from_1, i_to_1, i_range_1, i_big_1); SNK_POLL(51);
             comp.append(py::make<generator_closed_at_collect::g>(i_big_1));
         }
-                SNK_GC();
+                SNK_GC_WITH(k, comp, i_from_1, i_to_1);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(51);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+                    SNK_GC_WITH(k, comp, i_from_1, i_to_1); SNK_POLL(51);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(k, comp, i_from_1, i_to_1);
                 comp.append(py::make<generator_closed_at_collect::g>(i));
             }
         }
     }
-    list<Iterator<Int>*> its = comp;  SNK_KEEP(its); SNK_DROP(comp);
+    list<Iterator<Int>*> its = comp;  SNK_ROOTS(its, (Iterator<Int>*) it);
     for (Iterator<Int>* it : its) {  SNK_KEEP(it); SNK_GC_POLL(52);
         py::next_or_stop(it);  SNK_CHECK(53);
     }
@@ -497,7 +496,7 @@ void use(Int k)
 // L60: def deep(n: int) -> int:
 Int deep(Int n)
 {
-    SNK_DEF_RECURSIVE("deep", 60, Int);  SNK_ROOTS(n, (str) value_1, (str) s);
+    SNK_DEF_RECURSIVE("deep", 60, Int);
 
     if (n == 0) {
         generator_closed_at_collect::use(1);  SNK_CHECK_GC(62);
@@ -506,8 +505,8 @@ Int deep(Int n)
         return py::small(x);
     }
     // L66: s = "s" * n
-    str value_1 = str("s") * n;  SNK_KEEP(value_1); SNK_CHECK_GC(66);
-    str s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
+    str value_1 = str("s") * n;  SNK_CHECK(66); SNK_GC_WITH(n, value_1);
+    str s = value_1;  SNK_ROOTS(n, s);
     Int r = generator_closed_at_collect::deep(n - 1);  SNK_CHECK(67);
     return r + py::len(s);
 }
@@ -515,9 +514,10 @@ Int deep(Int n)
 // generator_closed_at_collect.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) deep_1, (Int) tmp_1, (Int) n_1);
+    SNK_DEF("<module>", 1, void);
 
     generator_closed_at_collect::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
+            SNK_ROOTS((Int) deep_1, (Int) tmp_1, (Int) n_1);
 
     generator_closed_at_collect::use(1);  SNK_CHECK(71);
     ::snk::gc::collect(2);  SNK_CHECK(72);

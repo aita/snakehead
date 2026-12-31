@@ -59,51 +59,51 @@ f 142 157 77 walk
 159 87 def back(l):
 178 89 [v for v in reversed(l)],
 179 88 return (
-184 89 [v for v in reversed(l)],
+180 89 [v for v in reversed(l)],
+187 88 return (
+188 91 max(l),
 189 88 return (
-190 91 max(l),
-191 88 return (
-197 98 list(enumerate(l))[:2],
-205 88 return (
-208 91 max(l),
-f 161 209 87 back
-211 103 def clear(l):
-215 104 l.clear()
-217 105 l *= 2
-f 212 218 103 clear
-221 50 def main():
-236 51 t = T()
-238 52 xs: list[int] = [1, 2]
-240 53 r = grow(xs, 7)
-243 54 print(xs, r, r is xs, id(r) == id(xs))
-248 55 xs.append(8)
-250 56 print(r, len(r))
-253 57 grow(t.xs, 9)
-255 58 print(t.xs)
-257 59 all_ways(t.xs, 5)
-259 60 print(t.xs)
-261 61 all_ways(t.fs, 1.5)
-264 62 all_ways(t.ss, "q")
-266 63 c = C(3)
-268 64 all_ways(t.cs, c)
-271 65 print(t.cs, t.cs[0] is c)
-276 66 grow(t.os, None)
-280 67 grow(t.os, c)
-284 68 print(t.os)
-286 70 def srt(l):
-288 74 srt(t.xs)
-289 75 print(t.xs)
-291 77 def walk(l):
-294 85 print(walk(t.xs), t.xs)
-297 87 def back(l):
-302 101 print(back(xs))
-307 103 def clear(l):
-309 107 clear(xs)
-310 108 print(xs)
-f 222 311 50 main
-314 115 def pairs(xs):
-318 116 return [(i, x) for i, x in enumerate(xs)]
-f 315 332 115 pairs
+195 98 list(enumerate(l))[:2],
+203 88 return (
+205 91 max(l),
+f 161 206 87 back
+208 103 def clear(l):
+212 104 l.clear()
+214 105 l *= 2
+f 209 215 103 clear
+218 50 def main():
+233 51 t = T()
+235 52 xs: list[int] = [1, 2]
+237 53 r = grow(xs, 7)
+240 54 print(xs, r, r is xs, id(r) == id(xs))
+245 55 xs.append(8)
+247 56 print(r, len(r))
+250 57 grow(t.xs, 9)
+252 58 print(t.xs)
+254 59 all_ways(t.xs, 5)
+256 60 print(t.xs)
+258 61 all_ways(t.fs, 1.5)
+261 62 all_ways(t.ss, "q")
+263 63 c = C(3)
+265 64 all_ways(t.cs, c)
+268 65 print(t.cs, t.cs[0] is c)
+273 66 grow(t.os, None)
+277 67 grow(t.os, c)
+280 68 print(t.os)
+282 70 def srt(l):
+284 74 srt(t.xs)
+285 75 print(t.xs)
+287 77 def walk(l):
+290 85 print(walk(t.xs), t.xs)
+293 87 def back(l):
+301 101 print(back(xs))
+306 103 def clear(l):
+311 107 clear(xs)
+312 108 print(xs)
+f 219 313 50 main
+316 115 def pairs(xs):
+320 116 return [(i, x) for i, x in enumerate(xs)]
+f 317 332 115 pairs
 335 119 def ints(n):
 339 120 return [i for i in range(n)]
 f 336 364 119 ints

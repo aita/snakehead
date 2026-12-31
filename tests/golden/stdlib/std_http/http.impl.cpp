@@ -102,7 +102,7 @@ SNK_SMALL str HTTPMethod_description(HTTPMethod self)
 
     // L280: return _METHODS[self.value]
     str item_1{};  SNK_ROOTS_IN(py::ctx(), item_1);
-    SNK_REQUIRE(http::METHODS_.item(enum_value_(self), item_1), 280);  SNK_KEEP(item_1);
+    SNK_REQUIRE(http::METHODS_.item(enum_value_(self), item_1), 280);
     return item_1;
 }
 

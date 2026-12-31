@@ -295,7 +295,6 @@ Any starmap(Any function, Any iterable)
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(243);
     if (!tmp_1) {
         boolop = py::dyn::from_generator(py::make<_dyn_itertools::_starred>(function, iterable));
-                SNK_KEEP(boolop);
     }
     return boolop;
 }

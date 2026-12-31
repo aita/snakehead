@@ -49,9 +49,9 @@ struct Base : Object {
 // L8: def __init__(self) -> None:
 template <class T> SNK_SMALL void Base<T>::init_()
 {
-    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 8, void);
 
-    this->xs = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->xs = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
 }
 
 // L11: def _put(self, item: T) -> None:
@@ -145,10 +145,10 @@ template <class K, class V> str Pairs<K, V>::shown(K key, V value)
 // L36: def text(self, key: K, value: V) -> str:
 template <class K, class V> SNK_SMALL str Pairs<K, V>::text(K key, V value)
 {
-    SNK_DEF("text", 36, str);  SNK_ROOTS(this, (str) shown_1);
+    SNK_DEF("text", 36, str);  SNK_ROOTS(this);
 
     // L37: return "<" + self.shown(key, value) + ">"
-    str shown_1 = shown(key, value);  SNK_KEEP(shown_1); SNK_CHECK_GC(37);
+    str shown_1 = shown(key, value);  SNK_CHECK(37); SNK_GC_WITH(shown_1);
     return py::format("<", shown_1, ">");
 }
 

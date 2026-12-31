@@ -76,13 +76,12 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
     this->lineno = py::stored<Optional<Int>>(this, lineno);
     this->name = py::stored<str>(this, name);
     Optional<str> text = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (list<str>) tmp_1);
-    if (line != none) {
+    if (line != none) {  SNK_ROOTS_IN(py::ctx(), this, line, (list<str>) tmp_1);
         // L111: text = line.split("\n", 1)[0].strip()
-        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_CHECK(111);
-        text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};  SNK_KEEP(text);
+        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_DROP(line); SNK_CHECK(111);
+        text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};
     } else if (lineno != none) {
-        text = Optional<str>{py::some, ""};  SNK_KEEP(text);
+        text = Optional<str>{py::some, ""};
     }
     this->line = py::stored<Optional<str>>(this, text);
 }
@@ -183,11 +182,9 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
         frames.append(framesummary_1);
         tb = py::traceback_next(tb);  SNK_KEEP(tb);
     }
-            SNK_DROP(tb);
     if (limit != none) {
         frames = *limit >= 0 ? frames.slice(0, *limit)
                 : frames.slice(*limit, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(frames);
     }
     return frames;
 }
@@ -211,7 +208,6 @@ SNK_SMALL str _format_frame(FrameSummary* frame)
     Optional<str> line = frame->line;  SNK_KEEP(line); SNK_DROP(frame);
     if (line != none && (*line).strip() != "") {
         row = py::own::append(row, row_room, py::format("    ", (*line).strip(), "\n"));
-                SNK_KEEP(row);
     }
     return py::own::share(row, row_room);
 }
@@ -221,9 +217,9 @@ SNK_SMALL str _repeated(Int count)
 {
     SNK_LIB_FRAME(str);
 
-    count -= traceback::RECURSIVE_CUTOFF_;  SNK_ROOTS_IN(py::ctx(), count);
+    count -= traceback::RECURSIVE_CUTOFF_;
     // L163: return f"  [Previous line repeated {count} more time{'s' if count > 1 else ''}]\n"
-    Int tmp_1 = py::int_text(count);  SNK_CHECK(163);
+    Int tmp_1 = py::int_text(count);  SNK_CHECK(163);  SNK_ROOTS_IN(py::ctx(), count);
     str value_1 = py::format("  [Previous line repeated ", tmp_1, " more time",
             count > 1 ? "s" : "", "]\n");  SNK_CHECK(163);
     return value_1;
@@ -344,7 +340,7 @@ list<str> _exception_only(BaseException* exc)
         return list<str>{"NoneType: None\n"};
     }
             SNK_ROOTS_IN(py::ctx(), exc, (str) text, (list<str>) lines, (list<str>) notes,
-                    (str) note, (list<str>) tmp_2, (str) part);
+                    (str) note);
     str text = py::exception_report_str(exc);  SNK_KEEP(text);
     list<str> lines{text != "" ? py::format(py::exception_type_name(exc), ": ", text, "\n")
             : py::format(py::exception_type_name(exc), "\n")};  SNK_KEEP(lines); SNK_DROP(text);
@@ -359,11 +355,10 @@ list<str> _exception_only(BaseException* exc)
     for (str note : notes) {  SNK_KEEP(note);
         // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")
-        list<str> tmp_2 = note.split("\n");  SNK_KEEP(tmp_2); SNK_CHECK(242);
-        for (str part : tmp_2) {  SNK_KEEP(part);
+        list<str> tmp_2 = note.split("\n");  SNK_CHECK(242);
+        for (str part : tmp_2) {
             lines.append(part + "\n");
         }
-                SNK_DROP(tmp_2);
     }
     return lines;
 }

@@ -41,4 +41,4 @@ class Err(Exception): heap
 def main() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface ba04813898d90f7c489d28c2e1a1fdd3
+cpp-interface 9a694c65fe4cc1abcceb7a6cdfd074cc

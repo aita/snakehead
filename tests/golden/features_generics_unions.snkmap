@@ -35,48 +35,48 @@ f 56 60 56 norm
 63 60 def show(v: Score) -> str:
 67 61 if isinstance(v, int):
 69 62 return "int " + str(v + 1)
-73 63 return "str " + v.upper()
-f 64 74 60 show
-77 66 def maybe_area(s: Maybe) -> float:
-81 67 if s is None:
-82 68 return -1.0
-84 69 return s.area()
-f 78 85 66 maybe_area
-88 72 def kind(v: int | str | None) -> str:
-92 73 if v is None:
-93 74 return "none"
+74 63 return "str " + v.upper()
+f 64 75 60 show
+78 66 def maybe_area(s: Maybe) -> float:
+82 67 if s is None:
+83 68 return -1.0
+85 69 return s.area()
+f 79 86 66 maybe_area
+89 72 def kind(v: int | str | None) -> str:
+93 73 if v is None:
+94 74 return "none"
 96 75 if isinstance(v, int):
 98 76 return "int " + str(v * 2)
 102 77 return "str " + v
-f 89 103 72 kind
+f 90 103 72 kind
 106 80 def lookup(d: dict[int | str, str], k: int | str) -> str:
 111 81 return d[k]
 f 107 114 80 lookup
 117 84 def main() -> None:
-135 85 print(first([1, 2, 3]), first(["a", "b"]), pair(1, "x"), pair(2.5, True))
-142 86 b1 = Box(10)
-143 87 b2 = Box("text")
-144 88 print(b1.get() + 1, b2.get().upper())
-145 89 b3: Box[float] = Box(1.5)
-146 90 print(b3.get() * 2)
-148 91 print(double(3), double(2.5), describe(Square(3.0)))
-155 93 p: Path = [(1.0, 2.0), (3.0, 4.0)]
-158 94 print(norm(p[0]), norm(p[1]))
-162 95 print(show(4), show("hi"))
-168 96 print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
-176 97 print(kind(None), kind(5), kind("z"))
-186 99 d: dict[int | str, str] = {1: "one", "two": "two"}
-191 100 print(lookup(d, 1), lookup(d, "two"))
-196 101 vals: list[int | str] = [1, "a", 2]
-199 102 print(vals)
-200 103 for v in vals:
-201 104 if isinstance(v, int):
-202 105 print("n", v + 10)
-204 107 print("s", v.upper())
-209 109 f: Callable[[list[int]], int] = first
-211 110 print(f([7, 8]))
-213 111 u: int | str = 5
-214 112 print(isinstance(u, (int, str)), isinstance(u, int), isinstance(u, str))
-f 118 216 84 main
-219 115 main()
-f 220 224 1 <module>
+134 85 print(first([1, 2, 3]), first(["a", "b"]), pair(1, "x"), pair(2.5, True))
+141 86 b1 = Box(10)
+142 87 b2 = Box("text")
+143 88 print(b1.get() + 1, b2.get().upper())
+144 89 b3: Box[float] = Box(1.5)
+145 90 print(b3.get() * 2)
+147 91 print(double(3), double(2.5), describe(Square(3.0)))
+153 93 p: Path = [(1.0, 2.0), (3.0, 4.0)]
+156 94 print(norm(p[0]), norm(p[1]))
+160 95 print(show(4), show("hi"))
+166 96 print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
+173 97 print(kind(None), kind(5), kind("z"))
+183 99 d: dict[int | str, str] = {1: "one", "two": "two"}
+188 100 print(lookup(d, 1), lookup(d, "two"))
+193 101 vals: list[int | str] = [1, "a", 2]
+196 102 print(vals)
+197 103 for v in vals:
+198 104 if isinstance(v, int):
+199 105 print("n", v + 10)
+201 107 print("s", v.upper())
+206 109 f: Callable[[list[int]], int] = first
+208 110 print(f([7, 8]))
+210 111 u: int | str = 5
+211 112 print(isinstance(u, (int, str)), isinstance(u, int), isinstance(u, str))
+f 118 213 84 main
+216 115 main()
+f 217 221 1 <module>

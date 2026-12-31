@@ -68,6 +68,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Acc* left, Int k);
+    inline void init_fresh_(Acc* left, Int k)
+    {
+        this->left.fresh(left);
+        this->k = py::stored_fresh<Int>(this, k);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

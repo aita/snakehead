@@ -25,10 +25,7 @@ str tried(Int k, list<Int> xs)
 {
     SNK_DEF("tried", 4, str);
 
-    str result = {};
-            SNK_ROOTS(k, xs, result, (str) tmp_1, (str) tmp_2, (Int) x_3, (str) tmp_3, (Int) x_4,
-                    (str) tmp_4, (Int) x_5, (str) tmp_5, (Int) x_6, (str) tmp_6, (str) tmp_7,
-                    (str) tmp_8);
+    str result = {};  SNK_ROOTS(xs, result, (Int) x_4, (Int) x_5);
     SNK_TRY {
         if (k == 0) {
             // L7: return str(len([float(x) for x in xs]))
@@ -39,8 +36,8 @@ str tried(Int k, list<Int> xs)
                 double item_of_comp = value_1;
                 len_of_comp += 1;
             }
-            str tmp_1 = py::to_str(Int(len_of_comp));  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-            result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+            str tmp_1 = py::to_str(Int(len_of_comp));  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+            result = tmp_1;  SNK_KEEP(result);
             return;
         }
         if (k == 1) {
@@ -52,21 +49,21 @@ str tried(Int k, list<Int> xs)
                 double item_of_comp_2 = value_2 * 1.0;
                 len_of_comp_2 += 1;
             }
-            str tmp_2 = py::to_str(Int(len_of_comp_2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-            result = tmp_2;  SNK_KEEP(result); SNK_DROP(tmp_2);
+            str tmp_2 = py::to_str(Int(len_of_comp_2));  SNK_CHECK(9); SNK_GC_WITH(tmp_2);
+            result = tmp_2;  SNK_KEEP(result);
             return;
         }
         if (k == 2) {
             // L11: return str(len([x / 3 for x in xs]))
             std::int64_t len_of_comp_3 = 0;
-            for (Int x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(11);
+            for (Int x_3 : xs) {  SNK_GC_WITH(x_3); SNK_POLL(11);
                 double truediv_1{};
                 SNK_REQUIRE(py::truediv(x_3, 3, truediv_1), 11);
                 double item_of_comp_3 = truediv_1;
                 len_of_comp_3 += 1;
             }
-            str tmp_3 = py::to_str(Int(len_of_comp_3));  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-            result = tmp_3;  SNK_KEEP(result); SNK_DROP(tmp_3);
+            str tmp_3 = py::to_str(Int(len_of_comp_3));  SNK_CHECK(11); SNK_GC_WITH(tmp_3);
+            result = tmp_3;  SNK_KEEP(result);
             return;
         }
         if (k == 3) {
@@ -76,8 +73,8 @@ str tried(Int k, list<Int> xs)
                 str item_of_comp_4 = py::to_str(x_4);  SNK_CHECK(13);
                 len_of_comp_4 += 1;
             }
-            str tmp_4 = py::to_str(Int(len_of_comp_4));  SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
-            result = tmp_4;  SNK_KEEP(result); SNK_DROP(tmp_4);
+            str tmp_4 = py::to_str(Int(len_of_comp_4));  SNK_CHECK(13); SNK_GC_WITH(tmp_4);
+            result = tmp_4;  SNK_KEEP(result);
             return;
         }
         if (k == 4) {
@@ -88,15 +85,15 @@ str tried(Int k, list<Int> xs)
                 str item_of_comp_5 = value_3;
                 len_of_comp_5 += 1;
             }
-            str tmp_5 = py::to_str(Int(len_of_comp_5));  SNK_KEEP(tmp_5); SNK_CHECK_GC(15);
-            result = tmp_5;  SNK_KEEP(result); SNK_DROP(tmp_5);
+            str tmp_5 = py::to_str(Int(len_of_comp_5));  SNK_CHECK(15); SNK_GC_WITH(tmp_5);
+            result = tmp_5;  SNK_KEEP(result);
             return;
         }
         if (k == 5) {
             // L17: return str(sum([float(x) for x in xs], 0.0))
             double sum_of_comp = 0.0;
             double low_of_comp = 0.0;
-            for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(17);
+            for (Int x_6 : xs) {  SNK_GC_WITH(x_6); SNK_POLL(17);
                 double value_4{};
                 SNK_REQUIRE(py::to_float(x_6, value_4), 17);
                 double item_of_comp_6 = value_4;
@@ -119,16 +116,16 @@ str tried(Int k, list<Int> xs)
         for (Int x_7 : xs) {  SNK_POLL(18);
             len_of_comp_6 += 1;
         }
-        str tmp_6 = py::to_str(Int(len_of_comp_6));  SNK_KEEP(tmp_6); SNK_CHECK_GC(18);
+        str tmp_6 = py::to_str(Int(len_of_comp_6));  SNK_CHECK(18); SNK_GC_WITH(tmp_6);
         result = tmp_6;  SNK_KEEP(result);
     } SNK_EXCEPT(OverflowError, e) {
         // L20: return "OverflowError " + str(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
-        result = "OverflowError " + tmp_7;  SNK_KEEP(result); SNK_DROP(tmp_7); SNK_GC();
+        str tmp_7 = py::exception_str(e);  SNK_CHECK(20); SNK_GC_WITH(tmp_7);
+        result = "OverflowError " + tmp_7;  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L22: return "ValueError " + str(e)[:40]
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(22);
-        result = "ValueError " + tmp_8.slice(0, 40);  SNK_KEEP(result); SNK_DROP(tmp_8); SNK_GC();
+        str tmp_8 = py::exception_str(e);  SNK_CHECK(22); SNK_GC_WITH(tmp_8);
+        result = "ValueError " + tmp_8.slice(0, 40);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }

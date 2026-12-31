@@ -24,9 +24,9 @@ f 69 93 10 area
 101 16 def nested(x): return x
 105 14 def outer():
 110 15 @told
-g 119
-120 15 @told
-122 17 return nested(3), nested.__name__
+g 120
+121 15 @told
+123 17 return nested(3), nested.__name__
 f 106 126 14 outer
 129 19 def plain(fn): return fn
 139 20 @plain
@@ -47,33 +47,33 @@ f 188 212 29 size
 220 34 def nested(x): return x
 224 32 def around():
 228 33 @names
-g 237
-238 33 @names
-240 35 return nested(3)
-f 225 243 32 around
-245 41 def b(): return 1
-f 246 250 41 b
-253 40 def a():
-257 41 def b(): return 1
-259 42 return b
-g 262
-263 42 return b
-f 254 265 40 a
-268 0 
-285 10 @told
-g 291
-292 10 @told
-296 13 print(area(2, 3), area.__name__)
-302 18 print(outer())
-304 20 @plain
-g 311
-312 20 @plain
-314 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
-330 29 @names
-g 336
-337 29 @names
+g 239
+240 33 @names
+242 35 return nested(3)
+f 225 245 32 around
+247 41 def b(): return 1
+f 248 252 41 b
+255 40 def a():
+259 41 def b(): return 1
+261 42 return b
+g 264
+265 42 return b
+f 256 267 40 a
+270 0 
+286 10 @told
+g 292
+293 10 @told
+297 13 print(area(2, 3), area.__name__)
+303 18 print(outer())
+305 20 @plain
+g 312
+313 20 @plain
+315 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
+331 29 @names
+g 337
+338 29 @names
 344 31 print(size(2, 3))
 348 36 print(around())
 351 43 print(a().__qualname__, a().__name__, names(a())())
-f 269 360 1 <module>
+f 271 360 1 <module>
 364 0 

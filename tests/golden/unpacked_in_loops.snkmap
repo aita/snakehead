@@ -14,19 +14,19 @@ f 32 39 10 pick
 48 16 sets: list[set[int]] = [{1, 2}, {2, 3}, {3, 4}]
 49 17 total = 0
 65 18 for step in range(steps):
-82 19 a, b = sets[step % 3], sets[(step + 1) % 3]
-87 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
-93 21 if step % 2 == 0:
-94 22 a |= b
-95 23 p = pick(boxes, 2)
-97 25 a ^= b
-98 26 q = pick(boxes, 0)
-100 27 for k in range(step % 4):
-106 28 x, y = Box(k), Box(step)
-109 29 x = Box(x.n + y.n)
-110 30 total += x.n
-113 31 total += len(a) + p.n * q.n
-115 32 boxes[step % 3] = p
+80 19 a, b = sets[step % 3], sets[(step + 1) % 3]
+85 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
+91 21 if step % 2 == 0:
+92 22 a |= b
+93 23 p = pick(boxes, 2)
+95 25 a ^= b
+96 26 q = pick(boxes, 0)
+98 27 for k in range(step % 4):
+104 28 x, y = Box(k), Box(step)
+107 29 x = Box(x.n + y.n)
+108 30 total += x.n
+111 31 total += len(a) + p.n * q.n
+113 32 boxes[step % 3] = p
 122 19 a, b = sets[step % 3], sets[(step + 1) % 3]
 127 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
 133 21 if step % 2 == 0:

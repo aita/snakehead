@@ -4,10 +4,10 @@ file exception_args_objects.cppm exception_args_objects.py
 51 21 class SK(K):
 62 26 class T:
 81 38 class P:
-97 43 class MyErr(Exception):
-105 47 class Bad:
-118 61 class Deep(T):
-129 66 class Own(Exception):
+102 43 class MyErr(Exception):
+110 47 class Bad:
+123 61 class Deep(T):
+134 66 class Own(Exception):
 file exception_args_objects.impl.cpp exception_args_objects.py
 25 8 def __init__(self, n: int) -> None:
 27 9 self.n = n
@@ -43,28 +43,28 @@ g 100
 138 55 return f"Bad{self.n}"
 f 128 140 51 __repr__
 143 71 def bad(n: int, how: int) -> str:
-150 72 e: Exception = ValueError(Bad(n))
-152 73 if how >= 3:
-153 74 e = RuntimeError("a", Bad(n))
-157 75 try:
-158 76 if how == 0 or how == 3:
-160 77 return str(e)
-164 78 if how == 1 or how == 4:
-166 79 return repr(e)
-171 80 return f"{e} {e!r}"
-l 158 174
-176 82 return f"raised {x}"
-l 175 178
-179 75 try:
-f 144 180 71 bad
-183 85 def maybe(k: K | None) -> Exception:
-187 86 return MyErr(k, "end")
-f 184 188 85 maybe
-191 89 def held(xs: list[int]) -> list[MyErr]:
-195 90 return [MyErr(T(x)) for x in xs]
-f 192 200 89 held
-203 93 def main() -> None:
-221 94 es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4), MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
+148 72 e: Exception = ValueError(Bad(n))
+150 73 if how >= 3:
+151 74 e = RuntimeError("a", Bad(n))
+155 75 try:
+156 76 if how == 0 or how == 3:
+158 77 return str(e)
+162 78 if how == 1 or how == 4:
+164 79 return repr(e)
+169 80 return f"{e} {e!r}"
+l 156 172
+174 82 return f"raised {x}"
+l 173 176
+177 75 try:
+f 144 178 71 bad
+181 85 def maybe(k: K | None) -> Exception:
+185 86 return MyErr(k, "end")
+f 182 186 85 maybe
+189 89 def held(xs: list[int]) -> list[MyErr]:
+193 90 return [MyErr(T(x)) for x in xs]
+f 190 198 89 held
+201 93 def main() -> None:
+211 94 es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4), MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
 257 96 ValueError(Deep(11)), MyErr(Deep(12), 0), Own(K(13), 1), Own(SK(14), 1), MyErr(ValueError(K(15))), maybe(None), maybe(SK(16))]
 258 94 es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4), MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
 262 96 ValueError(Deep(11)), MyErr(Deep(12), 0), Own(K(13), 1), Own(SK(14), 1), MyErr(ValueError(K(15))), maybe(None), maybe(SK(16))]
@@ -82,8 +82,8 @@ l 294 298
 302 107 for how in range(5):
 306 108 print(n, how, bad(n, how))
 314 109 print([b.n for b in KEPT])
-f 204 323 93 main
-326 58 KEPT: list[Bad] = []
-332 112 main()
-f 327 333 1 <module>
-337 58 KEPT: list[Bad] = []
+f 202 322 93 main
+325 58 KEPT: list[Bad] = []
+331 112 main()
+f 326 332 1 <module>
+336 58 KEPT: list[Bad] = []

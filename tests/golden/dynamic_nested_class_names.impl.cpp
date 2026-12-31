@@ -46,12 +46,12 @@ void Sub::init_(Int k, Int n, Int z)
 // L34: def attempt(f):
 void attempt(fn<Any()> f)
 {
-    SNK_DEF("attempt", 34, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0, (str) print_arg1);
+    SNK_DEF("attempt", 34, void);  SNK_ROOTS(f, (str) print_arg0, (str) print_arg1);
 
     SNK_TRY {
         // L36: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(36);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(36);
+        Any result_1 = f();  SNK_CHECK(36); SNK_GC_WITH(result_1);
+        py::print(result_1);  SNK_CHECK_GC(36);
     } SNK_EXCEPT(Exception, e) {
         // L38: print(type(e).__name__, type(e).__qualname__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -63,31 +63,30 @@ void attempt(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 46, Any);
 
     // L46: Outer.Color(5)
     Any tmp_1 = py::dyn::call(py::box(&snk_u_OuterZpColor::descriptor), {py::box(Int(5))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+            SNK_CHECK(46); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: color("a")
-    Any tmp_1 = py::dyn::call(color->value, {py::box(str("a"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    Any tmp_1 = py::dyn::call(color, {py::box(str("a"))});  SNK_CHECK(47); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: Outer.Num(5)
     Any tmp_1 = py::dyn::call(py::box(&snk_u_OuterZpNum::descriptor), {py::box(Int(5))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+            SNK_CHECK(48); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -95,26 +94,25 @@ Any lambda_closure_2::operator()()
 void main()
 {
     SNK_DEF("main", 41, void);
+    SNK_ROOTS((py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj,
+            (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj_1,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame, (Any) color,
+            (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+            (py::shadow::ErasedWide) held, (Any) x, (Any) held43, (Any) held43_2, (str) tmp_6,
+            (str) held43_3, (Any) held43_4, (str) held43_5, (str) held43_6, (str) print_arg0,
+            (str) print_arg1);
 
-    py::Cell<Any>* color = py::make<py::Cell<Any>>();
-            SNK_ROOTS(color, (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj,
-                    (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj_1, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (snk_u_OuterZpItemZpDeep*) outer_item_deep_1, (py::shadow::ErasedWide) held,
-                    (Any) x, (Any) held43, (Any) held43_2, (str) tmp_6, (str) held43_3,
-                    (Any) held43_4, (str) held43_5, (str) held43_6,
-                    (snk_u_OuterZpItemZpDeep*) outer_item_deep_2, (str) print_arg0,
-                    (str) print_arg1);
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;  SNK_KEEP(outer_item_deep_obj);
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;  SNK_KEEP(outer_item_deep_obj_1);
-    color->value = py::stored<Any>(color, py::dyn::unbound());
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
+    Any color = py::dyn::unbound();  SNK_KEEP(color);
     // L42: for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"),
     //         Outer.Item.Deep(1).v]:
     //          print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-    Any tmp_1 = py::box(py::init_rooted(py::make<snk_u_OuterZpItem>(), 1, 0));
+    Any tmp_1 = py::box(py::init_fresh(py::make<snk_u_OuterZpItem>(), 1, 0));
             SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(py::init_rooted(py::make<Sub>(), 1, 0, 5));  SNK_KEEP(tmp_2);
+    Any tmp_2 = py::box(py::init_fresh(py::make<Sub>(), 1, 0, 5));  SNK_KEEP(tmp_2);
     SNK_REQUIRE(py::var_is_set(dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Outer.Color$_RED' is not defined"), 42);
             SNK_GC(); SNK_GC();
@@ -128,7 +126,7 @@ void main()
     Any tmp_5 = py::box(py::exception_with<snk_u_OuterZpError>(py::box(str("q"))));
             SNK_KEEP(tmp_5); SNK_GC();
     snk_u_OuterZpItemZpDeep* outer_item_deep_1 = py::init(outer_item_deep_obj.make(), 1);
-            SNK_KEEP(outer_item_deep_1); SNK_CHECK_GC(42);
+            SNK_CHECK_GC(42);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, outer_item_deep_1->v};
                 SNK_KEEP(held);
@@ -151,15 +149,15 @@ void main()
     }
     // L44: print(type(Outer.Item.Deep(1)).__qualname__)
     snk_u_OuterZpItemZpDeep* outer_item_deep_2 = py::init(outer_item_deep_obj_1.make(), 1);
-            SNK_KEEP(outer_item_deep_2); SNK_CHECK_GC(44);
-    py::print(py::type_attr_qualname(py::type_of(outer_item_deep_2)));
-            SNK_DROP(outer_item_deep_2); SNK_CHECK_GC(44);
-    color->value = py::stored<Any>(color,
-            py::box(list<const py::Descriptor*>{&snk_u_OuterZpColor::descriptor}.unchecked(0)));
-            SNK_GC();
-    dynamic_nested_class_names::attempt(lambda_closure_0{});  SNK_CHECK(46);
-    dynamic_nested_class_names::attempt(lambda_closure_1{color});  SNK_DROP(color); SNK_CHECK(47);
-    dynamic_nested_class_names::attempt(lambda_closure_2{});  SNK_CHECK(48);
+            SNK_CHECK_GC(44);
+    py::print(py::type_attr_qualname(py::type_of(outer_item_deep_2)));  SNK_CHECK_GC(44);
+    color = py::box(list<const py::Descriptor*>{&snk_u_OuterZpColor::descriptor}.unchecked(0));
+            SNK_KEEP(color); SNK_GC();
+    dynamic_nested_class_names::attempt(fn<Any()>::anew(lambda_closure_0{}));  SNK_CHECK_GC(46);
+    dynamic_nested_class_names::attempt(py::in_frame(lambda_frame.make(lambda_closure_1{color})));
+            SNK_CHECK(47);
+    dynamic_nested_class_names::attempt(fn<Any()>::anew(lambda_closure_2{}));
+            SNK_DROP(color); SNK_CHECK_GC(48);
     SNK_TRY {
         // L50: raise Outer.Error("last")
         SNK_RAISE(py::exception_with<snk_u_OuterZpError>(py::box(str("last"))), 50);
@@ -191,8 +189,6 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Error =
             py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((snk_u_OuterZpColor*) outer_color_1, (Any) tmp_2, (snk_u_OuterZpColor*) tmp_3,
-                    (snk_u_OuterZpNum*) outer_num_1, (Any) tmp_5, (snk_u_OuterZpNum*) tmp_6);
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep =
             py::stored_global<Any>(py::box(&snk_u_OuterZpItemZpDeep::descriptor));  SNK_GC();
 
@@ -205,15 +201,15 @@ void snk_h_top()
     snk_u_OuterZpColor* self_1 = py::class_object<snk_u_OuterZpColor>();  SNK_GC();
     snk_u_OuterZpColor* outer_color_1 =
             py::init_rooted(py::make<snk_u_OuterZpColor>(), py::box(str("RED")), py::box(Int(1)));
-            SNK_KEEP(outer_color_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::box(outer_color_1);  SNK_KEEP(tmp_2); SNK_DROP(outer_color_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(outer_color_1);
+    Any tmp_2 = py::box(outer_color_1);  SNK_CHECK(20); SNK_GC_WITH(tmp_2);
     Any _add_1 = snk_u_OuterZpColor::_add_(
             dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu, tmp_2);
-            SNK_DROP(tmp_2); SNK_CHECK(20);
+            SNK_CHECK(20);
     snk_u_OuterZpColor* tmp_3 = py::dyn::to_object<snk_u_OuterZpColor>(_add_1, false);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(tmp_3);
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED =
-            py::stored_global<snk_u_OuterZpColor*>(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(20);
+            py::stored_global<snk_u_OuterZpColor*>(tmp_3);  SNK_CHECK(20);
     dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED = true;
 
     // L22: class Num(IntEnum):
@@ -224,15 +220,15 @@ void snk_h_top()
     // L23: ONE = 1
     snk_u_OuterZpNum* self_2 = py::class_object<snk_u_OuterZpNum>();  SNK_GC();
     snk_u_OuterZpNum* outer_num_1 = py::init_rooted(py::make<snk_u_OuterZpNum>(),
-            py::box(str("ONE")), py::box(Int(1)));  SNK_KEEP(outer_num_1); SNK_CHECK_GC(23);
-    Any tmp_5 = py::box(outer_num_1);  SNK_KEEP(tmp_5); SNK_DROP(outer_num_1); SNK_CHECK_GC(23);
+            py::box(str("ONE")), py::box(Int(1)));  SNK_CHECK(23); SNK_GC_WITH(outer_num_1);
+    Any tmp_5 = py::box(outer_num_1);  SNK_CHECK(23); SNK_GC_WITH(tmp_5);
     Any _add_2 = snk_u_OuterZpNum::_add_(
             dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu, tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK(23);
+            SNK_CHECK(23);
     snk_u_OuterZpNum* tmp_6 = py::dyn::to_object<snk_u_OuterZpNum>(_add_2, false);
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_6);
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE =
-            py::stored_global<snk_u_OuterZpNum*>(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(23);
+            py::stored_global<snk_u_OuterZpNum*>(tmp_6);  SNK_CHECK(23);
     dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpNumZd_ONE = true;
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item =
             py::stored_global<Any>(py::box(&snk_u_OuterZpItem::descriptor));  SNK_GC();

@@ -803,7 +803,7 @@ template <class AnyStr> void Match<AnyStr>::init_(Pattern<AnyStr>* re, AnyStr st
     } else {
         value_4 = static_cast<std::int64_t>(-1);
     }
-    py::store(this->_mark3, value_4);  SNK_ROOTS_IN(py::ctx(), this, re, marks);
+    py::store(this->_mark3, value_4);
     py::store(this, this->_marks, py::stored<list<std::int64_t>>(this,
             n > 4 ? marks.slice(0, n) : py::load(re->_nothing)));
 }
@@ -931,8 +931,8 @@ template <class AnyStr> tuple_of<Optional<AnyStr>> Match<AnyStr>::_several(
     SNK_LIB_FRAME(tuple_of<Optional<AnyStr>>);
 
     list<Optional<AnyStr>> out_ = list<Optional<AnyStr>>::with_room(py::room_of(groups));
-            SNK_ROOTS_IN(py::ctx(), this, groups, out_, (std::variant<Int, str>) group);
-    for (std::variant<Int, str> group : groups) {  SNK_KEEP(group);
+            SNK_ROOTS_IN(py::ctx(), this, groups, out_);
+    for (std::variant<Int, str> group : groups) {
         // L285: out.append(self.group(group))
         Optional<AnyStr> group_1 = this->group(group);  SNK_CHECK(285);
         out_.append(group_1);
@@ -1004,10 +1004,10 @@ template <class AnyStr> dict<str, Optional<AnyStr>> Match<AnyStr>::groupdict(
     SNK_LIB_FRAME(dict<str, Optional<AnyStr>>);
 
     dict<str, Optional<AnyStr>> out_;
-            SNK_ROOTS_IN(py::ctx(), this, default_, out_, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
     // L309: for name, i in self.re._names.items():
     {
+                SNK_ROOTS_IN(py::ctx(), this, default_, out_, (py::shadow::ErasedWide) held,
+                        (py::shadow::ErasedWide) held_2);
         auto held = py::load(py::load(this->re)->_names).items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [name, i] = held_2;
@@ -1156,13 +1156,10 @@ template <class AnyStr> tuple_of<std::pair<Int, Int>> Match<AnyStr>::regs()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
             std::pair<Int, Int> span_1 = span(
                     std::variant<Int, str>{std::in_place_index<0>, i_big_1});  SNK_CHECK(346);
             comp.append(span_1);
@@ -1204,12 +1201,12 @@ template <class AnyStr> str Match<AnyStr>::repr_()
     py::Unrooted unrooted_;
     auto held = span(std::variant<Int, str>{std::in_place_index<0>, 0});
     auto& [a, b] = held;  SNK_CHECK(359);
+    // L360: return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
+    Int tmp_1 = py::int_text(a);  SNK_CHECK(360);
+    Int tmp_2 = py::int_text(b);  SNK_CHECK(360);
             SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) tmp_1, (Int) tmp_2,
                     (Optional<AnyStr>) _part_1, (str) tmp_3);
-            SNK_KEEP(held);
-    // L360: return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
-    Int tmp_1 = py::int_text(a);  SNK_KEEP(tmp_1); SNK_CHECK(360);
-    Int tmp_2 = py::int_text(b);  SNK_KEEP(tmp_2); SNK_CHECK(360);
+            SNK_KEEP(held, tmp_1, tmp_2);
     Optional<AnyStr> _part_1 = _part(0);  SNK_KEEP(_part_1); SNK_CHECK(360);
     str tmp_3 = py::repr_of(_part_1);  SNK_KEEP(tmp_3); SNK_CHECK(360);
     str value_1 = py::format("<re.Match object; span=(", tmp_1, ", ", tmp_2, "), match=",
@@ -1251,11 +1248,9 @@ template <class AnyStr> re::_engine::Program* Pattern<AnyStr>::_program()
     SNK_LIB_FRAME(re::_engine::Program*);
 
     re::_engine::Program* program = py::load(this->_linked);
-            SNK_ROOTS_IN(py::ctx(), this, program);
-    if (program == none) {
+    if (program == none) {  SNK_ROOTS_IN(py::ctx(), this);
         program = py::init_rooted(py::make<re::_engine::Program>(), py::load(this->_code),
-                py::load(this->groups), py::load(this->_istext));
-                SNK_KEEP(program); SNK_CHECK(386);
+                py::load(this->groups), py::load(this->_istext));  SNK_CHECK(386);
         py::store(this, this->_linked, program);
     }
     return program;
@@ -1290,7 +1285,7 @@ template <class AnyStr> re::_engine::State* Pattern<AnyStr>::_state(AnyStr strin
             re::_engine::State* _state_of_1 =
                     re::_state_of<AnyStr>(_program_1, nullptr, string, pos, endpos);
                     SNK_CHECK(398);
-            result = _state_of_1;  SNK_KEEP(result);
+            result = _state_of_1;
             returning = true;
         } SNK_END_TRY
         if (returning)
@@ -1298,8 +1293,7 @@ template <class AnyStr> re::_engine::State* Pattern<AnyStr>::_state(AnyStr strin
         // L399: return _state_of(self._program(), st, string, pos, endpos)
         re::_engine::Program* _program_2 = _program();  SNK_CHECK(399);
         re::_engine::State* _state_of_2 =
-                re::_state_of<AnyStr>(_program_2, st, string, pos, endpos);
-                SNK_DROP(st); SNK_CHECK(399);
+                re::_state_of<AnyStr>(_program_2, st, string, pos, endpos);  SNK_CHECK(399);
         return _state_of_2;
     }
             SNK_DROP(result);
@@ -1334,7 +1328,7 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::match(AnyStr string, Int
 {
     SNK_LIB_FRAME(Match<AnyStr>*);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (re::_engine::State*) st,
-            (Match<AnyStr>*) value_1, (Match<AnyStr>*) found);
+            (Match<AnyStr>*) found);
 
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(414);
     // L415: found = self._found(string, pos, endpos, st) if st.match() else None
@@ -1342,12 +1336,12 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::match(AnyStr string, Int
     Match<AnyStr>* value_1;
     if (match_1) {
         Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);  SNK_CHECK(415);
-        value_1 = _found_1;  SNK_KEEP(value_1);
+        value_1 = _found_1;
     } else {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     }
             SNK_DROP(endpos, pos, string);
-    Match<AnyStr>* found = value_1;  SNK_KEEP(found); SNK_DROP(value_1);
+    Match<AnyStr>* found = value_1;  SNK_KEEP(found);
     _left(st);
     return found;
 }
@@ -1360,7 +1354,7 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::fullmatch(AnyStr string,
 {
     SNK_LIB_FRAME(Match<AnyStr>*);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (re::_engine::State*) st,
-            (Match<AnyStr>*) value_1, (Match<AnyStr>*) found);
+            (Match<AnyStr>*) found);
 
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(421);
     py::store(st->match_all, true);
@@ -1369,12 +1363,12 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::fullmatch(AnyStr string,
     Match<AnyStr>* value_1;
     if (match_1) {
         Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);  SNK_CHECK(423);
-        value_1 = _found_1;  SNK_KEEP(value_1);
+        value_1 = _found_1;
     } else {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     }
             SNK_DROP(endpos, pos, string);
-    Match<AnyStr>* found = value_1;  SNK_KEEP(found); SNK_DROP(value_1);
+    Match<AnyStr>* found = value_1;  SNK_KEEP(found);
     _left(st);
     return found;
 }
@@ -1388,7 +1382,7 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::search(AnyStr string, In
 {
     SNK_LIB_FRAME(Match<AnyStr>*);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (re::_engine::State*) st,
-            (Match<AnyStr>*) value_1, (Match<AnyStr>*) found);
+            (Match<AnyStr>*) found);
 
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(431);
     // L432: found = self._found(string, pos, endpos, st) if st.search() else None
@@ -1396,12 +1390,12 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::search(AnyStr string, In
     Match<AnyStr>* value_1;
     if (search_1) {
         Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);  SNK_CHECK(432);
-        value_1 = _found_1;  SNK_KEEP(value_1);
+        value_1 = _found_1;
     } else {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     }
             SNK_DROP(endpos, pos, string);
-    Match<AnyStr>* found = value_1;  SNK_KEEP(found); SNK_DROP(value_1);
+    Match<AnyStr>* found = value_1;  SNK_KEEP(found);
     _left(st);
     return found;
 }
@@ -1428,14 +1422,14 @@ template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
 // L460: def _counted(self, right: bool) -> None:
 template <class AnyStr> void Pattern<AnyStr>::_counted(bool right)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (str) value_1);
+    SNK_LIB_FRAME(void);
 
-    if (!right) {
+    if (!right) {  SNK_ROOTS_IN(py::ctx(), this);
         // L463: raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong;
         //         it has {self.groups}")
         str tmp_1 = py::repr_of(py::load(this->pattern));  SNK_CHECK(463);
         str value_1 = py::format("re: the compiler counted the groups of ", tmp_1,
-                " wrong; it has ", py::load(this->groups));  SNK_KEEP(value_1); SNK_CHECK(463);
+                " wrong; it has ", py::load(this->groups));  SNK_CHECK(463);
         SNK_RAISE(py::exception_with<RuntimeError>(py::box(value_1)), 463);
     }
 }
@@ -1506,8 +1500,8 @@ template <class AnyStr> list<tuple_of<AnyStr>> Pattern<AnyStr>::_findall_groups(
         list<AnyStr> parts;  SNK_KEEP(parts);
         // L486: for i in range(self.groups):
         //           parts.append(_marked(string, st, i))
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = py::load(this->groups);  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = py::load(this->groups);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
@@ -1577,8 +1571,8 @@ template <class AnyStr> list<Optional<AnyStr>> Pattern<AnyStr>::split(AnyStr str
         //               out.append(_marked(string, st, i))
         //           else:
         //               out.append(None)
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = py::load(this->groups);  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = py::load(this->groups);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
@@ -1722,7 +1716,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
 template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr repl)
 {
     SNK_LIB_FRAME(Template_<AnyStr>*);
-    SNK_ROOTS_IN(py::ctx(), this, repl, (py::shadow::ErasedWide) held, (list<AnyStr>) comp, (str) x,
+    SNK_ROOTS_IN(py::ctx(), this, repl, (py::shadow::ErasedWide) held, (list<AnyStr>) comp,
             (Template_<AnyStr>*) t);
 
     Template_<AnyStr>* known = py::load(this->_templates).get_or_none(repl);
@@ -1736,7 +1730,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     list<AnyStr> comp = list<AnyStr>::with_room(py::room_of(literals));  SNK_KEEP(comp);
     py::ListNote literals_own_1 = literals.look();
     py::ListNote comp_own_1 = comp.look();
-    for (str x : literals.each_asked(literals_own_1)) {  SNK_KEEP(x);
+    for (str x : literals.each_asked(literals_own_1)) {
         AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(574);
         comp.append(_encoded_1, py::Asked{comp_own_1});
     }
@@ -1873,8 +1867,6 @@ template <> inline str _cut<str>(str string, std::int64_t a, std::int64_t b)
 
 template <> inline bytes _cut<bytes>(bytes string, std::int64_t a, std::int64_t b)
 {
-    SNK_ROOTS_IN(py::ctx(), string);
-
     return string.slice(a, b);
 }
 
@@ -1882,7 +1874,7 @@ template <class AnyStr> SNK_SMALL AnyStr _marked(AnyStr string, re::_engine::Sta
 
 template <> inline str _marked<str>(str string, re::_engine::State* st, Int i)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), string, st, i);
+    SNK_LIB_FRAME(str);
 
     // L638: if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
     //           return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
@@ -1900,18 +1892,18 @@ template <> inline str _marked<str>(str string, re::_engine::State* st, Int i)
                 std::int64_t a = py::fixed_sub<std::int64_t>(item_3, py::load(st->begin));
                 std::int64_t item_4{};
                 SNK_REQUIRE(py::load(st->marks).item(2 * i.value() + 1, item_4), 639);
+                        SNK_ROOTS_IN(py::ctx(), string, st);
                 return re::_cut<str>(string, a,
                         py::fixed_sub<std::int64_t>(item_4, py::load(st->begin)));
             }
         }
     }
-            SNK_DROP(i, st);
     return string.slice(0, 0);
 }
 
 template <> inline bytes _marked<bytes>(bytes string, re::_engine::State* st, Int i)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), string, st, i);
+    SNK_LIB_FRAME(bytes);
 
     // L638: if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
     //           return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
@@ -1929,12 +1921,12 @@ template <> inline bytes _marked<bytes>(bytes string, re::_engine::State* st, In
                 std::int64_t a = py::fixed_sub<std::int64_t>(item_3, py::load(st->begin));
                 std::int64_t item_4{};
                 SNK_REQUIRE(py::load(st->marks).item(2 * i.value() + 1, item_4), 639);
+                        SNK_ROOTS_IN(py::ctx(), string, st);
                 return re::_cut<bytes>(string, a,
                         py::fixed_sub<std::int64_t>(item_4, py::load(st->begin)));
             }
         }
     }
-            SNK_DROP(i, st);
     return string.slice(0, 0);
 }
 
@@ -1995,8 +1987,6 @@ template <> inline str _decoded<str>(str s)
 
 template <> inline str _decoded<bytes>(bytes s)
 {
-    SNK_ROOTS_IN(py::ctx(), s);
-
     return s.decode_latin1();
 }
 
@@ -2026,7 +2016,7 @@ export namespace snk::re {
 template <class AnyStr> Pattern<AnyStr>* compile(std::variant<Pattern<AnyStr>*, AnyStr> pattern,
         Int flags = 0)
 {
-    SNK_LIB_FRAME(Pattern<AnyStr>*);  SNK_ROOTS_IN(py::ctx(), pattern, flags);
+    SNK_LIB_FRAME(Pattern<AnyStr>*);
 
     if (pattern.index() == 0) {
         if (flags != 0) {
@@ -2036,6 +2026,7 @@ template <class AnyStr> Pattern<AnyStr>* compile(std::variant<Pattern<AnyStr>*, 
         }
         return *std::get_if<0>(&pattern);
     }
+            SNK_ROOTS_IN(py::ctx(), pattern, flags);
     // L755: return _compile(pattern, flags)
     Pattern<AnyStr>* _compile_1 = re::_compile<AnyStr>(*std::get_if<1>(&pattern), flags);
             SNK_CHECK(755);
@@ -2086,9 +2077,9 @@ template <> inline Pattern<str>* _compile<str>(str pattern, Int flags)
 template <> inline Pattern<bytes>* _compile<bytes>(bytes pattern, Int flags)
 {
     SNK_LIB_FRAME(Pattern<bytes>*);
-    SNK_ROOTS_IN(py::ctx(), pattern, flags, (str) text, (Pattern<bytes>*) q);
 
-    str text = pattern.decode_latin1();  SNK_KEEP(text);
+    str text = pattern.decode_latin1();
+            SNK_ROOTS_IN(py::ctx(), pattern, flags, text, (Pattern<bytes>*) q);
     Pattern<bytes>* found = py::load_global(re::_bytes).get_or_none(
             std::pair<str, Int>{text, flags});
     if (found != none) {

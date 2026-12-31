@@ -87,8 +87,10 @@ template <> double Box<double>::nested()
 template <> Int Box<Int>::from_self()
 {
     SNK_DEF("from_self", 46, Int);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, lambda_closure_12>>) lambda_frame);
 
-    fn<Int()> h = lambda_closure_12{this};  SNK_ROOTS(h);
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_12>> lambda_frame;  SNK_KEEP(lambda_frame);
+    fn<Int()> h = py::in_frame(lambda_frame.make(lambda_closure_12{this}));
     return h();
 }
 
@@ -96,8 +98,10 @@ template <> Int Box<Int>::from_self()
 template <> double Box<double>::from_self()
 {
     SNK_DEF("from_self", 46, double);
+    SNK_ROOTS((py::stack<py::fn_object<fn<double()>, lambda_closure_13>>) lambda_frame);
 
-    fn<double()> h = lambda_closure_13{this};  SNK_ROOTS(h);
+    py::stack<py::fn_object<fn<double()>, lambda_closure_13>> lambda_frame;  SNK_KEEP(lambda_frame);
+    fn<double()> h = py::in_frame(lambda_frame.make(lambda_closure_13{this}));
     return h();
 }
 
@@ -161,14 +165,14 @@ Int by_closure_3::operator()(Int k)
 void main()
 {
     SNK_DEF("main", 51, void);
-    SNK_ROOTS((py::stack<Calc>) calc_obj, (list<Int>) doubled_1, (Int) scaled_1, (Calc*) c,
-            (Int) scaled_3, (Box<Int>*) b, (Int) scaled_5, (Int) nested_1, (Box<double>*) d);
+    SNK_ROOTS((py::stack<Calc>) calc_obj, (Int) scaled_1, (Int) scaled_3, (Box<Int>*) b,
+            (Int) scaled_5, (Int) nested_1, (Box<double>*) d);
 
     py::stack<Calc> calc_obj;  SNK_KEEP(calc_obj);
     // L52: print(doubled([1, 2, 3]))
     list<Int> doubled_1 = generic_constrained_closure::doubled<Int>(list<Int>{1, 2, 3});
-            SNK_KEEP(doubled_1); SNK_CHECK_GC(52);
-    py::print(doubled_1);  SNK_DROP(doubled_1); SNK_CHECK_GC(52);
+            SNK_CHECK(52);
+    py::print(doubled_1);  SNK_CHECK_GC(52);
     // L53: print(doubled([0.5, 1.5]))
     list<double> doubled_2 = generic_constrained_closure::doubled<double>(list<double>{0.5, 1.5});
             SNK_CHECK(53);
@@ -177,7 +181,7 @@ void main()
     Int scaled_1 = generic_constrained_closure::scaled<Int>(2);  SNK_KEEP(scaled_1); SNK_CHECK(54);
     double scaled_2 = generic_constrained_closure::scaled<double>(1.5);  SNK_CHECK(54);
     py::print(scaled_1, scaled_2);  SNK_CHECK_GC(54);
-    Calc* c = calc_obj.make();  SNK_KEEP(c); SNK_GC();
+    Calc* c = calc_obj.make();  SNK_GC();
     // L56: print(c.scaled(2), c.scaled(1.5))
     Int scaled_3 = c->scaled<Int>(2);  SNK_KEEP(scaled_3); SNK_CHECK(56);
     double scaled_4 = c->scaled<double>(1.5);  SNK_CHECK(56);
@@ -186,8 +190,7 @@ void main()
     list<Int> tripled_1 = c->tripled<Int>(list<Int>{1, 2});  SNK_CHECK(57);
     py::print(tripled_1);  SNK_CHECK_GC(57);
     // L58: print(c.tripled([0.5, 1.0]))
-    list<double> tripled_2 = c->tripled<double>(list<double>{0.5, 1.0});
-            SNK_DROP(c); SNK_CHECK(58);
+    list<double> tripled_2 = c->tripled<double>(list<double>{0.5, 1.0});  SNK_CHECK(58);
     py::print(tripled_2);  SNK_GC();
     Box<Int>* b = py::init(py::make<Box<Int>>(), 2);  SNK_KEEP(b);
     // L60: print(b.scaled(), b.nested(), b.from_self())

@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file type_statement.cppm type_statement.py
 29 18 class Circle:
-45 23 class Rect:
-61 54 class Held:
-100 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+49 23 class Rect:
+70 54 class Held:
+109 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
 file type_statement.impl.cpp type_statement.py
 g 32
 g 45
@@ -38,8 +38,8 @@ f 121 126 50 first
 145 70 type += 1
 148 71 print(type)
 149 72 c: Same = Circle(1.0)
-153 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
-167 74 h = Held({"a": (1, "x")})
-171 75 print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
-f 141 177 1 <module>
-181 69 type = 3
+152 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+166 74 h = Held({"a": (1, "x")})
+170 75 print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
+f 141 176 1 <module>
+180 69 type = 3

@@ -8,18 +8,18 @@ f 25 35 4 <lambda>
 37 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
 f 38 44 5 <lambda>
 47 3 def f(o):
-52 4 g = lambda *a, k=o + 1: (a, k)
-g 69
-70 4 g = lambda *a, k=o + 1: (a, k)
-76 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
-f 48 84 3 f
-91 7 h = lambda *a, k=[1]: k
-f 92 109 7 <lambda>
-116 0 
-123 6 print(f(4))
-125 7 h = lambda *a, k=[1]: k
-g 135
-136 7 h = lambda *a, k=[1]: k
-144 8 print(h())
-f 117 146 1 <module>
-150 0 
+51 4 g = lambda *a, k=o + 1: (a, k)
+g 64
+65 4 g = lambda *a, k=o + 1: (a, k)
+69 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
+f 48 79 3 f
+86 7 h = lambda *a, k=[1]: k
+f 87 104 7 <lambda>
+111 0 
+118 6 print(f(4))
+120 7 h = lambda *a, k=[1]: k
+g 130
+131 7 h = lambda *a, k=[1]: k
+138 8 print(h())
+f 112 140 1 <module>
+144 0 

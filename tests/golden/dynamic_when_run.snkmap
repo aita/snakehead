@@ -29,6 +29,6 @@ f 97 102 33 c
 110 38 raise SystemExit
 f 106 111 37 d
 114 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-155 42 print(code(a), code(b), code(c), code(d))
-f 115 161 1 <module>
-165 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+154 42 print(code(a), code(b), code(c), code(d))
+f 115 160 1 <module>
+164 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))

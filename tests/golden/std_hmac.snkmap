@@ -18,9 +18,9 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 108 111 raise ValueError("length must be non-negative")
 111 112 if length > 0xFFFFFFFF:
 113 113 raise OverflowError("length is too large")
-116 114 return _digest(self._state, length)
-119 115 if length is not None:
-121 116 raise TypeError("digest() takes no arguments (1 given)")
+117 114 return _digest(self._state, length)
+120 115 if length is not None:
+122 116 raise TypeError("digest() takes no arguments (1 given)")
 126 117 return _digest(self._state, 0)
 133 119 def hexdigest(self, length: int | None = None, /) -> str:
 138 121 return self.digest(length).hex()
@@ -65,28 +65,28 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 383 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
 389 204 big = algorithm == _BLAKE2B
 390 205 most = 64 if big else 32
-393 206 if digest_size <= 0 or digest_size > most:
-396 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
-401 208 if len(salt) > most // 4:
-403 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
-407 210 if len(person) > most // 4:
-409 211 raise ValueError(f"maximum person length is {most // 4} bytes")
-413 212 if fanout < 0 or fanout > 255:
-415 213 raise ValueError("fanout must be between 0 and 255")
-418 214 if depth <= 0 or depth > 255:
-420 215 raise ValueError("depth must be between 1 and 255")
-423 216 if leaf_size < 0 or node_offset < 0:
-425 217 raise ValueError("Cannot convert negative int")
-427 218 if leaf_size > 0xFFFFFFFF:
-429 219 raise OverflowError("leaf_size is too large")
-431 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
-433 221 raise OverflowError("node_offset is too large")
-435 222 if node_depth < 0 or node_depth > 255:
-437 223 raise ValueError("node_depth must be between 0 and 255")
-440 224 if inner_size < 0 or inner_size > most:
-442 225 raise ValueError(f"inner_size must be between 0 and is {most}")
-445 226 if len(key) > most:
-447 227 raise ValueError(f"maximum key length is {most} bytes")
+391 206 if digest_size <= 0 or digest_size > most:
+394 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
+399 208 if len(salt) > most // 4:
+401 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
+405 210 if len(person) > most // 4:
+407 211 raise ValueError(f"maximum person length is {most // 4} bytes")
+411 212 if fanout < 0 or fanout > 255:
+413 213 raise ValueError("fanout must be between 0 and 255")
+416 214 if depth <= 0 or depth > 255:
+418 215 raise ValueError("depth must be between 1 and 255")
+421 216 if leaf_size < 0 or node_offset < 0:
+423 217 raise ValueError("Cannot convert negative int")
+425 218 if leaf_size > 0xFFFFFFFF:
+427 219 raise OverflowError("leaf_size is too large")
+429 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
+431 221 raise OverflowError("node_offset is too large")
+433 222 if node_depth < 0 or node_depth > 255:
+435 223 raise ValueError("node_depth must be between 0 and 255")
+438 224 if inner_size < 0 or inner_size > most:
+440 225 raise ValueError(f"inner_size must be between 0 and is {most}")
+443 226 if len(key) > most:
+445 227 raise ValueError(f"maximum key length is {most} bytes")
 450 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
 457 230 if data:
 458 231 _update(state, data)
@@ -136,63 +136,63 @@ file hmac.impl.cpp ../../stdlib/hmac.py
 80 94 key = _hash(digestmod, key).digest()
 86 95 self._outer.update(_padded(key, self.block_size, 0x5C))
 87 96 self._inner.update(_padded(key, self.block_size, 0x36))
-89 97 if msg is not None:
-90 98 self._inner.update(msg)
-95 101 def name(self) -> str:
-99 102 return f"hmac-{self._inner.name}"
-104 104 def update(self, msg: bytes) -> None:
-108 106 self._inner.update(msg)
-112 108 def copy(self) -> HMAC:
-119 109 """Return a separate copy of this hashing object.
-123 113 other = HMAC(b"", None, self._inner.name)
-127 114 other._inner = self._inner.copy()
-134 115 other._outer = self._outer.copy()
-140 116 other.digest_size = self.digest_size
-146 117 return other
-151 119 def digest(self) -> bytes:
-158 120 """Return the hash value of this hashing object.
-162 126 h = self._outer.copy()
-165 127 h.update(self._inner.digest())
-173 128 return h.digest()
-181 130 def hexdigest(self) -> str:
-186 132 return self.digest().hex()
-195 28 def _same(a: bytes, b: bytes) -> bool: ...
-201 32 def _padded(key: bytes, size: int, xor: int) -> bytes: ...
-211 35 def compare_digest(a: Any, b: Any, /) -> bool:
-215 36 """Return 'a == b'.
-219 48 if isinstance(a, str) and isinstance(b, str):
-222 49 if not a.isascii() or not b.isascii():
-230 50 raise TypeError("comparing strings with non-ASCII characters is not supported")
-235 51 return _same(a.encode(), b.encode())
-243 52 if isinstance(a, bytes) and isinstance(b, bytes):
-252 53 return _same(a, b)
-257 54 for x in (a, b):
-264 55 if not isinstance(x, (bytes, bytearray)):
-277 56 raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")
-286 57 return _same(bytes(a), bytes(b))
-298 60 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
-302 61 if isinstance(digestmod, str):
-304 62 return hashlib.new(digestmod, data)
-309 63 made: hashlib._Hash = digestmod(data)
-313 64 return made
-335 135 def new(key: bytes, msg: bytes | None = None, digestmod: Any = "") -> HMAC:
-340 151 return HMAC(key, msg, digestmod)
-351 154 def digest(key: bytes, msg: bytes, digest: Any) -> bytes:
-358 162 return HMAC(key, msg, digest).digest()
-365 18 import hashlib
-370 0 
-373 60 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
-378 18 import hashlib
-g 438
-439 18 import hashlib
-g 447
-448 18 import hashlib
-g 451
-452 18 import hashlib
-g 454
-455 18 import hashlib
-g 457
-458 18 import hashlib
+88 97 if msg is not None:
+89 98 self._inner.update(msg)
+94 101 def name(self) -> str:
+98 102 return f"hmac-{self._inner.name}"
+103 104 def update(self, msg: bytes) -> None:
+107 106 self._inner.update(msg)
+111 108 def copy(self) -> HMAC:
+118 109 """Return a separate copy of this hashing object.
+122 113 other = HMAC(b"", None, self._inner.name)
+126 114 other._inner = self._inner.copy()
+133 115 other._outer = self._outer.copy()
+139 116 other.digest_size = self.digest_size
+145 117 return other
+150 119 def digest(self) -> bytes:
+157 120 """Return the hash value of this hashing object.
+161 126 h = self._outer.copy()
+164 127 h.update(self._inner.digest())
+172 128 return h.digest()
+180 130 def hexdigest(self) -> str:
+185 132 return self.digest().hex()
+194 28 def _same(a: bytes, b: bytes) -> bool: ...
+200 32 def _padded(key: bytes, size: int, xor: int) -> bytes: ...
+210 35 def compare_digest(a: Any, b: Any, /) -> bool:
+214 36 """Return 'a == b'.
+218 48 if isinstance(a, str) and isinstance(b, str):
+221 49 if not a.isascii() or not b.isascii():
+229 50 raise TypeError("comparing strings with non-ASCII characters is not supported")
+234 51 return _same(a.encode(), b.encode())
+242 52 if isinstance(a, bytes) and isinstance(b, bytes):
+251 53 return _same(a, b)
+256 54 for x in (a, b):
+263 55 if not isinstance(x, (bytes, bytearray)):
+276 56 raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")
+285 57 return _same(bytes(a), bytes(b))
+297 60 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
+301 61 if isinstance(digestmod, str):
+303 62 return hashlib.new(digestmod, data)
+308 63 made: hashlib._Hash = digestmod(data)
+312 64 return made
+334 135 def new(key: bytes, msg: bytes | None = None, digestmod: Any = "") -> HMAC:
+339 151 return HMAC(key, msg, digestmod)
+350 154 def digest(key: bytes, msg: bytes, digest: Any) -> bytes:
+356 162 return HMAC(key, msg, digest).digest()
+363 18 import hashlib
+368 0 
+371 60 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
+376 18 import hashlib
+g 436
+437 18 import hashlib
+g 445
+446 18 import hashlib
+g 449
+450 18 import hashlib
+g 452
+453 18 import hashlib
+g 455
+456 18 import hashlib
 file std_hmac.cppm std_hmac.py
 file std_hmac.impl.cpp std_hmac.py
 28 7 def main() -> None:
@@ -207,29 +207,29 @@ file std_hmac.impl.cpp std_hmac.py
 98 17 print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m", hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
 g 108
 109 17 print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m", hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
-g 129
-130 17 print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m", hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
-143 18 print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
-g 155
-156 18 print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
-173 19 print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"), hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
-184 20 print(hmac.compare_digest("abc", "abc"), hmac.compare_digest("abc", "Abc"), hmac.compare_digest("", "a"), hmac.compare_digest(b"a", bytearray(b"a")))
-193 21 for turn in range(4):
-196 22 try:
-197 23 if turn == 0:
-198 24 hmac.new(b"k", b"m", "nope")
-201 25 elif turn == 1:
-202 26 hmac.new(b"k", b"m", "")
-205 27 elif turn == 2:
-206 28 hmac.compare_digest("\u00e9", "\u00e9")
-210 30 print(hmac.digest(b"k", b"m", "MD5").hex())
-215 31 print("no error")
-l 197 216
-218 33 print(type(e).__name__, e)
-l 217 221
-f 29 224 7 main
-227 3 import hashlib
-232 4 import hmac
-234 36 main()
-f 228 235 1 <module>
-239 3 import hashlib
+g 128
+129 17 print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m", hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
+142 18 print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
+g 153
+154 18 print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
+170 19 print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"), hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
+181 20 print(hmac.compare_digest("abc", "abc"), hmac.compare_digest("abc", "Abc"), hmac.compare_digest("", "a"), hmac.compare_digest(b"a", bytearray(b"a")))
+190 21 for turn in range(4):
+193 22 try:
+194 23 if turn == 0:
+195 24 hmac.new(b"k", b"m", "nope")
+198 25 elif turn == 1:
+199 26 hmac.new(b"k", b"m", "")
+202 27 elif turn == 2:
+203 28 hmac.compare_digest("\u00e9", "\u00e9")
+207 30 print(hmac.digest(b"k", b"m", "MD5").hex())
+212 31 print("no error")
+l 194 213
+215 33 print(type(e).__name__, e)
+l 214 218
+f 29 221 7 main
+224 3 import hashlib
+229 4 import hmac
+231 36 main()
+f 225 232 1 <module>
+236 3 import hashlib

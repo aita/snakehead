@@ -86,26 +86,27 @@ SNK_SMALL str f(std::variant<Cat*, Dog*, std::monostate> x)
 // L47: def g(x: Dog | Cat | Rock | int) -> str:
 SNK_SMALL str g(std::variant<Cat*, Dog*, Rock*, Int> x)
 {
-    SNK_DEF("g", 47, str);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("g", 47, str);
 
     if (x.index() == 0 || x.index() == 1) {
         return x.index() == 0 ? (*std::get_if<0>(&x))->name : (*std::get_if<1>(&x))->name;
     }
-    if (x.index() == 2) {
+    if (x.index() == 2) {  SNK_ROOTS(x);
         // L51: return str(x.kg)
-        str tmp_1 = py::to_str(Int((*std::get_if<2>(&x))->kg));  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+        str tmp_1 = py::to_str(Int((*std::get_if<2>(&x))->kg));  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
+            SNK_ROOTS(x);
     // L52: return str(x + 1)
     str tmp_2 = py::to_str(*std::get_if<3>(&x) + 1);
-            SNK_KEEP(tmp_2); SNK_DROP(x); SNK_CHECK_GC(52);
+            SNK_DROP(x); SNK_CHECK(52); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L55: def h(x: Dog | Rock) -> str:
 str h(std::variant<Dog*, Rock*> x)
 {
-    SNK_DEF("h", 55, str);  SNK_ROOTS(x, (str) value_1, (str) tmp_1);
+    SNK_DEF("h", 55, str);  SNK_ROOTS(x);
 
     // L56: return x.sound() if named(x) else str(x.kg)
     bool part_said = isinstance_members_below::named(
@@ -120,12 +121,12 @@ str h(std::variant<Dog*, Rock*> x)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("named() gave False for a value of its TypeIs[Animal]"))), 56);
     }
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (part_is) {
-        value_1 = (*std::get_if<0>(&x))->sound();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = (*std::get_if<0>(&x))->sound();
     } else {
-        str tmp_1 = py::to_str(Int((*std::get_if<1>(&x))->kg));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        str tmp_1 = py::to_str(Int((*std::get_if<1>(&x))->kg));  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -139,12 +140,13 @@ SNK_SMALL str one(std::variant<Dog*, Int, std::monostate> x)
         return "nothing";
     }
     // L62: return x.name if isinstance(x, Animal) else str(x)
-    str value_1;  SNK_ROOTS(x, value_1, (str) tmp_1);
+    str value_1;
     if (x.index() == 0) {
-        value_1 = (*std::get_if<0>(&x))->name;  SNK_KEEP(value_1); SNK_GC();
-    } else {
-        str tmp_1 = py::to_str(*std::get_if<1>(&x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = (*std::get_if<0>(&x))->name;
+    } else {  SNK_ROOTS(x);
+        str tmp_1 = py::to_str(*std::get_if<1>(&x));
+                SNK_DROP(x); SNK_CHECK(62); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }

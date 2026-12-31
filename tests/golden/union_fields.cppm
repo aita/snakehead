@@ -60,6 +60,11 @@ struct A : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int line, str a);
+    inline void init_fresh_(Int line, str a)
+    {
+        this->line = py::stored_fresh<Int>(this, line);
+        this->a = py::stored_fresh<str>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -74,6 +79,11 @@ struct B : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int line, Int b);
+    inline void init_fresh_(Int line, Int b)
+    {
+        this->line = py::stored_fresh<Int>(this, line);
+        this->b = py::stored_fresh<Int>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -97,6 +107,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str line, std::variant<A*, D*, std::monostate> next);
+    inline void init_fresh_(str line, std::variant<A*, D*, std::monostate> next)
+    {
+        this->line = py::stored_fresh<str>(this, line);
+        this->next = py::stored_fresh<std::variant<A*, D*, std::monostate>>(this, next);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

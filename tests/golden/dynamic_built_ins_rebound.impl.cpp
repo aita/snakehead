@@ -28,7 +28,7 @@ Any kinds(Int x)
     SNK_DEF("kinds", 9, Any);
     SNK_ROOTS(x, (Any) tmp_2, (Any) snk_u, (Any) tmp_4, (py::list<Any>) comp,
             (py::shadow::ErasedWide) held, (py::str) y, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-            (Any) tmp_9, (Any) tmp_11);
+            (Any) tmp_9);
 
     // L10: return isinstance(x, int), isinstance(x, str), [int(y) for y in "12"], str(x),
     //         list("ab"), max(1, 2), float("1.5")
@@ -64,7 +64,7 @@ Any kinds(Int x)
     Any tmp_9 = py::dyn::call(dynamic_built_ins_rebound::max, {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(10);
     double tmp_10 = py::parse_float("1.5");  SNK_CHECK_GC(10);
-    Any tmp_11 = py::box(tmp_10);  SNK_KEEP(tmp_11); SNK_GC();
+    Any tmp_11 = py::box(tmp_10);  SNK_GC_WITH(tmp_11);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any>{tmp_2, tmp_4, tmp_6, tmp_7, tmp_8,
             tmp_9, tmp_11});
 }
@@ -73,8 +73,7 @@ Any kinds(Int x)
 Any conv(Int x)
 {
     SNK_DEF("conv", 13, Any);
-    SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_4, (Any) tmp_5,
-            (Int) tmp_6);
+    SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_5);
 
     // L14: return bool(x), dict(a=1), len("abc"), sorted([2, 1]), min([3, 2])
     SNK_REQUIRE(py::var_is_set(dynamic_built_ins_rebound::snk_h_set_bool, py::FaultKind::NameError,
@@ -93,17 +92,16 @@ Any conv(Int x)
     SNK_REQUIRE(py::var_is_set(dynamic_built_ins_rebound::snk_h_set_sorted,
             py::FaultKind::NameError, "name 'sorted' is not defined"), 14);  SNK_GC(); SNK_GC();
     Any snk_u = dynamic_built_ins_rebound::sorted;  SNK_KEEP(snk_u);
-    Any tmp_4 = py::dyn::box_copy(py::list<Int>{2, 1});  SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
-    Any tmp_5 = py::dyn::call(snk_u, {tmp_4});
-            SNK_KEEP(tmp_5); SNK_DROP(snk_u, tmp_4); SNK_CHECK(14);
-    Int tmp_6 = py::list_min(py::list<Int>{3, 2});  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
+    Any tmp_4 = py::dyn::box_copy(py::list<Int>{2, 1});  SNK_CHECK(14); SNK_GC_WITH(tmp_4);
+    Any tmp_5 = py::dyn::call(snk_u, {tmp_4});  SNK_KEEP(tmp_5); SNK_DROP(snk_u); SNK_CHECK(14);
+    Int tmp_6 = py::list_min(py::list<Int>{3, 2});  SNK_CHECK(14); SNK_GC_WITH(tmp_6);
     return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_1, tmp_2, tmp_3, tmp_5, py::box(tmp_6)});
 }
 
 // L33: def total(xs):
 SNK_SMALL Any total(Any xs)
 {
-    SNK_DEF("total", 33, Any);  SNK_ROOTS(xs, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("total", 33, Any);  SNK_ROOTS(xs, (Any) tmp_2, (Any) tmp_3);
 
     // L34: return isinstance(xs, tuple), sum(xs), str(xs)
     SNK_REQUIRE(py::var_is_set(dynamic_built_ins_rebound::snk_h_set_tuple, py::FaultKind::NameError,
@@ -118,8 +116,7 @@ SNK_SMALL Any total(Any xs)
             SNK_KEEP(tmp_3); SNK_CHECK(34);
     SNK_REQUIRE(py::var_is_set(dynamic_built_ins_rebound::snk_h_set_str, py::FaultKind::NameError,
             "name 'str' is not defined"), 34);  SNK_GC();
-    Any tmp_4 = py::dyn::call(dynamic_built_ins_rebound::str, {xs});
-            SNK_KEEP(tmp_4); SNK_DROP(xs); SNK_CHECK(34);
+    Any tmp_4 = py::dyn::call(dynamic_built_ins_rebound::str, {xs});  SNK_CHECK(34);
     return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_3, tmp_4});
 }
 
@@ -129,10 +126,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
             (Any) tmp_7, (Any) tmp_8, (Any) held17, (Any) held17_2, (py::str) held17_3, (Any) tmp_9,
-            (Any) tmp_10, (Any) kinds_1, (Any) tuple_1, (Any) list_1, (Any) tmp_11,
-            (py::str) tmp_12, (Any) len_1, (Any) tmp_13, (Any) sum_1, (Any) len_2, (Any) tmp_14,
-            (Any) tmp_15, (Any) total_1, (Any) total_2, (Any) tmp_16, (Any) tmp_18, (Any) held42,
-            (Any) held42_2, (Any) str_1, (Any) held42_3);
+            (Any) tmp_10, (Any) kinds_1, (Any) tuple_1, (Any) list_1, (Any) tmp_11, (Any) len_1,
+            (Any) tmp_13, (Any) sum_1, (Any) len_2, (Any) tmp_14, (Any) tmp_15, (Any) total_1,
+            (Any) total_2, (Any) tmp_16, (Any) held42, (Any) held42_2, (Any) str_1, (Any) held42_3);
 
     // L0:
     Any tmp_1 =
@@ -262,8 +258,8 @@ void snk_h_top()
         py::print(conv_1);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(TypeError, e) {
         // L27: print(e)
-        py::str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(27);
-        py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(27);
+        py::str tmp_12 = py::exception_str(e);  SNK_CHECK(27); SNK_GC_WITH(tmp_12);
+        py::print(tmp_12);  SNK_CHECK_GC(27);
     } SNK_END_TRY
     // L28: print(len("ab"))
     Any len_1 = dynamic_built_ins_rebound::len;  SNK_KEEP(len_1);
@@ -300,9 +296,8 @@ void snk_h_top()
                  static constexpr py::dyn::Param ps[] = {{"obj", 1, false}};
                 static constexpr py::dyn::FuncInfo info{"<built-in>repr", ps, 1}; return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_KEEP(tmp_18); SNK_CHECK_GC(39);
-        dynamic_built_ins_rebound::str = py::stored_global<Any>(tmp_18);
-                SNK_DROP(tmp_18); SNK_CHECK(39);
+                });  SNK_CHECK(39); SNK_GC_WITH(tmp_18);
+        dynamic_built_ins_rebound::str = py::stored_global<Any>(tmp_18);  SNK_CHECK(39);
         dynamic_built_ins_rebound::snk_h_set_str = true;
     }
             SNK_DROP(kinds_1, len_1, len_2, list_1, held17_2, held17_3, held17, sum_1);

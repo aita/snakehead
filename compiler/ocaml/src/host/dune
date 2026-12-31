@@ -1,0 +1,10 @@
+; What the compiler asks of the system: OCaml's Unix, or in the compiler translated to Python
+; compiler/ocaml/tools/python_of_ocaml/runtime/host_unix.py
+
+(library
+ (name host)
+ (wrapped false)
+ (foreign_stubs
+  (language c)
+  (names tty_stubs))
+ (libraries unix threads.posix))

@@ -23,8 +23,7 @@ void main()
     SNK_DEF("main", 35, void);
     SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
             (py::stack<Node<Int>>) node_obj, (py::stack<Node<str>>) node_obj_1,
-            (py::stack<Holder<double>>) holder_obj, (Node<Int>*) n, (Int) snk_u, (Node<str>*) s,
-            (Holder<double>*) h);
+            (py::stack<Holder<double>>) holder_obj, (Int) snk_u);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -37,15 +36,15 @@ void main()
             SNK_CHECK_GC(36);
     Node<Int>* n = py::init(node_obj.make(), 1,
             py::init(py::make<Node<Int>>(), 2, py::init(py::make<Node<Int>>(), 3, nullptr)));
-            SNK_KEEP(n); SNK_GC();
+            SNK_GC();
     // L38: print(n.v, n.total(), n.nxt is None)
     Int snk_u = n->v;  SNK_KEEP(snk_u);
     Int total_1 = n->total();  SNK_CHECK(38);
-    py::print(snk_u, total_1, n->nxt == none);  SNK_DROP(n); SNK_CHECK_GC(38);
-    Node<str>* s = py::init(node_obj_1.make(), "a", nullptr);  SNK_KEEP(s); SNK_GC();
-    py::print(s->v, s->nxt == none);  SNK_DROP(s); SNK_CHECK_GC(40);
+    py::print(snk_u, total_1, n->nxt == none);  SNK_CHECK_GC(38);
+    Node<str>* s = py::init(node_obj_1.make(), "a", nullptr);  SNK_GC();
+    py::print(s->v, s->nxt == none);  SNK_CHECK_GC(40);
     Holder<double>* h = py::init(holder_obj.make(), py::init(py::make<Box<double>>(), 2.5));
-            SNK_KEEP(h); SNK_GC();
+            SNK_GC();
     // L42: print(h.b is None, h.b.v if h.b is not None else 0.0)
     bool snk_u_1 = h->b == none;
     double value_1;
@@ -55,7 +54,6 @@ void main()
     } else {
         value_1 = 0.0;
     }
-            SNK_DROP(h);
     py::print(snk_u_1, value_1);  SNK_GC();
 }
 

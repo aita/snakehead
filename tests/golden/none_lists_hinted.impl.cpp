@@ -80,10 +80,10 @@ Int f(Int k)
 // none_lists_hinted.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) f_1);
+    SNK_DEF("<module>", 1, void);
 
     // L12: print(f(3))
-    Int f_1 = none_lists_hinted::f(3);  SNK_KEEP(f_1); SNK_CHECK_GC(12);
+    Int f_1 = none_lists_hinted::f(3);  SNK_CHECK(12);
     py::print(f_1);  SNK_CHECK_GC(12);
 }
 

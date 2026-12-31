@@ -328,9 +328,9 @@ void snk_h_top()
 
     assignment_expr_suspend::it = py::stored_global<Generator<Int, Int, py::NoneType>*>(
             py::make<assignment_expr_suspend::g>());
-            SNK_ROOTS((Int) tmp_1, (py::shadow::ErasedWide) held, (Int) v_item_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) v_item_1);
     // L30: print(next(it))
-    Int tmp_1 = py::next_or_stop(assignment_expr_suspend::it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    Int tmp_1 = py::next_or_stop(assignment_expr_suspend::it);  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(30);
     {
         auto&& held = [] {

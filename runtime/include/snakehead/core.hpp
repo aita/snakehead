@@ -296,6 +296,12 @@ inline constexpr std::uint64_t copy_type = 0x636f7079;
 inline constexpr std::uint64_t variant_type = 0x76617269;
 // ... and of the box of a value class's value in an Any, a copy each time (any.hpp, ValueBox)
 inline constexpr std::uint64_t value_type = 0x76616c75;
+// Whether d is the descriptor of the objects of the collector's type t: it names t, or is the one of all closures
+// (function_descriptor), each of which has a type of its own, for its size and its trace.
+SNAKEHEAD_INLINE constexpr bool describes(const Descriptor* d, const snakehead::gc::Type* t)
+{
+    return d->type == t || (d->type == nullptr && d->kind == Kind::Function);
+}
 constexpr snakehead::gc::Type with_id(snakehead::gc::Type t, std::uint64_t id) { return t.id = id, t; }
 }  // namespace detail
 
@@ -311,7 +317,7 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     if (t->id == detail::variant_type)
         return d;
 #endif
-    if (d == nullptr || (d->type != t && t->id != detail::lent_type && t->id != detail::copy_type)) [[unlikely]]
+    if (d == nullptr || (!detail::describes(d, t) && t->id != detail::lent_type && t->id != detail::copy_type)) [[unlikely]]
         detail::unseen_type(t);
 #endif
     return d;
@@ -403,6 +409,16 @@ SNAKEHEAD_INLINE void* allocate_text(std::size_t bytes, std::size_t from, std::s
 }
 // (on the current heap: a caller making an object reaches it once and passes it on)
 SNAKEHEAD_INLINE void* allocate(std::size_t bytes) { return allocate(snakehead::gc::current_heap(), bytes); }
+// The same with only its first `head` bytes zeroed: for text and elements, which the caller writes after them.
+SNAKEHEAD_INLINE void* allocate_headed(std::size_t bytes, std::size_t head)
+{
+    void* p;
+    const snakehead::gc::Status status = snakehead::gc::allocate<false>(snakehead::gc::current_heap(), bytes, &p, head);
+    if (status != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(status);
+    ctx().allocations += 1;
+    return p;
+}
 
 namespace detail {
 
@@ -519,6 +535,38 @@ SNAKEHEAD_INLINE void adopt(snakehead::gc::Heap& heap, void* p, Object* o)
 }
 SNAKEHEAD_INLINE void adopt(void* p, Object* o) { adopt(snakehead::gc::current_heap(), p, o); }
 
+// A zeroed cell with its type written in (Offset: detail::object_offset) and adopted, on the current heap (heap):
+// all of make<T> that does not depend on T but by its size, in one function for all the types of a size,
+// where each type had some 600 bytes of it. (The mini collector's takes the size as it runs: core.cpp.)
+#if defined(SNAKEHEAD_GC_MINI)
+void* new_cell_of(snakehead::gc::Heap& heap, const GcType* type, std::size_t bytes, std::size_t offset);
+template <std::size_t Bytes, std::size_t Offset>
+SNAKEHEAD_INLINE void* new_cell(snakehead::gc::Heap& heap, const GcType* type)
+{
+    return new_cell_of(heap, type, Bytes, Offset);
+}
+#else
+template <std::size_t Bytes, std::size_t Offset>
+SNAKEHEAD_NOINLINE void* new_cell(snakehead::gc::Heap& heap, const GcType* type)
+{
+    void* p = allocate(heap, Bytes);
+    char* at = static_cast<char*>(p) + Offset;
+    std::memcpy(at, &type, sizeof type);
+    adopt(heap, p, reinterpret_cast<Object*>(at));
+    return p;
+}
+#endif
+template <class T>
+SNAKEHEAD_INLINE void* new_cell_for(snakehead::gc::Heap& heap)
+{
+    return new_cell<sizeof(T), object_offset<T>>(heap, &T::gc_type);
+}
+
+// A class whose constructor writes every member, the type too, and makes no other object (a closure's FnImpl):
+// nothing of its cell or its storage has to be zeroed for it, nor its type handed over (construct_typed).
+template <class T>
+concept made_whole = requires { requires T::made_whole; };
+
 }  // namespace detail
 
 
@@ -572,7 +620,62 @@ SNAKEHEAD_COLD BaseException* make_plain_exception(const GcType* type);
 // gives the storage no value once a constructor starts (stack<T>::make).
 // So every member the program or the collector reads zeroes itself: the set and order words,
 // and every field of a script class (its own initializer, {}).
+//
+// make_in_place is the common case of a class whose construction only writes its fields' first values: they are
+// the zeroing, once, and the type is written last; nothing is called, so the function needs no frame of its own.
+// (Not where the tests fill cells with a pattern, nor where another thread may read the type.)
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_POISON_FRAMES) \
+    && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+#define SNAKEHEAD_MAKE_IN_PLACE 1
+namespace detail {
+template <class T>
+concept made_plainly = requires { requires T::made_plainly; };
+template <class T>
+concept in_place = (has_init<T> || made_plainly<T>) && sizeof(T) <= snakehead::gc::small_max && !std::is_polymorphic_v<T>;
+template <class T>
+SNAKEHEAD_INLINE T* write_first_values(void* p)
+{
+    T* o = ::new (p) T();
+    snakehead::gc::replace_type(o->type, &T::gc_type);
+    return o;
+}
+template <class T>
+SNAKEHEAD_NOINLINE T* make_aside(snakehead::gc::Heap& heap)
+{
+    return write_first_values<T>(new_cell_for<T>(heap));
+}
+// (clang -O2 leaves this one function of each class, where at every call it doubled what a file of many calls came to;
+// at -O3 it goes into its callers. It is five units of cost past the one threshold, 225.)
+template <class T>
+T* make_in_place()
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (snakehead::gc::detail::collecting(heap.state) || T::gc_type.rescan || T::gc_type.finalize != nullptr) [[unlikely]]
+        return make_aside<T>(heap);
+    void* p = snakehead::gc::detail::take_cell(heap, sizeof(T));
+    if (p == nullptr) [[unlikely]]
+        return make_aside<T>(heap);
+    ctx().allocations += 1;
+    return write_first_values<T>(p);
+}
+// A cell of `bytes` for an object of the runtime's that the caller builds at once, whole, with its type: null where
+// it takes the long way (a large one, a full page, a mark or a sweep under way).
+SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
+        return nullptr;
+    void* p = snakehead::gc::detail::take_cell(heap, bytes);
+    if (p != nullptr) [[likely]]
+        ctx().allocations += 1;
+    return p;
+}
+}  // namespace detail
+#endif
 template <class T, class... Args>
+#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+    requires(!(detail::in_place<T> && sizeof...(Args) == 0))
+#endif
 std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 {
     static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
@@ -582,23 +685,38 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return static_cast<T*>(detail::make_plain_exception(&T::gc_type));
 #endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
-    void* p = allocate(heap, sizeof(T));
+    void* p = detail::new_cell_for<T>(heap);
 #if defined(SNAKEHEAD_GC_STRESS)
     detail::fill_unset(p, sizeof(T));
+    detail::typed_cell<T>(p);
 #endif
-    Object* base = detail::typed_cell<T>(p);
-    detail::adopt(heap, p, base);
-    T* o = detail::construct_typed<T>(heap, p, std::forward<Args>(args)...);
+    T* o;
+    if constexpr (detail::made_whole<T>)
+        o = ::new (p) T(std::forward<Args>(args)...);
+    else
+        o = detail::construct_typed<T>(heap, p, std::forward<Args>(args)...);
 #if defined(SNAKEHEAD_GC_STRESS)
     detail::refuse_unset_members(o, T::gc_type, __PRETTY_FUNCTION__);
 #endif
-    if (static_cast<Object*>(o) != base) [[unlikely]]
+    if (reinterpret_cast<char*>(static_cast<Object*>(o)) != static_cast<char*>(p) + detail::object_offset<T>) [[unlikely]]
         object_layout_fatal();
     if constexpr (detail::has_init<T>)
         return unbuilt<T>{o};
     else
         return o;
 }
+
+#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+template <class T>
+    requires(detail::in_place<T>)
+SNAKEHEAD_INLINE std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make()
+{
+    if constexpr (detail::has_init<T>)
+        return unbuilt<T>{detail::make_in_place<T>()};
+    else
+        return detail::make_in_place<T>();
+}
+#endif
 
 // An object with `more` bytes after it in its cell, for what it holds (list<T>::with_room): zeroed as it is
 #if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_MCU)
@@ -777,10 +895,23 @@ void trace(Tracer& t, const std::pair<A, B>& v);
 // libstdc++ 13 (Ubuntu 24.04) crashes in its ASTReader, generating std::__do_visit, compiling
 // a module that instantiates trace() of a variant the modules it imports instantiate too, as
 // a generic class's Optional field does (tests/cases/std_itertools.py: itertools.compress's `s`).
+//
+// The alternatives that are plain pointers to objects are one case, whichever is held: they are the same bytes, and
+// each a word that is the object's address (not in a class with a vtable, whose header is after it).
+template <class T>
+inline constexpr bool is_word_edge = false;
+template <class T>
+    requires std::is_class_v<T>
+inline constexpr bool is_word_edge<T*> = std::is_base_of_v<Object, T> && !std::is_polymorphic_v<T>;
 template <class... Ts, std::size_t... I>
 void trace_alternatives(Tracer& t, const std::variant<Ts...>& v, std::index_sequence<I...>)
 {
-    ((v.index() == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
+    const std::size_t at = v.index();
+    const void* word = nullptr;
+    ((is_word_edge<Ts> && at == I ? void(word = std::get_if<I>(&v)) : void()), ...);
+    if (word != nullptr)
+        t.edge(*static_cast<Object* const*>(word));
+    ((!is_word_edge<Ts> && at == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
 }
 template <class... Ts>
 void trace(Tracer& t, const std::variant<Ts...>& v)
@@ -1302,6 +1433,17 @@ SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const H* holder, const T& 
 #endif
     snakehead::gc::changed(holder);
     return detail::only_shaded(v);
+}
+
+// The same where no step of the collector's ran since the holder was allocated (gc::Ref::fresh): the value alone.
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored_fresh([[maybe_unused]] const H* holder, const T& v)
+{
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_MINI) || defined(SNAKEHEAD_GC_FREEZE)
+    return stored<T>(holder, v);
+#else
+    return v;
+#endif
 }
 
 // -- the fields of a shared object (T7) ----------------------------------------------------
@@ -2141,12 +2283,15 @@ public:
         write_size(n);
     }
 
-    // n elements whose bytes are all 0 (they refer to nothing): a new block is so already
+    // n elements whose bytes are all 0 (they refer to nothing): a new block is so already where threads read it (new_buffer)
     void assign_zero(std::size_t n)
     {
         write_size(0);
         if (n > capacity()) {
             grow(n);
+#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+            std::memset(static_cast<void*>(data_), 0, n * sizeof(T));
+#endif
         } else {
             const T none{};
             for (std::size_t k = 0; k < n; k++)
@@ -2369,7 +2514,7 @@ private:
         const auto room = static_cast<std::size_t>(grown_capacity(capacity(), need, sizeof(T), max_own_bytes));
         if (room == 0) [[unlikely]]
             gc_failed(snakehead::gc::Status::out_of_memory);
-        auto* block = static_cast<char*>(new_buffer(room * sizeof(T)));
+        auto* block = static_cast<char*>(new_buffer(room * sizeof(T)));   // (what is past the elements is never read)
         auto* data = reinterpret_cast<T*>(block + buffer_header);
         publish_block(reinterpret_cast<Object*>(block));  // (its elements are published already)
         if constexpr (by_bytes)
@@ -2525,6 +2670,22 @@ void set_low_memory(std::uint64_t limit, double fraction, LowMemoryFn fn, void* 
 // runs the collector itself (snakehead::gc::collect_until) calls it after.
 bool check_low_memory();
 
+namespace detail {
+// What an object in a frame refers to (at: its Object part), nothing before it has its type: one function for all types.
+SNAKEHEAD_NOINLINE inline void trace_in_frame(const unsigned char* at, Tracer& t) noexcept
+{
+    const snakehead::gc::Type* type;
+    std::memcpy(&type, at, sizeof type);
+    if (type == nullptr)
+        return;
+    Object* o = reinterpret_cast<Object*>(const_cast<unsigned char*>(at));
+    if (type->trace != nullptr)
+        type->trace(o, t);
+    else if (type->trace_range != nullptr)
+        (void)type->trace_range(o, t, 0, ~std::uint64_t{0});
+}
+}  // namespace detail
+
 // An object in its function's frame: the compiler proved it does not
 // outlive the function, so it takes no heap allocation. make() builds it in place, as
 // snakehead::make does on the heap; a loop may build again over the last one. No destructor, so a
@@ -2538,6 +2699,8 @@ public:
         static_assert(std::is_trivially_destructible_v<T>, "an object in the frame has no destructor");
         static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
                       "a class with an __init__ is made in two phases: snakehead::init(x_obj.make(), args...)");
+        if constexpr (detail::made_whole<T>)
+            return ::new (static_cast<void*>(storage_)) T(std::forward<Args>(args)...);
         // as snakehead::make: zeroed, its type in before the constructor runs (5.2 A1). No member
         // the program reads may rely on this zeroing, nor on the one value-initialisation (T())
         // requires: GCC (-flifetime-dse) takes the storage as indeterminate once a constructor
@@ -2570,18 +2733,7 @@ public:
         const snakehead::gc::Type* none = nullptr;
         std::memcpy(storage_ + detail::object_offset<T>, &none, sizeof none);
     }
-    void trace_frame(Tracer& t) const noexcept
-    {
-        const snakehead::gc::Type* type;
-        std::memcpy(&type, storage_ + detail::object_offset<T>, sizeof type);
-        if (type == nullptr)
-            return;
-        Object* o = reinterpret_cast<Object*>(const_cast<unsigned char*>(storage_) + detail::object_offset<T>);
-        if (type->trace != nullptr)
-            type->trace(o, t);
-        else if (type->trace_range != nullptr)
-            (void)type->trace_range(o, t, 0, ~std::uint64_t{0});
-    }
+    SNAKEHEAD_INLINE void trace_frame(Tracer& t) const noexcept { detail::trace_in_frame(storage_ + detail::object_offset<T>, t); }
 
 private:
     alignas(T) unsigned char storage_[sizeof(T)];
@@ -2624,39 +2776,69 @@ SNAKEHEAD_INLINE T* init(unbuilt<T> u, A&&... args)
     return u.object;
 }
 
+// The same for an __init__ that only stores its arguments: init_fresh_, whose stores need no barrier.
+template <class T, class... A>
+SNAKEHEAD_INLINE T* init_fresh(unbuilt<T> u, A&&... args)
+{
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+    detail::share_sometimes();
+#endif
+    u.object->init_fresh_(std::forward<A>(args)...);
+    return u.object;
+}
+
 // -- function values ----------------------------------------------------------------------
 //
 // A Callable is a snakehead::fn<R(A...)>: one pointer to a heap object that holds the callable
-// (a closure's struct of captured values, or a function's address) and calls it through a
-// virtual function. Unlike std::function it has no destructor, so a fatal error's longjmp may skip
-// a local holding one (specification 4.3), and the collector sees what it holds.
+// (a closure's struct of captured values, or a function's address) and the function that calls it.
+// Unlike std::function it has no destructor, so a fatal error's longjmp may skip a local holding one
+// (specification 4.3), and the collector sees what it holds.
+//
+// The object has that function's address in it, and no virtual functions: a call reads one word, not two,
+// its header is at the start of its cell (nothing to note of it: gc::adopt), and a closure needs no vtable.
 
+namespace detail {
+inline constexpr Descriptor function_descriptor{"function", nullptr, nullptr, nullptr, 0, Kind::Function};
+}
 template <class R, class... A>
 struct FnObject : Object {
-    virtual R call(A... a) = 0;
+    using Code = R (*)(FnObject*, A...);
+    const Code code;
+    constexpr FnObject(const GcType* type, Code c) noexcept : Object(type), code(c) {}
 };
 
 template <class F, class R, class... A>
 struct FnImpl final : FnObject<R, A...> {
     static const GcType gc_type;
-    static const Descriptor descriptor;
+    static constexpr const Descriptor& descriptor = detail::function_descriptor;
+    static constexpr bool made_whole = true;
     F f;
-    explicit FnImpl(F callable) : f(callable) {}
-    R call(A... a) override
+    constexpr explicit FnImpl(F callable) : FnObject<R, A...>(&gc_type, &call), f(callable) {}
+    static R call(FnObject<R, A...>* self, A... a)
     {
+        F& f = static_cast<FnImpl*>(self)->f;
         if constexpr (std::is_void_v<R>)
             (void)f(a...);   // (a function whose result its caller drops: a Thread's target)
         else
             return f(a...);
     }
-    void trace_fields(Tracer& t) const { trace(t, f); }
+    void trace_fields(Tracer& t) const
+    {
+        // (a closure's own trace_fields is a function of the program's: called, not copied here)
+        if constexpr (requires { f.trace_fields(t); }) {
+#if defined(__clang__)
+            [[clang::noinline]]
+#endif
+            f.trace_fields(t);
+        } else {
+            trace(t, f);
+        }
+    }
 };
 
 // outside the class: FnImpl is complete only after its definition (MSVC insists)
 template <class F, class R, class... A>
 const GcType FnImpl<F, R, A...>::gc_type = heap_type<FnImpl<F, R, A...>>();
-template <class F, class R, class... A>
-const Descriptor FnImpl<F, R, A...>::descriptor = detail::runtime_descriptor<FnImpl<F, R, A...>>("function", Kind::Function);
 
 // A local variable a closure shares with its function (one that a closure assigns, by
 // `nonlocal`, or reads after it changes): a heap cell, made once per call, that both refer to.
@@ -2899,7 +3081,53 @@ public:
     // from a closure's struct or a function: a new heap object holding it
     template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
                                                 std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>
-    fn(F f) : o_(make<FnImpl<std::decay_t<F>, R, A...>>(f))
+    fn(F f)
+    {
+        using Impl = FnImpl<std::decay_t<F>, R, A...>;
+#if !defined(SNAKEHEAD_MCU)
+        // a closure that captured nothing is the same each time: one object for all, of static storage (as class_object())
+        if constexpr (std::is_empty_v<std::decay_t<F>>) {
+            if constexpr (std::is_trivially_default_constructible_v<std::decay_t<F>>) {
+                static constinit Impl object{std::decay_t<F>{}};   // (a constant: no guard to test)
+                o_ = &object;
+            } else {
+                static Impl object{f};
+                o_ = &object;
+            }
+            return;
+        }
+#if !defined(SNAKEHEAD_THREADS)
+        // nor does a function of the program refer to anything: one object for each, too, of the first few
+        // of its type (a table by address; one whose place is taken is made each time)
+        if constexpr (std::is_pointer_v<std::decay_t<F>> && std::is_function_v<std::remove_pointer_t<std::decay_t<F>>>) {
+            constexpr std::size_t places = 16;
+            alignas(Impl) static unsigned char storage[places][sizeof(Impl)];
+            static Impl* objects[places] = {};
+            const auto address = reinterpret_cast<std::uintptr_t>(f);
+            const std::size_t at = (address >> 4 ^ address >> 10) % places;
+            if (objects[at] == nullptr) [[unlikely]]
+                objects[at] = ::new (static_cast<void*>(storage[at])) Impl(f);
+            if (objects[at]->f == f) [[likely]] {
+                o_ = objects[at];
+                return;
+            }
+        }
+#endif
+#endif
+        o_ = make<Impl>(f);
+    }
+    // an object of its own each time, for dynamic code, which can ask whether two functions are one (a `lambda: 0` run twice)
+    template <class F>
+    static fn anew(F f)
+    {
+        return fn(make<FnImpl<F, R, A...>>(f));
+    }
+    // the object that holds a closure F
+    template <class F>
+    using object_of = FnImpl<F, R, A...>;
+    // ... one made in the frame of a function that it does not outlive (in_frame)
+    template <class F>
+    explicit fn(FnImpl<F, R, A...>* o) : o_(o)
     {
     }
     R operator()(A... a) const
@@ -2907,7 +3135,7 @@ public:
 #if defined(SNAKEHEAD_SHARE_AT_CALL)
         detail::share_sometimes();
 #endif
-        return o_->call(a...);
+        return o_->code(o_, a...);
     }
     void trace_fields(Tracer& t) const { t.edge(o_); }
     const Object* object() const { return o_; }   // the closure it refers to
@@ -2915,6 +3143,15 @@ public:
 private:
     FnObject<R, A...>* o_ = nullptr;
 };
+
+template <class Fn, class F>
+using fn_object = typename Fn::template object_of<F>;
+// (`in_frame(store.make(closure))`: the compiler proved that nothing keeps it, Closure_frames)
+template <class F, class R, class... A>
+SNAKEHEAD_INLINE fn<R(A...)> in_frame(FnImpl<F, R, A...>* o)
+{
+    return fn<R(A...)>(o);
+}
 
 template <class F>
 struct detail::or_none<fn<F>> {   // (None: no function)

@@ -1,0 +1,100 @@
+snakehead-sourcemap 1
+file recursion_through_values.cppm recursion_through_values.py
+28 40 class Box:
+50 18 twice([n], lambda k: a(k + 1))
+66 30 def inner(k: int) -> None:
+82 52 choose(n, lambda k: choose(k, None))
+92 56 def again(k: int) -> None:
+103 63 def go(k: int) -> None:
+114 69 wrap(lambda k: d(k + 1), n)
+130 89 box.f = lambda n: stored(box, n)
+138 91 deep("choose", lambda n: choose(n, None))
+145 92 deep("replaced", lambda n: replaced(none, n))
+file recursion_through_values.impl.cpp recursion_through_values.py
+29 7 def each(xs: list[int], f: Callable[[int], None]) -> None:
+33 8 for x in xs:
+34 9 f(x)
+f 30 36 7 each
+39 12 def twice(xs: list[int], f: Callable[[int], None]) -> None:
+43 13 each(xs, f)
+44 14 each(xs, f)
+f 40 45 12 twice
+47 18 twice([n], lambda k: a(k + 1))
+f 48 52 18 <lambda>
+55 17 def a(n: int) -> None:                      # a -> twice -> each -> closure -> a
+60 18 twice([n], lambda k: a(k + 1))
+f 56 63 17 a
+66 21 def named(n: int) -> None:                  # by a function's name
+70 22 each([n], named)
+f 67 72 21 named
+75 25 def apply(f: Callable[[int], None], n: int) -> None:
+79 26 f(n)
+f 76 80 25 apply
+82 30 def inner(k: int) -> None:
+86 31 apply(c, k)
+f 83 87 30 inner
+90 29 def b(n: int) -> None:                      # a closure that calls through what it captured
+94 30 def inner(k: int) -> None:
+95 32 apply(inner, n)
+f 91 96 29 b
+99 35 def c(n: int) -> None:
+103 36 b(n + 1)
+f 100 104 35 c
+107 44 def stored(box: Box, n: int) -> None:       # through a field
+111 45 apply(box.f, n + 1)
+f 108 112 44 stored
+114 52 choose(n, lambda k: choose(k, None))
+f 115 119 52 <lambda>
+122 48 def choose(n: int, f: Callable[[int], None] | None) -> None:
+126 49 if f is not None:
+127 50 f(n)
+129 52 choose(n, lambda k: choose(k, None))
+f 123 131 48 choose
+133 56 def again(k: int) -> None:
+137 57 replaced(f, k + 1)
+f 134 138 56 again
+141 55 def replaced(f: Callable[[int], None], n: int) -> None:   # the parameter assigned
+147 56 def again(k: int) -> None:
+148 58 f = again
+149 59 f(n)
+f 142 150 55 replaced
+152 63 def go(k: int) -> None:
+156 64 f(k)
+f 153 157 63 go
+160 62 def wrap(f: Callable[[int], None], n: int) -> None:       # a captured parameter
+166 63 def go(k: int) -> None:
+167 65 apply(go, n)
+f 161 168 62 wrap
+170 69 wrap(lambda k: d(k + 1), n)
+f 171 175 69 <lambda>
+178 68 def d(n: int) -> None:
+182 69 wrap(lambda k: d(k + 1), n)
+f 179 183 68 d
+186 72 def deep(name: str, f: Callable[[int], None]) -> None:
+190 73 try:
+191 74 f(0)
+192 75 print(name, "ended")
+l 191 193
+194 77 print(name, "RecursionError")
+l 194 195
+f 187 196 72 deep
+199 80 def none(n: int) -> None:
+201 89 box.f = lambda n: stored(box, n)
+f 202 206 89 <lambda>
+208 91 deep("choose", lambda n: choose(n, None))
+f 209 213 91 <lambda>
+215 92 deep("replaced", lambda n: replaced(none, n))
+f 216 220 92 <lambda>
+223 84 def run() -> None:
+227 85 deep("a", a)
+228 86 deep("named", named)
+229 87 deep("b", b)
+230 88 box = Box(none)
+231 89 box.f = lambda n: stored(box, n)
+232 90 deep("stored", box.f)
+233 91 deep("choose", lambda n: choose(n, None))
+234 92 deep("replaced", lambda n: replaced(none, n))
+235 93 deep("d", d)
+f 224 236 84 run
+239 96 run()
+f 240 244 1 <module>

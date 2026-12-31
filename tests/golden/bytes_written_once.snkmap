@@ -21,128 +21,128 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 100 132 left = 0
 101 133 pads = 0
 137 134 for i in range(done, len(data)):
-149 135 c = data[i]
-150 136 if c == 61:  # =
-151 137 pads += 1
-152 138 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
-153 139 continue
-155 140 if quad == 1:
-156 141 break  # the error is the number of data characters
-160 142 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
-165 143 v = _BASE64_VALUES[c]
-168 144 if v >= 64:
-169 145 if strict_mode:
-171 146 raise Error("Only base64 data is allowed")
-174 147 continue
-176 148 if strict_mode and pads:
-177 149 if quad + pads == 4:
-179 150 raise Error("Excess data after padding")
-183 151 raise Error("Discontinuous padding not allowed")
-186 152 pads = 0
-187 153 if quad == 0:
-188 154 quad = 1
-189 155 left = v
-190 156 elif quad == 1:
-191 157 quad = 2
-192 158 out.append((left << 2 | v >> 4) & 255)
-196 159 left = v & 15
-197 160 elif quad == 2:
-198 161 quad = 3
-199 162 out.append((left << 4 | v >> 2) & 255)
-203 163 left = v & 3
-205 165 quad = 0
-206 166 out.append((left << 6 | v) & 255)
-209 167 left = 0
-214 135 c = data[i]
-215 136 if c == 61:  # =
-216 137 pads += 1
-217 138 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
-218 139 continue
-220 140 if quad == 1:
-221 141 break  # the error is the number of data characters
-225 142 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
-230 143 v = _BASE64_VALUES[c]
-233 144 if v >= 64:
-234 145 if strict_mode:
-236 146 raise Error("Only base64 data is allowed")
-239 147 continue
-241 148 if strict_mode and pads:
-242 149 if quad + pads == 4:
-244 150 raise Error("Excess data after padding")
-248 151 raise Error("Discontinuous padding not allowed")
-251 152 pads = 0
-252 153 if quad == 0:
-253 154 quad = 1
-254 155 left = v
-255 156 elif quad == 1:
-256 157 quad = 2
-257 158 out.append((left << 2 | v >> 4) & 255)
-261 159 left = v & 15
-262 160 elif quad == 2:
-263 161 quad = 3
-264 162 out.append((left << 4 | v >> 2) & 255)
-268 163 left = v & 3
-270 165 quad = 0
-271 166 out.append((left << 6 | v) & 255)
-274 167 left = 0
-278 168 if quad == 1:
-281 169 raise Error("Invalid base64-encoded string: number of data characters "
-287 171 if quad and quad + pads < 4:
-289 172 raise Error("Incorrect padding")
-291 173 return bytes(out)
-299 176 def _crc_table() -> list[int]:
-301 177 table: list[int] = []
-302 178 for n in range(256):
-303 179 c = n
-304 180 for k in range(8):
-305 181 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-309 182 table.append(c)
-311 183 return table
-319 31 _HEX = b"0123456789abcdef"
-323 59 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-328 70 _BASE64_VALUES = _values(_BASE64)
-332 186 _CRC = _crc_table()
-338 31 _HEX = b"0123456789abcdef"
+148 135 c = data[i]
+149 136 if c == 61:  # =
+150 137 pads += 1
+151 138 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
+152 139 continue
+154 140 if quad == 1:
+155 141 break  # the error is the number of data characters
+159 142 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
+164 143 v = _BASE64_VALUES[c]
+167 144 if v >= 64:
+168 145 if strict_mode:
+170 146 raise Error("Only base64 data is allowed")
+173 147 continue
+175 148 if strict_mode and pads:
+176 149 if quad + pads == 4:
+178 150 raise Error("Excess data after padding")
+182 151 raise Error("Discontinuous padding not allowed")
+185 152 pads = 0
+186 153 if quad == 0:
+187 154 quad = 1
+188 155 left = v
+189 156 elif quad == 1:
+190 157 quad = 2
+191 158 out.append((left << 2 | v >> 4) & 255)
+195 159 left = v & 15
+196 160 elif quad == 2:
+197 161 quad = 3
+198 162 out.append((left << 4 | v >> 2) & 255)
+202 163 left = v & 3
+204 165 quad = 0
+205 166 out.append((left << 6 | v) & 255)
+208 167 left = 0
+213 135 c = data[i]
+214 136 if c == 61:  # =
+215 137 pads += 1
+216 138 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
+217 139 continue
+219 140 if quad == 1:
+220 141 break  # the error is the number of data characters
+224 142 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
+229 143 v = _BASE64_VALUES[c]
+232 144 if v >= 64:
+233 145 if strict_mode:
+235 146 raise Error("Only base64 data is allowed")
+238 147 continue
+240 148 if strict_mode and pads:
+241 149 if quad + pads == 4:
+243 150 raise Error("Excess data after padding")
+247 151 raise Error("Discontinuous padding not allowed")
+250 152 pads = 0
+251 153 if quad == 0:
+252 154 quad = 1
+253 155 left = v
+254 156 elif quad == 1:
+255 157 quad = 2
+256 158 out.append((left << 2 | v >> 4) & 255)
+260 159 left = v & 15
+261 160 elif quad == 2:
+262 161 quad = 3
+263 162 out.append((left << 4 | v >> 2) & 255)
+267 163 left = v & 3
+269 165 quad = 0
+270 166 out.append((left << 6 | v) & 255)
+273 167 left = 0
+277 168 if quad == 1:
+280 169 raise Error("Invalid base64-encoded string: number of data characters "
+285 171 if quad and quad + pads < 4:
+287 172 raise Error("Incorrect padding")
+289 173 return bytes(out)
+297 176 def _crc_table() -> list[int]:
+299 177 table: list[int] = []
+300 178 for n in range(256):
+301 179 c = n
+302 180 for k in range(8):
+303 181 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+307 182 table.append(c)
+309 183 return table
+317 31 _HEX = b"0123456789abcdef"
+321 59 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+326 70 _BASE64_VALUES = _values(_BASE64)
+330 186 _CRC = _crc_table()
+336 31 _HEX = b"0123456789abcdef"
 file base64.cppm ../../stdlib/base64.py
 file base64.impl.cpp ../../stdlib/base64.py
 40 23 def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes:
 45 25 return s.translate(bytes.maketrans(bytes([b, a]), bytes([to_b, to_a])))
-53 28 def _plain(s: bytes | bytearray) -> bytes:
-57 29 return bytes(s) if isinstance(s, bytearray) else s
-61 32 def _bytes_from_decode_data(s: str | bytes | bytearray) -> bytes:
-65 33 if isinstance(s, str):
-66 34 if not s.isascii():
-68 35 raise ValueError("string argument should contain only ASCII characters")
-72 36 return s.encode("ascii")
-75 37 return bytes(s) if isinstance(s, bytearray) else s
-84 40 def b64encode(s: bytes | bytearray, altchars: bytes | bytearray | None = None) -> bytes:
-89 42 encoded = binascii.b2a_base64(_plain(s), newline=False)
-91 43 if altchars is not None:
-92 44 others = _plain(altchars)
-94 45 assert len(others) == 2, repr(altchars)
-98 46 return _swap(encoded, 43, 47, others[0], others[1])
-102 47 return encoded
-108 50 def b64decode(s: str | bytes | bytearray, altchars: str | bytes | bytearray | None = None, validate: bool = False) -> bytes:
-113 52 data = _bytes_from_decode_data(s)
-114 53 if altchars is not None:
-115 54 others = _bytes_from_decode_data(altchars)
-118 55 assert len(others) == 2, repr(others)
-121 57 if others[0] == others[1]:
-122 58 data = _swap(data, others[0], others[1], 47, 47)
-125 60 data = _swap(data, others[0], others[1], 43, 47)
-132 61 return binascii.a2b_base64(data, strict_mode=validate)
-137 14 import binascii
-145 74 _urlsafe_encode_translation = bytes.maketrans(b"+/", b"-_")
-149 75 _urlsafe_decode_translation = bytes.maketrans(b"-_", b"+/")
-153 90 _b32alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
-155 91 _b32hexalphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
-159 194 _a85alphabet = b"".join([bytes([i]) for i in range(33, 118)])
-168 195 _b85alphabet = (b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-171 197 _z85alphabet = (b"0123456789abcdefghijklmnopqrstuvwxyz"
-174 199 _A85START = b"<~"
-175 200 _A85END = b"~>"
-176 201 _A85SPACE = b" \t\n\r\v"  # (a variable: a default that a call of a85decode as a value finds)
-181 14 import binascii
+54 28 def _plain(s: bytes | bytearray) -> bytes:
+56 29 return bytes(s) if isinstance(s, bytearray) else s
+60 32 def _bytes_from_decode_data(s: str | bytes | bytearray) -> bytes:
+64 33 if isinstance(s, str):
+65 34 if not s.isascii():
+67 35 raise ValueError("string argument should contain only ASCII characters")
+71 36 return s.encode("ascii")
+74 37 return bytes(s) if isinstance(s, bytearray) else s
+83 40 def b64encode(s: bytes | bytearray, altchars: bytes | bytearray | None = None) -> bytes:
+88 42 encoded = binascii.b2a_base64(_plain(s), newline=False)
+90 43 if altchars is not None:
+91 44 others = _plain(altchars)
+93 45 assert len(others) == 2, repr(altchars)
+97 46 return _swap(encoded, 43, 47, others[0], others[1])
+101 47 return encoded
+107 50 def b64decode(s: str | bytes | bytearray, altchars: str | bytes | bytearray | None = None, validate: bool = False) -> bytes:
+112 52 data = _bytes_from_decode_data(s)
+113 53 if altchars is not None:
+114 54 others = _bytes_from_decode_data(altchars)
+117 55 assert len(others) == 2, repr(others)
+120 57 if others[0] == others[1]:
+121 58 data = _swap(data, others[0], others[1], 47, 47)
+124 60 data = _swap(data, others[0], others[1], 43, 47)
+131 61 return binascii.a2b_base64(data, strict_mode=validate)
+136 14 import binascii
+144 74 _urlsafe_encode_translation = bytes.maketrans(b"+/", b"-_")
+148 75 _urlsafe_decode_translation = bytes.maketrans(b"-_", b"+/")
+152 90 _b32alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+154 91 _b32hexalphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
+158 194 _a85alphabet = b"".join([bytes([i]) for i in range(33, 118)])
+167 195 _b85alphabet = (b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+170 197 _z85alphabet = (b"0123456789abcdefghijklmnopqrstuvwxyz"
+173 199 _A85START = b"<~"
+174 200 _A85END = b"~>"
+175 201 _A85SPACE = b" \t\n\r\v"  # (a variable: a default that a call of a85decode as a value finds)
+180 14 import binascii
 file bytes_written_once.cppm bytes_written_once.py
 29 64 class Named:
 file bytes_written_once.impl.cpp bytes_written_once.py
@@ -151,76 +151,76 @@ file bytes_written_once.impl.cpp bytes_written_once.py
 36 68 def __repr__(self) -> str:
 41 69 if self.name == "bad":
 43 70 raise ValueError("no repr")
-45 71 return f"<{self.name}>"
-f 37 46 68 __repr__
-49 7 def shown(s: str) -> str:
-54 8 return s.encode("ascii", "backslashreplace").decode("ascii")
-f 50 58 7 shown
-61 11 def bytes_edges() -> None:
-73 12 for s in (b"", b"a", b"A", b"aB", b"\xe9z", b"abc" * 100):
-79 13 print(s.upper(), s.lower(), s.hex(), len(s.hex()))
-82 14 for n in (0, 1, 2, 31, 32, 33, 70):
-86 15 s = b"x-" * n
-88 16 for new in (b"", b"y", b"long one"):
-94 17 print(n, new, [len(s.replace(b"-", new, k)) for k in (-1, 0, 1, 31, 32, 33)], s.replace(b"-", new)[-9:])
-108 18 print(s.replace(b"x-", b""), s.replace(b"x-", b"q", 40)[:50], s.replace(b"", b"."[:n], 3)[:9])
-114 19 print(b"ab".replace(b"b", b""), b"ab".replace(b"ab", b"c"), b"".replace(b"", b"n"), b"".replace(b"a", b"n"), b"aaa".replace(b"aa", b"b"))
-120 20 for s in (b"", b" ", b"a", b" a b  c ", b"a,b,,c,", b",", b"\t\n x\x0b\x0cy \r"):
-129 21 print(s.split(), s.split(None, 0), s.split(None, 1), s.split(None, 2), s.split(b","), s.split(b",", 0), s.split(b",", 1), s.split(b",,", 5))
-144 22 lists: list[list[bytes]] = [[], [b""], [b"", b""], [b"z"], [b"ab"], [b"a", b"", b"c"], [b"", b"k", b""]]
-150 23 for parts in lists:
-151 24 print(b"".join(parts), b",".join(parts), b", ".join(parts))
-f 62 154 11 bytes_edges
-157 27 def bytearray_edges() -> None:
-164 28 for s in (bytearray(), bytearray(b"a"), bytearray(b"a b,C a")):
-170 29 print(s.upper(), s.lower(), s.hex(), s.split(), s.split(b","), s.split(b" ", 1), s.replace(b"a", b"zz"), s.replace(b"a", b"", 1))
-182 30 print(s.join([b"1", b"2"]), s.join([bytearray(b"3"), bytearray(b"4")]), b"-".join([s, s]))
-188 31 kept = bytearray(b"same")
-189 32 other = kept.replace(b"q", b"r")
-191 33 other.append(33)
-192 34 print(kept, other, kept.upper(), kept)
-f 158 193 27 bytearray_edges
-196 37 def codecs() -> None:
-205 38 for n in range(9):
-209 39 s = bytes(range(250, 250 + min(n, 6))) + b"ab"[: max(0, n - 6)]
-213 40 t = base64.b64encode(s)
-218 41 print(t, base64.b64decode(t) == s, binascii.b2a_base64(s), binascii.b2a_base64(s, newline=False))
-228 42 for t in (b"", b"QQ==", b"QUI=", b"QUJD", b"QUJDRA==", b"QU JD", b"QUJD\n"):
-236 43 print(t, base64.b64decode(t))
-244 44 for bad in (b"QQ=", b"Q", b"QUJDR"):
-248 45 try:
-250 46 print(base64.b64decode(bad))
-l 249 255
-256 48 print(bad, e)
-l 256 257
-260 49 for u in ("", "a", "\xe9", "\xe9a", "\xff" * 5 + "z" * 300):
-264 50 b = u.encode("latin-1")
-267 51 print(len(b), b.decode("latin-1") == u, len(b.decode("latin-1")), shown(b.decode("latin-1")[:9]), b.decode("latin-1")[-1:].upper())
-f 197 278 37 codecs
-281 54 def reprs() -> None:
+46 71 return f"<{self.name}>"
+f 37 47 68 __repr__
+50 7 def shown(s: str) -> str:
+55 8 return s.encode("ascii", "backslashreplace").decode("ascii")
+f 51 59 7 shown
+62 11 def bytes_edges() -> None:
+74 12 for s in (b"", b"a", b"A", b"aB", b"\xe9z", b"abc" * 100):
+80 13 print(s.upper(), s.lower(), s.hex(), len(s.hex()))
+83 14 for n in (0, 1, 2, 31, 32, 33, 70):
+87 15 s = b"x-" * n
+89 16 for new in (b"", b"y", b"long one"):
+95 17 print(n, new, [len(s.replace(b"-", new, k)) for k in (-1, 0, 1, 31, 32, 33)], s.replace(b"-", new)[-9:])
+109 18 print(s.replace(b"x-", b""), s.replace(b"x-", b"q", 40)[:50], s.replace(b"", b"."[:n], 3)[:9])
+115 19 print(b"ab".replace(b"b", b""), b"ab".replace(b"ab", b"c"), b"".replace(b"", b"n"), b"".replace(b"a", b"n"), b"aaa".replace(b"aa", b"b"))
+121 20 for s in (b"", b" ", b"a", b" a b  c ", b"a,b,,c,", b",", b"\t\n x\x0b\x0cy \r"):
+130 21 print(s.split(), s.split(None, 0), s.split(None, 1), s.split(None, 2), s.split(b","), s.split(b",", 0), s.split(b",", 1), s.split(b",,", 5))
+145 22 lists: list[list[bytes]] = [[], [b""], [b"", b""], [b"z"], [b"ab"], [b"a", b"", b"c"], [b"", b"k", b""]]
+151 23 for parts in lists:
+152 24 print(b"".join(parts), b",".join(parts), b", ".join(parts))
+f 63 155 11 bytes_edges
+158 27 def bytearray_edges() -> None:
+165 28 for s in (bytearray(), bytearray(b"a"), bytearray(b"a b,C a")):
+171 29 print(s.upper(), s.lower(), s.hex(), s.split(), s.split(b","), s.split(b" ", 1), s.replace(b"a", b"zz"), s.replace(b"a", b"", 1))
+183 30 print(s.join([b"1", b"2"]), s.join([bytearray(b"3"), bytearray(b"4")]), b"-".join([s, s]))
+189 31 kept = bytearray(b"same")
+190 32 other = kept.replace(b"q", b"r")
+192 33 other.append(33)
+193 34 print(kept, other, kept.upper(), kept)
+f 159 194 27 bytearray_edges
+197 37 def codecs() -> None:
+206 38 for n in range(9):
+210 39 s = bytes(range(250, 250 + min(n, 6))) + b"ab"[: max(0, n - 6)]
+214 40 t = base64.b64encode(s)
+219 41 print(t, base64.b64decode(t) == s, binascii.b2a_base64(s), binascii.b2a_base64(s, newline=False))
+229 42 for t in (b"", b"QQ==", b"QUI=", b"QUJD", b"QUJDRA==", b"QU JD", b"QUJD\n"):
+237 43 print(t, base64.b64decode(t))
+245 44 for bad in (b"QQ=", b"Q", b"QUJDR"):
+249 45 try:
+251 46 print(base64.b64decode(bad))
+l 250 256
+257 48 print(bad, e)
+l 257 258
+261 49 for u in ("", "a", "\xe9", "\xe9a", "\xff" * 5 + "z" * 300):
+265 50 b = u.encode("latin-1")
+268 51 print(len(b), b.decode("latin-1") == u, len(b.decode("latin-1")), shown(b.decode("latin-1")[:9]), b.decode("latin-1")[-1:].upper())
+f 198 279 37 codecs
+282 54 def reprs() -> None:
 288 55 texts = ["", "'", '"', "'\"", "a\n\t\\", "\x00\x7f\xa0é", "\U0001f600x", "it's", "\ud800"]
 290 56 for n in (125, 126, 127, 128, 129, 254, 255, 256, 257, 600):
 308 57 texts += ["a" * n, "é" * (n // 2) + "'", "\n" * n]
-315 58 for t in texts:
-318 59 print(len(repr(t)), shown(repr(t))[-30:], repr(t) == str([t])[1:-1], str({t: t}) == "{" + repr(t) + ": " + repr(t) + "}")
-327 60 print(shown(str(texts[:9])), shown(str((texts[4], 5, 2.5, True))))
-337 61 print([0, -1, 2**61, 2**62, -(2**62), 2**63, 10**30], [0.0, -0.0, 1e16, 1e-7, float("inf"), float("nan")], {3: 1.5}, {7})
-f 282 351 54 reprs
-354 74 def objects() -> None:
-358 75 xs: list[Named | None] = [Named("a long name of an object"), None, Named("")]
-361 76 print(xs, (xs[0], 1), {"k": xs[0]})
-365 77 try:
-366 78 print([Named("good"), Named("bad"), Named("never")])
-l 366 369
-370 80 print("ValueError", e)
-l 370 371
-f 355 372 74 objects
-375 3 import base64
-380 4 import binascii
-382 83 bytes_edges()
-383 84 bytearray_edges()
-384 85 codecs()
-385 86 reprs()
-386 87 objects()
-f 376 387 1 <module>
-391 3 import base64
+314 58 for t in texts:
+317 59 print(len(repr(t)), shown(repr(t))[-30:], repr(t) == str([t])[1:-1], str({t: t}) == "{" + repr(t) + ": " + repr(t) + "}")
+326 60 print(shown(str(texts[:9])), shown(str((texts[4], 5, 2.5, True))))
+336 61 print([0, -1, 2**61, 2**62, -(2**62), 2**63, 10**30], [0.0, -0.0, 1e16, 1e-7, float("inf"), float("nan")], {3: 1.5}, {7})
+f 283 350 54 reprs
+353 74 def objects() -> None:
+357 75 xs: list[Named | None] = [Named("a long name of an object"), None, Named("")]
+360 76 print(xs, (xs[0], 1), {"k": xs[0]})
+364 77 try:
+365 78 print([Named("good"), Named("bad"), Named("never")])
+l 365 368
+369 80 print("ValueError", e)
+l 369 370
+f 354 371 74 objects
+374 3 import base64
+379 4 import binascii
+381 83 bytes_edges()
+382 84 bytearray_edges()
+383 85 codecs()
+384 86 reprs()
+385 87 objects()
+f 375 386 1 <module>
+390 3 import base64

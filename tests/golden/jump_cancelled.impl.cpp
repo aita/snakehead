@@ -681,8 +681,7 @@ Int loop_break()
 // L82: def with_return() -> int:
 Int with_return()
 {
-    SNK_DEF("with_return", 82, Int);
-    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (Int) result, (py::shadow::ErasedWide) held);
+    SNK_DEF("with_return", 82, Int);  SNK_ROOTS((py::stack<Swallow>) swallow_obj, (Int) result);
 
     py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
     Int result = 0;  SNK_KEEP(result);
@@ -691,7 +690,7 @@ Int with_return()
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             {
-                auto&& held = swallow_obj.make();  SNK_KEEP(held);
+                auto&& held = swallow_obj.make();
                 SNK_WITH_ASKED(held, 84, void) {
                     SNK_TRY {
                         if (i < 5) {
@@ -720,15 +719,14 @@ Int with_return()
 // L94: def with_break() -> int:
 Int with_break()
 {
-    SNK_DEF("with_break", 94, Int);
-    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::shadow::ErasedWide) held);
+    SNK_DEF("with_break", 94, Int);  SNK_ROOTS((py::stack<Swallow>) swallow_obj);
 
     py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         bool breaking = false;  SNK_POLL(96);
         {
-            auto&& held = swallow_obj.make();  SNK_KEEP(held);
+            auto&& held = swallow_obj.make();
             SNK_WITH_ASKED(held, 97, void) {
                 SNK_TRY {
                     n += 1;
@@ -759,14 +757,14 @@ void main()
 
     Int g;
     jump_cancelled::gen* gen_1 = py::make<jump_cancelled::gen>();
-            SNK_ROOTS(g, gen_1, (jump_cancelled::gen_continue*) gen_continue_1, (Int) plain_1,
+            SNK_ROOTS(g, gen_1, (jump_cancelled::gen_continue*) gen_continue_1,
                     (jump_cancelled::gen_with*) gen_with_1,
                     (jump_cancelled::gen_with_continue*) gen_with_continue_1);
     SNK_TRY {
         while (gen_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(132);
             py::print("gen", g);  SNK_CHECK(133);
         }
-                SNK_KEEP(g); SNK_CHECK_GC(132);
+                SNK_KEEP(g); SNK_CHECK(132);
     } SNK_FINALLY {
         py::close_generator(gen_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(gen_1); SNK_PASS();
@@ -776,12 +774,12 @@ void main()
         while (gen_continue_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(134);
             py::print("gen_continue", g);  SNK_CHECK(135);
         }
-                SNK_KEEP(g); SNK_CHECK_GC(134);
+                SNK_KEEP(g); SNK_CHECK(134);
     } SNK_FINALLY {
         py::close_generator(gen_continue_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(gen_continue_1); SNK_PASS();
     // L136: print("plain", plain())
-    Int plain_1 = jump_cancelled::plain();  SNK_KEEP(plain_1); SNK_CHECK_GC(136);
+    Int plain_1 = jump_cancelled::plain();  SNK_CHECK(136);
     py::print("plain", plain_1);  SNK_CHECK_GC(136);
     // L137: print("loop_break", loop_break())
     Int loop_break_1 = jump_cancelled::loop_break();  SNK_CHECK(137);

@@ -42,13 +42,12 @@ SNK_SMALL void Node::init_(Int key, Int value)
 // L15: def weight(self):
 SNK_SMALL std::variant<Int, str> Leaf::weight()
 {
-    SNK_DEF("weight", 15, std::variant<Int, str>);
-    SNK_ROOTS(this, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    SNK_DEF("weight", 15, std::variant<Int, str>);  SNK_ROOTS(this);
 
     // L16: return self.value * 2
-    Any tmp_1 = py::dyn::mul(this->value, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::mul(this->value, py::box(Int(2)));  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -74,12 +73,12 @@ void Queue::init_(Leaf* first, Any state_)
 // L27: def add(self, node):
 Node* Queue::add(Node* node)
 {
-    SNK_DEF("add", 27, Node*);  SNK_ROOTS(this, node, (Node*) tmp_1, (Node*) at);
+    SNK_DEF("add", 27, Node*);  SNK_ROOTS(this, node, (Node*) at);
 
     // L28: node.next = NO_NODE
     Node* tmp_1 = py::dyn::to_object<Node>(dynamic_flow_converted::NO_NODE, true);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    node->next = tmp_1;  SNK_DROP(tmp_1);
+            SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+    node->next = tmp_1;
     // L29: if NO_NODE == self.first:
     //          self.first = node
     //          return node
@@ -109,10 +108,10 @@ Node* Queue::add(Node* node)
 // L49: def idle(state, work):
 SNK_SMALL Queue* idle(Any state_, Any work)
 {
-    SNK_DEF("idle", 49, Queue*);  SNK_ROOTS(state_, (Leaf*) tmp_1);
+    SNK_DEF("idle", 49, Queue*);  SNK_ROOTS(state_);
 
     // L50: return start(state, work)
-    Leaf* tmp_1 = py::dyn::to_object<Leaf>(work, true);  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
+    Leaf* tmp_1 = py::dyn::to_object<Leaf>(work, true);  SNK_CHECK(50); SNK_GC_WITH(tmp_1);
     Queue* start_1 = dynamic_flow_converted::start(state_, tmp_1);  SNK_CHECK(50);
     return start_1;
 }
@@ -135,7 +134,7 @@ SNK_SMALL Queue* start(Any state_, Leaf* work)
 // L57: def pick(n):
 Any pick(Int n)
 {
-    SNK_DEF("pick", 57, Any);  SNK_ROOTS(n, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("pick", 57, Any);  SNK_ROOTS(n, (Any) tmp_1);
 
     // L58: return {0: 1, 1: True, 2: 1.5, 3: "s", 4: None}[n]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -143,25 +142,24 @@ Any pick(Int n)
             py::box(1.5), py::box(Int(3)), py::box(str("s")), py::box(Int(4)), Any()});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(n));
-            SNK_KEEP(tmp_2); SNK_DROP(n, tmp_1); SNK_CHECK_GC(58);
+            SNK_DROP(n, tmp_1); SNK_CHECK(58); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L61: def scale(x):
 SNK_SMALL std::variant<double, Int, str> scale(Any x)
 {
-    SNK_DEF("scale", 61, std::variant<double, Int, str>);
-    SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (std::variant<double, Int, str>) tmp_3);
+    SNK_DEF("scale", 61, std::variant<double, Int, str>);  SNK_ROOTS(x, (Any) tmp_1);
 
     // L62: return x * 2
     Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
             {tmp_1, py::box(str("float | int | str")), py::box(&py::float_type),
             py::box(&py::int_type), py::box(&py::StrObject::descriptor)});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(62);
+            SNK_DROP(tmp_1, x); SNK_CHECK(62); SNK_GC_WITH(tmp_2);
     std::variant<double, Int, str> tmp_3 =
             py::dyn::to_union<std::variant<double, Int, str>>(tmp_2, "float | int | str");
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(62);
+            SNK_CHECK(62); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -172,13 +170,12 @@ Node* chain(list<Int> items)
 
     Node* head = nullptr;
     std::int64_t count67_16 = 0;
-            SNK_ROOTS(items, head, (Int) counted67_16, (py::shadow::ErasedWide) held,
-                    (Node*) value_1);
+            SNK_ROOTS(items, head, (Int) counted67_16, (py::shadow::ErasedWide) held);
     for (Int counted67_16 : items) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
         auto held = std::pair<Int, Int>{count67_16, counted67_16};  SNK_KEEP(held);
         auto& [i, x] = held;
         count67_16 += 1;
-        Node* value_1 = py::unset<Node*>();  SNK_KEEP(value_1);
+        Node* value_1 = py::unset<Node*>();
         bool quick_1 = false;
         if (py::quick_room(1) && !py::shadow::step_due()) {
             while (!quick_1) {
@@ -206,7 +203,6 @@ Node* chain(list<Int> items)
                 break;
             }
         }
-                SNK_KEEP(value_1);
         if (!quick_1) {
             Node* value_2;
             if (py::mod64(i.value(), 2) != 0) {
@@ -216,9 +212,9 @@ Node* chain(list<Int> items)
                 Node* node_1 = py::init(py::make<Node>(), i, x);  SNK_CHECK(68);
                 value_2 = node_1;
             }
-            value_1 = value_2;  SNK_KEEP(value_1);
+            value_1 = value_2;
         }
-        Node* node = value_1;  SNK_DROP(value_1);
+        Node* node = value_1;
         node->next = head;
         head = node;  SNK_KEEP(head);
     }
@@ -231,16 +227,14 @@ SNK_SMALL Node* first_of(Int n)
     SNK_DEF("first_of", 74, Node*);
 
     // L75: return Node(n, n) if n else NO_NODE
-    Any value_1;  SNK_ROOTS(n, value_1, (Node*) tmp_1);
+    Any value_1;
     if (n != 0) {
         Node* node_1 = py::init(py::make<Node>(), n, n);  SNK_CHECK(75);
-        value_1 = py::box(node_1);  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(node_1);  SNK_GC_WITH(value_1);
     } else {
-        value_1 = dynamic_flow_converted::NO_NODE;  SNK_KEEP(value_1);
+        value_1 = dynamic_flow_converted::NO_NODE;
     }
-            SNK_DROP(n);
-    Node* tmp_1 = py::dyn::to_object<Node>(value_1, true);
-            SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(75);
+    Node* tmp_1 = py::dyn::to_object<Node>(value_1, true);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -253,7 +247,7 @@ SNK_SMALL Int three()
 // L82: def with_default(d, k=three()):
 SNK_SMALL Any with_default(Any d, Any k)
 {
-    SNK_DEF("with_default", 82, Any);  SNK_ROOTS(d, k, (Any) tmp_2);
+    SNK_DEF("with_default", 82, Any);  SNK_ROOTS(d, k);
 
     // L82: three()
 
@@ -264,7 +258,7 @@ SNK_SMALL Any with_default(Any d, Any k)
     }
     // L83: return held_in(d)["count"], k
     Any tmp_2 = py::dyn::getitem(dynamic_flow_converted::held_in(d), py::box(str("count")));
-            SNK_KEEP(tmp_2); SNK_DROP(d); SNK_CHECK_GC(83);
+            SNK_DROP(d); SNK_CHECK(83); SNK_GC_WITH(tmp_2);
     return py::box(std::pair<Any, Any>{tmp_2, k});
 }
 
@@ -281,8 +275,8 @@ Any total(Any node)
 
     static constinit const py::dyn::Site site_key_1{"key"};
     static constinit const py::dyn::Site site_next_1{"next"};
-    Any n = py::dyn::unbound();  SNK_ROOTS(node, n, (Int) tmp_1);
-    n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
+    Any n = py::dyn::unbound();
+    n = py::box(Int(0));  SNK_GC_WITH(node, n);  SNK_ROOTS(node, n, (Int) tmp_1);
     while (!node.is_none()) {  SNK_GC_POLL(92);
         // L93: n += node.key
         Int tmp_1 = py::dyn::is_a<Node>(node) ? py::dyn::as_a<Node>(node)->key
@@ -315,9 +309,9 @@ void main()
                     (Any) tmp_8, (str) tmp_9, (str) tmp_10, (str) tmp_11, (Any) tmp_12,
                     (str) tmp_13, (Any) tmp_14, (Any) tmp_15, (str) held110, (Node*) value_3,
                     (Any) held110_2, (Any) held110_3, (Node*) first_of_1, (Queue*) a,
-                    (Queue*) value_4, (Any) state_1, (Queue*) b, (Node*) first, (Any) held115,
-                    (Node*) add_1, (Leaf*) leaf_2, (Node*) add_2, (Any) held115_4, (Any) held116,
-                    (str) held116_2, (Any) held116_3, (Any) held116_5);
+                    (Queue*) value_4, (Queue*) b, (Node*) first, (Any) held115, (Node*) add_1,
+                    (Leaf*) leaf_2, (Node*) add_2, (Any) held115_4, (Any) held116, (str) held116_2,
+                    (Any) held116_3, (Any) held116_5);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(99);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -335,8 +329,7 @@ void main()
             py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(100);
         }
     }
-    Node* head = dynamic_flow_converted::chain(list<Int>{3, 4, 5});
-            SNK_KEEP(head); SNK_CHECK_GC(101);
+    Node* head = dynamic_flow_converted::chain(list<Int>{3, 4, 5});  SNK_KEEP(head); SNK_CHECK(101);
     held = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("head")), py::box(head), py::box(str("count")), py::box(Int(3)),
             py::box(str("flag")), py::box(true), py::box(str("rate")), py::box(0.5)});
@@ -408,7 +401,7 @@ void main()
     py::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);  SNK_GC();
     Queue* a = dynamic_flow_converted::idle(py::box(Int(1)), dynamic_flow_converted::NO_NODE);
             SNK_KEEP(a); SNK_CHECK_GC(112);
-    Queue* value_4 = py::unset<Queue*>();  SNK_KEEP(value_4);
+    Queue* value_4 = py::unset<Queue*>();
     bool quick_3 = false;
     if (py::quick_room(1) && !py::shadow::step_due()) {
         while (!quick_3) {
@@ -421,10 +414,9 @@ void main()
     }
             SNK_KEEP(value_4); SNK_GC();
     if (!quick_3) {
-        Any state_1 = py::box(true);  SNK_KEEP(state_1); SNK_GC();
+        Any state_1 = py::box(true);  SNK_GC_WITH(state_1);
         Leaf* leaf_1 = py::init(py::make<Leaf>(), 7, 8);  SNK_CHECK(113);
-        Queue* start_1 = dynamic_flow_converted::start(state_1, leaf_1);
-                SNK_DROP(state_1); SNK_CHECK(113);
+        Queue* start_1 = dynamic_flow_converted::start(state_1, leaf_1);  SNK_CHECK(113);
         value_4 = start_1;  SNK_KEEP(value_4); SNK_CHECK(113);
     }
     Queue* b = value_4;  SNK_KEEP(b);

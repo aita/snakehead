@@ -68,24 +68,22 @@ SNK_SMALL Int Signed::hash_()
 // L31: def give(n: int) -> Never | None:
 SNK_SMALL Never* give(Int n)
 {
-    SNK_ROOTS_IN(py::ctx(), n);
-
-    return n != 0 ? py::init_rooted(py::make<Never>(), n) : nullptr;
+    return n != 0 ? py::init_fresh(py::make<Never>(), n) : nullptr;
 }
 
 // L35: def main() -> None:
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((Never*) n, (py::shadow::ErasedWide) held, (Int) tmp_2, (dict<Signed*, Int>) tmp_3,
-            (Int) item_1, (Never*) o, (Int) tmp_4);
 
-    Never* n = py::init_rooted(py::make<Never>(), 1);  SNK_KEEP(n); SNK_GC();
+    Never* n = py::init_fresh(py::make<Never>(), 1);
+            SNK_ROOTS(n, (py::shadow::ErasedWide) held, (Int) tmp_2, (dict<Signed*, Int>) tmp_3,
+                    (Int) item_1, (Never*) o, (Int) tmp_4);
     py::print(py::py_eq(dict<Never*, str>{{n, "two"}}, dict<Never*, str>{{n, "two"}}),
             py::py_eq(dict<Never*, str>{{n, "two"}}, dict<Never*, str>{{n, "three"}}),
             py::py_eq(set<Never*>{n}, set<Never*>{n}));  SNK_GC();
-    auto held = std::pair<Signed*, Signed*>{py::init_rooted(py::make<Signed>(), 0.0),
-            py::init_rooted(py::make<Signed>(), -0.0)};  SNK_KEEP(held); SNK_GC();
+    auto held = std::pair<Signed*, Signed*>{py::init_fresh(py::make<Signed>(), 0.0),
+            py::init_fresh(py::make<Signed>(), -0.0)};  SNK_KEEP(held);
     auto& [a, b] = held;
     // L39: print(len({a, b, a}), {a: 1, b: 2}[b], len({n, Never(1)}))
     set<Signed*> tmp_1 = set<Signed*>{a, b, a};  SNK_CHECK(39);
@@ -93,7 +91,7 @@ void main()
     dict<Signed*, Int> tmp_3 = dict<Signed*, Int>{{a, 1}, {b, 2}};  SNK_KEEP(tmp_3); SNK_CHECK(39);
     Int item_1{};
     SNK_REQUIRE(tmp_3.item(b, item_1), 39);  SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
-    py::print(tmp_2, item_1, py::len(set<Never*>{n, py::init_rooted(py::make<Never>(), 1)}));
+    py::print(tmp_2, item_1, py::len(set<Never*>{n, py::init_fresh(py::make<Never>(), 1)}));
             SNK_DROP(n); SNK_CHECK_GC(39);
     Never* o = value_dataclass_own_eq_keys::give(1);  SNK_KEEP(o);
     // L41: print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o],
@@ -116,7 +114,7 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(5);
 
-    value_dataclass_own_eq_keys::main();  SNK_CHECK_GC(44);
+    value_dataclass_own_eq_keys::main();  SNK_CHECK(44);
 }
 
 // The module's initialisation (value_dataclass_own_eq_keys.py's top): it runs once, at the first

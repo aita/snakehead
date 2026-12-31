@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file optional_scalar_repr.cppm optional_scalar_repr.py
 0 46 run()
 59 9 class A:
-84 17 class Span:
+94 17 class Span:
 file optional_scalar_repr.impl.cpp optional_scalar_repr.py
 0 46 run()
 g 41
@@ -19,12 +19,12 @@ f 93 100 26 label
 108 31 return str(t)
 f 104 110 30 nested
 113 34 def run() -> None:
-121 35 print(A())
-126 36 print(A(2.5, 3, "it's", True))
-131 37 print(A(n=-7, s="a\nb"))
-136 38 print(repr(A(b=False)), str(A(score=1e20)))
-146 39 print(Span(), Span((2, 3)), Span(name="x"))
-155 40 print(pair(), pair((3, 4)))
-159 41 print(label(), label(("y", 1, 2.0), "-"))
-165 42 print(nested(), nested(((0, 0), False)))
-f 114 171 34 run
+118 35 print(A())
+125 36 print(A(2.5, 3, "it's", True))
+130 37 print(A(n=-7, s="a\nb"))
+135 38 print(repr(A(b=False)), str(A(score=1e20)))
+145 39 print(Span(), Span((2, 3)), Span(name="x"))
+154 40 print(pair(), pair((3, 4)))
+158 41 print(label(), label(("y", 1, 2.0), "-"))
+164 42 print(nested(), nested(((0, 0), False)))
+f 114 170 34 run

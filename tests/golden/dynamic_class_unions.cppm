@@ -205,7 +205,7 @@ Optional<std::pair<std::variant<Circle*, Square*>, std::variant<double, Int>>> n
 
 // L136: lambda:
 struct lambda_closure_0 {
-    py::Cell<std::variant<Circle*, Square*>>* some;
+    std::variant<Circle*, Square*> some;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

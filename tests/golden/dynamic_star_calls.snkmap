@@ -21,7 +21,7 @@ file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 44 128 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 38 133 def __init__(self, func, /, *args, **keywords):
-52 134 if not callable(func):
+50 134 if not callable(func):
 59 135 raise TypeError("the first argument must be callable")
 62 136 if isinstance(func, partial):
 64 137 args = func.args + args
@@ -33,28 +33,28 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 78 143 self.args = args
 79 144 self.keywords = keywords
 83 146 def __call__(self, /, *args, **keywords):
-96 147 if not self.keywords:
-106 148 func = self.func
-108 149 given = self.args + args if args else self.args
-119 150 if not keywords:
-122 151 return func(*given)
-129 152 return func(*given, **keywords)
-133 153 given = dict(self.keywords)
-135 154 given.update(keywords)
-137 155 return self.func(*self.args, *args, **given)
-147 157 def __repr__(self):
-158 158 args = [repr(self.func)]
-167 159 args.extend([repr(x) for x in self.args])
-178 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-195 161 return f"functools.partial({', '.join(args)})"
-201 0 
-211 15 _missing = object()
-214 18 def reduce(function, iterable, initial=_missing, /):
-218 35 _kwd_mark = (object(),)
-225 0 
-g 274
-g 279
-g 284
+93 147 if not self.keywords:
+105 148 func = self.func
+107 149 given = self.args + args if args else self.args
+118 150 if not keywords:
+121 151 return func(*given)
+128 152 return func(*given, **keywords)
+132 153 given = dict(self.keywords)
+134 154 given.update(keywords)
+136 155 return self.func(*self.args, *args, **given)
+146 157 def __repr__(self):
+157 158 args = [repr(self.func)]
+166 159 args.extend([repr(x) for x in self.args])
+177 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+194 161 return f"functools.partial({', '.join(args)})"
+200 0 
+210 15 _missing = object()
+213 18 def reduce(function, iterable, initial=_missing, /):
+217 35 _kwd_mark = (object(),)
+223 0 
+g 272
+g 277
+g 282
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 43 246 def _starred(function, iterable):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
@@ -70,9 +70,9 @@ l 55 58
 142 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
 158 241 def starmap(function, iterable, /):
 163 243 return _starmap(function, iterable) or _starred(function, iterable)
-173 0 
-180 17 _missing = object()
-186 0 
+172 0 
+179 17 _missing = object()
+185 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 73 def max_(*args, **kwds):
@@ -85,7 +85,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 83 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
 93 105 return " " if sep is None else sep, "\n" if end is None else end
 102 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
-116 110 between, last = _print_texts(sep, end)
+113 110 between, last = _print_texts(sep, end)
 127 111 first = True
 139 112 for a in args:
 142 113 if file is None:
@@ -107,7 +107,7 @@ file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 40 317 class attrgetter:
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 31 326 def __init__(self, attr, /, *attrs):
-38 327 self._snk_attrs = (attr,) + attrs
+36 327 self._snk_attrs = (attr,) + attrs
 46 328 for name in self._snk_attrs:
 49 329 if not isinstance(name, str):
 51 330 raise TypeError("attribute name must be a string")
@@ -125,6 +125,7 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 150 311 def _resolve(obj, attr):
 155 312 for name in attr.split("."):
 166 313 obj = getattr(obj, name)
+168 312 for name in attr.split("."):
 169 314 return obj
 g 205
 206 314 return obj
@@ -191,59 +192,61 @@ file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 370 81 lineno = len(lines)
 375 82 raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
 381 84 def substitute(self, mapping=_nothing, /, **kws):
-411 85 out = []
-422 86 for text, name, valid in self._snk_known():
-435 87 if not valid:
-437 88 self._invalid(text)
-439 89 if name is None:
-440 90 out.append(text)
-446 91 elif name in kws:
-449 92 out.append(str(kws[name]))
-458 94 out.append(str(mapping[name]))
-471 95 return "".join(out)
-477 97 def safe_substitute(self, mapping=_nothing, /, **kws):
-510 98 out = []
-524 99 for text, name, valid in self._snk_known():
-546 100 if not valid:
-548 101 out.append("$")
-549 102 elif name is None:
-550 103 out.append(text)
-559 104 elif name in kws:
-562 105 out.append(str(kws[name]))
-570 107 try:
-572 108 out.append(str(mapping[name]))
-l 571 579
-580 110 out.append(text)
-l 580 581
-588 111 return "".join(out)
-594 113 def is_valid(self):
-598 114 for _, _, valid in self._snk_known():
-620 115 if not valid:
-622 116 return False
-626 117 return True
-630 119 def get_identifiers(self):
-635 120 ids = []
-646 121 for _, name, _ in self._snk_known():
-659 122 if name is not None and name not in ids:
-662 123 ids.append(name)
-667 124 return ids
-675 12 def _is_start(c):
-683 13 return c == "_" or c.isascii() and c.isalpha()
-700 16 def _is_id(c):
-708 17 return c == "_" or c.isascii() and c.isalnum()
-729 0 
-740 20 _nothing = {}
-743 84 def substitute(self, mapping=_nothing, /, **kws):
-746 97 def safe_substitute(self, mapping=_nothing, /, **kws):
-752 0 
-g 869
-g 872
-g 875
-g 878
-g 881
-g 887
-g 893
-g 896
+410 85 out = []
+421 86 for text, name, valid in self._snk_known():
+433 87 if not valid:
+435 88 self._invalid(text)
+437 89 if name is None:
+438 90 out.append(text)
+444 91 elif name in kws:
+447 92 out.append(str(kws[name]))
+456 94 out.append(str(mapping[name]))
+469 95 return "".join(out)
+475 97 def safe_substitute(self, mapping=_nothing, /, **kws):
+507 98 out = []
+521 99 for text, name, valid in self._snk_known():
+542 100 if not valid:
+544 101 out.append("$")
+545 102 elif name is None:
+546 103 out.append(text)
+555 104 elif name in kws:
+558 105 out.append(str(kws[name]))
+566 107 try:
+568 108 out.append(str(mapping[name]))
+l 567 575
+576 110 out.append(text)
+l 576 577
+584 111 return "".join(out)
+590 113 def is_valid(self):
+594 114 for _, _, valid in self._snk_known():
+615 115 if not valid:
+617 116 return False
+620 114 for _, _, valid in self._snk_known():
+621 117 return True
+625 119 def get_identifiers(self):
+630 120 ids = []
+641 121 for _, name, _ in self._snk_known():
+653 122 if name is not None and name not in ids:
+656 123 ids.append(name)
+660 121 for _, name, _ in self._snk_known():
+661 124 return ids
+669 12 def _is_start(c):
+677 13 return c == "_" or c.isascii() and c.isalpha()
+693 16 def _is_id(c):
+701 17 return c == "_" or c.isascii() and c.isalnum()
+721 0 
+732 20 _nothing = {}
+735 84 def substitute(self, mapping=_nothing, /, **kws):
+738 97 def safe_substitute(self, mapping=_nothing, /, **kws):
+744 0 
+g 861
+g 864
+g 867
+g 870
+g 873
+g 879
+g 885
+g 888
 file dynamic_star_calls.cppm dynamic_star_calls.py
 34 18 class C:
 64 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
@@ -264,16 +267,16 @@ f 169 183 10 f
 191 15 return a, b, c, d
 f 187 192 14 g
 195 27 def grows(xs, *a):
-203 28 xs.append(9)
-205 29 return len(xs), a
-f 196 207 27 grows
-210 32 def tries(h, *a, **k):
+202 28 xs.append(9)
+204 29 return len(xs), a
+f 196 206 27 grows
+209 32 def tries(h, *a, **k):
 217 33 try:
 219 34 print(h(*a, **k))
 l 218 222
 224 36 print(type(e).__name__, e)
 l 223 227
-f 211 228 32 tries
+f 210 228 32 tries
 230 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
 f 231 235 41 <genexpr>
 238 0 

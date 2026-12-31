@@ -29,12 +29,12 @@ SNK_SMALL void Grid::init_(Int w, Int h)
 
     py::set_field(this, &Grid::w, &Grid::fields_set_, 0) = py::stored<Int>(this, w);
     py::set_field(this, &Grid::h, &Grid::fields_set_, 1) = py::stored<Int>(this, h);
-            SNK_ROOTS(this, w, h, (py::array<double>) tmp_1, (py::array<double>) value_1);
+            SNK_ROOTS(this, w, h, (py::array<double>) tmp_1);
     // L11: self.data = array("d", [0]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_KEEP(value_1); SNK_DROP(h, tmp_1, w); SNK_CHECK_GC(11);
+            SNK_DROP(h, tmp_1, w); SNK_CHECK(11); SNK_GC_WITH(value_1);
     py::set_field(this, &Grid::data, &Grid::fields_set_, 2) =
             py::stored<py::array<double>>(this, value_1);
 }
@@ -74,8 +74,7 @@ SNK_SMALL Int Grid::at(Int x, Int y)
 Any Grid::snk_u_ZuZugetitem_Zu(Any xy)
 {
     SNK_DEF("__getitem__", 18, Any);
-    SNK_ROOTS(this, xy, (py::shadow::ErasedWide) held, (py::array<double>) tmp_1, (Int) tmp_2,
-            (Int) tmp_3);
+    SNK_ROOTS(this, xy, (py::shadow::ErasedWide) held, (py::array<double>) tmp_1, (Int) tmp_2);
 
     auto held = py::dyn::as_pair(py::dyn::unpacked(xy, 2));  SNK_KEEP(held); SNK_DROP(xy); SNK_GC();
     auto& [x, y] = held;  SNK_CHECK(19);
@@ -84,10 +83,10 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any xy)
     py::array<double> tmp_1 = py::get_field(this, &Grid::data, &Grid::fields_set_, 2, "data");
             SNK_KEEP(tmp_1);
     Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    Int tmp_3 = py::unbox_int(y, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Int tmp_3 = py::unbox_int(y, nullptr);  SNK_CHECK(20); SNK_GC_WITH(tmp_3);
     Int at_1 = at(tmp_2, tmp_3);  SNK_CHECK(20);
     double item_1{};
-    SNK_REQUIRE(tmp_1.item(at_1, item_1), 20);  SNK_DROP(tmp_1);
+    SNK_REQUIRE(tmp_1.item(at_1, item_1), 20);
     return py::box(item_1);
 }
 
@@ -133,14 +132,13 @@ void Rows::init_(Int w, Int h)
     bool ZuZu34_20_cut_1 = false;
     py::range_bounds(ZuZu34_20_from_1, ZuZu34_20_to_1, 1, ZuZu34_20_a_1, ZuZu34_20_b_1, nullptr,
             &ZuZu34_20_cut_1);
-            SNK_ROOTS(this, w, comp, ZuZu34_20_from_1, ZuZu34_20_to_1,
-                    (py::RangeLoop<true>) ZuZu34_20_range_1, (Int) ZuZu34_20_big_1,
-                    (py::array<double>) tmp_1, (py::array<double>) tmp_2);
     if (ZuZu34_20_cut_1) {
         py::RangeLoop<true> ZuZu34_20_range_1 =
                 py::RangeLoop<true>(ZuZu34_20_from_1, ZuZu34_20_to_1, 1);
-                SNK_KEEP(ZuZu34_20_range_1); SNK_GC();
-        Int ZuZu34_20_big_1;  SNK_KEEP(ZuZu34_20_big_1);
+                SNK_GC_WITH(this, w, h, comp, ZuZu34_20_from_1, ZuZu34_20_to_1, ZuZu34_20_range_1);
+        Int ZuZu34_20_big_1;
+                SNK_ROOTS(this, w, comp, ZuZu34_20_range_1, ZuZu34_20_big_1,
+                        (py::array<double>) tmp_1);
         for (; ZuZu34_20_range_1.next(ZuZu34_20_big_1); ) {
                     SNK_KEEP(ZuZu34_20_big_1); SNK_KEEP_MOVED(ZuZu34_20_range_1); SNK_GC_POLL(34);
             // L34: [array("d", [0]) * w for _ in range(h)]
@@ -149,8 +147,8 @@ void Rows::init_(Int w, Int h)
             py::array<double> value_1 = tmp_1 * w;  SNK_DROP(tmp_1); SNK_CHECK(34);
             comp.append(value_1);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(w); SNK_GC();
+    } else {  SNK_ROOTS(this, w, comp, (py::array<double>) tmp_2);
         for (std::int64_t ZuZu34_20 = ZuZu34_20_a_1; ZuZu34_20 < ZuZu34_20_b_1; ) {
                     SNK_GC_POLL(34);
             const std::int64_t ZuZu34_20_end_1 = py::range_block_end(ZuZu34_20, ZuZu34_20_b_1, 1);
@@ -227,19 +225,18 @@ SNK_SMALL Any Rows::snk_u_ZuZugetitem_Zu(Any y)
 
     // L43: return self.data[y]
     list<py::array<double>> tmp_1 = this->snk_h_own0_data;
-    Int value_1;  SNK_ROOTS(this, y, tmp_1, value_1, (Any) tmp_3);
+    Int value_1;
     if (py::any_is_int(y)) {
         Int tmp_2 = py::dyn::to_int(y);  SNK_CHECK(43);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_2;
+    } else {  SNK_ROOTS(this, y, tmp_1, value_1);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "seq_index", {y, py::box(str("list"))});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
-        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(43);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+                SNK_DROP(y); SNK_CHECK(43); SNK_GC_WITH(tmp_3);
+        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(43);
+        value_1 = tmp_4;
     }
-            SNK_DROP(y); SNK_GC();
     py::array<double> item_1{};
-    SNK_REQUIRE(tmp_1.item(value_1, item_1), 43);  SNK_DROP(tmp_1);
+    SNK_REQUIRE(tmp_1.item(value_1, item_1), 43);
     return py::box(item_1);
 }
 
@@ -258,11 +255,10 @@ SNK_SMALL str Shape::show()
     // L63: return "%s %s" % (self.name, self.n)
     SNK_REQUIRE(py::field_set_ok(this, &Shape::fields_set_, 1, "name"), 63);
     str tmp_1 = py::get_field(this, &Shape::name, &Shape::fields_set_, 1, "name");
-    SNK_REQUIRE(py::field_set_ok(this, &Shape::fields_set_, 0, "n"), 63);
-            SNK_ROOTS(this, tmp_1, (str) value_1);
+    SNK_REQUIRE(py::field_set_ok(this, &Shape::fields_set_, 0, "n"), 63);  SNK_ROOTS(this, tmp_1);
     str value_1 = py::format(tmp_1, " ",
             py::get_field(this, &Shape::n, &Shape::fields_set_, 0, "n"));
-            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(63);
+            SNK_DROP(tmp_1); SNK_CHECK(63); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -278,9 +274,9 @@ SNK_SMALL void Early::init_(Int n)
     SNK_DEF("__init__", 72, void);
 
     py::set_field(this, &Shape::n, &Shape::fields_set_, 0) = py::stored<Int>(this, n);
-            SNK_ROOTS(this, (str) look_1);
+            SNK_ROOTS(this);
     // L74: self.seen = self.look()
-    str look_1 = look();  SNK_KEEP(look_1); SNK_CHECK_GC(74);
+    str look_1 = look();  SNK_CHECK(74); SNK_GC_WITH(look_1);
     py::set_field(this, &Early::seen, &Early::fields_set_, 0) = py::stored<str>(this, look_1);
     py::set_field(this, &Shape::name, &Shape::fields_set_, 1) = py::stored<str>(this, "early");
 }
@@ -290,15 +286,15 @@ str Early::look()
 {
     SNK_DEF("look", 77, str);
 
-    str result = {};  SNK_ROOTS(this, result, (str) show_1, (str) tmp_1);
+    str result = {};  SNK_ROOTS(this, result);
     SNK_TRY {
         // L79: return self.show()
-        str show_1 = show();  SNK_KEEP(show_1); SNK_CHECK_GC(79);
+        str show_1 = show();  SNK_CHECK(79); SNK_GC_WITH(show_1);
         result = show_1;  SNK_KEEP(result);
     } SNK_EXCEPT(AttributeError, e) {
         // L81: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-        result = tmp_1;  SNK_KEEP(result);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(81); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
     } SNK_END_TRY
     return result;
 }
@@ -318,13 +314,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Rows>) rows_obj, (py::stack<Rows>) rows_obj_1,
             (py::stack<Shape>) shape_obj, (py::stack<Early>) early_obj,
-            (py::stack<Early>) early_obj_1, (py::stack<Some>) some_obj, (Grid*) grid_1,
-            (Any) held49, (Any) held49_2, (Any) held49_3, (Int) held49_4, (Rows*) rows_1,
-            (Any) _getitem_1, (Any) held49_5, (Rows*) rows_2, (Int) held49_6,
-            (py::shadow::ErasedWide) held, (std::pair<Int, Int>) xy_item_1,
-            (std::pair<Int, Int>) xy_1, (str) show_1, (Early*) early_1, (str) snk_u,
-            (Early*) early_2, (str) show_2, (str) show_3, (py::shadow::ErasedWide) held_2,
-            (Any) s_item_1, (Any) s_1);
+            (py::stack<Early>) early_obj_1, (py::stack<Some>) some_obj, (Any) held49,
+            (Any) held49_2, (Any) held49_3, (Int) held49_4, (Any) _getitem_1, (Any) held49_5,
+            (Int) held49_6, (py::shadow::ErasedWide) held, (std::pair<Int, Int>) xy_item_1,
+            (std::pair<Int, Int>) xy_1, (str) show_1, (str) snk_u, (str) show_2,
+            (py::shadow::ErasedWide) held_2, (Any) s_item_1, (Any) s_1);
 
     py::stack<Rows> rows_obj;  SNK_KEEP(rows_obj);
     py::stack<Rows> rows_obj_1;  SNK_KEEP(rows_obj_1);
@@ -335,9 +329,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_show_1{"show"};
 
     // L46: g = Grid(3, 2)
-    Grid* grid_1 = py::init_rooted(py::make<Grid>(), 3, 2);  SNK_KEEP(grid_1); SNK_CHECK_GC(46);
-    dynamic_base_init_unused::g = py::stored_global<Grid*>(grid_1);
-            SNK_DROP(grid_1); SNK_CHECK(46);
+    Grid* grid_1 = py::init_rooted(py::make<Grid>(), 3, 2);  SNK_CHECK(46);
+    dynamic_base_init_unused::g = py::stored_global<Grid*>(grid_1);  SNK_CHECK(46);
     dynamic_base_init_unused::g->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{2, 1},
             std::variant<double, Int>{std::in_place_index<0>, 1.5});  SNK_CHECK(47);
     dynamic_base_init_unused::g->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{0, 0},
@@ -353,13 +346,13 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(1))}));
             SNK_KEEP(held49_3); SNK_CHECK_GC(49);
     Int held49_4 = dynamic_base_init_unused::g->size();  SNK_KEEP(held49_4); SNK_CHECK(49);
-    Rows* rows_1 = py::init_rooted(rows_obj.make(), 3, 2);  SNK_KEEP(rows_1); SNK_CHECK_GC(49);
+    Rows* rows_1 = py::init_rooted(rows_obj.make(), 3, 2);  SNK_CHECK_GC(49);
     Any _getitem_1 = rows_1->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
-            SNK_KEEP(_getitem_1); SNK_DROP(rows_1); SNK_CHECK_GC(49);
+            SNK_KEEP(_getitem_1); SNK_CHECK_GC(49);
     Any held49_5 = py::dyn::getitem(_getitem_1, py::box(Int(2)));
             SNK_KEEP(held49_5); SNK_DROP(_getitem_1); SNK_CHECK_GC(49);
-    Rows* rows_2 = py::init_rooted(rows_obj_1.make(), 2, 2);  SNK_KEEP(rows_2); SNK_CHECK_GC(49);
-    Int held49_6 = rows_2->size();  SNK_KEEP(held49_6); SNK_DROP(rows_2); SNK_CHECK(49);
+    Rows* rows_2 = py::init_rooted(rows_obj_1.make(), 2, 2);  SNK_CHECK_GC(49);
+    Int held49_6 = rows_2->size();  SNK_KEEP(held49_6); SNK_CHECK(49);
     py::print_in_turn(held49, held49_2, held49_3, held49_4, held49_5, held49_6);
             SNK_DROP(held49_2, held49_3, held49_5, held49); SNK_CHECK_GC(49);
     {
@@ -383,15 +376,14 @@ void snk_h_top()
 
     // L91: print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
     str show_1 = py::init(shape_obj.make(), 1)->show();  SNK_KEEP(show_1); SNK_CHECK_GC(91);
-    Early* early_1 = py::init_rooted(early_obj.make(), 2);  SNK_KEEP(early_1); SNK_CHECK(91);
+    Early* early_1 = py::init_rooted(early_obj.make(), 2);  SNK_CHECK(91);
     SNK_REQUIRE(py::field_set_ok(early_1, &Early::fields_set_, 0, "seen"), 91);  SNK_GC();
     str snk_u = py::get_field(early_1, &Early::seen, &Early::fields_set_, 0, "seen");
-            SNK_KEEP(snk_u); SNK_DROP(early_1);
-    Early* early_2 = py::init_rooted(early_obj_1.make(), 2);  SNK_KEEP(early_2); SNK_CHECK_GC(91);
-    str show_2 = early_2->show();  SNK_KEEP(show_2); SNK_DROP(early_2); SNK_CHECK(91);
-    str show_3 = py::init(some_obj.make(), 1)->show();  SNK_KEEP(show_3); SNK_CHECK_GC(91);
-    py::print(show_1, snk_u, show_2, show_3);
-            SNK_DROP(show_1, show_2, show_3, snk_u); SNK_CHECK_GC(91);
+            SNK_KEEP(snk_u);
+    Early* early_2 = py::init_rooted(early_obj_1.make(), 2);  SNK_CHECK_GC(91);
+    str show_2 = early_2->show();  SNK_KEEP(show_2); SNK_CHECK(91);
+    str show_3 = py::init(some_obj.make(), 1)->show();  SNK_CHECK(91); SNK_GC_WITH(show_3);
+    py::print(show_1, snk_u, show_2, show_3);  SNK_DROP(show_1, show_2, snk_u); SNK_CHECK_GC(91);
     {
         auto&& held_2 = list<Any>{py::box(py::init(py::make<Half>(), 3)),
                 py::box(py::init(py::make<Some>(), 0))};  SNK_KEEP(held_2); SNK_GC();

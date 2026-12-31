@@ -140,12 +140,11 @@ str Holder::change()
     py::set_field(this->a, &Late::d, &Late::fields_set_, 0) = py::stored<Int>(this->a, tmp_1);
     // L42: self.a.y = self.a.y + "u"
     SNK_REQUIRE(py::field_set_ok(this->a, &Late::fields_set_, 2, "y"), 42);
-            SNK_ROOTS(this, attribute_value_0, (Int) attribute_value_2, (Int) tmp_2,
-                    (Int) attribute_value_4, (str) value_2);
     py::set_field(this->a, &Late::y, &Late::fields_set_, 2) =
             py::stored<str>(this->a, py::get_field(this->a, &Late::y, &Late::fields_set_, 2, "y") +
-            "u");  SNK_GC();
+            "u");  SNK_GC_WITH(this, attribute_of_0, attribute_value_0, tmp_1);
     if (this->b != none) {
+                SNK_ROOTS(this, (Int) attribute_value_2, (Int) tmp_2, (Int) attribute_value_4);
         // L44: self.b.y = "t"
         SNK_REQUIRE(py::not_none_store_ok(this->b, "y"), 44);  SNK_GC();
         py::set_field(py::not_none(this->b), &Late::y, &Late::fields_set_, 2) =
@@ -153,7 +152,7 @@ str Holder::change()
         // L45: self.b.d = self.b.d + 1
         SNK_REQUIRE(py::not_none_attr_ok(this->b, "d"), 45);
         Late* attribute_of_2 = py::not_none(this->b);
-        Int attribute_value_2;  SNK_KEEP(attribute_value_2);
+        Int attribute_value_2;
         if (py::field_is_set(attribute_of_2, &Late::fields_set_, 0)) {
             SNK_REQUIRE(py::field_set_ok(attribute_of_2, &Late::fields_set_, 0, "d"), 45);
             attribute_value_2 = py::get_field(attribute_of_2, &Late::d, &Late::fields_set_, 0, "d");
@@ -175,7 +174,7 @@ str Holder::change()
         str tmp_5 = py::get_field(value_1, &Late::y, &Late::fields_set_, 2, "y");
         SNK_REQUIRE(py::not_none_attr_ok(this->b, "d"), 46);
         Late* attribute_of_4 = py::not_none(this->b);
-        Int attribute_value_4;  SNK_KEEP(attribute_value_4);
+        Int attribute_value_4;
         if (py::field_is_set(attribute_of_4, &Late::fields_set_, 0)) {
             SNK_REQUIRE(py::field_set_ok(attribute_of_4, &Late::fields_set_, 0, "d"), 46);
             attribute_value_4 = py::get_field(attribute_of_4, &Late::d, &Late::fields_set_, 0, "d");
@@ -185,7 +184,7 @@ str Holder::change()
                     SNK_KEEP(attribute_value_4);
         }
         str value_2 = py::format(tmp_4, tmp_5, attribute_value_4);
-                SNK_KEEP(value_2); SNK_CHECK_GC(46);
+                SNK_CHECK(46); SNK_GC_WITH(value_2);
         return value_2;
     }
     // L47: return self.a.y
@@ -200,9 +199,9 @@ void snk_h_top()
     SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Outer>) outer_obj,
             (py::stack<Outer>) outer_obj_1, (py::stack<Reader>) reader_obj,
             (std::tuple<Int, Int, bool, bool>) get_1, (str) change_1,
-            (std::tuple<Int, Int, bool, bool>) get_2, (Int) snk_u, (Late*) late_3, (str) change_2,
+            (std::tuple<Int, Int, bool, bool>) get_2, (Int) snk_u, (Late*) late_3,
             (Reader*) reader_1, (std::tuple<bool, bool, Int>) state_1, (Reader*) reader_2,
-            (std::tuple<bool, bool, Int>) state_2, (Reader*) reader_3);
+            (std::tuple<bool, bool, Int>) state_2);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     py::stack<Outer> outer_obj;  SNK_KEEP(outer_obj);
@@ -218,7 +217,7 @@ void snk_h_top()
             py::init(py::make<Holder>(), late_1, late_2));
     // L74: print(h.get(), h.change(), h.get(), h.a.x, h.a.y)
     std::tuple<Int, Int, bool, bool> get_1 = unset_field_of_field::h->get();
-            SNK_KEEP(get_1); SNK_CHECK_GC(74);
+            SNK_KEEP(get_1); SNK_CHECK(74);
     str change_1 = unset_field_of_field::h->change();  SNK_KEEP(change_1); SNK_CHECK(74);
     std::tuple<Int, Int, bool, bool> get_2 = unset_field_of_field::h->get();
             SNK_KEEP(get_2); SNK_CHECK(74);
@@ -232,8 +231,8 @@ void snk_h_top()
     // L75: print(Holder(Late(1), None).change())
     Late* late_3 = py::init(py::make<Late>(), 1);  SNK_KEEP(late_3); SNK_CHECK(75);
     str change_2 = py::init(holder_obj.make(), late_3, nullptr)->change();
-            SNK_KEEP(change_2); SNK_DROP(late_3); SNK_CHECK_GC(75);
-    py::print(change_2);  SNK_DROP(change_2); SNK_CHECK_GC(75);
+            SNK_DROP(late_3); SNK_CHECK(75); SNK_GC_WITH(change_2);
+    py::print(change_2);  SNK_CHECK_GC(75);
     // L76: print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
     Reader* reader_1 = py::init(py::make<Reader>(), 3);  SNK_KEEP(reader_1); SNK_CHECK(76);
     std::tuple<bool, bool, Int> state_1 = py::init(outer_obj.make(), reader_1)->state_();
@@ -241,9 +240,9 @@ void snk_h_top()
     Reader* reader_2 = py::init(py::make<Reader>(), 0);  SNK_KEEP(reader_2); SNK_CHECK(76);
     std::tuple<bool, bool, Int> state_2 = py::init(outer_obj_1.make(), reader_2)->state_();
             SNK_KEEP(state_2); SNK_DROP(reader_2); SNK_CHECK_GC(76);
-    Reader* reader_3 = py::init(reader_obj.make(), 2);  SNK_KEEP(reader_3); SNK_CHECK_GC(76);
+    Reader* reader_3 = py::init(reader_obj.make(), 2);  SNK_CHECK_GC(76);
     py::print(state_1, state_2, reader_3->readable());
-            SNK_DROP(reader_3, state_1, state_2); SNK_CHECK_GC(76);
+            SNK_DROP(state_1, state_2); SNK_CHECK_GC(76);
 }
 
 // The module's initialisation (unset_field_of_field.py's top): it runs once, at the first import of

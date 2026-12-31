@@ -43,10 +43,10 @@ bool M::exit_(const py::Descriptor* a, BaseException* b, py::Traceback*)
     py::Unrooted unrooted_;
     // L12: print("out", self.n, a is None, b)
     Int print_arg1 = this->n;
-    bool print_arg2 = a == none;  SNK_ROOTS(this, (str) print_text3);
+    bool print_arg2 = a == none;  SNK_ROOTS(this);
     py::print_with(" ", " ", "out", print_arg1, print_arg2);  SNK_CHECK_GC(12);
-    str print_text3 = py::exception_str_or_none(b);  SNK_KEEP(print_text3); SNK_CHECK_GC(12);
-    py::print(print_text3);  SNK_DROP(print_text3); SNK_CHECK_GC(12);
+    str print_text3 = py::exception_str_or_none(b);  SNK_CHECK(12); SNK_GC_WITH(print_text3);
+    py::print(print_text3);  SNK_CHECK_GC(12);
     this->n = 0;
     return false;
 }
@@ -62,11 +62,11 @@ bool Swallow::exit_(BaseException* value)
 {
     SNK_DEF("__exit__", 19, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) print_text1);
+    py::Unrooted unrooted_;
     // L20: print("swallows", value)
     py::print_with(" ", " ", "swallows");  SNK_GC();
-    str print_text1 = py::exception_str_or_none(value);  SNK_KEEP(print_text1); SNK_CHECK_GC(20);
-    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(20);
+    str print_text1 = py::exception_str_or_none(value);  SNK_CHECK(20); SNK_GC_WITH(print_text1);
+    py::print(print_text1);  SNK_CHECK_GC(20);
     return true;
 }
 
@@ -78,9 +78,11 @@ Int f()
     Int result = 0;
     {
         auto&& held = py::init(py::make<M>(), 3);
+                SNK_ROOTS(result, (py::shadow::ErasedWide) held, (M*) m); SNK_KEEP(held);
         SNK_WITH(held, 29, M* m) {
+                    SNK_KEEP(m);
             Int v = m->n;
-            result = v + 1;
+            result = v + 1;  SNK_KEEP(result);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -91,18 +93,17 @@ Int f()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::stack<Swallow>) swallow_obj_1, (Int) f_1,
-            (py::shadow::ErasedWide) held, (Int) k_1, (py::shadow::ErasedWide) held_2, (M*) s_1,
-            (py::shadow::ErasedWide) held_3, (Int) z_1);
+    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::stack<Swallow>) swallow_obj_1, (Int) k_1,
+            (py::shadow::ErasedWide) held_2, (M*) s_1, (Int) z_1);
 
     py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
     py::stack<Swallow> swallow_obj_1;  SNK_KEEP(swallow_obj_1);
 
     // L34: print(f())
-    Int f_1 = with_no_hints::f();  SNK_KEEP(f_1); SNK_CHECK_GC(34);
+    Int f_1 = with_no_hints::f();  SNK_CHECK(34);
     py::print(f_1);  SNK_CHECK_GC(34);
     {
-        auto&& held = swallow_obj.make();  SNK_KEEP(held); SNK_GC();
+        auto&& held = swallow_obj.make();  SNK_GC();
         SNK_WITH(held, 35, Int k_1) {
                     SNK_KEEP(k_1);
             with_no_hints::k = py::stored_global<Int>(k_1);
@@ -118,7 +119,7 @@ void snk_h_top()
                     SNK_KEEP(s_1);
             with_no_hints::s = py::stored_global<M*>(s_1);
             {
-                auto&& held_3 = swallow_obj_1.make();  SNK_KEEP(held_3); SNK_GC();
+                auto&& held_3 = swallow_obj_1.make();  SNK_GC();
                 SNK_WITH(held_3, 38, Int z_1) {
                             SNK_KEEP(z_1);
                     with_no_hints::z = py::stored_global<Int>(z_1);

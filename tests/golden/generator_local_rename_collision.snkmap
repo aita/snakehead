@@ -16,6 +16,7 @@ c 99 158 8 steps
 195 21 def main() -> None:
 200 22 for s in steps(["1", "a", "b"]):
 204 23 print(s)
+206 22 for s in steps(["1", "a", "b"]):
 f 196 207 21 main
 210 26 main()
 f 211 215 1 <module>

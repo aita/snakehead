@@ -76,9 +76,9 @@ SNK_SMALL str Square::label()
 // L30: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    SNK_DEF("__init__", 30, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 30, void);
 
-    this->items = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->items = py::stored<list<Int>>(this, list<Int>());  SNK_GC_WITH(this);
 }
 
 // L34: def total(self) -> int:
@@ -111,16 +111,14 @@ SNK_SMALL Int Counter::last()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Rect*) rect_1, (py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1,
-            (str) label_1, (Rect*) s_2, (Rect*) print_arg0, (Counter*) counter_1, (Int) total_1,
-            (Int) total_2, (Optional<Int>) snk_u, (Int) last_1, (Counter*) counter_2);
 
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-
-    Rect* rect_1 = py::init_rooted(py::make<Rect>(), 2.0, 3.0);  SNK_KEEP(rect_1); SNK_GC();
+    Rect* rect_1 = py::init_fresh(py::make<Rect>(), 2.0, 3.0);
     Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(46);
     properties::shapes = py::stored_global<list<Rect*>>(list<Rect*>{rect_1, square_1});
-            SNK_DROP(rect_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1, (str) label_1,
+                    (Rect*) s_2, (Rect*) print_arg0, (Int) total_1, (Int) total_2,
+                    (Optional<Int>) snk_u, (Int) last_1);
     {
         auto&& held = properties::shapes;  SNK_KEEP(held);
         for (Rect* s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
@@ -138,9 +136,8 @@ void snk_h_top()
     double print_arg1 = properties::shapes.unchecked(0)->area() * 2.0;
     py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(49);
     // L50: c = Counter()
-    Counter* counter_1 = py::init_rooted(py::make<Counter>());
-            SNK_KEEP(counter_1); SNK_CHECK_GC(50);
-    properties::c = py::stored_global<Counter*>(counter_1);  SNK_DROP(counter_1); SNK_CHECK(50);
+    Counter* counter_1 = py::init_rooted(py::make<Counter>());  SNK_CHECK(50);
+    properties::c = py::stored_global<Counter*>(counter_1);  SNK_CHECK(50);
     // L51: print(c.total, c.first)
     Int total_1 = properties::c->total();  SNK_KEEP(total_1); SNK_CHECK(51);
     py::print(total_1, properties::union_text_(properties::c->first()));  SNK_CHECK_GC(51);
@@ -152,9 +149,8 @@ void snk_h_top()
     Int last_1 = properties::c->last();  SNK_KEEP(last_1); SNK_CHECK(54);
     py::print(total_2, properties::union_text_(snk_u), last_1);  SNK_DROP(snk_u); SNK_CHECK_GC(54);
     // L55: c2 = Counter()
-    Counter* counter_2 = py::init_rooted(py::make<Counter>());
-            SNK_KEEP(counter_2); SNK_CHECK_GC(55);
-    properties::c2 = py::stored_global<Counter*>(counter_2);  SNK_DROP(counter_2); SNK_CHECK(55);
+    Counter* counter_2 = py::init_rooted(py::make<Counter>());  SNK_CHECK(55);
+    properties::c2 = py::stored_global<Counter*>(counter_2);  SNK_CHECK(55);
     SNK_TRY {
         // L57: print(c2.last)
         Int last_2 = properties::c2->last();  SNK_CHECK(57);

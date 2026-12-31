@@ -40,13 +40,8 @@ constexpr const char* snk_file_ = "log_file.py";
 void shown(str path)
 {
     SNK_DEF("shown", 10, void);
-    SNK_ROOTS(path,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f, (str) line,
-            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2,
-            (char32_t) code_1);
+    SNK_ROOTS(path, (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f, (str) line,
+            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1);
 
     // L11: with open(path, encoding="utf-8") as f:
     //          for line in f:
@@ -59,12 +54,11 @@ void shown(str path)
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, path}, "r", -1, Optional<str>{py::some, "utf-8"},
-            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_CHECK_GC(11);
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(11);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(11);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     SNK_WITH(tmp_1, 11, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
         str line;  SNK_KEEP(line);
@@ -73,33 +67,32 @@ void shown(str path)
         while (TextIOWrapper_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(12);
             if (line.startswith("{")) {
                 // L14: line = "{" + line[line.index(",") + 1:]
-                Int tmp_2 = line.index(",");  SNK_KEEP(tmp_2); SNK_CHECK(14);
+                Int tmp_2 = line.index(",");  SNK_CHECK(14);
                 line = "{" + line.slice(tmp_2.value() + 1, py::len(line));  SNK_KEEP(line);
             } else {
                 // L15: elif line[2] == ":":
                 //          line = line[13:]
-                char32_t code_1{};  SNK_KEEP(code_1);
+                char32_t code_1{};
                 SNK_REQUIRE(line.code(2, code_1), 15);
                 if (code_1 == U':') {
                     line = line.slice(13, py::len(line));  SNK_KEEP(line);
                 }
-                        SNK_DROP(code_1);
             }
             py::print_with(" ", "",
                     ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, path}), line);  SNK_CHECK(17);
         }
-                SNK_KEEP(line); SNK_CHECK(12);
+                SNK_CHECK(12);
     } SNK_END_WITH  SNK_PASS();
 }
 
 ::snk::_snakehead_log::Record* lambda_closure_0::operator()(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF("<lambda>", 31, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r, (dict<str, Any>) tmp_1);
+    SNK_DEF("<lambda>", 31, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r);
 
     // L31: r.with_values(more=[1])
     dict<str, Any> tmp_1 = py::log::converted("more", list<Any>{py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     ::snk::_snakehead_log::Record* _with_values_1 = r->_with_values(tmp_1);  SNK_CHECK(31);
     return _with_values_1;
 }
@@ -119,7 +112,7 @@ void kinds(str d)
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, d},
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "a.log"}});
-            SNK_KEEP(path); SNK_GC();
+            SNK_KEEP(path);
     // L22: with open(path, "w", encoding="utf-8") as f:
     //          f.write("{,before}\n")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -164,7 +157,7 @@ void kinds(str d)
                 "é\n");  SNK_KEEP(made_25_37_); SNK_GC();
         if (made_25_37_ != none) {
             ::snk::_snakehead_log::_deliver(*made_25_37_, "log_file", 20, "one", "log_file.py", 25,
-                    "kinds");  SNK_CHECK_GC(25);
+                    "kinds");  SNK_CHECK(25);
         }
                 SNK_DROP(made_25_37_);
     }
@@ -179,7 +172,7 @@ void kinds(str d)
                     SNK_KEEP(made_29_33_); SNK_GC();
             if (made_29_33_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_29_33_, "log_file", 40, "two", "log_file.py",
-                        29, "kinds");  SNK_CHECK_GC(29);
+                        29, "kinds");  SNK_CHECK(29);
             }
                     SNK_DROP(made_29_33_);
         }
@@ -201,7 +194,7 @@ void kinds(str d)
                 SNK_KEEP(made_32_24_); SNK_GC();
         if (made_32_24_ != none) {
             ::snk::_snakehead_log::_deliver(*made_32_24_, "log_file", 30, "three", "log_file.py",
-                    32, "kinds");  SNK_CHECK_GC(32);
+                    32, "kinds");  SNK_CHECK(32);
         }
                 SNK_DROP(made_32_24_);
     }
@@ -220,9 +213,9 @@ void sizes(str d)
     SNK_DEF("sizes", 37, void);
     SNK_ROOTS(d, (str) path, (str) pad_41_40_, (Optional<dict<str, Any>>) made_41_40_,
             (str) pad_42_52_, (Optional<dict<str, Any>>) made_42_52_,
-            (Optional<dict<str, Any>>) made_43_21_, (list<str>) comp, (list<str>) listdir_1,
-            (str) n, (py::shadow::ErasedWide) held, (str) name, (::snk::io::TextIOWrapper*) tmp_1,
-            (::snk::io::TextIOWrapper*) f, (list<str>) comp_2, (str) line,
+            (Optional<dict<str, Any>>) made_43_21_, (list<str>) comp, (py::shadow::ErasedWide) held,
+            (str) name, (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f,
+            (list<str>) comp_2, (str) line,
             (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2,
             (Int) value_1);
 
@@ -230,7 +223,7 @@ void sizes(str d)
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, d},
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "r.log"}});
-            SNK_KEEP(path); SNK_GC();
+            SNK_KEEP(path);
     // L39: log.configure(sink=log.File(path, max_bytes=400, keep=2))
     fn<void(::snk::_snakehead_log::Record*)> File_1 =
             ::snk::_snakehead_log::File(path, false, 400, 2);  SNK_CHECK(39);
@@ -261,7 +254,7 @@ void sizes(str d)
                 "sizes", pad_42_52_);  SNK_KEEP(made_42_52_); SNK_GC();
         if (made_42_52_ != none) {
             ::snk::_snakehead_log::_deliver(*made_42_52_, "log_file", 20, "longer than all of it",
-                    "log_file.py", 42, "sizes");  SNK_CHECK_GC(42);
+                    "log_file.py", 42, "sizes");  SNK_CHECK(42);
         }
                 SNK_DROP(made_42_52_);
     }
@@ -272,7 +265,7 @@ void sizes(str d)
                 SNK_KEEP(made_43_21_); SNK_GC();
         if (made_43_21_ != none) {
             ::snk::_snakehead_log::_deliver(*made_43_21_, "log_file", 20, "after", "log_file.py",
-                    43, "sizes");  SNK_CHECK_GC(43);
+                    43, "sizes");  SNK_CHECK(43);
         }
                 SNK_DROP(made_43_21_);
     }
@@ -281,13 +274,12 @@ void sizes(str d)
     list<str> comp;  SNK_KEEP(comp);
     list<str> listdir_1 = ::snk::os::listdir(
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<1>, d});  SNK_KEEP(listdir_1); SNK_CHECK(44);
-    for (str n : listdir_1) {  SNK_KEEP(n); SNK_GC_POLL(44);
+            std::in_place_index<1>, d});  SNK_CHECK(44);
+    for (str n : listdir_1) {  SNK_GC_WITH(listdir_1, n); SNK_POLL(44);
         if (n.startswith("r.log")) {
             comp.append(n);
         }
     }
-            SNK_DROP(listdir_1);
     comp.sort(false);  SNK_GC();
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(44);
     {
@@ -350,7 +342,7 @@ void moved(str d)
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, d},
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "m.log"}});
-            SNK_KEEP(path); SNK_DROP(d); SNK_GC();
+            SNK_KEEP(path); SNK_DROP(d);
     // L52: log.configure(sink=log.File(path))
     fn<void(::snk::_snakehead_log::Record*)> File_1 =
             ::snk::_snakehead_log::File(path, false, 0, 3);  SNK_CHECK(52);
@@ -363,7 +355,7 @@ void moved(str d)
                 SNK_KEEP(made_53_21_); SNK_GC();
         if (made_53_21_ != none) {
             ::snk::_snakehead_log::_deliver(*made_53_21_, "log_file", 20, "first", "log_file.py",
-                    53, "moved");  SNK_CHECK_GC(53);
+                    53, "moved");  SNK_CHECK(53);
         }
                 SNK_DROP(made_53_21_);
     }
@@ -377,7 +369,7 @@ void moved(str d)
                 "moved");  SNK_KEEP(made_55_44_); SNK_GC();
         if (made_55_44_ != none) {
             ::snk::_snakehead_log::_deliver(*made_55_44_, "log_file", 20,
-                    "into the file that was moved", "log_file.py", 55, "moved");  SNK_CHECK_GC(55);
+                    "into the file that was moved", "log_file.py", 55, "moved");  SNK_CHECK(55);
         }
                 SNK_DROP(made_55_44_);
     }
@@ -394,7 +386,7 @@ void moved(str d)
                 SNK_KEEP(made_57_30_); SNK_GC();
         if (made_57_30_ != none) {
             ::snk::_snakehead_log::_deliver(*made_57_30_, "log_file", 20, "into a new one",
-                    "log_file.py", 57, "moved");  SNK_CHECK_GC(57);
+                    "log_file.py", 57, "moved");  SNK_CHECK(57);
         }
                 SNK_DROP(made_57_30_);
     }
@@ -410,7 +402,7 @@ void relative(str d)
     SNK_ROOTS(d, (str) here, (Optional<dict<str, Any>>) made_67_17_,
             (Optional<dict<str, Any>>) made_68_17_);
 
-    str here = ::snk::snakehead_osbase::getcwd();  SNK_KEEP(here); SNK_CHECK_GC(63);
+    str here = ::snk::snakehead_osbase::getcwd();  SNK_KEEP(here); SNK_CHECK(63);
     ::snk::os::chdir(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             d});  SNK_CHECK(64);
     // L65: log.configure(sink=log.File("rel.log", max_bytes=1))
@@ -427,7 +419,7 @@ void relative(str d)
                 SNK_KEEP(made_67_17_); SNK_GC();
         if (made_67_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_67_17_, "log_file", 20, "a", "log_file.py", 67,
-                    "relative");  SNK_CHECK_GC(67);
+                    "relative");  SNK_CHECK(67);
         }
                 SNK_DROP(made_67_17_);
     }
@@ -438,7 +430,7 @@ void relative(str d)
                 SNK_KEEP(made_68_17_); SNK_GC();
         if (made_68_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_68_17_, "log_file", 20, "b", "log_file.py", 68,
-                    "relative");  SNK_CHECK_GC(68);
+                    "relative");  SNK_CHECK(68);
         }
                 SNK_DROP(made_68_17_);
     }
@@ -462,7 +454,7 @@ void fails(str d)
 
     str path;
             SNK_ROOTS(d, path, (py::shadow::ErasedWide) held, (str) path_item_1, (str) snk_u,
-                    (str) tmp_1, (str) tmp_2, (Optional<dict<str, Any>>) made_88_17_,
+                    (str) tmp_1, (Optional<dict<str, Any>>) made_88_17_,
                     (Optional<dict<str, Any>>) made_89_17_);
     {
         auto&& held =
@@ -494,8 +486,8 @@ void fails(str d)
                 false, 0, 0);  SNK_CHECK(80);
     } SNK_EXCEPT(ValueError, e) {
         // L82: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(82);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(82); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(82);
     } SNK_END_TRY
     // L83: print(os.path.exists(os.path.join(d, "x")))
     bool exists_1 = ::snk::posixpath::exists(
@@ -530,7 +522,7 @@ void fails(str d)
                 SNK_KEEP(made_88_17_); SNK_GC();
         if (made_88_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_88_17_, "log_file", 20, "a", "log_file.py", 88,
-                    "fails");  SNK_CHECK_GC(88);
+                    "fails");  SNK_CHECK(88);
         }
                 SNK_DROP(made_88_17_);
     }
@@ -541,7 +533,7 @@ void fails(str d)
                 SNK_KEEP(made_89_17_); SNK_GC();
         if (made_89_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_89_17_, "log_file", 20, "b", "log_file.py", 89,
-                    "fails");  SNK_CHECK_GC(89);
+                    "fails");  SNK_CHECK(89);
         }
                 SNK_DROP(made_89_17_);
     }
@@ -553,8 +545,7 @@ void fails(str d)
 void main()
 {
     SNK_DEF("main", 93, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d);
+    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj, (str) d);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
@@ -571,7 +562,7 @@ void main()
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, ::snk::snakehead_sys::_sys_platform == "win32", true);
-            SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(95);
+            SNK_CHECK_GC(95);
     SNK_WITH(temporarydirectory_1, 95, str d) {
                 SNK_KEEP(d);
         log_file::kinds(d);  SNK_CHECK(96);
@@ -595,7 +586,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+    ::snk::snakehead_sys::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK(3);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(5);

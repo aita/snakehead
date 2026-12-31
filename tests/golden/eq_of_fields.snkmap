@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file eq_of_fields.cppm eq_of_fields.py
 28 7 class Node:
-45 13 class P:
-61 18 class Q(P):
-76 22 class Own:
-94 32 class Sub(Own):
-105 38 class L:
+50 13 class P:
+70 18 class Q(P):
+90 22 class Own:
+108 32 class Sub(Own):
+119 38 class L:
 file eq_of_fields.impl.cpp eq_of_fields.py
 g 32
 g 47
@@ -51,28 +51,28 @@ f 113 130 49 has
 152 68 print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
 f 134 162 53 go
 165 71 l = L()
-178 72 n = Node(1, Node(2, Node(1)))
-183 73 print(l.has(n))
-185 74 l.head = Node(1, Node(2, Node(1)))
-189 75 print(l.has(n), l.has(Node(1)))
-193 76 nn = n.next
-194 77 assert nn is not None
-198 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
-204 79 go(l, P(1), None)
-205 80 go(l, Q(1), P(1))
-207 81 t = (n, l.p)
+177 72 n = Node(1, Node(2, Node(1)))
+181 73 print(l.has(n))
+183 74 l.head = Node(1, Node(2, Node(1)))
+186 75 print(l.has(n), l.has(Node(1)))
+189 76 nn = n.next
+190 77 assert nn is not None
+194 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
+200 79 go(l, P(1), None)
+201 80 go(l, Q(1), P(1))
+203 81 t = (n, l.p)
+211 82 print(
+212 83 t == (l.head, l.p),
+213 82 print(
+214 83 t == (l.head, l.p),
 215 82 print(
-216 83 t == (l.head, l.p),
-217 82 print(
-218 83 t == (l.head, l.p),
-219 82 print(
-220 84 (l.p, 1) == (P(1), 1),
-222 82 print(
-223 85 [l.p] == [P(1)],
-224 82 print(
-225 86 {"a": l.head} == {"a": n},
-227 82 print(
-228 86 {"a": l.head} == {"a": n},
-229 82 print(
-f 166 232 1 <module>
-236 71 l = L()
+216 84 (l.p, 1) == (P(1), 1),
+218 82 print(
+219 85 [l.p] == [P(1)],
+220 82 print(
+221 86 {"a": l.head} == {"a": n},
+223 82 print(
+224 86 {"a": l.head} == {"a": n},
+225 82 print(
+f 166 228 1 <module>
+232 71 l = L()

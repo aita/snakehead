@@ -1278,6 +1278,9 @@ let source_text (source : string) =
       if String.ends_with ~suffix:":" s then String.sub s 0 (String.length s - 1) else s
     else Printf.sprintf "the expression on line %d" l.line
 
+(* ... of each module's, by the module's name: its source is taken apart into lines once *)
+let source_texts (p : program) = List.map (fun (m : module_) -> (m.mod_name, source_text m.source)) p.modules
+
 let report (m : module_) : string list =
   let text = source_text m.source in
   let funcs =

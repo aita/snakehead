@@ -34,7 +34,7 @@ Any Box::pick(Any x, Any bind)
     //          y = [x]
     bool tmp_1 = py::dyn::truth(bind);  SNK_CHECK_GC(25);
     if (tmp_1) {
-        y = list<Any>{x};  SNK_KEEP(y);
+        y = list<Any>{x};
         is_set_y = true;
     }
     SNK_TRY {
@@ -72,7 +72,7 @@ Any Box::snk_h_ov200_pick(Int x, bool bind)
         y = list<Int>{x};
         is_set_y = true;
     }
-            SNK_ROOTS(this, x, result, y, (list<Int>) read28, (Any) tmp_1);
+            SNK_ROOTS(this, x, result, y, (list<Int>) read28);
     SNK_TRY {
         // L28: return y
         if (!is_set_y) {
@@ -84,8 +84,8 @@ Any Box::snk_h_ov200_pick(Int x, bool bind)
         }
         list<Int> read28 = y;  SNK_KEEP(read28);
         Any tmp_1 = py::dyn::box_list(read28, "list[int]");
-                SNK_KEEP(tmp_1); SNK_DROP(read28); SNK_CHECK_GC(28);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+                SNK_DROP(read28); SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
@@ -110,7 +110,7 @@ Any Box::snk_h_ov250_pick(str x, bool bind)
         y = list<str>{x};
         is_set_y = true;
     }
-            SNK_ROOTS(this, x, result, y, (list<str>) read28, (Any) tmp_1);
+            SNK_ROOTS(this, x, result, y, (list<str>) read28);
     SNK_TRY {
         // L28: return y
         if (!is_set_y) {
@@ -122,8 +122,8 @@ Any Box::snk_h_ov250_pick(str x, bool bind)
         }
         list<str> read28 = y;  SNK_KEEP(read28);
         Any tmp_1 = py::dyn::box_list(read28, "list[str]");
-                SNK_KEEP(tmp_1); SNK_DROP(read28); SNK_CHECK_GC(28);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+                SNK_DROP(read28); SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
@@ -148,7 +148,7 @@ Any snk_h_ov200_maybe(Int x, bool bind)
         y = x;
         is_set_y = true;
     }
-            SNK_ROOTS(result, y, (str) tmp_1);
+            SNK_ROOTS(result, y);
     SNK_TRY {
         // L9: return y
         if (!is_set_y) {
@@ -164,8 +164,8 @@ Any snk_h_ov200_maybe(Int x, bool bind)
     } SNK_EXCEPT(UnboundLocalError, e) {
         returning = false;
         // L11: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -186,7 +186,7 @@ Any snk_h_ov250_maybe(str x, bool bind)
         y = x;
         is_set_y = true;
     }
-            SNK_ROOTS(result, y, (str) tmp_1);
+            SNK_ROOTS(result);
     SNK_TRY {
         // L9: return y
         if (!is_set_y) {
@@ -202,10 +202,10 @@ Any snk_h_ov250_maybe(str x, bool bind)
     } SNK_EXCEPT(UnboundLocalError, e) {
         returning = false;
         // L11: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(y); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -224,7 +224,6 @@ Any alone(bool bind)
         y = 1;
         is_set_y = true;
     }
-            SNK_ROOTS(result);
     SNK_TRY {
         if (!is_set_y) {
             // L37: y
@@ -236,9 +235,9 @@ Any alone(bool bind)
         }
         // L37: y
     } SNK_EXCEPT(UnboundLocalError) {
-        result = py::box(str("a name alone is read"));  SNK_KEEP(result); SNK_GC();
+        result = py::box(str("a name alone is read"));  SNK_GC_WITH(result);
         returning = true;
-    } SNK_END_GUARD  py::expect_none_left();
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left();
     if (returning)
         return result;  SNK_DROP(result); SNK_GC();
     return py::box(str("bound"));
@@ -259,7 +258,7 @@ void snk_h_top()
     py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
 
     // L43: print(alone(False), alone(True))
-    Any held43 = dynamic_unbound_instances::alone(false);  SNK_KEEP(held43); SNK_CHECK_GC(43);
+    Any held43 = dynamic_unbound_instances::alone(false);  SNK_KEEP(held43); SNK_CHECK(43);
 
     Any held43_2 = dynamic_unbound_instances::alone(true);  SNK_KEEP(held43_2); SNK_CHECK(43);
 

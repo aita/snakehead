@@ -24,10 +24,10 @@ constexpr const char* snk_file_ = "cyclepkg/world.py";
 // L7: def __init__(self) -> None:
 SNK_SMALL void World::init_()
 {
-    SNK_DEF("__init__", 7, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 7, void);
 
     this->units = py::stored<list<::snk::cyclepkg::units::Unit*>>(this,
-            list<::snk::cyclepkg::units::Unit*>());  SNK_GC();
+            list<::snk::cyclepkg::units::Unit*>());  SNK_GC_WITH(this);
 }
 
 // L10: def add(self, u: Unit) -> None:
@@ -54,10 +54,10 @@ str World::names()
 
     // L19: return ", ".join(u.name for u in self.units)
     list<str> comp = list<str>::with_room(py::room_of(this->units));
-            SNK_ROOTS(this, comp, (::snk::cyclepkg::units::Unit*) u);
-    for (::snk::cyclepkg::units::Unit* u : this->units) {  SNK_KEEP(u); SNK_GC_POLL(19);
+    for (::snk::cyclepkg::units::Unit* u : this->units) {  SNK_GC_WITH(this, comp, u); SNK_POLL(19);
         comp.append(u->name);
     }
+            SNK_ROOTS(comp);
     return str(", ").join(comp);
 }
 

@@ -88,7 +88,7 @@ void snk_h_top()
             (py::stack<Base>) base_obj, (py::stack<A>) a_obj_1, (py::stack<P>) p_obj,
             (py::stack<P>) p_obj_1, (fn<const py::Descriptor*(const py::Descriptor*)>) tagged_1,
             (fn<const py::Descriptor*(const py::Descriptor*)>) tagged_2, (list<str>) snk_u,
-            (list<str>) comp, (py::shadow::ErasedWide) held, (str) k, (Base*) tcall_value,
+            (list<str>) comp, (py::shadow::ErasedWide) held, (str) k,
             (const py::Descriptor*) item_1, (const py::Descriptor*) tcall_type, (str) print_arg0,
             (P*) print_arg1, (Int) print_arg2);
 
@@ -146,13 +146,13 @@ void snk_h_top()
             const py::Descriptor* tcall_type = item_1;  SNK_KEEP(tcall_type);
 
             if (tcall_type == &A::descriptor) {
-                tcall_value = a_obj.make();  SNK_KEEP(tcall_value);
+                tcall_value = a_obj.make();
             } else if (tcall_type == &B::descriptor) {
-                tcall_value = b_obj.make();  SNK_KEEP(tcall_value);
+                tcall_value = b_obj.make();
             } else if (tcall_type == &Q::descriptor) {
-                tcall_value = q_obj.make();  SNK_KEEP(tcall_value);
+                tcall_value = q_obj.make();
             } else if (tcall_type == &Base::descriptor) {
-                tcall_value = base_obj.make();  SNK_KEEP(tcall_value);
+                tcall_value = base_obj.make();
             } else {
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(
@@ -162,7 +162,7 @@ void snk_h_top()
             }
                     SNK_DROP(item_1, tcall_type);
 
-            str hi_1 = tcall_value->hi();  SNK_DROP(tcall_value);
+            str hi_1 = tcall_value->hi();
             comp.append(hi_1);
         }
     }
@@ -170,8 +170,8 @@ void snk_h_top()
     py::print(snk_u, comp, decorators_classes::order);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(66);
     // L67: print(A().hi(), P(2), P().x)
     str print_arg0 = a_obj_1.make()->hi();  SNK_KEEP(print_arg0); SNK_GC();
-    P* print_arg1 = py::init_rooted(p_obj.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
-    Int print_arg2 = py::init_rooted(p_obj_1.make(), 1)->x;  SNK_KEEP(print_arg2); SNK_GC();
+    P* print_arg1 = py::init_fresh(p_obj.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
+    Int print_arg2 = py::init_fresh(p_obj_1.make(), 1)->x;  SNK_KEEP(print_arg2); SNK_GC();
     py::print(print_arg0, py::text_of(print_arg1), print_arg2);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(67);
 }

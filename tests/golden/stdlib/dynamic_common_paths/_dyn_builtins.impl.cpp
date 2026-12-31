@@ -49,10 +49,10 @@ SNK_SMALL Any pow_(Any base, Any exp, Any mod)
     Any value_1;  SNK_ROOTS_IN(py::ctx(), base, exp, mod, value_1);
     if (mod.is_none()) {
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow", {base, exp});  SNK_CHECK(98);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "pow", {base, exp, mod});  SNK_CHECK(98);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }

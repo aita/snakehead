@@ -23,10 +23,10 @@ l 128 133
 135 26 print(type(e).__name__, e)
 l 134 138
 142 27 c = Counting()
-147 28 print("aacaé".translate(c), c.asked)
-f 56 151 1 <module>
-155 17 text = "abcabcabc é€a\0b"
-g 203
-204 17 text = "abcabcabc é€a\0b"
-g 206
-207 17 text = "abcabcabc é€a\0b"
+145 28 print("aacaé".translate(c), c.asked)
+f 56 149 1 <module>
+153 17 text = "abcabcabc é€a\0b"
+g 201
+202 17 text = "abcabcabc é€a\0b"
+g 204
+205 17 text = "abcabcabc é€a\0b"

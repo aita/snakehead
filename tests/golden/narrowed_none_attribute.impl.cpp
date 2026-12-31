@@ -46,10 +46,10 @@ SNK_SMALL void Holder::clear()
 // L23: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 23, void);  SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h);
+    SNK_DEF("main", 23, void);  SNK_ROOTS((py::stack<Holder>) holder_obj);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
+    Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(24);
     if (py::is<Circle>(h->item)) {
         // L26: print(h.item.r)
         SNK_REQUIRE(

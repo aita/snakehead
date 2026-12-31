@@ -25,111 +25,112 @@ f 78 86 22 size
 93 28 self.width = w
 94 29 self.height = h
 95 30 self.data = [array("d", [0]) * w for y in range(h)]
-f 90 131 27 __init__
-134 32 def __getitem__(self, at):
-139 34 return self.data[at[1]][at[0]]
-f 135 144 32 __getitem__
-147 32 def __getitem__(self, at):
-152 36 return self.data[at]
-f 148 155 32 __getitem__
-158 38 def __setitem__(self, at, v):
-163 40 self.data[at[1]][at[0]] = v
-f 159 166 38 __setitem__
-169 38 def __setitem__(self, at, v):
-173 42 self.data[at] = v
-f 170 174 38 __setitem__
-177 44 def copy_from(self, other):
-187 45 for a, b in zip(self.data, other.data):
-194 46 a[:] = b
-f 178 197 44 copy_from
-200 52 def first(self):
-205 53 return self[0][0] + self.data[0][1]
-f 201 213 52 first
-216 57 def __init__(self):
-218 58 self.pairs = 0
-219 59 self.ones = 0
-223 61 def __getitem__(self, key):
-225 62 self.pairs += 1 if isinstance(key, tuple) else 0
-226 66 a, b = key
-227 67 return a * 100 + b
-231 61 def __getitem__(self, key):
-235 62 self.pairs += 1 if isinstance(key, tuple) else 0
-236 64 self.ones += 1
-238 65 return "row " + str(key)
-f 232 240 61 __getitem__
-243 70 def fill(m, w, h):
-250 71 for y in range(h):
-263 72 for x in range(w):
-275 73 m[x, y] = x + y * 10.0
-f 244 298 70 fill
-301 76 def swap(m, i, j):
-305 77 m[i], m[j] = m[j], m[i]
-f 302 309 76 swap
-312 80 def total(m, w, h):
-316 81 t = 0.0
-320 82 for y in range(h):
-333 83 for x in range(w):
-345 84 t = t * 0.5 + m[x, y]
-364 85 return t
-f 313 365 80 total
-368 88 def change(m):
-373 89 m[1][0] += 3
-379 90 m[1, 1] = m[1, 1] + 4
-381 91 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
-386 92 m[len(m[0]) - 2] = m[0]
-391 93 return x + a + b
-f 369 392 88 change
-395 96 def picks(m, up):
-399 97 k = 1 if up else 0
-401 98 t = sum([c * 2 for c in m[k]])
+f 90 129 27 __init__
+132 32 def __getitem__(self, at):
+137 34 return self.data[at[1]][at[0]]
+f 133 142 32 __getitem__
+145 32 def __getitem__(self, at):
+150 36 return self.data[at]
+f 146 153 32 __getitem__
+156 38 def __setitem__(self, at, v):
+161 40 self.data[at[1]][at[0]] = v
+f 157 164 38 __setitem__
+167 38 def __setitem__(self, at, v):
+171 42 self.data[at] = v
+f 168 172 38 __setitem__
+175 44 def copy_from(self, other):
+185 45 for a, b in zip(self.data, other.data):
+192 46 a[:] = b
+194 45 for a, b in zip(self.data, other.data):
+f 176 195 44 copy_from
+198 52 def first(self):
+203 53 return self[0][0] + self.data[0][1]
+f 199 211 52 first
+214 57 def __init__(self):
+216 58 self.pairs = 0
+217 59 self.ones = 0
+221 61 def __getitem__(self, key):
+223 62 self.pairs += 1 if isinstance(key, tuple) else 0
+224 66 a, b = key
+225 67 return a * 100 + b
+229 61 def __getitem__(self, key):
+233 62 self.pairs += 1 if isinstance(key, tuple) else 0
+234 64 self.ones += 1
+236 65 return "row " + str(key)
+f 230 238 61 __getitem__
+241 70 def fill(m, w, h):
+248 71 for y in range(h):
+261 72 for x in range(w):
+273 73 m[x, y] = x + y * 10.0
+f 242 296 70 fill
+299 76 def swap(m, i, j):
+303 77 m[i], m[j] = m[j], m[i]
+f 300 307 76 swap
+310 80 def total(m, w, h):
+314 81 t = 0.0
+318 82 for y in range(h):
+331 83 for x in range(w):
+343 84 t = t * 0.5 + m[x, y]
+362 85 return t
+f 311 363 80 total
+366 88 def change(m):
+371 89 m[1][0] += 3
+377 90 m[1, 1] = m[1, 1] + 4
+379 91 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
+384 92 m[len(m[0]) - 2] = m[0]
+389 93 return x + a + b
+f 367 390 88 change
+393 96 def picks(m, up):
+397 97 k = 1 if up else 0
+399 98 t = sum([c * 2 for c in m[k]])
 411 99 return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
-f 396 430 96 picks
+f 394 430 96 picks
 433 102 r = Rows(3, 2)
-445 103 f = Flat(3, 2)
-449 104 b = Below(3, 2)
-453 105 fill(r, 3, 2)
-454 106 fill(f, 3, 2)
-455 107 b.copy_from(r)
-456 108 swap(r, 0, 1)
-457 109 swap(b, 1, 0)
-460 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
-478 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
-491 112 top = r[0]
-496 113 r[0] = r[1]
-502 114 r[1] = top
-506 115 e = Early()
-508 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
-516 117 try:
-518 118 print(r[7])
-l 517 521
-523 120 print(ex)
-l 522 525
-526 121 try:
-528 122 print(r[7, 0])
-l 527 531
-533 124 print(ex)
-l 532 535
-f 434 536 1 <module>
-540 102 r = Rows(3, 2)
-g 639
-640 102 r = Rows(3, 2)
-g 643
-644 102 r = Rows(3, 2)
-g 650
-651 102 r = Rows(3, 2)
-g 657
-658 102 r = Rows(3, 2)
-g 689
-690 102 r = Rows(3, 2)
-g 693
-694 102 r = Rows(3, 2)
-g 700
-701 102 r = Rows(3, 2)
-g 707
-708 102 r = Rows(3, 2)
-g 722
-723 102 r = Rows(3, 2)
-g 743
-744 102 r = Rows(3, 2)
-g 746
-747 102 r = Rows(3, 2)
+442 103 f = Flat(3, 2)
+445 104 b = Below(3, 2)
+447 105 fill(r, 3, 2)
+448 106 fill(f, 3, 2)
+449 107 b.copy_from(r)
+450 108 swap(r, 0, 1)
+451 109 swap(b, 1, 0)
+454 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
+472 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
+485 112 top = r[0]
+490 113 r[0] = r[1]
+496 114 r[1] = top
+500 115 e = Early()
+502 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
+510 117 try:
+512 118 print(r[7])
+l 511 515
+517 120 print(ex)
+l 516 519
+520 121 try:
+522 122 print(r[7, 0])
+l 521 525
+527 124 print(ex)
+l 526 529
+f 434 530 1 <module>
+534 102 r = Rows(3, 2)
+g 633
+634 102 r = Rows(3, 2)
+g 637
+638 102 r = Rows(3, 2)
+g 644
+645 102 r = Rows(3, 2)
+g 651
+652 102 r = Rows(3, 2)
+g 683
+684 102 r = Rows(3, 2)
+g 687
+688 102 r = Rows(3, 2)
+g 694
+695 102 r = Rows(3, 2)
+g 701
+702 102 r = Rows(3, 2)
+g 716
+717 102 r = Rows(3, 2)
+g 737
+738 102 r = Rows(3, 2)
+g 740
+741 102 r = Rows(3, 2)

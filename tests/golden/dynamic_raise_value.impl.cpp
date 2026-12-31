@@ -34,10 +34,10 @@ SNK_SMALL void E::init_(str m)
 // L10: def error(self, m):
 SNK_SMALL E* P::error(str m)
 {
-    SNK_DEF("error", 10, E*);  SNK_ROOTS(m, (E*) e_1);
+    SNK_DEF("error", 10, E*);  SNK_ROOTS(m);
 
     // L11: return E(m)
-    E* e_1 = py::init_rooted(py::make<E>(), m);  SNK_KEEP(e_1); SNK_DROP(m); SNK_CHECK_GC(11);
+    E* e_1 = py::init_rooted(py::make<E>(), m);  SNK_DROP(m); SNK_CHECK(11); SNK_GC_WITH(e_1);
     return e_1;
 }
 
@@ -45,16 +45,13 @@ SNK_SMALL E* P::error(str m)
 void P::go(Int x)
 {
     SNK_DEF("go", 13, void);
-    SNK_ROOTS(this, x, (E*) error_1, (Any) pick_1, (Any) tmp_1, (BaseException*) tmp_2,
-            (Any) part_raised, (Any) part_cause, (Any) tmp_3, (BaseException*) tmp_4, (Any) tmp_5,
-            (BaseException*) tmp_6, (BaseException*) part_cause_result);
 
-    if (x == 0) {
+    if (x == 0) {  SNK_ROOTS(this, (E*) error_1);
         // L15: raise self.error("zero")
         E* error_1 = error("zero");  SNK_KEEP(error_1); SNK_CHECK_GC(15);
         SNK_RAISE(error_1, 15);
     }
-    if (x == 1) {
+    if (x == 1) {  SNK_ROOTS(this, x, (Any) pick_1, (Any) tmp_1, (BaseException*) tmp_2);
         // L17: raise pick(x)
         Any pick_1 = dynamic_raise_value::pick(x);  SNK_KEEP(pick_1); SNK_CHECK_GC(17);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {pick_1});
@@ -63,6 +60,8 @@ void P::go(Int x)
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(17);
         SNK_RAISE(tmp_2, 17);
     }
+            SNK_ROOTS(this, x, (Any) part_raised, (Any) part_cause, (Any) tmp_3,
+                    (BaseException*) tmp_4);
     // L18: raise pick(x) from pick(0)
     Any part_raised = dynamic_raise_value::pick(x);  SNK_KEEP(part_raised); SNK_CHECK_GC(18);
     Any part_cause = dynamic_raise_value::pick(0);  SNK_KEEP(part_cause); SNK_CHECK(18);
@@ -71,11 +70,10 @@ void P::go(Int x)
     BaseException* tmp_4 = py::dyn::to_object<BaseException>(tmp_3, false);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(18);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "to_cause", {part_cause});
-            SNK_KEEP(tmp_5); SNK_DROP(part_cause, part_raised, tmp_3, x); SNK_CHECK_GC(18);
+            SNK_DROP(part_cause, part_raised, tmp_3, x); SNK_CHECK(18); SNK_GC_WITH(tmp_5);
     BaseException* tmp_6 = py::dyn::to_object<BaseException>(tmp_5, true);
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(18);
+            SNK_CHECK(18); SNK_GC_WITH(tmp_6);
     BaseException* part_cause_result = py::with_cause(tmp_4, tmp_6);
-            SNK_KEEP(part_cause_result); SNK_DROP(tmp_4, tmp_6); SNK_GC();
     BaseException* part_raised_result = part_cause_result;
     SNK_RAISE(part_raised_result, 18);
 }
@@ -84,13 +82,12 @@ void P::go(Int x)
 Any pick(Int x)
 {
     SNK_DEF("pick", 21, Any);
-    SNK_ROOTS(x, (Any) tmp_1, (E*) e_1, (Any) tmp_2, (Any) tmp_3, (Any) item_1);
 
     // L22: return [KeyError("k"), E("one"), ValueError("two"), 5, None][x]
-    Any tmp_1 = py::box(py::exception_with<KeyError>(py::box(str("k"))));
-            SNK_KEEP(tmp_1); SNK_GC();
-    E* e_1 = py::init_rooted(py::make<E>(), "one");  SNK_KEEP(e_1); SNK_CHECK_GC(22);
-    Any tmp_2 = py::box(e_1);  SNK_KEEP(tmp_2); SNK_DROP(e_1); SNK_GC();
+    Any tmp_1 = py::box(py::exception_with<KeyError>(py::box(str("k"))));  SNK_GC_WITH(x, tmp_1);
+            SNK_ROOTS(x, tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) item_1);
+    E* e_1 = py::init_rooted(py::make<E>(), "one");  SNK_CHECK(22);
+    Any tmp_2 = py::box(e_1);  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(py::exception_with<ValueError>(py::box(str("two"))));
             SNK_KEEP(tmp_3); SNK_GC();
     Any item_1{};
@@ -114,17 +111,15 @@ Any caused(Any c)
     SNK_DEF("caused", 45, Any);
 
     Any result = {};
-    bool returning = false;
-            SNK_ROOTS(c, result, (ValueError*) snk_u, (Any) tmp_1, (BaseException*) tmp_2,
-                    (str) tmp_3, (str) tmp_4);
+    bool returning = false;  SNK_ROOTS(c, result, (ValueError*) snk_u, (str) tmp_3);
     SNK_TRY {
         // L47: raise ValueError("v") from c
         ValueError* snk_u = py::exception_with<ValueError>(py::box(str("v")));
                 SNK_KEEP(snk_u); SNK_GC();
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_cause", {c});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+                SNK_CHECK(47); SNK_GC_WITH(tmp_1);
         BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, true);
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(47);
+                SNK_CHECK(47); SNK_GC_WITH(tmp_2);
         SNK_RAISE(py::with_cause(snk_u, tmp_2), 47);
     } SNK_EXCEPT(ValueError, e) {
         // L49: return repr(e.__cause__), e.__suppress_context__
@@ -137,8 +132,8 @@ Any caused(Any c)
         returning = true;
     } SNK_EXCEPT(TypeError, e) {
         // L51: return str(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
-        result = py::box(tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_4); SNK_GC();
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_4);
+        result = py::box(tmp_4);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
     if (returning)
@@ -150,9 +145,8 @@ Any caused(Any c)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (P*) self_1, (str) print_arg0, (str) print_arg2,
-            (BaseException*) print_arg1, (str) print_text1, (Any) held54, (Any) held54_2,
-            (Any) held54_3);
+    SNK_ROOTS((py::stack<P>) p_obj, (str) print_arg0, (str) print_arg2, (BaseException*) print_arg1,
+            (Any) held54, (Any) held54_2, (Any) held54_3);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
 
@@ -165,9 +159,9 @@ void snk_h_top()
             dynamic_raise_value::snk_h_set_i = true;
             SNK_TRY {
                 // L27: P().go(i)
-                P* self_1 = p_obj.make();  SNK_KEEP(self_1);
+                P* self_1 = p_obj.make();
                 Int i_1 = dynamic_raise_value::i;
-                self_1->go(i_1);  SNK_DROP(self_1); SNK_CHECK(27);
+                self_1->go(i_1);  SNK_CHECK(27);
             } SNK_EXCEPT_OF(Exception, (E, ValueError, TypeError), e) {
                 // L29: print(type(e).__name__, e, repr(e.__cause__), e.__suppress_context__)
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
@@ -191,8 +185,8 @@ void snk_h_top()
         BaseException* print_arg1 = py::exception_context(e);  SNK_KEEP(print_arg1); SNK_GC();
         py::print_with(" ", " ", py::text_of_exception(e));  SNK_CHECK_GC(42);
         str print_text1 = py::exception_str_or_none(print_arg1);
-                SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(42);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(42);
+                SNK_DROP(print_arg1); SNK_CHECK(42); SNK_GC_WITH(print_text1);
+        py::print(print_text1);  SNK_CHECK_GC(42);
     } SNK_END_TRY
 
     // L54: print(caused(None), caused(KeyError(1)), caused(3))

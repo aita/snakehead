@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dict_key_own_hash.cppm dict_key_own_hash.py
 58 7 class P:
-83 16 class V:
-104 25 class M:
+88 16 class V:
+109 25 class M:
 file dict_key_own_hash.impl.cpp dict_key_own_hash.py
 g 38
 g 44
@@ -17,15 +17,15 @@ g 86
 92 28 def __hash__(self) -> int:
 94 29 return len(self.xs)
 98 32 d = {P(1, "a"): 1, P(3, "a"): 2}
-115 33 print(d[P(1, "a")], P(3, "a") in d, P(5, "a") in d, len({P(1, "x"), P(1, "x")}), hash(P(4, "")))
-123 34 v = {V(1, 2): "x", V(1, 3): "y"}
-126 35 print(v[V(1, 3)], V(2, 2) in v, v.get(V(1, 2)), len({V(1, 1), V(1, 1), V(1, 2)}))
-131 36 m = {M([1, 2]): 5}
-134 37 print(m[M([1, 2])], M([2, 1]) in m)
-140 38 try:
-142 39 print(d[P(7, "z")])
-l 141 146
-148 41 print(e)
-l 147 150
-f 99 151 1 <module>
-155 32 d = {P(1, "a"): 1, P(3, "a"): 2}
+114 33 print(d[P(1, "a")], P(3, "a") in d, P(5, "a") in d, len({P(1, "x"), P(1, "x")}), hash(P(4, "")))
+122 34 v = {V(1, 2): "x", V(1, 3): "y"}
+125 35 print(v[V(1, 3)], V(2, 2) in v, v.get(V(1, 2)), len({V(1, 1), V(1, 1), V(1, 2)}))
+130 36 m = {M([1, 2]): 5}
+133 37 print(m[M([1, 2])], M([2, 1]) in m)
+138 38 try:
+140 39 print(d[P(7, "z")])
+l 139 144
+146 41 print(e)
+l 145 148
+f 99 149 1 <module>
+153 32 d = {P(1, "a"): 1, P(3, "a"): 2}

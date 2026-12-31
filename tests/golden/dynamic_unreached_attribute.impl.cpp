@@ -70,7 +70,7 @@ void snk_h_top()
 
     py::stack<User> user_obj;  SNK_KEEP(user_obj);
     py::stack<Below> below_obj;  SNK_KEEP(below_obj);
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::os::snk_h_init();  SNK_CHECK(4);
     dynamic_unreached_attribute::snk_h_class_BaseZd_base =
             py::stored_global<str>(::snk::os::path::join(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "a"},

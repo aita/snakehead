@@ -32,20 +32,20 @@ SNK_SMALL void Leaf::init_(Int n)
 {
     SNK_DEF("__init__", 9, void);
 
-    py::store(this, this->n, py::stored<Int>(this, n));  SNK_ROOTS(this, (str) value_1);
+    py::store(this, this->n, py::stored<Int>(this, n));  SNK_ROOTS(this);
     // L11: self.text = f"leaf {n}"
-    str value_1 = py::format("leaf ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
+    str value_1 = py::format("leaf ", n);  SNK_CHECK(11); SNK_GC_WITH(value_1);
     py::store(this, this->text, py::stored<str>(this, value_1));
 }
 
 // L15: def __init__(self, n: int) -> None:
 SNK_SMALL void Slot::init_(Int n)
 {
-    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, n, (Leaf*) leaf_1);
+    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, n);
 
     // L16: self.leaf: Leaf | None = Leaf(n)
     Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), n);
-            SNK_KEEP(leaf_1); SNK_DROP(n); SNK_CHECK_GC(16);
+            SNK_DROP(n); SNK_CHECK(16); SNK_GC_WITH(leaf_1);
     py::store(this, this->leaf, leaf_1);
 }
 
@@ -56,8 +56,8 @@ SNK_SMALL void check(Leaf* leaf)
 
     // L25: if leaf.text != f"leaf {leaf.n}":
     //          WRONG.append("a leaf")
-    str tmp_1 = py::load(leaf->text);  SNK_ROOTS(leaf, tmp_1, (str) value_1);
-    str value_1 = py::format("leaf ", py::load(leaf->n));  SNK_KEEP(value_1); SNK_CHECK_GC(25);
+    str tmp_1 = py::load(leaf->text);  SNK_ROOTS(leaf, tmp_1);
+    str value_1 = py::format("leaf ", py::load(leaf->n));  SNK_CHECK(25); SNK_GC_WITH(value_1);
     if (tmp_1 != value_1) {
         py::load_global(threads_marked_none::WRONG).append("a leaf");
     }
@@ -71,15 +71,13 @@ void move(list<Slot*> shared, Int rounds)
     list<Slot*> comp = list<Slot*>::with_room(py::room_of(shared));
     py::ListNote shared_own_1 = shared.look();
     py::ListNote comp_own_1 = comp.look();
-            SNK_ROOTS(shared, rounds, comp, (Slot*) slot_2, (list<Slot*>) slots,
-                    (dict<Int, Leaf*>) held, (Int) r_from_1, (Int) r_to_1,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Leaf*) leaf, (Int) i);
-    for (Slot* slot_2 : shared.each_asked(shared_own_1)) {  SNK_KEEP(slot_2); SNK_GC_POLL(30);
+    for (Slot* slot_2 : shared.each_asked(shared_own_1)) {
+                SNK_GC_WITH(shared, rounds, comp, slot_2);
+        SNK_REQUIRE(SNK_POLLED_WITH(shared, rounds, comp, slot_2), 30);
         comp.append(slot_2, py::Asked{comp_own_1});
     }
-            SNK_DROP(shared);
-    list<Slot*> slots = comp;  SNK_KEEP(slots); SNK_DROP(comp);
-    dict<Int, Leaf*> held;  SNK_KEEP(held);
+    list<Slot*> slots = comp;
+    dict<Int, Leaf*> held;
     // L32: for r in range(rounds):
     //          # taken out of one, and put back sixteen rounds later
     //          slot = slots[r % 32]
@@ -92,17 +90,16 @@ void move(list<Slot*> shared, Int rounds)
     //              leaf = held.pop(back)
     //              check(leaf)
     //              slots[back].leaf = leaf
-    Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
-    Int r_to_1 = rounds;  SNK_KEEP(r_to_1); SNK_DROP(rounds);
+    Int r_from_1 = Int(0);
+    Int r_to_1 = rounds;
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
-                SNK_KEEP(r_range_1); SNK_GC();
-        Int r_big_1;  SNK_KEEP(r_big_1);
+                SNK_GC_WITH(shared, rounds, comp, slots, held, r_from_1, r_to_1, r_range_1);
+        Int r_big_1;  SNK_ROOTS(slots, held, r_range_1, r_big_1, (Leaf*) leaf);
         for (; r_range_1.next(r_big_1); ) {
                     SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1); SNK_GC_POLL(32);
             // L34: slot = slots[r % 32]
@@ -126,7 +123,7 @@ void move(list<Slot*> shared, Int rounds)
             }
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(slots, held, (Leaf*) leaf);
         for (std::int64_t r = r_a_1; r < r_b_1; ) {  SNK_GC_POLL(32);
             const std::int64_t r_end_1 = py::range_block_end(r, r_b_1, 1);
             for (; r < r_end_1; r++) {  SNK_GC();
@@ -157,7 +154,8 @@ void move(list<Slot*> shared, Int rounds)
     }
     py::ListNote slots_own_1 = slots.look();
     const bool held_own_1 = held.unshared();
-    for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(44);
+    for (Int i : held) {  SNK_GC_WITH(slots, held, i);
+        SNK_REQUIRE(SNK_POLLED_WITH(slots, held, i), 44);
         // L45: slots[i].leaf = held[i]
         Leaf* item_5 = nullptr;
         SNK_REQUIRE(held.item_asked(py::Asked{held_own_1}, i, item_5), 45);
@@ -179,9 +177,9 @@ void snk_h_top()
             (::snk::threading::Thread*) t_1, (py::shadow::ErasedWide) held_3,
             (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2,
             (py::shadow::ErasedWide) held_4, (list<Slot*>) slots_value, (list<Slot*>) slots_1,
-            (Slot*) slot_value, (Slot*) slot_3, (Leaf*) value_1);
+            (Slot*) slot_value, (Leaf*) value_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     list<Slot*> comp;  SNK_KEEP(comp);
 
@@ -292,7 +290,7 @@ void snk_h_top()
                 // L56: if slot.leaf is not None:
                 //          check(slot.leaf)
                 //          left += 1
-                Slot* slot_3 = py::load_own_global(threads_marked_none::slot);  SNK_KEEP(slot_3);
+                Slot* slot_3 = py::load_own_global(threads_marked_none::slot);
                 if (py::load(slot_3->leaf) != none) {  SNK_GC();
                     // L57: check(slot.leaf)
                     Slot* slot_4 = py::load_own_global(threads_marked_none::slot);
@@ -304,7 +302,6 @@ void snk_h_top()
                             py::stored_own_global<Int>(
                             py::load_own_global(threads_marked_none::left) + 1));
                 }
-                        SNK_DROP(slot_3);
             }
                     SNK_DROP(slots_1);
         }

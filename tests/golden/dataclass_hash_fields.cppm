@@ -115,6 +115,14 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(K* k, Int n, str s, std::pair<Int, str> t, bool b);
+    inline void init_fresh_(K* k, Int n, str s, std::pair<Int, str> t, bool b)
+    {
+        this->k.fresh(k);
+        this->n = py::stored_fresh<Int>(this, n);
+        this->s = py::stored_fresh<str>(this, s);
+        this->t = py::stored_fresh<std::pair<Int, str>>(this, t);
+        this->b = b;
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
@@ -138,6 +146,11 @@ struct T : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, K* k);
+    inline void init_fresh_(Int x, K* k)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->k.fresh(k);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const T* snk_h_other) const;
@@ -160,6 +173,10 @@ struct N : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T* p);
+    inline void init_fresh_(T* p)
+    {
+        this->p.fresh(p);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const N* snk_h_other) const;
@@ -182,6 +199,10 @@ struct S : Object {
 
     // (the __init__ @dataclass generates)
     void init_(P* p);
+    inline void init_fresh_(P* p)
+    {
+        this->p.fresh(p);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const S* snk_h_other) const;

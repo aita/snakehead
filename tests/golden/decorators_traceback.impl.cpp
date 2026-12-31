@@ -24,14 +24,14 @@ constexpr const char* snk_file_ = "decorators_traceback.py";
 
 Int checked_closure_0::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("checked", 8, Int);  SNK_ROOTS(x, (Int) result_1);
+    SNK_DEF_RECURSIVE("checked", 8, Int);
 
     if (x < 0) {
         // L10: raise ValueError("negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 10);
     }
     // L11: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(x); SNK_CHECK_GC(11);
+    Int result_1 = f(x);  SNK_CHECK(11); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -52,9 +52,9 @@ Int remembered_closure_1::operator()(Int x)
     // L20: n[0] += 1
     Int item_1{};
     SNK_REQUIRE(n.item(0, item_1), 20);
-    SNK_REQUIRE(n.put(0, item_1 + 1), 20);  SNK_ROOTS((Int) result_1);
+    SNK_REQUIRE(n.put(0, item_1 + 1), 20);
     // L21: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(21);
+    Int result_1 = f(x);  SNK_CHECK(21); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -126,11 +126,11 @@ namespace snk::decorators_traceback {
 // L39: def show(f: Callable[[int], int], x: int) -> None:
 void show(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("show", 39, void);  SNK_ROOTS(f, x, (Int) result_1, (str) print_arg0);
+    SNK_DEF("show", 39, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         // L41: print(f(x))
-        Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(41);
+        Int result_1 = f(x);  SNK_CHECK(41); SNK_GC_WITH(result_1);
         py::print(result_1);  SNK_CHECK_GC(41);
     } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
         // L43: print(type(e).__name__, e)
@@ -146,7 +146,7 @@ void snk_h_top()
 
     // L34: guard
     fn<Int(Int)> guard_1 = decorators_traceback::guard(decorators_traceback::_decorated_other);
-            SNK_KEEP(guard_1); SNK_CHECK_GC(34);
+            SNK_KEEP(guard_1); SNK_CHECK(34);
     decorators_traceback::snk_u_Zudecorated_otherZd_2 = py::stored_global<fn<Int(Int)>>(guard_1);
             SNK_CHECK(34);
 

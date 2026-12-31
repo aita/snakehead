@@ -36,12 +36,10 @@ Int add(Int n, Int step)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, step, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, step, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(n, step, i_range_1, i_big_1, (py::shadow::ErasedWide) held);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(10);
             py::load_global(threads_basic::items).append(i_big_1 * step);
@@ -54,8 +52,8 @@ Int add(Int n, Int step)
             }
                     SNK_PASS();
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(step); SNK_GC();
+    } else {  SNK_ROOTS(n, step, (py::shadow::ErasedWide) held_2);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(10);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -125,7 +123,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_basic::items, py::stored_global<list<Int>>(list<Int>()));  SNK_GC();
     py::store_global(threads_basic::total, 0);

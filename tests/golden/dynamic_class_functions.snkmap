@@ -4,7 +4,7 @@ file dynamic_class_functions.cppm dynamic_class_functions.py
 59 30 class B(A):
 70 35 class C(B):
 78 39 class I(NamedTuple):
-116 71 table = {"m": B.m, "v": lambda o: o.v}
+120 71 table = {"m": B.m, "v": lambda o: o.v}
 file dynamic_class_functions.impl.cpp dynamic_class_functions.py
 29 9 def __init__(self, v):
 31 10 self.v = v
@@ -53,23 +53,23 @@ f 165 222 51 reads
 f 225 233 71 <lambda>
 f 236 244 71 <lambda>
 247 0 
-279 39 class I(NamedTuple):
-282 46 xs = [A(3), A(1), B(2)]
-287 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
-311 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
-327 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
-362 70 print(reads(c, o))
-369 71 table = {"m": B.m, "v": lambda o: o.v}
-g 375
-376 71 table = {"m": B.m, "v": lambda o: o.v}
-385 72 print([f(C(7)) for f in table.values()])
-f 248 397 1 <module>
-401 0 
-g 483
+278 39 class I(NamedTuple):
+281 46 xs = [A(3), A(1), B(2)]
+286 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
+310 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
+326 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
+361 70 print(reads(c, o))
+368 71 table = {"m": B.m, "v": lambda o: o.v}
+g 374
+375 71 table = {"m": B.m, "v": lambda o: o.v}
+383 72 print([f(C(7)) for f in table.values()])
+f 248 395 1 <module>
+399 0 
+g 481
+g 484
 g 486
-g 488
-g 492
-g 495
-g 514
-g 540
-g 543
+g 490
+g 493
+g 512
+g 538
+g 541

@@ -88,7 +88,7 @@ void main()
     ::snk::_zstd::ZstdDict* dictionary =
             py::init_rooted(py::make<::snk::_zstd::ZstdDict>(),
             py::bytes_literal<"shared words and more shared words, number">(), true);
-            SNK_KEEP(dictionary); SNK_CHECK_GC(24);
+            SNK_KEEP(dictionary); SNK_CHECK(24);
     ::snk::_zstd::ZstdCompressor* shared =
             py::init_rooted(py::make<::snk::_zstd::ZstdCompressor>(), Optional<Int>{py::some, 3},
             Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_KEEP(shared); SNK_CHECK_GC(25);
@@ -148,9 +148,9 @@ void main()
 // threads_zstd.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<bytes>) comp, (bytes) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<bytes>) comp);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     ::snk::compression::zstd::snk_h_init();
 
@@ -162,8 +162,8 @@ void snk_h_top()
         // L7: [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)]
         bytes tmp_1 =
                 py::encode_utf8(py::format("shared words and more shared words, number ", i, "; "));
-                SNK_KEEP(tmp_1); SNK_CHECK(7);
-        bytes value_1 = tmp_1 * 40;  SNK_DROP(tmp_1); SNK_CHECK(7);
+                SNK_CHECK(7);
+        bytes value_1 = tmp_1 * 40;  SNK_CHECK(7);
         comp.append(value_1, py::Asked{comp_own_1});
     }
 

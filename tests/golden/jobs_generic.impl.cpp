@@ -30,10 +30,10 @@ SNK_SMALL Int sq(Int n)
 // L28: def label(n: int) -> str:
 SNK_SMALL str label(Int n)
 {
-    SNK_DEF("label", 28, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("label", 28, str);
 
     // L29: return "n" + str(n)
-    str value_1 = py::format("n", n);  SNK_KEEP(value_1); SNK_CHECK_GC(29);
+    str value_1 = py::format("n", n);  SNK_CHECK(29); SNK_GC_WITH(value_1);
     return value_1;
 }
 

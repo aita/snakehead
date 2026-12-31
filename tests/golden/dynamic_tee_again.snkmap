@@ -46,25 +46,25 @@ l 149 150
 160 280 return True
 168 311 def tee(iterable, n=2, /):
 173 312 """Returns a tuple of n independent iterators."""
-179 313 if not isinstance(n, int):
-183 314 if not hasattr(n, "__index__"):
-189 315 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
-196 316 n = n.__index__()
-200 317 if n < 0:
-203 318 raise ValueError("n must be >= 0")
-207 319 if n == 0:
-209 320 return ()
-212 321 first = _tee(iterable)
-215 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
-250 0 
-257 17 _missing = object()
-263 0 
+178 313 if not isinstance(n, int):
+182 314 if not hasattr(n, "__index__"):
+188 315 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
+195 316 n = n.__index__()
+199 317 if n < 0:
+202 318 raise ValueError("n must be >= 0")
+206 319 if n == 0:
+208 320 return ()
+211 321 first = _tee(iterable)
+214 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
+247 0 
+254 17 _missing = object()
+260 0 
+g 319
 g 322
-g 325
+g 345
 g 348
 g 351
 g 354
-g 357
 file dynamic_tee_again.cppm dynamic_tee_again.py
 30 8 def counted(log: list[int]) -> Iterator[int]:
 file dynamic_tee_again.impl.cpp dynamic_tee_again.py
@@ -86,18 +86,18 @@ c 31 57 8 counted
 146 25 print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
 163 26 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
 178 27 for x in tee([1.5, 2.5])[0]:
-185 28 print(x)
-f 85 188 14 main
-191 34 def drawn(xs):
-199 35 p, q = tee(iter(xs))
-204 36 next(p)
-206 37 r, s = tee(p)
-210 38 print(next(p), next(r), list(s), list(q), list(p), list(r))
-f 192 222 34 drawn
-225 5 from itertools import tee
-231 31 main()
-233 41 drawn([1, "two", 3.0, None])
-237 42 drawn(range(4))
-241 43 drawn({"a": 1, "b": 2, "c": 3})
-f 226 246 1 <module>
-250 5 from itertools import tee
+184 28 print(x)
+f 85 187 14 main
+190 34 def drawn(xs):
+198 35 p, q = tee(iter(xs))
+203 36 next(p)
+205 37 r, s = tee(p)
+209 38 print(next(p), next(r), list(s), list(q), list(p), list(r))
+f 191 221 34 drawn
+224 5 from itertools import tee
+230 31 main()
+232 41 drawn([1, "two", 3.0, None])
+236 42 drawn(range(4))
+240 43 drawn({"a": 1, "b": 2, "c": 3})
+f 225 245 1 <module>
+249 5 from itertools import tee

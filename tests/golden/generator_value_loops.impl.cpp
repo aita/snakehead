@@ -492,19 +492,19 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* src = py::make<generator_value_loops::count>(4);
     Int v;
     generator_value_loops::doubled* doubled_1 = py::make<generator_value_loops::doubled>(src);
-            SNK_ROOTS(src, v, doubled_1, (Int) tmp_1, (list<Shape*>) shapes, (Int) c,
+            SNK_ROOTS(src, v, doubled_1, (list<Shape*>) shapes, (Int) c,
                     (generator_value_loops::all_corners*) all_corners_1,
                     (generator_value_loops::all_corners*) all_corners_2);
     SNK_TRY {
         while (doubled_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(47);
             py::print("doubled", v);  SNK_CHECK(48);
         }
-                SNK_KEEP(v); SNK_CHECK_GC(47);
+                SNK_KEEP(v); SNK_CHECK(47);
     } SNK_FINALLY {
         py::close_generator(doubled_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(doubled_1); SNK_PASS();
     // L49: print("left", next(src))
-    Int tmp_1 = py::next_or_stop(src);  SNK_KEEP(tmp_1); SNK_DROP(src); SNK_CHECK_GC(49);
+    Int tmp_1 = py::next_or_stop(src);  SNK_DROP(src); SNK_CHECK(49); SNK_GC_WITH(tmp_1);
     py::print("left", tmp_1);  SNK_CHECK_GC(49);
     list<Shape*> shapes{py::make<Shape>(), py::make<Square>()};  SNK_KEEP(shapes);
     Int c;  SNK_KEEP(c);

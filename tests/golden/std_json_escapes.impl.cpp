@@ -32,11 +32,12 @@ constexpr const char* snk_file_ = "std_json_escapes.py";
 void shown(str s)
 {
     SNK_DEF("shown", 7, void);
-    SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) text, (str) whole, (Any) loads_1,
-            (str) dumps_1, (bytes) tmp_1);
 
     {
-        auto&& held = list<bool>{true, false};  SNK_KEEP(held);
+        auto&& held = list<bool>{true, false};
+                SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) text, (str) whole, (Any) loads_1,
+                        (bytes) tmp_1);
+                SNK_KEEP(held);
         for (bool ascii : held) {  SNK_GC_POLL(8);
             str text = ::snk::json::dumps(py::box(s), false, ascii, true, true, Any(), Any(), Any(),
                     Any(), false, dict<str, Any>());  SNK_KEEP(text); SNK_CHECK(9);
@@ -56,11 +57,10 @@ void shown(str s)
             str dumps_1 = ::snk::json::dumps(loads_1, false, ascii, true, true, Any(),
                     std::visit([](const auto& v) { return py::box(v); },
                     ascii ? Optional<Int>{py::some, 1} : Optional<Int>{py::nothing}), Any(), Any(),
-                    false, dict<str, Any>());  SNK_KEEP(dumps_1); SNK_DROP(loads_1); SNK_CHECK(11);
+                    false, dict<str, Any>());  SNK_DROP(loads_1); SNK_CHECK(11);
             if (!(dumps_1 == whole)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(11);
             }
-                    SNK_DROP(dumps_1);
             // L12: print(ascii, text.encode("utf-8", "surrogatepass"), len(whole))
             bytes tmp_1 = py::encode_named(text, "utf-8", "surrogatepass");
                     SNK_KEEP(tmp_1); SNK_DROP(text); SNK_CHECK(12);
@@ -131,7 +131,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::json::snk_h_init();  SNK_CHECK(4);
 
     std_json_escapes::main();  SNK_CHECK(24);
 }

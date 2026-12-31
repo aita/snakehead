@@ -29,13 +29,13 @@ void main()
 {
     SNK_DEF("main", 75, void);
     SNK_ROOTS((py::stack<Node<Int>>) node_obj, (Int) swap_1, (Int) swap_2, (str) fixed_1,
-            (Node<Int>*) n, (Int) count_1, (Node<list<Int>>*) wrap_1, (list<list<Int>>) snk_u,
+            (Int) count_1, (Node<list<Int>>*) wrap_1, (list<list<Int>>) snk_u,
             (Node<std::pair<Int, str>>*) of_1,
             (Node<std::pair<std::pair<Int, str>, double>>*) of_2);
 
     py::stack<Node<Int>> node_obj;  SNK_KEEP(node_obj);
     // L76: print(swap(1, "a", 3), swap(1, "a", 4), fixed("x", 3), larger(1.5, 2))
-    Int swap_1 = generic_recursion::swap<Int, str>(1, "a", 3);  SNK_KEEP(swap_1); SNK_CHECK_GC(76);
+    Int swap_1 = generic_recursion::swap<Int, str>(1, "a", 3);  SNK_KEEP(swap_1); SNK_CHECK(76);
     Int swap_2 = generic_recursion::swap<Int, str>(1, "a", 4);  SNK_KEEP(swap_2); SNK_CHECK(76);
     str fixed_1 = generic_recursion::fixed<str>("x", 3);  SNK_KEEP(fixed_1); SNK_CHECK(76);
     Int larger_1 = generic_recursion::larger<double>(1.5, 2);  SNK_CHECK(76);
@@ -46,13 +46,13 @@ void main()
     Int apply_1 = generic_recursion::apply<Int>(lambda_closure_1{}, 3, 4);  SNK_CHECK(77);
     py::print(even_1, odd_1, apply_1);  SNK_CHECK_GC(77);
     Node<Int>* n = py::init(node_obj.make(), 1, py::init(py::make<Node<Int>>(), 2, nullptr));
-            SNK_KEEP(n); SNK_GC();
+            SNK_GC();
     // L79: print(n.count(), n.wrap().wrap().x, n.of("y").of(2.5).x)
     Int count_1 = n->count();  SNK_KEEP(count_1); SNK_CHECK(79);
     Node<list<Int>>* wrap_1 = n->wrap();  SNK_KEEP(wrap_1); SNK_CHECK(79);
     Node<list<list<Int>>>* wrap_2 = wrap_1->wrap();  SNK_DROP(wrap_1); SNK_CHECK(79);
     list<list<Int>> snk_u = wrap_2->x;  SNK_KEEP(snk_u);
-    Node<std::pair<Int, str>>* of_1 = n->of<str>("y");  SNK_KEEP(of_1); SNK_DROP(n); SNK_CHECK(79);
+    Node<std::pair<Int, str>>* of_1 = n->of<str>("y");  SNK_KEEP(of_1); SNK_CHECK(79);
     Node<std::pair<std::pair<Int, str>, double>>* of_2 = of_1->of<double>(2.5);
             SNK_KEEP(of_2); SNK_DROP(of_1); SNK_CHECK(79);
     py::print(count_1, snk_u, of_2->x);  SNK_DROP(of_2, snk_u); SNK_CHECK_GC(79);
@@ -63,7 +63,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generic_recursion::main();  SNK_CHECK_GC(82);
+    generic_recursion::main();  SNK_CHECK(82);
 }
 
 // The module's initialisation (generic_recursion.py's top): it runs once, at the first import of

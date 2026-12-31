@@ -26,9 +26,8 @@ constexpr const char* snk_file_ = "hash_secret.py";
 void same_text()
 {
     SNK_DEF("same_text", 8, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) text, (list<str>) comp,
-            (py::shadow::ErasedWide) held_2, (str) c, (str) made, (str) cut, (Int) item_1,
-            (Int) item_2, (bytes) b, (bytes) tmp_1, (Int) item_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) text, (list<str>) comp, (str) made, (str) cut,
+            (Int) item_1, (Int) item_2, (bytes) b, (bytes) tmp_1);
 
     {
         auto&& held = [] {
@@ -49,8 +48,8 @@ void same_text()
             // L10: made = "".join([c for c in text])
             list<str> comp;  SNK_KEEP(comp);
             {
-                auto&& held_2 = text.chars();  SNK_KEEP(held_2);
-                for (str c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(10);
+                auto held_2 = text.chars();
+                for (str c : held_2) {  SNK_GC_WITH(held_2, c); SNK_POLL(10);
                     comp.append(c);
                 }
             }
@@ -75,7 +74,7 @@ void same_text()
             SNK_REQUIRE(
                     (dict<bytes, Int>{{b, 2}}.item(
                     (py::bytes_literal<"<">() + b + py::bytes_literal<">">()).slice(1, -1),
-                    item_3)), 14);  SNK_KEEP(item_3); SNK_DROP(b);
+                    item_3)), 14);  SNK_DROP(b);
             py::print(snk_u_3, item_3);  SNK_CHECK(14);
         }
     }
@@ -89,9 +88,7 @@ void lengths()
     SNK_DEF("lengths", 18, void);
 
     dict<str, Int> d;
-    dict<bytes, Int> e;
-            SNK_ROOTS(d, e, (str) value_1, (str) k, (str) value_3, (str) value_4, (Int) item_1,
-                    (bytes) value_5, (bytes) tmp_2, (bytes) value_6, (Int) item_2);
+    dict<bytes, Int> e;  SNK_ROOTS(d, e, (str) k, (str) value_3, (str) value_4, (Int) item_1);
     for (std::int64_t n = 0; n < 40; ) {  SNK_GC_POLL(22);
         const std::int64_t n_end_1 = py::range_block_end(n, 40, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
@@ -99,9 +96,9 @@ void lengths()
                 const std::int64_t at_end_1 = py::range_block_end(at, n, 1);
                 for (; at < at_end_1; at++) {  SNK_GC();
                     // L24: k = "-" * at + "x" + "-" * (n - at - 1)
-                    str value_1 = str("-") * at;  SNK_KEEP(value_1); SNK_CHECK(24);
+                    str value_1 = str("-") * at;  SNK_CHECK(24);
                     str value_2 = str("-") * (n - at - 1);  SNK_CHECK(24);
-                    str k = py::format(value_1, "x", value_2);  SNK_KEEP(k); SNK_DROP(value_1);
+                    str k = py::format(value_1, "x", value_2);  SNK_KEEP(k);
                     d.set(k, py::own::add<1>(d.get(k, 0) + py::small(n * 100), py::small(at)));
                     // L26: e[k.encode()] = n * 100 + at
                     bytes tmp_1 = py::encode_utf8(k);  SNK_DROP(k); SNK_CHECK(26);
@@ -137,13 +134,11 @@ void lengths()
     bool comp_2 = true;
     for (std::int64_t n_3 = 0; n_3 < 40; n_3++) {  SNK_GC_POLL(29);
         for (std::int64_t at_3 = 0; at_3 < n_3; at_3++) {  SNK_GC_POLL(29);
-            bytes value_5 = py::bytes_literal<"-">() * at_3;  SNK_KEEP(value_5); SNK_CHECK(29);
-            bytes tmp_2 = value_5 + py::bytes_literal<"x">();  SNK_KEEP(tmp_2); SNK_DROP(value_5);
-            bytes value_6 = py::bytes_literal<"-">() * (n_3 - at_3 - 1);
-                    SNK_KEEP(value_6); SNK_CHECK(29);
+            bytes value_5 = py::bytes_literal<"-">() * at_3;  SNK_CHECK(29);
+            bytes tmp_2 = value_5 + py::bytes_literal<"x">();
+            bytes value_6 = py::bytes_literal<"-">() * (n_3 - at_3 - 1);  SNK_CHECK(29);
             Int item_2{};
             SNK_REQUIRE(e.item(tmp_2 + value_6, item_2), 29);
-                    SNK_KEEP(item_2); SNK_DROP(tmp_2, value_6);
             if (!(item_2 == py::small(n_3 * 100 + at_3))) {
                 comp_2 = false;
                 break;
@@ -165,8 +160,7 @@ void bytes_keys()
 
     dict<bytes, str> comp;
             SNK_ROOTS(comp, (bytes) tmp_1, (dict<bytes, str>) d, (str) tmp_3, (str) snk_u,
-                    (str) snk_u_1, (str) snk_u_2, (std::pair<bytes, str>) tmp_4,
-                    (dict<bytes, str>) other, (Int) item_1, (str) item_2);
+                    (str) snk_u_1, (str) snk_u_2, (dict<bytes, str>) other, (Int) item_1);
     for (std::int64_t i_2 = 0; i_2 < 30; i_2++) {  SNK_GC();
         // L34: {str(i).encode(): str(i) for i in range(30)}
         bytes tmp_1 = py::encode_utf8(py::to_str(Int(i_2)));  SNK_KEEP(tmp_1); SNK_CHECK(34);
@@ -178,16 +172,16 @@ void bytes_keys()
         bytes tmp_2 = py::encode_utf8(py::to_str(Int(i)));  SNK_CHECK(36);
         d.erase(tmp_2);  SNK_CHECK(36);
     }
-    d.set(py::bytes_literal<"0">(), "again");  SNK_GC();
+    d.set(py::bytes_literal<"0">(), "again");
     // L38: print(d.pop(b"1"), d.pop(b"1", "gone"), d.setdefault(b"2", "no"), d.setdefault(b"new",
     //         "yes"), d.popitem())
     str tmp_3 = d.pop(py::bytes_literal<"1">());  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
     str snk_u = d.pop(py::bytes_literal<"1">(), "gone");  SNK_KEEP(snk_u); SNK_GC();
     str snk_u_1 = d.setdefault(py::bytes_literal<"2">(), "no");  SNK_KEEP(snk_u_1); SNK_GC();
     str snk_u_2 = d.setdefault(py::bytes_literal<"new">(), "yes");  SNK_KEEP(snk_u_2); SNK_GC();
-    std::pair<bytes, str> tmp_4 = d.popitem();  SNK_KEEP(tmp_4); SNK_CHECK_GC(38);
+    std::pair<bytes, str> tmp_4 = d.popitem();  SNK_CHECK(38); SNK_GC_WITH(tmp_4);
     py::print(tmp_3, snk_u, snk_u_1, snk_u_2, tmp_4);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_3, tmp_4); SNK_CHECK_GC(38);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_3); SNK_CHECK_GC(38);
     dict<bytes, str> other = d.copy();  SNK_KEEP(other); SNK_GC();
     other.update(dict<bytes, str>{{py::bytes_literal<"7">(), "seven"},
             {py::bytes_literal<"last">(), "x"}});  SNK_GC();
@@ -204,8 +198,8 @@ void bytes_keys()
     SNK_TRY {
         // L44: print(d[b"none"])
         str item_2{};
-        SNK_REQUIRE(d.item(py::bytes_literal<"none">(), item_2), 44);  SNK_KEEP(item_2); SNK_GC();
-        py::print(item_2);  SNK_DROP(item_2); SNK_CHECK_GC(44);
+        SNK_REQUIRE(d.item(py::bytes_literal<"none">(), item_2), 44);
+        py::print(item_2);  SNK_CHECK_GC(44);
     } SNK_EXCEPT(KeyError, err) {
         py::print("KeyError", py::text_of_exception(err));  SNK_CHECK_GC(46);
     } SNK_END_TRY

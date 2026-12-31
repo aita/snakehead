@@ -35,37 +35,37 @@ g 54
 62 25 return self._replace(x=self.y, y=self.x)
 66 68 def go(self) -> Self:
 71 69 return self.each(3).pick(self).pick()
-f 67 79 68 go
-82 65 class B(A):
-88 43 def __init__(self) -> None:
-90 44 self.v = 0
-94 46 def each(self, k: int) -> Self:
-98 47 def add(n: int) -> None:
-99 49 f: Callable[[], Self] = lambda: self
-102 50 for i in range(k):
-115 51 add(i)
-127 52 return f()
-f 95 128 46 each
-131 54 def pick(self, other: Self | None = None) -> Self:
-135 55 if other is None:
-136 56 return self
-138 57 if isinstance(other, B):
-139 58 print("B", other.w)
-141 59 return other if self.v == 0 else self
-f 132 142 54 pick
-145 61 def pair(self) -> tuple[Self, int]:
-147 62 return self, self.v
-151 47 def add(n: int) -> None:
-153 48 self.v += n
-157 49 f: Callable[[], Self] = lambda: self
-163 72 def main() -> None:
-169 73 try:
-171 74 raise F.of(3).tagged("note")
-l 170 177
-179 76 print(e, e.extra)
-l 178 181
-182 77 print(P(1, 2).swap())
-184 78 b = Box(3).put(4).put(5)
-187 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
-195 80 print(B().go().v, B().each(2).w, A().pair()[1])
-f 164 201 72 main
+f 67 78 68 go
+81 65 class B(A):
+87 43 def __init__(self) -> None:
+89 44 self.v = 0
+93 46 def each(self, k: int) -> Self:
+102 47 def add(n: int) -> None:
+103 49 f: Callable[[], Self] = lambda: self
+106 50 for i in range(k):
+119 51 add(i)
+130 52 return f()
+f 94 131 46 each
+134 54 def pick(self, other: Self | None = None) -> Self:
+138 55 if other is None:
+139 56 return self
+141 57 if isinstance(other, B):
+142 58 print("B", other.w)
+144 59 return other if self.v == 0 else self
+f 135 145 54 pick
+148 61 def pair(self) -> tuple[Self, int]:
+150 62 return self, self.v
+154 47 def add(n: int) -> None:
+156 48 self.v += n
+160 49 f: Callable[[], Self] = lambda: self
+166 72 def main() -> None:
+171 73 try:
+173 74 raise F.of(3).tagged("note")
+l 172 178
+180 76 print(e, e.extra)
+l 179 182
+183 77 print(P(1, 2).swap())
+185 78 b = Box(3).put(4).put(5)
+188 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
+196 80 print(B().go().v, B().each(2).w, A().pair()[1])
+f 167 202 72 main

@@ -50,14 +50,14 @@ g 325
 326 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
 335 40 print(summed(pairs(words)), summed(pairs(words, True)))
 344 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
-361 42 print(sorted(bytes([5, 3, 200, 3] * 10))[::8], sorted([b"b", b"a", b""]))
-377 43 for bad in ([1, "a"], ["a", 1], [1.5, None], [None, 1]):
-392 44 try:
-394 45 print(sorted(bad))
-l 393 398
-400 47 print(e)
-l 399 402
-f 215 405 1 <module>
-409 0 
-g 467
-g 471
+362 42 print(sorted(bytes([5, 3, 200, 3] * 10))[::8], sorted([b"b", b"a", b""]))
+378 43 for bad in ([1, "a"], ["a", 1], [1.5, None], [None, 1]):
+393 44 try:
+395 45 print(sorted(bad))
+l 394 399
+401 47 print(e)
+l 400 403
+f 215 406 1 <module>
+410 0 
+g 468
+g 472

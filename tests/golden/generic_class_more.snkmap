@@ -2,50 +2,50 @@ snakehead-sourcemap 1
 file generic_class_more.cppm generic_class_more.py
 0 85 main()
 33 10 class Pair[A, B]:
-g 57
-79 16 class Point[T]:
-g 106
-g 119
-138 22 class Leaf:
-157 27 class Branch:
-178 37 def same() -> T:
-191 42 return lambda: [x, x]
-204 45 def bump() -> None:
-219 32 class Holder:
-228 36 def apply[T](self, x: T) -> T:
-232 37 def same() -> T:
-234 39 return same()
-f 229 236 36 apply
-239 41 def maker[T](self, x: T) -> Callable[[], list[T]]:
-243 42 return lambda: [x, x]
-f 240 244 41 maker
-247 44 def counted[T](self, xs: list[T]) -> int:
-251 45 def bump() -> None:
-252 47 bump()
-253 48 return self.n
-f 248 254 44 counted
-262 56 return lambda: self.item
-275 59 def both() -> tuple[T, U]:
-290 51 class Box[T]:
-303 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
-307 59 def both() -> tuple[T, U]:
-308 61 return both
-f 304 309 58 pair_with
-315 52 def __init__(self, item: T) -> None:
-317 53 self.item = item
-321 55 def getter(self) -> Callable[[], T]:
-325 56 return lambda: self.item
-f 322 326 55 getter
-339 37 def same() -> T:
-341 38 return x
-344 42 return lambda: [x, x]
-f 345 349 42 <lambda>
-351 45 def bump() -> None:
-356 46 self.n += len(xs)
-f 352 358 45 bump
-360 56 return lambda: self.item
-365 59 def both() -> tuple[T, U]:
-367 60 return (self.item, other)
+g 62
+84 16 class Point[T]:
+g 116
+g 129
+148 22 class Leaf:
+171 27 class Branch:
+197 37 def same() -> T:
+210 42 return lambda: [x, x]
+223 45 def bump() -> None:
+238 32 class Holder:
+247 36 def apply[T](self, x: T) -> T:
+251 37 def same() -> T:
+253 39 return same()
+f 248 255 36 apply
+258 41 def maker[T](self, x: T) -> Callable[[], list[T]]:
+262 42 return lambda: [x, x]
+f 259 263 41 maker
+266 44 def counted[T](self, xs: list[T]) -> int:
+272 45 def bump() -> None:
+273 47 bump()
+274 48 return self.n
+f 267 275 44 counted
+283 56 return lambda: self.item
+296 59 def both() -> tuple[T, U]:
+311 51 class Box[T]:
+324 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
+328 59 def both() -> tuple[T, U]:
+329 61 return both
+f 325 330 58 pair_with
+336 52 def __init__(self, item: T) -> None:
+338 53 self.item = item
+342 55 def getter(self) -> Callable[[], T]:
+346 56 return lambda: self.item
+f 343 347 55 getter
+360 37 def same() -> T:
+362 38 return x
+365 42 return lambda: [x, x]
+f 366 370 42 <lambda>
+372 45 def bump() -> None:
+377 46 self.n += len(xs)
+f 373 379 45 bump
+381 56 return lambda: self.item
+386 59 def both() -> tuple[T, U]:
+388 60 return (self.item, other)
 file generic_class_more.impl.cpp generic_class_more.py
 0 85 main()
 g 32
@@ -72,4 +72,4 @@ g 57
 139 79 g = b.getter()
 140 80 b.item = "y"
 142 81 print(g(), b.pair_with(3)())
-f 70 148 64 main
+f 70 147 64 main

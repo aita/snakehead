@@ -46,13 +46,13 @@ Int at(list<Int> xs, Int i)
 {
     SNK_DEF("at", 18, Int);
 
-    Int result = 0;  SNK_ROOTS(xs, i, result, (Int) tmp_1);
+    Int result = 0;  SNK_ROOTS(xs, result);
     SNK_TRY {
         // L20: return xs.pop(i)
-        Int tmp_1 = xs.pop(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-        result = tmp_1;  SNK_KEEP(result);
+        Int tmp_1 = xs.pop(i);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
     } SNK_EXCEPT(OverflowError) {
-        result = -1;  SNK_KEEP(result);
+        result = -1;
     } SNK_END_TRY
     return result;
 }
@@ -93,7 +93,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    noraise_dict_pop::main();  SNK_CHECK_GC(31);
+    noraise_dict_pop::main();  SNK_CHECK(31);
 }
 
 // The module's initialisation (noraise_dict_pop.py's top): it runs once, at the first import of the

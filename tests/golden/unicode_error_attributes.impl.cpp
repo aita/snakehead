@@ -29,13 +29,12 @@ constexpr const char* snk_file_ = "unicode_error_attributes.py";
 void main()
 {
     SNK_DEF("main", 6, void);
-    SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (bytes) tmp_5, (Int) print_arg0,
-            (Int) print_arg1, (str) print_arg2, (bytes) print_arg3, (bytes) tmp_6, (str) tmp_7,
-            (Int) tmp_8, (Int) tmp_9, (str) tmp_10, (Int) tmp_11, (Int) tmp_12, (str) tmp_13,
-            (str) tmp_14, (str) tmp_15, (str) tmp_16, (Int) tmp_17, (Int) tmp_18, (str) tmp_19,
-            (str) tmp_20, (Int) tmp_21, (Int) tmp_22, (str) tmp_23, (str) tmp_24, (str) tmp_25,
-            (Int) tmp_26, (Int) tmp_27, (str) tmp_28, (str) tmp_29, (str) tmp_30, (Int) tmp_31,
-            (Int) tmp_32, (str) tmp_33, (str) tmp_34);
+    SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (Int) print_arg0,
+            (Int) print_arg1, (str) print_arg2, (bytes) print_arg3, (str) tmp_7, (Int) tmp_8,
+            (Int) tmp_9, (Int) tmp_11, (Int) tmp_12, (str) tmp_13, (str) tmp_14, (Int) tmp_17,
+            (Int) tmp_18, (str) tmp_19, (str) tmp_20, (Int) tmp_21, (Int) tmp_22, (str) tmp_23,
+            (str) tmp_24, (str) tmp_25, (Int) tmp_26, (Int) tmp_27, (str) tmp_28, (str) tmp_29,
+            (str) tmp_30, (Int) tmp_31, (Int) tmp_32, (str) tmp_33);
 
     SNK_TRY {
         py::bytes_literal<"\377">().decode_utf8();  SNK_CHECK_GC(8);
@@ -45,9 +44,8 @@ void main()
         Int tmp_2 = py::unicode_error_end(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
         str tmp_3 = py::unicode_error_reason(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
         str tmp_4 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
-        bytes tmp_5 = py::unicode_error_decode_object(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
-        py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
-                SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(10);
+        bytes tmp_5 = py::unicode_error_decode_object(e);  SNK_CHECK(10); SNK_GC_WITH(tmp_5);
+        py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(10);
     } SNK_END_TRY
     SNK_TRY {
         py::bytes_literal<"ab\303">().decode_utf8();  SNK_CHECK_GC(12);
@@ -58,8 +56,8 @@ void main()
         str print_arg2 = py::unicode_error_reason(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(14);
         bytes print_arg3 = py::unicode_error_decode_object(e);
                 SNK_KEEP(print_arg3); SNK_CHECK_GC(14);
-        bytes tmp_6 = py::unicode_error_decode_object(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
-        std::int64_t print_arg4 = py::len(tmp_6).value();  SNK_DROP(tmp_6);
+        bytes tmp_6 = py::unicode_error_decode_object(e);  SNK_CHECK(14); SNK_GC_WITH(tmp_6);
+        std::int64_t print_arg4 = py::len(tmp_6).value();
         py::print(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,
                 py::text_of_exception(e));  SNK_DROP(print_arg2, print_arg3); SNK_CHECK_GC(14);
     } SNK_END_TRY
@@ -70,8 +68,8 @@ void main()
         str tmp_7 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(18);
         Int tmp_8 = py::unicode_error_start(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(18);
         Int tmp_9 = py::unicode_error_end(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(18);
-        str tmp_10 = py::unicode_error_reason(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(18);
-        py::print(tmp_7, tmp_8, tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_7); SNK_CHECK_GC(18);
+        str tmp_10 = py::unicode_error_reason(e);  SNK_CHECK(18); SNK_GC_WITH(tmp_10);
+        py::print(tmp_7, tmp_8, tmp_9, tmp_10);  SNK_DROP(tmp_7); SNK_CHECK_GC(18);
     } SNK_END_TRY
     SNK_TRY {
         py::encode_ascii("é");  SNK_CHECK_GC(20);
@@ -81,16 +79,16 @@ void main()
         Int tmp_12 = py::unicode_error_end(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(22);
         str tmp_13 = py::unicode_error_reason(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(22);
         str tmp_14 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_14); SNK_CHECK_GC(22);
-        str tmp_15 = py::unicode_error_encode_object(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(22);
+        str tmp_15 = py::unicode_error_encode_object(e);  SNK_CHECK(22); SNK_GC_WITH(tmp_15);
         py::print(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
-                SNK_DROP(tmp_13, tmp_14, tmp_15); SNK_CHECK_GC(22);
+                SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(22);
     } SNK_END_TRY
     SNK_TRY {
         py::encode_latin1("a€€b");  SNK_CHECK_GC(24);
     } SNK_EXCEPT(UnicodeError, e) {
         // L26: print(e)
-        str tmp_16 = py::exception_str(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(26);
-        py::print(tmp_16);  SNK_DROP(tmp_16); SNK_CHECK_GC(26);
+        str tmp_16 = py::exception_str(e);  SNK_CHECK(26); SNK_GC_WITH(tmp_16);
+        py::print(tmp_16);  SNK_CHECK_GC(26);
         if (py::is<UnicodeEncodeError>(e)) {
             // L28: print(e.start, e.end, e.object, e.object[e.start:e.end])
             Int tmp_17 = py::unicode_error_start(static_cast<UnicodeEncodeError*>(e));
@@ -111,8 +109,8 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L30: print("ab" + chr(0xD800) + chr(0xDC00) + "c")
-        str tmp_23 = py::chr(55296);  SNK_KEEP(tmp_23); SNK_CHECK_GC(30);
-        str tmp_24 = py::chr(56320);  SNK_KEEP(tmp_24); SNK_CHECK_GC(30);
+        str tmp_23 = py::chr(55296);  SNK_KEEP(tmp_23); SNK_CHECK(30);
+        str tmp_24 = py::chr(56320);  SNK_KEEP(tmp_24); SNK_CHECK(30);
         py::print(py::format("ab", tmp_23, tmp_24, "c"));
                 SNK_DROP(tmp_23, tmp_24); SNK_CHECK_GC(30);
     } SNK_EXCEPT(UnicodeEncodeError, e) {
@@ -135,9 +133,9 @@ void main()
         Int tmp_31 = py::unicode_error_start(e);  SNK_KEEP(tmp_31); SNK_CHECK_GC(36);
         Int tmp_32 = py::unicode_error_end(e);  SNK_KEEP(tmp_32); SNK_CHECK_GC(36);
         str tmp_33 = py::unicode_error_reason(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(36);
-        str tmp_34 = py::unicode_error_encode_object(e);  SNK_KEEP(tmp_34); SNK_CHECK_GC(36);
+        str tmp_34 = py::unicode_error_encode_object(e);  SNK_CHECK(36); SNK_GC_WITH(tmp_34);
         py::print(tmp_30, tmp_31, tmp_32, tmp_33, tmp_34);
-                SNK_DROP(tmp_30, tmp_33, tmp_34); SNK_CHECK_GC(36);
+                SNK_DROP(tmp_30, tmp_33); SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
@@ -146,7 +144,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    unicode_error_attributes::main();  SNK_CHECK_GC(39);
+    unicode_error_attributes::main();  SNK_CHECK(39);
 }
 
 // The module's initialisation (unicode_error_attributes.py's top): it runs once, at the first

@@ -59,9 +59,9 @@ str Property::name()
 {
     SNK_DEF("name", 50, str);
 
-    this->reads = py::counted(this->reads, 1, "Property.reads");  SNK_ROOTS(this, (str) value_1);
+    this->reads = py::counted(this->reads, 1, "Property.reads");  SNK_ROOTS(this);
     // L52: return f"read {self.reads}"
-    str value_1 = py::format("read ", this->reads);  SNK_KEEP(value_1); SNK_CHECK_GC(52);
+    str value_1 = py::format("read ", this->reads);  SNK_CHECK(52); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -98,10 +98,10 @@ SNK_SMALL str Property::greet(Int n)
 // L70: def name(self) -> str:
 SNK_SMALL str Below::name()
 {
-    SNK_DEF("name", 70, str);  SNK_ROOTS(this, (str) name_1);
+    SNK_DEF("name", 70, str);  SNK_ROOTS(this);
 
     // L71: return "below " + super().name
-    str name_1 = Property::name();  SNK_KEEP(name_1); SNK_CHECK_GC(71);
+    str name_1 = Property::name();  SNK_CHECK(71); SNK_GC_WITH(name_1);
     return "below " + name_1;
 }
 
@@ -184,12 +184,12 @@ SNK_SMALL str stored(Named* x)
     SNK_DEF("stored", 136, str);
 
     // L137: return "nothing" if x is None else x.name
-    str value_1;  SNK_ROOTS(x, value_1, (str) name_1);
+    str value_1;
     if (x == none) {
-        value_1 = "nothing";  SNK_KEEP(value_1);
+        value_1 = "nothing";
     } else {
-        str name_1 = Named_name_(x);  SNK_KEEP(name_1); SNK_CHECK_GC(137);
-        value_1 = name_1;  SNK_KEEP(value_1);
+        str name_1 = Named_name_(x);  SNK_CHECK(137);
+        value_1 = name_1;
     }
     return value_1;
 }
@@ -204,11 +204,9 @@ void main()
             (py::stack<Field>) field_obj_1, (py::stack<Data>) data_obj_1,
             (py::stack<Property>) property_obj, (py::stack<Calls_of<Callback*>>) calls_of_obj,
             (py::stack<Sized_of<Property*>>) sized_of_obj, (Named*) named_of_1, (Named*) named_of_2,
-            (Named*) named_of_3, (Named*) named_of_4, (Cat*) cat_1, (list<Named*>) for_all,
-            (Named*) x, (list<NamedSized*>) both, (Int) total_1, (list<str>) comp, (NamedSized*) b,
-            (NamedSized*) item_1, (str) stored_1, (Kennel*) kennel_1, (str) sound_1, (str) sound_2,
-            (Int) largest_1, (Int) largest_2, (Calls*) c, (Int) callback_1, (Property*) p,
-            (Sized*) s, (str) tmp_1);
+            (Named*) named_of_3, (Named*) named_of_4, (list<Named*>) for_all, (Named*) x,
+            (list<NamedSized*>) both, (Int) total_1, (list<str>) comp, (NamedSized*) b,
+            (NamedSized*) item_1, (str) stored_1, (str) sound_1, (Int) callback_1, (Property*) p);
 
     py::stack<Field> field_obj;  SNK_KEEP(field_obj);
     py::stack<Below> below_obj;  SNK_KEEP(below_obj);
@@ -229,11 +227,11 @@ void main()
     Named* named_of_3 = py::make<Named_of<Below*>>(py::init(py::make<Below>()));
             SNK_KEEP(named_of_3);
     Named* named_of_4 = py::make<Named_of<Data*>>(
-            py::init_rooted(py::make<Data>(), "d", 3, nullptr));  SNK_KEEP(named_of_4); SNK_GC();
-    Cat* cat_1 = py::init_rooted(py::make<Cat>());  SNK_KEEP(cat_1); SNK_CHECK_GC(141);
+            py::init_fresh(py::make<Data>(), "d", 3, nullptr));  SNK_KEEP(named_of_4);
+    Cat* cat_1 = py::init_rooted(py::make<Cat>());  SNK_CHECK(141);
     list<Named*> for_all{named_of_1, named_of_2, named_of_3, named_of_4,
             py::make<Named_of<Cat*>>(cat_1)};
-            SNK_KEEP(for_all); SNK_DROP(cat_1, named_of_1, named_of_2, named_of_3, named_of_4);
+            SNK_KEEP(for_all); SNK_DROP(named_of_1, named_of_2, named_of_3, named_of_4);
     for (Named* x : for_all) {  SNK_KEEP(x); SNK_GC_POLL(142);
         protocol_property::show<Named*>(x);  SNK_CHECK(143);
     }
@@ -241,9 +239,8 @@ void main()
     protocol_property::show<Field*>(py::init(field_obj.make(), "g"));  SNK_CHECK_GC(144);
     protocol_property::show<Below*>(py::init(below_obj.make()));  SNK_CHECK_GC(145);
     list<NamedSized*> both{py::make<NamedSized_of<Field*>>(py::init(py::make<Field>(), "h")),
-            py::make<NamedSized_of<Data*>>(py::init_rooted(py::make<Data>(), "e", 4, nullptr)),
-            py::make<NamedSized_of<Property*>>(py::init(py::make<Property>()))};
-            SNK_KEEP(both); SNK_GC();
+            py::make<NamedSized_of<Data*>>(py::init_fresh(py::make<Data>(), "e", 4, nullptr)),
+            py::make<NamedSized_of<Property*>>(py::init(py::make<Property>()))};  SNK_KEEP(both);
     // L147: print(total(both), [b.name for b in both], stored(both[2]), stored())
     Int total_1 = protocol_property::total(both);  SNK_KEEP(total_1); SNK_CHECK(147);
     list<str> comp = list<str>::with_room(py::room_of(both));  SNK_KEEP(comp);
@@ -259,25 +256,23 @@ void main()
     py::print(total_1, comp, stored_1, stored_2);  SNK_DROP(comp, stored_1); SNK_CHECK_GC(147);
     // L148: print(sound(Kennel()), sound(House()), largest(Data("a", 1), Field("b")),
     //         largest(Data("a", 7), Property()))
-    Kennel* kennel_1 = py::init_rooted(kennel_obj.make());  SNK_KEEP(kennel_1); SNK_CHECK_GC(148);
-    str sound_1 = protocol_property::sound<Kennel*>(kennel_1);
-            SNK_KEEP(sound_1); SNK_DROP(kennel_1); SNK_CHECK(148);
+    Kennel* kennel_1 = py::init_rooted(kennel_obj.make());  SNK_CHECK_GC(148);
+    str sound_1 = protocol_property::sound<Kennel*>(kennel_1);  SNK_KEEP(sound_1); SNK_CHECK(148);
     str sound_2 = protocol_property::sound<House*>(house_obj.make());
-            SNK_KEEP(sound_2); SNK_CHECK_GC(148);
+            SNK_CHECK(148); SNK_GC_WITH(sound_2);
     Int largest_1 = protocol_property::largest<Data*, Field*>(
-            py::init_rooted(data_obj.make(), "a", 1, nullptr), py::init(field_obj_1.make(), "b"));
-            SNK_KEEP(largest_1); SNK_CHECK_GC(148);
+            py::init_fresh(data_obj.make(), "a", 1, nullptr), py::init(field_obj_1.make(), "b"));
+            SNK_CHECK(148); SNK_GC_WITH(sound_2, largest_1);
     Int largest_2 = protocol_property::largest<Data*, Property*>(
-            py::init_rooted(data_obj_1.make(), "a", 7, nullptr), py::init(property_obj.make()));
-            SNK_KEEP(largest_2); SNK_CHECK_GC(148);
-    py::print(sound_1, sound_2, largest_1, largest_2);
-            SNK_DROP(sound_1, sound_2); SNK_CHECK_GC(148);
-    Calls* c = calls_of_obj.make(py::init(py::make<Callback>()));  SNK_KEEP(c); SNK_GC();
+            py::init_fresh(data_obj_1.make(), "a", 7, nullptr), py::init(property_obj.make()));
+            SNK_CHECK(148); SNK_GC_WITH(sound_2, largest_1, largest_2);
+    py::print(sound_1, sound_2, largest_1, largest_2);  SNK_DROP(sound_1); SNK_CHECK_GC(148);
+    Calls* c = calls_of_obj.make(py::init(py::make<Callback>()));  SNK_GC();
     // L150: print(c.callback + 1)
-    Int callback_1 = Calls_callback_(c);  SNK_KEEP(callback_1); SNK_DROP(c); SNK_CHECK(150);
+    Int callback_1 = Calls_callback_(c);  SNK_KEEP(callback_1); SNK_CHECK(150);
     py::print(callback_1 + 1);  SNK_CHECK_GC(150);
     Property* p = py::init(py::make<Property>());  SNK_KEEP(p);
-    Sized* s = sized_of_obj.make(p);  SNK_KEEP(s); SNK_GC();
+    Sized* s = sized_of_obj.make(p);  SNK_GC();
     SNK_TRY {
         for (std::int64_t _ = 0; _ < 9; ) {  SNK_GC_POLL(154);
             const std::int64_t _end_1 = py::range_block_end(_, 9, 1);
@@ -290,8 +285,8 @@ void main()
         }
     } SNK_EXCEPT(ValueError, e) {
         // L158: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(158);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(158);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(158); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(158);
     } SNK_END_TRY
 }
 
@@ -300,7 +295,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    protocol_property::main();  SNK_CHECK_GC(161);
+    protocol_property::main();  SNK_CHECK(161);
 }
 
 // The module's initialisation (protocol_property.py's top): it runs once, at the first import of

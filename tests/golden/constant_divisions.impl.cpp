@@ -61,7 +61,7 @@ void snk_h_top()
 
     bool print_arg10 = constant_divisions::H;
 
-    K* print_arg12 = py::init_rooted(k_obj.make(), Y, py::truediv(1, 8));
+    K* print_arg12 = py::init_fresh(k_obj.make(), Y, py::truediv(1, 8));
             SNK_KEEP(print_arg12); SNK_GC();
 
     py::print(print_arg0, Y, Z_, W, A, B, C, D, F, G, print_arg10, I, py::text_of(print_arg12));

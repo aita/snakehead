@@ -67,36 +67,36 @@ SNK_SMALL std::pair<str, Int> call(D* o, Int n)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj);
+    SNK_DEF("<lambda>", 24, Any);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;
 
     return py::box(c_obj.make()->go(0));
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj);
+    SNK_DEF("<lambda>", 24, Any);
 
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<D> d_obj;
 
     return py::box(d_obj.make()->ho(0));
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj);
+    SNK_DEF("<lambda>", 24, Any);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;
 
     return py::box(c_obj.make()->go(0));
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj);
+    SNK_DEF("<lambda>", 24, Any);
 
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<D> d_obj;
 
     return py::box(d_obj.make()->ho(0));
 }
@@ -110,12 +110,12 @@ void snk_h_top()
     // L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
     //          print(t())
 
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_2 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });

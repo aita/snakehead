@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dataclass_eq_inherited.cppm dataclass_eq_inherited.py
 26 5 class P:
-42 10 class Q(P):
-54 14 class U(Q):
+46 10 class Q(P):
+63 14 class U(Q):
 file dataclass_eq_inherited.impl.cpp dataclass_eq_inherited.py
 g 29
 42 18 def same(a: P, b: P) -> None:

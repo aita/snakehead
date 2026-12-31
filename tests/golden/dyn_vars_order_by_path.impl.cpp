@@ -35,18 +35,18 @@ SNK_SMALL void Either::init_(Int k)
 // L18: def __init__(self, s):
 void Tried::init_(str s)
 {
-    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this, s, (Int) tmp_1);
+    SNK_DEF("__init__", 18, void);
 
     SNK_TRY {
         // L20: self.n = int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        Int tmp_1 = py::parse_int(s);  SNK_CHECK(20); SNK_GC_WITH(this, tmp_1);
         py::set_field(this, &Tried::n, &Tried::fields_set_, 0, &Tried::fields_order_, 0) =
                 py::stored<Int>(this, tmp_1);
         py::set_field(this, &Tried::ok, &Tried::fields_set_, 1, &Tried::fields_order_, 1) = true;
     } SNK_EXCEPT(ValueError) {
         py::set_field(this, &Tried::ok, &Tried::fields_set_, 1, &Tried::fields_order_, 1) = false;
         py::set_field(this, &Tried::n, &Tried::fields_set_, 0, &Tried::fields_order_, 0) = 0;
-    } SNK_END_GUARD  SNK_DROP(s); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
 }
 
 // L28: def __init__(self, k):
@@ -67,23 +67,21 @@ SNK_SMALL void Below::init_(Int k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<str>) names_1, (Tried*) tried_1, (list<str>) names_3, (Tried*) tried_2,
-            (list<str>) names_5);
+    SNK_ROOTS((list<str>) names_1, (list<str>) names_3, (list<str>) names_5);
 
     // L41: print(names(Either(1)), names(Either(0)))
 
     list<str> names_1 = dyn_vars_order_by_path::names<Either*>(py::init(py::make<Either>(), 1));
-            SNK_KEEP(names_1); SNK_CHECK_GC(41);
+            SNK_KEEP(names_1); SNK_CHECK(41);
     list<str> names_2 = dyn_vars_order_by_path::names<Either*>(py::init(py::make<Either>(), 0));
             SNK_CHECK(41);
     py::print(names_1, names_2);  SNK_DROP(names_1); SNK_CHECK_GC(41);
     // L42: print(names(Tried("1")), names(Tried("x")))
-    Tried* tried_1 = py::init_rooted(py::make<Tried>(), "1");  SNK_KEEP(tried_1); SNK_CHECK_GC(42);
+    Tried* tried_1 = py::init_rooted(py::make<Tried>(), "1");  SNK_CHECK(42);
     list<str> names_3 = dyn_vars_order_by_path::names<Tried*>(tried_1);
-            SNK_KEEP(names_3); SNK_DROP(tried_1); SNK_CHECK(42);
-    Tried* tried_2 = py::init_rooted(py::make<Tried>(), "x");  SNK_KEEP(tried_2); SNK_CHECK_GC(42);
-    list<str> names_4 = dyn_vars_order_by_path::names<Tried*>(tried_2);
-            SNK_DROP(tried_2); SNK_CHECK(42);
+            SNK_KEEP(names_3); SNK_CHECK(42);
+    Tried* tried_2 = py::init_rooted(py::make<Tried>(), "x");  SNK_CHECK(42);
+    list<str> names_4 = dyn_vars_order_by_path::names<Tried*>(tried_2);  SNK_CHECK(42);
     py::print(names_3, names_4);  SNK_DROP(names_3); SNK_CHECK_GC(42);
     // L43: print(names(Below(1)), names(Below(0)))
     Below* below_1 = py::init(py::make<Below>(), 1);  SNK_CHECK(43);

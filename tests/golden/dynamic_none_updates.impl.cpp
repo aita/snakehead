@@ -96,18 +96,17 @@ SNK_SMALL Optional<list<Int>> B3::go()
     SNK_DEF("go", 22, Optional<list<Int>>);
 
     Optional<list<Int>> part_none_before_22_25 = this->xs;
-            SNK_ROOTS(this, part_none_before_22_25, (list<Int>) part_none_given_22_25,
-                    (list<Int>) part_none_held_22_25);
+            SNK_ROOTS(this, part_none_before_22_25, (list<Int>) part_none_given_22_25);
     list<Int> part_none_given_22_25 = swap();  SNK_KEEP(part_none_given_22_25); SNK_CHECK_GC(22);
     // L22: self.xs += self.swap(); return self.xs
     SNK_REQUIRE(py::not_none_or(part_none_before_22_25,
             "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 22);  SNK_GC();
     list<Int> part_none_held_22_25 = py::not_none(part_none_before_22_25);
-            SNK_KEEP(part_none_held_22_25); SNK_DROP(part_none_before_22_25);
+            SNK_DROP(part_none_before_22_25);
     part_none_held_22_25 += part_none_given_22_25;
-            SNK_KEEP(part_none_held_22_25); SNK_DROP(part_none_given_22_25); SNK_GC();
+            SNK_DROP(part_none_given_22_25); SNK_GC_WITH(part_none_held_22_25);
     this->xs = py::stored<Optional<list<Int>>>(this,
-            Optional<list<Int>>{py::some, part_none_held_22_25});  SNK_DROP(part_none_held_22_25);
+            Optional<list<Int>>{py::some, part_none_held_22_25});
     SNK_REQUIRE(py::holds_member<0>(this->xs, "field 'xs' of 'B3'", "list", "list|NoneType"), 22);
     return Optional<list<Int>>{py::some, *this->xs};
 }
@@ -121,37 +120,32 @@ void snk_h_top()
             std::variant<B*, B3*>{std::in_place_index<0>, py::init(py::make<B>())});
             SNK_ROOTS((py::NoneType) part_union_none, (std::variant<B*, B3*>) part_union_object,
                     (B*) part_union_member0, (Optional<list<Int>>) part_none_before_9_4,
-                    (list<Int>) value_1, (list<Int>) swap_1, (list<Int>) swap_2,
-                    (list<Int>) part_none_given_9_4, (list<Int>) part_none_held_9_4,
-                    (B3*) part_union_member1, (list<Int>) value_2, (list<Int>) swap_3,
-                    (list<Int>) swap_4, (Optional<Int>) part_none_before_16_5,
+                    (list<Int>) value_1, (list<Int>) part_none_given_9_4, (B3*) part_union_member1,
+                    (list<Int>) value_2, (Optional<Int>) part_none_before_16_5,
                     (Int) part_none_given_16_5, (Int) part_none_after_16_5,
                     (Optional<list<Int>>) go_1, (Optional<list<Int>>) part_none_before_26_9,
-                    (list<Int>) part_none_given_26_9, (list<Int>) part_none_held_26_9,
-                    (Optional<list<Int>>) print_arg1, (str) print_text0);
+                    (list<Int>) part_none_given_26_9, (Optional<list<Int>>) print_arg1,
+                    (str) print_text0);
     // L8: b.fill()
     if (dynamic_none_updates::b.index() == 0) {
-        (*std::get_if<0>(&dynamic_none_updates::b))->fill();  SNK_CHECK_GC(8);
+        (*std::get_if<0>(&dynamic_none_updates::b))->fill();  SNK_CHECK(8);
     } else {
-        (*std::get_if<1>(&dynamic_none_updates::b))->fill();  SNK_CHECK_GC(8);
+        (*std::get_if<1>(&dynamic_none_updates::b))->fill();  SNK_CHECK(8);
     }
     py::NoneType part_union_none = nullptr;  SNK_KEEP(part_union_none);
     std::variant<B*, B3*> part_union_object = dynamic_none_updates::b;  SNK_KEEP(part_union_object);
     if (part_union_object.index() == 0) {
-        B* part_union_member0 = *std::get_if<0>(&part_union_object);
-                SNK_KEEP(part_union_member0); SNK_GC();
+        B* part_union_member0 = *std::get_if<0>(&part_union_object);  SNK_KEEP(part_union_member0);
         Optional<list<Int>> part_none_before_9_4 = part_union_member0->xs;
                 SNK_KEEP(part_none_before_9_4);
         // L9: b.xs += b.swap()
-        list<Int> value_1 = py::unset<list<Int>>();  SNK_KEEP(value_1);
+        list<Int> value_1 = py::unset<list<Int>>();
         if (dynamic_none_updates::b.index() == 0) {
-            list<Int> swap_1 = (*std::get_if<0>(&dynamic_none_updates::b))->swap();
-                    SNK_KEEP(swap_1); SNK_CHECK_GC(9);
-            value_1 = swap_1;  SNK_KEEP(value_1); SNK_DROP(swap_1);
+            list<Int> swap_1 = (*std::get_if<0>(&dynamic_none_updates::b))->swap();  SNK_CHECK(9);
+            value_1 = swap_1;  SNK_KEEP(value_1);
         } else {
-            list<Int> swap_2 = (*std::get_if<1>(&dynamic_none_updates::b))->swap();
-                    SNK_KEEP(swap_2); SNK_CHECK_GC(9);
-            value_1 = swap_2;  SNK_KEEP(value_1); SNK_DROP(swap_2);
+            list<Int> swap_2 = (*std::get_if<1>(&dynamic_none_updates::b))->swap();  SNK_CHECK(9);
+            value_1 = swap_2;  SNK_KEEP(value_1);
         }
         list<Int> part_none_given_9_4 = value_1;  SNK_KEEP(part_none_given_9_4);
         // L9: b.xs += b.swap()
@@ -159,27 +153,23 @@ void snk_h_top()
                 "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 9);
                 SNK_DROP(value_1); SNK_GC();
         list<Int> part_none_held_9_4 = py::not_none(part_none_before_9_4);
-                SNK_KEEP(part_none_held_9_4); SNK_DROP(part_none_before_9_4);
+                SNK_DROP(part_none_before_9_4);
         part_none_held_9_4 += part_none_given_9_4;
-                SNK_KEEP(part_none_held_9_4); SNK_DROP(part_none_given_9_4); SNK_GC();
+                SNK_DROP(part_none_given_9_4); SNK_GC_WITH(part_none_held_9_4);
         part_union_member0->xs = py::stored<Optional<list<Int>>>(part_union_member0,
-                Optional<list<Int>>{py::some, part_none_held_9_4});
-                SNK_DROP(part_none_held_9_4, part_union_member0);
+                Optional<list<Int>>{py::some, part_none_held_9_4});  SNK_DROP(part_union_member0);
     } else {
-        B3* part_union_member1 = *std::get_if<1>(&part_union_object);
-                SNK_KEEP(part_union_member1); SNK_GC();
+        B3* part_union_member1 = *std::get_if<1>(&part_union_object);  SNK_KEEP(part_union_member1);
         Optional<list<Int>> part_none_before_9_4 = part_union_member1->xs;
                 SNK_KEEP(part_none_before_9_4);
         // L9: b.xs += b.swap()
-        list<Int> value_2 = py::unset<list<Int>>();  SNK_KEEP(value_2);
+        list<Int> value_2 = py::unset<list<Int>>();
         if (dynamic_none_updates::b.index() == 0) {
-            list<Int> swap_3 = (*std::get_if<0>(&dynamic_none_updates::b))->swap();
-                    SNK_KEEP(swap_3); SNK_CHECK_GC(9);
-            value_2 = swap_3;  SNK_KEEP(value_2); SNK_DROP(swap_3);
+            list<Int> swap_3 = (*std::get_if<0>(&dynamic_none_updates::b))->swap();  SNK_CHECK(9);
+            value_2 = swap_3;  SNK_KEEP(value_2);
         } else {
-            list<Int> swap_4 = (*std::get_if<1>(&dynamic_none_updates::b))->swap();
-                    SNK_KEEP(swap_4); SNK_CHECK_GC(9);
-            value_2 = swap_4;  SNK_KEEP(value_2); SNK_DROP(swap_4);
+            list<Int> swap_4 = (*std::get_if<1>(&dynamic_none_updates::b))->swap();  SNK_CHECK(9);
+            value_2 = swap_4;  SNK_KEEP(value_2);
         }
         list<Int> part_none_given_9_4 = value_2;  SNK_KEEP(part_none_given_9_4);
         // L9: b.xs += b.swap()
@@ -187,12 +177,11 @@ void snk_h_top()
                 "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 9);
                 SNK_DROP(value_2); SNK_GC();
         list<Int> part_none_held_9_4 = py::not_none(part_none_before_9_4);
-                SNK_KEEP(part_none_held_9_4); SNK_DROP(part_none_before_9_4);
+                SNK_DROP(part_none_before_9_4);
         part_none_held_9_4 += part_none_given_9_4;
-                SNK_KEEP(part_none_held_9_4); SNK_DROP(part_none_given_9_4); SNK_GC();
+                SNK_DROP(part_none_given_9_4); SNK_GC_WITH(part_none_held_9_4);
         part_union_member1->xs = py::stored<Optional<list<Int>>>(part_union_member1,
-                Optional<list<Int>>{py::some, part_none_held_9_4});
-                SNK_DROP(part_none_held_9_4, part_union_member1);
+                Optional<list<Int>>{py::some, part_none_held_9_4});  SNK_DROP(part_union_member1);
     }
     py::print(dynamic_none_updates::union_text_(dynamic_none_updates::b.index() == 0
             ? (*std::get_if<0>(&dynamic_none_updates::b))->xs
@@ -215,10 +204,10 @@ void snk_h_top()
     py::print(*dynamic_none_updates::b2->xs);  SNK_CHECK_GC(17);
     dynamic_none_updates::b = py::stored_global<std::variant<B*, B3*>>(
             std::variant<B*, B3*>{std::in_place_index<1>, py::init(py::make<B3>())});
-    (*std::get_if<1>(&dynamic_none_updates::b))->fill();  SNK_CHECK_GC(23);
+    (*std::get_if<1>(&dynamic_none_updates::b))->fill();  SNK_CHECK(23);
     // L24: print(b.go())
     Optional<list<Int>> go_1 = (*std::get_if<1>(&dynamic_none_updates::b))->go();
-            SNK_KEEP(go_1); SNK_CHECK_GC(24);
+            SNK_KEEP(go_1); SNK_CHECK(24);
     py::print(dynamic_none_updates::union_text_(go_1));  SNK_CHECK_GC(24);
     dynamic_none_updates::c = py::stored_global<B3*>(py::init(py::make<B3>()));
     SNK_TRY {
@@ -230,9 +219,9 @@ void snk_h_top()
         SNK_REQUIRE(py::not_none_or(part_none_before_26_9,
                 "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 26);  SNK_GC();
         list<Int> part_none_held_26_9 = py::not_none(part_none_before_26_9);
-                SNK_KEEP(part_none_held_26_9); SNK_DROP(part_none_before_26_9);
+                SNK_DROP(part_none_before_26_9);
         part_none_held_26_9 += part_none_given_26_9;
-                SNK_KEEP(part_none_held_26_9); SNK_DROP(part_none_given_26_9); SNK_GC();
+                SNK_DROP(part_none_given_26_9); SNK_GC_WITH(part_none_held_26_9);
         dynamic_none_updates::c->xs = py::stored<Optional<list<Int>>>(dynamic_none_updates::c,
                 Optional<list<Int>>{py::some, part_none_held_26_9});
     } SNK_EXCEPT(TypeError, e) {

@@ -179,11 +179,10 @@ template <> inline std::variant<double, Int> poly<Int>(Int x, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(x, t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(x, n, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(x, t, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             // L20: t = t * 0.5 + x * x - i
@@ -195,8 +194,8 @@ template <> inline std::variant<double, Int> poly<Int>(Int x, Int n)
             t = std::variant<double, Int>{std::in_place_index<0>, tmp_1 * 0.5 + value_1 - value_2};
                     SNK_KEEP(t);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(x); SNK_GC();
+    } else {  SNK_ROOTS(x, t);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -225,11 +224,10 @@ template <> inline std::variant<double, Int> poly<double>(double x, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(t, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             // L20: t = t * 0.5 + x * x - i
@@ -240,7 +238,7 @@ template <> inline std::variant<double, Int> poly<double>(double x, Int n)
             t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};  SNK_KEEP(t);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(t);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -267,11 +265,10 @@ template <> inline std::variant<double, Int> poly<bool>(bool x, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(t, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             // L20: t = t * 0.5 + x * x - i
@@ -282,7 +279,7 @@ template <> inline std::variant<double, Int> poly<bool>(bool x, Int n)
             t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};  SNK_KEEP(t);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(t);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();

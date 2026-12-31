@@ -28,10 +28,10 @@ constexpr const char* snk_file_ = "dynamic_json_shared_keys.py";
 // L8: def key(form: str, i: int) -> str:
 SNK_SMALL str key(str form, Int i)
 {
-    SNK_DEF("key", 8, str);  SNK_ROOTS(form, (str) tmp_1);
+    SNK_DEF("key", 8, str);  SNK_ROOTS(form);
 
     // L9: return form.replace("#", str(i))
-    str tmp_1 = py::to_str(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    str tmp_1 = py::to_str(i);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return form.replace("#", tmp_1);
 }
 
@@ -39,15 +39,17 @@ SNK_SMALL str key(str form, Int i)
 void main()
 {
     SNK_DEF("main", 12, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2, (str) form,
-            (list<str>) comp, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (str) key_2, (str) one, (Any) pairs, (Any) tmp_1,
-            (py::shadow::ErasedWide) held_3, (Any) comp_2, (Any) k, (py::dyn::Loop) loop_1,
-            (Any) comp_3, (Any) k_2, (py::dyn::Loop) loop_2, (Int) shared, (Int) held19,
-            (Int) held19_2, (Any) held19_5, (str) key_3, (Any) held19_6);
 
     {
-        auto&& held = list<Int>{1, 10, 100, 3000};  SNK_KEEP(held);
+        auto&& held = list<Int>{1, 10, 100, 3000};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2,
+                        (str) form, (list<str>) comp, (Int) i_from_1, (Int) i_to_1,
+                        (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) key_2, (str) one,
+                        (Any) pairs, (Any) tmp_1, (py::shadow::ErasedWide) held_3, (Any) comp_2,
+                        (Any) k, (py::dyn::Loop) loop_1, (Any) comp_3, (Any) k_2,
+                        (py::dyn::Loop) loop_2, (Int) shared, (Int) held19, (Int) held19_2,
+                        (Any) held19_5, (str) key_3, (Any) held19_6);
+                SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(13);
             {
                 auto&& held_2 = list<str>{"key#", "#",
@@ -57,8 +59,8 @@ void main()
                     // L15: one = "{" + ", ".join('"' + key(form, i) + '": ' + str(i) for i in
                     //         range(n)) + "}"
                     list<str> comp;  SNK_KEEP(comp);
-                    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+                    Int i_from_1 = Int(0);
+                    Int i_to_1 = n;
                     std::int64_t i_a_1 = 0;
                     std::int64_t i_b_1 = 0;
                     bool i_cut_1 = false;
@@ -143,7 +145,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::json::snk_h_init();  SNK_CHECK(5);
 
     dynamic_json_shared_keys::main();  SNK_CHECK(22);
 }

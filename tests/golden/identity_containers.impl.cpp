@@ -66,8 +66,8 @@ void main()
     list<Int> b{1, 2};
     list<Int> c = a;
             SNK_ROOTS(a, b, c, (list<Int>) grown_3, (Box*) box, (list<list<Int>>) rows,
-                    (list<bool>) comp, (list<Int>) r, (dict<str, Int>) d, (set<Int>) s,
-                    (set<Int>) t, (set<Int>) u, (bytearray) raw, (bytearray) raw2);
+                    (list<bool>) comp, (dict<str, Int>) d, (set<Int>) s, (set<Int>) t, (set<Int>) u,
+                    (bytearray) raw, (bytearray) raw2);
     py::print(py::same_object(a, b), !py::same_object(a, b), py::py_eq(a, b), py::same_object(a, c),
             !py::same_object(c, a));  SNK_GC();
     // L32: print(grown(a, 0) is a, grown(a, 1) is a, grown(EMPTY, 0) is EMPTY)
@@ -79,17 +79,16 @@ void main()
             SNK_KEEP(grown_3); SNK_CHECK(32);
     py::print(snk_u, snk_u_1, py::same_object(grown_3, identity_containers::EMPTY));
             SNK_DROP(grown_3); SNK_GC();
-    Box* box = py::init_rooted(py::make<Box>(), a, Optional<dict<str, Int>>{py::nothing});
-            SNK_KEEP(box); SNK_GC();
+    Box* box = py::init(py::make<Box>(), a, Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(box);
     py::print(py::same_object(box->items, a), py::same_object(box->items, b),
-            py::same_object(py::init_rooted(py::make<Box>(), list<Int>(),
+            py::same_object(py::init(py::make<Box>(), list<Int>(),
             Optional<dict<str, Int>>{py::nothing})->items,
-            py::init_rooted(py::make<Box>(), list<Int>(),
-            Optional<dict<str, Int>>{py::nothing})->items));  SNK_GC();
+            py::init(py::make<Box>(), list<Int>(), Optional<dict<str, Int>>{py::nothing})->items));
+            SNK_GC();
     list<list<Int>> rows{a, b, a};  SNK_KEEP(rows);
     // L36: print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
     list<bool> comp = list<bool>::with_room(py::room_of(rows));  SNK_KEEP(comp);
-    for (list<Int> r : rows) {  SNK_KEEP(r); SNK_GC_POLL(36);
+    for (list<Int> r : rows) {  SNK_GC_WITH(r); SNK_POLL(36);
         comp.append(py::same_object(r, a));
     }
     py::print(comp, py::same_object(rows.unchecked(0), rows.unchecked(2)),
@@ -116,7 +115,7 @@ void main()
     py::print(py::same_object(s, t), py::same_object(u, t), s);
             SNK_DROP(s, t, u); SNK_CHECK_GC(46);
     bytearray raw = bytearray::of_view(py::bytes_literal<"ab">());  SNK_KEEP(raw); SNK_GC();
-    bytearray raw2 = raw;  SNK_KEEP(raw2);
+    bytearray raw2 = raw;
     raw2 += py::bytes_literal<"c">();  SNK_KEEP(raw2); SNK_GC();
     py::print(py::same_object(raw, raw2), py::same_object(raw, bytearray::of_view(raw)), raw);
             SNK_DROP(raw, raw2); SNK_GC();

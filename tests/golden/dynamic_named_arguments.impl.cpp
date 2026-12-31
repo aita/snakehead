@@ -44,11 +44,11 @@ Any attempt(fn<Any()> f)
 {
     SNK_DEF("attempt", 5, Any);
 
-    Any result = {};  SNK_ROOTS(f, result, (Any) result_1);
+    Any result = {};  SNK_ROOTS(f, result);
     SNK_TRY {
         // L7: return f()
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(7);
-        result = result_1;  SNK_KEEP(result);
+        Any result_1 = f();  SNK_CHECK(7); SNK_GC_WITH(result_1);
+        result = result_1;
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
         result = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
@@ -57,101 +57,101 @@ Any attempt(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: pow(2, base=3)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/base", {py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: pow(exp=3)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/exp", {py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: pow(2, 3, power=4)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/power",
             {py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: round(ndigits=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round/ndigits", {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: round(1, number=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round/number", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L25: list(enumerate(start=1))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate/start", {py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+            SNK_DROP(tmp_1); SNK_CHECK(25); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L25: list(enumerate([1], iterable=[2]))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate/iterable",
             {py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+            SNK_DROP(tmp_1); SNK_CHECK(25); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L25: list(enumerate([1], 2, start=3))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate/start",
             {py::box(list<Any>{py::box(Int(1))}), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+            SNK_DROP(tmp_1); SNK_CHECK(25); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: pow(1, 2, 3, 4)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -160,13 +160,12 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) held20, (Any) tmp_2, (Any) held20_2, (Any) tmp_3, (Any) held20_3,
-            (list<std::pair<Int, str>>) comp, (py::shadow::ErasedWide) held, (str) counted20_124,
-            (list<std::pair<Int, str>>) held20_4, (Any) held21, (Any) held21_2, (Any) held21_3,
-            (Any) held21_4, (Any) held21_5, (Any) held21_6, (Any) held22, (Any) held22_2,
-            (Any) held22_4, (Int) held22_5, (Any) held23, (Any) held23_2, (Any) held23_3,
-            (Any) held23_4, (Any) held23_5, (Any) held24, (Any) held24_2, (Any) held24_3,
-            (Any) held24_4, (Any) held24_5, (Any) held25, (Any) held25_2, (Any) held25_3,
-            (Any) held25_4);
+            (list<std::pair<Int, str>>) comp, (list<std::pair<Int, str>>) held20_4, (Any) held21,
+            (Any) held21_2, (Any) held21_3, (Any) held21_4, (Any) held21_5, (Any) held21_6,
+            (Any) held22, (Any) held22_2, (Any) held22_4, (Int) held22_5, (Any) held23,
+            (Any) held23_2, (Any) held23_3, (Any) held23_4, (Any) held23_5, (Any) held24,
+            (Any) held24_2, (Any) held24_3, (Any) held24_4, (Any) held24_5, (Any) held25,
+            (Any) held25_2, (Any) held25_3, (Any) held25_4);
 
     // L20: print(list(enumerate(iterable="ab")), list(enumerate(iterable=[1], start=5)),
     //         list(enumerate(start=2, iterable=(3,))), list(enumerate("x", start=9)))
@@ -193,9 +192,9 @@ void snk_h_top()
     std::int64_t count20_124 = 9;
 
     {
-        auto&& held = str("x").chars();  SNK_KEEP(held); SNK_GC();
+        auto held = str("x").chars();  SNK_GC_WITH(held);
 
-        for (str counted20_124 : held) {  SNK_KEEP(counted20_124); SNK_GC_POLL(20);
+        for (str counted20_124 : held) {  SNK_GC_WITH(held, counted20_124); SNK_POLL(20);
 
 
             std::pair<Int, str> elt = std::pair<Int, str>{count20_124, counted20_124};
@@ -250,38 +249,37 @@ void snk_h_top()
             {py::box(py::make<Whole>()), py::box(Int(1))});  SNK_KEEP(held23_4); SNK_CHECK_GC(23);
     Any held23_5 = py::dyn::run(py::dyn::Op(49), "pow/base,exp,mod",
             {py::box(py::make<Whole>()), py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(held23_5);
-            SNK_DROP(comp, held20_4, held20_2, held20, held20_3, held21_6, held21_2, held21_3);
-            SNK_DROP(held21_4, held21, held21_5, held22_2, held22, held22_4, tmp_1, tmp_2);
-            SNK_DROP(tmp_3); SNK_CHECK_GC(23);
-    py::print_in_turn(held23, held23_2, held23_3, held23_4, held23_5);
-            SNK_DROP(held23_5, held23_2, held23_3, held23, held23_4); SNK_CHECK_GC(23);
+            SNK_KEEP(held23_5); SNK_CHECK_GC(23);
+    py::print_in_turn(held23, held23_2, held23_3, held23_4, held23_5);  SNK_CHECK_GC(23);
     // L24: print(attempt(lambda: pow(2, base=3)), attempt(lambda: pow(exp=3)), attempt(lambda:
     //         pow(2, 3, power=4)), attempt(lambda: round(ndigits=1)), attempt(lambda: round(1,
     //         number=2)))
-    Any held24 = dynamic_named_arguments::attempt(lambda_closure_0{});
-            SNK_KEEP(held24); SNK_CHECK(24);
-    Any held24_2 = dynamic_named_arguments::attempt(lambda_closure_1{});
-            SNK_KEEP(held24_2); SNK_CHECK(24);
-    Any held24_3 = dynamic_named_arguments::attempt(lambda_closure_2{});
-            SNK_KEEP(held24_3); SNK_CHECK(24);
-    Any held24_4 = dynamic_named_arguments::attempt(lambda_closure_3{});
-            SNK_KEEP(held24_4); SNK_CHECK(24);
-    Any held24_5 = dynamic_named_arguments::attempt(lambda_closure_4{});
-            SNK_KEEP(held24_5); SNK_CHECK(24);
-    py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5);
-            SNK_DROP(held24_4, held24_5, held24_2, held24_3, held24); SNK_CHECK_GC(24);
+    Any held24 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_0{}));
+            SNK_KEEP(held24); SNK_CHECK_GC(24);
+    Any held24_2 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_1{}));
+            SNK_KEEP(held24_2); SNK_CHECK_GC(24);
+    Any held24_3 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_2{}));
+            SNK_KEEP(held24_3); SNK_CHECK_GC(24);
+    Any held24_4 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_3{}));
+            SNK_KEEP(held24_4); SNK_CHECK_GC(24);
+    Any held24_5 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_4{}));
+            SNK_KEEP(held24_5); SNK_CHECK_GC(24);
+    py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5);  SNK_CHECK_GC(24);
     // L25: print(attempt(lambda: list(enumerate(start=1))), attempt(lambda: list(enumerate([1],
     //         iterable=[2]))), attempt(lambda: list(enumerate([1], 2, start=3))), attempt(lambda:
     //         pow(1, 2, 3, 4)))
-    Any held25 = dynamic_named_arguments::attempt(lambda_closure_5{});
-            SNK_KEEP(held25); SNK_CHECK(25);
-    Any held25_2 = dynamic_named_arguments::attempt(lambda_closure_6{});
-            SNK_KEEP(held25_2); SNK_CHECK(25);
-    Any held25_3 = dynamic_named_arguments::attempt(lambda_closure_7{});
-            SNK_KEEP(held25_3); SNK_CHECK(25);
-    Any held25_4 = dynamic_named_arguments::attempt(lambda_closure_8{});
-            SNK_KEEP(held25_4); SNK_CHECK(25);
+    Any held25 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_5{}));
+            SNK_KEEP(held25); SNK_CHECK_GC(25);
+    Any held25_2 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_6{}));
+            SNK_KEEP(held25_2); SNK_CHECK_GC(25);
+    Any held25_3 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_7{}));
+            SNK_KEEP(held25_3); SNK_CHECK_GC(25);
+    Any held25_4 = dynamic_named_arguments::attempt(fn<Any()>::anew(lambda_closure_8{}));
+            SNK_KEEP(held25_4);
+            SNK_DROP(comp, held20_4, held20_2, held20, held20_3, held21_6, held21_2, held21_3);
+            SNK_DROP(held21_4, held21, held21_5, held22_2, held22, held22_4, held23_5, held23_2);
+            SNK_DROP(held23_3, held23, held23_4, held24_4, held24_5, held24_2, held24_3, held24);
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(25);
     py::print_in_turn(held25, held25_2, held25_3, held25_4);
             SNK_DROP(held25_3, held25_4, held25_2, held25); SNK_CHECK_GC(25);
 }

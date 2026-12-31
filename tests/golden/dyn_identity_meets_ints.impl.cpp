@@ -80,26 +80,26 @@ void snk_h_top()
     dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
 
     list<Node*> comp;
-            SNK_ROOTS(comp, (Any) comp_2, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
-                    (Node*) x, (py::shadow::ErasedWide) held_2, (Node*) x_3, (Int) tmp_7,
-                    (py::shadow::ErasedWide) held_3, (Node*) x_item_1, (Any) snk_u, (Node*) x_2,
-                    (Int) tmp_9, (Int) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_4,
-                    (Node*) x_4, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
-                    (Any) tmp_17, (Any) tmp_18, (Any) comp_4, (py::shadow::ErasedWide) held_5,
-                    (Node*) x_5, (Any) tmp_20, (Int) tmp_22, (Any) tmp_23, (Any) tmp_24,
-                    (Any) tmp_25, (Any) tmp_26);
 
-    for (std::int64_t ZuZu17_8 = 0; ZuZu17_8 < 50; ) {  SNK_GC_POLL(17);
+    for (std::int64_t ZuZu17_8 = 0; ZuZu17_8 < 50; ) {  SNK_GC_WITH(comp); SNK_POLL(17);
 
         const std::int64_t ZuZu17_8_end_1 = py::range_block_end(ZuZu17_8, 50, 1);
-        for (; ZuZu17_8 < ZuZu17_8_end_1; ZuZu17_8++) {  SNK_GC();
+        for (; ZuZu17_8 < ZuZu17_8_end_1; ZuZu17_8++) {  SNK_GC_WITH(comp);
 
             comp.append(py::init(py::make<Node>(), 1));  SNK_CHECK(17);
         }
     }
 
     dyn_identity_meets_ints::nodes = py::stored_global<list<Node*>>(comp);
-    Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(18);
+    Any comp_2 = py::dyn::empty_dict();  SNK_CHECK(18);
+            SNK_ROOTS(comp, comp_2, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
+                    (Node*) x, (py::shadow::ErasedWide) held_2, (Node*) x_3, (Int) tmp_7,
+                    (py::shadow::ErasedWide) held_3, (Node*) x_item_1, (Node*) x_2, (Int) tmp_9,
+                    (Int) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_4, (Node*) x_4,
+                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_17,
+                    (Any) tmp_18, (Any) comp_4, (py::shadow::ErasedWide) held_5, (Node*) x_5,
+                    (Any) tmp_20, (Int) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
+                    (Any) tmp_26);
     for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(18);
         const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -157,11 +157,10 @@ void snk_h_top()
             dyn_identity_meets_ints::x = x_item_1;  SNK_POLL(21);
             dyn_identity_meets_ints::snk_h_set_x = true;
             // L22: d[x] = -1
-            Any snk_u = py::box(Int(-1));  SNK_KEEP(snk_u);
+            Any snk_u = py::box(Int(-1));
             Node* x_1 = dyn_identity_meets_ints::x;
             Any tmp_8 = py::box(x_1);  SNK_CHECK(22);
-            py::dyn::setitem(dyn_identity_meets_ints::d, tmp_8, snk_u);
-                    SNK_DROP(snk_u); SNK_CHECK(22);
+            py::dyn::setitem(dyn_identity_meets_ints::d, tmp_8, snk_u);  SNK_CHECK(22);
             // L23: s.add(x)
             Node* x_2 = dyn_identity_meets_ints::x;  SNK_KEEP(x_2);
             py::dyn::callmethod(site_add_1, dyn_identity_meets_ints::s, {py::box(x_2)});

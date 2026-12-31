@@ -37,13 +37,14 @@ str C::repr_()
 {
     SNK_DEF("__repr__", 14, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;
     if (this->v > 5) {
         // L16: raise Bad("v")
         SNK_RAISE(py::exception_with<Bad>(py::box(str("v"))), 16);
     }
+            SNK_ROOTS(this);
     // L17: return "c" + str(self.v)
-    str value_1 = py::format("c", this->v);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    str value_1 = py::format("c", this->v);  SNK_CHECK(17); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -66,7 +67,7 @@ Optional<str> g(Int n)
     SNK_DEF("g", 29, Optional<str>);
 
     Any x = py::dyn::unbound();
-            SNK_ROOTS(n, x, (str) held32, (str) held32_2, (Any) held32_3, (str) tmp_1,
+            SNK_ROOTS(n, (Any) x, (str) held32, (str) held32_2, (Any) held32_3, (str) tmp_1,
                     (str) held32_4, (std::variant<C*, str>) y, (str) tmp_2, (str) held34,
                     (Any) held34_2, (str) held34_3);
     x = n != 0 ? py::box(py::init(py::make<C>(), n)) : Any();  SNK_KEEP(x); SNK_GC();
@@ -108,7 +109,7 @@ void snk_h_top()
 
     // L26: print(f(1), f(0))
 
-    Optional<str> f_1 = dynamic_optional_text_raises::f(1);  SNK_KEEP(f_1); SNK_CHECK_GC(26);
+    Optional<str> f_1 = dynamic_optional_text_raises::f(1);  SNK_KEEP(f_1); SNK_CHECK(26);
     Optional<str> f_2 = dynamic_optional_text_raises::f(0);  SNK_KEEP(f_2); SNK_CHECK(26);
     py::print(dynamic_optional_text_raises::union_text_(f_1),
             dynamic_optional_text_raises::union_text_(f_2));  SNK_DROP(f_1, f_2); SNK_CHECK_GC(26);

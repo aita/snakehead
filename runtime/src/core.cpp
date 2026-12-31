@@ -102,18 +102,47 @@ void detail::unseen_type(const snakehead::gc::Type* t)
 }
 
 
+#if defined(SNAKEHEAD_GC_MINI)
+void* detail::new_cell_of(snakehead::gc::Heap& heap, const GcType* type, std::size_t bytes, std::size_t offset)
+{
+    void* p = allocate(heap, bytes);
+    char* at = static_cast<char*>(p) + offset;
+    std::memcpy(at, &type, sizeof type);
+    adopt(heap, p, reinterpret_cast<Object*>(at));
+    return p;
+}
+#endif
+
 const GcType detail::Buffer::gc_type = heap_type<detail::Buffer>();
 const Descriptor detail::Buffer::descriptor = detail::runtime_descriptor<detail::Buffer>("buffer");
 
+namespace {
+[[gnu::noinline]] void* new_buffer_aside(std::size_t bytes)
+{
+    if (bytes > detail::max_own_bytes) [[unlikely]]   // (buffer_header + bytes would wrap on a 32-bit target)
+        gc_failed(snakehead::gc::Status::out_of_memory);
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY)
+    void* p = allocate(detail::buffer_header + bytes);   // zeroed (a reader beside may meet an element not written yet)
+#else
+    void* p = allocate_headed(detail::buffer_header + bytes, detail::buffer_header);   // (its owner writes an element before it counts it)
+#endif
+    Object* b = detail::typed_cell<detail::Buffer>(p);
+    detail::adopt(p, b);
+    detail::construct_typed<detail::Buffer>(p);
+    return p;
+}
+}  // namespace
 void* detail::new_buffer(std::size_t bytes)
 {
-    if (bytes > max_own_bytes) [[unlikely]]   // (buffer_header + bytes would wrap on a 32-bit target)
-        gc_failed(snakehead::gc::Status::out_of_memory);
-    void* p = allocate(buffer_header + bytes);   // zeroed
-    Object* b = detail::typed_cell<Buffer>(p);
-    detail::adopt(p, b);
-    detail::construct_typed<Buffer>(p);
-    return p;
+#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+    if (bytes <= snakehead::gc::small_max - buffer_header) [[likely]]
+        if (void* at = cell_in_place(buffer_header + bytes); at != nullptr) [[likely]] {
+            std::memset(at, 0, buffer_header);
+            ::new (at) Object(&Buffer::gc_type);
+            return at;
+        }
+#endif
+    return new_buffer_aside(bytes);
 }
 
 namespace {

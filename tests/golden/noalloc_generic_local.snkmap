@@ -34,8 +34,8 @@ file noalloc_generic_local.impl.cpp noalloc_generic_local.py
 54 56 x = [1]
 55 57 y = [2]
 56 58 n = 0
-62 59 for i in range(1000):
-66 60 n += pick(x, y, i % 2 == 0)[0]
+57 59 for i in range(1000):
+61 60 n += pick(x, y, i % 2 == 0)[0]
 72 61 print(n, x, y)
 73 62 print(
 78 67 print(

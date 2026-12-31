@@ -1014,6 +1014,23 @@ Records &make_records(Heap &h) noexcept
 
 }  // namespace
 
+namespace {
+/* A vacant page of the class that has the most of them, taken from it (null: none has any): a program goes from one
+ * size of object to another, and the pages of the first would else stay empty. */
+PageHeader *vacant_of_another(Records &r) noexcept
+{
+    std::vector<PageHeader *> *most = &r.vacant[0];
+    for (std::vector<PageHeader *> &v : r.vacant)
+        if (v.size() > most->size())
+            most = &v;
+    if (most->empty())
+        return nullptr;
+    PageHeader *pg = most->back();
+    most->pop_back();
+    return pg;
+}
+}  // namespace
+
 namespace detail {
 
 Status allocate_large(Heap &h, std::size_t bytes, std::size_t from, std::size_t size, void **out) noexcept
@@ -1058,6 +1075,11 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         pg = r.vacant[k].back();  /* (its bitmaps are clear) */
         r.vacant[k].pop_back();
         /* (vacant since an earlier sweep: the one under way has still to come to it) */
+        if (h.state.sweeping)
+            taken_while_sweeping(h, pg, 0);
+    } else if ((pg = vacant_of_another(r)) != nullptr) {
+        /* (it keeps its place among the heap's pages, so the sweep under way may have still to come to it, as above) */
+        init_page(pg, PageKind::small, cell, 1, pg->swept);
         if (h.state.sweeping)
             taken_while_sweeping(h, pg, 0);
     } else {
@@ -2091,6 +2113,25 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
     const std::uint64_t marks_before = t.marks();
     std::uint64_t n = 0;
     *cut = false;
+    /* the next objects to trace, taken from the stack a few ahead and fetched: most are in no cache */
+    constexpr std::size_t ahead = 8;
+    Object *near[ahead] = {};
+    std::size_t at = 0;
+    const auto next_grey = [&]() noexcept -> Object * {
+        for (std::size_t passed = 0; passed < ahead;) {
+            Object *const o = near[at];
+            Object *const later = r.grey.empty() ? nullptr : r.grey.pop();
+            if (later != nullptr)
+                SNAKEHEAD_GC_PREFETCH(later);
+            near[at] = later;
+            at = (at + 1) % ahead;
+            if (o != nullptr)
+                return o;
+            if (later == nullptr)
+                ++passed;
+        }
+        return nullptr;
+    };
     while (n < max_objects) {
         const std::uint64_t used = t.marks() - marks_before;
         if (used >= max_marks)
@@ -2101,9 +2142,7 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
             o = const_cast<Object *>(h.state.partial);
             from = r.partial_next;
             h.state.partial = nullptr;
-        } else if (!r.grey.empty()) {
-            o = r.grey.pop();
-        } else {
+        } else if ((o = next_grey()) == nullptr) {
             break;
         }
         const Type *type = left_to_shared(r, o) ? nullptr : o->type;
@@ -2120,6 +2159,9 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
         }
         n += 1;
     }
+    for (Object *const o : near)
+        if (o != nullptr)
+            r.grey.push(o);
     *objects = n;
     *marks = t.marks() - marks_before;
 }

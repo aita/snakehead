@@ -36,16 +36,16 @@ f 125 130 41 of_variable
 142 48 return T + 1
 148 46 def nested(x):
 152 47 def add(T: int) -> int:
-157 50 print(add(1), [T for T in [1, 2]])
-171 51 return [x]
-f 149 172 46 nested
-175 54 def looped(x):
-179 55 n = 0
-180 56 for T in range(3):
-181 57 n += T
-183 58 print(n)
-184 59 return x
-f 176 185 54 looped
+155 50 print(add(1), [T for T in [1, 2]])
+169 51 return [x]
+f 149 170 46 nested
+173 54 def looped(x):
+177 55 n = 0
+178 56 for T in range(3):
+179 57 n += T
+181 58 print(n)
+182 59 return x
+f 174 183 54 looped
 file dynamic_type_parameter_names.impl.cpp dynamic_type_parameter_names.py
 23 9 def __init__(self, n: int) -> None:
 25 10 self.n = n

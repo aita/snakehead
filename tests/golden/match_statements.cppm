@@ -101,6 +101,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -115,6 +120,11 @@ struct Line : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Point* start, Point* end);
+    inline void init_fresh_(Point* start, Point* end)
+    {
+        this->start.fresh(start);
+        this->end.fresh(end);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -129,6 +139,11 @@ struct Circle : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Point* center, double r);
+    inline void init_fresh_(Point* center, double r)
+    {
+        this->center.fresh(center);
+        this->r = r;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

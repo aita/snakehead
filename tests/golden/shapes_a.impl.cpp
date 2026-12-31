@@ -42,13 +42,12 @@ SNK_SMALL ::snk::shapes_b::Square* make_square(Int n)
 // L25: def describe(s: Shape) -> str:
 SNK_SMALL str describe(Shape* s)
 {
-    SNK_DEF("describe", 25, str);  SNK_ROOTS(s, (str) label_1, (str) value_1);
+    SNK_DEF("describe", 25, str);  SNK_ROOTS(s);
 
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
-    str label_1 = ::snk::shapes_b::label(s);  SNK_KEEP(label_1); SNK_CHECK_GC(26);
+    str label_1 = ::snk::shapes_b::label(s);  SNK_CHECK(26);
     Int area_1 = s->area();  SNK_DROP(s);
-    str value_1 = py::format(label_1, " of area ", area_1);
-            SNK_KEEP(value_1); SNK_DROP(label_1); SNK_CHECK_GC(26);
+    str value_1 = py::format(label_1, " of area ", area_1);  SNK_CHECK(26); SNK_GC_WITH(value_1);
     return value_1;
 }
 

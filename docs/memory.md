@@ -536,13 +536,14 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   allocate and counts its depth (below): `snakehead::shadow::safe_point()`, written `SNK_GC()`, at the head of each
   loop's body that calls anything, before its statements (step 4), and outside loops after the
   first statement on each path that makes a call which may come back to the function (a call of
-  the program's code), which covers a recursion with no loop. A later one follows only a statement
+  the program's code), which covers a recursion with no loop. A function on no cycle of calls has none for that reason
+  alone, unless a loop of the runtime may call it (sorted()'s, of its key: `Effects.called_by_name`): it runs a bounded number of times between two. A later one follows only a statement
   that calls something of the runtime which may allocate any amount (a list built, a string
   formatted). None follows a statement that only makes an object of a fixed size or does int
   arithmetic, so a leaf that makes one node has none: what calls it does. It goes after the
   tests that follow the call (an exception the call left pending is tested first), and none
   after a return or a raise. They are put in before the liveness,
-  which counts each as a call, so a reference live across one is in a slot. A safe point tests
+  so that a reference live across one is in a slot, or given to it (below). A safe point tests
   one thread-local flag, `snakehead::gc::step_wanted()`. The heap keeps how far the bytes allocated are from
   the mark the last step set (`State::due_at`: 16 KiB on while a mark, a sweep or the walk is
   under way, down to 2 KiB when that falls behind, otherwise the allocation that makes a mark due) as one number, negative
@@ -605,19 +606,27 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   call that may raise, its own statement in its body). An audit of the generated C++ of every
   case and corpus program found no call of the program's code inside a larger expression but
   those.
-- **No frame where only the function's own safe points step** (`without_frame`): a function that calls nothing
-  a collection may run in (no function of the program that steps, no function value, no host; the
-  runtime's functions that run no code of the program's are listed), and has no try, with or object in its frame,
-  gives each safe point the references it holds there and uses later: `safe_point_with(xs, ys)`. Only a step puts
-  them into a frame (`shadow::step_with`), so a loop stores nothing on its way round and its locals stay in
-  registers. Not in a program with threads, where a loop's interrupt check may stop too. Instructions,
-  release profile: fannkuch -13.6%, `bench/host_frames` pool -3.0%, tiles -1.9%, entities -1.2%, others 0.
-- **The frame is pushed where a collection may first run**: before the first statement of the
-  body that makes a call which may reach a safe point. The parameters and the locals declared by
-  then are stored as it is pushed, and a path that returns before (a recursion's leaf) pushes
-  none. A collection runs only at a safe point, never at an allocation, so making an object
+- **A safe point is given what has no slot** (`points_given`): a local has a slot only where it is used after a call under
+  which a collection may run (a function of the program that steps, a function value, a host; the runtime's functions that
+  run no code of the program's are listed). A safe point of the function's own, and a loop's interrupt check in a program with
+  threads, is given the other references that are used after it: `safe_point_with(xs, ys)`, `SNK_POLLED_WITH`. Only a step
+  puts them into a frame (`shadow::step_with`), so a loop stores nothing on its way round, `return f(x)` keeps nothing, and
+  a function with no such call has no frame. A local without a slot is mentioned after no such call, so at every safe point
+  since it got its value it was given: it never names an object that is gone.
+- **A frame where it is needed, with what is needed there** (`place`, in `Shadow.frame_`): before the first statement of a
+  block that makes a call under which a collection may run, with the locals of that part of the block alone. Where that
+  statement is an `if` and nothing after it makes such a call (or the branches that do leave the function), each branch
+  has its own frame or none: the arms of a `match` that return at once push nothing, and share no slots with the others.
+  The storage of an object in the function's frame goes into the one branch that names it, if that branch leaves. The
+  locals declared by then are stored as the frame is pushed. A collection runs only at a safe point, never at an allocation, so making an object
   whose `__init__` allocates nothing and int arithmetic (`bounded`) count as no call here and in
   the liveness: a local used after them alone needs no slot.
+- **Stores that no collection sees are left out** (`unobserved`): backwards through the frame's block, a store of a local is
+  dropped where no collection may run before the slot is written again or the frame ends, and where the local is not used
+  after the next one. Without such a store the slot has null, or what it has kept alive since: but a local whose old value is
+  freed by hand (an exclusive int) is stored all the same, as its slot would name a cell that is gone.
+- **One slot type for every reference** (`shadow::OneObject`): a `T*`, a str, a list, a dict are one pointer to an object, and
+  a slot holds that, whatever the class. Frames of as many of them are one C++ type with one function that traces them.
 - **What a loop runs over, and a with's manager**, are held by C++ alone while the body runs. The
   pass binds one to a local of its own, with a slot, when an expression makes it, and also when
   the body may let go of it: a local the body assigns (`for e in q: q = [...]`), and anything
@@ -989,6 +998,10 @@ instructions are callgrind's at depth 14, which repeat from run to run.
   up to 96 KB (591 MB): 10,033 calls to 231, the time within the noise (1.680 s to 1.651 s; system
   0.29 to 0.32 s), as here the system's time is the first touch of each page, 150,000 faults, which
   memory that is kept must pay.
+- **Large pages.** Past the heap's first 4 MiB the range is committed in pieces of 2 MiB, for which Linux is asked for
+  large pages (`MADV_HUGEPAGE`; where the system's setting refuses them nothing changes). The checker compiled from
+  Python (python_of_ocaml), whose heap reaches 440 MB: 3.44 s to 3.20 s and 2.68 s to 2.39 s, 41,500 page faults to 2,300, and
+  as much memory. A heap that stays small keeps to small pages, which take memory only as they are touched: 73 ms before and after.
 - **Rejected: a longer released run cut to serve a shorter object.** Up to twice as long as what is
   asked, the rest kept for another: pixels' peak went from 222 to 240 MB, as the pieces fit no later
   run and are not joined while they are kept. A released run serves its own length only, as before.

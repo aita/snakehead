@@ -28,10 +28,10 @@ void f(Any x, Any m)
     SNK_DEF("f", 3, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(x, m, (str) print_arg0, (Any) print_arg2);
+            SNK_ROOTS(m, (str) print_arg0, (Any) print_arg2);
     SNK_TRY {
         // L5: assert x, m
-        bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(5);
+        bool tmp_1 = py::dyn::truth(x);  SNK_CHECK(5);
         if (!tmp_1) {
             // L5: assert x, m
             SNK_RAISE(py::exception_with<AssertionError>(m), 5);
@@ -60,27 +60,26 @@ void g(Int x)
 {
     SNK_DEF("g", 9, void);
 
-    static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(x, (list<Int>) made_1, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(x, (list<Int>) made_1);
     SNK_TRY {
         if (!(x != 0)) {
             // L10: assert x, made()
-            list<Int> made_1 = dynamic_assert_message::made();  SNK_KEEP(made_1); SNK_CHECK_GC(10);
+            list<Int> made_1 = dynamic_assert_message::made();  SNK_KEEP(made_1); SNK_CHECK(10);
             Any tmp_1 = py::dyn::box_list(made_1, "list[int]");
-                    SNK_KEEP(tmp_1); SNK_DROP(made_1); SNK_CHECK_GC(10);
+                    SNK_DROP(made_1); SNK_CHECK(10); SNK_GC_WITH(tmp_1);
             SNK_RAISE(py::exception_with<AssertionError>(tmp_1), 10);
         }
     } SNK_EXCEPT(AssertionError, e) {
         // L11: print(e.args)
-        Any tmp_2 = py::dyn::getattr(site_args_1, py::box(e));  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        Any tmp_2 = py::dyn::getattr(site_args_1, py::box(e));  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 
 // dynamic_assert_message.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) x, (Any) m);
+    SNK_DEF("<module>", 1, void);
 
     dynamic_assert_message::f(py::box(Int(0)), py::box(Int(3)));  SNK_CHECK_GC(7);
     dynamic_assert_message::f(py::box(Int(0)), py::box(str("a")));  SNK_CHECK_GC(7);
@@ -89,9 +88,9 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(7);
     dynamic_assert_message::f(py::box(Int(1)), py::box(Int(2)));  SNK_CHECK_GC(7);
     // L7: f(0, ValueError("x"))
-    Any x = py::box(Int(0));  SNK_KEEP(x); SNK_GC();
-    Any m = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_KEEP(m); SNK_GC();
-    dynamic_assert_message::f(x, m);  SNK_DROP(m, x); SNK_CHECK(7);
+    Any x = py::box(Int(0));  SNK_GC_WITH(x);
+    Any m = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_GC_WITH(x, m);
+    dynamic_assert_message::f(x, m);  SNK_CHECK(7);
     dynamic_assert_message::g(1);  SNK_CHECK(12);
     dynamic_assert_message::g(0);  SNK_CHECK(12);
 }

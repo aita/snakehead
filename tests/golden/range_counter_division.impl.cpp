@@ -183,12 +183,11 @@ list<double> past(Int a, Int b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<double>) halves_1, (list<std::pair<double, bool>>) pairs_1, (str) tmp_1);
+    SNK_ROOTS((list<double>) halves_1, (list<std::pair<double, bool>>) pairs_1);
 
     // L28: print(halves(4), pairs(3), loop(5))
 
-    list<double> halves_1 = range_counter_division::halves(4);
-            SNK_KEEP(halves_1); SNK_CHECK_GC(28);
+    list<double> halves_1 = range_counter_division::halves(4);  SNK_KEEP(halves_1); SNK_CHECK(28);
     list<std::pair<double, bool>> pairs_1 = range_counter_division::pairs(3);
             SNK_KEEP(pairs_1); SNK_CHECK(28);
     double loop_1 = range_counter_division::loop(5);  SNK_CHECK(28);
@@ -220,8 +219,8 @@ void snk_h_top()
         py::print(past_2);  SNK_GC();
     } SNK_EXCEPT(OverflowError, e) {
         // L33: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(33);
     } SNK_END_TRY
 }
 

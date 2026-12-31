@@ -76,11 +76,11 @@ l 191 192
 197 89 if isinstance(q, Child):
 198 90 setattr(q, "items", [4, 2])
 201 91 print(q.items)
-207 92 o = Shortened(seen, False)
-210 93 print(o.extra)
-213 94 s = Shortened(seen, True)
-215 95 s.extra = 9
-217 96 print(s.extra)
-220 97 g = Grand(seen)
-222 98 print(g.early, g.late, g.depth, len(seen))
-f 130 229 66 main
+206 92 o = Shortened(seen, False)
+208 93 print(o.extra)
+211 94 s = Shortened(seen, True)
+212 95 s.extra = 9
+214 96 print(s.extra)
+217 97 g = Grand(seen)
+219 98 print(g.early, g.late, g.depth, len(seen))
+f 130 226 66 main

@@ -73,11 +73,11 @@ l 179 182
 184 97 return 0
 f 171 185 89 a7
 188 15 cur: N | None = None
-195 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
-205 101 try:
-207 102 print(f())
-l 206 210
-211 104 print("AE", e)
-l 211 212
-f 189 215 1 <module>
-219 15 cur: N | None = None
+194 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
+206 101 try:
+208 102 print(f())
+l 207 211
+212 104 print("AE", e)
+l 212 213
+f 189 216 1 <module>
+220 15 cur: N | None = None

@@ -97,9 +97,8 @@ list<Int> down(Int a, Int b, Int c)
     Int i_by_1 = Int(1);
             SNK_ROOTS(b, c, out_, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
                     (Int) i_big_1, (py::RangeLoop<false>) j_range_2, (Int) j, (Int) k_from_3,
-                    (Int) k_to_3, (Int) k_by_2, (py::RangeLoop<false>) k_range_2, (Int) k_big_2,
-                    (py::RangeLoop<false>) j_range_1, (Int) k_from_1, (Int) k_to_1, (Int) k_by_1,
-                    (py::RangeLoop<false>) k_range_1, (Int) k_big_1);
+                    (Int) k_to_3, (Int) k_by_2, (py::RangeLoop<false>) j_range_1, (Int) k_from_1,
+                    (Int) k_to_1, (Int) k_by_1);
     const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
     if (i_past_1) {
         py::RangeLoop<false> i_range_1 =
@@ -130,10 +129,10 @@ list<Int> down(Int a, Int b, Int c)
                     {
                         py::RangeLoop<false> k_range_2 =
                                 py::RangeLoop<false>(py::range_last(k_from_3, k_to_3, k_by_2),
-                                k_from_3 - k_by_2, -1);  SNK_KEEP(k_range_2);
-                        Int k_big_2;  SNK_KEEP(k_big_2);
+                                k_from_3 - k_by_2, -1);
+                        Int k_big_2;
                         for (; k_range_2.next(k_big_2); ) {
-                                    SNK_KEEP(k_big_2); SNK_KEEP_MOVED(k_range_2); SNK_GC_POLL(19);
+                                    SNK_GC_WITH(k_range_2, k_big_2); SNK_POLL(19);
                             if (k_big_2 % 3 == 0) {
                                 break;
                             }
@@ -174,11 +173,10 @@ list<Int> down(Int a, Int b, Int c)
                         if (k_past_1) {
                             py::RangeLoop<false> k_range_1 =
                                     py::RangeLoop<false>(py::range_last(k_from_1, k_to_1, k_by_1),
-                                    k_from_1 - k_by_1, -1);  SNK_KEEP(k_range_1);
-                            Int k_big_1;  SNK_KEEP(k_big_1);
+                                    k_from_1 - k_by_1, -1);
+                            Int k_big_1;
                             for (; k_range_1.next(k_big_1); ) {
-                                        SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-                                        SNK_GC_POLL(19);
+                                        SNK_GC_WITH(k_range_1, k_big_1); SNK_POLL(19);
                                 if (k_big_1 % 3 == 0) {
                                     break;
                                 }
@@ -219,17 +217,15 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }())};
-            SNK_ROOTS(values, (Int) a, (Int) b, (Int) c, (Int) snk_u, (list<Int>) down_1,
-                    (list<Int>) snk_u_1);
+            SNK_ROOTS(values, (Int) a, (Int) b, (Int) c, (Int) snk_u, (list<Int>) snk_u_1);
     for (Int a : values) {  SNK_KEEP(a); SNK_GC_POLL(29);
         for (Int b : values) {  SNK_KEEP(b); SNK_GC_POLL(30);
             for (Int c : values) {  SNK_KEEP(c); SNK_GC_POLL(31);
                 // L32: print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
                 list<Int> up_1 = range_nested_big::up(a, b, c);  SNK_CHECK(32);
                 Int snk_u = py::list_sum(up_1);  SNK_KEEP(snk_u);
-                list<Int> down_1 = range_nested_big::down(a, b, c);
-                        SNK_KEEP(down_1); SNK_CHECK(32);
-                list<Int> snk_u_1 = down_1.slice(0, 4);  SNK_KEEP(snk_u_1); SNK_DROP(down_1);
+                list<Int> down_1 = range_nested_big::down(a, b, c);  SNK_CHECK(32);
+                list<Int> snk_u_1 = down_1.slice(0, 4);  SNK_KEEP(snk_u_1);
                 list<Int> down_2 = range_nested_big::down(a, b, c);  SNK_CHECK(32);
                 Int snk_u_2 = py::len(down_2);
                 py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK(32);
@@ -243,7 +239,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    range_nested_big::main();  SNK_CHECK_GC(35);
+    range_nested_big::main();  SNK_CHECK(35);
 }
 
 // The module's initialisation (range_nested_big.py's top): it runs once, at the first import of the

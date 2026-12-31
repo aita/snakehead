@@ -129,7 +129,6 @@ Int _int(Int value, str code, Int size, bool signed_)
     if (above == 0) {
         return value;
     }
-            SNK_ROOTS_IN(py::ctx(), value, code, size, bits, above, (str) _limits_1);
     if (code == "P") {
         // L132: if above < -1 or value >> bits > 0:
         //           raise error("int too large to convert")
@@ -168,7 +167,7 @@ Int _int(Int value, str code, Int size, bool signed_)
         }
         value_2 = or_2;
     }
-    if (value_2) {
+    if (value_2) {  SNK_ROOTS_IN(py::ctx(), value, code, (str) _limits_1);
         // L136: raise error(f"'{code}' format requires {_limits(size, signed)}")
         str _limits_1 = struct_::_limits(size, signed_);  SNK_KEEP(_limits_1); SNK_CHECK(136);
         SNK_RAISE(py::exception_with<error>(
@@ -187,8 +186,8 @@ str _limits(Int size, bool signed_)
     SNK_LIB_FRAME(str);
 
     std::int64_t k = (size == 1 ? Int(0) : size == 2 ? Int(1) : size == 4 ? Int(2)
-            : Int(3)).value();  SNK_ROOTS_IN(py::ctx(), (str) half);
-    if (signed_) {
+            : Int(3)).value();
+    if (signed_) {  SNK_ROOTS_IN(py::ctx(), (str) half);
         str half =
                 py::tuple_index(std::tuple<str, str, str, str>{"128", "32768", "2147483648",
                 "9223372036854775808"}, k);  SNK_KEEP(half); SNK_CHECK(143);
@@ -241,16 +240,16 @@ namespace snk::struct_ {
 // L167: def _name(value: Any) -> str:
 SNK_SMALL str _name(Any value)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), value, (Any) name, (str) value_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), value, (Any) name);
 
     Any name = py::structs::number(value, struct_::TYPE_NAME_);  SNK_KEEP(name); SNK_CHECK(168);
     // L169: return name if isinstance(name, str) else "object"
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (py::any_is_str(name)) {
         str tmp_1 = py::unbox_str(name, nullptr);  SNK_CHECK(169);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = "object";  SNK_KEEP(value_1);
+        value_1 = "object";
     }
     return value_1;
 }
@@ -354,7 +353,7 @@ SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str forma
             (Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>) known);
 
     Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> known =
-            struct_::_known.get_or_none(format);  SNK_KEEP(known);
+            struct_::_known.get_or_none(format);
     if (known == none) {
         // L248: known = _read_groups(format)
         std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups_1 =
@@ -366,7 +365,6 @@ SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str forma
         }
         struct_::_known.set(format, *known);
     }
-            SNK_DROP(format);
     return *known;
 }
 
@@ -448,7 +446,7 @@ str _text(std::variant<bytes, str> format)
 {
     SNK_LIB_FRAME(str);
 
-    str text;  SNK_ROOTS_IN(py::ctx(), format, text);
+    str text;  SNK_ROOTS_IN(py::ctx(), format, (str) text);
     if (format.index() == 0) {
         text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text);
     } else if (struct_::_known.contains(*std::get_if<1>(&format))) {
@@ -468,18 +466,19 @@ str _text(std::variant<bytes, str> format)
 // L340: def _as_int(value: Any) -> int:
 Int _as_int(Any value)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), value, (Any) made);
+    SNK_LIB_FRAME(Int);
 
-    if (py::any_is_bool(value)) {
+    if (py::any_is_bool(value)) {  SNK_ROOTS_IN(py::ctx(), value);
         // L342: return 1 if value else 0
         bool tmp_1 = py::unbox_bool(value, nullptr);  SNK_CHECK(342);
         return tmp_1 ? Int(1) : Int(0);
     }
-    if (py::any_is_int(value)) {
+    if (py::any_is_int(value)) {  SNK_ROOTS_IN(py::ctx(), value);
         // L344: return value
         Int tmp_2 = py::unbox_int(value, nullptr);  SNK_CHECK(344);
         return tmp_2;
     }
+            SNK_ROOTS_IN(py::ctx(), value, (Any) made);
     Any made = py::structs::number(value, struct_::AS_INT_);  SNK_KEEP(made); SNK_CHECK(345);
     if (py::any_is_int(made)) {
         // L347: return made
@@ -562,18 +561,19 @@ bytes _as_bytes(Any value, str code)
 // L378: def _truth(value: Any) -> bool:
 bool _truth(Any value)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), value, (Any) made);
+    SNK_LIB_FRAME(bool);
 
-    if (py::any_is_bool(value)) {
+    if (py::any_is_bool(value)) {  SNK_ROOTS_IN(py::ctx(), value);
         // L380: return value
         bool tmp_1 = py::unbox_bool(value, nullptr);  SNK_CHECK(380);
         return tmp_1;
     }
-    if (py::any_is_int(value)) {
+    if (py::any_is_int(value)) {  SNK_ROOTS_IN(py::ctx(), value);
         // L382: return value != 0
         Int tmp_2 = py::unbox_int(value, nullptr);  SNK_CHECK(382);
         return tmp_2 != 0;
     }
+            SNK_ROOTS_IN(py::ctx(), value, (Any) made);
     if (py::any_is_float(value)) {
         // L384: return value != 0.0
         double tmp_3 = py::unbox_float(value, nullptr);  SNK_CHECK(384);
@@ -710,8 +710,8 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                 //               whole = _int(_as_int(value), code, size, code in "bhilqn")
                 //               _unchanged(out, length)
                 //               _write_int(out, at + k * size, size, little, whole)
-                Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-                Int k_to_1 = count;  SNK_KEEP(k_to_1);
+                Int k_from_1 = Int(0);
+                Int k_to_1 = count;
                 std::int64_t k_a_1 = 0;
                 std::int64_t k_b_1 = 0;
                 bool k_cut_1 = false;
@@ -803,25 +803,22 @@ Int _expected(str format)
 {
     SNK_LIB_FRAME(Int);
 
-    Int n = 0;
-            SNK_ROOTS_IN(py::ctx(), n,
-                    (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    Int n = 0;  SNK_ROOTS_IN(py::ctx(), n);
     // L444: for code, count, _offset, _size in _groups(format)[0]:
     //           if code in "sp":
     //               n += 1
     //           elif code != "x":
     //               n += count
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
-            SNK_KEEP(_groups_1); SNK_CHECK(444);
+            SNK_CHECK(444);
     {
-        auto&& held = std::get<0>(_groups_1);  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+        auto&& held = std::get<0>(_groups_1);
+        for (auto held_2 : held) {
             auto& [code, count, _offset, _size] = held_2;
             if (py::text_has("sp", code)) {
-                n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
+                n = py::own::add<1>(n, Int(1));
             } else if (code != "x") {
-                n = py::own::add<1>(n, count);  SNK_KEEP(n);
+                n = py::own::add<1>(n, count);
             }
         }
     }

@@ -80,7 +80,7 @@ void main()
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
 
     ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
-            Optional<Int>{py::some, 7});  SNK_KEEP(rng); SNK_CHECK_GC(17);
+            Optional<Int>{py::some, 7});  SNK_KEEP(rng); SNK_CHECK(17);
     list<bool> out_;  SNK_KEEP(out_);
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu19_9 = 0; ZuZu19_9 < 4; ) {  SNK_GC_POLL(19);
@@ -122,7 +122,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     ::snk::random::snk_h_init();  SNK_CHECK(4);
 

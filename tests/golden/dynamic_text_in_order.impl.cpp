@@ -145,11 +145,11 @@ void snk_h_ov250_g(double m)
 // L19: def f(x, s="a red ball"):
 SNK_SMALL void f(Any x, str s)
 {
-    SNK_DEF("f", 19, void);  SNK_ROOTS(x, s, (str) tmp_1);
+    SNK_DEF("f", 19, void);  SNK_ROOTS(x, s);
 
     // L20: print(x in "a red ball", x not in s, x in str(s))
-    str tmp_1 = py::dyn::str_to_find(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    bool snk_u = py::text_has("a red ball", tmp_1);  SNK_DROP(tmp_1);
+    str tmp_1 = py::dyn::str_to_find(x);  SNK_CHECK(20);
+    bool snk_u = py::text_has("a red ball", tmp_1);
     str tmp_2 = py::dyn::str_to_find(x);  SNK_CHECK(20);
     bool snk_u_1 = !s.contains(tmp_2);  SNK_GC();
     str tmp_3 = py::dyn::str_to_find(x);  SNK_DROP(x); SNK_CHECK(20);
@@ -228,8 +228,8 @@ void snk_h_top()
             181248917u, 457857623u, 385649079u, 1053599508u, 721356607u, 71968355u, 333569038u,
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
-            817282u}}; return py::bigint::constant_int(k); }()));  SNK_ROOTS((str) tmp_1);
-    dynamic_text_in_order::snk_h_ov200_g(dynamic_text_in_order::n);  SNK_CHECK_GC(16);
+            817282u}}; return py::bigint::constant_int(k); }()));
+    dynamic_text_in_order::snk_h_ov200_g(dynamic_text_in_order::n);  SNK_CHECK(16);
     dynamic_text_in_order::snk_h_ov250_g(1.5);  SNK_CHECK(16);
     dynamic_text_in_order::f(py::box(str("red")), "a red ball");  SNK_CHECK_GC(21);
     dynamic_text_in_order::f(py::box(str("")), "a red ball");  SNK_CHECK_GC(22);
@@ -237,8 +237,8 @@ void snk_h_top()
         dynamic_text_in_order::f(py::box(Int(3)), "a red ball");  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         // L24: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 

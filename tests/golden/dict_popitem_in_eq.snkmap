@@ -11,38 +11,38 @@ file dict_popitem_in_eq.impl.cpp dict_popitem_in_eq.py
 41 16 return self.h
 f 34 42 14 __hash__
 45 18 def __eq__(self, other: object) -> bool:
-52 21 LOG.append(f"{self.n} == {other.n}")
-54 22 if self.pops > 0:
-55 23 self.pops -= 1
-56 24 key, value = D.popitem()
-59 25 LOG.append(f"popped {key.n} {value}")
-63 26 return self.n == other.n
-f 46 64 18 __eq__
-67 29 def fill(n: int, pops: int) -> None:
-73 30 D.clear()
-76 31 for i in range(n):
-90 32 D[K(i, i // 3, 0)] = "v" * i
-106 33 for key in D:
-109 34 key.pops = pops
-113 35 LOG.clear()
-f 68 114 29 fill
-117 38 def main() -> None:
-124 39 for pops in range(4):
-127 40 for wanted in (0, 2, 3, 5, 7):
-130 41 fill(6, pops)
-131 42 found = D.get(K(wanted, wanted // 3, 0), "none")
-135 43 print(pops, wanted, found, len(D), LOG)
-137 44 fill(6, pops)
-138 45 D[K(wanted, wanted // 3, 0)] = "new"
-141 46 print([k.n for k in D], list(D.values()), LOG)
-154 48 e: dict[tuple[str, int], int] = {}
-155 49 for step in range(200):
-156 50 e[(str(step % 17), step % 5)] = step
-157 51 if step % 3 == 0:
-159 52 print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
-f 118 166 38 main
-169 4 D: dict["K", str] = {}
-174 5 LOG: list[str] = []
-176 55 main()
-f 170 177 1 <module>
-181 4 D: dict["K", str] = {}
+51 21 LOG.append(f"{self.n} == {other.n}")
+53 22 if self.pops > 0:
+54 23 self.pops -= 1
+55 24 key, value = D.popitem()
+58 25 LOG.append(f"popped {key.n} {value}")
+62 26 return self.n == other.n
+f 46 63 18 __eq__
+66 29 def fill(n: int, pops: int) -> None:
+70 30 D.clear()
+73 31 for i in range(n):
+85 32 D[K(i, i // 3, 0)] = "v" * i
+101 33 for key in D:
+104 34 key.pops = pops
+108 35 LOG.clear()
+f 67 109 29 fill
+112 38 def main() -> None:
+118 39 for pops in range(4):
+121 40 for wanted in (0, 2, 3, 5, 7):
+124 41 fill(6, pops)
+125 42 found = D.get(K(wanted, wanted // 3, 0), "none")
+129 43 print(pops, wanted, found, len(D), LOG)
+131 44 fill(6, pops)
+132 45 D[K(wanted, wanted // 3, 0)] = "new"
+135 46 print([k.n for k in D], list(D.values()), LOG)
+148 48 e: dict[tuple[str, int], int] = {}
+149 49 for step in range(200):
+150 50 e[(str(step % 17), step % 5)] = step
+151 51 if step % 3 == 0:
+153 52 print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
+f 113 160 38 main
+163 4 D: dict["K", str] = {}
+168 5 LOG: list[str] = []
+170 55 main()
+f 164 171 1 <module>
+175 4 D: dict["K", str] = {}

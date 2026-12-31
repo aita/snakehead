@@ -56,6 +56,11 @@ struct Other : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str s, const Key& k);
+    inline void init_fresh_(str s, const Key& k)
+    {
+        this->s = py::stored_fresh<str>(this, s);
+        this->k = py::stored_fresh<Key>(this, k);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -207,9 +212,9 @@ struct Bag : Object {
 // L68: def __init__(self) -> None:
 template <class E> SNK_SMALL void Bag<E>::init_()
 {
-    SNK_DEF("__init__", 68, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 68, void);
 
-    this->xs = py::stored<list<E>>(this, list<E>());  SNK_GC();
+    this->xs = py::stored<list<E>>(this, list<E>());  SNK_GC_WITH(this);
 }
 
 // L71: def add(self, x: E) -> int:
@@ -266,10 +271,10 @@ template <class T> SNK_SMALL Int inner(T x, T y)
 // L42: def outer[U](a: U, b: U) -> int:
 template <class U> SNK_SMALL Int outer(U a, U b)
 {
-    SNK_DEF("outer", 42, Int);  SNK_ROOTS((Int) inner_1);
+    SNK_DEF("outer", 42, Int);
 
     // L43: return inner(a, b)
-    Int inner_1 = generic_hashed::inner<U>(a, b);  SNK_KEEP(inner_1); SNK_CHECK_GC(43);
+    Int inner_1 = generic_hashed::inner<U>(a, b);  SNK_CHECK(43);
     return inner_1;
 }
 

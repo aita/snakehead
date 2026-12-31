@@ -36,12 +36,7 @@ str child()
     // L10: return subprocess.run([sys.argv[1], "-c", CHILD], capture_output=True,
     //         text=True).stdout.strip()
     str item_1{};
-    SNK_REQUIRE(py::sys::argv.item(1, item_1), 10);
-            SNK_ROOTS(item_1,
-                    (
-                    std::variant<::snk::subprocess::CompletedProcess<bytes>*,
-                    ::snk::subprocess::CompletedProcess<str>*>) run_1,
-                    (::snk::subprocess::CompletedProcess<str>*) tmp_1, (str) stdout_1);
+    SNK_REQUIRE(py::sys::argv.item(1, item_1), 10);  SNK_ROOTS(item_1, (str) stdout_1);
     std::variant<::snk::subprocess::CompletedProcess<bytes>*,
             ::snk::subprocess::CompletedProcess<str>*> run_1 =
             ::snk::subprocess::run(std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
@@ -60,12 +55,11 @@ str child()
             std::variant<double, Int, std::monostate>{std::in_place_index<2>}, false,
             Optional<bool>{py::some, true}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
-            -1, Optional<Int>{py::nothing});  SNK_KEEP(run_1); SNK_DROP(item_1); SNK_CHECK_GC(10);
+            -1, Optional<Int>{py::nothing});  SNK_DROP(item_1); SNK_CHECK(10);
     ::snk::subprocess::CompletedProcess<str>* tmp_1 =
             py::overload_member<1>(run_1, "run", "CompletedProcess",
-            "CompletedProcess|CompletedProcess");
-            SNK_KEEP(tmp_1); SNK_DROP(run_1); SNK_CHECK_GC(10);
-    str stdout_1 = tmp_1->stdout_();  SNK_KEEP(stdout_1); SNK_DROP(tmp_1); SNK_CHECK(10);
+            "CompletedProcess|CompletedProcess");  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
+    str stdout_1 = tmp_1->stdout_();  SNK_KEEP(stdout_1); SNK_CHECK(10);
     return stdout_1.strip();
 }
 
@@ -74,7 +68,7 @@ void main()
 {
     SNK_DEF("main", 13, void);
 
-    ::snk::os::putenv("SNAKEHEAD_PUTENV", "one");  SNK_CHECK_GC(14);
+    ::snk::os::putenv("SNAKEHEAD_PUTENV", "one");  SNK_CHECK(14);
     py::print(os_putenv::union_text_(
             ::snk::snakehead_osbase::environ_->get("SNAKEHEAD_PUTENV", Optional<str>{py::nothing})),
             os_putenv::union_text_(::snk::os::getenv("SNAKEHEAD_PUTENV",
@@ -100,7 +94,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(1);
+    ::snk::subprocess::snk_h_init();  SNK_CHECK(1);
     ::snk::os::snk_h_init();  SNK_CHECK(2);
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(3);
 

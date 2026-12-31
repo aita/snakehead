@@ -29,10 +29,10 @@ SNK_SMALL void Shape::init_(Int sides)
 // L9: def label(self) -> str:
 SNK_SMALL str Shape::label()
 {
-    SNK_DEF("label", 9, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("label", 9, str);  SNK_ROOTS(this);
 
     // L10: return str(self.sides) + " sides"
-    str value_1 = py::format(this->sides, " sides");  SNK_KEEP(value_1); SNK_CHECK_GC(10);
+    str value_1 = py::format(this->sides, " sides");  SNK_CHECK(10); SNK_GC_WITH(value_1);
     return value_1;
 }
 

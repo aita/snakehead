@@ -25,10 +25,10 @@ f 197 201 11 h
 208 7 def g(k: int) -> Iterator[Callable[[], int]]:
 210 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
 213 15 return [f() for f in g(n)] + [f() for f in h(iter([5, 6]))]
-l 223 229
-l 230 231
-l 240 246
-l 247 248
-f 205 250 6 outer
-253 18 print(outer(3))
-f 254 261 1 <module>
+l 222 227
+l 228 229
+l 238 243
+l 244 245
+f 205 247 6 outer
+250 18 print(outer(3))
+f 251 257 1 <module>

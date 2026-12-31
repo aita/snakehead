@@ -339,7 +339,7 @@ let template_prefix (f : func) = template_head f.fast.type_params
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
    that is not a value. *)
-let shadow_frame ?this ~recursive ~allocates ~enter ~(hir : stmt list) (params : param list) body =
+let shadow_frame ?this ?(by_name = false) ~recursive ~allocates ~enter ~(hir : stmt list) (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
@@ -347,7 +347,7 @@ let shadow_frame ?this ~recursive ~allocates ~enter ~(hir : stmt list) (params :
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
     let owned = Shadow.kept_vars (collect_vars (List.map (fun (p : param) -> p.pvar) params) hir) in
-    let frame params = Shadow.frame ~owned ~recursive ~allocates ~enter ~params body in
+    let frame params = Shadow.frame ~owned ~by_name ~recursive ~allocates ~enter ~params body in
     let body = match this with
       | None -> frame ps
       | Some (c : cls) ->
@@ -379,7 +379,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let quick = if !Lctx.init_of <> None || f.captures <> [] || f.generator <> None || f.fast.type_params <> [] then []
     else Twin.before fx m ~global:(quick_name fx) ~self:None ~static:true ~counts:(Semantic.Effects.counts_func f) ~recursive:(Semantic.Effects.is_recursive_func f) f.fsig f.body in
   let body = finish_body fx (with_quick m ~quick ~once:(!Lctx.init_of <> None) (fun () -> lblock fx top_sx f.body)) in
-  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
+  let body = shadow_frame ~by_name:(Semantic.Effects.called_by_name f) ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_made f.name in
   let room = if !Lctx.init_of <> None then 0 else Semantic.Effects.frame_bytes f.fsig.params f.body in
@@ -1092,6 +1092,17 @@ let dc_init_method (c : cls) =
   { C.comment = [ "(the __init__ @dataclass generates)" ]; ret = "void"; name = "init_";
     params = dc_params c; qual = ""; inits = []; body = order @ List.concat_map set (chain_members c) @ post_init_call c; fields = []; fsrc = None; prefix = "" }
 
+(* The same for an object that was just made and that nothing else has yet (Lexpr.fresh_init): the stores alone. *)
+let dc_fresh_method (c : cls) =
+  let set (f : field) =
+    let n = Semantic.Names.cpp f.fname in
+    let field = C.Arrow (C.Id "this", n) and v = dc_value c f.fname in
+    C.s (C.ExprS (
+      if is_member_field f.fty then C.Call (C.Dot (field, "fresh"), [ v ])
+      else C.Bin ("=", field, if barrier_needed f.fty v then C.Call (C.Id ("snakehead::stored_fresh<" ^ cty f.fty ^ ">"), [ C.Id "this"; v ]) else v))) in
+  let own (f : field) = List.exists (fun (g : field) -> g.fname = f.fname) (generic_of c).dfields in
+  { (dc_init_method c) with C.comment = []; name = "init_fresh_"; prefix = "inline "; body = List.map set (List.filter own (chain_members c)) }
+
 (* A method a dataclass generates, on a cycle of the recursion test (a dataclass nested through
    its fields, item 1): it counts its depth, as the program's functions do with SNK_ENTER, and
    returns [failed] with the RecursionError pending past the limit. *)
@@ -1484,6 +1495,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         | Some { chost = Some q; cbuiltin = false; _ } -> [ C.MText (Printf.sprintf "using snk_host_ = %s;" q) ]
         | _ -> [])
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
+    @ (match ctor, fresh_init c with Some _, Some d when d == generic_of c -> [ C.MFunc (dc_fresh_method c) ] | _ -> [])
     @ reflects_marker c
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])

@@ -13,7 +13,7 @@ f 38 42 19 __fspath__
 45 23 def path_of(p: str | PathLike) -> str:
 49 24 if isinstance(p, str):
 50 25 return p
-53 26 return p.__fspath__()
+54 26 return p.__fspath__()
 f 46 56 23 path_of
 59 29 def second(a: str, p: str | PathLike | None = None) -> str:
 64 30 return a if p is None else a + path_of(p)

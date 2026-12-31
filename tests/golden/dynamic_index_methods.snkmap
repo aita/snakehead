@@ -61,108 +61,108 @@ f 115 124 38 __setitem__
 f 128 135 48 __getitem__
 138 53 def __getitem__(self, at):
 143 54 return [7, 8][at]
-f 139 158 53 __getitem__
-161 58 def __getitem__(self, at):
-166 59 return [9, 10][at]
-f 162 169 58 __getitem__
-172 63 def __getitem__(self, at):
-177 64 return repr(at)
-f 173 179 63 __getitem__
-182 66 def __setitem__(self, at, v):
-187 67 self.at = at
-188 68 self.v = v
-f 183 189 66 __setitem__
-192 72 def keys(self):
-196 73 return ["k", "l"]
-f 193 197 72 keys
-200 75 def __getitem__(self, at):
-205 76 return at + "!"
-f 201 208 75 __getitem__
-211 80 def __getitem__(self, at):
-213 81 return at
-217 83 def __delitem__(self, at):
-222 84 self.gone = at
-f 218 223 83 __delitem__
-226 88 def __getitem__(self, at):
-248 89 return at * 2
-f 227 250 88 __getitem__
-253 91 def __setitem__(self, at, v):
-258 92 self.at = at
-f 254 259 91 __setitem__
-262 96 def __init__(self):
-266 97 self.held = {}
-f 263 268 96 __init__
-271 99 def __getitem__(self, at):
-275 100 return self.held.get(at, 0)
-f 272 276 99 __getitem__
-279 102 def __setitem__(self, at, v):
-283 103 self.held[at] = v
-f 280 284 102 __setitem__
-287 106 def anything(x):
-293 107 return [x, "s", 2.5, None][0]
-f 288 302 106 anything
-305 106 def anything(x):
-311 107 return [x, "s", 2.5, None][0]
-f 306 320 106 anything
-323 110 def index_any(box, k):
-327 111 held = {"it": box}
-336 112 held["n"] = anything(1)
-344 113 return held["it"][k]
-f 324 351 110 index_any
-354 116 def store_any(box, k, v):
-361 117 held = [box, anything("s")]
-370 118 held[0][k] = v
-f 355 372 116 store_any
-375 121 def takes(a, b):
-398 122 return a + b
-f 376 400 121 takes
-403 0 
-434 125 both = ByBoth()
-435 126 both["p"] = 1.5
-437 127 both[1, 2] = "s"
-440 128 kept = Kept()
-441 129 kept[None] = b"x"
-444 130 hidden = Hidden()
-445 131 store_any(hidden, "deep", 2.5)
-446 132 dropped = Dropped()
-447 133 del dropped["gone"]
-448 134 library = Library()
-449 135 operator.setitem(library, 3.5, 1)
-452 136 added = Added()
-454 137 added["n"] += 1
-461 138 added[4] += 2.5
-472 139 update = {}
-475 140 update.update(Keyed())
-480 141 print([x for x in ByInt()], ByStr()["a"], both[1, 2], both[3], both.last, both.value, kept.last, kept.value)
-505 142 print(any(Asked()), all(Asked()), takes(*Spread()))
-g 537
-538 142 print(any(Asked()), all(Asked()), takes(*Spread()))
-545 143 first, second = Unpacked()
-552 144 print(first, second, index_any(Hidden(), (1, "t")), hidden.at, hidden.v, update, dropped.gone)
-567 145 print(operator.getitem(library, "ab"), library.at, added.held, ByInt()[1])
-577 146 seen = Seen()
-579 147 seen["A"] = 1
-582 148 print(list(seen), 1 in seen, seen.log)
-f 404 597 1 <module>
-601 0 
-g 736
+f 139 157 53 __getitem__
+160 58 def __getitem__(self, at):
+165 59 return [9, 10][at]
+f 161 168 58 __getitem__
+171 63 def __getitem__(self, at):
+176 64 return repr(at)
+f 172 178 63 __getitem__
+181 66 def __setitem__(self, at, v):
+186 67 self.at = at
+187 68 self.v = v
+f 182 188 66 __setitem__
+191 72 def keys(self):
+195 73 return ["k", "l"]
+f 192 196 72 keys
+199 75 def __getitem__(self, at):
+204 76 return at + "!"
+f 200 207 75 __getitem__
+210 80 def __getitem__(self, at):
+212 81 return at
+216 83 def __delitem__(self, at):
+221 84 self.gone = at
+f 217 222 83 __delitem__
+225 88 def __getitem__(self, at):
+247 89 return at * 2
+f 226 249 88 __getitem__
+252 91 def __setitem__(self, at, v):
+257 92 self.at = at
+f 253 258 91 __setitem__
+261 96 def __init__(self):
+265 97 self.held = {}
+f 262 267 96 __init__
+270 99 def __getitem__(self, at):
+274 100 return self.held.get(at, 0)
+f 271 275 99 __getitem__
+278 102 def __setitem__(self, at, v):
+282 103 self.held[at] = v
+f 279 283 102 __setitem__
+286 106 def anything(x):
+291 107 return [x, "s", 2.5, None][0]
+f 287 300 106 anything
+303 106 def anything(x):
+308 107 return [x, "s", 2.5, None][0]
+f 304 317 106 anything
+320 110 def index_any(box, k):
+324 111 held = {"it": box}
+332 112 held["n"] = anything(1)
+340 113 return held["it"][k]
+f 321 347 110 index_any
+350 116 def store_any(box, k, v):
+357 117 held = [box, anything("s")]
+366 118 held[0][k] = v
+f 351 368 116 store_any
+371 121 def takes(a, b):
+394 122 return a + b
+f 372 396 121 takes
+399 0 
+430 125 both = ByBoth()
+431 126 both["p"] = 1.5
+433 127 both[1, 2] = "s"
+436 128 kept = Kept()
+437 129 kept[None] = b"x"
+440 130 hidden = Hidden()
+441 131 store_any(hidden, "deep", 2.5)
+442 132 dropped = Dropped()
+443 133 del dropped["gone"]
+444 134 library = Library()
+445 135 operator.setitem(library, 3.5, 1)
+448 136 added = Added()
+450 137 added["n"] += 1
+457 138 added[4] += 2.5
+468 139 update = {}
+471 140 update.update(Keyed())
+476 141 print([x for x in ByInt()], ByStr()["a"], both[1, 2], both[3], both.last, both.value, kept.last, kept.value)
+501 142 print(any(Asked()), all(Asked()), takes(*Spread()))
+g 533
+534 142 print(any(Asked()), all(Asked()), takes(*Spread()))
+541 143 first, second = Unpacked()
+548 144 print(first, second, index_any(Hidden(), (1, "t")), hidden.at, hidden.v, update, dropped.gone)
+563 145 print(operator.getitem(library, "ab"), library.at, added.held, ByInt()[1])
+573 146 seen = Seen()
+575 147 seen["A"] = 1
+578 148 print(list(seen), 1 in seen, seen.log)
+f 400 593 1 <module>
+597 0 
+g 732
+g 735
 g 739
-g 743
-g 759
-g 774
-g 790
-g 797
-g 820
-g 835
-g 849
-g 873
-g 880
-g 896
-g 899
-g 914
-g 917
-g 932
-g 935
-g 962
-g 965
-g 970
+g 755
+g 770
+g 786
+g 793
+g 816
+g 831
+g 845
+g 869
+g 876
+g 892
+g 895
+g 910
+g 913
+g 928
+g 931
+g 958
+g 961
+g 966

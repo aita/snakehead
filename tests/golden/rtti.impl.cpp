@@ -137,8 +137,8 @@ void structural()
 {
     SNK_DEF("structural", 74, void);
     SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Tank>) tank_obj,
-            (const py::Descriptor*) print_arg2, (str) print_text0, (str) print_text2,
-            (list<Unit*>) units, (Unit*) u, (str) print_arg1_2, (Int) value_1, (Int) print_arg5);
+            (const py::Descriptor*) print_arg2, (list<Unit*>) units, (Unit*) u, (str) print_arg1_2,
+            (Int) value_1, (Int) print_arg5);
 
     py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
     py::stack<Tank> tank_obj;  SNK_KEEP(tank_obj);
@@ -149,18 +149,17 @@ void structural()
     bool print_arg1 = &py::dict_type == &py::dict_type;
     const py::Descriptor* print_arg2 = &py::StrObject::descriptor;  SNK_KEEP(print_arg2);
     bool print_arg3 = &py::StrObject::descriptor == &py::StrObject::descriptor;
-    str print_text0 = py::type_repr(print_arg0);  SNK_KEEP(print_text0); SNK_GC();
-    py::print_with(" ", " ", print_text0, print_arg1);  SNK_DROP(print_text0); SNK_CHECK_GC(77);
-    str print_text2 = py::type_repr(print_arg2);
-            SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_GC();
-    py::print(print_text2, print_arg3);  SNK_DROP(print_text2); SNK_CHECK_GC(77);
-    list<Unit*> units{py::init_rooted(py::make<Unit>(), "u"),
-            py::init_rooted(py::make<Tank>(), "t", 9)};  SNK_KEEP(units); SNK_GC();
+    str print_text0 = py::type_repr(print_arg0);  SNK_GC_WITH(print_text0);
+    py::print_with(" ", " ", print_text0, print_arg1);  SNK_CHECK_GC(77);
+    str print_text2 = py::type_repr(print_arg2);  SNK_DROP(print_arg2); SNK_GC_WITH(print_text2);
+    py::print(print_text2, print_arg3);  SNK_CHECK_GC(77);
+    list<Unit*> units{py::init_fresh(py::make<Unit>(), "u"),
+            py::init_fresh(py::make<Tank>(), "t", 9)};  SNK_KEEP(units);
     for (Unit* u : units) {  SNK_KEEP(u); SNK_GC_POLL(79);
         // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u,
         //         "LIMIT"), getattr(u, "armor", -1))
         str print_arg1_2 = py::type_attr_name(py::type_of(u));  SNK_KEEP(print_arg1_2);
-        bool print_arg2_2 = u->eq_(py::init_rooted(tank_obj.make(), "t", 9));
+        bool print_arg2_2 = u->eq_(py::init_fresh(tank_obj.make(), "t", 9));
         Int value_1;  SNK_KEEP(value_1);
         if (py::is<Tank>(u)) {
             SNK_REQUIRE((py::attr_ok<Tank, Unit>(u, "armor")), 80);
@@ -180,18 +179,18 @@ void structural()
 // L85: def describe(s: Shape) -> str:
 SNK_SMALL str describe(Shape* s)
 {
-    SNK_DEF("describe", 85, str);  SNK_ROOTS(s, (str) value_1);
+    SNK_DEF("describe", 85, str);
 
-    if (py::is<Cube>(s)) {
+    if (py::is<Cube>(s)) {  SNK_ROOTS(s);
         // L88: return f"cube {s.side} x {s.depth}"
         str value_1 = py::format("cube ", static_cast<Cube*>(s)->side, " x ",
-                static_cast<Cube*>(s)->depth);  SNK_KEEP(value_1); SNK_CHECK_GC(88);
+                static_cast<Cube*>(s)->depth);  SNK_CHECK(88); SNK_GC_WITH(value_1);
         return value_1;
     }
-    if (py::is<Circle>(s)) {
+    if (py::is<Circle>(s)) {  SNK_ROOTS(s);
         return py::format("circle of radius ", static_cast<Circle*>(s)->r);
     }
-    if (py::is<Square>(s)) {
+    if (py::is<Square>(s)) {  SNK_ROOTS(s);
         return py::format("square of side ", static_cast<Square*>(s)->side);
     }
     return "some shape";
@@ -200,18 +199,18 @@ SNK_SMALL str describe(Shape* s)
 // L96: def exact(s: Shape) -> str:
 SNK_SMALL str exact(Shape* s)
 {
-    SNK_DEF("exact", 96, str);  SNK_ROOTS(s, (str) value_1);
+    SNK_DEF("exact", 96, str);
 
-    if (py::type_of(s) == &Square::descriptor) {
+    if (py::type_of(s) == &Square::descriptor) {  SNK_ROOTS(s);
         return py::format("exactly a square, side ", static_cast<Square*>(s)->side);
     }
-    if (py::type_of(s) == &Cube::descriptor) {
+    if (py::type_of(s) == &Cube::descriptor) {  SNK_ROOTS(s);
         // L101: return "exactly a cube, depth " + str(s.depth)
         str value_1 = py::format("exactly a cube, depth ", static_cast<Cube*>(s)->depth);
-                SNK_KEEP(value_1); SNK_CHECK_GC(101);
+                SNK_CHECK(101); SNK_GC_WITH(value_1);
         return value_1;
     }
-    if (py::type_of(s) != &Circle::descriptor) {
+    if (py::type_of(s) != &Circle::descriptor) {  SNK_ROOTS(s);
         return "not a circle: " + py::type_attr_name(py::type_of(s));
     }
     return "a circle";
@@ -220,9 +219,9 @@ SNK_SMALL str exact(Shape* s)
 // L107: def either(s: Shape | None) -> str:
 SNK_SMALL str either(Shape* s)
 {
-    SNK_DEF("either", 107, str);  SNK_ROOTS(s);
+    SNK_DEF("either", 107, str);
 
-    if (py::is<Square>(s) || py::is<Cube>(s)) {
+    if (py::is<Square>(s) || py::is<Cube>(s)) {  SNK_ROOTS(s);
         return py::format("a square or a cube of side ", static_cast<Square*>(s)->side);
     }
     if (s == none) {
@@ -231,6 +230,7 @@ SNK_SMALL str either(Shape* s)
     if (!py::is<Circle>(s)) {
         return "another shape";
     }
+            SNK_ROOTS(s);
     return py::format("a circle of radius ", static_cast<Circle*>(s)->r);
 }
 
@@ -294,15 +294,12 @@ void main()
             (py::stack<Holder>) holder_obj_2, (py::stack<Holder>) holder_obj_3,
             (list<Shape*>) shapes, (Shape*) s, (str) describe_1, (str) exact_1,
             (const py::Descriptor*) print_arg0, (str) print_arg1, (str) print_arg2,
-            (str) print_arg3, (str) tmp_1, (str) either_2, (const py::Descriptor*) t,
-            (Square*) square_2, (Circle*) circle_2, (Circle*) circle_3,
+            (str) print_arg3, (str) tmp_1, (const py::Descriptor*) t,
             (const py::Descriptor*) print_arg0_2, (str) print_arg1_2,
-            (const py::Descriptor*) print_arg3_2, (str) print_arg5, (str) print_text0_2,
-            (str) print_text3, (const py::Descriptor*) print_arg1_3,
-            (const py::Descriptor*) print_arg2_3, (const py::Descriptor*) print_arg3_3,
-            (const py::Descriptor*) print_arg4_2, (const py::Descriptor*) print_arg5_2,
-            (str) print_text0_3, (str) print_text1, (str) print_text2, (str) print_text3_2,
-            (str) print_text4, (str) print_text5);
+            (const py::Descriptor*) print_arg3_2, (str) print_arg5,
+            (const py::Descriptor*) print_arg1_3, (const py::Descriptor*) print_arg2_3,
+            (const py::Descriptor*) print_arg3_3, (const py::Descriptor*) print_arg4_2,
+            (const py::Descriptor*) print_arg5_2);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
@@ -336,23 +333,20 @@ void main()
         py::print(py::format(tmp_1, " ", area_1));  SNK_DROP(tmp_1); SNK_CHECK(141);
     }
     // L142: print(either(None))
-    str either_2 = rtti::either(nullptr);  SNK_KEEP(either_2); SNK_CHECK_GC(142);
-    py::print(either_2);  SNK_DROP(either_2); SNK_CHECK_GC(142);
+    str either_2 = rtti::either(nullptr);  SNK_CHECK(142);
+    py::print(either_2);  SNK_CHECK_GC(142);
     const py::Descriptor* t = py::type_of(shapes.unchecked(1));  SNK_KEEP(t);
     py::print(t == &Square::descriptor, t == &Shape::descriptor,
             t == py::type_of(shapes.unchecked(2)), py::type_repr(t), py::type_repr(t));
             SNK_DROP(t); SNK_CHECK_GC(144);
     // L145: print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))),
     //         held(Holder(None)))
-    Square* square_2 = py::init(py::make<Square>(), 7.0);  SNK_KEEP(square_2); SNK_CHECK(145);
-    double held_1 = rtti::held(py::init(holder_obj.make(), square_2));
-            SNK_DROP(square_2); SNK_CHECK_GC(145);
-    Circle* circle_2 = py::init(py::make<Circle>(), 2.5);  SNK_KEEP(circle_2); SNK_CHECK(145);
-    double held_2 = rtti::held(py::init(holder_obj_1.make(), circle_2));
-            SNK_DROP(circle_2); SNK_CHECK_GC(145);
-    Circle* circle_3 = py::init(py::make<Circle>(), 0.5);  SNK_KEEP(circle_3); SNK_CHECK(145);
-    double held_3 = rtti::held(py::init(holder_obj_2.make(), circle_3));
-            SNK_DROP(circle_3); SNK_CHECK_GC(145);
+    Square* square_2 = py::init(py::make<Square>(), 7.0);  SNK_CHECK(145);
+    double held_1 = rtti::held(py::init(holder_obj.make(), square_2));  SNK_CHECK_GC(145);
+    Circle* circle_2 = py::init(py::make<Circle>(), 2.5);  SNK_CHECK(145);
+    double held_2 = rtti::held(py::init(holder_obj_1.make(), circle_2));  SNK_CHECK_GC(145);
+    Circle* circle_3 = py::init(py::make<Circle>(), 0.5);  SNK_CHECK(145);
+    double held_3 = rtti::held(py::init(holder_obj_2.make(), circle_3));  SNK_CHECK_GC(145);
     double held_4 = rtti::held(py::init(holder_obj_3.make(), nullptr));  SNK_CHECK_GC(145);
     py::print(held_1, held_2, held_3, held_4);  SNK_GC();
     py::print(shapes.unchecked(2) != none, py::is<Square>(shapes.unchecked(2)));
@@ -373,13 +367,12 @@ void main()
     bool print_arg4 = &Color_type_ == &Color_type_;
     str print_arg5 = py::type_attr_name(&Color_type_);  SNK_KEEP(print_arg5); SNK_GC();
     str print_text0_2 = py::type_repr(print_arg0_2);
-            SNK_KEEP(print_text0_2); SNK_DROP(print_arg0_2); SNK_GC();
+            SNK_DROP(print_arg0_2); SNK_GC_WITH(print_text0_2);
     py::print_with(" ", " ", print_text0_2, print_arg1_2, print_arg2_2);
-            SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(154);
+            SNK_DROP(print_arg1_2); SNK_CHECK_GC(154);
     str print_text3 = py::type_repr(print_arg3_2);
-            SNK_KEEP(print_text3); SNK_DROP(print_arg3_2); SNK_GC();
-    py::print(print_text3, print_arg4, print_arg5);
-            SNK_DROP(print_arg5, print_text3); SNK_CHECK_GC(154);
+            SNK_DROP(print_arg3_2); SNK_GC_WITH(print_text3);
+    py::print(print_text3, print_arg4, print_arg5);  SNK_DROP(print_arg5); SNK_CHECK_GC(154);
     // L155: print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int,
     //         type(n) is int)
     const py::Descriptor* print_arg0_3 = &py::int_type;
@@ -390,23 +383,23 @@ void main()
     const py::Descriptor* print_arg5_2 = &py::none_type;  SNK_KEEP(print_arg5_2);
     bool print_arg6 = &py::bool_type == &py::int_type;
     bool print_arg7 = &py::int_type == &py::int_type;
-    str print_text0_3 = py::type_repr(print_arg0_3);  SNK_KEEP(print_text0_3); SNK_GC();
-    py::print_with(" ", " ", print_text0_3);  SNK_DROP(print_text0_3); SNK_CHECK_GC(155);
+    str print_text0_3 = py::type_repr(print_arg0_3);  SNK_GC_WITH(print_text0_3);
+    py::print_with(" ", " ", print_text0_3);  SNK_CHECK_GC(155);
     str print_text1 = py::type_repr(print_arg1_3);
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1_3); SNK_GC();
-    py::print_with(" ", " ", print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(155);
+            SNK_DROP(print_arg1_3); SNK_GC_WITH(print_text1);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(155);
     str print_text2 = py::type_repr(print_arg2_3);
-            SNK_KEEP(print_text2); SNK_DROP(print_arg2_3); SNK_GC();
-    py::print_with(" ", " ", print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(155);
+            SNK_DROP(print_arg2_3); SNK_GC_WITH(print_text2);
+    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(155);
     str print_text3_2 = py::type_repr(print_arg3_3);
-            SNK_KEEP(print_text3_2); SNK_DROP(print_arg3_3); SNK_GC();
-    py::print_with(" ", " ", print_text3_2);  SNK_DROP(print_text3_2); SNK_CHECK_GC(155);
+            SNK_DROP(print_arg3_3); SNK_GC_WITH(print_text3_2);
+    py::print_with(" ", " ", print_text3_2);  SNK_CHECK_GC(155);
     str print_text4 = py::type_repr(print_arg4_2);
-            SNK_KEEP(print_text4); SNK_DROP(print_arg4_2); SNK_GC();
-    py::print_with(" ", " ", print_text4);  SNK_DROP(print_text4); SNK_CHECK_GC(155);
+            SNK_DROP(print_arg4_2); SNK_GC_WITH(print_text4);
+    py::print_with(" ", " ", print_text4);  SNK_CHECK_GC(155);
     str print_text5 = py::type_repr(print_arg5_2);
-            SNK_KEEP(print_text5); SNK_DROP(print_arg5_2); SNK_GC();
-    py::print(print_text5, print_arg6, print_arg7);  SNK_DROP(print_text5); SNK_CHECK_GC(155);
+            SNK_DROP(print_arg5_2); SNK_GC_WITH(print_text5);
+    py::print(print_text5, print_arg6, print_arg7);  SNK_CHECK_GC(155);
     py::print("Shape", "Cube", "__main__");  SNK_GC();
     rtti::structural();  SNK_CHECK(157);
 }

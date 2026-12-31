@@ -52,12 +52,11 @@ Int Grid::_cached_infer_cached_4_Grid_paths(Int r, Int c)
 // L21: cache def paths(self, r, c):
 SNK_SMALL Int Grid::paths(Int r, Int c)
 {
-    SNK_DEF("paths", 21, Int);  SNK_ROOTS((Int) cached_GridZd_paths_1);
+    SNK_DEF("paths", 21, Int);
 
     // L21: cache
-
     Int cached_GridZd_paths_1 = infer_cached::snk_h_cached_GridZd_paths(4, this, r, c);
-            SNK_KEEP(cached_GridZd_paths_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(cached_GridZd_paths_1);
     return cached_GridZd_paths_1;
 }
 
@@ -71,14 +70,14 @@ Int _decorated_fib(Int n)
     SNK_DEF_RECURSIVE("fib", 6, Int);
 
     // L8: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) cached_fib_1);
+    Int value_1;
     if (n < 2) {
-        value_1 = n;  SNK_KEEP(value_1);
-    } else {
+        value_1 = n;
+    } else {  SNK_ROOTS(n, value_1, (Int) cached_fib_1);
         Int cached_fib_1 = infer_cached::snk_h_cached_fib(2, n - 1);
                 SNK_KEEP(cached_fib_1); SNK_CHECK_GC(8);
         Int cached_fib_2 = infer_cached::snk_h_cached_fib(2, n - 2);  SNK_CHECK(8);
-        value_1 = cached_fib_1 + cached_fib_2;  SNK_KEEP(value_1);
+        value_1 = cached_fib_1 + cached_fib_2;
     }
     return value_1;
 }
@@ -127,19 +126,17 @@ Int snk_h_value_fib(Int n)
 // L6: def fib(n):
 SNK_SMALL Int fib(Int n)
 {
-    SNK_DEF("fib", 6, Int);  SNK_ROOTS((Int) cached_fib_1);
+    SNK_DEF("fib", 6, Int);
 
     // L6: cache
-
-    Int cached_fib_1 = infer_cached::snk_h_cached_fib(2, n);
-            SNK_KEEP(cached_fib_1); SNK_CHECK_GC(6);
+    Int cached_fib_1 = infer_cached::snk_h_cached_fib(2, n);  SNK_CHECK(6);
     return cached_fib_1;
 }
 
 // L6: def fib(n):
 ::snk::functools::CacheInfo* snk_h_info_fib()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(), infer_cached::snk_h_hits_fib,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), infer_cached::snk_h_hits_fib,
             infer_cached::snk_h_misses_fib, Optional<Int>{py::nothing},
             py::len(infer_cached::snk_h_cache_fib));
 }
@@ -177,13 +174,13 @@ str snk_h_cached_join(Int how, str a, str b)
     SNK_LIB_FRAME(str);
 
     std::tuple<Int, str, str> key = std::tuple<Int, str, str>{how, a, b};
-    str result;  SNK_ROOTS_IN(py::ctx(), a, b, key, result);
+    str result;  SNK_ROOTS_IN(py::ctx(), a, b, key, (str) result);
 
     if (infer_cached::snk_h_cache_join.contains(key)) {
         infer_cached::snk_h_hits_join += 1;
         infer_cached::snk_h_hits_join = py::stored_global<Int>(infer_cached::snk_h_hits_join);
 
-        result = infer_cached::snk_h_cache_join.pop(key);  SNK_KEEP(result); SNK_CHECK(11);
+        result = infer_cached::snk_h_cache_join.pop(key);  SNK_CHECK(11);
 
         infer_cached::snk_h_cache_join.set(key, result);
 
@@ -219,19 +216,17 @@ str snk_h_value_join(str a, str b)
 // L11: che(maxsize=2) def join(a, b="x"):
 SNK_SMALL str join(str a, str b)
 {
-    SNK_DEF("join", 11, str);  SNK_ROOTS((str) cached_join_1);
+    SNK_DEF("join", 11, str);
 
     // L11: lru_cache(maxsize=2)
-
-    str cached_join_1 = infer_cached::snk_h_cached_join(3, a, b);
-            SNK_KEEP(cached_join_1); SNK_CHECK_GC(11);
+    str cached_join_1 = infer_cached::snk_h_cached_join(3, a, b);  SNK_CHECK(11);
     return cached_join_1;
 }
 
 // L11: he(maxsize=2) def join(a, b="x"):
 ::snk::functools::CacheInfo* snk_h_info_join()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(), infer_cached::snk_h_hits_join,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), infer_cached::snk_h_hits_join,
             infer_cached::snk_h_misses_join, Optional<Int>{py::some, 2},
             py::len(infer_cached::snk_h_cache_join));
 }
@@ -252,7 +247,7 @@ Int snk_h_cached_GridZd_paths(Int how, Grid* self, Int r, Int c)
     SNK_LIB_FRAME(Int);
 
     std::tuple<Int, Grid*, Int, Int> key = std::tuple<Int, Grid*, Int, Int>{how, self, r, c};
-            SNK_ROOTS_IN(py::ctx(), self, r, c, key, (Int) item_1);
+            SNK_ROOTS_IN(py::ctx(), self, r, c, key);
 
     if (infer_cached::snk_h_cache_GridZd_paths.contains(key)) {
         infer_cached::snk_h_hits_GridZd_paths += 1;
@@ -262,7 +257,6 @@ Int snk_h_cached_GridZd_paths(Int how, Grid* self, Int r, Int c)
         // L21: cache
         Int item_1{};
         SNK_REQUIRE(infer_cached::snk_h_cache_GridZd_paths.item(key, item_1), 21);
-                SNK_KEEP(item_1);
         return item_1;
     }
 
@@ -291,7 +285,7 @@ Int snk_h_value_GridZd_paths(Grid* self, Int r, Int c)
 // L21: def paths(self, r, c):
 ::snk::functools::CacheInfo* snk_h_info_GridZd_paths()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             infer_cached::snk_h_hits_GridZd_paths, infer_cached::snk_h_misses_GridZd_paths,
             Optional<Int>{py::nothing}, py::len(infer_cached::snk_h_cache_GridZd_paths));
 }

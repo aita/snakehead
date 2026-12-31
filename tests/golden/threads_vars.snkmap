@@ -46,49 +46,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_vars.cppm threads_vars.py
 36 9 class Note:
 48 49 class Base:
@@ -154,33 +154,33 @@ f 166 170 110 __init__
 f 174 181 113 run
 184 40 def say(text: str) -> None:
 188 41 with LOCK:
-191 42 OUT.append(text)
-l 190 192
-194 41 with LOCK:
-f 185 195 40 say
-198 45 def called() -> None:
-203 46 say(BY_CALL[0].text)
-f 199 206 45 called
-209 117 def by_field() -> str:
-214 118 return BY_FIELD[0].text
-f 210 217 117 by_field
-220 121 def by_argument() -> str:
-225 122 return BY_ARGUMENT[0].text
-f 221 228 121 by_argument
-231 125 def by_list() -> str:
-236 126 return BY_LIST[0].text
-f 232 239 125 by_list
-242 129 def by_held() -> str:
-247 130 return BY_HELD[0].text
-f 243 250 129 by_held
-253 133 def held(h: Holder) -> None:
-258 134 say(h.act())
-f 254 260 133 held
-263 137 def direct() -> None:
-268 138 say(DIRECT[0].text)
-271 139 called()
-f 264 272 137 direct
-275 142 def objects(b: Base, d: dict[Key, int], k: Key) -> None:
+192 42 OUT.append(text)
+l 191 193
+195 41 with LOCK:
+f 185 196 40 say
+199 45 def called() -> None:
+204 46 say(BY_CALL[0].text)
+f 200 207 45 called
+210 117 def by_field() -> str:
+215 118 return BY_FIELD[0].text
+f 211 218 117 by_field
+221 121 def by_argument() -> str:
+226 122 return BY_ARGUMENT[0].text
+f 222 229 121 by_argument
+232 125 def by_list() -> str:
+237 126 return BY_LIST[0].text
+f 233 240 125 by_list
+243 129 def by_held() -> str:
+248 130 return BY_HELD[0].text
+f 244 251 129 by_held
+254 133 def held(h: Holder) -> None:
+259 134 say(h.act())
+f 255 261 133 held
+264 137 def direct() -> None:
+269 138 say(DIRECT[0].text)
+272 139 called()
+f 265 273 137 direct
+276 142 def objects(b: Base, d: dict[Key, int], k: Key) -> None:
 281 143 say(b.act())
 283 144 d[Key(2)] = 5
 285 145 say(str(d.get(k, 0)))
@@ -188,19 +188,19 @@ f 264 272 137 direct
 292 147 say(k.shown)
 294 148 with k:
 l 294 295
-f 276 296 142 objects
+f 277 296 142 objects
 299 152 def callbacks(h: Holder, f: Callable[[], str], fs: list[Callable[[], str]]) -> None:
-305 153 say(h.act())
-308 154 say(f())
-310 155 for g in fs:
-312 156 say(g())
-f 300 315 152 callbacks
-318 163 def counted() -> int:
-322 164 n = 0
-325 165 for note in [x for x in BY_GENERATOR]:
+304 153 say(h.act())
+307 154 say(f())
+309 155 for g in fs:
+311 156 say(g())
+f 300 314 152 callbacks
+317 163 def counted() -> int:
+321 164 n = 0
+324 165 for note in [x for x in BY_GENERATOR]:
 336 166 n += len(note.text)
 338 167 return n
-f 319 339 163 counted
+f 318 339 163 counted
 341 172 xs.sort(key=lambda x: x * len(BY_KEY))
 347 170 def sorts() -> None:
 351 171 xs = [3, 1, 2]
@@ -208,7 +208,7 @@ f 319 339 163 counted
 354 173 say(f"{BY_KEY[0].text} {xs} {counted()}")
 f 348 362 170 sorts
 365 176 def tick() -> None:
-370 178 for note in WORLD:
+369 178 for note in WORLD:
 373 179 TICKS += len(note.text)
 376 180 LAST = note
 380 181 WORLD.append(Note(str(TICKS)))

@@ -31,11 +31,11 @@ SNK_SMALL void Item::init_(Int n)
 // L11: def show(item: Item) -> str:
 SNK_SMALL str show(Item* item)
 {
-    SNK_DEF("show", 11, str);  SNK_ROOTS(item, (str) value_1);
+    SNK_DEF("show", 11, str);  SNK_ROOTS(item);
 
     // L12: return f"item {item.n}"
     str value_1 = py::format("item ", item->n);
-            SNK_KEEP(value_1); SNK_DROP(item); SNK_CHECK_GC(12);
+            SNK_DROP(item); SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -46,10 +46,10 @@ void main()
 
     list<Item*> xs{py::init(py::make<Item>(), 1), py::init(py::make<Item>(), 2)};
     list<Item*> ys{py::init(py::make<Item>(), 3), py::init(py::make<Item>(), 4)};
-            SNK_ROOTS(xs, ys, (Item*) item, (py::shadow::ErasedWide) held, (Item*) item_item_1,
+    Item* item = nullptr;
+            SNK_ROOTS(xs, ys, item, (py::shadow::ErasedWide) held, (Item*) item_item_1,
                     (list<Item*>) value_1, (Item*) item_item_2, (py::shadow::ErasedWide) held_2,
                     (Item*) item_item_3, (py::shadow::ErasedWide) held_3, (str) name);
-    Item* item;
     {
         auto&& held = xs + ys;  SNK_KEEP(held); SNK_GC();
         for (Item* item_item_1 : held) {  SNK_KEEP(item_item_1); SNK_GC();

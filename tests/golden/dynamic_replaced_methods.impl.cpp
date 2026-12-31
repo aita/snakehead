@@ -71,8 +71,7 @@ SNK_SMALL Any Task::twice()
     SNK_FRAME(Any);
     SNK_ENTER();
     static constinit const py::dyn::Site site_total_1{"total"};
-    static constinit const py::dyn::Site site_total_2{"total"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_total_2{"total"};  SNK_ROOTS(this, (Any) tmp_1);
     // L12: return self.total() + self.total()
     Any tmp_1 = py::dyn::is_exactly_plainly<Task>(py::box(this))
             ? py::dyn::as_a<Task>(py::box(this))->total()
@@ -81,7 +80,7 @@ SNK_SMALL Any Task::twice()
     Any tmp_2 = py::dyn::is_exactly_plainly<Task>(py::box(this))
             ? py::dyn::as_a<Task>(py::box(this))->total()
             : py::dyn::callmethod(site_total_2, py::box(this), {});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_CHECK(12);
     return tmp_3;
 }
@@ -92,15 +91,15 @@ SNK_SMALL void Chosen::init_(Int fast)
     SNK_DEF("__init__", 29, void);
 
     static constinit const py::dyn::Site site_quick_1{"quick"};
-            SNK_ROOTS(this, fast, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
     if (fast != 0) {
         // L31: self.run = self.quick
-        Any snk_u = py::box(this);  SNK_KEEP(snk_u); SNK_GC();
-        Any snk_u_1 = py::box(str("run"));  SNK_KEEP(snk_u_1); SNK_GC();
+        Any snk_u = py::box(this);  SNK_GC_WITH(this, fast, snk_u);
+        Any snk_u_1 = py::box(str("run"));  SNK_GC_WITH(this, fast, snk_u, snk_u_1);
+                SNK_ROOTS(this, fast, snk_u, snk_u_1, (Any) tmp_1);
         Any tmp_1 = py::dyn::getattr(site_quick_1, py::box(this));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_1});
-                SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(31);
+                SNK_DROP(fast, snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(31);
     }
 }
 
@@ -137,12 +136,12 @@ SNK_SMALL Any Chosen::go()
     static constexpr py::Function fn_{"go", snk_file_, 39};
     SNK_FRAME(Any);
     SNK_ENTER();
-    static constinit const py::dyn::Site site_run_1{"run"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_run_1{"run"};  SNK_ROOTS(this);
     // L40: return self.run()
     Any tmp_1 = py::dyn::is_a_plainly<Chosen>(py::box(this))
             ? py::box(py::dyn::as_a<Chosen>(py::box(this))->run())
             : py::dyn::callmethod(site_run_1, py::box(this), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+            SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -181,15 +180,14 @@ SNK_SMALL Any Always::both()
     SNK_DEF("both", 63, Any);
 
     static constinit const py::dyn::Site site_step_1{"step"};
-    static constinit const py::dyn::Site site_make_1{"make"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_make_1{"make"};  SNK_ROOTS(this, (Any) tmp_1);
     // L64: return self.step(), self.make()
     Any tmp_1 = py::dyn::is_exactly_plainly<Always>(py::box(this))
             ? py::box(py::dyn::as_a<Always>(py::box(this))->step())
             : py::dyn::callmethod(site_step_1, py::box(this), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
     Any tmp_2 = py::dyn::callmethod(site_make_1, py::box(this), {});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
+            SNK_CHECK(64); SNK_GC_WITH(tmp_2);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
 }
 
@@ -220,7 +218,7 @@ Lengthy* Lengthy::reset()
 
     static constinit const py::dyn::Site site_show_1{"show"};  SNK_ROOTS(this, (Any) tmp_1);
     // L83: self.show = lambda: "shown"
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_15{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_15{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"Lengthy.reset.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
@@ -241,10 +239,10 @@ SNK_SMALL Any Kinds::named()
 {
     SNK_DEF("named", 96, Any);
 
-    static constinit const py::dyn::Site site_name_1{"__name__"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"__name__"};  SNK_ROOTS(this);
     // L97: return cls.__name__
     Any tmp_1 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
+            SNK_CHECK(97); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -261,13 +259,13 @@ SNK_SMALL Any Kinds::go()
 
     static constinit const py::dyn::Site site_plain_1{"plain"};
     static constinit const py::dyn::Site site_named_1{"named"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
     // L103: return self.plain(), self.named(), len(self)
     Any tmp_1 = py::dyn::callmethod(site_plain_1, py::box(this), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
     Any tmp_2 = py::dyn::callmethod(site_named_1, py::box(this), {});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(103);
-    Int tmp_3 = py::dyn::len(py::box(this));  SNK_KEEP(tmp_3); SNK_CHECK_GC(103);
+    Int tmp_3 = py::dyn::len(py::box(this));  SNK_CHECK(103); SNK_GC_WITH(tmp_3);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, py::box(tmp_3)});
 }
 
@@ -291,12 +289,12 @@ SNK_SMALL Any Kept::go()
     static constexpr py::Function fn_{"go", snk_file_, 120};
     SNK_FRAME(Any);
     SNK_ENTER();
-    static constinit const py::dyn::Site site_total_1{"total"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_total_1{"total"};  SNK_ROOTS(this);
     // L121: return self.total()
     Any tmp_1 = py::dyn::is_exactly_plainly<Kept>(py::box(this))
             ? py::box(py::dyn::as_a<Kept>(py::box(this))->total())
             : py::dyn::callmethod(site_total_1, py::box(this), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
+            SNK_CHECK(121); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -331,10 +329,10 @@ SNK_SMALL Any Base::go()
 {
     SNK_DEF("go", 140, Any);
 
-    static constinit const py::dyn::Site site_take_1{"take"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_take_1{"take"};  SNK_ROOTS(this);
     // L140: return self.take()
     Any tmp_1 = py::dyn::callmethod(site_take_1, py::box(this), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(140);
+            SNK_CHECK(140); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -347,15 +345,15 @@ SNK_SMALL str Base::take()
 // L143: def __init__(self):
 void K2::init_()
 {
-    SNK_DEF("__init__", 143, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 143, void);  SNK_ROOTS(this);
 
     // L143: self.take = lambda: "k2"
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_14{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"K2.__init__.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
+            SNK_CHECK(143); SNK_GC_WITH(tmp_1);
     this->take = py::stored<Any>(this, tmp_1);
 }
 
@@ -427,10 +425,10 @@ SNK_SMALL Any go(A* x)
 {
     SNK_DEF("go", 138, Any);
 
-    static constinit const py::dyn::Site site_run_1{"run"};  SNK_ROOTS(x, (Any) tmp_1);
+    static constinit const py::dyn::Site site_run_1{"run"};  SNK_ROOTS(x);
     // L138: return x.run()
     Any tmp_1 = py::dyn::callmethod(site_run_1, py::box(x), {});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(138);
+            SNK_DROP(x); SNK_CHECK(138); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -582,7 +580,7 @@ void snk_h_top()
                     (Any) held126_2, (Any) tmp_10, (Any) held145, (Any) held145_2, (Any) tmp_11,
                     (Any) held145_3, (Any) held146, (K2*) k2_1, (Any) held146_2, (Any) held146_3,
                     (Any) tmp_12);
-    dynamic_replaced_methods::patch(dynamic_replaced_methods::a, 7);  SNK_CHECK_GC(20);
+    dynamic_replaced_methods::patch(dynamic_replaced_methods::a, 7);  SNK_CHECK(20);
     // L21: print(a.total(), a.twice(), b.total(), b.twice())
     Any held21 = py::dyn::is_exactly_plainly<Task>(py::box(dynamic_replaced_methods::a))
             ? static_cast<Task*>(dynamic_replaced_methods::a)->total()
@@ -604,7 +602,7 @@ void snk_h_top()
     // L22: setattr(b, "total", lambda: 1.5)
     Any snk_u = py::box(dynamic_replaced_methods::b);  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(str("total"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -677,8 +675,7 @@ void snk_h_top()
 
     Any held48 = py::box(comp);  SNK_KEEP(held48); SNK_GC();
 
-    Chosen* chosen_1 = py::init_rooted(py::make<Chosen>(), 1);
-            SNK_KEEP(chosen_1); SNK_CHECK_GC(48);
+    Chosen* chosen_1 = py::init_rooted(py::make<Chosen>(), 1);  SNK_KEEP(chosen_1); SNK_CHECK(48);
     Any held48_2 = py::dyn::is_a_plainly<Chosen>(py::box(chosen_1))
             ? py::box(static_cast<Chosen*>(chosen_1)->run())
             : py::dyn::callmethod(site_run_1, py::box(chosen_1), {});
@@ -687,13 +684,13 @@ void snk_h_top()
     py::print_in_turn(held48, held48_2);  SNK_CHECK_GC(48);
 
     // L67: print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(67);
     Always* always_1 = py::init_rooted(py::make<Always>(), tmp_5);
-            SNK_KEEP(always_1); SNK_CHECK_GC(67);
+            SNK_KEEP(always_1); SNK_CHECK(67);
     Any held67 = py::dyn::is_exactly_plainly<Always>(py::box(always_1))
             ? static_cast<Always*>(always_1)->both()
             : py::dyn::callmethod(site_both_1, py::box(always_1), {});
@@ -708,7 +705,7 @@ void snk_h_top()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(67);
     Always* always_2 = py::init_rooted(py::make<Always>(), tmp_6);
-            SNK_KEEP(always_2); SNK_CHECK_GC(67);
+            SNK_KEEP(always_2); SNK_CHECK(67);
     Any snk_u_2 = py::box(always_2);  SNK_KEEP(snk_u_2); SNK_GC();
     Any held67_2 = py::dyn::callmethod(site_step_1, snk_u_2,
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
@@ -747,14 +744,14 @@ void snk_h_top()
 
     dynamic_replaced_methods::k = py::stored_global<Kinds*>(py::make<Kinds>());
     // L107: k.plain = lambda: 11
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_8 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_8); SNK_CHECK_GC(107);
     py::dyn::setattr(site_plain_1, py::box(dynamic_replaced_methods::k), tmp_8);  SNK_CHECK_GC(107);
     // L108: k.named = lambda: 12
-    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_9 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_4{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -795,7 +792,7 @@ void snk_h_top()
     Any held145 = dynamic_replaced_methods::go(py::make<A>());  SNK_KEEP(held145); SNK_CHECK(145);
     Any held145_2 = dynamic_replaced_methods::go(py::make<B>());
             SNK_KEEP(held145_2); SNK_CHECK(145);
-    Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
+    Any tmp_11 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_7{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -806,7 +803,7 @@ void snk_h_top()
     // L146: print(Base().go(), K2().go(), K3().go())
     Any held146 = py::dyn::callmethod(site_go_5, py::box(py::make<Base>()), {});
             SNK_KEEP(held146); SNK_CHECK_GC(146);
-    K2* k2_1 = py::init_rooted(py::make<K2>());  SNK_KEEP(k2_1); SNK_CHECK_GC(146);
+    K2* k2_1 = py::init_rooted(py::make<K2>());  SNK_KEEP(k2_1); SNK_CHECK(146);
     Any held146_2 = py::dyn::is_a_plainly<Base>(py::box(k2_1)) ? static_cast<Base*>(k2_1)->go()
             : py::dyn::callmethod(site_go_6, py::box(k2_1), {});
             SNK_KEEP(held146_2); SNK_CHECK_GC(146);
@@ -815,7 +812,7 @@ void snk_h_top()
     py::print_in_turn(held146, held146_2, held146_3);  SNK_CHECK_GC(146);
 
     // L155: print(go(Field(lambda: "held")))
-    Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_12{}),
+    Any tmp_12 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_12{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });

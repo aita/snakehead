@@ -195,11 +195,10 @@ void main()
                     (list<Int>) comp_3, (Int) elt_3, (Iterator<Int>*) generator_3, (Int) tmp_4,
                     (Int) v, (Iterator<Int>*) generator_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
                     (Int) sum_of_comp, (Int) elt_4, (Iterator<Int>*) tmp_8,
-                    (Iterator<Int>*) generator_5, (Any) snk_u_4, (Any) tmp_9, (Any) tmp_10,
-                    (Iterator<Int>*) k, (list<Int>) comp_4, (Int) elt_5,
-                    (Iterator<Int>*) generator_6, (list<Int>) comp_5, (Int) elt_6,
-                    (Iterator<Int>*) generator_7, (list<Int>) comp_6, (Int) elt_7,
-                    (Iterator<Int>*) generator_8);
+                    (Iterator<Int>*) generator_5, (Any) snk_u_4, (Any) tmp_9, (Iterator<Int>*) k,
+                    (list<Int>) comp_4, (Int) elt_5, (Iterator<Int>*) generator_6,
+                    (list<Int>) comp_5, (Int) elt_6, (Iterator<Int>*) generator_7,
+                    (list<Int>) comp_6, (Int) elt_7, (Iterator<Int>*) generator_8);
     Iterator<Int>* tmp_1 = py::map_iter(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     dynamic_map_function_stops::drain(tmp_1);  SNK_CHECK(33);
     // L34: drain(filter(keep, gen()))
@@ -274,11 +273,10 @@ void main()
             return py::box(f(a0_)); });  SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_9, py::box(list<Any>{py::box(Int(3)), py::box(Int(2))})});
-            SNK_KEEP(tmp_10);
             SNK_DROP(generator_1, generator_2, generator_3, generator_4, generator_5, m, comp);
             SNK_DROP(comp_2, comp_3, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_8, tmp_9); SNK_CHECK_GC(42);
-    bool tmp_11 = py::dyn::is_in(snk_u_4, tmp_10);  SNK_DROP(snk_u_4, tmp_10); SNK_CHECK(42);
+            SNK_DROP(tmp_3, tmp_8, tmp_9); SNK_CHECK(42); SNK_GC_WITH(tmp_10);
+    bool tmp_11 = py::dyn::is_in(snk_u_4, tmp_10);  SNK_DROP(snk_u_4); SNK_CHECK(42);
     py::print(sum_of_comp, tmp_11);  SNK_CHECK_GC(42);
     Iterator<Int>* k = py::filter_iter(dynamic_map_function_stops::keep,
             py::iter_list(list<Int>{1, 2, 3, 4, 6, 7}));  SNK_KEEP(k); SNK_CHECK_GC(43);
@@ -312,7 +310,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_map_function_stops::main();  SNK_CHECK_GC(47);
+    dynamic_map_function_stops::main();  SNK_CHECK(47);
 }
 
 // The module's initialisation (dynamic_map_function_stops.py's top): it runs once, at the first

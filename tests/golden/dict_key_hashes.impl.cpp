@@ -73,21 +73,15 @@ void main()
 
     dict<Key*, Int> d;
     list<Key*> comp;
-            SNK_ROOTS(d, comp, (list<Key*>) keys, (Int) item_3, (Optional<Int>) tmp_2,
-                    (Key*) target_1, (Int) item_6, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
-                    (dict<Key*, Int>) c, (set<Key*>) s, (set<Key*>) tmp_7, (set<Key*>) value_1,
-                    (set<Key*>) t, (Int) tmp_8, (set<Key*>) value_2, (Int) tmp_9,
-                    (set<Key*>) value_3, (dict<Key*, Int>) f, (Int) tmp_11, (list<Int>) comp_2,
-                    (Key*) q);
-    for (std::int64_t i_2 = 0; i_2 < 20; ) {  SNK_GC_POLL(38);
+    for (std::int64_t i_2 = 0; i_2 < 20; ) {  SNK_GC_WITH(d, comp); SNK_POLL(38);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 20, 1);
-        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(d, comp);
             comp.append(py::init(py::make<Key>(), py::small(i_2)));  SNK_CHECK(38);
         }
     }
-    list<Key*> keys = comp;  SNK_KEEP(keys); SNK_DROP(comp);
+    list<Key*> keys = comp;
     std::int64_t i;
-    for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
+    for (std::int64_t i = 0; i < 20; i++) {  SNK_GC_WITH(d, comp, keys);
         // L40: d[keys[i]] = i
         Key* item_1 = nullptr;
         SNK_REQUIRE(keys.item(i, item_1), 40);
@@ -98,6 +92,9 @@ void main()
     Key* item_2 = nullptr;
     SNK_REQUIRE(keys.item(3, item_2), 42);
     Int item_3{};
+            SNK_ROOTS(d, keys, item_3, (Optional<Int>) tmp_2, (Key*) target_1, (Int) item_6,
+                    (Int) tmp_3, (Int) tmp_4, (set<Key*>) s, (set<Key*>) tmp_7, (set<Key*>) t,
+                    (Int) tmp_8, (Int) tmp_9, (dict<Key*, Int>) f);
     SNK_REQUIRE(d.item(item_2, item_3), 42);  SNK_KEEP(item_3); SNK_GC();
     Key* item_4 = nullptr;
     SNK_REQUIRE(keys.item(4, item_4), 42);
@@ -129,27 +126,27 @@ void main()
     Int tmp_4 = d.setdefault(item_9, 0);  SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
     Key* item_10 = nullptr;
     SNK_REQUIRE(keys.item(6, item_10), 48);
-    Int tmp_5 = d.setdefault(item_10, 0);  SNK_KEEP(tmp_5); SNK_CHECK_GC(48);
+    Int tmp_5 = d.setdefault(item_10, 0);  SNK_CHECK(48); SNK_GC_WITH(tmp_5);
     py::print(tmp_3, tmp_4, tmp_5);  SNK_CHECK_GC(48);
     dict_key_hashes::counts("pop, setdefault");  SNK_CHECK(49);
-    dict<Key*, Int> c = d.copy();  SNK_KEEP(c); SNK_DROP(d); SNK_CHECK_GC(50);
+    dict<Key*, Int> c = d.copy();  SNK_DROP(d); SNK_CHECK(50); SNK_GC_WITH(c);
     dict_key_hashes::counts("copy");  SNK_CHECK(51);
     // L52: print(len(c))
-    Int tmp_6 = py::len(c);  SNK_DROP(c); SNK_CHECK(52);
+    Int tmp_6 = py::len(c);  SNK_CHECK(52);
     py::print(tmp_6);  SNK_GC();
     set<Key*> s = py::set_of(keys);  SNK_KEEP(s); SNK_DROP(keys); SNK_CHECK_GC(53);
     dict_key_hashes::counts("set");  SNK_CHECK(54);
     // L55: t = s | {Key(50)}
     set<Key*> tmp_7 = set<Key*>{py::init(py::make<Key>(), 50)};  SNK_KEEP(tmp_7); SNK_CHECK(55);
-    set<Key*> value_1 = s | tmp_7;  SNK_KEEP(value_1); SNK_DROP(tmp_7); SNK_CHECK_GC(55);
-    set<Key*> t = value_1;  SNK_KEEP(t); SNK_DROP(value_1);
+    set<Key*> value_1 = s | tmp_7;  SNK_DROP(tmp_7); SNK_CHECK(55); SNK_GC_WITH(value_1);
+    set<Key*> t = value_1;  SNK_KEEP(t);
     dict_key_hashes::counts("union");  SNK_CHECK(56);
     // L57: print(len(t), len(s & t), len(t - s))
     Int tmp_8 = py::len(t);  SNK_KEEP(tmp_8); SNK_CHECK(57);
-    set<Key*> value_2 = s & t;  SNK_KEEP(value_2); SNK_CHECK_GC(57);
-    Int tmp_9 = py::len(value_2);  SNK_KEEP(tmp_9); SNK_DROP(value_2); SNK_CHECK(57);
-    set<Key*> value_3 = t - s;  SNK_KEEP(value_3); SNK_DROP(s, t); SNK_CHECK_GC(57);
-    Int tmp_10 = py::len(value_3);  SNK_DROP(value_3); SNK_CHECK(57);
+    set<Key*> value_2 = s & t;  SNK_CHECK(57); SNK_GC_WITH(value_2);
+    Int tmp_9 = py::len(value_2);  SNK_KEEP(tmp_9); SNK_CHECK(57);
+    set<Key*> value_3 = t - s;  SNK_DROP(s, t); SNK_CHECK(57); SNK_GC_WITH(value_3);
+    Int tmp_10 = py::len(value_3);  SNK_CHECK(57);
     py::print(tmp_8, tmp_9, tmp_10);  SNK_GC();
     dict_key_hashes::counts("ops");  SNK_CHECK(58);
     dict_key_hashes::LOG->hashes = 0;
@@ -167,13 +164,13 @@ void main()
     }
     dict_key_hashes::LOG->fail_at = -1;
     // L69: print(len(f), [q.n for q in f])
-    Int tmp_11 = py::len(f);  SNK_KEEP(tmp_11); SNK_CHECK(69);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (Key* q : f) {  SNK_KEEP(q); SNK_GC_POLL(69);
+    Int tmp_11 = py::len(f);  SNK_CHECK(69);
+    list<Int> comp_2;
+    for (Key* q : f) {  SNK_GC_WITH(tmp_11, comp_2, q); SNK_POLL(69);
         comp_2.append(q->n);
     }
             SNK_DROP(f);
-    py::print(tmp_11, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(69);
+    py::print(tmp_11, comp_2);  SNK_CHECK_GC(69);
 }
 
 // dict_key_hashes.py's top, which the initialisation runs.
@@ -183,7 +180,7 @@ void snk_h_top()
 
     dict_key_hashes::LOG = py::stored_global<Log*>(py::init(py::make<Log>()));
 
-    dict_key_hashes::main();  SNK_CHECK_GC(72);
+    dict_key_hashes::main();  SNK_CHECK(72);
 }
 
 // The module's initialisation (dict_key_hashes.py's top): it runs once, at the first import of the

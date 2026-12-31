@@ -41,11 +41,11 @@ f 203 219 34 put
 227 46 return len(self.nodes)
 f 223 228 44 touch
 244 50 class Split:
-258 77 class Ends:
-272 96 class Pair:
-288 113 class Kept:
-300 143 class Shown:
-339 133 def read() -> list[int]:
+264 77 class Ends:
+278 96 class Pair:
+294 113 class Kept:
+306 143 class Shown:
+345 133 def read() -> list[int]:
 file value_classes_apart.impl.cpp value_classes_apart.py
 30 6 def __init__(self, n: int) -> None:
 32 7 self.n = n
@@ -86,62 +86,62 @@ f 109 123 62 longest
 131 74 return n
 f 127 132 72 step
 135 84 def ends(n: int) -> int:
-142 85 total = 0
-147 86 for i in range(n):
-161 87 e = Ends(Node(step(i)), None, step(i * 10))
-165 88 if e._last is None:
-166 89 total += e._first.n + e._n
-175 87 e = Ends(Node(step(i)), None, step(i * 10))
-179 88 if e._last is None:
-180 89 total += e._first.n + e._n
-186 90 return total
-f 136 187 84 ends
-190 105 def pair(n: int) -> Pair:
-194 106 return Pair([n], [n, n])
-f 191 195 105 pair
-198 109 def passed(p: Pair) -> int:
-200 110 return len(p.b)
-204 118 def kept(n: int) -> Kept:
-208 119 return Kept([n])
-f 205 209 118 kept
-211 133 def read() -> list[int]:
-213 134 return m.xs
-217 122 def objects() -> None:
-224 123 p = pair(1)
-225 124 print(passed(p), p.a)
-226 125 q = p.swapped()
-228 126 print(q.a, q.b)
-229 127 k = kept(1)
-230 128 k.xs = [5]
-231 129 print(k.xs)
-232 130 f = kept
-233 131 m = kept(2)
-235 133 def read() -> list[int]:
-238 136 print(f(3).xs, read())
-242 137 last = kept(0)
-243 138 for i in range(3):
-246 139 print(last.xs)
-247 140 last = kept(i)
-f 218 250 122 objects
-253 151 def shown() -> Shown:
-257 152 return Shown([1])
-f 254 258 151 shown
-261 155 def main() -> None:
-273 156 t: Table[str] = Table()
-275 157 print(t.put(1, "a"), t.put(2, "b"), t.put(1, "c"), t.touch(2, "d"), t.touch(3, "e"))
-284 158 print(t.values, t.nodes[0].next is t.nodes[1])
-292 159 u: Table[float] = Table()
-294 160 print(u.put(1, 1.5), u.put(1, 2.5))
-299 161 print(longest(["a", "ccc", "bb"]))
-301 162 try:
-302 163 s = split([])
-304 164 print(s.head)
-l 302 305
-307 166 print(x)
-l 306 309
-311 167 print(ends(3))
-313 168 objects()
-315 169 print(shown(), [shown()])
-f 262 320 155 main
-323 172 main()
-f 324 328 1 <module>
+140 85 total = 0
+145 86 for i in range(n):
+157 87 e = Ends(Node(step(i)), None, step(i * 10))
+161 88 if e._last is None:
+162 89 total += e._first.n + e._n
+171 87 e = Ends(Node(step(i)), None, step(i * 10))
+175 88 if e._last is None:
+176 89 total += e._first.n + e._n
+181 90 return total
+f 136 182 84 ends
+185 105 def pair(n: int) -> Pair:
+189 106 return Pair([n], [n, n])
+f 186 190 105 pair
+193 109 def passed(p: Pair) -> int:
+195 110 return len(p.b)
+199 118 def kept(n: int) -> Kept:
+203 119 return Kept([n])
+f 200 204 118 kept
+206 133 def read() -> list[int]:
+208 134 return m.xs
+212 122 def objects() -> None:
+220 123 p = pair(1)
+221 124 print(passed(p), p.a)
+222 125 q = p.swapped()
+224 126 print(q.a, q.b)
+225 127 k = kept(1)
+226 128 k.xs = [5]
+227 129 print(k.xs)
+228 130 f = kept
+229 131 m = kept(2)
+231 133 def read() -> list[int]:
+234 136 print(f(3).xs, read())
+238 137 last = kept(0)
+239 138 for i in range(3):
+242 139 print(last.xs)
+243 140 last = kept(i)
+f 213 246 122 objects
+249 151 def shown() -> Shown:
+253 152 return Shown([1])
+f 250 254 151 shown
+257 155 def main() -> None:
+268 156 t: Table[str] = Table()
+270 157 print(t.put(1, "a"), t.put(2, "b"), t.put(1, "c"), t.touch(2, "d"), t.touch(3, "e"))
+279 158 print(t.values, t.nodes[0].next is t.nodes[1])
+287 159 u: Table[float] = Table()
+289 160 print(u.put(1, 1.5), u.put(1, 2.5))
+294 161 print(longest(["a", "ccc", "bb"]))
+296 162 try:
+297 163 s = split([])
+299 164 print(s.head)
+l 297 300
+302 166 print(x)
+l 301 304
+306 167 print(ends(3))
+308 168 objects()
+310 169 print(shown(), [shown()])
+f 258 315 155 main
+318 172 main()
+f 319 323 1 <module>

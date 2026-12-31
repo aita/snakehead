@@ -86,9 +86,8 @@ SNK_SMALL Optional<double> maybe(Int n)
 void main()
 {
     SNK_DEF("main", 38, void);
-    SNK_ROOTS((py::stack<Mover>) mover_obj, (Mover*) m, (list<double>) xs, (list<double>) comp,
-            (Body*) b, (Optional<double>) maybe_1, (Optional<double>) maybe_2,
-            (std::pair<double, double>) t);
+    SNK_ROOTS((py::stack<Mover>) mover_obj, (list<double>) xs, (Body*) b,
+            (Optional<double>) maybe_1, (Optional<double>) maybe_2, (std::pair<double, double>) t);
 
     py::stack<Mover> mover_obj;  SNK_KEEP(mover_obj);
     double x = 2.0;
@@ -99,21 +98,21 @@ void main()
     double half_1 = int_to_float::half(0);  SNK_CHECK(41);
     double half_2 = int_to_float::half(5);  SNK_CHECK(41);
     py::print(x, snk_u, snk_u_1, half_1 + 0.0, half_2);  SNK_GC();
-    Mover* m = py::init(mover_obj.make(), 1.0, 0.0);  SNK_KEEP(m); SNK_GC();
+    Mover* m = py::init(mover_obj.make(), 1.0, 0.0);  SNK_GC();
     m->step(1.0);
     m->step(0.5);
-    py::print(m->x + 0.0, m->y * 1.0, m->vx * 1.0);  SNK_DROP(m); SNK_GC();
+    py::print(m->x + 0.0, m->y * 1.0, m->vx * 1.0);  SNK_GC();
     list<double> xs{1.0, 2.5, 3.0};  SNK_KEEP(xs);
     xs.append(4.0);
     xs.set_unchecked(0, 7.0);
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
     double snk_u_2 = py::list_fsum(xs, 0.0);  SNK_GC();
-    list<double> comp = list<double>::with_room(py::room_of(xs));  SNK_KEEP(comp);
-    for (double v : xs) {  SNK_GC_POLL(49);
+    list<double> comp = list<double>::with_room(py::room_of(xs));
+    for (double v : xs) {  SNK_GC_WITH(comp); SNK_POLL(49);
         comp.append(v * 1.0);
     }
             SNK_DROP(xs);
-    py::print(snk_u_2, comp);  SNK_DROP(comp); SNK_GC();
+    py::print(snk_u_2, comp);  SNK_GC();
     dict<str, double> d = dict<str, double>{{"a", 1.0}};
     d.set("b", 2.0);
     // L52: print(d["a"] + d["b"] + 0.0)
@@ -122,11 +121,10 @@ void main()
     double item_2{};
     SNK_REQUIRE(d.item("b", item_2), 52);
     py::print(item_1 + item_2 + 0.0);  SNK_GC();
-    Body* b = py::init_rooted(py::make<Body>(), 5.0, Optional<double>{py::nothing});
-            SNK_KEEP(b); SNK_GC();
-    py::print(b->mass * 1.0, py::init_rooted(py::make<Body>(), 1.0,
+    Body* b = py::init_fresh(py::make<Body>(), 5.0, Optional<double>{py::nothing});  SNK_KEEP(b);
+    py::print(b->mass * 1.0, py::init_fresh(py::make<Body>(), 1.0,
             Optional<double>{py::nothing})->mass + 0.0,
-            py::init_rooted(py::make<Body>(), 2.0, Optional<double>{py::some, 3.0})->drag != none);
+            py::init_fresh(py::make<Body>(), 2.0, Optional<double>{py::some, 3.0})->drag != none);
             SNK_DROP(b); SNK_GC();
     // L55: print(maybe(-1), maybe(4) is None)
     Optional<double> maybe_1 = int_to_float::maybe(-1);  SNK_KEEP(maybe_1); SNK_CHECK(55);

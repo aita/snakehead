@@ -42,9 +42,9 @@ SNK_SMALL Any either(Any a, Any b)
     }
     static constexpr py::Function fn_{"either", snk_file_, 13};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L14: return a | b
-    Any tmp_1 = py::dyn::bit_or(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::dyn::bit_or(a, b);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -52,11 +52,10 @@ SNK_SMALL Any either(Any a, Any b)
 SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("of", 17, Any);
-    SNK_ROOTS(t, (Any) args, (Any) value_1, (Int) tmp_1, (Any) value_2, (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
-    Any value_1;  SNK_KEEP(value_1);
-    bool quick_1 = false;
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(t, _dyn_args, args);
+    Any value_1;
+    bool quick_1 = false;  SNK_ROOTS(t, args, (Any) value_1, (Int) tmp_1);
     while (!quick_1) {
         std::int64_t size_1 = 0;
         if (!py::dyn::quick_length(args, size_1))
@@ -100,15 +99,15 @@ SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
             SNK_KEEP(value_1); SNK_GC();
     if (!quick_1) {
         Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(18);
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         if (tmp_1 != 1) {
-            value_2 = args;  SNK_KEEP(value_2);
+            value_2 = args;
         } else {
-            Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-            value_2 = tmp_2;  SNK_KEEP(value_2); SNK_DROP(tmp_2);
+            Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(18); SNK_GC_WITH(tmp_2);
+            value_2 = tmp_2;
         }
         Any tmp_3 = py::dyn::getitem(t, value_2);  SNK_CHECK(18);
-        value_1 = tmp_3;  SNK_KEEP(value_1); SNK_CHECK(18);
+        value_1 = tmp_3;  SNK_CHECK(18);
     }
     return value_1;
 }
@@ -116,15 +115,16 @@ SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
 // L21: def says(f, *args):
 void says(Any f, tuple_of<Any> _dyn_args)
 {
-    SNK_DEF("says", 21, void);  SNK_ROOTS(f, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("says", 21, void);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
+            SNK_ROOTS(f, _dyn_args, args, (Any) tmp_1);
     SNK_TRY {
         // L23: print(f(*args))
         Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(23);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(23);
+                SNK_CHECK(23); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(23);
         py::print(tmp_3);  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(25);

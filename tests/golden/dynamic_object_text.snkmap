@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file dynamic_object_text.cppm dynamic_object_text.py
 29 4 class V:
 48 7 class D:
-71 11 class E:
+76 11 class E:
 file dynamic_object_text.impl.cpp dynamic_object_text.py
 g 27
 33 5 def __init__(self, x): self.x = x

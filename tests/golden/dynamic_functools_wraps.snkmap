@@ -22,7 +22,7 @@ g 99
 115 15 _missing = object()
 118 18 def reduce(function, iterable, initial=_missing, /):
 122 35 _kwd_mark = (object(),)
-129 0 
+128 0 
 file dynamic_functools_wraps.cppm dynamic_functools_wraps.py
 26 13 class M:
 47 5 @functools.wraps(f)
@@ -47,35 +47,35 @@ f 48 68 4 log
 85 10 def plain(x): return x
 94 14 @log
 f 95 111 14 go
-g 127
-128 14 @log
-f 115 132 14 <class>M
-138 18 @log
-143 21 return f(f(x))
-f 139 146 18 w
-149 17 def twice(f):
-153 18 @log
-159 19 @functools.wraps(f)
-g 166
-167 19 @functools.wraps(f)
-171 18 @log
-172 22 return w
-f 150 173 17 twice
-180 24 @log
-198 25 def fact(n): return 1 if n < 2 else n * fact(n - 1)
-f 181 212 24 fact
-219 29 def late(x):
-221 30 return x
-225 33 def bare(*a):
-230 34 return a
-f 226 231 33 bare
-233 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
-f 234 240 23 <lambda>
-242 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-g 253
-254 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-f 243 257 38 <lambda>
-265 3 import functools
+g 129
+130 14 @log
+f 115 134 14 <class>M
+140 18 @log
+145 21 return f(f(x))
+f 141 148 18 w
+151 17 def twice(f):
+155 18 @log
+161 19 @functools.wraps(f)
+g 168
+169 19 @functools.wraps(f)
+172 18 @log
+173 22 return w
+f 152 174 17 twice
+181 24 @log
+199 25 def fact(n): return 1 if n < 2 else n * fact(n - 1)
+f 182 213 24 fact
+220 29 def late(x):
+222 30 return x
+226 33 def bare(*a):
+231 34 return a
+f 227 232 33 bare
+234 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+f 235 241 23 <lambda>
+243 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 254
+255 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+f 244 258 38 <lambda>
+266 3 import functools
 298 0 
 306 8 @log
 g 312
@@ -113,7 +113,7 @@ g 484
 485 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
 g 492
 493 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-f 266 504 1 <module>
-508 3 import functools
-g 565
-566 3 import functools
+f 267 503 1 <module>
+507 3 import functools
+g 564
+565 3 import functools

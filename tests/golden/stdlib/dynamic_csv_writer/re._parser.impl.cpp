@@ -67,23 +67,20 @@ void Tokenizer::_advance()
     str item_1{};
     SNK_REQUIRE(this->string.item(index, item_1), 378);
     str char_ = item_1;
-            SNK_ROOTS_IN(py::ctx(), this, index, item_1, char_, (std::variant<bytes, str>) value_1,
-                    (std::variant<bytes, str>) pattern);
     if (char_ == "\\") {
-        index += 1;  SNK_KEEP(index);
+        index += 1;
         if (index >= py::len(this->string)) {
             // L382: pattern: str | bytes = self.string if self.istext else
             //         self.string.encode("latin-1")
-            std::variant<bytes, str> value_1;  SNK_KEEP(value_1);
+            std::variant<bytes, str> value_1;
             if (this->istext) {
                 value_1 = std::variant<bytes, str>{std::in_place_index<1>, this->string};
-                        SNK_KEEP(value_1);
             } else {
                 bytes tmp_1 = py::encode_latin1(this->string);  SNK_CHECK(382);
                 value_1 = std::variant<bytes, str>{std::in_place_index<0>, tmp_1};
-                        SNK_KEEP(value_1);
             }
-            std::variant<bytes, str> pattern = value_1;  SNK_KEEP(pattern);
+            std::variant<bytes, str> pattern = value_1;
+                    SNK_ROOTS_IN(py::ctx(), this, index, item_1, char_, value_1, pattern);
             // L383: raise PatternError("bad escape (end of pattern)", pattern, len(self.string) -
             //         1)
             ::snk::re::_constants::PatternError* patternerror_1 =
@@ -92,11 +89,10 @@ void Tokenizer::_advance()
                     std::visit([](const auto& x) {
                      return std::variant<bytes, str, std::monostate>{
                     std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern),
-                    Optional<Int>{py::some, py::len(this->string).value() - 1});
-                    SNK_DROP(pattern, value_1); SNK_CHECK(383);
+                    Optional<Int>{py::some, py::len(this->string).value() - 1});  SNK_CHECK(383);
             SNK_RAISE(patternerror_1, 383);
         }
-        char_ = py::own::append(char_, char_room, this->string[index]);  SNK_KEEP(char_);
+        char_ = py::own::append(char_, char_room, this->string[index]);
     }
     this->index = py::small(index.value() + 1);
     this->next = py::stored<Optional<str>>(this,
@@ -106,9 +102,9 @@ void Tokenizer::_advance()
 // L388: def match(self, char: str) -> bool:
 SNK_SMALL bool Tokenizer::match(str char_)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, char_);
+    SNK_LIB_FRAME(bool);
 
-    if (this->next == char_) {
+    if (this->next == char_) {  SNK_ROOTS_IN(py::ctx(), this);
         _advance();  SNK_CHECK(390);
         return true;
     }
@@ -165,11 +161,9 @@ str Tokenizer::getwhile(Int n, str charset)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, charset, result, _from_1, _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
-        Int _big_1;  SNK_KEEP(_big_1);
+        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
+        Int _big_1;  SNK_ROOTS_IN(py::ctx(), this, charset, result, _range_1, _big_1);
         for (; _range_1.next(_big_1); ) {  SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1);
             if (!next_in(charset)) {
                 break;
@@ -178,7 +172,7 @@ str Tokenizer::getwhile(Int n, str charset)
             str take_1 = take();  SNK_CHECK(416);
             result = py::own::append(result, result_room, take_1);  SNK_KEEP(result);
         }
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, charset, result);
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
             if (!next_in(charset)) {
                 break;
@@ -249,9 +243,8 @@ SNK_SMALL void Tokenizer::seek(Int index)
 ::snk::re::_constants::PatternError* Tokenizer::error(str msg, Int offset)
 {
     SNK_LIB_FRAME(::snk::re::_constants::PatternError*);
-    SNK_ROOTS_IN(py::ctx(), this, msg, offset, (str) _ascii_1, (bytes) tmp_1);
 
-    if (!this->istext) {
+    if (!this->istext) {  SNK_ROOTS_IN(py::ctx(), this, offset, (str) _ascii_1, (bytes) tmp_1);
         // L445: return PatternError(_ascii(msg), self.string.encode("latin-1"), self.tell() -
         //         offset)
         str _ascii_1 = _parser::_ascii(msg);  SNK_KEEP(_ascii_1); SNK_CHECK(445);
@@ -259,10 +252,10 @@ SNK_SMALL void Tokenizer::seek(Int index)
         ::snk::re::_constants::PatternError* patternerror_1 =
                 py::init_rooted(py::make<::snk::re::_constants::PatternError>(), _ascii_1,
                 std::variant<bytes, str, std::monostate>{std::in_place_index<0>, tmp_1},
-                Optional<Int>{py::some, tell() - offset});
-                SNK_DROP(_ascii_1, tmp_1); SNK_CHECK(445);
+                Optional<Int>{py::some, tell() - offset});  SNK_CHECK(445);
         return patternerror_1;
     }
+            SNK_ROOTS_IN(py::ctx(), this, msg, offset);
     // L446: return PatternError(msg, self.string, self.tell() - offset)
     ::snk::re::_constants::PatternError* patternerror_2 =
             py::init_rooted(py::make<::snk::re::_constants::PatternError>(), msg,
@@ -282,7 +275,7 @@ void Tokenizer::checkgroupname(str name, Int offset)
         str _ascii_1 = _parser::_ascii(py::repr(name));  SNK_KEEP(_ascii_1); SNK_CHECK(450);
         ::snk::re::_constants::PatternError* error_1 =
                 error("bad character in group name " + _ascii_1, py::len(name) + offset);
-                SNK_DROP(_ascii_1); SNK_CHECK(450);
+                SNK_CHECK(450);
         SNK_RAISE(error_1, 450);
     }
     if (!name.isidentifier_()) {
@@ -374,7 +367,6 @@ Int _group_number(Tokenizer* source, str digits)
                 py::small(py::len(digits).value() + 1));  SNK_CHECK(955);
         SNK_RAISE(error_1, 955);
     }
-            SNK_DROP(digits, source);
     // L956: return int("0" + short)
     Int tmp_2 = py::parse_int("0" + short_);  SNK_CHECK(956);
     return tmp_2;
@@ -394,9 +386,8 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
 {
     SNK_LIB_FRAME(std::pair<list<str>, list<Int>>);
     SNK_ROOTS_IN(py::ctx(), source, groups, groupindex, (Tokenizer*) s, (list<str>) literals,
-            (list<Int>) indices, (list<str>) literal, (Optional<str>) this_, (char32_t) code_1,
-            (str) item_1, (str) c, (Int) index, (str) name, (str) take_1, (str) take_2, (Int) tmp_1,
-            (str) take_3, (char32_t) code_2, (str) take_4, (Int) value, (Int) char_, (str) value_1);
+            (list<Int>) indices, (list<str>) literal, (Optional<str>) this_, (str) c, (Int) index,
+            (str) name, (Int) value, (Int) char_, (str) value_1);
 
     Tokenizer* s = py::init_rooted(py::make<Tokenizer>(), source, istext);
             SNK_KEEP(s); SNK_DROP(source); SNK_CHECK(1066);
@@ -411,17 +402,16 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
         // L1074: if this[0] != "\\":
         //            literal.append(this)
         //            continue
-        char32_t code_1{};  SNK_KEEP(code_1);
+        char32_t code_1{};
         SNK_REQUIRE((*this_).code(0, code_1), 1074);
         if (code_1 != U'\\') {
             literal.append(*this_);
             continue;
         }
-                SNK_DROP(code_1);
         // L1077: c = this[1]
         str item_1{};
-        SNK_REQUIRE((*this_).item(1, item_1), 1077);  SNK_KEEP(item_1);
-        str c = item_1;  SNK_KEEP(c); SNK_DROP(item_1);
+        SNK_REQUIRE((*this_).item(1, item_1), 1077);
+        str c = item_1;  SNK_KEEP(c);
         Int index = -1;  SNK_KEEP(index);
         std::int64_t pos = 0;
         if (c == "g") {
@@ -451,20 +441,18 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
         } else if (c == "0") {
             if (s->next_in("01234567")) {
                 // L1094: this += s.take()
-                str take_1 = s->take();  SNK_KEEP(take_1); SNK_CHECK(1094);
-                this_ = Optional<str>{py::some, *this_ + take_1};
-                        SNK_KEEP(this_); SNK_DROP(take_1);
+                str take_1 = s->take();  SNK_CHECK(1094);
+                this_ = Optional<str>{py::some, *this_ + take_1};  SNK_KEEP(this_);
                 if (s->next_in("01234567")) {
                     // L1096: this += s.take()
-                    str take_2 = s->take();  SNK_KEEP(take_2); SNK_CHECK(1096);
-                    this_ = Optional<str>{py::some, *this_ + take_2};
-                            SNK_KEEP(this_); SNK_DROP(take_2);
+                    str take_2 = s->take();  SNK_CHECK(1096);
+                    this_ = Optional<str>{py::some, *this_ + take_2};  SNK_KEEP(this_);
                 }
             }
             // L1097: literal.append(chr(int(this[1:], 8) & 0xff))
             Int tmp_1 = py::parse_int_base(
                     (*this_).slice(1, py::int_constant<std::int64_t{9223372036854775807}>()), 8);
-                    SNK_KEEP(tmp_1); SNK_CHECK(1097);
+                    SNK_CHECK(1097);
             str tmp_2 = py::chr(static_cast<std::int64_t>(tmp_1.low_bits() & 255ULL));
                     SNK_CHECK(1097);
             literal.append(tmp_2);
@@ -472,9 +460,8 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
             bool isoctal = false;
             if (s->next_in("0123456789")) {
                 // L1101: this += s.take()
-                str take_3 = s->take();  SNK_KEEP(take_3); SNK_CHECK(1101);
-                this_ = Optional<str>{py::some, *this_ + take_3};
-                        SNK_KEEP(this_); SNK_DROP(take_3);
+                str take_3 = s->take();  SNK_CHECK(1101);
+                this_ = Optional<str>{py::some, *this_ + take_3};  SNK_KEEP(this_);
                 // L1102: if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
                 //            this += s.take()
                 //            isoctal = True
@@ -483,13 +470,12 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 //                raise _octal_error(s, this)
                 //            literal.append(chr(value))
                 if (py::text_has("01234567", c)) {
-                    char32_t code_2{};  SNK_KEEP(code_2);
+                    char32_t code_2{};
                     SNK_REQUIRE((*this_).code(2, code_2), 1102);
                     if (py::text_has("01234567", code_2) && s->next_in("01234567")) {
                         // L1103: this += s.take()
-                        str take_4 = s->take();  SNK_KEEP(take_4); SNK_CHECK(1103);
-                        this_ = Optional<str>{py::some, *this_ + take_4};
-                                SNK_KEEP(this_); SNK_DROP(take_4);
+                        str take_4 = s->take();  SNK_CHECK(1103);
+                        this_ = Optional<str>{py::some, *this_ + take_4};  SNK_KEEP(this_);
                         isoctal = true;
                         Int value = py::parse_int_base(
                                 (*this_).slice(1,
@@ -505,7 +491,6 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                         str tmp_3 = py::chr(value);  SNK_CHECK(1108);
                         literal.append(tmp_3);
                     }
-                            SNK_DROP(code_2);
                 }
             }
             if (!isoctal) {
@@ -520,7 +505,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
             if (char_ >= 0) {
                 // L1115: this = chr(char)
                 str tmp_4 = py::chr(char_);  SNK_CHECK(1115);
-                this_ = Optional<str>{py::some, tmp_4};  SNK_KEEP(this_);
+                this_ = Optional<str>{py::some, tmp_4};
             } else if (py::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)) {
                 // L1117: raise s.error("bad escape " + this, len(this))
                 ::snk::re::_constants::PatternError* error_2 =
@@ -536,7 +521,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 str value_1 = py::format("invalid group reference ", index);
                         SNK_KEEP(value_1); SNK_CHECK(1121);
                 ::snk::re::_constants::PatternError* error_3 = s->error(value_1, py::small(pos));
-                        SNK_DROP(value_1); SNK_CHECK(1121);
+                        SNK_CHECK(1121);
                 SNK_RAISE(error_3, 1121);
             }
             literals.append(str("").join(literal));

@@ -24,11 +24,11 @@ constexpr const char* snk_file_ = "std_math_prod.py";
 // L6: def total(xs: list[int]) -> int:
 SNK_SMALL Int total(list<Int> xs)
 {
-    SNK_DEF("total", 6, Int);  SNK_ROOTS(xs, (Int) prod_1);
+    SNK_DEF("total", 6, Int);  SNK_ROOTS(xs);
 
     // L7: return prod(xs)
     Int prod_1 = ::snk::math::prod<Int>(py::iter_list(xs), 1);
-            SNK_KEEP(prod_1); SNK_DROP(xs); SNK_CHECK_GC(7);
+            SNK_DROP(xs); SNK_CHECK(7); SNK_GC_WITH(prod_1);
     return prod_1;
 }
 
@@ -38,9 +38,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::math::snk_h_init();  SNK_CHECK(2);
-            SNK_ROOTS((Int) prod_1, (list<Int>) comp, (Int) prod_3, (Int) prod_4, (Int) total_1,
-                    (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x, (Int) prod_6,
-                    (Int) prod_8);
+            SNK_ROOTS((Int) prod_1, (list<Int>) comp, (Int) prod_3, (Int) prod_4,
+                    (list<Int>) comp_2, (Int) prod_6);
     // L10: print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4),
     //         prod([2.0], start=3), total([]))
 
@@ -56,13 +55,13 @@ void snk_h_top()
             SNK_KEEP(prod_4); SNK_CHECK_GC(10);
     double prod_5 = ::snk::math::prod<double>(py::iter_list(list<double>{2.0}), 3.0);
             SNK_CHECK_GC(10);
-    Int total_1 = std_math_prod::total(list<Int>());  SNK_KEEP(total_1); SNK_CHECK_GC(10);
+    Int total_1 = std_math_prod::total(list<Int>());  SNK_CHECK(10); SNK_GC_WITH(total_1);
     py::print(prod_1, prod_2, prod_3, prod_4, prod_5, total_1);  SNK_CHECK_GC(10);
     // L11: print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(11);
+        auto held = list<Int>{1, 2, 3};
+        for (Int x : held) {  SNK_GC_WITH(held, x); SNK_POLL(11);
             comp_2.append(x * x);
         }
     }
@@ -71,7 +70,7 @@ void snk_h_top()
     double prod_7 = ::snk::math::prod<double>(py::iter_list(list<double>{0.5, 4.0}), 1.0);
             SNK_CHECK_GC(11);
     Int prod_8 = ::snk::math::prod<Int>(py::iter_list(list<Int>{1, 1, 0}), 1);
-            SNK_KEEP(prod_8); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(prod_8);
     py::print(prod_6, prod_7, prod_8);  SNK_CHECK_GC(11);
 }
 

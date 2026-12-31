@@ -27,38 +27,38 @@ f 178 185 31 poke
 188 35 def base_first(n):
 192 36 items = []
 198 37 for i in range(n):
-212 38 if i % 2 == 0:
-213 39 items.append(Item(i))
-215 41 items.append(Special(i))
-223 38 if i % 2 == 0:
-224 39 items.append(Item(i))
-226 41 items.append(Special(i))
-232 42 poke(items[0], "n" if n else "m")
+210 38 if i % 2 == 0:
+211 39 items.append(Item(i))
+213 41 items.append(Special(i))
+222 38 if i % 2 == 0:
+223 39 items.append(Item(i))
+225 41 items.append(Special(i))
+231 42 poke(items[0], "n" if n else "m")
 236 43 return [x.step(1) for x in items]
 f 189 243 35 base_first
 246 46 def base_last(n):
 250 47 items = []
 251 48 items.append(Special(n))
 252 49 items.append(Item(n))
-253 50 poke(items[0], "n" if n else "m")
-255 51 return [x.step(1) for x in items]
-f 247 262 46 base_last
-265 54 def siblings(n):
-269 55 items = []
-270 56 items.append(Special(n))
-271 57 items.append(Other(n))
-272 58 poke(items[1], "n" if n else "m")
-274 59 return [x.step(1) for x in items]
-f 266 281 54 siblings
-284 62 def unrelated(n):
-293 63 items = []
-298 64 items.append(Special(n))
-302 65 items.append(Apart(n))
-306 66 poke(items[1], "n" if n else "m")
-310 67 return [x.step(1) for x in items]
-f 285 325 62 unrelated
-328 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-f 329 352 1 <module>
+254 50 poke(items[0], "n" if n else "m")
+256 51 return [x.step(1) for x in items]
+f 247 263 46 base_last
+266 54 def siblings(n):
+270 55 items = []
+271 56 items.append(Special(n))
+272 57 items.append(Other(n))
+274 58 poke(items[1], "n" if n else "m")
+276 59 return [x.step(1) for x in items]
+f 267 283 54 siblings
+286 62 def unrelated(n):
+295 63 items = []
+300 64 items.append(Special(n))
+304 65 items.append(Apart(n))
+308 66 poke(items[1], "n" if n else "m")
+312 67 return [x.step(1) for x in items]
+f 287 327 62 unrelated
+330 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+f 331 352 1 <module>
 g 424
 425 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
 g 427

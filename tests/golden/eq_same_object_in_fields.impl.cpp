@@ -196,9 +196,8 @@ void more()
     SNK_DEF("more", 90, void);
     SNK_ROOTS((py::stack<DD>) dd_obj, (py::stack<DD>) dd_obj_1, (py::stack<ND>) nd_obj,
             (py::stack<ND>) nd_obj_1, (Declines*) a, (Never*) n, (Declines*) maybe,
-            (Declines*) part_compared_0, (Declines*) part_compared_1, (Declines*) part_compared_0_2,
-            (Declines*) part_compared_1_2, (Declines*) part_compared_0_3,
-            (Declines*) part_compared_1_3, (TD*) s, (TD*) t);
+            (Declines*) part_compared_0, (Declines*) part_compared_0_2,
+            (Declines*) part_compared_0_3, (TD*) s, (TD*) t);
 
     py::stack<DD> dd_obj;  SNK_KEEP(dd_obj);
     py::stack<DD> dd_obj_1;  SNK_KEEP(dd_obj_1);
@@ -206,9 +205,9 @@ void more()
     py::stack<ND> nd_obj_1;  SNK_KEEP(nd_obj_1);
     Declines* a = py::init(py::make<Declines>(), 1);  SNK_KEEP(a);
     // L92: print(DD(a, None) == DD(a, None), ND(a, a) == ND(a, a), (a, 1) == (a, 1))
-    bool eq_1 = py::init_rooted(dd_obj.make(), a,
-            nullptr)->eq_(py::init_rooted(dd_obj_1.make(), a, nullptr));  SNK_CHECK_GC(92);
-    bool eq_2 = py::init_rooted(nd_obj.make(), a, a)->eq_(py::init_rooted(nd_obj_1.make(), a, a));
+    bool eq_1 = py::init_fresh(dd_obj.make(), a,
+            nullptr)->eq_(py::init_fresh(dd_obj_1.make(), a, nullptr));  SNK_CHECK_GC(92);
+    bool eq_2 = py::init_fresh(nd_obj.make(), a, a)->eq_(py::init_fresh(nd_obj_1.make(), a, a));
             SNK_CHECK_GC(92);
     bool value_1 = py::py_eq(std::pair<Declines*, Int>{a, 1}, std::pair<Declines*, Int>{a, 1});
             SNK_CHECK_GC(92);
@@ -217,40 +216,37 @@ void more()
     Declines* maybe = py::len("ab") == 2 ? a : nullptr;  SNK_KEEP(maybe);
     // L95: print(a == maybe, a != maybe, maybe == a)
     Declines* part_compared_0 = a;  SNK_KEEP(part_compared_0);
-    Declines* part_compared_1 = maybe;  SNK_KEEP(part_compared_1);
+    Declines* part_compared_1 = maybe;
     bool value_2;
     if (part_compared_1 == none) {
         value_2 = false == (part_compared_1 == none);
     } else {
-        bool eq_3 = part_compared_0->eq_(part_compared_1);
-                SNK_KEEP(part_compared_1); SNK_CHECK(95);
+        bool eq_3 = part_compared_0->eq_(part_compared_1);  SNK_CHECK(95);
         value_2 = eq_3;
     }
-            SNK_DROP(part_compared_0, part_compared_1);
+            SNK_DROP(part_compared_0);
     bool part_compared_2 = value_2;
     Declines* part_compared_0_2 = a;  SNK_KEEP(part_compared_0_2);
-    Declines* part_compared_1_2 = maybe;  SNK_KEEP(part_compared_1_2);
+    Declines* part_compared_1_2 = maybe;
     bool value_3;
     if (part_compared_1_2 == none) {
         value_3 = false != (part_compared_1_2 == none);
     } else {
-        bool ne_1 = !part_compared_0_2->eq_(part_compared_1_2);
-                SNK_KEEP(part_compared_1_2); SNK_CHECK(95);
+        bool ne_1 = !part_compared_0_2->eq_(part_compared_1_2);  SNK_CHECK(95);
         value_3 = ne_1;
     }
-            SNK_DROP(part_compared_0_2, part_compared_1_2);
+            SNK_DROP(part_compared_0_2);
     bool part_compared_2_2 = value_3;
     Declines* part_compared_0_3 = maybe;  SNK_KEEP(part_compared_0_3); SNK_DROP(maybe);
-    Declines* part_compared_1_3 = a;  SNK_KEEP(part_compared_1_3); SNK_DROP(a);
+    Declines* part_compared_1_3 = a;  SNK_DROP(a);
     bool value_4;
     if (part_compared_0_3 == none) {
         value_4 = part_compared_0_3 == none == false;
     } else {
-        bool eq_4 = part_compared_0_3->eq_(part_compared_1_3);
-                SNK_KEEP(part_compared_1_3); SNK_CHECK(95);
+        bool eq_4 = part_compared_0_3->eq_(part_compared_1_3);  SNK_CHECK(95);
         value_4 = eq_4;
     }
-            SNK_DROP(part_compared_0_3, part_compared_1_3);
+            SNK_DROP(part_compared_0_3);
     bool part_compared_2_3 = value_4;
     py::print(part_compared_2, part_compared_2_2, part_compared_2_3);  SNK_GC();
     TD* s = py::make<TD>(py::KeyOrder<2>{0, 1}, n, 1);  SNK_KEEP(s);
@@ -309,13 +305,13 @@ void main()
     py::stack<G> g_obj;  SNK_KEEP(g_obj);
     py::stack<G> g_obj_1;  SNK_KEEP(g_obj_1);
     py::stack<G> g_obj_2;  SNK_KEEP(g_obj_2);
-    eq_same_object_in_fields::more();  SNK_CHECK_GC(103);
+    eq_same_object_in_fields::more();  SNK_CHECK(103);
     Never* x = py::init(py::make<Never>(), 9);  SNK_KEEP(x);
     // L105: print(Maybe(x, 1) == Maybe(x, 1), Maybe(None, 1) == Maybe(None, 1))
-    bool eq_1 = py::init_rooted(maybe_obj.make(), x,
-            1)->eq_(py::init_rooted(maybe_obj_1.make(), x, 1));  SNK_DROP(x); SNK_CHECK_GC(105);
-    bool eq_2 = py::init_rooted(maybe_obj_2.make(), nullptr,
-            1)->eq_(py::init_rooted(maybe_obj_3.make(), nullptr, 1));  SNK_CHECK_GC(105);
+    bool eq_1 = py::init_fresh(maybe_obj.make(), x,
+            1)->eq_(py::init_fresh(maybe_obj_1.make(), x, 1));  SNK_DROP(x); SNK_CHECK_GC(105);
+    bool eq_2 = py::init_fresh(maybe_obj_2.make(), nullptr,
+            1)->eq_(py::init_fresh(maybe_obj_3.make(), nullptr, 1));  SNK_CHECK_GC(105);
     py::print(eq_1, eq_2);  SNK_GC();
     Never* a = py::init(py::make<Never>(), 1);  SNK_KEEP(a);
     Never* b = py::init(py::make<Never>(), 2);  SNK_KEEP(b);
@@ -330,71 +326,71 @@ void main()
             SNK_CHECK_GC(108);
     py::print(value_1, value_2, value_3, value_4);  SNK_GC();
     // L109: print(N(a, 1) == N(a, 1), N(a, 1) != N(a, 1), N(a, 1) == N(b, 1), N(a, 1) == N(a, 2))
-    bool eq_3 = py::init_rooted(n_obj.make(), a, 1)->eq_(py::init_rooted(n_obj_1.make(), a, 1));
+    bool eq_3 = py::init_fresh(n_obj.make(), a, 1)->eq_(py::init_fresh(n_obj_1.make(), a, 1));
             SNK_CHECK_GC(109);
-    bool ne_1 = !py::init_rooted(n_obj_2.make(), a, 1)->eq_(py::init_rooted(n_obj_3.make(), a, 1));
+    bool ne_1 = !py::init_fresh(n_obj_2.make(), a, 1)->eq_(py::init_fresh(n_obj_3.make(), a, 1));
             SNK_CHECK_GC(109);
-    bool eq_4 = py::init_rooted(n_obj_4.make(), a, 1)->eq_(py::init_rooted(n_obj_5.make(), b, 1));
+    bool eq_4 = py::init_fresh(n_obj_4.make(), a, 1)->eq_(py::init_fresh(n_obj_5.make(), b, 1));
             SNK_CHECK_GC(109);
-    bool eq_5 = py::init_rooted(n_obj_6.make(), a, 1)->eq_(py::init_rooted(n_obj_7.make(), a, 2));
+    bool eq_5 = py::init_fresh(n_obj_6.make(), a, 1)->eq_(py::init_fresh(n_obj_7.make(), a, 2));
             SNK_CHECK_GC(109);
     py::print(eq_3, ne_1, eq_4, eq_5);  SNK_GC();
-    N* n = py::init_rooted(py::make<N>(), a, 1);  SNK_KEEP(n); SNK_GC();
+    N* n = py::init_fresh(py::make<N>(), a, 1);  SNK_KEEP(n);
     // L111: print(n == n, n in [n], [n] == [N(a, 1)], [N(a, 1)].count(n), (n, 2) == (N(a, 1), 2))
     bool eq_6 = n->eq_(n);  SNK_KEEP(n); SNK_CHECK(111);
     bool tmp_1 = py::py_contains(list<N*>{n}, n);  SNK_CHECK_GC(111);
-    bool value_5 = py::py_eq(list<N*>{n}, list<N*>{py::init_rooted(py::make<N>(), a, 1)});
+    bool value_5 = py::py_eq(list<N*>{n}, list<N*>{py::init_fresh(py::make<N>(), a, 1)});
             SNK_CHECK_GC(111);
-    Int tmp_2 = py::py_count(list<N*>{py::init_rooted(py::make<N>(), a, 1)}, n);
+    Int tmp_2 = py::py_count(list<N*>{py::init_fresh(py::make<N>(), a, 1)}, n);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(111);
     bool value_6 = py::py_eq(std::pair<N*, Int>{n, 2},
-            std::pair<N*, Int>{py::init_rooted(py::make<N>(), a, 1), 2});  SNK_CHECK_GC(111);
+            std::pair<N*, Int>{py::init_fresh(py::make<N>(), a, 1), 2});  SNK_CHECK_GC(111);
     py::print(eq_6, tmp_1, value_5, tmp_2, value_6);  SNK_CHECK_GC(111);
-    Deep* d = py::init_rooted(py::make<Deep>(), std::pair<Never*, Int>{a, 1}, list<Never*>{a}, n);
-            SNK_KEEP(d); SNK_GC();
+    Deep* d = py::init_fresh(py::make<Deep>(), std::pair<Never*, Int>{a, 1}, list<Never*>{a}, n);
+            SNK_KEEP(d);
     // L113: print(d == Deep((a, 1), [a], N(a, 1)), d == Deep((b, 1), [a], n), d == Deep((a, 1),
     //         [b], n))
     bool eq_7 =
-            d->eq_(py::init_rooted(py::make<Deep>(), std::pair<Never*, Int>{a, 1}, list<Never*>{a},
-            py::init_rooted(py::make<N>(), a, 1)));  SNK_CHECK_GC(113);
+            d->eq_(py::init_fresh(py::make<Deep>(), std::pair<Never*, Int>{a, 1}, list<Never*>{a},
+            py::init_fresh(py::make<N>(), a, 1)));  SNK_CHECK(113);
     bool eq_8 =
-            d->eq_(py::init_rooted(py::make<Deep>(), std::pair<Never*, Int>{b, 1}, list<Never*>{a},
-            n));  SNK_CHECK_GC(113);
+            d->eq_(py::init_fresh(py::make<Deep>(), std::pair<Never*, Int>{b, 1}, list<Never*>{a},
+            n));  SNK_CHECK(113);
     bool eq_9 =
-            d->eq_(py::init_rooted(py::make<Deep>(), std::pair<Never*, Int>{a, 1}, list<Never*>{b},
-            n));  SNK_DROP(d); SNK_CHECK_GC(113);
+            d->eq_(py::init_fresh(py::make<Deep>(), std::pair<Never*, Int>{a, 1}, list<Never*>{b},
+            n));  SNK_DROP(d); SNK_CHECK(113);
     py::print(eq_7, eq_8, eq_9);  SNK_GC();
     // L114: print(M(a, "s") == M(a, "s"), M(None, "s") == M(None, "s"))
-    bool eq_10 = py::init_rooted(m_obj.make(), a,
-            "s")->eq_(py::init_rooted(m_obj_1.make(), a, "s"));  SNK_CHECK_GC(114);
-    bool eq_11 = py::init_rooted(m_obj_2.make(), nullptr,
-            "s")->eq_(py::init_rooted(m_obj_3.make(), nullptr, "s"));  SNK_CHECK_GC(114);
+    bool eq_10 = py::init_fresh(m_obj.make(), a, "s")->eq_(py::init_fresh(m_obj_1.make(), a, "s"));
+            SNK_CHECK_GC(114);
+    bool eq_11 = py::init_fresh(m_obj_2.make(), nullptr,
+            "s")->eq_(py::init_fresh(m_obj_3.make(), nullptr, "s"));  SNK_CHECK_GC(114);
     py::print(eq_10, eq_11);  SNK_GC();
     // L115: print(D(a, 1) == D(a, 1), D(a, 1) != D(a, 1), G(a) == G(a))
-    bool eq_12 = py::init_rooted(d_obj.make(), a, 1)->eq_(py::init_rooted(d_obj_1.make(), a, 1));
+    bool eq_12 = py::init_fresh(d_obj.make(), a, 1)->eq_(py::init_fresh(d_obj_1.make(), a, 1));
             SNK_CHECK_GC(115);
-    bool ne_2 = !py::init_rooted(d_obj_2.make(), a, 1)->eq_(py::init_rooted(d_obj_3.make(), a, 1));
+    bool ne_2 = !py::init_fresh(d_obj_2.make(), a, 1)->eq_(py::init_fresh(d_obj_3.make(), a, 1));
             SNK_CHECK_GC(115);
-    bool eq_13 = py::init_rooted(g_obj.make(), a)->eq_(py::init_rooted(g_obj_1.make(), a));
+    bool eq_13 = py::init_fresh(g_obj.make(), a)->eq_(py::init_fresh(g_obj_1.make(), a));
             SNK_CHECK_GC(115);
     py::print(eq_12, ne_2, eq_13);  SNK_GC();
-    D* e = py::init_rooted(py::make<D>(), a, 1);  SNK_KEEP(e); SNK_GC();
-    G* g = py::init_rooted(g_obj_2.make(), a);  SNK_KEEP(g); SNK_GC();
+    D* e = py::init_fresh(py::make<D>(), a, 1);  SNK_KEEP(e);
+    G* g = py::init_fresh(g_obj_2.make(), a);  SNK_KEEP(g); SNK_GC();
     // L118: print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
     bool eq_14 = e->eq_(e);  SNK_KEEP(e); SNK_CHECK(118);
     bool ne_3 = !e->eq_(e);  SNK_KEEP(e); SNK_CHECK(118);
     bool eq_15 = g->eq_(g);  SNK_DROP(g); SNK_CHECK(118);
     bool value_7 = py::py_eq(list<D*>{e}, list<D*>{e});  SNK_DROP(e); SNK_CHECK_GC(118);
-    bool value_8 = py::py_eq(list<D*>{py::init_rooted(py::make<D>(), a, 1)},
-            list<D*>{py::init_rooted(py::make<D>(), a, 1)});  SNK_CHECK_GC(118);
+    bool value_8 = py::py_eq(list<D*>{py::init_fresh(py::make<D>(), a, 1)},
+            list<D*>{py::init_fresh(py::make<D>(), a, 1)});  SNK_CHECK_GC(118);
     py::print(eq_14, ne_3, eq_15, value_7, value_8);  SNK_GC();
     // L119: print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
-    bool eq_16 = py::init_rooted(py::make<T>(), std::pair<Never*, Int>{a, 1},
-            n)->eq_(py::init_rooted(py::make<T>(), std::pair<Never*, Int>{a, 1},
-            py::init_rooted(py::make<N>(), a, 1)));  SNK_CHECK_GC(119);
-    bool eq_17 = py::init_rooted(py::make<T>(), std::pair<Never*, Int>{a, 1},
-            n)->eq_(py::init_rooted(py::make<T>(), std::pair<Never*, Int>{b, 1}, n));
-            SNK_DROP(a, b, n); SNK_CHECK_GC(119);
+    bool eq_16 = py::init_fresh(py::make<T>(), std::pair<Never*, Int>{a, 1},
+            n)->eq_(py::init_fresh(py::make<T>(), std::pair<Never*, Int>{a, 1},
+            py::init_fresh(py::make<N>(), a, 1)));  SNK_CHECK(119);
+    bool eq_17 = py::init_fresh(py::make<T>(), std::pair<Never*, Int>{a, 1},
+            n)->eq_(py::init_fresh(py::make<T>(), std::pair<Never*, Int>{b, 1}, n));
+            SNK_DROP(a, b, n); SNK_CHECK(119);
     py::print(eq_16, eq_17);  SNK_GC();
     double nan = py::parse_float("nan");  SNK_CHECK_GC(120);
     py::print(py::py_eq(std::tuple<double>{nan}, std::tuple<double>{nan}), F{nan}.eq_(F{nan}),
@@ -406,7 +402,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_same_object_in_fields::main();  SNK_CHECK_GC(124);
+    eq_same_object_in_fields::main();  SNK_CHECK(124);
 }
 
 // The module's initialisation (eq_same_object_in_fields.py's top): it runs once, at the first

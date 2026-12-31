@@ -69,10 +69,10 @@ str raising(Item* x);
 // L45: def ordered[T](xs: list[T], key: Callable[[T], str]) -> list[T]:
 template <class T> SNK_SMALL list<T> ordered(list<T> xs, fn<str(T)> key)
 {
-    SNK_DEF("ordered", 45, list<T>);  SNK_ROOTS((list<T>) tmp_1);
+    SNK_DEF("ordered", 45, list<T>);
 
     // L46: return sorted(xs, key=key)
-    list<T> tmp_1 = py::sorted_by(xs, key, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+    list<T> tmp_1 = py::sorted_by(xs, key, false);  SNK_CHECK(46); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

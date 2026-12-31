@@ -42,19 +42,17 @@ Int bad(Int x)
 void one(Int k, list<Int> xs)
 {
     SNK_DEF("one", 13, void);
-    SNK_ROOTS(k, xs, (Int) sum_of_comp, (Int) x, (Int) min_of_comp, (Int) sum_of_comp_2, (Int) x_4,
-            (list<Int>) comp, (Int) x_5);
 
     if (k == 0) {
         // L15: print(sum([
         //          bad(x)
         //          for x in xs
         //      ]))
-        Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(15);
+        Int sum_of_comp = 0;
+        for (Int x : xs) {  SNK_POLL(15);
             // L16: bad(x)
             Int bad_1 = opt_lines::bad(x);  SNK_CHECK(16);
-            sum_of_comp += bad_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+            sum_of_comp += bad_1;  SNK_GC_BIG_WITH(sum_of_comp, xs, sum_of_comp);
         }
         py::print(sum_of_comp);  SNK_CHECK_GC(15);
     } else if (k == 1) {
@@ -62,17 +60,18 @@ void one(Int k, list<Int> xs)
         //          bad(x)
         //          for x in xs
         //      ]))
-        Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+        Int min_of_comp = 0;
         bool seen_of_comp = false;
         for (Int x_2 : xs) {  SNK_POLL(20);
             Int item_of_comp = opt_lines::bad(x_2);  SNK_CHECK(21);
             if (!seen_of_comp) {
-                min_of_comp = item_of_comp;  SNK_KEEP(min_of_comp);
+                min_of_comp = item_of_comp;
                 seen_of_comp = true;
             } else if (item_of_comp < min_of_comp) {
-                min_of_comp = item_of_comp;  SNK_KEEP(min_of_comp);
+                min_of_comp = item_of_comp;
             }
         }
+                SNK_ROOTS(min_of_comp);
         if (!seen_of_comp) {
             min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
         }
@@ -94,26 +93,28 @@ void one(Int k, list<Int> xs)
         //          bad(x)
         //          for x in xs
         //      ], len(xs)))
-        Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-        for (Int x_4 : xs) {  SNK_KEEP(x_4); SNK_GC_POLL(30);
+        Int sum_of_comp_2 = 0;
+        for (Int x_4 : xs) {  SNK_GC_WITH(k, xs, sum_of_comp_2, x_4); SNK_POLL(30);
             // L31: 0 +
             //      bad(x)
             Int bad_2 = opt_lines::bad(x_4);  SNK_CHECK(32);
             sum_of_comp_2 = py::own::add<3>(sum_of_comp_2, 0 +
-                    bad_2);  SNK_KEEP(sum_of_comp_2);
+                    bad_2);
         }
-        py::print(sum_of_comp_2 + py::len(xs));  SNK_CHECK_GC(30);
+                SNK_ROOTS(xs, sum_of_comp_2);
+        py::print(sum_of_comp_2 + py::len(xs));  SNK_DROP(xs); SNK_CHECK_GC(30);
     } else if (k == 4) {
         // L36: print(sorted([
         //          bad(x)
         //          for x in xs
         //      ]))
-        list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
-        for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(36);
+        list<Int> comp = list<Int>::with_room(py::room_of(xs));
+        for (Int x_5 : xs) {  SNK_GC_WITH(k, xs, comp, x_5); SNK_POLL(36);
             // L37: bad(x)
             Int bad_3 = opt_lines::bad(x_5);  SNK_CHECK(37);
             comp.append(bad_3);
         }
+                SNK_ROOTS(comp);
         comp.sort(false);  SNK_GC();
         py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(36);
     }

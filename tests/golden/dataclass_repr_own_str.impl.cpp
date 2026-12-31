@@ -84,12 +84,12 @@ void main()
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
     py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    py::print(str(repr_text(py::init_rooted(a_obj.make(), 1))));  SNK_CHECK_GC(31);
-    py::print(py::format(str(repr_text(py::init_rooted(b_obj.make(), 1)))));  SNK_CHECK_GC(32);
+    py::print(str(repr_text(py::init_fresh(a_obj.make(), 1))));  SNK_CHECK_GC(31);
+    py::print(py::format(str(repr_text(py::init_fresh(b_obj.make(), 1)))));  SNK_CHECK_GC(32);
     // L33: print("%r" % C(1), C(2))
-    str print_arg0 = py::format(str(repr_text(py::init_rooted(c_obj.make(), 1))));
+    str print_arg0 = py::format(str(repr_text(py::init_fresh(c_obj.make(), 1))));
             SNK_KEEP(print_arg0); SNK_GC();
-    C* print_arg1 = py::init_rooted(c_obj_1.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
+    C* print_arg1 = py::init_fresh(c_obj_1.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
     py::print(print_arg0, py::text_of(print_arg1));
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(33);
 }
@@ -99,7 +99,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dataclass_repr_own_str::main();  SNK_CHECK_GC(36);
+    dataclass_repr_own_str::main();  SNK_CHECK(36);
 }
 
 // The module's initialisation (dataclass_repr_own_str.py's top): it runs once, at the first import

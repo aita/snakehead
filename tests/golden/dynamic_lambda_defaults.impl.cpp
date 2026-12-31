@@ -31,12 +31,12 @@ SNK_SMALL Int t(Int x)
 // L5: def call(f, *a, **k):
 SNK_SMALL Any call(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("call", 5, Any);  SNK_ROOTS(f, _dyn_k, (Any) a, (Any) k);
+    SNK_DEF("call", 5, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);  SNK_ROOTS(f, a);
     // L5: return f(*a, **k)
-    Any tmp_1 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(5);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(5);
     Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(5);
     return tmp_2;
 }
@@ -48,9 +48,9 @@ namespace snk::dynamic_lambda_defaults {
 // L6: nt(call(lambda *a, k=t(1): (a, k), 5), t(2), log) if call(lambda **k: k, a=1):
 SNK_SMALL Any _snk_lambda_6_11(tuple_of<Any> _dyn_a, Any k)
 {
-    SNK_DEF("<lambda>", 6, Any);  SNK_ROOTS(k, (Any) a);
+    SNK_DEF("<lambda>", 6, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, k, a);  SNK_ROOTS(k, a);
     // L6: t(1)
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(6);
     if (tmp_1) {
@@ -72,9 +72,9 @@ SNK_SMALL Any _snk_lambda_7_8(dict<str, Any> _dyn_k)
 // L8: v in call(lambda *a, n=t(3): [a, n], 1, 2):
 SNK_SMALL Any _snk_lambda_8_14(tuple_of<Any> _dyn_a, Any n)
 {
-    SNK_DEF("<lambda>", 8, Any);  SNK_ROOTS(n, (Any) a);
+    SNK_DEF("<lambda>", 8, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, n, a);  SNK_ROOTS(n, a);
     // L8: t(3)
     bool tmp_1 = py::dyn::is_omitted(n);  SNK_CHECK_GC(8);
     if (tmp_1) {
@@ -98,9 +98,9 @@ SNK_SMALL Any _snk_lambda_9_5(tuple_of<Any> _dyn_a)
 //         < top)():
 SNK_SMALL Any _snk_lambda_9_19(tuple_of<Any> _dyn_a, Any z)
 {
-    SNK_DEF("<lambda>", 9, Any);  SNK_ROOTS(z);
+    SNK_DEF("<lambda>", 9, Any);
 
-    Any a = py::box(_dyn_a);  SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, z, a);  SNK_ROOTS(z);
     // L9: t(4)
     bool tmp_1 = py::dyn::is_omitted(z);  SNK_CHECK_GC(9);
     if (tmp_1) {
@@ -127,8 +127,8 @@ SNK_SMALL Any _snk_lambda_12_7(tuple_of<Any> _dyn_a, Any top)
     }
     static constexpr py::Function fn_{"<lambda>", snk_file_, 12};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(top);
-    Any a = py::box(_dyn_a);  SNK_GC();
+    SNK_ENTER();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, top, a);  SNK_ROOTS(top);
     // L12: i < top
     bool tmp_1 = py::dyn::lt(py::box(dynamic_lambda_defaults::i), top);
             SNK_DROP(top); SNK_CHECK_GC(12);
@@ -146,11 +146,11 @@ void snk_h_top()
 
     dynamic_lambda_defaults::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_lambda_defaults::snk_h_set_x = false;
+    dynamic_lambda_defaults::log = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
             SNK_ROOTS((Int) t_1, (Any) tmp_1, (Any) held6, (Int) held6_2, (list<Int>) held6_3,
                     (Any) tmp_2, (Any) call_1, (Int) t_2, (Any) tmp_4, (Any) call_2,
-                    (py::dyn::Loop) loop_1, (Int) t_3, (Any) tmp_5, (Any) tmp_6, (Any) x_1,
-                    (Any) tmp_7, (Any) held10, (Any) x_2, (Any) tmp_8, (Any) held10_2);
-    dynamic_lambda_defaults::log = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+                    (py::dyn::Loop) loop_1, (Int) t_3, (Any) tmp_5, (Any) x_1, (Any) held10,
+                    (Any) x_2, (Any) tmp_8, (Any) held10_2);
     // L6: t(1)
     Int t_1 = dynamic_lambda_defaults::t(1);  SNK_KEEP(t_1);
     dynamic_lambda_defaults::snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k = py::stored_global<Int>(t_1);
@@ -238,16 +238,16 @@ void snk_h_top()
             const auto a1_ = (py::dyn::missing(a[1])
             ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_6); SNK_DROP(call_1, call_2, loop_1, held6_3, held6, tmp_1, tmp_2, tmp_4);
-            SNK_CHECK_GC(9);
+            SNK_DROP(call_1, call_2, loop_1, held6_3, held6, tmp_1, tmp_2, tmp_4); SNK_CHECK(9);
+            SNK_GC_WITH(tmp_6);
     dynamic_lambda_defaults::x = py::stored_global<Any>(py::box(list<Any>{tmp_5, tmp_6}));
-            SNK_DROP(tmp_5, tmp_6); SNK_GC();
+            SNK_DROP(tmp_5); SNK_GC();
     dynamic_lambda_defaults::snk_h_set_x = true;
     // L10: print(x[1](), x[0](1))
     Any x_1 = dynamic_lambda_defaults::x;  SNK_KEEP(x_1);
     Any tmp_7 = py::dyn::getitem(x_1, py::box(Int(1)));
-            SNK_KEEP(tmp_7); SNK_DROP(x_1); SNK_CHECK_GC(10);
-    Any held10 = py::dyn::call(tmp_7, {});  SNK_KEEP(held10); SNK_DROP(tmp_7); SNK_CHECK(10);
+            SNK_DROP(x_1); SNK_CHECK(10); SNK_GC_WITH(tmp_7);
+    Any held10 = py::dyn::call(tmp_7, {});  SNK_KEEP(held10); SNK_CHECK(10);
     Any x_2 = dynamic_lambda_defaults::x;  SNK_KEEP(x_2);
     Any tmp_8 = py::dyn::getitem(x_2, py::box(Int(0)));
             SNK_KEEP(tmp_8); SNK_DROP(x_2); SNK_CHECK_GC(10);

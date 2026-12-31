@@ -36,10 +36,10 @@ SNK_SMALL Int after(str s)
 // L10: def quiet(e: Exception) -> str:
 SNK_SMALL str quiet(Exception* e)
 {
-    SNK_DEF("quiet", 10, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("quiet", 10, str);
 
     // L11: return str(e)
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    str tmp_1 = py::exception_str(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

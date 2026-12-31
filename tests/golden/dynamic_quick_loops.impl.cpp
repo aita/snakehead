@@ -31,15 +31,15 @@ SNK_SMALL void Grid::init_(Int w, Int h, Optional<list<list<Any>>> data)
 
     this->width = py::stored<Int>(this, w);
     this->height = py::stored<Int>(this, h);
-            SNK_ROOTS(this, w, h, data, (py::array<double>) tmp_1, (py::array<double>) value_1);
+            SNK_ROOTS(this, w, h, data, (py::array<double>) tmp_1);
     // L12: self.data = array("d", [0]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_KEEP(value_1); SNK_DROP(h, tmp_1, w); SNK_CHECK_GC(12);
-    this->data = py::stored<py::array<double>>(this, value_1);  SNK_DROP(value_1);
+            SNK_DROP(h, tmp_1, w); SNK_CHECK(12); SNK_GC_WITH(value_1);
+    this->data = py::stored<py::array<double>>(this, value_1);
     if (data != none) {
-        setup(*data);  SNK_CHECK_GC(14);
+        setup(*data);  SNK_CHECK(14);
     }
 }
 
@@ -152,16 +152,16 @@ SNK_SMALL void Rows::init_(Int w, Int h, Optional<list<list<Any>>> data)
 
     this->width = py::stored<Int>(this, w);
     this->height = py::stored<Int>(this, h);
-            SNK_ROOTS(this, w, h, data, (py::array<double>) tmp_1, (py::array<double>) value_1);
+            SNK_ROOTS(this, w, h, data, (py::array<double>) tmp_1);
     // L40: self.data = array("d", [0]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_KEEP(value_1); SNK_DROP(h, tmp_1, w); SNK_CHECK_GC(40);
-    this->data = py::stored<py::array<double>>(this, value_1);  SNK_DROP(value_1);
+            SNK_DROP(h, tmp_1, w); SNK_CHECK(40); SNK_GC_WITH(value_1);
+    this->data = py::stored<py::array<double>>(this, value_1);
     this->stores = 0;
     if (data != none) {
-        setup(*data);  SNK_CHECK_GC(43);
+        setup(*data);  SNK_CHECK(43);
     }
 }
 
@@ -440,9 +440,9 @@ list<double> shown(Grid* g)
 {
     SNK_DEF("shown", 63, list<double>);
 
-    list<double> comp;  SNK_ROOTS(g, comp, (py::shadow::ErasedWide) held);
+    list<double> comp;
     {
-        auto&& held = g->data;  SNK_KEEP(held);
+        auto&& held = g->data;  SNK_ROOTS(g, comp, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         for (double v : held) {  SNK_GC_POLL(64);
             // L64: [round(v, 6) for v in g.data]
             double tmp_1 = py::round_float_digits(v, 6);  SNK_CHECK(64);
@@ -456,8 +456,6 @@ list<double> shown(Grid* g)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Grid*) grid_1, (Rows*) rows_1, (py::shadow::ErasedWide) held, (Grid*) o_item_1,
-            (list<double>) print_arg2);
 
     dynamic_quick_loops::rows = py::stored_global<list<list<Any>>>(
             list<list<Any>>{list<Any>{py::box(Int(1)), py::box(2.5), py::box(true),
@@ -465,20 +463,19 @@ void snk_h_top()
             py::box(Int(2))}, list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(1.25),
             py::box(false)}, list<Any>{py::box(Int(9)), py::box(8.5), py::box(Int(1)),
             py::box(Int(0))}});  SNK_GC();
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Grid*) o_item_1, (list<double>) print_arg2);
     // L69: g = Grid(4, 4, rows)
     Grid* grid_1 = py::init_rooted(py::make<Grid>(), 4, 4,
-            Optional<list<list<Any>>>{py::some, dynamic_quick_loops::rows});
-            SNK_KEEP(grid_1); SNK_CHECK_GC(69);
-    dynamic_quick_loops::g = py::stored_global<Grid*>(grid_1);  SNK_DROP(grid_1); SNK_CHECK(69);
+            Optional<list<list<Any>>>{py::some, dynamic_quick_loops::rows});  SNK_CHECK(69);
+    dynamic_quick_loops::g = py::stored_global<Grid*>(grid_1);  SNK_CHECK(69);
     dynamic_quick_loops::relax(1.25, dynamic_quick_loops::g, 3);  SNK_CHECK(70);
     // L71: print(shown(g))
     list<double> shown_1 = dynamic_quick_loops::shown(dynamic_quick_loops::g);  SNK_CHECK(71);
     py::print(shown_1);  SNK_GC();
     // L72: r = Rows(4, 4, rows)
     Rows* rows_1 = py::init_rooted(py::make<Rows>(), 4, 4,
-            Optional<list<list<Any>>>{py::some, dynamic_quick_loops::rows});
-            SNK_KEEP(rows_1); SNK_CHECK_GC(72);
-    dynamic_quick_loops::r = py::stored_global<Rows*>(rows_1);  SNK_DROP(rows_1); SNK_CHECK(72);
+            Optional<list<list<Any>>>{py::some, dynamic_quick_loops::rows});  SNK_CHECK(72);
+    dynamic_quick_loops::r = py::stored_global<Rows*>(rows_1);  SNK_CHECK(72);
     dynamic_quick_loops::relax(1.25, dynamic_quick_loops::r, 3);  SNK_CHECK(73);
     // L74: print(shown(r), r.stores)
     list<double> shown_2 = dynamic_quick_loops::shown(dynamic_quick_loops::r);  SNK_CHECK(74);

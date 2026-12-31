@@ -38,33 +38,31 @@ void main()
     SNK_DEF("main", 14, void);
 
     list<Int> xs{1, 2};
-    list<Int> ys;
-            SNK_ROOTS(xs, ys, (Int) reduce_1, (Int) reduce_2, (Int) reduce_3, (Int) reduce_4,
-                    (Int) reduce_5, (Int) reduce_6, (list<Int>) extra, (Int) reduce_7);
+    list<Int> ys;  SNK_ROOTS(xs, ys, (list<Int>) extra);
     // L17: print(reduce(add, xs))
     Int reduce_1 = ::snk::functools::reduce<Int>(functools_reduce_initial::add, py::iter_list(xs),
-            tuple_of<Int>());  SNK_KEEP(reduce_1); SNK_CHECK_GC(17);
+            tuple_of<Int>());  SNK_CHECK(17); SNK_GC_WITH(reduce_1);
     py::print(reduce_1);  SNK_CHECK_GC(17);
     // L18: print(reduce(add, xs, 0))
     Int reduce_2 = ::snk::functools::reduce<Int>(functools_reduce_initial::add, py::iter_list(xs),
-            tuple_of<Int>{0});  SNK_KEEP(reduce_2); SNK_CHECK_GC(18);
+            tuple_of<Int>{0});  SNK_CHECK(18); SNK_GC_WITH(reduce_2);
     py::print(reduce_2);  SNK_CHECK_GC(18);
     // L19: print(reduce(add, ys, 0))
     Int reduce_3 = ::snk::functools::reduce<Int>(functools_reduce_initial::add, py::iter_list(ys),
-            tuple_of<Int>{0});  SNK_KEEP(reduce_3); SNK_CHECK_GC(19);
+            tuple_of<Int>{0});  SNK_CHECK(19); SNK_GC_WITH(reduce_3);
     py::print(reduce_3);  SNK_CHECK_GC(19);
     // L20: print(reduce(add, xs, initial=10))
     Int reduce_4 = ::snk::functools::reduce<Int>(functools_reduce_initial::add, py::iter_list(xs),
-            tuple_of<Int>{10});  SNK_KEEP(reduce_4); SNK_CHECK_GC(20);
+            tuple_of<Int>{10});  SNK_CHECK(20); SNK_GC_WITH(reduce_4);
     py::print(reduce_4);  SNK_CHECK_GC(20);
     // L21: print(reduce(add, ys, initial=0))
     Int reduce_5 = ::snk::functools::reduce<Int>(functools_reduce_initial::add, py::iter_list(ys),
-            tuple_of<Int>{0});  SNK_KEEP(reduce_5); SNK_CHECK_GC(21);
+            tuple_of<Int>{0});  SNK_CHECK(21); SNK_GC_WITH(reduce_5);
     py::print(reduce_5);  SNK_CHECK_GC(21);
     SNK_TRY {
         // L23: print(reduce(add, ys))
         Int reduce_6 = ::snk::functools::reduce<Int>(functools_reduce_initial::add,
-                py::iter_list(ys), tuple_of<Int>());  SNK_KEEP(reduce_6); SNK_CHECK_GC(23);
+                py::iter_list(ys), tuple_of<Int>());  SNK_CHECK(23); SNK_GC_WITH(reduce_6);
         py::print(reduce_6);  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError", py::text_of_exception(e));  SNK_CHECK_GC(25);
@@ -74,7 +72,7 @@ void main()
         // L28: print(reduce(add, xs, *extra))
         Int reduce_7 = ::snk::functools::reduce<Int>(functools_reduce_initial::add,
                 py::iter_list(xs), tuple_of<Int>::of(py::spread(extra)));
-                SNK_KEEP(reduce_7); SNK_DROP(extra); SNK_CHECK_GC(28);
+                SNK_DROP(extra); SNK_CHECK(28); SNK_GC_WITH(reduce_7);
         py::print(reduce_7);  SNK_CHECK_GC(28);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError", py::text_of_exception(e));  SNK_CHECK_GC(30);

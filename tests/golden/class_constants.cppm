@@ -215,6 +215,11 @@ struct Item : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str kind, Int n = 1);
+    inline void init_fresh_(str kind, Int n = 1)
+    {
+        this->kind = py::stored_fresh<str>(this, kind);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -248,9 +253,9 @@ struct Stack : Object {
 // L92: def __init__(self) -> None:
 template <class T> SNK_SMALL void Stack<T>::init_()
 {
-    SNK_DEF("__init__", 92, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 92, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
 }
 
 // L95: def push(self, x: T) -> bool:

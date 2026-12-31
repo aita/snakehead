@@ -11,11 +11,11 @@ f 45 53 6 total
 f 56 60 6 total
 file dynamic_sum_start.impl.cpp dynamic_sum_start.py
 25 3 xs = [0.1] * 10
-41 10 print(total(xs, True), total(xs, False), total(xs, 1), total(xs, 1.0), total(xs, 0))
-58 11 print(sum(xs, True), sum((x for x in xs), True), sum(tuple(xs), start=True))
-77 12 print(sum([1, 2], True), sum([], True), sum([True, 2, 0.5]))
-87 13 print(sum([True] + xs), sum([1, True] + xs), sum([0.1, True] + xs))
-107 14 print(sum([2**70] + xs), sum([2**70, 0.1, 0.1, -2**70]), sum([2**70, -2**70] + xs), sum([2**63 - 1, 1, -2**63] + xs))
-159 15 print(sum([2**62, 2**61, -2**62] + xs), sum([0.1, 0.1, 2**70, 0.1]))
-f 26 183 1 <module>
-187 3 xs = [0.1] * 10
+42 10 print(total(xs, True), total(xs, False), total(xs, 1), total(xs, 1.0), total(xs, 0))
+59 11 print(sum(xs, True), sum((x for x in xs), True), sum(tuple(xs), start=True))
+78 12 print(sum([1, 2], True), sum([], True), sum([True, 2, 0.5]))
+88 13 print(sum([True] + xs), sum([1, True] + xs), sum([0.1, True] + xs))
+108 14 print(sum([2**70] + xs), sum([2**70, 0.1, 0.1, -2**70]), sum([2**70, -2**70] + xs), sum([2**63 - 1, 1, -2**63] + xs))
+160 15 print(sum([2**62, 2**61, -2**62] + xs), sum([0.1, 0.1, 2**70, 0.1]))
+f 26 184 1 <module>
+188 3 xs = [0.1] * 10

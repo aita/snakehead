@@ -48,25 +48,25 @@ void snk_h_top()
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     static constinit const py::dyn::Site site_get_13{"get"};
-            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (str) counted8_15, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) loads_1, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) held24, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) held24_2, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) held24_3,
-                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) held24_4, (Any) tmp_18,
-                    (Any) tmp_19, (Any) tmp_20, (Any) held25, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) held25_2, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
-                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
-                    (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) item_1, (dict<str, Int>) held34,
-                    (Any) tmp_36, (Int) held34_3, (Any) held34_4, (Any) tmp_37, (Any) held34_5,
-                    (Any) tmp_38, (Any) held36, (Any) held36_2, (dict<str, Int>) held36_3,
-                    (Any) item37_4, (Any) tmp_39, (py::dyn::Loop) loop_1, (Any) k_1, (Any) v_1,
-                    (Any) held38, (Any) item_2, (list<Int>) snk_u, (Any) tmp_42, (Int) tmp_44),
-                    ((Any) tmp_45, (Any) held45, (Any) item_3, (Any) held45_2, (Any) item_4,
-                    (Any) snk_u_1, (Any) tmp_47, (Any) object48_0, (Any) tmp_48,
-                    (dict<Int, Int>) item_5, (Any) tmp_49, (Any) item_6, (Any) held51, (Any) tmp_51,
-                    (Any) held51_2, (Any) held51_3, (Any) held51_4, (py::dyn::Loop) loop_2,
-                    (Any) pair_1, (Any) tmp_53, (dict<str, Int>) held56, (Any) held56_2));
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) loads_1, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) held24, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) held24_2, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) held24_3, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (Any) held24_4, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) held25,
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) held25_2, (Any) tmp_24,
+                    (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
+                    (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) item_1,
+                    (dict<str, Int>) held34, (Any) tmp_36, (Int) held34_3, (Any) held34_4,
+                    (Any) tmp_37, (Any) held34_5, (Any) tmp_38, (Any) held36, (Any) held36_2,
+                    (dict<str, Int>) held36_3, (Any) item37_4, (Any) tmp_39, (py::dyn::Loop) loop_1,
+                    (Any) k_1, (Any) v_1, (Any) held38, (Any) item_2, (list<Int>) snk_u,
+                    (Any) tmp_42, (Int) tmp_44, (Any) tmp_45, (Any) held45, (Any) item_3),
+                    ((Any) held45_2, (Any) item_4, (Any) snk_u_1, (Any) tmp_47, (Any) object48_0,
+                    (Any) tmp_48, (dict<Int, Int>) item_5, (Any) tmp_49, (Any) item_6, (Any) held51,
+                    (Any) tmp_51, (Any) held51_2, (Any) held51_3, (Any) held51_4,
+                    (py::dyn::Loop) loop_2, (Any) pair_1, (Any) tmp_53, (dict<str, Int>) held56,
+                    (Any) held56_2));
+    ::snk::json::snk_h_init();  SNK_CHECK(4);
 
     dynamic_tables_held::sizes = py::stored_global<dict<Int, std::pair<Int, Int>>>(
             dict<Int, std::pair<Int, Int>>{{3004, std::pair<Int, Int>{20, 90}},
@@ -74,8 +74,8 @@ void snk_h_top()
     dynamic_tables_held::index = py::stored_global<dict<str, Int>>(dict<str, Int>());  SNK_GC();
     std::int64_t count8_15 = 0;
     {
-        auto&& held = list<str>{"a", "b", "c"};  SNK_KEEP(held);
-        for (str counted8_15 : held) {  SNK_KEEP(counted8_15); SNK_GC_POLL(8);
+        auto held = list<str>{"a", "b", "c"};
+        for (str counted8_15 : held) {  SNK_GC_WITH(held, counted8_15); SNK_POLL(8);
             // L8: for i, name in enumerate(["a", "b", "c"]):
             std::pair<Int, str> values_1 = std::pair<Int, str>{count8_15, counted8_15};
             dynamic_tables_held::i = py::stored_global<Int>(values_1.first);
@@ -187,8 +187,8 @@ void snk_h_top()
         Any tmp_33 = py::dyn::boxed(dynamic_tables_held::index);
                 SNK_KEEP(tmp_33); SNK_CHECK_GC(28);
         Any tmp_34 = py::dyn::getitem(dynamic_tables_held::raw, py::box(str("none")));
-                SNK_KEEP(tmp_34); SNK_CHECK_GC(28);
-        Any tmp_35 = py::dyn::getitem(tmp_33, tmp_34);  SNK_DROP(tmp_33, tmp_34); SNK_CHECK(28);
+                SNK_CHECK(28); SNK_GC_WITH(tmp_34);
+        Any tmp_35 = py::dyn::getitem(tmp_33, tmp_34);  SNK_DROP(tmp_33); SNK_CHECK(28);
         py::print(tmp_35);  SNK_CHECK_GC(28);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(30);

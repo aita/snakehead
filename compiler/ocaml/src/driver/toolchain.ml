@@ -4,6 +4,8 @@
    its sources as ordinary translation units) and reused;
    MSVC's environment (vcvars64.bat) is taken once and cached, as the step-0 tool did. *)
 
+module Unix = Host_unix
+
 (* -Wno-reserved-module-identifier: a module named std and digits (std2.py) keeps its name, which
    clang reserves for the standard library's modules; the escaped module names (Front.escaped:
    main.py is snk_u_main) are not reserved *)
@@ -70,10 +72,14 @@ let checks_of ~checks ~debug profile = checks || (debug && profile = Dev)
 
 let check_define prefix t = if t.checks then [ prefix ^ "SNAKEHEAD_DEBUG" ] else []
 
+(* SNAKEHEAD_LTO=0: a release build without link-time optimisation, for a program whose link would need more memory than
+   there is (the compiler itself, compiled from Python) *)
+let no_lto = lazy (Sys.getenv_opt "SNAKEHEAD_LTO" = Some "0")
+
 (* Link-time optimisation: release builds with MSVC, and with clang when it links with lld (the
    platform's linkers do not read LLVM bitcode). GCC and Emscripten are optimised without it. *)
 let lto t =
-  t.profile = Release && (match t.kind with Msvc _ -> true | Clang _ -> t.lld <> None | Gcc _ | Emscripten _ -> false)
+  t.profile = Release && not (Lazy.force no_lto) && (match t.kind with Msvc _ -> true | Clang _ -> t.lld <> None | Gcc _ | Emscripten _ -> false)
 
 (* Whether methods are compiled in their module alone, and not inline in its header: always but in a release
    build without link-time optimisation, where only an inline one is inlined into another module, unless it is
@@ -156,18 +162,18 @@ let stoppable ?(wake = fun () -> ()) f =
   if Sys.win32 then f (fun () -> None)
   else begin
     let got = ref None in
-    let handle s = Sys.Signal_handle (fun _ -> (if Option.is_none !got then got := Some s); wake ()) in
+    let handle s = Unix.Signal_handle (fun _ -> (if Option.is_none !got then got := Some s); wake ()) in
     let previous = List.map (fun s ->
-        let old = Sys.signal s (handle s) in
-        if old = Sys.Signal_ignore then Sys.set_signal s old;
-        (s, old)) [ Sys.sigterm; Sys.sighup; Sys.sigint ] in
+        let old = Unix.signal s (handle s) in
+        (match old with Unix.Signal_ignore -> Unix.set_signal s old | _ -> ());
+        (s, old)) [ Unix.sigterm; Unix.sighup; Unix.sigint ] in
     Fun.protect ~finally:(fun () ->
-        List.iter (fun (s, old) -> Sys.set_signal s old) previous;
+        List.iter (fun (s, old) -> Unix.set_signal s old) previous;
         Option.iter (fun s -> Unix.kill (Unix.getpid ()) s) !got)
       (fun () -> f (fun () -> !got))
   end
 
-let stop_child pid = try Unix.kill pid Sys.sigterm with Unix.Unix_error _ -> ()
+let stop_child pid = try Unix.kill pid Unix.sigterm with Unix.Unix_error _ -> ()
 
 (* waitpid, begun again when a signal interrupts it; [interrupted] is called each time it does. *)
 let rec waitpid ?(interrupted = fun () -> ()) pid =
@@ -180,8 +186,8 @@ let rec waitpid ?(interrupted = fun () -> ()) pid =
    one it runs (stoppable). [quiet]: its output is printed only when it fails; [silent] too: not then
    either (a test whose failure is an answer). [output]: a quiet one's output goes here. *)
 let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(stdout = Unix.stdout) prog args =
-  let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
-  Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
+  let previous = if program then Some (Unix.signal Unix.sigint Unix.Signal_ignore) else None in
+  Fun.protect ~finally:(fun () -> Option.iter (Unix.set_signal Unix.sigint) previous) @@ fun () ->
   stoppable @@ fun got ->
   let argv = Array.of_list (prog :: args) in
   let env = match env with Some e -> e | None -> Unix.environment () in
@@ -197,7 +203,7 @@ let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(std
   interrupted ();   (* (a signal that came before there was a process to end) *)
   let _, status = waitpid ~interrupted pid in
   (* a program SIGINT ended (an uncaught KeyboardInterrupt ends so, as CPython's): 128 + 2, as a shell says *)
-  let code = match status with Unix.WEXITED c -> c | Unix.WSIGNALED s when s = Sys.sigint -> 130 | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
+  let code = match status with Unix.WEXITED c -> c | Unix.WSIGNALED s when s = Unix.sigint -> 130 | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
   (match err_fd with
    | Some (fd, tmp) ->
      Unix.close fd;
@@ -211,16 +217,37 @@ let run_exn ?env ?quiet prog args =
   let code = run ?env ?quiet prog args in
   if code <> 0 then failwith (Printf.sprintf "%s failed (exit status %d)" (Filename.basename prog) code)
 
-let capture prog args =
-  let ic = Unix.open_process_args_in prog (Array.of_list (prog :: args)) in
-  let b = Buffer.create 256 in
-  (try
-     while true do
-       Buffer.add_channel b ic 1
-     done
-   with End_of_file -> ());
-  ignore (Unix.close_process_in ic);
+(* All that [fd] gives, which is then closed *)
+let read_all fd =
+  let b = Buffer.create 4096 and part = Bytes.create 4096 in
+  let rec go () = match Unix.read fd part 0 4096 with
+    | 0 -> ()
+    | n -> Buffer.add_string b (Bytes.sub_string part 0 n); go ()
+    | exception Unix.Unix_error (Unix.EINTR, _, _) -> go () in
+  go ();
+  Unix.close fd;
   Buffer.contents b
+
+(* What a program writes to its output ([errors]: to its errors, its output being dropped), and how it ended *)
+let output_of ?(errors = false) prog args =
+  let r, w = Unix.pipe () in
+  let null = if errors then Some (Unix.openfile Filename.null [ Unix.O_RDWR ] 0) else None in
+  let pid = try
+      match null with
+      | None -> Unix.create_process prog (Array.of_list (prog :: args)) Unix.stdin w Unix.stderr
+      | Some null -> Unix.create_process prog (Array.of_list (prog :: args)) null null w
+    with e -> Unix.close r; Unix.close w; Option.iter Unix.close null; raise e in
+  Unix.close w;
+  Option.iter Unix.close null;
+  let text = read_all r in
+  (text, snd (waitpid pid))
+
+let capture prog args = fst (output_of prog args)
+
+(* The first line that a program writes, where it ends well *)
+let first_line prog args = match output_of prog args with
+  | text, Unix.WEXITED 0 -> Some (String.trim (match String.index_opt text '\n' with Some i -> String.sub text 0 i | None -> text))
+  | _ -> None
 
 let write_file path text =
   let oc = open_out_bin path in
@@ -229,9 +256,7 @@ let write_file path text =
 
 (* A name for a file written beside [path] and renamed over it: no two processes, and no two
    writes of one process, share one (the process id, and a random part for a recycled id). *)
-let unique_tmp =
-  let rng = lazy (Random.State.make_self_init ()) in
-  fun path -> Printf.sprintf "%s.%d.%08x.tmp" path (Unix.getpid ()) (Random.State.bits (Lazy.force rng))
+let unique_tmp path = Printf.sprintf "%s.%d.%08x.tmp" path (Unix.getpid ()) (Unix.random_bits ())
 
 (* Written beside and renamed, so that a reader (or a build that crashed halfway) sees the old
    file or the new one, never a part of it. Safe for processes writing one path at once (the
@@ -305,11 +330,13 @@ let clang ?(exe = "clang++") ?(profile = Dev) ?(checks = false) ~debug () =
   in
   let first = match String.split_on_char '\n' (capture exe [ "--version" ]) with l :: _ -> l | [] -> "" in
   let major =
-    try
-      let k = Str.search_forward (Str.regexp "version \\([0-9]+\\)") first 0 in
-      ignore k;
-      Str.matched_group 1 first
-    with Not_found -> "x"
+    let rec version i = match Syntax.Find.first "version " first i with
+      | None -> "x"
+      | Some i ->
+        let from = i + 8 in
+        let till = Syntax.Find.run Syntax.Find.digit first from in
+        if till > from then String.sub first from (till - from) else version (i + 1) in
+    version 0
   in
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
@@ -616,12 +643,7 @@ let ask_native driver =
   match Hashtbl.find_opt native_cpus driver with
   | Some cpu -> cpu
   | None ->
-    let args = [| driver; "-march=native"; "-x"; "c++"; "-E"; Filename.null; "-###" |] in
-    let out, inp, err = Unix.open_process_args_full driver args (Unix.environment ()) in
-    close_out inp;
-    let said = In_channel.input_all err in
-    ignore (In_channel.input_all out);
-    ignore (Unix.close_process_full (out, inp, err));
+    let said, _ = output_of ~errors:true driver [ "-march=native"; "-x"; "c++"; "-E"; Filename.null; "-###" ] in
     let cpu = match native_cpu said with
       | Some c -> c
       | None -> Printf.sprintf "unknown %d %.6f" (Unix.getpid ()) (Unix.gettimeofday ()) in
@@ -662,9 +684,9 @@ let read_deps ?(system = false) t path =
           | _ -> acc) [] env in
       let sys_dirs = List.map (fun d -> let d = norm d in if String.ends_with ~suffix:"/" d then d else d ^ "/") sys_dirs in
       (* the strings of "Includes": [ ... ], with JSON's escapes *)
-      (match Str.search_forward (Str.regexp "\"Includes\"") text 0 with
-       | exception Not_found -> []
-       | start ->
+      (match Syntax.Find.first "\"Includes\"" text 0 with
+       | None -> []
+       | Some start ->
          let n = String.length text in
          let i = ref (String.index_from text start '[' + 1) in
          let out = ref [] in
@@ -685,9 +707,9 @@ let read_deps ?(system = false) t path =
     | Clang _ | Gcc _ | Emscripten _ ->
       (* "obj.o: a.cpp b.hpp <backslash><newline> c.hpp": the target dropped, the words split on
          white space, a space escaped by a backslash kept, a line continuation a space *)
-      let after = match Str.search_forward (Str.regexp ": ") text 0 with
-        | k -> String.sub text (k + 2) (String.length text - k - 2)
-        | exception Not_found -> "" in
+      let after = match Syntax.Find.first ": " text 0 with
+        | Some k -> String.sub text (k + 2) (String.length text - k - 2)
+        | None -> "" in
       let toks = ref [] and b = Buffer.create 64 in
       let flush () = if Buffer.length b > 0 then (toks := Buffer.contents b :: !toks; Buffer.clear b) in
       let n = String.length after in
@@ -906,7 +928,7 @@ let write_manifest exe =
   </application>
 </assembly>
 |} in
-  Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
+  Out_channel.with_open_bin (manifest_file exe) (fun oc -> output_string oc text)
 
 let link ?cache t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
   (match t.kind with Msvc _ -> write_manifest exe | _ -> ());

@@ -1,0 +1,7 @@
+make: noraise; may allocate: line 12 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+either: noraise; may allocate: line 44 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+nothing: noraise; may allocate: line 76 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+outer: noraise; may allocate: line 108 makes a function value, which allocates
+$init: noraise; may allocate: line 142 calls make, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 12)
+$start: noraise; may allocate: line 142 calls $init, which calls make, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 12)
+inner (line 108): noraise; may allocate: line 109 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates

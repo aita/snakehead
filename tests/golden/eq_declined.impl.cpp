@@ -219,10 +219,10 @@ void main()
     // L84: print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
     bool value_3 = py::py_eq(std::pair<Animal*, Int>{rex, 1},
             std::pair<Animal*, Int>{static_cast<Animal*>(dog), 1});  SNK_CHECK_GC(84);
-    bool eq_5 = py::init_rooted(pen_obj.make(), rex,
-            1)->eq_(py::init_rooted(pen_obj_1.make(), dog, 1));  SNK_CHECK_GC(84);
-    bool eq_6 = py::init_rooted(pen_obj_2.make(), dog,
-            1)->eq_(py::init_rooted(pen_obj_3.make(), pug, 1));  SNK_CHECK_GC(84);
+    bool eq_5 = py::init_fresh(pen_obj.make(), rex,
+            1)->eq_(py::init_fresh(pen_obj_1.make(), dog, 1));  SNK_CHECK_GC(84);
+    bool eq_6 = py::init_fresh(pen_obj_2.make(), dog,
+            1)->eq_(py::init_fresh(pen_obj_3.make(), pug, 1));  SNK_CHECK_GC(84);
     py::print(value_3, eq_5, eq_6);  SNK_GC();
     dict<Animal*, Int> owners = dict<Animal*, Int>{{dog, 1}};  SNK_KEEP(owners); SNK_CHECK(85);
     // L86: print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
@@ -286,7 +286,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_declined::main();  SNK_CHECK_GC(95);
+    eq_declined::main();  SNK_CHECK(95);
 }
 
 // The module's initialisation (eq_declined.py's top): it runs once, at the first import of the

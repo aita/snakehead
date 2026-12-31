@@ -87,7 +87,7 @@ void each(str what)
                 SNK_KEEP(made_22_22_); SNK_GC();
         if (made_22_22_ != none) {
             ::snk::_snakehead_log::_deliver(*made_22_22_, "log_levels", 10, "own d",
-                    "log_levels.py", 22, "each");  SNK_GC();
+                    "log_levels.py", 22, "each");
         }
                 SNK_DROP(made_22_22_);
     }
@@ -98,7 +98,7 @@ void each(str what)
                 SNK_KEEP(made_23_21_); SNK_GC();
         if (made_23_21_ != none) {
             ::snk::_snakehead_log::_deliver(*made_23_21_, "log_levels", 20, "own i",
-                    "log_levels.py", 23, "each");  SNK_GC();
+                    "log_levels.py", 23, "each");
         }
                 SNK_DROP(made_23_21_);
     }
@@ -109,7 +109,7 @@ void each(str what)
                 SNK_KEEP(made_24_24_); SNK_GC();
         if (made_24_24_ != none) {
             ::snk::_snakehead_log::_deliver(*made_24_24_, "log_levels", 30, "own w",
-                    "log_levels.py", 24, "each");  SNK_GC();
+                    "log_levels.py", 24, "each");
         }
                 SNK_DROP(made_24_24_);
     }
@@ -120,8 +120,7 @@ void each(str what)
 void main()
 {
     SNK_DEF("main", 27, void);
-    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1,
-            (Optional<dict<str, Any>>) made_41_29_, (Optional<dict<str, Any>>) made_42_22_,
+    SNK_ROOTS((Optional<dict<str, Any>>) made_41_29_, (Optional<dict<str, Any>>) made_42_22_,
             (Optional<dict<str, Any>>) made_43_22_, (Optional<dict<str, Any>>) made_44_22_,
             (Optional<dict<str, Any>>) made_45_25_, (Optional<dict<str, Any>>) made_46_27_,
             (Optional<dict<str, Any>>) made_47_27_);
@@ -129,10 +128,10 @@ void main()
     // L28: log.configure(sink=log.Text(Out(), time=False))
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            py::make<Out>()), false, false);  SNK_KEEP(Text_1); SNK_CHECK_GC(28);
+            py::make<Out>()), false, false);  SNK_CHECK(28);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, Text_1, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Text_1); SNK_CHECK(28);
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(28);
     log_levels::each("as it starts");  SNK_CHECK(29);
     ::snk::_snakehead_log::configure(Optional<Int>{py::some, ::snk::_snakehead_log::WARNING},
             Optional<dict<str, Int>>{py::nothing}, nullptr, Optional<list<str>>{py::nothing},
@@ -169,7 +168,7 @@ void main()
                 "main");  SNK_KEEP(made_41_29_); SNK_GC();
         if (made_41_29_ != none) {
             ::snk::_snakehead_log::_deliver(*made_41_29_, "log_levels", py::small(level_41_29_),
-                    "below zero", "log_levels.py", 41, "main");  SNK_GC();
+                    "below zero", "log_levels.py", 41, "main");
         }
                 SNK_DROP(made_41_29_);
     }
@@ -181,7 +180,7 @@ void main()
                 SNK_KEEP(made_42_22_); SNK_GC();
         if (made_42_22_ != none) {
             ::snk::_snakehead_log::_deliver(*made_42_22_, "log_levels", py::small(level_42_22_),
-                    "off", "log_levels.py", 42, "main");  SNK_GC();
+                    "off", "log_levels.py", 42, "main");
         }
                 SNK_DROP(made_42_22_);
     }
@@ -192,7 +191,7 @@ void main()
                 SNK_KEEP(made_43_22_); SNK_GC();
         if (made_43_22_ != none) {
             ::snk::_snakehead_log::_deliver(*made_43_22_, "log_levels", 0, "zero", "log_levels.py",
-                    43, "main");  SNK_GC();
+                    43, "main");
         }
                 SNK_DROP(made_43_22_);
     }
@@ -203,7 +202,7 @@ void main()
                 SNK_KEEP(made_44_22_); SNK_GC();
         if (made_44_22_ != none) {
             ::snk::_snakehead_log::_deliver(*made_44_22_, "log_levels", 9, "nine", "log_levels.py",
-                    44, "main");  SNK_GC();
+                    44, "main");
         }
                 SNK_DROP(made_44_22_);
     }
@@ -214,7 +213,7 @@ void main()
                 SNK_KEEP(made_45_25_); SNK_GC();
         if (made_45_25_ != none) {
             ::snk::_snakehead_log::_deliver(*made_45_25_, "log_levels", 11, "eleven",
-                    "log_levels.py", 45, "main");  SNK_GC();
+                    "log_levels.py", 45, "main");
         }
                 SNK_DROP(made_45_25_);
     }
@@ -225,7 +224,7 @@ void main()
                 SNK_KEEP(made_46_27_); SNK_GC();
         if (made_46_27_ != none) {
             ::snk::_snakehead_log::_deliver(*made_46_27_, "log_levels", 50, "critical",
-                    "log_levels.py", 46, "main");  SNK_GC();
+                    "log_levels.py", 46, "main");
         }
                 SNK_DROP(made_46_27_);
     }
@@ -236,7 +235,7 @@ void main()
                 SNK_KEEP(made_47_27_); SNK_GC();
         if (made_47_27_ != none) {
             ::snk::_snakehead_log::_deliver(*made_47_27_, "log_levels", 55, "above it",
-                    "log_levels.py", 47, "main");  SNK_GC();
+                    "log_levels.py", 47, "main");
         }
                 SNK_DROP(made_47_27_);
     }
@@ -248,7 +247,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(3);
 
     log_levels::NAMES = py::stored_global<list<str>>(
             list<str>{"app", "app.db", "app.db.pool", "app.dbx", "other", ""});

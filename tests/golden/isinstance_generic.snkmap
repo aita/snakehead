@@ -18,7 +18,7 @@ f 105 109 24 __eq__
 148 34 self.k = k
 149 35 self.v = v
 166 77 class Leaf[T]:
-197 82 class Node[T]:
+201 82 class Node[T]:
 file isinstance_generic.impl.cpp isinstance_generic.py
 25 8 def name(self) -> str:
 27 9 return "A"
@@ -36,27 +36,27 @@ f 32 46 38 kind
 58 52 def member(x: Box[int] | str) -> str:
 62 53 if isinstance(x, Box):
 64 54 return f"box of {x.v + 1}"
-68 55 return x.upper()
-f 59 69 52 member
-72 58 def either(x: Pair[int, str] | Pair[str, int] | None) -> str:
-74 59 if isinstance(x, Pair):
-75 60 return "pair"
-77 61 return "none"
-81 64 def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
-85 65 if isinstance(x, int):
-87 66 return str(x + 1)
-90 67 if isinstance(x, Pair):
-91 68 return "pair"
-93 69 return "never"
-f 82 94 64 three
-97 72 def not_box(a: A | None) -> bool:
-99 73 return not isinstance(a, Box)
-103 87 def total(t: Leaf[int] | Node[int]) -> int:
-107 88 if isinstance(t, Leaf):
-108 89 return t.v
-111 90 return total(t.left) + total(t.right)
-f 104 116 87 total
-119 93 def main() -> None:
+69 55 return x.upper()
+f 59 70 52 member
+73 58 def either(x: Pair[int, str] | Pair[str, int] | None) -> str:
+75 59 if isinstance(x, Pair):
+76 60 return "pair"
+78 61 return "none"
+82 64 def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
+86 65 if isinstance(x, int):
+88 66 return str(x + 1)
+91 67 if isinstance(x, Pair):
+92 68 return "pair"
+94 69 return "never"
+f 83 95 64 three
+98 72 def not_box(a: A | None) -> bool:
+100 73 return not isinstance(a, Box)
+104 87 def total(t: Leaf[int] | Node[int]) -> int:
+108 88 if isinstance(t, Leaf):
+109 89 return t.v
+113 90 return total(t.left) + total(t.right)
+f 105 117 87 total
+120 93 def main() -> None:
 146 94 things: list[A] = [A(), Box(1), Box("s"), Num(1), Num(2.5), Other()]
 150 95 print([kind(a) for a in things], [isinstance(a, Num) for a in things])
 162 96 print(opt(None), opt(Box(4)), member(Box(5)), member("s"))
@@ -75,6 +75,6 @@ f 104 116 87 total
 218 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
 219 110 print(
 224 111 total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
-f 120 226 93 main
+f 121 226 93 main
 229 115 main()
 f 230 234 1 <module>

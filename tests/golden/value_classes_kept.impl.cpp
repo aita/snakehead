@@ -405,14 +405,14 @@ void neverindex()
     SNK_DEF("neverindex", 256, void);
 
     NeverIndex* n = py::init(py::make<NeverIndex>(), 1);
-    list<NeverIndex*> ns{n};  SNK_ROOTS(ns, (Int) tmp_1, (Int) tmp_2);
+    list<NeverIndex*> ns{n};  SNK_ROOTS(ns);
     // L259: print(ns.index(n))
-    Int tmp_1 = py::py_index(ns, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(259);
+    Int tmp_1 = py::py_index(ns, n);  SNK_CHECK(259); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(259);
     SNK_TRY {
         // L261: print(ns.index(NeverIndex(1)))
         Int tmp_2 = py::py_index(ns, py::init(py::make<NeverIndex>(), 1));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(261);
+                SNK_CHECK(261); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(261);
     } SNK_EXCEPT(ValueError) {
         py::print("no other");  SNK_GC();
@@ -424,11 +424,11 @@ SNK_SMALL void nevercount()
 {
     SNK_DEF("nevercount", 266, void);
 
-    NeverCount* n = py::init(py::make<NeverCount>(), 1);  SNK_ROOTS(n, (Int) snk_u, (Int) snk_u_1);
+    NeverCount* n = py::init(py::make<NeverCount>(), 1);  SNK_ROOTS(n, (Int) snk_u);
     // L268: print([n, n].count(n), [n].count(NeverCount(1)))
     Int snk_u = py::py_count(list<NeverCount*>{n, n}, n);  SNK_KEEP(snk_u); SNK_GC();
     Int snk_u_1 = py::py_count(list<NeverCount*>{n}, py::init(py::make<NeverCount>(), 1));
-            SNK_KEEP(snk_u_1); SNK_DROP(n); SNK_GC();
+            SNK_DROP(n); SNK_GC_WITH(snk_u_1);
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(268);
 }
 
@@ -516,13 +516,10 @@ void main()
             (py::stack<Anything>) anything_obj, (py::stack<Generic1>) generic1_obj,
             (py::stack<Typed>) typed_obj, (py::stack<SetByName>) setbyname_obj,
             (py::stack<Aliased>) aliased_obj, (py::stack<Next>) next_obj,
-            (py::stack<Text>) text_obj, (Stored*) s, (Stored*) t, (Counted*) c,
-            (value_classes_kept::each*) each_1, (Looped*) o, (Looped*) p, (Unpacked*) u,
-            (Unpacked*) v, (py::shadow::ErasedWide) held, (Holds*) h, (ByField*) b, (Same*) x,
-            (Same*) y, (InList*) i, (Int) tmp_1, (Key*) k, (dict<Key*, str>) d, (str) item_1,
-            (Member*) m, (Seen*) q, (Anything*) a, (Generic1*) r, (Typed*) w, (SetByName*) z,
-            (SetByName*) z2, (fn<Made(Int)>) make, (list<Base*>) bs, (list<str>) comp, (Base*) j_2,
-            (Aliased*) al, (Aliased*) al2, (Next*) chain);
+            (py::stack<Text>) text_obj, (Stored*) t, (Counted*) c,
+            (value_classes_kept::each*) each_1, (Looped*) p, (Unpacked*) v, (ByField*) b,
+            (InList*) i, (Int) tmp_1, (Key*) k, (dict<Key*, str>) d, (str) item_1, (Member*) m,
+            (Generic1*) r, (SetByName*) z2, (fn<Made(Int)>) make, (Aliased*) al2);
 
     py::stack<Stored> stored_obj;  SNK_KEEP(stored_obj);
     py::stack<Looped> looped_obj;  SNK_KEEP(looped_obj);
@@ -540,10 +537,10 @@ void main()
     py::stack<Aliased> aliased_obj;  SNK_KEEP(aliased_obj);
     py::stack<Next> next_obj;  SNK_KEEP(next_obj);
     py::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    Stored* s = py::init(stored_obj.make(), 1);  SNK_KEEP(s); SNK_GC();
+    Stored* s = py::init(stored_obj.make(), 1);  SNK_GC();
     Stored* t = s;  SNK_KEEP(t);
     value_classes_kept::set_x(t, 5);
-    py::print(s->x, t->x);  SNK_DROP(s, t); SNK_CHECK_GC(309);
+    py::print(s->x, t->x);  SNK_DROP(t); SNK_CHECK_GC(309);
     Counted* c = nullptr;
 
     value_classes_kept::each* each_1 = py::make<value_classes_kept::each>(3);  SNK_KEEP(each_1);
@@ -555,31 +552,29 @@ void main()
             SNK_DROP(c, each_1); SNK_CHECK(311);
     py::print();  SNK_GC();
 
-    Looped* o = py::init(looped_obj.make(), 0);  SNK_KEEP(o); SNK_GC();
+    Looped* o = py::init(looped_obj.make(), 0);  SNK_GC();
     Looped* p = o;  SNK_KEEP(p);
     for (std::int64_t j = 0; j < 4; j++) {
         o->x += j;  SNK_GC_BIG(o->x);
     }
-            SNK_DROP(o);
     py::print(p->x);  SNK_DROP(p); SNK_CHECK_GC(320);
 
-    Unpacked* u = py::init(unpacked_obj.make(), 1, 2);  SNK_KEEP(u); SNK_GC();
+    Unpacked* u = py::init(unpacked_obj.make(), 1, 2);  SNK_GC();
     Unpacked* v = u;  SNK_KEEP(v);
-    auto held = std::pair<Int, Int>{u->y, u->x};  SNK_KEEP(held);
+    auto held = std::pair<Int, Int>{u->y, u->x};
     auto& [unpacked324, unpacked324_2] = held;
     u->x = py::stored<Int>(u, unpacked324);
-    u->y = py::stored<Int>(u, unpacked324_2);  SNK_DROP(u);
+    u->y = py::stored<Int>(u, unpacked324_2);
     py::print(v->x, v->y);  SNK_DROP(v); SNK_CHECK_GC(325);
 
-    Holds* h = py::init(holds_obj.make(), py::init(py::make<ByField>(), 1));  SNK_KEEP(h); SNK_GC();
+    Holds* h = py::init(holds_obj.make(), py::init(py::make<ByField>(), 1));  SNK_GC();
     ByField* b = h->b;  SNK_KEEP(b);
-    h->b->x = 7;  SNK_DROP(h);
+    h->b->x = 7;
     py::print(b->x);  SNK_DROP(b); SNK_CHECK_GC(330);
 
-    Same* x = py::init(same_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
-    Same* y = py::init(same_obj_1.make(), 1);  SNK_KEEP(y); SNK_GC();
-    py::print(py::same_object(x, x), py::same_object(x, y), !py::same_object(x, y));
-            SNK_DROP(y); SNK_GC();
+    Same* x = py::init(same_obj.make(), 1);  SNK_GC();
+    Same* y = py::init(same_obj_1.make(), 1);  SNK_GC();
+    py::print(py::same_object(x, x), py::same_object(x, y), !py::same_object(x, y));  SNK_GC();
 
     InList* i = py::init(py::make<InList>(), 1);  SNK_KEEP(i);
     // L337: print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] ==
@@ -613,38 +608,37 @@ void main()
     py::print(py::len(set<Member*>{m, m}),
             py::len(set<Member*>{m, py::init(py::make<Member>(), 1)}));  SNK_DROP(m); SNK_GC();
 
-    Seen* q = py::init(seen_obj.make(), 3);  SNK_KEEP(q); SNK_GC();
+    Seen* q = py::init(seen_obj.make(), 3);  SNK_GC();
     // L355: print(named(q), q.x)
     Int named_1 = value_classes_kept::named<Seen*>(q);  SNK_CHECK(355);
-    py::print(named_1, q->x);  SNK_DROP(q); SNK_CHECK_GC(355);
-    Anything* a = py::init(anything_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
+    py::print(named_1, q->x);  SNK_CHECK_GC(355);
+    Anything* a = py::init(anything_obj.make(), 1);  SNK_GC();
     // L357: print(through(a))
     bool through_1 = value_classes_kept::through(py::box(a));  SNK_CHECK_GC(357);
     py::print(through_1);  SNK_GC();
     Generic1* r = py::init(py::make<Generic1>(), 1);  SNK_KEEP(r);
     value_classes_kept::pick<Generic1*>(r, py::init(generic1_obj.make(), 1))->x = 6;  SNK_GC();
     py::print(r->x);  SNK_DROP(r); SNK_CHECK_GC(360);
-    Typed* w = py::init(typed_obj.make(), 1);  SNK_KEEP(w); SNK_GC();
+    Typed* w = py::init(typed_obj.make(), 1);  SNK_GC();
     py::print(py::type_attr_name(py::type_of(w)), py::type_of(w) == &Typed::descriptor);
-            SNK_DROP(w); SNK_CHECK_GC(362);
+            SNK_CHECK_GC(362);
 
-    SetByName* z = py::init(setbyname_obj.make(), 1);  SNK_KEEP(z); SNK_GC();
+    SetByName* z = py::init(setbyname_obj.make(), 1);  SNK_GC();
     SetByName* z2 = z;  SNK_KEEP(z2);
     z->x = 9;
-    py::print(z2->x, z->x);  SNK_DROP(z, z2); SNK_CHECK_GC(367);
+    py::print(z2->x, z->x);  SNK_DROP(z2); SNK_CHECK_GC(367);
 
     fn<Made(Int)> make = lambda_closure_0{};  SNK_KEEP(make);
     py::print(make(Int(4)).x);  SNK_CHECK_GC(370);
 
-    list<Base*> bs{py::init(py::make<Base>(), 1), py::init(py::make<Below>(), 2)};  SNK_KEEP(bs);
+    list<Base*> bs{py::init(py::make<Base>(), 1), py::init(py::make<Below>(), 2)};
     // L373: print([j.who() for j in bs])
-    list<str> comp = list<str>::with_room(py::room_of(bs));  SNK_KEEP(comp);
-    for (Base* j_2 : bs) {  SNK_KEEP(j_2); SNK_GC_POLL(373);
+    list<str> comp = list<str>::with_room(py::room_of(bs));
+    for (Base* j_2 : bs) {  SNK_GC_WITH(bs, comp, j_2); SNK_POLL(373);
         str who_1 = j_2->who();
         comp.append(who_1);
     }
-            SNK_DROP(bs);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(373);
+    py::print(comp);  SNK_CHECK_GC(373);
 
     Self1* s1 = py::init(py::make<Self1>(), 1);
     Self1* s2 = s1->grow();
@@ -653,13 +647,13 @@ void main()
     Self1* grow_1 = s1->grow();
     bool snk_u_5 = py::same_object(grow_1, s2);
     py::print(snk_u_4, snk_u_5);  SNK_CHECK_GC(377);
-    Aliased* al = py::init(aliased_obj.make(), 1);  SNK_KEEP(al); SNK_GC();
+    Aliased* al = py::init(aliased_obj.make(), 1);  SNK_GC();
     Aliased* al2 = al;  SNK_KEEP(al2);
-    al->grow();  SNK_DROP(al);
+    al->grow();
     py::print(al2->x);  SNK_DROP(al2); SNK_CHECK_GC(381);
 
     Next* chain = py::init(next_obj.make(), 1, py::init(py::make<Next>(), 2, nullptr));
-            SNK_KEEP(chain); SNK_DROP(make); SNK_GC();
+            SNK_DROP(make); SNK_GC();
     if (chain->after != none) {
         // L385: chain.after.x = 5
         SNK_REQUIRE(py::not_none_store_ok(chain->after, "x"), 385);  SNK_GC();
@@ -668,8 +662,7 @@ void main()
         SNK_REQUIRE(py::not_none_attr_ok(chain->after, "x"), 386);
         py::print(py::not_none(chain->after)->x);  SNK_CHECK_GC(386);
     }
-            SNK_DROP(chain, x);
-    py::print(py::init(text_obj.make(), "a")->x);  SNK_DROP(a); SNK_CHECK_GC(387);
+    py::print(py::init(text_obj.make(), "a")->x);  SNK_CHECK_GC(387);
 }
 
 // value_classes_kept.py's top, which the initialisation runs.
@@ -677,7 +670,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    value_classes_kept::main();  SNK_CHECK_GC(390);
+    value_classes_kept::main();  SNK_CHECK(390);
 }
 
 // The module's initialisation (value_classes_kept.py's top): it runs once, at the first import of

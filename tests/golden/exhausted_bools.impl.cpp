@@ -126,7 +126,7 @@ SNK_SMALL Int none_last(Optional<bool> b)
 // L58: def among(b: bool | float | str) -> str:
 SNK_SMALL str among(std::variant<bool, double, str> b)
 {
-    SNK_DEF("among", 58, str);  SNK_ROOTS(b);
+    SNK_DEF("among", 58, str);
 
     if (b.index() == 0 && *std::get_if<0>(&b)) {
         return "yes";
@@ -134,7 +134,7 @@ SNK_SMALL str among(std::variant<bool, double, str> b)
         return "no";
     } else if (b.index() == 2) {
         return *std::get_if<2>(&b);
-    } else {
+    } else {  SNK_ROOTS(b);
         return py::to_str(*std::get_if<1>(&b) + 1.0);
     }
 }
@@ -144,7 +144,7 @@ void main()
 {
     SNK_DEF("main", 85, void);
     SNK_ROOTS((py::stack<Switch>) switch_obj, (py::shadow::ErasedWide) held, (Int) matched_1,
-            (Int) tested_1, (str) not_first_1, (Int) none_first_1, (Int) none_last_1, (str) among_1,
+            (Int) tested_1, (str) not_first_1, (Int) none_first_1, (Int) none_last_1,
             (Int) none_first_2, (Int) none_last_2, (str) among_2);
 
     py::stack<Switch> switch_obj;  SNK_KEEP(switch_obj);
@@ -161,11 +161,10 @@ void main()
             Int none_last_1 = exhausted_bools::none_last(Optional<bool>{py::some, b});
                     SNK_KEEP(none_last_1); SNK_CHECK(87);
             str among_1 = exhausted_bools::among(
-                    std::variant<bool, double, str>{std::in_place_index<0>, b});
-                    SNK_KEEP(among_1); SNK_CHECK(87);
+                    std::variant<bool, double, str>{std::in_place_index<0>, b});  SNK_CHECK(87);
             str text_1 = py::init(switch_obj.make(), b)->text();  SNK_CHECK(87);
             py::print(matched_1, tested_1, not_first_1, none_first_1, none_last_1, among_1, text_1);
-                    SNK_DROP(among_1, not_first_1); SNK_CHECK(87);
+                    SNK_DROP(not_first_1); SNK_CHECK(87);
         }
     }
     // L88: print(none_first(None), none_last(None), among(2.5), among("s"))
@@ -175,7 +174,7 @@ void main()
             SNK_KEEP(none_last_2); SNK_CHECK(88);
     str among_2 = exhausted_bools::among(
             std::variant<bool, double, str>{std::in_place_index<1>, 2.5});
-            SNK_KEEP(among_2); SNK_CHECK_GC(88);
+            SNK_KEEP(among_2); SNK_CHECK(88);
     str among_3 = exhausted_bools::among(
             std::variant<bool, double, str>{std::in_place_index<2>, "s"});  SNK_CHECK(88);
     py::print(none_first_2, none_last_2, among_2, among_3);  SNK_DROP(among_2); SNK_CHECK_GC(88);
@@ -186,7 +185,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exhausted_bools::main();  SNK_CHECK_GC(91);
+    exhausted_bools::main();  SNK_CHECK(91);
 }
 
 // The module's initialisation (exhausted_bools.py's top): it runs once, at the first import of the

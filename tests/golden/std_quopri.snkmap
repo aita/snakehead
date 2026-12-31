@@ -35,17 +35,17 @@ file quopri.impl.cpp ../../stdlib/quopri.py
 file std_quopri.cppm std_quopri.py
 file std_quopri.impl.cpp std_quopri.py
 25 2 import binascii
-36 3 import quopri
-43 5 SAMPLES: list[bytes] = [
-55 7 b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
-56 5 SAMPLES: list[bytes] = [
-59 7 b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
-62 9 for data in SAMPLES:
-68 10 coded = quopri.encodestring(data)
-73 11 print(coded, quopri.decodestring(coded) == data)
-81 12 print(quopri.encodestring(data, True), quopri.encodestring(data, header=True))
-87 13 print(binascii.b2a_qp(data, istext=False))
-91 14 for text in [b"=", b"=\n", b"=3", b"=41=62", b"a=\r\nb", b"==41", b"=zz", b"a_b", b"=\rxyz\nrest"]:
-102 15 print(quopri.decodestring(text), quopri.decodestring(text, header=True), binascii.a2b_qp(text))
-f 26 111 1 <module>
-115 2 import binascii
+33 3 import quopri
+40 5 SAMPLES: list[bytes] = [
+53 7 b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
+57 5 SAMPLES: list[bytes] = [
+60 7 b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
+61 9 for data in SAMPLES:
+67 10 coded = quopri.encodestring(data)
+72 11 print(coded, quopri.decodestring(coded) == data)
+80 12 print(quopri.encodestring(data, True), quopri.encodestring(data, header=True))
+86 13 print(binascii.b2a_qp(data, istext=False))
+90 14 for text in [b"=", b"=\n", b"=3", b"=41=62", b"a=\r\nb", b"==41", b"=zz", b"a_b", b"=\rxyz\nrest"]:
+101 15 print(quopri.decodestring(text), quopri.decodestring(text, header=True), binascii.a2b_qp(text))
+f 26 110 1 <module>
+114 2 import binascii

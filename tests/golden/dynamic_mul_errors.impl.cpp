@@ -42,19 +42,19 @@ SNK_SMALL Int Three::snk_u_ZuZuindex_Zu()
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 29, Any);
 
     // L29: s * x
-    Any tmp_1 = py::dyn::mul(s->value, x->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    Any tmp_1 = py::dyn::mul(s->value, x->value);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 29, Any);
 
     // L29: x * s
-    Any tmp_1 = py::dyn::mul(x->value, s->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    Any tmp_1 = py::dyn::mul(x->value, s->value);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -124,7 +124,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_mul_errors::main();  SNK_CHECK_GC(36);
+    dynamic_mul_errors::main();  SNK_CHECK(36);
 }
 
 // The module's initialisation (dynamic_mul_errors.py's top): it runs once, at the first import of

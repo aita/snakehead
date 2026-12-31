@@ -29,13 +29,12 @@ SNK_SMALL void Table::init_(Int w, Int h)
     SNK_DEF("__init__", 9, void);
 
     this->w = py::stored<Int>(this, w);
-    this->h = py::stored<Int>(this, h);
-            SNK_ROOTS(this, w, h, (py::array<double>) tmp_1, (py::array<double>) value_1);
+    this->h = py::stored<Int>(this, h);  SNK_ROOTS(this, w, h, (py::array<double>) tmp_1);
     // L12: self.data = array("d", [0.0]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_KEEP(value_1); SNK_DROP(h, tmp_1, w); SNK_CHECK_GC(12);
+            SNK_DROP(h, tmp_1, w); SNK_CHECK(12); SNK_GC_WITH(value_1);
     this->data = py::stored<py::array<double>>(this, value_1);
 }
 
@@ -95,11 +94,11 @@ bool even(Int n)
     SNK_DEF_RECURSIVE("even", 31, bool);
 
     // L32: return True if n == 0 else odd(n - 1)
-    bool value_1;  SNK_ROOTS(n);
+    bool value_1;
     if (n == 0) {
         value_1 = true;
-    } else {
-        bool odd_1 = small_functions_depth::odd(n - 1);  SNK_CHECK_GC(32);
+    } else {  SNK_ROOTS(n);
+        bool odd_1 = small_functions_depth::odd(n - 1);  SNK_DROP(n); SNK_CHECK_GC(32);
         value_1 = odd_1;
     }
     return value_1;
@@ -111,11 +110,11 @@ bool odd(Int n)
     SNK_DEF_RECURSIVE("odd", 35, bool);
 
     // L36: return False if n == 0 else even(n - 1)
-    bool value_1;  SNK_ROOTS(n);
+    bool value_1;
     if (n == 0) {
         value_1 = false;
-    } else {
-        bool even_1 = small_functions_depth::even(n - 1);  SNK_CHECK_GC(36);
+    } else {  SNK_ROOTS(n);
+        bool even_1 = small_functions_depth::even(n - 1);  SNK_DROP(n); SNK_CHECK_GC(36);
         value_1 = even_1;
     }
     return value_1;
@@ -142,15 +141,16 @@ SNK_SMALL Int four(Int n)
 // L51: def down(n: int, t: Table) -> float:
 double down(Int n, Table* t)
 {
-    SNK_DEF_RECURSIVE("down", 51, double);  SNK_ROOTS(n, t);
+    SNK_DEF_RECURSIVE("down", 51, double);
 
-    if (n == 0) {
+    if (n == 0) {  SNK_ROOTS(t);
         // L53: return t.add(1, 1, 0.5)
         double add_1 = t->add(1, 1, 0.5);  SNK_CHECK_GC(53);
         return add_1;
     }
+            SNK_ROOTS(n);
     // L54: return down(n - 1, t) + four(n) - n
-    double down_1 = small_functions_depth::down(n - 1, t);  SNK_DROP(t); SNK_CHECK_GC(54);
+    double down_1 = small_functions_depth::down(n - 1, t);  SNK_CHECK_GC(54);
     double value_1{};
     SNK_REQUIRE(py::to_float(small_functions_depth::four(n), value_1), 54);
     double value_2{};
@@ -164,22 +164,19 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::traceback::snk_h_init();
-            SNK_ROOTS((Table*) table_1, (Int) snk_u, (list<str>) comp,
-                    (list<::snk::traceback::FrameSummary*>) extract_tb_1,
-                    (::snk::traceback::FrameSummary*) f, (list<str>) print_arg1,
+            SNK_ROOTS((Int) snk_u, (list<str>) comp, (list<str>) print_arg1,
                     (py::array<double>) tmp_1, (py::array<double>) tmp_2,
                     (py::shadow::ErasedWide) held, (py::array<double>) a_item_1,
-                    (list<double>) comp_2, (py::array<double>) a_5, (py::array<Int>) tmp_3,
-                    (py::array<Int>) tmp_4, (py::array<Int>) tmp_5, (py::array<Int>) tmp_6,
-                    (py::array<Int>) tmp_7, (py::array<Int>) tmp_8, (py::array<Int>) tmp_9,
-                    (py::array<Int>) tmp_10, (py::array<Int>) tmp_11, (py::array<Int>) tmp_12,
-                    (py::shadow::ErasedWide) held_2, (py::array<Int>) whole_item_1, (str) snk_u_2,
-                    (Int) item_4, (Int) item_5, (py::array<Int>) whole_5);
+                    (py::array<Int>) tmp_3, (py::array<Int>) tmp_4, (py::array<Int>) tmp_5,
+                    (py::array<Int>) tmp_6, (py::array<Int>) tmp_7, (py::array<Int>) tmp_8,
+                    (py::array<Int>) tmp_9, (py::array<Int>) tmp_10, (py::array<Int>) tmp_11,
+                    (py::array<Int>) tmp_12, (py::shadow::ErasedWide) held_2,
+                    (py::array<Int>) whole_item_1, (str) snk_u_2, (Int) item_4, (Int) item_5,
+                    (py::array<Int>) whole_5);
     // L57: t = Table(3, 2)
 
-    Table* table_1 = py::init_rooted(py::make<Table>(), 3, 2);  SNK_KEEP(table_1); SNK_CHECK_GC(57);
-    small_functions_depth::t = py::stored_global<Table*>(table_1);
-            SNK_DROP(table_1); SNK_CHECK(57);
+    Table* table_1 = py::init_rooted(py::make<Table>(), 3, 2);  SNK_CHECK(57);
+    small_functions_depth::t = py::stored_global<Table*>(table_1);  SNK_CHECK(57);
     small_functions_depth::t->put(2, 1, 4.0);  SNK_CHECK(58);
     // L59: print(t.add(2, 1, 1.5), t.get((0, 0)), four(3), down(100, t), even(10), odd(7))
     double add_1 = small_functions_depth::t->add(2, 1, 1.5);  SNK_CHECK(59);
@@ -196,11 +193,11 @@ void snk_h_top()
         list<str> comp;  SNK_KEEP(comp);
         list<::snk::traceback::FrameSummary*> extract_tb_1 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
-                Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(63);
-        for (::snk::traceback::FrameSummary* f : extract_tb_1) {  SNK_KEEP(f); SNK_GC_POLL(63);
+                Optional<Int>{py::nothing});  SNK_CHECK(63); SNK_GC_WITH(extract_tb_1);
+        for (::snk::traceback::FrameSummary* f : extract_tb_1) {
+                    SNK_GC_WITH(extract_tb_1, f); SNK_POLL(63);
             comp.append(f->name);
         }
-                SNK_DROP(extract_tb_1);
         list<str> print_arg1 = comp;  SNK_KEEP(print_arg1); SNK_DROP(comp);
         py::print(py::text_of_exception(e), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(63);
     } SNK_END_TRY
@@ -248,13 +245,12 @@ void snk_h_top()
             py::array<double> a_4 = small_functions_depth::a;
             double item_3{};
             SNK_REQUIRE(a_4.item(2, item_3), 79);
-            list<double> comp_2;  SNK_KEEP(comp_2);
-            py::array<double> a_5 = small_functions_depth::a;  SNK_KEEP(a_5);
-            for (double x : a_5) {  SNK_GC_POLL(79);
+            list<double> comp_2;
+            py::array<double> a_5 = small_functions_depth::a;
+            for (double x : a_5) {  SNK_GC_WITH(comp_2, a_5); SNK_POLL(79);
                 comp_2.append(x);
             }
-                    SNK_DROP(a_5);
-            py::print(item_1, item_2, item_3, comp_2);  SNK_DROP(comp_2);
+            py::print(item_1, item_2, item_3, comp_2);
         }
     }
     // L80: for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]),

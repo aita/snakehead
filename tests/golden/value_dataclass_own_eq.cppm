@@ -39,6 +39,10 @@ struct Never : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -64,6 +68,10 @@ struct Close : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double at);
+    inline void init_fresh_(double at)
+    {
+        this->at = at;
+    }
 
     // L27: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Close* other);
@@ -87,6 +95,11 @@ struct Signed : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Close* pair, double v);
+    inline void init_fresh_(Close* pair, double v)
+    {
+        this->pair.fresh(pair);
+        this->v = v;
+    }
 
     // L40: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Signed* other);
@@ -128,6 +141,11 @@ struct Two : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Never* a, Int b);
+    inline void init_fresh_(Never* a, Int b)
+    {
+        this->a.fresh(a);
+        this->b = py::stored_fresh<Int>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -153,6 +171,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     // L72: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Point* other);
@@ -175,6 +198,11 @@ struct Hashed : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, str name);
+    inline void init_fresh_(Int x, str name)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

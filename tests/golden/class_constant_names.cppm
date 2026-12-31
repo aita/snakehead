@@ -101,6 +101,11 @@ struct Entry : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Int b = 3);
+    inline void init_fresh_(Int a, Int b = 3)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Int>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

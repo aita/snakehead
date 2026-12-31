@@ -200,11 +200,11 @@ Iterator<Int>* Bad2::_snk_iterate()
 // L30: def tries(f, a, v):
 void tries(Any f, list<Int> a, Any v)
 {
-    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (Any) tmp_1, (str) print_arg0);
+    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (str) print_arg0);
 
     SNK_TRY {
         // L32: f(a, v)
-        Any tmp_1 = py::dyn::box_list(a, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+        Any tmp_1 = py::dyn::box_list(a, "list[int]");  SNK_CHECK(32); SNK_GC_WITH(tmp_1);
         py::dyn::call(f, {tmp_1, v});  SNK_CHECK(32);
     } SNK_EXCEPT(Exception, e) {
         // L34: print(type(e).__name__, e, a)
@@ -265,8 +265,8 @@ SNK_SMALL void s4(Any a, Any v)
     }
     static constexpr py::Function fn_{"s4", snk_file_, 49};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(a);
-    a = py::dyn::iadd(a, v);  SNK_DROP(a); SNK_CHECK_GC(50);
+    SNK_ENTER();
+    a = py::dyn::iadd(a, v);  SNK_CHECK_GC(50);
 }
 
 // dynamic_slices_raise.py's top, which the initialisation runs.

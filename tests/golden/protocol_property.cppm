@@ -423,6 +423,12 @@ struct Data : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Int size, Animal* pet = nullptr);
+    inline void init_fresh_(str name, Int size, Animal* pet = nullptr)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->size = py::stored_fresh<Int>(this, size);
+        this->pet.fresh(pet);
+    }
 
     // L80: def greet(self, n: int) -> str:
     SNK_SMALL str greet(Int n);
@@ -611,7 +617,7 @@ template <Named_protocol Named_x> SNK_SMALL void show(Named_x x)
     SNK_DEF("show", 119, void);
     SNK_ROOTS(x, (Animal*) pet, (str) name_1, (Int) snk_u, (str) greet_1);
 
-    Animal* pet = Named_pet_(x);  SNK_KEEP(pet); SNK_CHECK_GC(120);
+    Animal* pet = Named_pet_(x);  SNK_KEEP(pet); SNK_CHECK(120);
     // L121: print(x.name, len(x.name), x.greet(2), None if pet is None else pet.sound)
     str name_1 = Named_name_(x);  SNK_KEEP(name_1); SNK_CHECK(121);
     str name_2 = Named_name_(x);  SNK_CHECK(121);
@@ -629,10 +635,10 @@ Int total(list<NamedSized*> xs);
 // L128: def sound(o: Owner) -> str:
 template <Owner_protocol Owner_o> SNK_SMALL str sound(Owner_o o)
 {
-    SNK_DEF("sound", 128, str);  SNK_ROOTS((Animal*) animal_1);
+    SNK_DEF("sound", 128, str);
 
     // L129: return o.animal.sound
-    Animal* animal_1 = Owner_animal_(o);  SNK_KEEP(animal_1); SNK_CHECK_GC(129);
+    Animal* animal_1 = Owner_animal_(o);  SNK_CHECK(129);
     return animal_1->sound;
 }
 

@@ -25,14 +25,11 @@ constexpr const char* snk_file_ = "std_quopri.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
-            (bytes) tmp_6, (bytes) tmp_7, (bytes) tmp_8, (bytes) tmp_9, (bytes) tmp_10,
-            (bytes) tmp_11, (bytes) tmp_12, (py::shadow::ErasedWide) held, (bytes) data_item_1,
-            (bytes) data_1, (bytes) coded_1, (bytes) decodestring_1, (bytes) data_2, (bytes) snk_u,
-            (bytes) data_5, (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (bytes) snk_u_2,
-            (bytes) snk_u_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (bytes) data_item_1, (bytes) data_1, (bytes) coded_1,
+            (bytes) decodestring_1, (bytes) data_2, (bytes) snk_u, (bytes) data_5,
+            (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (bytes) snk_u_2, (bytes) snk_u_3);
 
-    ::snk::binascii::snk_h_init();  SNK_GC();
+    ::snk::binascii::snk_h_init();
     ::snk::quopri::snk_h_init();
 
     // L5: SAMPLES: list[bytes] = [
@@ -40,25 +37,27 @@ void snk_h_top()
     //         b"word " * 40, b"\x00\xff\x80~\x7f",
     //         b"crlf\r\nlines \r\n", b"_under_score", b"mixed\rcr\nlf", "héllo wörld".encode(),
     //     ]
-    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
-    bytes tmp_2 = py::bytes_literal<"hello">();  SNK_KEEP(tmp_2); SNK_GC();
-    bytes tmp_3 = py::bytes_literal<"a=b">();  SNK_KEEP(tmp_3); SNK_GC();
+    bytes tmp_1 = py::bytes_literal<"">();
+    bytes tmp_2 = py::bytes_literal<"hello">();
+    bytes tmp_3 = py::bytes_literal<"a=b">();
     bytes tmp_4 = py::bytes_literal<"trailing space \012and tab\011\012">();
-            SNK_KEEP(tmp_4); SNK_GC();
-    bytes tmp_5 = py::bytes_literal<".\012..a\012">();  SNK_KEEP(tmp_5); SNK_GC();
-    bytes tmp_6 = py::bytes_literal<"x">() * 200;  SNK_KEEP(tmp_6); SNK_GC();
-    bytes tmp_7 = py::bytes_literal<"word ">() * 40;  SNK_KEEP(tmp_7); SNK_GC();
-    bytes tmp_8 = py::bytes_literal<"\000\377\200~\177">();  SNK_KEEP(tmp_8); SNK_GC();
-    bytes tmp_9 = py::bytes_literal<"crlf\015\012lines \015\012">();  SNK_KEEP(tmp_9); SNK_GC();
-    bytes tmp_10 = py::bytes_literal<"_under_score">();  SNK_KEEP(tmp_10); SNK_GC();
-    bytes tmp_11 = py::bytes_literal<"mixed\015cr\012lf">();  SNK_KEEP(tmp_11); SNK_GC();
-    bytes tmp_12 = py::encode_utf8("héllo wörld");  SNK_KEEP(tmp_12); SNK_CHECK_GC(7);
+    bytes tmp_5 = py::bytes_literal<".\012..a\012">();
+    bytes tmp_6 = py::bytes_literal<"x">() * 200;
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+    bytes tmp_7 = py::bytes_literal<"word ">() * 40;
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+    bytes tmp_8 = py::bytes_literal<"\000\377\200~\177">();
+    bytes tmp_9 = py::bytes_literal<"crlf\015\012lines \015\012">();
+    bytes tmp_10 = py::bytes_literal<"_under_score">();
+    bytes tmp_11 = py::bytes_literal<"mixed\015cr\012lf">();
+    bytes tmp_12 = py::encode_utf8("héllo wörld");
+            SNK_CHECK(7);
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11, tmp_12);
     std_quopri::SAMPLES = py::stored_global<list<bytes>>(
             list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
             tmp_11,
             tmp_12});
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9);
     {
         auto&& held = std_quopri::SAMPLES;  SNK_KEEP(held);
         for (bytes data_item_1 : held) {  SNK_KEEP(data_item_1); SNK_GC();
@@ -93,7 +92,7 @@ void snk_h_top()
                 py::bytes_literal<"=3">(), py::bytes_literal<"=41=62">(),
                 py::bytes_literal<"a=\015\012b">(), py::bytes_literal<"==41">(),
                 py::bytes_literal<"=zz">(), py::bytes_literal<"a_b">(),
-                py::bytes_literal<"=\015xyz\012rest">()};  SNK_KEEP(held_2); SNK_GC();
+                py::bytes_literal<"=\015xyz\012rest">()};  SNK_KEEP(held_2);
         for (bytes text_item_1 : held_2) {  SNK_KEEP(text_item_1); SNK_GC();
             std_quopri::text = text_item_1;  SNK_POLL(14);
             std_quopri::snk_h_set_text = true;

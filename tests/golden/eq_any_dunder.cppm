@@ -98,6 +98,10 @@ struct Box : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Key* k);
+    inline void init_fresh_(Key* k)
+    {
+        this->k.fresh(k);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Box* snk_h_other) const;

@@ -149,6 +149,10 @@ let begins_nothing ~known (b : stmt list) =
    before the raise sets (find_leaves), so that what the callers test and what the entry does agree
    whatever a later pass makes of the body. *)
 let leaves : (string, unit) Hashtbl.t = Hashtbl.create 64
+(* Those that a loop of the runtime may call each round (found with them, below), by the same keys *)
+let passed_on : (string, unit) Hashtbl.t = Hashtbl.create 64
+(* Whether every call of f is one that the program writes, by its name *)
+let called_by_name (f : func) = f.extern = None && f.generator = None && not (Hashtbl.mem passed_on (func_key f))
 
 let find_leaves (p : program) =
   Hashtbl.reset leaves;
@@ -172,7 +176,8 @@ let find_leaves (p : program) =
     | _ -> None in
   (* what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function, since only
      a caller that counts has a safe point after a call that allocates, and that loop has none of its own *)
-  let given = Hashtbl.create 64 and got = Hashtbl.create 64 in
+  Hashtbl.reset passed_on;
+  let given = passed_on and got = Hashtbl.create 64 in
   let value (x : expr) = match x.e with
     | Closure f | FuncRef f | GenericRef (f, _) -> Hashtbl.replace given (func_key f) ()
     | BoundMethod (_, m) -> Hashtbl.replace given (meth_key m) ()
@@ -2124,7 +2129,7 @@ let direct_generator (g : expr) =
    prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
    value ([value] of its type), a function value passed to a built-in or to the host (which
    may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
-let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
+let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ?lends ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime ?repr names (x : expr) =
@@ -2132,11 +2137,27 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
     List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_for names x.ty) in
   let text ?repr = runtime ?repr [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
+  (* A function value given to a function that calls it through its parameter: what that call runs, as an edge from
+     here, where [lends] says that a call of the parameter adds none. (The value was made by, or lent to, a call
+     still under way below: a recursion without end repeats one of these functions, with that edge as with the
+     other; and one that lends on what it was lent leaves it to whoever lent it.) *)
+  let given_out = lends <> None and lends = Option.value lends ~default:(fun _ -> false) in
+  let rec lent (x : expr) = match x.ty, x.e with
+    | _ when not given_out -> ()   (* (a call of a parameter adds its own) *)
+    | _, Widen y -> lent y
+    | (TFunc _ | TOptional (TFunc _)), (Closure f | FuncRef f | GenericRef (f, _)) -> add (F f)
+    | (TFunc _ | TOptional (TFunc _)), BoundMethod (_, m) -> add (V m)
+    | (TFunc _ | TOptional (TFunc _)), Local v when lends v -> ()
+    | (TFunc _ | TOptional (TFunc _) as t), Local v -> (match direct v with Some f -> add (F f) | None -> add (value (match t with TOptional t -> t | t -> t)))
+    | TFunc _, _ -> add (value x.ty)
+    | TOptional (TFunc _ as t), None_ -> ignore t
+    | TOptional (TFunc _ as t), _ -> add (value t)
+    | _ -> () in
   let rec e (x : expr) =
     (match x.e with
      | Call ((Func f | Generic (f, _)), xs, _) -> (
        match f.extern with
-       | None -> add (F f)
+       | None -> add (F f); List.iter lent xs
        | Some ext -> if ext.reenters || Ffi.wrapper_calls_back ext.cpp then add (S host_reentry))
      | Call ((Method m | GenericMethod (m, _)), _, _) -> add (V m)
      | Call (Super m, _, _) -> add (M m)
@@ -2166,8 +2187,9 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
          | _ -> None in
        match Option.bind callee direct with
        | Some f -> add (F f)
-       | None -> add (value c.ty))
+       | None -> if not (match c.e with Local v -> lends v | _ -> false) then add (value c.ty));
      | _ -> ());
+    (match x.e with CallValue (_, xs, _) -> List.iter lent xs | _ -> ());
     List.iter e (children x)
   in
   let rec st (s : stmt) =
@@ -2307,6 +2329,9 @@ let raises_and_fails (p : program) =
   List.iter (fun (f : func) -> List.iter def_s f.body) funcs;
   List.iter (fun (me : meth) -> List.iter def_s me.mbody) meths;
   let direct (v : var) = if v.vglobal = None && Hashtbl.find_opt assigns v.vid = Some 1 then Hashtbl.find_opt defs v.vid else None in
+  Closure_frames.find_lending p;
+  (* (a function value the host has may come back as an argument of a function's, from no call of the program's) *)
+  let lends (v : var) = !host_fns = [] && Hashtbl.mem Closure_frames.lending v.vid && not (v.boxed || Hashtbl.mem assigns v.vid) in
   let calls = Callgraph.build ~reach:true roots (fun _ n ->
       match n with
       | V m -> M m :: List.map (fun o -> Callgraph.V o) m.moverrides   (* each override, and theirs *)
@@ -2317,7 +2342,7 @@ let raises_and_fails (p : program) =
         match m.mcls.dstr with
         | Some d when d == m -> runtime_runs m.mcls "__repr__"
         | _ -> (match str_method m.mcls with Some s -> [ Callgraph.V s ] | None -> []))
-      | F _ | M _ -> calls_of ~direct ~value (body_of n)
+      | F _ | M _ -> calls_of ~direct ~lends ~value (body_of n)
       | S k when k < 0 -> generated_callees k
       | S k when k = resumed_by_call ->
         List.filter_map (fun (f : func) -> if f.generator <> None then Some (Callgraph.F f) else None) funcs @ iterator_values ()

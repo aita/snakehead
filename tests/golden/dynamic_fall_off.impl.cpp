@@ -90,10 +90,10 @@ Optional<Int> tried(str s)
     SNK_DEF("tried", 18, Optional<Int>);
 
     Optional<Int> result = {};
-    bool returning = false;  SNK_ROOTS(s, result, (Int) tmp_1);
+    bool returning = false;  SNK_ROOTS(s, result);
     SNK_TRY {
         // L20: return int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        Int tmp_1 = py::parse_int(s);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
         result = Optional<Int>{py::some, tmp_1};  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(ValueError) {
@@ -117,13 +117,16 @@ Optional<Int> inner_closure_0::operator()(Int m)
 list<Optional<Int>> outer(Int n)
 {
     SNK_DEF("outer", 34, list<Optional<Int>>);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Optional<Int>(Int)>, inner_closure_0>>) inner_frame,
+            (Optional<Int>) tmp_1);
 
-    fn<Optional<Int>(Int)> inner = inner_closure_0{n};
-            SNK_ROOTS(inner, (Optional<Int>) tmp_1, (Optional<Int>) tmp_2);
+    py::stack<py::fn_object<fn<Optional<Int>(Int)>, inner_closure_0>> inner_frame;
+            SNK_KEEP(inner_frame);
+    fn<Optional<Int>(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
+
     // L39: return [inner(0), inner(1)]
-
     Optional<Int> tmp_1 = inner(Int(0));  SNK_KEEP(tmp_1); SNK_GC();
-    Optional<Int> tmp_2 = inner(Int(1));  SNK_KEEP(tmp_2); SNK_DROP(inner); SNK_GC();
+    Optional<Int> tmp_2 = inner(Int(1));  SNK_GC_WITH(tmp_2);
     return list<Optional<Int>>{tmp_1, tmp_2};
 }
 

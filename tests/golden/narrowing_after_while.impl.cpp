@@ -72,19 +72,18 @@ SNK_SMALL bool is_int(Any x)
 // L26: def last(v: int | str) -> str:
 str last(std::variant<Int, str> v)
 {
-    SNK_DEF("last", 26, str);  SNK_ROOTS(v, (std::variant<Int, str>) value_1);
+    SNK_DEF("last", 26, str);  SNK_ROOTS(v);
 
     while (v.index() == 0) {  SNK_GC_POLL(27);
         // L28: v = str(v) if v > 2 else v + 1
-        std::variant<Int, str> value_1;  SNK_KEEP(value_1);
+        std::variant<Int, str> value_1;
         if (*std::get_if<0>(&v) > 2) {
             str tmp_1 = py::to_str(*std::get_if<0>(&v));  SNK_CHECK(28);
-            value_1 = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(value_1);
+            value_1 = std::variant<Int, str>{std::in_place_index<1>, tmp_1};
         } else {
             value_1 = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&v) + 1};
-                    SNK_KEEP(value_1);
         }
-        v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
+        v = value_1;  SNK_KEEP(v);
     }
     return *std::get_if<1>(&v) + "!";
 }
@@ -105,24 +104,24 @@ str told(std::variant<Int, str> v)
 // L38: def first_big(n: Node | None) -> int:
 Int first_big(Node* n)
 {
-    SNK_DEF("first_big", 38, Int);  SNK_ROOTS(n, (Node*) value_1, (Node*) value_2);
+    SNK_DEF("first_big", 38, Int);  SNK_ROOTS(n);
 
     while (n == none || n->n < 3) {  SNK_GC_POLL(39);
         // L40: n = Node(1) if n is None else n.next if n.next is not None else Node(9)
         Node* value_1;
         if (n == none) {
-            value_1 = py::init(py::make<Node>(), 1, nullptr);  SNK_KEEP(value_1);
+            value_1 = py::init(py::make<Node>(), 1, nullptr);
         } else {
             Node* value_2;
             if (n->next != none) {
                 SNK_REQUIRE(py::not_none_ok(n->next, "field 'next' of 'Node'", "Node"), 40);
-                value_2 = py::not_none(n->next);  SNK_KEEP(value_2);
+                value_2 = py::not_none(n->next);
             } else {
-                value_2 = py::init(py::make<Node>(), 9, nullptr);  SNK_KEEP(value_2);
+                value_2 = py::init(py::make<Node>(), 9, nullptr);
             }
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            value_1 = value_2;
         }
-        n = value_1;  SNK_KEEP(n); SNK_DROP(value_1);
+        n = value_1;  SNK_KEEP(n);
     }
     return n->n;
 }
@@ -132,11 +131,12 @@ Int length(Node* n)
 {
     SNK_DEF("length", 44, Int);
 
-    Int k = 0;  SNK_ROOTS(n, k);
-    while (n != none) {  SNK_GC_POLL(46);
-        k = py::own::add<1>(k, Int(1));  SNK_KEEP(k);
-        n = n->next;  SNK_KEEP(n);
+    Int k = 0;
+    while (n != none) {  SNK_GC_WITH(n, k); SNK_POLL(46);
+        k = py::own::add<1>(k, Int(1));
+        n = n->next;
     }
+            SNK_ROOTS(n, k);
     py::print(n == none);  SNK_DROP(n); SNK_GC();
     return k;
 }
@@ -144,26 +144,25 @@ Int length(Node* n)
 // L53: def broken(v: int | str) -> str:
 str broken(std::variant<Int, str> v)
 {
-    SNK_DEF("broken", 53, str);  SNK_ROOTS(v, (std::variant<Int, str>) value_1, (str) tmp_2);
+    SNK_DEF("broken", 53, str);  SNK_ROOTS(v);
 
     while (v.index() == 0) {  SNK_GC_POLL(54);
         if (*std::get_if<0>(&v) > 5) {
             break;
         }
         // L57: v = str(v) if v > 2 else v + 1
-        std::variant<Int, str> value_1;  SNK_KEEP(value_1);
+        std::variant<Int, str> value_1;
         if (*std::get_if<0>(&v) > 2) {
             str tmp_1 = py::to_str(*std::get_if<0>(&v));  SNK_CHECK(57);
-            value_1 = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(value_1);
+            value_1 = std::variant<Int, str>{std::in_place_index<1>, tmp_1};
         } else {
             value_1 = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&v) + 1};
-                    SNK_KEEP(value_1);
         }
-        v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
+        v = value_1;  SNK_KEEP(v);
     }
     // L58: return str(v)
     str tmp_2 = str(narrowing_after_while::union_text_(v));
-            SNK_KEEP(tmp_2); SNK_DROP(v); SNK_CHECK_GC(58);
+            SNK_DROP(v); SNK_CHECK(58); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -197,7 +196,6 @@ Int taken(list<Optional<Int>> xs)
         if (!(x == none))
             break;  SNK_POLL(71);
     }
-            SNK_DROP(xs);
     return *x + 1;
 }
 
@@ -218,8 +216,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (str) last_1, (str) last_2,
-            (str) told_1, (str) told_2, (Int) first_big_1, (Int) first_big_2, (Int) length_1,
-            (str) broken_1, (str) broken_2, (str) inner_1, (Int) taken_1, (Int) two_1, (Int) two_2);
+            (str) told_1, (str) told_2, (Int) first_big_1, (Int) first_big_2, (str) broken_1,
+            (str) broken_2, (str) inner_1, (Int) taken_1, (Int) two_1, (Int) two_2);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
@@ -227,7 +225,7 @@ void snk_h_top()
     // L83: print(last(1), last("a"), told(3), told("b"), first_big(None), first_big(Node(1,
     //         Node(5))), length(Node(1, Node(2))))
     str last_1 = narrowing_after_while::last(std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_KEEP(last_1); SNK_CHECK_GC(83);
+            SNK_KEEP(last_1); SNK_CHECK(83);
     str last_2 = narrowing_after_while::last(std::variant<Int, str>{std::in_place_index<1>, "a"});
             SNK_KEEP(last_2); SNK_CHECK(83);
     str told_1 = narrowing_after_while::told(std::variant<Int, str>{std::in_place_index<0>, 3});
@@ -241,7 +239,7 @@ void snk_h_top()
             SNK_KEEP(first_big_2); SNK_CHECK_GC(83);
     Int length_1 = narrowing_after_while::length(
             py::init(node_obj_1.make(), 1, py::init(py::make<Node>(), 2, nullptr)));
-            SNK_KEEP(length_1); SNK_CHECK_GC(83);
+            SNK_CHECK(83); SNK_GC_WITH(length_1);
     py::print(last_1, last_2, told_1, told_2, first_big_1, first_big_2, length_1);
             SNK_DROP(last_1, last_2, told_1, told_2); SNK_CHECK_GC(83);
     // L84: print(broken(1), broken(9), inner(3), taken([4, 5, None]), two(None, 3), two(3, 4),

@@ -35,6 +35,10 @@ struct Shape : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name);
+    inline void init_fresh_(str name)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -61,6 +65,12 @@ struct Rect : Shape {
 
     // (the __init__ @dataclass generates)
     void init_(str name, double w, double h);
+    inline void init_fresh_(str name, double w, double h)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->w = w;
+        this->h = h;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -85,6 +95,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int left, str right);
+    inline void init_fresh_(Int left, str right)
+    {
+        this->left = py::stored_fresh<Int>(this, left);
+        this->right = py::stored_fresh<str>(this, right);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

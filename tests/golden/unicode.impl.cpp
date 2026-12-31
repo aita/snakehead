@@ -30,11 +30,11 @@ constexpr const char* snk_file_ = "unicode.py";
 // L14: def mix(h: int, s: str) -> int:
 Int mix(Int h, str s)
 {
-    SNK_DEF("mix", 14, Int);  SNK_ROOTS(h, s, (py::shadow::ErasedWide) held, (str) ch);
+    SNK_DEF("mix", 14, Int);
 
-    {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
-        for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(15);
+    {  SNK_ROOTS(h, s);
+        auto held = s.chars();  SNK_GC_WITH(held);
+        for (str ch : held) {  SNK_GC_WITH(held, ch); SNK_POLL(15);
             // L16: h = (h * 131 + ord(ch)) % MODULUS
             Int tmp_1 = py::ord(ch);  SNK_CHECK(16);
             h = py::own::mod<1>(py::own::add<1>(h * 131, tmp_1), Int(MODULUS));  SNK_KEEP(h);
@@ -46,14 +46,14 @@ Int mix(Int h, str s)
 // L20: def flags(s: str) -> int:
 Int flags(str s)
 {
-    SNK_DEF("flags", 20, Int);  SNK_ROOTS(s, (list<bool>) bits, (Int) n);
+    SNK_DEF("flags", 20, Int);  SNK_ROOTS(s);
 
     list<bool> bits{s.isalpha_(), s.isdigit_(), s.isdecimal_(), s.isnumeric_(), s.isalnum_(),
             s.isupper_(), s.islower_(), s.istitle_(), s.isspace_(), s.isprintable_(),
-            s.isidentifier_(), s.isascii_()};  SNK_KEEP(bits); SNK_DROP(s); SNK_GC();
-    Int n = 0;  SNK_KEEP(n);
-    for (bool b : bits) {  SNK_GC_POLL(24);
-        py::replace(n, py::own::add<1>(n * 2, b ? Int(1) : Int(0)));  SNK_KEEP(n);
+            s.isidentifier_(), s.isascii_()};  SNK_DROP(s); SNK_GC_WITH(bits);
+    Int n = 0;
+    for (bool b : bits) {  SNK_GC_WITH(bits, n); SNK_POLL(24);
+        py::replace(n, py::own::add<1>(n * 2, b ? Int(1) : Int(0)));
     }
     return n;
 }
@@ -66,12 +66,10 @@ Int block(Int start, Int stop)
     Int h = 0;
     Int c_from_1 = start;
     Int c_to_1 = stop;
-            SNK_ROOTS(h, (py::RangeLoop<true>) c_range_1, (Int) c, (str) ch,
-                    (py::shadow::ErasedWide) held, (str) s);
     py::RangeLoop<true> c_range_1 = py::RangeLoop<true>(c_from_1, c_to_1, 1);
-            SNK_KEEP(c_range_1); SNK_GC();
+            SNK_GC_WITH(start, stop, h, c_from_1, c_to_1, c_range_1);
     {
-        Int c;  SNK_KEEP(c);
+        Int c;  SNK_ROOTS(h, c_range_1, c, (str) ch, (py::shadow::ErasedWide) held, (str) s);
         for (; c_range_1.next(c); ) {  SNK_KEEP(c); SNK_KEEP_MOVED(c_range_1); SNK_GC_POLL(31);
             str ch = py::chr(c);  SNK_KEEP(ch); SNK_CHECK(32);
             {
@@ -285,8 +283,8 @@ void main()
     py::print(py::repr(" ­ ​󰀀͸﷐ é ✓ 字"));  SNK_GC();
     // L77: for k in range(len(starts)):
     //          print(starts[k], block(starts[k], stops[k]))
-    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-    Int k_to_1 = py::len(starts);  SNK_KEEP(k_to_1);
+    Int k_from_1 = Int(0);
+    Int k_to_1 = py::len(starts);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;

@@ -5,89 +5,89 @@ file dynamic_canvas.impl.cpp dynamic_canvas.py
 31 12 def __init__(self, w=W, h=H):
 35 13 self.w = w
 36 14 self.h = h
-39 15 self.buf = bytearray(w * h * 3)
-43 16 self.depth = [0.0] * w
-f 32 46 12 __init__
-49 18 def clear(self, rgb):
-54 19 self.buf[:] = bytes(rgb) * (self.w * self.h)
-f 50 64 18 clear
-67 31 def column(self, x, top, bottom, tex, u, shade):
-71 32 w = self.w
-72 33 buf = self.buf
-74 34 y0 = max(0, int(top))
-77 35 y1 = min(self.h, int(bottom))
-80 36 if y1 <= y0:
-81 37 return
-83 38 size = 16
-85 39 step = size / (bottom - top)
-89 40 v = (y0 - top) * step
-92 41 base = (y0 * w + x) * 3
-93 42 for y in range(y0, y1):
-102 43 c = int(tex[(int(v) & 15) * size + u] * shade)
-110 44 if c > 255:
-111 45 c = 255
-113 46 buf[base] = c
-114 47 buf[base + 1] = c >> 1
-115 48 buf[base + 2] = c >> 2
-116 49 base += w * 3
-117 50 v += step
-f 68 121 31 column
-124 52 def rect(self, x0, y0, x1, y1, rgb):
-128 53 x0 = max(0, x0)
-129 54 y0 = max(0, y0)
-130 55 x1 = min(self.w, x1)
-131 56 y1 = min(self.h, y1)
-132 57 r, g, b = rgb
-134 58 for y in range(y0, y1):
-141 59 i = (y * self.w + x0) * 3
-142 60 for _ in range(x0, x1):
-150 61 self.buf[i] = r
-151 62 self.buf[i + 1] = g
-152 63 self.buf[i + 2] = b
-153 64 i += 3
-f 125 159 52 rect
-162 66 def blend(self, x, y, rgb, a):
-166 67 i = (y * self.w + x) * 3
-168 68 for k in range(3):
-170 69 old = self.buf[i + k]
-174 70 self.buf[i + k] = min(255, max(0, int(old + (rgb[k] - old) * a)))
-f 163 183 66 blend
-186 72 def total(self):
-190 73 s = 0
-191 74 for b in self.buf:
-192 75 s += b
-194 76 return s
-f 187 195 72 total
-198 79 def main():
-206 80 c = Canvas()
-210 81 tex = bytes((i * 7) & 255 for i in range(256))
-215 82 c.clear((1, 2, 3))
-221 83 for x in range(c.w):
-235 84 dist = 1.0 + x / 16.0
-239 85 half = 20.0 / dist
-243 86 c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
-248 87 c.depth[x] = dist
-253 88 c.rect(-2, 30, 10, 60, (9, 8, 7))
-254 89 c.blend(3, 3, (200, 100, 50), 0.5)
-256 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
-f 199 266 79 main
-269 5 W = 64
-274 6 H = 40
-275 7 label = 0
-277 8 label = "canvas"
-279 12 def __init__(self, w=W, h=H):
-284 93 main()
-f 270 285 1 <module>
-289 5 W = 64
-g 358
-359 5 W = 64
-g 367
-368 5 W = 64
-g 374
-375 5 W = 64
-g 381
-382 5 W = 64
-g 390
-391 5 W = 64
-g 399
-400 5 W = 64
+38 15 self.buf = bytearray(w * h * 3)
+42 16 self.depth = [0.0] * w
+f 32 45 12 __init__
+48 18 def clear(self, rgb):
+53 19 self.buf[:] = bytes(rgb) * (self.w * self.h)
+f 49 62 18 clear
+65 31 def column(self, x, top, bottom, tex, u, shade):
+69 32 w = self.w
+70 33 buf = self.buf
+72 34 y0 = max(0, int(top))
+75 35 y1 = min(self.h, int(bottom))
+78 36 if y1 <= y0:
+79 37 return
+81 38 size = 16
+83 39 step = size / (bottom - top)
+87 40 v = (y0 - top) * step
+90 41 base = (y0 * w + x) * 3
+91 42 for y in range(y0, y1):
+100 43 c = int(tex[(int(v) & 15) * size + u] * shade)
+108 44 if c > 255:
+109 45 c = 255
+111 46 buf[base] = c
+112 47 buf[base + 1] = c >> 1
+113 48 buf[base + 2] = c >> 2
+114 49 base += w * 3
+115 50 v += step
+f 66 119 31 column
+122 52 def rect(self, x0, y0, x1, y1, rgb):
+126 53 x0 = max(0, x0)
+127 54 y0 = max(0, y0)
+128 55 x1 = min(self.w, x1)
+129 56 y1 = min(self.h, y1)
+130 57 r, g, b = rgb
+132 58 for y in range(y0, y1):
+139 59 i = (y * self.w + x0) * 3
+140 60 for _ in range(x0, x1):
+148 61 self.buf[i] = r
+149 62 self.buf[i + 1] = g
+150 63 self.buf[i + 2] = b
+151 64 i += 3
+f 123 157 52 rect
+160 66 def blend(self, x, y, rgb, a):
+164 67 i = (y * self.w + x) * 3
+166 68 for k in range(3):
+168 69 old = self.buf[i + k]
+172 70 self.buf[i + k] = min(255, max(0, int(old + (rgb[k] - old) * a)))
+f 161 181 66 blend
+184 72 def total(self):
+188 73 s = 0
+189 74 for b in self.buf:
+190 75 s += b
+192 76 return s
+f 185 193 72 total
+196 79 def main():
+204 80 c = Canvas()
+208 81 tex = bytes((i * 7) & 255 for i in range(256))
+213 82 c.clear((1, 2, 3))
+219 83 for x in range(c.w):
+233 84 dist = 1.0 + x / 16.0
+237 85 half = 20.0 / dist
+241 86 c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
+246 87 c.depth[x] = dist
+251 88 c.rect(-2, 30, 10, 60, (9, 8, 7))
+252 89 c.blend(3, 3, (200, 100, 50), 0.5)
+254 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
+f 197 264 79 main
+267 5 W = 64
+272 6 H = 40
+273 7 label = 0
+275 8 label = "canvas"
+277 12 def __init__(self, w=W, h=H):
+282 93 main()
+f 268 283 1 <module>
+287 5 W = 64
+g 356
+357 5 W = 64
+g 365
+366 5 W = 64
+g 372
+373 5 W = 64
+g 379
+380 5 W = 64
+g 388
+389 5 W = 64
+g 397
+398 5 W = 64

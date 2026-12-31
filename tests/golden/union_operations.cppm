@@ -130,6 +130,12 @@ struct Tagged : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<Int, str, std::monostate> tag, list<std::variant<Int, str>> items);
+    inline void init_fresh_(std::variant<Int, str, std::monostate> tag,
+            list<std::variant<Int, str>> items)
+    {
+        this->tag = py::stored_fresh<std::variant<Int, str, std::monostate>>(this, tag);
+        this->items = py::stored_fresh<list<std::variant<Int, str>>>(this, items);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Tagged* snk_h_other) const;

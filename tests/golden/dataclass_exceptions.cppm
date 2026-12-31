@@ -33,6 +33,10 @@ struct Ex : Exception {
 
     // (the __init__ @dataclass generates)
     void init_(Int code);
+    inline void init_fresh_(Int code)
+    {
+        this->code = py::stored_fresh<Int>(this, code);
+    }
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Ex* snk_h_other) const;
@@ -57,6 +61,11 @@ struct More : Ex {
 
     // (the __init__ @dataclass generates)
     void init_(Int code, str text = "m");
+    inline void init_fresh_(Int code, str text = "m")
+    {
+        this->code = py::stored_fresh<Int>(this, code);
+        this->text = py::stored_fresh<str>(this, text);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Ex* snk_h_other_) const override;

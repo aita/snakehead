@@ -34,8 +34,8 @@ SNK_SMALL void InList::init_(Int n)
 {
     SNK_DEF("__init__", 6, void);
 
-    this->n = py::stored<Int>(this, n);  SNK_ROOTS(this);
-    this->items = py::stored<list<InList*>>(this, list<InList*>());  SNK_GC();
+    this->n = py::stored<Int>(this, n);
+    this->items = py::stored<list<InList*>>(this, list<InList*>());  SNK_GC_WITH(this);
 }
 
 // L10: def __repr__(self) -> str:
@@ -43,10 +43,10 @@ str InList::repr_()
 {
     SNK_DEF_RECURSIVE("__repr__", 10, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L11: return f"L{self.n}({self.items!r})"
     str value_1 = py::format("L", this->n, "(", this->items, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -84,10 +84,10 @@ str Nested::str_()
 // L23: def __init__(self) -> None:
 SNK_SMALL void Nested::init_()
 {
-    SNK_DEF("__init__", 23, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 23, void);
 
     this->rows = py::stored<list<list<Nested*>>>(this, list<list<Nested*>>{list<Nested*>()});
-            SNK_GC();
+            SNK_GC_WITH(this);
 }
 
 // L26: def __repr__(self) -> str:
@@ -95,9 +95,9 @@ str Nested::repr_()
 {
     SNK_DEF_RECURSIVE("__repr__", 26, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L27: return f"N({self.rows})"
-    str value_1 = py::format("N(", this->rows, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(27);
+    str value_1 = py::format("N(", this->rows, ")");  SNK_CHECK(27); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -120,9 +120,9 @@ str InTuple::repr_()
 {
     SNK_DEF_RECURSIVE("__repr__", 34, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L35: return f"T({self.args})"
-    str value_1 = py::format("T(", this->args, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(35);
+    str value_1 = py::format("T(", this->args, ")");  SNK_CHECK(35); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -130,21 +130,17 @@ str InTuple::repr_()
 void main()
 {
     SNK_DEF("main", 38, void);
-    SNK_ROOTS((py::stack<InList>) inlist_obj, (InList*) inlist_1, (InList*) inlist_2,
-            (py::shadow::ErasedWide) held, (list<InList*>) print_arg1,
-            (list<list<InList*>>) print_arg0, (InList*) print_arg1_2, (str) value_1,
-            (str) print_text0, (InDict*) d, (InDict*) indict_1, (dict<str, InDict*>) print_arg1_3,
-            (Nested*) n, (list<list<Nested*>>) print_arg1_4, (InTuple*) t, (InTuple*) intuple_1,
-            (tuple_of<InTuple*>) print_arg1_5);
+    SNK_ROOTS((py::stack<InList>) inlist_obj, (InList*) inlist_1, (py::shadow::ErasedWide) held,
+            (list<InList*>) print_arg1, (list<list<InList*>>) print_arg0, (str) print_text0,
+            (InDict*) d, (dict<str, InDict*>) print_arg1_3, (Nested*) n,
+            (list<list<Nested*>>) print_arg1_4, (InTuple*) t, (tuple_of<InTuple*>) print_arg1_5);
 
     py::stack<InList> inlist_obj;  SNK_KEEP(inlist_obj);
     // L39: a, b = InList(1), InList(2)
-    InList* inlist_1 = py::init_rooted(py::make<InList>(), 1);
-            SNK_KEEP(inlist_1); SNK_CHECK_GC(39);
-    InList* inlist_2 = py::init_rooted(py::make<InList>(), 2);
-            SNK_KEEP(inlist_2); SNK_CHECK_GC(39);
+    InList* inlist_1 = py::init_rooted(py::make<InList>(), 1);  SNK_KEEP(inlist_1); SNK_CHECK(39);
+    InList* inlist_2 = py::init_rooted(py::make<InList>(), 2);  SNK_CHECK(39);
     auto held = std::pair<InList*, InList*>{inlist_1, inlist_2};
-            SNK_KEEP(held); SNK_DROP(inlist_1, inlist_2);
+            SNK_KEEP(held); SNK_DROP(inlist_1);
     auto& [a, b] = held;
     a->items.append(a);
     a->items.append(b);
@@ -157,23 +153,21 @@ void main()
     py::print(_str_1);  SNK_CHECK_GC(44);
     // L45: print([a.items, a.items], InList(3))
     list<list<InList*>> print_arg0{a->items, a->items};  SNK_KEEP(print_arg0);
-    InList* print_arg1_2 = py::init_rooted(inlist_obj.make(), 3);
-            SNK_KEEP(print_arg1_2); SNK_CHECK_GC(45);
+    InList* print_arg1_2 = py::init_rooted(inlist_obj.make(), 3);  SNK_CHECK_GC(45);
     // L45: print([a.items, a.items], InList(3))
     str value_1 = py::format(print_arg0);
-            SNK_KEEP(value_1); SNK_DROP(print_arg0); SNK_CHECK_GC(45);
-    str print_text0 = value_1;  SNK_KEEP(print_text0); SNK_DROP(value_1);
-    py::print(print_text0, py::text_of(print_arg1_2));
-            SNK_DROP(print_arg1_2, print_text0); SNK_CHECK_GC(45);
-    InDict* d = py::init_rooted(py::make<InDict>());  SNK_KEEP(d); SNK_CHECK_GC(46);
+            SNK_DROP(print_arg0); SNK_CHECK(45); SNK_GC_WITH(value_1);
+    str print_text0 = value_1;  SNK_KEEP(print_text0);
+    py::print(print_text0, py::text_of(print_arg1_2));  SNK_DROP(print_text0); SNK_CHECK_GC(45);
+    InDict* d = py::init_rooted(py::make<InDict>());  SNK_KEEP(d); SNK_CHECK(46);
     d->by_name.set("self", d);
     // L48: d.by_name["other"] = InDict()
-    InDict* indict_1 = py::init_rooted(py::make<InDict>());  SNK_KEEP(indict_1); SNK_CHECK_GC(48);
-    d->by_name.set("other", indict_1);  SNK_DROP(indict_1);
+    InDict* indict_1 = py::init_rooted(py::make<InDict>());  SNK_CHECK(48);
+    d->by_name.set("other", indict_1);
     // L49: print(d, d.by_name)
     dict<str, InDict*> print_arg1_3 = d->by_name;  SNK_KEEP(print_arg1_3);
     py::print_in_turn(py::text_of(d), print_arg1_3);  SNK_DROP(d, print_arg1_3); SNK_CHECK_GC(49);
-    Nested* n = py::init_rooted(py::make<Nested>());  SNK_KEEP(n); SNK_CHECK_GC(50);
+    Nested* n = py::init_rooted(py::make<Nested>());  SNK_KEEP(n); SNK_CHECK(50);
     // L51: n.rows[0].append(n)
     list<Nested*> item_1 = py::unfilled<list<Nested*>>();
     SNK_REQUIRE(n->rows.item(0, item_1), 51);
@@ -182,12 +176,10 @@ void main()
     // L53: print(n, n.rows)
     list<list<Nested*>> print_arg1_4 = n->rows;  SNK_KEEP(print_arg1_4);
     py::print_in_turn(py::text_of(n), print_arg1_4);  SNK_DROP(n, print_arg1_4); SNK_CHECK_GC(53);
-    InTuple* t = py::init_rooted(py::make<InTuple>());  SNK_KEEP(t); SNK_CHECK_GC(54);
+    InTuple* t = py::init_rooted(py::make<InTuple>());  SNK_KEEP(t); SNK_CHECK(54);
     // L55: t.args = (t, InTuple())
-    InTuple* intuple_1 = py::init_rooted(py::make<InTuple>());
-            SNK_KEEP(intuple_1); SNK_CHECK_GC(55);
+    InTuple* intuple_1 = py::init_rooted(py::make<InTuple>());  SNK_CHECK(55);
     t->args = py::stored<tuple_of<InTuple*>>(t, tuple_of<InTuple*>{t, intuple_1});
-            SNK_DROP(intuple_1);
     // L56: print(t, t.args)
     tuple_of<InTuple*> print_arg1_5 = t->args;  SNK_KEEP(print_arg1_5);
     py::print_in_turn(py::text_of(t), print_arg1_5);  SNK_DROP(print_arg1_5, t); SNK_CHECK_GC(56);
@@ -198,7 +190,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    repr_holds_itself::main();  SNK_CHECK_GC(59);
+    repr_holds_itself::main();  SNK_CHECK(59);
 }
 
 // The module's initialisation (repr_holds_itself.py's top): it runs once, at the first import of

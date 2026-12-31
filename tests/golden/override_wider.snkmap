@@ -73,39 +73,39 @@ f 374 378 28 note
 f 398 433 76 through_shape
 436 84 def through_square(s: Square) -> None:
 450 86 s.grown(1).side(),
-452 85 print(
-453 86 s.grown(1).side(),
-454 87 s.grown(1, twice=True).side(),
-455 85 print(
-456 87 s.grown(1, twice=True).side(),
-457 88 (s + 1).side(),
-458 85 print(
-459 88 (s + 1).side(),
-460 89 s.label(),
-462 90 s.label(end="?"),
-464 85 print(
-465 89 s.label(),
-466 90 s.label(end="?"),
-469 92 print(s.find(3) + 1, s.parent.side())
-474 93 s.note(s, loud=True)
-f 437 475 84 through_square
-478 5 from abc import ABC, abstractmethod
-487 96 for s in [Square(1), Tile(2), Mosaic(3)]:
-497 97 through_shape(s)
-500 98 through_square(s)
-504 99 m = Mosaic(5)
-512 101 m.grown(1, thrice=True).grown(2).n,
-516 100 print(
-517 101 m.grown(1, thrice=True).grown(2).n,
-518 102 (m + 1).grown(1).n,
-522 100 print(
-523 102 (m + 1).grown(1).n,
-524 100 print(
-526 105 Tile(1).grown(1).n,
-528 100 print(
-529 105 Tile(1).grown(1).n,
-530 100 print(
-532 107 m += 2
-535 108 print(m.n)
-f 479 536 1 <module>
-540 5 from abc import ABC, abstractmethod
+451 85 print(
+452 86 s.grown(1).side(),
+453 87 s.grown(1, twice=True).side(),
+454 85 print(
+455 87 s.grown(1, twice=True).side(),
+456 88 (s + 1).side(),
+457 85 print(
+458 88 (s + 1).side(),
+459 89 s.label(),
+461 90 s.label(end="?"),
+463 85 print(
+464 89 s.label(),
+465 90 s.label(end="?"),
+468 92 print(s.find(3) + 1, s.parent.side())
+473 93 s.note(s, loud=True)
+f 437 474 84 through_square
+477 5 from abc import ABC, abstractmethod
+486 96 for s in [Square(1), Tile(2), Mosaic(3)]:
+496 97 through_shape(s)
+499 98 through_square(s)
+503 99 m = Mosaic(5)
+511 101 m.grown(1, thrice=True).grown(2).n,
+515 100 print(
+516 101 m.grown(1, thrice=True).grown(2).n,
+517 102 (m + 1).grown(1).n,
+521 100 print(
+522 102 (m + 1).grown(1).n,
+523 100 print(
+525 105 Tile(1).grown(1).n,
+527 100 print(
+528 105 Tile(1).grown(1).n,
+529 100 print(
+531 107 m += 2
+534 108 print(m.n)
+f 478 535 1 <module>
+539 5 from abc import ABC, abstractmethod

@@ -49,8 +49,7 @@ SNK_SMALL void Template::init_(str template_)
 // CPython's ValueError for the invalid placeholder whose (empty) match starts at i.
 void Template::_invalid(Int i)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, i, (list<str>) lines, (Int) colno, (str) value_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, i, (list<str>) lines, (Int) colno);
 
     list<str> lines = this->template_.slice(0, i).splitlines(true);  SNK_KEEP(lines);
     Int colno;  SNK_KEEP(colno);
@@ -65,7 +64,7 @@ void Template::_invalid(Int i)
             SNK_DROP(i, lines);
     // L89: raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
     str value_1 = py::format("Invalid placeholder in string: line ", lineno, ", col ", colno);
-            SNK_KEEP(value_1); SNK_CHECK(89);
+            SNK_CHECK(89);
     SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 89);
 }
 
@@ -88,7 +87,7 @@ std::tuple<str, str, Int> Template::_match(Int i)
     if (c == "$") {
         return {"escaped", "", i.value() + 1};
     }
-    std::int64_t k;  SNK_ROOTS_IN(py::ctx(), i, t, c);
+    std::int64_t k;
     if (string::_is_id_start(c)) {
         k = i.value() + 1;
         while (k < n && string::_is_id_cont(t[k])) {
@@ -164,13 +163,14 @@ str Template::_substitute(dict<str, str> mapping, bool safe)
 // KeyError, an invalid placeholder a ValueError, as in CPython.
 SNK_SMALL str Template::substitute(Optional<dict<str, str>> mapping)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, mapping);
+    SNK_LIB_FRAME(str);
 
-    if (mapping == none) {
+    if (mapping == none) {  SNK_ROOTS_IN(py::ctx(), this);
         // L149: return self._substitute({}, False)
         str _substitute_1 = _substitute(dict<str, str>(), false);  SNK_CHECK(149);
         return _substitute_1;
     }
+            SNK_ROOTS_IN(py::ctx(), this, mapping);
     // L150: return self._substitute(mapping, False)
     str _substitute_2 = _substitute(*mapping, false);  SNK_CHECK(150);
     return _substitute_2;
@@ -180,13 +180,14 @@ SNK_SMALL str Template::substitute(Optional<dict<str, str>> mapping)
 // As substitute(), but a missing id and an invalid placeholder stay as written.
 SNK_SMALL str Template::safe_substitute(Optional<dict<str, str>> mapping)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, mapping);
+    SNK_LIB_FRAME(str);
 
-    if (mapping == none) {
+    if (mapping == none) {  SNK_ROOTS_IN(py::ctx(), this);
         // L155: return self._substitute({}, True)
         str _substitute_1 = _substitute(dict<str, str>(), true);  SNK_CHECK(155);
         return _substitute_1;
     }
+            SNK_ROOTS_IN(py::ctx(), this, mapping);
     // L156: return self._substitute(mapping, True)
     str _substitute_2 = _substitute(*mapping, true);  SNK_CHECK(156);
     return _substitute_2;
@@ -199,14 +200,13 @@ bool Template::is_valid()
     SNK_LIB_FRAME(bool);
 
     Int i = 0;
-    std::int64_t n = py::len(this->template_).value();
-            SNK_ROOTS_IN(py::ctx(), this, i, (Int) j, (py::shadow::ErasedWide) held);
+    std::int64_t n = py::len(this->template_).value();  SNK_ROOTS_IN(py::ctx(), this, i, (Int) j);
     while (i < py::small(n)) {
         Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
             return true;
         }
-        auto held = _match(py::small(j.value() + 1));  SNK_KEEP(held);
+        auto held = _match(py::small(j.value() + 1));
         auto& [kind, _name, k] = held;  SNK_CHECK(166);
         if (kind == "invalid") {
             return false;

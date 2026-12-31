@@ -33,12 +33,11 @@ Int Binds::snk_u_ZuZugetitem_Zu(Any i)
     //          n = len(i)
     //      else:
     //          pass
-    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);  SNK_ROOTS(i, n);
-    if (tmp_1) {
+    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);
+    if (tmp_1) {  SNK_ROOTS(n);
         n = py::dyn::len(i);  SNK_KEEP(n); SNK_CHECK_GC(12);
         is_set_n = true;
     }
-            SNK_DROP(i);
     // L15: return n
     if (!is_set_n) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
@@ -149,11 +148,11 @@ Generator<Any, py::NoneType, Optional<str>>* Yields::snk_u_ZuZugetitem_Zu(Any i)
 // L35: def tried(f):
 void tried(fn<Int()> f)
 {
-    SNK_DEF("tried", 35, void);  SNK_ROOTS(f, (Int) result_1);
+    SNK_DEF("tried", 35, void);  SNK_ROOTS(f);
 
     SNK_TRY {
         // L37: print(f())
-        Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(37);
+        Int result_1 = f();  SNK_CHECK(37); SNK_GC_WITH(result_1);
         py::print(result_1);  SNK_CHECK_GC(37);
     } SNK_EXCEPT(NameError, e) {
         py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(39);
@@ -162,22 +161,22 @@ void tried(fn<Int()> f)
 
 Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 43, Int);  SNK_ROOTS((Int) _getitem_1);
+    SNK_DEF("<lambda>", 43, Int);
 
     // L43: binds[1, 2]
     Int _getitem_1 = dynamic_index_apart_scopes::binds->snk_u_ZuZugetitem_Zu(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Int lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 44, Int);  SNK_ROOTS((Int) _getitem_1);
+    SNK_DEF("<lambda>", 44, Int);
 
     // L44: binds[1]
     Int _getitem_1 = dynamic_index_apart_scopes::binds->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(44);
+            SNK_CHECK(44); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
@@ -193,8 +192,8 @@ void snk_h_top()
             SNK_ROOTS((Int) _getitem_1, (Int) _getitem_2,
                     (Generator<Any, py::NoneType, Optional<str>>*) _getitem_3, (Any) held49,
                     (Generator<Any, py::NoneType, Optional<str>>*) _getitem_4, (Any) held49_2);
-    dynamic_index_apart_scopes::tried(lambda_closure_0{});  SNK_CHECK_GC(43);
-    dynamic_index_apart_scopes::tried(lambda_closure_1{});  SNK_CHECK(44);
+    dynamic_index_apart_scopes::tried(fn<Int()>::anew(lambda_closure_0{}));  SNK_CHECK_GC(43);
+    dynamic_index_apart_scopes::tried(fn<Int()>::anew(lambda_closure_1{}));  SNK_CHECK_GC(44);
     dynamic_index_apart_scopes::stores = py::stored_global<Stores*>(py::make<Stores>());
     // L46: print(stores[1, 2], c)
     Int _getitem_1 = dynamic_index_apart_scopes::stores->snk_u_ZuZugetitem_Zu(

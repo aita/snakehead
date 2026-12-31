@@ -29,22 +29,20 @@ constexpr const char* snk_file_ = "std_calendar.py";
 void main()
 {
     SNK_DEF("main", 11, void);
-    SNK_ROOTS((str) month_1, (Int) snk_u_2, (Int) snk_u_3, (list<Int>) comp,
-            (::snk::calendar::TextCalendar*) sunday, (Int) timegm_1, (Int) timegm_2, (Int) snk_u_4,
-            (list<Int>) comp_2, (Int) d,
-            (::snk::calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1, (str) value_1,
-            (str) value_2, (str) tmp_1, (Int) print_arg1);
+    SNK_ROOTS((Int) snk_u_2, (list<Int>) comp, (::snk::calendar::TextCalendar*) sunday,
+            (Int) timegm_1, (Int) snk_u_4, (list<Int>) comp_2, (Int) d,
+            (::snk::calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1, (Int) print_arg1);
 
     // L12: print(calendar.month(2024, 2), end="")
-    str month_1 = ::snk::calendar::month(2024, 2, 0, 0);  SNK_KEEP(month_1); SNK_CHECK_GC(12);
-    py::print_with(" ", "", month_1);  SNK_DROP(month_1); SNK_CHECK_GC(12);
+    str month_1 = ::snk::calendar::month(2024, 2, 0, 0);  SNK_CHECK(12);
+    py::print_with(" ", "", month_1);  SNK_CHECK_GC(12);
     // L13: print(calendar.isleap(1900), calendar.isleap(2000), calendar.leapdays(1900, 2025),
     //         calendar.monthrange(2024, 2)[1])
     bool snk_u = ::snk::calendar::isleap(1900);
     bool snk_u_1 = ::snk::calendar::isleap(2000);
     Int snk_u_2 = ::snk::calendar::leapdays(1900, 2025);  SNK_KEEP(snk_u_2);
     std::pair<Int, Int> monthrange_1 = ::snk::calendar::monthrange(2024, 2);  SNK_CHECK(13);
-    Int snk_u_3 = std::get<1>(monthrange_1);  SNK_KEEP(snk_u_3); SNK_GC();
+    Int snk_u_3 = std::get<1>(monthrange_1);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3);  SNK_CHECK_GC(13);
     // L14: print([int(calendar.weekday(2024, m, 1)) for m in range(1, 13)])
     list<Int> comp;  SNK_KEEP(comp);
@@ -76,7 +74,7 @@ void main()
             SNK_KEEP(timegm_1); SNK_CHECK_GC(19);
     Int timegm_2 = ::snk::calendar::timegm(
             py::box(std::tuple<Int, Int, Int, Int, Int, Int>{1969, 12, 31, 23, 59, 59}));
-            SNK_KEEP(timegm_2); SNK_CHECK_GC(19);
+            SNK_CHECK(19); SNK_GC_WITH(timegm_2);
     py::print(timegm_1, timegm_2);  SNK_CHECK_GC(19);
     // L20: print(len(calendar.monthcalendar(2024, 2)), [d for d in
     //         calendar.Calendar(3).iterweekdays()])
@@ -96,30 +94,30 @@ void main()
         ::snk::calendar::monthrange(2024, 13);  SNK_CHECK(22);
     } SNK_EXCEPT(ValueError, e) {
         // L24: print(e)
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (py::is<::snk::calendar::IllegalMonthError>(e)) {
             SNK_REQUIRE(
                     (py::narrowed_ok<::snk::calendar::IllegalMonthError, ValueError>(e, nullptr)),
                     24);
             str _str_1 = py::narrowed_cast<::snk::calendar::IllegalMonthError, ValueError>(e)->str_(
                     );  SNK_CHECK(24);
-            value_1 = _str_1;  SNK_KEEP(value_1);
+            value_1 = _str_1;
         } else {
-            str value_2;  SNK_KEEP(value_2);
+            str value_2;
             if (py::is<::snk::calendar::IllegalWeekdayError>(e)) {
                 SNK_REQUIRE(
                         (py::narrowed_ok<::snk::calendar::IllegalWeekdayError, ValueError>(e,
                         nullptr)), 24);
                 str _str_2 = py::narrowed_cast<::snk::calendar::IllegalWeekdayError, ValueError>(
                         e)->str_();  SNK_CHECK(24);
-                value_2 = _str_2;  SNK_KEEP(value_2);
+                value_2 = _str_2;
             } else {
-                str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-                value_2 = tmp_1;  SNK_KEEP(value_2); SNK_DROP(tmp_1);
+                str tmp_1 = py::exception_own_str(e);  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+                value_2 = tmp_1;
             }
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            value_1 = value_2;
         }
-        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(24);
+        py::print(value_1);  SNK_CHECK_GC(24);
     } SNK_END_TRY
     SNK_TRY {
         ::snk::calendar::setfirstweekday(9);  SNK_CHECK(26);
@@ -138,7 +136,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::calendar::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::calendar::snk_h_init();  SNK_CHECK(4);
 }
 
 // The module's initialisation (std_calendar.py's top): it runs once, at the first import of the

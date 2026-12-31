@@ -28,12 +28,12 @@ constexpr const char* snk_file_ = "threads_dynamic.py";
 // L8: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 8, void);
 
-    py::store(this, this->value, py::stored<Any>(this, py::box(Int(0))));  SNK_GC();
+    py::store(this, this->value, py::stored<Any>(this, py::box(Int(0))));  SNK_GC_WITH(this);
     py::store(this, this->items, py::stored<list<Any>>(this,
             list<Any>{py::box(Int(0)), py::box(Int(1)), py::box(Int(2)), py::box(str("one"))}));
-            SNK_GC();
+            SNK_GC_WITH(this);  SNK_ROOTS(this);
     py::store(this, this->table, py::stored<dict<str, Any>>(this, dict<str, Any>()));  SNK_GC();
     py::store(this, this->name, py::stored<str>(this, "n0"));
 }
@@ -166,7 +166,7 @@ void main()
             (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
 
-    Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(50);
+    Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK(50);
     list<str> bad;  SNK_KEEP(bad);
     // L52: ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b,
     //         bad)) for _ in range(2)]
@@ -216,7 +216,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_dynamic.py's top): it runs once, at the first import of the

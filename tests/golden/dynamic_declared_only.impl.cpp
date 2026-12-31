@@ -38,14 +38,14 @@ SNK_SMALL Any on_one_path(Int n)
 {
     SNK_DEF("on_one_path", 12, Any);
 
-    Any y = py::dyn::unbound();  SNK_ROOTS(n, y, (Any) tmp_1, (Any) tmp_2);
+    Any y = py::dyn::unbound();  SNK_ROOTS(n, y, (Any) tmp_1);
     if (n != 0) {
         y = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});  SNK_KEEP(y); SNK_CHECK_GC(15);
     }
     // L16: return list(y)
     Any tmp_1 = py::dyn::bound(y, "y");  SNK_KEEP(tmp_1); SNK_CHECK(16);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(n, tmp_1, y); SNK_CHECK_GC(16);
+            SNK_DROP(n, tmp_1, y); SNK_CHECK(16); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -64,23 +64,21 @@ SNK_SMALL Any in_a_block(Int n)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) on_one_path_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: on_one_path(0)
-
     Any on_one_path_1 = dynamic_declared_only::on_one_path(0);
-            SNK_KEEP(on_one_path_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(on_one_path_1);
     return on_one_path_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) in_a_block_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: in_a_block(1)
-
     Any in_a_block_1 = dynamic_declared_only::in_a_block(1);
-            SNK_KEEP(in_a_block_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(in_a_block_1);
     return in_a_block_1;
 }
 
@@ -110,12 +108,12 @@ void snk_h_top()
              static constexpr py::dyn::FuncInfo info{"declared", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_3 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(25);
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });

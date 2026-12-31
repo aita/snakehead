@@ -14,26 +14,26 @@ file dynamic_infer_cached.impl.cpp dynamic_infer_cached.py
 45 26 return self.paths(r - 1, c) + self.paths(r, c - 1)
 f 37 50 22 paths
 53 22 @cache
-f 54 62 22 paths
-69 7 @cache
-74 9 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 70 84 7 fib
-91 7 @cache
-f 131 139 7 fib
-164 12 @lru_cache(maxsize=2)
-168 14 print("made", a, b)
-169 15 return a + b
-f 165 170 12 join
-177 12 @lru_cache(maxsize=2)
-f 226 234 12 join
-255 22 @cache
-316 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
-322 7 @cache
-330 12 @lru_cache(maxsize=2)
-338 22 @cache
-347 29 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
-362 30 print(Grid(3).paths(3, 4))
-365 31 print(fib.cache_info(), join.cache_info().hits)
-367 32 fib.cache_clear()
-f 317 368 1 <module>
-372 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
+f 54 61 22 paths
+68 7 @cache
+73 9 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 69 83 7 fib
+90 7 @cache
+f 130 136 7 fib
+161 12 @lru_cache(maxsize=2)
+165 14 print("made", a, b)
+166 15 return a + b
+f 162 167 12 join
+174 12 @lru_cache(maxsize=2)
+f 223 229 12 join
+250 22 @cache
+310 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
+316 7 @cache
+324 12 @lru_cache(maxsize=2)
+332 22 @cache
+341 29 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
+356 30 print(Grid(3).paths(3, 4))
+359 31 print(fib.cache_info(), join.cache_info().hits)
+361 32 fib.cache_clear()
+f 311 362 1 <module>
+366 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""

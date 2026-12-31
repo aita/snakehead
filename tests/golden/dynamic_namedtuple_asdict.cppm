@@ -35,6 +35,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y = py::box(Int(0)));
+    inline void init_fresh_(Any x, Any y = py::box(Int(0)))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L5: P = collections.namedtuple("P", ["x", "y"], defaults=[0]) print(P(1)._asdict(), P(1,
     //         "a")._asdict()["y"]) def f(p):
@@ -58,6 +63,11 @@ struct Q : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b = "z");
+    inline void init_fresh_(Int a, str b = "z")
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

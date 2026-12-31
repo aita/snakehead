@@ -96,7 +96,7 @@ inline Any _kwd_mark{};
 
 // L117: def decorating_function(user_function):
 struct decorating_function_closure_0 {
-    py::Cell<Any>* maxsize;
+    Any maxsize;
     Any typed;
     Any operator()(Any user_function);
 
@@ -108,7 +108,7 @@ struct decorating_function_closure_0 {
 //
 // If *maxsize* is set to None, the LRU features are disabled and the cache
 // can grow without bound.
-Any lru_cache(Any maxsize_arg = py::box(Int(128)), Any typed = py::box(false));
+Any lru_cache(Any maxsize = py::box(Int(128)), Any typed = py::box(false));
 
 // L123: def cache(user_function, /):
 // Simple lightweight unbounded cache.  Sometimes called "memoize".

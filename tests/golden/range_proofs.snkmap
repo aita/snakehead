@@ -175,19 +175,19 @@ f 668 698 225 wide_step
 706 233 return xs[0] + xs[len(xs) - 1]
 f 702 709 232 first
 712 236 def main() -> None:
-727 237 print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
-732 238 print(steps([1, 4, 9, 16]), steps([]), steps([7]))
-737 239 print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
-746 240 print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
-752 241 ys = [1, 2, 3]
-753 242 smooth(ys)
-755 243 print(ys, rounds([1, 2, 3]), rounds([]))
-759 244 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
-767 245 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
-774 246 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
-778 247 bag = Bag([3, 1, 4, 1, 5])
-780 248 print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
-788 249 print(field_of_local(Bag([2, 7, 1])))
-793 250 print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
-800 251 print(wide_counter([1, 2, 3, 4, 5]))
-f 713 802 236 main
+726 237 print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
+731 238 print(steps([1, 4, 9, 16]), steps([]), steps([7]))
+736 239 print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
+745 240 print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
+751 241 ys = [1, 2, 3]
+752 242 smooth(ys)
+754 243 print(ys, rounds([1, 2, 3]), rounds([]))
+758 244 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
+766 245 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
+773 246 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
+777 247 bag = Bag([3, 1, 4, 1, 5])
+779 248 print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
+787 249 print(field_of_local(Bag([2, 7, 1])))
+792 250 print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
+799 251 print(wide_counter([1, 2, 3, 4, 5]))
+f 713 801 236 main

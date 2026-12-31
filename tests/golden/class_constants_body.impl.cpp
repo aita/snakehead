@@ -57,24 +57,22 @@ void snk_h_top()
             dict<str, list<Int>>{{"k", class_constants_body::snk_h_class_AZd_c}});
     class_constants_body::snk_h_class_AZd_e =
             py::stored_global<Int>(py::len(class_constants_body::snk_h_class_AZd_c).value() + A::a);
-            SNK_ROOTS((str) value_1, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) x,
-                    (py::shadow::ErasedWide) held_2, (A*) o_item_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held_2, (A*) o_item_1);
     // L10: f = f"{a}{c}"
     str value_1 = py::format(A::a, class_constants_body::snk_h_class_AZd_c);
-            SNK_KEEP(value_1); SNK_CHECK_GC(10);
-    class_constants_body::snk_h_class_AZd_f = py::stored_global<str>(value_1);  SNK_DROP(value_1);
+            SNK_CHECK(10); SNK_GC_WITH(value_1);
+    class_constants_body::snk_h_class_AZd_f = py::stored_global<str>(value_1);
     class_constants_body::snk_h_class_AZd_h =
             py::stored_global<Int>(A::a > 0 ? Int(-A::a) : Int(A::a));
     class_constants_body::snk_h_class_AZd_u = py::stored_global<str>(str("xy") * 2);  SNK_GC();
     list<Int> comp = list<Int>::with_room(py::room_of(class_constants_body::snk_h_class_AZd_c));
-            SNK_KEEP(comp);
     {
-        auto&& held = class_constants_body::snk_h_class_AZd_c;  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(15);
+        auto held = class_constants_body::snk_h_class_AZd_c;
+        for (Int x : held) {  SNK_GC_WITH(comp, held, x); SNK_POLL(15);
             comp.append(x + 1);
         }
     }
-    class_constants_body::snk_h_class_AZd_v = py::stored_global<list<Int>>(comp);  SNK_DROP(comp);
+    class_constants_body::snk_h_class_AZd_v = py::stored_global<list<Int>>(comp);
     class_constants_body::snk_h_class_BZd_c =
             py::stored_global<list<Int>>(class_constants_body::snk_h_class_AZd_c + list<Int>{9});
             SNK_GC();

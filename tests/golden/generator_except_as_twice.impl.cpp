@@ -129,7 +129,7 @@ void main()
     while (g_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(20);
         py::print(v);  SNK_CHECK(21);
     }
-            SNK_KEEP(v); SNK_DROP(g_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

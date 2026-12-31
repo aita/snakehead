@@ -47,9 +47,9 @@ SNK_SMALL void other()
 // threads_given_stored_target.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Own*) own_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_given_stored_target::SEEN, py::stored_global<list<str>>(list<str>()));
             SNK_GC();
@@ -58,9 +58,9 @@ void snk_h_top()
 
     // L25: t = Own(touch)
     Own* own_1 = py::init_rooted(py::make<Own>(), threads_given_stored_target::touch);
-            SNK_KEEP(own_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25);
     py::store_global(threads_given_stored_target::t, py::stored_own_global<Own*>(own_1));
-            SNK_DROP(own_1); SNK_CHECK(25);
+            SNK_CHECK(25);
     py::load_own_global(threads_given_stored_target::t)->start();  SNK_CHECK(26);
     py::load_own_global(threads_given_stored_target::t)->join(Optional<double>{py::nothing});
             SNK_CHECK(27);

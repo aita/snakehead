@@ -105,16 +105,16 @@ SNK_SMALL Int key(str k)
 void main()
 {
     SNK_DEF("main", 22, void);
-    SNK_ROOTS((str) tmp_1, (py::Executor*) executor, (py::Executor*) ex, (py::Future<Int>*) a,
-            (py::Future<Int>*) b, (py::Future<Int>*) c, (Int) value_1, (str) print_arg0,
-            (str) tmp_5, (Int) n, (Int) v, (job_errors_caught::gen*) gen_1);
+    SNK_ROOTS((py::Executor*) executor, (py::Executor*) ex, (py::Future<Int>*) a,
+            (py::Future<Int>*) b, (py::Future<Int>*) c, (Int) value_1, (str) print_arg0, (Int) n,
+            (Int) v, (job_errors_caught::gen*) gen_1);
 
     SNK_TRY {
         py::make_executor(0);  SNK_CHECK_GC(24);
     } SNK_EXCEPT(ValueError, e) {
         // L26: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(26);
     } SNK_END_TRY
     py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(27);
     py::Executor* ex;
@@ -163,8 +163,8 @@ void main()
                 1));  SNK_CHECK_GC(38);
     } SNK_EXCEPT(RuntimeError, e) {
         // L40: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(40);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(40); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(40);
     } SNK_END_GUARD  SNK_DROP(ex, executor); SNK_PASS();
     Int n = 0;  SNK_KEEP(n);
     Int v;  SNK_KEEP(v);

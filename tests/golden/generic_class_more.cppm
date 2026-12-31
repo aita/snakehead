@@ -39,6 +39,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(A first, B second);
+    inline void init_fresh_(A first, B second)
+    {
+        this->first = py::stored_fresh<A>(this, first);
+        this->second = py::stored_fresh<B>(this, second);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Pair<A, B>* snk_h_other) const;
@@ -85,6 +90,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T x, T y);
+    inline void init_fresh_(T x, T y)
+    {
+        this->x = py::stored_fresh<T>(this, x);
+        this->y = py::stored_fresh<T>(this, y);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -142,6 +152,10 @@ struct Leaf : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name);
+    inline void init_fresh_(str name)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -162,6 +176,11 @@ struct Branch : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str label, list<Leaf*> leaves);
+    inline void init_fresh_(str label, list<Leaf*> leaves)
+    {
+        this->label = py::stored_fresh<str>(this, label);
+        this->leaves = py::stored_fresh<list<Leaf*>>(this, leaves);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -229,9 +248,9 @@ struct Holder : Object {
     {
         SNK_DEF("apply", 36, T);
 
-        fn<T()> same = same_closure_0<T>{x};  SNK_ROOTS(same, (T) result_1);
+        fn<T()> same = same_closure_0<T>{x};  SNK_ROOTS(same);
         // L39: return same()
-        T result_1 = same();  SNK_KEEP(result_1); SNK_DROP(same); SNK_CHECK_GC(39);
+        T result_1 = same();  SNK_DROP(same); SNK_CHECK(39); SNK_GC_WITH(result_1);
         return result_1;
     }
 
@@ -247,9 +266,11 @@ struct Holder : Object {
     template <class T> Int counted(list<T> xs)
     {
         SNK_DEF("counted", 44, Int);
+        SNK_ROOTS(this, (py::stack<py::fn_object<fn<void()>, bump_closure_2<T>>>) bump_frame);
 
-        fn<void()> bump = bump_closure_2<T>{this, xs};  SNK_ROOTS(this, bump);
-        bump();  SNK_DROP(bump); SNK_CHECK_GC(47);
+        py::stack<py::fn_object<fn<void()>, bump_closure_2<T>>> bump_frame;  SNK_KEEP(bump_frame);
+        fn<void()> bump = py::in_frame(bump_frame.make(bump_closure_2<T>{this, xs}));
+        bump();  SNK_CHECK_GC(47);
         return this->n;
     }
 

@@ -47,32 +47,20 @@ void f()
     std::pair<Int, Int> p = std::pair<Int, Int>{9, 9};
     list<std::pair<Int, Int>> comp;
     std::int64_t count5_21 = 0;
-            SNK_ROOTS(p, comp, (py::shadow::ErasedWide) held, (Int) counted5_21, (str) q,
-                    (list<str>) comp_2, (py::shadow::ErasedWide) held_2, (str) counted8_33,
-                    (std::pair<Int, str>) q_2, (str) tmp_1, (list<std::pair<Int, str>>) comp_3,
-                    (py::shadow::ErasedWide) held_3, (str) counted9_15,
-                    (list<std::pair<Int, Int>>) comp_4, (py::shadow::ErasedWide) held_4,
-                    (Int) counted9_39, (list<std::pair<Int, str>>) comp_5,
-                    (py::shadow::ErasedWide) held_5, (str) counted9_63,
-                    (dict<std::pair<Int, Int>, std::pair<Int, str>>) comp_6,
-                    (py::shadow::ErasedWide) held_6, (Int) counted10_25, (std::pair<Int, Int>) p_3,
-                    (py::shadow::ErasedWide) held_7, (str) counted10_52,
-                    (list<list<std::pair<Int, Int>>>) comp_7, (list<Int>) enumerate_lens_1, (Int) k,
-                    (list<std::pair<Int, Int>>) comp_8, (Int) count11_23, (Int) counted11_23_from_1,
-                    (Int) counted11_23_to_1, (py::RangeLoop<true>) counted11_23_range_1,
-                    (Int) counted11_23_big_1, (list<std::pair<Int, Int>>) comp_9,
-                    (py::shadow::ErasedWide) held_8, (Int) counted12_14,
-                    (std::pair<Int, Int>) tmp_2, (py::shadow::ErasedWide) held_9,
-                    (str) counted12_79, (std::pair<Int, str>) p_5);
     {
-        auto&& held = list<Int>{7};  SNK_KEEP(held);
-        for (Int counted5_21 : held) {  SNK_KEEP(counted5_21); SNK_GC_POLL(5);
+        auto held = list<Int>{7};
+        for (Int counted5_21 : held) {  SNK_GC_WITH(p, comp, held, counted5_21); SNK_POLL(5);
             std::pair<Int, Int> p_2 = std::pair<Int, Int>{count5_21, counted5_21};
             count5_21 += 1;
             comp.append(p_2);
         }
     }
-    list<std::pair<Int, Int>> ys = comp;  SNK_DROP(comp);
+    list<std::pair<Int, Int>> ys = comp;
+            SNK_ROOTS(p, (str) q, (list<str>) comp_2, (py::shadow::ErasedWide) held_2,
+                    (str) counted8_33, (std::pair<Int, str>) q_2,
+                    (list<std::pair<Int, str>>) comp_3, (list<std::pair<Int, Int>>) comp_4,
+                    (list<std::pair<Int, str>>) comp_5, (list<list<std::pair<Int, Int>>>) comp_7,
+                    (std::pair<Int, Int>) tmp_2);
     py::print(ys, p);  SNK_CHECK_GC(6);
     str q = "q";  SNK_KEEP(q);
     // L8: print([str(q) + "!" for q in enumerate(["a"])], q)
@@ -83,8 +71,8 @@ void f()
         for (str counted8_33 : held_2) {  SNK_KEEP(counted8_33); SNK_GC_POLL(8);
             std::pair<Int, str> q_2 = std::pair<Int, str>{count8_33, counted8_33};  SNK_KEEP(q_2);
             count8_33 += 1;
-            str tmp_1 = str(py::repr_text(q_2));  SNK_KEEP(tmp_1); SNK_DROP(q_2); SNK_CHECK(8);
-            comp_2.append(tmp_1 + "!");  SNK_DROP(tmp_1);
+            str tmp_1 = str(py::repr_text(q_2));  SNK_DROP(q_2); SNK_CHECK(8);
+            comp_2.append(tmp_1 + "!");
         }
     }
     py::print(comp_2, q);  SNK_DROP(comp_2); SNK_CHECK_GC(8);
@@ -93,8 +81,8 @@ void f()
     list<std::pair<Int, str>> comp_3;  SNK_KEEP(comp_3);
     std::int64_t count9_15 = 0;
     {
-        auto&& held_3 = list<str>{"a"};  SNK_KEEP(held_3);
-        for (str counted9_15 : held_3) {  SNK_KEEP(counted9_15); SNK_GC_POLL(9);
+        auto held_3 = list<str>{"a"};
+        for (str counted9_15 : held_3) {  SNK_GC_WITH(held_3, counted9_15); SNK_POLL(9);
             std::pair<Int, str> elt = std::pair<Int, str>{count9_15, counted9_15};
             count9_15 += 1;
             comp_3.append(elt);
@@ -103,8 +91,8 @@ void f()
     list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
     std::int64_t count9_39 = 0;
     {
-        auto&& held_4 = list<Int>{1};  SNK_KEEP(held_4);
-        for (Int counted9_39 : held_4) {  SNK_KEEP(counted9_39); SNK_GC_POLL(9);
+        auto held_4 = list<Int>{1};
+        for (Int counted9_39 : held_4) {  SNK_GC_WITH(held_4, counted9_39); SNK_POLL(9);
             std::pair<Int, Int> elt_2 = std::pair<Int, Int>{count9_39, counted9_39};
             count9_39 += 1;
             comp_4.append(elt_2);
@@ -113,8 +101,8 @@ void f()
     list<std::pair<Int, str>> comp_5;  SNK_KEEP(comp_5);
     std::int64_t count9_63 = 0;
     {
-        auto&& held_5 = str("ba").chars();  SNK_KEEP(held_5); SNK_GC();
-        for (str counted9_63 : held_5) {  SNK_KEEP(counted9_63); SNK_GC_POLL(9);
+        auto held_5 = str("ba").chars();  SNK_GC_WITH(held_5);
+        for (str counted9_63 : held_5) {  SNK_GC_WITH(held_5, counted9_63); SNK_POLL(9);
             std::pair<Int, str> elt_3 = std::pair<Int, str>{count9_63, counted9_63};
             count9_63 += 1;
             comp_5.append(elt_3);
@@ -123,95 +111,92 @@ void f()
     comp_5.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(9);
     py::print(comp_3, comp_4, comp_5);  SNK_DROP(comp_3, comp_4, comp_5); SNK_CHECK_GC(9);
     // L10: print({p: q for p in enumerate([1, 2]) for q in enumerate(["x"], 3)}, p, q)
-    dict<std::pair<Int, Int>, std::pair<Int, str>> comp_6;  SNK_KEEP(comp_6);
+    dict<std::pair<Int, Int>, std::pair<Int, str>> comp_6;
     std::int64_t count10_25 = 0;
     {
-        auto&& held_6 = list<Int>{1, 2};  SNK_KEEP(held_6);
-        for (Int counted10_25 : held_6) {  SNK_KEEP(counted10_25); SNK_GC_POLL(10);
-            std::pair<Int, Int> p_3 = std::pair<Int, Int>{count10_25, counted10_25};  SNK_KEEP(p_3);
+        auto held_6 = list<Int>{1, 2};
+        for (Int counted10_25 : held_6) {  SNK_GC_WITH(comp_6, held_6, counted10_25); SNK_POLL(10);
+            std::pair<Int, Int> p_3 = std::pair<Int, Int>{count10_25, counted10_25};
             count10_25 += 1;
             std::int64_t count10_52 = 3;
             {
-                auto&& held_7 = list<str>{"x"};  SNK_KEEP(held_7);
-                for (str counted10_52 : held_7) {  SNK_KEEP(counted10_52); SNK_GC_POLL(10);
+                auto held_7 = list<str>{"x"};
+                for (str counted10_52 : held_7) {
+                            SNK_GC_WITH(comp_6, held_6, p_3, held_7, counted10_52); SNK_POLL(10);
                     std::pair<Int, str> q_3 = std::pair<Int, str>{count10_52, counted10_52};
                     count10_52 += 1;
                     comp_6.set(p_3, q_3);
                 }
             }
-                    SNK_DROP(p_3);
         }
     }
-    py::print(comp_6, p, q);  SNK_DROP(q, comp_6); SNK_CHECK_GC(10);
+    py::print(comp_6, p, q);  SNK_DROP(q); SNK_CHECK_GC(10);
     // L11: print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
     list<list<std::pair<Int, Int>>> comp_7;  SNK_KEEP(comp_7);
-    list<Int> enumerate_lens_1 = comprehension_enumerate::enumerate_lens();
-            SNK_KEEP(enumerate_lens_1); SNK_CHECK(11);
-    for (Int k : enumerate_lens_1) {  SNK_KEEP(k); SNK_GC_POLL(11);
-        list<std::pair<Int, Int>> comp_8;  SNK_KEEP(comp_8);
-        Int count11_23 = 0;  SNK_KEEP(count11_23);
-        Int counted11_23_from_1 = Int(0);  SNK_KEEP(counted11_23_from_1);
-        Int counted11_23_to_1 = k;  SNK_KEEP(counted11_23_to_1);
+    list<Int> enumerate_lens_1 = comprehension_enumerate::enumerate_lens();  SNK_CHECK(11);
+    for (Int k : enumerate_lens_1) {  SNK_GC_WITH(enumerate_lens_1, k); SNK_POLL(11);
+        list<std::pair<Int, Int>> comp_8;
+        Int count11_23 = 0;
+        Int counted11_23_from_1 = Int(0);
+        Int counted11_23_to_1 = k;
         std::int64_t counted11_23_a_1 = 0;
         std::int64_t counted11_23_b_1 = 0;
         bool counted11_23_cut_1 = false;
         py::range_bounds(counted11_23_from_1, counted11_23_to_1, 1, counted11_23_a_1,
                 counted11_23_b_1, nullptr, &counted11_23_cut_1);
-                SNK_KEEP(counted11_23_from_1, counted11_23_to_1);
         if (counted11_23_cut_1) {
             py::RangeLoop<true> counted11_23_range_1 =
                     py::RangeLoop<true>(counted11_23_from_1, counted11_23_to_1, 1);
-                    SNK_KEEP(counted11_23_range_1);
-            Int counted11_23_big_1;  SNK_KEEP(counted11_23_big_1);
+            Int counted11_23_big_1;
             for (; counted11_23_range_1.next(counted11_23_big_1); ) {
-                        SNK_KEEP(counted11_23_big_1); SNK_KEEP_MOVED(counted11_23_range_1);
-                        SNK_GC_POLL(11);
+                        SNK_GC_WITH(enumerate_lens_1, comp_8, count11_23, counted11_23_range_1,
+                                counted11_23_big_1);
+                        SNK_POLL(11);
                 std::pair<Int, Int> p_4 = std::pair<Int, Int>{count11_23, counted11_23_big_1};
-                count11_23 += 1;  SNK_KEEP(count11_23);
+                count11_23 += 1;
                 comp_8.append(p_4);
             }
         } else {
             for (std::int64_t counted11_23 = counted11_23_a_1; counted11_23 < counted11_23_b_1; ) {
-                        SNK_GC_POLL(11);
+                        SNK_GC_WITH(enumerate_lens_1, comp_8, count11_23); SNK_POLL(11);
                 const std::int64_t counted11_23_end_1 =
                         py::range_block_end(counted11_23, counted11_23_b_1, 1);
-                for (; counted11_23 < counted11_23_end_1; counted11_23++) {  SNK_GC();
+                for (; counted11_23 < counted11_23_end_1; counted11_23++) {
+                            SNK_GC_WITH(enumerate_lens_1, comp_8, count11_23);
                     std::pair<Int, Int> p_4 = std::pair<Int, Int>{count11_23, counted11_23};
-                    count11_23 += 1;  SNK_KEEP(count11_23);
+                    count11_23 += 1;
                     comp_8.append(p_4);
                 }
             }
         }
-        comp_7.append(comp_8);  SNK_DROP(comp_8);
+        comp_7.append(comp_8);
     }
-            SNK_DROP(enumerate_lens_1);
     py::print(comp_7, p);  SNK_DROP(comp_7); SNK_CHECK_GC(11);
     // L12: print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in
     //         enumerate("abc")), p)
-    list<std::pair<Int, Int>> comp_9;  SNK_KEEP(comp_9);
+    list<std::pair<Int, Int>> comp_9;
     std::int64_t count12_14 = 0;
     {
-        auto&& held_8 = list<Int>{3, 9, 2};  SNK_KEEP(held_8);
-        for (Int counted12_14 : held_8) {  SNK_KEEP(counted12_14); SNK_GC_POLL(12);
+        auto held_8 = list<Int>{3, 9, 2};
+        for (Int counted12_14 : held_8) {  SNK_GC_WITH(comp_9, held_8, counted12_14); SNK_POLL(12);
             std::pair<Int, Int> elt_4 = std::pair<Int, Int>{count12_14, counted12_14};
             count12_14 += 1;
             comp_9.append(elt_4);
         }
     }
     std::pair<Int, Int> tmp_2 = py::list_max_by(comp_9, lambda_closure_1{});
-            SNK_KEEP(tmp_2); SNK_DROP(comp_9); SNK_CHECK_GC(12);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     bool comp_10 = false;
     std::int64_t count12_79 = 0;
     {
-        auto&& held_9 = str("abc").chars();  SNK_KEEP(held_9); SNK_GC();
-        for (str counted12_79 : held_9) {  SNK_KEEP(counted12_79); SNK_GC_POLL(12);
-            std::pair<Int, str> p_5 = std::pair<Int, str>{count12_79, counted12_79};  SNK_KEEP(p_5);
+        auto held_9 = str("abc").chars();  SNK_GC_WITH(held_9);
+        for (str counted12_79 : held_9) {  SNK_GC_WITH(held_9, counted12_79); SNK_POLL(12);
+            std::pair<Int, str> p_5 = std::pair<Int, str>{count12_79, counted12_79};
             count12_79 += 1;
             if (std::get<0>(p_5) > 1) {
                 comp_10 = true;
                 break;
             }
-                    SNK_DROP(p_5);
         }
     }
     py::print(tmp_2, comp_10, p);  SNK_DROP(p, tmp_2); SNK_CHECK_GC(12);
@@ -228,17 +213,16 @@ SNK_SMALL list<Int> enumerate_lens()
 // comprehension_enumerate.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<std::pair<Int, str>>) comp, (py::shadow::ErasedWide) held, (str) counted21_22);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<std::pair<Int, str>>) comp);
 
-    comprehension_enumerate::f();  SNK_CHECK_GC(19);
+    comprehension_enumerate::f();  SNK_CHECK(19);
     comprehension_enumerate::one = 1;
     // L21: print([one for one in enumerate("z")], one)
     list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
     std::int64_t count21_22 = 0;
     {
-        auto&& held = str("z").chars();  SNK_KEEP(held); SNK_GC();
-        for (str counted21_22 : held) {  SNK_KEEP(counted21_22); SNK_GC_POLL(21);
+        auto held = str("z").chars();  SNK_GC_WITH(held);
+        for (str counted21_22 : held) {  SNK_GC_WITH(held, counted21_22); SNK_POLL(21);
             std::pair<Int, str> one = std::pair<Int, str>{count21_22, counted21_22};
             count21_22 += 1;
             comp.append(one);

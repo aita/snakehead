@@ -33,24 +33,21 @@ SNK_SMALL void Node::init_(str text, Node* next)
 // L31: def length(self, x: T, k: int) -> int:
 template <> Int Joiner<str>::length(str x, Int k)
 {
-    SNK_DEF("length", 31, Int);
-    SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) n, (Node*) node, (Int) sum_of_comp,
-            (str) y);
+    SNK_DEF("length", 31, Int);  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
 
     auto held = parts(x, k);  SNK_KEEP(held); SNK_GC();
     auto& [out_, chain] = held;  SNK_CHECK(32);
     generic_constrained_collected::churn(20);  SNK_CHECK(33);
-    Int n = 0;  SNK_KEEP(n);
-    Node* node = chain;  SNK_KEEP(node);
-    while (node != none) {  SNK_GC_POLL(36);
-        n = py::own::add<1>(n, py::len(node->text));  SNK_KEEP(n);
-        node = node->next;  SNK_KEEP(node);
+    Int n = 0;
+    Node* node = chain;
+    while (node != none) {  SNK_GC_WITH(n, node); SNK_POLL(36);
+        n = py::own::add<1>(n, py::len(node->text));
+        node = node->next;
     }
-            SNK_DROP(node);
     // L39: return n + sum([len(y) for y in out])
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (str y : out_) {  SNK_KEEP(y); SNK_GC_POLL(39);
-        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
+    Int sum_of_comp = 0;
+    for (str y : out_) {  SNK_GC_WITH(n, sum_of_comp, y); SNK_POLL(39);
+        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));
     }
     return n + sum_of_comp;
 }
@@ -58,24 +55,21 @@ template <> Int Joiner<str>::length(str x, Int k)
 // L31: def length(self, x: T, k: int) -> int:
 template <> Int Joiner<bytes>::length(bytes x, Int k)
 {
-    SNK_DEF("length", 31, Int);
-    SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) n, (Node*) node, (Int) sum_of_comp,
-            (bytes) y);
+    SNK_DEF("length", 31, Int);  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
 
     auto held = parts(x, k);  SNK_KEEP(held); SNK_GC();
     auto& [out_, chain] = held;  SNK_CHECK(32);
     generic_constrained_collected::churn(20);  SNK_CHECK(33);
-    Int n = 0;  SNK_KEEP(n);
-    Node* node = chain;  SNK_KEEP(node);
-    while (node != none) {  SNK_GC_POLL(36);
-        n = py::own::add<1>(n, py::len(node->text));  SNK_KEEP(n);
-        node = node->next;  SNK_KEEP(node);
+    Int n = 0;
+    Node* node = chain;
+    while (node != none) {  SNK_GC_WITH(n, node); SNK_POLL(36);
+        n = py::own::add<1>(n, py::len(node->text));
+        node = node->next;
     }
-            SNK_DROP(node);
     // L39: return n + sum([len(y) for y in out])
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (bytes y : out_) {  SNK_KEEP(y); SNK_GC_POLL(39);
-        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
+    Int sum_of_comp = 0;
+    for (bytes y : out_) {  SNK_GC_WITH(n, sum_of_comp, y); SNK_POLL(39);
+        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));
     }
     return n + sum_of_comp;
 }
@@ -94,19 +88,18 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, kept, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(n, kept, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(13);
             // L14: kept.append(Node("n" + str(i), None))
             str value_1 = py::format("n", i_big_1);  SNK_CHECK(14);
             kept.append(py::init(py::make<Node>(), value_1, nullptr));
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(n); SNK_GC();
+    } else {  SNK_ROOTS(n, kept);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(13);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -121,19 +114,18 @@ Int churn(Int n)
 SNK_SMALL void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<Joiner<str>>) joiner_obj, (py::stack<Joiner<bytes>>) joiner_obj_1,
-            (Int) length_1, (Int) length_2);
+    SNK_ROOTS((py::stack<Joiner<str>>) joiner_obj, (py::stack<Joiner<bytes>>) joiner_obj_1);
 
     py::stack<Joiner<str>> joiner_obj;  SNK_KEEP(joiner_obj);
     py::stack<Joiner<bytes>> joiner_obj_1;  SNK_KEEP(joiner_obj_1);
     // L43: print(Joiner("-").length("abc", 12))
     Int length_1 = py::init(joiner_obj.make(), "-")->length("abc", 12);
-            SNK_KEEP(length_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(length_1);
     py::print(length_1);  SNK_CHECK_GC(43);
     // L44: print(Joiner(b"-").length(b"abc", 12))
     Int length_2 = py::init(joiner_obj_1.make(),
             py::bytes_literal<"-">())->length(py::bytes_literal<"abc">(), 12);
-            SNK_KEEP(length_2); SNK_CHECK_GC(44);
+            SNK_CHECK(44); SNK_GC_WITH(length_2);
     py::print(length_2);  SNK_CHECK_GC(44);
 }
 

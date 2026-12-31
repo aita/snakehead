@@ -71,7 +71,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list_order::main();  SNK_CHECK_GC(19);
+    list_order::main();  SNK_CHECK(19);
 }
 
 // The module's initialisation (list_order.py's top): it runs once, at the first import of the

@@ -82,6 +82,10 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // L36: def __add__(self, o, more=9):
     SNK_SMALL Any snk_u_ZuZuadd_Zu(Any o, Any more = py::box(Int(9)));

@@ -162,14 +162,14 @@ template <class T> SNK_SMALL T first(T a, Int n);
 
 template <> inline str first<str>(str a, Int n)
 {
-    SNK_DEF("first", 63, str);  SNK_ROOTS(a);
+    SNK_DEF("first", 63, str);
 
     return a.slice(0, n);
 }
 
 template <> inline bytes first<bytes>(bytes a, Int n)
 {
-    SNK_DEF("first", 63, bytes);  SNK_ROOTS(a);
+    SNK_DEF("first", 63, bytes);
 
     return a.slice(0, n);
 }

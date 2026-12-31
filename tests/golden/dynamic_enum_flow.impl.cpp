@@ -54,8 +54,8 @@ SNK_SMALL Any Kind::_snk_plain_dynamic_enum_flow_Kind_snk_as_text(Any end)
     SNK_FRAME(Any);
     SNK_ENTER();
     // L18: return self.value + end
-    Any value_1 = value();  SNK_CHECK(18);  SNK_ROOTS((Any) tmp_1);
-    Any tmp_1 = py::dyn::add(value_1, end);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    Any value_1 = value();  SNK_CHECK(18);
+    Any tmp_1 = py::dyn::add(value_1, end);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -75,27 +75,27 @@ SNK_SMALL Any Loud::shout(Any more)
     SNK_DEF("shout", 29, Any);
 
     // L30: return self.name.upper() + more
-    str name_1 = name();  SNK_CHECK(30);  SNK_ROOTS(more, name_1, (Any) tmp_1);
+    str name_1 = name();  SNK_CHECK(30);  SNK_ROOTS(more, name_1);
     Any tmp_1 = py::dyn::add(py::box(name_1.upper()), more);
-            SNK_KEEP(tmp_1); SNK_DROP(more, name_1); SNK_CHECK_GC(30);
+            SNK_DROP(more, name_1); SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any inner_closure_0::operator()(Any self, tuple_of<Any> _dyn_more)
 {
     SNK_DEF("inner", 7, Any);
-    SNK_ROOTS(self, _dyn_more, (Any) more, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
-    Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(self, _dyn_more, more);
+            SNK_ROOTS(self, _dyn_more, more, (Any) tmp_1, (Any) tmp_3);
     // L8: return f(self, *more) * 2
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {self, more});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_more, more, self); SNK_CHECK_GC(8);
+            SNK_DROP(_dyn_more, more, self); SNK_CHECK(8); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(8);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK(8);
     Any tmp_4 = py::dyn::mul(tmp_3, py::box(Int(2)));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(8);
+            SNK_DROP(tmp_3); SNK_CHECK(8); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 
@@ -104,7 +104,7 @@ Any twice(Any f)
 {
     SNK_DEF("twice", 6, Any);
 
-    fn<Any(Any, tuple_of<Any>)> inner = inner_closure_0{f};  SNK_ROOTS(f, inner, (Any) tmp_1);
+    fn<Any(Any, tuple_of<Any>)> inner = inner_closure_0{f};  SNK_ROOTS(f, inner);
     // L9: return inner
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>)>(inner),
             []() -> const py::dyn::FuncInfo* {
@@ -113,7 +113,7 @@ Any twice(Any f)
             }(),
             [](const fn<Any(Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-            return f(a[0], a1_); });  SNK_KEEP(tmp_1); SNK_DROP(f, inner); SNK_CHECK_GC(9);
+            return f(a[0], a1_); });  SNK_DROP(f, inner); SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -127,13 +127,13 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_enum_flow_Kind_snk_as_text_1{
             "_snk_plain_dynamic_enum_flow_Kind_snk_as_text"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
-
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
     // L16: twice
+
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_enum_flow_Kind_snk_as_text_1,
             py::box(&Kind::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
@@ -146,12 +146,13 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 // L16: twice def text(self, end="."):
 Any _snk_function_dynamic_enum_flow_Kind_snk_as_text()
 {
-    SNK_DEF("<class>Kind", 16, Any);
+    SNK_DEF("<class>Kind", 16, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) text);
 
-    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> text = text_closure_1{};
-            SNK_ROOTS(text, (Any) tmp_1);
+    fn<Any(Any, tuple_of<Any>, dict<str, Any>)> text =
+            fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(text_closure_1{});
+            SNK_KEEP(text); SNK_GC();
+
     // L16: twice
-
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>, dict<str, Any>)>(text),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
@@ -162,7 +163,7 @@ Any _snk_function_dynamic_enum_flow_Kind_snk_as_text()
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_); });
-            SNK_KEEP(tmp_1); SNK_DROP(text); SNK_CHECK_GC(16);
+            SNK_DROP(text); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -175,9 +176,9 @@ SNK_SMALL Any show(Any k)
 {
     SNK_DEF("show", 24, Any);
 
-    static constinit const py::dyn::Site site_text_1{"text"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_text_1{"text"};
     // L25: return k.text()
-    Any tmp_1 = py::dyn::callmethod(site_text_1, k, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_1 = py::dyn::callmethod(site_text_1, k, {});  SNK_CHECK(25);
     return tmp_1;
 }
 
@@ -186,11 +187,11 @@ SNK_SMALL Any heard(Any x)
 {
     SNK_DEF("heard", 37, Any);
 
-    static constinit const py::dyn::Site site_shout_1{"shout"};  SNK_ROOTS(x, (Any) tmp_1);
+    static constinit const py::dyn::Site site_shout_1{"shout"};  SNK_ROOTS(x);
     // L38: return x.shout("!")
     Any tmp_1 = py::dyn::is_a_plainly<Loud>(x) ? py::dyn::as_a<Loud>(x)->shout(py::box(str("!")))
             : py::dyn::callmethod(site_shout_1, x, {py::box(str("!"))});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(38);
+            SNK_DROP(x); SNK_CHECK(38); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -234,13 +235,12 @@ void snk_h_top()
                     (Animal*) _dyncls_Animal_bee_1, (Any) tmp_21, (Any) held42,
                     (Plant*) _dyncls_Plant_oak_1),
                     ((Any) tmp_22, (Any) held42_2, (Any) tmp_23, (Any) held42_3, (list<Any>) comp_2,
-                    (Any) tmp_24, (list<Any>) tmp_25, (Any) member42_86, (Animal*) a,
-                    (Any) held42_4));
+                    (list<Any>) tmp_25, (Any) member42_86, (Animal*) a, (Any) held42_4));
     // L16: twice
 
     Any _snk_function_dynamic_enum_flow_Kind_snk_as_text_1 =
             dynamic_enum_flow::_snk_function_dynamic_enum_flow_Kind_snk_as_text();
-            SNK_KEEP(_snk_function_dynamic_enum_flow_Kind_snk_as_text_1); SNK_CHECK_GC(16);
+            SNK_KEEP(_snk_function_dynamic_enum_flow_Kind_snk_as_text_1); SNK_CHECK(16);
     Any twice_1 = dynamic_enum_flow::twice(_snk_function_dynamic_enum_flow_Kind_snk_as_text_1);
             SNK_KEEP(twice_1); SNK_CHECK(16);
     dynamic_enum_flow::snk_u_Zudyncls_KindZd_text = py::stored_global<Any>(twice_1);  SNK_CHECK(16);
@@ -309,7 +309,7 @@ void snk_h_top()
     Any _auto_1 = self_4->_auto_(_dyncls_Animal_members_2, py::box(str("ant")), py::box(Int(1)));
             SNK_KEEP(_auto_1); SNK_CHECK_GC(33);
     Animal* animal_1 = py::init_rooted(py::make<Animal>(), member_name, _auto_1);
-            SNK_KEEP(animal_1); SNK_CHECK_GC(33);
+            SNK_KEEP(animal_1); SNK_CHECK(33);
     Any tmp_8 = py::box(animal_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(33);
     Any _add_3 = Animal::_add_(_dyncls_Animal_members_1, tmp_8);  SNK_KEEP(_add_3); SNK_CHECK(33);
     Animal* tmp_9 = py::dyn::to_object<Animal>(_add_3, false);  SNK_KEEP(tmp_9); SNK_CHECK_GC(33);
@@ -328,7 +328,7 @@ void snk_h_top()
     Any _auto_2 = self_6->_auto_(_dyncls_Animal_members_4, py::box(str("bee")), py::box(Int(1)));
             SNK_KEEP(_auto_2); SNK_CHECK_GC(33);
     Animal* animal_2 = py::init_rooted(py::make<Animal>(), member_name_1, _auto_2);
-            SNK_KEEP(animal_2); SNK_CHECK_GC(33);
+            SNK_KEEP(animal_2); SNK_CHECK(33);
     Any tmp_10 = py::box(animal_2);  SNK_KEEP(tmp_10); SNK_CHECK_GC(33);
     Any _add_4 = Animal::_add_(_dyncls_Animal_members_3, tmp_10);  SNK_KEEP(_add_4); SNK_CHECK(33);
     Animal* tmp_11 = py::dyn::to_object<Animal>(_add_4, false);  SNK_KEEP(tmp_11); SNK_CHECK_GC(33);
@@ -351,7 +351,7 @@ void snk_h_top()
     Any _auto_3 = self_8->_auto_(_dyncls_Plant_members_2, py::box(str("oak")), py::box(Int(1)));
             SNK_KEEP(_auto_3); SNK_CHECK_GC(34);
     Plant* plant_1 = py::init_rooted(py::make<Plant>(), member_name_2, _auto_3);
-            SNK_KEEP(plant_1); SNK_CHECK_GC(34);
+            SNK_KEEP(plant_1); SNK_CHECK(34);
     Any tmp_13 = py::box(plant_1);  SNK_KEEP(tmp_13); SNK_CHECK_GC(34);
     Any _add_5 = Plant::_add_(_dyncls_Plant_members_1, tmp_13);  SNK_KEEP(_add_5); SNK_CHECK(34);
     Plant* tmp_14 = py::dyn::to_object<Plant>(_add_5, false);  SNK_KEEP(tmp_14); SNK_CHECK_GC(34);
@@ -408,7 +408,6 @@ void snk_h_top()
             SNK_KEEP(held42_3); SNK_CHECK(42);
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any tmp_24 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Animal::descriptor)});
-            SNK_KEEP(tmp_24);
             SNK_DROP(_add_1, _add_2, _add_3, _add_4, _add_5, _auto_1, _auto_2, _auto_3);
             SNK_DROP(_dyncls_Animal_bee_1, _dyncls_Animal_members_1, _dyncls_Animal_members_2);
             SNK_DROP(_dyncls_Animal_members_3, _dyncls_Animal_members_4, _dyncls_Kind_A_1);
@@ -420,9 +419,8 @@ void snk_h_top()
             SNK_DROP(held41_2, held41_3, held41_4, held41, tmp_1, tmp_10, tmp_11, tmp_12);
             SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_2, tmp_21);
             SNK_DROP(tmp_22, tmp_23, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
-            SNK_DROP(tmp_9, twice_1); SNK_CHECK_GC(42);
-    list<Any> tmp_25 = py::dyn::to_list(tmp_24);
-            SNK_KEEP(tmp_25); SNK_DROP(tmp_24); SNK_CHECK_GC(42);
+            SNK_DROP(tmp_9, twice_1); SNK_CHECK(42); SNK_GC_WITH(tmp_24);
+    list<Any> tmp_25 = py::dyn::to_list(tmp_24);  SNK_KEEP(tmp_25); SNK_CHECK_GC(42);
     for (Any member42_86 : tmp_25) {  SNK_KEEP(member42_86); SNK_GC_POLL(42);
         Animal* a = py::dyn::to_object<Animal>(member42_86, false);  SNK_KEEP(a); SNK_CHECK(42);
         Any shout_1 = a->shout(py::box(str("")));  SNK_DROP(a); SNK_CHECK(42);

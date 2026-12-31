@@ -106,11 +106,8 @@ str go(Int k)
 
     global_narrowed_others::it = py::stored_global<Iterator<Int>*>(
             py::make<global_narrowed_others::count>());
-            SNK_ROOTS(k, (Int) print_arg0, (Exception*) print_arg1, (str) print_arg2, (Int) item_1,
-                    (Int) print_arg3, (str) print_arg4, (Int) tmp_1, (str) tmp_2, (E*) tcall_value,
-                    (const py::Descriptor*) tcall_type, (Int) item_2, (str) tmp_3);
     global_narrowed_others::ex = py::stored_global<Exception*>(
-            py::exception_with<E>(py::box(str("m"))));  SNK_GC();
+            py::exception_with<E>(py::box(str("m"))));  SNK_GC_WITH(k);
     global_narrowed_others::ty = py::stored_global<const py::Descriptor*>(&E::descriptor);
     global_narrowed_others::xs = py::stored_global<Optional<list<Int>>>(
             Optional<list<Int>>{py::some, list<Int>{1}});
@@ -118,6 +115,9 @@ str go(Int k)
     if (global_narrowed_others::it != none && global_narrowed_others::ex != none &&
             global_narrowed_others::ty != none && global_narrowed_others::xs != none &&
             global_narrowed_others::s != none) {
+                SNK_ROOTS(k, (Int) print_arg0, (Exception*) print_arg1, (str) print_arg2,
+                        (Int) item_1, (Int) print_arg3, (str) print_arg4, (E*) tcall_value,
+                        (const py::Descriptor*) tcall_type);
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(py::not_none_ok(global_narrowed_others::it, nullptr, "Iterator[int]"), 46);
                 SNK_GC();
@@ -132,7 +132,7 @@ str go(Int k)
         SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::xs, nullptr, "list",
                 "list|NoneType"), 46);
         Int item_1{};
-        SNK_REQUIRE((*global_narrowed_others::xs).item(0, item_1), 46);  SNK_KEEP(item_1); SNK_GC();
+        SNK_REQUIRE((*global_narrowed_others::xs).item(0, item_1), 46);  SNK_KEEP(item_1);
         Int print_arg3 = item_1;  SNK_KEEP(print_arg3);
         SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                 46);
@@ -145,8 +145,8 @@ str go(Int k)
             SNK_REQUIRE(py::not_none_ok(global_narrowed_others::it, nullptr, "Iterator[int]"), 49);
                     SNK_GC();
             Int tmp_1 = py::next_or_stop(py::not_none(global_narrowed_others::it));
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-            str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
+                    SNK_CHECK(49); SNK_GC_WITH(tmp_1);
+            str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(49); SNK_GC_WITH(tmp_2);
             return tmp_2;
         }
         if (k == 2) {
@@ -175,10 +175,10 @@ str go(Int k)
                     "list|NoneType"), 53);
             Int item_2{};
             SNK_REQUIRE((*global_narrowed_others::xs).item(0, item_2), 53);
-                    SNK_KEEP(item_2); SNK_GC();
-            str tmp_3 = py::to_str(item_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
+            str tmp_3 = py::to_str(item_2);  SNK_CHECK(53); SNK_GC_WITH(tmp_3);
             return tmp_3;
         }
+                SNK_DROP(k);
         // L54: return s.upper()
         SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                 54);
@@ -198,10 +198,10 @@ void snk_h_top()
     global_narrowed_others::xs = py::stored_global<Optional<list<Int>>>(
             Optional<list<Int>>{py::nothing});
     global_narrowed_others::s = py::stored_global<Optional<str>>(Optional<str>{py::nothing});
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_item_1);
 
     {
-        auto&& held = list<Int>{0, 2, 3, 4};  SNK_KEEP(held);
+        auto&& held = list<Int>{0, 2, 3, 4};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_item_1); SNK_KEEP(held);
 
         for (Int i_item_1 : held) {  SNK_KEEP(i_item_1); SNK_GC();
             global_narrowed_others::i = i_item_1;  SNK_POLL(58);
