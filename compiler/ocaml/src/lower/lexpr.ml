@@ -1616,8 +1616,8 @@ let assigned_test fx (v : var) =
 (* An expression inside another: the statements that must run first, its C++ and its int kind.
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
-(* [] of dynamic values, which is appended to soon: list<T>::to_fill *)
-let to_fill (e : expr) = e.e = ListLit [] && e.ty = TList TAny
+(* [], which is appended to soon: list<T>::to_fill *)
+let to_fill (e : expr) = e.e = ListLit [] && (match e.ty with TList _ -> true | _ -> false)
 
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   let e = Option.value (number_operation e) ~default:e in
