@@ -121,6 +121,10 @@ The class has an `__init__` that only copies its parameters, or is a plain `@dat
 above, and is defined in the function's module. For a local it is not generic. `x` is bound once in its function, before its reads and in their block or one around it; no nested function or
 lambda names it, and no field of it is stored. The function has no decorator, is no generator, overrides nothing and is not overridden, and is never used as a value. Anything else leaves the object as it is.
 
+**`==` of two of them.** A `@dataclass` with its own `==`, whose fields are `int`, `str`, `bool`, `bytes` or `float`: `a == b` of two such locals is `a.x == b.x and a.y == b.y`.
+Where one is made in the comparison, `Item(i) == Item(3)`, it is `(i, "x") == (3, "x")`, which computes all the arguments first, as CPython does. That form is not for a class with a
+`float`: a tuple finds a NaN equal to itself by its identity, and the class does not. The library benchmark "dataclass new+eq" takes 2.0 ns a turn, and took 7.0.
+
 This too is written into the tree for the second check, and left out first where that check fails. `SNAKEHEAD_SPLIT_OBJECTS=off` turns it off, `=show` prints what is taken apart.
 
 CD with hints makes a `_InsertResult` for each insertion. With integers and collections as on `claude/05-typed-speed` and `claude/05-gc-speed`, the mean of ten iterations:

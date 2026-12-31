@@ -1,4 +1,5 @@
 """Objects that are only read where they are made or given back are no objects (docs/design/value-classes.md)."""
+import dataclasses
 from dataclasses import dataclass
 
 
@@ -152,6 +153,67 @@ def shown() -> Shown:
     return Shown([1])
 
 
+# -- a dataclass's own ==
+
+
+@dataclasses.dataclass(order=True)
+class Item:
+    rank: int
+    name: str = "x"
+
+
+@dataclass
+class Measure:
+    n: int
+    w: float
+
+
+@dataclass(eq=False)
+class ById:
+    n: int
+
+
+@dataclass
+class Listed:
+    xs: list[int]
+
+
+@dataclass
+class Own:
+    n: int
+
+    def __eq__(self, o: object) -> bool:
+        return isinstance(o, Own) and self.n % 10 == o.n % 10
+
+
+def compared() -> None:
+    t = 0
+    for i in range(10):
+        t += Item(i % 5) == Item(3)
+        t += Item(i, name="x") != Item(rank=step(i))
+    print(t)
+    a = Item(1, "a")
+    b = Item(10**20, "a")
+    c = Item(10**20)
+    print(a == b, b == c, a != b, b == Item(10**20, "a"), Item(1, "a") == a)
+    nan = float("nan")
+    m = Measure(1, nan)
+    k = Measure(1, nan)
+    print(m == k, m != k, m.w == m.w)
+    p = Measure(1, 0.0)
+    q = Measure(1, -0.0)
+    print(p == q)
+    r = Measure(2, nan)
+    same = r
+    print(r == same)
+    x = ById(1)
+    y = ById(1)
+    print(x == y, x != y)
+    print(Listed([1]) == Listed([1]), Listed([1]) == Listed([2]))
+    print(Own(3) == Own(13), Own(3) != Own(4))
+    print([Item(1)] == [Item(1)], Item(2) in [Item(2)], Item(1) < Item(2))
+
+
 def main() -> None:
     t: Table[str] = Table()
     print(t.put(1, "a"), t.put(2, "b"), t.put(1, "c"), t.touch(2, "d"), t.touch(3, "e"))
@@ -167,6 +229,7 @@ def main() -> None:
     print(ends(3))
     objects()
     print(shown(), [shown()])
+    compared()
 
 
 main()

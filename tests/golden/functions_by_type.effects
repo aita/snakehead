@@ -1,0 +1,38 @@
+Items.__init__: noraise; may allocate: line 7 allocates a list
+Items.each: may raise MemoryError, OverflowError; may allocate: line 11 calls a function value, which may do anything
+Items.some: noraise; may allocate: line 15 calls a function value, which may do anything
+Items.add: noraise; may allocate: line 20 appends to a list, which can allocate
+Holder.__init__: noraise; may allocate: line 25 allocates a Items object (it escapes: stored in a field at line 25)
+Holder.each: may raise MemoryError, OverflowError; may allocate: line 30 calls Items.each, which calls a function value, which may do anything (line 11)
+Holder.has: noraise; may allocate: line 33 makes a function value, which allocates
+Holder.keep: noraise; noalloc
+Holder.total: may raise MemoryError, OverflowError; may allocate: line 41 makes a function value, which allocates
+Louder.each: may raise MemoryError, OverflowError; may allocate: line 53 calls Holder.each, which calls Items.each, which calls a function value, which may do anything (line 11)
+double: noraise; may allocate: line 57 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+away: noraise; may allocate: line 61 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+twice: may raise IndexError, ZeroDivisionError; may allocate: line 65 calls a function value, which may do anything
+pick: may raise IndexError, ZeroDivisionError; may allocate: line 69 calls twice, which calls a function value, which may do anything (line 65)
+changed: may raise IndexError, ZeroDivisionError; may allocate: line 74 makes a function value, which allocates
+defaulted: may raise IndexError, ZeroDivisionError; may allocate: line 79 calls a function value, which may do anything
+inside: noraise; may allocate: line 83 makes a function value, which allocates
+down: noraise; may allocate: line 88 calls a function value, which may do anything
+texts: noraise; may allocate: line 93 allocates a list
+fails: may raise IndexError, ZeroDivisionError; may allocate: line 100 calls a function value, which may do anything
+reciprocal: may raise ZeroDivisionError; noalloc
+main: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 108 calls Holder.__init__, which allocates a Items object (it escapes: stored in a field at line 25) (line 25)
+$init: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 145 calls main, which allocates a list (line 112)
+$start: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 145 calls $init, which calls main, which allocates a list (line 112)
+lambda (line 83): may raise IndexError, ZeroDivisionError; may allocate: line 83 calls a function value, which may do anything
+lambda (line 113): noraise; may allocate: line 113 appends to a list, which can allocate
+lambda (line 113): noraise; may allocate: line 113 makes a function value, which allocates
+lambda (line 117): noraise; noalloc
+lambda (line 121): noraise; may allocate: line 121 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 122): noraise; may allocate: line 122 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 124): noraise; noalloc
+lambda (line 129): may raise MemoryError, OverflowError; may allocate: line 129 allocates a str
+lambda (line 130): noraise; noalloc
+lambda (line 132): noraise; may allocate: line 132 allocates a str
+lambda (line 133): noraise; may allocate: line 133 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 140): may raise IndexError; may allocate: line 140 allocates a list
+lambda (line 33): noraise; noalloc
+add (line 41): noraise; may allocate: line 43 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates

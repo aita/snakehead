@@ -359,6 +359,37 @@ grows by 167 lines of 505,000, the engine of dynamic-speed.md section 9 by 0.1% 
 (`--size=small`) has none. `tests/ranges_random_test.py` (typed) and `tests/typed_loops_random_test.py --cpp` (dynamic) have every
 loop that can be written twice so, with values at the bounds; `--assert-ranges` checks each proof as the program runs.
 
+### Functions given by their type (built, not a rewrite)
+
+`xs.for_each(lambda x: ...)`. A function value is an object on the heap that holds the closure's captures and is called through a pointer. A function that only calls
+its parameter needs neither. In an optimised native build it is a C++ template of the parameter's type (`lower/by_type.ml`):
+
+    template <class F_fn> void for_each(F_fn fn)
+
+A call gives it the closure's struct as it is, and Clang sees the code that is called. Anything else is given as the `snakehead::fn` it was.
+
+*Which*: a parameter of a function's type, with no default, that the body only calls or passes on to such a parameter. It is not assigned, and no closure captures it.
+The function or method overrides nothing and is not overridden, is no generator, is never a value itself, has at most 150
+expressions, and is not of the standard library. The program is seen whole and has no dynamic code. Both functions are still there, so tracebacks and the depth of
+`RecursionError` stay. A local def that is only called or given so is its struct too.
+
+*What a closure captures* (`Escape.through_closures`, in the same builds). An object captured by a closure, or whose bound method is given, used to escape for that. Now it
+escapes only where the function value does, or inside the closure's body. So `node_pool` of Havlak's `find_loops` is in the frame. `check` and `hir`, and the verified
+analysis, keep the old rule: more is on the heap for them, never less.
+
+`SNAKEHEAD_BY_TYPE=1` has both in every native build, for the tests, and `=0` in none.
+
+are-we-fast-yet's Havlak with hints at the size the suite runs it at, one iteration, with integers and collections as on `claude/05-typed-speed` and `claude/05-gc-speed`:
+
+| | instructions | misses of a 2 MB cache |
+|---|---:|---:|
+| before | 1.92G | 14.7M |
+| functions by type | 1.62G | 13.1M |
+| and captures | 1.55G | 12.2M |
+| the suite's C++ | 1.13G | |
+
+`bench/instructions.py` looks for the loops 2 times and not 51, and Havlak is nearer to C++ there than at the size the suite runs it at.
+
 ### presize (tried, dropped; in another form built)
 
 As a rewrite it was not worth it, as the rest of this section says. Since 0.4 the lowering does it (`Lexpr.walked`), because a list whose size is
